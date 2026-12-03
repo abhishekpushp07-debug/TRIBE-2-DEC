@@ -34,3 +34,15 @@
   - **Auth:** the first message `{"type":"auth","access_token":…}` within 5 s, or the cookie on web. Tokens are never put in the URL.
   - **Messages:** `ready`, `epoch` and `signed_out`. Close codes: 4401 (signed out) and 4404 (off).
   - **Measuring route class:** it does not apply to WebSocket routes. This route is declared in `added_routes.py` as `WS`, not in the schema.
+
+## Suite stability fix before the pause (root's deploy request) [2026-12-03 UTC]
+- **Symptom:** the full suite failed 1–3 random tests per run, with `AutoReconnect: connection closed`.
+- **Root cause:** the shared mongod hit its 1024 open-file limit and was restarted by its supervisor. Its log reads "Too many open files … errno 24". Two things in the identity tests drove it there:
+  - they created and dropped a database for every test, and every collection and index is a file;
+  - they leaked motor connection pools.
+- **Fix (identity tests only):**
+  - one database per xdist worker, emptied around each test instead of dropped;
+  - the previous app's clients are closed;
+  - a pool of 8 connections for the 50-concurrent tests.
+- **After the fix:** 5 consecutive full runs, each 305 passed. The mongod PID stayed the same throughout, so no restart, and its open-file peak was 450–831.
+- **Still open (outside REQ-26, reported to root):** other modules' tests still create one database per test. The headroom under 1024 is thin.

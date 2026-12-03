@@ -2,7 +2,6 @@
 import asyncio
 import re
 import secrets
-import uuid
 
 import httpx
 import pytest
@@ -16,6 +15,7 @@ from modules.integrations import state as integ_state
 from modules.platform_flags import cli as flags_cli
 from modules.platform_flags import store
 from tests.harness.quiet_db import quiet_db
+from modules.identity.tests.support import app as support_app, empty, worker_db_name
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 H = {"x-tribe-app-version": "1.0.0"}
@@ -23,7 +23,7 @@ H = {"x-tribe-app-version": "1.0.0"}
 
 @pytest.fixture()
 def otp(monkeypatch):
-    name = f"tribe_harness_identity_{uuid.uuid4().hex[:8]}"
+    name = worker_db_name()
     for k, v in {"FLAGS_DB_NAME": name, "IDENTITY_DB_NAME": name, "INTEGRATIONS_DB_NAME": name,
                  "MONGO_URL": ENV["MONGO_URL"], "APP_URL": "https://t.preview.example.invalid",
                  "IDENTITY_OTP_PEPPER": secrets.token_hex(32), "EMAIL_FROM_NAME": "Tribe"}.items():
@@ -35,16 +35,20 @@ def otp(monkeypatch):
             raise RuntimeError("provider down")
         sink.append({"to": to, "subject": subject, "html": html})
     monkeypatch.setitem(email_otp.SENDER, "send", fake_send)
-    m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
+    m = MongoClient(ENV["MONGO_URL"], tz_aware=True, maxPoolSize=4)
     with quiet_db():
+        empty(m[name])
         for key in ("identity.email_otp", "integrations.emergent_email"):
             flags_cli.set_rule(m[name], key, "environment", "preview", True, "tests", "on in preview")
-        yield m[name], sink
-        m.drop_database(name)
+        try:
+            yield m[name], sink
+        finally:
+            empty(m[name])
+            m.close()
 
 
 def call(*reqs):
-    store._client = routes._client = integ_state._client = None
+    support_app()  # closes the previous app's clients
     store.reset_cache()
     out_client.reset()
     app = FastAPI()

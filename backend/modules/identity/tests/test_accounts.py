@@ -2,7 +2,6 @@
 import asyncio
 import re
 import unicodedata
-import uuid
 
 import pytest
 from dotenv import dotenv_values
@@ -11,24 +10,33 @@ from pymongo import MongoClient
 
 from modules.identity import accounts as a
 from tests.harness.quiet_db import quiet_db
+from modules.identity.tests.support import empty, worker_db_name
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 
 
 @pytest.fixture()
 def dbname():
-    name = f"tribe_harness_identity_{uuid.uuid4().hex[:8]}"
-    m = MongoClient(ENV["MONGO_URL"])
+    name = worker_db_name()
+    m = MongoClient(ENV["MONGO_URL"], maxPoolSize=4)
     with quiet_db():
-        yield name, m[name]
-        m.drop_database(name)
+        empty(m[name])
+        try:
+            yield name, m[name]
+        finally:
+            empty(m[name])
+            m.close()
 
 
 def run(name, fn):
     async def go():
-        d = AsyncIOMotorClient(ENV["MONGO_URL"], tz_aware=True)[name]
-        await a.ensure_indexes(d)
-        return await fn(d)
+        cl = AsyncIOMotorClient(ENV["MONGO_URL"], tz_aware=True)
+        try:
+            d = cl[name]
+            await a.ensure_indexes(d)
+            return await fn(d)
+        finally:
+            cl.close()
     return asyncio.run(go())
 
 

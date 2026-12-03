@@ -1,14 +1,15 @@
 """Shared test support for identity tests: an isolated database, preview flags on, and fakes injected only here."""
 import asyncio
+import os
 import re
 import secrets
-import uuid
 from pathlib import Path
 
 import httpx
 import pytest
 from dotenv import dotenv_values
 from fastapi import FastAPI
+from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import MongoClient
 
 from modules.identity import email_otp, google, routes
@@ -25,10 +26,22 @@ MEASURE_DIR = Path("/tmp/tribe8_measure")
 PREVIEW_ON = ("identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin")
 
 
+def worker_db_name() -> str:
+    """One database per xdist worker, emptied around each test instead of dropped. Creating and dropping a
+    database per test makes mongod open and close dozens of files each time, and under the parallel suite that
+    exhausted its 1024 file limit and crashed the shared mongod."""
+    return f"tribe_harness_identity_{os.environ.get('PYTEST_XDIST_WORKER', 'main')}"
+
+
+def empty(db) -> None:
+    for c in db.list_collection_names():
+        db[c].delete_many({})
+
+
 @pytest.fixture()
 def ident(monkeypatch):
     """Yields (db, sink, google_users). `sink` collects sent mail; `google_users` maps session_id -> identity."""
-    name = f"tribe_harness_identity_{uuid.uuid4().hex[:8]}"
+    name = worker_db_name()
     for k, v in {"FLAGS_DB_NAME": name, "IDENTITY_DB_NAME": name, "INTEGRATIONS_DB_NAME": name,
                  "MONGO_URL": ENV["MONGO_URL"], "APP_URL": "https://t.preview.example.invalid",
                  "IDENTITY_OTP_PEPPER": secrets.token_hex(32), "IDENTITY_TOKEN_PEPPER": secrets.token_hex(32),
@@ -48,16 +61,27 @@ def ident(monkeypatch):
         return dict(google_users[session_id], session_token="emergent-session-token-discarded")
     monkeypatch.setitem(email_otp.SENDER, "send", fake_send)
     monkeypatch.setitem(google.FETCH, "session_data", fake_google)
-    m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
+    m = MongoClient(ENV["MONGO_URL"], tz_aware=True, maxPoolSize=4)
     with quiet_db():
+        empty(m[name])
         for key in PREVIEW_ON:
             flags_cli.set_rule(m[name], key, "environment", "preview", True, "tests", "on in preview")
-        yield m[name], sink, google_users
-        m.drop_database(name)
+        try:
+            yield m[name], sink, google_users
+        finally:
+            empty(m[name])
+            m.close()
 
 
 def app() -> FastAPI:
-    store._client = routes._client = integ_state._client = None
+    # Close the clients of the previous app before dropping them: leaked pools exhaust mongod's connection limit
+    # (about 400 here) when the suite runs in parallel.
+    for c in {id(x): x for x in (store._client, routes._client, integ_state._client) if x is not None}.values():
+        c.close()
+    store._client = integ_state._client = None
+    # A small pool: 50 concurrent requests must queue for connections, not open 50 new ones each time. A storm of
+    # new connections slowed mongod enough for other workers' flag reads to time out (they fail closed).
+    routes._client = AsyncIOMotorClient(ENV["MONGO_URL"], serverSelectionTimeoutMS=2000, tz_aware=True, maxPoolSize=8)
     store.reset_cache()
     out_client.reset()
     a = FastAPI()
