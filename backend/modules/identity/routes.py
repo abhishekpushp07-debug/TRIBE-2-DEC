@@ -15,7 +15,7 @@ from modules.platform_flags import store as flag_store
 from modules.platform_flags.evaluate import evaluate
 from modules.platform_flags.guard import PROBLEM, FlagOff, context, flag_gate, problem_404, require_flag
 
-from . import devices, email_otp, google, sessions
+from . import accounts, devices, email_otp, google, sessions
 from .accounts import InvalidEmail, db_name, ensure_indexes, mask_email
 from .actor import ACCESS_COOKIE, REFRESH_COOKIE, Actor, IdentityRoute, origin_ok, problem, require_actor
 
@@ -292,6 +292,73 @@ async def end_device(session_id: str, request: Request, actor: Actor = Depends(r
 async def end_other_devices(actor: Actor = Depends(require_actor)):
     return JSONResponse({"status": "ended", "ended": await devices.end_others(db(), actor.account_id, actor.session_id)},
                         headers=NO_STORE)
+
+
+# ---------------------------------------------------------------- Sign-in methods (Tribe 9 P3, CS-005, REQ-19..REQ-24)
+_backup_on = require_flag("identity.backup_email")
+
+
+class MethodOut(BaseModel):
+    id: str
+    provider: str
+    display: str
+    removable: bool
+
+
+class MethodsOut(BaseModel):
+    methods: list[MethodOut]
+    can_add_email: bool
+
+
+def method_refused(e: accounts.MethodRefused) -> JSONResponse:
+    return problem(409, e.message)
+
+
+@router.get("/methods", response_model=MethodsOut, summary="My sign-in methods (masked)", dependencies=[Depends(_backup_on)])
+async def list_methods(actor: Actor = Depends(require_actor)):
+    return JSONResponse(await accounts.list_methods(db(), actor.account_id), headers=NO_STORE)
+
+
+@router.post("/methods/email/request", response_model=Sent, summary="Send a code to add a backup email",
+             dependencies=[Depends(_backup_on)])
+async def backup_request(body: EmailIn, request: Request, actor: Actor = Depends(require_actor)):
+    """REQ-19: the code is scoped to "add to this account" and bound to this session; Tribe 8 limits apply."""
+    try:
+        await accounts.check_room(db(), actor.account_id)  # the cap is about my own account: safe to say now
+        return JSONResponse(await email_otp.request_code(db(), body.email, client_ip(request), "add:" + actor.session_id),
+                            headers=NO_STORE)
+    except accounts.MethodRefused as e:
+        return method_refused(e)
+    except InvalidEmail:
+        return refused(email_otp.Refused(400, "Enter a valid email address."))
+    except email_otp.Refused as e:
+        return refused(e)
+
+
+@router.post("/methods/email/verify", response_model=MethodsOut, summary="Confirm the code and add the backup email",
+             dependencies=[Depends(_backup_on)])
+async def backup_verify(body: VerifyIn, actor: Actor = Depends(require_actor)):
+    try:
+        email = await email_otp.spend_code(db(), body.email, body.code, "add:" + actor.session_id)
+        await accounts.add_email(db(), actor.account_id, email)  # REQ-21: "can't be added" only after the code
+    except accounts.MethodRefused as e:
+        return method_refused(e)
+    except InvalidEmail:
+        return refused(email_otp.Refused(400, "Enter a valid email address."))
+    except email_otp.Refused as e:
+        return refused(e)
+    return JSONResponse(await accounts.list_methods(db(), actor.account_id), headers=NO_STORE)
+
+
+@router.delete("/methods/{method_id}", response_model=MethodsOut, summary="Remove a sign-in method",
+               dependencies=[Depends(_backup_on)])
+async def remove_method(method_id: str, request: Request, actor: Actor = Depends(require_actor)):
+    try:
+        if not await accounts.remove_method(db(), actor.account_id, method_id):
+            return problem_404(request.url.path)
+    except accounts.MethodRefused as e:
+        return method_refused(e)
+    return JSONResponse(await accounts.list_methods(db(), actor.account_id), headers=NO_STORE)
 
 
 LIVE_POLL_S = 0.5  # how often an open socket re-reads the account's policy epoch (Q-3 plan: 1 s)

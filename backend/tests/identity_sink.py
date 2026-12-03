@@ -1,6 +1,7 @@
 """Operator test sign-in sink for preview (Tribe 8). It lets a tester sign in to test addresses without a mailbox.
 
     cd /app/backend && python tests/identity_sink.py code delivered+jrn2@resend.dev
+    cd /app/backend && python tests/identity_sink.py add-code delivered+jrn10@resend.dev ses_...  (T9-P3 backup email)
 
 - **What it does:** issues a fresh sign-in code for the address through the real `request_code` path. The mail
   sender is swapped, in this process only, for a sink, and the code is printed to this terminal. Any earlier code
@@ -36,7 +37,7 @@ from modules.platform_flags.guard import environment  # noqa: E402
 TEST_DOMAINS = ("resend.dev", "example.com")
 
 
-async def main(raw: str) -> int:
+async def main(raw: str, scope: str | None = None) -> int:
     import os
     if environment() != "preview":
         print("refused: preview only", file=sys.stderr)
@@ -52,7 +53,7 @@ async def main(raw: str) -> int:
     email_otp.SENDER["send"] = sink
     d = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True)[db_name()]
     try:
-        await email_otp.request_code(d, email, "operator-cli")
+        await email_otp.request_code(d, email, "operator-cli", scope)
     except email_otp.Refused as e:
         print(f"refused: {e.message}", file=sys.stderr)
         return 1
@@ -61,6 +62,8 @@ async def main(raw: str) -> int:
 
 
 if __name__ == "__main__":
+    if len(sys.argv) == 4 and sys.argv[1] == "add-code":  # T9-P3: a backup-email code bound to one session
+        sys.exit(asyncio.run(main(sys.argv[2], "add:" + sys.argv[3])))
     if len(sys.argv) != 3 or sys.argv[1] != "code":
         print(__doc__)
         sys.exit(2)

@@ -66,5 +66,8 @@ async def exchange(d, session_id: str) -> dict:
                                          "email": email, "expires_at": datetime.now(timezone.utc) + TICKET_TTL})
     known = await d.identity_identities.find_one({"_id": f"google:{subject}"}) is not None or \
         await d.identity_accounts.find_one({"email": email}) is not None
+    backup = await d.identity_identities.find_one({"provider": "email_otp", "email": email})
+    known = known or (backup is not None and not await d.identity_identities.find_one(  # T9 REQ-22: a backup email links
+        {"account_id": backup["account_id"], "provider": "google"}))
     log.info("google exchange finished for %s", mask_email(email))
     return {"status": "verified", "ticket": ticket, "needs_age_confirmation": not known}

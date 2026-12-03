@@ -50,6 +50,10 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/auth/devices", frozenset({"GET"}), True, "Tribe 9 P1 devices (CS-004) · phase9 REQ-3..12"),
     Added("/api/v1/auth/devices/{session_id}", frozenset({"PATCH", "DELETE"}), True, "Tribe 9 P1 devices (CS-004) · phase9 REQ-6..11"),
     Added("/api/v1/auth/devices/signout-others", frozenset({"POST"}), True, "Tribe 9 P1 devices (CS-004) · phase9 REQ-10"),
+    Added("/api/v1/auth/methods", frozenset({"GET"}), True, "Tribe 9 P3 sign-in methods (CS-005) · phase9 REQ-19..24"),
+    Added("/api/v1/auth/methods/email/request", frozenset({"POST"}), True, "Tribe 9 P3 backup email (CS-005) · phase9 REQ-19"),
+    Added("/api/v1/auth/methods/email/verify", frozenset({"POST"}), True, "Tribe 9 P3 backup email (CS-005) · phase9 REQ-20/21"),
+    Added("/api/v1/auth/methods/{method_id}", frozenset({"DELETE"}), True, "Tribe 9 P3 remove a method (CS-005) · phase9 REQ-24"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
 

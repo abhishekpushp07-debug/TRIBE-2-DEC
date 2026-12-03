@@ -52,11 +52,12 @@ def digest(*parts: str) -> str:
     return hmac.new(os.environ["IDENTITY_OTP_PEPPER"].encode(), "\x1f".join(parts).encode(), hashlib.sha256).hexdigest()
 
 
-def template(code: str) -> tuple[str, str]:
+def template(code: str, adding: bool = False) -> tuple[str, str]:
     brand = escape(os.environ["EMAIL_FROM_NAME"])
-    subject = f"Your {brand} sign-in code"
+    what = "code to add this email to your account" if adding else "sign-in code"  # T9-P3: backup email
+    subject = f"Your {brand} {what}"
     html = ('<table role="presentation" width="100%"><tr><td style="padding:24px;font-family:Arial,sans-serif">'
-            f'<p>Your {brand} sign-in code is</p><p style="font-size:28px;letter-spacing:6px"><strong>{escape(code)}'
+            f'<p>Your {brand} {what} is</p><p style="font-size:28px;letter-spacing:6px"><strong>{escape(code)}'
             '</strong></p><p>It works for 10 minutes. If you did not ask for it, you can ignore this email.</p>'
             f'<p style="font-size:12px;color:#888">Sent by {brand}. We never ask you to send this code to anyone.</p>'
             '</td></tr></table>')
@@ -83,7 +84,12 @@ async def _count(d, kind: str, key: str, since: datetime) -> int:
     return await d.identity_otp_requests.count_documents({"kind": kind, "key": key, "at": {"$gte": since}})
 
 
-async def request_code(d, raw_email: str, ip: str) -> dict:
+def _ids(email: str, scope: str | None) -> tuple[str, ...]:
+    """A scoped code (T9-P3: `add:<session_id>`) lives apart from the sign-in code and can't be used for sign-in."""
+    return (scope, email) if scope else (email,)
+
+
+async def request_code(d, raw_email: str, ip: str, scope: str | None = None) -> dict:
     email, now = canonical_email(raw_email), datetime.now(timezone.utc)
     since = now - WINDOW
     # Record first, then count, own record included. Concurrent requests can only over-refuse, never over-allow
@@ -95,17 +101,17 @@ async def request_code(d, raw_email: str, ip: str) -> dict:
         await d.identity_otp_requests.delete_many({"_id": {"$in": ids}})
         raise Refused(429, LIMITED, int(WINDOW.total_seconds()))
     code = f"{secrets.randbelow(10**6):06d}"
-    await d.identity_otp.replace_one({"_id": digest("otp-id", email)},
-                                     {"digest": digest("otp", email, code), "expires_at": now + CODE_TTL, "wrong": 0},
-                                     upsert=True)
-    subject, html = template(code)
+    await d.identity_otp.replace_one({"_id": digest("otp-id", *_ids(email, scope))},
+                                     {"digest": digest("otp", *_ids(email, scope), code), "expires_at": now + CODE_TTL,
+                                      "wrong": 0}, upsert=True)
+    subject, html = template(code, adding=scope is not None)
     from modules.integrations.client import call
     async def send() -> None:
         await SENDER["send"](email, subject, html)
     res = await call("emergent.email", "send_code", send, fallback=None, deadline_ms=8000)
     del code, html
     if res.outcome != "ok":
-        await d.identity_otp.delete_one({"_id": digest("otp-id", email)})
+        await d.identity_otp.delete_one({"_id": digest("otp-id", *_ids(email, scope))})
         await d.identity_otp_requests.delete_one({"_id": ids[0]})  # our outage must not use up the person's 5 codes
         log.warning("code email to %s not sent: %s", mask_email(email), res.outcome)
         raise Refused(503, SEND_FAILED, 60)
@@ -113,8 +119,19 @@ async def request_code(d, raw_email: str, ip: str) -> dict:
 
 
 async def verify_code(d, raw_email: str, code: str) -> dict:
+    email, now = await spend_code(d, raw_email, code), datetime.now(timezone.utc)
+    ticket = secrets.token_urlsafe(32)
+    await d.identity_tickets.insert_one({"_id": digest("ticket", ticket), "provider": "email_otp", "subject": email,
+                                         "email": email, "expires_at": now + TICKET_TTL})
+    known = await d.identity_identities.find_one({"_id": f"email_otp:{email}"}) is not None or \
+        await d.identity_accounts.find_one({"email": email}) is not None
+    return {"status": "verified", "ticket": ticket, "needs_age_confirmation": not known}
+
+
+async def spend_code(d, raw_email: str, code: str, scope: str | None = None) -> str:
+    """Check and use up a code (single use, at most 5 comparisons). Returns the canonical email, or raises Refused."""
     email, now = canonical_email(raw_email), datetime.now(timezone.utc)
-    oid = digest("otp-id", email)
+    oid = digest("otp-id", *_ids(email, scope))
     # Spend one of the 5 attempts atomically BEFORE comparing (REQ-8). Parallel guesses each take an attempt, so at
     # most 5 comparisons ever happen per code. A correct code also spends an attempt; it is deleted right after.
     doc = await d.identity_otp.find_one_and_update({"_id": oid, "expires_at": {"$gt": now}, "wrong": {"$lt": MAX_WRONG}},
@@ -125,14 +142,9 @@ async def verify_code(d, raw_email: str, code: str) -> dict:
             raise Refused(400, EXPIRED, reason="code_expired")
         raise Refused(429, LIMITED, int((left["expires_at"] - now).total_seconds()))
     if not (isinstance(code, str) and code.isdigit() and len(code) == 6
-            and hmac.compare_digest(doc["digest"], digest("otp", email, code))):
+            and hmac.compare_digest(doc["digest"], digest("otp", *_ids(email, scope), code))):
         raise Refused(400, "That code didn't work. Check it and try again.")
     gone = await d.identity_otp.delete_one({"_id": oid, "digest": doc["digest"]})  # single use, even under races
     if gone.deleted_count != 1:
         raise Refused(400, EXPIRED, reason="code_expired")
-    ticket = secrets.token_urlsafe(32)
-    await d.identity_tickets.insert_one({"_id": digest("ticket", ticket), "provider": "email_otp", "subject": email,
-                                         "email": email, "expires_at": now + TICKET_TTL})
-    known = await d.identity_identities.find_one({"_id": f"email_otp:{email}"}) is not None or \
-        await d.identity_accounts.find_one({"email": email}) is not None
-    return {"status": "verified", "ticket": ticket, "needs_age_confirmation": not known}
+    return email

@@ -118,6 +118,12 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
         if acc:  # REQ-3: same verified email -> same account
             acc_id = await _link(d, ident_id, provider, subject, email, acc["_id"])
             return Account.from_mongo(await d.identity_accounts.find_one({"_id": acc_id})), False
+        backup = await d.identity_identities.find_one({"provider": "email_otp", "email": email})
+        if backup and not await d.identity_identities.find_one({"account_id": backup["account_id"], "provider": provider}):
+            # T9 REQ-22: a verified email matching any email identity (a backup email) links to that account, within
+            # the cap of one Google identity per account (REQ-23)
+            acc_id = await _link(d, ident_id, provider, subject, email, backup["account_id"])
+            return Account.from_mongo(await d.identity_accounts.find_one({"_id": acc_id})), False
     if not age_confirmed:
         raise AgeRequired()
     doc = {"_id": new_account_id(), "primary_identity": ident_id, "age_state": AGE_DECLARED, "policy_epoch": 0,
@@ -134,3 +140,90 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
         acc_id = acc["_id"]
     acc_id = await _link(d, ident_id, provider, subject, email, acc_id)
     return Account.from_mongo(await d.identity_accounts.find_one({"_id": acc_id})), created
+
+
+# ---------------------------------------------------------------- Sign-in methods (Tribe 9 P3, CS-005, REQ-19..REQ-24)
+MAX_EMAILS, MAX_IDENTITIES = 2, 3
+CANT_ADD = "This email can't be added."
+CAP = "You can have up to 2 emails and 1 Google sign-in."
+LAST = "You can't remove your only sign-in method."
+BUSY = "Something changed at the same time. Try again."
+
+
+class MethodRefused(Exception):
+    def __init__(self, message: str):
+        super().__init__(message)
+        self.message = message
+
+
+def method_id(ident_id: str) -> str:
+    """An opaque, stable handle: the identity key holds the email, so it never leaves the server."""
+    from .email_otp import digest
+    return "mth_" + digest("method", ident_id)[:24]
+
+
+async def _identities(d, account_id: str) -> list[dict]:
+    return await d.identity_identities.find({"account_id": account_id}).sort("created_at", 1).to_list(MAX_IDENTITIES + 5)
+
+
+def _room(ids: list[dict]) -> bool:
+    return len(ids) < MAX_IDENTITIES and sum(i["provider"] == "email_otp" for i in ids) < MAX_EMAILS
+
+
+async def _bump(d, account_id: str, seen: int) -> bool:
+    """Compare-and-set on identities_version (missing = 0). Only the identity set moves it (REQ-18)."""
+    cond = {"$in": [seen]} if seen else {"$in": [0, None]}
+    r = await d.identity_accounts.update_one({"_id": account_id, "identities_version": cond}, {"$inc": {"identities_version": 1}})
+    return r.modified_count == 1
+
+
+async def list_methods(d, account_id: str) -> dict:
+    ids = await _identities(d, account_id)
+    return {"methods": [{"id": method_id(i["_id"]), "provider": i["provider"],
+                         "display": "Google" if i["provider"] == "google" else mask_email(i.get("email") or ""),
+                         "removable": len(ids) > 1} for i in ids],
+            "can_add_email": _room(ids)}
+
+
+async def check_room(d, account_id: str) -> None:
+    if not _room(await _identities(d, account_id)):
+        raise MethodRefused(CAP)
+
+
+async def add_email(d, account_id: str, email: str) -> None:
+    """Called only after the scoped code proved control of `email` (REQ-21: the refusal shows only now)."""
+    await ensure_indexes(d)
+    if await d.identity_identities.find_one({"email": email}) or await d.identity_accounts.find_one({"email": email}):
+        raise MethodRefused(CANT_ADD)
+    acc = await d.identity_accounts.find_one({"_id": account_id}, {"identities_version": 1})
+    if not _room(await _identities(d, account_id)):
+        raise MethodRefused(CAP)
+    ident_id = f"email_otp:{email}"
+    try:
+        await d.identity_identities.insert_one({"_id": ident_id, "provider": "email_otp", "subject": email, "email": email,
+                                                "account_id": account_id, "created_at": datetime.now(timezone.utc),
+                                                "added_as": "backup"})
+    except DuplicateKeyError:
+        raise MethodRefused(CANT_ADD) from None
+    if not await _bump(d, account_id, acc.get("identities_version", 0)):  # a concurrent add or remove won: undo ours
+        await d.identity_identities.delete_one({"_id": ident_id, "account_id": account_id})
+        raise MethodRefused(BUSY)
+
+
+async def remove_method(d, account_id: str, mid: str) -> bool:
+    """False when the method isn't this account's (the caller answers the canonical 404)."""
+    acc = await d.identity_accounts.find_one({"_id": account_id}, {"identities_version": 1, "email": 1})
+    ids = await _identities(d, account_id)
+    target = next((i for i in ids if method_id(i["_id"]) == mid), None)
+    if target is None:
+        return False
+    if len(ids) <= 1:
+        raise MethodRefused(LAST)
+    await d.identity_identities.delete_one({"_id": target["_id"], "account_id": account_id})
+    if not await _bump(d, account_id, acc.get("identities_version", 0)):  # a concurrent change won: put ours back
+        await d.identity_identities.insert_one(target)
+        raise MethodRefused(BUSY)
+    if target.get("email") and target["email"] == acc.get("email"):  # the account's display email moves to a remaining email
+        other = next((i["email"] for i in ids if i["_id"] != target["_id"] and i["provider"] == "email_otp"), None)
+        await d.identity_accounts.update_one({"_id": account_id}, {"$set": {"email": other}} if other else {"$unset": {"email": ""}})
+    return True
