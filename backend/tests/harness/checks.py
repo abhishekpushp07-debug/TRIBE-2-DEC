@@ -15,6 +15,7 @@ import sys
 import types
 import uuid
 from datetime import datetime
+from pathlib import Path
 
 import httpx
 from dotenv import dotenv_values
@@ -23,6 +24,7 @@ from pymongo.errors import DuplicateKeyError
 
 from core import BACKEND, REPO, Check, ExpectedDenial, MissingAccess
 from modules.platform_evidence import fixtures as fx
+from modules.platform_evidence import hygiene
 
 BASELINE_COMMIT = "e1070db4033e022421c53b749b2ec36c1aa49338"  # Tribe 1 baseline
 HARNESS_DB_PREFIX = "tribe_harness_"
@@ -258,7 +260,9 @@ async def fixtures_content_neutral(ctx):
     assert not re.search(r"\d{7,}", re.sub(r'"fixture_uid":"[0-9a-f]{12}"', "", text)), "phone/ID-like digits"
     bad = [v for v in re.findall(r'"([^"]*)"', text) if not re.fullmatch(r"[A-Za-z0-9_ ().,-]*", v)]
     assert not bad, f"{len(bad)} value(s) outside the neutral marker alphabet"
-    return "markers only: no @, no long digit runs, neutral alphabet"
+    kinds = sorted({k for k, _ in hygiene.find(text)})
+    assert not kinds, f"hygiene patterns matched fixture output: {kinds}"
+    return "markers only: no @, no long digit runs, neutral alphabet, 0 hygiene hits"
 
 
 async def synthetic_fixture_load_roundtrip(ctx):
@@ -278,6 +282,16 @@ async def synthetic_fixture_load_roundtrip(ctx):
     counts = {c: db[c].count_documents({}) for c in ("campuses", "tribes", "actors")}
     assert counts == {"campuses": 3, "tribes": 12, "actors": 13}, f"counts {counts}"
     return "loaded 3/12/13 into the throwaway database, read back equal, duplicate TRIBE_01 rejected"
+
+
+# ---------------------------------------------------------------- evidence hygiene (P3)
+async def hygiene_self_test(ctx):
+    r = hygiene.self_test()
+    ctx.extra["hygiene_self_test"] = {k: r[k] for k in ("result", "planted", "detected", "values_echoed",
+                                                         "clean_control_hits")}
+    assert r["result"] == "passed", f"hygiene self-test: detected {r['detected']}/{r['planted']}, " \
+                                    f"echoed {r['values_echoed']}, clean-control hits {r['clean_control_hits']}"
+    return f"planted {r['planted']} fake values, detected {r['detected']}, echoed 0, clean control 0 hits"
 
 
 # ---------------------------------------------------------------- final checks (after clean-up)
@@ -326,6 +340,7 @@ CHECKS = [
     Check("fixtures.shape", fixtures_shape),
     Check("fixtures.content_neutral", fixtures_content_neutral),
     Check("synthetic.fixture_load_roundtrip", synthetic_fixture_load_roundtrip, WRITE),
+    Check("hygiene.self_test", hygiene_self_test),
 ]
 FINAL_CHECKS = [
     Check("db.writes_confined", db_writes_confined),
@@ -334,5 +349,8 @@ FINAL_CHECKS = [
 
 
 def evidence_hygiene(run_file) -> dict:
-    """Placeholder until P3 adds the scan. Not executed is reported as such, never as clean."""
-    return {"result": "not executed", "files_scanned": 0, "hits": [], "detail": "hygiene scan arrives in Tribe 2 P3"}
+    """Scan all of docs/evidence (incl. this run file) and docs/decisions. Hits name file, line, kind; never values."""
+    roots = list(hygiene.DEFAULT_ROOTS)
+    if not any(Path(run_file).resolve().is_relative_to(r) for r in roots):
+        roots.append(Path(run_file))  # --runs-dir outside the repo: still scan this run's own file
+    return hygiene.scan(roots)
