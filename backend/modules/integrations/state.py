@@ -6,7 +6,9 @@ no Tribe client version. Any error means not usable.
 """
 from __future__ import annotations
 
+import asyncio
 import os
+import time
 from datetime import datetime, timezone
 
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -36,20 +38,39 @@ def db():
 def reset() -> None:
     global _client
     _client = None
+    _usable.clear()
+    _locks.clear()
 
 
 def server_context() -> Context:
     return Context(environment=environment(), campus=None, app_version=MIN_APP_VERSION, account=None)
 
 
+USABLE_TTL = 1.0
+_usable: dict[str, tuple[float, bool]] = {}
+_locks: dict[str, asyncio.Lock] = {}
+
+
 async def usable(key: str) -> bool:
+    """Cached for USABLE_TTL seconds, and refreshed by one caller at a time, so a burst of calls makes one flag read.
+    A kill switch therefore takes effect within about 2 s (the flag epoch TTL plus this)."""
     p = BY_KEY.get(key)
     if p is None or p.status == "blocked" or key in DEGRADED:
         return False
-    try:
-        return evaluate(p.kill_switch, server_context(), await store.snapshot(), datetime.now(timezone.utc))
-    except Exception:  # noqa: BLE001 - unknown means off
-        return False
+    hit = _usable.get(key)
+    if hit and hit[0] > time.monotonic():
+        return hit[1]
+    lock = _locks.setdefault(key, asyncio.Lock())
+    async with lock:
+        hit = _usable.get(key)
+        if hit and hit[0] > time.monotonic():
+            return hit[1]
+        try:
+            on = evaluate(p.kill_switch, server_context(), await store.snapshot(), datetime.now(timezone.utc))
+        except Exception:  # noqa: BLE001 - unknown means off
+            on = False
+        _usable[key] = (time.monotonic() + USABLE_TTL, on)
+        return on
 
 
 async def status(key: str) -> str:

@@ -34,6 +34,7 @@ def integ(monkeypatch):
     for k in ("INTEG_TEST_WEBHOOK_SECRET_NEXT", "INTEG_TEST_WEBHOOK_OVERLAP_UNTIL"):
         monkeypatch.delenv(k, raising=False)
     store._client, state._client = None, None
+    state.reset()
     store.reset_cache()
     observe.reset()
     state.DEGRADED.clear()
@@ -43,6 +44,7 @@ def integ(monkeypatch):
         yield m[name], secret
         m.drop_database(name)
     store._client, state._client = None, None
+    state.reset()
     store.reset_cache()
     observe.reset()
     state.DEGRADED.clear()

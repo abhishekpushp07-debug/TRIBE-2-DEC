@@ -30,6 +30,7 @@ def signed(secret, ev, ts=None):
 async def post_all(deliveries, concurrency=25):
     from modules.integrations import state
     from modules.platform_flags import store
+    state.reset()
     store._client = state._client = None  # motor clients are bound to one event loop; each asyncio.run is a new one
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app()), base_url="http://t") as c:
         sem = asyncio.Semaphore(concurrency)
