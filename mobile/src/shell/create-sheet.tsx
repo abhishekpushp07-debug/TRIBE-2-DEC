@@ -1,9 +1,12 @@
 // Create sheet (REQ-11, REQ-12, REQ-17, REQ-21). A native Modal over the current tab: nothing navigates, so the
 // selected tab and its scroll position stay. Five types, each with the "Campus" stamp and "Not available yet";
-// no row creates content. Reduced motion: opacity only (no slide).
+// no row creates content. Drag the grabber/header down to dismiss (1:1 tracking, tribe-design §6); Close, Escape
+// and Android Back are the tap and keyboard alternatives. Reduced motion: opacity only, no translate.
 import { useEffect, useRef, type ComponentRef } from "react";
 import { Modal, ScrollView, Text, View, useWindowDimensions } from "react-native";
-import Animated, { Easing, SlideInDown, useReducedMotion } from "react-native-reanimated";
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
+import Animated, { Easing, SlideInDown, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
+import { scheduleOnRN } from "react-native-worklets";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { gutter, hairlineWidth, layout, motion, radius, space, type, useColors } from "@/src/design";
@@ -26,6 +29,14 @@ export const createTypes: { id: string; labelKey: StringKey; icon: IconKey }[] =
 const [x1, y1, x2, y2] = motion.sheet;
 // The scrim fades (Modal "fade"); only the sheet itself slides, unless reduced motion is on.
 const sheetEnter = SlideInDown.duration(motion.sheetEnter).easing(Easing.bezier(x1, y1, x2, y2));
+const RUBBER = 32; // max upward give, px
+const FLICK = 500; // px/s downward release velocity that dismisses regardless of distance
+
+/** Dismiss distance: min(64 px, 15 % of the sheet height). */
+export function dismissThreshold(sheetHeight: number) {
+  "worklet";
+  return Math.min(64, sheetHeight * 0.15);
+}
 
 export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const c = useColors();
@@ -33,6 +44,34 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
   const reduced = useReducedMotion();
   const { height } = useWindowDimensions();
   const closeRef = useRef<ComponentRef<typeof View>>(null);
+  const drag = useSharedValue(0);
+  const sheetH = useSharedValue(1);
+  useEffect(() => {
+    if (visible) drag.set(0);
+  }, [visible, drag]);
+  const pan = usePanGesture({
+    activeOffsetY: [-6, 6],
+    onUpdate: (e) => {
+      "worklet";
+      // 1:1 downward; upward rubber-bands to at most RUBBER px.
+      drag.set(e.translationY >= 0 ? e.translationY : -RUBBER * (1 - Math.exp(e.translationY / RUBBER)));
+    },
+    onDeactivate: (e) => {
+      "worklet";
+      if (drag.get() > dismissThreshold(sheetH.get()) || e.velocityY > FLICK) {
+        drag.set(withSpring(sheetH.get() + 48, { duration: 300, dampingRatio: 0.8, velocity: e.velocityY, overshootClamping: true }, (done) => {
+          if (done) scheduleOnRN(onClose);
+        }));
+      } else {
+        drag.set(withSpring(0, { duration: 400, dampingRatio: 0.8, velocity: e.velocityY }));
+      }
+    },
+  });
+  const dragStyle = useAnimatedStyle(() =>
+    reduced
+      ? { opacity: 1 - Math.min(0.6, Math.max(0, drag.get()) / sheetH.get()) }
+      : { transform: [{ translateY: drag.get() }] },
+  );
   // Keyboard users get focus moved into the sheet on open; the Modal returns it to Create on close.
   useEffect(() => {
     if (!visible || !isKeyboardModality()) return;
@@ -41,7 +80,7 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
   }, [visible]);
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View style={{ flex: 1, justifyContent: "flex-end" }}>
+      <GestureHandlerRootView style={{ flex: 1, justifyContent: "flex-end" }}>
         {/* Tap outside closes; not a focus stop (Close and Escape / Back are the accessible paths). */}
         <View
           testID="create-sheet-scrim"
@@ -52,24 +91,27 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
         />
         <Animated.View
           entering={reduced ? undefined : sheetEnter}
+          style={{ alignSelf: "center", width: "100%", maxWidth: 560, maxHeight: height - insets.top - space.l }}
+        >
+        <Animated.View
           testID="create-sheet"
           accessibilityViewIsModal
           aria-modal
           role="dialog"
           aria-label={t("create.title")}
-          style={{
-            alignSelf: "center",
-            width: "100%",
-            maxWidth: 560,
-            maxHeight: height - insets.top - space.l,
+          onLayout={(e) => { sheetH.set(Math.max(1, e.nativeEvent.layout.height)); }}
+          style={[dragStyle, {
+            flexShrink: 1,
             backgroundColor: c.surface,
             borderTopLeftRadius: radius.sheet,
             borderTopRightRadius: radius.sheet,
             paddingBottom: insets.bottom + space.m,
             borderCurve: "continuous",
-          }}
+          }]}
         >
-          <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: radius.pill, backgroundColor: c.hairline, marginTop: space.s }} />
+          <GestureDetector gesture={pan}>
+          <View testID="create-sheet-handle" style={{ cursor: "grab" } as object}>
+          <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: radius.pill, backgroundColor: c.textMuted, opacity: 0.45, marginTop: space.s }} />
           <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: gutter.form, paddingRight: space.s, paddingTop: space.xs }}>
             <View style={{ flex: 1, gap: space.xxs }}>
               <Text accessibilityRole="header" style={[type.title, { color: c.textPrimary }]} testID="create-sheet-title">{t("create.title")}</Text>
@@ -79,6 +121,8 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
               <Icon name="close" color={c.textPrimary} />
             </TribePressable>
           </View>
+          </View>
+          </GestureDetector>
           <ScrollView role="list" style={{ marginTop: space.s, flexShrink: 1 }} testID="create-sheet-list">
             {createTypes.map((x, i) => (
               <View
@@ -111,7 +155,8 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
             ))}
           </ScrollView>
         </Animated.View>
-      </View>
+        </Animated.View>
+      </GestureHandlerRootView>
     </Modal>
   );
 }

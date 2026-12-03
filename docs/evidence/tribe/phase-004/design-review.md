@@ -8,7 +8,21 @@
 - **Signature:** the stamp appears exactly where the brief puts it, in Create, before posting.
 - **Template test:** renaming the app leaves the stamp, the paper/ink palette and the honest copy, which are Tribe-specific. Little else carries identity yet, which fits an Operate shell with no content.
 
-## Scores (0–4 per dimension, total /20)
+## Re-score after P6 (one Lucide icon family, 962 KB font removed) and P7 (drag-to-dismiss, stamp)
+| Screen | Accessibility | Performance | Theming | Platform | Adaptivity | Total |
+|---|---|---|---|---|---|---|
+| Home, Colleges, Tribes, Connections | 4 | 4 | 4 | 3 | 4 | **19** each |
+| Search, Inbox, Profile | 4 | 4 | 4 | 3 | 4 | **19** each |
+| **Create sheet** | 4 | 4 | 4 | 4 | 3 | **19** (was 17) |
+| Not available | 4 | 4 | 4 | 4 | 3 | **19** |
+
+**Lowest: 19/20**, which meets the Plan (18). P0: 0, P1: 0.
+- **Tabs and stacked screens, Platform 3:** JS tabs on iOS 26 (accepted ruling), and a custom web back button.
+- **Create sheet, Adaptivity 3:** at 1280 the sheet is still bottom-anchored rather than a centred dialog.
+- **Not available, Adaptivity 3:** a single column at 1280 with nothing to fill the width.
+- **Resolved:** findings 1 and 2 (icon font, mixed icon sets) by P6; finding 4 (no drag) by P7; finding 6 (Tribes glyph) by Lucide `network`, which has the same stroke as the rest.
+
+## Original scores at P5 (0–4 per dimension, total /20)
 | Screen | Accessibility | Performance | Theming | Platform | Adaptivity | Total |
 |---|---|---|---|---|---|---|
 | Home | 4 | 3 | 4 | 3 | 4 | **18** |

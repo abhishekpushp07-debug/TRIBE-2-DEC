@@ -1,4 +1,5 @@
-// The audience stamp: Tribe's signature. A small ink-stamp label that says exactly who can see an item.
+// The audience stamp: Tribe's signature. A small ink-stamp label that says exactly who can see an item:
+// 1 px ink border, squared radius 4, sentence case, muted stamp ink, upright (no rotation).
 import { Text, View } from "react-native";
 
 import { radius, space, type, useColors } from "@/src/design";
@@ -16,7 +17,6 @@ export function AudienceStamp({ audience = "audience.campus", testID }: { audien
         borderRadius: radius.stamp,
         paddingHorizontal: space.s6,
         paddingVertical: 1,
-        transform: [{ rotate: "-2deg" }],
         alignSelf: "flex-start",
       }}
     >

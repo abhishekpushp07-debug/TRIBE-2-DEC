@@ -42,7 +42,11 @@ test("one icon family: every icon is a semantic key from src/design/icons.ts, an
   const keys = new Set([...map.matchAll(/^\s{2}([a-z]+): [A-Z]\w+,$/gm)].map((m) => m[1]));
   for (const t of tabs) assert.ok(keys.has(t.icon), t.icon);
   const files = [];
-  const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : /\.(tsx?|mjs)$/.test(f) && files.push(p); });
+  const walk = (d) => readdirSync(d).forEach((f) => {
+    const p = join(d, f);
+    if (statSync(p).isDirectory()) walk(p);
+    else if (/\.(tsx?|mjs)$/.test(f)) files.push(p);
+  });
   walk(join(root, "app")); walk(join(root, "src"));
   const offenders = files.filter((f) => !f.endsWith(".test.mjs") && /from "expo-symbols"|lucide-react-native/.test(readFileSync(f, "utf8")) && !f.endsWith("src/design/icons.ts"));
   assert.deepEqual(offenders, []);

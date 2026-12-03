@@ -15,7 +15,7 @@ export const palette = {
     textMuted: "#635E54",
     accent: "#0E6E5C", // ink green: primary action, selected state, the one number that matters (≤ 2 per screen)
     onAccent: "#FCFAF5",
-    stampInk: "#2F4A42", // the audience stamp: stamp-pad ink, not the accent
+    stampInk: "#46625A", // the audience stamp: muted stamp-pad ink, not the accent
     danger: "#9E3328",
     focusRing: "#0E6E5C",
     hairline: "rgba(29, 27, 23, 0.09)", // ink at 9 %
@@ -31,7 +31,7 @@ export const palette = {
     textMuted: "#9A958B",
     accent: "#63B7A2", // lighter, desaturated sibling of the ink green
     onAccent: "#0F1A17",
-    stampInk: "#A7BDB5",
+    stampInk: "#95AAA3",
     danger: "#E8968A",
     focusRing: "#63B7A2",
     hairline: "rgba(236, 233, 226, 0.10)",
