@@ -12,7 +12,7 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC). **Unverified** = nee
 | `sha512.ts` | A compact SHA-512 (Hermes has no `crypto.subtle`). Its constants are derived from primes, and the test checks it against Node's crypto |
 | `vendor/noble-ed25519.ts` | **Vendored, unmodified** `@noble/ed25519` 3.2.0 `index.ts` (MIT; licence in `vendor/noble-ed25519.LICENSE`) |
 
-**Vendored file SHA-256:** `3822c63aa51364842f0fd4b2b1a42511e94ffe0513af36a4748cd2c04fe1f0e6`. This equals the npm tarball's `index.ts`. No `package.json` change.
+**Vendored file sha256:** `3822c63aa51364842f0fd4b2b1a42511e94ffe0513af36a4748cd2c04fe1f0e6`. This equals the npm tarball's `index.ts`. No `package.json` change.
 
 **Shell link** (`mobile/src/shell/`): `applyFlags(tabs, flags)` makes each tab require `shell.<id>` on. Both the bar and the rail render only visible entries, so a hidden tab leaves no gap. A deep link to a hidden tab shows the not-available screen.
 
