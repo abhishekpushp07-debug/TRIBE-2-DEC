@@ -30,7 +30,7 @@
 - live JRN-12..15
 
 ## Rulings
-- (none)
+- `memory/web/iteration_1.md` · E3 · 2026-12-03T18:43:07Z · web agent commit fd408ac (8w evidence hygiene) landed mid-pocket; not part of T8-C3x
 
 ```json freeze
 {
@@ -63,6 +63,13 @@
   "docs/*"
  ],
  "pocket": "T8-C3x",
- "rulings": []
+ "rulings": [
+  {
+   "at": "2026-12-03T18:43:07Z",
+   "by": "E3",
+   "file": "memory/web/iteration_1.md",
+   "reason": "web agent commit fd408ac (8w evidence hygiene) landed mid-pocket; not part of T8-C3x"
+  }
+ ]
 }
 ```
