@@ -28,6 +28,10 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/probe/facts", ALL, False, "Tribe 3 · docs/decisions/0004"),
     Added("/api/v1/probe/ping", ALL, False, "Tribe 3 · docs/decisions/0004"),
     Added("/api/v1/probe/ws", frozenset({"WS"}), False, "Tribe 3 P3 · docs/decisions/0004"),
+    Added("/api/v1/flags", frozenset({"GET"}), True, "Tribe 5 P2 · docs/decisions/0007"),
+    Added("/api/v1/flags/test/guarded", frozenset({"GET", "POST"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
+    Added("/api/v1/flags/test/child", frozenset({"GET"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
+    Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3 emergency exemption · docs/decisions/0007"),
 )
 
 
