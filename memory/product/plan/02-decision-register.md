@@ -155,6 +155,46 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - After each mobile phase closes, a small web parity pocket re-runs `node frontend/scripts/gen-shared.mjs` and the parity harness, then mirrors only that phase's screens.
     - The web never gets features ahead of mobile.
   - **Effect:** the next deploy puts the Tribe five-tab app on billpe.ai. The identity flags are off in production, so there is no sign-in there.
+- **D-32** · Decided 2026-12-03 by E3 · **Re-baseline after the fork: test only the new pod, cut a fresh candidate T8-C4, and keep test batches to 4 rows.**
+  - **Observed after the fork:**
+    - The pod is now `mytribe-app--7gr1cjom`. Web: `https://mytribe-app--7gr1cjom.preview.emergentagent.com/`. Expo: `https://mytribe-app--7gr1cjom.expo.preview.emergentagent.com/`.
+    - All services are running.
+    - CORS follows the new pod by itself: both new origins get ACAO, while the old Expo origin and a foreign origin get 400 and no ACAO.
+    - The old pod `tribe-campus--4ho1yjy0` still answers (commit `2cd5df6`), but it is not this job's pod.
+    - Git history is collapsed to one commit, `79580d8` ("post fork init"). `f85ce51` and `7f5fcf8` no longer exist.
+    - `/api/v1/release` serves commit `79580d8` with manifest T8-C3.
+    - `routes_digest` is `sha256:e598e791…` on both pods, so the route table is identical (Observed).
+  - **Consequence:** the T8-C3 close-out would now report "serving commit is not in this repository". T8-C3 stays as historical evidence only.
+  - **Choice:**
+    1. Run the independent retests on the new pod only.
+    2. After they pass, plus any fixes, the builder cuts **T8-C4** from the then-current HEAD.
+    3. Preview close-out of T8-C4 must be Released before "Safe to deploy".
+    4. The production checks in HANDOFF §3 step 3 use `--id T8-C4`.
+  - **Test batching:** at most 4 acceptance rows per `e2e_tester` call. The 8-row run timed out, and this overrides the ≤ 8 rule in `lean-context/team-rules.md` until a 4-row run is proven reliable.
+  - **Never:** test against, deploy from, or edit the old pod.
+- **D-33** · Decided 2026-12-03 by E3 · **Under `/api`, every "not here" answer is the one canonical RFC 9457 404: unknown paths, wrong methods and plain handler 404s.**
+  - **Why:**
+    - Iteration 14 found, and E3 confirmed on billpe.ai, that flag-off and hidden routes could be told apart from routes that don't exist. They answer a problem+json 404, or 405 for the wrong method, while unknown paths answer FastAPI's `{"detail":"Not Found"}`.
+    - That leaks which unreleased features exist, and breaks golden rule 8's single error shape.
+  - **Choice:** 405 becomes 404 under `/api`. None of our clients relies on 405, and a 405 is exactly the leak. HEAD on GET routes also becomes 404 (it is 405 today). It is not given GET semantics (YAGNI).
+  - **Kept as they are:** every other status, CORS preflight, the route table and its digest.
+  - **Owner:** Tribe 8 carry-over C2 (REQ-31–34, Q-6, JRN-12–13), one pocket, before candidate T8-C4.
+  - **Rulings, 2026-12-03, on the C2 handback (commit `b8fbf20`):** the C2 freeze is widened by three files, each a direct consequence of the one shape:
+    1. `platform_export/tests/test_no_slash.py`: compare the canonical shape with `instance` ignored, not the raw bytes.
+    2. `platform_release/rehearsal.py`: the "route gone" step can no longer tell a gone route from a flag-off one, which is now the intended behaviour. It proves the route is gone by `routes_digest` in `/api/v1/release` returning to its value before the dummy route.
+    3. `integrations/webhooks.py`: its unknown-provider 404 uses `problem_404(path)`, so Q-6's strict variant gives 0.
+  - **Leaks still open, to their own pocket C3 before T8-C4:**
+    - a trailing slash on a hidden route gives a 307 redirect;
+    - malformed JSON to a flag-off POST route gives 422 before the flag guard runs.
+  - **Baseline failures that existed before C2** (5 tests, and harness exit 3 from hard-coded URLs in `docs/evidence/web/phase-8w/`): each gets a root cause and goes back to its owning pocket. Web evidence belongs to `e1_web_frontend_dev`.
+- **Note, 2026-12-03 (no change):**
+  - **Why the test runs were limited:** the preview code sink spends one shared hourly budget of 20 (network key `operator-cli`), and every sink code also sends a real email. That is why two tester runs ran out of time.
+  - **Decided:** keep it as it is, because it is a safe limit on an operator tool. Plan each test batch around it: at most 2 codes per batch, and use a concurrent completion of one ticket when several sessions are needed.
+- **D-34** · Decided 2026-12-03 by E3 · **The hygiene scope is evidence, not planning docs or test configs.**
+  - **The rule covers:** committed evidence and run outputs (`docs/evidence/`, harness runs). These must have 0 hygiene hits, including hosts and env values.
+  - **Allowed elsewhere:** `memory/` planning docs and `backend/e1_tests/` may name the public preview host.
+  - **Never allowed anywhere:** secrets, tokens, cookies, one-time codes or real emails. Reserved `delivered+…@resend.dev` test addresses are synthetic.
+  - **Why:** the T8-C4 housekeeping commit scan found only host and URL hits in those files. A stricter rule would have blocked a commit that changes no served code.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

@@ -80,6 +80,31 @@ Each is its own pocket with its own frozen boundary, built before P6.
 - REQ-30 [always] Backend tests shall reuse one database per test worker and close their connection pools. Peak open files on the shared mongod shall stay under 60% of its limit across 5 full runs.
   - Boundary: `backend/tests/`, test helpers inside `backend/modules/*/tests/`.
 
+### C2 · One 404 shape (found by E3's independent retest, 2026-12-03, iteration 14; confirmed on billpe.ai)
+- **Evidence:** a flag-off route answers the canonical RFC 9457 404 (`platform_flags.guard.problem_404`). But a path that does not exist answers FastAPI's default `application/json {"detail":"Not Found"}`. A known path with the wrong method answers `405 {"detail":"Method Not Allowed"}`.
+  - On production: `GET /api/v1/auth/me` gives a problem+json 404, `POST /api/v1/auth/me` gives 405, and `GET /api/v1/nonexistent` gives the default 404.
+  - So anyone can tell that hidden or flag-off routes exist, and errors have two shapes (golden rule 8).
+- REQ-31 [unwanted] If a request under `/api` matches no route, then the system shall answer with the canonical RFC 9457 404 that a flag-off route gives, from the one existing `problem_404` source. (interpreted)
+- REQ-32 [unwanted] If a request under `/api` matches a route's path with a method that route does not accept, then the system shall answer with that same canonical 404 instead of 405. (interpreted)
+- REQ-33 [unwanted] If a route handler raises a plain 404, then the system shall answer with that same canonical 404. (interpreted)
+- REQ-34 [always] The system shall keep these unchanged:
+  - every other status and error body (401, 403, 409, 422, 429, 503);
+  - CORS preflight;
+  - `GET /api/`, `/api/openapi.json` and `/api/docs`;
+  - the route table, so `routes_digest` stays the same.
+- **Boundary:** one exception-handler registration in `server.py`, one small handler function that reuses `problem_404` with no copy of its body, `backend/tests/` and `docs/`.
+- **Status:** built in commits `b8fbf20` + `5308a5f`. Builder evidence: Q-6 0 (strict 0), live 20/20. The independent test is open.
+
+### C3 · No route oracle, part 2 (found in C2, 2026-12-03)
+- **Evidence (C2 handback, measured live):**
+  - `GET /api/v1/auth/me/` (hidden route plus a trailing slash) answers a 307 redirect, while an unknown path with a slash answers 404.
+  - Malformed JSON sent to a flag-off POST route answers 422, because the body is validated before the flag guard runs.
+- REQ-35 [unwanted] If a request under `/api` differs from a route only by a trailing slash, then the system shall answer the canonical 404 instead of a redirect. (interpreted)
+- REQ-36 [state] While the backend is on a preview host, the system shall keep the owner download page redirect from `/api/v1/export` to `/api/v1/export/` (decision 0003, `test_no_slash_redirects_on_preview`).
+- REQ-37 [unwanted] If a request reaches a route whose flag is off, then the system shall answer the canonical 404 before the body is read or validated. (interpreted)
+- REQ-38 [always] The system shall keep the 422 answer for malformed bodies on routes whose flag is on.
+- **Boundary:** set by the builder's freeze declaration. A change to `require_flag` or the measuring route class is a shared-contract change, so it needs an impact list of every guarded route and a regression run of every pocket that uses them.
+
 ## Quality requirements
 ```
 Q-1  Tag: Safety.Isolation
@@ -107,4 +132,10 @@ Q-5  Tag: Speed.SignIn
      Meter: 200 synthetic runs
      Must: 300 ms (estimate)
      Plan: 80 ms (estimate)
+Q-6  Tag: Security.RouteOracle
+     Scale: count of (route, method) probes where a hidden or flag-off route's answer differs from a non-existent route's (status, content-type and body, with `instance` ignored)
+     Meter: probe every route in the route table with GET, POST, PUT, PATCH, DELETE and HEAD, with the identity flags off (no x-tribe-app-version) and aitools.link off, against `/api/v1/__nonexistent__`
+     Must: 0
+     Plan: 0
 ```
+- **Q-6 meter, extended for C3:** each probe is also sent with a trailing slash and with a malformed JSON body. Must is still 0.

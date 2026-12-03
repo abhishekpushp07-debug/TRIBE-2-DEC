@@ -33,3 +33,29 @@
 - **JRN-11**
   - steps: Call `/api/v1/integrations/status` on preview.
   - expected: 404. The status is available only through the operator command line.
+- **JRN-12** (interpreted, carry-over C2)
+  - steps: Call an API address that does not exist, a route whose flag is off (for example the Tools link with `aitools.link` off), and a real route with the wrong method (for example `POST /api/v1/release`, `POST /api/v1/auth/me` and `HEAD /api/v1/release`).
+  - expected:
+    - All of them answer 404 with `content-type: application/problem+json`.
+    - The body is `{"type":"about:blank","title":"Not Found","status":404,"instance":<the path>}`.
+    - Apart from `instance`, nothing tells them apart: no 405 and no `{"detail":…}` anywhere.
+- **JRN-13** (interpreted, carry-over C2)
+  - steps: After the change, use the app normally and call the existing routes.
+  - expected:
+    - `GET /api/` and `GET /api/v1/release` answer 200, and `routes_digest` is unchanged.
+    - CORS preflight from the preview origin still echoes it.
+    - The 401, 403, 422 and 429 answers keep their current shapes.
+    - Sign-in, the five tabs and Profile work in Expo and on the web.
+- **JRN-14** (interpreted, carry-over C3)
+  - steps:
+    1. Call a hidden or flag-off route with a trailing slash (for example `/api/v1/auth/me/` with no app version) and an unknown path with a trailing slash.
+    2. Send broken JSON to a flag-off POST route (for example `POST /api/v1/auth/email/request` with no app version) and to an unknown path.
+  - expected: Every one of these answers the same canonical 404 problem+json, apart from `instance`. There is no 307 and no 422.
+- **JRN-15** (carry-over C3)
+  - steps:
+    1. With the identity flags on (send `x-tribe-app-version: 1.0.0`), send broken JSON to `POST /api/v1/auth/email/request`.
+    2. On preview, open `/api/v1/export` with no slash.
+  - expected:
+    - The broken JSON still gets 422, in its current shape.
+    - The export address still redirects to `/api/v1/export/`, which shows the download page.
+    - Sign-in with a valid body works as before.
