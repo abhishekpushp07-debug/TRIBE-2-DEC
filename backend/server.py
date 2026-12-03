@@ -117,6 +117,20 @@ async def api_openapi():
 async def api_docs():
     return get_swagger_ui_html(openapi_url="/api/openapi.json", title=app.title)
 
+from fastapi.exception_handlers import http_exception_handler  # noqa: E402
+from starlette.exceptions import HTTPException as StarletteHTTPException  # noqa: E402
+from modules.platform_flags.guard import problem_404  # noqa: E402
+
+async def api_not_here(request, exc):
+    """T8-C2 (REQ-31-34, D-33): under /api an unknown path, a wrong method (405) or a plain 404 is the one canonical
+    404 a flag-off route gives, so hidden routes can't be told from missing ones. Every other status: FastAPI's default."""
+    path = request.url.path
+    if exc.status_code in (404, 405) and (path == "/api" or path.startswith("/api/")):
+        return problem_404(path)
+    return await http_exception_handler(request, exc)
+
+app.add_exception_handler(StarletteHTTPException, api_not_here)
+
 from modules.platform_config.origins import allowed_origins  # noqa: E402  REQ-29: the one canonical allowlist
 app.add_middleware(
     CORSMiddleware,

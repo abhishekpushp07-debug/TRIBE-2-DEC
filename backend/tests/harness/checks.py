@@ -215,8 +215,10 @@ async def api_status_list_parity(ctx):
 async def api_unknown_route_denied(ctx):
     async with asgi(ctx.current) as c:
         r = await c.get("/api/harness-route-that-does-not-exist")
-    assert r.status_code == 404 and r.json() == {"detail": "Not Found"}, f"unknown route returned {r.status_code}"
-    raise ExpectedDenial("unknown /api route -> 404 with minimal body")
+    canonical = {"type": "about:blank", "title": "Not Found", "status": 404, "instance": "/api/harness-route-that-does-not-exist"}
+    assert r.status_code == 404 and r.json() == canonical, f"unknown route returned {r.status_code}"  # T8-C2 (D-33)
+    assert r.headers.get("content-type") == "application/problem+json", "unknown route is not problem+json"
+    raise ExpectedDenial("unknown /api route -> canonical RFC 9457 404")
 
 
 # ---------------------------------------------------------------- synthetic write guard and parity

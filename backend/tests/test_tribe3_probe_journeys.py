@@ -22,6 +22,7 @@ from modules.platform_probe import outbox as ob  # noqa: E402
 from modules.platform_probe import routes, tokens  # noqa: E402
 from tests.harness.added_routes import ADDED_ROUTES  # noqa: E402
 from tests.harness.quiet_db import quiet_db  # noqa: E402
+from tests.not_here import shape  # noqa: E402  T8-C2: only `instance` (the path) may differ
 from tests.worker_db import worker_db  # noqa: E402
 
 ENV = dotenv_values(BACKEND / ".env")
@@ -72,7 +73,7 @@ def test_jrn12_token_gate_inprocess(tc, pdb, mongo):
              "ghost-db": tc.get("/api/v1/probe/ping", headers={H: "pt1.tester_ghost_zz." + "A" * 43})}
     for k, r in cases.items():
         assert r.status_code == 404, k
-        assert r.text == unknown.text, f"{k} body differs from unknown route"
+        assert shape(r, strict=True) == shape(unknown, strict=True), f"{k} body differs from unknown route"
         assert dict(r.headers).keys() == dict(unknown.headers).keys(), f"{k} headers differ"
     assert set(mongo.list_database_names()) == dbs_before, "refused call created a database"
     assert sorted((d["_id"], d["used_at"]) for d in pdb.probe_tokens.find()) == docs_before, "side effect"
@@ -84,12 +85,12 @@ def test_jrn12_token_gate_inprocess(tc, pdb, mongo):
 def test_jrn12_token_gate_public(pdb):
     unknown = requests.get(f"{PUBLIC}/api/v1/probe/nope_xyz", timeout=15)
     none = requests.get(f"{PUBLIC}/api/v1/probe/ping", timeout=15)
-    assert none.status_code == 404 and none.text == unknown.text
+    assert none.status_code == 404 and shape(none, strict=True) == shape(unknown, strict=True)
     fresh = tokens.mint(pdb, 60)
     r1 = requests.get(f"{PUBLIC}/api/v1/probe/ping", headers={H: fresh}, timeout=15)
     r2 = requests.get(f"{PUBLIC}/api/v1/probe/ping", headers={H: fresh}, timeout=15)
     assert (r1.status_code, r2.status_code) == (200, 404), (r1.status_code, r2.status_code)
-    assert r2.text == unknown.text
+    assert shape(r2, strict=True) == shape(unknown, strict=True)
 
 
 # ---------------- JRN-13 facts
@@ -239,7 +240,7 @@ def test_jrn13_limited_response_is_plain_404(tc):
         tc.get("/api/v1/probe/facts", headers={"x-forwarded-for": "198.51.100.9"})
     r = tc.get("/api/v1/probe/facts", headers={"x-forwarded-for": "1.2.3.4, 198.51.100.9"})
     routes.facts_limiter.__init__()
-    assert r.status_code == 404 and r.text == unknown.text
+    assert r.status_code == 404 and shape(r, strict=True) == shape(unknown, strict=True)
 
 
 # ---------------- JRN-6 fencing after fix: stale relay, check_lease True and False

@@ -1,0 +1,182 @@
+{
+ "passed": 18,
+ "total": 18,
+ "rows": [
+  {
+   "line": "JRN-12 unknown path",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/__nonexistent__"
+   }
+  },
+  {
+   "line": "JRN-12 GET /api/v1/integrations/aitools-link",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/integrations/aitools-link"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 GET /api/v1/auth/me",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/auth/me"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 POST /api/v1/release",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/release"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 POST /api/v1/auth/me",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/auth/me"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 HEAD /api/v1/release",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": null,
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 PUT /api/",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 DELETE /api/v1/flags",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/flags"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 GET /api/v1/auth/signout",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/auth/signout"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 GET /api/v1/probe/ping",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/probe/ping"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-13 GET /api/",
+   "pass": true,
+   "status": 200
+  },
+  {
+   "line": "JRN-13 GET /api/v1/release",
+   "pass": true,
+   "status": 200,
+   "routes_digest_unchanged": true
+  },
+  {
+   "line": "JRN-13 GET /api/openapi.json",
+   "pass": true,
+   "status": 200
+  },
+  {
+   "line": "JRN-13 GET /api/docs",
+   "pass": true,
+   "status": 200
+  },
+  {
+   "line": "JRN-13 CORS preflight from expo-web-origin",
+   "pass": true,
+   "status": 200,
+   "echoed": true
+  },
+  {
+   "line": "JRN-13 CORS preflight from backend-origin",
+   "pass": true,
+   "status": 200,
+   "echoed": true
+  },
+  {
+   "line": "JRN-13 401 shape (GET /api/v1/auth/me, signed out)",
+   "pass": true,
+   "status": 401,
+   "body": {
+    "type": "about:blank",
+    "title": "Your session has ended. Sign in again.",
+    "status": 401
+   }
+  },
+  {
+   "line": "JRN-13 422 shape (POST /api/v1/auth/email/request, no email)",
+   "pass": true,
+   "status": 422,
+   "detail_loc": [
+    "body",
+    "email"
+   ]
+  }
+ ]
+}
