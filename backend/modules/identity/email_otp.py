@@ -38,10 +38,14 @@ SEND_FAILED = "We couldn't send the code. Try again in a minute."
 LIMITED = "Too many attempts. Try again later."
 
 
+EXPIRED = "That code didn't work. Request a new one."
+
+
 class Refused(Exception):
-    def __init__(self, status: int, message: str, retry_after: int | None = None):
+    def __init__(self, status: int, message: str, retry_after: int | None = None, reason: str | None = None):
         super().__init__(message)
         self.status, self.message, self.retry_after = status, message, retry_after
+        self.reason = reason or {400: "code_wrong", 429: "limited", 503: "send_failed"}.get(status, "refused")
 
 
 def digest(*parts: str) -> str:
@@ -64,9 +68,11 @@ async def emergent_send(to: str, subject: str, html: str) -> None:
     async with httpx.AsyncClient(timeout=10) as c:
         r = await c.post(f"{EMAIL_BASE_URL}/api/v1/email/send", headers={"X-Email-Key": os.environ["EMERGENT_EMAIL_KEY"]},
                          json={"to": [to], "subject": subject, "html": html, "from_name": os.environ["EMAIL_FROM_NAME"]})
-    if r.status_code >= 500 or r.status_code == 429:
+    if r.status_code >= 500:
         from modules.integrations.client import RetryableError
         raise RetryableError(f"email {r.status_code}")
+    if r.status_code == 429:  # the provider is throttling: retrying within milliseconds only makes it worse
+        raise RuntimeError("email 429 (provider throttled)")
     r.raise_for_status()
 
 
@@ -80,11 +86,14 @@ async def _count(d, kind: str, key: str, since: datetime) -> int:
 async def request_code(d, raw_email: str, ip: str) -> dict:
     email, now = canonical_email(raw_email), datetime.now(timezone.utc)
     since = now - WINDOW
-    if await _count(d, "email", digest("rl", email), since) >= MAX_PER_EMAIL or \
-            await _count(d, "ip", digest("rl", ip), since) >= MAX_PER_IP:
+    # Record first, then count, own record included. Concurrent requests can only over-refuse, never over-allow
+    # (a check-then-insert let parallel requests all pass the check).
+    mine = [{"kind": "email", "key": digest("rl", email), "at": now}, {"kind": "ip", "key": digest("rl", ip), "at": now}]
+    ids = (await d.identity_otp_requests.insert_many(mine)).inserted_ids
+    if await _count(d, "email", digest("rl", email), since) > MAX_PER_EMAIL or \
+            await _count(d, "ip", digest("rl", ip), since) > MAX_PER_IP:
+        await d.identity_otp_requests.delete_many({"_id": {"$in": ids}})
         raise Refused(429, LIMITED, int(WINDOW.total_seconds()))
-    await d.identity_otp_requests.insert_many([{"kind": "email", "key": digest("rl", email), "at": now},
-                                               {"kind": "ip", "key": digest("rl", ip), "at": now}])
     code = f"{secrets.randbelow(10**6):06d}"
     await d.identity_otp.replace_one({"_id": digest("otp-id", email)},
                                      {"digest": digest("otp", email, code), "expires_at": now + CODE_TTL, "wrong": 0},
@@ -97,6 +106,7 @@ async def request_code(d, raw_email: str, ip: str) -> dict:
     del code, html
     if res.outcome != "ok":
         await d.identity_otp.delete_one({"_id": digest("otp-id", email)})
+        await d.identity_otp_requests.delete_one({"_id": ids[0]})  # our outage must not use up the person's 5 codes
         log.warning("code email to %s not sent: %s", mask_email(email), res.outcome)
         raise Refused(503, SEND_FAILED, 60)
     return {"status": "sent", "expires_in": int(CODE_TTL.total_seconds())}  # identical for known and unknown emails
@@ -105,18 +115,21 @@ async def request_code(d, raw_email: str, ip: str) -> dict:
 async def verify_code(d, raw_email: str, code: str) -> dict:
     email, now = canonical_email(raw_email), datetime.now(timezone.utc)
     oid = digest("otp-id", email)
-    doc = await d.identity_otp.find_one({"_id": oid})
-    if not doc or doc["expires_at"] < now:
-        raise Refused(400, "That code didn't work. Request a new one.")
-    if doc["wrong"] >= MAX_WRONG:
-        raise Refused(429, LIMITED, int((doc["expires_at"] - now).total_seconds()))
+    # Spend one of the 5 attempts atomically BEFORE comparing (REQ-8). Parallel guesses each take an attempt, so at
+    # most 5 comparisons ever happen per code. A correct code also spends an attempt; it is deleted right after.
+    doc = await d.identity_otp.find_one_and_update({"_id": oid, "expires_at": {"$gt": now}, "wrong": {"$lt": MAX_WRONG}},
+                                                   {"$inc": {"wrong": 1}})
+    if doc is None:
+        left = await d.identity_otp.find_one({"_id": oid})
+        if not left or left["expires_at"] < now:
+            raise Refused(400, EXPIRED, reason="code_expired")
+        raise Refused(429, LIMITED, int((left["expires_at"] - now).total_seconds()))
     if not (isinstance(code, str) and code.isdigit() and len(code) == 6
             and hmac.compare_digest(doc["digest"], digest("otp", email, code))):
-        await d.identity_otp.update_one({"_id": oid}, {"$inc": {"wrong": 1}})
         raise Refused(400, "That code didn't work. Check it and try again.")
     gone = await d.identity_otp.delete_one({"_id": oid, "digest": doc["digest"]})  # single use, even under races
     if gone.deleted_count != 1:
-        raise Refused(400, "That code didn't work. Request a new one.")
+        raise Refused(400, EXPIRED, reason="code_expired")
     ticket = secrets.token_urlsafe(32)
     await d.identity_tickets.insert_one({"_id": digest("ticket", ticket), "provider": "email_otp", "subject": email,
                                          "email": email, "expires_at": now + TICKET_TTL})

@@ -70,7 +70,8 @@ class Verified(BaseModel):
 
 def refused(e: email_otp.Refused) -> JSONResponse:
     h = {"Cache-Control": "no-store"} | ({"Retry-After": str(e.retry_after)} if e.retry_after else {})
-    return JSONResponse({"type": "about:blank", "title": e.message, "status": e.status, "retry_after": e.retry_after},
+    return JSONResponse({"type": "about:blank", "title": e.message, "status": e.status, "retry_after": e.retry_after,
+                         "reason": e.reason},
                         status_code=e.status, media_type=PROBLEM, headers=h)
 
 

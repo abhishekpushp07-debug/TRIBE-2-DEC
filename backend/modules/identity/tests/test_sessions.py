@@ -185,10 +185,10 @@ def test_web_transport_cookie_flags_origin_and_csrf(ident):
 
 
 def test_flags_off_close_session_routes(ident):
-    from modules.platform_flags import cli as flags_cli
+    from modules.identity.tests.support import set_flag
     db, _, _ = ident
     for k in ("identity.email_otp", "identity.google"):
-        flags_cli.set_rule(db, k, "environment", "preview", False, "tests", "off")
+        set_flag(db, k, False)
     assert run(lambda c: c.post(S, json={"ticket": "x" * 43})).status_code == 404
 
 

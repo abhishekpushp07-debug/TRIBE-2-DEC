@@ -37,10 +37,10 @@ def test_cancelled_or_failed_flow_writes_nothing(ident):
 
 
 def test_kill_switch_and_flag_off(ident):
-    from modules.platform_flags import cli as flags_cli
+    from modules.identity.tests.support import set_flag
     db, _, users = ident
     users["sid-4"] = {"id": "g-4", "email": "k@example.com"}
-    flags_cli.set_rule(db, "integrations.google_signin", "environment", "preview", False, "tests", "kill")
+    set_flag(db, "integrations.google_signin", False)
     assert run(lambda c: c.post(EX, json={"session_id": "sid-4"})).status_code == 400  # kill switch: the flow cannot finish
-    flags_cli.set_rule(db, "identity.google", "environment", "preview", False, "tests", "off")
+    set_flag(db, "identity.google", False)
     assert run(lambda c: c.post(EX, json={"session_id": "sid-4"})).status_code == 404

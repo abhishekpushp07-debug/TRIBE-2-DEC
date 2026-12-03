@@ -112,10 +112,10 @@ def test_web_cookie_socket_and_csrf_on_sign_out(ident):
 
 
 def test_flags_off_close_the_socket(ident):
-    from modules.platform_flags import cli as flags_cli
+    from modules.identity.tests.support import set_flag
     db, _, _ = ident
     for k in ("identity.email_otp", "identity.google"):
-        flags_cli.set_rule(db, k, "environment", "preview", False, "tests", "off")
+        set_flag(db, k, False)
     with TestClient(app(), headers=H) as tc:
         ws = tc.websocket_connect(LIVE, headers=H).__enter__()
         assert closed_code(ws) == 4404

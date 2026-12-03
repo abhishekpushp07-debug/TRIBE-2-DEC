@@ -14,7 +14,7 @@ from modules.integrations import state as integ_state
 from modules.platform_flags import cli as flags_cli
 from modules.platform_flags import store
 from tests.harness.quiet_db import quiet_db
-from modules.identity.tests.support import app as support_app, worker_db_name
+from modules.identity.tests.support import app as support_app, set_flag, worker_db_name
 from tests.worker_db import worker_db
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
@@ -107,5 +107,5 @@ def test_send_failure_is_a_clear_retry_message_and_no_code_kept(otp):
 
 def test_flag_off_is_404(otp):
     db, _ = otp
-    flags_cli.set_rule(db, "identity.email_otp", "environment", "preview", False, "tests", "off")
+    set_flag(db, "identity.email_otp", False)
     assert call(("/api/v1/auth/email/request", {"email": "x@example.com"}, "7.7.7.7"))[0].status_code == 404

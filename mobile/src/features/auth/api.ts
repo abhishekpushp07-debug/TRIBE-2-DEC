@@ -25,6 +25,7 @@ export type Problem = {
   status: number; // 0 = network failure
   title: string;
   retry_after?: number | null;
+  reason?: string; // e.g. code_wrong, code_expired, limited, send_failed
   needs_age_confirmation?: boolean;
   under_18?: boolean;
 };

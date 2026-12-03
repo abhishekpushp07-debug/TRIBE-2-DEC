@@ -176,6 +176,7 @@ export function CodeScreen() {
     if (!r.ok) {
       setBusy(false);
       setCode("");
+      if (r.problem.reason === "code_expired") return setError(t("auth.code.expired"));
       return setError(r.problem.status === 400 ? t("auth.code.wrong") : message(r.problem));
     }
     flow.ticket = r.data.ticket;
@@ -233,6 +234,7 @@ export function CodeScreen() {
 
 export function AgeScreen() {
   const c = useColors();
+  const router = useRouter();
   const params = useLocalSearchParams<{ declined?: string }>();
   const go = useFinishRouter();
   const [busy, setBusy] = useState<"yes" | "no" | null>(null);
@@ -254,6 +256,10 @@ export function AgeScreen() {
         <Text testID="age-declined-message" accessibilityRole="header" style={[type.title, { color: c.textPrimary }]}>
           {t("auth.age.declined")}
         </Text>
+        <TribePressable testID="age-declined-back-button" label={t("auth.backToStart")} role="link" style={styles.link}
+          onPress={() => router.replace("/welcome")}>
+          <Text style={[type.ui, { color: c.accent }]}>{t("auth.backToStart")}</Text>
+        </TribePressable>
       </Shell>
     );
   }

@@ -66,6 +66,8 @@ export const strings = {
   "auth.code.sentTo": { en: "We sent a 6-digit code to", hi: "हमने 6 अंकों का कोड भेजा है" },
   "auth.code.label": { en: "6-digit code", hi: "6 अंकों का कोड" },
   "auth.code.wrong": { en: "That code isn't right. Check it and try again", hi: "यह कोड सही नहीं है। जांचें और फिर से कोशिश करें" },
+  "auth.code.expired": { en: "That code has expired. Send a new code", hi: "यह कोड समाप्त हो गया है। नया कोड भेजें" },
+  "auth.backToStart": { en: "Back to start", hi: "शुरुआत पर वापस जाएं" },
   "auth.code.resend": { en: "Send a new code", hi: "नया कोड भेजें" },
   "auth.code.resent": { en: "A new code is on its way", hi: "नया कोड भेजा जा रहा है" },
   "auth.tryAgainIn": { en: "Too many tries. Try again in", hi: "बहुत ज़्यादा कोशिशें। फिर से कोशिश करें" },

@@ -92,3 +92,11 @@ async def email_ticket(c, sink, email: str, ip: str = "9.9.9.9") -> dict:
                      headers={"x-forwarded-for": ip})
     assert r.status_code == 200, r.text
     return r.json()
+
+
+def set_flag(db, key: str, value: bool) -> None:
+    """Override a preview flag rule in a test. Rules are ordered by `created_at` (millisecond precision), so wait
+    2 ms first: a rule written in the same millisecond as the fixture's would tie, and the winner would be arbitrary."""
+    import time
+    time.sleep(0.002)
+    flags_cli.set_rule(db, key, "environment", "preview", value, "tests", "override")
