@@ -83,6 +83,13 @@ async def probe_facts_shape(ctx):
     return f"exactly two keys {r.json()}; no-store; non-GET 404; 11th request in a minute -> 404"
 
 
+# ---------------------------------------------------------------- P1
+async def probe_database(ctx):
+    from .db_probes import run_db_probes  # noqa: PLC0415
+
+    return await run_db_probes(ctx, probe_db(ctx).name)
+
+
 # ---------------------------------------------------------------- final
 async def probe_cleanup(ctx):
     names = [d for d in ctx.mongo.list_database_names() if d.startswith(PROBE_DB_PREFIX)]
@@ -99,7 +106,8 @@ def _checks():
     from core import Check  # noqa: PLC0415  harness core, importable when the harness runs
 
     return ([Check("probe.token_gate", probe_token_gate, WRITE),
-             Check("probe.facts_shape", probe_facts_shape)],
+             Check("probe.facts_shape", probe_facts_shape),
+             Check("probe.database", probe_database, WRITE)],
             [Check("probe.cleanup", probe_cleanup, WRITE)])
 
 
