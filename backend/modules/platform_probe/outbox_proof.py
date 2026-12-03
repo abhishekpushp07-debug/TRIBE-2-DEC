@@ -23,10 +23,15 @@ def _exactly_once(db, event_ids) -> int:
     return v + db.entities.count_documents({"pending_events.0": {"$exists": True}})
 
 
-def kill_mid_move(db, rep: int) -> dict:
-    for c in ("entities", "outbox", "leases"):
-        db.drop_collection(c)
+def _reset(db) -> None:
+    """Empty the three fixed collections instead of dropping them: no file churn on the shared mongod."""
     ob.setup(db)
+    for c in ("entities", "outbox", "leases"):
+        db[c].delete_many({})
+
+
+def kill_mid_move(db, rep: int) -> dict:
+    _reset(db)
     eid = ob.write_state(db, f"ENTITY_K{rep:02d}", "ACTIVE")
     p = subprocess.run([sys.executable, "-m", "modules.platform_probe.outbox", "relay", "--db", db.name,
                         "--holder", "RELAY_KILLED", "--crash-after-copy"], cwd=BACKEND, capture_output=True,
@@ -42,9 +47,7 @@ def kill_mid_move(db, rep: int) -> dict:
 
 
 def two_relays(db, rep: int) -> dict:
-    for c in ("entities", "outbox", "leases"):
-        db.drop_collection(c)
-    ob.setup(db)
+    _reset(db)
     ids = [ob.write_state(db, f"ENTITY_T{rep:02d}_{i:02d}", "ACTIVE") for i in range(10)]
     fa = ob.acquire(db, "RELAY_A", 0.05)
     blocked_b = ob.acquire(db, "RELAY_B", 5) is None  # A still holds the lease
@@ -68,9 +71,7 @@ def two_relays(db, rep: int) -> dict:
 
 
 def latency(db) -> dict:
-    for c in ("entities", "outbox", "leases"):
-        db.drop_collection(c)
-    ob.setup(db)
+    _reset(db)
     stop = threading.Event()
 
     def relay_loop():

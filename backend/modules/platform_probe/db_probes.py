@@ -35,13 +35,15 @@ async def transaction_probe(client, db_name: str) -> dict:
     return out
 
 
+# Fixed collections, reps separated by a `rep` key: few files, because the preview mongod has a soft limit of
+# 1024 open files and an earlier version (one collection per rep) crashed it (U-02 evidence).
 async def unique_race(db, rep: int) -> int:
-    coll = db[f"uniq_{rep}"]
-    await coll.create_index([("owner", 1), ("key", 1)], unique=True)
+    coll = db["uniq"]
+    await coll.create_index([("rep", 1), ("owner", 1), ("key", 1)], unique=True)
 
     async def one(i):
         try:
-            await coll.insert_one({"owner": "ACTOR_02", "key": "TRIBE_01", "n": i})
+            await coll.insert_one({"rep": rep, "owner": "ACTOR_02", "key": "TRIBE_01", "n": i})
             return 1
         except DuplicateKeyError:
             return 0
@@ -49,37 +51,39 @@ async def unique_race(db, rep: int) -> int:
 
 
 async def partial_unique_race(db, rep: int) -> tuple[int, int]:
-    coll = db[f"current_{rep}"]
-    await coll.create_index("owner", unique=True, partialFilterExpression={"current": True})
+    coll = db["current"]
+    await coll.create_index([("rep", 1), ("owner", 1)], unique=True, partialFilterExpression={"current": True})
 
     async def one(i, current):
         try:
-            await coll.insert_one({"owner": "ACTOR_02", "campus": f"CAMPUS_{i}", "current": current})
+            await coll.insert_one({"rep": rep, "owner": "ACTOR_02", "campus": f"CAMPUS_{i}", "current": current})
             return 1
         except DuplicateKeyError:
             return 0
     winners = sum(await asyncio.gather(*(one(i, True) for i in range(RACERS))))
     history = sum(await asyncio.gather(*(one(i, False) for i in range(5))))  # non-current rows are unrestricted
-    current = await coll.count_documents({"owner": "ACTOR_02", "current": True})
+    current = await coll.count_documents({"rep": rep, "owner": "ACTOR_02", "current": True})
     return (winners if winners == current else -1), history
 
 
 async def capacity_race(db, rep: int) -> tuple[int, int]:
-    coll = db[f"seats_{rep}"]
-    await coll.insert_one({"_id": "EVENT_01", "taken": 0, "capacity": CAPACITY})
+    coll = db["seats"]
+    eid = f"EVENT_{rep:02d}"
+    await coll.insert_one({"_id": eid, "taken": 0, "capacity": CAPACITY})
 
     async def one(i):
-        r = await coll.update_one({"_id": "EVENT_01", "$expr": {"$lt": ["$taken", "$capacity"]}},
+        r = await coll.update_one({"_id": eid, "$expr": {"$lt": ["$taken", "$capacity"]}},
                                   {"$inc": {"taken": 1}})
         return r.modified_count
     ok = sum(await asyncio.gather(*(one(i) for i in range(RACERS))))
-    final = (await coll.find_one({"_id": "EVENT_01"}))["taken"]
+    final = (await coll.find_one({"_id": eid}))["taken"]
     return ok, final
 
 
 async def naive_capacity_control(db) -> int:
     """Control: an unguarded read-then-write must overshoot, proving the race is real and the probe can see it."""
-    coll = db["seats_naive"]
+    coll = db["seats"]
+    await coll.delete_one({"_id": "EVENT_01"})
     await coll.insert_one({"_id": "EVENT_01", "taken": 0})
 
     async def one(i):
