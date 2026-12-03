@@ -1,6 +1,8 @@
 import asyncio
 from contextlib import suppress
 from fastapi import FastAPI, APIRouter, Query
+from fastapi.openapi.docs import get_swagger_ui_html
+from fastapi.responses import JSONResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -99,6 +101,15 @@ async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
 
 # Include the router in the main app
 app.include_router(api_router)
+
+# OpenAPI under /api (ingress routes only /api/* here). Additive: root /openapi.json and /docs stay. See docs/decisions/0002.
+@app.get("/api/openapi.json", include_in_schema=False)
+async def api_openapi():
+    return JSONResponse(app.openapi())
+
+@app.get("/api/docs", include_in_schema=False)
+async def api_docs():
+    return get_swagger_ui_html(openapi_url="/api/openapi.json", title=app.title)
 
 app.add_middleware(
     CORSMiddleware,
