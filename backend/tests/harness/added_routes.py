@@ -1,0 +1,44 @@
+"""The one canonical list of routes added since the Tribe 1 baseline (e1070db).
+
+Each route is declared exactly once, with its methods, whether it appears in the OpenAPI schema, and the decision or
+pocket that added it. The harness fails when a route exists that is neither baseline nor declared, when a declared
+route is missing, or when a route's schema presence differs from its declaration (Tribe 5 P0, REQ-1/REQ-2).
+
+Rule from Tribe 5 on: product APIs ARE in the schema (in_schema=True); owner utilities and probes are not.
+"""
+from dataclasses import dataclass
+
+ALL = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})  # catch-all routers (fail-closed 404)
+
+
+@dataclass(frozen=True)
+class Added:
+    path: str
+    methods: frozenset[str]
+    in_schema: bool
+    ref: str
+
+
+ADDED_ROUTES: tuple[Added, ...] = (
+    Added("/api/openapi.json", frozenset({"GET"}), False, "Tribe 2 P0 · docs/decisions/0002"),
+    Added("/api/docs", frozenset({"GET"}), False, "Tribe 2 P0 · docs/decisions/0002"),
+    Added("/api/v1/export/", ALL, False, "Utility U-01 · docs/decisions/0003"),
+    Added("/api/v1/export/files/{name}", ALL, False, "Utility U-01 · docs/decisions/0003"),
+    Added("/api/v1/export", ALL, False, "Utility U-01d · docs/decisions/0003a"),
+    Added("/api/v1/probe/facts", ALL, False, "Tribe 3 · docs/decisions/0004"),
+    Added("/api/v1/probe/ping", ALL, False, "Tribe 3 · docs/decisions/0004"),
+    Added("/api/v1/probe/ws", frozenset({"WS"}), False, "Tribe 3 P3 · docs/decisions/0004"),
+)
+
+
+def declared_pairs() -> set[tuple[str, str]]:
+    return {(a.path, m) for a in ADDED_ROUTES for m in a.methods}
+
+
+def duplicates() -> list[str]:
+    seen, dup = set(), []
+    for a in ADDED_ROUTES:
+        if a.path in seen:
+            dup.append(a.path)
+        seen.add(a.path)
+    return dup

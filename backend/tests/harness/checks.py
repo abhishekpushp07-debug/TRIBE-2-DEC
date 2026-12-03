@@ -8,6 +8,7 @@ Details never contain values, URLs or database names.
 from __future__ import annotations
 
 import logging
+import json
 import os
 import re
 import subprocess
@@ -31,10 +32,11 @@ BASELINE_COMMIT = "e1070db4033e022421c53b749b2ec36c1aa49338"  # Tribe 1 baseline
 HARNESS_DB_PREFIX = "tribe_harness_"
 _HARNESS_DB_RE = re.compile(r"tribe_harness_[a-z0-9_]{1,48}")
 SYSTEM_DBS = {"admin", "config", "local"}
-ADDED_PATHS = {"/api/openapi.json", "/api/docs"}  # Tribe 2 P0, docs/decisions/0002
-ADDED_PATHS |= {"/api/v1/export/", "/api/v1/export/files/{name}"}  # Utility U-01, docs/decisions/0003
-ADDED_PATHS |= {"/api/v1/export"}  # Utility U-01d, docs/decisions/0003a (no-slash path fails closed)
-ADDED_PATHS |= {"/api/v1/probe/facts", "/api/v1/probe/ping", "/api/v1/probe/ws"}  # Tribe 3, docs/decisions/0004
+# Routes added since baseline are declared once in added_routes.py (Tribe 5 P0); nothing is hard-coded here.
+from added_routes import ADDED_ROUTES, declared_pairs, duplicates  # noqa: E402
+
+HIDDEN_PATHS = {a.path for a in ADDED_ROUTES if not a.in_schema}
+SCHEMA_PATHS = {a.path for a in ADDED_ROUTES if a.in_schema}
 WRITE = ("synthetic-write",)
 
 
@@ -132,7 +134,7 @@ async def api_openapi_served_under_api(ctx):
     doc = r.json()
     assert doc.get("openapi", "").startswith("3."), "no openapi version field"
     assert {"/api/", "/api/status"} <= set(doc["paths"]), "baseline paths missing from schema"
-    assert not ADDED_PATHS & set(doc["paths"]), "added doc routes leaked into the schema"
+    assert not HIDDEN_PATHS & set(doc["paths"]), "routes declared out-of-schema leaked into the schema"
     assert root.status_code == 200 and root.json() == doc, "/api/openapi.json differs from /openapi.json"
     return f"200 JSON, OpenAPI {doc['openapi']}, {len(doc['paths'])} paths, identical to /openapi.json"
 
@@ -169,14 +171,30 @@ async def api_baseline_route_table_preserved(ctx):
     base, cur = _route_table(ctx.baseline), _route_table(ctx.current)
     missing = base - cur
     assert not missing, f"baseline routes missing: {sorted(missing)}"
-    added = {p for p, _ in cur - base}
-    assert added == ADDED_PATHS, f"unexpected added routes: {sorted(added - ADDED_PATHS)}"
-    return f"{len(base)} baseline route/method pairs kept; added only {sorted(ADDED_PATHS)}"
+    assert not duplicates(), f"routes declared more than once in added_routes.py: {duplicates()}"
+    added, declared = cur - base, declared_pairs()
+    undeclared, absent = sorted(added - declared), sorted(declared - added)
+    assert not undeclared, f"undeclared routes (add them to added_routes.py): {undeclared}"
+    assert not absent, f"declared routes missing from the app: {absent}"
+    return f"{len(base)} baseline route/method pairs kept; {len(ADDED_ROUTES)} added routes, each declared once"
+
+
+def _canon(obj) -> str:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"))
 
 
 async def api_baseline_schema_unchanged(ctx):
-    assert ctx.baseline.app.openapi() == ctx.current.app.openapi(), "OpenAPI document differs from baseline"
-    return "schema identical to baseline e1070db"
+    """Baseline paths and baseline component schemas are byte-identical; extra schema paths are exactly the
+    routes declared in_schema=True in added_routes.py."""
+    base, cur = ctx.baseline.app.openapi(), ctx.current.app.openapi()
+    changed = [p for p, item in base["paths"].items() if _canon(cur["paths"].get(p)) != _canon(item)]
+    assert not changed, f"baseline schema paths changed: {changed}"
+    bcomp, ccomp = base.get("components", {}).get("schemas", {}), cur.get("components", {}).get("schemas", {})
+    comp_changed = [k for k, v in bcomp.items() if _canon(ccomp.get(k)) != _canon(v)]
+    assert not comp_changed, f"baseline component schemas changed: {comp_changed}"
+    extra = set(cur["paths"]) - set(base["paths"])
+    assert extra == SCHEMA_PATHS, f"schema paths not matching declarations: extra {sorted(extra - SCHEMA_PATHS)}, missing {sorted(SCHEMA_PATHS - extra)}"
+    return f"{len(base['paths'])} baseline paths byte-identical; {len(extra)} declared product paths in schema"
 
 
 async def api_root_parity(ctx):
