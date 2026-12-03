@@ -16,6 +16,11 @@
   --hairline: rgba(29, 27, 23, 0.09);
   --shadow: rgba(29, 27, 23, 0.12);
   --scrim: rgba(29, 27, 23, 0.32);
+  --radius-control: 8px;
+  --radius-stamp: 4px;
+  --radius-card: 12px;
+  --radius-sheet: 14px;
+  --radius-pill: 999px;
   --motion-press: 120ms;
   --motion-toggle: 180ms;
   --motion-popover: 150ms;

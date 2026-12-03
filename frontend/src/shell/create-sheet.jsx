@@ -45,17 +45,17 @@ export function CreateSheet({ open, onClose, returnFocusTo }) {
             e.preventDefault();
             returnFocusTo.current?.focus({ preventScroll: true });
           }}
-          className="tr-sheet tr-bg-surface fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[calc(100dvh-24px)] w-full max-w-[560px] flex-col overscroll-contain rounded-t-[14px] pb-[calc(16px+env(safe-area-inset-bottom))]"
+          className="tr-sheet tr-bg-surface fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-[calc(100dvh-24px)] w-full max-w-[560px] flex-col overscroll-contain rounded-t-[var(--radius-sheet)] pb-[calc(16px+env(safe-area-inset-bottom))]"
         >
           <div data-testid="create-sheet-handle" className="cursor-grab touch-none select-none" {...handlers}>
-            <div aria-hidden="true" className="tr-bg-text-muted mx-auto mt-2 h-1 w-9 rounded-full opacity-[0.45]" />
+            <div aria-hidden="true" className="tr-bg-text-muted mx-auto mt-2 h-1 w-9 rounded-[var(--radius-pill)] opacity-[0.45]" />
             <div className="flex items-center pl-5 pr-2 pt-1">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <Dialog.Title data-testid="create-sheet-title" className="tr-type-title tr-fg-text-primary">{t("create.title")}</Dialog.Title>
                 <Dialog.Description className="tr-type-meta tr-fg-text-secondary">{t("create.subtitle")}</Dialog.Description>
               </div>
               <Dialog.Close data-testid="create-sheet-close-button" aria-label={t("action.close")}
-                className="tr-press tr-press-icon tr-hover inline-flex size-11 shrink-0 items-center justify-center rounded-lg">
+                className="tr-press tr-press-icon tr-hover inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)]">
                 <Icon name="close" className="tr-fg-text-primary" />
               </Dialog.Close>
             </div>

@@ -47,7 +47,7 @@ export function ToolsRow() {
 
   const row = rowState(flagOn, link);
   if (row.kind === "hidden") return null;
-  const rowClass = "flex min-h-12 items-center gap-3 rounded-lg py-2";
+  const rowClass = "flex min-h-12 items-center gap-3 rounded-[var(--radius-control)] py-2";
   return (
     <div className="tr-bg-ground tr-bd-hairline border-t px-4 pb-[calc(env(safe-area-inset-bottom)+16px)] pt-2">
       {row.kind === "link" ? (

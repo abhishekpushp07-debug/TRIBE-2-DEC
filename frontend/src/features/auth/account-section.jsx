@@ -22,7 +22,7 @@ export function AccountSection() {
 
   return (
     <div data-testid="profile-account" className="mx-auto w-full max-w-[680px] px-5 pt-6">
-      <div className="tr-bg-surface tr-bd-hairline overflow-hidden rounded-xl border">
+      <div className="tr-bg-surface tr-bd-hairline overflow-hidden rounded-[var(--radius-card)] border">
         <div className="flex flex-col gap-0.5 px-4 py-3">
           <span className="tr-type-meta tr-fg-text-muted">{t("auth.account.signedInAs")}</span>
           <span data-testid="profile-masked-email" className="tr-type-ui tr-fg-text-primary break-all">{auth.account?.email_masked ?? ""}</span>

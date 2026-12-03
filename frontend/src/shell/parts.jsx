@@ -24,7 +24,7 @@ export function Wordmark({ testId = "wordmark" }) {
 /** The audience stamp: 1 px ink border, radius 4, muted stamp ink, upright. */
 export function AudienceStamp({ audience = "audience.campus", testId }) {
   return (
-    <span data-testid={testId} className="tr-type-stamp tr-fg-stamp-ink tr-bd-stamp-ink inline-flex self-start rounded-[4px] border px-1.5 py-px">
+    <span data-testid={testId} className="tr-type-stamp tr-fg-stamp-ink tr-bd-stamp-ink inline-flex self-start rounded-[var(--radius-stamp)] border px-1.5 py-px">
       <span className="sr-only">{t("audience.label")}: </span>
       {t(audience)}
     </span>

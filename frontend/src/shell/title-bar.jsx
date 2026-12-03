@@ -6,7 +6,7 @@ import { stacked } from "./registry";
 import { Icon, Wordmark } from "./parts";
 import { t } from "../i18n";
 
-const iconButton = "tr-press tr-press-icon tr-hover inline-flex size-11 shrink-0 items-center justify-center rounded-lg";
+const iconButton = "tr-press tr-press-icon tr-hover inline-flex size-11 shrink-0 items-center justify-center rounded-[var(--radius-control)]";
 
 export function TitleBar({ id, wide, title }) {
   return (
@@ -21,8 +21,8 @@ export function TitleBar({ id, wide, title }) {
         <Link to={stacked.inbox.route} data-testid={`${id}-inbox-button`} aria-label={t("action.inbox")} className={iconButton}>
           <Icon name={stacked.inbox.icon} className="tr-fg-text-primary" />
         </Link>
-        <Link to={stacked.profile.route} data-testid={`${id}-avatar-button`} aria-label={t("action.profile")} className={`${iconButton} rounded-full`}>
-          <span className="tr-bg-sunken inline-flex size-8 items-center justify-center rounded-full">
+        <Link to={stacked.profile.route} data-testid={`${id}-avatar-button`} aria-label={t("action.profile")} className={`${iconButton} rounded-[var(--radius-pill)]`}>
+          <span className="tr-bg-sunken inline-flex size-8 items-center justify-center rounded-[var(--radius-pill)]">
             <Icon name={stacked.profile.icon} size={20} className="tr-fg-text-secondary" />
           </span>
         </Link>
@@ -45,7 +45,7 @@ export function BackButton({ testId }) {
 export function StackedHeader({ id, title }) {
   return (
     <header data-testid={`${id}-header`} className="tr-bg-ground sticky top-0 z-10 pt-[env(safe-area-inset-top)]">
-      <div className="flex min-h-[56px] items-center gap-2 pr-4">
+      <div className="flex min-h-16 items-center gap-2 pr-4">
         <BackButton testId={`${id}-back-button`} />
         {title ? <h1 data-testid={`${id}-title`} className="tr-fg-text-primary truncate text-[18px] font-medium leading-6">{title}</h1> : null}
       </div>

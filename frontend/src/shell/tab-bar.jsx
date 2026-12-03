@@ -9,7 +9,7 @@ import { t } from "../i18n";
 
 function itemClass(wide, selected) {
   return cn(
-    "tr-press group min-h-11 min-w-11 rounded-lg",
+    "tr-press group min-h-11 min-w-11 rounded-[var(--radius-control)]",
     wide
       ? cn("tr-hover flex min-h-12 items-center gap-3 px-3", selected && "tr-bg-sunken")
       : "flex shrink grow basis-auto flex-col items-center justify-center gap-0.5 px-1 pb-1 pt-1.5 min-w-0",

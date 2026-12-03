@@ -55,7 +55,7 @@ export function NotAvailable() {
         <h1 data-testid="not-available-title" className="tr-type-title tr-fg-text-primary mt-1">{t("missing.title")}</h1>
         <p className="tr-type-ui tr-fg-text-secondary">{t("missing.body")}</p>
         <Link to="/home" replace data-testid="not-available-home-button"
-          className="tr-press tr-bg-accent tr-fg-on-accent tr-type-ui-strong mt-6 inline-flex min-h-12 items-center justify-center rounded-lg px-6">
+          className="tr-press tr-bg-accent tr-fg-on-accent tr-type-ui-strong mt-6 inline-flex min-h-12 items-center justify-center rounded-[var(--radius-control)] px-6">
           {t("action.backHome")}
         </Link>
       </div>
@@ -70,7 +70,7 @@ export function ErrorScreen() {
       <h1 className="tr-fg-text-primary text-[22px] font-semibold">Something went wrong</h1>
       <p className="tr-fg-text-muted text-[15px]">Please reload the app to continue.</p>
       <button type="button" data-testid="error-fallback-reload" onClick={() => window.location.reload()}
-        className="tr-press tr-bg-accent tr-fg-on-accent mt-2 min-w-[180px] rounded-xl px-6 py-3.5 text-[15px] font-semibold">
+        className="tr-press tr-bg-accent tr-fg-on-accent mt-2 min-w-[180px] rounded-[var(--radius-card)] px-6 py-3.5 text-[15px] font-semibold">
         Reload app
       </button>
     </main>
