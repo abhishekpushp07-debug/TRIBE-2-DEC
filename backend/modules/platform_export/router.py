@@ -15,7 +15,7 @@ import re
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import HTMLResponse, Response
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
 
 _PRODUCT = Path(__file__).resolve().parents[3] / "memory" / "product"
 ZIP_TYPE = "application/zip"
@@ -122,6 +122,13 @@ color:#fff;font-size:18px;padding:16px}.label{font-weight:600}.meta{color:#555;f
 ui-monospace,Menlo,monospace;color:#555;word-break:break-all}.missing{opacity:.6}h2{font-size:15px;
 margin:24px 0 12px;color:#555;font-weight:600}
 """
+
+
+@router.api_route("", methods=ALL_METHODS, include_in_schema=False)
+async def export_no_slash(request: Request) -> Response:
+    """U-01d: own the no-slash path so the framework never answers 307 on non-preview hosts."""
+    _preview_only(request)
+    return RedirectResponse("/api/v1/export/", status_code=307)  # relative: keeps the public scheme and host
 
 
 @router.api_route("/", methods=ALL_METHODS, response_class=HTMLResponse)
