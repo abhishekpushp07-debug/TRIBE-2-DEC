@@ -1,0 +1,57 @@
+# 0008 · Release engineering pipeline: freeze, candidate manifest, compatibility replay, cohort canary, forward rollback, close-out
+- Status: Accepted
+- Date: 2026-12-03 (UTC)
+- Deciders: builder E1. Root briefed Tribe 6 and ruled on safety routes (AR DR SF40).
+- Pocket / phase: Tribe 6 P0–P6 (CS-199–204). Related: D-17, D-26, D-29, decision 0007.
+
+## Context
+Emergent deploys are triggered by the owner, and there are no infrastructure canaries. Every later pocket still needs one
+repeatable way to:
+- freeze its scope;
+- package a candidate;
+- prove old/new compatibility;
+- canary a feature to a cohort;
+- roll back;
+- prove what is actually serving.
+
+## Decision
+1. **Safety class (P0).** Safety and reporting are risk class `safety`.
+   - `require_flag` refuses a safety-class key when the route is defined.
+   - The flag command-line tool refuses to switch the safety class off.
+   - Reporting therefore stays up during emergencies and flag-store outages.
+2. **Freeze (P1).** `freeze start` writes `freeze.md`.
+   - Contents: owned globs, dependencies, contracts, checks and baseline, plus a JSON block.
+   - `freeze check` fails on any changed file outside the owned globs, and names it.
+   - A recorded ruling (`freeze rule`) is the only bypass.
+3. **Candidate (P2).** `candidate --id` writes an immutable `docs/evidence/release/<id>/manifest.json` for a clean HEAD.
+   - Contents: commit, lockfile SHA-256s, registry version/digest/sha256, declared-routes sha256 plus the served schema paths, schema marker, evidence links and UTC time.
+   - `GET /api/v1/release` returns only `{commit (7), manifest_id, build_time}`.
+   - The commit comes from git's files (5 s cache, no subprocess), or from `RELEASE_COMMIT` if a build sets it, else `unknown`.
+   - `build_time` is the process start time.
+   - `manifest_id` is the newest manifest in the checkout.
+4. **Serving equals candidate.** The serving commit must equal the manifest commit, or be a descendant whose only changes since are under `docs/evidence/`. Evidence commits always follow a candidate.
+5. **Compatibility (P3).** Each candidate records its API contract in `contract.json`: requests plus the expected status and JSON shape.
+   - The check replays the previous candidate's contract against a target.
+   - These fail it, each with the field named: a removed field, a changed type, a changed status, or a 2xx that turns into 4xx (a newly required input).
+   - New fields and new enum values are allowed.
+   - The mobile client ignores unknown fields, and anything unknown resolves to off.
+6. **Canary (P4).** A canary is a Tribe 5 flag cohort: campus, account list or app version, with rules set through the flag tool (audited).
+   - Requests to canaried routes are measured per cohort, in process, and flushed to `release_observations` only while a canary is open.
+   - An in-process job checks every 60 s under a lease with a fence (D-26). It writes nothing while no canary is open.
+   - Halt rules, canary against the rest:
+     - 5xx rate;
+     - p95 latency;
+     - denial violations: a 2xx served outside the cohort.
+   - A hit wins a compare-and-set from open to halted, then sets the cohort rules off through the flag tool (audit entry `canary-halt`).
+7. **Rollback (P5).** Turn the flag off, then forward `git revert` the pocket's commit. History is never rewritten and migrations are never deleted.
+8. **Close-out (P6).** `closeout --id --target URL` records `Released` or `Pending: <reasons>`. It compares:
+   - `/api/v1/release` commit (rule 4) and manifest ID;
+   - lockfiles at the serving commit;
+   - the flags registry version and digest from `/api/v1/flags`;
+   - the served schema paths;
+   - a negative check: a guarded test feature that is off must return 404 (problem+json).
+
+## Known limits / open items
+- **Production commit:** production may not ship `.git`. In that case `/api/v1/release` reports `unknown` and close-out stays `Pending: drift (commit unknown)` until the deploy sets `RELEASE_COMMIT`. To be confirmed on the owner's next deploy.
+- **Idle scale-to-zero:** an idle deployment stops the in-process canary job. D-26 keeps a token-protected trigger for a scheduled platform job, which is deferred until production canaries are needed. Preview canaries rely on the in-process job.
+- **Test features:** the canary and rollback test features reuse `platform.flag_probe`, because the registry may only change in P0 this phase.

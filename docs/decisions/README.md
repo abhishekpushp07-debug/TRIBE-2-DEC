@@ -42,3 +42,4 @@ What becomes easier, what becomes harder, any risk we accept, and how to roll ba
 | 0005 | D-01 confirmed for preview: embedded outbox + fenced relay | Accepted | 2026-12-03 |
 | 0006 | Storage fallback: backend-proxied reads, app grants, soft-delete | Accepted | 2026-12-03 |
 | 0007 | Server-side feature flags: one registry, fail-closed evaluation, Ed25519-signed /flags | Accepted | 2026-12-03 |
+| 0008 | Release engineering pipeline: freeze, candidate, compatibility, canary, rollback, close-out | Accepted | 2026-12-03 |
