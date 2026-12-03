@@ -38,3 +38,6 @@ What becomes easier, what becomes harder, any risk we accept, and how to roll ba
 | 0002 | OpenAPI served at `/api/openapi.json` | Accepted | 2026-12-03 |
 | 0003 | Owner download page for the skills and plan bundle | Accepted, superseded in part by 0003a | 2026-12-03 |
 | 0003a | Export page serves on preview hosts only | Accepted | 2026-12-03 |
+| 0004 | Runtime capability probes: module, mounts and gates | Accepted | 2026-12-03 |
+| 0005 | D-01 confirmed for preview: embedded outbox + fenced relay | Accepted | 2026-12-03 |
+| 0006 | Storage fallback: backend-proxied reads, app grants, soft-delete | Accepted | 2026-12-03 |

@@ -19,7 +19,7 @@ from .common import BLOCKED, OBSERVED, UNKNOWN, capability
 BACKEND = Path(__file__).resolve().parents[2]
 REPO = BACKEND.parent
 INTERVAL_S, TICKS, TOLERANCE_MS = 5.0, 3, 5000
-POLLING_FALLBACK = "foreground polling with after_seq cursor (decision 0007)"
+POLLING_FALLBACK = "foreground polling with after_seq cursor (decision 0004, realtime)"
 
 
 def _free_port() -> int:

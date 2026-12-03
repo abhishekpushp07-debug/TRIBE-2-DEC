@@ -23,9 +23,10 @@ PROXY_FALLBACK = ("backend-proxied reads only: the API checks the actor and a DB
                   "(decision 0006)")
 
 
-def storage_url() -> str:
-    base = (os.environ.get(PROXY_NAME) or "").strip() or "https://integrations.emergentagent.com"
-    return base.rstrip("/") + "/objstore/api/v1/storage"
+def storage_url() -> str | None:
+    """Storage base from the platform-injected proxy name; no hardcoded fallback (config fails fast)."""
+    base = (os.environ.get(PROXY_NAME) or "").strip()
+    return base.rstrip("/") + "/objstore/api/v1/storage" if base else None
 
 
 async def run_storage_probe(ctx) -> str:
@@ -33,15 +34,20 @@ async def run_storage_probe(ctx) -> str:
     key_present = bool(env_file.get(KEY_NAME) or os.environ.get(KEY_NAME))
     tigris = {k: ("set" if env_file.get(k) else "empty") for k in env_file if k.startswith("TIGRIS_")}
     path = f"{STORAGE_PREFIX}{run_suffix(ctx.run_id)}/never-written.txt"
-    async with httpx.AsyncClient(timeout=15) as c:
-        try:
-            init = (await c.post(storage_url() + "/init", json={})).status_code
-            anon = (await c.get(f"{storage_url()}/objects/{path}")).status_code
-            bogus = (await c.get(f"{storage_url()}/objects/{path}",
-                                 headers={"X-Storage-Key": "tribe-probe-not-a-key"})).status_code
-        except httpx.HTTPError as e:
-            init = anon = bogus = f"unreachable ({type(e).__name__})"
-    facts = {"key_present": key_present, "missing_names": [] if key_present else [KEY_NAME],
+    url = storage_url()
+    if url is None:
+        init = anon = bogus = f"not probed ({PROXY_NAME} missing)"
+    else:
+        async with httpx.AsyncClient(timeout=15) as c:
+            try:
+                init = (await c.post(url + "/init", json={})).status_code
+                anon = (await c.get(f"{url}/objects/{path}")).status_code
+                bogus = (await c.get(f"{url}/objects/{path}",
+                                     headers={"X-Storage-Key": "tribe-probe-not-a-key"})).status_code
+            except httpx.HTTPError as e:
+                init = anon = bogus = f"unreachable ({type(e).__name__})"
+    missing = [n for n, ok in ((KEY_NAME, key_present), (PROXY_NAME, url is not None)) if not ok]
+    facts = {"key_present": key_present, "missing_names": missing,
              "proxy_url_set": bool(os.environ.get(PROXY_NAME)), "init_without_key": init,
              "anonymous_read": anon, "bogus_key_read": bogus, "objects_written": 0, "tigris_config": tigris}
     ctx.extra["storage_probe"] = facts
