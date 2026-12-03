@@ -33,6 +33,10 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/flags/test/child", frozenset({"GET"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
     Added("/api/v1/release", frozenset({"GET"}), True, "Tribe 6 P2 · docs/decisions/0008"),
     Added("/api/v1/release/test/canary", frozenset({"GET"}), False, "Tribe 6 P4 canary test route · docs/decisions/0008"),
+    Added("/api/v1/integrations/webhooks/test.webhook", frozenset({"POST"}), False, "Tribe 7 P2 · docs/decisions/0009"),
+    Added("/api/v1/integrations/webhooks/{provider}", frozenset({"GET", "POST", "PUT", "PATCH", "DELETE"}), False,
+          "Tribe 7 P2 unknown provider -> 404 · docs/decisions/0009"),
+    Added("/api/v1/integrations/status", frozenset({"GET"}), False, "Tribe 7 P2 provider status · docs/decisions/0009"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
 

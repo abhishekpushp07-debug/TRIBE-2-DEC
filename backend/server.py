@@ -105,6 +105,7 @@ from modules.platform_export.router import router as export_router; app.include_
 from modules.platform_probe.routes import router as probe_router; app.include_router(probe_router, include_in_schema=False)  # noqa: E402,E702  Tribe 3 P3, docs/decisions/0004
 from modules.platform_flags.routes import router as flags_router; app.include_router(flags_router)  # noqa: E402,E702  Tribe 5 P2, docs/decisions/0007
 from modules.platform_release.routes import router as release_router; app.include_router(release_router)  # noqa: E402,E702  Tribe 6 P2, docs/decisions/0008
+from modules.integrations.routes import router as integrations_router; app.include_router(integrations_router)  # noqa: E402,E702  Tribe 7 P2, docs/decisions/0009
 
 # OpenAPI under /api (ingress routes only /api/* here). Additive: root /openapi.json and /docs stay. See docs/decisions/0002.
 @app.get("/api/openapi.json", include_in_schema=False)

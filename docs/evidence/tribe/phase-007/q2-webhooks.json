@@ -1,0 +1,9 @@
+{
+ "deliveries": 500,
+ "unique_events": 300,
+ "records": 50,
+ "applied": 122,
+ "double_applied": 0,
+ "backwards": 0,
+ "wrong_final_state": 0
+}
