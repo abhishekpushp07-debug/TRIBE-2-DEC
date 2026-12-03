@@ -19,8 +19,10 @@ from datetime import datetime
 import httpx
 from dotenv import dotenv_values
 from pymongo import MongoClient
+from pymongo.errors import DuplicateKeyError
 
 from core import BACKEND, REPO, Check, ExpectedDenial, MissingAccess
+from modules.platform_evidence import fixtures as fx
 
 BASELINE_COMMIT = "e1070db4033e022421c53b749b2ec36c1aa49338"  # Tribe 1 baseline
 HARNESS_DB_PREFIX = "tribe_harness_"
@@ -226,6 +228,58 @@ async def synthetic_status_post_parity(ctx):
     return "POST 200 same shape on baseline and current; invalid body 422 on both; GET lists both, identical"
 
 
+# ---------------------------------------------------------------- synthetic fixtures (P2)
+FIXTURE_SEED, OTHER_SEED = 42, 7
+
+
+async def fixtures_deterministic_by_seed(ctx):
+    h1, h2 = fx.fixture_hash(fx.generate(FIXTURE_SEED)), fx.fixture_hash(fx.generate(FIXTURE_SEED))
+    ctx.extra["fixture"] = {"version": fx.FIXTURE_VERSION, "seed": FIXTURE_SEED, "sha256": h1}
+    assert h1 == h2, "same seed gave different fixture hashes"
+    return f"seed {FIXTURE_SEED} twice -> one SHA-256"
+
+
+async def fixtures_seed_changes_hash(ctx):
+    other = fx.fixture_hash(fx.generate(OTHER_SEED))
+    ctx.extra.setdefault("fixture", {})["other_seed"] = {"seed": OTHER_SEED, "sha256": other}
+    assert other != fx.fixture_hash(fx.generate(FIXTURE_SEED)), "different seeds gave the same hash"
+    return f"seed {OTHER_SEED} -> different SHA-256"
+
+
+async def fixtures_shape(ctx):
+    errs = fx.validate(fx.generate(FIXTURE_SEED))
+    assert not errs, "; ".join(errs)
+    return "3 campuses (incl. one-word trap), TRIBE_01..TRIBE_12, 13 role-labelled actors"
+
+
+async def fixtures_content_neutral(ctx):
+    text = fx.canonical(fx.generate(FIXTURE_SEED)).decode()
+    assert "@" not in text, "fixture contains an @"
+    assert not re.search(r"\d{7,}", re.sub(r'"fixture_uid":"[0-9a-f]{12}"', "", text)), "phone/ID-like digits"
+    bad = [v for v in re.findall(r'"([^"]*)"', text) if not re.fullmatch(r"[A-Za-z0-9_ ().,-]*", v)]
+    assert not bad, f"{len(bad)} value(s) outside the neutral marker alphabet"
+    return "markers only: no @, no long digit runs, neutral alphabet"
+
+
+async def synthetic_fixture_load_roundtrip(ctx):
+    db = ctx.mongo[harness_db_name(ctx.harness_db)]
+    f = fx.generate(FIXTURE_SEED)
+    for coll in ("campuses", "tribes", "actors"):
+        db[coll].create_index("id", unique=True)
+        db[coll].insert_many([dict(d) for d in f[coll]])
+        got = [{k: v for k, v in d.items() if k != "_id"} for d in db[coll].find({}).sort("id", 1)]
+        assert got == sorted(f[coll], key=lambda d: d["id"]), f"{coll} read-back differs"
+    try:
+        db.tribes.insert_one({"id": "TRIBE_01"})
+    except DuplicateKeyError:
+        pass
+    else:
+        raise AssertionError("a duplicate TRIBE_01 was accepted")
+    counts = {c: db[c].count_documents({}) for c in ("campuses", "tribes", "actors")}
+    assert counts == {"campuses": 3, "tribes": 12, "actors": 13}, f"counts {counts}"
+    return "loaded 3/12/13 into the throwaway database, read back equal, duplicate TRIBE_01 rejected"
+
+
 # ---------------------------------------------------------------- final checks (after clean-up)
 async def db_writes_confined(ctx):
     after = confinement_snapshot(ctx.mongo)
@@ -267,6 +321,11 @@ CHECKS = [
     Check("api.unknown_route_denied", api_unknown_route_denied),
     Check("synthetic.guard_refuses_non_harness_db", synthetic_guard_refuses_non_harness_db),
     Check("synthetic.status_post_parity", synthetic_status_post_parity, WRITE),
+    Check("fixtures.deterministic_by_seed", fixtures_deterministic_by_seed),
+    Check("fixtures.seed_changes_hash", fixtures_seed_changes_hash),
+    Check("fixtures.shape", fixtures_shape),
+    Check("fixtures.content_neutral", fixtures_content_neutral),
+    Check("synthetic.fixture_load_roundtrip", synthetic_fixture_load_roundtrip, WRITE),
 ]
 FINAL_CHECKS = [
     Check("db.writes_confined", db_writes_confined),
