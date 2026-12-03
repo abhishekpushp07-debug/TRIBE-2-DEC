@@ -8,8 +8,9 @@
 
 ## How we enforce them (E3 + builder + tester)
 **What a pocket is**
-- One feature slice with its own folders: mobile `src/features/<pocket>/`, backend `routers/<pocket>.py` + `services/<pocket>.py`
-  + its own Mongo collections, plus its own tests and saved browser checks.
+- One feature slice with its own folders: mobile `src/features/<pocket>/`, backend `modules/<module>/` (router, service, repo,
+  contracts, tests) + its own records (collections or tables, per decision D-01), plus its own tests and saved browser checks.
+  Module map: `plan/03-emergent-fit.md` §4. Full method: `plan/04-pocket-method.md`.
 - A pocket may read **shared contracts** (theme tokens, API client, auth context, shared types) but never edit them.
 - Changing a shared contract is its own pocket. It needs a stated reason, an impact list (which pockets use it) and a
   regression run of every pocket that uses it.
@@ -21,7 +22,7 @@
 - One git commit per finished pocket, so each pocket has a clean rollback point.
 
 **What the pocket's API must look like**
-- New endpoints are additive (`/api/<pocket>/...`). Existing response shapes never change without a versioned ruling.
+- New endpoints are additive (`/api/v1/<module>/...`). Existing response shapes never change without a versioned ruling.
 
 **Lightness**
 - Every new dependency needs a reason in the handback. Prefer what the stack already has.
