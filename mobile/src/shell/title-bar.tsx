@@ -21,14 +21,14 @@ export function TitleBar({ id, wide, title }: { id: string; wide: boolean; title
       testID={`${id}-title-bar`}
       style={{
         paddingTop: insets.top,
-        paddingHorizontal: gutter.feed - space.s6,
+        paddingHorizontal: wide ? 0 : gutter.feed - space.s6,
         backgroundColor: c.ground,
         borderBottomWidth: hairlineWidth,
         borderBottomColor: c.hairline,
       }}
     >
-      <View style={{ minHeight: layout.titleBar, flexDirection: "row", alignItems: "center", gap: space.xs, width: "100%", maxWidth: wide ? layout.contentMax + space.s6 * 2 : undefined, alignSelf: "center" }}>
-        <View style={{ flex: 1, paddingLeft: space.s6 }}>
+      <View style={{ minHeight: layout.titleBar, flexDirection: "row", alignItems: "center", gap: space.xs, width: "100%", maxWidth: wide ? layout.contentMax : undefined, alignSelf: "center", paddingLeft: wide ? gutter.feed : 0, paddingRight: wide ? gutter.feed - space.s6 : 0 }}>
+        <View style={{ flex: 1, paddingLeft: wide ? 0 : space.s6 }}>
           {wide ? (
             <Text accessibilityRole="header" numberOfLines={1} style={[type.title, { color: c.textPrimary }]}>{title}</Text>
           ) : (

@@ -41,7 +41,7 @@ export default function RootLayout() {
     headerBackTitle: t("action.back"),
     headerStyle: { backgroundColor: c.ground },
     headerTintColor: c.textPrimary,
-    headerTitleStyle: { fontSize: type.title.fontSize - 4, fontWeight: "500" as const, color: c.textPrimary },
+    headerTitleStyle: { fontFamily: "System", fontSize: type.title.fontSize - 4, fontWeight: "500" as const, color: c.textPrimary },
     headerShadowVisible: false,
     contentStyle: { backgroundColor: c.ground },
   });
