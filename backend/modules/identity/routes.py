@@ -199,11 +199,15 @@ async def start_session(body: SessionIn, request: Request):
 async def refresh(request: Request, body: RefreshIn | None = None):
     token = body.refresh_token if body else None
     if web(request) and token is None:
-        if not origin_ok(request):
+        # T9-P0 (REQ-1/2): a reloaded page has lost its in-memory CSRF token, so the cookie refresh is guarded by a
+        # required, allowlisted Origin plus the custom transport header (cross-origin => CORS preflight). A CSRF token
+        # that is sent must still match. The response carries a fresh CSRF token.
+        if not request.headers.get("origin") or not origin_ok(request):
             return problem(403, "This request couldn't be confirmed. Reload and try again.")
         token = request.cookies.get(REFRESH_COOKIE)
-        sid = await sessions.session_of_refresh(db(), token or "")
-        if sid and not hmac.compare_digest(request.headers.get("x-csrf-token", ""), sessions.csrf_for(sid)):
+        sent = request.headers.get("x-csrf-token")
+        sid = await sessions.session_of_refresh(db(), token or "") if sent is not None else None
+        if sid and not hmac.compare_digest(sent, sessions.csrf_for(sid)):
             return problem(403, "This request couldn't be confirmed. Reload and try again.")
     try:
         return issued_response(request, await sessions.refresh(db(), token or ""))

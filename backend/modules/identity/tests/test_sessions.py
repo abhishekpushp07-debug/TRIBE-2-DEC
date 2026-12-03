@@ -181,7 +181,8 @@ def test_web_transport_cookie_flags_origin_and_csrf(ident):
         assert "HttpOnly" in h and "Secure" in h and "SameSite=lax" in h and path in h, h
     assert me.status_code == 200 and me.json()["csrf_token"] == body["csrf_token"]
     assert evil.status_code == 401  # a foreign origin never rides the cookie
-    assert no_csrf.status_code == 403 and ok.status_code == 200 and "tribe_at" in _cookies(ok)
+    # T9-P0: refresh from an allowlisted Origin works without the (lost-on-reload) CSRF token and hands out a new one
+    assert no_csrf.status_code == 200 and no_csrf.json()["csrf_token"] and ok.status_code == 200 and "tribe_at" in _cookies(ok)
 
 
 def test_flags_off_close_session_routes(ident):
