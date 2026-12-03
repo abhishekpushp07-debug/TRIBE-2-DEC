@@ -1,14 +1,22 @@
-"""GET /api/v1/release (product API, in the schema; REQ-7). Only the short commit, the manifest ID and the build
-time are returned: no paths, hosts or environment values."""
+"""GET /api/v1/release (product API, in the schema; REQ-7). It returns only the short commit, the manifest ID and the
+build time: no paths, hosts or environment values. The hidden canary test route (P4) is guarded by
+`platform.flag_probe` and measured per cohort. A synthetic fault set by the canary tool makes it answer 500. The
+router's startup handler starts the in-process canary check job and the observation flusher (D-26).
+"""
 from __future__ import annotations
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
-from . import info
+from modules.platform_flags.guard import PROBLEM, require_flag
 
-router = APIRouter(prefix="/api/v1/release")
+from . import info, observe
+from .canary import start_jobs
+
+router = APIRouter(prefix="/api/v1/release", on_startup=[start_jobs])
+test_router = APIRouter(prefix="/test", route_class=observe.CanaryRoute)
+CANARY_TEST_KEY = "platform.flag_probe"
 
 
 class ReleaseInfo(BaseModel):
@@ -20,3 +28,14 @@ class ReleaseInfo(BaseModel):
 @router.get("", response_model=ReleaseInfo, summary="What this backend is serving")
 async def get_release():
     return JSONResponse(info.serving(), headers={"Cache-Control": "no-store"})
+
+
+@test_router.get("/canary", include_in_schema=False, dependencies=[Depends(require_flag(CANARY_TEST_KEY))])
+async def canary_probe():
+    if await observe.fault(CANARY_TEST_KEY) == "5xx":
+        return JSONResponse({"type": "about:blank", "title": "Synthetic fault", "status": 500}, status_code=500,
+                            media_type=PROBLEM, headers={"Cache-Control": "no-store"})
+    return JSONResponse({"ok": True, "feature": CANARY_TEST_KEY}, headers={"Cache-Control": "no-store"})
+
+
+router.include_router(test_router)

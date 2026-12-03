@@ -1,0 +1,73 @@
+{
+ "runs": [
+  {
+   "run": 1,
+   "canary_id": "cn_20261203T112327Z_8561d1",
+   "seconds_fault_to_off": 25.3,
+   "fault_utc": "2026-12-03T11:24:01Z",
+   "state": "halted",
+   "halt_reason": "5xx rate 0.75 > 0.05 (control 0.00, n=92)",
+   "audit_entry": true,
+   "a_codes": [
+    200,
+    404,
+    500
+   ],
+   "b_codes": [
+    404
+   ],
+   "b_ever_200": false,
+   "requests": {
+    "a": 100,
+    "b": 99
+   }
+  },
+  {
+   "run": 2,
+   "canary_id": "cn_20261203T112401Z_e4957c",
+   "seconds_fault_to_off": 52.0,
+   "fault_utc": "2026-12-03T11:25:01Z",
+   "state": "halted",
+   "halt_reason": "5xx rate 0.87 > 0.05 (control 0.00, n=169)",
+   "audit_entry": true,
+   "a_codes": [
+    200,
+    404,
+    500
+   ],
+   "b_codes": [
+    404
+   ],
+   "b_ever_200": false,
+   "requests": {
+    "a": 181,
+    "b": 194
+   }
+  },
+  {
+   "run": 3,
+   "canary_id": "cn_20261203T112501Z_391720",
+   "seconds_fault_to_off": 51.0,
+   "fault_utc": "2026-12-03T11:26:00Z",
+   "state": "halted",
+   "halt_reason": "5xx rate 0.86 > 0.05 (control 0.00, n=171)",
+   "audit_entry": true,
+   "a_codes": [
+    200,
+    404,
+    500
+   ],
+   "b_codes": [
+    404
+   ],
+   "b_ever_200": false,
+   "requests": {
+    "a": 178,
+    "b": 180
+   }
+  }
+ ],
+ "worst_seconds": 52.0,
+ "must_120s": true,
+ "plan_60s": true
+}
