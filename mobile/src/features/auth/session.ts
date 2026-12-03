@@ -7,7 +7,7 @@ import { useSyncExternalStore } from "react";
 
 import { storage } from "@/src/utils/storage";
 
-import { call, WEB, type Account, type Result, type SessionOut } from "./api";
+import { call, WEB, type Account, type Method, type Result, type SessionOut } from "./api";
 
 // expo-secure-store accepts only [A-Za-z0-9._-] in key names.
 const ACCESS_KEY = "tribe_access_token";
@@ -72,7 +72,7 @@ function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-export async function authed<T>(path: string, opts: { method?: "GET" | "POST"; body?: unknown } = {}): Promise<Result<T>> {
+export async function authed<T>(path: string, opts: { method?: Method; body?: unknown } = {}): Promise<Result<T>> {
   let r = await call<T>(path, { ...opts, token: await access(), csrf });
   if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call<T>(path, { ...opts, token: await access(), csrf });
   return r;

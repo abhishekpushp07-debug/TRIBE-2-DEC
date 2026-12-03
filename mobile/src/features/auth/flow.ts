@@ -45,6 +45,7 @@ export async function finish(age?: boolean): Promise<Finish> {
   if (r.problem.needs_age_confirmation) return { kind: "age" };
   flow.ticket = null;
   if (r.problem.under_18) return { kind: "under18" };
+  if (r.problem.locked) return { kind: "error", text: t("auth.locked") }; // Tribe 9 P2 (REQ-14)
   return { kind: "error", text: r.problem.status === 400 ? t("auth.expired") : message(r.problem) };
 }
 

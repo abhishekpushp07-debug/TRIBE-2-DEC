@@ -28,12 +28,14 @@ export type Problem = {
   reason?: string; // e.g. code_wrong, code_expired, limited, send_failed
   needs_age_confirmation?: boolean;
   under_18?: boolean;
+  locked?: boolean; // Tribe 9 P2: the account is locked (shown only after the proof)
 };
+export type Method = "GET" | "POST" | "PATCH" | "DELETE";
 export type Result<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
 export async function call<T>(
   path: string,
-  opts: { method?: "GET" | "POST"; body?: unknown; token?: string | null; csrf?: string | null } = {},
+  opts: { method?: Method; body?: unknown; token?: string | null; csrf?: string | null } = {},
 ): Promise<Result<T>> {
   const headers: Record<string, string> = { "x-tribe-app-version": APP_VERSION };
   if (opts.body !== undefined) headers["content-type"] = "application/json";

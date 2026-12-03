@@ -15,7 +15,7 @@ import { isOn, useFlags } from "@/src/flags";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function Button({ testID, label, onPress, primary, busy, disabled }: {
+export function Button({ testID, label, onPress, primary, busy, disabled }: {
   testID: string; label: string; onPress: () => void; primary?: boolean; busy?: boolean; disabled?: boolean;
 }) {
   const c = useColors();
@@ -53,7 +53,7 @@ function Shell({ testID, children }: { testID: string; children: ReactNode }) {
   );
 }
 
-function ErrorText({ testID, text }: { testID: string; text: string | null }) {
+export function ErrorText({ testID, text }: { testID: string; text: string | null }) {
   const c = useColors();
   if (!text) return null;
   return <Text testID={testID} accessibilityRole="alert" style={[type.meta, { color: c.danger }]}>{text}</Text>;
