@@ -29,6 +29,8 @@ LOCKFILES = ("backend/requirements.txt", "mobile/yarn.lock", "frontend/yarn.lock
 SCHEMA_REVISION = "r0: no migrations; MongoDB collections are created on first write"
 MANIFEST_VERSION = 1
 NON_CODE = ("docs/", "memory/")  # evidence and planning documents: never served, may be uncommitted
+CODE_DIRS = ("backend", "mobile", "frontend")  # untracked files here would be served but not in the commit
+ROUTES_FILE = "backend/tests/harness/added_routes.py"
 
 
 def _canon(obj) -> bytes:
@@ -60,6 +62,7 @@ def routes_identity() -> dict:
     import server  # the real app: schema paths as served, not as hoped
     declared = [dataclasses.asdict(a) for a in ADDED_ROUTES]
     return {"sha256": sha256_bytes(_canon(declared)), "count": len(declared),
+            "file_sha256": sha256_bytes((REPO / ROUTES_FILE).read_bytes()),  # hidden routes included; checked at close-out
             "schema_paths": sorted(server.app.openapi()["paths"])}
 
 
@@ -71,7 +74,9 @@ def default_evidence(repo: Path = REPO) -> list[str]:
 def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dict:
     changed = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--untracked-files=no", repo=repo)
                .splitlines() if ln.strip()]
-    dirty = [f for f in changed if not f.startswith(NON_CODE)]
+    untracked_code = [ln[3:] for ln in git("status", "--porcelain", "--untracked-files=all", "--", *CODE_DIRS, repo=repo)
+                      .splitlines() if ln.startswith("??") and ln[3:] not in LOCKFILES]
+    dirty = [f for f in changed if not f.startswith(NON_CODE)] + untracked_code
     if dirty:
         raise RuntimeError(f"tracked files differ from HEAD: {dirty[:5]}; commit first")
     commit = git("rev-parse", "HEAD", repo=repo)

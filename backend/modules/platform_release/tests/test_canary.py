@@ -70,8 +70,11 @@ def test_open_enables_only_the_cohort_and_records_rules(dbs):
             canary.open_canary(sdb, bad["key"], "campus", ["CAMPUS_A"], "op", "x")
     with pytest.raises(canary.CanaryRefused, match="already open"):
         canary.open_canary(sdb, KEY, "campus", ["CAMPUS_C"], "op", "again")
+    with pytest.raises(canary.CanaryRefused, match="no measured route"):
+        canary.open_canary(sdb, "posts.campus_post", "campus", ["CAMPUS_A"], "op", "x")  # nothing measures it yet
     with pytest.raises(Exception):
-        canary.open_canary(sdb, "platform.flag_probe_child", "campus", ["not a campus!"], "op", "x")
+        canary.open_canary(sdb, "platform.flag_probe_child", "campus", ["not a campus!"], "op", "x",
+                           measured={"platform.flag_probe_child"})
     assert sdb.flags_rules.count_documents({"key": "platform.flag_probe_child"}) == 0  # validated before any write
 
 

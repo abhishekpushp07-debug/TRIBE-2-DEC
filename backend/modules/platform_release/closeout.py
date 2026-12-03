@@ -7,8 +7,9 @@ Compares the target with the candidate manifest:
 1. **Serving commit.** The commit from `GET /api/v1/release` must equal the manifest commit, or be a descendant whose
    only changes since are documents (`docs/`, `memory/`). Anything else is "drift".
 2. **Manifest ID.** The served manifest ID must be this one.
-3. **Lockfiles.** Each lockfile at the serving commit must have the manifest SHA-256. An untracked lockfile is checked
-   in this working tree.
+3. **Lockfiles and declarations.** Each lockfile at the serving commit must have the manifest SHA-256. So must the
+   route declarations file at the serving commit, which covers the hidden routes. An untracked lockfile can only be
+   checked in this working tree, and is listed under `unverified`.
 4. **Flags registry.** The version and digest in the signed `/api/v1/flags` payload must match.
 5. **Declared routes.** The served OpenAPI paths must equal the manifest's paths. An extra path is "undeclared route".
 6. **Negative check.** A guarded feature that is off (`/api/v1/flags/test/guarded`) must answer the RFC 9457 404.
@@ -27,7 +28,7 @@ from pathlib import Path
 
 import httpx
 
-from .candidate import NON_CODE
+from .candidate import NON_CODE, ROUTES_FILE
 from .common import RELEASE_DIR, REPO, git, sha256_bytes, utc_iso
 
 V1 = {"x-tribe-app-version": "1.0.0"}
@@ -57,9 +58,23 @@ def commit_reasons(served_short: str, manifest_commit: str, repo: Path = REPO) -
     return [], full
 
 
-def lockfile_reasons(manifest: dict, served_full: str | None, repo: Path = REPO) -> list[str]:
+def routes_file_reasons(manifest: dict, served_full: str | None, repo: Path = REPO) -> list[str]:
+    """Hidden routes never show in the target's schema, so the declarations file at the serving commit must be the
+    manifest's (the harness proves, per commit, that the route table equals the declarations)."""
+    want = manifest["declared_routes"].get("file_sha256")
+    if want is None:
+        return ["drift: manifest has no declared-routes file hash (candidate made before the check existed)"]
+    if served_full is None:
+        return []
+    p = subprocess.run(["git", "show", f"{served_full}:{ROUTES_FILE}"], cwd=repo, capture_output=True)
+    return [] if p.returncode == 0 and sha256_bytes(p.stdout) == want else ["drift: declared routes changed (hidden routes)"]
+
+
+def lockfile_reasons(manifest: dict, served_full: str | None, repo: Path = REPO, unverified: list | None = None) -> list[str]:
     out = []
     for path, want in manifest["lockfiles"].items():
+        if not want["tracked"] and unverified is not None:
+            unverified.append(f"{path} is untracked: checked in this working tree only, not provable on the target")
         if want["tracked"]:
             if served_full is None:
                 continue  # the commit reason already holds the release
@@ -90,7 +105,9 @@ def evaluate(manifest: dict, target: str, client: httpx.Client | None = None, re
         reasons += r
         if served.get("manifest_id") != manifest["id"]:
             reasons.append(f"manifest: target serves manifest {served.get('manifest_id')!r}, expected {manifest['id']!r}")
-    reasons += lockfile_reasons(manifest, full, repo)
+    unverified: list[str] = []
+    reasons += lockfile_reasons(manifest, full, repo, unverified)
+    reasons += routes_file_reasons(manifest, full, repo)
     try:
         payload = json.loads(c.get("/api/v1/flags", headers=V1).json()["payload"])
         got = {"registry_version": payload.get("registry_version"), "registry_digest": payload.get("registry_digest")}
@@ -121,7 +138,7 @@ def evaluate(manifest: dict, target: str, client: httpx.Client | None = None, re
         reasons.append("negative check: a guarded off feature did not answer the RFC 9457 404")
     status = "Released" if not reasons else "Pending: " + "; ".join(reasons)
     return {"candidate": manifest["id"], "manifest_commit": manifest["source_commit"][:7], "checked_utc": utc_iso(),
-            "status": status, "reasons": reasons, "observed": observed}
+            "status": status, "reasons": reasons, "unverified": unverified, "observed": observed}
 
 
 def main(argv=None) -> int:

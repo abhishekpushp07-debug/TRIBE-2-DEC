@@ -58,6 +58,7 @@ def test_manifest_has_every_required_field(tmp_path, monkeypatch):
     assert set(m["lockfiles"]) == {"backend/requirements.txt", "mobile/yarn.lock", "frontend/yarn.lock"}
     assert all(len(v["sha256"]) == 64 for v in m["lockfiles"].values())
     assert m["flags"]["registry_version"] >= 2 and len(m["flags"]["registry_sha256"]) == 64
+    assert len(m["declared_routes"]["file_sha256"]) == 64
     assert len(m["declared_routes"]["sha256"]) == 64 and "/api/v1/release" in m["declared_routes"]["schema_paths"]
     assert m["schema_revision"] and m["created_utc"].endswith("Z")
     p = candidate.write(m, tmp_path)

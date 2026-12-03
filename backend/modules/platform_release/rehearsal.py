@@ -68,7 +68,9 @@ ANCHOR = '    Added("/api/v1/release/test/canary",'
 
 def sh(*cmd, cwd=BACKEND, timeout=280) -> tuple[int, str]:
     p = subprocess.run(list(cmd), cwd=cwd, capture_output=True, text=True, timeout=timeout)
-    return p.returncode, (p.stdout + p.stderr).strip().splitlines()[-1:] and (p.stdout + p.stderr).strip().splitlines()[-1]
+    lines = (p.stdout + p.stderr).strip().splitlines()
+    summary = next((ln for ln in reversed(lines) if " passed" in ln or " failed" in ln), lines[-1] if lines else "")
+    return p.returncode, summary
 
 
 def wait_for(fn, timeout=60.0) -> float:

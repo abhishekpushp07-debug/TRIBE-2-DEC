@@ -75,3 +75,16 @@ def test_bad_ids_and_empty_owns_are_refused(repo):
         freeze.start("../x", ["a"], out_root=repo, repo=repo)
     with pytest.raises(ValueError):
         freeze.start("OK", [], out_root=repo, repo=repo)
+
+
+def test_a_pocket_cannot_widen_its_own_committed_freeze(repo):
+    out = repo / "docs" / "pockets"
+    freeze.start("DUMMY-3", ["app/*"], out_root=out, repo=repo)
+    commit(repo, {"docs/pockets/DUMMY-3/freeze.md": (out / "DUMMY-3" / "freeze.md").read_text()}, "freeze")
+    f = out / "DUMMY-3" / "freeze.md"
+    f.write_text(f.read_text().replace('"app/*"', '"app/*",\n  "shared.py"'))
+    commit(repo, {"shared.py": "s = 9\n", "docs/pockets/DUMMY-3/freeze.md": f.read_text()}, "sneak")
+    res = freeze.check("DUMMY-3", out_root=out, repo=repo)
+    assert res["result"] == "fail" and res["unlisted"] == ["shared.py"] and "owns" in res["problems"][0]
+    with pytest.raises(ValueError):
+        freeze.rule("DUMMY-3", "../../etc/x", "root", "no", out_root=out)

@@ -28,8 +28,11 @@ def cases(m: dict) -> list[tuple[str, dict, str]]:
     lock["lockfiles"]["mobile/yarn.lock"]["sha256"] = "0" * 64
     route = copy.deepcopy(m)
     route["declared_routes"]["schema_paths"] = [p for p in m["declared_routes"]["schema_paths"] if p != "/api/v1/release"]
+    hidden = copy.deepcopy(m)
+    hidden["declared_routes"]["file_sha256"] = "0" * 64
     return [("wrong commit", wrong, "drift: serving commit"), ("changed lockfile", lock, "drift: lockfile mobile/yarn.lock"),
-            ("undeclared route", route, "drift: undeclared route /api/v1/release")]
+            ("undeclared route", route, "drift: undeclared route /api/v1/release"),
+            ("changed hidden-route declarations", hidden, "drift: declared routes changed")]
 
 
 def main(argv=None) -> int:
@@ -45,7 +48,7 @@ def main(argv=None) -> int:
                              and any(x.startswith(expect) for x in r["reasons"])})
     out["detected"] = f"{sum(c['detected'] for c in out['cases'])}/{len(out['cases'])}"
     print(json.dumps(out, indent=1))
-    return 0 if out["control"] == "Released" and out["detected"] == "3/3" else 1
+    return 0 if out["control"] == "Released" and all(c["detected"] for c in out["cases"]) else 1
 
 
 if __name__ == "__main__":

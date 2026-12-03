@@ -167,12 +167,19 @@ async def start_jobs() -> None:
 
 
 # ------------------------------------------------------------------------------------------------ operator commands
-def open_canary(sdb, key, cohort_type, values, operator, reason, hours=24, rules=None, now=None) -> str:
+def open_canary(sdb, key, cohort_type, values, operator, reason, hours=24, rules=None, now=None, measured=None) -> str:
     now = now or datetime.now(timezone.utc)
     if key not in BY_KEY:
         raise CanaryRefused(f"unknown key {key!r}")
     if BY_KEY[key].risk == "safety":
         raise CanaryRefused("the safety class is never canaried or switched (AR DR SF40)")
+    if measured is None:
+        import server  # the real route table: a canary nobody measures could never halt
+        from .observe import measured_keys
+        measured = measured_keys(server.app)
+    if key not in measured:
+        raise CanaryRefused(f"{key} has no measured route: build the pocket's guarded router with "
+                            "route_class=observe.CanaryRoute so the halt rules can see it")
     if cohort_type not in SCOPES or not values:
         raise CanaryRefused("a canary needs a cohort: --campus, --app-version or --account with values")
     if not (operator and reason):

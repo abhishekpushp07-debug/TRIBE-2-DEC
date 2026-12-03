@@ -58,3 +58,9 @@ def test_changed_type_and_null_and_newly_required_input():
     assert contract.check(recorded(), run(app({**OLD, "tags": "a"}))) == ["thing.tags: type changed array -> string"]
     assert contract.check(recorded(), run(app({"detail": "field required"}, status=422))) == [
         "thing: 200 -> 422 (newly required input or removed route)"]
+
+
+def test_an_array_that_becomes_empty_is_unverified_not_failed():
+    unv = []
+    assert contract.check(recorded(), run(app({**OLD, "tags": []})), unv) == []
+    assert unv == ["thing.tags[]: empty array, element shape not verifiable"]

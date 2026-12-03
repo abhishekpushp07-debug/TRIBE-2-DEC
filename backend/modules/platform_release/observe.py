@@ -105,6 +105,11 @@ def _flag_key(route) -> str | None:
     return walk(route.dependant)
 
 
+def measured_keys(app) -> set[str]:
+    """Flag keys that have at least one CanaryRoute-measured route mounted in `app`."""
+    return {k for r in app.routes if isinstance(r, CanaryRoute) and (k := _flag_key(r))}
+
+
 class CanaryRoute(FlagRoute):
     def get_route_handler(self):
         handler, key = super().get_route_handler(), _flag_key(self)

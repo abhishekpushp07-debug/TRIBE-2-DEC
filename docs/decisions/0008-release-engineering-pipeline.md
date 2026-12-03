@@ -55,3 +55,13 @@ repeatable way to:
 - **Production commit:** production may not ship `.git`. In that case `/api/v1/release` reports `unknown` and close-out stays `Pending: drift (commit unknown)` until the deploy sets `RELEASE_COMMIT`. To be confirmed on the owner's next deploy.
 - **Idle scale-to-zero:** an idle deployment stops the in-process canary job. D-26 keeps a token-protected trigger for a scheduled platform job, which is deferred until production canaries are needed. Preview canaries rely on the in-process job.
 - **Test features:** the canary and rollback test features reuse `platform.flag_probe`, because the registry may only change in P0 this phase.
+- **Measured routes (testing iteration 9):** only routes built with `route_class=observe.CanaryRoute` are measured.
+  - `canary open` refuses a key that has no measured route mounted in the app, so a canary that could never halt cannot be opened.
+  - From Tribe 7 on, every pocket's guarded router uses `CanaryRoute`.
+- **Freeze integrity:** the owned globs and the baseline come from the freeze as first committed. A pocket cannot widen its own freeze; only a recorded ruling helps.
+- **Hidden routes:** the target's schema cannot show them. Instead, close-out compares the declarations file (`added_routes.py`) at the serving commit with the manifest hash, and the harness proves at each commit that the route table equals the declarations.
+- **Rule 4 goes beyond REQ-8's literal "differs":** a later commit that changes only documents is accepted. Evidence commits always follow a candidate. Root to confirm.
+- **Unverified items:**
+  - The untracked `frontend/yarn.lock` can only be checked in the local tree, so close-out lists it under `unverified`.
+  - Empty arrays in a recorded contract are listed as unverified, not passed.
+- **Hidden guarded routes are detectable:** they answer the problem+json 404, while missing routes answer a plain 404. This Tribe 5 behaviour is kept for now.

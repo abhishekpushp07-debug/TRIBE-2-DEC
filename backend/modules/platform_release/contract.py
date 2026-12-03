@@ -12,7 +12,8 @@ named:
 - a value that became null;
 - a changed status;
 - a 2xx that became 4xx (a newly required input).
-New fields and new enum values pass. A null in the old shape carries no type, so it accepts anything.
+New fields and new enum values pass. A null in the old shape carries no type, so it accepts anything. An empty array
+(on either side) cannot show its element shape, so it is listed under `unverified` rather than passed silently.
 """
 from __future__ import annotations
 
@@ -68,8 +69,12 @@ def response_shape(case: dict, r: httpx.Response) -> dict:
     return {"status": r.status_code, "shape": s}
 
 
-def compare(old, new, path: str) -> list[str]:
-    if old == "null" or old == "any" or new == "any" and isinstance(old, str):
+def compare(old, new, path: str, unverified: list | None = None) -> list[str]:
+    """Problems for old -> new. Shapes that carry no type (null, or an empty array's "any") are not failures; they
+    are added to `unverified`, so a check that could not see a field says so instead of passing silently."""
+    if old == "null" or old == "any" or new == "any":
+        if unverified is not None and (old == "any" or new == "any"):
+            unverified.append(f"{path}: empty array, element shape not verifiable")
         return []
     if new == "null" and old != "null":
         return [f"{path}: became null (was {old if isinstance(old, str) else next(iter(old))})"]
@@ -84,9 +89,9 @@ def compare(old, new, path: str) -> list[str]:
             if k not in nv:
                 out.append(f"{path}.{k}: removed field")
             else:
-                out += compare(sub, nv[k], f"{path}.{k}")
+                out += compare(sub, nv[k], f"{path}.{k}", unverified)
         return out
-    return compare(ov, nv, f"{path}[]" if ok == "array" else f"{path}<{ok}>")
+    return compare(ov, nv, f"{path}[]" if ok == "array" else f"{path}<{ok}>", unverified)
 
 
 def _t(s):
@@ -103,7 +108,7 @@ def replay(target: str, cases=CASES, client: httpx.Client | None = None) -> dict
     return out
 
 
-def check(recorded: dict, current: dict) -> list[str]:
+def check(recorded: dict, current: dict, unverified: list | None = None) -> list[str]:
     problems = []
     for name, old in recorded["cases"].items():
         new = current.get(name)
@@ -116,7 +121,7 @@ def check(recorded: dict, current: dict) -> list[str]:
         if old["status"] != new["status"]:
             problems.append(f"{name}: status changed {old['status']} -> {new['status']}")
             continue
-        problems += compare(old["shape"], new["shape"], name)
+        problems += compare(old["shape"], new["shape"], name, unverified)
     return problems
 
 
@@ -143,9 +148,10 @@ def main(argv=None) -> int:
         print(p)
         return 0
     recorded = json.loads((a.root / a.against / "contract.json").read_text())
-    problems = check(recorded, replay(a.target))
+    unverified: list[str] = []
+    problems = check(recorded, replay(a.target), unverified)
     res = {"against": a.against, "checked_utc": utc_iso(), "cases": len(recorded["cases"]), "problems": problems,
-           "result": "pass" if not problems else "fail"}
+           "unverified": unverified, "result": "pass" if not problems else "fail"}
     if a.out:
         a.out.write_text(json.dumps(res, indent=1) + "\n")
     print(json.dumps(res, indent=1))
