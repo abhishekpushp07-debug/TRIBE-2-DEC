@@ -1,0 +1,105 @@
+// Create sheet (REQ-11, REQ-12, REQ-17, REQ-21). A native Modal over the current tab: nothing navigates, so the
+// selected tab and its scroll position stay. Five types, each with the "Campus" stamp and "Not available yet";
+// no row creates content. Reduced motion: opacity only (no slide).
+import { Modal, Pressable, Text, View } from "react-native";
+import { useReducedMotion } from "react-native-reanimated";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { gutter, hairlineWidth, layout, radius, space, type, useColors } from "@/src/design";
+import { t, type StringKey } from "@/src/i18n";
+
+import { AudienceStamp } from "./audience-stamp";
+import { Icon } from "./icon";
+import { TribePressable } from "./pressable";
+import type { IconName } from "./registry";
+
+const sym = (ios: string, material: string): IconName => ({ ios, android: material, web: material });
+
+export const createTypes: { id: string; labelKey: StringKey; icon: IconName }[] = [
+  { id: "post", labelKey: "create.post", icon: sym("square.and.pencil", "edit_note") },
+  { id: "question", labelKey: "create.question", icon: sym("questionmark.bubble", "help") },
+  { id: "event", labelKey: "create.event", icon: sym("calendar", "event") },
+  { id: "photo", labelKey: "create.photo", icon: sym("camera", "photo_camera") },
+  { id: "confession", labelKey: "create.confession", icon: sym("eye.slash", "visibility_off") },
+];
+
+const closeIcon = sym("xmark", "close");
+
+export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  const reduced = useReducedMotion();
+  return (
+    <Modal visible={visible} transparent animationType={reduced ? "fade" : "slide"} onRequestClose={onClose} statusBarTranslucent>
+      <View style={{ flex: 1, justifyContent: "flex-end" }}>
+        <Pressable
+          testID="create-sheet-scrim"
+          accessibilityLabel={t("action.close")}
+          accessibilityRole="button"
+          onPress={onClose}
+          style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.scrim }}
+          focusable={false}
+        />
+        <View
+          testID="create-sheet"
+          accessibilityViewIsModal
+          aria-modal
+          role="dialog"
+          aria-label={t("create.title")}
+          style={{
+            alignSelf: "center",
+            width: "100%",
+            maxWidth: 560,
+            backgroundColor: c.surface,
+            borderTopLeftRadius: radius.sheet,
+            borderTopRightRadius: radius.sheet,
+            paddingBottom: insets.bottom + space.m,
+            borderCurve: "continuous",
+          }}
+        >
+          <View style={{ alignSelf: "center", width: 36, height: 4, borderRadius: radius.pill, backgroundColor: c.hairline, marginTop: space.s }} />
+          <View style={{ flexDirection: "row", alignItems: "center", paddingLeft: gutter.form, paddingRight: space.s, paddingTop: space.xs }}>
+            <View style={{ flex: 1, gap: space.xxs }}>
+              <Text accessibilityRole="header" style={[type.title, { color: c.textPrimary }]} testID="create-sheet-title">{t("create.title")}</Text>
+              <Text style={[type.meta, { color: c.textSecondary }]}>{t("create.subtitle")}</Text>
+            </View>
+            <TribePressable testID="create-sheet-close-button" label={t("action.close")} icon onPress={onClose} style={{ alignItems: "center", justifyContent: "center" }}>
+              <Icon name={closeIcon} color={c.textPrimary} />
+            </TribePressable>
+          </View>
+          <View role="list" style={{ marginTop: space.s }}>
+            {createTypes.map((x, i) => (
+              <View
+                key={x.id}
+                testID={`create-type-${x.id}`}
+                accessible
+                role="listitem"
+                aria-label={`${t(x.labelKey)}, ${t("audience.label")}: ${t("audience.campus")}, ${t("create.notYet")}`}
+                aria-disabled
+                style={{
+                  minHeight: layout.sheetRow,
+                  flexDirection: "row",
+                  alignItems: "center",
+                  gap: space.m12,
+                  paddingHorizontal: gutter.form,
+                  paddingVertical: space.s,
+                  borderTopWidth: i === 0 ? 0 : hairlineWidth,
+                  borderTopColor: c.hairline,
+                }}
+              >
+                <Icon name={x.icon} color={c.textSecondary} />
+                <View style={{ flex: 1, gap: space.xs }}>
+                  <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t(x.labelKey)}</Text>
+                  <AudienceStamp testID={`create-type-${x.id}-stamp`} />
+                </View>
+                <Text style={[type.meta, { color: c.textMuted, flexShrink: 1, textAlign: "right" }]} testID={`create-type-${x.id}-state`}>
+                  {t("create.notYet")}
+                </Text>
+              </View>
+            ))}
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
