@@ -35,6 +35,9 @@ PATTERNS: tuple[tuple[str, re.Pattern], ...] = tuple((k, re.compile(p)) for k, p
     ("email", r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b"),
     ("phone", r"(?<![\w.+])(?:\+91[\s-]?|0)?[6-9]\d{4}[\s-]?\d{5}(?![\w.])"),
     ("phone", r"(?<!\w)\+\d{1,3}(?:[\s-]?\d){7,13}(?!\d)"),
+    ("phone", r"(?<![\w.])\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}(?![\w.])"),
+    ("id_number", r"(?<![\w.-])\d{4}[\s-]\d{4}[\s-]\d{4}(?![\w.-])"),
+    ("bearer_token", r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{16,}"),
 ))
 _LONG = re.compile(r"[A-Za-z0-9+/_=-]{32,}")
 
@@ -138,6 +141,9 @@ def _plants() -> list[tuple[str, str]]:
         ("email", "mail harness.plant" + "@" + "example.invalid"),
         ("phone", "call +91 98" + "765 43210"),
         ("phone", "intl +44 20" + " 7946 0958"),
+        ("phone", "us (415) 555" + "-0134"),
+        ("id_number", "idn 2345 6789" + " 0123"),
+        ("bearer_token", "auth Bearer abcdef0123" + "456789xyz"),
         ("long_token", "tok Q7xK2pL9mN4vB8cR" + "1tY6wE3zA5sD0fG2hJ4k"),
         ("env_value:FAKE_ENV", "env plantedenv" + "value987"),
     ]

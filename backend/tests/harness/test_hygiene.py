@@ -11,7 +11,7 @@ BACKEND = Path(__file__).resolve().parents[2]
 def test_self_test_catches_every_plant():
     r = hygiene.self_test()
     assert r["result"] == "passed", r
-    assert r["detected"] == r["planted"] >= 12 and r["values_echoed"] == 0 and r["clean_control_hits"] == 0
+    assert r["detected"] == r["planted"] >= 15 and r["values_echoed"] == 0 and r["clean_control_hits"] == 0
 
 
 def test_scan_reports_file_line_kind_only(tmp_path):
