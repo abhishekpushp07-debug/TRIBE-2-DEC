@@ -1,7 +1,8 @@
 """What is serving (Tribe 6 P2, REQ-7). The commit is read from git's own files with a 5-second cache, and never by
 shelling out. A preview pod serves its working tree (uvicorn --reload) and HEAD moves without a restart, so the cache
-is short rather than once at start. `RELEASE_COMMIT`, if a build sets it, wins. If neither is available the commit
-is "unknown", and close-out reports drift rather than guessing.
+is short rather than once at start. Order: the `RELEASE_COMMIT` environment variable if a build sets it, then `.git`,
+then the committed `backend/RELEASE_COMMIT` stamp, for images shipped without `.git` (root ruling, Tribe 7 P0). If
+none is available the commit is "unknown", and close-out reports drift rather than guessing.
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ from pathlib import Path
 from .common import RELEASE_DIR, REPO, utc_iso
 
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
+STAMP = REPO / "backend" / "RELEASE_COMMIT"
 BUILD_TIME = utc_iso(datetime.now(timezone.utc))  # this process's start: the build/start time of what is serving
 TTL = 5.0
 _cache: dict = {"at": -1e9, "commit": None, "manifest": None}
@@ -59,6 +61,15 @@ def read_commit(repo: Path = REPO) -> str | None:
     return None
 
 
+def read_stamp(path: Path = STAMP) -> str | None:
+    """The committed `backend/RELEASE_COMMIT` written by the candidate command: the commit for builds without `.git`."""
+    try:
+        sha = path.read_text().strip().lower()
+    except OSError:
+        return None
+    return sha if HEX40.match(sha) else None
+
+
 def newest_manifest_id(root: Path = RELEASE_DIR) -> str | None:
     best = None
     for p in root.glob("*/manifest.json"):
@@ -76,6 +87,7 @@ def serving() -> dict:
     now = time.monotonic()
     if now - _cache["at"] >= TTL:
         env = (os.environ.get("RELEASE_COMMIT") or "").strip().lower()
-        _cache.update(at=now, commit=env if HEX40.match(env) else read_commit(), manifest=newest_manifest_id())
+        commit = env if HEX40.match(env) else (read_commit() or read_stamp())
+        _cache.update(at=now, commit=commit, manifest=newest_manifest_id())
     c = _cache["commit"]
     return {"commit": c[:7] if c else "unknown", "manifest_id": _cache["manifest"], "build_time": BUILD_TIME}

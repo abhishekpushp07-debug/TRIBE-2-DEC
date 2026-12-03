@@ -31,6 +31,7 @@ MANIFEST_VERSION = 1
 NON_CODE = ("docs/", "memory/")  # evidence and planning documents: never served, may be uncommitted
 CODE_DIRS = ("backend", "mobile", "frontend")  # untracked files here would be served but not in the commit
 ROUTES_FILE = "backend/tests/harness/added_routes.py"
+STAMP_FILE = "backend/RELEASE_COMMIT"  # written by write(): the serving commit for images without .git
 
 
 def _canon(obj) -> bytes:
@@ -76,13 +77,16 @@ def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dic
                .splitlines() if ln.strip()]
     untracked_code = [ln[3:] for ln in git("status", "--porcelain", "--untracked-files=all", "--", *CODE_DIRS, repo=repo)
                       .splitlines() if ln.startswith("??") and ln[3:] not in LOCKFILES]
-    dirty = [f for f in changed if not f.startswith(NON_CODE)] + untracked_code
-    if dirty:
-        raise RuntimeError(f"tracked files differ from HEAD: {dirty[:5]}; commit first")
+    modified = [f for f in changed if not f.startswith(NON_CODE) and f != STAMP_FILE]
+    if modified or untracked_code:
+        parts = ([f"tracked files differ from HEAD: {modified[:5]}"] if modified else []) + \
+                ([f"untracked code files: {untracked_code[:5]}"] if untracked_code else [])
+        raise RuntimeError("; ".join(parts) + "; commit first")
+    dirty = modified + untracked_code
     commit = git("rev-parse", "HEAD", repo=repo)
     return {"manifest_version": MANIFEST_VERSION, "id": cid, "source_commit": commit,
             "lockfiles": lockfiles(commit, repo), "flags": flags_identity(), "declared_routes": routes_identity(),
-            "uncommitted_documents": sorted(set(changed) - set(dirty)),
+            "uncommitted_documents": sorted(set(changed) - set(dirty) - {STAMP_FILE}),
             "schema_revision": SCHEMA_REVISION, "evidence": evidence if evidence is not None else default_evidence(repo),
             "created_utc": utc_iso()}
 
@@ -94,6 +98,8 @@ def write(manifest: dict, out_root: Path = RELEASE_DIR) -> Path:
         raise FileExistsError(f"{p} exists: a candidate manifest is immutable")
     d.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    if Path(out_root).resolve() == RELEASE_DIR.resolve():  # the real candidate stamps the commit; test copies do not
+        (REPO / STAMP_FILE).write_text(manifest["source_commit"] + "\n")
     return p
 
 

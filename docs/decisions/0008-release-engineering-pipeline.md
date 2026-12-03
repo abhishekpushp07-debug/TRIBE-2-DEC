@@ -65,3 +65,22 @@ repeatable way to:
   - The untracked `frontend/yarn.lock` can only be checked in the local tree, so close-out lists it under `unverified`.
   - Empty arrays in a recorded contract are listed as unverified, not passed.
 - **Hidden guarded routes are detectable:** they answer the problem+json 404, while missing routes answer a plain 404. This Tribe 5 behaviour is kept for now.
+
+
+## Amendment 2026-12-03 · Serving-equivalent commits and the commit stamp (root rulings, Tribe 7 P0)
+- **Serving-equivalent commits (approved):** close-out accepts a serving commit that is a descendant of the manifest commit only if every path changed since then is one of these:
+  1. under `docs/` or `memory/`;
+  2. exactly `backend/RELEASE_COMMIT`, and its content at the serving commit is the manifest commit.
+
+  Any other path keeps the release `Pending: drift`.
+  - **Code:** `closeout.serving_equivalent`.
+  - **Tests:** `tests/test_serving_equivalent.py`.
+  - Code, `README.md` and look-alike paths such as `documents/` all stay Pending.
+- **Commit stamp:** `candidate` writes the committed `backend/RELEASE_COMMIT`, containing the manifest commit.
+  - `/api/v1/release` reads the commit in this order: the `RELEASE_COMMIT` environment variable, then `.git`, then the stamp.
+  - An image without `.git` therefore still reports its commit.
+  - The stamp is committed with the candidate's evidence commit, which is why rule 2 exists.
+- **Freeze:** files go to `docs/evidence/tribe/pockets/<ID>/freeze.md`.
+  - An uncommitted freeze fails `freeze check` ("commit it before the pocket's work").
+- **Candidate errors:** the candidate command names untracked code files separately from modified tracked files.
+- **Scheduled trigger for idle deployments (D-26):** deferred until the first worker that must run while idle (Tribe 13).

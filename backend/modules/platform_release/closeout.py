@@ -28,7 +28,7 @@ from pathlib import Path
 
 import httpx
 
-from .candidate import NON_CODE, ROUTES_FILE
+from .candidate import NON_CODE, ROUTES_FILE, STAMP_FILE
 from .common import RELEASE_DIR, REPO, git, sha256_bytes, utc_iso
 
 V1 = {"x-tribe-app-version": "1.0.0"}
@@ -38,6 +38,20 @@ def _resolve(short: str, repo: Path) -> str | None:
     p = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"{short}^{{commit}}"], cwd=repo,
                        capture_output=True, text=True)
     return p.stdout.strip() or None if p.returncode == 0 else None
+
+
+def serving_equivalent(path: str, served_full: str, manifest_commit: str, repo: Path = REPO) -> bool:
+    """Decision 0008 "serving-equivalent commits" (root ruling, Tribe 7 P0). A later commit is serving-equivalent
+    only if every path it changes is one of these:
+    - under `docs/` or `memory/` (documents, never served);
+    - exactly `backend/RELEASE_COMMIT`, and its content at the serving commit is the manifest commit.
+    Any other path keeps the release Pending."""
+    if path.startswith(NON_CODE):
+        return True
+    if path == STAMP_FILE:
+        p = subprocess.run(["git", "show", f"{served_full}:{STAMP_FILE}"], cwd=repo, capture_output=True, text=True)
+        return p.returncode == 0 and p.stdout.strip() == manifest_commit
+    return False
 
 
 def commit_reasons(served_short: str, manifest_commit: str, repo: Path = REPO) -> tuple[list[str], str | None]:
@@ -52,7 +66,7 @@ def commit_reasons(served_short: str, manifest_commit: str, repo: Path = REPO) -
     if not is_desc:
         return [f"drift: serving commit {served_short} is not the manifest commit {manifest_commit[:7]} or after it"], full
     code = [f for f in git("diff", "--name-only", f"{manifest_commit}..{full}", repo=repo).splitlines()
-            if f and not f.startswith(NON_CODE)]
+            if f and not serving_equivalent(f, full, manifest_commit, repo)]
     if code:
         return [f"drift: serving commit {served_short} changes code since {manifest_commit[:7]}: {code[:3]}"], full
     return [], full

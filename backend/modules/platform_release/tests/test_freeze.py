@@ -88,3 +88,16 @@ def test_a_pocket_cannot_widen_its_own_committed_freeze(repo):
     assert res["result"] == "fail" and res["unlisted"] == ["shared.py"] and "owns" in res["problems"][0]
     with pytest.raises(ValueError):
         freeze.rule("DUMMY-3", "../../etc/x", "root", "no", out_root=out)
+
+
+def test_an_uncommitted_freeze_fails_the_check(tmp_path):
+    r = tmp_path / "r2"
+    r.mkdir()
+    for a in (["init", "-q", "-b", "main"], ["config", "user.email", "t@example.invalid"], ["config", "user.name", "t"],
+              ["commit", "-q", "--allow-empty", "-m", "base"]):
+        sh(r, *a)
+    out = r / "docs" / "pockets"
+    freeze.start("DUMMY-4", ["app/*"], out_root=out, repo=r)
+    res = freeze.check("DUMMY-4", out_root=out, repo=r)
+    assert res["result"] == "fail" and res["freeze_committed"] is False
+    assert any("not committed" in p for p in res["problems"])

@@ -106,6 +106,8 @@ def check(pocket, head="HEAD", out_root=POCKETS_DIR, repo=REPO) -> dict:
     unlisted = [f for f in changed if f != own_file and f not in ruled
                 and not any(fnmatch.fnmatchcase(f, g) for g in rec["owns"])]
     problems = [f"freeze file edited after it was committed: {edited}"] if edited else []
+    if first is None:
+        problems.append("freeze file is not committed: commit it before the pocket's work")
     return {"pocket": pocket, "baseline": rec["baseline"][:7], "head": git("rev-parse", "--short=7", head, repo=repo),
             "freeze_committed": first is not None, "changed": len(changed), "ruled": sorted(ruled & set(changed)),
             "unlisted": unlisted, "problems": problems,

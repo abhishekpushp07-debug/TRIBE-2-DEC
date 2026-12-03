@@ -73,3 +73,14 @@ def test_dirty_tree_is_refused(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="differ from HEAD"):
         candidate.build("T6-DIRTY")
     assert REPO.exists()
+
+
+def test_untracked_code_is_named_as_untracked(monkeypatch):
+    def fake(*a, **k):
+        if a[0] == "status":
+            return "?? backend/new_module.py" if "--untracked-files=all" in a else ""
+        return git(*a, **k)
+    monkeypatch.setattr(candidate, "git", fake)
+    with pytest.raises(RuntimeError, match=r"untracked code files: \['backend/new_module.py'\]") as e:
+        candidate.build("T6-UNTRACKED")
+    assert "tracked files differ" not in str(e.value)
