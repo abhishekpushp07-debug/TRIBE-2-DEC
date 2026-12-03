@@ -16,10 +16,11 @@ load_dotenv(BACKEND.parent / "mobile" / ".env")
 os.environ.setdefault("APP_URL", os.environ.get("EXPO_PUBLIC_BACKEND_URL", ""))
 from modules.platform_flags import signing  # noqa: E402
 from modules.platform_flags.guard import environment  # noqa: E402
+from hosts import loopback  # noqa: E402
 
 if environment() != "preview":
     sys.exit("refused: preview only")
-req = urllib.request.Request("http://127.0.0.1:8001/api/v1/flags", headers={"x-tribe-app-version": "1.0.0"})
+req = urllib.request.Request(loopback(8001) + "/api/v1/flags", headers={"x-tribe-app-version": "1.0.0"})
 payload = json.loads(json.loads(urllib.request.urlopen(req).read())["payload"])
 for arg in sys.argv[1:]:
     k, v = arg.split("=")

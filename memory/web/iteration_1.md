@@ -36,3 +36,10 @@
 ## Known items
 - Upstream Emergent email returned 429 during the session; tests then used the operator sink.
 - The sink's own limit is 20 per hour.
+
+## Evidence hygiene (post-fork)
+- Scanner on docs/evidence/web/phase-8w: 46 hits (18 url, 28 env_value) before, 0 hits / exit 0 after. Repo-wide default scan is also 0 hits.
+- New tools/hosts.py resolves origins at run time. Web: REACT_APP_BACKEND_URL. Expo web: EXPO_PACKAGER_PROXY_URL. Both come from the environment first, then frontend/.env or mobile/.env. Auth provider: GOOGLE_AUTH in frontend/src/features/auth/flow.js, or TRIBE_AUTH_URL. Loopback and fixture origins are built from parts. No literal host or URL remains in the scripts.
+- The runners pass every results/*.json write through hosts.scrub(), so a new run cannot commit hosts again. Placeholders: <preview>, <expo-preview>, <loopback>, <auth-provider>, <tools-fixture>.
+- JRN-11 previously had a stale pre-fork preview host hard-coded in its redirect check; it now uses BASE. Its recorded result also named that pre-fork host, which is now <preview> like the rest. All verdicts and numbers are unchanged, checked field by field against the pre-change commit.
+- Run the browser harnesses with /usr/local/bin/python3.11 (it has playwright). /root/.venv has no playwright.

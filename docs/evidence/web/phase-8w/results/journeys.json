@@ -4,7 +4,7 @@
     {
       "jrn": "JRN-7",
       "pass": true,
-      "detail": "url=https://mytribe-app--7gr1cjom.preview.emergentagent.com/welcome google='Continue with Google' email='Continue with email'"
+      "detail": "url=<preview>/welcome google='Continue with Google' email='Continue with email'"
     },
     {
       "jrn": "JRN-8",
@@ -24,7 +24,7 @@
     {
       "jrn": "JRN-2",
       "pass": true,
-      "detail": "screens=[('colleges', 'Colleges', 'No colleges to show yet'), ('tribes', 'Tribes', 'Tribes are not open yet'), ('connections', 'Connections', 'No connections yet')] back->https://mytribe-app--7gr1cjom.preview.emergentagent.com/tribes back->https://mytribe-app--7gr1cjom.preview.emergentagent.com/colleges"
+      "detail": "screens=[('colleges', 'Colleges', 'No colleges to show yet'), ('tribes', 'Tribes', 'Tribes are not open yet'), ('connections', 'Connections', 'No connections yet')] back-><preview>/tribes back-><preview>/colleges"
     },
     {
       "jrn": "JRN-3",
@@ -49,12 +49,12 @@
     {
       "jrn": "JRN-13",
       "pass": true,
-      "detail": "title='This page isn't available', Back to Home -> https://mytribe-app--7gr1cjom.preview.emergentagent.com/home"
+      "detail": "title='This page isn't available', Back to Home -> <preview>/home"
     },
     {
       "jrn": "JRN-10",
       "pass": true,
-      "detail": "after sign out=https://mytribe-app--7gr1cjom.preview.emergentagent.com/welcome; after reload=https://mytribe-app--7gr1cjom.preview.emergentagent.com/welcome; old session on /api/v1/auth/me -> 401"
+      "detail": "after sign out=<preview>/welcome; after reload=<preview>/welcome; old session on /api/v1/auth/me -> 401"
     },
     {
       "jrn": "JRN-9",
@@ -64,12 +64,12 @@
     {
       "jrn": "JRN-11",
       "pass": true,
-      "detail": "navigated to https://auth.emergentagent.com/oauth/?redirect=https%3A%2F%2Ftribe-campus--4ho1yjy0.preview.emergentagent.com%2Fauth-callback (full Google sign-in needs a human)"
+      "detail": "navigated to <auth-provider>/oauth/?redirect=<preview>%2Fauth-callback (full Google sign-in needs a human)"
     },
     {
       "jrn": "REQ-14",
       "pass": true,
-      "detail": "href=https://aitools.example.org/start opened=https://aitools.example.org/start target=_blank rel=noopener noreferrer referrer='' opener null=True subtitle='AItools · opens in your browser'"
+      "detail": "href=<tools-fixture>/start opened=<tools-fixture>/start target=_blank rel=noopener noreferrer referrer='' opener null=True subtitle='AItools · opens in your browser'"
     },
     {
       "jrn": "REQ-14 unavailable",

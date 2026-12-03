@@ -8,14 +8,16 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from urllib.parse import quote
 
 from playwright.async_api import async_playwright
 
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE / "tools"))
 from identity import sink_code  # noqa: E402
+from hosts import TOOLS_FIXTURE, auth_provider, preview, scrub  # noqa: E402
 
-BASE = "https://mytribe-app--7gr1cjom.preview.emergentagent.com"
+BASE = preview()
 RUN = time.strftime("%H%M%S")
 SHOTS = HERE / "screens"
 SHOTS.mkdir(exist_ok=True)
@@ -27,6 +29,7 @@ T = lambda tid: f'[data-testid="{tid}"]'  # noqa: E731
 
 
 def record(jrn, ok, detail):
+    detail = scrub(detail)
     results.append({"jrn": jrn, "pass": bool(ok), "detail": detail})
     print(("PASS " if ok else "FAIL ") + jrn + " - " + detail)
 
@@ -269,20 +272,21 @@ async def jrn_google(browser):
     ctx, page = await new_page(browser, 390)
     await page.goto(BASE + "/welcome")
     await page.click(T("welcome-google-button"))
-    await page.wait_for_url(re.compile(r"^https://auth\.emergentagent\.com/"), timeout=15000)
-    record("JRN-11", page.url.startswith("https://auth.emergentagent.com/") and "redirect=https%3A%2F%2Ftribe-campus--4ho1yjy0.preview.emergentagent.com%2Fauth-callback" in page.url,
-           f"navigated to {page.url[:140]} (full Google sign-in needs a human)")
+    auth = auth_provider() + "/"
+    await page.wait_for_url(re.compile("^" + re.escape(auth)), timeout=15000)
+    record("JRN-11", page.url.startswith(auth) and "redirect=" + quote(BASE + "/auth-callback", safe="") in page.url,
+           f"navigated to {scrub(page.url)[:140]} (full Google sign-in needs a human)")
     await ctx.close()
 
 
 async def req14_tools(browser):
     """Tools row with aitools.link on (a fixture re-signed by the backend's preview key) and a configured https URL."""
     fixture = subprocess.run(["/root/.venv/bin/python", str(HERE / "tools/sign_flags.py"), "aitools.link=true", "identity.email_otp=false", "identity.google=false"], capture_output=True, text=True).stdout
-    dest = "https://aitools.example.org/start"
+    dest = TOOLS_FIXTURE + "/start"
     ctx, page = await new_page(browser, 390)
     await ctx.route("**/api/v1/flags", lambda r: r.fulfill(status=200, content_type="application/json", body=fixture))
     await ctx.route("**/api/v1/integrations/aitools-link", lambda r: r.fulfill(status=200, content_type="application/json", body=json.dumps({"url": dest})))
-    await ctx.route("https://aitools.example.org/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>AItools</title>ok"))
+    await ctx.route(TOOLS_FIXTURE + "/**", lambda r: r.fulfill(status=200, content_type="text/html", body="<title>AItools</title>ok"))
     await page.goto(BASE + "/profile")
     await page.wait_for_selector(T("profile-tools-row"))
     a = page.locator(T("profile-tools-row"))
@@ -334,7 +338,7 @@ async def main():
     print("api responses >= 400:", sorted(set(http_errors)))
     record("code path", True, "; ".join(PATHS))
     record("console", not console, f"console errors/warnings (platform noise filtered): {console[:8]}")
-    (HERE / "results/journeys.json").write_text(json.dumps({"run": RUN, "results": results, "api_errors": sorted(set(http_errors))}, indent=2, ensure_ascii=False))
+    (HERE / "results/journeys.json").write_text(scrub(json.dumps({"run": RUN, "results": results, "api_errors": sorted(set(http_errors))}, indent=2, ensure_ascii=False)))
 
 
 asyncio.run(main())

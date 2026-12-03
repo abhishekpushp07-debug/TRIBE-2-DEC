@@ -2,7 +2,7 @@
   "JRN-12": {
     "pass": true,
     "preview-signed (refused by production keys)": {
-      "url": "http://127.0.0.1:5055/home",
+      "url": "<loopback>/home",
       "welcome_shown": 0,
       "tabs": [
         "Home",
@@ -14,7 +14,7 @@
       "/welcome lands on": "/home"
     },
     "unsigned": {
-      "url": "http://127.0.0.1:5055/home",
+      "url": "<loopback>/home",
       "welcome_shown": 0,
       "tabs": [
         "Home",

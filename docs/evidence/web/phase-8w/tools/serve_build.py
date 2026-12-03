@@ -6,9 +6,11 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+from hosts import loopback
+
 ROOT = Path(sys.argv[1]).resolve()
 PORT = int(sys.argv[2])
-BACKEND = "http://127.0.0.1:8001"
+BACKEND = loopback(8001)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):

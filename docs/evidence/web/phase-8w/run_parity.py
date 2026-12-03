@@ -14,8 +14,9 @@ from playwright.async_api import async_playwright
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE / "tools"))
 from identity import sink_code  # noqa: E402
+from hosts import expo_preview, preview, scrub  # noqa: E402
 
-APPS = {"web": "https://mytribe-app--7gr1cjom.preview.emergentagent.com", "expo": "https://tribe-campus--4ho1yjy0.expo.preview.emergentagent.com"}
+APPS = {"web": preview(), "expo": expo_preview()}
 T = lambda tid: f'[data-testid="{tid}"]'  # noqa: E731
 OUT = HERE / "screens"
 SIGNED_OUT = [("welcome", "/welcome", "welcome-screen"), ("sign-in-email", "/sign-in/email", "email-screen"),
@@ -124,7 +125,7 @@ async def main():
     for f in OUT.glob("_*.jpg"):
         f.unlink()
     diff = [r for r in rows if not (r["copy_and_order_equal"] and r["icons_equal"])]
-    (HERE / "results/parity.json").write_text(json.dumps({"screens": len(rows), "differing": len(diff), "rows": rows}, indent=2, ensure_ascii=False))
+    (HERE / "results/parity.json").write_text(scrub(json.dumps({"screens": len(rows), "differing": len(diff), "rows": rows}, indent=2, ensure_ascii=False)))
     print(f"Q-5: {len(rows)} screen pairs, {len(diff)} differ")
     for r in diff:
         print(json.dumps(r, ensure_ascii=False)[:700])

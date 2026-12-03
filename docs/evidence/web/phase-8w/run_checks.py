@@ -17,9 +17,10 @@ from playwright.async_api import async_playwright
 HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE / "tools"))
 from identity import sink_code  # noqa: E402
+from hosts import loopback, preview, scrub  # noqa: E402
 
-PROD = "http://127.0.0.1:5055"
-PREVIEW = "https://mytribe-app--7gr1cjom.preview.emergentagent.com"
+PROD = loopback(5055)
+PREVIEW = preview()
 AXE = Path("/app/frontend/node_modules/axe-core/axe.min.js").read_text()
 OUT = HERE / "results"
 OUT.mkdir(exist_ok=True)
@@ -209,7 +210,7 @@ async def main():
     finally:
         server.terminate()
     prev = json.loads((OUT / "checks.json").read_text()) if (OUT / "checks.json").exists() else {}
-    (OUT / "checks.json").write_text(json.dumps({**prev, **report}, indent=2, ensure_ascii=False))
+    (OUT / "checks.json").write_text(scrub(json.dumps({**prev, **report}, indent=2, ensure_ascii=False)))
 
 
 asyncio.run(main())
