@@ -1,0 +1,56 @@
+{
+ "started_utc": "2026-12-03T11:29:14Z",
+ "steps": [
+  {
+   "step": "dummy pocket committed",
+   "commit": "0cfc6d7",
+   "freeze": "pass"
+  },
+  {
+   "step": "deployed (reload) and off by default",
+   "seconds": 0.8
+  },
+  {
+   "step": "flag on: works",
+   "get": 200,
+   "post": 200,
+   "writes": 1
+  },
+  {
+   "step": "flag off: guarded 404 with zero writes",
+   "seconds_to_off": 1.2,
+   "get_problem_404": true,
+   "post_problem_404": true,
+   "writes": 0
+  },
+  {
+   "step": "forward revert committed",
+   "commit": "ee68a72",
+   "subject": "Revert \"T6-DUMMY: dummy pocket for the rollback rehearsal (guarded, flag off)\"",
+   "dummy_still_ancestor": true
+  },
+  {
+   "step": "reverted code served (route gone)",
+   "seconds": 1.0
+  },
+  {
+   "step": "saved checks after rollback",
+   "harness_read_only": 0,
+   "harness_break_control": 2,
+   "backend_suite": {
+    "exit": 0,
+    "summary": "  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+   },
+   "freeze_T6": 0,
+   "compat_vs_T6-C1": 0,
+   "mobile_tests": 0
+  }
+ ],
+ "history": {
+  "rewrites_in_recent_reflog": [],
+  "dummy": "0cfc6d7",
+  "revert": "ee68a72"
+ },
+ "ended_utc": "2026-12-03T11:29:44Z",
+ "result": "pass"
+}
