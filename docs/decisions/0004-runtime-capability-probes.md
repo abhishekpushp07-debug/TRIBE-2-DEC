@@ -28,7 +28,7 @@
 4. **`/api/v1/probe/facts`: the single public exception** (owner ruling).
    - It needs no token and returns exactly `{"db_topology", "transactions"}`.
    - It sends `Cache-Control: no-store` and returns 404 for every non-GET method.
-   - Rate limit: 10 requests per minute per client (keyed by `X-Forwarded-For`), plus a global cap of 60 per minute. The global cap bounds abuse by clients that rotate a spoofable header. The limiter fails closed.
+   - Rate limit: 10 requests per minute per client, keyed by the right-most `X-Forwarded-For` entry. The nearest proxy appends that entry, so client-supplied entries to its left are ignored. A global cap of 60 per minute bounds anything that slips through. The limiter fails closed.
    - It never writes. `transactions` is derived from topology and version (replica set ≥ 4.0, sharded ≥ 4.2, never standalone).
    - The P1 probe asserts that this derivation matches a real transaction attempt.
 5. **Realtime.** WebSocket is a hint only. Correctness comes from `GET …?after_seq` catch-up. If a later environment blocks WebSocket, the fallback is foreground polling with the same `after_seq` cursor.

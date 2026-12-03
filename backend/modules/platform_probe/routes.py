@@ -101,7 +101,11 @@ facts_limiter = Limiter()
 
 
 def client_key(request: Request) -> str:
-    return request.headers.get("x-forwarded-for") or (request.client.host if request.client else "unknown")
+    """Right-most X-Forwarded-For entry: appended by the nearest proxy, so a client cannot choose it.
+
+    Client-supplied entries are prepended to the left and ignored."""
+    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
+    return hops[-1] if hops else (request.client.host if request.client else "unknown")
 
 
 def derived_transactions(topo: str, version: str) -> bool:

@@ -129,9 +129,10 @@ async def run_db_probes(ctx, db_name: str) -> str:
                       + sum(x != CAPACITY for x in results["capacity_ok"])
                       + sum(x != CAPACITY for x in results["capacity_final"]))
         facts = {"reps": REPS, "racers": RACERS, "capacity": CAPACITY, "violations": violations,
-                 "unique_winners": sorted(set(results["unique"])),
-                 "partial_unique_winners": sorted(set(results["partial_unique"])),
-                 "capacity_successes": sorted(set(results["capacity_ok"])),
+                 "unique_winners_per_rep": list(results["unique"]),
+                 "partial_unique_current_per_rep": list(results["partial_unique"]),
+                 "capacity_successes_per_rep": list(results["capacity_ok"]),
+                 "capacity_final_per_rep": list(results["capacity_final"]),
                  "control_unguarded_successes": naive}
         ctx.extra["db_invariants"] = facts
         label = OBSERVED if violations == 0 else BLOCKED

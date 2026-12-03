@@ -311,12 +311,12 @@ async def db_writes_confined(ctx):
     changed = sorted(ns for ns in keys if before["writes"].get(ns, (0, 0, 0)) != after["writes"].get(ns, (0, 0, 0)))
     if ctx.profile in WRITE:
         outside = [ns for ns in changed if not harness(ns)]
-        assert not outside, f"{len(outside)} namespace(s) outside tribe_harness_* written"
+        assert not outside, f"{len(outside)} namespace(s) outside tribe_harness_*/tribe_probe_* written"
         assert [d for d in before["dbs"] if not harness(d)] == [d for d in after["dbs"] if not harness(d)], \
-            "database list outside tribe_harness_* changed"
+            "database list outside tribe_harness_*/tribe_probe_* changed"
         pre = ctx.pre_drop["writes"]
         written = sorted(ns for ns in pre if harness(ns) and pre[ns] != before["writes"].get(ns, (0, 0, 0)))
-        return f"0 writes outside tribe_harness_*; {len(written)} throwaway namespace(s) written"
+        return f"0 writes outside tribe_harness_*/tribe_probe_*; {len(written)} throwaway namespace(s) written"
     assert not changed, (f"{len(changed)} namespace(s) written during a read-only run; MongoDB top counts writes from"
                          " every client, so run read-only proofs against a quiet database")
     assert before["dbs"] == after["dbs"], "database list changed during a read-only run"

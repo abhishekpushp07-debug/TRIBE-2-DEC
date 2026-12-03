@@ -47,27 +47,46 @@ def kill_mid_move(db, rep: int) -> dict:
 
 
 def two_relays(db, rep: int) -> dict:
+    """A holds a short lease, it lapses, B takes over. A then tries to move events twice: through its lease
+    check, and paused past it (only the entity fence can stop it). That includes entities created before B's
+    grant that B has not touched, and an entity created after it."""
     _reset(db)
     ids = [ob.write_state(db, f"ENTITY_T{rep:02d}_{i:02d}", "ACTIVE") for i in range(10)]
     fa = ob.acquire(db, "RELAY_A", 0.05)
     blocked_b = ob.acquire(db, "RELAY_B", 5) is None  # A still holds the lease
+    ids += [ob.write_state(db, f"ENTITY_T{rep:02d}_P{i}", "ACTIVE") for i in range(5)]  # stamped with A's fence
     time.sleep(0.08)  # A's lease lapses; A does not know
-    fb = ob.acquire(db, "RELAY_B", 5)
+    fb = ob.acquire(db, "RELAY_B", 5)  # raises the fence floor on all 15 pending entities
+    ids.append(ob.write_state(db, f"ENTITY_T{rep:02d}_NEW", "ACTIVE"))  # created after B's grant
+    pending = db.entities.count_documents({"pending_events.0": {"$exists": True}})
+    stale = ob.relay_once(db, fa)                        # stops at its own lease check
+    paused = ob.relay_once(db, fa, check_lease=False)    # rejected by the entity fence, entity by entity
     b1 = ob.relay_once(db, fb)
     ids += [ob.write_state(db, f"ENTITY_T{rep:02d}_{i:02d}", "CLOSED") for i in range(10)]
-    stale = ob.relay_once(db, fa)  # deterministic: every claim must be rejected
-    # concurrent phase: both run at once on fresh events; only B's writes may stick
-    ids += [ob.write_state(db, f"ENTITY_T{rep:02d}_{i:02d}", "OPEN") for i in range(10)]
-    out = {}
-    ta = threading.Thread(target=lambda: out.setdefault("a", ob.relay_once(db, fa)))
+    out = {}  # concurrent phase: paused A and B at once on fresh events; only B's writes may stick
+    ta = threading.Thread(target=lambda: out.setdefault("a", ob.relay_once(db, fa, check_lease=False)))
     tb = threading.Thread(target=lambda: out.setdefault("b", ob.relay_once(db, fb)))
     ta.start(), tb.start(), ta.join(), tb.join()
     final = ob.relay_once(db, ob.acquire(db, "RELAY_B", 5))
-    stale_fences = db.outbox.count_documents({"fence": fa})
-    return {"fences": [fa, fb], "b_blocked_while_a_held": blocked_b, "stale_moved": stale["moved"],
-            "stale_rejected": stale["stale_rejected"] + out["a"]["stale_rejected"], "stale_moves_concurrent":
-            out["a"]["moved"], "b_moved": b1["moved"] + out["b"]["moved"] + final["moved"],
-            "outbox_rows_with_stale_fence": stale_fences, "violations": _exactly_once(db, ids)}
+    return {"fences": [fa, fb], "b_blocked_while_a_held": blocked_b, "pending_at_takeover": pending,
+            "stale_lease_stops": stale["lease_lost_stops"], "stale_moved": stale["moved"] + paused["moved"],
+            "paused_rejected": paused["stale_rejected"], "stale_moves_concurrent": out["a"]["moved"],
+            "stale_rejected": stale["lease_lost_stops"] + paused["stale_rejected"] + out["a"]["stale_rejected"],
+            "b_moved": b1["moved"] + out["b"]["moved"] + final["moved"],
+            "outbox_rows_with_stale_fence": db.outbox.count_documents({"fence": fa}),
+            "violations": _exactly_once(db, ids)}
+
+
+def unfenced_control(db) -> int:
+    """Control: with the fence floor and write stamping switched off, the paused stale relay must move events
+    (the gap found in review). If it does not, the two-relay proof is blind."""
+    saved = ob.current_fence, ob.raise_fence_floor
+    ob.current_fence, ob.raise_fence_floor = (lambda db: 0), (lambda db, fence: 0)
+    try:
+        r = two_relays(db, 99)
+    finally:
+        ob.current_fence, ob.raise_fence_floor = saved
+    return r["stale_moved"]
 
 
 def latency(db) -> dict:
@@ -75,7 +94,7 @@ def latency(db) -> dict:
     stop = threading.Event()
 
     def relay_loop():
-        fence = ob.acquire(db, "RELAY_P", 5)
+        fence = ob.acquire(db, "RELAY_P", 30)
         while not stop.is_set():
             ob.relay_once(db, fence)
             time.sleep(0.01)
@@ -100,14 +119,21 @@ def latency(db) -> dict:
 async def run_outbox_proof(ctx, db) -> str:
     kills = [await asyncio.to_thread(kill_mid_move, db, r) for r in range(REPS)]
     pairs = [await asyncio.to_thread(two_relays, db, r) for r in range(REPS)]
+    control = await asyncio.to_thread(unfenced_control, db)
+    assert control > 0, "control: an unfenced stale relay moved nothing; the two-relay proof is blind"
     lat = await asyncio.to_thread(latency, db)
     kv = sum(k["violations"] + (not k["copied_not_cleared"]) + (not k["redelivery_deduped"]) + (k["killed_rc"] != -9)
              for k in kills)
     tv = sum(p["violations"] + (not p["b_blocked_while_a_held"]) + p["stale_moved"] + p["stale_moves_concurrent"]
-             + p["outbox_rows_with_stale_fence"] + (p["stale_rejected"] == 0) for p in pairs)
+             + p["outbox_rows_with_stale_fence"] + (p["stale_lease_stops"] != 1)
+             + (p["paused_rejected"] != p["pending_at_takeover"]) for p in pairs)
     facts = {"kill_mid_move": {"reps": REPS, "violations": kv, "killed_rc": sorted({k["killed_rc"] for k in kills})},
              "two_relays": {"reps": REPS, "violations": tv,
-                            "stale_rejected_total": sum(p["stale_rejected"] for p in pairs)},
+                            "stale_rejected_total": sum(p["stale_rejected"] for p in pairs),
+                            "paused_stale_rejected_total": sum(p["paused_rejected"] for p in pairs),
+                            "untouched_and_new_entities_per_rep": pairs[0]["pending_at_takeover"],
+                            "stale_moves_total": sum(p["stale_moved"] + p["stale_moves_concurrent"] for p in pairs),
+                            "control_unfenced_stale_moves": control},
              "latency": lat}
     ctx.extra["outbox_proof"] = facts
     ok = kv == 0 and tv == 0 and lat["violations"] == 0 and lat["delivered"] == WRITES
