@@ -15,6 +15,7 @@ Built Dec 2026 from 38 user-shared sources + 7 stronger finds (about 1,100 upstr
 | UI sign-off or "looks AI-made" | `design-review/SKILL.md` | 46 |
 | User video or a launch video | `media-video/SKILL.md` | 34 |
 | Saving a new reusable skill | `skill-authoring/SKILL.md` | 34 |
+| Any third-party model, texture, sprite, animation, sound or music (app, game or test fixture) | `free-assets/SKILL.md` (+ `../research/free-game-assets-2026-12.md`) | 120 |
 | How the team applies all this | `../lean-context/team-rules.md` | 31 |
 
 ## Source catalog (verdict for every repo reviewed)

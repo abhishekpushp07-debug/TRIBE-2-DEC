@@ -12,7 +12,10 @@
 | Tribe 5 · Release registry and server flags | **Completed**. 10/10 journeys. Re-verified by E3. Ed25519 signing (D-29). Emergency off ≤ 1.07 s | `docs/evidence/tribe/phase-005/`, decision 0007 |
 | Tribe 6 · Release engineering pipeline | **Completed**. 10/10 journeys. Re-verified by E3. Canary halt ≤ 52 s. Drift 3/3. Preview close-out Released (T6-C3). Production close-out ready after redeploy | `docs/evidence/release/T6-C3/` |
 | Tribe 7 · Integration seams | **Completed**. 9/9 journeys. Re-verified by E3. Webhooks 0 double/backwards, fallback p99 203 ms, single-flight 1 call. Candidate T7-C3 | `docs/evidence/tribe/phase-007/`, decision 0008 |
-| Tribe 8 · Accounts and sessions I | **In progress** | `phase8/` |
+| Tribe 8 · Accounts and sessions I | **In progress.** P0–P5 (backend) done and committed. Next: carry-overs C (REQ-27–30), then P6 (mobile sign-in) | `phase8/` |
+| Production deploy T8-C1 | **Live 2026-12-03** on billpe.ai (www → apex 308) and tribe-campus.emergent.host, commit `0876360`. Export, auth and integrations-status routes return 404. DB is a replica set with transactions. **Open:** flags signed with `preview-1` (REQ-27). Close-out Pending because production blocks `/api/openapi.json` (REQ-28) | `docs/evidence/release/T8-C1/closeout-production-*.json` |
+| Research · Free game-asset sources | **Recorded.** 20 sites with licences checked; skill `free-assets` added; D-30 | `research/free-game-assets-2026-12.md`, `skills/free-assets/` |
+| Tribe 7 post-fix retest | **Open.** The 4 tester-found bugs were fixed and checked by the builder only. Retest them in the Tribe 8 independent test run | `phase7/` |
 | Utility U-01 · Owner download page | **Completed**, verified by E3 (5/5 files byte-identical, bad names → 404) | `<preview>/api/v1/export/`, commits `38320f3`, `bc4abe4`, decision 0003 |
 | Tribe 4–100 | Planned | `plan/tribe/10-…`, `plan/tribe/11-…` |
 | AItools A–Z | Planned (separate project, D-18) | `plan/aitools/` |
@@ -29,7 +32,7 @@
   - 19 Expo packages behind the SDK (Tribe 6, own pocket)
 
 **Next action on resume:**
-1. Send a one-line follow-up to the builder: add a decision 0003 row to `docs/decisions/README.md`.
-2. Send Tribe 3 to `mobile_dev` with the phase3 docs, the boundary from REQ-1, and the instruction to run P0–P6 in order with one commit each. Tribe 3's decision records start at 0004.
-3. Verify the result and run `e2e_tester`.
-4. If any doc under `memory/product/` changes, regenerate the bundle (`ALL-SKILLS-ONE-FILE.md`, `MANIFEST.md`, `export/tribe-skills-bundle.zip`).
+1. Wait for `mobile_dev`: Tribe 8 carry-overs C (REQ-27 flags key, REQ-28 route digest, REQ-29 CORS allowlist, REQ-30 test hygiene), then P6 mobile sign-in, then its own tester run.
+2. Verify the result, then run `e2e_tester` on the Tribe 8 journeys plus the 4 Tribe 7 post-fix retests (at most 8 rows per call).
+3. Tell the owner when a deploy-safe point is ready. After the redeploy, re-check production: flags `signed:false`, release route digest, close-out Released.
+4. Docs under `memory/product/` changed (free-assets skill, D-30, research, phase8 §C). Regenerate the bundle (`ALL-SKILLS-ONE-FILE.md`, `MANIFEST.md`, `export/tribe-skills-bundle.zip`) through the builder after Tribe 8 closes.

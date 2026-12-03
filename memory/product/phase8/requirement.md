@@ -67,6 +67,19 @@
   - the mobile app routes needed for Welcome and Profile sign-out
   - `docs/`
 
+### C · Post-deploy carry-overs (found in the T8-C1 production check, 2026-12-03)
+Each is its own pocket with its own frozen boundary, built before P6.
+- REQ-27 [unwanted] If the backend is not positively identified as preview, then the system shall not load `backend/flags_signing.preview.env`. Production serves `signed: false` until `prod-1` exists (decision 0007). Production mobile builds shall not trust `preview-1`.
+  - Evidence: production `/api/v1/flags` returned `kid: preview-1`, because the deploy copies gitignored files.
+  - Boundary: `backend/modules/platform_flags/`, `mobile/src/flags/`, `backend/tests/`, `docs/`.
+- REQ-28 [always] `/api/v1/release` shall expose a digest of the full route table, hidden routes included, without exposing the schema. Production close-out shall prove drift from that digest when `/api/openapi.json` is unavailable.
+  - Evidence: production answers 404 to `/api/openapi.json` (the platform edge; there is no code condition), so the T8-C1 close-out stayed Pending.
+  - Boundary: `backend/modules/platform_release/`, `backend/tests/`, `docs/`.
+- REQ-29 [always] CORS shall allow credentials only for a canonical allowlist of origins: preview, `https://billpe.ai`, `https://www.billpe.ai` and `https://tribe-campus.emergent.host`, held in one config place. It shall never allow `*` with credentials.
+  - Boundary: the CORS block in `server.py`, one config module, `backend/tests/`, `docs/`.
+- REQ-30 [always] Backend tests shall reuse one database per test worker and close their connection pools. Peak open files on the shared mongod shall stay under 60% of its limit across 5 full runs.
+  - Boundary: `backend/tests/`, test helpers inside `backend/modules/*/tests/`.
+
 ## Quality requirements
 ```
 Q-1  Tag: Safety.Isolation

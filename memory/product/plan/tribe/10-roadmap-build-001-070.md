@@ -746,6 +746,7 @@ Every phase also follows `../04-pocket-method.md`:
 - **Goal:** One **no-stakes**, opt-in, asynchronous trivia/match-up attached to an occasion. The server decides seats and time, and clients send intent only.
 - **Owns:** `backend/modules/games/`.
 - **Exit:** Duplicate, late and invalid move tests. The device clock never decides a result.
+- **Assets:** game sounds and 2D pieces follow `skills/free-assets/SKILL.md` (D-30). Kenney Interface Sounds (CC0) is the first candidate. Each file needs a manifest record and design review.
 
 ### Tribe 61 — Games II · source S · EP-PROMPTS-32
 - **Pockets:**

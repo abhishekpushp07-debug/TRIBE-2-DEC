@@ -8,6 +8,12 @@ Project phases: **L, M** · Pilot lane: image-resize: fast lane
 
 **Release blockers:** Wrong dimensions or orientation · silent alpha/colour loss · dropped frames · metadata still present after a privacy operation.
 
+**Real-world fixture corpus (D-30):**
+- **Sources:** CC0 only, from Poly Haven, ambientCG and cgbookcase. They cover large JPG/PNG up to 8K, 16-bit PNG, alpha maps, and EXR/HDR HDRIs.
+- **Rules:** every file is recorded in the fixtures manifest per `skills/free-assets/SKILL.md`.
+- **Purpose:** these add to the synthetic edge fixtures and never replace them.
+- **Never** used to train or tune a model.
+
 > Modes: **B** = runs on the device/browser · **N** = AItools native task (user chooses server processing) · **V** = approved outside processor. Each mode is qualified at its own gate.
 > Gate order is fixed. A failed gate resumes from where its evidence ends. One timed block per tool: 8 / 10 / 23 / 10 / 9 minutes. A timer ending never closes a gate.
 

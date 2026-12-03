@@ -8,6 +8,11 @@ Project phases: **N, O** · Pilot lane: zip-extract: standard lane
 
 **Release blockers:** An entry escapes its scope · bytes differ · limits fail · "success" hides failed entries.
 
+**Real-world archive fixtures (D-30):**
+- **What they are:** CC0 asset packs from Kenney and Poly Haven, as shipped. They are realistic many-file, nested-folder ZIPs.
+- **Purpose:** these add to the crafted hostile fixtures (traversal, bombs, Unicode, duplicates) and never replace them.
+- **Rules:** every file is recorded in the fixtures manifest per `skills/free-assets/SKILL.md`.
+
 > Modes: **B** = runs on the device/browser · **N** = AItools native task (user chooses server processing) · **V** = approved outside processor. Each mode is qualified at its own gate.
 > Gate order is fixed. A failed gate resumes from where its evidence ends. One timed block per tool: 8 / 10 / 23 / 10 / 9 minutes. A timer ending never closes a gate.
 

@@ -127,13 +127,27 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - Production runs a managed Atlas cluster and preview runs a standalone server.
   - The single-document design (D-01) works on both, so transactions stay unused until `/api/v1/probe/facts` on production reports `transactions: true`.
   - Even then, transactions are adopted only by a dedicated pocket.
+  - **Observed 2026-12-03:** production `/api/v1/probe/facts` returned `{"db_topology":"replica_set","transactions":true}` on billpe.ai and tribe-campus.emergent.host. Preview is still standalone.
 - **D-29** · Decided 2026-12-03 by E3 · **Flags are signed with Ed25519 (public key in the app, private key on the server only).**
   - **Why:** an HMAC check on the client would require shipping the secret inside the app.
   - **Key IDs:** each key has a key ID, and the client keeps a list of trusted keys, so a key can be rotated without breaking older app versions.
   - **Preview:** uses key `preview-1` from a gitignored file.
   - **Production:** sends unsigned flags until key `prod-1` is created at the Tribe 98 release step. Until then the app safely uses its built-in defaults. The server enforces every flag either way.
   - **Recorded in:** decision 0007.
-
+  - **Observed 2026-12-03 (T8-C1 production check):** production served flags signed with `preview-1`, because the deploy copied the gitignored key file. Repair: Tribe 8 REQ-27. It reaches production at the next redeploy.
+- **D-30** · Decided 2026-12-03 by E3 · **Third-party assets: Green (CC0) first, one provenance manifest, Red never.**
+  - **Why:** the owner shared a list of 20 free game-asset sites. Their licences differ per file, and several of the list's "CC0" claims have exceptions. Tribe's web and Expo bundles are extractable, so licences that require assets to stay embedded can't be fully honoured.
+  - **Rules:**
+    - Green only by default.
+    - Amber only with its own decision record and no raw-file exposure.
+    - Red never: NC, Editorial, ND, SA, GPL, personal-only, unknown, likeness or brands, and AI-banned files in AI features.
+    - Every file gets a manifest record checked by a test.
+    - The skill is `skills/free-assets/SKILL.md`; the research is `research/free-game-assets-2026-12.md`.
+  - **Uses:**
+    - **Approved:** AItools test fixtures (image, CAD and zip families) and Tribe 60–61 game sounds.
+    - **Candidate (design review needed):** a paper or cork grain.
+    - **Not used:** UI icons, brand art, 3D in the social app.
+  - **Affects:** Tribe 60–61, any phase that adds sound or texture, and AItools families L, M, Q, R and the zip family.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

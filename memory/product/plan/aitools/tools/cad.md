@@ -8,6 +8,11 @@ Project phases: **Q, R** · Pilot lane: cad-dxf-preview: standard lane
 
 **Release blockers:** Entities vanish silently · tessellation claimed as exact · scale unresolved · plot misses dimensions. Paper-scale error must stay ≤ 0.1 mm on A3/A1 with zero silent unit changes.
 
+**Mesh fixtures (D-30), narrow scope:**
+- **What the free game-asset sites offer:** only meshes (GLB, OBJ, FBX). They have no DXF, STEP or IFC, so they never stand in for analytic CAD fixtures.
+- **Where meshes help:** `cad-mesh-convert` (reference meshes, non-manifold and orientation cases) and the mesh-estimate path of `cad-measure-3d`.
+- **Sources:** CC0 only, from Kenney, Quaternius CC0 packs and Poly Haven models. Each file is recorded in the fixtures manifest per `skills/free-assets/SKILL.md`.
+
 > Modes: **B** = runs on the device/browser · **N** = AItools native task (user chooses server processing) · **V** = approved outside processor. Each mode is qualified at its own gate.
 > Gate order is fixed. A failed gate resumes from where its evidence ends. One timed block per tool: 8 / 10 / 23 / 10 / 9 minutes. A timer ending never closes a gate.
 
