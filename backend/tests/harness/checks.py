@@ -25,6 +25,7 @@ from pymongo.errors import DuplicateKeyError
 from core import BACKEND, REPO, Check, ExpectedDenial, MissingAccess
 from modules.platform_evidence import fixtures as fx
 from modules.platform_evidence import hygiene
+from modules.platform_probe.harness_checks import PROBE_CHECKS, PROBE_FINAL_CHECKS  # Tribe 3 probes (decision 0004)
 
 BASELINE_COMMIT = "e1070db4033e022421c53b749b2ec36c1aa49338"  # Tribe 1 baseline
 HARNESS_DB_PREFIX = "tribe_harness_"
@@ -301,8 +302,8 @@ async def db_writes_confined(ctx):
     after = confinement_snapshot(ctx.mongo)
     before = ctx.before
 
-    def harness(ns_or_db: str) -> bool:
-        return ns_or_db.split(".", 1)[0].startswith(HARNESS_DB_PREFIX)
+    def harness(ns_or_db: str) -> bool:  # throwaway databases: harness and Tribe 3 probes
+        return ns_or_db.split(".", 1)[0].startswith((HARNESS_DB_PREFIX, "tribe_probe_"))
 
     keys = set(before["writes"]) | set(after["writes"])
     changed = sorted(ns for ns in keys if before["writes"].get(ns, (0, 0, 0)) != after["writes"].get(ns, (0, 0, 0)))
@@ -344,8 +345,10 @@ CHECKS = [
     Check("fixtures.content_neutral", fixtures_content_neutral),
     Check("synthetic.fixture_load_roundtrip", synthetic_fixture_load_roundtrip, WRITE),
     Check("hygiene.self_test", hygiene_self_test),
+    *PROBE_CHECKS,
 ]
 FINAL_CHECKS = [
+    *PROBE_FINAL_CHECKS,
     Check("db.writes_confined", db_writes_confined),
     Check("synthetic.throwaway_db_dropped", synthetic_throwaway_db_dropped, WRITE),
 ]
