@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 from modules.platform_flags.guard import PROBLEM, require_flag
 from modules.platform_release.observe import CanaryRoute
 
-from . import email_otp
+from . import email_otp, google
 from .accounts import InvalidEmail, db_name, ensure_indexes
 
 _client: AsyncIOMotorClient | None = None
@@ -85,3 +85,16 @@ async def email_verify(body: VerifyIn):
         return refused(email_otp.Refused(400, "Enter a valid email address."))
     except email_otp.Refused as e:
         return refused(e)
+
+
+class GoogleIn(BaseModel):
+    session_id: str = Field(min_length=1, max_length=512)
+
+
+@router.post("/google/exchange", response_model=Verified, summary="Finish Google sign-in (server-side exchange)",
+             dependencies=[Depends(require_flag("identity.google"))])
+async def google_exchange(body: GoogleIn):
+    try:
+        return JSONResponse(await google.exchange(db(), body.session_id), headers={"Cache-Control": "no-store"})
+    except google.NotFinished:
+        return refused(email_otp.Refused(400, google.NOT_FINISHED))

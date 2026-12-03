@@ -1,7 +1,7 @@
 # Tribe 8 P2 · Email one-time code (REQ-7..10, REQ-21) [observed 2026-12-03 UTC]
 
 - **Integration: Emergent-managed email (Resend). Status: WORKING from preview.**
-  - **Direct check:** a template send to the playbook's test inbox `delivered@resend.dev` returned 202.
+  - **Direct check:** a template send to the playbook's test inbox (`d…@resend.dev`, masked) returned 202.
   - **Through the product API:** `POST /api/v1/auth/email/request` for the same test inbox returned `200 {"status":"sent","expires_in":600}` on the public preview URL.
   - **Logs:** the backend logs contain 0 occurrences of the address or the code.
   - **Configuration:** `EMERGENT_EMAIL_KEY`, `EMAIL_FROM_NAME=Tribe` and the generated `IDENTITY_OTP_PEPPER` were added to the gitignored backend `.env`. Their values are not recorded.

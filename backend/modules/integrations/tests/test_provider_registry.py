@@ -9,7 +9,7 @@ import pytest
 
 from modules.integrations import registry as r
 
-REQUIRED = {"emergent.email": "active", "emergent.push": "planned", "google.signin": "planned",
+REQUIRED = {"emergent.email": "active", "emergent.push": "planned", "google.signin": "active",
             "aws.s3": "blocked: needs owner account", "video": "planned", "live": "planned",
             "google.drive": "planned: drive.file only", "aitools.link": "planned", "test.webhook": "planned"}
 
