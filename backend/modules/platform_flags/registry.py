@@ -1,0 +1,115 @@
+"""The one canonical feature registry (Tribe 5 P1, golden rule 8). Keys are lowercase `lane.feature`.
+
+Every roadmap lane is off by default; the five shell tabs are on (they hold only empty states). The registry spells
+out what each surface is, so a post, a public page, a confession and protected dating are never confused (AR p.12).
+The module validates itself on import: a duplicate key, an unknown prerequisite, a cycle, a malformed key or a lane
+that defaults on refuses startup (REQ-6).
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass, field
+
+RISK_CLASSES = ("standard", "protected", "adult")
+AUDIENCES = ("shell", "campus", "tribe", "cross_campus", "public", "anonymous_campus", "matched_pairs", "safety", "test")
+PLATFORMS = ("mobile", "web")
+KEY = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
+MIN_APP_VERSION = "1.0.0"  # clients below this get every non-shell feature off (REQ-10)
+
+
+class RegistryError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True)
+class Feature:
+    key: str
+    description: str
+    owner: str
+    risk: str
+    audience: str
+    platforms: tuple[str, ...] = PLATFORMS
+    prerequisites: tuple[str, ...] = ()
+    default: bool = False
+    emergency_exempt: bool = False  # safety and reporting stay up during emergency off (REQ-14)
+    min_app_version: str | None = None
+    notes: dict = field(default_factory=dict)
+
+
+def _f(key, description, owner, risk="standard", audience="campus", **kw) -> Feature:
+    return Feature(key=key, description=description, owner=owner, risk=risk, audience=audience, **kw)
+
+
+ENTRIES: tuple[Feature, ...] = (
+    # Shell tabs (Tribe 4): on, UI only.
+    _f("shell.home", "Home tab: the campus feed shell", "Tribe 4", audience="shell", default=True),
+    _f("shell.colleges", "Colleges tab: verified college directory shell", "Tribe 4", audience="shell", default=True),
+    _f("shell.tribes", "Tribes tab: the 12 cross-college Tribes shell", "Tribe 4", audience="shell", default=True),
+    _f("shell.connections", "Connections tab shell", "Tribe 4", audience="shell", default=True),
+    _f("shell.create", "Create action: the sheet of post types", "Tribe 4", audience="shell", default=True),
+    # Safety: never switched off by emergency off.
+    _f("safety.reporting", "Report a person or content; always reachable", "Tribe 19", audience="safety",
+       default=True, emergency_exempt=True),
+    # Roadmap lanes: all off.
+    _f("posts.campus_post", "A post: text by a verified student, visible to their own campus only", "Tribe 13"),
+    _f("pages.public_page", "A public page: an organisation's page (college, club) readable without signing in",
+       "Tribe 15", audience="public"),
+    _f("events.campus_event", "An event with a stamped date and place, campus audience", "Tribe 21",
+       prerequisites=("posts.campus_post",)),
+    _f("files.campus_files", "Notes and documents shared on campus", "Tribe 16"),
+    _f("search.campus_search", "Search people, clubs and posts on your campus", "Tribe 24"),
+    _f("notifications.inbox", "Notifications and requests in the Inbox", "Tribe 23"),
+    _f("chat.direct", "One-to-one messages between connected students", "Tribe 26", risk="protected"),
+    _f("confessions.anonymous", "A confession: anonymous to other students, campus audience, moderated before it shows",
+       "Tribe 33", risk="protected", audience="anonymous_campus", prerequisites=("safety.reporting",)),
+    _f("photos.campus_photo", "Photo posts with stripped metadata", "Tribe 54", prerequisites=("files.campus_files",)),
+    _f("video.campus_video", "Short videos", "Tribe 56", prerequisites=("files.campus_files",)),
+    _f("live.campus_live", "Live sessions", "Tribe 60", risk="protected"),
+    _f("games.campus_games", "Small games between students", "Tribe 62"),
+    _f("drive.campus_drive", "Shared drive for clubs", "Tribe 64", prerequisites=("files.campus_files",)),
+    _f("opportunities.board", "Internships and opportunities board", "Tribe 66", audience="cross_campus"),
+    _f("dating.protected", "Protected dating: 18+, opt-in, mutual match only, never shown on profiles or feeds",
+       "Tribe 70", risk="adult", audience="matched_pairs", prerequisites=("safety.reporting",)),
+    _f("aitools.link", "A link out to AItools", "Tribe 68", audience="public"),
+    # Test features for the flag proofs (Tribe 5); never product.
+    _f("platform.flag_probe", "Test feature behind the guarded test route", "Tribe 5", audience="test"),
+    _f("platform.flag_probe_child", "Test feature that depends on platform.flag_probe", "Tribe 5", audience="test",
+       prerequisites=("platform.flag_probe",)),
+)
+
+
+def validate(entries: tuple[Feature, ...]) -> None:
+    keys = [e.key for e in entries]
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    if dup:
+        raise RegistryError(f"duplicate registry keys: {dup}")
+    known = set(keys)
+    for e in entries:
+        if not KEY.match(e.key):
+            raise RegistryError(f"key {e.key!r} is not lowercase lane.feature")
+        if e.risk not in RISK_CLASSES or e.audience not in AUDIENCES or not set(e.platforms) <= set(PLATFORMS):
+            raise RegistryError(f"{e.key}: unknown risk, audience or platform")
+        missing = [p for p in e.prerequisites if p not in known]
+        if missing:
+            raise RegistryError(f"{e.key}: unknown prerequisites {missing}")
+        if e.default and e.audience not in ("shell", "safety"):
+            raise RegistryError(f"{e.key}: roadmap lanes must default off")
+    by_key = {e.key: e for e in entries}
+
+    def visit(k, path):
+        if k in path:
+            raise RegistryError(f"prerequisite cycle: {' -> '.join(path + (k,))}")
+        for p in by_key[k].prerequisites:
+            visit(p, path + (k,))
+
+    for k in by_key:
+        visit(k, ())
+
+
+validate(ENTRIES)
+BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
+REGISTRY_VERSION = 1
+REGISTRY_DIGEST = hashlib.sha256(
+    json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
