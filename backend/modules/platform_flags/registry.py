@@ -75,6 +75,15 @@ ENTRIES: tuple[Feature, ...] = (
     _f("dating.protected", "Protected dating: 18+, opt-in, mutual match only, never shown on profiles or feeds",
        "Tribe 70", risk="adult", audience="matched_pairs", prerequisites=("safety.reporting",)),
     _f("aitools.link", "A link out to AItools", "Tribe 68", audience="public"),
+    # Provider kill switches (Tribe 7): flag on = the provider may be used. All off until each provider's tribe.
+    _f("integrations.emergent_email", "Kill switch: Emergent-managed email", "Tribe 23"),
+    _f("integrations.emergent_push", "Kill switch: Emergent-managed push", "Tribe 44"),
+    _f("integrations.google_signin", "Kill switch: Sign in with Google", "Tribe 8"),
+    _f("integrations.aws_s3", "Kill switch: owner S3 user-content storage", "Tribe 16"),
+    _f("integrations.video", "Kill switch: video provider", "Tribe 56"),
+    _f("integrations.live", "Kill switch: live provider", "Tribe 60"),
+    _f("integrations.google_drive", "Kill switch: Google Drive (drive.file)", "Tribe 64"),
+    _f("integrations.test_webhook", "Kill switch: fake provider for the integration proofs", "Tribe 7", audience="test"),
     # Test features for the flag proofs (Tribe 5); never product.
     _f("platform.flag_probe", "Test feature behind the guarded test route", "Tribe 5", audience="test"),
     _f("platform.flag_probe_child", "Test feature that depends on platform.flag_probe", "Tribe 5", audience="test",
@@ -114,6 +123,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 2  # 2: safety risk class (Tribe 6 P0)
+REGISTRY_VERSION = 3  # 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

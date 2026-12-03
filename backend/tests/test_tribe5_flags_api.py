@@ -42,7 +42,7 @@ class TestFlagsEndpoint:
         assert isinstance(b["payload"], str) and isinstance(b["signature"], str)
         p = json.loads(b["payload"])
         from modules.platform_flags.registry import BY_KEY
-        assert set(p["flags"]) == set(BY_KEY) and len(p["flags"]) == 24
+        assert set(p["flags"]) == set(BY_KEY) and len(p["flags"]) == len(BY_KEY)  # 32 since Tribe 7 P1
         on = {k for k, v in p["flags"].items() if v}
         assert on == SHELL | {"safety.reporting"}, on
         assert p["context"]["environment"] == "preview"
