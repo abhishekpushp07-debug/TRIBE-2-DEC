@@ -1,0 +1,37 @@
+{
+  "summary": "Tribe 7 (integration seams + provider registry) plus Tribe 6 P0 carry-overs. Backend: full suite 271 passed; the 33 targeted tests (serving_equivalent + integrations/*) passed. Release: closeout T7-C2 on preview is Released, /api/v1/release commit 9a60619 == HEAD, manifest T7-C2; freeze check T7 passes. In a scratch clone an uncommitted freeze fails, and candidate refuses with untracked code named and the docs file left out. JRN-1 registry lists 9 entries with the right statuses. Preview: webhook test.webhook/unknown 404, status shows aws.s3 blocked and no secrets, refs give unavailable. JRN-4/5 scratch server on 18013 with a short secret: /api/ 200, test.webhook degraded, secret value not in the log, server killed. JRN-7: disable/custody/enable audited, status disabled, refs unavailable, webhook 404, custody gives env NAMES and set flags only. Harness read-only exit 0, break-control exit 2. Mobile: tsc 0, eslint 0 errors (2 warnings in vendor), node tests 29/29. JRN-8/9 at 390px: row hidden by default and with flag on plus empty registry URL. With an intercepted URL the row shows and the tap goes to exactly that URL; with an abort it shows the unavailable state, disabled. Boundary is clean. aitools.link restored to off and the test.webhook emergency cleared.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "modules/integrations/registry.py google.signin", "issue": "data_received=(\"ID token: email, name\") has no trailing comma, so it is a str and not a tuple. The registry listing and custody JSON print it as a string while every other provider uses a list. The listing test does not catch it."},
+      {"endpoint": "python -m modules.integrations.ops enable", "issue": "Prints 'test.webhook: enabled' after clearing the emergency, but the flag default is off and /status still says 'disabled'. The message is misleading. It should print the effective status (or 'emergency cleared')."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "JRN-8 tap Tools on web", "issue": "On web, expo-linking 58.0.17's RNLinking.web.js openURL sets window.location, so the current tab navigates away from the app. It does not open a new tab/window, which the review request assumed. The URL is exact and nothing is appended. Native opens the system browser. If 'system browser' should mean a new tab on web, use window.open(url,'_blank','noopener,noreferrer') when Platform.OS==='web'.", "affected_testIDs": ["profile-tools-row"]}
+    ],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "link.ts safeUrl", "issue": "Returns new URL(raw).toString(), which normalizes the URL. A bare host like https://aitools.example becomes https://aitools.example/ with a trailing slash. The backend safe_destination returns it unchanged. This is a minor deviation from 'exactly that URL'."}
+    ]
+  },
+  "test_report_links": ["/app/backend/modules/integrations/tests/", "/app/backend/modules/platform_release/tests/test_serving_equivalent.py", "/tmp/t7scratch.sh (scratch-repo freeze/candidate check)"],
+  "action_items": [
+    "Decide the web behaviour of the Tools row: same-tab navigation (current) or a new tab via window.open on web",
+    "Fix the google.signin data_received tuple (add a trailing comma) and add a type assertion in test_provider_registry",
+    "Make ops enable print the effective provider status"
+  ],
+  "critical_code_review_comments": [
+    "aitools-link needs the x-tribe-app-version header: without it the endpoint answers 404 even with the flag on. The app sends it, so this is fine, but it should be documented for curl checks.",
+    "profile.tsx renders ToolsRow as a sibling after StackedScreen in a fragment, so the row sits pinned at the bottom (y=772 at 390x844). Acceptable, but it is not part of the profile content.",
+    "registry.py diff also bumps REGISTRY_VERSION 2->3 in addition to the new keys. This is expected, but it is more than 'new keys only'."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "100% for the requested checks (1 web-behaviour deviation noted)"},
+  "seed_data_creation": "None. Appended flag rules aitools.link preview on then off (operator TEST). An integrations.test_webhook emergency was set and then cleared (operator TEST).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "aitools-link requires the x-tribe-app-version: 1.0.0 header. The flag CLI is append-only, so restore with set --value off. Tapping the row on web navigates the same tab (expo-linking web), so in Playwright capture the navigation request rather than window.open."
+}

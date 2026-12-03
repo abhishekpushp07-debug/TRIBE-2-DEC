@@ -1,0 +1,222 @@
+{
+  "schema": "tribe-harness-run/1",
+  "run_id": "run_20261203t105657z_6ea146",
+  "profile": "read-only",
+  "self_test_break_control": false,
+  "started_utc": "2026-12-03T10:56:57.877844Z",
+  "ended_utc": "2026-12-03T10:56:58.262268Z",
+  "duration_ms": 384.4,
+  "commit": {
+    "head": "b50e9aeabb32198e4ff4a108768fcdc2f1d2acc5",
+    "branch": "main",
+    "boundary_dirty_paths": 2
+  },
+  "runtime": {
+    "python": "3.11.18"
+  },
+  "fixture": {
+    "version": "fx-1",
+    "seed": 42,
+    "sha256": "f1cde815aaef7c23d10160307318f00a105270f94ae56256328bded5d01e6eb2",
+    "other_seed": {
+      "seed": 7,
+      "sha256": "6f5646200c5fb4e2b15c6b49d764dcbedd4472f4f40d811083730f463b13668b"
+    }
+  },
+  "hygiene_self_test": {
+    "result": "passed",
+    "planted": 15,
+    "detected": 15,
+    "values_echoed": 0,
+    "clean_control_hits": 0
+  },
+  "facts_route": {
+    "db_topology": "standalone",
+    "transactions": false
+  },
+  "checks": [
+    {
+      "name": "control.deliberate_wrong_assertion",
+      "status": "test failure",
+      "duration_ms": 0.0,
+      "detail": "deliberate wrong assertion 1 + 1 == 3 (this failure is the control)"
+    },
+    {
+      "name": "selftest.control_detected",
+      "status": "passed",
+      "duration_ms": 0.0,
+      "detail": "control reported test failure as designed"
+    },
+    {
+      "name": "api.openapi_served_under_api",
+      "status": "passed",
+      "duration_ms": 3.3,
+      "detail": "200 JSON, OpenAPI 3.1.0, 3 paths, identical to /openapi.json"
+    },
+    {
+      "name": "api.docs_served_under_api",
+      "status": "passed",
+      "duration_ms": 0.3,
+      "detail": "200 HTML, Swagger UI bound to /api/openapi.json"
+    },
+    {
+      "name": "api.openapi_public",
+      "status": "passed",
+      "duration_ms": 188.2,
+      "detail": "public ingress: 200 JSON with /api/ and /api/status"
+    },
+    {
+      "name": "api.baseline_route_table_preserved",
+      "status": "passed",
+      "duration_ms": 0.1,
+      "detail": "11 baseline route/method pairs kept; 12 added routes, each declared once"
+    },
+    {
+      "name": "api.baseline_schema_unchanged",
+      "status": "passed",
+      "duration_ms": 2.1,
+      "detail": "2 baseline paths byte-identical; 1 declared product paths in schema"
+    },
+    {
+      "name": "api.root_parity",
+      "status": "passed",
+      "duration_ms": 0.7,
+      "detail": "GET /api/ 200, body identical to baseline"
+    },
+    {
+      "name": "api.status_list_parity",
+      "status": "passed",
+      "duration_ms": 6.2,
+      "detail": "GET /api/status 200, 0 item(s), identical to baseline (application database, read only)"
+    },
+    {
+      "name": "api.unknown_route_denied",
+      "status": "expected denial",
+      "duration_ms": 0.3,
+      "detail": "unknown /api route -> 404 with minimal body"
+    },
+    {
+      "name": "synthetic.guard_refuses_non_harness_db",
+      "status": "expected denial",
+      "duration_ms": 0.0,
+      "detail": "write guard refused the application database name"
+    },
+    {
+      "name": "synthetic.status_post_parity",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "fixtures.deterministic_by_seed",
+      "status": "passed",
+      "duration_ms": 0.3,
+      "detail": "seed 42 twice -> one SHA-256"
+    },
+    {
+      "name": "fixtures.seed_changes_hash",
+      "status": "passed",
+      "duration_ms": 0.2,
+      "detail": "seed 7 -> different SHA-256"
+    },
+    {
+      "name": "fixtures.shape",
+      "status": "passed",
+      "duration_ms": 0.1,
+      "detail": "3 campuses (incl. one-word trap), TRIBE_01..TRIBE_12, 13 role-labelled actors"
+    },
+    {
+      "name": "fixtures.content_neutral",
+      "status": "passed",
+      "duration_ms": 1.6,
+      "detail": "markers only: no @, no long digit runs, neutral alphabet, 0 hygiene hits"
+    },
+    {
+      "name": "synthetic.fixture_load_roundtrip",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "hygiene.self_test",
+      "status": "passed",
+      "duration_ms": 1.8,
+      "detail": "planted 15 fake values, detected 15, echoed 0, clean control 0 hits"
+    },
+    {
+      "name": "probe.token_gate",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "probe.facts_shape",
+      "status": "passed",
+      "duration_ms": 13.2,
+      "detail": "exactly two keys {'db_topology': 'standalone', 'transactions': False}; no-store; non-GET 404; 11th request in a minute -> 404"
+    },
+    {
+      "name": "probe.database",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "probe.outbox_d01",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "probe.process_network",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "probe.storage",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "probe.platform_facts",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "probe.cleanup",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "db.writes_confined",
+      "status": "passed",
+      "duration_ms": 2.1,
+      "detail": "0 insert/update/remove across 295 namespace(s); database list unchanged"
+    },
+    {
+      "name": "synthetic.throwaway_db_dropped",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    }
+  ],
+  "summary": {
+    "passed": 15,
+    "test failure": 1,
+    "expected denial": 2,
+    "missing access": 10,
+    "unknown behaviour": 0
+  },
+  "hygiene": {
+    "result": "clean",
+    "files_scanned": 121,
+    "binary_skipped": 56,
+    "hits": []
+  },
+  "exit_code": 0,
+  "verdict": "passed"
+}

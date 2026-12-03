@@ -1,0 +1,40 @@
+{
+  "summary": "Tribe 8 (accounts and sessions I). Backend suite 328 passed (1 run). Harness read-only exit 0. Mobile tsc 0, node tests 31/31. Google tests (test_google.py + test_google_with_same_email_opens_the_same_account) 5 passed. Live preview API suite /app/tests/test_tribe8_identity_live.py: 11/12 pass. The failure is a real race in REQ-8: 15 parallel wrong guesses let 6 codes be checked (limit 5), seen on 2 of 3 runs. Passing: JRN-3 (403 under_18, ticket spent, 18+ asked again, 0 accounts), JRN-4 (5x400, then 429 with retry_after), JRN-5 (identical bodies), JRN-6 bogus exchange (400 'Google sign-in didn't finish. Try again.'), JRN-7 (10 concurrent redemptions: all 200, 1 account, 1 created, 10 sessions, all /me 200), JRN-8 (immediate replay gives the same pair; replay after 15 s gives 401, the family is revoked and other families are untouched), JRN-9 (signed_out then close 4401 after 0.33 s; /me 401 at once; reconnect closed 4401; the second session's socket and /me stay valid), JRN-11 (404), and release/flags/CORS regression. Web transport: CSRF is enforced on refresh and sign-out, an evil Origin gets 403, no tokens are in the body, and the cookies are HttpOnly+Secure. At the preview edge, however, the cookies arrive as SameSite=None; Partitioned. UI at 390x844: JRN-1, JRN-2 (including /profile reload survival and sign-out back to Welcome with cookies cleared), JRN-3 and JRN-4 ('Too many tries. Try again in 10 min') pass. JRN-10: logs and evidence are clean.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/v1/auth/email/verify", "issue": "REQ-8 race. verify_code reads doc.wrong, checks it is >= 5, and only then runs $inc. That is check-then-act, so concurrent wrong guesses get past the cap. On live preview, 15 parallel guesses produced 6 x 400 (6 codes checked) on 2 of 3 runs; higher concurrency would leak more guesses. Fix: atomically find_one_and_update({_id, wrong: {$lt: 5}}, {$inc: {wrong: 1}}) before comparing, and refund or delete on success. The per-email and per-IP request limits in request_code (count, then insert) have the same pattern."},
+      {"endpoint": "POST /api/v1/auth/email/request (Emergent email provider)", "issue": "After about 11 accepted sends in roughly 10 minutes, integrations.emergentagent.com returned 429 for about 5 minutes. The app correctly showed 'We couldn't send the code. Try again in a minute.' (REQ-10). However, the outbound client retries a 429 three times within about 300 ms and ignores Retry-After. Each failed attempt also uses one of the address's 5/hour code requests. Testers and real users hit this quickly on preview."},
+      {"endpoint": "Web session cookies (tribe_at / tribe_rt)", "issue": "The server sets SameSite=Lax (routes.py:168-170), but the Set-Cookie seen through the preview ingress is 'Secure; SameSite=None; Partitioned'. The edge rewrites it, which does not match REQ-17 on preview. CSRF and the Origin checks still hold. Verify on production (tribe-campus.emergent.host) and record this in the evidence."},
+      {"endpoint": "tests/identity_sink.py", "issue": "The sink calls request_code with ip='operator-cli', so every operator sink call shares one 20/hour per-IP bucket across all testers. This is a budget limit to note in test_credentials.md."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AgeScreen declined state", "issue": "After 'I'm under 18', the screen shows only the message: no back, start-again or Welcome action, and the URL stays /sign-in/age. It is a dead end on web.", "testID": "age-declined-screen", "priority": "LOW"},
+      {"component": "CodeScreen error mapping", "issue": "screens.tsx:179 maps every 400 to 'That code isn't right. Check it and try again'. That includes the expired or missing code case, where the server says 'That code didn't work. Request a new one.', so the user is told to re-check instead of requesting a new code.", "testID": "code-error", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/tests/test_tribe8_identity_live.py", "/app/tests/tribe8_web_cookie_check.py", "/app/test_reports/pytest/pytest_results_it12.xml", "/app/test_reports/pytest/tribe8_live.xml"],
+  "action_items": [
+    "Make the wrong-code counter atomic in email_otp.verify_code (and ideally the request limits too); the live test test_wrong_code_parallel_bruteforce_capped reproduces the race.",
+    "Respect Retry-After / back off on 429 from Emergent email instead of retrying 3 times in about 300 ms; consider not counting a failed send against the per-email limit.",
+    "Document or handle the SameSite rewrite at the edge (Lax becomes None; Partitioned) for REQ-17 evidence.",
+    "Add a way out of the declined 18+ screen, for example a button back to Welcome.",
+    "Show 'Request a new one' for an expired or missing code instead of the generic wrong-code text."
+  ],
+  "critical_code_review_comments": [
+    "routes.client_ip trusts the first X-Forwarded-For entry. If the ingress appends rather than overwrites, a client can rotate that header to bypass the 20/hour per-IP limit. Prefer the right-most trusted hop.",
+    "verify_code: when wrong >= 5 even a correct code gets 429 until expiry, but 'Send a new code' resets wrong to 0. That allows up to 25 guesses/hour per email, which REQ-8 allows; noting it."
+  ],
+  "updated_files": ["/app/tests/test_tribe8_identity_live.py (new)", "/app/tests/tribe8_web_cookie_check.py (new)"],
+  "success_rate": {"backend": "pytest 328/328; live 11/12 (92%)", "frontend": "100% of JRN-1..4 UI flows (JRN-3 re-sign-in and JRN-4 UI used a Playwright-stubbed /email/request because the provider was throttling; verify and lockout were real)"},
+  "seed_data_creation": "Accounts created on reserved test addresses: delivered+t8acc<run>@resend.dev (x2, from 2 live runs), delivered+t8ui<run>@resend.dev and delivered+t8web<run>@resend.dev. No delete API exists, so they were not removed. No duplicate-email accounts (aggregate check 0). The declined address has 0 accounts.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Live suite: cd /app/tests && /root/.venv/bin/pytest -p no:cacheprovider -q -s test_tribe8_identity_live.py. It lives outside backend/tests so the 328 count is unchanged, and it needs the x-tribe-app-version header on the websocket too (else close 4404). The Emergent email provider 429s after about 11 sends in a short burst, so for UI tests stub /api/v1/auth/email/request with page.route and create the OTP with the sink (the sink does not send email). Hydration: wait about 1.5 s after welcome appears before tapping, or the first tap can be lost.",
+  "rca_of_issue": "REQ-8 race: email_otp.verify_code lines 108-116 read doc.wrong (find_one), compare it with MAX_WRONG, then $inc. N concurrent requests all read wrong=k<5, so each one gets a compare. Repro: request a code, then fire 15 parallel /email/verify with wrong codes; count(400) is 6 or more. Mitigation: a conditional atomic increment before the compare."
+}

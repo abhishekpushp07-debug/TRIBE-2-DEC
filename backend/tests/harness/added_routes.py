@@ -1,0 +1,64 @@
+"""The one canonical list of routes added since the Tribe 1 baseline (e1070db).
+
+Each route is declared exactly once, with its methods, whether it appears in the OpenAPI schema, and the decision or
+pocket that added it. The harness fails when a route exists that is neither baseline nor declared, when a declared
+route is missing, or when a route's schema presence differs from its declaration (Tribe 5 P0, REQ-1/REQ-2).
+
+Rule from Tribe 5 on: product APIs ARE in the schema (in_schema=True); owner utilities and probes are not.
+"""
+from dataclasses import dataclass
+
+ALL = frozenset({"GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"})  # catch-all routers (fail-closed 404)
+
+
+@dataclass(frozen=True)
+class Added:
+    path: str
+    methods: frozenset[str]
+    in_schema: bool
+    ref: str
+
+
+ADDED_ROUTES: tuple[Added, ...] = (
+    Added("/api/openapi.json", frozenset({"GET"}), False, "Tribe 2 P0 · docs/decisions/0002"),
+    Added("/api/docs", frozenset({"GET"}), False, "Tribe 2 P0 · docs/decisions/0002"),
+    Added("/api/v1/export/", ALL, False, "Utility U-01 · docs/decisions/0003"),
+    Added("/api/v1/export/files/{name}", ALL, False, "Utility U-01 · docs/decisions/0003"),
+    Added("/api/v1/export", ALL, False, "Utility U-01d · docs/decisions/0003a"),
+    Added("/api/v1/probe/facts", ALL, False, "Tribe 3 · docs/decisions/0004"),
+    Added("/api/v1/probe/ping", ALL, False, "Tribe 3 · docs/decisions/0004"),
+    Added("/api/v1/probe/ws", frozenset({"WS"}), False, "Tribe 3 P3 · docs/decisions/0004"),
+    Added("/api/v1/flags", frozenset({"GET"}), True, "Tribe 5 P2 · docs/decisions/0007"),
+    Added("/api/v1/flags/test/guarded", frozenset({"GET", "POST"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
+    Added("/api/v1/flags/test/child", frozenset({"GET"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
+    Added("/api/v1/release", frozenset({"GET"}), True, "Tribe 6 P2 · docs/decisions/0008"),
+    Added("/api/v1/release/test/canary", frozenset({"GET"}), False, "Tribe 6 P4 canary test route · docs/decisions/0008"),
+    Added("/api/v1/integrations/webhooks/test.webhook", frozenset({"POST"}), False, "Tribe 7 P2 · docs/decisions/0009"),
+    Added("/api/v1/integrations/webhooks/{provider}", frozenset({"GET", "POST", "PUT", "PATCH", "DELETE"}), False,
+          "Tribe 7 P2 unknown provider -> 404 · docs/decisions/0009"),
+    Added("/api/v1/integrations/aitools-link", frozenset({"GET"}), False, "Tribe 7 P6 AItools link (D-18) · docs/decisions/0009"),
+    Added("/api/v1/integrations/refs/{provider}/{ref_id}", frozenset({"GET"}), False,
+          "Tribe 7 P5 neutral references · docs/decisions/0009"),
+    Added("/api/v1/auth/email/request", frozenset({"POST"}), True, "Tribe 8 P2 email code · docs/decisions/0010"),
+    Added("/api/v1/auth/email/verify", frozenset({"POST"}), True, "Tribe 8 P2 email code · docs/decisions/0010"),
+    Added("/api/v1/auth/google/exchange", frozenset({"POST"}), True, "Tribe 8 P3 Google sign-in · docs/decisions/0010"),
+    Added("/api/v1/auth/session", frozenset({"POST"}), True, "Tribe 8 P4 sessions (CS-001) · docs/decisions/0010"),
+    Added("/api/v1/auth/refresh", frozenset({"POST"}), True, "Tribe 8 P4 refresh rotation (CS-002) · docs/decisions/0010"),
+    Added("/api/v1/auth/me", frozenset({"GET"}), True, "Tribe 8 P4 actor context · docs/decisions/0010"),
+    Added("/api/v1/auth/signout", frozenset({"POST"}), True, "Tribe 8 P5 sign-out (CS-003) · docs/decisions/0010"),
+    Added("/api/v1/auth/live", frozenset({"WS"}), False, "Tribe 8 P5 signed-in realtime connection (CS-003) · docs/decisions/0010"),
+    Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
+)
+
+
+def declared_pairs() -> set[tuple[str, str]]:
+    return {(a.path, m) for a in ADDED_ROUTES for m in a.methods}
+
+
+def duplicates() -> list[str]:
+    seen, dup = set(), []
+    for a in ADDED_ROUTES:
+        if a.path in seen:
+            dup.append(a.path)
+        seen.add(a.path)
+    return dup

@@ -1,0 +1,38 @@
+{
+  "summary": "Tribe 2 backend-only independent test. All 11 journeys (JRN-1..JRN-11) PASS, plus the requested pytest suite (22 passed). Public $EXPO_PUBLIC_BACKEND_URL/api/openapi.json and /api/docs return 200. The baseline routes match e1070db, and the server.py diff is purely additive (2 imports + 2 routes). Harness results: read-only exit 0, synthetic-write exit 0 (tribe_harness_* db created then dropped, none left), break-control exit 2 with the required message. Fixtures are byte-identical for seed 42 and differ for seed 7. Hygiene self-test caught 12/12, and a /tmp scratch scan returned exit 1 with file:line kind only. Ledger has 18 fields (17 Pending), decision records are complete, and git scope + 5 pocket commits are correct. Q-2 control was detected in 10/10 runs. Q-3 gave 1 unique hash across repeated seed-42 runs. Q-5 read-only wall time was about 1.33 s (internal 0.5 s). No bugs blocking the requirement. Found 3 minor robustness observations.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "harness db.writes_confined (backend/tests/harness/checks.py:64-71, 298-317)", "issue": "MongoDB `top` counters are server-wide, so a concurrent write by the live app, which the harness did not make, fails a read-only run. Reproduced: 9 public POST /api/status during a read-only run gave exit 1 with 'db.writes_confined test failure: 1 namespace(s) written during a read-only run'. This fails safe, never falsely passing, but it is flaky whenever the preview has live traffic. The detail does not say the write may be external. Probe records were deleted by id."},
+      {"endpoint": "hygiene (backend/modules/platform_evidence/hygiene.py:36-39, 65-76)", "issue": "Known misses: US-style phones without '+' ('(415) 555-0100', '415-555-0100'), short bearer tokens ('Bearer sk-live-ABCdef123'), all-lowercase 32+ char tokens, and 12-digit ID numbers like '1234 5678 9012'. REQ-20 is met for the planted set. REQ-16 mentions ID numbers, but the hygiene scan has no ID-number pattern. 0001 already lists pattern misses as an accepted risk."},
+      {"endpoint": "working tree docs/evidence/tribe/runs/", "issue": "7 run files from the builder (run_20261203t073655z..073704z) are untracked and not committed. Either commit them as Q-2/Q-5 evidence or remove them. git diff 79e1e4d HEAD itself is clean."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": [
+    "/tmp/tribe2_tests/test_api_jrn1_jrn2.py",
+    "/tmp/tribe2_tests/inspect_runs.py",
+    "/tmp/tribe2_tests/fixtures_hygiene_check.py",
+    "/tmp/tribe2_tests/concurrency_probe.py",
+    "/app/test_reports/pytest/tribe2_api_results.xml"
+  ],
+  "action_items": [
+    "Optional: make the db.writes_confined detail say an external writer is possible (e.g. 'written during a read-only run (any client)'), or document in 0001 Consequences that the read-only proof needs a quiet database.",
+    "Optional: extend hygiene phone/ID patterns (US national format, 12-digit Aadhaar-like) or record these misses explicitly in 0001 Accepted risk.",
+    "Decide on the 7 untracked run files in docs/evidence/tribe/runs/: commit them as evidence or delete them."
+  ],
+  "critical_code_review_comments": [
+    "server.py:4-5,105-112: purely additive vs e1070db (verified with git diff). include_in_schema=False keeps the schema identical to baseline. Local /openapi.json, /docs, /redoc and /docs/oauth2-redirect still return 200.",
+    "checks.py:90: synthetic-write isolation depends on load_dotenv not overriding the os.environ DB_NAME, which is the python-dotenv default. Correct, but implicit. If server.py ever calls load_dotenv(override=True), writes would hit the app DB. The guard (harness_db_name) protects only the direct pymongo path, not the app copies. The status_post_parity assertion `mod.db.name == ctx.harness_db` runs only after the copies are loaded, but before any POST, so it does catch this.",
+    "core.py:87-101: selftest/exit-code logic is correct. A check that is not executed maps to missing access, never passed.",
+    "ledger.py:30 ID regex refuses path traversal (verified with '../../tmp/x' and 'CS-999/../../x').",
+    "Fixture display names ('Synthetic Beta Central College') are neutral but prose-like rather than MARKER_001-style. Acceptable under REQ-16 (no real names), noted only."
+  ],
+  "updated_files": ["/app/test_reports/iteration_1.json", "/app/test_reports/pytest/tribe2_api_results.xml"],
+  "success_rate": {"backend": "100% (JRN-1..JRN-11 all pass; 11/11 API tests; 22/22 repo pytest; 10/10 Q-2 runs)", "frontend": "N/A (out of scope)"},
+  "seed_data_creation": "Created 1 status_checks record (HARNESS_SYNTHETIC_TESTER_001) for JRN-2 and 9 records (TEST_HARNESS_CONCURRENCY_PROBE) for the concurrency probe. All were deleted by id. The harness created tribe_harness_* databases and dropped them itself (verified none remain). No files were written in /app except /app/test_reports/. I ran with PYTHONDONTWRITEBYTECODE=1 and -p no:cacheprovider. git status before/after shows only test_reports/ added by me. memory/product/overview.md and plan/02-decision-register.md were modified during the session by another actor, not by this tester.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Harness: cd /app/backend && /root/.venv/bin/python tests/harness/run.py --profile read-only|synthetic-write --runs-dir /tmp/... (exit 0/1/2/3). Seed 42 sha256 f1cde815...6eb2, seed 7 6f564620...668b, matching committed docs/evidence/tribe/phase-002/fixtures/seed-42.json. To test harness exit 3 without writing to /app, patch hygiene.DEFAULT_ROOTS in-process (see /tmp/tribe2_tests/fixtures_hygiene_check.py). Do not POST to the live API while a read-only harness run is in progress, or db.writes_confined will fail.",
+  "rca_of_issue": "db.writes_confined false failure: confinement_snapshot() reads admin `top` totals, which are per-namespace across all clients. It cannot tell harness writes from live app writes. Repro: /tmp/tribe2_tests/concurrency_probe.py. Mitigation: document the quiet-DB precondition, or compare with a per-connection/appName-filtered profiler or currentOp."
+}

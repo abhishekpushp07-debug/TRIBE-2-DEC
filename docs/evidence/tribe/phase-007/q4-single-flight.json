@@ -1,0 +1,12 @@
+{
+ "stalled": {
+  "callers": 100,
+  "upstream_calls": 1,
+  "timeouts_recorded": 1,
+  "max_ms": 200.8
+ },
+ "healthy": {
+  "callers": 100,
+  "upstream_calls": 1
+ }
+}

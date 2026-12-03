@@ -1,0 +1,29 @@
+{
+ "candidate": "T6-C3",
+ "checked_utc": "2026-12-03T11:48:38Z",
+ "label": "preview",
+ "manifest_commit": "e4308f5",
+ "observed": {
+  "flags": {
+   "registry_digest": "e9156e415691d640",
+   "registry_version": 2
+  },
+  "negative": 404,
+  "release": {
+   "build_time": "2026-12-03T11:48:10Z",
+   "commit": "e4308f5",
+   "manifest_id": "T6-C3"
+  },
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/flags",
+   "/api/v1/release"
+  ]
+ },
+ "reasons": [],
+ "status": "Released",
+ "unverified": [
+  "frontend/yarn.lock is untracked: checked in this working tree only, not provable on the target"
+ ]
+}

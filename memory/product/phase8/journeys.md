@@ -1,0 +1,35 @@
+# Tribe 8 — Journeys
+
+- **JRN-1**
+  - steps: Open the app signed out.
+  - expected: A Welcome screen with the Tribe wordmark, "Continue with Google" and "Continue with email". The tabs are not shown yet.
+- **JRN-2**
+  - steps: Choose email, enter a new test email, enter the received code, and confirm "I am 18 or older".
+  - expected: An account is created and Home opens. Profile shows the masked email.
+- **JRN-3**
+  - steps: Start sign-up and decline the 18+ confirmation.
+  - expected: The message "Tribe is for students aged 18 and over". No account exists afterwards.
+- **JRN-4**
+  - steps: Enter a wrong code 6 times.
+  - expected: After the 5th wrong code, further tries are refused with a neutral message and a retry time.
+- **JRN-5**
+  - steps: Request a code for an email that has an account, and for one that doesn't.
+  - expected: Identical responses, so nothing reveals whether an account exists.
+- **JRN-6**
+  - steps: Sign in with Google using a test Google account whose email matches the account from JRN-2.
+  - expected: The same account opens. No second account is created.
+- **JRN-7**
+  - steps: Send the same sign-in completion from two clients at once.
+  - expected: Exactly one account. Both clients are signed in to it.
+- **JRN-8**
+  - steps: Refresh a session, then replay the old refresh token at once, and again after 15 seconds.
+  - expected: The immediate replay returns the same new pair. The later replay ends the whole session family, and the next request needs sign-in.
+- **JRN-9**
+  - steps: Sign out on one device while another request and a realtime connection use that session.
+  - expected: Within 5 seconds the request is refused and the connection closed. A reconnect attempt is refused.
+- **JRN-10**
+  - steps: Inspect logs and evidence after all tests.
+  - expected: No tokens, codes, cookies or full emails.
+- **JRN-11**
+  - steps: Call `/api/v1/integrations/status` on preview.
+  - expected: 404. The status is available only through the operator command line.

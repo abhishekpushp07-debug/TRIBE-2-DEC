@@ -1,0 +1,35 @@
+{
+  "summary": "Tribe 3 backend/evidence review: I ran each of JRN-1..JRN-14 on its own, with no application code changes. Harness results: synthetic-write exit 0 (25 passed, 1 deliberate control failure, 2 expected denials; 27 s), read-only exit 0 (db.writes_confined passed, all Tribe 2 checks passed), read-only --self-test-break-control exit 2. Run JSON: storage_probe.objects_written=0. db_invariants: 20 reps x 50 racers, unique winners [1], partial-unique [1], capacity [10], violations 0, unguarded control 50/10. outbox_proof: kill-mid-move 20x with 0 violations (rc -9); two relays 20x with 0 violations and 400 stale writes rejected; p95 12 ms. Probe cleanup left 0 tribe_probe_* and 0 tribe_harness_* databases (re-checked after every step). New file backend/tests/test_tribe3_probe_journeys.py: 11 of 12 passed. Passing cases: the token gate in-process and on the public URL (no, expired, used or ghost-db token all get a 404 byte-identical to an unknown route, with no DB or token side effect; a fresh token works exactly once). /facts: exactly {standalone,false}, no-store, POST/PUT/DELETE/PATCH 404, 10/min limit. Public openapi lists only /api/ and /api/status. Public WSS: ping:1 -> pong:1; no token, reused token and unknown path are all refused with 403; accept and disconnect are recorded. No env secret value appears in docs/ or the run JSONs. Matrix has U-01..U-22 once each; Blocked rows cite 0005 and 0006; evidence links exist; U-07 rows are not faked. The 1 failure is a real fencing gap in the D-01 relay (JRN-6, see rca). hygiene /app/docs -> clean. git diff aa96d6f..HEAD: only the approved paths, nothing under mobile/ or frontend/, server.py +1 probe include line. Existing pytest suite: 119 passed.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "modules/platform_probe/outbox.py relay_once (D-01 fenced relay, JRN-6)", "issue": "The fence is checked per entity only (relay_fence <= my fence), never against the lease. A stale relay whose lease has lapsed can still claim and move events from any entity the new holder has not touched yet, for example a new entity (relay_fence starts at 0). Reproduced: A gets fence 1, its lease lapses, B gets fence 2, a new entity is written, relay_once(fence 1) moves 1 event that carries the stale fence. Exactly-once still holds because of the unique event_id, but 'only the lease holder moves events' does not. two_relays() misses this because it only writes to entity IDs that B has already claimed.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/v1/probe/facts limiter", "issue": "The per-client key is the raw X-Forwarded-For header. Rotating that header bypasses the 10/min per-client limit (30 of 30 requests got 200 in-process). Only the global 60/min ceiling bounds it. The code comment acknowledges this; the docs should state it as the real guarantee."},
+      {"endpoint": "docs/evidence/tribe/phase-003/runs/run_20261203t085215z_2c0df9.json", "issue": "A committed run file holds the MONGO_URL host:port (loopback, no credentials) inside an AutoReconnect error detail. It is not a secret, but the hygiene scanner does not catch internal connection strings in error text."},
+      {"endpoint": "tests/harness/checks.py db_writes_confined", "issue": "The detail still says '0 writes outside tribe_harness_*', but the check now also exempts tribe_probe_*. The wording understates the widened exemption."},
+      {"endpoint": "db_probes.py run JSON db_invariants", "issue": "Only sorted(set(per-rep results)) is stored, for example [1] and [10], so the run file does not show the 20 individual rep values. The violations counter is correct, but the evidence is compressed."},
+      {"endpoint": "memory/product/phase3/journeys.md", "issue": "journeys.md (modified, uncommitted) says U-01..U-21 and compares against 3a5f23f. The matrix has U-22 and the review request uses aa96d6f. The documents disagree."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/backend/tests/test_tribe3_probe_journeys.py", "/app/test_reports/pytest/tribe3_probe_journeys.xml", "/tmp/tester_runs/run_20261203t090812z_436a84.json"],
+  "action_items": [
+    "Fix the D-01 relay fencing: before each claim, verify the lease (fence == mine and lease_until > now) in the same filter or right before it, or stamp new entities with the current lease fence. Add a two_relays case where a new entity is written after the handover and the stale relay must move 0 events. Then regenerate the matrix and decision 0005 (its claim 'only the lease holder moves events' is currently overstated).",
+    "Optional: document the XFF-spoofable per-client limiter (global 60/min is the real bound).",
+    "Optional: redact connection host:port from error details in run files and extend hygiene to cover it.",
+    "Optional: store per-rep arrays in db_invariants, and fix the db.writes_confined wording."
+  ],
+  "critical_code_review_comments": [
+    "outbox.relay_once: claim filter {relay_fence: {$lte: fence}} has no lease check, so the fencing is per entity, not global.",
+    "routes.ws closes with 1008 before accept; uvicorn turns this into HTTP 403, the same as an unknown ws path (verified on the public URL).",
+    "tokens.consume is one atomic find_one_and_update; a ghost-db token creates no database (verified)."
+  ],
+  "updated_files": ["/app/backend/tests/test_tribe3_probe_journeys.py (new, untracked test file only)"],
+  "success_rate": {"backend": "13/14 journeys fully pass; JRN-6 passes as specified by the harness but fails the extra stale-relay edge case (11/12 of the new tests)", "frontend": "not tested (backend only)"},
+  "seed_data_creation": "None persistent. Only tribe_probe_tester_* and harness tribe_probe_*/tribe_harness_* DBs were created, and all were dropped (verified 0 left).",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run: cd /app/backend && /root/.venv/bin/python -m pytest tests/test_tribe3_probe_journeys.py -n0 -v. test_jrn6_stale_relay_cannot_move_new_entity should pass after the fencing fix. Public /facts limiter is shared, so the public facts test skips on 404. .emergent/cron/ is untracked and platform-generated.",
+  "rca_of_issue": "JRN-6 gap: in outbox.py the lease fence is only compared with entity.relay_fence, which changes only when a relay claims that entity. An entity created or untouched after a handover has relay_fence < the stale fence, so the stale claim succeeds. Repro: setup; fa=acquire(A,0.05); sleep 0.08; fb=acquire(B,5); write_state(new entity); relay_once(fa) -> moved=1. Mitigation: add the lease check to the claim, or write new entities with relay_fence = current lease fence, and add the case to two_relays."
+}

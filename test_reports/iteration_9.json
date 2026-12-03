@@ -1,0 +1,43 @@
+{
+  "summary": "Tribe 6 release-engineering pipeline, JRN-1..10 + Q-1 tested against the preview (API/CLI) and the Expo web preview (JRN-6). All 10 journeys pass as specified. JRN-1: CLI refuses all 5 safety-class variants (exit 2), emergency-off for standard/protected/adult -> safety 200, guarded 404 problem+json; with a canary-enabled campus, guarded 200 -> 404 under emergency -> 200 after clear. test_safety_class.py 5/5. JRN-2: in a scratch clone, freeze check exits 1 naming backend/stray.py, a ruling makes it pass; T6 own scope passes (62 files). JRN-3: T6-C2 manifest hashes match the files on disk; a fresh candidate to /tmp is fine and refuses re-creation (immutable). JRN-4: {commit fa8fd2e == HEAD, manifest_id T6-C2, build_time}; ReleaseInfo is in /api/openapi.json; canary route hidden. JRN-5: contract check vs T6-C1 and T6-C2 passes; the scratch server on :18011 with build_time dropped -> exit 1 'release.build_time: removed field'; the server was killed. JRN-6: mobile 26/26; web preview at 390px with extra top-level /api/v1/flags fields -> 5 tabs, 0 page errors. JRN-7: canary halted 41 s after the fault (5xx 0.78, n=83), audit canary-halt for the cohort, B 87x404 and never 200, second open refused, fault off. JRN-8: 0cfc6d7 and ee68a72 are ancestors of HEAD, no reset/rebase/amend in the reflog, dummy_pocket.py absent, /test/dummy plain 404. JRN-9: close-out Released, drift drill 3/3. JRN-10: full suite 3x233 passed; harness read-only exit 0, break-control exit 2. Q-1: 0 files outside REQ-18, server.py +1 include line, no untracked test files. The findings are gaps in tool robustness, not journey failures.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "freeze check (modules/platform_release/freeze.py)", "issue": "Bypass with no ruling. check() reads the owns list from the working-tree freeze.md, and the freeze file itself is always allowed. So a pocket commit can widen its own 'owns' globs. Reproduced in a scratch clone: I added backend/server.py to the JSON block, committed a server.py change, and the result was 'pass' with ruled=[]. Fix: read the freeze record as first committed (git log --diff-filter=A on freeze.md), or fail when owns/baseline changed after start."},
+      {"endpoint": "freeze rule", "issue": "Accepts any --file value, including non-repo paths such as ../../etc/x (exit 0). Low risk, but a ruling should name a path that is actually changed or in the repo."},
+      {"endpoint": "closeout / drift_drill 'undeclared route'", "issue": "Close-out compares only the OpenAPI schema_paths (4). Routes with include_in_schema=False are never checked: the 14-route declared_routes.sha256 is recorded but never compared. All guarded pocket and test routes are of that kind, so an undeclared hidden route passes. The drill plants the case by deleting /api/v1/release from the manifest, not by adding a route to the target. Consider a hidden declared-routes digest exposed (e.g. sha only) or checked from the serving commit's tree."},
+      {"endpoint": "canary halt measurement (observe.CanaryRoute)", "issue": "Only routes built with route_class=observe.CanaryRoute are measured, and today that is only /api/v1/release/test/canary. Real pockets use FlagRoute, so a canary opened for a real feature collects n=0 and can never auto-halt on 5xx or p95 (min_requests=5). Not listed in decision 0008 known limits. Suggest canary open warns or refuses when the key has no measured routes, or that FlagRoute measures canary keys."},
+      {"endpoint": "contract check shape compare (contract.py)", "issue": "The shape check depends on the data. A recorded non-empty array that becomes empty fails as 'type changed object -> any', a false positive. An array recorded empty ('any') accepts any later shape: /api/status is recorded as {'array':'any'}, so a removed StatusCheck field would never be caught. Arrays with optional keys become 'mixed' and are not inspected."},
+      {"endpoint": "closeout REQ-8 wording", "issue": "A serving commit that differs from the manifest commit is accepted when the commits in between change only docs/ or memory/ (fa8fd2e vs manifest cf00970 -> Released). This is reasonable and documented, but it deviates from the literal REQ-8. Untracked frontend/yarn.lock is checked against the local working tree, not the target, so in production this proves nothing about the target."},
+      {"endpoint": "candidate", "issue": "Uses git status --untracked-files=no. An untracked code file is not refused, yet it would be served, e.g. an untracked platform_release/dummy_pocket.py would be imported by the try/except seam in routes.py."},
+      {"endpoint": "guarded 404 vs plain 404", "issue": "Hidden guarded routes answer 404 problem+json, while non-existent routes answer {'detail':'Not Found'} application/json. That lets a caller learn that a hidden route exists. This is a pre-existing Tribe 5 design, noted only."},
+      {"endpoint": "p5-rehearsal.json evidence", "issue": "backend_suite.summary recorded a PytestDeprecationWarning line instead of the 'N passed' line, because the last output line was taken. The exit code is 0, so the result is valid, but the evidence is weak. The rehearsal also left one row in release_dummy_writes, which was not cleaned up."},
+      {"endpoint": "CLI emergency-clear --risk safety", "issue": "Refusal message says 'never switched off' on a clear action. Cosmetic."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/t6_canary_run.sh (JRN-7 timed canary script; not placed in backend/tests to keep Q/REQ-3 clean)", "/app/.screenshots/t6_jrn6.png"],
+  "action_items": [
+    "freeze check: stop a pocket from widening its own owns list (read the committed or original freeze record, or flag changes to owns)",
+    "close-out: cover hidden (include_in_schema=False) routes in the undeclared-route check, and make the drift drill plant a real extra route",
+    "canary: measure FlagRoute-guarded pocket routes, or make canary open refuse keys without measured routes; document it in 0008",
+    "contract: treat empty arrays as 'unknown' in both directions (no false positive), and record /api/status with a sample element or schema",
+    "Optional: validate freeze rule --file; candidate should consider untracked code files; rehearsal evidence should capture the 'passed' summary line"
+  ],
+  "critical_code_review_comments": [
+    "info.newest_manifest_id serves the newest manifest found in docs/evidence/release, not an explicitly 'set' one. Running candidate with the default out-root changes manifest_id on preview immediately.",
+    "closeout._resolve relies on a local clone that contains the served short sha. That is fine on the preview pod; a production run must use an up-to-date repo."
+  ],
+  "updated_files": ["/app/test_reports/iteration_9.json"],
+  "success_rate": {"backend": "100% of journeys (JRN-1..5, 7..10, Q-1); 3x233 pytest; harness 0/2", "frontend": "100% (JRN-6: 26/26 mobile tests, web preview 5 tabs, no errors)"},
+  "seed_data_creation": "Flag rules and audit entries from canaries cn_20261203T114110Z_82879a (halted) and cn_20261203T114215Z_453619 (closed) for TEST campuses. Emergency off/clear entries by operator TEST, all cleared. Synthetic fault set back to off. Scratch clones /tmp/t6fz and /tmp/t6ct, and /tmp/t6cand manifest. Scratch server :18011 killed. No commits in /app, no production close-out.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use scratch clones for freeze and contract planting. Scratch servers go on 18011+ with symlinked .env and flags_signing.preview.env. Canary halts in 25-60 s because the job runs on the minute. Do not add files under backend/tests (REQ-3). The pytest suite runs in about 20 s.",
+  "rca_of_issue": "Freeze bypass: freeze.check() calls _load(out_root, pocket) on the working-tree freeze.md, and allowed() always admits the freeze file path, so its owns block is self-editable. Undeclared-route blind spot: closeout.evaluate compares only openapi paths against manifest.declared_routes.schema_paths."
+}

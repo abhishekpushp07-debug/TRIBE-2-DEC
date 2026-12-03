@@ -1,0 +1,50 @@
+# Golden rules (from the user; they override every skill)
+
+1. **Small, perfect pockets.** Work in small, self-contained pieces. Editing one pocket must never affect or disturb another.
+2. **Don't rush. Give your best.** Quality over speed, every time.
+3. **Be very sensitive to what is already built.** Never break, rewrite or "clean up" working parts outside the current pocket.
+4. **Lightest, most efficient, most powerful, ultra-capable.** Lean code, lean dependencies, lean context; full capability.
+5. **It must be perfect.** Nothing is called done without evidence.
+6. **World-class bar (owner, Dec 2026).** Aim beyond Instagram/YouTube level in tech, UI, UX, database, server and cache.
+   Consistency, elegance, efficiency and capability matter more than time. One pocket at a time, never rush.
+   The bar is met by measured evidence, never by claims.
+7. **Full delegation (owner, 2026-12-03).** E3 makes every project decision without asking the owner. Each decision is recorded with its reason in `plan/02-decision-register.md`.
+   - The only planned stop is **one pause** at a clean checkpoint, so the owner can upgrade resources. After that, work continues phase by phase without pausing.
+   - Steps that need the owner's own accounts, money, real data or legal sign-off are prepared as ready-to-sign sheets when their phase arrives. They are never faked.
+8. **Canonical form, always (owner, 2026-12-03).** Every fact has exactly one canonical representation and one source of truth:
+   - **IDs:** opaque, immutable, one format per kind.
+   - **Times:** UTC, ISO-8601, stored once, formatted only at the edge.
+   - **Emails, domains, college names:** normalized once on write (lowercase, Unicode NFC, trimmed). Aliases map to one canonical record.
+   - **Money and units:** integers in the smallest unit.
+   - **API shapes:** a single schema per resource. Errors in the one RFC 9457 shape.
+   - **Config and flags:** one registry, no duplicates.
+   - **The foundation must not be rushed:** correctness, security and efficiency come before speed of delivery.
+
+## How we enforce them (E3 + builder + tester)
+**What a pocket is**
+- One feature slice with its own folders: mobile `src/features/<pocket>/`, backend `modules/<module>/` (router, service, repo,
+  contracts, tests) + its own records (collections or tables, per decision D-01), plus its own tests and saved browser checks.
+  Module map: `plan/03-emergent-fit.md` §4. Full method: `plan/04-pocket-method.md`.
+- A pocket may read **shared contracts** (theme tokens, API client, auth context, shared types) but never edit them.
+- Changing a shared contract is its own pocket. It needs a stated reason, an impact list (which pockets use it) and a
+  regression run of every pocket that uses it.
+
+**How a pocket is built**
+- Before starting: list the files the pocket will create or touch. Anything outside the list needs a ruling first.
+- During: targeted edits only. No refactors, renames, formatting sweeps or dependency upgrades outside the pocket.
+- After: the pocket's own checks pass **and** every earlier pocket's saved checks are re-run by name and still pass.
+- One git commit per finished pocket, so each pocket has a clean rollback point.
+
+**What the pocket's API must look like**
+- New endpoints are additive (`/api/v1/<module>/...`). Existing response shapes never change without a versioned ruling.
+
+**Lightness**
+- Every new dependency needs a reason in the handback. Prefer what the stack already has.
+- No dead code, no speculative features (YAGNI). Only confirmed scope.
+
+**Definition of perfect**
+- All journeys for the pocket pass with evidence.
+- Design review >= 16/20 with no P0/P1.
+- No console errors.
+- Security checklist items for the touched area verified.
+- Every earlier pocket still green.

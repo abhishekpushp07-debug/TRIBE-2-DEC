@@ -1,0 +1,52 @@
+{
+ "created_utc": "2026-12-03T11:48:30Z",
+ "declared_routes": {
+  "count": 14,
+  "file_sha256": "032161203af5b332ea0cb89e743630f383fac4dc6ce20d3eca4e781339e58fae",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/flags",
+   "/api/v1/release"
+  ],
+  "sha256": "95658bf9f3e086354ce4af983485a9fea9277e0c28dbd0b6de6c9b90ce04fc77"
+ },
+ "evidence": [
+  "docs/evidence/tribe/phase-002/summary.md",
+  "docs/evidence/tribe/phase-005/summary.md",
+  "docs/evidence/tribe/phase-006/summary.md",
+  "docs/evidence/tribe/phase-006/"
+ ],
+ "flags": {
+  "registry_digest": "e9156e415691d640",
+  "registry_sha256": "e9156e415691d64065c8ee9a20507c7c008ab94ff702a2e3aabc8654dd378f10",
+  "registry_version": 2
+ },
+ "id": "T6-C3",
+ "lockfiles": {
+  "backend/requirements.txt": {
+   "sha256": "4e9cc10650751052c4cd626e28f00be13725f36e2f3a132aac096c148683cf32",
+   "tracked": true
+  },
+  "frontend/yarn.lock": {
+   "sha256": "93cf48f8c33f2fc30c80d08816e6b717afc4d7ee36d1c60258fdfab6451b0833",
+   "tracked": false
+  },
+  "mobile/yarn.lock": {
+   "sha256": "47ffbb7997cc23f229634f0d705c77bb6bb08dbee80679402d47eccc02b9b1b2",
+   "tracked": true
+  }
+ },
+ "manifest_version": 1,
+ "schema_revision": "r0: no migrations; MongoDB collections are created on first write",
+ "source_commit": "e4308f544239b97ffa4900530847bae5dfc1d725",
+ "uncommitted_documents": [
+  "memory/PRD.md",
+  "memory/product/golden-rules.md",
+  "memory/product/phase3/journeys.md",
+  "memory/product/phase3/requirement.md",
+  "memory/product/plan/02-decision-register.md",
+  "memory/product/plan/03-emergent-fit.md",
+  "memory/product/plan/STATUS.md"
+ ]
+}

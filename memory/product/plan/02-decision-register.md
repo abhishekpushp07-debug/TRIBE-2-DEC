@@ -1,0 +1,169 @@
+# 02 · Owner decision register
+
+Some things only the owner can decide. The books list them (PB p.4–5, 9, 22–23; AR p.5–8; AB p.47–48). Each decision below shows the books' default, the recommendation, and the **latest Tribe phase it is needed by**. If a decision is missing, only the phases that depend on it stop. Independent pockets keep going (PB p.19).
+
+Status key: **Open** · **Recommended** (waiting for the owner) · **Decided** (date and owner recorded) · **Superseded**.
+
+| ID | Decision | Books' default | Options | Recommendation | Needed by | Status |
+|---|---|---|---|---|---|---|
+| D-01 | **Main database** | Managed PostgreSQL (AR p.29–37), but "keep existing stack pieces that work" (PB p.4) | **A.** Emergent-managed MongoDB (the platform default), with each PostgreSQL rule mapped to a Mongo rule (`03-emergent-fit.md` §3) · **B.** Managed PostgreSQL in an owner account (for example Supabase, Neon or AWS RDS in Mumbai) | Run the Tribe 3 probe first. Choose **B** if Emergent preview and deploy can reach it reliably within budget. Otherwise **A** with the mapping table | Tribe 3 result → before Tribe 10 | Open |
+| D-02 | **Sign-in method** | Bind a provider identity to one account. OAuth/OIDC + PKCE (AR p.51) | **A.** Emergent-managed Google sign-in · **B.** Custom email login (JWT) · **C.** Both | Owner choice. College email verification is a **separate** step in every option (AR p.13) | Tribe 8 | Open |
+| D-03 | **Minimum age at launch** | Child = under 18 in India and needs verifiable parental consent (AR p.99) | **A.** 18+ only for the pilot · **B.** 16–17 allowed with parental consent and no dating | **A.** Keeps the pilot simpler and avoids a parental-consent system for now | Tribe 8 | Open |
+| D-04 | **First market and campuses** | India. Three test profiles: a large urban college, a Bihar-type regional campus, a small college with inconsistent email (AR p.10) | Owner names 1–3 real campuses | Start with 1 campus, add the 2nd only after Campus Pilot exit | Tribe 23 (synthetic first, real at Tribe 99) | Open |
+| D-05 | **College proof routes** | Domain email OTP + minimal evidence review. Institution invitation only if approved (AR p.13) | Email OTP only · Email OTP + reviewed alternate proof · Add institution invitations later | Email OTP + reviewed alternate proof (supports students without campus email) | Tribe 23 | Recommended |
+| D-06 | **Twelve Tribes: names, icons, colours and how colleges are assigned** | Stable IDs 01–12. Assign by participation, language, geography and organizer readiness. Never by caste, religion, gender, income or rank (AR p.13–14) | Owner provides names and assignment rule, or uses neutral working names "Tribe 01–12" | Neutral working names until the owner approves branding | Tribe 25 | Open |
+| D-07 | **Who may publish what** (audience taxonomy, photos vs approved files, rights, appeals) | AR p.8, 14, 18 | — | Use the books' audience lattice as written | Tribe 17 | Recommended |
+| D-08 | **Confessions launch scope** | Campus-only, text-only, pre-moderated, 18+ cohort, daily cap. Tribe-wide later (AR p.105–106) | Launch in pilot · Build behind a closed flag only | Build behind a closed flag. Open only when moderators are staffed | Tribe 51 (build) / Tribe 99 (open) | Recommended |
+| D-09 | **Dating lane** | Man sends one interest signal with no text. Only the woman sends the first message. Verified adults, closed pilot after trust operations and store review (AR p.103–104) | Build behind a closed flag · Defer the build | Build behind a closed flag at Tribe 68–70. Launch is a separate approval | Tribe 68 | Recommended |
+| D-10 | **Age-assurance provider** for dating | Over-threshold signal preferred. No Aadhaar by default (AR p.101–102) | Owner chooses a provider and market | Decide before any real user enters dating | Tribe 68 (synthetic) / Tribe 96 | Open |
+| D-11 | **Moderators, grievance officer and on-call** | At least one fluent moderator per high-risk surface. India clocks of 2 h, 3 h and 24 h. Named POCSO lead (AR p.98–100, 111) | Owner staffing plan | Required before any real campus opens | Tribe 19 (tools) / Tribe 97 (people) | Open |
+| D-12 | **Video provider and budget** | Managed provider with ABR. Example: Cloudflare at $1 per 1,000 delivered minutes (AR p.93) | Cloudflare Stream · Mux · other | Choose at Tribe 56. Uses the owner's own account and a hard budget cap | Tribe 56 | Open |
+| D-13 | **Live provider and budget** | Managed live service with a small stage plus broadcast. LiveKit quotas are cited (PB p.21) | LiveKit Cloud · other | Choose at Tribe 58. Uses the owner's own account and a hard cap | Tribe 58 | Open |
+| D-14 | **Google Drive** | `drive.file` scope only, Picker, separate OAuth project (AR p.108–111) | Owner's Google Cloud project · Defer Drive | Owner's Google Cloud project, test accounts only | Tribe 63 | Open |
+| D-15 | **Email and push** | Inbox is canonical. Push content is neutral (AR p.41, 69) | Emergent-managed email (Resend) + Emergent-managed push | Use Emergent-managed services. No keys needed | Tribe 23 (email) / Tribe 44 (push) | Recommended |
+| D-16 | **AI help for moderation** (optional) | Language-aware pre-moderation and automated scans (DR SF14) | None · Emergent universal key for classification triage. A human always decides high-risk cases | Optional. Off unless the owner asks | Tribe 19 | Open |
+| D-17 | **Where staging and production run, and the spend ceiling** | Preview ≠ staging ≠ production. Load tests and DR drills need an approved environment (AR p.54; AB p.4–5) | Emergent deploy only · Emergent + owner cloud for staging and scale | Emergent deploy for the pilot. An owner-controlled staging environment before Tribe 91–92 rehearsals | Tribe 6 / Tribe 91 | Open |
+| D-18 | **AItools project layout** | A separately linked surface with no shared login or data (PB p.4, 14) | Separate Emergent project (web) · Same repo | **Separate Emergent web project.** Tribe only links to it | AItools Phase A | Recommended |
+| D-19 | **AItools processing modes and licences** | Browser-first. Native workers need owner staging. RAR creation and DWG need written licences (AB p.16, 36–40) | — | Pilots in the browser first. Native and licensed tools wait for approval | AItools Phase C | Open |
+| D-20 | **Name and visual identity** | Product name is the founder's decision. Original visuals only (AR p.5) | "Tribe" + an original design system | Keep "Tribe". Design tokens defined at Tribe 4 | Tribe 4 | Recommended |
+| D-21 | **Languages** | Bilingual framing of core actions. Hindi/Hinglish user text (AR p.21) | English only · English + Hindi labels | English + Hindi labels for core actions | Tribe 4 | Recommended |
+| D-22 | **Data residency** | Record regions separately. An endpoint ≠ residency (DR M20) | India region where available | Prefer an India region for the database and storage | Tribe 3 | Open |
+| D-23 | **Campus opportunities (listings)** | Pockets CS-127–132 exist in the books | Build behind a flag · Drop | Build behind a flag at Tribe 65 | Tribe 65 | Recommended |
+| D-24 | **Analytics consent** | Optional analytics with consent and deletion (CS-215) | — | Consent-first, minimal events | Tribe 45 | Recommended |
+| D-25 | **Monetization** | Only after trust. Never targeting on verification, dating or confessions (AR p.23) | — | Out of scope for Tribe 1–100 | — | Recommended |
+
+## How a decision is recorded
+
+When a decision is made, add a line like this under the table and change the status to **Decided**:
+
+`D-xx · Decided <YYYY-MM-DD> by <owner> · Choice: <option> · Evidence considered: <links> · Affects: Tribe <n…>`
+
+A decision that changes later gets a new line marked **Superseded by D-xx (date)**. Old lines are never deleted (PB p.22–23).
+
+## Decisions log (this log overrides the Status column above)
+
+> **Delegation, 2026-12-03:** the owner gave the orchestrator (E3) full authority to take all project decisions without asking: "Take all the decisions." Every decision below is made under that delegation, and each one has a stated reason. Actions that need a person or the owner's own accounts (store submission, paid provider accounts, real student data, legal sign-off) still go through the founder approval sheet, and are prepared for the owner when their phase arrives.
+
+- **D-01** · Decided provisionally 2026-12-03 by E3 (delegated) · **Choice: A, Emergent-managed MongoDB.**
+  - **Why:** no outside account is needed, it is the lightest platform-native path, and deploy is supported.
+  - **Evidence:** Tribe 1 observed that the preview database is a standalone server, so multi-document transactions are not available there.
+  - **Design rule:** every write that must be "all or nothing" is designed as a **single-document atomic write**:
+    - the outbox event is embedded in the changed document, then moved on by a relay worker
+    - capacity is guarded by a conditional `$inc`
+    - uniqueness comes from unique and partial unique indexes
+  - **Transactions:** used only where Tribe 3 proves they work in deploy.
+  - **Re-check:** at Tribe 89 and Tribe 92 with measurements. If an invariant cannot be proved, this decision is re-opened with evidence.
+  - **Affects:** Tribe 3, 10–16, every write pocket.
+- **D-02** · Decided 2026-12-03 by E3 · **Choice: C, both sign-in methods.**
+  - **Methods:** an own account system with email one-time code (JWT sessions) **and** Emergent-managed Google sign-in, both binding to one Tribe account.
+  - **Why:**
+    - The books require binding one account to a provider identity.
+    - Having our own account system keeps us within Apple's login-service rule (guideline 4.8).
+    - Google is the fastest sign-in for Indian Android students.
+  - **College email verification stays a separate step.**
+  - **Refinement 2026-12-03 (Tribe 8):** sessions are **opaque server-side tokens** (only their digests are stored), not JWT. Instant revocation and policy-epoch checks (AR p.51, CS-003) need server state, and opaque tokens carry no personal data.
+  - **Affects:** Tribe 8–9.
+- **D-03** · Decided · **Choice: A, 18+ only for the pilot.**
+  - **Why:** India's DPDP rules treat anyone under 18 as a child who needs verifiable parental consent, and the books keep minors out of high-risk lanes.
+  - **Later:** under-18 access is a separate future decision with its own consent system.
+  - **Affects:** Tribe 8, 68, 95–96.
+- **D-04** · **Open by design.**
+  - **Until then:** synthetic campuses only.
+  - **Later:** real campus names come with the controlled-launch approval at Tribe 99.
+- **D-05** · Decided · **Choice: college email one-time code + reviewed alternate proof.**
+  - **Why:** many campuses have inconsistent email (AR p.10). Institution invitations come later.
+  - **Affects:** Tribe 23–24.
+- **D-06** · Decided · **Choice: neutral working names `Tribe 01`–`Tribe 12` until Tribe 25.**
+  - **At Tribe 25:** E3 proposes 12 original names, icons and colours following the books' rules (never caste, religion, gender, income or rank), with the reasoning recorded.
+- **D-07** · Decided · **Choice: the books' audience lattice exactly as written** (AR p.14).
+- **D-08** · Decided · **Choice: build confessions behind a closed flag at Tribe 51–52.**
+  - **Opening to real users** needs staffed moderators (D-11) and the Tribe 82 audit.
+- **D-09** · Decided · **Choice: build the dating lane behind a closed flag at Tribe 68–70.**
+  - **Opening** needs D-10, D-11, the Tribe 83 audit and store review.
+- **D-10** · **Deferred to Tribe 68.** Synthetic age states only until then. No Aadhaar.
+- **D-11** · **Deferred.**
+  - **Tribe 19:** moderation tooling is built.
+  - **Tribe 97:** the people (moderators, grievance officer, POCSO lead) are prepared as an owner checklist.
+- **D-12 / D-13 / D-14** · **Deferred to Tribe 56 / 58 / 63.**
+  - Each needs an account in the owner's name. Each will be prepared as a one-screen founder approval sheet with a hard budget cap.
+  - **If no account exists when the phase arrives:** the pocket is built behind a flag against a provider adapter and labelled *Blocked: needs owner account*, never faked.
+- **D-15** · Decided · **Choice: Emergent-managed email (Resend) and Emergent-managed push.** To be confirmed by the Tribe 3 probe.
+- **D-16** · Decided · **Choice: off.**
+  - **Revisit:** at Tribe 19 only for optional, human-in-the-loop triage.
+- **D-17** · Decided · **Choice: Emergent deploy for the pilot.**
+  - **Later:** staging-grade drills (Tribe 91–92) run only where an approved environment exists. Otherwise they are labelled *Modeled* or *Blocked*.
+- **D-18** · Decided · **Choice: AItools is a separate Emergent web project.** Tribe only links to it.
+- **D-19** · Decided · **Choice: AItools pilots run in the browser first.**
+  - **Waiting for approval:** native workers, RAR creation and DWG wait for an approved runtime and written licences.
+- **D-20** · Decided · **Choice: the name "Tribe" with an original design system**, defined at Tribe 4.
+- **D-21** · Decided · **Choice: English + Hindi labels for core actions.**
+- **D-22** · Decided · **Choice: an India region wherever the platform allows.** The region is recorded per data store at Tribe 3.
+- **D-23** · Decided · **Choice: build opportunities behind a flag at Tribe 65.**
+- **D-24** · Decided · **Choice: consent-first, minimal analytics.**
+- **D-25** · Decided · **Choice: monetization is out of scope for Tribe 1–100.**
+- **D-26** · Decided 2026-12-03 by E3 · **Background work runs inside the backend process.**
+  - **How:** async lease-fenced workers in the backend's lifespan, with job records in MongoDB. The fenced relay was proven in Tribe 3, decision 0005.
+  - **Why:**
+    - Tribe 3 observed that the deployed app runs fixed processes.
+    - Support confirmed there is no documented always-on extra worker.
+    - A health-check failure after about 30 s restarts the pod.
+  - **Rules:**
+    - Never block the event loop (async code or `run_in_executor` only).
+    - Every job is idempotent and resumable.
+    - Because idle deployments scale to zero on lower tiers, timed work also runs from a **platform scheduled job** that calls a token-protected trigger endpoint.
+  - **Recommendation for real users:** an always-on tier (Grow or higher). It goes on the Tribe 99 approval sheet.
+  - **Affects:** Tribe 13–14 and every worker pocket.
+- **D-27** · Decided 2026-12-03 by E3 · **User content is never stored in Emergent Object Store.**
+  - **Why:** support confirmed it has no delete and no presigned URLs, and files there are permanent. DPDP erasure, the books' revocation rules (AR p.42) and CS-180 all require deletion.
+  - **Choice:** an S3-compatible bucket **owned by the owner in AWS S3 `ap-south-1` (Mumbai)**.
+    - It gives India residency (D-22), presigned short-lived grants, real deletion and lifecycle rules.
+    - All private reads still go through the `platform_storage` grant check.
+  - **Until the owner's account exists:**
+    - Tribe 16 builds the storage authority against an S3 interface, tested with a local S3 emulator inside tests only.
+    - Real-bucket rows are labelled *Blocked: needs owner AWS account*. A one-screen founder approval sheet with a budget cap is prepared then.
+  - **Emergent Object Store** may hold only public, non-personal, permanent assets, such as brand art. Never user uploads.
+  - **Affects:** Tribe 16–17, 39–40, 54–57, 63–64, 76, 95.
+- **D-28** · Decided 2026-12-03 by E3 · **The production database answer is read, never assumed.**
+  - Production runs a managed Atlas cluster and preview runs a standalone server.
+  - The single-document design (D-01) works on both, so transactions stay unused until `/api/v1/probe/facts` on production reports `transactions: true`.
+  - Even then, transactions are adopted only by a dedicated pocket.
+  - **Observed 2026-12-03:** production `/api/v1/probe/facts` returned `{"db_topology":"replica_set","transactions":true}` on billpe.ai and tribe-campus.emergent.host. Preview is still standalone.
+- **D-29** · Decided 2026-12-03 by E3 · **Flags are signed with Ed25519 (public key in the app, private key on the server only).**
+  - **Why:** an HMAC check on the client would require shipping the secret inside the app.
+  - **Key IDs:** each key has a key ID, and the client keeps a list of trusted keys, so a key can be rotated without breaking older app versions.
+  - **Preview:** uses key `preview-1` from a gitignored file.
+  - **Production:** sends unsigned flags until key `prod-1` is created at the Tribe 98 release step. Until then the app safely uses its built-in defaults. The server enforces every flag either way.
+  - **Recorded in:** decision 0007.
+  - **Observed 2026-12-03 (T8-C1 production check):** production served flags signed with `preview-1`, because the deploy copied the gitignored key file. Repair: Tribe 8 REQ-27. It reaches production at the next redeploy.
+- **D-30** · Decided 2026-12-03 by E3 · **Third-party assets: Green (CC0) first, one provenance manifest, Red never.**
+  - **Why:** the owner shared a list of 20 free game-asset sites. Their licences differ per file, and several of the list's "CC0" claims have exceptions. Tribe's web and Expo bundles are extractable, so licences that require assets to stay embedded can't be fully honoured.
+  - **Rules:**
+    - Green only by default.
+    - Amber only with its own decision record and no raw-file exposure.
+    - Red never: NC, Editorial, ND, SA, GPL, personal-only, unknown, likeness or brands, and AI-banned files in AI features.
+    - Every file gets a manifest record checked by a test.
+    - The skill is `skills/free-assets/SKILL.md`; the research is `research/free-game-assets-2026-12.md`.
+  - **Uses:**
+    - **Approved:** AItools test fixtures (image, CAD and zip families) and Tribe 60–61 game sounds.
+    - **Candidate (design review needed):** a paper or cork grain.
+    - **Not used:** UI icons, brand art, 3D in the social app.
+  - **Affects:** Tribe 60–61, any phase that adds sound or texture, and AItools families L, M, Q, R and the zip family.
+- **D-31** · Decided 2026-12-03 by E3 · **Keep the web mirror 8w that has already been built. From now on, web follows each mobile phase.**
+  - **Why:** the owner could not see Tribe on the main preview URL or on billpe.ai, because both served the React starter page. `e1_web_frontend_dev` built the mirror of Expo T8-C3 in 8 isolated commits under `/app/frontend`, using shared sources generated from `mobile/` (tokens, strings, icons, registry, trusted keys) with a drift test. Reverting would destroy good, isolated work (golden rule 3).
+  - **Rules:**
+    - Mobile stays primary.
+    - After each mobile phase closes, a small web parity pocket re-runs `node frontend/scripts/gen-shared.mjs` and the parity harness, then mirrors only that phase's screens.
+    - The web never gets features ahead of mobile.
+  - **Effect:** the next deploy puts the Tribe five-tab app on billpe.ai. The identity flags are off in production, so there is no sign-in there.
+## Approvals for specific actions (not the same as decisions)
+
+Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
+- publishing
+- app-store submission
+- turning on a paid provider
+- running a load test
+- touching real student data
+- changing dating, identity or moderation policy
+- irreversible data moves
+
+Reading a note, a passing preview or a calendar date is **never** approval (PB p.22).

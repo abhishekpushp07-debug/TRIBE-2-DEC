@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="12" time="26.819" timestamp="2026-12-03T14:43:17.045541+00:00" hostname="agent-env-2967127d-8638-44a0-bcfc-f8113b3ceb61"><testcase classname="test_tribe8_identity_live" name="test_release_shape" time="0.854" /><testcase classname="test_tribe8_identity_live" name="test_flags_signed_preview" time="0.136" /><testcase classname="test_tribe8_identity_live" name="test_cors_allowlist" time="0.257" /><testcase classname="test_tribe8_identity_live" name="test_integrations_status_404" time="0.113" /><testcase classname="test_tribe8_identity_live" name="test_google_bogus_session_400" time="0.281" /><testcase classname="test_tribe8_identity_live" name="test_concurrent_ticket_one_account" time="3.122" /><testcase classname="test_tribe8_identity_live" name="test_request_identical_for_known_and_unknown" time="0.719" /><testcase classname="test_tribe8_identity_live" name="test_age_decline_creates_nothing" time="2.297" /><testcase classname="test_tribe8_identity_live" name="test_wrong_code_lockout" time="1.188" /><testcase classname="test_tribe8_identity_live" name="test_wrong_code_parallel_bruteforce_capped" time="1.443"><failure message="AssertionError: 6 guesses were checked (limit 5)&#10;assert 6 &lt;= 5&#10; +  where 6 = &lt;built-in method count of list object at 0xfacd56aae2c0&gt;(400)&#10; +    where &lt;built-in method count of list object at 0xfacd56aae2c0&gt; = [429, 400, 400, 429, 400, 429, ...].count">def test_wrong_code_parallel_bruteforce_capped():
+        """REQ-8 under concurrency: 15 parallel wrong guesses must not yield more than 5 '400' checks."""
+        email = addr("par")
+        assert requests.post(f"{A}/email/request", json={"email": email}, headers=H, timeout=30).status_code == 200
+    
+        def guess(i):
+            return requests.post(f"{A}/email/verify", json={"email": email, "code": f"{i:06d}"}, headers=H, timeout=30).status_code
+        with ThreadPoolExecutor(15) as ex:
+            codes = list(ex.map(guess, range(15)))
+        print("parallel guess statuses:", sorted(codes))
+&gt;       assert codes.count(400) &lt;= 5, f"{codes.count(400)} guesses were checked (limit 5)"
+E       AssertionError: 6 guesses were checked (limit 5)
+E       assert 6 &lt;= 5
+E        +  where 6 = &lt;built-in method count of list object at 0xfacd56aae2c0&gt;(400)
+E        +    where &lt;built-in method count of list object at 0xfacd56aae2c0&gt; = [429, 400, 400, 429, 400, 429, ...].count
+
+test_tribe8_identity_live.py:158: AssertionError</failure></testcase><testcase classname="test_tribe8_identity_live" name="test_refresh_grace_then_family_revoked" time="16.021" /><testcase classname="test_tribe8_identity_live" name="test_signout_closes_socket_and_refuses_reconnect" time="0.245"><failure message="websockets.exceptions.ConnectionClosedError: received 4404 (private use); then sent 4404 (private use)">account = ('delivered+t8acc0e6e86@resend.dev', [&lt;Response [200]&gt;, &lt;Response [200]&gt;, &lt;Response [200]&gt;, &lt;Response [200]&gt;, &lt;Response [200]&gt;, &lt;Response [200]&gt;, ...])
+
+    def test_signout_closes_socket_and_refuses_reconnect(account):
+        import websockets
+        _, rs = account
+        tok, other = rs[3].json()["access_token"], rs[4].json()["access_token"]
+        ws_url = BASE_URL.replace("https://", "wss://") + "/api/v1/auth/live"
+    
+        async def run():
+            async with websockets.connect(ws_url) as ws:
+                await ws.send(json.dumps({"type": "auth", "access_token": tok}))
+                first = json.loads(await asyncio.wait_for(ws.recv(), 10))
+                assert first["type"] == "ready"
+                async with websockets.connect(ws_url) as ws_other:
+                    await ws_other.send(json.dumps({"type": "auth", "access_token": other}))
+                    assert json.loads(await asyncio.wait_for(ws_other.recv(), 10))["type"] == "ready"
+                    t0 = time.monotonic()
+                    so = await asyncio.to_thread(requests.post, f"{A}/signout", headers={**H, "Authorization": f"Bearer {tok}"}, timeout=20)
+                    assert so.status_code == 200
+                    assert (await asyncio.to_thread(me, tok)).status_code == 401
+                    msgs = []
+                    try:
+                        while True:
+                            msgs.append(json.loads(await asyncio.wait_for(ws.recv(), 6)))
+                    except websockets.ConnectionClosed as e:
+                        code = e.rcvd.code if e.rcvd else None
+                    elapsed = time.monotonic() - t0
+                    print(f"socket closed code={code} after {elapsed:.2f}s msgs={[m['type'] for m in msgs]}")
+                    assert {"type": "signed_out"} in [{"type": m["type"]} for m in msgs]
+                    assert code == 4401 and elapsed &lt; 5
+                    # other device's socket stays open (gets an epoch notice, not signed_out)
+                    try:
+                        m = json.loads(await asyncio.wait_for(ws_other.recv(), 2))
+                        assert m["type"] != "signed_out"
+                    except asyncio.TimeoutError:
+                        pass
+                    assert ws_other.close_code is None
+            async with websockets.connect(ws_url) as ws2:
+                await ws2.send(json.dumps({"type": "auth", "access_token": tok}))
+                try:
+                    await asyncio.wait_for(ws2.recv(), 10)
+                    pytest.fail("reconnect was accepted")
+                except websockets.ConnectionClosed as e:
+                    assert e.rcvd and e.rcvd.code == 4401
+&gt;       asyncio.run(run())
+
+test_tribe8_identity_live.py:224: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.11/asyncio/runners.py:190: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.11/asyncio/base_events.py:654: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+test_tribe8_identity_live.py:190: in run
+    await ws.send(json.dumps({"type": "auth", "access_token": tok}))
+/root/.venv/lib/python3.11/site-packages/websockets/asyncio/connection.py:480: in send
+    async with self.send_context():
+/usr/local/lib/python3.11/contextlib.py:210: in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = &lt;websockets.asyncio.client.ClientConnection object at 0xfacd56593d90&gt;
+expected_state = &lt;State.OPEN: 1&gt;
+
+    @contextlib.asynccontextmanager
+    async def send_context(
+        self,
+        *,
+        expected_state: State = OPEN,  # CONNECTING during the opening handshake
+    ) -&gt; AsyncIterator[None]:
+        """
+        Create a context for writing to the connection from user code.
+    
+        On entry, :meth:`send_context` checks that the connection is open; on
+        exit, it writes outgoing data to the socket::
+    
+            async with self.send_context():
+                self.protocol.send_text(message.encode())
+    
+        When the connection isn't open on entry, when the connection is expected
+        to close on exit, or when an unexpected error happens, terminating the
+        connection, :meth:`send_context` waits until the connection is closed
+        then raises :exc:`~websockets.exceptions.ConnectionClosed`.
+    
+        """
+        # Should we wait until the connection is closed?
+        wait_for_close = False
+        # Should we close the transport and raise ConnectionClosed?
+        raise_close_exc = False
+        if self.protocol.state is expected_state:
+            # Let the caller interact with the protocol.
+            try:
+                yield
+            except (ProtocolError, ConcurrencyError):
+                # The protocol state wasn't changed. Exit immediately.
+                raise
+            except Exception as exc:
+                self.logger.error("unexpected internal error", exc_info=True)
+                # This branch should never run. It's a safety net in case of
+                # bugs. Since we don't know what happened, we will close the
+                # connection and raise the exception to the caller.
+                wait_for_close = False
+                raise_close_exc = True
+                self.set_connection_exc(exc)
+            else:
+                # Check if the connection is expected to close soon.
+                if self.protocol.close_expected():
+                    wait_for_close = True
+                    # Set the close deadline based on the close timeout.
+                    # Since we tested earlier that protocol.state is OPEN
+                    # (or CONNECTING), self.close_deadline is still None.
+                    assert self.close_deadline is None
+                    if self.close_timeout is not None:
+                        self.close_deadline = self.loop.time() + self.close_timeout
+                # Write outgoing data to the socket with flow control.
+                try:
+                    self.send_data()
+                    await self.drain()
+                except Exception as exc:
+                    if self.debug:
+                        self.logger.debug(
+                            "! error while sending data",
+                            exc_info=True,
+                        )
+                    # While the only expected exception here is OSError,
+                    # other exceptions would be treated identically.
+                    wait_for_close = False
+                    raise_close_exc = True
+                    self.set_connection_exc(exc)
+    
+        else:  # self.protocol.state is not expected_state
+            # Minor layering violation: we assume that the connection
+            # will be closing soon if it isn't in the expected state.
+            wait_for_close = True
+            # Calculate close_deadline if it wasn't set yet.
+            if self.close_deadline is None:
+                if self.close_timeout is not None:
+                    self.close_deadline = self.loop.time() + self.close_timeout
+            raise_close_exc = True
+    
+        # If the connection is expected to close soon and the close timeout
+        # elapses, close the socket to terminate the connection.
+        if wait_for_close:
+            try:
+                async with asyncio.timeout_at(self.close_deadline):
+                    await asyncio.shield(self.connection_lost_waiter)
+            except TimeoutError:
+                # Set connection_exc before closing the transport in order to
+                # get proper exception reporting.
+                raise_close_exc = True
+                self.set_connection_exc(
+                    TimeoutError("timed out while closing connection")
+                )
+    
+        # If an error occurred, close the transport to terminate the connection and
+        # raise an exception.
+        if raise_close_exc:
+            self.transport.abort()
+            # Wait for the protocol state to be CLOSED before accessing close_exc.
+            await asyncio.shield(self.connection_lost_waiter)
+&gt;           raise self.close_exc
+E           websockets.exceptions.ConnectionClosedError: received 4404 (private use); then sent 4404 (private use)
+
+/root/.venv/lib/python3.11/site-packages/websockets/asyncio/connection.py:962: ConnectionClosedError</failure></testcase></testsuite></testsuites>

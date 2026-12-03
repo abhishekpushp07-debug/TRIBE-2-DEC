@@ -1,0 +1,23 @@
+{
+  "summary": "Retest of Tribe 5 fixes (commit 9c18c71) through the public API, the CLI, the 390px Expo web preview and static checks. All six fixes are verified. FIX-1: during 'emergency-off --risk standard' the signed payload keeps all five shell.* flags and safety.reporting on, the UI shows five tabs, guarded returns 404 even with a campus-on rule, and safety returns 200. A key emergency on shell.tribes shows four tabs with no gap. FIX-2: with Mongo unreachable, GET /api/v1/flags returns 503 application/problem+json, no-store, with no payload or signature (unit test plus an isolated TestClient check). FIX-3: versions 0.9.0, missing, garbage and 1.0 give shell plus safety.reporting only, and safety returns 200. FIX-4: in the web preview, with the fetch aborted, a validly signed 8-day-old or future-dated cache falls back to the 5 default tabs, as does a tampered one; a fresh signed cache is applied (control). Node tests 22/22 pass. FIX-5: 161 passed in 3 of 3 runs. FIX-6: 5 runs, worst 1.073 s. Regression: JRN-1 signature verifies with trusted_keys.ts; JRN-8 shows 4 tabs and /tribes shows not-available, then is restored; harness read-only exits 0 and break-control exits 2; tsc 0, eslint 0 errors (2 warnings in vendored noble); boundary clean.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "guard during store outage", "issue": "With Mongo unreachable, /api/v1/flags/test/safety returns 404 because the guard fails closed. That is consistent with REQ-8, and reporting would need the DB anyway. Noted only, in case REQ-14 is meant to cover outages."},
+      {"endpoint": "pytest lock coverage", "issue": "modules/platform_probe/tests/test_p0_tokens.py creates and drops a throwaway DB (lines 18-21, 48) without holding quiet_db(). This is a residual source of the test_harness_unchanged race under xdist, although 3 of 3 runs passed now."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/backend/tests/test_tribe5_flags_api.py", "/app/test_reports/pytest/tribe5_flags_api_it8.xml", "/tmp/tester8/mk_cache.py", "/tmp/tester8/outage_check.py", "/tmp/tester8/run1.log", "/tmp/tester8/run2.log", "/tmp/tester8/run3.log"],
+  "action_items": ["Optional: wrap the DB writes in platform_probe/tests/test_p0_tokens.py in quiet_db() for full lock coverage."],
+  "critical_code_review_comments": [
+    "evaluate._emergency: shell is exempt from risk:* only; key:shell.* still applies. This is correct and verified.",
+    "state.freshEnough allows 5 min clock skew and 7 d max age; a non-date issued_at is rejected. The client still does not compare context.app_version or environment on the cached copy (low risk)."
+  ],
+  "updated_files": ["/app/backend/tests/test_tribe5_flags_api.py (old-client assertions inverted per REQ-14; now 20 tests)"],
+  "success_rate": {"backend": "100%", "frontend": "100%"},
+  "seed_data_creation": "CLI by operator TEST_tester8: emergency risk:standard set then cleared; emergency key:shell.tribes set then cleared; platform.flag_probe campus CAMPUS_T8 on with 3m expiry (expired); shell.tribes environment preview off then on (restored). No active emergencies; final payload = defaults. Harness runs written to /tmp/tester8/hruns, not docs.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "tests/tribe5_cli_journeys.py was not run this iteration and may still assert the old old-client behaviour near line 72. The web cache key tribe.flags.signed.v1 is double JSON encoded (AsyncStorage stringifies the string). /tmp/tester8/mk_cache.py signs stale or future bodies with the preview key for the cache tests."
+}

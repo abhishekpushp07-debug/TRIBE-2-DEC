@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tribe base. Every colour is a generated token variable (src/generated/tokens.css); no literal palette here. */
+@layer base {
+    html,
+    body {
+        overflow-x: clip;
+    }
+    html {
+        -webkit-text-size-adjust: 100%;
+        background-color: var(--ground);
+    }
+    body {
+        margin: 0;
+        /* The platform face, exactly React Native Web's "System" stack (as on Expo web), plus Devanagari for Hindi. */
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Noto Sans Devanagari", sans-serif;
+        background-color: var(--ground);
+        color: var(--text-primary);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+    * {
+        border-color: var(--hairline);
+    }
+    /* The focus ring shows for the keyboard only (REQ-7, JRN-6). */
+    :focus {
+        outline: none;
+    }
+    :focus-visible {
+        outline: 2px solid var(--focus-ring);
+        outline-offset: -2px;
+    }
+    input::placeholder {
+        color: var(--text-muted);
+        opacity: 1;
+    }
+}
+
+/* Press feedback: scale on press-in, 120 ms ease-out; icon buttons 0.92. Reduced motion keeps no scale. */
+.tr-press {
+    transition-property: transform, background-color;
+    transition-duration: var(--motion-press);
+    transition-timing-function: var(--ease-out);
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+.tr-press:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(var(--motion-press-scale));
+}
+.tr-press-icon:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: scale(var(--motion-icon-press-scale));
+}
+@media (hover: hover) {
+    .tr-hover:hover {
+        background-color: var(--sunken);
+    }
+}
+
+/* The Create sheet: the scrim fades, the sheet slides (exit faster than enter). */
+.tr-scrim[data-state="open"] {
+    animation: tr-fade-in var(--motion-sheet-enter) var(--ease-out);
+}
+.tr-scrim[data-state="closed"] {
+    animation: tr-fade-out var(--motion-sheet-exit) var(--ease-out);
+}
+.tr-sheet[data-state="open"] {
+    animation: tr-sheet-in var(--motion-sheet-enter) var(--ease-sheet);
+}
+.tr-sheet[data-state="closed"] {
+    animation: tr-sheet-out var(--motion-sheet-exit) var(--ease-sheet);
+}
+.tr-spinner {
+    animation: tr-spin 800ms linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tr-press:active:not(:disabled):not([aria-disabled="true"]),
+    .tr-press-icon:active:not(:disabled):not([aria-disabled="true"]) {
+        transform: none;
+    }
+    .tr-sheet[data-state="open"] {
+        animation-name: tr-fade-in;
+    }
+    .tr-sheet[data-state="closed"] {
+        animation-name: tr-fade-out;
+    }
+    .tr-spinner {
+        animation-duration: 1600ms;
+    }
+}
+
+@keyframes tr-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+@keyframes tr-fade-out {
+    to {
+        opacity: 0;
+    }
+}
+@keyframes tr-sheet-in {
+    from {
+        transform: translateY(100%);
+    }
+}
+@keyframes tr-sheet-out {
+    to {
+        transform: translateY(100%);
+    }
+}
+@keyframes tr-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

@@ -1,0 +1,128 @@
+"""Candidate manifest (Tribe 6 P2, CS-200, REQ-6).
+
+  python -m modules.platform_release.candidate --id ID [--evidence PATH ...] [--out-root DIR]
+
+Writes one canonical, immutable `docs/evidence/release/<ID>/manifest.json` describing HEAD:
+- the source commit;
+- SHA-256 of every lockfile (the committed blob at the source commit; an untracked lockfile is hashed from the
+  working tree and marked `tracked: false`);
+- the flag registry version and hash;
+- the declared-routes hash, plus the schema paths the app really serves;
+- the schema revision marker;
+- the evidence links;
+- the UTC creation time.
+
+The command refuses if tracked files differ from HEAD outside `docs/` and `memory/` (documents, never served), so the manifest describes a commit
+and not a working tree.
+"""
+from __future__ import annotations
+
+import argparse
+import dataclasses
+import json
+import sys
+from pathlib import Path
+
+from .common import RELEASE_DIR, REPO, git, sha256_bytes, utc_iso
+
+LOCKFILES = ("backend/requirements.txt", "mobile/yarn.lock", "frontend/yarn.lock")
+SCHEMA_REVISION = "r0: no migrations; MongoDB collections are created on first write"
+MANIFEST_VERSION = 1
+NON_CODE = ("docs/", "memory/")  # evidence and planning documents: never served, may be uncommitted
+CODE_DIRS = ("backend", "mobile", "frontend")  # untracked files here would be served but not in the commit
+ROUTES_FILE = "backend/tests/harness/added_routes.py"
+STAMP_FILE = "backend/RELEASE_COMMIT"  # written by write(): the serving commit for images without .git
+
+
+def _canon(obj) -> bytes:
+    return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=sorted).encode()
+
+
+def lockfiles(commit: str, repo: Path = REPO) -> dict:
+    out = {}
+    for path in LOCKFILES:
+        tracked = bool(git("ls-files", path, repo=repo))
+        if tracked:
+            import subprocess
+            blob = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=repo, capture_output=True, check=True).stdout
+        else:
+            p = repo / path
+            blob = p.read_bytes() if p.is_file() else None
+        out[path] = {"sha256": sha256_bytes(blob) if blob is not None else None, "tracked": tracked}
+    return out
+
+
+def flags_identity() -> dict:
+    from modules.platform_flags import registry
+    return {"registry_version": registry.REGISTRY_VERSION, "registry_digest": registry.REGISTRY_DIGEST,
+            "registry_sha256": sha256_bytes(_canon([dataclasses.asdict(e) for e in registry.ENTRIES]))}
+
+
+def routes_identity() -> dict:
+    from . import info  # noqa: PLC0415
+    from tests.harness.added_routes import ADDED_ROUTES
+    import server  # the real app: schema paths as served, not as hoped
+    declared = [dataclasses.asdict(a) for a in ADDED_ROUTES]
+    return {"sha256": sha256_bytes(_canon(declared)), "count": len(declared),
+            "file_sha256": sha256_bytes((REPO / ROUTES_FILE).read_bytes()),  # hidden routes included; checked at close-out
+            "schema_paths": sorted(server.app.openapi()["paths"]),
+            "route_digest": info.route_digest(server.app)}  # REQ-28: the full table, for when the schema is hidden
+
+
+def default_evidence(repo: Path = REPO) -> list[str]:
+    ev = sorted(str(p.relative_to(repo)) for p in (repo / "docs" / "evidence" / "tribe").glob("phase-00*/summary.md"))
+    return ev + ["docs/evidence/tribe/phase-006/"]
+
+
+def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dict:
+    changed = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--untracked-files=no", repo=repo)
+               .splitlines() if ln.strip()]
+    untracked_code = [ln[3:] for ln in git("status", "--porcelain", "--untracked-files=all", "--", *CODE_DIRS, repo=repo)
+                      .splitlines() if ln.startswith("??") and ln[3:] not in LOCKFILES]
+    modified = [f for f in changed if not f.startswith(NON_CODE) and f != STAMP_FILE]
+    if modified or untracked_code:
+        parts = ([f"tracked files differ from HEAD: {modified[:5]}"] if modified else []) + \
+                ([f"untracked code files: {untracked_code[:5]}"] if untracked_code else [])
+        raise RuntimeError("; ".join(parts) + "; commit first")
+    dirty = modified + untracked_code
+    commit = git("rev-parse", "HEAD", repo=repo)
+    return {"manifest_version": MANIFEST_VERSION, "id": cid, "source_commit": commit,
+            "lockfiles": lockfiles(commit, repo), "flags": flags_identity(), "declared_routes": routes_identity(),
+            "uncommitted_documents": sorted(set(changed) - set(dirty) - {STAMP_FILE}),
+            "schema_revision": SCHEMA_REVISION, "evidence": evidence if evidence is not None else default_evidence(repo),
+            "created_utc": utc_iso()}
+
+
+def write(manifest: dict, out_root: Path = RELEASE_DIR) -> Path:
+    d = Path(out_root) / manifest["id"]
+    p = d / "manifest.json"
+    if p.exists():
+        raise FileExistsError(f"{p} exists: a candidate manifest is immutable")
+    d.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
+    if Path(out_root).resolve() == RELEASE_DIR.resolve():  # the real candidate stamps the commit; test copies do not
+        (REPO / STAMP_FILE).write_text(manifest["source_commit"] + "\n")
+    return p
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--id", required=True)
+    ap.add_argument("--evidence", nargs="*")
+    ap.add_argument("--out-root", type=Path, default=RELEASE_DIR)
+    a = ap.parse_args(argv)
+    import re
+    if not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", a.id):
+        print("refused: bad candidate id", file=sys.stderr)
+        return 2
+    try:
+        p = write(build(a.id, a.evidence), a.out_root)
+    except (RuntimeError, FileExistsError) as e:
+        print(f"refused: {e}", file=sys.stderr)
+        return 2
+    print(p)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

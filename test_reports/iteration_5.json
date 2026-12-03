@@ -1,0 +1,35 @@
+{
+  "summary": "Tribe 4 retest after P6 (Lucide icons) and P7 (Create sheet drag to dismiss, upright stamp). Tested on the Expo web preview only, at 390px wide and at 1280px for JRN-9. Backend skipped. JRN-1..11 all pass. Static checks pass: tsc 0, eslint 0, node --test 14/14, expo-doctor 20/20. The boundary is clean: git diff --name-only 4bdc654..HEAD touches only mobile/ and docs/evidence/tribe/phase-004/. Icons pass: every visible icon is an inline svg with stroke-width 1.75 in light and dark mode on home, colleges, tribes, connections, search, inbox, profile, the Create sheet and not-available. document.fonts lists only Fraunces-Wordmark, and no element uses a Material/Symbol font. Stamp passes: transform none, 1px border, radius 4px, text 'Campus' / 'कैंपस', muted ink (light rgb(70,98,90), dark rgb(149,170,163)). Drag passes for slow 120px (closes, URL and tab stay), slow 35/40px (follows the pointer, springs back to 0, stays open), upward drag (rubber-bands to -30, stays open), dragging on a list row (sheet does not move), reduced motion (translate stays 0, opacity 0.94 / 0.72, same thresholds) and the 1280 sheet. Close, Escape and the scrim still close. One failure: the fast short flick does not reliably dismiss.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CreateSheet pan gesture (src/shell/create-sheet.tsx onDeactivate, FLICK 500)", "issue": "A fast short downward flick does not dismiss the sheet. The requested gesture (5 moves of 8px, 8ms apart) left the sheet open in 6 of 6 tries. In this browser that came out at about 495-510 px/s because events arrive about 16ms apart. Faster flicks that stayed below the distance threshold also left the sheet open: 4x10px at 669 px/s, 6x9px at 624 px/s, 3x18px at 1419 px/s and 2x25px at 1431 px/s. Only 4x14=56px at 980 px/s dismissed, and that one may have been helped by distance. So e.velocityY at release seems to come out below 500 even for clearly fast flicks. The evidence file's claim '40px flick at 577 px/s dismisses' could not be reproduced.", "testID": "create-sheet-title / create-sheet-handle", "priority": "P2"},
+      {"component": "CreateSheet drag tracking", "issue": "The sheet lags the pointer by a constant ~10px: held at 120px it moved 110px, at 35px it moved 25px, at 40px it moved 30px. Downward movement is 1:1 after activation, but the activation slop (activeOffsetY ±6 plus the first move) is not added back. The result is that the effective dismiss distance is about 69px instead of 58.8px.", "testID": "create-sheet", "priority": "P3"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Create sheet (web)", "issues": ["Close Create with Escape, then open it again with a mouse click: the auto-focused create-sheet-close-button shows the browser's native outline ring (outlineStyle 'auto'). On a fresh pointer open it does not (outline 'none'). This is Chrome's :focus-visible heuristic carrying over from the keyboard-returned focus. Fix by setting outline:none on the web focus style when the input is not keyboard, or by not focusing on pointer opens. P3."]},
+      {"screen": "Icons", "issues": ["Not every icon is 22px: the avatar glyph is 20px and the empty-state / not-available glyphs are 24px (explicit size props). Lucide's strokeWidth scales with the viewBox unless absoluteStrokeWidth is set, so the rendered stroke is about 1.59px and 1.91px there. This is intentional, but the rendered stroke is not uniform; consider absoluteStrokeWidth. P3/informational."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [".screenshots/i5_sheet.jpeg", ".screenshots/i5_pointer_open.jpeg", ".screenshots/i5_esc_then_click.jpeg", ".screenshots/i5_dark_rm_sheet.jpeg", ".screenshots/i5_dark_na.jpeg", ".screenshots/i5_1280.jpeg", ".screenshots/i5_hi_sheet.jpeg", ".screenshots/i5_notavail.jpeg"],
+  "action_items": [
+    "P2: make the flick dismiss reliable on web. For example, compute the release velocity yourself from the last few onUpdate samples (translation/time), or also dismiss when velocityY > ~300 and drag > ~16px. Then re-measure with 5 moves of 8px, 8ms apart.",
+    "P3: remove the ~10px activation lag so the sheet tracks the pointer 1:1 from the press point.",
+    "P3: suppress the native focus outline on create-sheet-close-button when the sheet is opened by pointer after an earlier keyboard close.",
+    "Optional: expo-symbols ~58.0.5 is still listed in mobile/package.json even though nothing imports it. Remove it if it is unused (the web bundle already excludes it)."
+  ],
+  "critical_code_review_comments": [
+    "create-sheet.tsx: dragStyle reads 'reduced' from JS inside the worklet. That is fine, but if the user toggles reduced motion while the sheet is open, the style only updates on re-render.",
+    "create-sheet.tsx: after the dismiss spring, onClose runs; drag is reset to 0 only when the sheet becomes visible again (useEffect). This works: reopening showed translate 0.",
+    "The list ScrollView is outside the GestureDetector, so list scrolling does not conflict with the drag (verified)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "~95%: JRN-1..11 pass; the flick-to-dismiss check fails; 2 P3 notes"},
+  "seed_data_creation": "None",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Playwright mouse moves in this remote browser are spaced ~16ms apart, whatever wait you use. Flick velocity: 5x8px works out to ~500 px/s. Inactive tab screens stay mounted, so use :visible. For Hindi, use add_init_script to override navigator.languages. For reduced motion and dark mode, use page.emulate_media(reduced_motion='reduce', color_scheme='dark') and then reload. Sheet height is 392px at 390x844, so the threshold is 58.8px.",
+  "rca_of_issue": "Flick: the onDeactivate condition uses e.velocityY > 500 from RNGH v3 on web. With mouse events at ~60Hz and the first ~10px consumed by activation, the release velocity RNGH reports for short flicks stays below 500 even when the real pointer speed is 600-1400 px/s. Repro: open Create at 390x844, press on create-sheet-title, move 3x18px with no waits, release; the sheet springs back."
+}

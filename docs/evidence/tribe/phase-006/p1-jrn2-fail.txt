@@ -1,0 +1,12 @@
+{
+ "pocket": "T6-DUMMY",
+ "baseline": "d4c80db",
+ "head": "75ff649",
+ "changed": 3,
+ "ruled": [],
+ "unlisted": [
+  "backend/server.py"
+ ],
+ "result": "fail"
+}
+release check FAILED: changed outside the freeze list: backend/server.py
