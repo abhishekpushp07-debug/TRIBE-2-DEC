@@ -1,3 +1,9 @@
+# T6-C2 · Production close-out: SUPERSEDED by `../T6-C3/production-closeout.md`
+
+T6-C2 has no hash of the declarations file, so close-out would report drift for it. Use T6-C3.
+
+<!-- original text kept below for the record -->
+
 # T6-C2 · Production close-out: prepared, NOT run (REQ-17)
 
 Run this after the owner's next deploy, from the preview pod:

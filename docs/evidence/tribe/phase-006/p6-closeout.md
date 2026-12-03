@@ -15,3 +15,16 @@
   - Every reason: unknown commit, foreign commit, older commit, registry, undeclared route, missing route, negative check, manifest ID, release endpoint unavailable, lockfile.
   - Document-only descendants are accepted; code descendants are drift.
 - **Production:** prepared, NOT run. See `docs/evidence/release/T6-C2/production-closeout.md`.
+
+## After testing iteration 9 [observed]
+- **Fixes:** commit `e4308f5`.
+  - `freeze check` uses the freeze as first committed.
+  - Close-out compares the hash of the declarations file (hidden routes) at the serving commit, and lists `unverified` items.
+  - `canary open` refuses keys that have no measured route.
+  - The contract check lists empty arrays as unverified, not failed.
+  - The candidate command refuses untracked code.
+- **Final candidate: `T6-C3` at `e4308f5`.**
+  - **Compatibility:** C3 against C2's contract gave **pass**; unverified: `status_list[]`, which is an empty array on preview.
+  - **Preview close-out:** **Released**.
+  - **Drift drill:** control Released, **4/4** detected. The three Q-3 cases plus a changed hidden-route declarations file.
+- **Production:** the prepared close-out is now `../../release/T6-C3/production-closeout.md`. T6-C2's copy is marked superseded.

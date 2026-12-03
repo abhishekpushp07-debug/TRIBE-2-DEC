@@ -1,0 +1,201 @@
+{
+ "candidate": "T6-C3",
+ "cases": {
+  "flags": {
+   "request": {
+    "headers": {
+     "x-tribe-app-version": "1.0.0"
+    },
+    "method": "GET",
+    "path": "/api/v1/flags"
+   },
+   "shape": {
+    "object": {
+     "alg": "string",
+     "kid": "string",
+     "payload": {
+      "json": {
+       "object": {
+        "context": {
+         "object": {
+          "app_version": "string",
+          "campus": "null",
+          "environment": "string"
+         }
+        },
+        "flags": {
+         "object": {
+          "aitools.link": "boolean",
+          "chat.direct": "boolean",
+          "confessions.anonymous": "boolean",
+          "dating.protected": "boolean",
+          "drive.campus_drive": "boolean",
+          "events.campus_event": "boolean",
+          "files.campus_files": "boolean",
+          "games.campus_games": "boolean",
+          "live.campus_live": "boolean",
+          "notifications.inbox": "boolean",
+          "opportunities.board": "boolean",
+          "pages.public_page": "boolean",
+          "photos.campus_photo": "boolean",
+          "platform.flag_probe": "boolean",
+          "platform.flag_probe_child": "boolean",
+          "posts.campus_post": "boolean",
+          "safety.reporting": "boolean",
+          "search.campus_search": "boolean",
+          "shell.colleges": "boolean",
+          "shell.connections": "boolean",
+          "shell.create": "boolean",
+          "shell.home": "boolean",
+          "shell.tribes": "boolean",
+          "video.campus_video": "boolean"
+         }
+        },
+        "issued_at": "string",
+        "registry_digest": "string",
+        "registry_version": "number"
+       }
+      }
+     },
+     "signature": "string",
+     "signed": "boolean"
+    }
+   },
+   "status": 200
+  },
+  "flags_old_client": {
+   "request": {
+    "headers": {
+     "x-tribe-app-version": "0.9.0"
+    },
+    "method": "GET",
+    "path": "/api/v1/flags"
+   },
+   "shape": {
+    "object": {
+     "alg": "string",
+     "kid": "string",
+     "payload": {
+      "json": {
+       "object": {
+        "context": {
+         "object": {
+          "app_version": "string",
+          "campus": "null",
+          "environment": "string"
+         }
+        },
+        "flags": {
+         "object": {
+          "aitools.link": "boolean",
+          "chat.direct": "boolean",
+          "confessions.anonymous": "boolean",
+          "dating.protected": "boolean",
+          "drive.campus_drive": "boolean",
+          "events.campus_event": "boolean",
+          "files.campus_files": "boolean",
+          "games.campus_games": "boolean",
+          "live.campus_live": "boolean",
+          "notifications.inbox": "boolean",
+          "opportunities.board": "boolean",
+          "pages.public_page": "boolean",
+          "photos.campus_photo": "boolean",
+          "platform.flag_probe": "boolean",
+          "platform.flag_probe_child": "boolean",
+          "posts.campus_post": "boolean",
+          "safety.reporting": "boolean",
+          "search.campus_search": "boolean",
+          "shell.colleges": "boolean",
+          "shell.connections": "boolean",
+          "shell.create": "boolean",
+          "shell.home": "boolean",
+          "shell.tribes": "boolean",
+          "video.campus_video": "boolean"
+         }
+        },
+        "issued_at": "string",
+        "registry_digest": "string",
+        "registry_version": "number"
+       }
+      }
+     },
+     "signature": "string",
+     "signed": "boolean"
+    }
+   },
+   "status": 200
+  },
+  "guarded_off": {
+   "request": {
+    "headers": {
+     "x-tribe-app-version": "1.0.0"
+    },
+    "method": "GET",
+    "path": "/api/v1/flags/test/guarded"
+   },
+   "shape": {
+    "object": {
+     "instance": "string",
+     "status": "number",
+     "title": "string",
+     "type": "string"
+    }
+   },
+   "status": 404
+  },
+  "release": {
+   "request": {
+    "headers": {},
+    "method": "GET",
+    "path": "/api/v1/release"
+   },
+   "shape": {
+    "object": {
+     "build_time": "string",
+     "commit": "string",
+     "manifest_id": "string"
+    }
+   },
+   "status": 200
+  },
+  "root": {
+   "request": {
+    "headers": {},
+    "method": "GET",
+    "path": "/api/"
+   },
+   "shape": {
+    "object": {
+     "message": "string"
+    }
+   },
+   "status": 200
+  },
+  "safety": {
+   "request": {
+    "headers": {},
+    "method": "GET",
+    "path": "/api/v1/flags/test/safety"
+   },
+   "shape": {
+    "object": {
+     "feature": "string",
+     "ok": "boolean"
+    }
+   },
+   "status": 200
+  },
+  "status_list": {
+   "request": {
+    "headers": {},
+    "method": "GET",
+    "path": "/api/status"
+   },
+   "shape": {
+    "array": "any"
+   },
+   "status": 200
+  }
+ },
+ "recorded_utc": "2026-12-03T11:48:36Z"
+}

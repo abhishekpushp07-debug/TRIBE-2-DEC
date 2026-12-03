@@ -10,7 +10,8 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC), preview pod. **Repor
 | P3 compatibility | `7ccd3df` | `p3-compat.md`, `../../release/T6-C1/contract.json` |
 | P4 canary | `fbb89a7` | `p4-canary.md`, `p4-canary-timing.json` |
 | P5 rollback rehearsal | `bee8b65` tool; `0cfc6d7` dummy pocket, `ee68a72` its forward revert; `41df47b` evidence | `p5-rollback.md`, `p5-rehearsal.json` |
-| P6 close-out | `cf00970`, plus this evidence commit | `p6-closeout.md`, `p6-drift-drill.json`, `../../release/T6-C2/` |
+| P6 close-out | `cf00970`, evidence `fa8fd2e` | `p6-closeout.md`, `p6-drift-drill.json`, `../../release/T6-C2/` |
+| Fixes from testing iteration 9 | `e4308f5`, plus this evidence commit | `p6-closeout.md` §After testing; final candidate `../../release/T6-C3/` |
 
 ## Quality requirements [observed]
 - **Q-1 · Isolation:** `freeze check T6` against baseline `9c18c71` finds 0 files outside REQ-18.
@@ -20,9 +21,11 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC), preview pod. **Repor
   - Each run left a `canary-halt` audit entry.
   - Campus B never got a 200.
 - **Q-3 · Drift:** **3/3** planted cases detected (wrong commit, changed lockfile, undeclared route), and the control case was Released.
+  - After the fixes, the drill on T6-C3 detected **4/4**: the fourth case is a changed hidden-route declarations file.
 - **Q-4 · Flakiness:** two rounds of 10 parallel full-suite runs (`-n 2 --dist loadscope`), **0 random failures** in either:
   - P0 round: 205 passed every time;
   - final round: 233 passed every time.
+  - after the iteration-9 fixes: a third round, 236 passed every time (`p6-flake10-after-fixes.txt`).
 - **Harness:** read-only **0**, break-control **2** (`runs/`).
 - **Mobile:** `tsc` 0; eslint 0 errors (2 warnings in the vendored signing library); node tests 26/26.
 
@@ -34,4 +37,5 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC), preview pod. **Repor
 - **Test feature reuse:** the canary and rollback test features reuse `platform.flag_probe`, because the registry could only change in P0.
 - **Production commit:** if the deployed image has no `.git`, production reports commit `unknown`. Close-out then stays `Pending: drift: serving commit unknown` until the deploy sets `RELEASE_COMMIT`. See decision 0008.
 - **Scale-to-zero:** the in-process canary job does not run while a deployment is scaled to zero. The token-protected scheduled trigger in D-26 is deferred.
-- **Production close-out:** prepared in `../../release/T6-C2/production-closeout.md`, **not run**.
+- **Production close-out:** prepared in `../../release/T6-C3/production-closeout.md`, **not run**.
+- **Rule 4 needs your confirmation:** close-out accepts a later commit that changes only documents (`docs/`, `memory/`), which goes beyond REQ-8's literal wording.

@@ -1,0 +1,10 @@
+run 1: 236 passed, 62 warnings in 21.78s
+run 2: 236 passed, 62 warnings in 21.25s
+run 3: 236 passed, 62 warnings in 20.86s
+run 4: 236 passed, 62 warnings in 20.14s
+run 5: 236 passed, 62 warnings in 20.67s
+run 6: 236 passed, 62 warnings in 21.17s
+run 7: 236 passed, 62 warnings in 20.53s
+run 8: 236 passed, 62 warnings in 20.84s
+run 9: 236 passed, 62 warnings in 20.47s
+run 10: 236 passed, 62 warnings in 21.55s
