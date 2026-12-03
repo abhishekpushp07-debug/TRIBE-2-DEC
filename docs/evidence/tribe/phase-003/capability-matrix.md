@@ -71,3 +71,15 @@ Counts: Observed 7 · Blocked 2 · Unknown 13 (of 22).
 - Relay killed mid-move: 20 reps; violations **0**.
 - Two relays: 20 reps; violations **0**; stale writes rejected 540.
 - Outbox latency over 200 writes: p50 8.0 ms, **p95 13.0 ms**, max 14.0 ms (Must 2000, Plan 250); violations 0.
+
+## Production observations (addendum, 2026-12-03 UTC, after the T8-C1 deploy)
+This section was added by hand on root's instruction: the generator takes only probe run files. Anyone who regenerates this file must keep this section.
+
+| ID | Capability | Label | Detail | Source |
+|---|---|---|---|---|
+| U-02 | database topology (production) | Observed | `db_topology: replica_set` | root's external `GET /api/v1/probe/facts` on `https://billpe.ai` and `https://tribe-campus.emergent.host` |
+| U-22 | deployed topology and transactions via `/api/v1/probe/facts` | Observed | `{"db_topology":"replica_set","transactions":true}`; the reply has exactly these two keys | same |
+| U-01 | multi-document transactions (production) | Observed | `transactions: true` | same |
+
+- **Preview stays standalone** (U-02 preview: MongoDB 7.0.48, standalone). U-01 preview stays Blocked.
+- **D-01 is unchanged** (decision 0005): production transactions are adopted only through a new record that supersedes 0005.

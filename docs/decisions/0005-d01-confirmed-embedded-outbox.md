@@ -1,5 +1,5 @@
 # 0005 · D-01 confirmed for preview: single-document writes + embedded outbox + fenced relay
-- Status: Accepted (confirms D-01 option A for preview; deployed topology still pending)
+- Status: Accepted (confirms D-01 option A for preview; production topology Observed 2026-12-03, see Context)
 - Date: 2026-12-03 (UTC)
 - Deciders: builder E1, on probe evidence; D-01 owner decision recorded in `plan/02-decision-register.md`
 - Pocket / phase: Tribe 3 P1–P2
@@ -7,6 +7,9 @@
 ## Context
 All figures are observed, from `docs/evidence/tribe/phase-003/capability-matrix.md` and its run file.
 - **Topology:** preview MongoDB 7.0.48 is **standalone**. A multi-document transaction is refused with code 20 (IllegalOperation), so U-01 is Blocked.
+- **Production (Observed 2026-12-03, after the T8-C1 deploy):** root's external `GET /api/v1/probe/facts` on `https://billpe.ai` and `https://tribe-campus.emergent.host` returned `{"db_topology":"replica_set","transactions":true}`.
+  - **Preview remains standalone**, so a design that relies on transactions cannot be proved in preview.
+  - **D-01 option A stays the rule** for every environment. Adopting transactions in production needs a record that supersedes this one, with a preview proof path.
 - **Races:** unique compound index, partial-unique index ("one current per owner") and conditional `$inc` with an `$expr` capacity guard: 20 reps × 50 concurrent racers, **0 violations**.
   - Exactly 1 winner per race.
   - Exactly 10 of 10 seats taken.
