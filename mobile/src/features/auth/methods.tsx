@@ -7,7 +7,7 @@ import { hairlineWidth, radius, space, type, useColors } from "@/src/design";
 import { t } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
-import type { Problem } from "./api";
+import type { Problem, Result } from "./api";
 import { Group, Page, problemKey } from "./manage";
 import { Button, ErrorText } from "./screens";
 import { authed } from "./session";
@@ -25,12 +25,12 @@ export function MethodsScreen() {
   const [code, setCode] = useState("");
 
   const fail = (p: Problem) => setError(t(problemKey(p)));
-  const load = useCallback(async () => {
-    const r = await authed<Methods>("/methods");
+  const apply = useCallback((r: Result<Methods>) => {
     if (r.ok) setData(r.data);
     else fail(r.problem);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  const load = async () => apply(await authed<Methods>("/methods"));
+  useEffect(() => { void authed<Methods>("/methods").then(apply); }, [apply]); // state is set in the callback, not the effect
 
   const run = async <T,>(id: string, go: () => Promise<{ ok: true; data: T } | { ok: false; problem: Problem }>) => {
     setBusy(id);

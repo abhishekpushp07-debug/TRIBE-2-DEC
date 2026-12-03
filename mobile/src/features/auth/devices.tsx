@@ -7,7 +7,7 @@ import { hairlineWidth, radius, space, type, useColors } from "@/src/design";
 import { t, type StringKey } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
-import type { Problem } from "./api";
+import type { Problem, Result } from "./api";
 import { Group, Page, problemKey } from "./manage";
 import { Button, ErrorText } from "./screens";
 import { authed } from "./session";
@@ -24,14 +24,15 @@ export function DevicesScreen() {
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null);
 
   const fail = (p: Problem) => setError(t(problemKey(p)));
-  const load = useCallback(async (after?: string | null) => {
-    const r = await authed<Page_>(after ? `/devices?cursor=${encodeURIComponent(after)}` : "/devices");
+  const fetchPage = (after?: string | null) => authed<Page_>(after ? `/devices?cursor=${encodeURIComponent(after)}` : "/devices");
+  const apply = useCallback((r: Result<Page_>, after?: string | null) => {
     if (!r.ok) return fail(r.problem);
     setError(null);
     setItems((old) => (after && old ? [...old, ...r.data.devices] : r.data.devices));
     setCursor(r.data.next_cursor);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  const load = async (after?: string | null) => apply(await fetchPage(after), after);
+  useEffect(() => { void fetchPage().then((r) => apply(r)); }, [apply]); // state is set in the callback, not the effect
 
   const act = async (id: string, run: () => Promise<{ ok: boolean; problem?: Problem }>) => {
     setBusy(id);
