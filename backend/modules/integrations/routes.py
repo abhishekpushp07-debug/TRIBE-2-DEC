@@ -5,10 +5,10 @@ from __future__ import annotations
 from fastapi import APIRouter
 from fastapi.responses import JSONResponse
 
-from . import state, webhooks
+from . import credentials, state, webhooks
 from .registry import PROVIDERS
 
-router = APIRouter(prefix="/api/v1/integrations")
+router = APIRouter(prefix="/api/v1/integrations", on_startup=[credentials.startup_check])
 router.include_router(webhooks.router)
 
 
