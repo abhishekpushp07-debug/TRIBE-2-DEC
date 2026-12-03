@@ -1,7 +1,8 @@
 // Create sheet (REQ-11, REQ-12, REQ-17, REQ-21). A native Modal over the current tab: nothing navigates, so the
 // selected tab and its scroll position stay. Five types, each with the "Campus" stamp and "Not available yet";
 // no row creates content. Reduced motion: opacity only (no slide).
-import { Modal, Pressable, Text, View } from "react-native";
+import { useEffect, useRef, type ComponentRef } from "react";
+import { Modal, Text, View } from "react-native";
 import { useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -29,16 +30,23 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
   const c = useColors();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
+  const closeRef = useRef<ComponentRef<typeof View>>(null);
+  // Move keyboard focus into the sheet when it opens; the Modal returns it to Create on close.
+  useEffect(() => {
+    if (!visible) return;
+    const id = setTimeout(() => closeRef.current?.focus?.(), 60);
+    return () => clearTimeout(id);
+  }, [visible]);
   return (
     <Modal visible={visible} transparent animationType={reduced ? "fade" : "slide"} onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: "flex-end" }}>
-        <Pressable
+        {/* Tap outside closes; not a focus stop (Close and Escape / Back are the accessible paths). */}
+        <View
           testID="create-sheet-scrim"
-          accessibilityLabel={t("action.close")}
-          accessibilityRole="button"
-          onPress={onClose}
+          aria-hidden
+          onStartShouldSetResponder={() => true}
+          onResponderRelease={onClose}
           style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.scrim }}
-          focusable={false}
         />
         <View
           testID="create-sheet"
@@ -63,7 +71,7 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
               <Text accessibilityRole="header" style={[type.title, { color: c.textPrimary }]} testID="create-sheet-title">{t("create.title")}</Text>
               <Text style={[type.meta, { color: c.textSecondary }]}>{t("create.subtitle")}</Text>
             </View>
-            <TribePressable testID="create-sheet-close-button" label={t("action.close")} icon onPress={onClose} style={{ alignItems: "center", justifyContent: "center" }}>
+            <TribePressable ref={closeRef} testID="create-sheet-close-button" label={t("action.close")} icon onPress={onClose} style={{ alignItems: "center", justifyContent: "center" }}>
               <Icon name={closeIcon} color={c.textPrimary} />
             </TribePressable>
           </View>

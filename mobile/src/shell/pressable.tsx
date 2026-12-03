@@ -1,6 +1,7 @@
 // The shell's one pressable: press-in feedback (scale 0.97, icons 0.92, 120 ms ease-out), a visible focus ring on
 // web keyboard focus, 44 pt minimum target, and an accessibility label + role from the caller.
-import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from "react-native";
+import type { ComponentRef, Ref } from "react";
+import { Pressable, type PressableProps, type StyleProp, type View, type ViewStyle } from "react-native";
 
 import { layout, motion, useColors } from "@/src/design";
 
@@ -16,6 +17,7 @@ type Props = Omit<PressableProps, "style"> & {
   style?: StyleProp<ViewStyle>;
   focusRadius?: number;
   selected?: boolean;
+  ref?: Ref<ComponentRef<typeof View>>;
 };
 
 export function TribePressable({ label, role = "button", icon = false, style, focusRadius = 8, disabled, selected, ...rest }: Props) {
@@ -37,7 +39,7 @@ export function TribePressable({ label, role = "button", icon = false, style, fo
           { minWidth: layout.target, minHeight: layout.target, borderRadius: focusRadius },
           webTransition,
           pressed && !disabled ? { transform: [{ scale: icon ? motion.iconPressScale : motion.pressScale }] } : null,
-          WEB && focused ? ({ outlineColor: c.focusRing, outlineStyle: "solid", outlineWidth: 2, outlineOffset: 2 } as ViewStyle) : null,
+          WEB && focused ? ({ outlineColor: c.focusRing, outlineStyle: "solid", outlineWidth: 2, outlineOffset: -2 } as ViewStyle) : null,
           style,
         ];
       }}
