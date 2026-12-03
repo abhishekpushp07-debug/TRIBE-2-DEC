@@ -24,6 +24,7 @@ test("only plain https; the app adds no identity to the URL", () => {
     "https://u@aitools.example.invalid", "not a url", 42, null, undefined]) {
     assert.equal(safeUrl(bad), null, String(bad));
   }
+  assert.equal(safeUrl("https://aitools.example.invalid"), "https://aitools.example.invalid"); // no rewrite
   const out = safeUrl(SYNTHETIC);
   assert.equal(out, SYNTHETIC);
   assert.ok(!/token|account|user|session|file/i.test(new URL(out).search + new URL(out).hash));

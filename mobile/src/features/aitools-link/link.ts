@@ -21,7 +21,7 @@ export function safeUrl(raw: unknown): string | null {
     return null;
   }
   if (u.protocol !== "https:" || !u.hostname || u.username || u.password) return null;
-  return u.toString();
+  return raw.trim(); // exactly the registry URL, not a normalised rewrite
 }
 
 /** flagOn: the verified `aitools.link` flag. link: what the link endpoint said (undefined = not fetched yet,

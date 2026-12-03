@@ -28,6 +28,12 @@ def test_listing_has_every_provider_with_every_field():
     assert [k for k, v in rows.items() if v["test_only"]] == ["test.webhook"]
 
 
+def test_list_fields_are_tuples_not_strings():
+    for p in r.PROVIDERS:
+        for f in ("data_sent", "data_received", "scopes", "min_scopes", "credential_env", "stored_refs"):
+            assert isinstance(getattr(p, f), tuple), (p.key, f)
+
+
 def test_every_kill_switch_is_a_flag_that_defaults_off():
     from modules.platform_flags.registry import BY_KEY
     for p in r.PROVIDERS:

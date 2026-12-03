@@ -57,7 +57,7 @@ PROVIDERS: tuple[Provider, ...] = (
     Provider("emergent.push", "Push notifications with neutral content (D-15)", ("device token", "neutral text"),
              ("delivery receipt",), (), (), "Emergent-managed", "Emergent", "planned", "integrations.emergent_push",
              "Delete stored device tokens; unregister"),
-    Provider("google.signin", "Sign in with Google", ("OAuth request",), ("ID token: email, name"),
+    Provider("google.signin", "Sign in with Google", ("OAuth request",), ("ID token: email, name",),
              ("openid", "email"), ("openid", "email", "profile"), "Google global", "Owner (Google Cloud)", "planned",
              "integrations.google_signin", "Revoke the OAuth client; unlink stored subject IDs"),
     Provider("aws.s3", "User content storage in the owner's bucket (D-27)", ("user files",), ("object metadata",),
@@ -85,6 +85,11 @@ PROVIDERS: tuple[Provider, ...] = (
 
 
 def validate(entries: tuple[Provider, ...], flags=FLAGS) -> None:
+    for p in entries:
+        bad = [f for f in ("data_sent", "data_received", "scopes", "min_scopes", "credential_env", "stored_refs")
+               if not isinstance(getattr(p, f), tuple)]
+        if bad:
+            raise ProviderRegistryError(f"{p.key}: {bad} must be tuples (a missing trailing comma?)")
     keys = [p.key for p in entries]
     dup = sorted({k for k in keys if keys.count(k) > 1})
     if dup:

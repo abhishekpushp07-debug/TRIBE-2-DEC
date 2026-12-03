@@ -2,7 +2,7 @@
 import Constants from "expo-constants";
 import * as Linking from "expo-linking";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hairlineWidth, space, type, useColors } from "@/src/design";
@@ -58,7 +58,12 @@ export function ToolsRow() {
         onPress={async () => {
           if (row.kind !== "link") return;
           try {
-            await Linking.openURL(row.url); // the system browser; nothing appended
+            if (Platform.OS === "web") {
+              // a new tab, without opener or referrer: the app stays open and passes nothing
+              window.open(row.url, "_blank", "noopener,noreferrer"); // returns null by design with noopener
+            } else {
+              await Linking.openURL(row.url); // the system browser; nothing appended
+            }
           } catch {
             setOpenFailed(true);
           }

@@ -84,7 +84,13 @@ def main(argv=None) -> int:
     except flags_cli.ChangeRefused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2
-    print(f"{a.provider}: {a.cmd}d")
+    import asyncio
+
+    from modules.platform_flags import store
+
+    from . import state
+    store.reset_cache()
+    print(f"{a.provider}: {a.cmd}d; effective status: {asyncio.run(state.status(a.provider))}")
     return 0
 
 
