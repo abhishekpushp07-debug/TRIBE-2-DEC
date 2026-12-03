@@ -1,8 +1,10 @@
 import { View, StyleSheet, Image } from "react-native";
 
+import { useColors } from "@/src/design";
+
 export default function Index() {
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: useColors().ground }]}>
       <Image
         source={require("../assets/images/app-image.png")}
         style={styles.image}
@@ -14,7 +16,6 @@ export default function Index() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#0c0c0c",
     alignItems: "center",
     justifyContent: "center",
   },
