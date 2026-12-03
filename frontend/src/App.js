@@ -2,6 +2,8 @@ import { Navigate, Outlet, RouterProvider, ScrollRestoration, createBrowserRoute
 
 import { AuthGate } from "./features/auth/gate";
 import { AgeScreen, CallbackScreen, CodeScreen, EmailScreen, WelcomeScreen } from "./features/auth/screens";
+import { DevicesScreen } from "./features/auth/devices";
+import { MethodsScreen } from "./features/auth/methods";
 import { ProfileScreen } from "./pages/profile";
 import { ErrorScreen, NotAvailable, StackedScreen, TabScreen } from "./shell/screens";
 import { TabsLayout } from "./shell/tabs-layout";
@@ -30,6 +32,8 @@ const router = createBrowserRouter([
       { path: "/search", element: <StackedScreen id="search" /> },
       { path: "/inbox", element: <StackedScreen id="inbox" /> },
       { path: "/profile", element: <ProfileScreen /> },
+      { path: "/devices", element: <DevicesScreen /> },
+      { path: "/sign-in-methods", element: <MethodsScreen /> },
       { path: "/welcome", element: <WelcomeScreen /> },
       { path: "/sign-in/email", element: <EmailScreen /> },
       { path: "/sign-in/code", element: <CodeScreen /> },
