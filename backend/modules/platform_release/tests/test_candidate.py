@@ -33,6 +33,7 @@ def test_release_commit_env_override_and_unknown(monkeypatch, tmp_path):
     info._cache["at"] = -1e9
     monkeypatch.setenv("RELEASE_COMMIT", "not-a-sha")
     monkeypatch.setattr(info, "read_commit", lambda: None)
+    monkeypatch.setattr(info, "read_stamp", lambda: None)  # no .git and no stamp
     assert info.serving()["commit"] == "unknown"
     info._cache["at"] = -1e9
 

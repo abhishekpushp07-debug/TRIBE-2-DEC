@@ -65,11 +65,7 @@ def test_lockfile_drift_and_document_only_descendants():
     m["lockfiles"]["mobile/yarn.lock"]["sha256"] = "0" * 64
     r = closeout.evaluate(m, "http://t", target())
     assert "drift: lockfile mobile/yarn.lock changed" in r["reasons"]
-    # A descendant that changes code is drift; one that changes only documents is not.
-    parent = git("rev-parse", "HEAD~1")
-    reasons, _ = closeout.commit_reasons(HEAD[:7], parent)
-    changed = git("diff", "--name-only", f"{parent}..{HEAD}").splitlines()
-    assert (reasons == []) == all(f.startswith(("docs/", "memory/")) for f in changed)
+    # Descendant rules (serving-equivalent commits) are proven in a scratch repo: tests/test_serving_equivalent.py.
 
 
 def test_hidden_route_declarations_and_untracked_lockfile_reporting():
