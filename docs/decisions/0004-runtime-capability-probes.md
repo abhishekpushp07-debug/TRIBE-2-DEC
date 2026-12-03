@@ -29,6 +29,7 @@
    - It needs no token and returns exactly `{"db_topology", "transactions"}`.
    - It sends `Cache-Control: no-store` and returns 404 for every non-GET method.
    - Rate limit: 10 requests per minute per client, keyed by the right-most `X-Forwarded-For` entry. The nearest proxy appends that entry, so client-supplied entries to its left are ignored. A global cap of 60 per minute bounds anything that slips through. The limiter fails closed.
+     - **Open question:** whether that entry is the client address or a shared edge or ingress hop has not been checked (testing iteration 3). If it is a shared hop, the per-client limit acts as a global 10 per minute. That still fails safe.
    - It never writes. `transactions` is derived from topology and version (replica set ≥ 4.0, sharded ≥ 4.2, never standalone).
    - The P1 probe asserts that this derivation matches a real transaction attempt.
 5. **Realtime.** WebSocket is a hint only. Correctness comes from `GET …?after_seq` catch-up. If a later environment blocks WebSocket, the fallback is foreground polling with the same `after_seq` cursor.
