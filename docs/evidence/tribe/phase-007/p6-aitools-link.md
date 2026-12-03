@@ -14,7 +14,7 @@
   - backend `tests/test_aitools_link.py` (2);
   - mobile `__tests__/link.test.mjs` (3; the mobile total is 29/29);
   - `tsc` 0 and eslint 0 errors.
-  - The synthetic URL `https://aitools.example.invalid/start` appears in tests only.
+  - The synthetic `.invalid` test URL appears in the test files only.
 - **Web preview at 390 px** (`screenshots/t7-tools-row.jpeg`):
   - **Setup:** `aitools.link` set on for preview through the flag tool, and the link endpoint intercepted to return the synthetic URL.
   - **Result:** the "Tools · AItools · opens in your browser" row sits at the bottom of Profile.
