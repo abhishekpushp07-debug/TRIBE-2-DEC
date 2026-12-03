@@ -3,7 +3,7 @@
 - **Before:** `server.py` used `CORS_ORIGINS` (`"*"`) together with `allow_credentials=True`. Starlette then echoes any origin back with credentials.
   - The identity module kept a second list, `IDENTITY_WEB_ORIGINS`, to guard its cookies.
 - **Now there is one config module, `backend/modules/platform_config/origins.py`:**
-  - **Production origins:** `https://billpe.ai`, `https://www.billpe.ai` and `https://tribe-campus.emergent.host`, always.
+  - **Production origins:** `billpe.ai`, `www.billpe.ai` and `tribe-campus.emergent.host`, always.
   - **Preview origins:** added only when the backend is positively identified as preview. They are taken from the platform's own values, read from the environment or from `mobile/.env`:
     - `APP_URL`;
     - `EXPO_PUBLIC_BACKEND_URL`, the public backend host, which also serves the React frontend;
@@ -23,7 +23,7 @@
   - **Live preview** (preflight `POST` with `x-csrf-token`, and a simple `GET`):
     - Expo web origin → echoed, with `allow-credentials: true`.
     - The backend host's own origin → echoed.
-    - `https://evil.example.invalid` and `null` → no allow-origin header.
+    - `evil.example.invalid` and `null` → no allow-origin header.
 - **Still working on preview:**
   - **Expo web:** the browser fetched `/api/v1/flags` with 200, and a credentialed `fetch` from the Expo origin to `/api/v1/release` returned 200 with `T8-C1`.
   - **Backend host:** `/` answers 200.
