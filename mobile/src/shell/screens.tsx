@@ -4,12 +4,13 @@ import { ScrollView, Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { gutter, layout, radius, space, type, useColors } from "@/src/design";
+import { useFlags } from "@/src/flags";
 import { t, type StringKey } from "@/src/i18n";
 
 import { EmptyState } from "./empty-state";
 import { Icon } from "./icon";
 import { TribePressable } from "./pressable";
-import { stacked, tabStatus, tabs, type TabEntry } from "./registry";
+import { applyFlags, stacked, tabStatus, tabs, type TabEntry } from "./registry";
 import { TitleBar } from "./title-bar";
 
 export function useWide() {
@@ -21,8 +22,9 @@ const column = { width: "100%", maxWidth: layout.contentMax, alignSelf: "center"
 export function TabScreen({ id }: { id: TabEntry["id"] }) {
   const c = useColors();
   const wide = useWide();
+  const { flags } = useFlags();
   const entry = tabs.find((x) => x.id === id)!;
-  if (tabStatus(id) === "unavailable") return <NotAvailable />;
+  if (tabStatus(id, applyFlags(tabs, flags)) === "unavailable") return <NotAvailable />;
   const title = t(entry.labelKey);
   return (
     <View testID={`screen-${id}`} style={{ flex: 1, backgroundColor: c.ground }}>

@@ -5,11 +5,12 @@ import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { hairlineWidth, layout, radius, space, type, useColors } from "@/src/design";
+import { useFlags } from "@/src/flags";
 import { t } from "@/src/i18n";
 
 import { Icon } from "./icon";
 import { TribePressable } from "./pressable";
-import { visibleTabs, type TabEntry } from "./registry";
+import { applyFlags, tabs, visibleTabs, type TabEntry } from "./registry";
 import { Wordmark } from "./wordmark";
 
 type Props = BottomTabBarProps & { wide: boolean; onCreate: () => void };
@@ -18,6 +19,7 @@ export function ShellBar({ state, emitter, navigateToTab, wide, onCreate }: Prop
   const c = useColors();
   const insets = useSafeAreaInsets();
   const current = state.routes[state.index]?.name;
+  const { flags } = useFlags();
 
   const press = (e: TabEntry) => {
     if (e.kind === "action") return onCreate();
@@ -27,7 +29,7 @@ export function ShellBar({ state, emitter, navigateToTab, wide, onCreate }: Prop
     if (current !== e.id && !ev.defaultPrevented) navigateToTab(route.key);
   };
 
-  const items = visibleTabs().map((e) => {
+  const items = visibleTabs(applyFlags(tabs, flags)).map((e) => {
     const selected = e.kind === "destination" && current === e.id;
     const tint = selected ? c.accent : c.textMuted;
     const label = t(e.labelKey);

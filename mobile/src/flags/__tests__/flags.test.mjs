@@ -1,0 +1,98 @@
+// Client flags (REQ-15..17, JRN-8, JRN-9). Run: node --import ./src/flags/__tests__/ts-resolve.mjs --test "src/**/__tests__/*.test.mjs"
+import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
+import { createHash } from "node:crypto";
+import { test } from "node:test";
+
+import { getPublicKey, sign, utils } from "../vendor/noble-ed25519.ts";
+import { sha512 } from "../sha512.ts";
+import { builtInDefaults, initialState, isOn, nextState } from "../state.ts";
+import { trustedKeys } from "../trusted_keys.ts";
+import { verifyFlags } from "../verify.ts";
+import { applyFlags, tabStatus, tabs, visibleTabs } from "../../shell/registry.ts";
+
+const b64 = (u) => Buffer.from(u).toString("base64");
+const sk = utils.randomSecretKey();
+const KEYS = { "test-1": b64(getPublicKey(sk)) };
+const LANES = ["posts.campus_post", "confessions.anonymous", "dating.protected", "chat.direct", "platform.flag_probe"];
+const SHELL = ["shell.home", "shell.colleges", "shell.tribes", "shell.connections", "shell.create"];
+const allOn = Object.fromEntries([...LANES, ...SHELL].map((k) => [k, true]));
+
+function body(flags, { kid = "test-1", key = sk } = {}) {
+  const payload = JSON.stringify({ registry_version: 1, registry_digest: "x", issued_at: "2026-12-03T00:00:00Z", context: {}, flags });
+  return { signed: true, alg: "Ed25519", kid, payload, signature: b64(sign(new TextEncoder().encode(payload), key)) };
+}
+
+test("sha512 matches Node crypto", () => {
+  for (const n of [0, 3, 111, 112, 128, 1000]) {
+    const m = new Uint8Array(n).map((_, i) => i & 255);
+    assert.equal(Buffer.from(sha512(m)).toString("hex"), createHash("sha512").update(m).digest("hex"));
+  }
+});
+
+test("a valid signature by a trusted key verifies", () => {
+  assert.deepEqual(verifyFlags(body(allOn), KEYS).flags, allOn);
+});
+
+test("the shipped trusted list holds only the preview key, as a raw 32-byte public key", () => {
+  assert.deepEqual(Object.keys(trustedKeys), ["preview-1"]);
+  assert.equal(Buffer.from(trustedKeys["preview-1"], "base64").length, 32);
+});
+
+// Every way a payload can be bad; each must verify to null (treated as a failed fetch).
+function badBodies() {
+  const good = body(allOn);
+  return {
+    tampered: { ...good, payload: good.payload.replace('"dating.protected":true', '"dating.protected":false') },
+    tamperedOn: (() => { const g = body({ ...allOn, "chat.direct": false }); return { ...g, payload: g.payload.replace('"chat.direct":false', '"chat.direct":true') }; })(),
+    otherKey: body(allOn, { key: utils.randomSecretKey() }),
+    unknownKid: { ...good, kid: "prod-9" },
+    unsigned: { ...good, signed: false, signature: null },
+    wrongAlg: { ...good, alg: "HS256" },
+    noSignature: { ...good, signature: "" },
+    garbageSignature: { ...good, signature: "!!!" },
+    truncatedSignature: { ...good, signature: good.signature.slice(0, 20) },
+    nonBooleanFlag: body({ ...allOn, "posts.campus_post": "yes" }),
+    nullFlags: body(null),
+    notJson: { ...good, payload: "{" },
+    nothing: null, string: "x", array: [], empty: {},
+    protoKid: { ...good, kid: "__proto__" },
+  };
+}
+
+test("tampered, untrusted, unsigned or malformed payloads are rejected", () => {
+  for (const [name, b] of Object.entries(badBodies())) assert.equal(verifyFlags(b, KEYS), null, name);
+});
+
+test("fail-closed client matrix: no failure turns a feature on", () => {
+  let on = 0, cases = 0;
+  const cachedDefaults = verifyFlags(body({ ...builtInDefaults }), KEYS);
+  for (const b of Object.values(badBodies())) {
+    for (const cached of [null, verifyFlags(b, KEYS), cachedDefaults]) {
+      const s = nextState(initialState, verifyFlags(b, KEYS), cached);
+      for (const k of LANES) { cases++; if (isOn(s, k)) on++; }
+    }
+  }
+  console.log(`client fail-closed cases ${cases}, feature-on results ${on}`);
+  assert.ok(cases >= 100);
+  assert.equal(on, 0);
+});
+
+test("state: last verified copy kept on failure; defaults otherwise; shell tabs stay on", () => {
+  const server = nextState(initialState, { flags: { ...builtInDefaults, "posts.campus_post": true }, issued_at: "t1" }, null);
+  assert.equal(server.source, "server");
+  assert.equal(nextState(server, null, null), server);
+  const d = nextState(initialState, null, null);
+  assert.equal(d.source, "defaults");
+  for (const k of SHELL) assert.ok(isOn(d, k));
+  assert.equal(isOn(d, "unknown.key"), false);
+  assert.equal(nextState(initialState, null, { flags: builtInDefaults, issued_at: "t0" }).source, "cache");
+});
+
+test("a tab switched off leaves no gap and its deep link is unavailable", () => {
+  const list = applyFlags(tabs, { ...builtInDefaults, "shell.tribes": false });
+  assert.deepEqual(visibleTabs(list).map((t) => t.id), ["home", "colleges", "connections", "create"]);
+  assert.equal(tabStatus("tribes", list), "unavailable");
+  assert.equal(tabStatus("colleges", list), "show");
+  assert.equal(visibleTabs(applyFlags(tabs, {})).length, 0); // missing flags mean off; defaults supply the five
+});

@@ -42,6 +42,12 @@ export const stacked = {
   profile: { route: "/profile", labelKey: "action.profile", icon: "profile" },
 } as const satisfies Record<string, { route: string; labelKey: StringKey; icon: IconKey }>;
 
+/** Server flags gate each entry: `shell.<id>` must be on (Tribe 5). Missing means off; built-in client defaults
+ * keep the five on when nothing verified is available. */
+export function applyFlags(list: readonly TabEntry[], flags: Readonly<Record<string, boolean>>): TabEntry[] {
+  return list.map((e) => ({ ...e, enabled: e.enabled && flags[`shell.${e.id}`] === true }));
+}
+
 /** Visible bar entries: switched-off entries are dropped, never rendered as phantom tabs. */
 export function visibleTabs(list: readonly TabEntry[] = tabs): TabEntry[] {
   return list.filter((e) => e.enabled);
