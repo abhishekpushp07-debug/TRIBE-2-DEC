@@ -46,19 +46,47 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
   const closeRef = useRef<ComponentRef<typeof View>>(null);
   const drag = useSharedValue(0);
   const sheetH = useSharedValue(1);
+  // Own pointer tracking: exact 1:1 from the press point, and a release velocity measured from the last moves
+  // (the web pointer stream reports a low release velocity for short flicks).
+  const startY = useSharedValue(0);
+  const lastY = useSharedValue(0);
+  const lastT = useSharedValue(0);
+  const anchorY = useSharedValue(0);
+  const anchorT = useSharedValue(0);
   useEffect(() => {
     if (visible) drag.set(0);
   }, [visible, drag]);
   const pan = usePanGesture({
     activeOffsetY: [-6, 6],
+    onBegin: (e) => {
+      "worklet";
+      startY.set(e.absoluteY);
+      lastY.set(0);
+      lastT.set(Date.now());
+      anchorY.set(0);
+      anchorT.set(Date.now());
+    },
     onUpdate: (e) => {
       "worklet";
+      const dy = e.absoluteY - startY.get();
+      const now = Date.now();
+      // Velocity window: the anchor trails the newest sample by at most ~100 ms.
+      if (now - anchorT.get() > 100) {
+        anchorY.set(lastY.get());
+        anchorT.set(lastT.get());
+      }
+      lastY.set(dy);
+      lastT.set(now);
       // 1:1 downward; upward rubber-bands to at most RUBBER px.
-      drag.set(e.translationY >= 0 ? e.translationY : -RUBBER * (1 - Math.exp(e.translationY / RUBBER)));
+      drag.set(dy >= 0 ? dy : -RUBBER * (1 - Math.exp(dy / RUBBER)));
     },
     onDeactivate: (e) => {
       "worklet";
-      if (drag.get() > dismissThreshold(sheetH.get()) || e.velocityY > FLICK) {
+      const held = Date.now() - lastT.get() > 120; // finger paused before release: no flick
+      const span = lastT.get() - anchorT.get();
+      const measured = span > 0 ? ((lastY.get() - anchorY.get()) / span) * 1000 : 0;
+      const v = held ? 0 : Math.max(e.velocityY, measured);
+      if (drag.get() > dismissThreshold(sheetH.get()) || (v > FLICK && drag.get() > 8)) {
         drag.set(withSpring(sheetH.get() + 48, { duration: 300, dampingRatio: 0.8, velocity: e.velocityY, overshootClamping: true }, (done) => {
           if (done) scheduleOnRN(onClose);
         }));

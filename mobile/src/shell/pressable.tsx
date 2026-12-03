@@ -43,6 +43,8 @@ export function TribePressable({ label, role = "button", icon = false, style, fo
           webTransition,
           pressed && !disabled ? { transform: [{ scale: icon ? motion.iconPressScale : motion.pressScale }] } : null,
           WEB && focused && keyboard ? ({ outlineColor: c.focusRing, outlineStyle: "solid", outlineWidth: 2, outlineOffset: -2 } as ViewStyle) : null,
+          // After pointer input no ring at all, including the browser default on programmatic focus.
+          WEB && !(focused && keyboard) ? ({ outlineStyle: "none" } as unknown as ViewStyle) : null,
           style,
         ];
       }}

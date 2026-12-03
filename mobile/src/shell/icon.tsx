@@ -1,4 +1,4 @@
-// Draws a semantic icon from src/design/icons.ts: outline, stroke from the tokens, 22 px by default, coloured by
+// Draws a semantic icon from src/design/icons.ts: outline, the token stroke at every size (absolute), 22 px by default, coloured by
 // the caller's text-role token. Decorative to assistive tech; the control that holds it carries the label.
 import { View } from "react-native";
 
@@ -9,7 +9,7 @@ export function Icon({ name, color, size = layout.iconSize, testID }: { name: Ic
   const Glyph = icons[name];
   return (
     <View testID={testID} aria-hidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size }}>
-      <Glyph size={size} color={color} strokeWidth={layout.iconStroke} />
+      <Glyph size={size} color={color} strokeWidth={layout.iconStroke} absoluteStrokeWidth />
     </View>
   );
 }

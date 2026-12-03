@@ -39,3 +39,14 @@ Labels: **observed** = Playwright mouse drags on the Expo web preview at 390 × 
 
 ## Screenshots
 All 54 in `screenshots/` were retaken after P6 (Lucide icons) and P7.
+
+## Repair after testing iteration 5 [observed]
+| Note | Fix | Re-check |
+|---|---|---|
+| P2: a fast short flick did not close the sheet | Release velocity is measured over a ~100 ms window of the last pointer samples and combined with the gesture's own value (`max`). A flick needs > 500 px/s and > 8 px of travel; a pause of more than 120 ms before release counts as no flick | 5 moves of 8 px, 8 ms apart: **closed 6/6**. 6 moves of 6 px, 16 ms apart (~360 px/s): stays open 3/3 (not a flick). A slow 40 px drag, with or without a hold: stays open |
+| P3: the sheet trailed the pointer by about 10 px | The drag is measured from the press point (`absoluteY − startY`), not from gesture activation | held at 120 px: sheet moved **120 px** |
+| P3: the browser's default outline after Escape and a mouse reopen | After pointer input, web controls set `outlineStyle: none`; the token ring still shows after keyboard input | after Escape and a mouse reopen: Close `outline=none` |
+| P3: stroke width varied with icon size | Lucide `absoluteStrokeWidth`: a constant 1.75 px rendered stroke at 20, 22 and 24 px. The SVG attributes are 2.1, 1.909 and 1.75 in 24-unit viewBox units | `stroke-width` attributes 2.1 / 1.909 / 1.75 → 1.75 px rendered |
+| Optional: `expo-symbols` is still in `package.json` | Kept on purpose: it is an optional peer dependency of `expo-router` (`peerDependenciesMeta`), and nothing in `app/` or `src/` imports it (guard test) | n/a |
+
+The earlier row "Fast 40 px flick (577 px/s measured) → dismisses" was not reproducible by the tester. It is superseded by the rows above.
