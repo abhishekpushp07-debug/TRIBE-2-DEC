@@ -39,3 +39,26 @@ def test_cli_scan_of_repo_evidence_is_clean():
     p = subprocess.run([sys.executable, "-m", "modules.platform_evidence.hygiene"], cwd=BACKEND,
                        capture_output=True, text=True)
     assert p.returncode == 0, p.stdout
+
+
+def test_manifest_rows_pass_but_bare_digests_are_caught():
+    """U-01b: only a full MANIFEST row may carry an unlabelled 64-hex digest."""
+    import secrets
+
+    digest = secrets.token_hex(32)
+    row = f"| `skills/tribe-design/SKILL.md` | 138 | 11796 | `{digest}` |"
+    assert hygiene.find(row, envs=()) == []
+    for line in (f"token {digest}",                                     # random 64-hex on a normal line
+                 f"| `a.md` | 1 | 2 | `{digest}` | extra |",            # extra column
+                 f"| `a.md` | one | 2 | `{digest}` |",                  # non-numeric lines field
+                 f"| a.md | 1 | 2 | `{digest}` |",                      # path not in backticks
+                 f"| `a.md` | 1 | 2 | {digest} |",                       # digest not in backticks
+                 f"prefix | `a.md` | 1 | 2 | `{digest}` |",             # text before the row
+                 f"| `a.md` | 1 | 2 | `{digest[:63]}Q` |"):             # not pure hex
+        assert [k for k, _ in hygiene.find(line, envs=())] == ["long_token"], line
+
+
+def test_real_manifest_scans_clean_when_present():
+    manifest = hygiene.REPO / "memory" / "product" / "MANIFEST.md"
+    if manifest.exists():
+        assert hygiene.scan([manifest])["hits"] == []

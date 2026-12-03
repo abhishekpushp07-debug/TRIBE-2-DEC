@@ -40,6 +40,8 @@ PATTERNS: tuple[tuple[str, re.Pattern], ...] = tuple((k, re.compile(p)) for k, p
     ("bearer_token", r"(?i)\bbearer\s+[A-Za-z0-9._~+/-]{16,}"),
 ))
 _LONG = re.compile(r"[A-Za-z0-9+/_=-]{32,}")
+# U-01b: one MANIFEST.md table row, exactly "| `path` | lines | bytes | `64-hex` |", nothing else on the line.
+_MANIFEST_ROW = re.compile(r"\|\s*`[^`|\s]+`\s*\|\s*\d+\s*\|\s*\d+\s*\|\s*`[0-9a-f]{64}`\s*\|\s*")
 
 
 @lru_cache(maxsize=1)
@@ -74,8 +76,8 @@ def _long_tokens(line: str):
             continue
         if re.fullmatch(r"[0-9a-f]{40}", s) and _is_commit(s):
             continue  # a commit of this repository
-        if re.fullmatch(r"[0-9a-f]{64}", s) and "sha256" in line.lower():
-            continue  # a recorded SHA-256 digest
+        if re.fullmatch(r"[0-9a-f]{64}", s) and ("sha256" in line.lower() or _MANIFEST_ROW.fullmatch(line)):
+            continue  # a recorded SHA-256 digest (labelled line, or a MANIFEST row: `path` | lines | bytes | `digest`)
         yield m
 
 
