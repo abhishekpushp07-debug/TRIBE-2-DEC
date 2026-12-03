@@ -115,8 +115,8 @@ Per-phase detail: `plan/tribe/10-roadmap-build-001-070.md`, `plan/tribe/11-roadm
 ## Integrations
 | Need | Choice (status) |
 |---|---|
-| Database | D-01: Emergent MongoDB **or** owner-managed PostgreSQL — decided after the Tribe 3 probe (**Open**) |
-| Sign-in | D-02: Emergent-managed Google sign-in, custom email login (JWT), or both (**Open**) |
+| Database | D-01 **Decided (provisional):** Emergent MongoDB with single-document atomic writes and an embedded outbox. Re-checked at Tribe 3, 89 and 92 |
+| Sign-in | D-02 **Decided:** own email one-time-code accounts (JWT) + Emergent-managed Google sign-in, both linked to one account |
 | College email verification | Emergent-managed email (Resend) (Recommended) |
 | Push | Emergent-managed push (Recommended) |
 | File storage | Emergent Object Storage, private by default (Required by platform rules) |

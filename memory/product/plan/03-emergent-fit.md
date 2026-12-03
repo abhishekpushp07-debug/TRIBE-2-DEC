@@ -9,8 +9,20 @@ The books were written without seeing our repository (AR p.6). The playbook says
   - Contents: 3 route files and 7 source files.
 - **Web:** `/app/frontend` is a starter React 19 + react-router 7 + Tailwind template (50 files).
 - **Backend:** `/app/backend/server.py` is a starter FastAPI app (127 lines). The platform default database is MongoDB.
-- **Git history:** `46c17d0 Workspace baseline`, `f41bd00 Initial commit`.
-- **No Tribe feature code exists yet.** Tribe 1 records this formally as "greenfield, prior app contracts absent" (PB p.7).
+- **Git history (Tribe 1, observed):** baseline commit `e1070db` on `main`, with 4 commits including 2 platform "Auto-generated changes" commits. Tribe 1 evidence is commit `79e1e4d`.
+- **Web count (Tribe 1, observed):** 60 tracked files, 52 under `src/`.
+- **Mobile count (Tribe 1, observed):** 1 screen (`index.tsx`), plus `_layout.tsx` and `+html.tsx`.
+- **Database (Tribe 1, observed):** preview database is MongoDB 7.0.48 **standalone (no replica set)**, so multi-document transactions are unavailable in preview. This is a key input to D-01. Tribe 3 must check the *deployed* database topology.
+- **Storage (Tribe 1, observed):** an unused S3-style client (`TIGRIS_*` variables) is already configured. Tribe 3 checks whether it is Emergent Object Storage.
+- **Libraries (Tribe 1, observed):** `requirements.txt` already contains JWT and bcrypt.
+- **API docs (Tribe 1, observed):** `/api/openapi.json` returns 404. FastAPI serves the schema at `/openapi.json`, which is not reachable publicly.
+- **Baseline failures (kept as recorded):**
+  - mobile `tsc` (3 errors in `src/theme.ts`)
+  - `expo-doctor` (19 packages behind the SDK)
+  - no backend or web tests
+  - flake8 and mypy findings
+  - Details: `docs/evidence/tribe/phase-001/commands.md`.
+- **No Tribe feature code exists yet.** Tribe 1 recorded "Greenfield: prior app contracts absent" (PB p.7).
 
 ## 2. Book component → Emergent mapping
 
@@ -39,7 +51,7 @@ Every PostgreSQL guarantee the books rely on needs an equal Mongo guarantee, **p
 
 | Book rule (PostgreSQL) | Where it's used | Mongo equivalent | Proof required |
 |---|---|---|---|
-| Transaction = write + outbox row commit together (PL13) | Every write pocket | Multi-document transaction (needs a replica set) | Tribe 3: show that a transaction commits and rolls back on the Emergent database. **If transactions are unavailable, choose D-01 = B** |
+| Transaction = write + outbox row commit together (PL13) | Every write pocket | **Decided (D-01):** a single-document atomic write with the outbox event embedded in the changed document (`pending_events`), moved on by a fenced relay worker. Multi-document transactions are used only where Tribe 3 proves them in deploy | Tribe 3: kill the relay mid-move → no lost and no duplicate event. Tribe 13: crash between write and relay → event still delivered once |
 | `UNIQUE` / composite keys | Edges, RSVP, idempotency, messages | Unique compound indexes | Duplicate-insert race test |
 | Partial unique index (one current home college) | CS-010, CS-012 | Unique index with `partialFilterExpression` | Two concurrent approvals → one winner |
 | `CHECK` constraints, foreign keys | Scope kinds, audience refs | Schema validators (`$jsonSchema`) + service-layer guards + an integrity census job | Invalid-shape write rejected |

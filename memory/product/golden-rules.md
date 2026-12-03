@@ -5,6 +5,12 @@
 3. **Be very sensitive to what is already built.** Never break, rewrite or "clean up" working parts outside the current pocket.
 4. **Lightest, most efficient, most powerful, ultra-capable.** Lean code, lean dependencies, lean context; full capability.
 5. **It must be perfect.** Nothing is called done without evidence.
+6. **World-class bar (owner, Dec 2026).** Aim beyond Instagram/YouTube level in tech, UI, UX, database, server and cache.
+   Consistency, elegance, efficiency and capability matter more than time. One pocket at a time, never rush.
+   The bar is met by measured evidence, never by claims.
+7. **Full delegation (owner, 2026-12-03).** E3 makes every project decision without asking the owner. Each decision is recorded with its reason in `plan/02-decision-register.md`.
+   - The only planned stop is **one pause** at a clean checkpoint, so the owner can upgrade resources. After that, work continues phase by phase without pausing.
+   - Steps that need the owner's own accounts, money, real data or legal sign-off are prepared as ready-to-sign sheets when their phase arrives. They are never faked.
 
 ## How we enforce them (E3 + builder + tester)
 **What a pocket is**

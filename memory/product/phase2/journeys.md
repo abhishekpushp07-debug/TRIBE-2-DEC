@@ -1,0 +1,41 @@
+# Tribe 2 — Journeys
+
+- **JRN-1**
+  - steps: Request `GET /api/openapi.json` through the public preview URL.
+  - expected: HTTP 200 with a JSON document whose `paths` list includes the existing `/api/` and `/api/status` routes.
+- **JRN-2**
+  - steps: Call every backend route that existed at baseline `e1070db` (`GET /api/`, `GET /api/status`, `POST /api/status` with a synthetic body).
+  - expected: Each responds the same way as at baseline. No route is missing or reshaped.
+- **JRN-3**
+  - steps: Run the documented harness command with profile `read-only`.
+  - expected:
+    - The run exits 0.
+    - A result file appears in `docs/evidence/tribe/runs/` with the run ID, UTC times, commit, profile and a status for every check.
+    - The control check shows "test failure" and the self-test shows passed.
+    - No database was written.
+- **JRN-4**
+  - steps: Run the harness with profile `synthetic-write`, then list the databases.
+  - expected: The run used a `tribe_harness_…` database and that database no longer exists afterwards.
+- **JRN-5**
+  - steps: Temporarily make the control check "pass" (for example via a documented self-test flag) and run the harness.
+  - expected: The run fails with "harness self-test failed: control not detected" and a non-zero exit code.
+- **JRN-6**
+  - steps: Run the fixture generator twice with seed 42, then once with seed 7.
+  - expected:
+    - Both seed-42 outputs have the same SHA-256 hash. Seed 7 gives a different hash.
+    - Output contains `CAMPUS_A`, `CAMPUS_B`, one similar-name trap campus, exactly 12 Tribes `TRIBE_01`–`TRIBE_12`, and 13 actors labelled with the PB p.18 roles.
+- **JRN-7**
+  - steps: Search the fixture output for anything resembling a real email, phone number or name.
+  - expected: Only content-neutral markers like `CAMPUS_B_PRIVATE_001` appear.
+- **JRN-8**
+  - steps: Run the hygiene scan self-test with planted fake secrets, then place a fake token in a scratch evidence file and run the harness.
+  - expected: The self-test catches every planted value. The run fails with "evidence contains a secret or personal data", names the file and line, and does not print the value.
+- **JRN-9**
+  - steps: Run the ledger row command for pocket `CS-001`.
+  - expected: `docs/evidence/tribe/pockets/CS-001/ledger.md` exists with every field from `plan/04-pocket-method.md` §5, and unknown fields read "Pending".
+- **JRN-10**
+  - steps: Open `docs/decisions/`.
+  - expected: `README.md` explains the format and supersede rule. Records `0001` and `0002` each show context, decision, consequences, date and status.
+- **JRN-11**
+  - steps: Compare the repository with commit `79e1e4d`.
+  - expected: Changes exist only in `backend/tests/harness/`, `backend/modules/platform_evidence/`, `docs/evidence/`, `docs/decisions/` and the OpenAPI lines of `backend/server.py`. There are five pocket commits.

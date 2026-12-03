@@ -34,11 +34,72 @@ Status key: **Open** · **Recommended** (waiting for the owner) · **Decided** (
 
 ## How a decision is recorded
 
-When the owner decides, add a line like this under the table and change the status to **Decided**:
+When a decision is made, add a line like this under the table and change the status to **Decided**:
 
 `D-xx · Decided <YYYY-MM-DD> by <owner> · Choice: <option> · Evidence considered: <links> · Affects: Tribe <n…>`
 
 A decision that changes later gets a new line marked **Superseded by D-xx (date)**. Old lines are never deleted (PB p.22–23).
+
+## Decisions log (this log overrides the Status column above)
+
+> **Delegation, 2026-12-03:** the owner gave the orchestrator (E3) full authority to take all project decisions without asking: "Take all the decisions." Every decision below is made under that delegation, and each one has a stated reason. Actions that need a person or the owner's own accounts (store submission, paid provider accounts, real student data, legal sign-off) still go through the founder approval sheet, and are prepared for the owner when their phase arrives.
+
+- **D-01** · Decided provisionally 2026-12-03 by E3 (delegated) · **Choice: A, Emergent-managed MongoDB.**
+  - **Why:** no outside account is needed, it is the lightest platform-native path, and deploy is supported.
+  - **Evidence:** Tribe 1 observed that the preview database is a standalone server, so multi-document transactions are not available there.
+  - **Design rule:** every write that must be "all or nothing" is designed as a **single-document atomic write**:
+    - the outbox event is embedded in the changed document, then moved on by a relay worker
+    - capacity is guarded by a conditional `$inc`
+    - uniqueness comes from unique and partial unique indexes
+  - **Transactions:** used only where Tribe 3 proves they work in deploy.
+  - **Re-check:** at Tribe 89 and Tribe 92 with measurements. If an invariant cannot be proved, this decision is re-opened with evidence.
+  - **Affects:** Tribe 3, 10–16, every write pocket.
+- **D-02** · Decided 2026-12-03 by E3 · **Choice: C, both sign-in methods.**
+  - **Methods:** an own account system with email one-time code (JWT sessions) **and** Emergent-managed Google sign-in, both binding to one Tribe account.
+  - **Why:**
+    - The books require binding one account to a provider identity.
+    - Having our own account system keeps us within Apple's login-service rule (guideline 4.8).
+    - Google is the fastest sign-in for Indian Android students.
+  - **College email verification stays a separate step.**
+  - **Affects:** Tribe 8–9.
+- **D-03** · Decided · **Choice: A, 18+ only for the pilot.**
+  - **Why:** India's DPDP rules treat anyone under 18 as a child who needs verifiable parental consent, and the books keep minors out of high-risk lanes.
+  - **Later:** under-18 access is a separate future decision with its own consent system.
+  - **Affects:** Tribe 8, 68, 95–96.
+- **D-04** · **Open by design.**
+  - **Until then:** synthetic campuses only.
+  - **Later:** real campus names come with the controlled-launch approval at Tribe 99.
+- **D-05** · Decided · **Choice: college email one-time code + reviewed alternate proof.**
+  - **Why:** many campuses have inconsistent email (AR p.10). Institution invitations come later.
+  - **Affects:** Tribe 23–24.
+- **D-06** · Decided · **Choice: neutral working names `Tribe 01`–`Tribe 12` until Tribe 25.**
+  - **At Tribe 25:** E3 proposes 12 original names, icons and colours following the books' rules (never caste, religion, gender, income or rank), with the reasoning recorded.
+- **D-07** · Decided · **Choice: the books' audience lattice exactly as written** (AR p.14).
+- **D-08** · Decided · **Choice: build confessions behind a closed flag at Tribe 51–52.**
+  - **Opening to real users** needs staffed moderators (D-11) and the Tribe 82 audit.
+- **D-09** · Decided · **Choice: build the dating lane behind a closed flag at Tribe 68–70.**
+  - **Opening** needs D-10, D-11, the Tribe 83 audit and store review.
+- **D-10** · **Deferred to Tribe 68.** Synthetic age states only until then. No Aadhaar.
+- **D-11** · **Deferred.**
+  - **Tribe 19:** moderation tooling is built.
+  - **Tribe 97:** the people (moderators, grievance officer, POCSO lead) are prepared as an owner checklist.
+- **D-12 / D-13 / D-14** · **Deferred to Tribe 56 / 58 / 63.**
+  - Each needs an account in the owner's name. Each will be prepared as a one-screen founder approval sheet with a hard budget cap.
+  - **If no account exists when the phase arrives:** the pocket is built behind a flag against a provider adapter and labelled *Blocked: needs owner account*, never faked.
+- **D-15** · Decided · **Choice: Emergent-managed email (Resend) and Emergent-managed push.** To be confirmed by the Tribe 3 probe.
+- **D-16** · Decided · **Choice: off.**
+  - **Revisit:** at Tribe 19 only for optional, human-in-the-loop triage.
+- **D-17** · Decided · **Choice: Emergent deploy for the pilot.**
+  - **Later:** staging-grade drills (Tribe 91–92) run only where an approved environment exists. Otherwise they are labelled *Modeled* or *Blocked*.
+- **D-18** · Decided · **Choice: AItools is a separate Emergent web project.** Tribe only links to it.
+- **D-19** · Decided · **Choice: AItools pilots run in the browser first.**
+  - **Waiting for approval:** native workers, RAR creation and DWG wait for an approved runtime and written licences.
+- **D-20** · Decided · **Choice: the name "Tribe" with an original design system**, defined at Tribe 4.
+- **D-21** · Decided · **Choice: English + Hindi labels for core actions.**
+- **D-22** · Decided · **Choice: an India region wherever the platform allows.** The region is recorded per data store at Tribe 3.
+- **D-23** · Decided · **Choice: build opportunities behind a flag at Tribe 65.**
+- **D-24** · Decided · **Choice: consent-first, minimal analytics.**
+- **D-25** · Decided · **Choice: monetization is out of scope for Tribe 1–100.**
 
 ## Approvals for specific actions (not the same as decisions)
 
