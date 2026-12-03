@@ -29,8 +29,10 @@ export function establish(s) {
   set({ status: "signed_in", account: s.account });
 }
 
-/** One refresh at a time: concurrent 401s share it. */
+/** One refresh at a time: concurrent 401s share it. Without the in-memory CSRF token the server refuses a cookie
+ * refresh, so none is attempted (after a reload, GET /me re-issues the token while the access cookie lives). */
 function refresh() {
+  if (!csrf) return Promise.resolve(false);
   refreshing ??= (async () => {
     const r = await call("/refresh", { method: "POST", body: {}, csrf });
     if (!r.ok) return false;
