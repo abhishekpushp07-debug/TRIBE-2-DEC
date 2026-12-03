@@ -153,6 +153,11 @@ def test_q6_route_table_probe_has_zero_differences():
     pairs = sorted({(m, r.path) for r in table for m in METHODS} - SERVED)
     assert SERVED <= {(m, r.path) for r in table for m in getattr(r, "methods", ())}, "stale SERVED entry"
 
+    concrete = lambda p: re.sub(r"\{[^}]+\}", "x", p)  # noqa: E731
+    toggle = lambda p: p[:-1] if p.endswith("/") else p + "/"  # noqa: E731  C3: differs only by a trailing slash
+    bad = {"content": b"{bad", "headers": {"content-type": "application/json"}}  # C3: malformed JSON body
+    every = sorted({(m, r.path) for r in table for m in METHODS})  # with the slash toggled, nothing is served
+
     async def go():
         snap = await store.snapshot()  # the preconditions, read with the same store the guard uses
         off = Context(environment=environment(), campus=None, app_version=None, account=None)
@@ -161,16 +166,20 @@ def test_q6_route_table_probe_has_zero_differences():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t2.invalid",
                                      follow_redirects=False) as c:
             ref = {m: await c.request(m, NONEXISTENT) for m in METHODS}
-            got = {(m, p): await c.request(m, re.sub(r"\{[^}]+\}", "x", p)) for m, p in pairs}
+            got = {("plain", m, p): (m, await c.request(m, concrete(p))) for m, p in pairs}
+            got |= {("slash", m, p): (m, await c.request(m, toggle(concrete(p)))) for m, p in every}
+            got |= {("malformed", m, p): (m + "+bad", await c.request(m, concrete(p), **bad)) for m, p in pairs}
+            ref |= {m + "+bad": await c.request(m, NONEXISTENT, **bad) for m in METHODS}
         return flags, ref, got
 
     flags, ref, got = asyncio.run(go())
     assert not any(flags.values()), flags
-    diffs = [k for k, r in got.items() if shape(r) != shape(ref[k[0]])]
-    strict = [k for k, r in got.items() if shape(r, strict=True) != shape(ref[k[0]], strict=True)]
-    print(f"\nQ-6: {len(got)} probes over {len(table)} /api routes x {len(METHODS)} methods "
-          f"({len(SERVED)} served pairs excluded): {len(diffs)} differences; strict (instance key kept): "
-          f"{len(strict)}")  # visible with -s -n 0; the evidence run uses it
+    diffs = [k for k, (rk, r) in got.items() if shape(r) != shape(ref[rk])]
+    strict = [k for k, (rk, r) in got.items() if shape(r, strict=True) != shape(ref[rk], strict=True)]
+    count = {v: sum(k[0] == v for k in got) for v in ("plain", "slash", "malformed")}
+    print(f"\nQ-6: {len(got)} probes {count} over {len(table)} /api routes x {len(METHODS)} methods "
+          f"({len(SERVED)} served pairs excluded from plain/malformed): {len(diffs)} differences; strict "
+          f"(instance key kept): {len(strict)}")  # visible with -s -n 0; the evidence run uses it
     assert diffs == [] and strict == [], (diffs, strict)
 
 

@@ -51,6 +51,13 @@ def require_flag(key: str):
             raise FlagOff(key)
 
     dependency.__name__ = f"require_flag[{key}]"
+    return flag_gate(dependency)
+
+
+def flag_gate(dependency):
+    """Mark `async def dependency(request)` that raises FlagOff when its feature is off. FlagRoute runs a route's
+    gates before the body is read, so a flag-off route never answers 422 or 400 for a body (T8-C3x, REQ-37)."""
+    dependency.flag_gate = True
     return dependency
 
 
@@ -59,9 +66,14 @@ class FlagRoute(APIRoute):
 
     def get_route_handler(self):
         handler = super().get_route_handler()
+        # FastAPI reads and parses the body before it runs dependencies; on routes with a body, check the gates first.
+        gates = [d.call for d in self.dependant.dependencies if getattr(d.call, "flag_gate", False)] \
+            if self.body_field is not None else []
 
         async def route(request: Request):
             try:
+                for gate in gates:
+                    await gate(request)
                 return await handler(request)
             except FlagOff:
                 return problem_404(request.url.path)

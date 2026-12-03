@@ -13,7 +13,7 @@ from pydantic import BaseModel, Field
 
 from modules.platform_flags import store as flag_store
 from modules.platform_flags.evaluate import evaluate
-from modules.platform_flags.guard import PROBLEM, FlagOff, context, require_flag
+from modules.platform_flags.guard import PROBLEM, FlagOff, context, flag_gate, require_flag
 
 from . import email_otp, google, sessions
 from .accounts import InvalidEmail, db_name, ensure_indexes, mask_email
@@ -41,6 +41,7 @@ router = APIRouter(prefix="/api/v1/auth", route_class=IdentityRoute, on_startup=
 _email_on, _google_on = require_flag("identity.email_otp"), require_flag("identity.google")
 
 
+@flag_gate  # checked before the body is read (T8-C3x)
 async def any_sign_in_on(request: Request) -> None:
     """Session routes serve both sign-in methods: they are on while either method is on."""
     try:

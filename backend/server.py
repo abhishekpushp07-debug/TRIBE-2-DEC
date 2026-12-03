@@ -51,8 +51,9 @@ s3_client = boto3.client(
 )
 TIGRIS_BUCKET = os.environ.get('TIGRIS_BUCKET', 'default-bucket')
 
-# Create the main app without a prefix
-app = FastAPI()
+# Create the main app without a prefix. No slash redirect (T8-C3x, REQ-35): a 307 to the slash variant would
+# reveal a hidden route; the export page owns its own preview-only redirect (decision 0003, REQ-36).
+app = FastAPI(redirect_slashes=False)
 
 # Create a router with the /api prefix
 api_router = APIRouter(prefix="/api")
