@@ -11,7 +11,7 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC), preview pod. **Repor
 | P4 outbound client wrapper | `342ee18` | `p4-client.md`, `q3-fallback.json`, `q4-single-flight.json` |
 | P5 kill switch and custody | `07bd99e` | `p5-kill-switch.md`, `p5-custody-preview.json` |
 | P6 AItools Tools row | `d31570b` | `p6-aitools-link.md`, `screenshots/t7-tools-row.jpeg` |
-| Docs, candidate T7-C1 | `287e4b0` + this evidence commit | decision 0009, `../../release/T7-C1/` |
+| Docs, candidate T7-C2 | `287e4b0`, `f4a5c2a`; test fix and T7-C2 + this evidence commit | decision 0009, `../../release/T7-C2/` |
 
 ## Quality requirements [observed]
 - **Q-2 · Webhooks:** 500 replayed, duplicated and reordered deliveries gave **0 double-applied and 0 backwards**, and 50 of 50 records ended in the right final state.
@@ -20,8 +20,8 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC), preview pod. **Repor
 - **Harness:** read-only **0**, break-control **2** (`runs/`).
 - **Tests:** backend suite 271 passed; mobile `tsc` 0, eslint 0 errors, node tests 29/29.
 - **Release:**
-  - **Candidate:** `T7-C1` at `287e4b0`, stamped in `backend/RELEASE_COMMIT`.
-  - **Compatibility:** against T6-C3, **pass**, with the empty status list marked unverified.
+  - **Candidate:** `T7-C2` at the test-fix commit, stamped in `backend/RELEASE_COMMIT`.
+  - **Compatibility:** T7-C1 against T6-C3 **pass**, T7-C2 against T7-C1 **pass**, with the empty status list marked unverified.
   - **Preview close-out:** **Released**.
 
 ## Boundary
