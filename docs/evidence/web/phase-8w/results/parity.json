@@ -1,0 +1,398 @@
+{
+  "screens": 26,
+  "differing": 8,
+  "rows": [
+    {
+      "screen": "welcome",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "sign-in-email",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "sign-in-age",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "sign-in-age-declined",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "home",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "colleges",
+      "scheme": "light",
+      "copy_and_order_equal": false,
+      "icons_equal": false,
+      "web": [
+        "Colleges",
+        "No colleges to show yet",
+        "Verified colleges and their public pages will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "expo": [
+        "Home",
+        "Nothing from your campus yet",
+        "Posts, questions and events from your college will appear here once you join",
+        "Colleges",
+        "No colleges to show yet",
+        "Verified colleges and their public pages will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "web_icons": 9,
+      "expo_icons": 13
+    },
+    {
+      "screen": "tribes",
+      "scheme": "light",
+      "copy_and_order_equal": false,
+      "icons_equal": false,
+      "web": [
+        "Tribes",
+        "Tribes are not open yet",
+        "The 12 Tribes that connect students across colleges will live here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "expo": [
+        "Home",
+        "Nothing from your campus yet",
+        "Posts, questions and events from your college will appear here once you join",
+        "Tribes",
+        "Tribes are not open yet",
+        "The 12 Tribes that connect students across colleges will live here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "web_icons": 9,
+      "expo_icons": 13
+    },
+    {
+      "screen": "connections",
+      "scheme": "light",
+      "copy_and_order_equal": false,
+      "icons_equal": false,
+      "web": [
+        "Connections",
+        "No connections yet",
+        "People you connect with on campus and in your Tribe will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "expo": [
+        "Home",
+        "Nothing from your campus yet",
+        "Posts, questions and events from your college will appear here once you join",
+        "Connections",
+        "No connections yet",
+        "People you connect with on campus and in your Tribe will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "web_icons": 9,
+      "expo_icons": 13
+    },
+    {
+      "screen": "create-sheet",
+      "scheme": "light",
+      "copy_and_order_equal": false,
+      "icons_equal": true,
+      "web": [
+        "Create",
+        "Everything you post shows who can see it",
+        "Post",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Question",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Event",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Photo",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Confession",
+        "Visible to:",
+        "Campus",
+        "Not available yet"
+      ],
+      "expo": [
+        "Create",
+        "Everything you post shows who can see it",
+        "Post",
+        "Campus",
+        "Not available yet",
+        "Question",
+        "Campus",
+        "Not available yet",
+        "Event",
+        "Campus",
+        "Not available yet",
+        "Photo",
+        "Campus",
+        "Not available yet",
+        "Confession",
+        "Campus",
+        "Not available yet"
+      ]
+    },
+    {
+      "screen": "search",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "inbox",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "profile",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "not-found",
+      "scheme": "light",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "welcome",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "sign-in-email",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "sign-in-age",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "sign-in-age-declined",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "home",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "colleges",
+      "scheme": "dark",
+      "copy_and_order_equal": false,
+      "icons_equal": false,
+      "web": [
+        "Colleges",
+        "No colleges to show yet",
+        "Verified colleges and their public pages will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "expo": [
+        "Home",
+        "Nothing from your campus yet",
+        "Posts, questions and events from your college will appear here once you join",
+        "Colleges",
+        "No colleges to show yet",
+        "Verified colleges and their public pages will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "web_icons": 9,
+      "expo_icons": 13
+    },
+    {
+      "screen": "tribes",
+      "scheme": "dark",
+      "copy_and_order_equal": false,
+      "icons_equal": false,
+      "web": [
+        "Tribes",
+        "Tribes are not open yet",
+        "The 12 Tribes that connect students across colleges will live here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "expo": [
+        "Home",
+        "Nothing from your campus yet",
+        "Posts, questions and events from your college will appear here once you join",
+        "Tribes",
+        "Tribes are not open yet",
+        "The 12 Tribes that connect students across colleges will live here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "web_icons": 9,
+      "expo_icons": 13
+    },
+    {
+      "screen": "connections",
+      "scheme": "dark",
+      "copy_and_order_equal": false,
+      "icons_equal": false,
+      "web": [
+        "Connections",
+        "No connections yet",
+        "People you connect with on campus and in your Tribe will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "expo": [
+        "Home",
+        "Nothing from your campus yet",
+        "Posts, questions and events from your college will appear here once you join",
+        "Connections",
+        "No connections yet",
+        "People you connect with on campus and in your Tribe will be listed here",
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "web_icons": 9,
+      "expo_icons": 13
+    },
+    {
+      "screen": "create-sheet",
+      "scheme": "dark",
+      "copy_and_order_equal": false,
+      "icons_equal": true,
+      "web": [
+        "Create",
+        "Everything you post shows who can see it",
+        "Post",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Question",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Event",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Photo",
+        "Visible to:",
+        "Campus",
+        "Not available yet",
+        "Confession",
+        "Visible to:",
+        "Campus",
+        "Not available yet"
+      ],
+      "expo": [
+        "Create",
+        "Everything you post shows who can see it",
+        "Post",
+        "Campus",
+        "Not available yet",
+        "Question",
+        "Campus",
+        "Not available yet",
+        "Event",
+        "Campus",
+        "Not available yet",
+        "Photo",
+        "Campus",
+        "Not available yet",
+        "Confession",
+        "Campus",
+        "Not available yet"
+      ]
+    },
+    {
+      "screen": "search",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "inbox",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "profile",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    },
+    {
+      "screen": "not-found",
+      "scheme": "dark",
+      "copy_and_order_equal": true,
+      "icons_equal": true
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import { useEffect } from "react";
 import { icons } from "../generated/icons.js";
 import { layout } from "../generated/tokens.js";
 import { t } from "../i18n";
-import { cn } from "../lib/utils";
+import { clsx as cn } from "clsx";
 
 /** Lucide glyph by semantic name: the token stroke (absolute) at every size, 22 px by default, coloured by text role. */
 export function Icon({ name, size = layout.iconSize, className, testId }) {

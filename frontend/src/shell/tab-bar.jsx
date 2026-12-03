@@ -4,7 +4,7 @@
 import { NavLink } from "react-router-dom";
 
 import { Icon, Wordmark } from "./parts";
-import { cn } from "../lib/utils";
+import { clsx as cn } from "clsx";
 import { t } from "../i18n";
 
 function itemClass(wide, selected) {

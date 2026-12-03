@@ -1,5 +1,5 @@
 // Building blocks of the sign-in screens: the button, the page shell, the inline error and the spinner.
-import { cn } from "../../lib/utils";
+import { clsx as cn } from "clsx";
 
 export function Spinner({ className }) {
   return <span aria-hidden="true" className={cn("tr-spinner inline-block size-4 rounded-full border-2 border-current border-r-transparent", className)} />;

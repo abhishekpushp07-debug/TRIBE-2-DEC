@@ -7,7 +7,7 @@ import { exchangeGoogle, finish, flow, message, requestCode, sessionIdFrom, star
 import { Button, ErrorText, Shell, Spinner, field } from "./ui";
 import { isOn, useFlags } from "../../flags";
 import { t } from "../../i18n";
-import { cn } from "../../lib/utils";
+import { clsx as cn } from "clsx";
 import { useDocumentTitle } from "../../shell/parts";
 import { StackedHeader } from "../../shell/title-bar";
 
