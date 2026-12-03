@@ -67,7 +67,11 @@ def test_emergency_by_key_and_risk_with_safety_exempt(db):
     cli.set_rule(db, "confessions.anonymous", "environment", "preview", True, "owner", "on")
     cli.emergency(db, True, "owner", "incident", key="platform.flag_probe")
     cli.emergency(db, True, "owner", "incident", risk="protected")
-    cli.emergency(db, True, "owner", "incident", key="safety.reporting")
+    for refused in ({"key": "safety.reporting"}, {"risk": "safety"}):  # Tribe 6 REQ-1: never switched off
+        with pytest.raises(cli.ChangeRefused, match="safety class"):
+            cli.emergency(db, True, "owner", "incident", **refused)
+    with pytest.raises(cli.ChangeRefused, match="safety class"):
+        cli.set_rule(db, "safety.reporting", "environment", "preview", False, "owner", "off")
     s, now = _snap(db), cli._now()
     assert evaluate("platform.flag_probe", CTX, s, now) is False
     assert evaluate("confessions.anonymous", CTX, s, now) is False

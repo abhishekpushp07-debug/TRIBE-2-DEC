@@ -60,6 +60,6 @@ async def guarded_child():
     return {"ok": True, "feature": "platform.flag_probe_child"}
 
 
-@router.get("/test/safety", include_in_schema=False, dependencies=[Depends(require_flag("safety.reporting"))])
+@router.get("/test/safety", include_in_schema=False)  # never flag-guarded (Tribe 6 REQ-1): no store read at all
 async def safety_route():
     return {"ok": True, "feature": "safety.reporting"}

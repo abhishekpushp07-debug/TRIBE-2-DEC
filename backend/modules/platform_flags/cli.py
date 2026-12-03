@@ -80,6 +80,8 @@ def set_rule(db, key, scope, match, value: bool, operator, reason, expires_in=No
     now = now or _now()
     if key not in BY_KEY:
         raise ChangeRefused(f"unknown key {key!r}")
+    if BY_KEY[key].risk == "safety":
+        raise ChangeRefused("the safety class is never switched off (AR DR SF40)")
     if scope not in SCOPES:
         raise ChangeRefused(f"unknown scope {scope!r}")
     if not operator or not reason:
@@ -106,6 +108,8 @@ def _target(key, risk) -> str:
         raise ChangeRefused(f"unknown key {key!r}")
     if risk and risk not in RISK_CLASSES:
         raise ChangeRefused(f"unknown risk class {risk!r}")
+    if risk == "safety" or (key and BY_KEY[key].risk == "safety"):
+        raise ChangeRefused("the safety class is never switched off (AR DR SF40)")
     return f"key:{key}" if key else f"risk:{risk}"
 
 

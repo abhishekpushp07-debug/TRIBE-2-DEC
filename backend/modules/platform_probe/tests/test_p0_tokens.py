@@ -9,6 +9,7 @@ from pymongo import MongoClient
 
 from modules.platform_probe import routes, tokens
 from modules.platform_probe.common import LABELS, probe_db_name, utc_iso
+from tests.harness.quiet_db import quiet_db
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 
@@ -17,8 +18,9 @@ ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / 
 def db():
     c = MongoClient(ENV["MONGO_URL"])
     name = probe_db_name("tribe_probe_unittest_" + __import__("secrets").token_hex(3))
-    yield c[name]
-    c.drop_database(name)
+    with quiet_db():  # Tribe 6 REQ-2: writes only while the read-only harness is not running
+        yield c[name]
+        c.drop_database(name)
     assert name not in c.list_database_names()
 
 

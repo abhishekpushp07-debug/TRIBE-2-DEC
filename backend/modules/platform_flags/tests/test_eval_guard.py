@@ -170,7 +170,8 @@ def test_db_unreachable_means_off(monkeypatch, client):
     monkeypatch.setenv("MONGO_URL", "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200")
     store._client = None
     store.reset_cache()
-    assert c.get("/api/v1/flags/test/safety", headers=H).status_code == 404
+    assert c.get("/api/v1/flags/test/guarded", headers=H).status_code == 404
+    assert c.get("/api/v1/flags/test/safety", headers=H).status_code == 200  # Tribe 6 REQ-1: never guarded
     r = c.get("/api/v1/flags", headers=H)  # never a signed all-off guess: 503 problem, the client keeps its copy
     assert r.status_code == 503 and "signature" not in r.json()
 

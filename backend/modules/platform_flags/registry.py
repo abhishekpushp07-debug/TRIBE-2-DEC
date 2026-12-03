@@ -12,7 +12,9 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 
-RISK_CLASSES = ("standard", "protected", "adult")
+RISK_CLASSES = ("standard", "protected", "adult", "safety")
+# "safety": safety and reporting are never flag-guarded (AR DR SF40, Tribe 6 REQ-1). They stay reachable during
+# flag-store outages and every emergency; require_flag refuses a safety-class key.
 AUDIENCES = ("shell", "campus", "tribe", "cross_campus", "public", "anonymous_campus", "matched_pairs", "safety", "test")
 PLATFORMS = ("mobile", "web")
 KEY = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
@@ -50,8 +52,8 @@ ENTRIES: tuple[Feature, ...] = (
     _f("shell.connections", "Connections tab shell", "Tribe 4", audience="shell", default=True),
     _f("shell.create", "Create action: the sheet of post types", "Tribe 4", audience="shell", default=True),
     # Safety: never switched off by emergency off.
-    _f("safety.reporting", "Report a person or content; always reachable", "Tribe 19", audience="safety",
-       default=True, emergency_exempt=True),
+    _f("safety.reporting", "Report a person or content; always reachable, never flag-guarded", "Tribe 19",
+       risk="safety", audience="safety", default=True, emergency_exempt=True),
     # Roadmap lanes: all off.
     _f("posts.campus_post", "A post: text by a verified student, visible to their own campus only", "Tribe 13"),
     _f("pages.public_page", "A public page: an organisation's page (college, club) readable without signing in",
@@ -96,6 +98,8 @@ def validate(entries: tuple[Feature, ...]) -> None:
             raise RegistryError(f"{e.key}: unknown prerequisites {missing}")
         if e.default and e.audience not in ("shell", "safety"):
             raise RegistryError(f"{e.key}: roadmap lanes must default off")
+        if (e.risk == "safety") != (e.audience == "safety") or (e.risk == "safety" and not (e.default and e.emergency_exempt)):
+            raise RegistryError(f"{e.key}: the safety class is exactly the always-on, emergency-exempt safety audience")
     by_key = {e.key: e for e in entries}
 
     def visit(k, path):
@@ -110,6 +114,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 1
+REGISTRY_VERSION = 2  # 2: safety risk class (Tribe 6 P0)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

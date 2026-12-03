@@ -13,6 +13,7 @@ from fastapi.routing import APIRoute
 
 from . import store
 from .evaluate import Context, evaluate, normalise_campus
+from .registry import BY_KEY, RegistryError
 
 PROBLEM = "application/problem+json"
 
@@ -37,6 +38,10 @@ def problem_404(path: str) -> JSONResponse:
 
 
 def require_flag(key: str):
+    feature = BY_KEY.get(key)
+    if feature is not None and feature.risk == "safety":
+        raise RegistryError(f"{key} is safety class: safety and reporting routes are never flag-guarded (AR DR SF40)")
+
     async def dependency(request: Request) -> None:
         try:
             on = evaluate(key, context(request), await store.snapshot(), datetime.now(timezone.utc))
