@@ -1,0 +1,279 @@
+"""Registered harness checks and the run context.
+
+Every check is an async function that returns a short detail (passed) or raises:
+AssertionError -> "test failure", ExpectedDenial -> "expected denial",
+MissingAccess -> "missing access", anything else -> "unknown behaviour".
+Details never contain values, URLs or database names.
+"""
+from __future__ import annotations
+
+import logging
+import os
+import re
+import subprocess
+import sys
+import types
+import uuid
+from datetime import datetime
+
+import httpx
+from dotenv import dotenv_values
+from pymongo import MongoClient
+
+from core import BACKEND, REPO, Check, ExpectedDenial, MissingAccess
+
+BASELINE_COMMIT = "e1070db4033e022421c53b749b2ec36c1aa49338"  # Tribe 1 baseline
+HARNESS_DB_PREFIX = "tribe_harness_"
+_HARNESS_DB_RE = re.compile(r"tribe_harness_[a-z0-9_]{1,48}")
+SYSTEM_DBS = {"admin", "config", "local"}
+ADDED_PATHS = {"/api/openapi.json", "/api/docs"}  # Tribe 2 P0, docs/decisions/0002
+WRITE = ("synthetic-write",)
+
+
+def harness_db_name(name: str) -> str:
+    """The only door to a writable database: refuse anything that is not tribe_harness_*."""
+    if not _HARNESS_DB_RE.fullmatch(name or ""):
+        raise PermissionError("refused: not a tribe_harness_* database")
+    return name
+
+
+def _git_show(commit: str, path: str) -> str:
+    out = subprocess.run(["git", "-C", str(REPO), "show", f"{commit}:{path}"], capture_output=True, text=True)
+    if out.returncode != 0:
+        raise MissingAccess(f"baseline source not readable from git ({path})")
+    return out.stdout
+
+
+def load_app(name: str, source: str) -> types.ModuleType:
+    """Load a server.py source in-process. Startup hooks (index builds) do not run under ASGITransport."""
+    mod = types.ModuleType(name)
+    mod.__file__ = str(BACKEND / "server.py")  # so its load_dotenv finds backend/.env
+    sys.modules[name] = mod
+    exec(compile(source, f"<{name}>", "exec"), mod.__dict__)
+    return mod
+
+
+def asgi(mod) -> httpx.AsyncClient:
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=mod.app), base_url="http://harness.invalid")
+
+
+def confinement_snapshot(client: MongoClient) -> dict:
+    """Write counters (insert/update/remove) per namespace from `top`, plus database names. Read-only."""
+    writes = {}
+    for ns, v in client.admin.command("top")["totals"].items():
+        if not isinstance(v, dict) or ns.split(".", 1)[0] in SYSTEM_DBS:
+            continue
+        writes[ns] = (v["insert"]["count"], v["update"]["count"], v["remove"]["count"])
+    return {"dbs": sorted(client.list_database_names()), "writes": writes}
+
+
+class Context:
+    def __init__(self, profile: str, run_id: str, break_control: bool = False):
+        self.profile = profile
+        self.run_id = run_id
+        self.break_control = break_control
+        self.env = dotenv_values(BACKEND / ".env")
+        self.harness_db: str | None = None
+        self.harness_created = False
+        self.harness_dropped = False
+        self.extra: dict = {}
+
+    async def open(self) -> None:
+        self.mongo = MongoClient(self.env["MONGO_URL"], serverSelectionTimeoutMS=5000)
+        self.before = confinement_snapshot(self.mongo)
+        if self.profile in WRITE:
+            self.harness_db = harness_db_name(HARNESS_DB_PREFIX + self.run_id.removeprefix("run_"))
+            os.environ["DB_NAME"] = self.harness_db  # both app copies below bind to the throwaway database
+        self.current = load_app("harness_current_server", (BACKEND / "server.py").read_text())
+        self.baseline = load_app("harness_baseline_server", _git_show(BASELINE_COMMIT, "backend/server.py"))
+        logging.getLogger("httpx").setLevel(logging.WARNING)  # request logs would print the public host
+
+    async def close(self) -> None:
+        for mod in (getattr(self, "current", None), getattr(self, "baseline", None)):
+            if mod is not None:
+                mod.client.close()
+        if self.harness_db:
+            name = harness_db_name(self.harness_db)
+            self.pre_drop = confinement_snapshot(self.mongo)
+            self.harness_created = name in self.mongo.list_database_names()
+            self.mongo.drop_database(name)
+            self.harness_dropped = name not in self.mongo.list_database_names()
+
+    def extra_record(self) -> dict:
+        rec = dict(self.extra)
+        if self.harness_db:
+            rec["synthetic_db"] = {"name": self.harness_db, "created": self.harness_created,
+                                   "dropped": self.harness_dropped}
+        return rec
+
+
+# ---------------------------------------------------------------- control
+async def control_deliberate_wrong_assertion(ctx):
+    expected = 2 if ctx.break_control else 3
+    assert 1 + 1 == expected, "deliberate wrong assertion 1 + 1 == 3 (this failure is the control)"
+    return "control passed: only allowed with --self-test-break-control"
+
+
+# ---------------------------------------------------------------- API (P0 + baseline parity)
+async def api_openapi_served_under_api(ctx):
+    async with asgi(ctx.current) as c:
+        r = await c.get("/api/openapi.json")
+        root = await c.get("/openapi.json")
+    assert r.status_code == 200, f"/api/openapi.json returned {r.status_code}"
+    assert r.headers["content-type"].startswith("application/json"), "not JSON"
+    doc = r.json()
+    assert doc.get("openapi", "").startswith("3."), "no openapi version field"
+    assert {"/api/", "/api/status"} <= set(doc["paths"]), "baseline paths missing from schema"
+    assert not ADDED_PATHS & set(doc["paths"]), "added doc routes leaked into the schema"
+    assert root.status_code == 200 and root.json() == doc, "/api/openapi.json differs from /openapi.json"
+    return f"200 JSON, OpenAPI {doc['openapi']}, {len(doc['paths'])} paths, identical to /openapi.json"
+
+
+async def api_docs_served_under_api(ctx):
+    async with asgi(ctx.current) as c:
+        r = await c.get("/api/docs")
+    assert r.status_code == 200 and r.headers["content-type"].startswith("text/html"), f"/api/docs {r.status_code}"
+    assert "/api/openapi.json" in r.text, "Swagger UI does not point at /api/openapi.json"
+    return "200 HTML, Swagger UI bound to /api/openapi.json"
+
+
+async def api_openapi_public(ctx):
+    base = os.environ.get("HARNESS_PUBLIC_BASE_URL") or dotenv_values(REPO / "mobile" / ".env").get(
+        "EXPO_PUBLIC_BACKEND_URL")
+    if not base:
+        raise MissingAccess("no public base URL configured")
+    try:
+        async with httpx.AsyncClient(timeout=10) as c:
+            r = await c.get(base.rstrip("/") + "/api/openapi.json")
+    except httpx.HTTPError as e:
+        raise MissingAccess(f"public URL unreachable ({type(e).__name__})") from None
+    assert r.status_code == 200, f"public /api/openapi.json returned {r.status_code}"
+    assert {"/api/", "/api/status"} <= set(r.json()["paths"]), "public schema lacks baseline paths"
+    return "public ingress: 200 JSON with /api/ and /api/status"
+
+
+def _route_table(mod) -> set[tuple[str, str]]:
+    return {(r.path, m) for r in mod.app.routes for m in sorted(getattr(r, "methods", None) or ())}
+
+
+async def api_baseline_route_table_preserved(ctx):
+    base, cur = _route_table(ctx.baseline), _route_table(ctx.current)
+    missing = base - cur
+    assert not missing, f"baseline routes missing: {sorted(missing)}"
+    added = {p for p, _ in cur - base}
+    assert added == ADDED_PATHS, f"unexpected added routes: {sorted(added - ADDED_PATHS)}"
+    return f"{len(base)} baseline route/method pairs kept; added only {sorted(ADDED_PATHS)}"
+
+
+async def api_baseline_schema_unchanged(ctx):
+    assert ctx.baseline.app.openapi() == ctx.current.app.openapi(), "OpenAPI document differs from baseline"
+    return "schema identical to baseline e1070db"
+
+
+async def api_root_parity(ctx):
+    async with asgi(ctx.baseline) as b, asgi(ctx.current) as c:
+        rb, rc = await b.get("/api/"), await c.get("/api/")
+    assert (rb.status_code, rb.json()) == (rc.status_code, rc.json()), "GET /api/ differs from baseline"
+    return f"GET /api/ {rc.status_code}, body identical to baseline"
+
+
+async def api_status_list_parity(ctx):
+    async with asgi(ctx.baseline) as b, asgi(ctx.current) as c:
+        rb, rc = await b.get("/api/status?limit=1"), await c.get("/api/status?limit=1")
+    assert rb.status_code == rc.status_code == 200, f"GET /api/status {rb.status_code}/{rc.status_code}"
+    assert rb.json() == rc.json(), "GET /api/status body differs from baseline"
+    return f"GET /api/status 200, {len(rc.json())} item(s), identical to baseline ({'throwaway database' if ctx.harness_db else 'application database, read only'})"
+
+
+async def api_unknown_route_denied(ctx):
+    async with asgi(ctx.current) as c:
+        r = await c.get("/api/harness-route-that-does-not-exist")
+    assert r.status_code == 404 and r.json() == {"detail": "Not Found"}, f"unknown route returned {r.status_code}"
+    raise ExpectedDenial("unknown /api route -> 404 with minimal body")
+
+
+# ---------------------------------------------------------------- synthetic write guard and parity
+async def synthetic_guard_refuses_non_harness_db(ctx):
+    app_db = ctx.env.get("DB_NAME") or ""
+    try:
+        harness_db_name(app_db)
+    except PermissionError:
+        raise ExpectedDenial("write guard refused the application database name") from None
+    raise AssertionError("write guard accepted a non-harness database name")
+
+
+async def synthetic_status_post_parity(ctx):
+    for mod in (ctx.baseline, ctx.current):
+        assert mod.db.name == ctx.harness_db, "app copy is not bound to the throwaway database"
+    keys = {"id", "client_name", "timestamp"}
+    made = {}
+    async with asgi(ctx.baseline) as b, asgi(ctx.current) as c:
+        for label, cl in (("baseline", b), ("current", c)):
+            r = await cl.post("/api/status", json={"client_name": f"HARNESS_SYNTHETIC_{label.upper()}_001"})
+            assert r.status_code == 200, f"{label} POST /api/status {r.status_code}"
+            body = r.json()
+            assert set(body) == keys, f"{label} POST shape {sorted(body)}"
+            uuid.UUID(body["id"])
+            datetime.fromisoformat(body["timestamp"].replace("Z", "+00:00"))
+            made[label] = body["id"]
+        bad = await c.post("/api/status", json={})
+        bad_b = await b.post("/api/status", json={})
+        assert bad.status_code == bad_b.status_code == 422, "invalid body not rejected the same way"
+        lb, lc = (await b.get("/api/status?limit=5")).json(), (await c.get("/api/status?limit=5")).json()
+    assert lb == lc, "GET /api/status differs between baseline and current"
+    assert {d["id"] for d in lc} >= set(made.values()), "created records not listed"
+    assert all(set(d) == keys for d in lc), "list item shape changed"
+    return "POST 200 same shape on baseline and current; invalid body 422 on both; GET lists both, identical"
+
+
+# ---------------------------------------------------------------- final checks (after clean-up)
+async def db_writes_confined(ctx):
+    after = confinement_snapshot(ctx.mongo)
+    before = ctx.before
+
+    def harness(ns_or_db: str) -> bool:
+        return ns_or_db.split(".", 1)[0].startswith(HARNESS_DB_PREFIX)
+
+    keys = set(before["writes"]) | set(after["writes"])
+    changed = sorted(ns for ns in keys if before["writes"].get(ns, (0, 0, 0)) != after["writes"].get(ns, (0, 0, 0)))
+    if ctx.profile in WRITE:
+        outside = [ns for ns in changed if not harness(ns)]
+        assert not outside, f"{len(outside)} namespace(s) outside tribe_harness_* written"
+        assert [d for d in before["dbs"] if not harness(d)] == [d for d in after["dbs"] if not harness(d)], \
+            "database list outside tribe_harness_* changed"
+        pre = ctx.pre_drop["writes"]
+        written = sorted(ns for ns in pre if harness(ns) and pre[ns] != before["writes"].get(ns, (0, 0, 0)))
+        return f"0 writes outside tribe_harness_*; {len(written)} throwaway namespace(s) written"
+    assert not changed, f"{len(changed)} namespace(s) written during a read-only run"
+    assert before["dbs"] == after["dbs"], "database list changed during a read-only run"
+    return f"0 insert/update/remove across {len(keys)} namespace(s); database list unchanged"
+
+
+async def synthetic_throwaway_db_dropped(ctx):
+    assert ctx.harness_created, "throwaway database was never created (nothing was written)"
+    assert ctx.harness_dropped and ctx.harness_db not in ctx.mongo.list_database_names(), "throwaway db still exists"
+    return "throwaway tribe_harness_* database created, then dropped"
+
+
+CHECKS = [
+    Check("control.deliberate_wrong_assertion", control_deliberate_wrong_assertion),
+    Check("api.openapi_served_under_api", api_openapi_served_under_api),
+    Check("api.docs_served_under_api", api_docs_served_under_api),
+    Check("api.openapi_public", api_openapi_public),
+    Check("api.baseline_route_table_preserved", api_baseline_route_table_preserved),
+    Check("api.baseline_schema_unchanged", api_baseline_schema_unchanged),
+    Check("api.root_parity", api_root_parity),
+    Check("api.status_list_parity", api_status_list_parity),
+    Check("api.unknown_route_denied", api_unknown_route_denied),
+    Check("synthetic.guard_refuses_non_harness_db", synthetic_guard_refuses_non_harness_db),
+    Check("synthetic.status_post_parity", synthetic_status_post_parity, WRITE),
+]
+FINAL_CHECKS = [
+    Check("db.writes_confined", db_writes_confined),
+    Check("synthetic.throwaway_db_dropped", synthetic_throwaway_db_dropped, WRITE),
+]
+
+
+def evidence_hygiene(run_file) -> dict:
+    """Placeholder until P3 adds the scan. Not executed is reported as such, never as clean."""
+    return {"result": "not executed", "files_scanned": 0, "hits": [], "detail": "hygiene scan arrives in Tribe 2 P3"}
