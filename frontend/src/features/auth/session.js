@@ -1,6 +1,8 @@
 // The signed-in state: one external store, like the flags client (mirrors mobile session.ts, web branch).
 // REQ-11: nothing is written to localStorage or sessionStorage. The CSRF token lives in memory only and is
 // re-issued by GET /me after a reload; the access and refresh tokens are HTTP-only cookies JS cannot read.
+// 9w REQ-1 (docs/evidence/tribe/phase-009/p0-web-reload.md): when /me is 401 on load, one cookie refresh (Origin +
+// x-tribe-transport, no CSRF needed) restores the session and a fresh CSRF token; /me is then asked once more.
 import { useSyncExternalStore } from "react";
 
 import { call } from "./api";
@@ -29,12 +31,10 @@ export function establish(s) {
   set({ status: "signed_in", account: s.account });
 }
 
-/** One refresh at a time: concurrent 401s share it. Without the in-memory CSRF token the server refuses a cookie
- * refresh, so none is attempted (after a reload, GET /me re-issues the token while the access cookie lives). */
+/** One refresh at a time: concurrent 401s share it. No body; a CSRF token we still hold is sent and must match. */
 function refresh() {
-  if (!csrf) return Promise.resolve(false);
   refreshing ??= (async () => {
-    const r = await call("/refresh", { method: "POST", body: {}, csrf });
+    const r = await call("/refresh", { method: "POST", csrf });
     if (!r.ok) return false;
     establish(r.data);
     return true;
