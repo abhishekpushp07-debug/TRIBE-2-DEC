@@ -39,3 +39,10 @@ async def canary_probe():
 
 
 router.include_router(test_router)
+
+try:  # pocket seam for the P5 rollback rehearsal: the dummy pocket exists only between its commit and its revert
+    from .dummy_pocket import router as _dummy_router
+except ImportError:
+    _dummy_router = None
+if _dummy_router is not None:
+    router.include_router(_dummy_router)
