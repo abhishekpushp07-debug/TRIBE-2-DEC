@@ -41,6 +41,12 @@
 - REQ-20 [event] When the phase completes, the system shall add one decision record per Blocked capability's fallback in `docs/decisions/`, plus a record confirming or re-opening D-01 with the probe evidence.
 - REQ-21 [event] When the probes are registered, the system shall run them as harness checks with profile `synthetic-write`. Profile `read-only` still passes with zero database writes.
 
+### Production safety (added after the owner deployed to production on 2026-12-03)
+- REQ-22 [always] The system shall make every probe HTTP route, **except `GET /api/v1/probe/facts` (REQ-23)**, return 404 unless the request carries a single-use probe token. The harness run mints the token in its throwaway database, valid for at most 5 minutes. Deployed copies of the probe code are therefore inert.
+- REQ-23 [event] When a client requests `GET /api/v1/probe/facts`, the system shall return, without a token, only `{"db_topology": "standalone" | "replica_set" | "sharded", "transactions": true | false}`. The response is sent with `Cache-Control: no-store` and is limited to 10 requests per minute per client. It carries no version numbers, host names, database names or other fields, so the deployed answer for D-01 can be read after the next deploy. Other methods get 404.
+- REQ-24 [always] The system shall mount every probe route with `include_in_schema=False`. Each one is declared in the harness `ADDED_PATHS` list with a comment citing its decision record, so the Tribe 2 baseline checks keep passing.
+- REQ-25 [event] When the provider probe runs, the system shall record production facts that are observable through public URLs only, without credentials, in `capability-matrix.md` as new unknown U-22. The production hosts are `tribe-campus.emergent.host` and `billpe.ai`. Facts to record: production `/api/openapi.json` returned 404 on 2026-12-03 while `/api/v1/export/` returned 200, and whether `/api/v1/probe/facts` responds there after the next deploy. (interpreted)
+
 ## Quality requirements
 ```
 Q-1  Tag: Safety.Isolation

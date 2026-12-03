@@ -1,0 +1,43 @@
+# Tribe 4 — Journeys
+
+- **JRN-1**
+  - steps: Open the app on the Expo web preview at 390 px width.
+  - expected: Five bottom tabs, in this order: Home, Colleges, Tribes, Connections, Create. Home is selected and shows its title bar with Search, Inbox and Avatar buttons.
+- **JRN-2**
+  - steps: Tap each of Home, Colleges, Tribes and Connections.
+  - expected: Each shows its own title and an honest empty state (one icon, two lines, no fake people or numbers). The selected tab is marked clearly.
+- **JRN-3**
+  - steps: On Colleges, scroll a little, tap Create, then dismiss the sheet.
+  - expected:
+    - The Create sheet opens over Colleges. The tab bar still shows Colleges as selected.
+    - The sheet lists Post, Question, Event, Photo and Confession. Each has a "Campus" audience stamp and a "Not available yet" state.
+    - After dismissing, the user is back on Colleges at the same scroll position.
+- **JRN-4**
+  - steps: Tap Search, then go back. Repeat for Inbox and Avatar.
+  - expected: Each opens as its own screen with an honest empty state. Back returns to the tab it was opened from.
+- **JRN-5**
+  - steps: Open `/connections` directly in a new browser tab, then open `/profile` directly.
+  - expected:
+    - The Connections tab shows, selected.
+    - Profile opens, and back leads to a sensible tab (Home) rather than a blank screen.
+- **JRN-6**
+  - steps: Open `/does-not-exist` directly.
+  - expected: A plain "This page isn't available" screen with one button back to Home. No extra tab appears and the screen isn't blank.
+- **JRN-7**
+  - steps: Switch the browser to dark mode and reload.
+  - expected:
+    - Dark ground (not pure black) with off-white text.
+    - The ink-green accent appears at most twice per screen.
+    - No purple or indigo, no gradients, no glows.
+- **JRN-8**
+  - steps: Set the browser language to Hindi and reload.
+  - expected: The five tab labels and the Create sheet's actions show in Hindi. Nothing is blank where a Hindi string is missing.
+- **JRN-9**
+  - steps: Widen the window to 1280 px.
+  - expected: The five destinations appear as a side rail in the same order. The content stays centred and readable.
+- **JRN-10**
+  - steps: Use the keyboard only, tabbing through the shell and opening Create, on web.
+  - expected: Every control receives a visible focus ring in a logical order. Create opens and closes by keyboard. Each control announces a label.
+- **JRN-11**
+  - steps: Open the browser console and reload the app.
+  - expected: No errors, and no backend URL or environment value is printed.

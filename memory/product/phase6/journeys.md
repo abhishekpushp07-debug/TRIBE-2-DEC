@@ -1,0 +1,32 @@
+# Tribe 6 — Journeys
+
+- **JRN-1**
+  - steps: Trigger an emergency off for every risk class, then call the safety/reporting test route, including during a simulated flag-store outage.
+  - expected: The reporting route still answers. Guarded feature routes return 404.
+- **JRN-2**
+  - steps: Run the freeze command for a dummy pocket, then commit a change to a file not in its freeze list and run the release check.
+  - expected: The check fails and names the unlisted file.
+- **JRN-3**
+  - steps: Run the candidate command.
+  - expected: `manifest.json` has the commit, lockfile hashes, flag registry version and hash, declared-routes hash, schema marker and UTC time.
+- **JRN-4**
+  - steps: Call `GET /api/v1/release` on preview.
+  - expected: Only the short commit, manifest ID and build time. The commit equals the current HEAD.
+- **JRN-5**
+  - steps: Run the compatibility check after planting a removed response field in a scratch branch.
+  - expected: The check fails and names the field. On the real code it passes.
+- **JRN-6**
+  - steps: Feed the mobile client a flags response with an extra field and an unknown enum value.
+  - expected: No crash, nothing turns on, and the shell renders normally.
+- **JRN-7**
+  - steps: Open a canary for a test feature for `CAMPUS_A`, then inject a synthetic 5xx fault.
+  - expected: The cohort flag turns off automatically within 2 minutes, with an audit entry. `CAMPUS_B` was never enabled.
+- **JRN-8**
+  - steps: Run the rollback rehearsal on the dummy pocket.
+  - expected: Flag off → guarded routes 404 with zero writes → a forward revert commit exists → all saved checks pass. No history rewrite.
+- **JRN-9**
+  - steps: Run close-out against the preview URL, then against preview with a planted wrong manifest commit.
+  - expected: The first reports "Released". The second reports "Pending: drift".
+- **JRN-10**
+  - steps: Run the full backend suite 10 times in parallel, plus the harness read-only and break-control runs.
+  - expected: Zero random failures. Harness exits 0 and 2.

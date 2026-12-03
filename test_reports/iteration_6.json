@@ -1,0 +1,23 @@
+{
+  "summary": "Focused frontend retest of Tribe 4 after commit 09f691b. Tested on the Expo web preview at 390x844; backend skipped; no application code edited. Everything requested passes. P2 flick: 5 moves of 8px, 8ms apart (about 440-503 px/s, 40px, below the 58.8px threshold) closed the sheet in 6 of 6 tries. The other fast flicks also closed: 4x10 at 713 px/s, 6x9 at 597, 3x18 at 1259, 2x25 at 2146 and 5x8 with no wait at 529. Negatives: these all stayed open and sprang back to translateY 0: slow 35px and 40px (100 px/s), 40px held 160ms, 30px held 200ms, slow 56px (just below the threshold), and upward 60px (rubber-banded to -26). Slow 64px and slow 120px held 200ms both close. URL and selected tab stay the same after close (/colleges stayed selected). P3 1:1 tracking: held at 35, 40, 56 and 120px, translateY was exactly 35, 40, 56 and 120 (no lag). P3 focus: pointer open gives outline none. Keyboard open gives a solid 2px rgb(14,110,92) ring. After Escape, focus returns to tab-create. Reopening with a mouse click gives outlineStyle none 3 of 3 times, even though :focus-visible matches. Pressing Tab afterwards gives the green solid ring again. P3 icons: stroke-width attributes are 2.1 at 20px, 1.909 at 22px and 1.75 at 24px, all on viewBox 24, so the rendered stroke is 1.75px everywhere. Regression: JRN-1 has 5 visible tabs and each route works. JRN-3: scrollTop 40 kept across opening and closing the sheet, URL unchanged. JRN-10: keyboard open focuses Close, Tab stays on Close (focus trap), and Escape returns focus to Create. Reduced motion: transform stays none, opacity drops to 0.91 at 40px and 0.69 at 120px; 40px stays open, 120px closes and the flick closes. Static: tsc 0, eslint 0, node --test 14/14 pass.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": [".screenshots/i6_esc_click.jpeg", ".screenshots/i6_tab_ring.jpeg"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "create-sheet.tsx onDeactivate: the velocity window's anchor starts at onBegin (press time, y=0), so a short flick's measured speed includes the time before activation. It still passed every 5x8px try here, including measured averages of 439-503 px/s, so the window does what it should. Note that a 40px move made over about 80ms counts as a flick by design.",
+    "When the sheet is opened with a pointer, the close button still gets DOM focus (activeElement), probably from the Modal's own focus handling; only the ring is hidden. This is harmless."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of the requested checks"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Playwright mouse moves in this remote browser are spaced about 16ms apart. The tab screens are empty states with no scroll at 390x844; use a 390x260 viewport to get a scrollable 'home-scroll'. Sheet height is 392px, so the threshold is 58.8px. For reduced motion, use page.emulate_media(reduced_motion='reduce') and reload.",
+  "rca_of_issue": "The iteration 5 P2 flick issue is fixed by the windowed velocity computed in onUpdate. The P3 lag is fixed by measuring dy from the onBegin absoluteY. The outline issue is fixed by outlineStyle none whenever the focus did not come from the keyboard."
+}

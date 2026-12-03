@@ -1,0 +1,34 @@
+# Tribe 5 — Journeys
+
+- **JRN-1**
+  - steps: Call `GET /api/v1/flags` on the preview URL.
+  - expected:
+    - One boolean per registry key, plus the registry version and a signature.
+    - The five tabs are on. Every feature lane is off.
+- **JRN-2**
+  - steps: Call a guarded test route while its flag is off, then check the database.
+  - expected: 404 in the RFC 9457 shape. Zero database writes.
+- **JRN-3**
+  - steps: Turn a test feature on for `CAMPUS_A` only, with the command-line tool, then evaluate for `CAMPUS_A` and `CAMPUS_B`.
+  - expected: On for A and off for B. One audit entry with operator, old and new value, reason and UTC time.
+- **JRN-4**
+  - steps: Set an override with an expiry 2 minutes ahead, wait past it, and evaluate.
+  - expected: The override applies before expiry and not after. Setting an expiry beyond 30 days is refused.
+- **JRN-5**
+  - steps: Trigger emergency off for the test feature while it is on, and time it.
+  - expected: Within 5 seconds every guarded route returns 404, while safety and reporting routes still answer.
+- **JRN-6**
+  - steps: Evaluate with an unknown key, an old app version, and a dependent feature whose prerequisite is off.
+  - expected: All three are off.
+- **JRN-7**
+  - steps: Turn the Tribes tab's flag off for the test environment, then open the app.
+  - expected: Four tabs show with no gap. Opening `/tribes` directly shows the "not available" screen.
+- **JRN-8**
+  - steps: Block the flags request in the browser, then reload the app.
+  - expected: The app uses the last verified flags, or the built-in defaults. No feature turns on.
+- **JRN-9**
+  - steps: Tamper with a cached flags payload, then reload.
+  - expected: The signature check fails, the tampered copy is ignored, and nothing turns on.
+- **JRN-10**
+  - steps: Run the harness `read-only` profile.
+  - expected: Exit 0. Every added route is declared in `added_routes.py`. The baseline schema is unchanged.

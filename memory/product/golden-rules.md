@@ -11,6 +11,14 @@
 7. **Full delegation (owner, 2026-12-03).** E3 makes every project decision without asking the owner. Each decision is recorded with its reason in `plan/02-decision-register.md`.
    - The only planned stop is **one pause** at a clean checkpoint, so the owner can upgrade resources. After that, work continues phase by phase without pausing.
    - Steps that need the owner's own accounts, money, real data or legal sign-off are prepared as ready-to-sign sheets when their phase arrives. They are never faked.
+8. **Canonical form, always (owner, 2026-12-03).** Every fact has exactly one canonical representation and one source of truth:
+   - **IDs:** opaque, immutable, one format per kind.
+   - **Times:** UTC, ISO-8601, stored once, formatted only at the edge.
+   - **Emails, domains, college names:** normalized once on write (lowercase, Unicode NFC, trimmed). Aliases map to one canonical record.
+   - **Money and units:** integers in the smallest unit.
+   - **API shapes:** a single schema per resource. Errors in the one RFC 9457 shape.
+   - **Config and flags:** one registry, no duplicates.
+   - **The foundation must not be rushed:** correctness, security and efficiency come before speed of delivery.
 
 ## How we enforce them (E3 + builder + tester)
 **What a pocket is**

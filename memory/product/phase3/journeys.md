@@ -40,4 +40,13 @@
   - expected: One row for each of U-01 to U-21. A fallback decision record exists for each Blocked row, plus one record confirming or re-opening D-01.
 - **JRN-11**
   - steps: Compare the repository with `3a5f23f`.
-  - expected: Changes only in `backend/modules/platform_probe/`, the harness probe registration, `docs/evidence/` and `docs/decisions/`.
+  - expected: Changes only in `backend/modules/platform_probe/`, the harness probe registration (including `ADDED_PATHS`), `docs/evidence/` and `docs/decisions/`, besides the earlier U-01 utility commits.
+- **JRN-12**
+  - steps: Call each probe HTTP route without a token, with an expired token, and with an already-used token.
+  - expected: Every call returns 404 and has no side effect. Only a fresh token minted by a harness run works, and only once.
+- **JRN-13**
+  - steps: Call `GET /api/v1/probe/facts` on the preview URL.
+  - expected: The response holds exactly the two keys `db_topology` and `transactions`. For the preview database it reads `standalone` and `false`.
+- **JRN-14**
+  - steps: Open `/api/openapi.json` on preview.
+  - expected: The document is identical to the baseline schema, with no probe or export routes listed.

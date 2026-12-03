@@ -61,6 +61,7 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - Having our own account system keeps us within Apple's login-service rule (guideline 4.8).
     - Google is the fastest sign-in for Indian Android students.
   - **College email verification stays a separate step.**
+  - **Refinement 2026-12-03 (Tribe 8):** sessions are **opaque server-side tokens** (only their digests are stored), not JWT. Instant revocation and policy-epoch checks (AR p.51, CS-003) need server state, and opaque tokens carry no personal data.
   - **Affects:** Tribe 8–9.
 - **D-03** · Decided · **Choice: A, 18+ only for the pilot.**
   - **Why:** India's DPDP rules treat anyone under 18 as a child who needs verifiable parental consent, and the books keep minors out of high-risk lanes.
@@ -100,6 +101,38 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
 - **D-23** · Decided · **Choice: build opportunities behind a flag at Tribe 65.**
 - **D-24** · Decided · **Choice: consent-first, minimal analytics.**
 - **D-25** · Decided · **Choice: monetization is out of scope for Tribe 1–100.**
+- **D-26** · Decided 2026-12-03 by E3 · **Background work runs inside the backend process.**
+  - **How:** async lease-fenced workers in the backend's lifespan, with job records in MongoDB. The fenced relay was proven in Tribe 3, decision 0005.
+  - **Why:**
+    - Tribe 3 observed that the deployed app runs fixed processes.
+    - Support confirmed there is no documented always-on extra worker.
+    - A health-check failure after about 30 s restarts the pod.
+  - **Rules:**
+    - Never block the event loop (async code or `run_in_executor` only).
+    - Every job is idempotent and resumable.
+    - Because idle deployments scale to zero on lower tiers, timed work also runs from a **platform scheduled job** that calls a token-protected trigger endpoint.
+  - **Recommendation for real users:** an always-on tier (Grow or higher). It goes on the Tribe 99 approval sheet.
+  - **Affects:** Tribe 13–14 and every worker pocket.
+- **D-27** · Decided 2026-12-03 by E3 · **User content is never stored in Emergent Object Store.**
+  - **Why:** support confirmed it has no delete and no presigned URLs, and files there are permanent. DPDP erasure, the books' revocation rules (AR p.42) and CS-180 all require deletion.
+  - **Choice:** an S3-compatible bucket **owned by the owner in AWS S3 `ap-south-1` (Mumbai)**.
+    - It gives India residency (D-22), presigned short-lived grants, real deletion and lifecycle rules.
+    - All private reads still go through the `platform_storage` grant check.
+  - **Until the owner's account exists:**
+    - Tribe 16 builds the storage authority against an S3 interface, tested with a local S3 emulator inside tests only.
+    - Real-bucket rows are labelled *Blocked: needs owner AWS account*. A one-screen founder approval sheet with a budget cap is prepared then.
+  - **Emergent Object Store** may hold only public, non-personal, permanent assets, such as brand art. Never user uploads.
+  - **Affects:** Tribe 16–17, 39–40, 54–57, 63–64, 76, 95.
+- **D-28** · Decided 2026-12-03 by E3 · **The production database answer is read, never assumed.**
+  - Production runs a managed Atlas cluster and preview runs a standalone server.
+  - The single-document design (D-01) works on both, so transactions stay unused until `/api/v1/probe/facts` on production reports `transactions: true`.
+  - Even then, transactions are adopted only by a dedicated pocket.
+- **D-29** · Decided 2026-12-03 by E3 · **Flags are signed with Ed25519 (public key in the app, private key on the server only).**
+  - **Why:** an HMAC check on the client would require shipping the secret inside the app.
+  - **Key IDs:** each key has a key ID, and the client keeps a list of trusted keys, so a key can be rotated without breaking older app versions.
+  - **Preview:** uses key `preview-1` from a gitignored file.
+  - **Production:** sends unsigned flags until key `prod-1` is created at the Tribe 98 release step. Until then the app safely uses its built-in defaults. The server enforces every flag either way.
+  - **Recorded in:** decision 0007.
 
 ## Approvals for specific actions (not the same as decisions)
 

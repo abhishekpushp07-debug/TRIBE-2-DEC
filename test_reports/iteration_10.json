@@ -1,0 +1,28 @@
+{
+  "summary": "Tribe 6 retest of the iteration 9 fixes (fix commit e4308f5, evidence 2e202dc, candidate T6-C3). FIX-1..5 and all regression checks pass. FIX-1: in scratch clone /tmp/t6r_fz, freeze start TP1 --owns 'app/*' was committed and passed (exit 0). A later commit widened owns to backend/* and changed backend/server.py. The check then failed (exit 1), naming backend/server.py and reporting \"freeze file edited after it was committed: ['owns']\". freeze rule refuses '../../etc/x', '/etc/passwd', 'a/../../x' and a blank path (exit 2). The real T6 freeze check passes (70 changed files, freeze_committed true). FIX-2: the T6-C3 manifest's file_sha256 equals sha256 of tests/harness/added_routes.py. Close-out T6-C3 against preview is Released, with unverified = [frontend/yarn.lock untracked]. drift_drill gives control Released and 4/4 detected, including 'changed hidden-route declarations'. Close-out T6-C2 is Pending, and one of its reasons is 'no declared-routes file hash'. FIX-3: canary open for posts.campus_post is refused with 'has no measured route' (exit 2). That key has 0 flag rules or audits before and after the attempt. platform.flag_probe opened cn_20261203T115418Z_c1615a, and it was closed right away. FIX-4: contract check against T6-C2 and T6-C3 passes, with unverified ['status_list[]: empty array, element shape not verifiable']. The unit test passes. FIX-5: test_dirty_tree_is_refused passes. I also called candidate.build directly in scratch clone /tmp/t6r_cand: it refuses untracked backend/…/dummy_pocket.py and mobile/app/stray.tsx, and ignores untracked frontend/yarn.lock and docs/. The rehearsal summary picks the last ' passed'/' failed' line (rehearsal.py:72; there is no rehearsal.sh). Regression: GET /api/v1/release = {commit 2e202dc == HEAD, manifest_id T6-C3, build_time}. JRN-1: with standard, protected and adult emergency-off, safety answers 200 (x3) and guarded answers 404 problem+json. Safety emergency-off is refused (exit 2). All three classes were cleared afterwards. Full backend suite 236 passed x2. Harness read-only exit 0, --self-test-break-control exit 2 (runs-dir /tmp). Mobile 26/26. Q-1: every non-doc path changed since 9c18c71 is in the REQ-18 list, and server.py has +1 include line.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "freeze check", "issue": "An uncommitted freeze falls back to the working-tree record. freeze_committed=false is reported, but the result can still be 'pass', so a pocket that never commits its freeze can still widen owns. Consider failing (or warning on stderr) when freeze_committed is false and the changes are committed."},
+      {"endpoint": "freeze check", "issue": "Rulings are read from the current file, and check() requires only by/reason/at. A pocket commit can therefore hand-edit a ruling into freeze.md, which has the same effect as 'freeze rule'. This is by design, but it means a ruling is not tied to a separate reviewer. _first_committed also runs git log from HEAD, not from --head."},
+      {"endpoint": "candidate untracked-code refusal", "issue": "The message says 'tracked files differ from HEAD' even when the files are untracked, which is misleading. Paths with spaces show up quoted in porcelain form. The unit test test_dirty_tree_is_refused only mocks a modified tracked file, so the '??' branch has no unit test. It works when exercised directly."},
+      {"endpoint": "drift_drill hidden-route case", "issue": "This case is still planted by changing the manifest hash, not by serving an extra hidden route. Close-out also trusts that the target runs the code of the commit it reports. The hidden-route check compares the declarations file at that commit; it does not compare the live route table."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/tmp/t6r_freeze.sh", "/tmp/t6r_cand.py", "/tmp/t6r_rules.py"],
+  "action_items": [
+    "Optional: make freeze check fail or warn when the freeze is not committed",
+    "Optional: candidate error wording for untracked files, plus a unit test for the '??' branch"
+  ],
+  "critical_code_review_comments": [
+    "The review request names a rehearsal.sh. The summary logic is in modules/platform_release/rehearsal.py:72 (sh()), and it is correct.",
+    "Mobile tests need: node --import ./src/flags/__tests__/ts-resolve.mjs --test \"src/**/__tests__/*.test.mjs\". A plain node --test fails flags.test.mjs and unknown-fields.test.mjs with ERR_MODULE_NOT_FOUND."
+  ],
+  "updated_files": ["/app/test_reports/iteration_10.json"],
+  "success_rate": {"backend": "100% (FIX-1..5 and all regression items; pytest 236 passed x2; harness 0/2)", "frontend": "not requested (mobile node tests 26/26)"},
+  "seed_data_creation": "Canary cn_20261203T115418Z_c1615a (platform.flag_probe, CAMPUS_A, operator TEST) opened and closed, which leaves an off rule and audit entries. Emergency off/clear entries for standard, protected and adult by operator TEST (reasons t6r-jrn1*), all cleared. No faults are active and no canaries are open. Scratch clones /tmp/t6r_fz and /tmp/t6r_cand; harness runs in /tmp/t6r_runs. No commits or new files in /app apart from this report. The production close-out was not run.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Mobile tests need the ts-resolve import (see the comment above). Pass --runs-dir /tmp/... to the harness so that /app stays clean. canary open now imports server to compute measured_keys. Unit tests are in backend/modules/platform_release/tests/."
+}

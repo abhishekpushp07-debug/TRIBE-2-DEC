@@ -1,0 +1,29 @@
+# Tribe 7 — Journeys
+
+- **JRN-1**
+  - steps: Read the provider registry through its test or CLI listing.
+  - expected: All 8 providers, plus the test provider, are listed with data classes, scopes, region, owner, status and kill-switch flag. `aws.s3` shows "blocked: needs owner account".
+- **JRN-2**
+  - steps: Send a correctly signed `test.webhook` event, then send it again, then send an older event for the same record.
+  - expected: Applied once. The duplicate changes nothing. The older event does not move the state backwards.
+- **JRN-3**
+  - steps: Send webhooks with a bad signature, a timestamp 10 minutes old, and an unknown provider.
+  - expected: Each is refused (401 or 404) with no change.
+- **JRN-4**
+  - steps: Rotate the test provider's credential, send events signed with the old and new credential during the overlap, then after it ends.
+  - expected: Both are accepted during the overlap. Only the new one is accepted after it.
+- **JRN-5**
+  - steps: Start the backend with one provider credential invalid.
+  - expected: The backend starts. That provider shows as degraded and its flag stays off. `/api/` answers 200.
+- **JRN-6**
+  - steps: Make the fake provider stall and fire 100 identical refresh requests at once.
+  - expected: One upstream call. Every caller gets the safe fallback within the deadline. The timeout is recorded.
+- **JRN-7**
+  - steps: Disable the test vendor with its kill switch.
+  - expected: No new calls are made. Its references show "unavailable". Other routes and all five tabs work.
+- **JRN-8**
+  - steps: Turn on the `aitools.link` flag with a synthetic destination URL, then open Profile in the app.
+  - expected: One "Tools" row that opens the destination. No account or token is passed in the URL.
+- **JRN-9**
+  - steps: Turn the flag off, or remove the URL, and reopen Profile.
+  - expected: No Tools row. Profile works normally.
