@@ -1,15 +1,17 @@
 # MANIFEST: every file in the bundle
 
-Root: `/app/memory/product/` · Files: **108** (excluding this manifest) · Generated 2026-12-03
+Root: `/app/memory/product/` · Files: **132** (excluding this manifest) · Generated 2026-12-03
 
 Verify in code: compute the SHA-256 of each file and compare. A missing or different file means the copy is incomplete.
 
 | Path | Lines | Bytes | SHA-256 |
 |---|---|---|---|
-| `ALL-SKILLS-ONE-FILE.md` | 1072 | 74688 | `8b3ca093a0b811668687c5b459257c390ac9039c90b653d1eb7fc2d9597c4184` |
-| `PASTE-PROMPT.md` | 11 | 809 | `100d9d3b03b86aab49d645b96a58bc25c36da5977ad8734ef4d2c2d3a68d6f36` |
-| `START-HERE.md` | 63 | 4576 | `c96fc11c1d5d9bbe4d9c14833ff460fc6fc43ab25845d1adb4ed153925c46957` |
-| `golden-rules.md` | 42 | 3085 | `4ab9d0a11bb9eb0dbfc905dbb481b7c58981349ac71d43ca27cb07c4401b3c48` |
+| `ALL-SKILLS-ONE-FILE.md` | 1243 | 88296 | `1f6c70c01278bf9126547822b008dae1aa677746e4e7397651ddb4018e8bb049` |
+| `DESIGN.md` | 30 | 2004 | `c3553b7ec4944f005c74834c12bb9f744fae4dcec7f032337afe2c9954ef94fc` |
+| `HANDOFF.md` | 164 | 15312 | `0de90dd9a441bcc28f2a586fa04092df0ce0b05ccc9ea4a70180c222c5173127` |
+| `PASTE-PROMPT.md` | 11 | 1123 | `1d1c4904e086f86ef4919d90cac3f8766af1ddf8282ff8d7c33a8b06a542fd53` |
+| `START-HERE.md` | 65 | 4793 | `ac8f4f138e766be9e1ec5a8123eb9a65ad95fadeb75f1a3acc3484b9b5aa5819` |
+| `golden-rules.md` | 50 | 3787 | `d500173129e95f9d3bab5635d852f3a4519ef5b18f15b6f11ac461ae9bb2907e` |
 | `lean-context/SKILL.md` | 60 | 5365 | `5569c86f3a69e4f6943437caf762aca86939076a833399cdc3ce88dc43967a21` |
 | `lean-context/ctx.py` | 178 | 8300 | `ef2b2112c21c02c73c044edb147e1dc3210770e64e49b0edb99c0d9f9a919100` |
 | `lean-context/team-rules.md` | 33 | 2449 | `96e1c300a7a2842f37ef92983ac76df94f2353cbcdc2af6f48b548a6ecf98d67` |
@@ -18,24 +20,38 @@ Verify in code: compute the SHA-256 of each file and compare. A missing or diffe
 | `phase1/requirement.md` | 47 | 4109 | `7c272bd42fa68415accdcf1285a81b1a2e42c5bec10cd49269cece7aa9ea5606` |
 | `phase2/journeys.md` | 41 | 2870 | `b2c3851e3d1ea59830f1038b032ab80fa9a6f1d962ecc272ee05ebcad86bae56` |
 | `phase2/requirement.md` | 85 | 6741 | `93f38566988618ddf06a51d37de9262829b76e56b6f90a0b245974ef386c75da` |
-| `phase3/journeys.md` | 43 | 2339 | `6b99f795541ecd1559db32ad1e196c464102b078f72d8ba4d90191d31886ca22` |
-| `phase3/requirement.md` | 71 | 6428 | `fb6cbcb5200de2d4e2d42ca4ea627d4a4ca38e0836d80b6911c0abc666f80d52` |
+| `phase3/journeys.md` | 52 | 3043 | `ac8b3225e33bd76048ac81c2435ff94866ab2aae7bec99321c57513be422e46d` |
+| `phase3/requirement.md` | 77 | 8011 | `f5c8366dd6c3be0d4a74dbb6fe7717ffce65b0e5d53e2ba47baa93b37a394eb4` |
+| `phase4/journeys.md` | 43 | 2556 | `d15614933b3332e4ce60f5b0a87cc4177d5335c67bc14f6bf3a8525513feba9f` |
+| `phase4/requirement.md` | 94 | 7318 | `068cf6270d307172f536cfc2fb3ba2841391a25f0d976bad1423d01e9629ec7d` |
+| `phase5/journeys.md` | 34 | 1940 | `36a206adebc57cb3a65037d33900fea08b26a6d339899da050f84752850b03f9` |
+| `phase5/requirement.md` | 88 | 6246 | `1f657f5ce1c5a5295b5bf3d1ec5b014bd5ccac8ea9401fa39eb404108f4b2e03` |
+| `phase6/journeys.md` | 32 | 2039 | `5a5e42fb686e70844e03b9957347e9cb2c77dfcd02ac0a9b40e38070e592f283` |
+| `phase6/requirement.md` | 92 | 6333 | `65f88eedae317eb000fce21415e296ee0ad15e2ee0a4cdaedb93740a3a946ed5` |
+| `phase7/journeys.md` | 29 | 1887 | `23f9d8b621d092a911158c7db7b96d422516a03a041bef29e05943e39d1339b3` |
+| `phase7/requirement.md` | 96 | 5487 | `f80787914e1b97108e8bb512edfb603eba410b135accd9fa940a0af85b2d42b7` |
+| `phase8/journeys.md` | 61 | 3940 | `ddcf242c818bcd6e540fb75c695c006459276e056b03ec2652b6643d1b7a44da` |
+| `phase8/requirement.md` | 141 | 12647 | `6e4d5bffdff6618e95973a7651769c43832b2c28533736fbc6057e6b6361605f` |
+| `phase8w/journeys.md` | 49 | 3419 | `364fc9129b89483b62c379f9ba7b4d0b8bbc08df449a4c23c0a3b8a1148fd8e0` |
+| `phase8w/requirement.md` | 80 | 6780 | `cef1c69f445524c68bf1387776543dfa189f165e42676877aa6fcfaf3eaec45a` |
+| `phase9/journeys.md` | 83 | 4738 | `4b8ef8e5ecd2b5044d9f2bc90ae68a06650107b151de2fda730c72708d7a7698` |
+| `phase9/requirement.md` | 129 | 9826 | `42be367e51aaf678db21a99ba1b23a3704db591b83d000de77c13f6050bb2d01` |
 | `plan/01-source-digest.md` | 442 | 28784 | `d043372a2b061140531010d0bc4c170a56944e0901a558b6dd4458e315e67f7f` |
-| `plan/02-decision-register.md` | 115 | 13818 | `8bf11a43bdb9f2ab0ac1beddf4777a861258c50ece1585a48f05ac05b0cb796f` |
-| `plan/03-emergent-fit.md` | 134 | 12244 | `dc82fa459d68ff9b9a499444e665514063192c468148dd5660369fd2de562887` |
+| `plan/02-decision-register.md` | 233 | 27034 | `a0efe252622fbc7b3e8ad6107b9185f97bce494920c41b342a60dec6cbabacce` |
+| `plan/03-emergent-fit.md` | 134 | 12550 | `ef18057797e1bc0bfa1273a66fb566cf3ace4dc17209a86cfabc57f499220582` |
 | `plan/04-pocket-method.md` | 188 | 10961 | `8c2971af47aaf5079c29da872b129c761729518c9d12f9c77f8d9f7dc6540ad1` |
 | `plan/README.md` | 70 | 6545 | `5f7216972a4ec8ba48db1bb032f952f1e0a15c5190e5cb9ffa017080d3d0935d` |
-| `plan/STATUS.md` | 29 | 2266 | `e4dad634130189547a392e5e1946a3ff75cf22f974a8a94b707a34e5bacdafdd` |
+| `plan/STATUS.md` | 36 | 5655 | `eaf7f430bc800d80efc0d1ef563bcac077a5becb6e9441669867c768baefff16` |
 | `plan/aitools/20-roadmap-a-z.md` | 83 | 9353 | `7d410ab706669206c5b02ac10199f44ee085e77a96998ce73ed998293e34c441` |
 | `plan/aitools/21-five-gates.md` | 140 | 8383 | `80e2a8b501b514493b9a1d323c434ac14a9c25f4404da3a6e24bc66c2785ee69` |
 | `plan/aitools/22-tool-catalog.md` | 14 | 875 | `de32f540e239bcb0874e58334b364276767d2d001e3a995a6c41a8b13d250c79` |
-| `plan/aitools/tools/cad.md` | 186 | 33286 | `8a48fb48059f8e3cc68d1c64ae93bd40d10e4c63a89dff07e275f7151a350dfb` |
-| `plan/aitools/tools/image.md` | 306 | 54540 | `b6ba4ecc83f3d3f7229b2ec90af12477debd771343ec2d531aae8fee6f925fc8` |
+| `plan/aitools/tools/cad.md` | 191 | 33792 | `d68676b0f3866a4b1421deb8545fca8512340011dc58376bf6caca2839614630` |
+| `plan/aitools/tools/image.md` | 312 | 54944 | `ad7135360106f2742aea5591c997c2a5e39e85495974efed321f4ec5e0dbd126` |
 | `plan/aitools/tools/ocr.md` | 186 | 32951 | `abd37029681e952a42dc552ac98eee65cd9c4af639f3d533a2ad20f3846d1537` |
 | `plan/aitools/tools/pdf.md` | 356 | 64925 | `a1bf4d7812977a8b94dd1ea420f4c1b2d6942f0771ecd48ae3c6154e3bc1d3d0` |
 | `plan/aitools/tools/rar.md` | 90 | 15020 | `672179ea9bcfc3d9d4a303b4ce697bf9cd74f0067bb9bef7a755695896f08ab3` |
-| `plan/aitools/tools/zip.md` | 134 | 23624 | `d7f76d1232fdef444af53fd31c4c36d0b915c0ada8700a6887315a5275db3333` |
-| `plan/tribe/10-roadmap-build-001-070.md` | 866 | 43725 | `790ca83e64cd35a1cf9043fcb48927a2ddd881a7d3ab2406ddf8fde4cf611e01` |
+| `plan/aitools/tools/zip.md` | 139 | 24009 | `0ef071de48c44cfa3544b9e134f39f7aced66f9db92b52f9255f6e9a289c4ad0` |
+| `plan/tribe/10-roadmap-build-001-070.md` | 867 | 43917 | `6a30ca85d208dd2b1a5d71c4e7da31bf9a55467d810680c4aefdb86fe1b723b4` |
 | `plan/tribe/11-roadmap-audit-071-100.md` | 318 | 17832 | `fe2715f5286812c08d5962202997bd739b6f6176ae8e2208f33adb57b61ae1af` |
 | `plan/tribe/13-traceability.md` | 341 | 25140 | `f7ca2dfae8d1601063a70600c5c15ec3b3a2d7ee94dd1e442369a82ef67e751e` |
 | `plan/tribe/pockets/tribe-004.md` | 22 | 3183 | `c147214819eb52f43f125b75a5805ac31a1b8c37acb37ad81e27034bcf9b50be` |
@@ -105,14 +121,22 @@ Verify in code: compute the SHA-256 of each file and compare. A missing or diffe
 | `plan/tribe/pockets/tribe-097.md` | 92 | 15543 | `c506cfd030fe48322dafd8181887980bbeb0662d8dfd5e77144c4cba02319441` |
 | `plan/tribe/pockets/tribe-100.md` | 92 | 16172 | `59b41d9c662b2d014896f33ec3903a1393b42bcc42eae28bc1015406fb5a42dd` |
 | `research/college-social-practices.md` | 68 | 5432 | `0ab5bdce0a99cbff319dfba793429d7e92183a6e0c5624aee107449f3bb9381a` |
-| `skills/INDEX.md` | 59 | 4474 | `658321d4c02844240bfe563b46fa19f036a8d28888ff46018c87b888c407d0b0` |
+| `research/free-game-assets-2026-12.md` | 53 | 8950 | `dbfa0e36337e2fbca7997913999633490d024873b6113e231310d33bba3a30b1` |
+| `research/sources/free-game-assets/shot-01.webp` | 7732 | 282280 | `ca81808fd821f0ba2db740df666b452d25cb5e899196e0b2243261b9adeb9a4d` |
+| `research/sources/free-game-assets/shot-02.webp` | 7458 | 273910 | `50725f343db54d9be1064103f542887594b38d225c5e0e9cfc599d8755b2ed0d` |
+| `research/sources/free-game-assets/shot-03.webp` | 7258 | 267708 | `54412056d0980def9f27aa633e3d71434e8b21984ef23e73aeb87b7ca1ead285` |
+| `research/sources/free-game-assets/shot-04.webp` | 6770 | 250222 | `09fab9b06501b5793c76c597bc5284e0441daa1a6ee801b839ede69525c727f9` |
+| `research/sources/free-game-assets/shot-05.webp` | 7232 | 267082 | `6916208604fe6982080c95d6c7b1a5d04193f13d32d28d1feb3d895629954644` |
+| `skills/INDEX.md` | 61 | 4791 | `9d65a8a3b18f6ad790a7c9acc21a4a1fc60cc87f30493bddf97a54add11d5624` |
 | `skills/app-security/SKILL.md` | 73 | 4669 | `e22f7b0a0dbfdf1eacbf4fa1ac65354a4be205d45a9f01183351d7ea07f52b4b` |
 | `skills/build-method/SKILL.md` | 75 | 5454 | `b5f514cda64e31d6dfcfa9db97116363bb908e0c1402cd40fdc89cc49a9c287a` |
 | `skills/design-review/SKILL.md` | 46 | 3735 | `2b79e79722948f4a9b73531f6ae7fc3a340489ee9fc73eee571268d0707a81b1` |
 | `skills/expo-engineering/SKILL.md` | 101 | 8232 | `e88111a109e333ca9b29f8df07285217ba86eb99b01dad2dbbcabd22db922792` |
+| `skills/free-assets/SKILL.md` | 106 | 7263 | `9c65976262f038face637628753de7467884a69f350a07c47e422fc0a13bff10` |
 | `skills/media-video/SKILL.md` | 34 | 2466 | `9556c7ad0500da59af4b9da4931217ce54b0c08ad619815cb1933b7e8f3d55f4` |
 | `skills/react-web/SKILL.md` | 65 | 4897 | `75d9745a4a8c50764146296f0e5a20dfce109f29f09bb1072e2fee1148e6cf2a` |
 | `skills/skill-authoring/SKILL.md` | 34 | 2141 | `8c6699985f53b502695a01fcf826f6f5ee371f4c8e08343bd5bfc568aefa3c19` |
 | `skills/tribe-design/SKILL.md` | 138 | 11796 | `796553a7f3606bddfb9c26b3a76627e8c313770cd8d212c2ad4dc144a3fa1617` |
+| `skills/ui-libraries/SKILL.md` | 48 | 5062 | `533e9254651e486fbae5430cf1330fb7cf46a09cb9106d33fad73bf46c8b4080` |
 
-**Total lines:** 10524
+**Total lines:** 48766

@@ -1,6 +1,6 @@
 # ALL SKILLS AND RULES IN ONE FILE
 
-Generated 2026-12-03 from `/app/memory/product/`. 14 files. Each file sits between `===== FILE: <path> =====` and `===== END FILE: <path> =====` lines.
+Generated 2026-12-03 from `/app/memory/product/`. 16 files. Each file sits between `===== FILE: <path> =====` and `===== END FILE: <path> =====` lines.
 To restore the folders, split on those markers in code and write each part to `/app/memory/product/<path>` (for `.py` files, drop the surrounding ```python fence). Check the results against `MANIFEST.md`.
 
 ## Contents
@@ -18,7 +18,9 @@ To restore the folders, split on those markers in code and write each part to `/
 11. `skills/design-review/SKILL.md`
 12. `skills/media-video/SKILL.md`
 13. `skills/skill-authoring/SKILL.md`
-14. `research/college-social-practices.md`
+14. `skills/free-assets/SKILL.md`
+15. `skills/ui-libraries/SKILL.md`
+16. `research/college-social-practices.md`
 
 ===== FILE: golden-rules.md =====
 # Golden rules (from the user; they override every skill)
@@ -34,6 +36,14 @@ To restore the folders, split on those markers in code and write each part to `/
 7. **Full delegation (owner, 2026-12-03).** E3 makes every project decision without asking the owner. Each decision is recorded with its reason in `plan/02-decision-register.md`.
    - The only planned stop is **one pause** at a clean checkpoint, so the owner can upgrade resources. After that, work continues phase by phase without pausing.
    - Steps that need the owner's own accounts, money, real data or legal sign-off are prepared as ready-to-sign sheets when their phase arrives. They are never faked.
+8. **Canonical form, always (owner, 2026-12-03).** Every fact has exactly one canonical representation and one source of truth:
+   - **IDs:** opaque, immutable, one format per kind.
+   - **Times:** UTC, ISO-8601, stored once, formatted only at the edge.
+   - **Emails, domains, college names:** normalized once on write (lowercase, Unicode NFC, trimmed). Aliases map to one canonical record.
+   - **Money and units:** integers in the smallest unit.
+   - **API shapes:** a single schema per resource. Errors in the one RFC 9457 shape.
+   - **Config and flags:** one registry, no duplicates.
+   - **The foundation must not be rushed:** correctness, security and efficiency come before speed of delivery.
 
 ## How we enforce them (E3 + builder + tester)
 **What a pocket is**
@@ -365,6 +375,8 @@ Built Dec 2026 from 38 user-shared sources + 7 stronger finds (about 1,100 upstr
 | UI sign-off or "looks AI-made" | `design-review/SKILL.md` | 46 |
 | User video or a launch video | `media-video/SKILL.md` | 34 |
 | Saving a new reusable skill | `skill-authoring/SKILL.md` | 34 |
+| Any third-party model, texture, sprite, animation, sound or music (app, game or test fixture) | `free-assets/SKILL.md` (+ `../research/free-game-assets-2026-12.md`) | 120 |
+| Picking a UI library, component, animation, chart, toast or test tool; the "advisor" second-opinion method | `ui-libraries/SKILL.md` | 50 |
 | How the team applies all this | `../lean-context/team-rules.md` | 31 |
 
 ## Source catalog (verdict for every repo reviewed)
@@ -999,6 +1011,166 @@ Sources: obra/superpowers writing-skills, anthropic skill-creator, samber skill-
   and point the first message at it.
 ===== END FILE: skills/skill-authoring/SKILL.md =====
 
+===== FILE: skills/free-assets/SKILL.md =====
+---
+name: free-assets
+description: Use when any third-party 3D model, texture, HDRI, sprite, icon pack, animation, sound effect or music file is considered for Tribe or AItools (shipped in the app, used in a game, or used as a test fixture), or when someone says "it's free" about an asset site.
+---
+
+# Third-party assets (free game-asset sites)
+
+- **Sources:** `../../research/free-game-assets-2026-12.md`. It holds 20 sites with licences checked on 2026-12-03.
+- **Status:** inferred, not yet proven in a build.
+- **Ruling:** decision D-30 in `plan/02-decision-register.md`.
+
+## 1. The rule
+**"Free to download" never means "free to ship".**
+- **Licence is per file, not per site.** Read the licence on the asset's own page on the day you download it. That version governs.
+- **Default: Green only** (CC0 or public domain) for anything Tribe or AItools ships, shows or stores.
+  - The reason: Tribe runs on the web and in Expo, so every shipped file can be downloaded or extracted. Embedded-only licences cannot be honoured there.
+- **Amber** (commercial use, but embedded-only or credit-required) is allowed only when:
+  - no Green alternative exists,
+  - the use cannot hand the raw file to users, and
+  - it has its own decision record.
+  - Credit-required assets also need an in-app **Credits** entry.
+- **Red, never:** NC, Editorial, ND, SA, GPL, "personal use only", unknown or missing licence, real people's likeness, brand logos or trademarks. Red also covers any asset whose terms ban AI/ML use when the feature is AI-backed (Unity, Mixamo, Sonniss, and Freesound files that opted out).
+
+## 2. Quick tiers by site (re-check the page each time)
+- **Green:** Kenney · Poly Haven · ambientCG · cgbookcase · KayKit free packs.
+- **Green or Amber, per pack or asset:** Quaternius (CC0 or QAL) · Poly Pizza (CC0 or CC BY) · BlenderKit (CC0 or Royalty-Free).
+- **Amber:**
+  - Fab/Megascans (Fab Standard License)
+  - Amazon Berkeley Objects (CC BY 4.0, credit Amazon.com and the ABO authors)
+  - ShareTextures (no automated downloads, no bundling)
+  - CraftPix · Pixabay · Sonniss GDC · Unity Asset Store · Mixamo
+- **Per asset (Green only if CC0):** itch.io · OpenGameArt · Sketchfab · Freesound.
+- **Accounts:** Epic, Unity, Adobe, BlenderKit, Sketchfab and Freesound-originals need an **owner-held account**.
+  - Agents never sign in.
+  - The owner downloads; the builder records and optimises.
+
+## 3. Provenance manifest (REQUIRED for every file)
+- **One canonical file:** `assets/third-party/manifest.json` at the root of the package that uses it (for example `mobile/`, or the AItools fixtures).
+- **Record shape:** one record per file, sorted by `id`:
+```json
+{"id": "kenney-interface-sounds/click_002", "source_url": "https://kenney.nl/assets/interface-sounds",
+ "author": "Kenney", "license": "CC0-1.0", "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+ "tier": "green", "retrieved_utc": "2026-12-03T00:00:00Z", "sha256_original": "…", "sha256_shipped": "…",
+ "modified": "trimmed 40 ms, -6 dB, OGG 48 kbps", "credit_text": null, "used_in": ["mobile/src/sound/"], "decision": null}
+```
+- **Field rules:**
+  - `license` is an SPDX ID where one exists; otherwise `LicenseRef-<site>-<version>`.
+  - Times are UTC.
+  - Amber files set `decision` to their decision-record ID, and credit-required files set `credit_text`.
+- **A test fails** when a file under `assets/third-party/` has no record, a hash mismatches, or a Red licence appears.
+- **Keep the licence text next to the files:** `assets/third-party/LICENSES/<license>.txt`.
+
+## 4. Pipeline (one asset pocket)
+1. **Find:** the need comes first (a journey or a fixture row), not the site.
+2. **Check:** open the asset page and save the licence name, URL and date.
+3. **Download:** manually or through an official API only.
+   - Poly Haven: unique `User-Agent`, and credit Poly Haven to users.
+   - ambientCG: read-only `api/v3`.
+   - ShareTextures: no scripts, no hotlinks.
+4. **Hash** the original.
+5. **Optimise** within the budget (§5).
+6. **Hash** the shipped file and write the manifest record.
+7. **Review:** design review for anything visible; the licence test for everything.
+- **Never hotlink.** Ship the optimised file in the bundle, or in public Emergent Object Store for permanent, non-personal brand assets (D-27).
+
+## 5. Budgets (Expo / React Native)
+- **UI sound:**
+  - Format and length: OGG/AAC, at most 400 ms, at most 30 KB each, at most 3 moments product-wide. Candidates: message sent, post published (the "stamp"), game result.
+  - Playback: `expo-audio` with `setAudioModeAsync({ playsInSilentMode: false, interruptionMode: 'mixWithOthers' })`.
+  - Respect the silent switch; give users a setting to switch sounds off; never play on scroll or tap.
+  - Haptics stay the primary feedback (`tribe-design` §6).
+- **Texture or grain:**
+  - Size: at most 256 px tileable WebP, at most 12 KB, at most 4% opacity, large surfaces only, never behind body text.
+  - The contrast check (44 pairs, floor unchanged) must still pass, and it is off in high-contrast mode.
+- **3D (only if a phase needs it; none does today):**
+  - Rendering: `@react-three/fiber/native` + `expo-gl`; `glb` and `ktx2` in Metro `assetExts`.
+  - Compression: meshopt, not Draco; Draco and KTX2 workers often fail on native. Test on a real device.
+  - Limits: props at most 5k triangles, textures at most 1024 px, scene download at most 2 MB on mobile.
+  - Process: `gltf-transform inspect`, then optimise. It ships as its own lazy-loaded chunk and never enters the main bundle.
+- **Fixtures (AItools tests):**
+  - Kept outside every app bundle, in the AItools test-fixture store.
+  - Green only, even though they are never shipped, so fixture sets can be shared freely.
+
+## 6. Where these fit (E3 ruling, 2026-12-03)
+- **Use:**
+  - **AItools fixtures:**
+    - image families L/M: Poly Haven, ambientCG, cgbookcase, including 8K, 16-bit, alpha, EXR/HDR
+    - CAD families Q/R: Kenney and Quaternius CC0 GLB/OBJ/FBX, Poly Haven models
+    - zip family: real many-file asset-pack zips
+  - **Tribe 60–61 Games:** Kenney Interface Sounds; recoloured CC0 2D pieces only after design review.
+- **Candidate:** a CC0 paper or cork grain for the notice-board feel (§5 limits, design review).
+- **No:**
+  - UI icons (Lucide only).
+  - Brand, onboarding and empty-state art (it reads as stock).
+  - Photoreal or 3D scenes in the social app.
+  - Any asset used to train a model.
+
+## 7. Excuses → reality
+| Excuse | Reality |
+|---|---|
+| "The site says free / CC0" | The ruling licence is on each file's page. Quaternius, ShareTextures and Poly Pizza each have exceptions. |
+| "It's only embedded in the app" | Web and Expo bundles are extractable. Embedded-only licences need a decision record, and Green comes first. |
+| "It's just a test fixture" | Fixtures get shared and exported. Still Green only, still in the manifest. |
+| "Credit later" | Credit-required files without `credit_text` fail the licence test now. |
+| "A script can grab the whole pack" | Only official APIs on sites that allow it. ShareTextures bans automation, and the account sites need the owner. |
+| "It's a cool icon pack" | Tribe has one icon set (Lucide, `icons.ts`). A second set fails design review. |
+===== END FILE: skills/free-assets/SKILL.md =====
+
+===== FILE: skills/ui-libraries/SKILL.md =====
+---
+name: ui-libraries
+description: Use when choosing or reviewing a UI library, component, animation, chart, toast, command menu, carousel, drag-and-drop, design-system generator or UI test tool for Tribe web, Tribe Expo or AItools. Also covers the "advisor" second-opinion method.
+---
+
+# UI libraries for Tribe (from the owner's list of 17 GitHub repos, 2026-12-03)
+
+- **Status:** a stack fact (measured) plus research (inferred).
+- **Stack fact:** `/app/frontend` already ships shadcn/ui, Radix, Tailwind 3.4, Lucide, Sonner, cmdk, Embla and input-otp (`src/components/ui/*`).
+- **The rule:** the existing Tribe tokens come first.
+  - A library supplies **behaviour** (focus, keyboard, positioning, gestures), never a new look.
+  - Every visual passes `tribe-design` (warm paper, ink green, no purple, gradients or glow).
+
+## 1. The 17, mapped (web → Expo equivalent → verdict)
+| # | Repo | Use for | Web | Expo / React Native | Verdict |
+|---|---|---|---|---|---|
+| 01 | nextlevelbuilder/ui-ux-pro-max-skill | generating a design system (style, palette, type, anti-patterns, tokens as DTCG/CSS) | — | — | **Reference only.** Tribe's system is decided (`DESIGN.md`, D-tokens). Use its anti-pattern and pre-delivery checklists in review, and for the AItools brand if needed. |
+| 02 | excalidraw | hand-drawn wireframes | yes | — | **Use for planning** wireframes, and as an AItools "whiteboard" candidate (MIT). |
+| 03 | shadcn/ui | copy-in components | **in use** | — | **Use.** Restyle with Tribe tokens. |
+| 04 | Radix Primitives | accessible headless primitives | **in use** | — | **Use** (dialogs, menus, popovers). |
+| 05 | Tailwind CSS | responsive layout | **in use** (3.4) | NativeWind possible | **Web yes.** Mobile keeps `src/design/tokens.ts` StyleSheet, with one token source exported to both. |
+| 06 | Lucide | icons | yes | `lucide-react-native` **in use** | **The only icon set** (1.75 px, 22 px, `icons.ts`). |
+| 07 | Motion (framer) | layout and interaction animation | yes | Reanimated (already used by the sheet) | **Use**, honouring reduced motion; 150–250 ms. |
+| 08 | Magic UI | glowing borders, shimmer | — | — | **Don't use for Tribe** (no-glow rule). AItools marketing only, after review. |
+| 09 | Floating UI | tooltip and popover positioning | via Radix | — | Already inside Radix; no direct dependency. |
+| 10 | cmdk | command or search menu | **in use** | custom list + `TextInput` | **Use** for web search (⌘K) and an AItools tool finder. |
+| 11 | Sonner | toasts | **in use** | `sonner-native` (needs Reanimated 4) or `react-native-toast-message` | **Use.** One toast API per platform; copy from i18n. |
+| 12 | Embla | swipeable gallery | **in use** | `react-native-reanimated-carousel` | **Use** for media galleries (Tribe 16+). |
+| 13 | dnd kit | drag to reorder | yes | gesture-handler + Reanimated (no direct port) | **Use when needed** (pin order, AItools PDF page order). Always offer a keyboard path. |
+| 14 | Recharts | charts | yes | `victory-native` (Skia, Reanimated 4) | **Use** for creator and admin stats and AItools reports. |
+| 15 | Storybook | every component state in one place | yes | Storybook RN | **Candidate:** a component-state gallery covering the AItools showcase and design-review evidence. |
+| 16 | axe-core | accessibility scan | yes | — | **Use.** Every web route has 0 serious/critical results in CI and in e2e checks. |
+| 17 | Playwright | cross-browser tests | yes | — (Expo web only) | **Use** (the tester's tool already). Add WebKit and Firefox runs for the web mirror. |
+
+## 2. Showcase patterns worth stealing (Muse UI Lab grid)
+- **A11y check, Type pairing, Color tokens, Button states, Focus ring:** a living "design system" page.
+  - Candidate for an internal `/design` route (preview-only) and the AItools tool showcase.
+- **Count up, Progress ring, Donut, Line chart:** AItools result screens (saved size, progress). They respect reduced motion.
+- **Quick search, Confirm dialog, Toast stack, Checklist, Accordion:** standard Tribe patterns built on Radix/cmdk/Sonner.
+- **Not for Tribe:** Glow border, Bounce loader, Marquee (they break the no-glow and calm-motion rules).
+
+## 3. The "advisor" method (from Claude Code `/advisor`, docs code.claude.com/docs/en/advisor)
+- **What it is:** in Claude Code, a stronger model (for example Fable) reviews the conversation at key points.
+- **Here:** E3 cannot switch its own model, so the **method** is adopted instead. A fresh, independent reviewer gets the full context at three points:
+  1. **Before committing to an approach on a big phase:** a written plan with options and the reason for the choice.
+  2. **When the same error repeats twice:** stop, write down the root cause, and change the approach rather than retrying.
+  3. **Before declaring done or deploy-safe:** an independent tester run (`e2e_tester`). Run a code or security review only when the owner asks for one, per platform rules.
+- **Unavailable or timed-out reviewer:** that means **unverified**, never a pass. Retry it with a smaller scope.
+===== END FILE: skills/ui-libraries/SKILL.md =====
+
 ===== FILE: research/college-social-practices.md =====
 # Research: social media practices for college students worldwide (Dec 2026)
 
@@ -1069,4 +1241,3 @@ developer.apple.com/app-store/review/guidelines, support.google.com/googleplay/a
 campusbuzz.in, loopn.in, dpdpr.in, europeanstack.com (Jodel), github.com/YourTongji/YourTJ-Hub, digitalwellnesslab.org
 (Gallup Digital Life report), link.springer.com 10.1007/s10676-026-09889-y, arxiv.org/abs/2502.06696.
 ===== END FILE: research/college-social-practices.md =====
-
