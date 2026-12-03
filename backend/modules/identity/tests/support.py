@@ -21,6 +21,7 @@ from tests.harness.quiet_db import quiet_db
 ENV = dotenv_values(Path(__file__).resolve().parents[3] / ".env")
 H = {"x-tribe-app-version": "1.0.0"}
 WEB_ORIGIN = "https://web.t.example.invalid"
+MEASURE_DIR = Path("/tmp/tribe8_measure")
 PREVIEW_ON = ("identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin")
 
 

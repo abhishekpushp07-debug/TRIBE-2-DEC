@@ -1,15 +1,19 @@
 """Identity routes: product API, in the OpenAPI schema, measured (CanaryRoute) and guarded by `identity.*` flags."""
 from __future__ import annotations
 
+import asyncio
 import hmac
 import os
+from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
-from modules.platform_flags.guard import PROBLEM, FlagOff, require_flag
+from modules.platform_flags import store as flag_store
+from modules.platform_flags.evaluate import evaluate
+from modules.platform_flags.guard import PROBLEM, FlagOff, context, require_flag
 
 from . import email_otp, google, sessions
 from .accounts import InvalidEmail, db_name, ensure_indexes, mask_email
@@ -213,3 +217,76 @@ async def me(actor: Actor = Depends(require_actor)):
     if actor.via == "cookie":
         out["csrf_token"] = sessions.csrf_for(actor.session_id)
     return JSONResponse(out, headers={"Cache-Control": "no-store"})
+
+
+@router.post("/signout", summary="Sign out this device", dependencies=[Depends(any_sign_in_on)])
+async def signout(request: Request, actor: Actor = Depends(require_actor)):
+    """REQ-19: revoke this session and bump the policy epoch; its requests fail at once, its sockets close <= 1 s."""
+    await sessions.revoke_family(db(), actor.session_id, "sign_out")
+    r = JSONResponse({"status": "signed_out"}, headers={"Cache-Control": "no-store"})
+    if actor.via == "cookie":
+        clear_cookies(r)
+    return r
+
+
+LIVE_POLL_S = 0.5  # how often an open socket re-reads the account's policy epoch (Q-3 plan: 1 s)
+CLOSE_SIGNED_OUT = 4401
+
+
+async def _sign_in_on(ws: WebSocket) -> bool:
+    try:
+        snap, now = await flag_store.snapshot(), datetime.now(timezone.utc)
+        return any(evaluate(k, context(ws), snap, now) for k in ("identity.email_otp", "identity.google"))
+    except Exception:  # noqa: BLE001 - unavailable flags mean off
+        return False
+
+
+@router.websocket("/live")
+async def live(ws: WebSocket):
+    """The signed-in realtime connection (REQ-19/20, CS-003).
+
+    - **Auth, web:** the HTTP-only cookie, from an allowed Origin only.
+    - **Auth, native:** the first message, `{"type": "auth", "access_token": "..."}`, within 5 s. Tokens are never
+      sent in the URL.
+    - **Connect:** authorization is read from the database, never from a cached decision, so a reconnect after
+      sign-out is refused (REQ-20).
+    - **While open:** the socket re-reads the account's policy epoch every 0.5 s. When the epoch moves it re-checks
+      its own session, and closes with 4401 if that session was revoked; other devices stay connected.
+    """
+    await ws.accept()
+    if not await _sign_in_on(ws):
+        await ws.close(code=4404)
+        return
+    d = db()
+    token = ws.cookies.get(ACCESS_COOKIE) if origin_ok(ws) else None  # type: ignore[arg-type]
+    try:
+        if not token:
+            msg = await asyncio.wait_for(ws.receive_json(), timeout=5)
+            token = msg.get("access_token") if isinstance(msg, dict) and msg.get("type") == "auth" else None
+        found = await sessions.authenticate(d, token or "")
+        if found is None:
+            await ws.close(code=CLOSE_SIGNED_OUT)
+            return
+        sess, acc = found
+        epoch = acc.get("policy_epoch", 0)
+        await ws.send_json({"type": "ready", "epoch": epoch})
+        while True:
+            try:
+                await asyncio.wait_for(ws.receive_text(), timeout=LIVE_POLL_S)  # client pings are just ignored
+            except asyncio.TimeoutError:
+                pass
+            now_epoch = ((await d.identity_accounts.find_one({"_id": acc["_id"]}, {"policy_epoch": 1})) or {}).get("policy_epoch")
+            if now_epoch != epoch:
+                s = await d.identity_sessions.find_one({"_id": sess["_id"]}, {"revoked_at": 1})
+                if now_epoch is None or not s or s.get("revoked_at"):
+                    await ws.send_json({"type": "signed_out"})
+                    await ws.close(code=CLOSE_SIGNED_OUT)
+                    return
+                epoch = now_epoch
+                await ws.send_json({"type": "epoch", "epoch": epoch})
+    except WebSocketDisconnect:
+        return
+    except asyncio.TimeoutError:  # no auth message in time
+        await ws.close(code=CLOSE_SIGNED_OUT)
+    except Exception:  # noqa: BLE001 - a store failure closes the socket (fail closed)
+        await ws.close(code=1011)

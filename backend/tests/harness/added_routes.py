@@ -45,6 +45,8 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/auth/session", frozenset({"POST"}), True, "Tribe 8 P4 sessions (CS-001) · docs/decisions/0010"),
     Added("/api/v1/auth/refresh", frozenset({"POST"}), True, "Tribe 8 P4 refresh rotation (CS-002) · docs/decisions/0010"),
     Added("/api/v1/auth/me", frozenset({"GET"}), True, "Tribe 8 P4 actor context · docs/decisions/0010"),
+    Added("/api/v1/auth/signout", frozenset({"POST"}), True, "Tribe 8 P5 sign-out (CS-003) · docs/decisions/0010"),
+    Added("/api/v1/auth/live", frozenset({"WS"}), False, "Tribe 8 P5 signed-in realtime connection (CS-003) · docs/decisions/0010"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
 
