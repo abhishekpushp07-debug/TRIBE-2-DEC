@@ -312,7 +312,8 @@ async def db_writes_confined(ctx):
         pre = ctx.pre_drop["writes"]
         written = sorted(ns for ns in pre if harness(ns) and pre[ns] != before["writes"].get(ns, (0, 0, 0)))
         return f"0 writes outside tribe_harness_*; {len(written)} throwaway namespace(s) written"
-    assert not changed, f"{len(changed)} namespace(s) written during a read-only run"
+    assert not changed, (f"{len(changed)} namespace(s) written during a read-only run; MongoDB top counts writes from"
+                         " every client, so run read-only proofs against a quiet database")
     assert before["dbs"] == after["dbs"], "database list changed during a read-only run"
     return f"0 insert/update/remove across {len(keys)} namespace(s); database list unchanged"
 
