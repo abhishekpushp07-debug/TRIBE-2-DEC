@@ -102,6 +102,7 @@ async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
 # Include the router in the main app
 app.include_router(api_router)
 from modules.platform_export.router import router as export_router; app.include_router(export_router, include_in_schema=False)  # noqa: E402,E702  U-01, docs/decisions/0003
+from modules.platform_probe.routes import router as probe_router; app.include_router(probe_router, include_in_schema=False)  # noqa: E402,E702  Tribe 3 P3, docs/decisions/0004
 
 # OpenAPI under /api (ingress routes only /api/* here). Additive: root /openapi.json and /docs stay. See docs/decisions/0002.
 @app.get("/api/openapi.json", include_in_schema=False)

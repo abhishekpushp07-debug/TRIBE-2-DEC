@@ -34,6 +34,7 @@ SYSTEM_DBS = {"admin", "config", "local"}
 ADDED_PATHS = {"/api/openapi.json", "/api/docs"}  # Tribe 2 P0, docs/decisions/0002
 ADDED_PATHS |= {"/api/v1/export/", "/api/v1/export/files/{name}"}  # Utility U-01, docs/decisions/0003
 ADDED_PATHS |= {"/api/v1/export"}  # Utility U-01d, docs/decisions/0003a (no-slash path fails closed)
+ADDED_PATHS |= {"/api/v1/probe/facts", "/api/v1/probe/ping", "/api/v1/probe/ws"}  # Tribe 3, docs/decisions/0004
 WRITE = ("synthetic-write",)
 
 
@@ -160,7 +161,8 @@ async def api_openapi_public(ctx):
 
 
 def _route_table(mod) -> set[tuple[str, str]]:
-    return {(r.path, m) for r in mod.app.routes for m in sorted(getattr(r, "methods", None) or ())}
+    return {(r.path, m) for r in mod.app.routes  # WebSocket routes count too (method "WS"), Tribe 3 P3
+            for m in sorted(getattr(r, "methods", None) or ({"WS"} if "WebSocket" in type(r).__name__ else ()))}
 
 
 async def api_baseline_route_table_preserved(ctx):

@@ -13,7 +13,7 @@ import threading
 import time
 from collections import deque
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import OperationFailure
@@ -128,3 +128,27 @@ async def ping(request: Request) -> dict:
         raise not_found()
     await require_token(request)
     return {"ok": True}
+
+
+@router.websocket("/ws")
+async def ws(websocket: WebSocket) -> None:
+    """Token-gated echo: 'ping:<n>' -> 'pong:<n>'. Records accept and disconnect in the probe database."""
+    db_name = await tokens.consume(motor(), websocket.headers.get(TOKEN_HEADER))
+    if db_name is None:
+        await websocket.close(code=1008)  # refused before accept: the handshake fails, nothing is recorded
+        return
+    events = motor()[db_name]["ws_events"]
+    await websocket.accept()
+    await events.insert_one({"event": "accepted", "at": now_utc()})
+    try:
+        while True:
+            msg = await websocket.receive_text()
+            await websocket.send_text("pong:" + msg.removeprefix("ping:")[:32])
+    except WebSocketDisconnect as e:
+        await events.insert_one({"event": "disconnect_noticed", "code": e.code, "at": now_utc()})
+
+
+def now_utc():
+    from datetime import datetime, timezone  # noqa: PLC0415
+
+    return datetime.now(timezone.utc)

@@ -97,6 +97,13 @@ async def probe_outbox(ctx):
     return await run_outbox_proof(ctx, probe_db(ctx))
 
 
+# ---------------------------------------------------------------- P3
+async def probe_process_network(ctx):
+    from .process_probe import run_process_network  # noqa: PLC0415
+
+    return await run_process_network(ctx, probe_db(ctx))
+
+
 # ---------------------------------------------------------------- final
 async def probe_cleanup(ctx):
     names = [d for d in ctx.mongo.list_database_names() if d.startswith(PROBE_DB_PREFIX)]
@@ -115,7 +122,8 @@ def _checks():
     return ([Check("probe.token_gate", probe_token_gate, WRITE),
              Check("probe.facts_shape", probe_facts_shape),
              Check("probe.database", probe_database, WRITE),
-             Check("probe.outbox_d01", probe_outbox, WRITE)],
+             Check("probe.outbox_d01", probe_outbox, WRITE),
+             Check("probe.process_network", probe_process_network, WRITE)],
             [Check("probe.cleanup", probe_cleanup, WRITE)])
 
 
