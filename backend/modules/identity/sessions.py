@@ -30,6 +30,7 @@ from pymongo.errors import DuplicateKeyError
 
 from .accounts import Account, AgeRequired, resolve_or_create, ulid
 from .email_otp import digest as ticket_digest
+from .security import LOCKED_MESSAGE, audit, is_locked
 
 ACCESS_TTL, REFRESH_IDLE, GRACE = timedelta(minutes=15), timedelta(days=30), timedelta(seconds=10)
 assert ACCESS_TTL > timedelta(0) and REFRESH_IDLE > timedelta(0) and GRACE > timedelta(0)  # app-security: no <= 0 lifetimes
@@ -118,9 +119,24 @@ async def start_session(d, ticket: str, age_confirmed: bool | None, device: str)
             await d.identity_tickets.delete_one({"_id": tid})
             raise Refused(403, UNDER_18, under_18=True) from None
         raise Refused(409, "Confirm you are 18 or older to continue", needs_age_confirmation=True) from None
+    await _refuse_if_locked(d, account.id, t["provider"])  # T9-P2 (REQ-14): shown only now, after the proof
     # first redemption starts the 10 s window (null also matches a missing field)
     await d.identity_tickets.update_one({"_id": tid, "redeemed_at": None}, {"$set": {"redeemed_at": now}})
-    return await issue(d, account, device, created)
+    issued = await issue(d, account, device, created)
+    # Fence (REQ-25): a lock writes its state before it revokes. If it revoked before our insert, this re-read sees
+    # the state, so the lock always wins and no session stays alive.
+    try:
+        await _refuse_if_locked(d, account.id, t["provider"])
+    except Refused:
+        await revoke_family(d, issued.session_id, "security_lock")
+        raise
+    return issued
+
+
+async def _refuse_if_locked(d, account_id: str, provider: str) -> None:
+    if is_locked(await d.identity_accounts.find_one({"_id": account_id}, {"security_state": 1})):
+        await audit(d, "sign_in_refused_locked", account_id, provider=provider)
+        raise Refused(403, LOCKED_MESSAGE, locked=True)
 
 
 async def revoke_family(d, session_id: str, reason: str) -> bool:
@@ -144,6 +160,8 @@ async def refresh(d, refresh_token: str) -> Issued:
     sess = await d.identity_sessions.find_one({"_id": doc["session_id"]})
     if not sess or sess.get("revoked_at"):
         raise Refused(401, SIGN_IN_AGAIN)
+    if is_locked(await d.identity_accounts.find_one({"_id": sess["account_id"]}, {"security_state": 1})):
+        raise Refused(401, SIGN_IN_AGAIN)  # T9-P2 (REQ-14): no refresh while locked
     won = await d.identity_tokens.update_one({"_id": rid, "used_at": None}, {"$set": {"used_at": now}})
     if won.modified_count != 1:
         used = (await d.identity_tokens.find_one({"_id": rid}) or {}).get("used_at")
@@ -167,7 +185,7 @@ async def authenticate(d, access_token: str) -> tuple[dict, dict] | None:
     if not sess or sess.get("revoked_at"):
         return None
     acc = await d.identity_accounts.find_one({"_id": sess["account_id"]})
-    return (sess, acc) if acc else None
+    return (sess, acc) if acc and not is_locked(acc) else None  # T9-P2 (REQ-17): every authenticated path, no flag
 
 
 async def session_of_refresh(d, refresh_token: str) -> str | None:
