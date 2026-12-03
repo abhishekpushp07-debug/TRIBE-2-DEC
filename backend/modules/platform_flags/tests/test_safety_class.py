@@ -1,16 +1,15 @@
 """Tribe 6 P0 (REQ-1, JRN-1): safety and reporting routes are never flag-guarded."""
-import uuid
 
 import pytest
 from dotenv import dotenv_values
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from pymongo import MongoClient
 
 from modules.platform_flags import registry, store
 from modules.platform_flags.guard import require_flag
 from modules.platform_flags.routes import router
 from tests.harness.quiet_db import quiet_db
+from tests.worker_db import install_small_app_clients, worker_db, worker_name
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 H = {"x-tribe-app-version": "1.0.0", "x-tribe-campus": "CAMPUS_A"}
@@ -54,16 +53,14 @@ def _app():
 
 @pytest.fixture()
 def flags_db(monkeypatch):
-    name = f"tribe_harness_flags_{uuid.uuid4().hex[:8]}"
+    name = worker_name()
     monkeypatch.setenv("FLAGS_DB_NAME", name)
     monkeypatch.setenv("MONGO_URL", ENV["MONGO_URL"])
-    store._client = None
+    install_small_app_clients()
     store.reset_cache()
-    m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
-    with quiet_db():
-        yield m[name]
-        m.drop_database(name)
-    store._client = None
+    with quiet_db(), worker_db(ENV["MONGO_URL"], tz_aware=True) as d:
+        yield d
+    install_small_app_clients()
     store.reset_cache()
 
 
@@ -85,7 +82,7 @@ def test_reporting_answers_during_every_emergency(flags_db):
 def test_reporting_answers_during_a_flag_store_outage(monkeypatch):
     monkeypatch.setenv("FLAGS_DB_NAME", "tribe_harness_flags_outage")
     monkeypatch.setenv("MONGO_URL", "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=300")
-    store._client = None
+    install_small_app_clients()
     store.reset_cache()
     try:
         with TestClient(_app()) as c:
@@ -94,5 +91,5 @@ def test_reporting_answers_during_a_flag_store_outage(monkeypatch):
             r = c.get("/api/v1/flags/test/safety", headers=H)
             assert r.status_code == 200 and r.json()["feature"] == "safety.reporting"
     finally:
-        store._client = None
+        install_small_app_clients()
         store.reset_cache()

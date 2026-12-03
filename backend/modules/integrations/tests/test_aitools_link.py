@@ -7,13 +7,14 @@ from fastapi.testclient import TestClient
 from modules.integrations import registry, routes
 from modules.platform_flags import cli as flags_cli
 from modules.platform_flags import store
+from tests.worker_db import install_small_app_clients  # noqa: E402  REQ-30
 
 H = {"x-tribe-app-version": "1.0.0"}
 SYNTHETIC = "https://aitools.example.invalid/start"
 
 
 def client():
-    store._client = None  # motor is bound to one event loop; each TestClient runs its own
+    install_small_app_clients()  # motor is bound to one event loop; each TestClient runs its own
     store.reset_cache()
     a = FastAPI()
     a.include_router(routes.router)

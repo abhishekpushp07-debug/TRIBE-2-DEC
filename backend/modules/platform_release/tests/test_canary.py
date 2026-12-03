@@ -1,6 +1,5 @@
 """Tribe 6 P4 (REQ-11..13, JRN-7): cohort canary, halt rules, lease/fence and an in-process end-to-end halt."""
 import asyncio
-import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -8,12 +7,12 @@ from dotenv import dotenv_values
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import MongoClient
 
 from modules.platform_flags import store
 from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_release import canary, observe
 from tests.harness.quiet_db import quiet_db
+from tests.worker_db import install_small_app_clients, worker_db, worker_name
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 KEY = "platform.flag_probe"
@@ -22,25 +21,26 @@ A, B = {"x-tribe-app-version": "1.0.0", "x-tribe-campus": "CAMPUS_A"}, {"x-tribe
 
 @pytest.fixture()
 def dbs(monkeypatch):
-    name = f"tribe_harness_release_{uuid.uuid4().hex[:8]}"
+    name = worker_name()
     monkeypatch.setenv("FLAGS_DB_NAME", name)
     monkeypatch.setenv("MONGO_URL", ENV["MONGO_URL"])
-    store._client = None
+    install_small_app_clients()
     store.reset_cache()
     observe.reset()
-    m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
-    with quiet_db():
-        yield m[name], name
-        m.drop_database(name)
-    store._client = None
+    with quiet_db(), worker_db(ENV["MONGO_URL"], tz_aware=True) as d:
+        yield d, name
+    install_small_app_clients()
     store.reset_cache()
     observe.reset()
 
 
 def run(coro_fn, name):
     async def go():
-        d = AsyncIOMotorClient(ENV["MONGO_URL"], tz_aware=True)[name]
-        return await coro_fn(d)
+        c = AsyncIOMotorClient(ENV["MONGO_URL"], tz_aware=True, maxPoolSize=4)
+        try:
+            return await coro_fn(c[name])
+        finally:
+            c.close()
     return asyncio.run(go())
 
 
@@ -81,7 +81,7 @@ def test_open_enables_only_the_cohort_and_records_rules(dbs):
 def test_idle_check_writes_nothing(dbs):
     sdb, name = dbs
     assert run(lambda d: canary.check_once(d, "h1"), name) == []
-    assert sdb.list_collection_names() == []
+    assert all(sdb[c].count_documents({}) == 0 for c in sdb.list_collection_names())  # REQ-30: reused, emptied db
 
 
 @pytest.mark.parametrize("kw,expect", [

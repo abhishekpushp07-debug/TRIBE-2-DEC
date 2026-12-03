@@ -6,11 +6,11 @@ import unicodedata
 import pytest
 from dotenv import dotenv_values
 from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import MongoClient
 
 from modules.identity import accounts as a
 from tests.harness.quiet_db import quiet_db
-from modules.identity.tests.support import empty, worker_db_name
+from modules.identity.tests.support import worker_db_name
+from tests.worker_db import worker_db
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 
@@ -18,14 +18,8 @@ ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / 
 @pytest.fixture()
 def dbname():
     name = worker_db_name()
-    m = MongoClient(ENV["MONGO_URL"], maxPoolSize=4)
-    with quiet_db():
-        empty(m[name])
-        try:
-            yield name, m[name]
-        finally:
-            empty(m[name])
-            m.close()
+    with quiet_db(), worker_db(ENV["MONGO_URL"]) as d:
+        yield name, d
 
 
 def run(name, fn):

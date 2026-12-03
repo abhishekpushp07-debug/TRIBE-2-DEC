@@ -10,18 +10,16 @@ from pymongo import MongoClient
 from modules.platform_probe import routes, tokens
 from modules.platform_probe.common import LABELS, probe_db_name, utc_iso
 from tests.harness.quiet_db import quiet_db
+from tests.worker_db import worker_db, worker_name
 
 ENV = dotenv_values(__import__("pathlib").Path(__file__).resolve().parents[3] / ".env")
 
 
 @pytest.fixture()
 def db():
-    c = MongoClient(ENV["MONGO_URL"])
-    name = probe_db_name("tribe_probe_unittest_" + __import__("secrets").token_hex(3))
-    with quiet_db():  # Tribe 6 REQ-2: writes only while the read-only harness is not running
-        yield c[name]
-        c.drop_database(name)
-    assert name not in c.list_database_names()
+    probe_db_name(worker_name("tribe_probe_unittest_"))  # REQ-30: one probe database per worker, reused
+    with quiet_db(), worker_db(ENV["MONGO_URL"], prefix="tribe_probe_unittest_") as d:  # Tribe 6 REQ-2: quiet only
+        yield d
 
 
 def test_guard_and_labels():
@@ -42,12 +40,14 @@ def test_token_single_use_and_expiry(db):
         old = tokens.mint(db, 30, expires_at=datetime.now(timezone.utc) - timedelta(seconds=1))
         assert await tokens.consume(c, old) is None
         assert await tokens.consume(c, None) is None and await tokens.consume(c, "pt1.x.y") is None
+        c.close()
 
     asyncio.run(run())
     with pytest.raises(ValueError):
         tokens.mint(db, 301)
     with pytest.raises(PermissionError):
-        tokens.mint(MongoClient(ENV["MONGO_URL"])["test_database"], 30)
+        with MongoClient(ENV["MONGO_URL"]) as mc:
+            tokens.mint(mc["test_database"], 30)
 
 
 def test_limiter_per_client_and_global():

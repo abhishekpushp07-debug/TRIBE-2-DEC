@@ -10,6 +10,7 @@ from modules.integrations.routes import router
 from modules.integrations.tests.test_client import Fake
 from modules.integrations.tests.test_webhooks import URL, ev, signed
 from modules.platform_flags import store
+from tests.worker_db import install_small_app_clients  # noqa: E402  REQ-30
 
 
 def test_disable_then_custody(integ):
@@ -19,7 +20,7 @@ def test_disable_then_custody(integ):
 
     async def phase(expect_on):
         state.reset()
-        store._client = state._client = None
+        install_small_app_clients()
         store.reset_cache()
         client.reset()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:

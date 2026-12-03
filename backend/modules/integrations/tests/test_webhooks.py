@@ -10,6 +10,7 @@ from fastapi import FastAPI
 
 from modules.integrations.routes import router
 from modules.integrations.webhooks import sign
+from tests.worker_db import install_small_app_clients  # noqa: E402  REQ-30
 
 URL = "/api/v1/integrations/webhooks/test.webhook"
 
@@ -31,7 +32,7 @@ async def post_all(deliveries, concurrency=25):
     from modules.integrations import state
     from modules.platform_flags import store
     state.reset()
-    store._client = state._client = None  # motor clients are bound to one event loop; each asyncio.run is a new one
+    install_small_app_clients()  # motor clients are bound to one event loop; each asyncio.run is a new one
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app()), base_url="http://t") as c:
         sem = asyncio.Semaphore(concurrency)
 

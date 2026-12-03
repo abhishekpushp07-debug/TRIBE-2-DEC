@@ -5,7 +5,6 @@ import asyncio
 import glob
 import json
 import re
-import secrets
 import sys
 import time
 from pathlib import Path
@@ -23,6 +22,7 @@ from modules.platform_probe import outbox as ob  # noqa: E402
 from modules.platform_probe import routes, tokens  # noqa: E402
 from tests.harness.added_routes import ADDED_ROUTES  # noqa: E402
 from tests.harness.quiet_db import quiet_db  # noqa: E402
+from tests.worker_db import worker_db  # noqa: E402
 
 ENV = dotenv_values(BACKEND / ".env")
 FRONT = dotenv_values(REPO / "frontend" / ".env")
@@ -41,12 +41,8 @@ def mongo():
 
 @pytest.fixture
 def pdb(mongo):
-    name = "tribe_probe_tester_" + secrets.token_hex(4)
-    db = mongo[name]
-    with quiet_db():
-        yield db
-        mongo.drop_database(name)
-    assert name not in mongo.list_database_names()
+    with quiet_db(), worker_db(ENV["MONGO_URL"], prefix="tribe_probe_tester_") as d:  # REQ-30: reused per worker
+        yield d
 
 
 @pytest.fixture(scope="module")

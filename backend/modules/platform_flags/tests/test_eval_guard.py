@@ -1,7 +1,6 @@
 """Tribe 5 P2: evaluation order, fail-closed matrix (Q-2), guard 404 with zero writes, signature."""
 import base64
 import json
-import uuid
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -9,9 +8,9 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from dotenv import dotenv_values
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from pymongo import MongoClient
 
 from tests.harness.quiet_db import quiet_db
+from tests.worker_db import install_small_app_clients, worker_db, worker_name
 
 from modules.platform_flags import registry, signing, store
 from modules.platform_flags.evaluate import Context, evaluate
@@ -129,18 +128,16 @@ def test_control_all_on_snapshot_really_turns_lanes_on():
 # ---------------------------------------------------------------- guard + /flags through the router
 @pytest.fixture()
 def client(monkeypatch):
-    name = f"tribe_harness_flags_{uuid.uuid4().hex[:8]}"
+    name = worker_name()
     monkeypatch.setenv("FLAGS_DB_NAME", name)
     monkeypatch.setenv("MONGO_URL", ENV["MONGO_URL"])
-    store._client = None
+    install_small_app_clients()
     store.reset_cache()
     app = FastAPI()
     app.include_router(router)
-    m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
-    with quiet_db(), TestClient(app) as c:
-        yield c, m[name]
-        m.drop_database(name)
-    store._client = None
+    with quiet_db(), worker_db(ENV["MONGO_URL"], tz_aware=True) as d, TestClient(app) as c:
+        yield c, d
+    install_small_app_clients()
     store.reset_cache()
 
 
@@ -168,7 +165,7 @@ def test_guard_on_runs_handler_and_writes_once(client):
 def test_db_unreachable_means_off(monkeypatch, client):
     c, _ = client
     monkeypatch.setenv("MONGO_URL", "mongodb://127.0.0.1:1/?serverSelectionTimeoutMS=200")
-    store._client = None
+    install_small_app_clients()
     store.reset_cache()
     assert c.get("/api/v1/flags/test/guarded", headers=H).status_code == 404
     assert c.get("/api/v1/flags/test/safety", headers=H).status_code == 200  # Tribe 6 REQ-1: never guarded

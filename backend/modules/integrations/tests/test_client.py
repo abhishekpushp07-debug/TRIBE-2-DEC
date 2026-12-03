@@ -9,6 +9,7 @@ import pytest
 
 from modules.integrations import client, state
 from modules.platform_flags import store
+from tests.worker_db import install_small_app_clients  # noqa: E402  REQ-30
 
 P = "test.webhook"
 
@@ -29,7 +30,7 @@ class Fake:
 
 
 def run(coro):
-    store._client = state._client = None
+    install_small_app_clients()
     client.reset()
     return asyncio.run(coro)
 
