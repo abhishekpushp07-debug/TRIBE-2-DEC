@@ -75,6 +75,9 @@ ENTRIES: tuple[Feature, ...] = (
     _f("dating.protected", "Protected dating: 18+, opt-in, mutual match only, never shown on profiles or feeds",
        "Tribe 70", risk="adult", audience="matched_pairs", prerequisites=("safety.reporting",)),
     _f("aitools.link", "A link out to AItools", "Tribe 68", audience="public"),
+    # Sign-in methods (Tribe 8). On in preview through environment rules; off by default everywhere else.
+    _f("identity.email_otp", "Sign in with an email one-time code", "Tribe 8", audience="public"),
+    _f("identity.google", "Sign in with Google", "Tribe 8", audience="public"),
     # Provider kill switches (Tribe 7): flag on = the provider may be used. All off until each provider's tribe.
     _f("integrations.emergent_email", "Kill switch: Emergent-managed email", "Tribe 23"),
     _f("integrations.emergent_push", "Kill switch: Emergent-managed push", "Tribe 44"),
@@ -123,6 +126,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 3  # 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
+REGISTRY_VERSION = 4  # 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

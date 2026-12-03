@@ -39,6 +39,8 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/integrations/aitools-link", frozenset({"GET"}), False, "Tribe 7 P6 AItools link (D-18) · docs/decisions/0009"),
     Added("/api/v1/integrations/refs/{provider}/{ref_id}", frozenset({"GET"}), False,
           "Tribe 7 P5 neutral references · docs/decisions/0009"),
+    Added("/api/v1/auth/email/request", frozenset({"POST"}), True, "Tribe 8 P2 email code · docs/decisions/0010"),
+    Added("/api/v1/auth/email/verify", frozenset({"POST"}), True, "Tribe 8 P2 email code · docs/decisions/0010"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
 

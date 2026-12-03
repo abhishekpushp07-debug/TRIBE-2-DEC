@@ -52,7 +52,7 @@ class Provider:
 
 PROVIDERS: tuple[Provider, ...] = (
     Provider("emergent.email", "Transactional email (managed Resend, D-15)", ("email address", "message body"),
-             ("delivery status",), (), (), "Emergent-managed", "Emergent", "planned", "integrations.emergent_email",
+             ("delivery status",), (), (), "Emergent-managed", "Emergent", "active", "integrations.emergent_email",
              "No key held by Tribe; stop sends, delete queued messages"),
     Provider("emergent.push", "Push notifications with neutral content (D-15)", ("device token", "neutral text"),
              ("delivery receipt",), (), (), "Emergent-managed", "Emergent", "planned", "integrations.emergent_push",

@@ -8,6 +8,8 @@ import os
 import re
 import time
 from pathlib import Path
+# Tribe 8: sign-in methods and their providers are on in preview by root's ruling; every other lane stays off.
+PREVIEW_ON = {"identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin"}
 
 import pytest
 import requests
@@ -44,7 +46,7 @@ class TestFlagsEndpoint:
         from modules.platform_flags.registry import BY_KEY
         assert set(p["flags"]) == set(BY_KEY) and len(p["flags"]) == len(BY_KEY)  # 32 since Tribe 7 P1
         on = {k for k, v in p["flags"].items() if v}
-        assert on == SHELL | {"safety.reporting"}, on
+        assert SHELL | {"safety.reporting"} <= on <= SHELL | {"safety.reporting"} | PREVIEW_ON, on
         assert p["context"]["environment"] == "preview"
         assert p["context"]["app_version"] == "1.0.0"
         assert "registry_version" in p and "issued_at" in p
@@ -110,7 +112,7 @@ class TestOldClient:
                                      {"x-tribe-app-version": "1.0"}])
     def test_non_shell_off(self, hdr):
         p = json.loads(get_flags(hdr).json()["payload"])
-        assert {k for k, v in p["flags"].items() if v} == SHELL | {"safety.reporting"}
+        assert {k for k, v in p["flags"].items() if v} - PREVIEW_ON == SHELL | {"safety.reporting"}
 
     @pytest.mark.parametrize("hdr", [{"x-tribe-app-version": "0.9.0"}, {}, {"x-tribe-app-version": "garbage"}])
     def test_old_client_safety_route(self, hdr):
