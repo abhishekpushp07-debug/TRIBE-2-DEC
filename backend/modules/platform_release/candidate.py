@@ -12,7 +12,7 @@ Writes one canonical, immutable `docs/evidence/release/<ID>/manifest.json` descr
 - the evidence links;
 - the UTC creation time.
 
-The command refuses if tracked files differ from HEAD outside `docs/evidence/`, so the manifest describes a commit
+The command refuses if tracked files differ from HEAD outside `docs/` and `memory/` (documents, never served), so the manifest describes a commit
 and not a working tree.
 """
 from __future__ import annotations
@@ -28,6 +28,7 @@ from .common import RELEASE_DIR, REPO, git, sha256_bytes, utc_iso
 LOCKFILES = ("backend/requirements.txt", "mobile/yarn.lock", "frontend/yarn.lock")
 SCHEMA_REVISION = "r0: no migrations; MongoDB collections are created on first write"
 MANIFEST_VERSION = 1
+NON_CODE = ("docs/", "memory/")  # evidence and planning documents: never served, may be uncommitted
 
 
 def _canon(obj) -> bytes:
@@ -68,13 +69,15 @@ def default_evidence(repo: Path = REPO) -> list[str]:
 
 
 def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dict:
-    dirty = [ln[3:] for ln in git("status", "--porcelain", "--untracked-files=no", repo=repo).splitlines()
-             if ln and not ln[3:].startswith("docs/evidence/")]
+    changed = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--untracked-files=no", repo=repo)
+               .splitlines() if ln.strip()]
+    dirty = [f for f in changed if not f.startswith(NON_CODE)]
     if dirty:
         raise RuntimeError(f"tracked files differ from HEAD: {dirty[:5]}; commit first")
     commit = git("rev-parse", "HEAD", repo=repo)
     return {"manifest_version": MANIFEST_VERSION, "id": cid, "source_commit": commit,
             "lockfiles": lockfiles(commit, repo), "flags": flags_identity(), "declared_routes": routes_identity(),
+            "uncommitted_documents": sorted(set(changed) - set(dirty)),
             "schema_revision": SCHEMA_REVISION, "evidence": evidence if evidence is not None else default_evidence(repo),
             "created_utc": utc_iso()}
 

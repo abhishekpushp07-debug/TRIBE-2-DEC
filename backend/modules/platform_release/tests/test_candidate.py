@@ -68,7 +68,7 @@ def test_manifest_has_every_required_field(tmp_path, monkeypatch):
 
 
 def test_dirty_tree_is_refused(tmp_path, monkeypatch):
-    monkeypatch.setattr(candidate, "git", lambda *a, **k: " M backend/server.py" if a[0] == "status" else git(*a, **k))
+    monkeypatch.setattr(candidate, "git", lambda *a, **k: "M memory/PRD.md\n M backend/server.py" if a[0] == "status" else git(*a, **k))
     with pytest.raises(RuntimeError, match="differ from HEAD"):
         candidate.build("T6-DIRTY")
     assert REPO.exists()
