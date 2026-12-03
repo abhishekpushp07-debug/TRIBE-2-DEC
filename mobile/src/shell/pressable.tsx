@@ -5,6 +5,8 @@ import { Pressable, type PressableProps, type StyleProp, type View, type ViewSty
 
 import { layout, motion, useColors } from "@/src/design";
 
+import { useKeyboardModality } from "./input-modality";
+
 const WEB = process.env.EXPO_OS === "web";
 const webTransition = WEB
   ? ({ transitionProperty: "transform", transitionDuration: `${motion.press}ms`, transitionTimingFunction: `cubic-bezier(${motion.easeOut.join(",")})` } as ViewStyle)
@@ -22,6 +24,7 @@ type Props = Omit<PressableProps, "style"> & {
 
 export function TribePressable({ label, role = "button", icon = false, style, focusRadius = 8, disabled, selected, ...rest }: Props) {
   const c = useColors();
+  const keyboard = useKeyboardModality();
   return (
     <Pressable
       aria-label={label}
@@ -39,7 +42,7 @@ export function TribePressable({ label, role = "button", icon = false, style, fo
           { minWidth: layout.target, minHeight: layout.target, borderRadius: focusRadius },
           webTransition,
           pressed && !disabled ? { transform: [{ scale: icon ? motion.iconPressScale : motion.pressScale }] } : null,
-          WEB && focused ? ({ outlineColor: c.focusRing, outlineStyle: "solid", outlineWidth: 2, outlineOffset: -2 } as ViewStyle) : null,
+          WEB && focused && keyboard ? ({ outlineColor: c.focusRing, outlineStyle: "solid", outlineWidth: 2, outlineOffset: -2 } as ViewStyle) : null,
           style,
         ];
       }}

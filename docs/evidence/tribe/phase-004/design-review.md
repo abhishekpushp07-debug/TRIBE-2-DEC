@@ -47,8 +47,8 @@
    - **Impact:** no swipe-down dismissal. Close, Escape, Back and a scrim tap all work.
    - **Fix:** add drag-to-dismiss with gesture-handler, a spring of {300, 0.8} with velocity, and dismissal at min(64 px, 15 % of the height). Do it when the first real composer lands (Tribe 13+).
    - At 1280 the sheet is bottom-anchored at 560 px; a centred dialog may fit desktop better.
-5. **[P3] Focus ring after pointer open.** The sheet moves focus to Close for keyboard users, so the ring also shows after a mouse open.
-   - **Fix:** gate the programmatic focus on the last input being the keyboard.
+   - Since iteration 4, the sheet scrolls when the viewport is short and only the sheet slides (the scrim fades). This finding stays P2 only because drag-to-dismiss is missing.
+5. **[P3, fixed after testing iteration 4]** Focus ring after pointer open. The ring and the focus move now follow keyboard input only (`src/shell/input-modality.ts`).
 6. **[P3] Tribes icon weight.** `diversity_3` reads heavier than the other outline glyphs.
    - **Fix:** choose a lighter glyph, or draw a bespoke Tribe mark with the woven-thread motif, when Tribe identity lands (Tribe 30s).
 
@@ -68,6 +68,6 @@
 | Thing | Justified | Timing | Reduced motion |
 |---|---|---|---|
 | Press scale (0.97, icons 0.92) | yes | 120 ms ease-out, transform only | n/a |
-| Sheet | yes | platform slide (about 300 ms); exit is platform-driven | fade only |
+| Sheet | yes | the sheet slides in (300 ms, `cubic-bezier(.32,.72,0,1)`); the scrim fades; exit is a platform fade | fade only |
 
 There are no tab or theme animations. Not verified on device: interruptibility, and exit being faster than entry.

@@ -13,7 +13,7 @@ Labels: **observed** = Playwright on the Expo web preview or a local static serv
 ## Bundle and first render (REQ-25, Q-4, Q-5) [observed]
 | Measure | Baseline (`4bdc654`) | After P0 | After P5 | Delta vs baseline | Limit |
 |---|---|---|---|---|---|
-| Web JS, gzip −9, all `*.js` from `expo export --platform web` | 535,987 B | 542,111 B | 593,294 B | **+57,307 B (+56.0 KB)** | Must +250 KB · Plan +120 KB |
+| Web JS, gzip −9, all `*.js` from `expo export --platform web` | 535,987 B | 542,111 B | 593,659 B (after the testing-iteration-4 repair; 593,294 B at `d596d65`) | **+57,672 B (+56.3 KB)** | Must +250 KB · Plan +120 KB |
 
 Non-JS assets new in this phase:
 - `Fraunces-Wordmark.ttf`: 4,028 B
@@ -39,3 +39,13 @@ Icons paint once the icon font arrives; their boxes are reserved, so nothing shi
 
 ## Design review
 Per screen, against `skills/tribe-design` and `skills/design-review`: see `design-review.md`. The lowest score is 17/20, with no P0 or P1 findings.
+
+## Repair after independent testing (iteration 4: 11/11 journeys passed, 4 minor notes) [observed]
+| Note | Fix | Check |
+|---|---|---|
+| P2: a focus ring showed after a mouse or tap focus | `src/shell/input-modality.ts` tracks the last input. The ring shows only after keyboard input, and the sheet moves focus to Close only for keyboard users | click → `outline: none`; Tab → `solid`; keyboard open → Close has a ring; pointer open → no ring |
+| P3: the sheet overflowed on a 300 px tall viewport | Sheet `maxHeight` is the window height minus the top inset minus 24; the rows scroll (`create-sheet-list`) | at 390 × 300, Close sits at y = 42 and can be tapped |
+| P3: the backdrop slid up with the sheet | The Modal fades the scrim; the sheet alone slides in (Reanimated `SlideInDown`, 300 ms, `cubic-bezier(.32,.72,0,1)`); reduced motion skips the slide | screenshot |
+| P3: the title bar and content were misaligned at 680–1024 px | The title bar row uses the same 680 px column at every width | at 800 px, the wordmark x and the content x are both 76 |
+
+The six `*-create-sheet.jpeg` screenshots were retaken after the repair.

@@ -2,14 +2,15 @@
 // selected tab and its scroll position stay. Five types, each with the "Campus" stamp and "Not available yet";
 // no row creates content. Reduced motion: opacity only (no slide).
 import { useEffect, useRef, type ComponentRef } from "react";
-import { Modal, Text, View } from "react-native";
-import { useReducedMotion } from "react-native-reanimated";
+import { Modal, ScrollView, Text, View, useWindowDimensions } from "react-native";
+import Animated, { Easing, SlideInDown, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { gutter, hairlineWidth, layout, radius, space, type, useColors } from "@/src/design";
+import { gutter, hairlineWidth, layout, motion, radius, space, type, useColors } from "@/src/design";
 import { t, type StringKey } from "@/src/i18n";
 
 import { AudienceStamp } from "./audience-stamp";
+import { isKeyboardModality } from "./input-modality";
 import { Icon } from "./icon";
 import { TribePressable } from "./pressable";
 import type { IconName } from "./registry";
@@ -25,20 +26,24 @@ export const createTypes: { id: string; labelKey: StringKey; icon: IconName }[] 
 ];
 
 const closeIcon = sym("xmark", "close");
+const [x1, y1, x2, y2] = motion.sheet;
+// The scrim fades (Modal "fade"); only the sheet itself slides, unless reduced motion is on.
+const sheetEnter = SlideInDown.duration(motion.sheetEnter).easing(Easing.bezier(x1, y1, x2, y2));
 
 export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
+  const { height } = useWindowDimensions();
   const closeRef = useRef<ComponentRef<typeof View>>(null);
-  // Move keyboard focus into the sheet when it opens; the Modal returns it to Create on close.
+  // Keyboard users get focus moved into the sheet on open; the Modal returns it to Create on close.
   useEffect(() => {
-    if (!visible) return;
+    if (!visible || !isKeyboardModality()) return;
     const id = setTimeout(() => closeRef.current?.focus?.(), 60);
     return () => clearTimeout(id);
   }, [visible]);
   return (
-    <Modal visible={visible} transparent animationType={reduced ? "fade" : "slide"} onRequestClose={onClose} statusBarTranslucent>
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, justifyContent: "flex-end" }}>
         {/* Tap outside closes; not a focus stop (Close and Escape / Back are the accessible paths). */}
         <View
@@ -48,7 +53,8 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
           onResponderRelease={onClose}
           style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: c.scrim }}
         />
-        <View
+        <Animated.View
+          entering={reduced ? undefined : sheetEnter}
           testID="create-sheet"
           accessibilityViewIsModal
           aria-modal
@@ -58,6 +64,7 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
             alignSelf: "center",
             width: "100%",
             maxWidth: 560,
+            maxHeight: height - insets.top - space.l,
             backgroundColor: c.surface,
             borderTopLeftRadius: radius.sheet,
             borderTopRightRadius: radius.sheet,
@@ -75,7 +82,7 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
               <Icon name={closeIcon} color={c.textPrimary} />
             </TribePressable>
           </View>
-          <View role="list" style={{ marginTop: space.s }}>
+          <ScrollView role="list" style={{ marginTop: space.s, flexShrink: 1 }} testID="create-sheet-list">
             {createTypes.map((x, i) => (
               <View
                 key={x.id}
@@ -105,8 +112,8 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
                 </Text>
               </View>
             ))}
-          </View>
-        </View>
+          </ScrollView>
+        </Animated.View>
       </View>
     </Modal>
   );
