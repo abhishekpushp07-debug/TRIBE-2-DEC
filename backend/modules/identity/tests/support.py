@@ -21,7 +21,7 @@ from tests.harness.quiet_db import quiet_db
 
 ENV = dotenv_values(Path(__file__).resolve().parents[3] / ".env")
 H = {"x-tribe-app-version": "1.0.0"}
-WEB_ORIGIN = "https://web.t.example.invalid"
+WEB_ORIGIN = "https://t.preview.example.invalid"  # the backend origin (APP_URL), allowed in preview by REQ-29
 MEASURE_DIR = Path("/tmp/tribe8_measure")
 PREVIEW_ON = ("identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin")
 
@@ -45,7 +45,7 @@ def ident(monkeypatch):
     for k, v in {"FLAGS_DB_NAME": name, "IDENTITY_DB_NAME": name, "INTEGRATIONS_DB_NAME": name,
                  "MONGO_URL": ENV["MONGO_URL"], "APP_URL": "https://t.preview.example.invalid",
                  "IDENTITY_OTP_PEPPER": secrets.token_hex(32), "IDENTITY_TOKEN_PEPPER": secrets.token_hex(32),
-                 "IDENTITY_WEB_ORIGINS": WEB_ORIGIN, "EMAIL_FROM_NAME": "Tribe"}.items():
+                 "EMAIL_FROM_NAME": "Tribe"}.items():
         monkeypatch.setenv(k, v)
     sink: list[dict] = []
     google_users: dict[str, dict] = {}

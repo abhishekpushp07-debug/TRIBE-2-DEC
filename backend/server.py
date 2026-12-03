@@ -117,10 +117,11 @@ async def api_openapi():
 async def api_docs():
     return get_swagger_ui_html(openapi_url="/api/openapi.json", title=app.title)
 
+from modules.platform_config.origins import allowed_origins  # noqa: E402  REQ-29: the one canonical allowlist
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
-    allow_origins=os.environ.get('CORS_ORIGINS', '*').split(','),
+    allow_origins=list(allowed_origins()),  # never "*" with credentials (docs/decisions/0010, REQ-29)
     allow_methods=["*"],
     allow_headers=["*"],
 )

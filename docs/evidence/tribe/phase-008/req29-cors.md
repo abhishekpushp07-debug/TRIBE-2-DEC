@@ -1,0 +1,31 @@
+# Tribe 8 · REQ-29 one canonical CORS allowlist [2026-12-03 UTC]
+
+- **Before:** `server.py` used `CORS_ORIGINS` (`"*"`) together with `allow_credentials=True`. Starlette then echoes any origin back with credentials.
+  - The identity module kept a second list, `IDENTITY_WEB_ORIGINS`, to guard its cookies.
+- **Now there is one config module, `backend/modules/platform_config/origins.py`:**
+  - **Production origins:** `https://billpe.ai`, `https://www.billpe.ai` and `https://tribe-campus.emergent.host`, always.
+  - **Preview origins:** added only when the backend is positively identified as preview. They are taken from the platform's own values, read from the environment or from `mobile/.env`:
+    - `APP_URL`;
+    - `EXPO_PUBLIC_BACKEND_URL`, the public backend host, which also serves the React frontend;
+    - `EXPO_PACKAGER_PROXY_URL`, the Expo web origin.
+  - **Rules:** https only; wildcards are refused and can never enter.
+  - **Users:**
+    - **CORS block:** the only change in `server.py`, `allow_origins=list(allowed_origins())`.
+    - **Identity:** `identity.actor.origin_ok`, which is the cookie Origin check before CSRF.
+- **No longer read:** `IDENTITY_WEB_ORIGINS` and `CORS_ORIGINS`. Their `.env` lines are unused now and can be removed from the deployment secrets.
+- **Tests** (`backend/tests/test_req29_cors.py`, 12):
+  - **Allowlist by environment:**
+    - Production, unknown or no `APP_URL` → exactly the 3 production origins.
+    - Preview → those 3, plus the backend, public-host and Expo origins (6), and no `*`.
+  - **Server and identity:**
+    - `server.app`'s CORS middleware has the allowlist with credentials and no `*`.
+    - The identity check accepts `www.billpe.ai` in production and refuses the preview Expo origin there.
+  - **Live preview** (preflight `POST` with `x-csrf-token`, and a simple `GET`):
+    - Expo web origin → echoed, with `allow-credentials: true`.
+    - The backend host's own origin → echoed.
+    - `https://evil.example.invalid` and `null` → no allow-origin header.
+- **Still working on preview:**
+  - **Expo web:** the browser fetched `/api/v1/flags` with 200, and a credentialed `fetch` from the Expo origin to `/api/v1/release` returned 200 with `T8-C1`.
+  - **Backend host:** `/` answers 200.
+  - **Identity suite:** 33 passed, including cookie, CSRF and foreign-origin refusal.
+- **Checks:** full suite 328 passed. Harness read-only 0, break-control 2.

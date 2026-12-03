@@ -39,7 +39,7 @@
    - **Web:** HTTP-only cookies.
      - The cookies are honoured only from `IDENTITY_WEB_ORIGINS` or with no Origin.
      - A session-bound CSRF token is required on state-changing requests.
-     - This origin check is needed because the server's CORS config allows any origin with credentials (outside REQ-26; reported to root).
+     - **Origins (REQ-29):** cookies are honoured only from the one canonical allowlist in `modules/platform_config/origins.py`, the same one CORS uses. CORS no longer allows `*` with credentials.
 7. **Preview test sign-in.** `backend/tests/identity_sink.py` gives the operator and tester a sink.
    - **Limits:** preview only, and reserved test addresses only (`resend.dev`, `example.com`).
    - **Where the code goes:** printed only to the operator terminal; never stored, logged or put in evidence.

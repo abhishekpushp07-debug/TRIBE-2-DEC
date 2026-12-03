@@ -11,19 +11,20 @@
   applies to the very next request (REQ-19/20).
 - **Native transport:** `Authorization: Bearer <access token>`.
 - **Web transport:** the HTTP-only `tribe_at` cookie.
-  - Honoured only when the request's `Origin` is absent or listed in `IDENTITY_WEB_ORIGINS`.
+  - Honoured only when the request's `Origin` is absent or in the canonical allowlist
+    (`modules.platform_config.origins`, the same one CORS uses: REQ-29).
   - Every state-changing method must also carry `X-CSRF-Token`, which equals the session-bound token handed out at
     sign-in and by `/auth/me`. A missing or wrong value gets 403.
 """
 from __future__ import annotations
 
 import hmac
-import os
 from dataclasses import dataclass
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
 
+from modules.platform_config.origins import is_allowed
 from modules.platform_flags.guard import PROBLEM
 from modules.platform_release.observe import CanaryRoute
 
@@ -74,13 +75,9 @@ class IdentityRoute(CanaryRoute):
         return route
 
 
-def web_origins() -> set[str]:
-    return {o.strip().rstrip("/") for o in os.environ.get("IDENTITY_WEB_ORIGINS", "").split(",") if o.strip()}
-
-
 def origin_ok(request: Request) -> bool:
     origin = request.headers.get("origin")
-    return origin is None or origin.rstrip("/") in web_origins()
+    return origin is None or is_allowed(origin)
 
 
 def bearer(request: Request) -> str | None:
