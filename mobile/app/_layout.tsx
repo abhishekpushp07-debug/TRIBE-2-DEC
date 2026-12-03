@@ -8,6 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
+import { AuthGate } from "@/src/features/auth/gate";
 import { fontSources, palette, type, useColors, useScheme } from "@/src/design";
 import { language, t } from "@/src/i18n";
 import { queryClient } from "@/src/query-client";
@@ -54,13 +55,20 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <KeyboardProvider>
             <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+            <AuthGate>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.ground } }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="search" options={stackedOptions("search", t("action.search"))} />
               <Stack.Screen name="inbox" options={stackedOptions("inbox", t("action.inbox"))} />
               <Stack.Screen name="profile" options={stackedOptions("profile", t("action.profile"))} />
               <Stack.Screen name="+not-found" />
+              <Stack.Screen name="welcome" />
+              <Stack.Screen name="auth-callback" />
+              <Stack.Screen name="sign-in/email" options={stackedOptions("sign-in-email", "")} />
+              <Stack.Screen name="sign-in/code" options={stackedOptions("sign-in-code", "")} />
+              <Stack.Screen name="sign-in/age" options={{ gestureEnabled: false }} />
             </Stack>
+            </AuthGate>
           </KeyboardProvider>
         </QueryClientProvider>
       </ErrorBoundary>

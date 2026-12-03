@@ -52,6 +52,34 @@ export const strings = {
   "empty.profile.2": { en: "Your verified profile and settings will be here after sign-in", hi: "साइन इन के बाद आपकी सत्यापित प्रोफ़ाइल और सेटिंग यहां होंगी" },
 
   // Not-available screen
+  // Sign-in (Tribe 8 P6)
+  "auth.welcome.line": { en: "Your campus, the people on it, and twelve Tribes across colleges", hi: "आपका कैंपस, उसके लोग, और कॉलेजों में बारह ट्राइब्स" },
+  "auth.google": { en: "Continue with Google", hi: "Google से जारी रखें" },
+  "auth.email": { en: "Continue with email", hi: "ईमेल से जारी रखें" },
+  "auth.googleFailed": { en: "Google sign-in didn't finish. Try again", hi: "Google साइन-इन पूरा नहीं हुआ। फिर से कोशिश करें" },
+  "auth.email.title": { en: "Your email", hi: "आपका ईमेल" },
+  "auth.email.hint": { en: "We'll send a 6-digit code to sign you in", hi: "साइन इन के लिए हम 6 अंकों का कोड भेजेंगे" },
+  "auth.email.placeholder": { en: "name@college.edu", hi: "name@college.edu" },
+  "auth.email.invalid": { en: "Enter a full email address, like name@college.edu", hi: "पूरा ईमेल पता लिखें, जैसे name@college.edu" },
+  "auth.continue": { en: "Continue", hi: "जारी रखें" },
+  "auth.code.title": { en: "Enter the code", hi: "कोड डालें" },
+  "auth.code.sentTo": { en: "We sent a 6-digit code to", hi: "हमने 6 अंकों का कोड भेजा है" },
+  "auth.code.label": { en: "6-digit code", hi: "6 अंकों का कोड" },
+  "auth.code.wrong": { en: "That code isn't right. Check it and try again", hi: "यह कोड सही नहीं है। जांचें और फिर से कोशिश करें" },
+  "auth.code.resend": { en: "Send a new code", hi: "नया कोड भेजें" },
+  "auth.code.resent": { en: "A new code is on its way", hi: "नया कोड भेजा जा रहा है" },
+  "auth.tryAgainIn": { en: "Too many tries. Try again in", hi: "बहुत ज़्यादा कोशिशें। फिर से कोशिश करें" },
+  "auth.minutes": { en: "min", hi: "मिनट" },
+  "auth.age.title": { en: "Tribe is for students aged 18 and over", hi: "Tribe 18 वर्ष और उससे अधिक उम्र के छात्रों के लिए है" },
+  "auth.age.body": { en: "Confirm your age to create your account. We don't ask for your birthdate", hi: "अपना खाता बनाने के लिए अपनी उम्र की पुष्टि करें। हम आपकी जन्मतिथि नहीं पूछते" },
+  "auth.age.yes": { en: "I am 18 or older", hi: "मेरी उम्र 18 या उससे अधिक है" },
+  "auth.age.no": { en: "I'm under 18", hi: "मेरी उम्र 18 से कम है" },
+  "auth.age.declined": { en: "Tribe is for students aged 18 and over", hi: "Tribe 18 वर्ष और उससे अधिक उम्र के छात्रों के लिए है" },
+  "auth.expired": { en: "That sign-in has expired. Start again", hi: "यह साइन-इन समाप्त हो गया। फिर से शुरू करें" },
+  "auth.network": { en: "Couldn't reach Tribe. Check your connection and try again", hi: "Tribe से संपर्क नहीं हो सका। कनेक्शन जांचें और फिर कोशिश करें" },
+  "auth.finishing": { en: "Finishing sign-in", hi: "साइन-इन पूरा हो रहा है" },
+  "auth.account.signedInAs": { en: "Signed in as", hi: "इस रूप में साइन इन" },
+  "auth.signOut": { en: "Sign out", hi: "साइन आउट" },
   "missing.title": { en: "This page isn't available", hi: "यह पेज उपलब्ध नहीं है" },
   "missing.body": { en: "The link may be old, or this part of Tribe is switched off", hi: "लिंक पुराना हो सकता है, या Tribe का यह हिस्सा बंद है" },
 } as const satisfies Record<string, Entry>;
@@ -64,6 +92,7 @@ export const requiredHindi: StringKey[] = [
   "action.search", "action.inbox", "action.profile", "action.back", "action.backHome", "action.close",
   "create.post", "create.question", "create.event", "create.photo", "create.confession", "create.notYet",
   "audience.campus",
+  "auth.google", "auth.email", "auth.continue", "auth.age.yes", "auth.age.no", "auth.signOut",
 ];
 
 export function pick(e: Entry, lang: Language): string {
