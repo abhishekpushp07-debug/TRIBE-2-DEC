@@ -13,7 +13,7 @@ Fields from `plan/04-pocket-method.md` §5. "Pending" means not yet known.
 | Actor | owner or tester running the harness |
 | Precondition | no backend tests existed (pytest exit 5 at baseline) |
 | Baseline commit | 79e1e4df3cc0fa6622574095e5088aeb69b624f5 (Tribe 1 evidence; app baseline e1070db) |
-| Candidate commit | cc773a997533330987dc0425c9c353216755153b |
+| Candidate commit | cc773a997533330987dc0425c9c353216755153b; repair c8650b28e0aa575f06098694e75f5ff5c01b6250 (clearer read-only write message) |
 | Flags/config | none (server-side flags arrive in Tribe 5) |
 | Scope files | backend/tests/harness/run.py, core.py, checks.py, conftest.py, test_runner.py; docs/evidence/tribe/runs/ |
 | Fixture hash/version | not applicable in P1 (fixtures added in P2) |
