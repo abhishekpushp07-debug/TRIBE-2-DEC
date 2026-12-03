@@ -78,10 +78,17 @@ def db_name() -> str:
     return os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]
 
 
+_INDEXED: set[str] = set()
+
+
 async def ensure_indexes(d) -> None:
+    """Idempotent. The one-account guarantee (REQ-4) rests on these unique indexes, so writers call it first."""
+    if d.name in _INDEXED:
+        return
     await d.identity_accounts.create_index("primary_identity", unique=True)
     await d.identity_accounts.create_index("email", unique=True, partialFilterExpression={"email": {"$type": "string"}})
     await d.identity_identities.create_index("account_id")
+    _INDEXED.add(d.name)
 
 
 async def _link(d, ident_id: str, provider: str, subject: str, email: str | None, account_id: str) -> str:
@@ -98,6 +105,7 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
     """Return (account, created). Idempotent and safe under concurrent identical completions."""
     if provider not in PROVIDERS:
         raise ValueError("unknown identity provider")
+    await ensure_indexes(d)
     email = canonical_email(verified_email) if verified_email else None
     if provider == "email_otp":
         subject = email or canonical_email(subject)

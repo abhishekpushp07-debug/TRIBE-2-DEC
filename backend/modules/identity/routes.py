@@ -1,6 +1,7 @@
 """Identity routes: product API, in the OpenAPI schema, measured (CanaryRoute) and guarded by `identity.*` flags."""
 from __future__ import annotations
 
+import hmac
 import os
 
 from fastapi import APIRouter, Depends, Request
@@ -8,11 +9,11 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
-from modules.platform_flags.guard import PROBLEM, require_flag
-from modules.platform_release.observe import CanaryRoute
+from modules.platform_flags.guard import PROBLEM, FlagOff, require_flag
 
-from . import email_otp, google
-from .accounts import InvalidEmail, db_name, ensure_indexes
+from . import email_otp, google, sessions
+from .accounts import InvalidEmail, db_name, ensure_indexes, mask_email
+from .actor import ACCESS_COOKIE, REFRESH_COOKIE, Actor, IdentityRoute, origin_ok, problem, require_actor
 
 _client: AsyncIOMotorClient | None = None
 
@@ -27,11 +28,21 @@ def db():
 async def _startup() -> None:
     try:
         await ensure_indexes(db())
+        await sessions.ensure_indexes(db())
     except Exception:  # noqa: BLE001 - never crash startup; routes fail closed instead
         pass
 
 
-router = APIRouter(prefix="/api/v1/auth", route_class=CanaryRoute, on_startup=[_startup], tags=["auth"])
+router = APIRouter(prefix="/api/v1/auth", route_class=IdentityRoute, on_startup=[_startup], tags=["auth"])
+_email_on, _google_on = require_flag("identity.email_otp"), require_flag("identity.google")
+
+
+async def any_sign_in_on(request: Request) -> None:
+    """Session routes serve both sign-in methods: they are on while either method is on."""
+    try:
+        await _email_on(request)
+    except FlagOff:
+        await _google_on(request)
 
 
 class EmailIn(BaseModel):
@@ -98,3 +109,107 @@ async def google_exchange(body: GoogleIn):
         return JSONResponse(await google.exchange(db(), body.session_id), headers={"Cache-Control": "no-store"})
     except google.NotFinished:
         return refused(email_otp.Refused(400, google.NOT_FINISHED))
+
+
+class SessionIn(BaseModel):
+    ticket: str = Field(min_length=20, max_length=128)
+    age_confirmed: bool | None = None
+    device: str = Field(default="unknown", max_length=16)
+
+
+class RefreshIn(BaseModel):
+    refresh_token: str | None = Field(default=None, max_length=128)
+
+
+class AccountOut(BaseModel):
+    id: str
+    email_masked: str
+    age_state: str
+
+
+class SessionOut(BaseModel):
+    access_token: str | None = None
+    refresh_token: str | None = None
+    csrf_token: str | None = None
+    expires_in: int
+    session_id: str
+    account: AccountOut
+    created: bool = False
+
+
+class MeOut(BaseModel):
+    account: AccountOut
+    session_id: str
+    csrf_token: str | None = None
+
+
+def web(request: Request) -> bool:
+    return request.headers.get("x-tribe-transport", "").lower() == "cookie"
+
+
+def account_out(acc) -> dict:
+    return {"id": acc.id, "email_masked": mask_email(acc.email or ""), "age_state": acc.age_state}
+
+
+def issued_response(request: Request, i: sessions.Issued) -> JSONResponse:
+    """Native: tokens in the body for secure storage. Web: HTTP-only cookies, plus the session's CSRF token."""
+    body = {"expires_in": int(sessions.ACCESS_TTL.total_seconds()), "session_id": i.session_id,
+            "account": account_out(i.account), "created": i.created}
+    if not web(request):
+        r = JSONResponse({**body, "access_token": i.access_token, "refresh_token": i.refresh_token},
+                         headers={"Cache-Control": "no-store"})
+        return r
+    r = JSONResponse({**body, "csrf_token": sessions.csrf_for(i.session_id)}, headers={"Cache-Control": "no-store"})
+    r.set_cookie(ACCESS_COOKIE, i.access_token, max_age=int(sessions.ACCESS_TTL.total_seconds()), path="/api",
+                 secure=True, httponly=True, samesite="lax")
+    r.set_cookie(REFRESH_COOKIE, i.refresh_token, max_age=int(sessions.REFRESH_IDLE.total_seconds()),
+                 path="/api/v1/auth", secure=True, httponly=True, samesite="lax")
+    return r
+
+
+def session_refused(e: sessions.Refused, request: Request) -> JSONResponse:
+    r = problem(e.status, e.message, **e.extra)
+    if e.status == 401 and web(request):
+        clear_cookies(r)
+    return r
+
+
+def clear_cookies(r: JSONResponse) -> None:
+    r.delete_cookie(ACCESS_COOKIE, path="/api", secure=True, httponly=True, samesite="lax")
+    r.delete_cookie(REFRESH_COOKIE, path="/api/v1/auth", secure=True, httponly=True, samesite="lax")
+
+
+@router.post("/session", response_model=SessionOut, summary="Exchange a sign-in ticket for a session",
+             dependencies=[Depends(any_sign_in_on)])
+async def start_session(body: SessionIn, request: Request):
+    try:
+        return issued_response(request, await sessions.start_session(db(), body.ticket, body.age_confirmed, body.device))
+    except sessions.Refused as e:
+        return session_refused(e, request)
+
+
+@router.post("/refresh", response_model=SessionOut, summary="Rotate the refresh token",
+             dependencies=[Depends(any_sign_in_on)])
+async def refresh(request: Request, body: RefreshIn | None = None):
+    token = body.refresh_token if body else None
+    if web(request) and token is None:
+        if not origin_ok(request):
+            return problem(403, "This request couldn't be confirmed. Reload and try again.")
+        token = request.cookies.get(REFRESH_COOKIE)
+        sid = await sessions.session_of_refresh(db(), token or "")
+        if sid and not hmac.compare_digest(request.headers.get("x-csrf-token", ""), sessions.csrf_for(sid)):
+            return problem(403, "This request couldn't be confirmed. Reload and try again.")
+    try:
+        return issued_response(request, await sessions.refresh(db(), token or ""))
+    except sessions.Refused as e:
+        return session_refused(e, request)
+
+
+@router.get("/me", response_model=MeOut, summary="The signed-in account (masked)", dependencies=[Depends(any_sign_in_on)])
+async def me(actor: Actor = Depends(require_actor)):
+    acc = await db().identity_accounts.find_one({"_id": actor.account_id})
+    from .accounts import Account
+    out = {"account": account_out(Account.from_mongo(acc)), "session_id": actor.session_id}
+    if actor.via == "cookie":
+        out["csrf_token"] = sessions.csrf_for(actor.session_id)
+    return JSONResponse(out, headers={"Cache-Control": "no-store"})
