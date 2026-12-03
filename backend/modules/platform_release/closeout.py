@@ -137,11 +137,19 @@ def evaluate(manifest: dict, target: str, client: httpx.Client | None = None, re
         paths = None
     observed["schema_paths"] = paths
     expected = manifest["declared_routes"]["schema_paths"]
-    if paths is None:
-        reasons.append("drift: target schema unavailable")
-    else:
+    want_digest = manifest["declared_routes"].get("route_digest")
+    got_digest = served.get("routes_digest") if served else None
+    observed["routes_digest"] = got_digest
+    if paths is not None:  # the schema is visible: compare it, as before
         reasons += [f"drift: undeclared route {p}" for p in paths if p not in expected]
         reasons += [f"drift: missing route {p}" for p in expected if p not in paths]
+    if want_digest and got_digest:  # REQ-28: the full table, hidden routes included, whether or not the schema shows
+        if got_digest != want_digest:
+            reasons.append("drift: route table digest differs from the manifest")
+    elif paths is None:
+        reasons.append("drift: target schema unavailable and " + (
+            "the manifest has no route digest (candidate made before REQ-28)" if not want_digest
+            else "the target reports no route digest"))
     try:
         neg = c.get("/api/v1/flags/test/guarded", headers=V1)
         neg_ok = neg.status_code == 404 and neg.headers.get("content-type", "").startswith("application/problem+json")

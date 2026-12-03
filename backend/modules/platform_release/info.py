@@ -91,3 +91,30 @@ def serving() -> dict:
         _cache.update(at=now, commit=commit, manifest=newest_manifest_id())
     c = _cache["commit"]
     return {"commit": c[:7] if c else "unknown", "manifest_id": _cache["manifest"], "build_time": BUILD_TIME}
+
+
+def route_table(app) -> list[str]:
+    """The full served route table as canonical "METHOD PATH" lines, hidden routes included (REQ-28).
+
+    - **HTTP routes:** one line per method.
+    - **WebSocket routes:** `WS`.
+    - **Anything else** (mounts): its class name in upper case.
+    - The lines are sorted and de-duplicated.
+    """
+    from starlette.routing import WebSocketRoute  # noqa: PLC0415
+    out: set[str] = set()
+    for r in app.routes:
+        path = getattr(r, "path", "") or ""
+        if isinstance(r, WebSocketRoute):
+            out.add(f"WS {path}")
+        elif getattr(r, "methods", None):
+            out.update(f"{m} {path}" for m in r.methods)
+        else:
+            out.add(f"{type(r).__name__.upper()} {path}")
+    return sorted(out)
+
+
+def route_digest(app) -> str:
+    """sha256 over the canonical route table: it proves the table without exposing the schema."""
+    import hashlib  # noqa: PLC0415
+    return "sha256:" + hashlib.sha256("\n".join(route_table(app)).encode()).hexdigest()

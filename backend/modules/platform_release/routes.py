@@ -1,11 +1,11 @@
-"""GET /api/v1/release (product API, in the schema; REQ-7). It returns only the short commit, the manifest ID and the
-build time: no paths, hosts or environment values. The hidden canary test route (P4) is guarded by
+"""GET /api/v1/release (product API, in the schema; REQ-7). It returns only the short commit, the manifest ID, the
+build time and (REQ-28) a digest of the full route table: no paths, hosts or environment values. The hidden canary test route (P4) is guarded by
 `platform.flag_probe` and measured per cohort. A synthetic fault set by the canary tool makes it answer 500. The
 router's startup handler starts the in-process canary check job and the observation flusher (D-26).
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
@@ -23,11 +23,16 @@ class ReleaseInfo(BaseModel):
     commit: str  # short (7) commit, or "unknown"
     manifest_id: str | None
     build_time: str  # UTC, ISO 8601
+    routes_digest: str  # "sha256:<hex>" over every served METHOD PATH, hidden routes included (REQ-28)
 
 
 @router.get("", response_model=ReleaseInfo, summary="What this backend is serving")
-async def get_release():
-    return JSONResponse(info.serving(), headers={"Cache-Control": "no-store"})
+async def get_release(request: Request):
+    app = request.app
+    digest = getattr(app.state, "tribe_routes_digest", None)
+    if digest is None:  # the table is fixed once the app serves; compute it once
+        digest = app.state.tribe_routes_digest = info.route_digest(app)
+    return JSONResponse({**info.serving(), "routes_digest": digest}, headers={"Cache-Control": "no-store"})
 
 
 @test_router.get("/canary", include_in_schema=False, dependencies=[Depends(require_flag(CANARY_TEST_KEY))])

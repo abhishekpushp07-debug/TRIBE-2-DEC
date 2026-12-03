@@ -11,14 +11,15 @@ from modules.platform_release.common import REPO, git
 from modules.platform_release.routes import router
 
 
-def test_release_endpoint_returns_exactly_three_fields(monkeypatch):
+def test_release_endpoint_returns_exactly_its_four_fields(monkeypatch):
     info._cache["at"] = -1e9
     app = FastAPI()
     app.include_router(router)
     r = TestClient(app).get("/api/v1/release")
     assert r.status_code == 200 and "no-store" in r.headers["cache-control"]
     body = r.json()
-    assert set(body) == {"commit", "manifest_id", "build_time"}
+    assert set(body) == {"commit", "manifest_id", "build_time", "routes_digest"}
+    assert body["routes_digest"] == info.route_digest(app) and len(body["routes_digest"]) == 7 + 64
     assert body["commit"] == git("rev-parse", "--short=7", "HEAD")
     assert body["build_time"].endswith("Z")
     text = json.dumps(body)

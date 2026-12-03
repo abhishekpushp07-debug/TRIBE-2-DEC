@@ -84,3 +84,9 @@ repeatable way to:
   - An uncommitted freeze fails `freeze check` ("commit it before the pocket's work").
 - **Candidate errors:** the candidate command names untracked code files separately from modified tracked files.
 - **Scheduled trigger for idle deployments (D-26):** deferred until the first worker that must run while idle (Tribe 13).
+
+## Amendment · REQ-28 route-table digest (Tribe 8, 2026-12-03)
+- **What `/api/v1/release` reports:** `routes_digest` = `sha256` over the full canonical route table (`METHOD PATH`, hidden routes included, WebSocket routes as `WS`, sorted).
+- **Candidates** record the same digest from the real app.
+- **Close-out** compares the digests whenever both sides carry one. When the target schema is unavailable, as on production behind the platform edge, the digest decides.
+- **Candidates made before this amendment** stay Pending against a schema-less target. They are replaced by a new candidate at the next deploy.

@@ -59,12 +59,14 @@ def flags_identity() -> dict:
 
 
 def routes_identity() -> dict:
+    from . import info  # noqa: PLC0415
     from tests.harness.added_routes import ADDED_ROUTES
     import server  # the real app: schema paths as served, not as hoped
     declared = [dataclasses.asdict(a) for a in ADDED_ROUTES]
     return {"sha256": sha256_bytes(_canon(declared)), "count": len(declared),
             "file_sha256": sha256_bytes((REPO / ROUTES_FILE).read_bytes()),  # hidden routes included; checked at close-out
-            "schema_paths": sorted(server.app.openapi()["paths"])}
+            "schema_paths": sorted(server.app.openapi()["paths"]),
+            "route_digest": info.route_digest(server.app)}  # REQ-28: the full table, for when the schema is hidden
 
 
 def default_evidence(repo: Path = REPO) -> list[str]:

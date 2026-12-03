@@ -13,7 +13,17 @@ def manifest(commit=HEAD):
     from modules.platform_release.candidate import lockfiles
     return {"id": "T6-T", "source_commit": commit, "lockfiles": lockfiles(commit),
             "flags": {"registry_version": 2, "registry_digest": "d"},
-            "declared_routes": {"schema_paths": ["/api/", "/api/v1/release"], "file_sha256": routes_sha(commit)}}
+            "declared_routes": {"schema_paths": ["/api/", "/api/v1/release"], "file_sha256": routes_sha(commit),
+                                "route_digest": DIGEST}}
+
+
+def table_digest(lines) -> str:
+    import hashlib
+    return "sha256:" + hashlib.sha256("\n".join(sorted(set(lines))).encode()).hexdigest()
+
+
+TABLE = ["GET /api/", "GET /api/v1/release", "GET /api/v1/export", "WS /api/v1/auth/live"]  # hidden ones included
+DIGEST = table_digest(TABLE)
 
 
 def routes_sha(commit):
@@ -23,11 +33,17 @@ def routes_sha(commit):
                                        capture_output=True, check=True).stdout)
 
 
-def target(commit=HEAD[:7], mid="T6-T", digest="d", paths=("/api/", "/api/v1/release"), neg=404, release_status=200):
+def target(commit=HEAD[:7], mid="T6-T", digest="d", paths=("/api/", "/api/v1/release"), neg=404, release_status=200,
+           routes_digest=DIGEST, schema=True):
     def handler(req: httpx.Request):
         p = req.url.path
         if p == "/api/v1/release":
-            return httpx.Response(release_status, json={"commit": commit, "manifest_id": mid, "build_time": "t"})
+            body = {"commit": commit, "manifest_id": mid, "build_time": "t"}
+            if routes_digest is not None:
+                body["routes_digest"] = routes_digest
+            return httpx.Response(release_status, json=body)
+        if p == "/api/openapi.json" and not schema:
+            return httpx.Response(404)
         if p == "/api/v1/flags":
             return httpx.Response(200, json={"payload": json.dumps({"registry_version": 2, "registry_digest": digest})})
         if p == "/api/openapi.json":
@@ -76,3 +92,39 @@ def test_hidden_route_declarations_and_untracked_lockfile_reporting():
     m["declared_routes"].pop("file_sha256")
     assert any("no declared-routes file hash" in x for x in closeout.evaluate(m, "http://t", target())["reasons"])
     assert any("frontend/yarn.lock is untracked" in u for u in closeout.evaluate(manifest(), "http://t", target())["unverified"])
+
+
+def test_req28_schema_hidden_digest_proves_the_route_table():
+    """Production hides /api/openapi.json at the edge: the route digest alone proves the table."""
+    r = closeout.evaluate(manifest(), "http://t", target(schema=False))
+    assert r["status"] == "Released" and r["observed"]["schema_paths"] is None, r["reasons"]
+
+
+def test_req28_one_hidden_route_differs_and_the_digest_catches_it():
+    """Same schema (the hidden route is not in it), one hidden route changed: only the digest can see it."""
+    changed = table_digest([x.replace("GET /api/v1/export", "POST /api/v1/export") for x in TABLE])
+    for schema in (False, True):
+        r = closeout.evaluate(manifest(), "http://t", target(schema=schema, routes_digest=changed))
+        assert r["status"].startswith("Pending: ") and "drift: route table digest differs from the manifest" in r["reasons"], (schema, r)
+    added = table_digest(TABLE + ["GET /api/v1/debug"])
+    assert "drift: route table digest differs from the manifest" in closeout.evaluate(
+        manifest(), "http://t", target(schema=False, routes_digest=added))["reasons"]
+
+
+def test_req28_no_digest_on_either_side_stays_pending_honestly():
+    old = manifest()
+    del old["declared_routes"]["route_digest"]
+    r = closeout.evaluate(old, "http://t", target(schema=False, routes_digest=None))
+    assert any(x.startswith("drift: target schema unavailable and the manifest has no route digest") for x in r["reasons"])
+    r = closeout.evaluate(manifest(), "http://t", target(schema=False, routes_digest=None))
+    assert any(x.startswith("drift: target schema unavailable and the target reports no route digest") for x in r["reasons"])
+    assert closeout.evaluate(old, "http://t", target(routes_digest=None))["status"] == "Released"  # schema visible: as before
+
+
+def test_req28_candidate_digest_matches_the_served_app():
+    import server
+    from fastapi.testclient import TestClient
+    from modules.platform_release import candidate, info
+    want = candidate.routes_identity()["route_digest"]
+    got = TestClient(server.app).get("/api/v1/release").json()["routes_digest"]  # no lifespan: no startup jobs
+    assert got == want == info.route_digest(server.app)
