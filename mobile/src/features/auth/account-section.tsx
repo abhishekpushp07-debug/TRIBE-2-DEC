@@ -25,9 +25,7 @@ export function AccountSection() {
 
   const out = async () => {
     setBusy(true);
-    await signOut();
-    setBusy(false);
-    router.replace("/welcome");
+    await signOut(); // the auth gate resets the whole stack to Welcome (T9-R1)
   };
 
   return (

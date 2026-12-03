@@ -10,7 +10,7 @@ import { t } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
 import { exchangeGoogle, finish, flow, message, requestCode, sessionIdFrom, startGoogle, verifyCode, type Finish } from "./flow";
-import { useSignInEnabled } from "./gate";
+import { resetTo, useSignInEnabled } from "./gate";
 import { isOn, useFlags } from "@/src/flags";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,7 +62,7 @@ export function ErrorText({ testID, text }: { testID: string; text: string | nul
 function useFinishRouter() {
   const router = useRouter();
   return (f: Finish, setError: (s: string) => void) => {
-    if (f.kind === "home") router.replace("/");
+    if (f.kind === "home") resetTo(router, "/");
     else if (f.kind === "age") router.replace("/sign-in/age");
     else if (f.kind === "under18") router.replace({ pathname: "/sign-in/age", params: { declined: "1" } });
     else setError(f.text);

@@ -14,6 +14,18 @@ import { bootstrap, skipAuth, useAuth } from "./session";
 
 const AUTH_ROUTES = new Set(["welcome", "sign-in", "auth-callback"]);
 
+/** T9-R1: drop every screen of the previous tree, then show `href`, so nothing of the last identity stays mounted.
+ * One call per target: the gate's effect re-runs while the stack is changing, and a second dismissAll would act on
+ * a stale stack. */
+let lastReset: { href: string; at: number } | null = null;
+export function resetTo(router: ReturnType<typeof useRouter>, href: "/welcome" | "/"): void {
+  const now = Date.now();
+  if (lastReset && lastReset.href === href && now - lastReset.at < 1000) return;
+  lastReset = { href, at: now };
+  if (router.canDismiss()) router.dismissAll();
+  router.replace(href);
+}
+
 export function useSignInEnabled(): boolean {
   const flags = useFlags();
   return isOn(flags, "identity.email_otp") || isOn(flags, "identity.google");
@@ -42,9 +54,9 @@ export function AuthGate({ children }: { children: ReactNode }) {
     if (!enabled) {
       if (inAuth) router.replace("/");
     } else if (auth.status === "signed_out" && !inAuth) {
-      router.replace("/welcome");
+      resetTo(router, "/welcome"); // sign-out, session lost or locked: the signed-in tree is unmounted
     } else if (auth.status === "signed_in" && inAuth && String(segments[0]) !== "auth-callback") {
-      router.replace("/");
+      resetTo(router, "/");
     }
   }, [ready, enabled, auth.status, inAuth, segments, router]);
 
