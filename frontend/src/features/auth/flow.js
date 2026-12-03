@@ -1,13 +1,17 @@
 // The sign-in flow's shared steps (mirrors mobile flow.ts, web branch). Nothing here keeps a code, and the one-time
 // ticket lives only in memory until it is exchanged.
 import { call } from "./api";
-import { establish } from "./session";
+import { establish, onLeave } from "./session";
 import { t } from "../../i18n";
 
 // The Emergent-managed Google Auth page (constant by design, per the integration playbook; same as mobile).
 const GOOGLE_AUTH = "https://auth.emergentagent.com/";
 
 export const flow = { email: "", ticket: null };
+onLeave(() => {
+  flow.email = ""; // 9w REQ-6: the previous account's address must not prefill the next sign-in
+  flow.ticket = null;
+});
 
 export function message(p) {
   if (p.status === 0) return t("auth.network");
@@ -38,6 +42,7 @@ export async function finish(age) {
   if (r.problem.needs_age_confirmation) return { kind: "age" };
   flow.ticket = null;
   if (r.problem.under_18) return { kind: "under18" };
+  if (r.problem.locked) return { kind: "error", text: t("auth.locked") }; // Tribe 9 P2 (REQ-14), as mobile flow.ts
   return { kind: "error", text: r.problem.status === 400 ? t("auth.expired") : message(r.problem) };
 }
 

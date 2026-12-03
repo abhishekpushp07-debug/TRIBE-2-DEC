@@ -1,7 +1,7 @@
 // Profile's account section (mirrors mobile account-section.tsx): the masked email and "Sign out", which returns
 // to Welcome (REQ-12).
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 
 import { signOut, useAuth } from "./session";
 import { Spinner } from "./ui";
@@ -9,7 +9,6 @@ import { isOn, useFlags } from "../../flags";
 import { t } from "../../i18n";
 
 export function AccountSection() {
-  const navigate = useNavigate();
   const auth = useAuth();
   const flags = useFlags();
   const [busy, setBusy] = useState(false);
@@ -22,9 +21,7 @@ export function AccountSection() {
 
   const out = async () => {
     setBusy(true);
-    await signOut();
-    setBusy(false);
-    navigate("/welcome", { replace: true });
+    await signOut(); // the auth gate unmounts the signed-in tree and replaces the route with Welcome (T9-R1)
   };
 
   return (

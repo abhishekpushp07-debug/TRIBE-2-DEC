@@ -9,12 +9,20 @@ import { call } from "./api";
 
 let state = { status: "loading", account: null };
 const listeners = new Set();
+const leaving = new Set();
 let csrf = null;
 let refreshing = null;
 
 function set(next) {
+  // T9-R1: leaving signed_in drops every per-account value held in memory (the sign-in flow registers its reset)
+  if (state.status === "signed_in" && next.status !== "signed_in") leaving.forEach((f) => f());
   state = next;
   listeners.forEach((l) => l());
+}
+
+/** Register a reset that runs whenever the signed-in state ends (sign-out, session lost or locked). */
+export function onLeave(f) {
+  leaving.add(f);
 }
 
 function subscribe(l) {
@@ -35,7 +43,14 @@ export function establish(s) {
 function refresh() {
   refreshing ??= (async () => {
     const r = await call("/refresh", { method: "POST", csrf });
-    if (!r.ok) return false;
+    if (!r.ok) {
+      // T9-R1: a definitive refusal (session ended elsewhere, or the account locked) signs this browser out
+      if (r.problem.status !== 0 && state.status === "signed_in") {
+        csrf = null;
+        set({ status: "signed_out", account: null });
+      }
+      return false;
+    }
     establish(r.data);
     return true;
   })().finally(() => {
