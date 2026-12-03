@@ -92,6 +92,13 @@ async def main():
                 for name, path, sel in SIGNED_IN:
                     shots[(scheme, app, name)] = await capture(page, app, base, name, path, sel, scheme)
                 await ctx.close()
+        for app, base in APPS.items():  # JRN-5: dark + Hindi + reduced motion, side by side
+            ctx = await browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="dark", locale="hi-IN", reduced_motion="reduce")
+            await ctx.add_cookies(session)
+            page = await ctx.new_page()
+            for name, path, sel in [("home", "/home", "home-empty-state"), ("create-sheet", "/tribes", "create-sheet"), ("profile", "/profile", "profile-masked-email")]:
+                shots[("dark-hi", app, name)] = await capture(page, app, base, name, path, sel, "dark-hi")
+            await ctx.close()
         for app, base in APPS.items():  # JRN-4: the side rail at 1440 px, side by side
             ctx = await browser.new_context(viewport={"width": 1440, "height": 900})
             await ctx.add_cookies(session)

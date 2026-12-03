@@ -20,7 +20,7 @@ RUN = time.strftime("%H%M%S")
 SHOTS = HERE / "screens"
 SHOTS.mkdir(exist_ok=True)
 (HERE / "results").mkdir(exist_ok=True)
-results, console, http_errors = [], [], []
+results, console, http_errors, PATHS = [], [], [], []
 # A signed-out GET /api/v1/auth/me answers 401 by contract; browsers log that response (Expo web logs the same).
 NOISE = re.compile(r"Failed to load resource|posthog|ap\.emergent\.sh|emergent-main|assets\.emergent|/ws\b|WebSocket|webpack-dev-server", re.I)
 T = lambda tid: f'[data-testid="{tid}"]'  # noqa: E731
@@ -55,8 +55,21 @@ async def to_code_screen(page, addr):
     await page.click(T("welcome-email-button"))
     await page.fill(T("email-input"), addr)
     await page.click(T("email-continue-button"))
+    await page.wait_for_selector(f'{T("code-screen")}, {T("email-error")}')
+    if await page.locator(T("code-screen")).count():
+        PATHS.append("real send")
+        return sink_code(addr)  # the real email went out; the sink issues the code we can read (in memory only)
+    # Upstream email refused (Emergent email 429): the operator sink issues the code through the real request_code path.
+    PATHS.append(f"sink fallback after '{await page.inner_text(T('email-error'))}'")
+    codes = {}
+
+    async def via_sink(route):
+        codes["c"] = sink_code(addr)
+        await route.fulfill(status=200, content_type="application/json", body='{"status":"sent","expires_in":600}')
+    await page.context.route("**/api/v1/auth/email/request", via_sink)
+    await page.click(T("email-continue-button"))
     await page.wait_for_selector(T("code-screen"))
-    return sink_code(addr)  # in memory only
+    return codes["c"]
 
 
 async def sign_in(page, addr):
@@ -319,6 +332,7 @@ async def main():
         await req14_tools(browser)
         await browser.close()
     print("api responses >= 400:", sorted(set(http_errors)))
+    record("code path", True, "; ".join(PATHS))
     record("console", not console, f"console errors/warnings (platform noise filtered): {console[:8]}")
     (HERE / "results/journeys.json").write_text(json.dumps({"run": RUN, "results": results, "api_errors": sorted(set(http_errors))}, indent=2, ensure_ascii=False))
 
