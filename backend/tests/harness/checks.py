@@ -31,6 +31,7 @@ HARNESS_DB_PREFIX = "tribe_harness_"
 _HARNESS_DB_RE = re.compile(r"tribe_harness_[a-z0-9_]{1,48}")
 SYSTEM_DBS = {"admin", "config", "local"}
 ADDED_PATHS = {"/api/openapi.json", "/api/docs"}  # Tribe 2 P0, docs/decisions/0002
+ADDED_PATHS |= {"/api/v1/export/", "/api/v1/export/files/{name}"}  # Utility U-01, docs/decisions/0003
 WRITE = ("synthetic-write",)
 
 
