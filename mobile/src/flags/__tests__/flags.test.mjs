@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { getPublicKey, sign, utils } from "../vendor/noble-ed25519.ts";
 import { sha512 } from "../sha512.ts";
 import { MAX_CACHE_AGE_MS, builtInDefaults, initialState, isOn, nextState } from "../state.ts";
-import { trustedKeys } from "../trusted_keys.ts";
+import { isPreviewBuild, keysFor, trustedKeys } from "../trusted_keys.ts";
 import { verifyFlags } from "../verify.ts";
 import { applyFlags, tabStatus, tabs, visibleTabs } from "../../shell/registry.ts";
 
@@ -34,9 +34,39 @@ test("a valid signature by a trusted key verifies", () => {
   assert.deepEqual(verifyFlags(body(allOn), KEYS).flags, allOn);
 });
 
-test("the shipped trusted list holds only the preview key, as a raw 32-byte public key", () => {
-  assert.deepEqual(Object.keys(trustedKeys), ["preview-1"]);
-  assert.equal(Buffer.from(trustedKeys["preview-1"], "base64").length, 32);
+test("a preview build trusts only the preview key, as a raw 32-byte public key", () => {
+  const k = keysFor(true);
+  assert.deepEqual(Object.keys(k), ["preview-1"]);
+  assert.equal(Buffer.from(k["preview-1"], "base64").length, 32);
+  assert.ok(Object.isFrozen(k));
+});
+
+test("REQ-27: a production build trusts no preview key; only positive preview signals count", () => {
+  assert.deepEqual(Object.keys(keysFor(false)), []);
+  assert.equal(isPreviewBuild(true, undefined), true); // development build
+  assert.equal(isPreviewBuild(false, "https://tribe-campus--x.preview.emergentagent.com"), true);
+  for (const url of ["https://billpe.ai", "https://tribe-campus.emergent.host", "", undefined]) {
+    assert.equal(isPreviewBuild(false, url), false, String(url));
+    assert.equal(isPreviewBuild(undefined, url), false, String(url));
+  }
+  // Under Node (no __DEV__, no backend URL) the shipped list is the production one: unknown means not preview.
+  assert.deepEqual(Object.keys(trustedKeys), []);
+});
+
+test("REQ-27: production served with preview-1 -> rejected -> built-in defaults", () => {
+  const sk = utils.randomSecretKey();
+  const previewish = { "preview-1": Buffer.from(getPublicKey(sk)).toString("base64") };
+  const payload = JSON.stringify({ registry_version: 1, registry_digest: "d", issued_at: new Date().toISOString(),
+    context: { environment: "production", campus: null, app_version: "1.0.0" }, flags: { ...allOn } });
+  const signedByPreview = { signed: true, alg: "Ed25519", kid: "preview-1", payload,
+    signature: Buffer.from(sign(new TextEncoder().encode(payload), sk)).toString("base64") };
+  assert.ok(verifyFlags(signedByPreview, { ...keysFor(true), ...previewish })); // a preview build would accept it
+  assert.equal(verifyFlags(signedByPreview, keysFor(false)), null); // a production build does not
+  const unsigned = { signed: false, alg: null, kid: null, payload, signature: null }; // what production serves now
+  assert.equal(verifyFlags(unsigned, keysFor(false)), null);
+  const s = nextState(initialState, verifyFlags(signedByPreview, keysFor(false)), null, Date.now());
+  assert.equal(s.source, "defaults");
+  assert.deepEqual(s.flags, builtInDefaults);
 });
 
 // Every way a payload can be bad; each must verify to null (treated as a failed fetch).

@@ -176,14 +176,22 @@ def test_db_unreachable_means_off(monkeypatch, client):
     assert r.status_code == 503 and "signature" not in r.json()
 
 
-def test_flags_payload_signed_and_tamper_detected(client):
+def test_flags_payload_signed_and_tamper_detected(client, monkeypatch, request):
+    """Signs with a key generated here (REQ-27: the preview file is not loaded outside positive preview)."""
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    raw = Ed25519PrivateKey.generate().private_bytes(serialization.Encoding.Raw, serialization.PrivateFormat.Raw,
+                                                     serialization.NoEncryption())
+    monkeypatch.setenv("FLAGS_SIGNING_KEY", base64.b64encode(raw).decode())
+    monkeypatch.setenv("FLAGS_SIGNING_KID", "test-1")
+    signing._key.cache_clear()
+    request.addfinalizer(signing._key.cache_clear)  # never leak the test key into later tests
     c, _ = client
     body = c.get("/api/v1/flags", headers=H).json()
+    assert body["signed"] is True and body["kid"] == "test-1"
     p = json.loads(body["payload"])
     assert set(p["flags"]) == set(registry.BY_KEY) and p["registry_version"] == registry.REGISTRY_VERSION
     assert [k for k, v in p["flags"].items() if v] == sorted(k for k, e in registry.BY_KEY.items() if e.default)
-    if not body["signed"]:
-        pytest.skip("no signing key in this environment")
     pub = Ed25519PublicKey.from_public_bytes(base64.b64decode(signing.public_key_b64()))
     pub.verify(base64.b64decode(body["signature"]), body["payload"].encode())
     tampered = body["payload"].replace('"platform.flag_probe":false', '"platform.flag_probe":true')

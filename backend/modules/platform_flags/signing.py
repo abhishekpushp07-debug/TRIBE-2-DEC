@@ -1,6 +1,11 @@
-"""Ed25519 signing of the /flags payload (decision 0007). The private key comes from FLAGS_SIGNING_KEY in the
-environment, else from the gitignored backend/flags_signing.preview.env. Without a key the payload is served
-unsigned ("signed": false), which clients treat as a failed fetch. The key value is never logged or returned.
+"""Ed25519 signing of the /flags payload (decision 0007). The key value is never logged or returned.
+
+- **Key source:** `FLAGS_SIGNING_KEY` in the environment always wins.
+- **Preview fallback:** the gitignored `backend/flags_signing.preview.env`, loaded only when the backend is positively
+  identified as preview by the canonical detection (`platform_flags.guard.environment() == "preview"`).
+  - Production and unknown never load it (REQ-27). A deploy copies gitignored files into the image, so "the file is
+    absent in production" cannot be relied on.
+- **No key:** the payload is served unsigned (`"signed": false`), which clients treat as a failed fetch.
 """
 from __future__ import annotations
 
@@ -16,10 +21,15 @@ KEY_NAME, KID_NAME = "FLAGS_SIGNING_KEY", "FLAGS_SIGNING_KID"
 PREVIEW_FILE = Path(__file__).resolve().parents[2] / "flags_signing.preview.env"
 
 
+def _positively_preview() -> bool:
+    from .guard import environment  # noqa: PLC0415 - the one canonical environment detection
+    return environment() == "preview"
+
+
 @lru_cache(maxsize=1)
 def _key() -> tuple[str, Ed25519PrivateKey] | None:
     src = {KEY_NAME: os.environ.get(KEY_NAME), KID_NAME: os.environ.get(KID_NAME)}
-    if not src[KEY_NAME] and PREVIEW_FILE.exists():
+    if not src[KEY_NAME] and _positively_preview() and PREVIEW_FILE.exists():
         src = dotenv_values(PREVIEW_FILE)
     seed = src.get(KEY_NAME)
     if not seed:

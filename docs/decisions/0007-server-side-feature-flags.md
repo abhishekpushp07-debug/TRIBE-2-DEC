@@ -41,3 +41,8 @@
   - The private key goes through the platform's secure secrets card as `FLAGS_SIGNING_KEY` (plus `FLAGS_SIGNING_KID=prod-1`).
   - Its public key is added to `trusted_keys.ts`.
 - **Until then:** production serves `signed: false`, so clients stay on their built-in defaults (the five tabs on, every lane off), and the server guards enforce regardless.
+
+## Amendment · REQ-27 (Tribe 8, 2026-12-03)
+- **The preview key file:** `backend/flags_signing.preview.env` is loaded only when the backend is positively identified as preview, by `platform_flags.guard.environment()`. It is never loaded when the environment is production or unknown.
+  - **Why:** the T8-C1 production deploy copied the gitignored file, and production signed with `preview-1`.
+- **Client trust:** only dev/preview builds (`__DEV__`, or a `.preview.` backend URL) trust `preview-1`. Production builds trust no key until `prod-1` exists, so they run on built-in defaults.
