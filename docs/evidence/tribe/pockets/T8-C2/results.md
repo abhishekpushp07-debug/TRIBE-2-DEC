@@ -63,3 +63,34 @@ Baseline `1e99a3e`. Labels: **measured** (run in this session), **inferred** (fr
   (Starlette `redirect_slashes`).
 - Malformed JSON body on a flag-off POST route (`/api/v1/auth/email/request`) → 422 `json_invalid`; unknown → 404
   (FastAPI parses the body before the flag dependency). REQ-34 keeps 422 as is, so this needs its own ruling.
+
+## Follow-up after E3's D-33 rulings (freeze widened by 3 recorded rulings)
+- `integrations/webhooks.py`: the unknown-provider 404 is `problem_404(request.url.path)`. Q-6 strict: 9 → **0**
+  (measured); the `STRICT_RESIDUAL` pin is gone and the Q-6 test asserts both variants are 0.
+- `platform_release/rehearsal.py`: the "reverted code served (route gone)" step waits for `routes_digest` from
+  `GET /api/v1/release` to return to its value read just before the dummy commit; no response-shape check. Proof
+  (measured, `test_rehearsal_route_gone_is_proved_by_the_digest_not_the_shape`): the digest differs with the dummy
+  router and returns without it, while the flag-off and the gone route give the same canonical 404. The rehearsal
+  itself was not run (it commits and reverts).
+- `platform_export/tests/test_no_slash.py`: compares `shape(r, strict=True)`; the other assertions are kept.
+- Suites (measured): `test_t8c2_one_404.py` 20 passed; integrations 24 passed; platform_export 90 passed + 1 failed;
+  platform_release 46 passed + 1 failed (both of these fail at baseline too, see below). Live probes **20/20**
+  (two webhook rows added).
+
+## Baseline failures: root causes (diagnosed, not fixed)
+- `platform_release/tests/test_closeout.py::test_hidden_route_declarations_and_untracked_lockfile_reporting`: it expects
+  `frontend/yarn.lock` to be untracked, but `79580d8` (fork) tracks it (`candidate.lockfiles` → tracked True). Owner:
+  platform_release close-out (T8-REQ28 / Tribe 6). **measured**
+- `platform_export/tests/test_export.py::test_harness_unchanged[args0-0]`, `tests/harness/test_runner.py::test_full_read_only_run`,
+  `tests/harness/test_hygiene.py::test_cli_scan_of_repo_evidence_is_clean`: the harness or hygiene exit is non-zero
+  because of the 46 hygiene hits in `docs/evidence/web/phase-8w/`. **measured**
+- `tests/test_tribe3_probe_journeys.py::test_jrn9_no_secret_values_in_docs_or_runs`: the current pod's env values
+  (preview host names) appear in the same phase-8w files. **measured**
+- The phase-8w hits are 18 `url` and 28 `env_value`, and the env values are only `EXPO_PACKAGER_HOSTNAME`,
+  `EXPO_PUBLIC_BACKEND_URL`, `EXPO_TUNNEL_SUBDOMAIN` and `REACT_APP_BACKEND_URL`. The URL hosts are the current and
+  pre-fork preview hosts, loopback, `aitools.example.org` and `auth.emergentagent.com`, whose only query is
+  `redirect=<pre-fork preview origin>`. A scan for tokens, cookies, JWTs, emails and 6-digit codes finds nothing: the
+  6-digit numbers are throughput, colour, size and run-id values, and `tribe_at` appears only as a runtime variable.
+  **measured**
+- Owner: web mirror evidence (`e1_web_frontend_dev`). The files are in git only through the squashed `79580d8`. The
+  current pod's host names in them mean the lines were written or rewritten at or after the fork. **inferred**

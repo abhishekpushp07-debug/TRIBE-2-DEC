@@ -25,7 +25,9 @@
 - `targeted suites: platform_flags, platform_release, integrations, identity, platform_export, platform_probe, backend/tests`
 
 ## Rulings
-- (none)
+- `backend/modules/platform_export/tests/test_no_slash.py` · E3 · 2026-12-03T18:30:13Z · D-33 rulings 2026-12-03 on the C2 handback (b8fbf20): direct consequence of the one 404 shape: compare the canonical shape with instance ignored, not raw bytes
+- `backend/modules/platform_release/rehearsal.py` · E3 · 2026-12-03T18:30:13Z · D-33 rulings 2026-12-03 on the C2 handback (b8fbf20): direct consequence of the one 404 shape: the route-gone step proves the revert by routes_digest returning to its pre-dummy value, not by response shape
+- `backend/modules/integrations/webhooks.py` · E3 · 2026-12-03T18:30:13Z · D-33 rulings 2026-12-03 on the C2 handback (b8fbf20): direct consequence of the one 404 shape: the unknown-provider 404 uses problem_404(path) so Q-6 strict gives 0
 
 ```json freeze
 {
@@ -53,6 +55,25 @@
   "docs/*"
  ],
  "pocket": "T8-C2",
- "rulings": []
+ "rulings": [
+  {
+   "at": "2026-12-03T18:30:13Z",
+   "by": "E3",
+   "file": "backend/modules/platform_export/tests/test_no_slash.py",
+   "reason": "D-33 rulings 2026-12-03 on the C2 handback (b8fbf20): direct consequence of the one 404 shape: compare the canonical shape with instance ignored, not raw bytes"
+  },
+  {
+   "at": "2026-12-03T18:30:13Z",
+   "by": "E3",
+   "file": "backend/modules/platform_release/rehearsal.py",
+   "reason": "D-33 rulings 2026-12-03 on the C2 handback (b8fbf20): direct consequence of the one 404 shape: the route-gone step proves the revert by routes_digest returning to its pre-dummy value, not by response shape"
+  },
+  {
+   "at": "2026-12-03T18:30:13Z",
+   "by": "E3",
+   "file": "backend/modules/integrations/webhooks.py",
+   "reason": "D-33 rulings 2026-12-03 on the C2 handback (b8fbf20): direct consequence of the one 404 shape: the unknown-provider 404 uses problem_404(path) so Q-6 strict gives 0"
+  }
+ ]
 }
 ```

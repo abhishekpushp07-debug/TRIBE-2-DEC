@@ -102,6 +102,8 @@ def main() -> int:
     freeze_start("T6-DUMMY", ["backend/modules/platform_release/dummy_pocket.py", "backend/tests/harness/added_routes.py"],
                  ["Tribe 5 flags: platform.flag_probe"], ["none (hidden test routes)"],
                  ["flag off -> 404 with zero writes", "forward revert", "saved checks pass"], out_root=OUT_ROOT)
+    routes_digest = lambda: c.get("/api/v1/release").json()["routes_digest"]  # noqa: E731  REQ-28: full route table
+    digest_before = routes_digest()  # read by the "route gone" step after the revert
     DUMMY.write_text(DUMMY_SRC)
     ROUTES.write_text(ROUTES.read_text().replace(ANCHOR, ROUTE_LINE + ANCHOR, 1))
     git("add", str(DUMMY), str(ROUTES))
@@ -133,8 +135,9 @@ def main() -> int:
     revert = git("rev-parse", "HEAD")
     step("forward revert committed", commit=revert[:7], subject=git("log", "-1", "--format=%s"),
          dummy_still_ancestor=subprocess.run(["git", "merge-base", "--is-ancestor", dummy, revert], cwd=REPO).returncode == 0)
-    step("reverted code served (route gone)", seconds=wait_for(
-        lambda: (r := c.get(PATH, headers=hv)).status_code == 404 and not is_problem_404(r)))
+    # A gone route and a flag-off route give the same canonical 404 (T8-C2, D-33), so the shape can't tell them
+    # apart: the route is gone when the served route table's digest is back to its value before the dummy commit.
+    step("reverted code served (route gone)", seconds=wait_for(lambda: routes_digest() == digest_before))
 
     # 6 every earlier saved check
     checks = {}

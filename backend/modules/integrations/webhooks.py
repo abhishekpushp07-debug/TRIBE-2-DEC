@@ -22,7 +22,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field, ValidationError
 from pymongo.errors import DuplicateKeyError
 
-from modules.platform_flags.guard import PROBLEM
+from modules.platform_flags.guard import PROBLEM, problem_404
 from modules.platform_release.observe import CanaryRoute
 
 from . import credentials, state
@@ -90,5 +90,5 @@ for _p in PROVIDERS:
 
 
 @router.api_route("/{provider}", methods=["GET", "POST", "PUT", "PATCH", "DELETE"], include_in_schema=False)
-async def unknown_provider(provider: str):
-    return problem(404, "Not Found")
+async def unknown_provider(provider: str, request: Request):
+    return problem_404(request.url.path)  # the one canonical 404 (T8-C2, D-33)

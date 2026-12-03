@@ -1,6 +1,6 @@
 {
- "passed": 18,
- "total": 18,
+ "passed": 20,
+ "total": 20,
  "rows": [
   {
    "line": "JRN-12 unknown path",
@@ -123,6 +123,32 @@
     "title": "Not Found",
     "status": 404,
     "instance": "/api/v1/probe/ping"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 GET /api/v1/integrations/webhooks/nope",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/integrations/webhooks/nope"
+   },
+   "same_as_unknown": true
+  },
+  {
+   "line": "JRN-12 POST /api/v1/integrations/webhooks/nope",
+   "pass": true,
+   "status": 404,
+   "content_type": "application/problem+json",
+   "body": {
+    "type": "about:blank",
+    "title": "Not Found",
+    "status": 404,
+    "instance": "/api/v1/integrations/webhooks/nope"
    },
    "same_as_unknown": true
   },

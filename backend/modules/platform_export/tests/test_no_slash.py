@@ -3,6 +3,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from modules.platform_export import router as export
+from tests.not_here import shape
 
 PUBLIC = "tribe-campus--4ho1yjy0.preview.emergentagent.com"
 INTERNAL = "tribe-campus--4ho1yjy0.cluster-2.preview.emergentcf.cloud"
@@ -23,7 +24,7 @@ def test_no_slash_is_unknown_route_off_preview(client, headers, method):
     r = client.request(method, "/api/v1/export", headers=headers)
     unknown = client.request(method, "/api/v1/nothing-here", headers=headers)
     assert r.status_code == unknown.status_code == 404
-    assert r.content == unknown.content and "location" not in r.headers
+    assert shape(r, strict=True) == shape(unknown, strict=True) and "location" not in r.headers  # T8-C2: instance = path
 
 
 def test_no_slash_redirects_on_preview(client):

@@ -46,7 +46,8 @@ with httpx.Client(base_url=BASE, timeout=20, follow_redirects=False) as c:
     for m, p, h in (("GET", "/api/v1/integrations/aitools-link", None), ("GET", "/api/v1/auth/me", None),
                     ("POST", "/api/v1/release", None), ("POST", "/api/v1/auth/me", None), ("HEAD", "/api/v1/release", None),
                     ("PUT", "/api/", None), ("DELETE", "/api/v1/flags", None), ("GET", "/api/v1/auth/signout", V),
-                    ("GET", "/api/v1/probe/ping", None)):
+                    ("GET", "/api/v1/probe/ping", None), ("GET", "/api/v1/integrations/webhooks/nope", None),
+                    ("POST", "/api/v1/integrations/webhooks/nope", None)):
         r = c.request(m, p, headers=h)
         body = r.json() if r.content else None
         same = shape(r) == shape(ref.get(m) or c.request(m, "/api/v1/__nonexistent__"))

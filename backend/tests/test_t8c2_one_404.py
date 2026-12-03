@@ -26,11 +26,6 @@ SERVED = {("GET", "/api/"), ("GET", "/api/status"), ("POST", "/api/status"), ("G
           ("GET", "/api/v1/flags/test/safety"), ("GET", "/api/v1/release"), ("GET", "/api/v1/probe/facts"),
           ("GET", "/api/v1/integrations/refs/{provider}/{ref_id}"), ("GET", "/api/openapi.json"),
           ("GET", "/api/docs")}
-# Measured residual outside the C2 boundary: integrations/webhooks.py answers its own problem 404 without `instance`,
-# for every path under webhooks/ (the flag-guarded POST test.webhook route excepted, which is canonical).
-_WH = "/api/v1/integrations/webhooks/"
-STRICT_RESIDUAL = {(m, _WH + p) for m in ("GET", "POST", "PUT", "PATCH", "DELETE") for p in ("{provider}", "test.webhook")}
-STRICT_RESIDUAL.discard(("POST", _WH + "test.webhook"))
 
 
 def server_app():
@@ -172,9 +167,40 @@ def test_q6_route_table_probe_has_zero_differences():
     flags, ref, got = asyncio.run(go())
     assert not any(flags.values()), flags
     diffs = [k for k, r in got.items() if shape(r) != shape(ref[k[0]])]
-    strict = {k for k, r in got.items() if shape(r, strict=True) != shape(ref[k[0]], strict=True)}
+    strict = [k for k, r in got.items() if shape(r, strict=True) != shape(ref[k[0]], strict=True)]
     print(f"\nQ-6: {len(got)} probes over {len(table)} /api routes x {len(METHODS)} methods "
           f"({len(SERVED)} served pairs excluded): {len(diffs)} differences; strict (instance key kept): "
-          f"{len(strict)} {sorted(strict)}")  # visible with -s; the evidence run uses it
-    assert diffs == [], diffs
-    assert strict == STRICT_RESIDUAL, sorted(strict ^ STRICT_RESIDUAL)
+          f"{len(strict)}")  # visible with -s -n 0; the evidence run uses it
+    assert diffs == [] and strict == [], (diffs, strict)
+
+
+# ---------------------------------------------------------------- D-33 ruling 2: the rehearsal's "route gone" step
+def test_rehearsal_route_gone_is_proved_by_the_digest_not_the_shape():
+    """A flag-off dummy route and a gone one now answer the same 404, so only the route table can tell them apart."""
+    import types
+    from fastapi import APIRouter, FastAPI
+    from modules.platform_release import info, rehearsal
+
+    dummy = types.ModuleType("t8c2_dummy_pocket")
+    exec(compile(rehearsal.DUMMY_SRC, "<dummy_pocket>", "exec"), dummy.__dict__)
+
+    def build(with_dummy):
+        import server  # noqa: PLC0415
+        a, r = FastAPI(), APIRouter(prefix="/api/v1/release")
+        if with_dummy:
+            r.include_router(dummy.router)
+        a.include_router(r)
+        a.add_exception_handler(HTTPException, server.api_not_here)
+        return a
+
+    before, served, after = build(False), build(True), build(False)
+    assert info.route_digest(before) == info.route_digest(after) != info.route_digest(served)
+
+    async def get(a):
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=a), base_url="http://t2.invalid") as c:
+            return await c.get(rehearsal.PATH)
+    off, gone = asyncio.run(get(served)), asyncio.run(get(after))  # flag platform.flag_probe is off by default
+    assert shape(off, strict=True) == shape(gone, strict=True) and off.json() == canonical(rehearsal.PATH)
+    src = Path(rehearsal.__file__).read_text()
+    step = src[src.index('step("reverted code served (route gone)"'):].splitlines()[0]
+    assert "routes_digest() == digest_before" in step and "is_problem_404" not in step
