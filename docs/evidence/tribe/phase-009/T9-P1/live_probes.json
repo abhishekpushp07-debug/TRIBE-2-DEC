@@ -1,0 +1,28 @@
+{
+ "passed": 5,
+ "total": 5,
+ "sink_codes": 2,
+ "rows": [
+  {
+   "line": "JRN-2 list: 3 sessions, current marked, bands only, no token/ISO time",
+   "pass": true
+  },
+  {
+   "line": "JRN-3 rename cleaned; empty and 41 chars -> 422 problem, old label kept",
+   "pass": true
+  },
+  {
+   "line": "JRN-4 end other device -> its socket 4401 < 5 s, its /me 401, current 200",
+   "pass": true,
+   "socket_s": 0.56
+  },
+  {
+   "line": "JRN-5 sign out all others -> only current left, others 401",
+   "pass": true
+  },
+  {
+   "line": "JRN-6 B sees only B; B's rename/end of A's session == made-up ID == unknown path; A unchanged",
+   "pass": true
+  }
+ ]
+}

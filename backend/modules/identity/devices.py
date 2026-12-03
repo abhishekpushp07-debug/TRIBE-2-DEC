@@ -1,0 +1,116 @@
+"""Devices: list and manage my signed-in sessions (Tribe 9 P1, CS-004, REQ-3..REQ-12; D-36 §4).
+
+- **What is shown:** the session ID, a label, the device kind, and two bands: created and last active. Bands are
+  `now` (within 5 min), `today` (24 h), `this_week` (7 days), `this_month` (30 days) and `earlier`. The query
+  projects only those fields, so no token, digest, IP, user agent or exact time can leak; none is stored anyway.
+- **Order (REQ-5):** sessions with a real `last_used_at` come first, newest first, ties broken by ID. Then come old
+  or imported rows whose `last_used_at` is missing or not a date, by ID. Each part is a keyset over an index-friendly
+  sort, and the cursor says which part it stopped in, so pages never skip or repeat a row (REQ-8, REQ-12).
+- **Labels (REQ-6/7):** normalised once on write: NFC; control, format (bidi, zero-width) and private-use
+  characters removed; whitespace collapsed and trimmed; 1-40 characters. A stored label that isn't already in that
+  form is shown as no label.
+- **Ending (REQ-9/10):** through `sessions.revoke_family`, the Tribe 8 path. The session's tokens go at once, and
+  its socket closes within 1 s.
+"""
+from __future__ import annotations
+
+import base64
+import json
+import unicodedata
+from datetime import datetime, timedelta, timezone
+
+from .sessions import DEVICES, revoke_family
+
+PAGE_MAX, LABEL_MAX = 50, 40
+_DROP = {"Cc", "Cf", "Co", "Cs", "Cn"}
+_BANDS = ((timedelta(minutes=5), "now"), (timedelta(hours=24), "today"), (timedelta(days=7), "this_week"),
+          (timedelta(days=30), "this_month"))
+_FIELDS = {"_id": 1, "device": 1, "label": 1, "created_at": 1, "last_used_at": 1}
+_DATE = {"$type": "date"}
+
+
+class BadCursor(ValueError):
+    pass
+
+
+def normalise_label(raw) -> str | None:
+    if not isinstance(raw, str) or len(raw) > 1000:
+        return None
+    s = "".join(" " if ch.isspace() else ch for ch in unicodedata.normalize("NFC", raw))
+    s = " ".join("".join(ch for ch in s if unicodedata.category(ch) not in _DROP).split())
+    return s if 1 <= len(s) <= LABEL_MAX else None
+
+
+def shown_label(stored) -> str | None:
+    return stored if isinstance(stored, str) and normalise_label(stored) == stored else None
+
+
+def band(ts, now: datetime) -> str:
+    if not isinstance(ts, datetime):
+        return "earlier"
+    age = now - (ts if ts.tzinfo else ts.replace(tzinfo=timezone.utc))
+    return next((name for limit, name in _BANDS if age <= limit), "earlier")
+
+
+def entry(s: dict, current: str, now: datetime) -> dict:
+    return {"id": s["_id"], "label": shown_label(s.get("label")),
+            "device": s.get("device") if s.get("device") in DEVICES else "unknown",
+            "created": band(s.get("created_at"), now), "last_active": band(s.get("last_used_at"), now),
+            "current": s["_id"] == current}
+
+
+def _encode(part: str, ts: datetime | None, sid: str) -> str:
+    return base64.urlsafe_b64encode(json.dumps([part, ts.isoformat() if ts else None, sid]).encode()).decode().rstrip("=")
+
+
+def _decode(cursor: str) -> tuple[str, datetime | None, str]:
+    try:
+        part, ts, sid = json.loads(base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)))
+        assert part in ("d", "n") and isinstance(sid, str) and (part == "n" or ts)
+        return part, datetime.fromisoformat(ts) if ts else None, sid
+    except Exception as e:  # noqa: BLE001 - any malformed cursor is the same refusal
+        raise BadCursor("bad cursor") from e
+
+
+async def list_devices(d, account_id: str, current: str, cursor: str | None, limit: int) -> dict:
+    now, limit = datetime.now(timezone.utc), max(1, min(limit, PAGE_MAX))
+    part, ts, sid = _decode(cursor) if cursor else ("d", None, None)
+    live = {"account_id": account_id, "revoked_at": None}
+    rows: list[dict] = []
+    if part == "d":
+        q = {**live, "last_used_at": _DATE}
+        if ts is not None:
+            q["$or"] = [{"last_used_at": {"$lt": ts}}, {"last_used_at": ts, "_id": {"$lt": sid}}]
+        rows = await d.identity_sessions.find(q, _FIELDS).sort([("last_used_at", -1), ("_id", -1)]).to_list(limit + 1)
+        rows = [dict(r, _part="d") for r in rows]
+        sid = None
+    if len(rows) <= limit:
+        q = {**live, "last_used_at": {"$not": _DATE}, **({"_id": {"$lt": sid}} if sid else {})}
+        more = await d.identity_sessions.find(q, _FIELDS).sort("_id", -1).to_list(limit + 1 - len(rows))
+        rows += [dict(r, _part="n") for r in more]
+    page, nxt = rows[:limit], None
+    if len(rows) > limit:
+        last = page[-1]
+        nxt = _encode(last["_part"], last.get("last_used_at") if last["_part"] == "d" else None, last["_id"])
+    return {"devices": [entry(r, current, now) for r in page], "next_cursor": nxt}
+
+
+async def owned(d, account_id: str, session_id: str) -> bool:
+    return await d.identity_sessions.find_one({"_id": session_id, "account_id": account_id, "revoked_at": None},
+                                              {"_id": 1}) is not None
+
+
+async def rename(d, account_id: str, session_id: str, label: str) -> bool:
+    r = await d.identity_sessions.update_one({"_id": session_id, "account_id": account_id, "revoked_at": None},
+                                             {"$set": {"label": label}})
+    return r.matched_count == 1
+
+
+async def end(d, account_id: str, session_id: str) -> bool:
+    return await owned(d, account_id, session_id) and await revoke_family(d, session_id, "device_end")
+
+
+async def end_others(d, account_id: str, current: str) -> int:
+    others = await d.identity_sessions.find({"account_id": account_id, "revoked_at": None, "_id": {"$ne": current}},
+                                            {"_id": 1}).to_list(None)
+    return sum([await revoke_family(d, s["_id"], "signed_out_elsewhere") for s in others])

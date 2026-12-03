@@ -9,7 +9,8 @@ import re
 import time
 from pathlib import Path
 # Tribe 8: sign-in methods and their providers are on in preview by root's ruling; every other lane stays off.
-PREVIEW_ON = {"identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin"}
+PREVIEW_ON = {"identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin",
+              "identity.devices", "identity.backup_email"}  # Tribe 9
 
 import pytest
 import requests

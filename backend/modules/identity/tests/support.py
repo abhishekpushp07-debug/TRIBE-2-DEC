@@ -22,7 +22,8 @@ ENV = dotenv_values(Path(__file__).resolve().parents[3] / ".env")
 H = {"x-tribe-app-version": "1.0.0"}
 WEB_ORIGIN = "https://t.preview.example.invalid"  # the backend origin (APP_URL), allowed in preview by REQ-29
 MEASURE_DIR = Path("/tmp/tribe8_measure")
-PREVIEW_ON = ("identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin")
+PREVIEW_ON = ("identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin",
+              "identity.devices", "identity.backup_email")
 
 
 def worker_db_name() -> str:

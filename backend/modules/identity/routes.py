@@ -13,9 +13,9 @@ from pydantic import BaseModel, Field
 
 from modules.platform_flags import store as flag_store
 from modules.platform_flags.evaluate import evaluate
-from modules.platform_flags.guard import PROBLEM, FlagOff, context, flag_gate, require_flag
+from modules.platform_flags.guard import PROBLEM, FlagOff, context, flag_gate, problem_404, require_flag
 
-from . import email_otp, google, sessions
+from . import devices, email_otp, google, sessions
 from .accounts import InvalidEmail, db_name, ensure_indexes, mask_email
 from .actor import ACCESS_COOKIE, REFRESH_COOKIE, Actor, IdentityRoute, origin_ok, problem, require_actor
 
@@ -233,6 +233,65 @@ async def signout(request: Request, actor: Actor = Depends(require_actor)):
     if actor.via == "cookie":
         clear_cookies(r)
     return r
+
+
+# ---------------------------------------------------------------- Devices (Tribe 9 P1, CS-004, REQ-3..REQ-12)
+_devices_on = require_flag("identity.devices")
+NO_STORE = {"Cache-Control": "no-store"}
+
+
+class DeviceOut(BaseModel):
+    id: str
+    label: str | None
+    device: str
+    created: str
+    last_active: str
+    current: bool
+
+
+class DevicesOut(BaseModel):
+    devices: list[DeviceOut]
+    next_cursor: str | None
+
+
+class LabelIn(BaseModel):
+    label: str
+
+
+@router.get("/devices", response_model=DevicesOut, summary="My signed-in devices (bands only)",
+            dependencies=[Depends(_devices_on)])
+async def list_devices(request: Request, cursor: str | None = None, limit: int = devices.PAGE_MAX,
+                       actor: Actor = Depends(require_actor)):
+    try:
+        out = await devices.list_devices(db(), actor.account_id, actor.session_id, cursor, limit)
+    except devices.BadCursor:
+        return problem(422, "That list link is no longer valid. Open Devices again.")
+    return JSONResponse(out, headers=NO_STORE)
+
+
+@router.patch("/devices/{session_id}", response_model=DeviceOut, summary="Rename one of my devices",
+              dependencies=[Depends(_devices_on)])
+async def rename_device(session_id: str, body: LabelIn, request: Request, actor: Actor = Depends(require_actor)):
+    label = devices.normalise_label(body.label)
+    if label is None:  # REQ-7: refused, the old label stays
+        return problem(422, "Use 1 to 40 characters for the name.")
+    if not await devices.rename(db(), actor.account_id, session_id, label):
+        return problem_404(request.url.path)  # REQ-11: not mine or unknown, the same canonical 404
+    s = await db().identity_sessions.find_one({"_id": session_id}, devices._FIELDS)
+    return JSONResponse(devices.entry(s, actor.session_id, datetime.now(timezone.utc)), headers=NO_STORE)
+
+
+@router.delete("/devices/{session_id}", summary="End one of my devices", dependencies=[Depends(_devices_on)])
+async def end_device(session_id: str, request: Request, actor: Actor = Depends(require_actor)):
+    if not await devices.end(db(), actor.account_id, session_id):
+        return problem_404(request.url.path)
+    return JSONResponse({"status": "ended"}, headers=NO_STORE)
+
+
+@router.post("/devices/signout-others", summary="Sign out all my other devices", dependencies=[Depends(_devices_on)])
+async def end_other_devices(actor: Actor = Depends(require_actor)):
+    return JSONResponse({"status": "ended", "ended": await devices.end_others(db(), actor.account_id, actor.session_id)},
+                        headers=NO_STORE)
 
 
 LIVE_POLL_S = 0.5  # how often an open socket re-reads the account's policy epoch (Q-3 plan: 1 s)
