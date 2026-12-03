@@ -77,7 +77,7 @@ This section was added by hand on root's instruction: the generator takes only p
 
 | ID | Capability | Label | Detail | Source |
 |---|---|---|---|---|
-| U-02 | database topology (production) | Observed | `db_topology: replica_set` | root's external `GET /api/v1/probe/facts` on `https://billpe.ai` and `https://tribe-campus.emergent.host` |
+| U-02 | database topology (production) | Observed | `db_topology: replica_set` | root's external `GET /api/v1/probe/facts` on `billpe.ai` and `tribe-campus.emergent.host` |
 | U-22 | deployed topology and transactions via `/api/v1/probe/facts` | Observed | `{"db_topology":"replica_set","transactions":true}`; the reply has exactly these two keys | same |
 | U-01 | multi-document transactions (production) | Observed | `transactions: true` | same |
 
