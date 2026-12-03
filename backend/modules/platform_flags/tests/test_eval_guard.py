@@ -123,7 +123,7 @@ def client(monkeypatch):
     store.reset_cache()
     app = FastAPI()
     app.include_router(router)
-    m = MongoClient(ENV["MONGO_URL"])
+    m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
     with TestClient(app) as c:
         yield c, m[name]
     m.drop_database(name)

@@ -1,0 +1,34 @@
+{
+ "instances": [
+  "shared preview backend (public URL)",
+  "second uvicorn instance (local port)"
+ ],
+ "runs": [
+  {
+   "seconds_to_off": [
+    0.943,
+    0.946
+   ]
+  },
+  {
+   "seconds_to_off": [
+    0.986,
+    0.988
+   ]
+  },
+  {
+   "seconds_to_off": [
+    1.005,
+    1.007
+   ]
+  }
+ ],
+ "flags_latency_public_ms": {
+  "n": 200,
+  "p50": 68.0,
+  "p95": 79.3,
+  "max": 159.0
+ },
+ "worst_seconds_to_off": 1.007,
+ "all_off_within_5s": true
+}

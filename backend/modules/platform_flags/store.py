@@ -29,7 +29,7 @@ def db_name() -> str:
 def db():
     global _client
     if _client is None:
-        _client = AsyncIOMotorClient(os.environ["MONGO_URL"], serverSelectionTimeoutMS=2000)
+        _client = AsyncIOMotorClient(os.environ["MONGO_URL"], serverSelectionTimeoutMS=2000, tz_aware=True)
     return _client[db_name()]
 
 
