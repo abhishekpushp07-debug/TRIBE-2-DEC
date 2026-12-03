@@ -13,6 +13,7 @@ from fastapi.testclient import TestClient
 from modules.platform_export import router as export  # the router.py module (package re-exports nothing)
 
 BACKEND = Path(__file__).resolve().parents[3]
+PREVIEW = "https://tribe-test.preview.emergentagent.com"  # a synthetic preview host (U-01c guard)
 NAMES = ["tribe-skills-bundle.zip", "START-HERE.md", "PASTE-PROMPT.md", "MANIFEST.md", "ALL-SKILLS-ONE-FILE.md"]
 
 
@@ -20,7 +21,7 @@ NAMES = ["tribe-skills-bundle.zip", "START-HERE.md", "PASTE-PROMPT.md", "MANIFES
 def client():
     app = FastAPI()
     app.include_router(export.router, include_in_schema=False)
-    return TestClient(app)
+    return TestClient(app, base_url=PREVIEW)
 
 
 def test_whitelist_is_exactly_five_absolute_paths():
@@ -67,8 +68,12 @@ def test_raw_names_never_resolve(raw):
 
     from fastapi import HTTPException
 
+    from starlette.requests import Request
+
+    req = Request({"type": "http", "method": "GET", "path": "/", "headers": [(b"host", b"tribe-test.preview.emergentagent.com")],
+                   "app": FastAPI()})
     with pytest.raises(HTTPException) as e:
-        asyncio.run(export.export_file(raw))
+        asyncio.run(export.export_file(req, raw))
     assert e.value.status_code == 404
 
 
@@ -92,7 +97,7 @@ def test_server_mounts_export_outside_schema():
     assert {"/api/v1/export/", "/api/v1/export/files/{name}"} <= paths
     schema = server.app.openapi()
     assert not any(p.startswith("/api/v1/export") for p in schema["paths"])
-    with TestClient(server.app) as c:
+    with TestClient(server.app, base_url=PREVIEW) as c:
         assert c.get("/api/openapi.json").json() == schema
         assert c.get("/api/v1/export/").status_code == 200
 

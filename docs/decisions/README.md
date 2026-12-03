@@ -36,3 +36,5 @@ What becomes easier, what becomes harder, any risk we accept, and how to roll ba
 |---|---|---|---|
 | 0001 | Evidence harness design | Accepted | 2026-12-03 |
 | 0002 | OpenAPI served at `/api/openapi.json` | Accepted | 2026-12-03 |
+| 0003 | Owner download page for the skills and plan bundle | Accepted, superseded in part by 0003a | 2026-12-03 |
+| 0003a | Export page serves on preview hosts only | Accepted | 2026-12-03 |

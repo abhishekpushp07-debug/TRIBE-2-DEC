@@ -1,5 +1,8 @@
 # 0003 · Owner download page for the skills and plan bundle
-- Status: Accepted
+
+> **Superseded in part by 0003a** (2026-12-03): the routes now serve on preview hosts only. See `0003a-export-preview-only.md`. The text below is unchanged.
+
+- Status: Accepted (superseded in part by 0003a)
 - Date: 2026-12-03 (UTC)
 - Deciders: builder E1; approved by the owner through root (Utility U-01 brief, plus ruling "Option A")
 - Pocket / phase: Utility U-01 (outside the Tribe numbering; Tribe 3's records start at 0004)
