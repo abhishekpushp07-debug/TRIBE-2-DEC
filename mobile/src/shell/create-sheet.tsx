@@ -13,19 +13,16 @@ import { AudienceStamp } from "./audience-stamp";
 import { isKeyboardModality } from "./input-modality";
 import { Icon } from "./icon";
 import { TribePressable } from "./pressable";
-import type { IconName } from "./registry";
+import type { IconKey } from "@/src/design/icons";
 
-const sym = (ios: string, material: string): IconName => ({ ios, android: material, web: material });
-
-export const createTypes: { id: string; labelKey: StringKey; icon: IconName }[] = [
-  { id: "post", labelKey: "create.post", icon: sym("square.and.pencil", "edit_note") },
-  { id: "question", labelKey: "create.question", icon: sym("questionmark.bubble", "help") },
-  { id: "event", labelKey: "create.event", icon: sym("calendar", "event") },
-  { id: "photo", labelKey: "create.photo", icon: sym("camera", "photo_camera") },
-  { id: "confession", labelKey: "create.confession", icon: sym("eye.slash", "visibility_off") },
+export const createTypes: { id: string; labelKey: StringKey; icon: IconKey }[] = [
+  { id: "post", labelKey: "create.post", icon: "post" },
+  { id: "question", labelKey: "create.question", icon: "question" },
+  { id: "event", labelKey: "create.event", icon: "event" },
+  { id: "photo", labelKey: "create.photo", icon: "photo" },
+  { id: "confession", labelKey: "create.confession", icon: "confession" },
 ];
 
-const closeIcon = sym("xmark", "close");
 const [x1, y1, x2, y2] = motion.sheet;
 // The scrim fades (Modal "fade"); only the sheet itself slides, unless reduced motion is on.
 const sheetEnter = SlideInDown.duration(motion.sheetEnter).easing(Easing.bezier(x1, y1, x2, y2));
@@ -79,7 +76,7 @@ export function CreateSheet({ visible, onClose }: { visible: boolean; onClose: (
               <Text style={[type.meta, { color: c.textSecondary }]}>{t("create.subtitle")}</Text>
             </View>
             <TribePressable ref={closeRef} testID="create-sheet-close-button" label={t("action.close")} icon onPress={onClose} style={{ alignItems: "center", justifyContent: "center" }}>
-              <Icon name={closeIcon} color={c.textPrimary} />
+              <Icon name="close" color={c.textPrimary} />
             </TribePressable>
           </View>
           <ScrollView role="list" style={{ marginTop: space.s, flexShrink: 1 }} testID="create-sheet-list">

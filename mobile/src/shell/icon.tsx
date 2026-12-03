@@ -1,22 +1,15 @@
-// One outline icon set at one size and stroke, coloured by text role: SF Symbols on iOS, Material Symbols
-// (outlined, weight 400) on Android and web, both through expo-symbols. Icons are decorative to assistive
-// tech; the control that holds one carries the label.
-import { SymbolView, type SFSymbol, type AndroidSymbol } from "expo-symbols";
+// Draws a semantic icon from src/design/icons.ts: outline, stroke from the tokens, 22 px by default, coloured by
+// the caller's text-role token. Decorative to assistive tech; the control that holds it carries the label.
+import { View } from "react-native";
 
 import { layout } from "@/src/design";
+import { icons, type IconKey } from "@/src/design/icons";
 
-import type { IconName } from "./registry";
-
-export function Icon({ name, color, size = layout.iconSize, testID }: { name: IconName; color: string; size?: number; testID?: string }) {
+export function Icon({ name, color, size = layout.iconSize, testID }: { name: IconKey; color: string; size?: number; testID?: string }) {
+  const Glyph = icons[name];
   return (
-    <SymbolView
-      name={{ ios: name.ios as SFSymbol, android: name.android as AndroidSymbol, web: name.web as AndroidSymbol }}
-      tintColor={color}
-      size={size}
-      weight="regular"
-      testID={testID}
-      accessible={false}
-      importantForAccessibility="no-hide-descendants"
-    />
+    <View testID={testID} aria-hidden importantForAccessibility="no-hide-descendants" style={{ width: size, height: size }}>
+      <Glyph size={size} color={color} strokeWidth={layout.iconStroke} />
+    </View>
   );
 }

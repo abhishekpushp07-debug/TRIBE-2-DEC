@@ -1,17 +1,17 @@
 // Versioned navigation registry (CS-145): the five bottom targets, in fixed order. Pure TypeScript (type-only
 // imports), so the registry test runs in plain Node. `enabled` is the client-side seam for Tribe 5 server flags.
+import type { IconKey } from "../design/icons";
 import type { StringKey } from "../i18n/strings";
 
 export const NAV_REGISTRY_VERSION = 1;
 export const MAX_TABS = 5;
 
-export type IconName = { ios: string; android: string; web: string };
 export type TabEntry = {
   id: "home" | "colleges" | "tribes" | "connections" | "create";
   kind: "destination" | "action";
   route: "/home" | "/colleges" | "/tribes" | "/connections" | null; // actions have no route
   labelKey: StringKey;
-  icon: IconName;
+  icon: IconKey;
   enabled: boolean;
 };
 
@@ -27,22 +27,20 @@ export function defineTabs(entries: readonly TabEntry[]): readonly TabEntry[] {
   return Object.freeze(entries.map((e) => Object.freeze({ ...e })));
 }
 
-const sym = (ios: string, material: string): IconName => ({ ios, android: material, web: material });
-
 export const tabs = defineTabs([
-  { id: "home", kind: "destination", route: "/home", labelKey: "tab.home", icon: sym("house", "home"), enabled: true },
-  { id: "colleges", kind: "destination", route: "/colleges", labelKey: "tab.colleges", icon: sym("building.columns", "school"), enabled: true },
-  { id: "tribes", kind: "destination", route: "/tribes", labelKey: "tab.tribes", icon: sym("circle.hexagongrid", "diversity_3"), enabled: true },
-  { id: "connections", kind: "destination", route: "/connections", labelKey: "tab.connections", icon: sym("person.2", "group"), enabled: true },
-  { id: "create", kind: "action", route: null, labelKey: "tab.create", icon: sym("plus.square", "add_box"), enabled: true },
+  { id: "home", kind: "destination", route: "/home", labelKey: "tab.home", icon: "home", enabled: true },
+  { id: "colleges", kind: "destination", route: "/colleges", labelKey: "tab.colleges", icon: "colleges", enabled: true },
+  { id: "tribes", kind: "destination", route: "/tribes", labelKey: "tab.tribes", icon: "tribes", enabled: true },
+  { id: "connections", kind: "destination", route: "/connections", labelKey: "tab.connections", icon: "connections", enabled: true },
+  { id: "create", kind: "action", route: null, labelKey: "tab.create", icon: "create", enabled: true },
 ]);
 
 /** Stacked screens reached from the title bar (not tabs). */
 export const stacked = {
-  search: { route: "/search", labelKey: "action.search", icon: sym("magnifyingglass", "search") },
-  inbox: { route: "/inbox", labelKey: "action.inbox", icon: sym("tray", "inbox") },
-  profile: { route: "/profile", labelKey: "action.profile", icon: sym("person.crop.circle", "account_circle") },
-} as const;
+  search: { route: "/search", labelKey: "action.search", icon: "search" },
+  inbox: { route: "/inbox", labelKey: "action.inbox", icon: "inbox" },
+  profile: { route: "/profile", labelKey: "action.profile", icon: "profile" },
+} as const satisfies Record<string, { route: string; labelKey: StringKey; icon: IconKey }>;
 
 /** Visible bar entries: switched-off entries are dropped, never rendered as phantom tabs. */
 export function visibleTabs(list: readonly TabEntry[] = tabs): TabEntry[] {

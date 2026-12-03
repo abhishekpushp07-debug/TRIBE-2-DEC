@@ -6,9 +6,9 @@ import { space, type, useColors } from "@/src/design";
 import { t, type StringKey } from "@/src/i18n";
 
 import { Icon } from "./icon";
-import type { IconName } from "./registry";
+import type { IconKey } from "@/src/design/icons";
 
-export function EmptyState({ icon, line1, line2, testID }: { icon: IconName; line1: StringKey; line2: StringKey; testID: string }) {
+export function EmptyState({ icon, line1, line2, testID }: { icon: IconKey; line1: StringKey; line2: StringKey; testID: string }) {
   const c = useColors();
   return (
     <View testID={testID} style={{ gap: space.s, paddingVertical: space.l, maxWidth: 520 }}>

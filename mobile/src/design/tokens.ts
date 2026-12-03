@@ -91,4 +91,4 @@ export const motion = {
 export const hairline = { native: 0.5, web: 1 } as const;
 
 /** Shell geometry. Targets ≥ 44 pt; the rail replaces the bottom bar at ≥ 1024 px. */
-export const layout = { target: 44, iconSize: 22, titleBar: 52, railWidth: 232, railBreakpoint: 1024, contentMax: 680, sheetRow: 56 } as const;
+export const layout = { target: 44, iconSize: 22, iconStroke: 1.75, titleBar: 52, railWidth: 232, railBreakpoint: 1024, contentMax: 680, sheetRow: 56 } as const;

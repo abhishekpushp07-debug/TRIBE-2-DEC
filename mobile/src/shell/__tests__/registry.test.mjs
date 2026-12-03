@@ -33,3 +33,17 @@ test("a switched-off tab disappears from the bar and its deep link is unavailabl
 test("actions have no route and destinations do", () => {
   assert.throws(() => defineTabs([{ ...tabs[4], route: "/create" }]), /mismatch/);
 });
+
+test("one icon family: every icon is a semantic key from src/design/icons.ts, and nothing imports expo-symbols", async () => {
+  const { readFileSync, readdirSync, statSync } = await import("node:fs");
+  const { join } = await import("node:path");
+  const root = new URL("../../../", import.meta.url).pathname;
+  const map = readFileSync(join(root, "src/design/icons.ts"), "utf8");
+  const keys = new Set([...map.matchAll(/^\s{2}([a-z]+): [A-Z]\w+,$/gm)].map((m) => m[1]));
+  for (const t of tabs) assert.ok(keys.has(t.icon), t.icon);
+  const files = [];
+  const walk = (d) => readdirSync(d).forEach((f) => { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : /\.(tsx?|mjs)$/.test(f) && files.push(p); });
+  walk(join(root, "app")); walk(join(root, "src"));
+  const offenders = files.filter((f) => !f.endsWith(".test.mjs") && /from "expo-symbols"|lucide-react-native/.test(readFileSync(f, "utf8")) && !f.endsWith("src/design/icons.ts"));
+  assert.deepEqual(offenders, []);
+});
