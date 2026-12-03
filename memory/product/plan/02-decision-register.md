@@ -148,6 +148,13 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - **Candidate (design review needed):** a paper or cork grain.
     - **Not used:** UI icons, brand art, 3D in the social app.
   - **Affects:** Tribe 60–61, any phase that adds sound or texture, and AItools families L, M, Q, R and the zip family.
+- **D-31** · Decided 2026-12-03 by E3 · **Keep the web mirror 8w that has already been built. From now on, web follows each mobile phase.**
+  - **Why:** the owner could not see Tribe on the main preview URL or on billpe.ai, because both served the React starter page. `e1_web_frontend_dev` built the mirror of Expo T8-C3 in 8 isolated commits under `/app/frontend`, using shared sources generated from `mobile/` (tokens, strings, icons, registry, trusted keys) with a drift test. Reverting would destroy good, isolated work (golden rule 3).
+  - **Rules:**
+    - Mobile stays primary.
+    - After each mobile phase closes, a small web parity pocket re-runs `node frontend/scripts/gen-shared.mjs` and the parity harness, then mirrors only that phase's screens.
+    - The web never gets features ahead of mobile.
+  - **Effect:** the next deploy puts the Tribe five-tab app on billpe.ai. The identity flags are off in production, so there is no sign-in there.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

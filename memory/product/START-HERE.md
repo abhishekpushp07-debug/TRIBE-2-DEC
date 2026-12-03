@@ -1,5 +1,7 @@
 # START HERE: Tribe skills and plan bundle
 
+> **Forked or new chat? Read `HANDOFF.md` first.** It is the canonical resume point (2026-12-03): where things stand, the exact next steps, and all 11 skills. The sections below cover moving the bundle between jobs.
+
 This bundle holds **everything** built in the first Tribe chat:
 - the token-lean working method
 - 8 project skills and their index

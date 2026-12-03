@@ -1,6 +1,17 @@
 # Web mirror 1: Tribe on the web (React), matching Expo through Tribe 8
 
-> **Status: DRAFT, NOT SCHEDULED (2026-12-03).** The owner said to stick to the plan. Under F-44 the web port starts only after the mobile phases it mirrors are Completed. When it starts, refresh this draft against the Expo app at that moment.
+> **Status, corrected 2026-12-03 16:50 UTC: BUILT (web iteration 1), independent verification OPEN.**
+> - **What happened:** `e1_web_frontend_dev` built this between 15:47 and 16:13 UTC in 8 pocket commits (`a15f151` … `2810148`), all inside `/app/frontend`. The run was cut off by the owner's pause before it sent its final report. Its own notes are in `/app/memory/web/iteration_1.md` and `commit_log.md`; evidence is in `/app/docs/evidence/web/phase-8w/`.
+> - **Decision:** kept (D-31) rather than reverted. It is isolated, it matches the plan's intent (F-44), and it is what the owner sees at the main preview URL and, after the next deploy, on billpe.ai.
+> - **Own measurements:**
+>   - Q-1: median 110 ms unthrottled, 2970 ms on throttled 3G. The Must is unthrottled; record the throttled number.
+>   - Q-2: about 132 KB gzip.
+>   - Q-3: 0 serious across 50 scans.
+>   - Q-7: 0 breaks in 90 checks.
+>   - JRN-7, JRN-8 and JRN-12 passed.
+> - **Open:**
+>   - Q-5 parity shows 8 of 26 screens differing (colleges, tribes, connections and create-sheet, in light and dark). The Expo text dump starts with the Home screen's words, so this looks like a harness artifact (Expo web keeps hidden tabs mounted). That is unproven until the independent tester checks it visually.
+>   - Backend-contract item: once the 15-minute access cookie expires, a full reload can't refresh, because the CSRF token is held only in memory, so the person sees Welcome. That goes to Tribe 9 (sessions II).
 
 - **Phase version:** phase-8w
 - **Goal:**
