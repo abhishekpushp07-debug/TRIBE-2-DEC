@@ -1,0 +1,70 @@
+// The signed-in state: one external store, like the flags client (mirrors mobile session.ts, web branch).
+// REQ-11: nothing is written to localStorage or sessionStorage. The CSRF token lives in memory only and is
+// re-issued by GET /me after a reload; the access and refresh tokens are HTTP-only cookies JS cannot read.
+import { useSyncExternalStore } from "react";
+
+import { call } from "./api";
+
+let state = { status: "loading", account: null };
+const listeners = new Set();
+let csrf = null;
+let refreshing = null;
+
+function set(next) {
+  state = next;
+  listeners.forEach((l) => l());
+}
+
+function subscribe(l) {
+  listeners.add(l);
+  return () => listeners.delete(l);
+}
+
+export function useAuth() {
+  return useSyncExternalStore(subscribe, () => state, () => state);
+}
+
+export function establish(s) {
+  csrf = s.csrf_token ?? null;
+  set({ status: "signed_in", account: s.account });
+}
+
+/** One refresh at a time: concurrent 401s share it. */
+function refresh() {
+  refreshing ??= (async () => {
+    const r = await call("/refresh", { method: "POST", body: {}, csrf });
+    if (!r.ok) return false;
+    establish(r.data);
+    return true;
+  })().finally(() => {
+    refreshing = null;
+  });
+  return refreshing;
+}
+
+export async function authed(path, opts = {}) {
+  let r = await call(path, { ...opts, csrf });
+  if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call(path, { ...opts, csrf });
+  return r;
+}
+
+export async function bootstrap() {
+  const me = await authed("/me");
+  if (me.ok) {
+    if (me.data.csrf_token) csrf = me.data.csrf_token;
+    return set({ status: "signed_in", account: me.data.account });
+  }
+  csrf = null;
+  set({ status: "signed_out", account: null });
+}
+
+export async function signOut() {
+  await authed("/signout", { method: "POST" }); // whatever the answer, this browser forgets the session
+  csrf = null;
+  set({ status: "signed_out", account: null });
+}
+
+/** Sign-in is switched off (identity flags off): there is no session to look for. */
+export function skipAuth() {
+  if (state.status === "loading") set({ status: "signed_out", account: null });
+}

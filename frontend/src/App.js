@@ -1,5 +1,7 @@
 import { Navigate, Outlet, RouterProvider, ScrollRestoration, createBrowserRouter } from "react-router-dom";
 
+import { AuthGate } from "./features/auth/gate";
+import { AgeScreen, CallbackScreen, CodeScreen, EmailScreen, WelcomeScreen } from "./features/auth/screens";
 import { ErrorScreen, NotAvailable, StackedScreen, TabScreen } from "./shell/screens";
 import { TabsLayout } from "./shell/tabs-layout";
 import { tabs } from "./shell/registry";
@@ -7,7 +9,9 @@ import { tabs } from "./shell/registry";
 function Root() {
   return (
     <>
-      <Outlet />
+      <AuthGate>
+        <Outlet />
+      </AuthGate>
       <ScrollRestoration />
     </>
   );
@@ -25,6 +29,11 @@ const router = createBrowserRouter([
       { path: "/search", element: <StackedScreen id="search" /> },
       { path: "/inbox", element: <StackedScreen id="inbox" /> },
       { path: "/profile", element: <StackedScreen id="profile" /> },
+      { path: "/welcome", element: <WelcomeScreen /> },
+      { path: "/sign-in/email", element: <EmailScreen /> },
+      { path: "/sign-in/code", element: <CodeScreen /> },
+      { path: "/sign-in/age", element: <AgeScreen /> },
+      { path: "/auth-callback", element: <CallbackScreen /> },
       { path: "*", element: <NotAvailable /> },
     ],
   },
