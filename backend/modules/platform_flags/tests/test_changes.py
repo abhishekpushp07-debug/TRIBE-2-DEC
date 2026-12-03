@@ -8,6 +8,8 @@ import pytest
 from dotenv import dotenv_values
 from pymongo import MongoClient
 
+from tests.harness.quiet_db import quiet_db
+
 from modules.platform_flags import cli, store
 from modules.platform_flags.evaluate import Context, evaluate
 
@@ -19,8 +21,9 @@ CTX = Context("preview", "CAMPUS_A", "1.0.0")
 def db():
     name = f"tribe_harness_flags_{uuid.uuid4().hex[:8]}"
     m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
-    yield m[name]
-    m.drop_database(name)
+    with quiet_db():
+        yield m[name]
+        m.drop_database(name)
 
 
 def _snap(d):

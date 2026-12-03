@@ -35,7 +35,10 @@ def normalise_campus(c: str | None) -> str | None:
 
 
 def _emergency(f: Feature, snap: dict) -> bool:
-    return any(e["target"] in (f"key:{f.key}", f"risk:{f.risk}") for e in snap.get("emergency", ()))
+    """Per-key emergency applies to every non-exempt entry. Risk-class emergency never hides the shell tabs: they hold
+    only empty states, and an empty app is not a safer app (testing iteration 7)."""
+    targets = {f"key:{f.key}"} | (set() if f.audience == "shell" else {f"risk:{f.risk}"})
+    return any(e["target"] in targets for e in snap.get("emergency", ()))
 
 
 def _latest(rules: list[dict], scope: str, pred) -> bool | None:
@@ -50,7 +53,7 @@ def evaluate(key: str, ctx: Context, snap: dict, now: datetime, _path: tuple[str
             return False
         if not f.emergency_exempt and _emergency(f, snap):
             return False
-        if f.audience != "shell":
+        if f.audience not in ("shell", "safety"):  # reporting stays reachable on old clients too (REQ-14)
             v, floor = parse_version(ctx.app_version), parse_version(f.min_app_version or MIN_APP_VERSION)
             if v is None or v < floor:
                 return False

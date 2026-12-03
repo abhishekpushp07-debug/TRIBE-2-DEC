@@ -16,6 +16,9 @@
    - Order: emergency off (unless the entry is `emergency_exempt`, which only `safety.reporting` is), then expired overrides ignored, then account, then campus, then app version, then environment, then default.
    - Forced off: unknown keys, non-shell features for clients below `MIN_APP_VERSION` or with no valid version, and any feature whose prerequisite is off.
    - Any exception means off.
+   - Risk-class emergencies never apply to the `shell.*` tabs (only a per-key emergency hides a tab), and `safety.reporting` is never version-gated.
+   - If the store is unreadable, `/api/v1/flags` returns a 503 problem response and never a signed guess.
+   - Clients reject a cached copy older than 7 days.
 3. **Guard:** `require_flag(key)` is a FastAPI dependency on routers built with `FlagRoute`.
    - When the flag is off, the dependency ends the request with a 404 in the RFC 9457 problem shape, before the handler. No feature data is read or written.
    - If the flags store is unreachable, the result is off.

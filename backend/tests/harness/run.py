@@ -121,7 +121,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--self-test-break-control", action="store_true")
     ap.add_argument("--runs-dir", type=Path, default=DEFAULT_RUNS_DIR)
     a = ap.parse_args(argv)
-    code, _ = asyncio.run(run(a.profile, a.self_test_break_control, a.runs_dir.resolve()))
+    from quiet_db import quiet_db  # noqa: PLC0415 - script-relative import, like the other harness modules
+
+    with quiet_db():
+        code, _ = asyncio.run(run(a.profile, a.self_test_break_control, a.runs_dir.resolve()))
     return code
 
 

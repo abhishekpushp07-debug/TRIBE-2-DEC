@@ -11,7 +11,7 @@ from pydantic import BaseModel
 from . import signing, store
 from .evaluate import Context, evaluate_all
 from .guard import FlagRoute, context, require_flag
-from .registry import BY_KEY, REGISTRY_DIGEST, REGISTRY_VERSION
+from .registry import REGISTRY_DIGEST, REGISTRY_VERSION
 
 router = APIRouter(prefix="/api/v1/flags", route_class=FlagRoute)
 
@@ -36,9 +36,11 @@ def _payload(ctx: Context, flags: dict[str, bool], now: datetime) -> str:
 async def get_flags(request: Request):
     ctx, now = context(request), datetime.now(timezone.utc)
     try:
-        flags = evaluate_all(ctx, await store.snapshot(), now)
-    except Exception:  # noqa: BLE001 - flags unavailable: everything off (shell defaults live in the client)
-        flags = {k: False for k in BY_KEY}
+        snap = await store.snapshot()
+    except Exception:  # noqa: BLE001 - never sign a guess: clients keep their last verified copy or defaults
+        return JSONResponse({"type": "about:blank", "title": "Flags unavailable", "status": 503}, status_code=503,
+                            media_type="application/problem+json", headers={"Cache-Control": "no-store"})
+    flags = evaluate_all(ctx, snap, now)
     return JSONResponse(signing.sign(_payload(ctx, flags, now)), headers={"Cache-Control": "no-store"})
 
 

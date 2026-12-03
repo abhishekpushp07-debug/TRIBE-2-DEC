@@ -62,7 +62,7 @@ def main() -> int:
     try:
         time.sleep(4)
         cli.set_rule(db, "platform.flag_probe", "campus", "CAMPUS_T5PROBE", True, OP, "emergency timing", "10m")
-        for _ in range(3):
+        for _ in range(5):
             on = _wait(urls, 200)
             assert len(on) == 2, f"feature never came on everywhere: {on}"
             cli.emergency(db, True, OP, "timing run", key="platform.flag_probe")

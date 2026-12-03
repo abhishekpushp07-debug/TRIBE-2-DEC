@@ -12,18 +12,28 @@ Labels: **observed** = this phase's runs, 2026-12-03 (UTC), preview pod. **Repor
 
 ## Quality checks (Q-1..Q-4) [observed]
 - **Q-1 · Harness:** `read-only` exits 0; `--self-test-break-control` exits 2. Run files are in `runs/`.
-- **Q-2 · Fail-closed:** **0 feature-on results** in 109 server cases and 255 client cases.
-- **Q-3 · Emergency off:** worst 1.007 s across two instances (Must 5 s).
+- **Q-2 · Fail-closed:** **0 feature-on results** in 109 server cases and 255 client cases, plus the replayed-copy cases.
+- **Q-3 · Emergency off:** 5 runs across two instances; worst 1.073 s (Must 5 s). See `emergency-timing.json`.
 - **Q-4 · `/api/v1/flags` p95 on preview:**
-  - 59.8–79.3 ms over the public URL, which meets Must 150 ms.
+  - 62.1 ms over the public URL (latest run, n = 200; earlier runs 59.8–79.3 ms), which meets Must 150 ms.
   - Plan 40 ms is not met over the network.
   - Server work is 0.17 ms; the preview edge alone costs 72–84 ms on the baseline hello route.
 
 **Tests [observed]:**
-- **Backend pytest:** 159 passed. This excludes the testing agent's untracked file from Tribe 3, which is left out on root's ruling.
-- **Mobile `node --test`:** 21/21 passed.
+- **Backend pytest:** 161 passed, three full parallel runs in a row. This excludes the testing agent's untracked file from Tribe 3, which is left out on root's ruling.
+- **Mobile `node --test`:** 22/22 passed.
 - **Static checks:** `tsc` exits 0 and `eslint` exits 0.
 - **Hygiene:** the scan of `/app/docs` is clean.
+
+## Fixes after testing iteration 7 [observed]
+- **HIGH, tabs lost in a risk emergency:** an emergency off by risk class `standard` signed all five tabs off, which left the app empty and cached that state.
+  - **Fix:** risk-class emergencies no longer apply to `shell.*`. A per-key emergency can still hide one tab on purpose.
+- **Store outage:** when the flag store can't be read, `/api/v1/flags` now returns a 503 problem response with no signature, instead of signing an all-off guess. Clients keep their last verified copy or their defaults.
+- **Reporting on old app versions:** `safety.reporting` is no longer version-gated, so reporting stays available on old clients (REQ-14).
+- **Replayed cached copies:** a cached signed copy older than 7 days, or dated more than 5 minutes in the future, is no longer trusted. The app falls back to defaults.
+- **Flaky harness test:** a cross-process lock in `tests/harness/quiet_db.py` is held by the read-only harness run and by the flags tests that write throwaway databases. `test_harness_unchanged` passed 3/3 in full parallel runs.
+- **Timing evidence:** `emergency_timing` now does 5 runs (Q-3).
+- **Tester's test files:** the two files the tester added, `backend/tests/test_tribe5_flags_api.py` and `backend/tests/tribe5_cli_journeys.py`, are left untracked, outside the boundary. They still assert the old behaviour that reporting is off for old clients.
 
 ## Secrets
 - **Env names only:**

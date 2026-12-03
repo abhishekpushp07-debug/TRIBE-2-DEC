@@ -6,29 +6,41 @@
  "runs": [
   {
    "seconds_to_off": [
-    0.943,
-    0.946
+    1.002,
+    1.004
    ]
   },
   {
    "seconds_to_off": [
-    0.986,
-    0.988
+    0.944,
+    0.998
    ]
   },
   {
    "seconds_to_off": [
-    1.005,
-    1.007
+    1.07,
+    1.073
+   ]
+  },
+  {
+   "seconds_to_off": [
+    0.981,
+    0.983
+   ]
+  },
+  {
+   "seconds_to_off": [
+    1.056,
+    1.059
    ]
   }
  ],
  "flags_latency_public_ms": {
   "n": 200,
-  "p50": 68.0,
-  "p95": 79.3,
-  "max": 159.0
+  "p50": 55.0,
+  "p95": 62.1,
+  "max": 204.7
  },
- "worst_seconds_to_off": 1.007,
+ "worst_seconds_to_off": 1.073,
  "all_off_within_5s": true
 }

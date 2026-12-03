@@ -11,6 +11,8 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from pymongo import MongoClient
 
+from tests.harness.quiet_db import quiet_db
+
 from modules.platform_flags import registry, signing, store
 from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_flags.routes import router
@@ -62,6 +64,17 @@ def test_emergency_beats_everything_except_exempt():
     s = snap(rule("account", "ACC_1", True), rule("campus", "CAMPUS_A", True), emergency=[f"key:{K}"])
     assert evaluate(K, Context("preview", "CAMPUS_A", "1.0.0", "ACC_1"), s, NOW) is False
     assert evaluate("safety.reporting", CTX, snap(emergency=["key:safety.reporting", "risk:standard"]), NOW) is True
+
+
+def test_risk_class_emergency_never_hides_shell_tabs_but_key_emergency_can():
+    s = snap(emergency=["risk:standard"])
+    assert all(evaluate(k, CTX, s, NOW) for k in registry.BY_KEY if k.startswith("shell."))
+    assert evaluate("shell.tribes", CTX, snap(emergency=["key:shell.tribes"]), NOW) is False
+
+
+def test_safety_reporting_on_for_old_clients():
+    assert evaluate("safety.reporting", Context("preview", None, "0.9.0"), snap(), NOW) is True
+    assert evaluate("safety.reporting", Context("preview", None, None), snap(), NOW) is True
 
 
 def test_emergency_by_risk_class():
@@ -124,9 +137,9 @@ def client(monkeypatch):
     app = FastAPI()
     app.include_router(router)
     m = MongoClient(ENV["MONGO_URL"], tz_aware=True)
-    with TestClient(app) as c:
+    with quiet_db(), TestClient(app) as c:
         yield c, m[name]
-    m.drop_database(name)
+        m.drop_database(name)
     store._client = None
     store.reset_cache()
 
@@ -158,8 +171,8 @@ def test_db_unreachable_means_off(monkeypatch, client):
     store._client = None
     store.reset_cache()
     assert c.get("/api/v1/flags/test/safety", headers=H).status_code == 404
-    flags = json.loads(c.get("/api/v1/flags", headers=H).json()["payload"])["flags"]
-    assert not any(flags.values())
+    r = c.get("/api/v1/flags", headers=H)  # never a signed all-off guess: 503 problem, the client keeps its copy
+    assert r.status_code == 503 and "signature" not in r.json()
 
 
 def test_flags_payload_signed_and_tamper_detected(client):

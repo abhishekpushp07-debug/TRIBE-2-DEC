@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { getPublicKey, sign, utils } from "../vendor/noble-ed25519.ts";
 import { sha512 } from "../sha512.ts";
-import { builtInDefaults, initialState, isOn, nextState } from "../state.ts";
+import { MAX_CACHE_AGE_MS, builtInDefaults, initialState, isOn, nextState } from "../state.ts";
 import { trustedKeys } from "../trusted_keys.ts";
 import { verifyFlags } from "../verify.ts";
 import { applyFlags, tabStatus, tabs, visibleTabs } from "../../shell/registry.ts";
@@ -67,9 +67,10 @@ test("tampered, untrusted, unsigned or malformed payloads are rejected", () => {
 test("fail-closed client matrix: no failure turns a feature on", () => {
   let on = 0, cases = 0;
   const cachedDefaults = verifyFlags(body({ ...builtInDefaults }), KEYS);
+  const NOW = Date.parse("2026-12-03T01:00:00Z");
   for (const b of Object.values(badBodies())) {
     for (const cached of [null, verifyFlags(b, KEYS), cachedDefaults]) {
-      const s = nextState(initialState, verifyFlags(b, KEYS), cached);
+      const s = nextState(initialState, verifyFlags(b, KEYS), cached, NOW);
       for (const k of LANES) { cases++; if (isOn(s, k)) on++; }
     }
   }
@@ -86,7 +87,20 @@ test("state: last verified copy kept on failure; defaults otherwise; shell tabs 
   assert.equal(d.source, "defaults");
   for (const k of SHELL) assert.ok(isOn(d, k));
   assert.equal(isOn(d, "unknown.key"), false);
-  assert.equal(nextState(initialState, null, { flags: builtInDefaults, issued_at: "t0" }).source, "cache");
+  const now = Date.parse("2026-12-03T01:00:00Z");
+  const cached = { flags: { ...builtInDefaults, "posts.campus_post": true }, issued_at: "2026-12-03T00:00:00Z" };
+  assert.equal(nextState(initialState, null, cached, now).source, "cache");
+});
+
+test("a replayed old or future-dated cached copy is not trusted", () => {
+  const now = Date.parse("2026-12-03T01:00:00Z");
+  const old = { flags: { ...builtInDefaults, "posts.campus_post": true }, issued_at: new Date(now - MAX_CACHE_AGE_MS - 1000).toISOString() };
+  const future = { ...old, issued_at: new Date(now + 3600 * 1000).toISOString() };
+  for (const c of [old, future, { ...old, issued_at: "not a date" }]) {
+    const s = nextState(initialState, null, c, now);
+    assert.equal(s.source, "defaults");
+    assert.equal(isOn(s, "posts.campus_post"), false);
+  }
 });
 
 test("a tab switched off leaves no gap and its deep link is unavailable", () => {
