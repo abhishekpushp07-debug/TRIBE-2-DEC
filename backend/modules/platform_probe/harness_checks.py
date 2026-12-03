@@ -104,6 +104,13 @@ async def probe_process_network(ctx):
     return await run_process_network(ctx, probe_db(ctx))
 
 
+# ---------------------------------------------------------------- P4
+async def probe_storage(ctx):
+    from .storage_probe import run_storage_probe  # noqa: PLC0415
+
+    return await run_storage_probe(ctx)
+
+
 # ---------------------------------------------------------------- final
 async def probe_cleanup(ctx):
     names = [d for d in ctx.mongo.list_database_names() if d.startswith(PROBE_DB_PREFIX)]
@@ -123,7 +130,8 @@ def _checks():
              Check("probe.facts_shape", probe_facts_shape),
              Check("probe.database", probe_database, WRITE),
              Check("probe.outbox_d01", probe_outbox, WRITE),
-             Check("probe.process_network", probe_process_network, WRITE)],
+             Check("probe.process_network", probe_process_network, WRITE),
+             Check("probe.storage", probe_storage, WRITE)],
             [Check("probe.cleanup", probe_cleanup, WRITE)])
 
 
