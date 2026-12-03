@@ -32,6 +32,7 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/flags/test/guarded", frozenset({"GET", "POST"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
     Added("/api/v1/flags/test/child", frozenset({"GET"}), False, "Tribe 5 P2 guard proof · docs/decisions/0007"),
     Added("/api/v1/release", frozenset({"GET"}), True, "Tribe 6 P2 · docs/decisions/0008"),
+    Added("/api/v1/release/test/dummy", frozenset({"GET", "POST"}), False, "T6-DUMMY rollback rehearsal (reverted) · docs/decisions/0008"),
     Added("/api/v1/release/test/canary", frozenset({"GET"}), False, "Tribe 6 P4 canary test route · docs/decisions/0008"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
