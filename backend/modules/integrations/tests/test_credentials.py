@@ -39,7 +39,9 @@ def test_invalid_credential_at_startup_degrades_but_the_app_starts(integ, monkey
     import server
     with TestClient(server.app) as c:  # runs every startup handler
         assert c.get("/api/").status_code == 200
-        st = c.get("/api/v1/integrations/status").json()
+        assert c.get("/api/v1/integrations/status").status_code == 404  # CLI only (Tribe 8 P0)
+        import asyncio as _a
+        st = {k: _a.run(state.status(k)) for k in ("test.webhook", "emergent.email")}
         assert st["test.webhook"] == "degraded" and st["emergent.email"] == "disabled"
         assert "short" not in str(st) and "short" not in state.DEGRADED["test.webhook"]
         body, h = signed("short", ev("d1"))

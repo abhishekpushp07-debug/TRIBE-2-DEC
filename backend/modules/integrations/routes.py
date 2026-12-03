@@ -17,10 +17,8 @@ router = APIRouter(prefix="/api/v1/integrations", on_startup=[credentials.startu
 router.include_router(webhooks.router)
 
 
-@router.get("/status", include_in_schema=False)
-async def provider_status():
-    """Provider key -> enabled | disabled | degraded | blocked: <why>. No credentials, hosts or values."""
-    return JSONResponse({p.key: await state.status(p.key) for p in PROVIDERS}, headers={"Cache-Control": "no-store"})
+# Provider status is operator information: CLI only (`python -m modules.integrations.ops status`) until operator
+# accounts exist (root ruling, Tribe 8 P0). There is no public status route.
 
 
 @router.get("/refs/{provider}/{ref_id}", include_in_schema=False)

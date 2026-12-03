@@ -3,6 +3,7 @@
   python -m modules.integrations.ops disable --provider KEY --operator NAME --reason TEXT
   python -m modules.integrations.ops enable  --provider KEY --operator NAME --reason TEXT
   python -m modules.integrations.ops custody --provider KEY [--out FILE]
+  python -m modules.integrations.ops status                  # every provider's effective state (operator only)
 
 - **`disable`** is a Tribe 5 emergency-off on the provider's kill-switch flag. It is global, audited, and takes
   effect within about 2 s.
@@ -59,6 +60,7 @@ def custody(db, key: str) -> dict:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status")
     for name in ("disable", "enable", "custody"):
         s = sub.add_parser(name)
         s.add_argument("--provider", required=True, choices=sorted(BY_KEY))
@@ -69,6 +71,15 @@ def main(argv=None) -> int:
             s.add_argument("--reason", required=True)
     a = ap.parse_args(argv)
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    if a.cmd == "status":
+        import asyncio
+
+        from . import state
+
+        async def all_status():
+            return {p: await state.status(p) for p in BY_KEY}
+        print(json.dumps(asyncio.run(all_status()), indent=1))
+        return 0
     db = _db()
     try:
         if a.cmd == "disable":

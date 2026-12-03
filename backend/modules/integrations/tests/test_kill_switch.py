@@ -26,7 +26,8 @@ def test_disable_then_custody(integ):
             body, h = signed(secret, ev(f"k{expect_on}", rid="R9", seq=1 if expect_on else 2))
             hook = await c.post(URL, content=body, headers=h)
             ref = (await c.get("/api/v1/integrations/refs/test.webhook/R9")).json()
-            st = (await c.get("/api/v1/integrations/status")).json()["test.webhook"]
+            assert (await c.get("/api/v1/integrations/status")).status_code == 404  # CLI only (Tribe 8 P0)
+        st = await state.status("test.webhook")
         f = Fake()
         out = await client.call("test.webhook", "refresh", f.refresh, fallback="unavailable", deadline_ms=200)
         return hook.status_code, ref, st, out.outcome, f.calls
