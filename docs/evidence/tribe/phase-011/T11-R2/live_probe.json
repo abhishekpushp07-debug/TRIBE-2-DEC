@@ -1,0 +1,21 @@
+{
+ "signout_same_key_x5": [
+  200,
+  409,
+  409,
+  200,
+  200
+ ],
+ "replayed": 2,
+ "slow_sockets": 64,
+ "slow_answers": [
+  "408"
+ ],
+ "slow_max_s": 5.02,
+ "normal_me": {
+  "n": 40,
+  "served": 40,
+  "shed_503": 0,
+  "p95_ms": 46.1
+ }
+}

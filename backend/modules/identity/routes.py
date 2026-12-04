@@ -439,6 +439,17 @@ async def _actor_scope(request: Request, _body) -> str | None:
     return f"acct:{a.account_id}" if a.authenticated else None
 
 
+def _credential_alias(request: Request) -> str | None:
+    """T11-R2: a digest of the presented credential, to find this credential's own receipt after it revoked itself.
+    A cookie only counts with its CSRF header, so a forged cross-site request can't reach a cookie receipt."""
+    from .actor import bearer, origin_ok
+    token = bearer(request)
+    if token:
+        return "b:" + sessions.tdigest(token)
+    cookie = request.cookies.get(ACCESS_COOKIE) if origin_ok(request) else None
+    return "c:" + sessions.tdigest(cookie + "\x1f" + request.headers.get("x-csrf-token", "")) if cookie else None
+
+
 def _anon_scope(route_id: str, pick):
     async def scope(request: Request, body) -> str | None:
         return idempotency.subject(route_id, pick(request, body if isinstance(body, dict) else {}))
@@ -467,7 +478,7 @@ _ACTOR = {
 for _rid, (_m, _p, _pick) in _ANON.items():
     idempotency.register(_rid, _m, router.prefix + _p, _anon_scope(_rid, _pick), db)
 for _rid, (_m, _p) in _ACTOR.items():
-    idempotency.register(_rid, _m, router.prefix + _p, _actor_scope, db)
+    idempotency.register(_rid, _m, router.prefix + _p, _actor_scope, db, alias=_credential_alias)
 
 # --- Tribe 11 · CS-159 (REQ-12): route classes. Anything not listed here is `public`.
 for _p in ("/email/request", "/email/verify", "/google/exchange", "/session", "/refresh", "/signout"):

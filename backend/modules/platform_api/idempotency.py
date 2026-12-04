@@ -11,6 +11,9 @@ flight is `409 idempotency_in_progress` with `Retry-After`. No header, or a rout
 - **Final:** any status below 500. A 5xx or a crash deletes the claim, so the retry runs.
 - **At rest:** stored responses can hold tickets and tokens, so they are AES-GCM encrypted with a key derived from
   `IDENTITY_TOKEN_PEPPER`, bound to the record id. A claim older than `LEASE` is abandoned (crash) and may be taken over.
+- **Self-revoking calls (T11-R2):** a route may give an `alias` (digest of the presented credential). The claim then
+  stores a pointer `(alias, route, key) -> claim`, so a retry whose credential the first try revoked replays its
+  receipt (same fingerprint only) instead of 401. The pointer only finds a receipt: it never authorizes anything.
 """
 from __future__ import annotations
 
@@ -52,14 +55,18 @@ class Route:
     pattern: re.Pattern
     scope: ScopeFn
     db: Callable[[], Any]
+    alias: Callable[[Request], str | None] | None = None
 
 
 _ROUTES: list[Route] = []
 
 
-def register(route_id: str, method: str, path: str, scope: ScopeFn, db: Callable[[], Any]) -> None:
+def register(route_id: str, method: str, path: str, scope: ScopeFn, db: Callable[[], Any],
+             alias: Callable[[Request], str | None] | None = None) -> None:
+    """`alias`: a digest of the presented credential. T11-R2: a call that revokes that credential (sign-out, ending
+    the current device) can still find its own receipt with it. It only ever finds a receipt; it authorizes nothing."""
     pattern = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$")
-    _ROUTES.append(Route(route_id, method.upper(), pattern, scope, db))
+    _ROUTES.append(Route(route_id, method.upper(), pattern, scope, db, alias))
 
 
 def subject(route_id: str, value: str | None) -> str | None:
@@ -141,16 +148,24 @@ class IdempotencyMiddleware:
             parsed = json.loads(body) if body else None
         except ValueError:
             parsed = None
-        who = await route.scope(Request(scope, receive=replay_receive), parsed)
+        req = Request(scope, receive=replay_receive)
+        who = await route.scope(req, parsed)
+        alias = route.alias(req) if route.alias else None
         sent_body = False
-        if who is None:
-            return await self.app(scope, replay_receive, send)
-        rid = hashlib.sha256(f"{who}\x1f{route.route_id}\x1f{key}".encode()).hexdigest()
         fp = fingerprint(scope["method"], route.route_id, scope["path"], body)
         col = route.db()[COLLECTION]
+        aid = hashlib.sha256(f"alias\x1f{alias}\x1f{route.route_id}\x1f{key}".encode()).hexdigest() if alias else None
+        if who is None:  # T11-R2: the credential may have revoked itself on the first try: its own receipt only
+            found = await self._by_alias(col, aid, fp) if aid else None
+            return await (found or self.app)(scope, replay_receive if found is None else receive, send)
+        rid = hashlib.sha256(f"{who}\x1f{route.route_id}\x1f{key}".encode()).hexdigest()
         early = await self._claim(col, rid, route.route_id, fp)
         if early is not None:
             return await early(scope, receive, send)
+        if aid:  # before the handler runs, so a retry that no longer resolves still finds this claim
+            now = datetime.now(UTC)
+            await col.update_one({"_id": aid}, {"$setOnInsert": {"kind": "alias", "ptr": rid, "claimed_at": now,
+                                                                 "expires_at": now + TTL}}, upsert=True)
 
         status, kept, out = 500, [], []
 
@@ -174,6 +189,18 @@ class IdempotencyMiddleware:
         else:
             await col.update_one({"_id": rid}, {"$set": {"state": "done", "status": status,
                                                          "payload": _seal(rid, status, kept, b"".join(out))}})
+
+    @staticmethod
+    async def _by_alias(col, aid: str, fp: str) -> Response | None:
+        """The stored answer (or in progress) for this credential + route + key + fingerprint; else None: as before."""
+        ptr = await col.find_one({"_id": aid, "kind": "alias"})
+        prior = await col.find_one({"_id": ptr["ptr"]}) if ptr else None
+        if prior is None or prior.get("fp") != fp:
+            return None
+        if prior["state"] == "done":
+            return _open(prior["_id"], prior["payload"])
+        return problem(409, "idempotency_in_progress", "This request is still being processed.",
+                       {"Retry-After": RETRY_AFTER})
 
     @staticmethod
     async def _claim(col, rid: str, route_id: str, fp: str) -> Response | None:

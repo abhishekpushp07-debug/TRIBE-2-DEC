@@ -9,6 +9,7 @@ Each `/api` request gets a class from the patterns owning modules `register`; an
 - **Rate (REQ-14/15):** a signed-in request is budgeted by actor: the hash of its bearer or access cookie, never the
   token. Over budget gives `429` + `Retry-After`. Per-IP buckets (trusted client IP) are only a high ceiling, so 300
   actors behind one campus NAT are each served within their own budget.
+- **Slow bodies (T11-R2):** the body is read before a slot is taken, within `BODY_DEADLINE`, else `408`.
 - **Shape:** every answer here is the canonical problem.
 
 Caps and buckets are per process, and bucket memory is bounded (least recently used dropped).
@@ -109,6 +110,7 @@ def _problem(status: int, code: str, title: str, retry_after: float | None = Non
 
 
 BUSY = "We're busy right now. Try again in a moment."
+BODY_DEADLINE = 5.0  # seconds to receive a body (T11-R2); the handler gets what is left of the class deadline
 
 
 class BudgetMiddleware:
@@ -134,25 +136,40 @@ class BudgetMiddleware:
         length = headers.get("content-length")
         if length is not None and length.isdigit() and int(length) > b.body:
             return await _problem(413, "body_too_large", "This request is too large.")(scope, receive, send)
+        began = time.monotonic()
+        try:  # T11-R2: the body is read under its own deadline and before a slot is taken, so a slow body holds none
+            chunks = await asyncio.wait_for(self._body(scope, receive), min(BODY_DEADLINE, b.deadline))
+        except _TooLarge:
+            return await _problem(413, "body_too_large", "This request is too large.")(scope, receive, send)
+        except asyncio.TimeoutError:
+            return await _problem(408, "request_timeout", "This request took too long to arrive. Try again.")(
+                scope, receive, send)
+        if chunks is None:  # the client went away
+            return
         if _IN_FLIGHT[cls] >= b.cap:
             return await _problem(503, "overloaded", BUSY, 1)(scope, receive, send)
         _IN_FLIGHT[cls] += 1
         try:
-            await self._run(scope, receive, send, b)
+            await self._run(scope, receive, send, chunks, max(0.1, b.deadline - (time.monotonic() - began)))
         finally:
             _IN_FLIGHT[cls] -= 1
 
-    async def _run(self, scope, receive, send, b: Budget):
+    @staticmethod
+    async def _body(scope, receive) -> list[bytes] | None:
+        b = CLASSES[classify(scope["path"])]
         chunks, size, more = [], 0, scope["method"] not in ("GET", "HEAD")
-        while more:  # read the body up to the limit first: no handler ever sees an oversized one
+        while more:  # up to the limit: no handler ever sees an oversized body
             m = await receive()
             if m["type"] == "http.disconnect":
-                return
+                return None
             chunks.append(m.get("body", b""))
             size += len(chunks[-1])
             if size > b.body:
-                return await _problem(413, "body_too_large", "This request is too large.")(scope, receive, send)
+                raise _TooLarge
             more = m.get("more_body", False)
+        return chunks
+
+    async def _run(self, scope, receive, send, chunks: list[bytes], deadline: float):
         replayed = not chunks
 
         async def replay():
@@ -170,8 +187,12 @@ class BudgetMiddleware:
             await send(m)
 
         try:
-            await asyncio.wait_for(self.app(scope, replay, tracking_send), b.deadline)
+            await asyncio.wait_for(self.app(scope, replay, tracking_send), deadline)
         except asyncio.TimeoutError:
             if not started:
                 await _problem(504, "deadline_exceeded", "This took too long. Try again in a moment.")(
                     scope, receive, send)
+
+
+class _TooLarge(Exception):
+    pass
