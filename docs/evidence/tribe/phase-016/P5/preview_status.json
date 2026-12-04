@@ -1,0 +1,28 @@
+{
+ "assets": {
+  "abandoned": 1
+ },
+ "cases": {
+  "closed": 1
+ },
+ "residue": {
+  "objects": 0,
+  "bytes": 0
+ },
+ "oldest_unreconciled_past_deadline_s": null,
+ "alarm": {
+  "reconcile_overdue": false,
+  "breaker_open": false,
+  "reads_paused": []
+ },
+ "breaker": {
+  "state": "closed",
+  "opened_at": null,
+  "closed_at": null,
+  "trips": null,
+  "forced": null,
+  "forced_by": "E1",
+  "forced_at": "2026-12-04 23:54:27.320000+00:00"
+ },
+ "reads": {}
+}

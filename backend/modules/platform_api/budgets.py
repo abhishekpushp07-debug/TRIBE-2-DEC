@@ -73,6 +73,15 @@ def register(path_prefix: str, cls: str, exact: bool = False) -> None:
     _PATTERNS.append((re.compile("^" + re.escape(path_prefix) + ("$" if exact else r"(/|$)")), cls))
 
 
+_GATES: list[tuple[str, object]] = []
+
+
+def register_gate(path_prefix: str, fn) -> None:
+    """T16 P5 (REQ-78): `fn(method, path) -> (status, code, title, retry_after) | None`, sync and in-memory, checked
+    before any pool slot is taken (the storage circuit breaker fails fast here)."""
+    _GATES.append((path_prefix, fn))
+
+
 def classify(path: str) -> str:
     return next((cls for p, cls in _PATTERNS if p.match(path)), "public")
 
@@ -165,6 +174,9 @@ class BudgetMiddleware:
         length = headers.get("content-length")
         if length is not None and length.isdigit() and int(length) > b.body:
             return await _problem(413, "body_too_large", "This request is too large.")(scope, receive, send)
+        for prefix, gate in _GATES:
+            if path.startswith(prefix) and (shut := gate(scope["method"], path)):
+                return await _problem(*shut)(scope, receive, send)
         if cls in SLOT_FIRST:  # T16 P1 (REQ-68): its own pool bounds how many bodies are in flight at all
             if _IN_FLIGHT[cls] >= b.cap:
                 return await _problem(503, "overloaded", BUSY, 1)(scope, receive, send)

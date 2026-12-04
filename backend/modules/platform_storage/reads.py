@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 from modules.platform_events import restrictions
 
-from . import crypto, provider, usage
+from . import breaker, crypto, provider, usage
 from .purposes import AUDIENCE, EXTENSIONS
 from .uploads import ASSETS, GRANTS, Problem, _audit, grant_digest
 
@@ -78,7 +78,10 @@ async def read(d, actor: str, aid: str, grant: str, checkpoint=None) -> tuple[by
     p = a["pinned"]
     await _capped(d, a, actor)
     try:
-        ct = await provider.current().get(p["path"])
+        ct = await breaker.call(provider.current().get, p["path"])
+    except breaker.Open as e:
+        raise Problem(503, "storage_unavailable", "This file can't be loaded right now. Try again in a moment.",
+                      e.retry_after) from None
     except (provider.Transient, provider.Refused):
         raise Problem(503, "storage_unavailable", "This file can't be loaded right now. Try again in a moment.", 2) from None
     try:

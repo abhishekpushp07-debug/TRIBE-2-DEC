@@ -19,7 +19,7 @@ from modules.platform_api import budgets, idempotency
 from modules.platform_api.problems import problem
 from modules.platform_flags.guard import problem_404, require_flag
 
-from . import reads, uploads
+from . import breaker, reads, uploads
 from .purposes import EXTENSIONS, MAX_BYTES
 
 assert MAX_BYTES <= budgets.CLASSES["upload"].body, "a purpose cap must fit the upload body budget"
@@ -148,3 +148,4 @@ idempotency.register("storage.assets.revoke", "POST", router.prefix + "/assets/{
                      uploads.db)
 budgets.register(router.prefix + "/assets", "protected")
 budgets.register(router.prefix + "/media", "media")
+budgets.register_gate(router.prefix + "/", breaker.gate)  # T16 P5: fail fast while the breaker is open

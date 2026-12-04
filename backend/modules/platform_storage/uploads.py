@@ -30,7 +30,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 from modules.platform_events.producer import with_event
 
-from . import crypto, provider, usage
+from . import breaker, crypto, provider, usage
 from .purposes import PURPOSES, sniff
 
 ASSETS, GRANTS, AUDIT = "storage_assets", "storage_grants", "storage_audit"
@@ -140,8 +140,11 @@ async def _put_with_retries(d, aid: str, rev: int, body: bytes, ctype: str, trie
             raise Problem(409, "upload_closed", "This upload can no longer be completed. Start it again.")
         tries["put_attempts"] += 1
         try:
-            await store.put(path, sealed.ciphertext, "application/octet-stream")
+            await breaker.call(store.put, path, sealed.ciphertext, "application/octet-stream")
             return path, sealed
+        except breaker.Open as e:  # P5: opened mid-send: stop trying at once
+            raise Problem(503, "storage_unavailable", "We couldn't store this file right now. Try again in a moment.",
+                          e.retry_after) from None
         except provider.Transient:
             tries["failures"] += 1
             if i + 1 < TRIES:

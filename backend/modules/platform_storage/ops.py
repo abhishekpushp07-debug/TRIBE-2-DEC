@@ -34,11 +34,21 @@ async def _main(a) -> int:
             out = await reconcile.status(d)
             ctl = {c["_id"]: {k: c.get(k) for k in ("reads_paused", "by", "paused_at", "served_last_hour",
                                                      "baseline_per_hour", "limit")}
-                   async for c in d[usage.CONTROLS].find({})}
+                   async for c in d[usage.CONTROLS].find({"_id": {"$ne": "breaker"}})}
+            bdoc = await d[usage.CONTROLS].find_one({"_id": "breaker"}, {"_id": 0}) or {}
+            out["breaker"] = {k: bdoc.get(k) for k in ("state", "opened_at", "closed_at", "trips", "forced",
+                                                       "forced_by", "forced_at")}
+            out["breaker"]["state"] = out["breaker"]["state"] or "closed"
+            out["alarm"]["breaker_open"] = bdoc.get("forced") == "open" or (bdoc.get("state") == "open"
+                                                                            and bdoc.get("forced") != "closed")
             out["reads"] = ctl
             out["alarm"]["reads_paused"] = sorted(p for p, c in ctl.items() if c["reads_paused"])
         elif a.cmd == "cost":
             out = await usage.cost(d, a.days)
+        elif a.cmd == "breaker":
+            from . import breaker  # noqa: PLC0415
+            mode = "open" if a.open else "closed" if a.close else None
+            out = {"breaker": await breaker.force(d, mode, a.operator, a.reason)}
         elif a.cmd == "resume":
             changed = await usage.resume(d, a.purpose, a.operator, a.reason)
             out = {"purpose": a.purpose, "resumed": changed}
@@ -75,6 +85,14 @@ def main(argv=None) -> int:
     c = sub.add_parser("cost")
     c.add_argument("--days", type=int, default=7)
     c.add_argument("--db")
+    br = sub.add_parser("breaker")  # P5: force open or closed for an incident; --auto hands it back
+    bm = br.add_mutually_exclusive_group(required=True)
+    bm.add_argument("--open", action="store_true")
+    bm.add_argument("--close", action="store_true")
+    bm.add_argument("--auto", action="store_true")
+    br.add_argument("--operator", required=True)
+    br.add_argument("--reason", required=True)
+    br.add_argument("--db")
     rs = sub.add_parser("resume")
     rs.add_argument("--purpose", required=True)
     rs.add_argument("--operator", required=True)
@@ -90,7 +108,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
     resolve_for_cli()
-    if (a.cmd == "reconcile" and a.apply) or a.cmd == "resume":
+    if (a.cmd == "reconcile" and a.apply) or a.cmd in ("resume", "breaker"):
         check_operator(a.operator, a.reason)
     return asyncio.run(_main(a))
 

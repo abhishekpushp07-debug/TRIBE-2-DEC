@@ -1,0 +1,76 @@
+{
+ "Q-8 error": {
+  "text_p95_before_ms": 1.75,
+  "text_p95_during_ms": 6.96,
+  "delta_ms": 5.21,
+  "sign_in_ms": 9.6,
+  "storage_requests": 93,
+  "breaker_opened_after_s": 0.0,
+  "breaker": "open"
+ },
+ "Q-8 timeout": {
+  "text_p95_before_ms": 1.73,
+  "text_p95_during_ms": 6.45,
+  "delta_ms": 4.72,
+  "sign_in_ms": 9.7,
+  "storage_requests": 85,
+  "breaker_opened_after_s": 0.0,
+  "breaker": "open"
+ },
+ "Q-8 hang": {
+  "text_p95_before_ms": 1.82,
+  "text_p95_during_ms": 4.64,
+  "delta_ms": 2.82,
+  "sign_in_ms": 9.1,
+  "storage_requests": 190,
+  "breaker_opened_after_s": 0.91,
+  "breaker": "open"
+ },
+ "recovery": {
+  "steady_calls_per_s": 40.0,
+  "peak_calls_per_s_after_recovery": 20.0,
+  "budget_calls_per_s": 65.0,
+  "windows_per_s": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   4.0,
+   4.0,
+   0.0,
+   12.0,
+   4.0,
+   16.0,
+   20.0
+  ],
+  "calls_during_outage_per_s": 0.0,
+  "time_scale": 20.0
+ },
+ "JRN-61": {
+  "failed_reads_to_trip": 9,
+  "fail_fast": [
+   503,
+   503,
+   503
+  ],
+  "retry_after_s": [
+   22,
+   25,
+   25
+  ],
+  "pools_while_open": {
+   "media": 0,
+   "upload": 0
+  },
+  "states_seen_on_recovery": [
+   "closed",
+   "half_open",
+   "open",
+   "probing"
+  ],
+  "recovery_real_s": 3.07,
+  "warnings": 1,
+  "cleared": 1
+ }
+}

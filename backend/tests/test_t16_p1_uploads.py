@@ -74,9 +74,12 @@ def stor(ident, monkeypatch):
     monkeypatch.setattr(uploads, "PATH_ROOT", "tribe/test/a")  # D-56: storage test writes only under tribe/test/
     crypto.reset()
     budgets.reset()
+    from modules.platform_storage import breaker
+    breaker.BREAKER.reset()  # T16 P5: one breaker per process; each test starts closed
     yield db, sink, fake
     provider.use(None)
     crypto.reset()
+    breaker.BREAKER.reset()
 
 
 @pytest.fixture()
