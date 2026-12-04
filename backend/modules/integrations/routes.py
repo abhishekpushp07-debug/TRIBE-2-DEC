@@ -6,6 +6,7 @@ from urllib.parse import urlsplit
 
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 
 from modules.platform_flags.guard import require_flag
 from modules.platform_release.observe import CanaryRoute
@@ -48,7 +49,12 @@ def safe_destination(raw: str) -> str | None:
 link_router = APIRouter(route_class=CanaryRoute)
 
 
-@link_router.get("/aitools-link", include_in_schema=False, dependencies=[Depends(require_flag("aitools.link"))])
+class AitoolsLinkOut(BaseModel):  # documentation only (Tribe 12 R2): the hidden route's shape for the contract x-hidden
+    url: str
+
+
+@link_router.get("/aitools-link", include_in_schema=False, response_model=AitoolsLinkOut,
+                 dependencies=[Depends(require_flag("aitools.link"))])
 async def aitools_link():
     """The AItools destination from the provider registry (D-18). Behind `aitools.link`, which is off by default. The
     app opens it in the system browser and adds nothing: no account, token or file."""

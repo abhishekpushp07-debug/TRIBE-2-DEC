@@ -131,11 +131,9 @@ async def check(scope, headers, take, caller: str) -> object | None:
 
 # ------------------------------------------------------------------------------------------------- operator CLI
 def _environment() -> str:
-    from modules.platform_flags.guard import environment  # noqa: PLC0415
-    env = environment()
-    if env not in ("preview", "production"):
-        raise SystemExit("refused: APP_URL names no preview or production environment")
-    return env
+    """Tribe 12 R2: the same config the server reads, so a plain shell works (or refuses clearly)."""
+    from modules.platform_config.environment import resolve_for_cli  # noqa: PLC0415
+    return resolve_for_cli()[0]
 
 
 def fence(db, name: str, mode: str, operator: str, reason: str, expires_in: str, env: str) -> dict:
@@ -164,6 +162,7 @@ def main(argv=None) -> int:
             p.add_argument("--expires-in", required=True)
     sub.add_parser("status")
     a = ap.parse_args(argv)
+    _environment()  # before anything evaluates flags: status and changes see this environment
     db = _db()
     names = sorted({k[len("fence."):].rsplit("_", 1)[0] for k in BY_KEY if k.startswith("fence.")})
     if a.cmd == "status":

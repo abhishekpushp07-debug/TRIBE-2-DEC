@@ -1262,5 +1262,86 @@
     "summary": "What this backend is serving"
    }
   }
+ },
+ "x-hidden": {
+  "components": {
+   "schemas": {
+    "AitoolsLinkOut": {
+     "properties": {
+      "url": {
+       "title": "Url",
+       "type": "string"
+      }
+     },
+     "required": [
+      "url"
+     ],
+     "title": "AitoolsLinkOut",
+     "type": "object"
+    },
+    "Problem": {
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "errors": {
+       "items": {
+        "properties": {
+         "field": {
+          "type": "string"
+         },
+         "reason": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "field",
+         "reason"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "status": {
+       "type": "integer"
+      },
+      "title": {
+       "type": "string"
+      },
+      "type": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "title",
+      "status"
+     ],
+     "title": "Problem",
+     "type": "object"
+    }
+   }
+  },
+  "paths": {
+   "/api/v1/integrations/aitools-link": {
+    "get": {
+     "description": "The AItools destination from the provider registry (D-18). Behind `aitools.link`, which is off by default. The\napp opens it in the system browser and adds nothing: no account, token or file.",
+     "operationId": "aitools_link_api_v1_integrations_aitools_link_get",
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/AitoolsLinkOut"
+         }
+        }
+       },
+       "description": "Successful Response"
+      }
+     },
+     "summary": "Aitools Link"
+    }
+   }
+  }
  }
 }

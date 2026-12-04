@@ -1,7 +1,7 @@
 // Tribe 12 P4 (REQ-14, D-35): the plain upgrade screen (426) and the one-per-session deprecation notice.
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { gutter, hairlineWidth, layout, space, type, useColors } from "@/src/design";
 import { t } from "@/src/i18n";
@@ -43,20 +43,27 @@ export function UpgradeGate({ children }: { children: ReactNode }) {
   );
 }
 
-/** One dismissible notice per session while the server says this build is deprecated. */
-export function DeprecationNotice() {
+/** One dismissible notice per session while the server says this build is deprecated. T12-R2: an inline banner that
+ *  takes the top safe area; everything below (the stack, its header and Back, the tabs) gets a top inset of 0, so
+ *  navigation is never covered. */
+export function DeprecationFrame({ children }: { children: ReactNode }) {
   const build = useClientBuild();
   const c = useColors();
   const insets = useSafeAreaInsets();
-  if (!showDeprecationNotice(build)) return null;
+  if (!showDeprecationNotice(build)) return <>{children}</>;
   return (
-    <View testID="deprecation-notice" style={[styles.notice, { top: insets.top + space.xs, backgroundColor: c.surface,
-      borderColor: c.hairline }]}>
-      <Text style={[type.body, styles.noticeText, { color: c.textPrimary }]}>{t("update.notice")}</Text>
-      <TribePressable testID="deprecation-notice-dismiss-button" label={t("update.dismiss")} onPress={dismissDeprecation}
-        style={styles.dismiss}>
-        <Text style={[type.ui, { color: c.textPrimary }]}>{t("update.dismiss")}</Text>
-      </TribePressable>
+    <View style={styles.frame}>
+      <View testID="deprecation-notice" style={[styles.notice, { paddingTop: insets.top, backgroundColor: c.surface,
+        borderBottomColor: c.hairline }]}>
+        <Text style={[type.body, styles.noticeText, { color: c.textPrimary }]}>{t("update.notice")}</Text>
+        <TribePressable testID="deprecation-notice-dismiss-button" label={t("update.dismiss")} onPress={dismissDeprecation}
+          style={styles.dismiss}>
+          <Text style={[type.ui, { color: c.textPrimary }]}>{t("update.dismiss")}</Text>
+        </TribePressable>
+      </View>
+      <SafeAreaInsetsContext.Provider value={{ ...insets, top: 0 }}>
+        <View style={styles.frame}>{children}</View>
+      </SafeAreaInsetsContext.Provider>
     </View>
   );
 }
@@ -66,8 +73,9 @@ const styles = StyleSheet.create({
   column: { width: "100%", maxWidth: layout.contentMax, alignSelf: "center", gap: space.m },
   button: { minHeight: layout.target, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.s,
     borderWidth: hairlineWidth, borderRadius: 8, paddingHorizontal: space.m, alignSelf: "flex-start" },
-  notice: { position: "absolute", left: space.m, right: space.m, flexDirection: "row", alignItems: "center",
-    gap: space.s, borderWidth: hairlineWidth, borderRadius: 8, paddingLeft: space.m },
+  frame: { flex: 1 },
+  notice: { flexDirection: "row", alignItems: "center", gap: space.s, borderBottomWidth: hairlineWidth,
+    paddingLeft: gutter.form },
   noticeText: { flex: 1 },
   dismiss: { minHeight: layout.target, minWidth: layout.target, justifyContent: "center", paddingHorizontal: space.m },
 });

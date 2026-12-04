@@ -4,8 +4,7 @@ RFC 9457 problem shape; the handler never runs, so no feature data is read or wr
 """
 from __future__ import annotations
 
-import os
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import Request
 from fastapi.responses import JSONResponse
@@ -18,13 +17,16 @@ from .registry import BY_KEY, RegistryError
 PROBLEM = "application/problem+json"
 
 
+from modules.platform_config.environment import environment as _shared_environment
+
+
 class FlagOff(Exception):
     pass
 
 
 def environment() -> str:
-    url = os.environ.get("APP_URL") or ""
-    return "preview" if ".preview." in url else ("production" if url else "unknown")
+    """The one shared reading (Tribe 12 R2): `platform_config.environment`."""
+    return _shared_environment()
 
 
 def context(request: Request) -> Context:
@@ -44,7 +46,7 @@ def require_flag(key: str):
 
     async def dependency(request: Request) -> None:
         try:
-            on = evaluate(key, context(request), await store.snapshot(), datetime.now(timezone.utc))
+            on = evaluate(key, context(request), await store.snapshot(), datetime.now(UTC))
         except Exception:  # noqa: BLE001 - unavailable flags mean off
             on = False
         if not on:

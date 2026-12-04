@@ -10,6 +10,8 @@
 - **Clients** (REQ-8): each client lists what it uses. That is a method and path, the request fields it `sends`, and
   the response fields it `requires`. These are checked against the last Released candidate's contract (the N-1
   server). A required field must be one the N-1 server always sends.
+- **Hidden routes** (Tribe 12 R2): hidden routes a client declares are kept in the snapshot under `x-hidden`, with
+  their shapes. They are compared like the rest and are never in the served `/api/openapi.json`.
 - **Scope:** fields are compared on request bodies, parameters and success (2xx) responses. Error bodies are the one
   canonical problem shape (REQ-9).
 """
@@ -30,9 +32,45 @@ KINDS = ("removed_path", "removed_method", "removed_field", "changed_type", "new
          "response_field_made_required")
 
 
-def served() -> dict:
+def declared_ops(clients: dict | None = None) -> set[tuple[str, str]]:
+    return {(u["method"].upper(), u["path"]) for p in (clients or CLIENT_FILES).values() for u in load(p)["uses"]}
+
+
+def hidden_section(app, declared: set[tuple[str, str]]) -> dict:
+    """Tribe 12 R2: the hidden (`include_in_schema=False`) routes a client declares, with their shapes. They go in the
+    snapshot under `x-hidden`, never in the served /api/openapi.json."""
+    from fastapi.openapi.utils import get_openapi  # noqa: PLC0415
+    from fastapi.routing import APIRoute  # noqa: PLC0415
+
+    from .problems import patch_openapi  # noqa: PLC0415
+    routes = [r for r in app.routes if isinstance(r, APIRoute) and not r.include_in_schema
+              and any((m, r.path) in declared for m in r.methods)]
+    for r in routes:
+        r.include_in_schema = True
+    try:
+        spec = patch_openapi(get_openapi(title="hidden", version="0", routes=routes))
+    finally:
+        for r in routes:
+            r.include_in_schema = False
+    return json.loads(json.dumps({"paths": spec.get("paths", {}), "components": spec.get("components", {})}))
+
+
+def served(clients: dict | None = None) -> dict:
+    """The contract as served: the public OpenAPI plus `x-hidden` (declared hidden routes)."""
     import server  # noqa: PLC0415 - the real app, as served
-    return json.loads(json.dumps(server.app.openapi()))
+    spec = json.loads(json.dumps(server.app.openapi()))
+    hidden = hidden_section(server.app, declared_ops(clients))
+    if hidden["paths"]:
+        spec["x-hidden"] = hidden
+    return spec
+
+
+def _merged(spec: dict) -> dict:
+    h = spec.get("x-hidden")
+    if not h:
+        return spec
+    schemas = {**spec.get("components", {}).get("schemas", {}), **h.get("components", {}).get("schemas", {})}
+    return {"paths": {**spec.get("paths", {}), **h.get("paths", {})}, "components": {"schemas": schemas}}
 
 
 def load(path: Path) -> dict:
@@ -90,7 +128,7 @@ def _fields(spec: dict, s: dict, prefix: str = "", depth: int = 0) -> dict[str, 
 
 def operations(spec: dict) -> dict[tuple[str, str], dict]:
     """(METHOD, path) -> {"request": fields, "response": fields}. Parameters are request fields `param:<in>.<name>`."""
-    ops = {}
+    ops, spec = {}, _merged(spec)  # public and x-hidden operations alike
     for path, item in spec.get("paths", {}).items():
         for m in METHODS:
             op = item.get(m)
@@ -195,7 +233,7 @@ def gate(current: dict | None = None, snapshot: dict | None = None, clients: dic
     snapshot = load(SNAPSHOT) if snapshot is None else snapshot
     findings = diff(snapshot, current)
     _cid, n1 = last_released()
-    for name, path in (clients or CLIENT_FILES).items():
+    for path in (clients or CLIENT_FILES).values():
         findings += client_findings(load(path), n1)
     return findings
 

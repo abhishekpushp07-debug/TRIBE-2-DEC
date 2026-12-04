@@ -8,7 +8,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { KeyboardProvider } from "react-native-keyboard-controller";
 
 import { ErrorBoundary } from "@/src/components/error-boundary";
-import { DeprecationNotice, UpgradeGate } from "@/src/features/auth/client-build-ui";
+import { DeprecationFrame, UpgradeGate } from "@/src/features/auth/client-build-ui";
 import { AuthGate } from "@/src/features/auth/gate";
 import { fontSources, palette, type, useColors, useScheme } from "@/src/design";
 import { language, t } from "@/src/i18n";
@@ -58,6 +58,7 @@ export default function RootLayout() {
             <StatusBar style={scheme === "dark" ? "light" : "dark"} />
             <AuthGate>
             <UpgradeGate>
+            <DeprecationFrame>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: c.ground } }}>
               <Stack.Screen name="(tabs)" />
               <Stack.Screen name="search" options={stackedOptions("search", t("action.search"))} />
@@ -70,8 +71,8 @@ export default function RootLayout() {
               <Stack.Screen name="sign-in/code" options={stackedOptions("sign-in-code", "")} />
               <Stack.Screen name="sign-in/age" options={{ gestureEnabled: false }} />
             </Stack>
+            </DeprecationFrame>
             </UpgradeGate>
-            <DeprecationNotice />
             </AuthGate>
           </KeyboardProvider>
         </QueryClientProvider>
