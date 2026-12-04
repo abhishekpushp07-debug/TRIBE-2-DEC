@@ -15,6 +15,7 @@ export const flow: { email: string; ticket: string | null } = { email: "", ticke
 
 export function message(p: Problem): string {
   if (p.status === 0) return t("auth.network");
+  if (p.busy) return t("common.tryAgainMoment"); // T11 REQ-18: still shed after the retries
   if (p.status === 429) {
     const mins = Math.max(1, Math.ceil((p.retry_after ?? 60) / 60));
     return `${t("auth.tryAgainIn")} ${mins} ${t("auth.minutes")}`;

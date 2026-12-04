@@ -6,6 +6,8 @@
 // Tokens and codes are never logged.
 import Constants from "expo-constants";
 
+import { newIdempotencyKey, withRetry } from "./retry";
+
 export const WEB = process.env.EXPO_OS === "web";
 const BASE = process.env.EXPO_PUBLIC_BACKEND_URL;
 const APP_VERSION = Constants.expoConfig?.version ?? "0.0.0";
@@ -29,31 +31,44 @@ export type Problem = {
   needs_age_confirmation?: boolean;
   under_18?: boolean;
   locked?: boolean; // Tribe 9 P2: the account is locked (shown only after the proof)
+  code?: string; // Tribe 11: rate_limited, overloaded, idempotency_conflict, invalid_cursor, ...
+  busy?: boolean; // Tribe 11 P4: still shed after the retries: show "Try again in a moment"
 };
 export type Method = "GET" | "POST" | "PATCH" | "DELETE";
 export type Result<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
 export async function call<T>(
   path: string,
-  opts: { method?: Method; body?: unknown; token?: string | null; csrf?: string | null } = {},
+  opts: { method?: Method; body?: unknown; token?: string | null; csrf?: string | null; idempotencyKey?: string } = {},
 ): Promise<Result<T>> {
+  const method = opts.method ?? "GET";
   const headers: Record<string, string> = { "x-tribe-app-version": APP_VERSION };
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (WEB) headers["x-tribe-transport"] = "cookie";
   if (opts.token) headers.authorization = `Bearer ${opts.token}`;
   if (opts.csrf) headers["x-csrf-token"] = opts.csrf;
-  try {
-    const res = await fetch(`${BASE}/api/v1/auth${path}`, {
-      method: opts.method ?? "GET",
-      headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      credentials: WEB ? "include" : "omit",
-      cache: "no-store",
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) return { ok: true, data: data as T };
-    return { ok: false, problem: { status: res.status, title: String(data?.title ?? ""), ...data } };
-  } catch {
-    return { ok: false, problem: { status: 0, title: "" } };
-  }
+  // T11 REQ-17: one key per user action, the same on every retry below (the server ignores it on code requests)
+  if (method !== "GET") headers["idempotency-key"] = opts.idempotencyKey ?? newIdempotencyKey();
+  const send = async () => {
+    try {
+      const res = await fetch(`${BASE}/api/v1/auth${path}`, {
+        method,
+        headers,
+        body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+        credentials: WEB ? "include" : "omit",
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      const ra = Number(res.headers.get("retry-after"));
+      return { status: res.status, ok: res.ok, data, code: typeof data?.code === "string" ? data.code : undefined,
+               retryAfter: Number.isFinite(ra) && ra > 0 ? ra : null };
+    } catch {
+      return { status: 0, ok: false, data: {}, code: undefined, retryAfter: null };
+    }
+  };
+  // T11 REQ-18: a shed (429/503) or an in-flight duplicate waits Retry-After + jitter, at most 2 retries
+  const { last, busy } = await withRetry(path, send);
+  if (last.ok) return { ok: true, data: last.data as T };
+  if (last.status === 0) return { ok: false, problem: { status: 0, title: "" } };
+  return { ok: false, problem: { status: last.status, title: String(last.data?.title ?? ""), ...last.data, busy } };
 }

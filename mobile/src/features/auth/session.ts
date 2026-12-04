@@ -9,6 +9,7 @@ import { queryClient } from "@/src/query-client";
 import { storage } from "@/src/utils/storage";
 
 import { call, WEB, type Account, type Method, type Result, type SessionOut } from "./api";
+import { newIdempotencyKey } from "./retry";
 
 // expo-secure-store accepts only [A-Za-z0-9._-] in key names.
 const ACCESS_KEY = "tribe_access_token";
@@ -82,8 +83,10 @@ function refresh(): Promise<boolean> {
 }
 
 export async function authed<T>(path: string, opts: { method?: Method; body?: unknown } = {}): Promise<Result<T>> {
-  let r = await call<T>(path, { ...opts, token: await access(), csrf });
-  if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call<T>(path, { ...opts, token: await access(), csrf });
+  // T11 REQ-17: the replay after a refresh is the same user action, so it carries the same Idempotency-Key
+  const idempotencyKey = opts.method && opts.method !== "GET" ? newIdempotencyKey() : undefined;
+  let r = await call<T>(path, { ...opts, token: await access(), csrf, idempotencyKey });
+  if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call<T>(path, { ...opts, token: await access(), csrf, idempotencyKey });
   return r;
 }
 
