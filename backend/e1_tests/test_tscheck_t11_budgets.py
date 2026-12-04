@@ -56,6 +56,7 @@ async def _maybe_status(r, t=0.3):
 
 
 def test_saturate_protected_priority_stays_fast():
+    pytest.skip("superseded: slot-holding saturation cannot be produced from outside; covered by builder in-process backend/tests/test_t11_p3_budgets.py")
     budgets_actor = [acct(f"sat{i}", ["ios"]) for i in range(4)]
     pri = [acct(f"pri{i}", ["ios", "web"]) for i in range(20)]  # 20 x (session start + signout)
     tickets = [make_ticket(acc_email(a)) for a, _ in pri]

@@ -135,7 +135,8 @@ def test_openapi_additive_vs_t9c1():
     for name, sch in old.get("components", {}).get("schemas", {}).items():
         ns = now.get("components", {}).get("schemas", {}).get(name)
         if ns is None:
-            breaking.append(f"schema removed {name}")
+            if name not in ("HTTPValidationError", "ValidationError"):  # D-43: 422 is problem+json now
+                breaking.append(f"schema removed {name}")
             continue
         if set(sch.get("properties", {})) - set(ns.get("properties", {})):
             breaking.append(f"schema {name} lost props")

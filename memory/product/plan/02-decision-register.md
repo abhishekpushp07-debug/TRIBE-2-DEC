@@ -280,7 +280,15 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Added on the Tribe 11 handback:**
     - The per-IP email-code ceiling is raised from 20 to 300 per hour, so a campus NAT is never locked out. The per-address limit (5 per hour) and the wrong-code limits stay as they are.
     - Tribe 9 cursors are accepted until 2027-01-31 (they are preview-only).
-    - A bad cursor now gets `400 invalid_cursor`, replacing Tribe 9's 422 (canonical). After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
+    - A bad cursor now gets `400 invalid_cursor`, replacing Tribe 9's 422 (canonical).
+- **D-43** · Decided 2026-12-04 by E3 · **Tribe 12 choices.**
+  - **Client builds:** the version is read from the existing `x-tribe-app-version` header (adding a platform header is allowed). The registry lives in code and is released with the manifest.
+    - Deprecated versions get `Deprecation` and `Sunset` headers.
+    - Blocked versions get 426 on writes only. Sign-out and account security are never blocked.
+    - An unknown or missing version means the oldest supported build, with privacy-safe defaults (today's behaviour).
+  - **Contract:** `docs/contracts/openapi.json` is the snapshot, recorded in each manifest. The parity check runs as tests plus the candidate tool, and also checks each client's declared-use file against the N-1 Released contract.
+  - **Validation errors:** they become RFC 9457, with an `errors` list, so the "error shape everywhere" exit is met. This changes the 422 body, so every client reading it is in the impact list.
+  - **Fences:** they ride on the signed-flag mechanism, including emergency-off, so they work wherever flags do, with no second channel. Emergency callers keep their own quota. After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
