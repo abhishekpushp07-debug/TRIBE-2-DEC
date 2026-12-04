@@ -43,7 +43,8 @@ def test_jrn40_lineage_for_a_type_is_generated_and_holds_no_values():
     c = out["event_types"][T]
     assert list(out["event_types"]) == [T]
     assert c["producer"] == "identity" and c["adapters"] == ["v0->v1"] and c["old_versions"] == [0]
-    assert c["consumers"] == {"security_notice": {"module": "platform_events", "accepts": [1]}}
+    assert c["consumers"] == {"security_notice": {"module": "platform_events", "accepts": [1]},
+                              "security_state": {"module": "platform_events", "accepts": [1]}}  # T15 P5
     assert {"identity", "platform_events"} <= set(out["modules"])
     assert "identity_accounts" in out["modules"]["identity"]["writes"]
     assert {"events_outbox", "events_receipts"} <= set(out["modules"]["platform_events"]["reads"])

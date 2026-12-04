@@ -55,8 +55,8 @@ def test_jrn30_gate_on_current_code_has_zero_findings_and_reports_every_type():
     for t, r in rep.items():
         assert r["version"] == 1 and r["producer"] == "identity" and r["data_class"] == "ids_only"
         assert r["ordering"] == ["entity_id", "rev"] and r["retention_days"] == 90
-        assert set(r["fields"]) == {*producer.EVENT_KEYS, "v"} and r["consumers"] == {"security_notice": [1]}
-        assert r["max_size_bytes"] <= r["size_limit_bytes"] == 512 and r["consumer_count"] == 1
+        assert set(r["fields"]) == {*producer.EVENT_KEYS, "v"} and r["consumers"] == {"security_notice": [1], "security_state": [1]}  # T15 P5
+        assert r["max_size_bytes"] <= r["size_limit_bytes"] == 512 and r["consumer_count"] == 2
     print("JRN-30", {t: (r["max_size_bytes"], r["consumer_count"]) for t, r in rep.items()})
     out = json.loads(__import__("subprocess").run([sys.executable, "-m", "modules.platform_api.contract", "check"],
                                                  cwd=str(BACKEND), capture_output=True, text=True).stdout)

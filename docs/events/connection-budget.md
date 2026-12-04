@@ -56,3 +56,12 @@
   is +20 ms, as for Q-5.
 - **Q-3 at the default:** 2,000 healthy events plus 500 poison events from one entity, with the worker at its
   default pool. The p95 is in the P3 results and meets the 5 s Must.
+
+## T15 P5: the projection consumer (`security_state`)
+- **A third loop, at lower priority.** It takes no connections of its own. It runs only while no security notice is
+  waiting (`consumer.has_todo`, read at most every 0.25 s), and it yields between rows as soon as a notice is
+  waiting. It therefore shares the consumer share of the pool in time, not side by side.
+- **Its concurrency** is at most 4 entities side by side, and never more than the consumer share.
+- **Idle:** it reads the flag, the pause and its todo, and makes no writes.
+- **Q-3 with it on:** the figures are in `docs/evidence/tribe/phase-015/P5/results.md`. The notice p95 still meets
+  the 5 s Must.

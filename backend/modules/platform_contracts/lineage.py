@@ -81,6 +81,8 @@ def module_names() -> list[str]:
 def _db_expr(n) -> bool:
     if isinstance(n, ast.Name):
         return n.id in DB_NAMES
+    if isinstance(n, ast.Attribute) and n.attr in DB_NAMES:  # proj.d[...]
+        return True
     if isinstance(n, ast.Call) and isinstance(n.func, ast.Name):
         return n.func.id in DB_NAMES  # db()
     return False
@@ -122,8 +124,9 @@ def _scan_file(p: Path) -> tuple[set, set]:
     for n in ast.walk(tree):  # Report("name", "events_dlq", ...): positional dataclass fields
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and fields.get(n.func.id):
             for name, a in zip(fields[n.func.id], n.args):
-                if isinstance(a, ast.Constant) and isinstance(a.value, str):
-                    kw.setdefault(name, set()).add(a.value)
+                v = a.value if isinstance(a, ast.Constant) else consts.get(a.id) if isinstance(a, ast.Name) else None
+                if isinstance(v, str):
+                    kw.setdefault(name, set()).add(v)
     reads, writes = set(), set()
     for n in ast.walk(tree):
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute):

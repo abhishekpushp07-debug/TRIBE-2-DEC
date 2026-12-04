@@ -3,6 +3,9 @@
   "consumers": {
    "security_notice": [
     1
+   ],
+   "security_state": [
+    1
    ]
   },
   "data_class": "ids_only",
@@ -52,6 +55,9 @@
  "identity.account_unlocked": {
   "consumers": {
    "security_notice": [
+    1
+   ],
+   "security_state": [
     1
    ]
   },
@@ -103,6 +109,9 @@
   "consumers": {
    "security_notice": [
     1
+   ],
+   "security_state": [
+    1
    ]
   },
   "data_class": "ids_only",
@@ -152,6 +161,9 @@
  "identity.method_removed": {
   "consumers": {
    "security_notice": [
+    1
+   ],
+   "security_state": [
     1
    ]
   },

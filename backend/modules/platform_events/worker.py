@@ -28,9 +28,11 @@ from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_flags.guard import environment
 from modules.platform_flags.registry import MIN_APP_VERSION
 
-from . import consumer, dlq, leases, ops, relay
+from . import consumer, dlq, leases, ops, relay, security_state
 
 KEY = "platform.events_workers"
+PROJECTION_KEY = "platform.contracts_projection"  # T15 P5: the security_state consumer and its relay subscription
+YIELD_EVERY_S = 0.25  # T15 P5: how often a projection pass checks for waiting notices
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
 log = logging.getLogger("platform_events")
 
@@ -39,6 +41,14 @@ async def workers_on() -> bool:
     try:  # unavailable flags mean off
         ctx = Context(environment=environment(), campus=None, app_version=MIN_APP_VERSION, account=None)
         return evaluate(KEY, ctx, await store.snapshot(), datetime.now(timezone.utc))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+async def projection_on() -> bool:
+    try:  # unavailable flags mean off
+        ctx = Context(environment=environment(), campus=None, app_version=MIN_APP_VERSION, account=None)
+        return evaluate(PROJECTION_KEY, ctx, await store.snapshot(), datetime.now(timezone.utc))
     except Exception:  # noqa: BLE001
         return False
 
@@ -98,12 +108,18 @@ async def run_forever() -> None:
     client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=pool)
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
-    state = {"on": False, "checked": 0.0, "alarmed": 0.0, "notice": None}
+    state = {"on": False, "proj": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
+             "notices": False}
     episodes = dlq.Episodes(log)  # T14 REQ-24: read-only checks; one warning per episode
 
     async def relay_step() -> bool:
         if time.monotonic() - state["checked"] >= FLAG_EVERY_S:
             state["on"], state["checked"] = await workers_on(), time.monotonic()
+            state["proj"] = state["on"] and await projection_on()
+            if state["proj"]:  # the relay subscribes the projection consumer only while its flag is on
+                relay.OPTIONAL_ON.add(security_state.CONSUMER)
+            else:
+                relay.OPTIONAL_ON.discard(security_state.CONSUMER)
         if time.monotonic() - state["alarmed"] >= ALARM_EVERY_S:  # also while the flag is off: the D-45 gate
             state["alarmed"] = time.monotonic()
             episodes.observe(await dlq.check(d))
@@ -131,6 +147,27 @@ async def run_forever() -> None:
         log.info("events consumer: %s", cs)
         return any(cs.get(k) for k in ("applied", "skipped", "failed", "dead_lettered", "retry"))
 
+    async def notices_waiting() -> bool:  # read at most every YIELD_EVERY_S
+        if time.monotonic() - state["yield_read"] >= YIELD_EVERY_S:
+            state["yield_read"], state["notices"] = time.monotonic(), await consumer.has_todo(d)
+        return state["notices"]
+
+    async def projection_step() -> bool:
+        """T15 P5: a third loop, at lower priority. The read model is eventually consistent; the security notices
+        are not, so the projection runs only while no notice is waiting, and yields between rows as soon as one is
+        (T14 Q-3 holds). It shares the consumer share of the pool in time, not side by side. Idle, it only reads."""
+        if (not state["on"] or not state["proj"] or await security_state.paused(d)
+                or not await security_state.has_todo(d)):
+            return False
+        state["yield_read"] = 0.0
+        if await notices_waiting():
+            return False
+        ps = await security_state.consume_once(d, holder, limit=PASS_LIMIT, ttl=LEASE_TTL_S,
+                                               concurrency=max(1, min(security_state.ENTITY_CONCURRENCY, consumer_n)),
+                                               stop=notices_waiting)
+        log.info("events projection: %s", ps)
+        return any(ps.get(k) for k in ("applied", "skipped", "dead_lettered"))
+
     async def loop(step) -> None:
         while True:
             try:
@@ -142,6 +179,6 @@ async def run_forever() -> None:
                 log.warning("events relay paused: %s", type(e).__name__)
                 await asyncio.sleep(ERROR_PAUSE_S)
     try:
-        await asyncio.gather(loop(relay_step), loop(consumer_step))
+        await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step))
     finally:
         client.close()

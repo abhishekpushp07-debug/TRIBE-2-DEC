@@ -17,9 +17,10 @@ def test_paused_50_events_stay_pending_then_all_delivered_once():
         out = t13.pause("all")
         assert json.loads(out)["changed"] == [{"kind": "relay", "paused": True},
                                              {"kind": "security_notice", "paused": True},
-                                             {"kind": "replay", "paused": True}]  # T14: + replay
+                                             {"kind": "replay", "paused": True},
+                                             {"kind": "security_state", "paused": True}]  # T14: + replay; T15 P5
         st = json.loads(t13.ops("status"))
-        assert st["paused"] == {"relay": True, "security_notice": True, "replay": True}
+        assert st["paused"] == {"relay": True, "security_notice": True, "replay": True, "security_state": True}
         accs = [a for a, _ in dh.make_accounts("t13-jrn2-", 25)]
 
         async def fire():

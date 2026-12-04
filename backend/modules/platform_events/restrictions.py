@@ -45,6 +45,8 @@ def restrict(db, entity_id: str, reason: str, operator: str, at: datetime | None
                                 upsert=True)
     wm = db[RESTRICTIONS].find_one({"_id": entity_id})["watermark"]
     settle(db, entity_id, wm)
+    from modules.platform_contracts.projection import on_restricted  # noqa: PLC0415 - T15 P5: newest privacy wins
+    on_restricted(db, entity_id)
     return {"entity_id": entity_id, "watermark": wm}
 
 

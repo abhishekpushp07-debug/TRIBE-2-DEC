@@ -41,7 +41,15 @@ SOURCES = ("identity_accounts",)  # the owner collections that carry pending_eve
 # P2: who consumes which event type. The relay writes the consumers into each row's `todo`; a consumer leaves the
 # todo when its receipt is final (consumer.py).
 SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_removed", "identity.account_locked",
-                                     "identity.account_unlocked")}
+                                     "identity.account_unlocked"),
+                 "security_state": ("identity.method_added", "identity.method_removed", "identity.account_locked",
+                                    "identity.account_unlocked")}  # T15 P5
+OPTIONAL = {"security_state"}  # subscribed only while its flag is on (worker sets OPTIONAL_ON)
+OPTIONAL_ON: set[str] = set()
+
+
+def subscribers(type_: str) -> list[str]:
+    return [c for c, ts in SUBSCRIPTIONS.items() if type_ in ts and (c not in OPTIONAL or c in OPTIONAL_ON)]
 PENDING = {"pending_events.event_id": {"$exists": True}}  # served by the sparse index identity.0013
 CRASH_POINTS = ("acquired", "claimed", "copied_one", "copied", "cleared")
 TEST_DB = re.compile(r"^tribe_(harness|probe)_[a-z0-9_]+$")
@@ -181,7 +189,7 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
                     await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
                                                 "rev": ev["rev"], "at": ev["at"], "source": src,
                                                 "moved_at": _now(), "fence": fence,
-                                                "todo": [c for c, ts in SUBSCRIPTIONS.items() if ev["type"] in ts],
+                                                "todo": subscribers(ev["type"]),
                                                 **({"v": ev["v"]} if "v" in ev else {}), **meta})
                     stats["moved"] += 1
                 except DuplicateKeyError:

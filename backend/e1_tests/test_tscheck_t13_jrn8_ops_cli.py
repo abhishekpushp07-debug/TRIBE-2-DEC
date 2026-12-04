@@ -53,8 +53,9 @@ def test_status_pause_resume_safe_point_prod_off_and_zero_writes():
         st = json.loads(r.stdout)
         assert "@" not in r.stdout, "email address in status output"
         assert st["environment"] == "preview" and st["workers_flag_on"] is True
-        assert set(st["paused"]) == {"relay", "security_notice", "replay"}  # T14: + replay
-        assert {s["slot"] for s in st["leases"]} == {"relay", "security_notice:0", "security_notice:1", "replay"}  # T14: + replay
+        assert set(st["paused"]) == {"relay", "security_notice", "replay", "security_state"}  # T14: + replay; T15 P5
+        assert {s["slot"] for s in st["leases"]} == {"relay", "security_notice:0", "security_notice:1", "replay",
+                                                  "security_state"}  # T14: + replay; T15 P5
         rl = next(s for s in st["leases"] if s["slot"] == "relay")
         assert {"holder", "fence", "live", "expires_in_s", "heartbeat_age_s"} <= set(rl) and rl["holder"] == "tscheck-relay"
         assert st["pending"]["outbox_open"]["security_notice"] == 3
@@ -68,7 +69,7 @@ def test_status_pause_resume_safe_point_prod_off_and_zero_writes():
         assert bl.returncode != 0 and m.events_control.count_documents({}) == 0, bl.stdout
         ok = cli("pause", "--kind", "all", "--db", dbn, "--operator", "tscheck-sdet", "--reason", "tscheck jrn8")
         assert ok.returncode == 0 and json.loads(cli("status", "--db", dbn).stdout)["paused"] == \
-            {"relay": True, "security_notice": True, "replay": True}
+            {"relay": True, "security_notice": True, "replay": True, "security_state": True}
         assert cli("resume", "--kind", "all", "--db", dbn, "--operator", "tscheck-sdet",
                    "--reason", "tscheck jrn8 done").returncode == 0
         aud = m.events_control.find_one({"_id": "security_notice"})
@@ -140,7 +141,8 @@ def test_status_pause_resume_safe_point_prod_off_and_zero_writes():
         ops.set_paused(m.client[dbn], ["relay", "security_notice"], False, "tscheck-sdet", "tscheck zero done")
         w = run_worker(5)  # resume continues from what is pending
         assert m.identity_accounts.count_documents(relay.PENDING) == 0 and len(
-            [1 for r in m.events_receipts.find({"status": "applied"})]) == 4, w.stderr[-300:]
+            [1 for r in m.events_receipts.find({"consumer": "security_notice", "status": "applied"})]) == 4, w.stderr[-300:]
+        # T15 P5: with platform.contracts_projection on in preview, the worker also feeds security_state receipts
     finally:
         consumer.PROVIDER["send"], consumer.PREVIEW_SENDS_PER_HOUR = orig, budget
         t13.drop(dbn)

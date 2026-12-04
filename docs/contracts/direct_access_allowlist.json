@@ -3,33 +3,56 @@
  "entries": [
   {
    "access": "platform_events->identity_accounts",
-   "files": ["relay.py", "dlq.py", "ops.py", "restrictions.py"],
+   "files": [
+    "relay.py",
+    "dlq.py",
+    "ops.py",
+    "restrictions.py"
+   ],
    "reason": "Transactional outbox (T13 D-38): identity writes events into its own account document's pending_events in the same write. The relay moves them to events_outbox, and ops status, the DLQ view and restriction settling read or clear pending_events. Only the pending_events field is touched, never account fields. The security-notice email lookup is no longer here (REQ-48: identity.public.main_email_for)."
   },
   {
    "access": "platform_contracts->events_dlq",
-   "files": ["exports.py"],
+   "files": [
+    "exports.py"
+   ],
    "reason": "T15 P2 operator export dlq_summary: a read of IDs and codes only, class-checked through the registry, command line only."
   },
   {
    "access": "platform_contracts->events_receipts",
-   "files": ["exports.py"],
+   "files": [
+    "exports.py"
+   ],
    "reason": "T15 P2 operator export receipt_outcomes: a read of IDs and codes only; restricted-class receipts are excluded."
   },
   {
    "access": "platform_contracts->events_restrictions",
-   "files": ["exports.py"],
-   "reason": "T15 P2: each exported row's entity is checked against the restriction watermark as it is written (REQ-41), so a restricted entity is never disclosed."
+   "files": [
+    "exports.py",
+    "projection.py"
+   ],
+   "reason": "T15 P2: each exported row's entity is checked against the restriction watermark as it is written (REQ-41), so a restricted entity is never disclosed. T15 P5 projection.apply: an update the watermark covers is refused and the row restricted (REQ-49); a rebuild starts from every restricted entity (REQ-51). Read only."
   },
   {
    "access": "integrations->flags_emergency",
-   "files": ["ops.py"],
+   "files": [
+    "ops.py"
+   ],
    "reason": "Integrations ops CLI checks a provider's kill switch before acting (a read-only existence check). The flags module has no sync public reader for the CLI."
   },
   {
    "access": "platform_release->flags_audit",
-   "files": ["canary_timing.py"],
+   "files": [
+    "canary_timing.py"
+   ],
    "reason": "Canary timing proof reads the canary-halt audit record written through platform_flags, to time a halt end to end (a read only)."
+  },
+  {
+   "access": "platform_contracts->events_outbox",
+   "files": [
+    "projection.py"
+   ],
+   "reason": "T15 P5 ops projection rebuild (REQ-51): reads the four identity.* outbox rows (IDs, type, rev, at) to rebuild security_state into a shadow collection, by the same apply as live. Read only; command line only."
   }
  ]
 }

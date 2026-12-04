@@ -23,3 +23,8 @@ async def main_email_for(d, entity_id) -> MainEmail | None:
         return None
     acc = _read("identity_accounts", acc) or {}
     return MainEmail(acc.get("email") or None, acc.get("security_version", 0))
+
+
+async def method_count_for(d, entity_id) -> int:
+    """How many sign-in methods (linked identities) the account has now: a count only, no method details."""
+    return await d.identity_identities.count_documents({"account_id": entity_id})

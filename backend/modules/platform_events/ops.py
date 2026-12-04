@@ -69,7 +69,7 @@ def set_paused(db, kinds: list[str], value: bool, operator: str, reason: str) ->
     return out
 
 
-SCOPE_RE = re.compile(r"^(security_notice)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
+SCOPE_RE = re.compile(r"^(security_notice|security_state)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
 POLICIES = ("hold", "drain")
 
 
@@ -349,6 +349,13 @@ def main(argv=None) -> int:
     ex.add_argument("--out", help="a file inside the gitignored export directory")
     ex.add_argument("--max-rows", type=int)
     ex.add_argument("--db")
+    pj = sub.add_parser("projection", help="T15: rebuild a read-model projection from the outbox")
+    pj.add_argument("action", choices=("rebuild",))
+    pj.add_argument("--name", required=True)
+    pj.add_argument("--operator", required=True)
+    pj.add_argument("--reason", required=True)
+    pj.add_argument("--dry-run", action="store_true")
+    pj.add_argument("--db")
     ln = sub.add_parser("lineage", help="T15: producers, types, consumers, collections, adapters, release (no data)")
     ln_g = ln.add_mutually_exclusive_group()
     ln_g.add_argument("--type")
@@ -358,6 +365,22 @@ def main(argv=None) -> int:
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     if a.cmd == "replay":
         return _replay(a)
+    if a.cmd == "projection":
+        from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+        from modules.platform_contracts import projection  # noqa: PLC0415
+        from .restrictions import check_operator  # noqa: PLC0415
+        check_operator(a.operator, a.reason)
+        env, _ = resolve_for_cli()
+
+        async def go():
+            c = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True)
+            try:
+                return await projection.rebuild(c[a.db or os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]],
+                                                a.name, a.operator, a.reason, dry_run=a.dry_run)
+            finally:
+                c.close()
+        print(json.dumps({"environment": env, "rebuild": asyncio.run(go())}, indent=1, default=str))
+        return 0
     if a.cmd == "lineage":  # code and registry only: no database, no data values
         from modules.platform_contracts import lineage  # noqa: PLC0415
         from modules.platform_contracts.registry import REGISTRY  # noqa: PLC0415
