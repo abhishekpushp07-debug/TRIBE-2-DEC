@@ -45,6 +45,8 @@ def test_server_cors_uses_the_allowlist_and_no_wildcard():
     kw = cors.kwargs
     assert kw["allow_credentials"] is True and "*" not in kw["allow_origins"]
     assert set(PROD) <= set(kw["allow_origins"])
+    assert kw["expose_headers"] == ["Retry-After", "Idempotent-Replayed", "Deprecation", "Sunset"]  # T12-R1
+    assert kw["allow_methods"] == ["*"] and kw["allow_headers"] == ["*"]
 
 
 def test_identity_origin_check_reads_the_same_allowlist(monkeypatch):
@@ -74,3 +76,8 @@ def test_live_preview_preflight_and_simple_requests(origin, allowed):
             assert acao == origin and r.headers.get("access-control-allow-credentials") == "true", (r.status_code, r.headers)
         else:
             assert acao is None, r.headers
+    exposed = {h.strip().lower() for h in get.headers.get("access-control-expose-headers", "").split(",") if h.strip()}
+    if allowed:  # T12-R1: an actual cross-origin response lists all 4 protocol headers
+        assert exposed == {"retry-after", "idempotent-replayed", "deprecation", "sunset"}, get.headers
+    # A foreign origin: Starlette still lists the exposed names, but without an allow-origin header (asserted above)
+    # the browser hands that response to no script, so nothing is readable cross-origin.

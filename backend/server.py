@@ -150,6 +150,8 @@ app.add_middleware(
     allow_origins=list(allowed_origins()),  # never "*" with credentials (docs/decisions/0010, REQ-29)
     allow_methods=["*"],
     allow_headers=["*"],
+    # T12-R1: let cross-origin web clients read the protocol headers (Tribe 11 retry and replay, Tribe 12 builds)
+    expose_headers=["Retry-After", "Idempotent-Replayed", "Deprecation", "Sunset"],
 )
 
 # Configure logging
