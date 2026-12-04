@@ -23,7 +23,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 LEASES = "events_leases"
-KINDS = {"relay": 1, "security_notice": 2}  # at most N concurrent leases per task kind
+KINDS = {"relay": 1, "security_notice": 2, "replay": 1}  # at most N concurrent leases per kind (T14: one replay)
 MAX_TTL_S = 60.0
 MARGIN = timedelta(milliseconds=5)  # BSON datetimes are ms-precision; never act on the last instant
 

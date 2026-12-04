@@ -30,8 +30,16 @@ def test_contract_check_zero_findings_and_harness():
     r = subprocess.run([t13.PY, "-m", "modules.platform_api.contract", "check"], cwd=t13.CWD, capture_output=True,
                        text=True, timeout=120)
     assert r.returncode == 0 and json.loads(r.stdout)["findings"] == [], r.stdout[-400:]
-    h = subprocess.run([t13.PY, "tests/harness/run.py", "--profile", "read-only", "--runs-dir", "/tmp/t13_harness"],
-                       cwd=t13.CWD, capture_output=True, text=True, timeout=150)
+    # The read-only proof needs a quiet database, and mongod's `top` counts every client. Inside the parallel full
+    # suite another worker may be writing, so look for a quiet window (T14 P1): retry only that one check.
+    import time  # noqa: PLC0415
+    for _ in range(6):
+        h = subprocess.run([t13.PY, "tests/harness/run.py", "--profile", "read-only", "--runs-dir",
+                            "/tmp/t13_harness"], cwd=t13.CWD, capture_output=True, text=True, timeout=150)
+        noisy = "db.writes_confined" in h.stdout and h.stdout.count("test failure  ") == 2
+        if h.returncode == 0 or not noisy:
+            break
+        time.sleep(3)
     assert h.returncode == 0, h.stdout[-400:]
 
 

@@ -13,6 +13,10 @@
 - lag: the oldest pending event, the oldest open outbox row, and p50/p95 from commit to send over the last 200 sent
   notices.
 
+**Replay and restrict (Tribe 14 P1):** `replay --dry-run --from=-1d [--to now]` (use `=` before a leading minus), `replay --inspect RUN_ID` and
+`replay --apply RUN_ID` (see `replay.py`), and `restrict --entity ID --reason <code>`. All of them take
+`--operator`. A refusal prints `{"refused": <code>}` and exits 3.
+
 **Pause and resume** write `events_control` `{_id: kind, paused, by, reason, at, audit[-20:]}`.
 - Workers read it between items, so a pause stops at a safe point: after one entity has been relayed and cleared,
   or one receipt has been published, and never in the middle.
@@ -51,8 +55,8 @@ async def paused(d) -> set[str]:
 
 
 def set_paused(db, kinds: list[str], value: bool, operator: str, reason: str) -> list[dict]:
-    if not operator.strip() or not reason.strip():
-        raise SystemExit("refused: --operator and --reason are required")
+    from .restrictions import check_operator  # noqa: PLC0415
+    check_operator(operator, reason)  # T14 Q-7: no address in an audit record
     t, out = _now(), []
     for kind in kinds:
         entry = {"paused": value, "by": operator, "reason": reason, "at": t}
@@ -113,6 +117,76 @@ def status(db, workers_on: bool | None, environment: str) -> dict:
     }
 
 
+def _when(text: str) -> datetime:
+    from datetime import timedelta  # noqa: PLC0415
+    if text == "now":
+        return _now()
+    if text[:1] == "-" and text[-1:] in ("h", "d") and text[1:-1].isdigit():
+        return _now() - timedelta(**{"hours" if text[-1] == "h" else "days": int(text[1:-1])})
+    t = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    return _utc(t)
+
+
+def _replay(a) -> int:
+    """`ops replay`: async, with its own motor client. Refusals print a reason code and exit 3."""
+    import signal  # noqa: PLC0415
+
+    from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+
+    from modules.platform_config.environment import resolve_for_cli  # noqa: PLC0415
+
+    from . import consumer, replay  # noqa: PLC0415
+    from .relay import TEST_DB  # noqa: PLC0415
+
+    env, _ = resolve_for_cli()
+    name = a.db or os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]
+    if (a.fake_provider or a.crash_at or a.lease_ttl) and not TEST_DB.match(name):
+        print(json.dumps({"refused": "test_db_only"}))
+        return 3
+    hooks, seen = None, {"n": 0}
+    if a.lease_ttl:
+        replay.LEASE_TTL_S = a.lease_ttl
+    if a.fake_provider:
+        sink = Path(a.fake_provider)
+
+        async def fake_send(to, subject, html):  # durable on disk before it returns, like a provider's effect
+            with sink.open("a") as f:
+                f.write(json.dumps({"receipt": consumer.SENDING.get()}) + "\n")
+                f.flush()
+                os.fsync(f.fileno())
+        consumer.PROVIDER["send"] = fake_send
+        consumer.PREVIEW_SENDS_PER_HOUR = 10**9  # the fake provider has no quota to protect
+    if a.crash_at:
+        def die():
+            seen["n"] += 1
+            if seen["n"] >= a.crash_after:
+                os.kill(os.getpid(), signal.SIGKILL)
+        hooks = {a.crash_at: die}
+
+    async def go():
+        client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=4)
+        d = client[name]
+        try:
+            if a.dry_run:
+                if not a.frm:
+                    raise replay.Refused("bad_window")
+                return await replay.plan(d, a.consumer, _when(a.frm), _when(a.to), a.operator, a.reason)
+            if a.inspect:
+                return await replay.inspect(d, a.inspect, a.operator)
+            import socket  # noqa: PLC0415
+            return await replay.apply(d, a.apply, a.operator, a.reason, f"{socket.gethostname()}:{os.getpid()}",
+                                      hooks=hooks)
+        finally:
+            client.close()
+    try:
+        out = {"environment": env, **asyncio.run(go())}
+    except replay.Refused as e:
+        print(json.dumps({"environment": env, "refused": e.code}))
+        return 3
+    print(json.dumps(out, indent=1, default=str))
+    return 0
+
+
 def main(argv=None) -> int:
     from dotenv import load_dotenv  # noqa: PLC0415
     from pymongo import MongoClient  # noqa: PLC0415
@@ -129,8 +203,31 @@ def main(argv=None) -> int:
         p.add_argument("--operator", required=True)
         p.add_argument("--reason", required=True)
         p.add_argument("--db")
+    rp = sub.add_parser("replay", help="T14: a limited replay (dry run, inspect, apply)")
+    mode = rp.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--inspect", metavar="RUN_ID")
+    mode.add_argument("--apply", metavar="RUN_ID")
+    rp.add_argument("--consumer", default="security_notice")
+    rp.add_argument("--from", dest="frm", help="ISO time, now, or -<n>h / -<n>d")
+    rp.add_argument("--to", default="now")
+    rp.add_argument("--operator", required=True)
+    rp.add_argument("--reason", default="missed_delivery")
+    rp.add_argument("--db")
+    rp.add_argument("--fake-provider", help="test databases only: append one JSON line per send to this file")
+    rp.add_argument("--crash-at", choices=("effect", "sent"), help="test databases only")
+    rp.add_argument("--crash-after", type=int, default=1)
+    rp.add_argument("--lease-ttl", type=float, help="test databases only: a short replay lease")
+    rs = sub.add_parser("restrict", help="T14: set an entity's restriction watermark")
+    rs.add_argument("--entity", required=True)
+    rs.add_argument("--reason", required=True)
+    rs.add_argument("--operator", required=True)
+    rs.add_argument("--at", help="ISO time (default now)")
+    rs.add_argument("--db")
     a = ap.parse_args(argv)
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    if a.cmd == "replay":
+        return _replay(a)
     env, _ = resolve_for_cli()
     client = MongoClient(os.environ["MONGO_URL"], tz_aware=True)
     db = client[a.db or os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]
@@ -142,6 +239,10 @@ def main(argv=None) -> int:
             except Exception:  # noqa: BLE001
                 on = None
             out = status(db, on, env)
+        elif a.cmd == "restrict":
+            from .restrictions import restrict  # noqa: PLC0415
+            out = {"environment": env, "restricted": restrict(db, a.entity, a.reason, a.operator,
+                                                              _when(a.at) if a.at else None)}
         else:
             kinds = list(KINDS) if a.kind == "all" else [a.kind]
             out = {"environment": env, "changed": set_paused(db, kinds, a.cmd == "pause", a.operator, a.reason)}

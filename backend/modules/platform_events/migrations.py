@@ -6,13 +6,16 @@
 - `events_staged` (P3): an attempt's staged output, `_id` = `"<task>@<slot>#<fence>"`. It is short-lived: deleted on
   publish or on rejection.
 - `events_control` (P3): the operator's pause state per task kind.
+- `events_replay_runs` (T14 P1): the isolated view of a replay's dry run, its checkpoint and its results.
+- `events_restrictions` (T14 P1): the per-entity restriction watermark.
 The relay's scan index lives on the owner's collection, so the owner declares it (`identity.0013`).
 """
 from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("events_outbox", "events_leases", "events_receipts", "events_staged", "events_control")
+COLLECTIONS = ("events_outbox", "events_leases", "events_receipts", "events_staged", "events_control",
+               "events_replay_runs", "events_restrictions")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 MIGRATIONS = (
@@ -28,6 +31,12 @@ MIGRATIONS = (
               index=Index(keys=(("consumer", 1), ("called_at", 1)), options={"name": "consumer_calls"}),
               probe={"filter": {"consumer": "security_notice", "called_at": {"$exists": True}},
                      "sort": {"called_at": 1}, "limit": 50, "projection": {"_id": 1}}),
+    # T14 P1: a replay's window scan (replay.plan)
+    Migration(id="platform_events.0003_index_outbox_at", kind="index", collection="events_outbox",
+              description="outbox rows in a time window, for a limited replay",
+              index=Index(keys=(("at", 1),), options={"name": "outbox_at"}),
+              probe={"filter": {"at": {"$exists": True}}, "sort": {"at": 1}, "limit": 200,
+                     "projection": {"_id": 1, "at": 1}}),
 )
 
 

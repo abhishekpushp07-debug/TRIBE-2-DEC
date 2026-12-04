@@ -33,6 +33,11 @@ to confirm.
 staged under the attempt's fence and applied only while the attempt's lease is live and its claim still holds the
 receipt. A stale attempt's late result is rejected and its stage deleted at once.
 
+**Restrictions and schema versions (Tribe 14, REQ-17/18):**
+- A covered event becomes `skipped` / `restricted`. It is checked after the claim, and again just before the
+  provider call.
+- An event whose `v` is not in `ACCEPTS` becomes `skipped` / `schema_refused`.
+
 **Ordering and superseded events (REQ-9):** see `docs/events/security-notice-policy.md`.
 - Lock and unlock are state notices: one whose `rev` is behind the account's current `security_version` is
   `skipped` with reason `superseded`.
@@ -77,12 +82,13 @@ from modules.identity.migrations import read as read_identity
 from modules.integrations.client import call
 from modules.platform_flags.guard import environment
 
-from . import leases, tasks
+from . import leases, restrictions, tasks
 from .leases import _utc
 from .relay import OUTBOX, TEST_DB
 
 CONSUMER, RECEIPTS = "security_notice", "events_receipts"
 KIND = CONSUMER  # the lease kind: leases.KINDS["security_notice"] slots
+ACCEPTS = (1,)  # T14 REQ-18: event schema versions this consumer understands (an event without `v` is version 1)
 FINAL = ("applied", "skipped", "failed")
 LOCK_FAMILY = ("identity.account_locked", "identity.account_unlocked")  # state notices: the newest wins
 CLAIM_TTL_S, MAX_ATTEMPTS, PREVIEW_SENDS_PER_HOUR = 30.0, 3, 3
@@ -201,6 +207,10 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
     if kind == "resolved":
         return r["resolution"]
     await _hook(hooks, "claimed")
+    if await restrictions.covers(d, ev["entity_id"], ev["at"]):  # T14 REQ-17: never reissue a restricted event
+        return await _final(d, r, lease, "skipped", "restricted", hooks=hooks)
+    if ev.get("v", 1) not in ACCEPTS:  # T14 REQ-18 (after the restriction, the dry run's precedence)
+        return await _final(d, r, lease, "skipped", "schema_refused", hooks=hooks)
     acc = await d.identity_accounts.find_one({"_id": ev["entity_id"]}, {"email": 1, "security_version": 1})
     acc = read_identity("identity_accounts", acc) if acc else None
     email = (acc or {}).get("email")
@@ -224,6 +234,8 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
     await _hook(hooks, "sending")
     if not await leases.live(d, lease.slot, lease.fence):
         return "stale"  # it ran out between the commitment and the call: no call; the next attempt resolves it
+    if await restrictions.covers(d, ev["entity_id"], ev["at"]):  # restricted after the claim: no call, ever
+        return await _final(d, sending, lease, "skipped", "restricted", hooks=hooks)
     subject, html = notice(ev["type"])
 
     async def send() -> None:
@@ -271,7 +283,7 @@ async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: f
                 return not await leases.heartbeat(d, lease, ttl)
     try:
         await tasks.sweep(d, KIND)
-        rows = d[OUTBOX].find({"todo": CONSUMER}, {"entity_id": 1, "type": 1, "rev": 1}).sort(
+        rows = d[OUTBOX].find({"todo": CONSUMER}, {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1}).sort(
             [("entity_id", 1), ("rev", 1)]).limit(limit)
         async for ev in rows:
             if stop is not None and await stop():
