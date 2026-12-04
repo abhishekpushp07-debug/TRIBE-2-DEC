@@ -11,6 +11,7 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
+from modules.platform_api import idempotency
 from modules.platform_flags import store as flag_store
 from modules.platform_flags.evaluate import evaluate
 from modules.platform_flags.guard import PROBLEM, FlagOff, context, flag_gate, problem_404, require_flag
@@ -33,6 +34,7 @@ async def _startup() -> None:
     try:
         await ensure_indexes(db())
         await sessions.ensure_indexes(db())
+        await idempotency.ensure_indexes(db())
     except Exception:  # noqa: BLE001 - never crash startup; routes fail closed instead
         pass
 
@@ -422,3 +424,45 @@ async def live(ws: WebSocket):
         await ws.close(code=CLOSE_SIGNED_OUT)
     except Exception:  # noqa: BLE001 - a store failure closes the socket (fail closed)
         await ws.close(code=1011)
+
+
+# --- Tribe 11 · CS-157 (REQ-1-5): the state-changing identity routes accept an optional Idempotency-Key. The two
+# code requests (/email/request, /methods/email/request) are excluded: a resend must send a new code.
+async def _actor_scope(request: Request, _body) -> str | None:
+    from .actor import resolve
+    try:
+        a = await resolve(db(), request)
+    except Exception:  # noqa: BLE001 - signed out, bad CSRF or no store: the route itself answers
+        return None
+    return f"acct:{a.account_id}" if a.authenticated else None
+
+
+def _anon_scope(route_id: str, pick):
+    async def scope(request: Request, body) -> str | None:
+        return idempotency.subject(route_id, pick(request, body if isinstance(body, dict) else {}))
+    return scope
+
+
+def _email_subject(_r, b):
+    return str(b.get("email") or "").strip().lower() or None
+
+
+_ANON = {
+    "identity.email.verify": ("POST", "/email/verify", _email_subject),
+    "identity.google.exchange": ("POST", "/google/exchange", lambda _r, b: b.get("session_id")),
+    "identity.session.start": ("POST", "/session", lambda _r, b: b.get("ticket")),
+    "identity.session.refresh": ("POST", "/refresh",
+                                 lambda r, b: b.get("refresh_token") or r.cookies.get(REFRESH_COOKIE)),
+}
+_ACTOR = {
+    "identity.signout": ("POST", "/signout"),
+    "identity.devices.rename": ("PATCH", "/devices/{session_id}"),
+    "identity.devices.end": ("DELETE", "/devices/{session_id}"),
+    "identity.devices.signout_others": ("POST", "/devices/signout-others"),
+    "identity.methods.email.verify": ("POST", "/methods/email/verify"),
+    "identity.methods.remove": ("DELETE", "/methods/{method_id}"),
+}
+for _rid, (_m, _p, _pick) in _ANON.items():
+    idempotency.register(_rid, _m, router.prefix + _p, _anon_scope(_rid, _pick), db)
+for _rid, (_m, _p) in _ACTOR.items():
+    idempotency.register(_rid, _m, router.prefix + _p, _actor_scope, db)

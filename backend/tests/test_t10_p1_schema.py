@@ -47,6 +47,8 @@ async def _app_start_indexes(d):
     accounts._INDEXED.discard(d.name)
     await accounts.ensure_indexes(d)
     await sessions.ensure_indexes(d)
+    from modules.platform_api import idempotency  # Tribe 11 CS-157: the identity router's start-up also creates it
+    await idempotency.ensure_indexes(d)
     from server import INDEXES
     for model in INDEXES["status_checks"]:
         await d.status_checks.create_indexes([model])
@@ -58,8 +60,8 @@ async def _all_indexes(d) -> dict:
 
 def test_discovery_finds_every_declared_migration():
     ids = [m.id for m in discover()]
-    assert len(ids) == len(set(ids)) and sum(1 for m in discover() if m.baseline) == 11
-    assert all(i.startswith(("identity.", "platform_schema.")) for i in ids)
+    assert len(ids) == len(set(ids)) and sum(1 for m in discover() if m.baseline) == 12  # Tribe 11: + api_idempotency TTL
+    assert all(i.startswith(("identity.", "platform_schema.", "platform_api.")) for i in ids)
 
 
 def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811
@@ -76,7 +78,7 @@ def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811
     before, after = ({c: {n: v for n, v in ix.items() if n not in built} for c, ix in x.items()} for x in (before, after))
     assert before == after  # baselines: same names, keys, options and versions; nothing dropped or rebuilt
     assert [r["state"] for r in out] == ["completed"] * len(discover())
-    assert sum(1 for r in out if r.get("adopted")) == 11  # every baseline adopted
+    assert sum(1 for r in out if r.get("adopted")) == 12  # every baseline adopted (Tribe 11: + api_idempotency TTL)
     assert again == []  # completed migrations are not re-run
     assert {r["_id"] for r in recs} == {m.id for m in discover()}
     for r in recs:
