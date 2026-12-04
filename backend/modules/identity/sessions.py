@@ -23,14 +23,15 @@ import hashlib
 import hmac
 import os
 import secrets
-from dataclasses import dataclass
+import logging
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 
 from pymongo.errors import DuplicateKeyError
 
 from modules.platform_schema import enums
 
-from .accounts import Account, AgeRequired, resolve_or_create, ulid
+from .accounts import AGE_DECLARED, Account, AgeRequired, resolve_or_create, ulid
 from .email_otp import digest as ticket_digest
 from .security import LOCKED_MESSAGE, audit, is_locked
 
@@ -38,6 +39,8 @@ ACCESS_TTL, REFRESH_IDLE, GRACE = timedelta(minutes=15), timedelta(days=30), tim
 assert ACCESS_TTL > timedelta(0) and REFRESH_IDLE > timedelta(0) and GRACE > timedelta(0)  # app-security: no <= 0 lifetimes
 DEVICES = ("ios", "android", "web")
 UNDER_18 = "Tribe is for students aged 18 and over"
+CONFIRM_18 = "Confirm you are 18 or older to continue"
+log = logging.getLogger("identity.sessions")
 TICKET_DEAD = "That sign-in has expired. Start again."
 SIGN_IN_AGAIN = "Your session has ended. Sign in again."
 
@@ -124,8 +127,18 @@ async def start_session(d, ticket: str, age_confirmed: bool | None, device: str)
         if age_confirmed is False:  # REQ-6: declined; nothing is created and the ticket is spent
             await d.identity_tickets.delete_one({"_id": tid})
             raise Refused(403, UNDER_18, under_18=True) from None
-        raise Refused(409, "Confirm you are 18 or older to continue", needs_age_confirmation=True) from None
+        raise Refused(409, CONFIRM_18, needs_age_confirmation=True) from None
     await _refuse_if_locked(d, account.id, t["provider"])  # T9-P2 (REQ-14): shown only now, after the proof
+    if account.age_state != AGE_DECLARED:  # T10-R2 (D-39 item 7): confirm 18+ again, as a new account would
+        log.info("age reconfirmation: field=age_state value=%s confirmed=%s", account.age_state, age_confirmed)
+        if age_confirmed is not True:
+            if age_confirmed is False:  # declined: no session, the ticket is spent, the account is kept
+                await d.identity_tickets.delete_one({"_id": tid})
+                raise Refused(403, UNDER_18, under_18=True)
+            raise Refused(409, CONFIRM_18, needs_age_confirmation=True)
+        await d.identity_accounts.update_one(  # only age_state moves (REQ-18): no version changes
+            {"_id": account.id}, {"$set": {"age_state": enums.check("age_state", AGE_DECLARED)}})
+        account = replace(account, age_state=AGE_DECLARED)
     # first redemption starts the 10 s window (null also matches a missing field)
     await d.identity_tickets.update_one({"_id": tid, "redeemed_at": None}, {"$set": {"redeemed_at": now}})
     issued = await issue(d, account, device, created)
