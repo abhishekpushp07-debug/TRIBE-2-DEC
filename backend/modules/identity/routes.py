@@ -11,7 +11,8 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
-from modules.platform_api import idempotency
+from modules.platform_api import budgets, idempotency
+from modules.platform_api.client_ip import client_ip as shared_client_ip
 from modules.platform_api.cursor import invalid_cursor as codec_invalid
 from modules.platform_flags import store as flag_store
 from modules.platform_flags.evaluate import evaluate
@@ -80,8 +81,8 @@ def refused(e: email_otp.Refused) -> JSONResponse:
 
 
 def client_ip(request: Request) -> str:
-    return (request.headers.get("x-forwarded-for", "").split(",")[0].strip() or
-            (request.client.host if request.client else "unknown"))
+    """Tribe 11 REQ-16: the right-most trusted hop, shared with platform_probe (was the first, spoofable entry)."""
+    return shared_client_ip(request)
 
 
 @router.post("/email/request", response_model=Sent, summary="Send a sign-in code",
@@ -467,3 +468,9 @@ for _rid, (_m, _p, _pick) in _ANON.items():
     idempotency.register(_rid, _m, router.prefix + _p, _anon_scope(_rid, _pick), db)
 for _rid, (_m, _p) in _ACTOR.items():
     idempotency.register(_rid, _m, router.prefix + _p, _actor_scope, db)
+
+# --- Tribe 11 · CS-159 (REQ-12): route classes. Anything not listed here is `public`.
+for _p in ("/email/request", "/email/verify", "/google/exchange", "/session", "/refresh", "/signout"):
+    budgets.register(router.prefix + _p, "priority", exact=True)
+for _p in ("/me", "/devices", "/methods"):  # the /live socket is not HTTP: never budgeted here
+    budgets.register(router.prefix + _p, "protected")

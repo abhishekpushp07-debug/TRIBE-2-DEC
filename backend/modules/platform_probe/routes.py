@@ -18,6 +18,8 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import OperationFailure
 
+from modules.platform_api.client_ip import client_ip  # Tribe 11 REQ-16
+
 from . import tokens
 
 TOKEN_HEADER = "x-probe-token"
@@ -101,11 +103,8 @@ facts_limiter = Limiter()
 
 
 def client_key(request: Request) -> str:
-    """Right-most X-Forwarded-For entry: appended by the nearest proxy, so a client cannot choose it.
-
-    Client-supplied entries are prepended to the left and ignored."""
-    hops = [h.strip() for h in request.headers.get("x-forwarded-for", "").split(",") if h.strip()]
-    return hops[-1] if hops else (request.client.host if request.client else "unknown")
+    """Tribe 11 REQ-16: the one shared trusted client-IP function (right-most trusted hop)."""
+    return client_ip(request)
 
 
 def derived_transactions(topo: str, version: str) -> bool:

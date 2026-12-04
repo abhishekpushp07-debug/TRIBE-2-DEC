@@ -134,6 +134,8 @@ app.add_exception_handler(StarletteHTTPException, api_not_here)
 
 from modules.platform_api.idempotency import IdempotencyMiddleware  # noqa: E402  Tribe 11 CS-157 (REQ-1-5)
 app.add_middleware(IdempotencyMiddleware)  # added before CORS, so it runs inside it: preflights and CORS headers are unchanged
+from modules.platform_api.budgets import BudgetMiddleware  # noqa: E402  Tribe 11 CS-159 (REQ-12-15)
+app.add_middleware(BudgetMiddleware)  # outside idempotency (a shed request claims no key), inside CORS
 from modules.platform_config.origins import allowed_origins  # noqa: E402  REQ-29: the one canonical allowlist
 app.add_middleware(
     CORSMiddleware,
