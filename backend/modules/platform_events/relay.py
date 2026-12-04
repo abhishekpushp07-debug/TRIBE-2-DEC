@@ -1,0 +1,195 @@
+"""The fenced relay: `pending_events` -> `events_outbox` (Tribe 13 P1, CS-163; REQ-3, REQ-4; D-44).
+
+The Tribe 3 design proof (`platform_probe/outbox.py`, unchanged) on the app's own collections, in motor:
+
+- `events_leases` `{_id: "relay", holder, fence, lease_until}`: the fence rises on every grant or renewal, and a
+  grant raises `relay_fence` on every pending entity to the new fence (the fence floor).
+- Move, per entity: check my lease -> **claim** (`relay_fence <= mine`, set to mine) -> **copy** every pending event
+  into `events_outbox`, whose `_id` is the `event_id` (a duplicate key means already delivered) -> **clear** the
+  copied events, only while `relay_fence == mine`.
+- A stale relay stops at its lease check, and one paused past that check is refused by the entity fence at claim or
+  at clear. A crash between copy and clear is healed by the next holder: its re-insert hits the unique key and it
+  clears. So exactly-once in the outbox never depends on the fence, and nothing is lost (Q-1).
+
+Only counts are logged, never an event (Q-6). The CLI runs one real relay process so a test can `kill -9` it at a
+named point; crash points are refused outside test databases.
+
+    python -m modules.platform_events.relay --db tribe_harness_w_main --holder H [--crash-at copied]
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import re
+import signal
+import sys
+from datetime import datetime, timedelta, timezone
+
+from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
+
+LEASES, OUTBOX = "events_leases", "events_outbox"
+SOURCES = ("identity_accounts",)  # the owner collections that carry pending_events
+PENDING = {"pending_events.event_id": {"$exists": True}}  # served by the sparse index identity.0013
+LEASE_MARGIN = timedelta(milliseconds=5)  # BSON datetimes are ms-precision; never act on the last instant
+CRASH_POINTS = ("acquired", "claimed", "copied_one", "copied", "cleared")
+TEST_DB = re.compile(r"^tribe_(harness|probe)_[a-z0-9_]+$")
+
+
+def _now() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+def _utc(t: datetime) -> datetime:
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+async def current_fence(d) -> int:
+    lease = await d[LEASES].find_one({"_id": "relay"}, {"fence": 1})
+    return lease["fence"] if lease else 0
+
+
+async def has_pending(d) -> bool:
+    """A read only, so an idle relay never writes (the harness read-only proof needs a quiet database)."""
+    for src in SOURCES:
+        if await d[src].find_one(PENDING, {"_id": 1}):
+            return True
+    return False
+
+
+async def raise_fence_floor(d, fence: int) -> int:
+    n = 0
+    for src in SOURCES:
+        r = await d[src].update_many({**PENDING, "relay_fence": {"$lt": fence}}, {"$set": {"relay_fence": fence}})
+        n += r.modified_count
+    return n
+
+
+async def acquire(d, holder: str, ttl_s: float) -> int | None:
+    """Grant or renew the lease; the new fence, or None while another holder's lease is live."""
+    t = _now()
+    doc = await d[LEASES].find_one_and_update(
+        {"_id": "relay", "$or": [{"lease_until": {"$lt": t}}, {"holder": holder}]},
+        {"$set": {"holder": holder, "lease_until": t + timedelta(seconds=ttl_s)}, "$inc": {"fence": 1}},
+        return_document=ReturnDocument.AFTER)
+    if doc:
+        fence = doc["fence"]
+    else:
+        try:
+            await d[LEASES].insert_one({"_id": "relay", "holder": holder, "fence": 1,
+                                        "lease_until": t + timedelta(seconds=ttl_s)})
+            fence = 1
+        except DuplicateKeyError:
+            return None
+    await raise_fence_floor(d, fence)
+    return fence
+
+
+async def release(d, holder: str, fence: int) -> None:
+    await d[LEASES].update_one({"_id": "relay", "holder": holder, "fence": fence}, {"$set": {"lease_until": _now()}})
+
+
+async def lease_valid(d, fence: int) -> bool:
+    lease = await d[LEASES].find_one({"_id": "relay"}, {"fence": 1, "lease_until": 1})
+    return bool(lease) and lease["fence"] == fence and _utc(lease["lease_until"]) > _now() + LEASE_MARGIN
+
+
+def _clear(ids: list[str]) -> list[dict]:
+    """Remove the copied events; drop the empty array so the sparse index holds pending entities only."""
+    return [{"$set": {"pending_events": {"$filter": {"input": "$pending_events",
+                                                      "cond": {"$not": [{"$in": ["$$this.event_id", ids]}]}}}}},
+            {"$set": {"pending_events": {"$cond": [{"$eq": [{"$size": "$pending_events"}, 0]}, "$$REMOVE",
+                                                   "$pending_events"]}}}]
+
+
+async def _hook(hooks, point: str) -> None:
+    fn = (hooks or {}).get(point)
+    if fn:
+        r = fn()
+        if asyncio.iscoroutine(r):
+            await r
+
+
+async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = True, hooks: dict | None = None) -> dict:
+    """One pass over up to `limit` pending entities. `check_lease=False` simulates a relay paused after its lease
+    check, so only the entity fence can stop it. `hooks` run at the named points (tests and the crash CLI)."""
+    stats = {"entities": 0, "moved": 0, "duplicates": 0, "cleared": 0, "stale_claim": 0, "stale_clear": 0,
+             "lease_lost": 0}
+    await _hook(hooks, "acquired")
+    for src in SOURCES:
+        async for ent in d[src].find(PENDING, {"pending_events": 1}).limit(limit):
+            if check_lease and not await lease_valid(d, fence):
+                stats["lease_lost"] += 1
+                return stats
+            stats["entities"] += 1
+            claim = await d[src].update_one({"_id": ent["_id"], "relay_fence": {"$lte": fence}},
+                                            {"$set": {"relay_fence": fence}})
+            if claim.matched_count == 0:
+                stats["stale_claim"] += 1
+                continue
+            await _hook(hooks, "claimed")
+            ids = []
+            for ev in ent["pending_events"]:
+                ids.append(ev["event_id"])
+                try:
+                    await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
+                                                "rev": ev["rev"], "at": ev["at"], "source": src,
+                                                "moved_at": _now(), "fence": fence})
+                    stats["moved"] += 1
+                except DuplicateKeyError:
+                    stats["duplicates"] += 1
+                if len(ids) == 1:
+                    await _hook(hooks, "copied_one")
+            await _hook(hooks, "copied")
+            cleared = await d[src].update_one({"_id": ent["_id"], "relay_fence": fence}, _clear(ids))
+            if cleared.matched_count == 0:
+                stats["stale_clear"] += 1
+                continue
+            stats["cleared"] += len(ids)
+            await _hook(hooks, "cleared")
+    return stats
+
+
+def main(argv=None) -> int:
+    from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+    from dotenv import dotenv_values  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(prog="events-relay")
+    ap.add_argument("--db", required=True)
+    ap.add_argument("--holder", required=True)
+    ap.add_argument("--ttl", type=float, default=5.0)
+    ap.add_argument("--limit", type=int, default=200)
+    ap.add_argument("--crash-at", choices=CRASH_POINTS)
+    ap.add_argument("--crash-after", type=int, default=1, help="die at the Nth time the crash point is reached")
+    a = ap.parse_args(argv)
+    if a.crash_at and not TEST_DB.match(a.db):
+        print("refused: crash points run only on a test database")
+        return 2
+    url = os.environ.get("MONGO_URL") or dotenv_values(Path(__file__).resolve().parents[2] / ".env")["MONGO_URL"]
+    seen = {"n": 0}
+
+    def die():
+        seen["n"] += 1
+        if seen["n"] >= a.crash_after:
+            os.kill(os.getpid(), signal.SIGKILL)
+
+    async def go():
+        client = AsyncIOMotorClient(url, tz_aware=True, maxPoolSize=2)
+        try:
+            d = client[a.db]
+            fence = await acquire(d, a.holder, a.ttl)
+            if fence is None:
+                return {"lease": "held by another relay"}
+            return {"fence": fence, **await relay_once(d, fence, limit=a.limit,
+                                                        hooks={a.crash_at: die} if a.crash_at else None)}
+        finally:
+            client.close()
+    print(json.dumps(asyncio.run(go())))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

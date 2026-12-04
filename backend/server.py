@@ -171,6 +171,12 @@ from modules.platform_schema.startup import start as start_schema_runner  # noqa
 async def schema_runner():  # the one Tribe 10 hook: runs only when platform.schema_runner is on, under a lease
     app.state.schema_task = asyncio.create_task(start_schema_runner())
 
+from modules.platform_events.worker import run_forever as run_events_relay  # noqa: E402  Tribe 13 CS-163
+
+@app.on_event("startup")
+async def events_relay():  # the one Tribe 13 hook: idles unless platform.events_workers is on, under a lease
+    app.state.events_task = asyncio.create_task(run_events_relay())
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     app.state.index_task.cancel()  # stop a build still running before its client closes

@@ -24,6 +24,7 @@ from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError
 
+from modules.platform_events.producer import with_event
 from modules.platform_schema import enums
 
 from .migrations import ACCOUNT_V1_DEFAULTS, read as read_doc
@@ -178,10 +179,13 @@ def _room(ids: list[dict]) -> bool:
     return len(ids) < MAX_IDENTITIES and sum(i["provider"] == "email_otp" for i in ids) < MAX_EMAILS
 
 
-async def _bump(d, account_id: str, seen: int) -> bool:
-    """Compare-and-set on identities_version (missing = 0). Only the identity set moves it (REQ-18)."""
+async def _bump(d, account_id: str, seen: int, event: str) -> bool:
+    """Compare-and-set on identities_version (missing = 0). Only the identity set moves it (REQ-18).
+    Tribe 13 REQ-5: the same update appends the `event` (rev = the new identities_version)."""
     cond = {"$in": [seen]} if seen else {"$in": [0, None]}
-    r = await d.identity_accounts.update_one({"_id": account_id, "identities_version": cond}, {"$inc": {"identities_version": 1}})
+    r = await d.identity_accounts.update_one({"_id": account_id, "identities_version": cond},
+                                             await with_event(d, {"$inc": {"identities_version": 1}}, event,
+                                                              account_id, "identities_version"))
     return r.modified_count == 1
 
 
@@ -213,7 +217,7 @@ async def add_email(d, account_id: str, email: str) -> None:
                                                 "added_as": "backup"})
     except DuplicateKeyError:
         raise MethodRefused(CANT_ADD) from None
-    if not await _bump(d, account_id, acc.get("identities_version", 0)):  # a concurrent add or remove won: undo ours
+    if not await _bump(d, account_id, acc.get("identities_version", 0), "identity.method_added"):  # a concurrent add or remove won: undo ours
         await d.identity_identities.delete_one({"_id": ident_id, "account_id": account_id})
         raise MethodRefused(BUSY)
 
@@ -228,7 +232,7 @@ async def remove_method(d, account_id: str, mid: str) -> bool:
     if len(ids) <= 1:
         raise MethodRefused(LAST)
     await d.identity_identities.delete_one({"_id": target["_id"], "account_id": account_id})
-    if not await _bump(d, account_id, acc.get("identities_version", 0)):  # a concurrent change won: put ours back
+    if not await _bump(d, account_id, acc.get("identities_version", 0), "identity.method_removed"):  # a concurrent change won: put ours back
         await d.identity_identities.insert_one(target)
         raise MethodRefused(BUSY)
     if target.get("email") and target["email"] == acc.get("email"):  # the account's display email moves to a remaining email

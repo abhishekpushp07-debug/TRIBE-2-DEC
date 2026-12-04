@@ -103,6 +103,10 @@ ENTRIES: tuple[Feature, ...] = (
     # environment rule; off in production until the release approval. Server-only, no client surface.
     _f("platform.schema_runner", "Run schema migrations at app start, under a lease", "Tribe 10", audience="test",
        notes={"surface": "server-only"}),
+    # Events relay (Tribe 13, CS-163, D-44): moves pending events into events_outbox in the backend process, under
+    # a lease. On in preview through an environment rule; off in production until approval. Server-only.
+    _f("platform.events_workers", "Run the events relay in the backend, under a lease", "Tribe 13", audience="test",
+       requires_migrations=("identity.0013_index_accounts_pending_events",), notes={"surface": "server-only"}),
     # Endpoint fences (Tribe 12, CS-162): on = fenced. Set only with a reason and an expiry (platform_api.fence).
     *(_f(f"fence.{t}_{mode}", f"Fence: {what} {'disabled (503)' if mode == 'disabled' else 'throttled'}", "Tribe 12",
          risk="ops", audience="fence", notes={"surface": "server-only"})
@@ -146,6 +150,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 7  # 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
+REGISTRY_VERSION = 8  # 8: platform.events_workers (Tribe 13); 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

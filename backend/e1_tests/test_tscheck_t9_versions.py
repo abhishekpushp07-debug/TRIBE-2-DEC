@@ -3,7 +3,8 @@ from t9b import account, lock, unlock
 
 
 def _strip(doc):
-    return {k: v for k, v in doc.items() if k not in ("security_version", "security_state", "lock_reason", "policy_epoch")}
+    return {k: v for k, v in doc.items() if k not in ("security_version", "security_state", "lock_reason", "policy_epoch",
+                                                 "pending_events", "relay_fence")}  # T13: event bookkeeping
 
 
 def test_only_security_fields_move():

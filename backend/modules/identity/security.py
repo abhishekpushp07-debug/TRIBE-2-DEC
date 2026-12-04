@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pymongo import ReturnDocument
 
 from .accounts import ulid
+from modules.platform_events.producer import with_event
 from modules.platform_schema import enums
 
 from .migrations import read as read_doc
@@ -63,7 +64,9 @@ async def lock(d, account_id: str, reason: str, operator: str) -> dict:
     if not REASON.match(reason or ""):
         raise ValueError("reason must be a short code like compromised or owner_request")
     acc = await d.identity_accounts.find_one_and_update(
-        {"_id": account_id}, {"$set": {"security_state": enums.check("security_state", LOCKED), "lock_reason": reason}, "$inc": {"security_version": 1}},
+        {"_id": account_id},
+        await with_event(d, {"$set": {"security_state": enums.check("security_state", LOCKED), "lock_reason": reason},
+                             "$inc": {"security_version": 1}}, "identity.account_locked", account_id, "security_version"),
         return_document=ReturnDocument.AFTER)
     if acc is None:
         raise UnknownAccount(account_id)
@@ -75,7 +78,8 @@ async def lock(d, account_id: str, reason: str, operator: str) -> dict:
 async def unlock(d, account_id: str, expected_version: int, operator: str) -> dict:
     acc = await d.identity_accounts.find_one_and_update(
         {"_id": account_id, "security_state": LOCKED, "security_version": expected_version},
-        {"$set": {"security_state": enums.check("security_state", ACTIVE)}, "$unset": {"lock_reason": ""}, "$inc": {"security_version": 1}},
+        await with_event(d, {"$set": {"security_state": enums.check("security_state", ACTIVE)}, "$unset": {"lock_reason": ""},
+                             "$inc": {"security_version": 1}}, "identity.account_unlocked", account_id, "security_version"),
         return_document=ReturnDocument.AFTER)
     if acc is None:
         now = await d.identity_accounts.find_one({"_id": account_id}, {"security_state": 1, "security_version": 1})

@@ -11,7 +11,8 @@ from pathlib import Path
 # Tribe 8: sign-in methods and their providers are on in preview by root's ruling; every other lane stays off.
 PREVIEW_ON = {"identity.email_otp", "identity.google", "integrations.emergent_email", "integrations.google_signin",
               "identity.devices", "identity.backup_email",  # Tribe 9
-              "platform.schema_runner"}  # Tribe 10 REQ-23: on in preview, off in production
+              "platform.schema_runner",  # Tribe 10 REQ-23: on in preview, off in production
+              "platform.events_workers"}  # Tribe 13 CS-163 (D-44): on in preview, off in production
 
 import pytest
 import requests

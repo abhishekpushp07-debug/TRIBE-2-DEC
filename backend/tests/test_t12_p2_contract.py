@@ -29,7 +29,9 @@ def _body(spec, method, path):
 def test_snapshot_is_what_is_served_and_n1_parity_is_clean():
     assert contract.load(contract.SNAPSHOT) == contract.served()  # REQ-6: the published contract matches reality
     cid, n1 = contract.last_released()
-    assert cid == "T11-C1" and contract.diff(n1, contract.served()) == []
+    released = {p.parent.name for p in contract.RELEASE_DIR.glob("*/closeout-*.json")
+                if contract.load(p).get("status") == "Released"}  # T13: N-1 moves with each Released candidate
+    assert cid in released and cid != "T11-C1" and contract.diff(n1, contract.served()) == []
     assert contract.gate() == []
 
 
@@ -101,11 +103,11 @@ def test_jrn4_client_requiring_a_field_the_n1_lacks_refuses_the_cut(tmp_path):
         "response_field_not_always_sent"]
     with pytest.raises(RuntimeError, match="contract test fails"):
         _cut_with(clients={"mobile": p, "web": contract.CLIENT_FILES["web"]})
-    assert _cut_with()["n1_released"] == "T11-C1"  # the real files: the cut is allowed
+    assert _cut_with()["n1_released"] == contract.last_released()[0]  # the real files: the cut is allowed
 
 
 # ----------------------------------------------------------------------------------------------- JRN-5, Q-3
-def test_jrn5_q3_route_sweep_every_error_is_a_problem(ident):  # noqa: F811
+def test_jrn5_q3_route_sweep_every_error_is_a_problem(ident, monkeypatch):  # noqa: F811
     _db, sink, _ = ident
     import server
     from modules.identity.tests.support import app as fresh_identity_clients
@@ -118,6 +120,9 @@ def test_jrn5_q3_route_sweep_every_error_is_a_problem(ident):  # noqa: F811
         store.reset_cache()
         probe_routes._client = None
         budgets.reset()
+        from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+        own = AsyncIOMotorClient(server.mongo_url, maxPoolSize=4)  # T13: and server.py's own (status routes)
+        monkeypatch.setattr(server, "db", own[server.db.name])
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t",
                                      headers=H) as c:
             t = await email_ticket(c, sink, "t12-sweep@example.com", "9.6.1.1")
@@ -137,7 +142,8 @@ def test_jrn5_q3_route_sweep_every_error_is_a_problem(ident):  # noqa: F811
                     x = await c.request(wrong, path, headers=auth)
                     seen.append((wrong, r.path, x.status_code, x.headers.get("content-type", ""), x.content))
             x = await c.patch(f"{A}/devices/{s['session_id']}", json={"label": ""}, headers=auth)
-            return seen, x
+        own.close()
+        return seen, x
     seen, empty_label = asyncio.run(go())
     errors = [x for x in seen if x[2] >= 400]
     def is_problem(x):

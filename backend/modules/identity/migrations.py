@@ -78,4 +78,11 @@ MIGRATIONS = (
               probe={"filter": {"account_id": "$hot", "revoked_at": None, "last_used_at": {"$type": "date"}},
                      "sort": {"last_used_at": -1, "_id": -1}, "limit": 51, "hot": "account_id",
                      "projection": {"_id": 1, "device": 1, "label": 1, "created_at": 1, "last_used_at": 1}}),
+    # Tribe 13 P1 (CS-163): the events relay finds accounts with pending events. Sparse, and the relay drops the
+    # emptied array, so the index holds pending accounts only. The relay is correct without it.
+    Migration(id="identity.0013_index_accounts_pending_events", kind="index", collection="identity_accounts",
+              description="the events relay: accounts with pending events",
+              index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
+              probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
+                     "projection": {"_id": 1, "pending_events": 1}}),
 )
