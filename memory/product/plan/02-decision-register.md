@@ -288,7 +288,32 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - An unknown or missing version means the oldest supported build, with privacy-safe defaults (today's behaviour).
   - **Contract:** `docs/contracts/openapi.json` is the snapshot, recorded in each manifest. The parity check runs as tests plus the candidate tool, and also checks each client's declared-use file against the N-1 Released contract.
   - **Validation errors:** they become RFC 9457, with an `errors` list, so the "error shape everywhere" exit is met. This changes the 422 body, so every client reading it is in the impact list.
-  - **Fences:** they ride on the signed-flag mechanism, including emergency-off, so they work wherever flags do, with no second channel. Emergency callers keep their own quota. After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
+  - **Fences:** they ride on the signed-flag mechanism, including emergency-off, so they work wherever flags do, with no second channel. Emergency callers keep their own quota.
+- **D-44** · Decided 2026-12-04 by E3 · **Tribe 13 choices.**
+  - **Outbox design:** the embedded single-document outbox plus a fenced relay, as proven in Tribe 3. Preview is a standalone MongoDB with no multi-document transactions, and one design has to serve both environments.
+  - **Events** carry IDs only.
+  - **First real consumer:** a security-notice email when a sign-in method is added or removed, or an account is locked or unlocked. It is plain, with no links and no codes, uses the existing email provider, and goes to test addresses only on preview.
+  - **Workers** run in the backend process under leases, behind `platform.events_workers` (on in preview, off in production until approval).
+  - **No new route.** After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
+- **D-45** · Decided 2026-12-04 by E3 · **Accepting the T13 P1 deviations.**
+  - All 7 P1 deviations are accepted as recorded in `docs/evidence/tribe/phase-013/P1/results.md`.
+  - **Production backlog gate:** `platform.events_workers` must not be turned on in production until Tribe 14 has delivered the dead-letter queue with an age alarm (CS-167) and a pending-age bound. The release approval for that flag must cite this decision.
+  - **No relay shutdown hook:** accepted. The fence and lease design makes a killed relay lose nothing, which Q-1 proved.
+  - **"Recent security activity" view:** recorded as a later idea built on these events. Not in scope now.
+- **D-46** · Decided 2026-12-04 by E3 · **Accepting the T13 P2 deviations.**
+  - **Notice delivery:** notices are sent at most once, by claiming each one before sending it. An ambiguous provider answer is recorded as `failed/outcome_unknown` and is never resent. This meets REQ-7 ("at most one notice"). Exactly-once delivery is not possible without an idempotency key from the provider.
+  - **Preview send budget:** on preview only, at most 3 real notice sends per rolling hour, so notices do not use up the email sink shared with sign-in codes. Production has no such budget.
+  - **P1 outbox rows:** rows created before P2 have no `todo` and are never consumed. This is accepted.
+- **D-47** · Decided 2026-12-04 by E3 · **Accepting the T13 P3 deviations.**
+  - **Accepted as is:**
+    - The receipt fields now hold the lease slot and fence.
+    - A send that is committed but whose lease runs out is skipped, and the next attempt records it as `outcome_unknown`.
+    - Q-4 p95 is now 1.23 s (the Plan target is 5 s).
+    - The relay's fence rises on every pass that has work.
+    - On preview the send budget can go one over, because preview runs a single process.
+  - **Slow-body flake:** the fault was in the test, not the product. The tester changed `e1_tests` to read the full framed response.
+  - **T13-R1:** remove every masked address fragment from the identity email logs before T13-C1 is cut.
+  - **Weekly "account security summary":** recorded as a later idea, together with the "recent security activity" view.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

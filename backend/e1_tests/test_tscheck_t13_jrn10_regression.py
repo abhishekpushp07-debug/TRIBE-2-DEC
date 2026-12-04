@@ -1,0 +1,61 @@
+"""T13 JRN-10: served /api/openapi.json == docs/contracts/openapi.json (minus the T12-R2 `x-hidden` snapshot section,
+which is by design never served), contract check 0 findings, routes_digest unchanged, read-only harness exit 0, and
+identity operations (email request/verify, devices, methods, lock) byte-equal to the T12-C1 (43fabda) contract."""
+import json
+import subprocess
+
+import httpx
+
+import t13
+
+API = "http://localhost:8001/api"
+DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed"
+IDENT = ("/auth/email/request", "/auth/email/verify", "/auth/devices", "/auth/methods", "/auth/lock")
+
+
+def _served():
+    return httpx.get(f"{API}/openapi.json", timeout=20).json()
+
+
+def test_openapi_parity_and_digest():
+    s = _served()
+    snap = json.load(open("/app/docs/contracts/openapi.json"))
+    snap.pop("x-hidden", None)
+    assert s == snap
+    r = httpx.get(f"{API}/v1/release", timeout=20)
+    assert r.status_code == 200 and r.json()["routes_digest"] == DIGEST, r.text[:200]
+
+
+def test_contract_check_zero_findings_and_harness():
+    r = subprocess.run([t13.PY, "-m", "modules.platform_api.contract", "check"], cwd=t13.CWD, capture_output=True,
+                       text=True, timeout=120)
+    assert r.returncode == 0 and json.loads(r.stdout)["findings"] == [], r.stdout[-400:]
+    h = subprocess.run([t13.PY, "tests/harness/run.py", "--profile", "read-only", "--runs-dir", "/tmp/t13_harness"],
+                       cwd=t13.CWD, capture_output=True, text=True, timeout=150)
+    assert h.returncode == 0, h.stdout[-400:]
+
+
+def _resolve(spec, node, depth=0):
+    if depth > 12:
+        return node
+    if isinstance(node, dict):
+        if "$ref" in node:
+            cur = spec
+            for p in node["$ref"].lstrip("#/").split("/"):
+                cur = cur[p]
+            return _resolve(spec, cur, depth + 1)
+        return {k: _resolve(spec, v, depth + 1) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_resolve(spec, v, depth + 1) for v in node]
+    return node
+
+
+def test_identity_shapes_equal_t12_c1():
+    old = json.loads(subprocess.run(["git", "show", "43fabda:docs/contracts/openapi.json"], cwd="/app",
+                                    capture_output=True, text=True, check=True).stdout)
+    new = _served()
+    paths = [p for p in old["paths"] if any(k in p for k in IDENT)]
+    assert len(paths) >= 5, paths
+    diff = [p for p in paths if _resolve(old, old["paths"][p]) != _resolve(new, new["paths"].get(p, {}))]
+    print("identity paths compared:", len(paths), "diff:", diff)
+    assert not diff, diff

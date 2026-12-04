@@ -107,8 +107,13 @@ def test_slow_bodies_dont_shed_and_408():
         for r, w in socks:
             try:
                 line = await asyncio.wait_for(r.readline(), 10)
-                rest = await asyncio.wait_for(r.read(800), 2)
-                outs.append((int(line.split()[1]), rest.decode(errors="replace")))
+                # read the framed response exactly: headers, then content-length bytes
+                # (a bare read(800) returns early when the body lands in a later TCP segment)
+                hdrs = (await asyncio.wait_for(r.readuntil(b"\r\n\r\n"), 5)).decode(errors="replace")
+                clen = next((int(h.split(":", 1)[1]) for h in hdrs.split("\r\n")
+                             if h.lower().startswith("content-length:")), 0)
+                rest = hdrs + (await asyncio.wait_for(r.readexactly(clen), 5)).decode(errors="replace")
+                outs.append((int(line.split()[1]), rest))
             except Exception as e:  # noqa: BLE001
                 outs.append((None, repr(e)))
             w.close()
@@ -130,7 +135,7 @@ def test_slow_bodies_dont_shed_and_408():
     print(f"normal: codes {sorted(set(codes))} p95 {p95(lat):.0f} ms; slow: {n408}/64 got 408 problem; "
           f"other {sorted({s for s, _ in outs if s != 408}, key=str)}; chunked -> {resp.split(chr(13))[0]}")
     assert all(c == 200 for c in codes), codes
-    assert n408 == 64, outs[:3]
+    assert n408 == 64, [(i, o[0], o[1][:200]) for i, o in enumerate(outs) if not (o[0] == 408 and "request_timeout" in o[1])]
     status = int(resp.split()[1])
     # pad field may be rejected as unknown (422) but must not be a 408/413/503
     assert status not in (408, 413, 503), resp[:300]

@@ -1,0 +1,47 @@
+# Tribe 13 — Journeys
+
+- **JRN-1** (P1)
+  - steps: Add a backup email, using a devhelp session and the product path.
+  - expected:
+    - The API answers exactly as before.
+    - One `identity.method_added` event is pending, then moved to `events_outbox`, holding IDs only.
+- **JRN-2** (P1, race)
+  - steps: With the workers paused, cause 50 security events. Then resume.
+  - expected:
+    - All 50 stay pending while the workers are paused.
+    - After the resume, all 50 are in the outbox exactly once, with 0 lost.
+- **JRN-3** (P1)
+  - steps: Kill the relay with `kill -9` between copy and clear, several times, and let a new relay take the lease.
+  - expected:
+    - There are no duplicates in the outbox and nothing is lost.
+    - The stale relay is rejected at claim and at clear.
+- **JRN-4** (P2)
+  - steps: Lock an account.
+  - expected: One plain security notice is sent to the account's main email (fake provider or sink address), with a receipt `applied`.
+- **JRN-5** (P2, race)
+  - steps: Crash the consumer after the send but before the receipt, then replay.
+  - expected:
+    - There is no second send.
+    - Attempts reflect the true outcome.
+- **JRN-6** (P2, order)
+  - steps: Deliver "unlocked" before "locked" for the same account (an out-of-order replay).
+  - expected: The written ordering policy holds, and no stale notice contradicts the current state.
+- **JRN-7** (P3)
+  - steps: Force a lease to expire while an old attempt is still running, and let a new attempt finish.
+  - expected:
+    - Only the live attempt's output is published.
+    - The stale output is cleaned up.
+- **JRN-8** (P3)
+  - steps: Run the command line `status`, `pause` and `resume`.
+  - expected:
+    - It shows pending counts, lag and lease holders.
+    - Pause stops at a safe point, and resume continues.
+    - Production workers are off until approval.
+- **JRN-9** (privacy)
+  - steps: Scan events, the outbox, receipts and logs.
+  - expected: There is no email, name, code, token or IP. Only IDs, types and revs appear.
+- **JRN-10** (regression)
+  - steps: Run every Tribe 8–12 suite, the contract test, the harness and the mixed-version check.
+  - expected:
+    - All pass.
+    - The identity responses are unchanged, and `routes_digest` is unchanged.
