@@ -29,7 +29,7 @@ from html import escape
 
 import httpx
 
-from .accounts import canonical_email, mask_email
+from .accounts import canonical_email
 
 log = logging.getLogger("identity.email_otp")
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"  # constant by design (playbook): survives deployment
@@ -114,7 +114,7 @@ async def request_code(d, raw_email: str, ip: str, scope: str | None = None) -> 
     if res.outcome != "ok":
         await d.identity_otp.delete_one({"_id": digest("otp-id", *_ids(email, scope))})
         await d.identity_otp_requests.delete_one({"_id": ids[0]})  # our outage must not use up the person's 5 codes
-        log.warning("code email to %s not sent: %s", mask_email(email), res.outcome)
+        log.warning("code email not sent: attempt=%s error=%s", ids[0], res.outcome)  # T13-R1: no address fragment
         raise Refused(503, SEND_FAILED, 60)
     return {"status": "sent", "expires_in": int(CODE_TTL.total_seconds())}  # identical for known and unknown emails
 

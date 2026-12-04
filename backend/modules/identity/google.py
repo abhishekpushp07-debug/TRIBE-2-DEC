@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 
 import httpx
 
-from .accounts import InvalidEmail, canonical_email, mask_email
+from .accounts import InvalidEmail, canonical_email
 from .email_otp import TICKET_TTL, digest
 
 log = logging.getLogger("identity.google")
@@ -69,5 +69,5 @@ async def exchange(d, session_id: str) -> dict:
     backup = await d.identity_identities.find_one({"provider": "email_otp", "email": email})
     known = known or (backup is not None and not await d.identity_identities.find_one(  # T9 REQ-22: a backup email links
         {"account_id": backup["account_id"], "provider": "google"}))
-    log.info("google exchange finished for %s", mask_email(email))
+    log.info("google exchange finished: ticket=%s", digest("ticket", ticket)[:12])  # T13-R1: no address fragment
     return {"status": "verified", "ticket": ticket, "needs_age_confirmation": not known}
