@@ -1,0 +1,80 @@
+{
+  "pairs": 6,
+  "differing": 0,
+  "rows": [
+    {
+      "screen": "profile",
+      "lang": "en",
+      "lines": 5,
+      "equal": true,
+      "text": [
+        "Signed in as",
+        "d…@resend.dev",
+        "Devices",
+        "Sign-in methods",
+        "Sign out"
+      ]
+    },
+    {
+      "screen": "devices",
+      "lang": "en",
+      "lines": 5,
+      "equal": true,
+      "text": [
+        "Devices",
+        "Web browser",
+        "This device",
+        "Active today",
+        "Rename"
+      ]
+    },
+    {
+      "screen": "methods",
+      "lang": "en",
+      "lines": 3,
+      "equal": true,
+      "text": [
+        "Sign-in methods",
+        "d…@resend.dev",
+        "Add backup email"
+      ]
+    },
+    {
+      "screen": "profile",
+      "lang": "hi",
+      "lines": 5,
+      "equal": true,
+      "text": [
+        "इस रूप में साइन इन",
+        "d…@resend.dev",
+        "डिवाइस",
+        "साइन-इन के तरीके",
+        "साइन आउट"
+      ]
+    },
+    {
+      "screen": "devices",
+      "lang": "hi",
+      "lines": 5,
+      "equal": true,
+      "text": [
+        "डिवाइस",
+        "वेब ब्राउज़र",
+        "यह डिवाइस",
+        "आज सक्रिय",
+        "नाम बदलें"
+      ]
+    },
+    {
+      "screen": "methods",
+      "lang": "hi",
+      "lines": 3,
+      "equal": true,
+      "text": [
+        "साइन-इन के तरीके",
+        "d…@resend.dev",
+        "बैकअप ईमेल जोड़ें"
+      ]
+    }
+  ]
+}
