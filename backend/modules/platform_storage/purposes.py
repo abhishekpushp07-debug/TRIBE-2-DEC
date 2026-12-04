@@ -17,9 +17,15 @@ class Purpose:
     types: tuple[str, ...]
     max_bytes: int
     daily_quota: int  # reservations per user per rolling 24 hours
+    # T16 P4 (REQ-76/77): per user per UTC day; global per purpose per UTC day; the anomaly baseline floor
+    user_served_per_day: int = 200 * MB
+    global_put_per_day: int = 2048 * MB
+    global_served_per_day: int = 20480 * MB
+    anomaly_floor_per_hour: int = 50 * MB
 
 
 PURPOSES: dict[str, Purpose] = {
+    # avatar: 200 MB a day per user is about 40 full-size (5 MB) avatar views, or thousands at typical sizes
     "avatar": Purpose("avatar", ("image/jpeg", "image/png", "image/webp"), 5 * MB, 20),
 }
 MAX_BYTES = max(p.max_bytes for p in PURPOSES.values())  # the upload body budget's byte limit

@@ -3,6 +3,8 @@
     python -m modules.platform_storage.ops status [--db NAME]
     python -m modules.platform_storage.ops reconcile --dry-run [--db NAME]
     python -m modules.platform_storage.ops reconcile --apply --operator NAME --reason TEXT [--db NAME]
+    python -m modules.platform_storage.ops cost [--days 7] [--db NAME]        (P4: bytes by purpose and stage)
+    python -m modules.platform_storage.ops resume --purpose P --operator NAME --reason TEXT   (P4: reads)
 
 `--apply` runs one pass under the `storage_sweeper` lease and is audited in `storage_audit` (kind
 `ops_reconcile`). The operator and reason may not contain `@`.
@@ -27,8 +29,19 @@ async def _main(a) -> int:
     client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=2)
     d = client[a.db or os.environ.get("STORAGE_DB_NAME") or os.environ["DB_NAME"]]
     try:
+        from . import usage  # noqa: PLC0415
         if a.cmd == "status":
             out = await reconcile.status(d)
+            ctl = {c["_id"]: {k: c.get(k) for k in ("reads_paused", "by", "paused_at", "served_last_hour",
+                                                     "baseline_per_hour", "limit")}
+                   async for c in d[usage.CONTROLS].find({})}
+            out["reads"] = ctl
+            out["alarm"]["reads_paused"] = sorted(p for p, c in ctl.items() if c["reads_paused"])
+        elif a.cmd == "cost":
+            out = await usage.cost(d, a.days)
+        elif a.cmd == "resume":
+            changed = await usage.resume(d, a.purpose, a.operator, a.reason)
+            out = {"purpose": a.purpose, "resumed": changed}
         elif a.dry_run:
             out = {"dry_run": True, "plan": await reconcile.plan(d)}
         else:
@@ -59,6 +72,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="storage-ops")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("status").add_argument("--db")
+    c = sub.add_parser("cost")
+    c.add_argument("--days", type=int, default=7)
+    c.add_argument("--db")
+    rs = sub.add_parser("resume")
+    rs.add_argument("--purpose", required=True)
+    rs.add_argument("--operator", required=True)
+    rs.add_argument("--reason", required=True)
+    rs.add_argument("--db")
     r = sub.add_parser("reconcile")
     mode = r.add_mutually_exclusive_group(required=True)
     mode.add_argument("--dry-run", action="store_true")
@@ -69,7 +90,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
     resolve_for_cli()
-    if a.cmd == "reconcile" and a.apply:
+    if (a.cmd == "reconcile" and a.apply) or a.cmd == "resume":
         check_operator(a.operator, a.reason)
     return asyncio.run(_main(a))
 

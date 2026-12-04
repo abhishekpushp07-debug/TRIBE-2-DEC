@@ -23,7 +23,7 @@ from datetime import datetime, timedelta, timezone
 
 from modules.platform_events import restrictions
 
-from . import crypto, provider
+from . import crypto, provider, usage
 from .purposes import AUDIENCE, EXTENSIONS
 from .uploads import ASSETS, GRANTS, Problem, _audit, grant_digest
 
@@ -51,6 +51,7 @@ async def issue(d, actor: str, aid: str) -> dict:
     a = await d[ASSETS].find_one({"_id": aid})
     if a is None or not await AUDIENCE[a["purpose"]](d, actor, a) or not await readable(d, a):
         raise _not_found()
+    await _capped(d, a, actor)
     grant, now = secrets.token_urlsafe(32), _now()
     await d[GRANTS].insert_one({"_id": grant_digest(grant), "kind": "read", "asset_id": aid, "rev": a["rev"],
                                 "actor": actor, "uses": 0, "max_uses": MAX_USES, "issued_at": now,
@@ -75,6 +76,7 @@ async def read(d, actor: str, aid: str, grant: str, checkpoint=None) -> tuple[by
         raise _not_found()
     a = await _live(d, aid, g["rev"], actor)
     p = a["pinned"]
+    await _capped(d, a, actor)
     try:
         ct = await provider.current().get(p["path"])
     except (provider.Transient, provider.Refused):
@@ -89,10 +91,21 @@ async def read(d, actor: str, aid: str, grant: str, checkpoint=None) -> tuple[by
     if checkpoint:
         await checkpoint()
     await _live(d, aid, g["rev"], actor)  # the last step before sending: revoked or restricted meanwhile -> nothing
+    await usage.served(d, a["purpose"], actor, len(body))
+    await usage.watch(d, a["purpose"])
     ext = EXTENSIONS.get(p["content_type"], "bin")
     return body, {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff",
                   "Content-Type": p["content_type"],
                   "Content-Disposition": f'inline; filename="{a["purpose"]}-{aid}.{ext}"'}
+
+
+async def _capped(d, a: dict, actor: str) -> None:
+    try:
+        await usage.check_read(d, a["purpose"], actor, a["pinned"]["size"])
+    except usage.Capped as e:
+        title = ("You've reached today's viewing limit. Try again tomorrow." if e.status == 429
+                 else "Images are paused right now. Try again later.")
+        raise Problem(e.status, e.code, title, e.retry_after) from None
 
 
 async def revoke(d, aid: str, by: str, actor: str | None = None) -> bool:

@@ -65,9 +65,26 @@ def scoped_code(email, session_id):
     return run(f)
 
 
+async def _settled(d, ids, timeout=30.0):
+    """T16 P4 triage: wait until the shared preview workers have finished these accounts' events (nothing pending on
+    the account, no outbox row still owing a consumer) before the account is deleted. Deleting first sent every
+    still-owed event to the DLQ as `missing_entity` (1036 rows of test residue from repeated suite runs). Bounded,
+    so a test that deletes while workers are paused does not hang."""
+    loop = asyncio.get_running_loop()
+    end = loop.time() + timeout
+    while loop.time() < end:
+        pending = await d.identity_accounts.count_documents({"_id": {"$in": ids}, "pending_events.0": {"$exists": True}})
+        owed = await d.events_outbox.count_documents({"entity_id": {"$in": ids}, "todo": {"$exists": True}})
+        if pending == 0 and owed == 0:
+            return True
+        await asyncio.sleep(0.25)
+    return False
+
+
 def delete_account(account_id):
     """Remove only the synthetic account this suite created (by its own id) and its sessions/identities."""
     async def f(d):
+        await _settled(d, [account_id])
         acc = await d.identity_accounts.find_one({"_id": account_id})
         if not acc or "tscheck" not in str(acc.get("email", "")):
             return 0
@@ -82,6 +99,7 @@ def delete_accounts(ids):
     """Batch version of delete_account (one client): only tscheck accounts, by their own ids."""
     async def f(d):
         n = 0
+        await _settled(d, list(ids))
         for account_id in ids:
             acc = await d.identity_accounts.find_one({"_id": account_id})
             if not acc or "tscheck" not in str(acc.get("email", "")):

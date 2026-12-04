@@ -318,7 +318,7 @@ def test_quota_flag_off_and_signed_out(stor):
 
     codes, over, anon, off_post, off_put = run(go)
     assert codes == [201] * 20
-    problem(over, 429, "quota_exceeded")
+    problem(over, 429, "storage_quota")  # T16 P4: the per-user cap code
     assert anon.status_code == 401
     for r in (off_post, off_put):
         assert r.status_code == 404 and r.json()["title"] == "Not Found"

@@ -30,7 +30,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 
 from modules.platform_events.producer import with_event
 
-from . import crypto, provider
+from . import crypto, provider, usage
 from .purposes import PURPOSES, sniff
 
 ASSETS, GRANTS, AUDIT = "storage_assets", "storage_grants", "storage_audit"
@@ -95,8 +95,13 @@ async def reserve(d, actor: str, purpose: str, content_type: str, size: int) -> 
         raise Problem(413, "too_large", "This file is too large.")
     now = _now()
     used = await d[ASSETS].count_documents({"owner": actor, "purpose": purpose, "created_at": {"$gte": now - timedelta(days=1)}})
-    if used >= p.daily_quota:
-        raise Problem(429, "quota_exceeded", "You've reached today's upload limit. Try again tomorrow.")
+    if used >= p.daily_quota:  # P4: the per-user cap answers `storage_quota`
+        raise Problem(429, "storage_quota", "You've reached today's upload limit. Try again tomorrow.",
+                      usage.to_midnight(now))
+    try:
+        await usage.check_put(d, purpose, size, now)
+    except usage.Capped as e:
+        raise Problem(e.status, e.code, "Uploads are paused right now. Try again later.", e.retry_after) from None
     aid, grant = asset_id(), secrets.token_urlsafe(32)
     expires = now + GRANT_TTL
     await d[ASSETS].insert_one({"_id": aid, "owner": actor, "purpose": purpose, "state": "reserved",
@@ -119,8 +124,8 @@ def _refusal_for(g: dict | None, aid: str, actor: str, now: datetime) -> Problem
     return None
 
 
-async def _put_with_retries(d, aid: str, rev: int, body: bytes, ctype: str):
-    """(path, sealed) of the try that stored; raises Problem when none did."""
+async def _put_with_retries(d, aid: str, rev: int, body: bytes, ctype: str, tries: dict):
+    """(path, sealed) of the try that stored; raises Problem when none did. `tries` counts puts and failures."""
     store = provider.current()
     for i in range(TRIES):
         try:
@@ -133,13 +138,16 @@ async def _put_with_retries(d, aid: str, rev: int, body: bytes, ctype: str):
             {"$push": {"attempts": {"path": path, "bytes": len(sealed.ciphertext), "at": _now()}}})
         if recorded.matched_count == 0:
             raise Problem(409, "upload_closed", "This upload can no longer be completed. Start it again.")
+        tries["put_attempts"] += 1
         try:
             await store.put(path, sealed.ciphertext, "application/octet-stream")
             return path, sealed
         except provider.Transient:
+            tries["failures"] += 1
             if i + 1 < TRIES:
                 await asyncio.sleep(random.uniform(0, min(BACKOFF_CAP, BACKOFF_BASE * 2 ** i)))
         except provider.Refused:
+            tries["failures"] += 1
             break
     raise Problem(503, "storage_unavailable", "We couldn't store this file right now. Try again in a moment.", 2)
 
@@ -171,13 +179,16 @@ async def upload(d, actor: str, aid: str, grant: str, content_type: str | None, 
         raise _refusal_for(await d[GRANTS].find_one({"_id": gid}), aid, actor, _now()) or \
             Problem(409, "grant_used", "This upload link was already used.")
     rev = 1
+    tries = {"put_attempts": 0, "failures": 0}
     try:
         held = await d[ASSETS].update_one({"_id": aid, "state": "reserved"}, {"$set": {
             "claim": {"id": claim, "until": _now() + CLAIM_LEASE}, "claimed_at": _now()}})
         if held.matched_count == 0:  # abandoned by the sweeper (P3): never revived
             raise Problem(409, "upload_closed", "This upload can no longer be completed. Start it again.")
-        path, sealed = await _put_with_retries(d, aid, rev, body, g["content_type"])
+        path, sealed = await _put_with_retries(d, aid, rev, body, g["content_type"], tries)
     except BaseException as e:
+        if tries["put_attempts"]:
+            await usage.count(d, g["purpose"], **tries)  # P4: one $inc for the whole failed send
         await d[GRANTS].update_one({"_id": gid, "state": "claimed", "claim": claim},
                                    {"$set": {"state": "issued"}, "$unset": {"claim": "", "claimed_at": ""}})
         await d[ASSETS].update_one({"_id": aid, "claim.id": claim}, {"$unset": {"claim": ""}})
@@ -193,5 +204,6 @@ async def upload(d, actor: str, aid: str, grant: str, content_type: str | None, 
     if done.matched_count == 0:
         raise Problem(409, "upload_closed", "This upload can no longer be completed. Start it again.")
     await d[GRANTS].update_one({"_id": gid, "claim": claim}, {"$set": {"state": "used", "used_at": _now()}})
+    await usage.count(d, g["purpose"], bytes_put=n, objects_put=1, bytes_pinned=len(sealed.ciphertext), **tries)
     await _audit(d, "pinned", aid, g["purpose"], actor)
     return {"upload_id": aid, "status": "ready", "rev": rev, "size": n, "sha256": sha}

@@ -1,0 +1,81 @@
+{
+ "counters": {
+  "usage_doc": {
+   "bytes_pinned": 15408,
+   "bytes_put": 15360,
+   "day": "2026-12-04",
+   "failures": 5,
+   "objects_put": 3,
+   "purpose": "avatar",
+   "put_attempts": 8,
+   "bytes_served": 9416,
+   "reads": 203,
+   "residue_bytes": 19536
+  },
+  "per_read_counter_ms": {
+   "p50": 0.86,
+   "p95": 1.04
+  },
+  "writes": {
+   "per_read": 3,
+   "per_upload": 1,
+   "per_failed_send": 1,
+   "per_residue_case": 1
+  }
+ },
+ "caps": {
+  "user_served": [
+   429,
+   429
+  ],
+  "global_served": 503,
+  "global_put": 503
+ },
+ "JRN-60": {
+  "baseline_per_hour_mb": 100,
+  "surge_hour_mb": 500,
+  "pause_records": 1,
+  "warnings": 1,
+  "refused_after_pause": 50,
+  "reads_served_while_paused": 0,
+  "resume": "ok, then served"
+ },
+ "isolation": {
+  "text_p95_before_ms": 1.81,
+  "text_p95_during_ms": 1.87,
+  "delta_ms": 0.06,
+  "storage_refusals": [
+   503
+  ],
+  "capped": 503
+ },
+ "cost": {
+  "days": 7,
+  "stages": {
+   "put": {
+    "this_period": 73400320,
+    "previous_period": 73400320,
+    "change": 0
+   },
+   "store": {
+    "this_period": 73400320,
+    "previous_period": 73400320,
+    "change": 0
+   },
+   "serve": {
+    "this_period": 2936012800,
+    "previous_period": 734003200,
+    "change": 2202009600
+   },
+   "residue": {
+    "this_period": 7340032,
+    "previous_period": 7340032,
+    "change": 0
+   }
+  },
+  "stored_at_provider_bytes": 161480704,
+  "put_attempts": 70,
+  "put_failures": 7,
+  "explained_by": "serve"
+ }
+}

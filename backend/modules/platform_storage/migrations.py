@@ -10,7 +10,8 @@ from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("storage_assets", "storage_grants", "storage_audit")
+COLLECTIONS = ("storage_assets", "storage_grants", "storage_audit", "storage_reconcile", "storage_usage",
+               "storage_usage_hourly", "storage_usage_users", "storage_controls")  # P3, P4
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 
@@ -27,6 +28,12 @@ MIGRATIONS = (
               index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
               probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
                      "projection": {"_id": 1, "pending_events": 1}}),
+    # P4 (REQ-76): per-user daily usage is kept only 2 days past its day (opaque account id, caps only)
+    Migration(id="platform_storage.0003_ttl_usage_users", kind="index", collection="storage_usage_users",
+              description="per-user daily storage usage expires 2 days after its day",
+              index=Index(keys=(("expires_at", 1),), options={"name": "expires_at_ttl", "expireAfterSeconds": 0}),
+              probe={"filter": {"expires_at": {"$exists": True}}, "sort": {"expires_at": 1}, "limit": 100,
+                     "projection": {"_id": 1}}),
 )
 
 

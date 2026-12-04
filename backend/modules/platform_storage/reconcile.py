@@ -109,9 +109,12 @@ async def settle(d, aid: str) -> str:
     kind = "abandoned" if a["state"] == "abandoned" else "orphans"
     r = _residue(a)
     cid = f"{kind}:{aid}"
-    await d[CASES].update_one({"_id": cid}, {"$setOnInsert": {
+    opened = await d[CASES].update_one({"_id": cid}, {"$setOnInsert": {
         "kind": kind, "asset_id": aid, "purpose": a.get("purpose"), "state": "pending", "opened_at": _now(),
         "residue_objects": len(r), "residue_bytes": sum(x.get("bytes", 0) for x in r)}}, upsert=True)
+    if opened.upserted_id and r:  # P4: residue counted once, when its case opens
+        from . import usage  # noqa: PLC0415
+        await usage.count(d, a.get("purpose"), residue_bytes=sum(x.get("bytes", 0) for x in r))
     if kind == "abandoned":
         await d[ASSETS].update_one({"_id": aid, "state": "abandoned"},
                                    {"$unset": {"pinned.wrapped_key": "", "pinned.nonce": ""},
