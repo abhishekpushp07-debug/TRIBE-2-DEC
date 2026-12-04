@@ -270,7 +270,17 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     1. E3 decides everything and records it here, never asking. Status is reported without stopping.
     2. **UI:** the owner's inspiration is saved in `research/ui-inspiration-2026-12.md`: liquid glass, 36 micro-interactions, the sky palette and dark ops dashboards. A dedicated **UI phase** runs after the core Tribe feature phases (D-35), using the "10 directions → choose one" workflow. That phase may reopen the tribe-design colour rules (no purple, no gradients) with this evidence. The contrast floors are never reopened.
     3. **Cache (Redis):** caching is planned in Tribe 32 (CS-169–174: safe public read, restricted derived cache, a switch-off per cache family, a cache hit never overriding a tombstone). Redis is adopted there **only if** measurement shows MongoDB plus in-process caches miss the budget. It needs a managed Redis the platform can reach, decided at Tribe 32. Nothing is added before it is measured. This is the "lightest" golden rule.
-    4. **Scale targets:** each phase's Q-budgets stay measured. Tribe 71–100 audits prove scale. After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
+    4. **Scale targets:** each phase's Q-budgets stay measured. Tribe 71–100 audits prove scale.
+- **D-42** · Decided 2026-12-04 by E3 · **Tribe 11 choices.**
+  - **Idempotency:** the `Idempotency-Key` header is optional, so old clients still work. Receipts are kept for 24 h in MongoDB, scoped by actor, route and key. A different body under the same key gets a 409.
+  - **Cursors:** one HMAC-signed opaque codec with a 15-minute expiry. Authorization is re-checked on every page. A Tribe 9 cursor is accepted until it expires.
+  - **Budgets:** three route classes (priority, protected, public), each with a cap and immediate shedding (503 + `Retry-After`), and no queues. Budgets go by actor first, with per-IP only as a ceiling, so a campus behind one NAT is never locked out.
+  - **Client IP:** taken from the right-most trusted hop, using one shared function. This closes the known first-`X-Forwarded-For` debt.
+  - **Counters:** in-process per worker for now. Whether to use a shared store (Redis) is decided by measurement at Tribe 32 (D-41). If production runs more than one replica, the budgets are per replica, documented as approximate.
+  - **Added on the Tribe 11 handback:**
+    - The per-IP email-code ceiling is raised from 20 to 300 per hour, so a campus NAT is never locked out. The per-address limit (5 per hour) and the wrong-code limits stay as they are.
+    - Tribe 9 cursors are accepted until 2027-01-31 (they are preview-only).
+    - A bad cursor now gets `400 invalid_cursor`, replacing Tribe 9's 422 (canonical). After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

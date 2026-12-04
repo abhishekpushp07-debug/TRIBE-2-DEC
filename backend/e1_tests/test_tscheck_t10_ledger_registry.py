@@ -43,7 +43,7 @@ def test_cli_status_plan_verify_ledger():
     assert rc == 0, err
     st = json.loads(out)
     ids = {r["id"]: r for r in st}
-    assert len(st) == 14 and sum(1 for m in discover() if m.baseline) == 11
+    assert len(st) == 15 and sum(1 for m in discover() if m.baseline) == 12  # T11 adds platform_api.0001_baseline_idempotency_ttl
     for r in st:
         assert {"kind", "owner", "state", "counts"} <= set(r)
         assert r["state"] == "completed", r
@@ -74,6 +74,8 @@ def test_baselines_identical_to_app_start_and_not_rebuilt():
             accounts._INDEXED.discard(d.name)
             await accounts.ensure_indexes(d)
             await sessions.ensure_indexes(d)
+            from modules.platform_api import idempotency as _idem  # T11 baseline
+            await _idem.ensure_indexes(d)
             from pymongo import ASCENDING, DESCENDING, IndexModel  # server.INDEXES, copied verbatim
             for model in [IndexModel([("id", ASCENDING)], name="id", unique=True),
                           IndexModel([("timestamp", DESCENDING)], name="timestamp_desc")]:

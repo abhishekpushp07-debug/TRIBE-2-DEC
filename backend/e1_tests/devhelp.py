@@ -47,3 +47,61 @@ def make_account(label, devices):
 
 def session_doc(sid):
     return run(lambda d: d.identity_sessions.find_one({"_id": sid}))
+
+
+def scoped_code(email, session_id):
+    """T11-A: plant a backup-email code exactly as request_code stores it (no mail, no sink)."""
+    import secrets as _s
+    from datetime import datetime, timezone
+    from modules.identity import email_otp
+    from modules.identity.email_otp import canonical_email, digest
+    e, code = canonical_email(email), f"{_s.randbelow(10**6):06d}"
+    ids = ("add:" + session_id, e)
+
+    async def f(d):
+        await d.identity_otp.replace_one({"_id": digest("otp-id", *ids)}, {"digest": digest("otp", *ids, code),
+                                         "expires_at": datetime.now(timezone.utc) + email_otp.CODE_TTL, "wrong": 0}, upsert=True)
+        return code
+    return run(f)
+
+
+def delete_account(account_id):
+    """Remove only the synthetic account this suite created (by its own id) and its sessions/identities."""
+    async def f(d):
+        acc = await d.identity_accounts.find_one({"_id": account_id})
+        if not acc or "tscheck" not in str(acc.get("email", "")):
+            return 0
+        await d.identity_sessions.delete_many({"account_id": account_id})
+        await d.identity_identities.delete_many({"account_id": account_id})
+        await d.identity_accounts.delete_one({"_id": account_id})
+        return 1
+    return run(f)
+
+
+def delete_accounts(ids):
+    """Batch version of delete_account (one client): only tscheck accounts, by their own ids."""
+    async def f(d):
+        n = 0
+        for account_id in ids:
+            acc = await d.identity_accounts.find_one({"_id": account_id})
+            if not acc or "tscheck" not in str(acc.get("email", "")):
+                continue
+            await d.identity_sessions.delete_many({"account_id": account_id})
+            await d.identity_identities.delete_many({"account_id": account_id})
+            await d.identity_accounts.delete_one({"_id": account_id})
+            n += 1
+        return n
+    return run(f)
+
+
+def make_accounts(label, n, device="ios"):
+    """Batch make_account (one Mongo client): [(account_id, [(session_id, token)])]."""
+    async def f(d):
+        out = []
+        for i in range(n):
+            email = f"delivered+t9a-tscheck-{label}{i}-{uuid.uuid4().hex[:8]}@resend.dev"
+            acc, _ = await accounts.resolve_or_create(d, "email_otp", email, email, True)
+            s = await sessions.issue(d, acc, device)
+            out.append((acc.id, [(s.session_id, s.access_token)]))
+        return out
+    return run(f)

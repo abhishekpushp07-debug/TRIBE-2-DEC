@@ -60,7 +60,8 @@ def test_unknown_age_state_not_confirmed():
         assert s.status_code < 500
         # REQ-18 reads unknown age as AGE_UNCONFIRMED. NOTE: the build does not re-ask 18+ for an EXISTING account
         # (session 200); only the read meaning is asserted here, the re-ask gap is reported as a note.
-        assert s.status_code == 200 and s.json()["account"]["age_state"] == "AGE_UNCONFIRMED", s.text[:200]
+        # D-39 item 7 (T10-R2): an unknown age re-asks 18+ -> 409 needs_age_confirmation (contract updated in T11-A)
+        assert s.status_code == 409 and s.json().get("needs_age_confirmation") is True, s.text[:200]
         assert me.json().get("account", me.json()).get("age_state") == "AGE_UNCONFIRMED", body[:300]
 
 

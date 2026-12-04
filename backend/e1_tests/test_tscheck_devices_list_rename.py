@@ -84,4 +84,4 @@ def test_paging_55_sessions():
             assert pages < 5
         assert pages == 2 and len(seen) == 55 and len(set(seen)) == 55 and set(seen) == {s for s, _ in ss}
         bad = c.get(f"{API}/auth/devices", params={"cursor": "garbage!!"}, headers=auth(tok))
-        assert bad.status_code == 422
+        assert bad.status_code == 400 and bad.json()["code"] == "invalid_cursor"  # T11 REQ-8 (was 422)
