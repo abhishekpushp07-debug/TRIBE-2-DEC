@@ -27,6 +27,7 @@ from fastapi.responses import JSONResponse
 from modules.platform_config.origins import is_allowed
 from modules.platform_flags.guard import PROBLEM
 from modules.platform_release.observe import CanaryRoute
+from modules.platform_schema import enums
 
 from . import sessions
 
@@ -99,7 +100,7 @@ async def resolve(d, request: Request) -> Actor:
         sent = request.headers.get("x-csrf-token", "")
         if not hmac.compare_digest(sent, sessions.csrf_for(sess["_id"])):
             raise AuthRefused(403, "This request couldn't be confirmed. Reload and try again.")
-    return Actor(acc["_id"], sess["_id"], acc["age_state"], acc.get("policy_epoch", 0), via)
+    return Actor(acc["_id"], sess["_id"], enums.read("age_state", acc.get("age_state")), acc.get("policy_epoch", 0), via)
 
 
 async def actor_context(request: Request) -> Actor:

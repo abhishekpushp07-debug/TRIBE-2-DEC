@@ -28,6 +28,8 @@ from datetime import datetime, timedelta, timezone
 
 from pymongo.errors import DuplicateKeyError
 
+from modules.platform_schema import enums
+
 from .accounts import Account, AgeRequired, resolve_or_create, ulid
 from .email_otp import digest as ticket_digest
 from .security import LOCKED_MESSAGE, audit, is_locked
@@ -87,7 +89,7 @@ async def ensure_indexes(d) -> None:
 
 async def _put_pair(d, session_id: str, account_id: str, access: str, refresh: str, now: datetime) -> None:
     for token, kind, ttl in ((access, "access", ACCESS_TTL), (refresh, "refresh", REFRESH_IDLE)):
-        doc = {"kind": kind, "session_id": session_id, "account_id": account_id, "issued_at": now,
+        doc = {"kind": enums.check("token_kind", kind), "session_id": session_id, "account_id": account_id, "issued_at": now,
                "expires_at": now + ttl, **({"used_at": None} if kind == "refresh" else {})}
         try:
             await d.identity_tokens.insert_one({"_id": tdigest(token), **doc})
@@ -98,7 +100,7 @@ async def _put_pair(d, session_id: str, account_id: str, access: str, refresh: s
 async def issue(d, account: Account, device: str, created: bool = False) -> Issued:
     now = datetime.now(timezone.utc)
     sid = "ses_" + ulid()
-    await d.identity_sessions.insert_one({"_id": sid, "account_id": account.id, "device": device if device in DEVICES else "unknown",
+    await d.identity_sessions.insert_one({"_id": sid, "account_id": account.id, "device": enums.check("device", device if device in DEVICES else "unknown"),
                                           "created_at": now, "last_used_at": now, "revoked_at": None})
     access, refresh = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     await _put_pair(d, sid, account.id, access, refresh, now)
@@ -112,8 +114,12 @@ async def start_session(d, ticket: str, age_confirmed: bool | None, device: str)
     t = await d.identity_tickets.find_one({"_id": tid})
     if not t or t["expires_at"] < now or (t.get("redeemed_at") and now - t["redeemed_at"] > GRACE):
         raise Refused(400, TICKET_DEAD)
+    if enums.read("provider", t.get("provider")) == enums.UNUSABLE_PROVIDER:  # T10 REQ-18: can't sign in
+        raise Refused(400, TICKET_DEAD)
     try:
         account, created = await resolve_or_create(d, t["provider"], t["subject"], t["email"], age_confirmed is True)
+    except ValueError:  # T10 REQ-18: an identity whose provider this binary doesn't know can't sign in
+        raise Refused(400, TICKET_DEAD) from None
     except AgeRequired:
         if age_confirmed is False:  # REQ-6: declined; nothing is created and the ticket is spent
             await d.identity_tickets.delete_one({"_id": tid})

@@ -19,7 +19,9 @@ import json
 import unicodedata
 from datetime import datetime, timedelta, timezone
 
-from .sessions import DEVICES, revoke_family
+from modules.platform_schema import enums
+
+from .sessions import revoke_family
 
 PAGE_MAX, LABEL_MAX = 50, 40
 _DROP = {"Cc", "Cf", "Co", "Cs", "Cn"}
@@ -54,7 +56,7 @@ def band(ts, now: datetime) -> str:
 
 def entry(s: dict, current: str, now: datetime) -> dict:
     return {"id": s["_id"], "label": shown_label(s.get("label")),
-            "device": s.get("device") if s.get("device") in DEVICES else "unknown",
+            "device": enums.read("device", s.get("device")),  # T10 REQ-18
             "created": band(s.get("created_at"), now), "last_active": band(s.get("last_used_at"), now),
             "current": s["_id"] == current}
 

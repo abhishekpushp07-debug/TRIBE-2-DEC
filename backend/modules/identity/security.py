@@ -27,6 +27,8 @@ from datetime import datetime, timezone
 from pymongo import ReturnDocument
 
 from .accounts import ulid
+from modules.platform_schema import enums
+
 from .migrations import read as read_doc
 
 LOCKED, ACTIVE = "LOCKED", "ACTIVE"
@@ -40,7 +42,7 @@ class UnknownAccount(LookupError):
 
 def is_locked(acc: dict | None) -> bool:
     acc = read_doc("identity_accounts", acc)  # T10 REQ-3: v0 reads as ACTIVE, as before
-    return bool(acc) and acc["security_state"] == LOCKED
+    return bool(acc) and enums.read("security_state", acc["security_state"]) == LOCKED  # T10 REQ-18: unknown = locked
 
 
 async def audit(d, action: str, account_id: str, **facts) -> None:
@@ -61,7 +63,7 @@ async def lock(d, account_id: str, reason: str, operator: str) -> dict:
     if not REASON.match(reason or ""):
         raise ValueError("reason must be a short code like compromised or owner_request")
     acc = await d.identity_accounts.find_one_and_update(
-        {"_id": account_id}, {"$set": {"security_state": LOCKED, "lock_reason": reason}, "$inc": {"security_version": 1}},
+        {"_id": account_id}, {"$set": {"security_state": enums.check("security_state", LOCKED), "lock_reason": reason}, "$inc": {"security_version": 1}},
         return_document=ReturnDocument.AFTER)
     if acc is None:
         raise UnknownAccount(account_id)
@@ -73,7 +75,7 @@ async def lock(d, account_id: str, reason: str, operator: str) -> dict:
 async def unlock(d, account_id: str, expected_version: int, operator: str) -> dict:
     acc = await d.identity_accounts.find_one_and_update(
         {"_id": account_id, "security_state": LOCKED, "security_version": expected_version},
-        {"$set": {"security_state": ACTIVE}, "$unset": {"lock_reason": ""}, "$inc": {"security_version": 1}},
+        {"$set": {"security_state": enums.check("security_state", ACTIVE)}, "$unset": {"lock_reason": ""}, "$inc": {"security_version": 1}},
         return_document=ReturnDocument.AFTER)
     if acc is None:
         now = await d.identity_accounts.find_one({"_id": account_id}, {"security_state": 1, "security_version": 1})
@@ -90,7 +92,7 @@ async def show(d, account_id: str) -> dict:
     acc = read_doc("identity_accounts", await d.identity_accounts.find_one({"_id": account_id}))
     if acc is None:
         raise UnknownAccount(account_id)
-    return {"state": acc.get("security_state", ACTIVE), "security_version": acc.get("security_version", 0),
+    return {"state": enums.read("security_state", acc.get("security_state", ACTIVE)), "security_version": acc.get("security_version", 0),
             "identities_version": acc.get("identities_version", 0), "age_state": acc.get("age_state"),
             "live_sessions": await d.identity_sessions.count_documents({"account_id": account_id, "revoked_at": None})}
 

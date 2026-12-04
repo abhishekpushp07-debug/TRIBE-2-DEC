@@ -24,6 +24,8 @@ from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError
 
+from modules.platform_schema import enums
+
 from .migrations import ACCOUNT_V1_DEFAULTS, read as read_doc
 
 PROVIDERS = ("email_otp", "google")
@@ -74,7 +76,7 @@ class Account:
     @classmethod
     def from_mongo(cls, d: dict) -> "Account":
         d = read_doc("identity_accounts", d)  # T10 REQ-3: the one read adapter
-        return cls(d["_id"], d.get("email"), d["age_state"], d.get("policy_epoch", 0))
+        return cls(d["_id"], d.get("email"), enums.read("age_state", d.get("age_state")), d.get("policy_epoch", 0))
 
 
 def db_name() -> str:
@@ -108,6 +110,7 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
     """Return (account, created). Idempotent and safe under concurrent identical completions."""
     if provider not in PROVIDERS:
         raise ValueError("unknown identity provider")
+    enums.check("provider", provider)  # T10 REQ-19
     await ensure_indexes(d)
     email = canonical_email(verified_email) if verified_email else None
     if provider == "email_otp":
@@ -115,6 +118,8 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
     ident_id = f"{provider}:{subject}"
     found = await d.identity_identities.find_one({"_id": ident_id})
     if found:
+        if enums.read("provider", found.get("provider")) == enums.UNUSABLE_PROVIDER:  # T10 REQ-18
+            raise ValueError("this identity can't be used to sign in")
         return Account.from_mongo(await d.identity_accounts.find_one({"_id": found["account_id"]})), False
     if email:
         acc = await d.identity_accounts.find_one({"email": email})
@@ -129,7 +134,7 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
             return Account.from_mongo(await d.identity_accounts.find_one({"_id": acc_id})), False
     if not age_confirmed:
         raise AgeRequired()
-    doc = {"_id": new_account_id(), "primary_identity": ident_id, "age_state": AGE_DECLARED, "policy_epoch": 0,
+    doc = {"_id": new_account_id(), "primary_identity": ident_id, "age_state": enums.check("age_state", AGE_DECLARED), "policy_epoch": 0,
            "created_at": datetime.now(timezone.utc), **ACCOUNT_V1_DEFAULTS, "schema_v": 1}  # T10 REQ-13: the v1 shape
     if email:
         doc["email"] = email
@@ -182,7 +187,7 @@ async def _bump(d, account_id: str, seen: int) -> bool:
 
 async def list_methods(d, account_id: str) -> dict:
     ids = await _identities(d, account_id)
-    return {"methods": [{"id": method_id(i["_id"]), "provider": i["provider"],
+    return {"methods": [{"id": method_id(i["_id"]), "provider": enums.read("provider", i.get("provider")),
                          "display": "Google" if i["provider"] == "google" else mask_email(i.get("email") or ""),
                          "removable": len(ids) > 1} for i in ids],
             "can_add_email": _room(ids)}
