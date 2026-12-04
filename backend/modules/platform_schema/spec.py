@@ -46,6 +46,11 @@ class Migration:
     retypes: tuple[Field, ...] = ()
     index: Index | None = None
     baseline: bool = False  # an index created at app start: adopted into the ledger, never built here (REQ-7)
+    # backfill (REQ-8): update-pipeline stages computed from the current document, the window size, and the probe
+    # latency budget that pauses the run by itself (REQ-12)
+    compute: tuple[dict, ...] = ()
+    window: int = 500
+    budget_ms: float = 100.0
 
     @property
     def owner(self) -> str:

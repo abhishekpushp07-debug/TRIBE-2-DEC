@@ -1,0 +1,337 @@
+[
+ {
+  "id": "identity.0001_baseline_accounts_primary_identity",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_accounts",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "primary_identity_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0002_baseline_accounts_email",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_accounts",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "email_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0003_baseline_identities_account_id",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_identities",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "account_id_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0004_baseline_tokens_expires_at",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_tokens",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "expires_at_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0005_baseline_tokens_session_id",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_tokens",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "session_id_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0006_baseline_sessions_account_id",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_sessions",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "account_id_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0007_baseline_tickets_expires_at",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_tickets",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "expires_at_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0008_baseline_otp_expires_at",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_otp",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "expires_at_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0009_baseline_otp_requests_at",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_otp_requests",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "at_1",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0010_accounts_explicit_versions",
+  "kind": "expand",
+  "owner": "identity",
+  "collection": "identity_accounts",
+  "schema_v": {
+   "from": 0,
+   "to": 1
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adds": [
+    {
+     "field": "schema_v",
+     "type": "int",
+     "default": 0
+    },
+    {
+     "field": "security_state",
+     "type": "string",
+     "default": "ACTIVE"
+    },
+    {
+     "field": "security_version",
+     "type": "int",
+     "default": 0
+    },
+    {
+     "field": "identities_version",
+     "type": "int",
+     "default": 0
+    }
+   ]
+  },
+  "state": "completed"
+ },
+ {
+  "id": "identity.0011_backfill_accounts_v1",
+  "kind": "backfill",
+  "owner": "identity",
+  "collection": "identity_accounts",
+  "schema_v": {
+   "from": 0,
+   "to": 1
+  },
+  "attempt": 1,
+  "checkpoint": "acc_01M8ZSNNVVZKGMEAP18QV8S4XE",
+  "counts": {
+   "offered": 268,
+   "accepted": 264,
+   "completed": 264,
+   "rejected": 4
+  },
+  "notes": {
+   "health": {
+    "probe_ms": 0.29,
+    "budget_ms": 100.0,
+    "replication_lag": "n/a (standalone)"
+   },
+   "remaining": 0,
+   "windows_this_attempt": 1
+  },
+  "state": "completed"
+ },
+ {
+  "id": "platform_schema.0001_baseline_status_checks_id",
+  "kind": "index",
+  "owner": "platform_schema",
+  "collection": "status_checks",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "id",
+   "rebuilt": false
+  },
+  "state": "completed"
+ },
+ {
+  "id": "platform_schema.0002_baseline_status_checks_timestamp",
+  "kind": "index",
+  "owner": "platform_schema",
+  "collection": "status_checks",
+  "schema_v": {
+   "from": 0,
+   "to": 0
+  },
+  "attempt": 1,
+  "checkpoint": null,
+  "counts": {
+   "offered": 0,
+   "accepted": 0,
+   "completed": 0,
+   "rejected": 0
+  },
+  "notes": {
+   "adopted": true,
+   "index_name": "timestamp_desc",
+   "rebuilt": false
+  },
+  "state": "completed"
+ }
+]

@@ -58,6 +58,12 @@ async def finish(d, mid: str, attempt: int, state: str, **notes) -> bool:
     return r.modified_count == 1
 
 
+async def request_pause(d, mid: str) -> bool:
+    """REQ-10: the running backfill stops at its next window boundary and keeps its checkpoint."""
+    r = await d[COLL].update_one({"_id": mid, "state": "running"}, {"$set": {"pause_requested": True}})
+    return r.modified_count == 1
+
+
 async def get(d, mid: str) -> dict | None:
     return await d[COLL].find_one({"_id": mid})
 

@@ -5,10 +5,15 @@
   document is lifted to the current shape in memory.
 - `MIGRATIONS`: the indexes the app already creates at start (`accounts.ensure_indexes`, `sessions.ensure_indexes`)
   are adopted as baseline records. They are never rebuilt, and app-start creation keeps working unchanged.
+- **identity_accounts v1 (P2, D-39 §2):** the values Tribe 9 only implied by "missing = 0" become explicit:
+  `security_state`, `security_version`, `identities_version`, plus `schema_v`.
+  - New accounts are written in v1 (`accounts.resolve_or_create`).
+  - The backfill lifts v0 documents in place.
+  - The read adapter lifts any v0 document in memory, so readers keep "missing = default" until a contract.
 """
 from __future__ import annotations
 
-from modules.platform_schema.spec import Index, Migration, upgrade
+from modules.platform_schema.spec import Field, Index, Migration, upgrade
 
 S, I, D = "string", "int", "date"
 FIELDS = {
@@ -21,8 +26,18 @@ FIELDS = {
 }
 COLLECTIONS = ("identity_accounts", "identity_identities", "identity_sessions", "identity_tokens", "identity_tickets",
                "identity_otp", "identity_otp_requests", "identity_audit")
-CURRENT = dict.fromkeys(COLLECTIONS, 0)
-UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
+CURRENT = {**dict.fromkeys(COLLECTIONS, 0), "identity_accounts": 1}
+ACCOUNT_V1_DEFAULTS = {"security_state": "ACTIVE", "security_version": 0, "identities_version": 0}
+
+
+def _account_v0_to_v1(doc: dict) -> dict:
+    return {**doc, **{k: v for k, v in ACCOUNT_V1_DEFAULTS.items() if doc.get(k) is None}}
+
+
+UPGRADES: dict[str, dict] = {**{c: {} for c in COLLECTIONS}, "identity_accounts": {0: _account_v0_to_v1}}
+# The same lift, as one atomic update computed from the current document: a value a live writer set always stays.
+ACCOUNT_V1_PIPELINE = ({"$set": {**{k: {"$ifNull": [f"${k}", v]} for k, v in ACCOUNT_V1_DEFAULTS.items()},
+                                 "schema_v": 1}},)
 
 
 def read(collection: str, doc: dict | None) -> dict | None:
@@ -47,4 +62,11 @@ MIGRATIONS = (
     _baseline(7, "baseline_tickets_expires_at", "identity_tickets", [("expires_at", 1)], expireAfterSeconds=0),
     _baseline(8, "baseline_otp_expires_at", "identity_otp", [("expires_at", 1)], expireAfterSeconds=0),
     _baseline(9, "baseline_otp_requests_at", "identity_otp_requests", [("at", 1)], expireAfterSeconds=3600),
+    Migration(id="identity.0010_accounts_explicit_versions", kind="expand", collection="identity_accounts", v_from=0,
+              v_to=1, description="make security_state, security_version and identities_version explicit; add schema_v",
+              adds=(Field("schema_v", "int", 0), Field("security_state", "string", "ACTIVE"),
+                    Field("security_version", "int", 0), Field("identities_version", "int", 0))),
+    Migration(id="identity.0011_backfill_accounts_v1", kind="backfill", collection="identity_accounts", v_from=0,
+              v_to=1, description="lift every v0 account to v1 in _id windows; live writes win",
+              compute=ACCOUNT_V1_PIPELINE),
 )

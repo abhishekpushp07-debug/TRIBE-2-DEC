@@ -24,6 +24,8 @@ from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError
 
+from .migrations import ACCOUNT_V1_DEFAULTS, read as read_doc
+
 PROVIDERS = ("email_otp", "google")
 AGE_DECLARED = "AGE_DECLARED"
 _CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -71,6 +73,7 @@ class Account:
 
     @classmethod
     def from_mongo(cls, d: dict) -> "Account":
+        d = read_doc("identity_accounts", d)  # T10 REQ-3: the one read adapter
         return cls(d["_id"], d.get("email"), d["age_state"], d.get("policy_epoch", 0))
 
 
@@ -127,7 +130,7 @@ async def resolve_or_create(d, provider: str, subject: str, verified_email: str 
     if not age_confirmed:
         raise AgeRequired()
     doc = {"_id": new_account_id(), "primary_identity": ident_id, "age_state": AGE_DECLARED, "policy_epoch": 0,
-           "created_at": datetime.now(timezone.utc)}
+           "created_at": datetime.now(timezone.utc), **ACCOUNT_V1_DEFAULTS, "schema_v": 1}  # T10 REQ-13: the v1 shape
     if email:
         doc["email"] = email
     created = True

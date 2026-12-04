@@ -2,7 +2,9 @@
 
   cd /app/backend && python -m modules.platform_schema.cli status
   cd /app/backend && python -m modules.platform_schema.cli plan
-  cd /app/backend && python -m modules.platform_schema.cli run [ID]
+  cd /app/backend && python -m modules.platform_schema.cli run [ID] [--budget-ms N]
+  cd /app/backend && python -m modules.platform_schema.cli pause ID
+  cd /app/backend && python -m modules.platform_schema.cli resume ID [--budget-ms N]
   cd /app/backend && python -m modules.platform_schema.cli verify [ID]
 
 Output is JSON: ledger records and plans only, never document contents.
@@ -45,6 +47,10 @@ def main(argv=None) -> int:
     sub.add_parser("plan")
     for name in ("run", "verify"):
         sub.add_parser(name).add_argument("id", nargs="?")
+    sub.add_parser("pause").add_argument("id")
+    sub.add_parser("resume").add_argument("id")
+    for name in ("run", "resume"):
+        sub.choices[name].add_argument("--budget-ms", type=float)
     a = ap.parse_args(argv)
 
     async def go():
@@ -59,7 +65,12 @@ def main(argv=None) -> int:
             if a.cmd == "plan":
                 return runner.plan(discover(), await ledger.records(d))
             if a.cmd == "run":
-                return await runner.run(d, only=a.id)
+                return await runner.run(d, only=a.id, **({"budget_ms": a.budget_ms} if a.budget_ms else {}))
+            if a.cmd == "pause":
+                return {"id": a.id, "pause_requested": await ledger.request_pause(d, a.id)}
+            if a.cmd == "resume":
+                m = next(x for x in discover() if x.id == a.id)
+                return await runner.resume(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms else {}))
             return await _verify(d, a.id)
         finally:
             client.close()

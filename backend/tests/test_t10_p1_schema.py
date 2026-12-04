@@ -58,7 +58,7 @@ async def _all_indexes(d) -> dict:
 
 def test_discovery_finds_every_declared_migration():
     ids = [m.id for m in discover()]
-    assert len(ids) == len(set(ids)) == 11
+    assert len(ids) == len(set(ids)) and sum(1 for m in discover() if m.baseline) == 11
     assert all(i.startswith(("identity.", "platform_schema.")) for i in ids)
 
 
@@ -73,11 +73,13 @@ def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811
         return before, out, after, again, recs
     before, out, after, again, recs = _run(f)
     assert before == after  # same names, keys, options and versions: nothing was built, dropped or rebuilt
-    assert [r["state"] for r in out] == ["completed"] * 11 and all(r["adopted"] for r in out)
+    assert [r["state"] for r in out] == ["completed"] * len(discover())
+    assert sum(1 for r in out if r.get("adopted")) == 11  # every baseline adopted
     assert again == []  # completed migrations are not re-run
     assert {r["_id"] for r in recs} == {m.id for m in discover()}
     for r in recs:
-        assert r["notes"]["rebuilt"] is False and r["attempt"] == 1 and set(r["counts"]) == set(ledger.COUNTS)
+        assert r["attempt"] == 1 and set(r["counts"]) == set(ledger.COUNTS)
+        assert r["notes"].get("rebuilt", False) is False
 
 
 def test_jrn1_adoption_never_creates_a_missing_index(ident):  # noqa: F811
@@ -117,7 +119,7 @@ def test_registry_id_owner_order_and_adapter_rules():
     cases = [((mk("identity.10_x"),), "must be <module>.<NNNN>_<slug>"),
              ((mk("flags.0010_x"),), "only module 'flags' may declare it"),
              ((mk("identity.0011_a"), mk("identity.0010_b")), "numbers must rise"),
-             ((mk("identity.0010_x", v_to=1),), "beyond the read adapter"),
+             ((mk("identity.0010_x", v_to=2),), "beyond the read adapter"),
              ((mk("identity.0010_x", collection="flags_rules"),), "has no read adapter"),
              ((mk("identity.0010_x", kind="index"),), "names its index")]
     for migs, reason in cases:
@@ -142,10 +144,10 @@ def test_req5_static_no_whole_document_replacement():
 
 
 def test_req3_read_adapter_missing_is_zero():
-    assert ident_migs.read("identity_accounts", None) is None
-    doc = {"_id": "acc_x", "email": "a@example.com"}
-    out = ident_migs.read("identity_accounts", doc)
-    assert out["schema_v"] == 0 and out["email"] == "a@example.com" and "schema_v" not in doc  # in memory only
+    assert ident_migs.read("identity_sessions", None) is None
+    doc = {"_id": "ses_x", "device": "ios"}
+    out = ident_migs.read("identity_sessions", doc)
+    assert out["schema_v"] == 0 and out["device"] == "ios" and "schema_v" not in doc  # in memory only
     assert set(ident_migs.CURRENT) == set(ident_migs.COLLECTIONS)
 
 
@@ -218,5 +220,5 @@ def test_req23_startup_runner_flag_and_lease(ident, monkeypatch):  # noqa: F811
     assert held is True and blocked is None
     fresh()
     out = asyncio.run(startup.start())
-    assert out is not None and [r["state"] for r in out] == ["completed"] * 11
+    assert out is not None and [r["state"] for r in out] == ["completed"] * len(discover())
     fresh()

@@ -27,6 +27,7 @@ from datetime import datetime, timezone
 from pymongo import ReturnDocument
 
 from .accounts import ulid
+from .migrations import read as read_doc
 
 LOCKED, ACTIVE = "LOCKED", "ACTIVE"
 LOCKED_MESSAGE = "This account is locked for safety. Try again later."
@@ -38,7 +39,8 @@ class UnknownAccount(LookupError):
 
 
 def is_locked(acc: dict | None) -> bool:
-    return bool(acc) and acc.get("security_state", ACTIVE) == LOCKED
+    acc = read_doc("identity_accounts", acc)  # T10 REQ-3: v0 reads as ACTIVE, as before
+    return bool(acc) and acc["security_state"] == LOCKED
 
 
 async def audit(d, action: str, account_id: str, **facts) -> None:
@@ -85,7 +87,7 @@ async def unlock(d, account_id: str, expected_version: int, operator: str) -> di
 
 
 async def show(d, account_id: str) -> dict:
-    acc = await d.identity_accounts.find_one({"_id": account_id})
+    acc = read_doc("identity_accounts", await d.identity_accounts.find_one({"_id": account_id}))
     if acc is None:
         raise UnknownAccount(account_id)
     return {"state": acc.get("security_state", ACTIVE), "security_version": acc.get("security_version", 0),
