@@ -152,6 +152,12 @@ logger = logging.getLogger(__name__)
 async def start_index_build():
     app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
 
+from modules.platform_schema.startup import start as start_schema_runner  # noqa: E402  Tribe 10 REQ-23
+
+@app.on_event("startup")
+async def schema_runner():  # the one Tribe 10 hook: runs only when platform.schema_runner is on, under a lease
+    app.state.schema_task = asyncio.create_task(start_schema_runner())
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     app.state.index_task.cancel()  # stop a build still running before its client closes

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "identity.0001_baseline_accounts_primary_identity",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "primary_identity_1"
+ },
+ {
+  "id": "identity.0002_baseline_accounts_email",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "email_1"
+ },
+ {
+  "id": "identity.0003_baseline_identities_account_id",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "account_id_1"
+ },
+ {
+  "id": "identity.0004_baseline_tokens_expires_at",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "expires_at_1"
+ },
+ {
+  "id": "identity.0005_baseline_tokens_session_id",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "session_id_1"
+ },
+ {
+  "id": "identity.0006_baseline_sessions_account_id",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "account_id_1"
+ },
+ {
+  "id": "identity.0007_baseline_tickets_expires_at",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "expires_at_1"
+ },
+ {
+  "id": "identity.0008_baseline_otp_expires_at",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "expires_at_1"
+ },
+ {
+  "id": "identity.0009_baseline_otp_requests_at",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "at_1"
+ },
+ {
+  "id": "platform_schema.0001_baseline_status_checks_id",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "id"
+ },
+ {
+  "id": "platform_schema.0002_baseline_status_checks_timestamp",
+  "state": "completed",
+  "adopted": true,
+  "index_name": "timestamp_desc"
+ }
+]

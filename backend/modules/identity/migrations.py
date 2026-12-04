@@ -1,0 +1,50 @@
+"""Identity's migrations and read adapters (Tribe 10, REQ-2, REQ-3, REQ-7). Only identity declares these.
+
+- `FIELDS`: the known shape at T9-C1 (`1dd00be`), so the expand check can refuse a type change (REQ-4).
+- `CURRENT` and `UPGRADES`: one read adapter per owned collection. A missing `schema_v` is read as 0, and an older
+  document is lifted to the current shape in memory.
+- `MIGRATIONS`: the indexes the app already creates at start (`accounts.ensure_indexes`, `sessions.ensure_indexes`)
+  are adopted as baseline records. They are never rebuilt, and app-start creation keeps working unchanged.
+"""
+from __future__ import annotations
+
+from modules.platform_schema.spec import Index, Migration, upgrade
+
+S, I, D = "string", "int", "date"
+FIELDS = {
+    "identity_accounts": {"primary_identity": S, "email": S, "age_state": S, "policy_epoch": I, "created_at": D,
+                          "security_state": S, "security_version": I, "lock_reason": S, "identities_version": I},
+    "identity_identities": {"provider": S, "subject": S, "email": S, "account_id": S, "created_at": D, "added_as": S},
+    "identity_sessions": {"account_id": S, "device": S, "created_at": D, "last_used_at": D, "revoked_at": D,
+                          "revoke_reason": S, "label": S},
+    "identity_tokens": {"kind": S, "session_id": S, "account_id": S, "issued_at": D, "expires_at": D, "used_at": D},
+}
+COLLECTIONS = ("identity_accounts", "identity_identities", "identity_sessions", "identity_tokens", "identity_tickets",
+               "identity_otp", "identity_otp_requests", "identity_audit")
+CURRENT = dict.fromkeys(COLLECTIONS, 0)
+UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
+
+
+def read(collection: str, doc: dict | None) -> dict | None:
+    """The read adapter for an identity collection: callers always see the current shape (REQ-3)."""
+    return upgrade(doc, UPGRADES[collection], CURRENT[collection])
+
+
+def _baseline(n: int, slug: str, collection: str, keys, **options) -> Migration:
+    return Migration(id=f"identity.{n:04d}_{slug}", kind="index", collection=collection, baseline=True,
+                     description=f"adopt the app-start index on {collection} {[k for k, _ in keys]}",
+                     index=Index(keys=tuple(keys), options=options))
+
+
+MIGRATIONS = (
+    _baseline(1, "baseline_accounts_primary_identity", "identity_accounts", [("primary_identity", 1)], unique=True),
+    _baseline(2, "baseline_accounts_email", "identity_accounts", [("email", 1)], unique=True,
+              partialFilterExpression={"email": {"$type": "string"}}),
+    _baseline(3, "baseline_identities_account_id", "identity_identities", [("account_id", 1)]),
+    _baseline(4, "baseline_tokens_expires_at", "identity_tokens", [("expires_at", 1)], expireAfterSeconds=0),
+    _baseline(5, "baseline_tokens_session_id", "identity_tokens", [("session_id", 1)]),
+    _baseline(6, "baseline_sessions_account_id", "identity_sessions", [("account_id", 1)]),
+    _baseline(7, "baseline_tickets_expires_at", "identity_tickets", [("expires_at", 1)], expireAfterSeconds=0),
+    _baseline(8, "baseline_otp_expires_at", "identity_otp", [("expires_at", 1)], expireAfterSeconds=0),
+    _baseline(9, "baseline_otp_requests_at", "identity_otp_requests", [("at", 1)], expireAfterSeconds=3600),
+)

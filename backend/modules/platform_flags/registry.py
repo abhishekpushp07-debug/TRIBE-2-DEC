@@ -18,6 +18,7 @@ RISK_CLASSES = ("standard", "protected", "adult", "safety")
 AUDIENCES = ("shell", "campus", "tribe", "cross_campus", "public", "anonymous_campus", "matched_pairs", "safety", "test")
 PLATFORMS = ("mobile", "web")
 KEY = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
+MIGRATION_ID = re.compile(r"^[a-z][a-z0-9_]*\.\d{4}_[a-z][a-z0-9_]*$")  # platform_schema.spec.ID
 MIN_APP_VERSION = "1.0.0"  # clients below this get every non-shell feature off (REQ-10)
 
 
@@ -38,6 +39,8 @@ class Feature:
     emergency_exempt: bool = False  # safety and reporting stay up during emergency off (REQ-14)
     min_app_version: str | None = None
     notes: dict = field(default_factory=dict)
+    # Tribe 10 REQ-6: ledger IDs that must be `completed` in an environment before this can be turned on there
+    requires_migrations: tuple[str, ...] = ()
 
 
 def _f(key, description, owner, risk="standard", audience="campus", **kw) -> Feature:
@@ -94,6 +97,10 @@ ENTRIES: tuple[Feature, ...] = (
     _f("platform.flag_probe", "Test feature behind the guarded test route", "Tribe 5", audience="test"),
     _f("platform.flag_probe_child", "Test feature that depends on platform.flag_probe", "Tribe 5", audience="test",
        prerequisites=("platform.flag_probe",)),
+    # Schema runner (Tribe 10, REQ-23): runs migrations at app start under a lease. On in preview through an
+    # environment rule; off in production until the release approval. Server-only, no client surface.
+    _f("platform.schema_runner", "Run schema migrations at app start, under a lease", "Tribe 10", audience="test",
+       notes={"surface": "server-only"}),
 )
 
 
@@ -113,6 +120,9 @@ def validate(entries: tuple[Feature, ...]) -> None:
             raise RegistryError(f"{e.key}: unknown prerequisites {missing}")
         if e.default and e.audience not in ("shell", "safety"):
             raise RegistryError(f"{e.key}: roadmap lanes must default off")
+        bad = [m for m in e.requires_migrations if not MIGRATION_ID.match(m)]
+        if bad:
+            raise RegistryError(f"{e.key}: requires_migrations {bad} are not <module>.<NNNN>_<slug> IDs")
         if (e.risk == "safety") != (e.audience == "safety") or (e.risk == "safety" and not (e.default and e.emergency_exempt)):
             raise RegistryError(f"{e.key}: the safety class is exactly the always-on, emergency-exempt safety audience")
     by_key = {e.key: e for e in entries}
@@ -129,6 +139,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 5  # 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
+REGISTRY_VERSION = 6  # 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

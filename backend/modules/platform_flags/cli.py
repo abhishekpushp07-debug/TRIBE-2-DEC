@@ -25,6 +25,7 @@ from pymongo import MongoClient
 
 from .evaluate import normalise_campus, parse_version
 from .registry import BY_KEY, RISK_CLASSES
+from modules.platform_schema.gate import unmet  # noqa: E402  Tribe 10 REQ-6
 
 MAX_EXPIRY = timedelta(days=30)
 SCOPES = ("account", "campus", "app_version", "environment")
@@ -84,6 +85,8 @@ def set_rule(db, key, scope, match, value: bool, operator, reason, expires_in=No
         raise ChangeRefused("the safety class is never switched off (AR DR SF40)")
     if scope not in SCOPES:
         raise ChangeRefused(f"unknown scope {scope!r}")
+    if value and (missing := unmet(db, key)):  # Tribe 10 REQ-6: only turning ON waits; off and emergency never do
+        raise ChangeRefused(f"{key} needs migrations completed here first: {', '.join(missing)}")
     if not operator or not reason:
         raise ChangeRefused("operator and reason are required")
     match = _match(scope, match)
