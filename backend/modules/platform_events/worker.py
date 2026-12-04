@@ -114,7 +114,8 @@ async def run_forever() -> None:
             return False
         stats = await relay.relay_once(d, fence, limit=PASS_LIMIT, concurrency=relay_n,
                                        stop=_Guard(d, "relay", leases.Lease("relay", "relay", holder, fence)))
-        if stats["moved"] or stats["duplicates"] or stats["stale_claim"] or stats["stale_clear"]:
+        if stats["moved"] or stats["duplicates"] or stats["stale_claim"] or stats["stale_clear"] or stats.get(
+                "contract_violation"):
             log.info("events relay: %s", stats)
         return stats["moved"] > 0  # work was there: look again at once (Q-3); an idle loop keeps its wait
 

@@ -1,0 +1,190 @@
+{
+ "identity.account_locked": {
+  "consumers": {
+   "security_notice": [
+    1
+   ]
+  },
+  "data_class": "ids_only",
+  "fields": {
+   "at": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "datetime"
+   },
+   "entity_id": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "entity_id"
+   },
+   "event_id": {
+    "max_bytes": 30,
+    "required": true,
+    "type": "event_id"
+   },
+   "rev": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "int"
+   },
+   "type": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "event_type"
+   },
+   "v": {
+    "max_bytes": 0,
+    "required": false,
+    "type": "int"
+   }
+  },
+  "ordering": [
+   "entity_id",
+   "rev"
+  ],
+  "producer": "identity",
+  "retention_days": 90,
+  "version": 1
+ },
+ "identity.account_unlocked": {
+  "consumers": {
+   "security_notice": [
+    1
+   ]
+  },
+  "data_class": "ids_only",
+  "fields": {
+   "at": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "datetime"
+   },
+   "entity_id": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "entity_id"
+   },
+   "event_id": {
+    "max_bytes": 30,
+    "required": true,
+    "type": "event_id"
+   },
+   "rev": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "int"
+   },
+   "type": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "event_type"
+   },
+   "v": {
+    "max_bytes": 0,
+    "required": false,
+    "type": "int"
+   }
+  },
+  "ordering": [
+   "entity_id",
+   "rev"
+  ],
+  "producer": "identity",
+  "retention_days": 90,
+  "version": 1
+ },
+ "identity.method_added": {
+  "consumers": {
+   "security_notice": [
+    1
+   ]
+  },
+  "data_class": "ids_only",
+  "fields": {
+   "at": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "datetime"
+   },
+   "entity_id": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "entity_id"
+   },
+   "event_id": {
+    "max_bytes": 30,
+    "required": true,
+    "type": "event_id"
+   },
+   "rev": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "int"
+   },
+   "type": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "event_type"
+   },
+   "v": {
+    "max_bytes": 0,
+    "required": false,
+    "type": "int"
+   }
+  },
+  "ordering": [
+   "entity_id",
+   "rev"
+  ],
+  "producer": "identity",
+  "retention_days": 90,
+  "version": 1
+ },
+ "identity.method_removed": {
+  "consumers": {
+   "security_notice": [
+    1
+   ]
+  },
+  "data_class": "ids_only",
+  "fields": {
+   "at": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "datetime"
+   },
+   "entity_id": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "entity_id"
+   },
+   "event_id": {
+    "max_bytes": 30,
+    "required": true,
+    "type": "event_id"
+   },
+   "rev": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "int"
+   },
+   "type": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "event_type"
+   },
+   "v": {
+    "max_bytes": 0,
+    "required": false,
+    "type": "int"
+   }
+  },
+  "ordering": [
+   "entity_id",
+   "rev"
+  ],
+  "producer": "identity",
+  "retention_days": 90,
+  "version": 1
+ }
+}

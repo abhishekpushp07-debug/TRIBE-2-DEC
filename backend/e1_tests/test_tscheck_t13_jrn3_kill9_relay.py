@@ -12,7 +12,7 @@ from pymongo import MongoClient
 
 import t13
 from modules.platform_events import relay
-from modules.platform_events.producer import with_event
+from modules.platform_events.producer import event_id, with_event
 
 DBN = f"tribe_harness_tscheck_{uuid.uuid4().hex[:8]}"
 URL = os.environ["MONGO_URL"]
@@ -21,7 +21,7 @@ URL = os.environ["MONGO_URL"]
 async def seed(m, n, per):
     ids = []
     for i in range(n):
-        aid = f"acc_tscheck{uuid.uuid4().hex[:8]}"
+        aid = "acc_" + event_id()[4:]  # T15 P1: a real owner ID shape (acc_ + ULID), which the registry requires
         await m.identity_accounts.insert_one({"_id": aid, "security_version": 0})
         for _ in range(per):
             await m.identity_accounts.update_one({"_id": aid}, await with_event(

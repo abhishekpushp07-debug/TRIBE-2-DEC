@@ -31,6 +31,8 @@ from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError
 
+from modules.platform_contracts import registry as contracts
+
 from . import leases
 
 LEASES, OUTBOX = "events_leases", "events_outbox"
@@ -43,6 +45,23 @@ SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_r
 PENDING = {"pending_events.event_id": {"$exists": True}}  # served by the sparse index identity.0013
 CRASH_POINTS = ("acquired", "claimed", "copied_one", "copied", "cleared")
 TEST_DB = re.compile(r"^tribe_(harness|probe)_[a-z0-9_]+$")
+
+
+async def _contract_violation(d, ev: dict, codes: list[str], src: str, owner_id) -> None:
+    """T15 REQ-37: one `events_dlq` entry, consumer `relay`, reason `contract_violation`. It holds the event's ID and
+    entity only if they are well-formed IDs, its type only if registered, and the finding codes (field names at
+    most). No field value is stored or logged. Requeue refuses it (`dlq.requeue`); an operator discards it once the
+    producer is fixed."""
+    from .producer import event_id as new_event_id  # noqa: PLC0415
+    eid = ev.get("event_id")
+    eid = eid if isinstance(eid, str) and contracts.EVENT_ID.match(eid) else new_event_id()
+    ent = owner_id if isinstance(owner_id, str) and contracts.ENTITY_ID.match(owner_id) else None
+    now = _now()
+    await d["events_dlq"].update_one({"_id": f"relay:{eid}"}, {"$setOnInsert": {
+        "consumer": "relay", "event_id": eid, "entity_id": ent, "source": src,
+        "type": ev.get("type") if ev.get("type") in contracts.REGISTRY else None,
+        "reason": "contract_violation", "violations": sorted(set(codes))[:20], "attempts": 0, "state": "open",
+        "at": now, "updated_at": now, "audit": []}}, upsert=True)
 
 
 def _now() -> datetime:
@@ -94,8 +113,9 @@ async def lease_valid(d, fence: int) -> bool:
 
 def _clear(ids: list[str]) -> list[dict]:
     """Remove the copied events; drop the empty array so the sparse index holds pending entities only."""
-    return [{"$set": {"pending_events": {"$filter": {"input": "$pending_events",
-                                                      "cond": {"$not": [{"$in": ["$$this.event_id", ids]}]}}}}},
+    # T15: an event without a string event_id can only be a contract violation, dead-lettered by this pass
+    return [{"$set": {"pending_events": {"$filter": {"input": "$pending_events", "cond": {"$and": [
+        {"$not": [{"$in": ["$$this.event_id", ids]}]}, {"$eq": [{"$type": "$$this.event_id"}, "string"]}]}}}}},
             {"$set": {"pending_events": {"$cond": [{"$eq": [{"$size": "$pending_events"}, 0]}, "$$REMOVE",
                                                    "$pending_events"]}}}]
 
@@ -114,6 +134,7 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
     check, so only the entity fence can stop it. `hooks` run at the named points (tests and the crash CLI). `stop()`
     is the worker's safe point between entities (P3)."""
     stats = {"entities": 0, "moved": 0, "duplicates": 0, "cleared": 0, "stale_claim": 0, "stale_clear": 0,
+             "contract_violation": 0,
              "lease_lost": 0}
     await _hook(hooks, "acquired")
     # T14 P2 (Q-3): entities are relayed side by side (each entity's own claim/copy/clear stays in order); with
@@ -140,7 +161,12 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
                 return
             ids = []
             for ev in ent["pending_events"]:
-                ids.append(ev["event_id"])
+                ids.append(ev.get("event_id"))
+                bad = contracts.validate(ev)
+                if bad:  # T15 REQ-37: dead-lettered, never copied; the owner's write committed long before
+                    await _contract_violation(d, ev, bad, src, ent["_id"])
+                    stats["contract_violation"] += 1
+                    continue
                 try:
                     await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
                                                 "rev": ev["rev"], "at": ev["at"], "source": src,

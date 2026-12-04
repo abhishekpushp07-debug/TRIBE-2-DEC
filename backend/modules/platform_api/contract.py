@@ -235,6 +235,8 @@ def gate(current: dict | None = None, snapshot: dict | None = None, clients: dic
     _cid, n1 = last_released()
     for path in (clients or CLIENT_FILES).values():
         findings += client_findings(load(path), n1)
+    from modules.platform_contracts import gate as events_gate  # noqa: PLC0415 - T15 P1: the event contract gate
+    findings += [{"kind": "event_contract", **f} for f in events_gate.findings()]
     return findings
 
 
@@ -251,7 +253,9 @@ def main(argv=None) -> int:
         print(SNAPSHOT)
         return 0
     findings = gate()
-    print(json.dumps({"findings": findings, "ok": not findings}, indent=1))
+    from modules.platform_contracts import gate as events_gate  # noqa: PLC0415
+    print(json.dumps({"findings": findings, "ok": not findings, "events": events_gate.report()}, indent=1,
+                     default=str))
     return 0 if not findings else 1
 
 

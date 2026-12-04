@@ -57,6 +57,8 @@ def requeue(db, entry_id: str, operator: str, reason: str) -> dict:
         return {"refused": "not_found"}
     if e["state"] != "open":
         return {"refused": "discarded" if e["state"] == "discarded" else "not_open"}
+    if e.get("reason") == "contract_violation":  # T15 REQ-37: never delivered as it is; fix the producer, discard
+        return {"refused": "contract_violation"}
     rec = db[RECEIPTS].find_one({"_id": entry_id}) or {}
     if rec.get("status") in FINAL:
         return {"refused": "final_receipt"}
