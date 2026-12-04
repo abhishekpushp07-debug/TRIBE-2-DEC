@@ -122,6 +122,7 @@ def run(db, report: str, operator: str, reason: str, out: str | None = None, max
         raise RuntimeError("exports never run inside a request or an event loop; use `ops export`")
     from modules.platform_events.producer import event_id  # noqa: PLC0415 - a ULID
     from modules.platform_events.restrictions import RESTRICTIONS, check_operator  # noqa: PLC0415
+    from .versions import note_sync  # noqa: PLC0415
     check_operator(operator, reason)
     rep = REPORTS.get(report)
     if rep is None:
@@ -154,6 +155,7 @@ def run(db, report: str, operator: str, reason: str, out: str | None = None, max
             if c is None or row_class not in rep.classes:
                 excluded["class"] += 1
                 continue
+            note_sync(db, f"export:{report}", doc.get("type"), c.version)  # T15 P6 (REQ-53): read at the current version
             entity = doc.get("entity_id")
             if entity is None or db[RESTRICTIONS].find_one({"_id": entity}, {"_id": 1}) is not None:
                 excluded["restricted"] += 1  # checked as the row is written: a mid-export restriction counts

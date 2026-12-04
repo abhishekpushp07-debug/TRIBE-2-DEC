@@ -349,6 +349,14 @@ def main(argv=None) -> int:
     ex.add_argument("--out", help="a file inside the gitignored export directory")
     ex.add_argument("--max-rows", type=int)
     ex.add_argument("--db")
+    ct = sub.add_parser("contract", help="T15: deprecate, adoption report, retire a contract version")
+    ct.add_argument("action", choices=("deprecate", "adoption", "retire"))
+    ct.add_argument("--type", required=True)
+    ct.add_argument("--version", type=int)
+    ct.add_argument("--window-days", type=int, default=14)
+    ct.add_argument("--operator")
+    ct.add_argument("--reason")
+    ct.add_argument("--db")
     pj = sub.add_parser("projection", help="T15: rebuild a read-model projection from the outbox")
     pj.add_argument("action", choices=("rebuild",))
     pj.add_argument("--name", required=True)
@@ -415,6 +423,16 @@ def main(argv=None) -> int:
                 db[CONTROL].update_one({"_id": "dlq_reads"}, {"$push": {"audit": {"$each": [
                     {"action": a.action, "entry": a.entry, "by": a.operator, "reason": a.reason, "at": _now()}],
                     "$slice": -50}}}, upsert=True)  # reads are audited too
+        elif a.cmd == "contract":
+            from modules.platform_contracts import versions  # noqa: PLC0415
+            if a.action == "adoption":
+                out = {"environment": env, "adoption": versions.adoption(db, a.type)}
+            else:
+                if a.version is None or a.operator is None or a.reason is None:
+                    raise SystemExit("refused: --version, --operator and --reason are required")
+                out = {"environment": env, a.action: (
+                    versions.deprecate(db, a.type, a.version, a.operator, a.reason, a.window_days)
+                    if a.action == "deprecate" else versions.retire(db, a.type, a.version, a.operator, a.reason))}
         elif a.cmd == "export":
             from modules.platform_contracts import exports  # noqa: PLC0415
             m = exports.run(db, a.report, a.operator, a.reason, out=a.out, max_rows=a.max_rows)

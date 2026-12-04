@@ -49,7 +49,7 @@ import asyncio
 import time
 from datetime import datetime, timedelta, timezone
 
-from modules.platform_contracts import adapters
+from modules.platform_contracts import adapters, versions
 
 from . import consumer, leases, ops
 from .producer import event_id
@@ -135,6 +135,16 @@ async def inspect(d, run_id: str, operator: str) -> dict:
 
 async def apply(d, run_id: str, operator: str, reason: str, holder: str, *, hooks: dict | None = None,
                 rate: float = REPLAY_PER_S) -> dict:
+    """T15 P6: every use under a replay is recorded as `replay:<run_id>` in the adoption report (REQ-53)."""
+    token = versions.ACTOR.set(f"replay:{run_id}")
+    try:
+        return await _apply(d, run_id, operator, reason, holder, hooks=hooks, rate=rate)
+    finally:
+        versions.ACTOR.reset(token)
+
+
+async def _apply(d, run_id: str, operator: str, reason: str, holder: str, *, hooks: dict | None = None,
+                 rate: float = REPLAY_PER_S) -> dict:
     if reason not in REASONS:
         raise Refused("bad_reason")
     _check(operator, reason)

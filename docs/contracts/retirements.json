@@ -1,0 +1,4 @@
+{
+ "about": "T15 P6 (CS-222): reviewed record of retired contract versions. A version may leave the registry's old_versions only with an entry here, copied from `ops contract retire` output (retirements_json_entry). The contract gate reports removed_without_retirement otherwise. mode: adapter (the adapter path is kept) or held (old events are held as schema_refused with retired:<type>:v<V>).",
+ "entries": []
+}

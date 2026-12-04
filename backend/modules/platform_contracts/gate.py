@@ -124,6 +124,11 @@ def findings(registry: dict[str, EventContract] | None = None, code: dict | None
             continue
         if new["version"] < old["version"]:
             out.append(_f("version_downgrade", t))
+        from .versions import recorded_retirements  # noqa: PLC0415 - T15 P6 (REQ-52..54)
+        retired = {(e["type"], e["version"]) for e in recorded_retirements()}
+        for v in old.get("old_versions", []):
+            if v not in new.get("old_versions", []) and (t, v) not in retired:
+                out.append(_f("removed_without_retirement", t, f"v{v}"))
         if _BREADTH.get(new["data_class"], 0) > _BREADTH.get(old["data_class"], 0):
             out.append(_f("data_class_broadened", t, f"{old['data_class']}->{new['data_class']}"))
         for name, spec in old["fields"].items():

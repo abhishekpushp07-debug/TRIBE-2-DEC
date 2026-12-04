@@ -91,7 +91,7 @@ from modules.identity import public as identity_public
 from modules.integrations.client import call
 from modules.platform_flags.guard import environment
 
-from modules.platform_contracts import adapters
+from modules.platform_contracts import adapters, versions
 from modules.platform_contracts.registry import CONSUMER_CLASSES
 
 from . import leases, restrictions, tasks
@@ -242,6 +242,7 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
         return r["resolution"]
     await _hook(hooks, "claimed")
     cur, cls, diag = adapters.as_current(ev)  # T15 P3: the adapter runs first (REQ-43)
+    await versions.note(d, f"consumer:{CONSUMER}", ev.get("type"), adapters.version_of(ev))  # T15 P6 (REQ-53)
     semantic = None if diag and ev.get("type") in LINES else _semantic(cur or ev)
     if semantic:  # T14 REQ-21: no retry and no provider call
         return await _dead(d, r, lease, semantic, hooks=hooks)

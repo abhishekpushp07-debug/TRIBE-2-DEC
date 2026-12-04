@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError
 
-from modules.platform_contracts import adapters, registry as contracts
+from modules.platform_contracts import adapters, registry as contracts, versions
 
 from . import leases
 
@@ -172,6 +172,7 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
             for ev in ent["pending_events"]:
                 ids.append(ev.get("event_id"))
                 cur, cls, diag = adapters.adapt(ev)  # T15 P3: an old version is adapted first (REQ-43)
+                await versions.note(d, "relay", ev.get("type"), adapters.version_of(ev))  # T15 P6 (REQ-53)
                 if diag and ev.get("type") not in contracts.REGISTRY:  # not a version question: REQ-37 names it
                     cur, cls, diag = ev, None, None
                 if diag:  # REQ-45: held as schema_refused, the missing adapter named, no values
@@ -257,3 +258,15 @@ def main(argv=None) -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+
+
+def waiting_for_version(db, type_: str, version: int) -> list[str]:
+    """T15 P6 (REQ-54, sync): work of (type, version) some consumer will still run: open outbox rows, and events
+    still pending on their owner. Names only, no values."""
+    vq = {"v": version} if version != 1 else {"$or": [{"v": 1}, {"v": {"$exists": False}}]}
+    out = ["outbox:open_rows"] if db[OUTBOX].find_one({"type": type_, "todo": {"$exists": True}, **vq},
+                                                      {"_id": 1}) else []
+    for src in SOURCES:
+        if db[src].find_one({"pending_events": {"$elemMatch": {"type": type_, "v": version}}}, {"_id": 1}):
+            out.append(f"pending:{src}")
+    return out

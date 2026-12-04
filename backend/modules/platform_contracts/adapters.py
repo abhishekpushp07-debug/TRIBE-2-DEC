@@ -90,6 +90,9 @@ def adapt(ev: dict, adapters: dict | None = None, registry: dict | None = None) 
     while version_of(out) < c.version:
         step = ads.get((t, version_of(out)))
         if step is None:
+            from .versions import retired_held  # noqa: PLC0415 - T15 P6: a retired version without an adapter
+            if retired_held(t, version_of(out)):
+                return None, None, f"retired:{t}:v{version_of(out)}"
             return None, None, f"no_adapter:{t}:v{version_of(out)}->v{version_of(out) + 1}"
         out = step.fn(out)
     declared = ev.get("data_class")

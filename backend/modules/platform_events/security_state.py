@@ -21,7 +21,7 @@ from datetime import datetime, timezone
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
-from modules.platform_contracts import adapters, projection
+from modules.platform_contracts import adapters, projection, versions
 from modules.platform_contracts.registry import CONSUMER_CLASSES
 
 from . import leases, tasks
@@ -133,6 +133,7 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None,
         return "dead_lettered"
     await _hook(hooks, "claimed")
     cur, cls, diag = adapters.as_current(ev)
+    await versions.note(d, f"consumer:{CONSUMER}", ev.get("type"), adapters.version_of(ev))  # T15 P6 (REQ-53)
     semantic = None if diag and ev.get("type") in projection.FAMILY else _semantic(cur or ev)
     if semantic:
         ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": "claimed"},
