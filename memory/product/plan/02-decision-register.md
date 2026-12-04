@@ -314,6 +314,38 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Slow-body flake:** the fault was in the test, not the product. The tester changed `e1_tests` to read the full framed response.
   - **T13-R1:** remove every masked address fragment from the identity email logs before T13-C1 is cut.
   - **Weekly "account security summary":** recorded as a later idea, together with the "recent security activity" view.
+- **D-48** · Decided 2026-12-04 by E3 · **Tribe 14 choices.**
+  - **Replay:** operator command line only. It always runs as a dry run to an isolated `events_replay_runs` view first, and is applied only from an inspected run. The bound is 7 days or 10,000 events.
+  - **Privacy tombstone:** there is no account deletion yet, so this phase adds a minimal per-entity `events_restrictions` watermark, set by an operator. Future erasure features write it.
+  - **Retries:** semantic failures go straight to the dead-letter queue. Transient failures get capped exponential backoff, at most 5 attempts.
+  - **Alarms:** a dead-letter entry older than 1 hour, or a pending event older than 15 minutes. These alarms together satisfy the D-45 production gate.
+  - **Pause policies:** `hold` and `drain`, scoped as `consumer@version`.
+- **D-49** · Decided 2026-12-04 by E3 · **Accepting the T14 P1 deviations.**
+  - **Accepted as is:**
+    - Any final receipt counts as `already_applied`.
+    - Restriction takes precedence over schema.
+    - A run left in `applying` can be resumed after its expiry.
+    - The refusal code is renamed to `test_db_only`.
+    - The command line refuses `@` with `bad_operator`.
+  - **Harness check:** the JRN-10 retry on `db.writes_confined` is accepted only for the parallel-suite case. It may retry at most 6 times and only when that is the only failure.
+  - **New rule:** any test that pauses the shared preview workers must resume them in a `finally` block.
+- **D-50** · Decided 2026-12-04 by E3 · **Accepting the T14 P2 deviations.**
+  - **Q-3:** p95 was about 4.0 s. That meets the Must of 5 s and misses the Plan of 2 s. Accepted, because the lag comes from the surge's own database writes and not from the poison events.
+  - **Accepted as is:**
+    - the relay and the consumer run as two loops, with each entity still handled in `rev` order;
+    - on preview the consumer handles one entity at a time, because of the send budget;
+    - the tests reset the circuit breaker between passes.
+  - **Condition, fixed in P3:** the worker's database connection pool (96) must be bounded and configurable, with a documented connection budget per process. It must have a safe default sized for production replicas, stay separate from the request path, and Q-3's Must must still hold.
+- **D-51** · Decided 2026-12-04 by E3 · **Accepting the T14 P3 deviations and closing Tribe 14.**
+  - **D-50 pool condition:** met. `EVENTS_WORKER_POOL` defaults to 40 and is kept between 4 and 48.
+  - **Accepted as is:**
+    - a hold also stops a running replay apply;
+    - a pre-call hold returns the work to the queue;
+    - a rollback during a scoped pause acts as a resume (a whole-kind pause survives a rollback);
+    - the relay checks its lease only after claiming.
+  - **Independent proof:** iterations 38–41 passed JRN-11 to JRN-29, 16/16, with 0 bugs.
+  - **T14-R1:** before the T14-C1 cut, two tests that flake under 2 parallel workers must run one at a time, using xdist serial grouping or an equivalent. This changes tests only.
+  - **Production gate (D-45):** satisfied in code. Turning the flag on in production still needs its own written approval.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
