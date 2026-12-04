@@ -8,7 +8,8 @@
   never supply subject or HTML (G4).
 - **Limits (REQ-8):** the person gets a neutral refusal with a retry time after any of these:
   - more than 5 requests per email per hour;
-  - more than 20 requests per network address per hour;
+  - more than 300 requests per network address per hour (the right-most trusted hop; a high ceiling, so one campus
+    behind a NAT can sign in: Tribe 11 R1, REQ-15);
   - more than 5 wrong codes.
 - **Same answer for everyone (REQ-9):** the response is the same whether or not an account exists.
 - **When sending fails (REQ-10):** the stored code is removed and the person sees "We couldn't send the code. Try
@@ -33,7 +34,7 @@ from .accounts import canonical_email, mask_email
 log = logging.getLogger("identity.email_otp")
 EMAIL_BASE_URL = "https://integrations.emergentagent.com"  # constant by design (playbook): survives deployment
 CODE_TTL, TICKET_TTL, WINDOW = timedelta(minutes=10), timedelta(minutes=10), timedelta(hours=1)
-MAX_PER_EMAIL, MAX_PER_IP, MAX_WRONG = 5, 20, 5
+MAX_PER_EMAIL, MAX_PER_IP, MAX_WRONG = 5, 300, 5
 SEND_FAILED = "We couldn't send the code. Try again in a minute."
 LIMITED = "Too many attempts. Try again later."
 

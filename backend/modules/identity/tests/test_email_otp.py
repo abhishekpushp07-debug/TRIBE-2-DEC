@@ -88,8 +88,9 @@ def test_limits_per_email_per_address_and_wrong_codes(otp):
     db, sink = otp
     rs = call(*[("/api/v1/auth/email/request", {"email": "lim@example.com"}, "3.3.3.3")] * 6)
     assert [r.status_code for r in rs] == [200] * 5 + [429] and rs[-1].headers["retry-after"]
-    rs = call(*[("/api/v1/auth/email/request", {"email": f"u{i}@example.com"}, "4.4.4.4") for i in range(21)])
-    assert [r.status_code for r in rs][-1] == 429 and [r.status_code for r in rs][:20] == [200] * 20
+    from modules.identity.email_otp import MAX_PER_IP  # Tribe 11 R1: 300 per hour per trusted hop
+    rs = call(*[("/api/v1/auth/email/request", {"email": f"u{i}@example.com"}, "4.4.4.4") for i in range(MAX_PER_IP + 1)])
+    assert [r.status_code for r in rs][-1] == 429 and [r.status_code for r in rs][:MAX_PER_IP] == [200] * MAX_PER_IP
     call(("/api/v1/auth/email/request", {"email": "w@example.com"}, "5.5.5.5"))
     code = code_from(sink[-1])
     bad = "000000" if code != "000000" else "111111"

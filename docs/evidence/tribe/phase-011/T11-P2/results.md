@@ -21,5 +21,8 @@ Snapshot-free keyset with a unique `(sort key, _id)` tie-break. Sessions created
 | JRN-5 / JRN-6 | covered above. A Tribe 9 cursor is accepted (200, own rows only); after `LEGACY_UNTIL` → `400` |
 | Live preview (`live_probe.json`) | 60 sessions: 2 pages, 0 duplicates / skipped / foreign. Another actor's or a tampered cursor → `400 invalid_cursor`; a Tribe 9 cursor → 200 with 0 foreign rows |
 
-## Ruling requested
+## Ruling (owner, after P2)
+**Ruling 1:** keep the fixed sunset `LEGACY_UNTIL = 2027-01-31` UTC. Tribe 9 cursors exist only on preview, because production identity was never deployed, so no production-cutover rule is needed.
+
+Originally requested:
 REQ-11 says "until that cursor expires", but Tribe 9 cursors carry no expiry. The sunset is therefore a fixed date in code (`LEGACY_UNTIL`); proposed: production cutover + 15 min, set at T11-C.
