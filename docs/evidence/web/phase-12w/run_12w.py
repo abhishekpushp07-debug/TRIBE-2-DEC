@@ -134,7 +134,7 @@ async def check_deprecation(ctx, cur):
     page = await open_page(ctx, "/profile", "profile-devices-row")  # in-app push, so Back returns to Profile
     await page.click(T("profile-devices-row"))
     await page.wait_for_selector(T("device-this-device"))
-    # REQ-16 note: the notice is fixed over the header (as Expo's absolute notice); Back is reachable once dismissed
+    # 12w-R1 (T12-R2): the notice is an inline banner; it must not overlap the header's Back
     covered = await page.evaluate("""(() => { const b = document.querySelector('[data-testid=screen-devices-back-button]').getBoundingClientRect();
       const n = document.querySelector('[data-testid=deprecation-notice]'); if (!n) return null; const r = n.getBoundingClientRect();
       return !(r.right < b.left || r.left > b.right || r.bottom < b.top || r.top > b.bottom) })()""")
@@ -161,11 +161,11 @@ async def check_deprecation(ctx, cur):
     await page.reload()  # a new session of the page: memory only, so it shows again
     await page.wait_for_selector(T("deprecation-notice"))
     after_reload = await page.locator(T("deprecation-notice")).count()
-    record("REQ-16 deprecation notice", text.startswith(S["notice"]["en"]) and not v and ring and again == 0 and keys0 == keys1 and after_reload == 1,
+    record("REQ-16 deprecation notice", text.startswith(S["notice"]["en"]) and not v and ring and again == 0 and keys0 == keys1 and after_reload == 1 and covered is False,
            f"notice='{text.splitlines()[0]}' (+ '{S['dismiss']['en']}'); axe serious/critical={v}; dismiss reached by Tab ({tabs} presses) with a ring={ring}; "
            f"after dismiss, {len(deprecated_answers)} deprecated answers in total and the notice shown again={again}; "
            f"Web Storage keys unchanged={keys0 == keys1} ({keys1}); after a reload it shows again={after_reload == 1}; "
-           f"notice overlaps the header's Back before dismiss={covered} (parity with Expo's absolute notice)")
+           f"notice overlaps the header's Back={covered} (12w-R1: inline banner)")
     await ctx.unroute(LIST)
     await page.close()
 

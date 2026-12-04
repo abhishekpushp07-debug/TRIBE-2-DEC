@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-04T08:53:12Z",
+  "at": "2026-12-04T09:07:38Z",
   "results": {
     "sign-in by product ticket": {
       "pass": true,
@@ -11,11 +11,11 @@
     },
     "REQ-15 endpoint_fenced": {
       "pass": true,
-      "detail": "503 endpoint_fenced Retry-After 1: tries=3 gaps=[1.51, 1.26] s; message after 2.87 s = 'Try again in a moment'"
+      "detail": "503 endpoint_fenced Retry-After 1: tries=3 gaps=[1.16, 1.03] s; message after 2.37 s = 'Try again in a moment'"
     },
     "REQ-16 deprecation notice": {
       "pass": true,
-      "detail": "notice='A new version of Tribe is available' (+ 'Dismiss'); axe serious/critical=[]; dismiss reached by Tab (3 presses) with a ring=True; after dismiss, 6 deprecated answers in total and the notice shown again=0; Web Storage keys unchanged=True ([['tribe.flags.signed.v1'], []]); after a reload it shows again=True; notice overlaps the header's Back before dismiss=True (parity with Expo's absolute notice)"
+      "detail": "notice='A new version of Tribe is available' (+ 'Dismiss'); axe serious/critical=[]; dismiss reached by Tab (1 presses) with a ring=True; after dismiss, 12 deprecated answers in total and the notice shown again=0; Web Storage keys unchanged=True ([['tribe.flags.signed.v1'], []]); after a reload it shows again=True; notice overlaps the header's Back=False (12w-R1: inline banner)"
     },
     "REQ-14 upgrade screen (hi)": {
       "pass": true,

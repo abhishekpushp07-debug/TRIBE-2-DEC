@@ -172,16 +172,14 @@
     "kid",
     "alg"
    ]
-  }
- ],
- "unchecked": [
+  },
   {
    "method": "GET",
    "path": "/api/v1/integrations/aitools-link",
+   "sends": [],
    "requires": [
     "url"
-   ],
-   "why": "read by the Profile Tools row (features/aitools-link), but the route is hidden from the OpenAPI contract (include_in_schema=False), so the N-1 gate cannot check it; listed here, not under uses"
+   ]
   }
  ]
 }

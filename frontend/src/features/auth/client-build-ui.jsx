@@ -52,18 +52,23 @@ export function UpgradeGate({ children }) {
   );
 }
 
-/** One dismissible notice per session while the server says this build is deprecated. */
-export function DeprecationNotice() {
+/** One dismissible notice per session while the server says this build is deprecated. T12-R2 (as Expo's
+ *  DeprecationFrame): an inline banner in the page flow, above everything else. It never sits over the headers, Back,
+ *  the tab bar or the rail; scrolling takes it away and the sticky headers keep the top. */
+export function DeprecationFrame({ children }) {
   const build = useClientBuild();
-  if (!showDeprecationNotice(build)) return null;
+  if (!showDeprecationNotice(build)) return children;
   return (
-    <div data-testid="deprecation-notice" role="status"
-      className="tr-bg-surface tr-bd-hairline fixed inset-x-4 top-[calc(env(safe-area-inset-top)+4px)] z-50 flex items-center gap-2 rounded-lg border pl-4">
-      <p className="tr-type-body tr-fg-text-primary flex-1">{t("update.notice")}</p>
-      <button type="button" data-testid="deprecation-notice-dismiss-button" onClick={dismissDeprecation}
-        className="tr-press tr-hover tr-type-ui tr-fg-text-primary flex min-h-11 min-w-11 items-center justify-center rounded-lg px-4">
-        {t("update.dismiss")}
-      </button>
-    </div>
+    <>
+      <div data-testid="deprecation-notice" role="status"
+        className="tr-bg-surface tr-bd-hairline flex items-center gap-2 border-b pl-5 pt-[env(safe-area-inset-top)]">
+        <p className="tr-type-body tr-fg-text-primary flex-1">{t("update.notice")}</p>
+        <button type="button" data-testid="deprecation-notice-dismiss-button" onClick={dismissDeprecation}
+          className="tr-press tr-hover tr-type-ui tr-fg-text-primary flex min-h-11 min-w-11 items-center justify-center rounded-lg px-4">
+          {t("update.dismiss")}
+        </button>
+      </div>
+      {children}
+    </>
   );
 }

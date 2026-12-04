@@ -38,3 +38,13 @@
   - Playwright doesn't show the network-level cache headers of a `cache: "reload"` fetch.
   - Python 3.11 rejects nested same-type quotes in f-strings, though the linter accepts them.
 - `memory/web/commit_log.md` is outside this phase's allowed paths, so it was not updated; this file records the commit.
+
+## 12w-R1 (mirrors Expo T12-R2, 49285c1)
+- **Notice → banner:** `DeprecationNotice` (fixed overlay) became `DeprecationFrame` in `client-build-ui.jsx`. It is an inline banner in the page flow with a bottom hairline, `pl-5` and the top safe-area padding, followed by the app. In `App.js` it wraps `<Outlet />` inside `UpgradeGate`, as Expo wraps the Stack.
+  - The web shell scrolls the document, and headers, rail and tab bar are `sticky`, so nothing is ever drawn over the banner or under it. Scrolling takes the banner away and the sticky headers keep the top.
+  - Deliberate web difference: Expo zeroes the top inset below the banner. The web keeps each header's own `env(safe-area-inset-top)` padding, because once the banner scrolls away the headers need it. So there is a small gap under the banner on notch phones only.
+- **Contract:** `web-use.json` moves `GET /api/v1/integrations/aitools-link` (requires `url`) from `unchecked` into `uses`, appended so `uses[6]` stays `GET /me`. It is identical to mobile's entry. The N-1 snapshot's `x-hidden` covers it: the real file gives 0 findings, and a copy that requires `label` gives `missing_response_field`. `pytest tests -k contract -q -n 0`: 14 passed. `contract check`: `findings: []`.
+- **Evidence:** `run_12w_r1.py` → `results/r1-banner.json` and `screens/r1-banner-{390,1440}-{home,devices}.png`. `run_12w.py` was rerun (all pass), and now asserts that the notice does not overlap Back.
+- **Harness lessons:**
+  - A Playwright trial click scrolls its target into view. A one-viewport-tall rail below a 45 px banner scrolls the page, so measure positions and take screenshots before such checks.
+  - The image viewer caches by path; verify rewritten images by pixels.
