@@ -116,6 +116,10 @@ export const strings = {
   "methods.sendCode": { en: "Send code", hi: "कोड भेजें" },
   "methods.confirm": { en: "Add email", hi: "ईमेल जोड़ें" },
   "methods.cantAdd": { en: "This email can't be added", hi: "यह ईमेल नहीं जोड़ा जा सकता" },
+  "update.title": { en: "Update Tribe to keep going", hi: "जारी रखने के लिए Tribe अपडेट करें" }, // T12 REQ-14
+  "update.body": { en: "This version of Tribe is no longer supported. Update it from your app store", hi: "Tribe का यह वर्शन अब सपोर्ट नहीं होता। इसे अपने ऐप स्टोर से अपडेट करें" },
+  "update.notice": { en: "A new version of Tribe is available", hi: "Tribe का नया वर्शन उपलब्ध है" },
+  "update.dismiss": { en: "Dismiss", hi: "हटाएं" },
   "common.tryAgainMoment": { en: "Try again in a moment", hi: "थोड़ी देर में फिर से कोशिश करें" }, // T11 REQ-18
   "methods.cap": { en: "You can have up to 2 emails and 1 Google sign-in", hi: "आप ज़्यादा से ज़्यादा 2 ईमेल और 1 Google साइन-इन रख सकते हैं" },
   "methods.last": { en: "You can't remove your only sign-in method", hi: "आप साइन-इन का अपना इकलौता तरीका नहीं हटा सकते" },
@@ -131,7 +135,7 @@ export const requiredHindi: StringKey[] = [
   "create.post", "create.question", "create.event", "create.photo", "create.confession", "create.notYet",
   "audience.campus",
   "auth.google", "auth.email", "auth.continue", "auth.age.yes", "auth.age.no", "auth.signOut",
-  "auth.locked", "profile.devices", "profile.methods", "devices.title", "devices.thisDevice", "devices.kind.ios", "devices.kind.android", "devices.kind.web", "devices.kind.unknown", "devices.band.now", "devices.band.today", "devices.band.this_week", "devices.band.this_month", "devices.band.earlier", "devices.rename", "devices.rename.label", "devices.rename.invalid", "devices.save", "devices.cancel", "devices.end", "devices.endOthers", "devices.more", "devices.failed", "methods.title", "methods.google", "methods.remove", "methods.add", "methods.add.hint", "methods.sendCode", "methods.confirm", "methods.cantAdd", "methods.cap", "common.tryAgainMoment", "methods.last", "methods.busy",
+  "auth.locked", "profile.devices", "profile.methods", "devices.title", "devices.thisDevice", "devices.kind.ios", "devices.kind.android", "devices.kind.web", "devices.kind.unknown", "devices.band.now", "devices.band.today", "devices.band.this_week", "devices.band.this_month", "devices.band.earlier", "devices.rename", "devices.rename.label", "devices.rename.invalid", "devices.save", "devices.cancel", "devices.end", "devices.endOthers", "devices.more", "devices.failed", "methods.title", "methods.google", "methods.remove", "methods.add", "methods.add.hint", "methods.sendCode", "methods.confirm", "methods.cantAdd", "methods.cap", "common.tryAgainMoment", "update.title", "update.body", "update.notice", "update.dismiss", "methods.last", "methods.busy",
 ];
 
 export function pick(e: Entry, lang: Language): string {

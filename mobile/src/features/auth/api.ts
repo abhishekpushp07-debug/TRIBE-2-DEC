@@ -6,6 +6,7 @@
 // Tokens and codes are never logged.
 import Constants from "expo-constants";
 
+import { noteResponse } from "./client-build";
 import { newIdempotencyKey, withRetry } from "./retry";
 
 export const WEB = process.env.EXPO_OS === "web";
@@ -45,6 +46,8 @@ export async function call<T>(
   const headers: Record<string, string> = { "x-tribe-app-version": APP_VERSION };
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (WEB) headers["x-tribe-transport"] = "cookie";
+  const os = process.env.EXPO_OS; // T12 REQ-1: the build's platform, so the registry can tell ios / android / web apart
+  if (os === "ios" || os === "android" || os === "web") headers["x-tribe-platform"] = os;
   if (opts.token) headers.authorization = `Bearer ${opts.token}`;
   if (opts.csrf) headers["x-csrf-token"] = opts.csrf;
   // T11 REQ-17: one key per user action, the same on every retry below (the server ignores it on code requests)
@@ -60,8 +63,9 @@ export async function call<T>(
       });
       const data = await res.json().catch(() => ({}));
       const ra = Number(res.headers.get("retry-after"));
-      return { status: res.status, ok: res.ok, data, code: typeof data?.code === "string" ? data.code : undefined,
-               retryAfter: Number.isFinite(ra) && ra > 0 ? ra : null };
+      const code = typeof data?.code === "string" ? data.code : undefined;
+      noteResponse(res.status, code, res.headers.has("deprecation")); // T12 REQ-14: 426 screen, deprecation notice
+      return { status: res.status, ok: res.ok, data, code, retryAfter: Number.isFinite(ra) && ra > 0 ? ra : null };
     } catch {
       return { status: 0, ok: false, data: {}, code: undefined, retryAfter: null };
     }
