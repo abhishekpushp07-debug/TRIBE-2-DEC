@@ -35,6 +35,10 @@ from .purposes import PURPOSES, sniff
 
 ASSETS, GRANTS, AUDIT = "storage_assets", "storage_grants", "storage_audit"
 GRANT_TTL = timedelta(minutes=10)
+# P3 (REQ-74, Q-9): a send holds a claim on its asset for at most CLAIM_LEASE. The pin requires the claim still live;
+# the sweeper only abandons a reservation past its deadline whose claim is gone or expired. Whichever compare-and-set
+# lands first decides, so a stalled upload is decided deterministically. It covers 3 put tries of 20 s plus backoff.
+CLAIM_LEASE = timedelta(seconds=120)
 PATH_ROOT = "tribe/a"  # tests use tribe/test/a (D-56)
 TRIES, BACKOFF_BASE, BACKOFF_CAP = 3, 0.2, 2.0
 _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -166,20 +170,26 @@ async def upload(d, actor: str, aid: str, grant: str, content_type: str | None, 
     if took is None:  # lost a race with another use, or it expired meanwhile
         raise _refusal_for(await d[GRANTS].find_one({"_id": gid}), aid, actor, _now()) or \
             Problem(409, "grant_used", "This upload link was already used.")
-    await d[ASSETS].update_one({"_id": aid, "state": "reserved"}, {"$set": {"claimed_at": _now()}})
     rev = 1
     try:
+        held = await d[ASSETS].update_one({"_id": aid, "state": "reserved"}, {"$set": {
+            "claim": {"id": claim, "until": _now() + CLAIM_LEASE}, "claimed_at": _now()}})
+        if held.matched_count == 0:  # abandoned by the sweeper (P3): never revived
+            raise Problem(409, "upload_closed", "This upload can no longer be completed. Start it again.")
         path, sealed = await _put_with_retries(d, aid, rev, body, g["content_type"])
     except BaseException as e:
         await d[GRANTS].update_one({"_id": gid, "state": "claimed", "claim": claim},
                                    {"$set": {"state": "issued"}, "$unset": {"claim": "", "claimed_at": ""}})
+        await d[ASSETS].update_one({"_id": aid, "claim.id": claim}, {"$unset": {"claim": ""}})
         await _audit(d, "put_failed", aid, g["purpose"], actor, getattr(e, "code", type(e).__name__))
         raise
     pinned = {"rev": rev, "path": path, "sha256": sha, "size": n, "content_type": g["content_type"],
               "nonce": sealed.nonce, "wrapped_key": sealed.wrapped_key, "kid": sealed.kid, "pinned_at": _now()}
     pipeline = await with_event(d, {"$set": {"state": "ready", "pinned": pinned, "ready_at": _now()},
-                                    "$inc": {"rev": 1}}, "storage.asset_ready", aid, "rev")
-    done = await d[ASSETS].update_one({"_id": aid, "state": "reserved", "rev": 0}, pipeline)
+                                    "$inc": {"rev": 1}, "$unset": ["claim"]}, "storage.asset_ready", aid, "rev")
+    # P3: only while this send's claim is live; a put that "succeeds" after abandonment never revives the asset
+    done = await d[ASSETS].update_one({"_id": aid, "state": "reserved", "rev": 0, "claim.id": claim,
+                                       "claim.until": {"$gt": _now()}}, pipeline)
     if done.matched_count == 0:
         raise Problem(409, "upload_closed", "This upload can no longer be completed. Start it again.")
     await d[GRANTS].update_one({"_id": gid, "claim": claim}, {"$set": {"state": "used", "used_at": _now()}})

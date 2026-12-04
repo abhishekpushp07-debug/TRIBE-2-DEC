@@ -178,6 +178,12 @@ from modules.platform_events.worker import run_forever as run_events_relay  # no
 async def events_relay():  # the one Tribe 13 hook: idles unless platform.events_workers is on, under a lease
     app.state.events_task = asyncio.create_task(run_events_relay())
 
+from modules.platform_storage.reconcile import run_forever as run_storage_sweeper  # noqa: E402  Tribe 16 P3
+
+@app.on_event("startup")
+async def storage_sweeper():  # idles (reads only) unless platform.storage_uploads is on and there is work, under a lease
+    app.state.storage_sweeper_task = asyncio.create_task(run_storage_sweeper())
+
 @app.on_event("shutdown")
 async def shutdown_db_client():
     app.state.index_task.cancel()  # stop a build still running before its client closes

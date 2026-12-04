@@ -1,0 +1,78 @@
+"""Storage operator commands (Tribe 16 P3, REQ-75). Counts only: no owner, no path, no key.
+
+    python -m modules.platform_storage.ops status [--db NAME]
+    python -m modules.platform_storage.ops reconcile --dry-run [--db NAME]
+    python -m modules.platform_storage.ops reconcile --apply --operator NAME --reason TEXT [--db NAME]
+
+`--apply` runs one pass under the `storage_sweeper` lease and is audited in `storage_audit` (kind
+`ops_reconcile`). The operator and reason may not contain `@`.
+"""
+from __future__ import annotations
+
+import argparse
+import asyncio
+import json
+import os
+import socket
+import sys
+from datetime import datetime, timezone
+
+
+async def _main(a) -> int:
+    from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+
+    from modules.platform_events import leases  # noqa: PLC0415
+
+    from . import reconcile  # noqa: PLC0415
+    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=2)
+    d = client[a.db or os.environ.get("STORAGE_DB_NAME") or os.environ["DB_NAME"]]
+    try:
+        if a.cmd == "status":
+            out = await reconcile.status(d)
+        elif a.dry_run:
+            out = {"dry_run": True, "plan": await reconcile.plan(d)}
+        else:
+            lease = await leases.grant(d, reconcile.KIND, f"{socket.gethostname()}:{os.getpid()}:ops", 30.0)
+            if lease is None:
+                print("refused: the storage sweeper lease is held; try again shortly", file=sys.stderr)
+                return 3
+            try:
+                before = await reconcile.plan(d)
+                stats = await reconcile.run_pass(d)
+            finally:
+                await leases.release(d, lease)
+            await d["storage_audit"].insert_one({"at": datetime.now(timezone.utc), "kind": "ops_reconcile",
+                                                 "operator": a.operator, "reason": a.reason, "stats": stats})
+            out = {"applied": True, "plan": before, "stats": stats, "status": await reconcile.status(d)}
+        print(json.dumps(out, indent=1, default=str))
+        return 0
+    finally:
+        client.close()
+
+
+def main(argv=None) -> int:
+    from dotenv import load_dotenv  # noqa: PLC0415
+
+    from modules.platform_config.environment import resolve_for_cli  # noqa: PLC0415
+    from modules.platform_events.restrictions import check_operator  # noqa: PLC0415
+
+    ap = argparse.ArgumentParser(prog="storage-ops")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    sub.add_parser("status").add_argument("--db")
+    r = sub.add_parser("reconcile")
+    mode = r.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--dry-run", action="store_true")
+    mode.add_argument("--apply", action="store_true")
+    r.add_argument("--operator", default="")
+    r.add_argument("--reason", default="")
+    r.add_argument("--db")
+    a = ap.parse_args(argv)
+    load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
+    resolve_for_cli()
+    if a.cmd == "reconcile" and a.apply:
+        check_operator(a.operator, a.reason)
+    return asyncio.run(_main(a))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

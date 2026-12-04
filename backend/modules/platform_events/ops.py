@@ -290,7 +290,12 @@ async def _alarms(db) -> dict:
     from .dlq import check  # noqa: PLC0415
     client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=1)
     try:
-        return await check(client[db.name])
+        out = await check(client[db.name])
+        from modules.platform_storage.reconcile import status as storage_status  # noqa: PLC0415  T16 P3 alarm
+        st = await storage_status(client[db.name])
+        out["storage_reconcile_oldest_s"] = st["oldest_unreconciled_past_deadline_s"]
+        out["storage_reconcile_overdue"] = st["alarm"]["reconcile_overdue"]  # > 1 h past its deadline
+        return out
     finally:
         client.close()
 

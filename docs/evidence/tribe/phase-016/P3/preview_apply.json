@@ -1,0 +1,32 @@
+{
+ "applied": true,
+ "plan": {
+  "abandon": 0,
+  "orphans": 0,
+  "pending": 0,
+  "residue_objects": 0,
+  "residue_bytes": 0
+ },
+ "stats": {
+  "abandoned": 0,
+  "orphans": 0,
+  "closed": 0,
+  "pending": 0
+ },
+ "status": {
+  "assets": {
+   "abandoned": 1
+  },
+  "cases": {
+   "closed": 1
+  },
+  "residue": {
+   "objects": 0,
+   "bytes": 0
+  },
+  "oldest_unreconciled_past_deadline_s": null,
+  "alarm": {
+   "reconcile_overdue": false
+  }
+ }
+}

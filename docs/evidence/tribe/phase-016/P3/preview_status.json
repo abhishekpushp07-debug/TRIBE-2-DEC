@@ -1,0 +1,16 @@
+{
+ "assets": {
+  "abandoned": 1
+ },
+ "cases": {
+  "closed": 1
+ },
+ "residue": {
+  "objects": 0,
+  "bytes": 0
+ },
+ "oldest_unreconciled_past_deadline_s": null,
+ "alarm": {
+  "reconcile_overdue": false
+ }
+}

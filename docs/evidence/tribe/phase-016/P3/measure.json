@@ -1,0 +1,48 @@
+{
+ "JRN-58": {
+  "stats": {
+   "abandoned": 2,
+   "orphans": 0,
+   "closed": 2,
+   "pending": 0
+  },
+  "residue": {
+   "objects": 3,
+   "bytes": 9264
+  },
+  "idle_pass_writes": 0
+ },
+ "Q-9": {
+  "races": 100,
+  "in_flight_shredded": 0,
+  "late_success_revived": 0,
+  "live_batch": {
+   "stats": {
+    "abandoned": 0,
+    "orphans": 0,
+    "closed": 0,
+    "pending": 0
+   },
+   "send": [
+    200
+   ]
+  },
+  "stalled_batch": {
+   "stats": {
+    "abandoned": 50,
+    "orphans": 0,
+    "closed": 50,
+    "pending": 0
+   },
+   "send": [
+    409
+   ],
+   "late_puts_landed": 50
+  }
+ },
+ "Q-5": {
+  "shredded": 100,
+  "decryptable": 0,
+  "served": 0
+ }
+}
