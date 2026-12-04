@@ -1,0 +1,27 @@
+{
+ "prefix": "tribe/poc/c91a7a05/cap/",
+ "put_results": {
+  "200": 1076,
+  "ConnectTimeout": 24
+ },
+ "writers": 8,
+ "put_seconds": 177,
+ "default": {
+  "status": 200,
+  "count": 1000,
+  "is_truncated": true,
+  "last": "01023"
+ },
+ "max_keys=5000": {
+  "status": 200,
+  "count": 1000,
+  "is_truncated": true,
+  "last": "01023"
+ },
+ "max_keys=1100": {
+  "status": 200,
+  "count": 1000,
+  "is_truncated": true,
+  "last": "01023"
+ }
+}
