@@ -56,6 +56,9 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/auth/methods/{method_id}", frozenset({"DELETE"}), True, "Tribe 9 P3 remove a method (CS-005) · phase9 REQ-24"),
     Added("/api/v1/storage/uploads", frozenset({"POST"}), True, "Tribe 16 P1 reserve an upload (CS-175) · phase16 REQ-65"),
     Added("/api/v1/storage/uploads/{upload_id}", frozenset({"PUT"}), True, "Tribe 16 P1 send the bytes (CS-175) · phase16 REQ-66/67/68"),
+    Added("/api/v1/storage/assets/{asset_id}/read-grant", frozenset({"POST"}), True, "Tribe 16 P2 read grant (CS-176) · phase16 REQ-70"),
+    Added("/api/v1/storage/assets/{asset_id}/revoke", frozenset({"POST"}), True, "Tribe 16 P2 owner revoke (CS-176) · phase16 REQ-72"),
+    Added("/api/v1/storage/media/{asset_id}", frozenset({"GET"}), True, "Tribe 16 P2 media read (CS-176) · phase16 REQ-71"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
 

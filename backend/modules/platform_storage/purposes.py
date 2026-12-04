@@ -23,6 +23,17 @@ PURPOSES: dict[str, Purpose] = {
     "avatar": Purpose("avatar", ("image/jpeg", "image/png", "image/webp"), 5 * MB, 20),
 }
 MAX_BYTES = max(p.max_bytes for p in PURPOSES.values())  # the upload body budget's byte limit
+EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
+
+
+async def owner_only(d, actor: str, asset: dict) -> bool:
+    return asset.get("owner") == actor
+
+
+# T16 P2 (REQ-70): who may be granted a read, per purpose: `async (db, actor, asset) -> bool`, read live at every
+# grant and every use. Tribe 17 widens `avatar` here (for example to signed-in viewers), and nowhere else.
+AUDIENCE = {"avatar": owner_only}
+assert set(AUDIENCE) == set(PURPOSES), "every purpose needs an audience rule"
 
 
 def sniff(head: bytes) -> str | None:

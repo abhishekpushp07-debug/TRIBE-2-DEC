@@ -1,0 +1,77 @@
+{
+ "JRN-56": {
+  "headers": {
+   "cache-control": "private, no-store",
+   "x-content-type-options": "nosniff",
+   "content-type": "image/png"
+  },
+  "refusals": {
+   "other_user_grant": 404,
+   "missing_asset_grant": 404,
+   "other_user_with_owners_grant": 404,
+   "missing_grant": 404,
+   "wrong_grant": 404,
+   "missing_asset_read": 404,
+   "other_users_revoke": 404
+  },
+  "uses_after_first": [
+   200,
+   200,
+   404
+  ],
+  "expired": 404
+ },
+ "Q-3": {
+  "grants": 100,
+  "revoked_by_owner": 50,
+  "restricted_by_watermark": 50,
+  "uses_before": 100,
+  "bytes_served_after": 0,
+  "after_statuses": [
+   404
+  ],
+  "new_grants": [
+   404,
+   404
+  ]
+ },
+ "Q-7": {
+  "runs": 30,
+  "p50_ms": 8.0,
+  "p95_ms": 8.6,
+  "max_ms": 9.3,
+  "store": "fake (no provider time)"
+ },
+ "media_surge": {
+  "pools_while_surging": {
+   "priority": 0,
+   "protected": 0,
+   "public": 0,
+   "upload": 0,
+   "media": 16
+  },
+  "seventeenth": [
+   503,
+   "overloaded"
+  ],
+  "me_p95_before_ms": 1.77,
+  "me_p95_during_ms": 1.79,
+  "delta_ms": 0.02,
+  "surge_results": [
+   200
+  ]
+ },
+ "real_provider_reads": {
+  "reads": [
+   {
+    "bytes": 65552,
+    "ms": 215.9
+   },
+   {
+    "bytes": 65552,
+    "ms": 103.6
+   }
+  ],
+  "objects": "P1 tribe/test/a 64 KB (no new writes)"
+ }
+}

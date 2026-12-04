@@ -56,6 +56,9 @@ CLASSES: dict[str, Budget] = {
     # Its own small pool, taken before the body is read (SLOT_FIRST), so slow uploads are bounded and never hold a
     # `priority` or `protected` slot.
     "upload": Budget(5 * 1024 * 1024, 200.0, 8, 0.5, 20, 20.0, 600),
+    # T16 P2 (REQ-71): media reads. No body; its own pool, so a media surge sheds here and never takes the
+    # `priority` (sign-in) or `protected` (text) slots.
+    "media": Budget(16 * 1024, 30.0, 16, 10.0, 120, 100.0, 6000),
 }
 SLOT_FIRST = frozenset({"upload"})
 UPLOAD_BODY_DEADLINE = 120.0

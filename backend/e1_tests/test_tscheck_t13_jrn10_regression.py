@@ -11,9 +11,12 @@ import t13
 
 API = "http://localhost:8001/api"
 BASE_DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed"  # T9-C1 .. T15-C1
-# T16 P1 (CS-175, approved contract change): the two storage routes are added; nothing else in the table changes
-DIGEST = "sha256:6728402a31b8c0628b0e5b3fe03ce24bdc33df5f108151e54552e70066a8df4d"
-STORAGE_ROUTES = ["POST /api/v1/storage/uploads", "PUT /api/v1/storage/uploads/{upload_id}"]
+# T16 P1 (CS-175) and P2 (CS-176), approved contract changes: the storage routes are added; nothing else changes.
+# T16 P1 alone was sha256:6728402a31b8c0628b0e5b3fe03ce24bdc33df5f108151e54552e70066a8df4d.
+DIGEST = "sha256:89f56c9ca8e2ba92e0cfcaec170c14e5a421ca7e8839db7cf33123e14b560ac4"
+STORAGE_ROUTES = ["GET /api/v1/storage/media/{asset_id}", "POST /api/v1/storage/assets/{asset_id}/read-grant",
+                  "POST /api/v1/storage/assets/{asset_id}/revoke", "POST /api/v1/storage/uploads",
+                  "PUT /api/v1/storage/uploads/{upload_id}"]
 
 
 def digest_without_storage() -> tuple[str, list[str]]:

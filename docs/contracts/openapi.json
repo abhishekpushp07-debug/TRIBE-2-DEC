@@ -257,6 +257,40 @@
     "title": "Problem",
     "type": "object"
    },
+   "ReadGrant": {
+    "properties": {
+     "content_type": {
+      "title": "Content Type",
+      "type": "string"
+     },
+     "expires_at": {
+      "format": "date-time",
+      "title": "Expires At",
+      "type": "string"
+     },
+     "max_uses": {
+      "title": "Max Uses",
+      "type": "integer"
+     },
+     "read_grant": {
+      "title": "Read Grant",
+      "type": "string"
+     },
+     "size": {
+      "title": "Size",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "read_grant",
+     "expires_at",
+     "max_uses",
+     "content_type",
+     "size"
+    ],
+    "title": "ReadGrant",
+    "type": "object"
+   },
    "RefreshIn": {
     "properties": {
      "refresh_token": {
@@ -371,6 +405,24 @@
      "content_type"
     ],
     "title": "Reserved",
+    "type": "object"
+   },
+   "Revoked": {
+    "properties": {
+     "asset_id": {
+      "title": "Asset Id",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "asset_id",
+     "status"
+    ],
+    "title": "Revoked",
     "type": "object"
    },
    "Sent": {
@@ -1356,6 +1408,165 @@
      }
     },
     "summary": "What this backend is serving"
+   }
+  },
+  "/api/v1/storage/assets/{asset_id}/read-grant": {
+   "post": {
+    "description": "REQ-70: a 60 s read grant for a ready asset the caller may see; anything else is the canonical 404.",
+    "operationId": "read_grant_api_v1_storage_assets__asset_id__read_grant_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReadGrant"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Read Grant",
+    "tags": [
+     "storage"
+    ]
+   }
+  },
+  "/api/v1/storage/assets/{asset_id}/revoke": {
+   "post": {
+    "description": "REQ-72: the owner revokes the asset: new grants are denied, outstanding ones refused at their next use.",
+    "operationId": "revoke_api_v1_storage_assets__asset_id__revoke_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Revoked"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Revoke",
+    "tags": [
+     "storage"
+    ]
+   }
+  },
+  "/api/v1/storage/media/{asset_id}": {
+   "get": {
+    "description": "REQ-71: the grant goes in `X-Read-Grant`, never in the path (access logs record paths). A wrong, missing,\nexpired, used-up or revoked grant is the canonical 404.",
+    "operationId": "media_api_v1_storage_media__asset_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "asset_id",
+      "required": true,
+      "schema": {
+       "title": "Asset Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-read-grant",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 128,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "X-Read-Grant"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "image/jpeg": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
+       "image/png": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       },
+       "image/webp": {
+        "schema": {
+         "format": "binary",
+         "type": "string"
+        }
+       }
+      },
+      "description": "The decrypted bytes (private, no-store, nosniff)"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Media",
+    "tags": [
+     "storage"
+    ]
    }
   },
   "/api/v1/storage/uploads": {

@@ -95,6 +95,8 @@ class Fake:
         self.objects[path] = (bytes(data), content_type)
 
     async def get(self, path: str) -> bytes:
+        if self.latency:
+            await asyncio.sleep(self.latency)
         if path not in self.objects:
             raise Refused("get 404")
         return self.objects[path][0]

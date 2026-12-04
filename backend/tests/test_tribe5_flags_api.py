@@ -14,7 +14,8 @@ PREVIEW_ON = {"identity.email_otp", "identity.google", "integrations.emergent_em
               "platform.schema_runner",  # Tribe 10 REQ-23: on in preview, off in production
               "platform.events_workers",  # Tribe 13 CS-163 (D-44): on in preview, off in production
               "platform.contracts_projection",  # Tribe 15 P5 CS-221: on in preview, off in production
-              "platform.storage_uploads"}  # Tribe 16 P1 CS-175: on in preview, off in production
+              "platform.storage_uploads",  # Tribe 16 P1 CS-175: on in preview, off in production
+              "platform.storage_reads"}  # Tribe 16 P2 CS-176: on in preview, off in production
 
 import pytest
 import requests
