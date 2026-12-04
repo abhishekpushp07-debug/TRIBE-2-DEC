@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
-from modules.platform_api import budgets, builds, idempotency
+from modules.platform_api import budgets, builds, fence, idempotency
 from modules.platform_api.client_ip import client_ip as shared_client_ip
 from modules.platform_api.cursor import invalid_cursor as codec_invalid
 from modules.platform_flags import store as flag_store
@@ -491,3 +491,11 @@ for _p in ("/me", "/devices", "/methods"):  # the /live socket is not HTTP: neve
 for _m, _p in (("POST", "/signout"), ("DELETE", "/devices/{session_id}"), ("POST", "/devices/signout-others"),
                ("DELETE", "/methods/{method_id}")):
     builds.exempt(_m, router.prefix + _p)
+
+# --- Tribe 12 · CS-162 (REQ-10-12): fence targets, and the account-security actions that pass a fence on their quota.
+fence.target("me", router.prefix + "/me", "GET")
+fence.target("devices_list", router.prefix + "/devices", "GET")
+fence.target("devices", router.prefix + "/devices", prefix=True)
+for _m, _p in (("POST", "/signout"), ("DELETE", "/devices/{session_id}"), ("POST", "/devices/signout-others"),
+               ("DELETE", "/methods/{method_id}")):
+    fence.emergency_route(_m, router.prefix + _p)

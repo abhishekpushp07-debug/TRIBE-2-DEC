@@ -12,10 +12,12 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 
-RISK_CLASSES = ("standard", "protected", "adult", "safety")
+RISK_CLASSES = ("standard", "protected", "adult", "safety", "ops")
+# "ops": endpoint fences (Tribe 12 CS-162). Their own class, so a risk-class emergency-off of product lanes never
+# lifts a fence; `emergency-off --key fence.<target>_<mode>` (or --risk ops) lifts one at once.
 # "safety": safety and reporting are never flag-guarded (AR DR SF40, Tribe 6 REQ-1). They stay reachable during
 # flag-store outages and every emergency; require_flag refuses a safety-class key.
-AUDIENCES = ("shell", "campus", "tribe", "cross_campus", "public", "anonymous_campus", "matched_pairs", "safety", "test")
+AUDIENCES = ("shell", "campus", "tribe", "cross_campus", "public", "anonymous_campus", "matched_pairs", "safety", "test", "fence")
 PLATFORMS = ("mobile", "web")
 KEY = re.compile(r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$")
 MIGRATION_ID = re.compile(r"^[a-z][a-z0-9_]*\.\d{4}_[a-z][a-z0-9_]*$")  # platform_schema.spec.ID
@@ -101,6 +103,11 @@ ENTRIES: tuple[Feature, ...] = (
     # environment rule; off in production until the release approval. Server-only, no client surface.
     _f("platform.schema_runner", "Run schema migrations at app start, under a lease", "Tribe 10", audience="test",
        notes={"surface": "server-only"}),
+    # Endpoint fences (Tribe 12, CS-162): on = fenced. Set only with a reason and an expiry (platform_api.fence).
+    *(_f(f"fence.{t}_{mode}", f"Fence: {what} {'disabled (503)' if mode == 'disabled' else 'throttled'}", "Tribe 12",
+         risk="ops", audience="fence", notes={"surface": "server-only"})
+      for t, what in (("me", "Profile (GET /auth/me)"), ("devices_list", "the Devices list (GET /auth/devices)"),
+                      ("devices", "every Devices route")) for mode in ("disabled", "throttle")),
 )
 
 
@@ -139,6 +146,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 6  # 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
+REGISTRY_VERSION = 7  # 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

@@ -27,7 +27,7 @@ from dataclasses import dataclass
 
 from starlette.datastructures import Headers
 
-from . import builds
+from . import builds, fence
 from .client_ip import from_headers
 
 PROBLEM = b"application/problem+json"
@@ -141,6 +141,9 @@ class BudgetMiddleware:
         now = time.monotonic()
         actor = _actor(headers)
         ip = from_headers(headers.get("x-forwarded-for"), scope["client"][0] if scope.get("client") else None)
+        fenced = await fence.check(scope, headers, lambda k, r, n: _take(k, r, n, time.monotonic()), actor or ip)
+        if fenced is not None:  # Tribe 12 CS-162: a fenced route, unless an emergency caller within its own quota
+            return await fenced(scope, receive, send)
         wait = _take(f"ip:{cls}:{ip}", b.ip_rate, b.ip_burst, now)
         if not wait and actor:
             wait = _take(f"actor:{cls}:{actor}", b.actor_rate, b.actor_burst, now)

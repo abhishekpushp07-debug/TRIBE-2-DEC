@@ -195,7 +195,7 @@ def test_jrn4_flag_gate_on_only(ident, monkeypatch):  # noqa: F811
 
 def test_flags_registry_requires_migrations_shape():
     f = flags_registry.BY_KEY["platform.schema_runner"]
-    assert f.default is False and f.requires_migrations == () and flags_registry.REGISTRY_VERSION == 6
+    assert f.default is False and f.requires_migrations == () and flags_registry.REGISTRY_VERSION >= 6  # 7 since Tribe 12 (fences)
     bad = dataclasses.replace(f, key="platform.bad_requires", requires_migrations=("not-an-id",))
     with pytest.raises(flags_registry.RegistryError, match="not <module>.<NNNN>_<slug>"):
         flags_registry.validate(flags_registry.ENTRIES + (bad,))
