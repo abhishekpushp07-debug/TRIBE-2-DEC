@@ -346,6 +346,45 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Independent proof:** iterations 38–41 passed JRN-11 to JRN-29, 16/16, with 0 bugs.
   - **T14-R1:** before the T14-C1 cut, two tests that flake under 2 parallel workers must run one at a time, using xdist serial grouping or an equivalent. This changes tests only.
   - **Production gate (D-45):** satisfied in code. Turning the flag on in production still needs its own written approval.
+- **D-52** · Decided 2026-12-04 by E3 · **Tribe 15 choices.**
+  - **Registry:** the event registry lives in code, with a CI gate and runtime validation in the relay. Breaking events go to the dead-letter queue as `contract_violation`.
+  - **data_class:** one of `ids_only`, `internal` or `restricted`.
+  - **Event size:** each serialized event is at most 512 bytes.
+  - **Exports:** operator command line only, CSV with formula neutralisation. No user-facing export.
+  - **Old events:** an old event with no scope is treated as restricted.
+  - **Direct-access gate:** reading another module's private collection directly fails CI, unless the read is on the reviewed allowlist. The notice consumer moves to identity's public lookup.
+  - **Retirement:** the compatibility window is at least 14 days, and a version is retired only when the adoption report shows no use in that window.
+- **D-53** · Decided 2026-12-04 by E3 · **Accepting the T15 P1 deviations.**
+  - **Accepted:**
+    - Q-8 is measured on `registry.validate()` itself.
+    - The producer still raises on an unregistered type.
+    - The new `docs/contracts/events.json` snapshot.
+    - The T13 JRN-3 fixture now uses real `acc_` + ULID IDs, with `entity_id` kept strict.
+  - **Flake watch:** Tribe 7 `test_q3_p99_to_fallback` (timing) and T14 JRN-17 (`connection closed`) each failed once. If either fails again, it gets its own test-only repair pocket before the next release cut.
+- **D-54** · Decided 2026-12-04 by E3 · **Accepting the T15 P2–P5 deviations.**
+  - **P2:** a restricted entity is left out of exports entirely.
+  - **P3:** a `schema_refused` entry can be requeued once an adapter exists, still under the restriction and final-receipt rules.
+  - **P4:** the direct-access allowlist is per file; server.py is not scanned, provided it never touches a collection.
+  - **P5:**
+    - The rev is kept per family.
+    - Restriction is sticky in the projection.
+    - The projection runs at lower priority than notices; its surge p95 of 10.9 s is accepted because it is not user-facing.
+    - There is no hold-reconcile, because the projection's effect is idempotent and monotonic.
+    - The one audited preview backfill is accepted.
+  - **T15-R1, before the T15-C1 cut:** the T14 Q-3 test once measured p95 5.88 s against its 5 s Must. Find the cause, then either restore real margin in the product or make the measurement sound. The Must must not be weakened.
+- **D-55** · Decided 2026-12-04 by E3 · **Accepting T15 P6 and T15-R1, and the mongod file limit.**
+  - **P6 deviations accepted:**
+    - Retirements are recorded twice: in the database and in the reviewed JSON file.
+    - Open or pending work of a version counts as use.
+    - Exports record the current version.
+  - **T15-R1 accepted:**
+    - The Q-3 test now pools 3 surges, with the 5 s Must unchanged; the pooled p95 was 4.25–4.47 s over 5 consecutive runs.
+    - The thin margin comes from CPU in a single process. Production throughput scales through more replicas, which the lease design allows.
+    - Adding a dedicated worker process is deferred to the load and scale Tribe. It is not built now.
+  - **T15-R2, environment and test hygiene:**
+    - Preview mongod hits its 1024 open-file limit, which causes the `connection closed` flakes. Raise preview mongod's open-file limit through its supervisor configuration (preview environment only, documented).
+    - Prove that the test suite does not leak database clients, by checking that open files do not grow across a full run.
+    - In production, connection limits follow `connection-budget.md`.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
