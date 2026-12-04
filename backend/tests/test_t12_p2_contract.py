@@ -108,8 +108,15 @@ def test_jrn4_client_requiring_a_field_the_n1_lacks_refuses_the_cut(tmp_path):
 def test_jrn5_q3_route_sweep_every_error_is_a_problem(ident):  # noqa: F811
     _db, sink, _ = ident
     import server
+    from modules.identity.tests.support import app as fresh_identity_clients
+    from modules.platform_flags import store
+    from modules.platform_probe import routes as probe_routes
 
-    async def go():
+    async def go():  # this loop's own database clients (earlier tests in the worker closed theirs)
+        fresh_identity_clients()
+        store._client = None
+        store.reset_cache()
+        probe_routes._client = None
         budgets.reset()
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server.app), base_url="http://t",
                                      headers=H) as c:
