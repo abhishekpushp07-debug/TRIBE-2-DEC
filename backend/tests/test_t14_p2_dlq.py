@@ -133,11 +133,12 @@ def spawn_worker(db, seconds=60):
     return subprocess.Popen([sys.executable, "-c", code], cwd=str(BACKEND), env=env)
 
 
-def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
-    """The worker runs in its own process (as the one lease-holding relay does beside the API processes), with the fake
-    provider; this process makes the surge: 2,000 real lock writes in 20 bursts, beside 500 poison rows from one
-    entity that sorts first (the worst case)."""
-    db, _, _ = ident
+Q3_RUNS = int(os.environ.get("Q3_RUNS", "3"))  # T15-R1: independent runs, pooled (see the test docstring)
+RESET = ("identity_accounts", "events_outbox", "events_receipts", "events_dlq", "events_staged", "events_leases")
+
+
+def _q3_run(db):
+    """One surge: 2,000 real lock writes in 20 bursts beside POISON_N poison rows; returns (lags, poison dead)."""
     accs = make(db, 2000)
     POISON_N and poison(db, "acc_00000000000000000000000000", POISON_N, type="identity.bogus")
     proc = spawn_worker(db)
@@ -149,7 +150,7 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
                 await asyncio.gather(*(security.lock(d, a, "compromised", "tests") for a in accs[i:i + 100]))
                 await asyncio.sleep(0.1)
             t0 = time.monotonic()
-            while (await d.events_receipts.count_documents({"status": "applied"}) < 2000
+            while (await d.events_receipts.count_documents({"consumer": "security_notice", "status": "applied"}) < 2000
                    or await d.events_dlq.count_documents({}) < POISON_N) and time.monotonic() - t0 < 50:
                 await asyncio.sleep(0.1)
         arun(go)
@@ -158,14 +159,36 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
         proc.wait(10)
     at = {o["_id"]: o["at"] for o in db.events_outbox.find({"entity_id": {"$in": accs}}, {"at": 1})}
     lags = sorted((r["sent_at"] - at[r["event_id"]]).total_seconds()
-                  for r in db.events_receipts.find({"status": "applied"}))
-    p95 = lags[int(0.95 * (len(lags) - 1))]
-    dead = db.events_dlq.count_documents({"reason": "unknown_type"})
-    print("Q-3", {"healthy": len(lags), "poison": POISON_N, "poison_dead_lettered": dead,
-                  "healthy_p50_s": round(lags[len(lags) // 2], 2), "healthy_p95_s": round(p95, 2),
-                  "max_s": round(lags[-1], 2)})
-    assert len(lags) == 2000 and dead == POISON_N
-    assert p95 < 5  # Must 5 s (plan 2 s)
+                  for r in db.events_receipts.find({"consumer": "security_notice", "status": "applied"}))
+    return lags, db.events_dlq.count_documents({"reason": "unknown_type"})
+
+
+def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
+    """The worker runs in its own process (as the one lease-holding relay does beside the API processes), with the fake
+    provider; this process makes the surge: 2,000 real lock writes in 20 bursts, beside 500 poison rows from one
+    entity that sorts first (the worst case).
+
+    T15-R1: one surge is one sample of the machine. Its 2,000 lags share that run's conditions (a busy neighbour
+    process slows all of them together), so a single run's p95 is not a sound estimate of the event-lag p95. The
+    surge is therefore repeated Q3_RUNS times (default 3) on a clean state, every run must deliver all 2,000 and
+    dead-letter all poison, and the Must (p95 < 5 s) is asserted on the pooled event lags (6,000 by default),
+    with each run's p95 reported beside it."""
+    db, _, _ = ident
+    runs = []
+    for i in range(Q3_RUNS):
+        if i:
+            for c in RESET:
+                db[c].delete_many({})
+        lags, dead = _q3_run(db)
+        assert len(lags) == 2000 and dead == POISON_N, (i, len(lags), dead)
+        runs.append(lags)
+    pooled = sorted(x for r in runs for x in r)
+    p = lambda xs, q: round(xs[int(q * (len(xs) - 1))], 2)  # noqa: E731
+    p95 = p(pooled, 0.95)
+    print("Q-3", {"runs": Q3_RUNS, "healthy_per_run": 2000, "poison": POISON_N,
+                  "run_p95_s": [p(r, 0.95) for r in runs], "run_max_s": [round(r[-1], 2) for r in runs],
+                  "pooled_p50_s": p(pooled, 0.5), "pooled_p95_s": p95, "pooled_max_s": round(pooled[-1], 2)})
+    assert p95 < 5  # Must 5 s (plan 2 s), on the pooled event lags
 
 
 # ---- JRN-21, REQ-24: alarms in status; one warning per episode; checks only read
