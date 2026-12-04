@@ -38,8 +38,10 @@ export function MethodsScreen() {
   };
   const remove = async (id) => {
     const r = await run(id, () => authed(`/methods/${encodeURIComponent(id)}`, { method: "DELETE" }));
-    if (r) setData(r);
-    else await load();
+    if (r) {
+      setData(r);
+      refocus("methods-add-button"); // the removed row's control is gone
+    } else await load();
   };
   const send = async () => {
     if (await run("send", () => authed("/methods/email/request", { method: "POST", body: { email: email.trim() } }))) setStep("code");

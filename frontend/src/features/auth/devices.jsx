@@ -36,7 +36,7 @@ export function DevicesScreen() {
     const r = await run();
     setBusy(null);
     if (!r.ok && r.problem.status !== 404) return setError(t(problemKey(r.problem)));
-    if (editing) refocus(`device-rename-${editing.id}`);
+    refocus(`device-rename-${editing?.id ?? items?.find((d) => d.current)?.id}`); // the pressed control may be gone
     setEditing(null);
     await load();
   };
