@@ -3,7 +3,8 @@
 It runs only while the signed flag `platform.events_workers` is on for this environment (on in preview, off in
 production until approval), and only as the lease holder, so one relay moves events at a time. It never runs inside
 a request: a slow or failed pass delays delivery, never a user's answer. Errors are logged by type only (Q-6).
-While nothing is pending it only reads, so an idle relay never writes.
+After each relay pass it runs one security-notice consumer pass (P2). While nothing is pending and nothing is
+to do, it only reads, so an idle worker never writes.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_flags.guard import environment
 from modules.platform_flags.registry import MIN_APP_VERSION
 
-from . import relay
+from . import consumer, relay
 
 KEY = "platform.events_workers"
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S = 0.5, 5.0, 10.0, 2.0
@@ -49,6 +50,8 @@ async def run_forever() -> None:
                     stats = await relay.relay_once(d, fence)
                     if stats["moved"] or stats["duplicates"] or stats["stale_claim"] or stats["stale_clear"]:
                         log.info("events relay: %s", stats)
+                if on and await consumer.has_todo(d):  # P2: per-receipt claims make a second process safe
+                    log.info("events consumer: %s", await consumer.consume_once(d, holder))
                 await asyncio.sleep(INTERVAL_S)
             except asyncio.CancelledError:
                 raise

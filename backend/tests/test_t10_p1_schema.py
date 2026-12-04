@@ -61,7 +61,7 @@ async def _all_indexes(d) -> dict:
 def test_discovery_finds_every_declared_migration():
     ids = [m.id for m in discover()]
     assert len(ids) == len(set(ids)) and sum(1 for m in discover() if m.baseline) == 12  # Tribe 11: + api_idempotency TTL
-    assert all(i.startswith(("identity.", "platform_schema.", "platform_api.")) for i in ids)
+    assert all(i.startswith(("identity.", "platform_schema.", "platform_api.", "platform_events.")) for i in ids)
 
 
 def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811
@@ -76,6 +76,10 @@ def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811
     before, out, after, again, recs = _run(f)
     built = {m.index.options["name"] for m in discover() if m.kind == "index" and not m.baseline}
     before, after = ({c: {n: v for n, v in ix.items() if n not in built} for c, ix in x.items()} for x in (before, after))
+    new = {c: ix for c, ix in after.items() if not before.get(c) and ix}  # T13: a build may create its collection
+    assert all(set(ix) == {"_id_"} for ix in new.values()), new
+    after = {c: ix for c, ix in after.items() if c not in new}
+    before = {c: ix for c, ix in before.items() if c in after or ix}
     assert before == after  # baselines: same names, keys, options and versions; nothing dropped or rebuilt
     assert [r["state"] for r in out] == ["completed"] * len(discover())
     assert sum(1 for r in out if r.get("adopted")) == 12  # every baseline adopted (Tribe 11: + api_idempotency TTL)

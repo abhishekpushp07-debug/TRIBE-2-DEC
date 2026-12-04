@@ -24,7 +24,7 @@ from tests.test_t9_p3_backup_email import M, add, b  # noqa: E402
 from modules.identity.tests.test_signout import sign_in  # noqa: E402
 
 EVT = re.compile(r"^evt_[0-9A-HJKMNP-TV-Z]{26}$")
-OUTBOX_KEYS = {"_id", "type", "entity_id", "rev", "at", "source", "moved_at", "fence"}
+OUTBOX_KEYS = {"_id", "type", "entity_id", "rev", "at", "source", "moved_at", "fence", "todo"}  # todo: P2
 PII = re.compile(r"@|\b\d{1,3}(\.\d{1,3}){3}\b|\b\d{6}\b")  # an address, an IPv4, a six-digit code
 
 

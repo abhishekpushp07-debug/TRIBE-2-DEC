@@ -4,6 +4,7 @@ The Tribe 3 design proof (`platform_probe/outbox.py`, unchanged) on the app's ow
 
 - `events_leases` `{_id: "relay", holder, fence, lease_until}`: the fence rises on every grant or renewal, and a
   grant raises `relay_fence` on every pending entity to the new fence (the fence floor).
+- Each outbox row carries `todo`: the consumers subscribed to its type (P2).
 - Move, per entity: check my lease -> **claim** (`relay_fence <= mine`, set to mine) -> **copy** every pending event
   into `events_outbox`, whose `_id` is the `event_id` (a duplicate key means already delivered) -> **clear** the
   copied events, only while `relay_fence == mine`.
@@ -32,6 +33,10 @@ from pymongo.errors import DuplicateKeyError
 
 LEASES, OUTBOX = "events_leases", "events_outbox"
 SOURCES = ("identity_accounts",)  # the owner collections that carry pending_events
+# P2: who consumes which event type. The relay writes the consumers into each row's `todo`; a consumer leaves the
+# todo when its receipt is final (consumer.py).
+SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_removed", "identity.account_locked",
+                                     "identity.account_unlocked")}
 PENDING = {"pending_events.event_id": {"$exists": True}}  # served by the sparse index identity.0013
 LEASE_MARGIN = timedelta(milliseconds=5)  # BSON datetimes are ms-precision; never act on the last instant
 CRASH_POINTS = ("acquired", "claimed", "copied_one", "copied", "cleared")
@@ -136,7 +141,8 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
                 try:
                     await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
                                                 "rev": ev["rev"], "at": ev["at"], "source": src,
-                                                "moved_at": _now(), "fence": fence})
+                                                "moved_at": _now(), "fence": fence,
+                                                "todo": [c for c, ts in SUBSCRIPTIONS.items() if ev["type"] in ts]})
                     stats["moved"] += 1
                 except DuplicateKeyError:
                     stats["duplicates"] += 1
