@@ -29,7 +29,7 @@ from .registry import (DATA_CLASSES, ID_SAFE_TYPES, MAX_EVENT_BYTES, ORDERING, R
 
 REPO = Path(__file__).resolve().parents[3]
 SNAPSHOT = REPO / "docs" / "contracts" / "events.json"
-_BREADTH = {c: i for i, c in enumerate(("ids_only", "internal", "restricted"))}
+from .registry import _BREADTH  # noqa: E402
 
 
 def _code():
@@ -47,7 +47,8 @@ def describe(registry: dict[str, EventContract] | None = None) -> dict:
                 "ordering": list(c.ordering), "retention_days": c.retention_days,
                 "fields": {f.name: {"type": f.type, "max_bytes": f.max_bytes, "required": f.required}
                            for f in c.fields},
-                "consumers": {k: list(v) for k, v in c.consumers.items()}}
+                "consumers": {k: list(v) for k, v in c.consumers.items()},
+                "old_versions": list(c.old_versions)}
             for t, c in sorted(reg.items())}
 
 
@@ -108,6 +109,7 @@ def findings(registry: dict[str, EventContract] | None = None, code: dict | None
                 out.append(_f("consumer_unregistered", t, consumer))
             elif c.version not in c.consumers[consumer] or c.version not in accepts:
                 out.append(_f("consumer_incompatible", t, f"{consumer} accepts {list(accepts)}, v{c.version}"))
+    out += adapter_findings(reg)
     now = describe(reg)
     for t, old in sorted(snapshot.items()):
         new = now.get(t)
@@ -123,6 +125,32 @@ def findings(registry: dict[str, EventContract] | None = None, code: dict | None
                 out.append(_f("removed_field", t, name))
             elif new["fields"][name]["type"] != spec["type"]:
                 out.append(_f("field_type_changed", t, name))
+    return out
+
+
+def adapter_findings(registry: dict | None = None, adapters: dict | None = None) -> list[dict]:
+    """T15 P3: every registered old version has an adapter path to the current version; each adapter's output on its
+    canonical sample validates against the current contract, and is the same, byte for byte, on a second run."""
+    import bson  # noqa: PLC0415
+
+    from . import adapters as ad  # noqa: PLC0415
+    from .registry import validate  # noqa: PLC0415
+    reg = REGISTRY if registry is None else registry
+    ads = ad.ADAPTERS if adapters is None else adapters
+    out = []
+    for t, c in sorted(reg.items()):
+        for v in c.old_versions:
+            step = ads.get((t, v))
+            if step is None:
+                out.append(_f("adapter_missing", t, f"v{v}->v{v + 1}"))
+                continue
+            got, _, diag = ad.adapt(step.sample(), ads, reg)
+            if diag:
+                out.append(_f("adapter_missing", t, diag.split(":", 2)[-1]))
+            elif validate(got, reg):
+                out.append(_f("adapter_invalid_output", t, ",".join(validate(got, reg))))
+            elif bson.encode(got) != bson.encode(ad.adapt(step.sample(), ads, reg)[0]):
+                out.append(_f("adapter_nondeterministic", t, f"v{v}"))
     return out
 
 

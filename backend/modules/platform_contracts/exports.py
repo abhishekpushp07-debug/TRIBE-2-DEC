@@ -150,7 +150,8 @@ def run(db, report: str, operator: str, reason: str, out: str | None = None, max
         size += emit(list(rep.columns), f)
         for doc in db[rep.source].find({}).sort("_id", 1).batch_size(BATCH):
             c = REGISTRY.get(doc.get("type")) if isinstance(doc.get("type"), str) else None
-            if c is None or c.data_class not in rep.classes:
+            row_class = doc.get("data_class") or (c.data_class if c else None)  # T15 P3: an adapted event's class
+            if c is None or row_class not in rep.classes:
                 excluded["class"] += 1
                 continue
             entity = doc.get("entity_id")
@@ -162,7 +163,7 @@ def run(db, report: str, operator: str, reason: str, out: str | None = None, max
                 break
             size += emit(rep.row(doc), f)
             rows += 1
-            classes.add(c.data_class)
+            classes.add(row_class)
             if on_row is not None:
                 on_row(rows)
             if rows % BATCH == 0:  # the budget: never faster than ROWS_PER_S

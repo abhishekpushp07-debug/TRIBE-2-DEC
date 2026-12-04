@@ -59,17 +59,17 @@ def settle(db, entity_id: str, watermark: datetime) -> dict:
     from .relay import OUTBOX, SOURCES  # noqa: PLC0415
     now, wm = datetime.now(timezone.utc), _utc(watermark)
     events = [r for r in db[OUTBOX].find({"entity_id": entity_id, "todo": CONSUMER},
-                                         {"type": 1, "rev": 1, "at": 1}) if _utc(r["at"]) <= wm]
+                                         {"type": 1, "rev": 1, "seq": 1, "at": 1}) if _utc(r["at"]) <= wm]
     for src in SOURCES:
         owner = db[src].find_one({"_id": entity_id}, {"pending_events": 1}) or {}
-        events += [{"_id": e["event_id"], "type": e["type"], "rev": e["rev"], "at": e["at"]}
+        events += [{"_id": e["event_id"], "type": e["type"], "rev": e.get("rev", e.get("seq")), "at": e["at"]}
                    for e in owner.get("pending_events", []) if _utc(e["at"]) <= wm]
     closed = {"status": "skipped", "reason": "restricted", "updated_at": now}
     out = {"settled": 0}
     for e in events:
         rid = f"{CONSUMER}:{e['_id']}"
         db[RECEIPTS].update_one({"_id": rid}, {"$setOnInsert": {
-            "consumer": CONSUMER, "event_id": e["_id"], "entity_id": entity_id, "type": e["type"], "rev": e["rev"],
+            "consumer": CONSUMER, "event_id": e["_id"], "entity_id": entity_id, "type": e["type"], "rev": e.get("rev", e.get("seq")),
             "attempt": 0, "created_at": now, **closed}}, upsert=True)
         db[RECEIPTS].update_one({"_id": rid, "status": {"$in": ["retry", "dead"]}}, {"$set": closed})
         if db[RECEIPTS].find_one({"_id": rid, "status": "skipped", "reason": "restricted"}, {"_id": 1}):

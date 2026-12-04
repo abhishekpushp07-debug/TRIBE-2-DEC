@@ -38,6 +38,9 @@
     "type": "int"
    }
   },
+  "old_versions": [
+   0
+  ],
   "ordering": [
    "entity_id",
    "rev"
@@ -85,6 +88,9 @@
     "type": "int"
    }
   },
+  "old_versions": [
+   0
+  ],
   "ordering": [
    "entity_id",
    "rev"
@@ -132,6 +138,9 @@
     "type": "int"
    }
   },
+  "old_versions": [
+   0
+  ],
   "ordering": [
    "entity_id",
    "rev"
@@ -179,6 +188,9 @@
     "type": "int"
    }
   },
+  "old_versions": [
+   0
+  ],
   "ordering": [
    "entity_id",
    "rev"

@@ -60,14 +60,19 @@ def requeue(db, entry_id: str, operator: str, reason: str) -> dict:
     if e.get("reason") == "contract_violation":  # T15 REQ-37: never delivered as it is; fix the producer, discard
         return {"refused": "contract_violation"}
     rec = db[RECEIPTS].find_one({"_id": entry_id}) or {}
-    if rec.get("status") in FINAL:
+    held = e.get("reason") == "schema_refused" and rec.get("reason") == "schema_refused"  # T15 REQ-45: no effect ran
+    if rec.get("status") in FINAL and not held:
         return {"refused": "final_receipt"}
+    if held:  # an adapter may exist now: due again; the consumer adapts it or holds it again
+        from modules.platform_contracts.adapters import as_current  # noqa: PLC0415
+        if as_current(db[OUTBOX].find_one({"_id": e["event_id"]}) or {})[2]:
+            return {"refused": "no_adapter"}
     row = db[OUTBOX].find_one({"_id": e["event_id"]}, {"at": 1, "entity_id": 1}) or {}
     mark = db[RESTRICTIONS].find_one({"_id": row.get("entity_id")}, {"watermark": 1})
     if mark and row.get("at") and _utc(row["at"]) <= _utc(mark["watermark"]):
         return {"refused": "restricted"}
     now = _now()
-    db[RECEIPTS].update_one({"_id": entry_id, "status": "dead"},
+    db[RECEIPTS].update_one({"_id": entry_id, "status": "skipped" if held else "dead"},
                             {"$set": {"status": "retry", "reason": "requeued", "next_at": now, "updated_at": now,
                                       "budget_base": rec.get("attempt", 0)}})
     db[OUTBOX].update_one({"_id": e["event_id"]}, {"$addToSet": {"todo": e["consumer"]}, "$unset": {"due_at": ""}})

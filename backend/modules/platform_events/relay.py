@@ -31,7 +31,7 @@ from datetime import datetime, timezone
 
 from pymongo.errors import DuplicateKeyError
 
-from modules.platform_contracts import registry as contracts
+from modules.platform_contracts import adapters, registry as contracts
 
 from . import leases
 
@@ -47,7 +47,8 @@ CRASH_POINTS = ("acquired", "claimed", "copied_one", "copied", "cleared")
 TEST_DB = re.compile(r"^tribe_(harness|probe)_[a-z0-9_]+$")
 
 
-async def _contract_violation(d, ev: dict, codes: list[str], src: str, owner_id) -> None:
+async def _contract_violation(d, ev: dict, codes: list[str], src: str, owner_id,
+                              reason: str = "contract_violation") -> None:
     """T15 REQ-37: one `events_dlq` entry, consumer `relay`, reason `contract_violation`. It holds the event's ID and
     entity only if they are well-formed IDs, its type only if registered, and the finding codes (field names at
     most). No field value is stored or logged. Requeue refuses it (`dlq.requeue`); an operator discards it once the
@@ -60,7 +61,7 @@ async def _contract_violation(d, ev: dict, codes: list[str], src: str, owner_id)
     await d["events_dlq"].update_one({"_id": f"relay:{eid}"}, {"$setOnInsert": {
         "consumer": "relay", "event_id": eid, "entity_id": ent, "source": src,
         "type": ev.get("type") if ev.get("type") in contracts.REGISTRY else None,
-        "reason": "contract_violation", "violations": sorted(set(codes))[:20], "attempts": 0, "state": "open",
+        "reason": reason, "violations": sorted(set(codes))[:20], "attempts": 0, "state": "open",
         "at": now, "updated_at": now, "audit": []}}, upsert=True)
 
 
@@ -162,16 +163,26 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
             ids = []
             for ev in ent["pending_events"]:
                 ids.append(ev.get("event_id"))
-                bad = contracts.validate(ev)
+                cur, cls, diag = adapters.adapt(ev)  # T15 P3: an old version is adapted first (REQ-43)
+                if diag and ev.get("type") not in contracts.REGISTRY:  # not a version question: REQ-37 names it
+                    cur, cls, diag = ev, None, None
+                if diag:  # REQ-45: held as schema_refused, the missing adapter named, no values
+                    await _contract_violation(d, ev, [diag], src, ent["_id"], reason="schema_refused")
+                    stats["schema_refused"] = stats.get("schema_refused", 0) + 1
+                    continue
+                bad = contracts.validate(cur)
                 if bad:  # T15 REQ-37: dead-lettered, never copied; the owner's write committed long before
                     await _contract_violation(d, ev, bad, src, ent["_id"])
                     stats["contract_violation"] += 1
                     continue
+                meta = {} if cur is ev else {"adapted_from": adapters.version_of(ev), "data_class": cls}
+                ev = cur
                 try:
                     await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
                                                 "rev": ev["rev"], "at": ev["at"], "source": src,
                                                 "moved_at": _now(), "fence": fence,
-                                                "todo": [c for c, ts in SUBSCRIPTIONS.items() if ev["type"] in ts]})
+                                                "todo": [c for c, ts in SUBSCRIPTIONS.items() if ev["type"] in ts],
+                                                **({"v": ev["v"]} if "v" in ev else {}), **meta})
                     stats["moved"] += 1
                 except DuplicateKeyError:
                     stats["duplicates"] += 1

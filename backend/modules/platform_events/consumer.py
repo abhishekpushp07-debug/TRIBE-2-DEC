@@ -91,6 +91,9 @@ from modules.identity.migrations import read as read_identity
 from modules.integrations.client import call
 from modules.platform_flags.guard import environment
 
+from modules.platform_contracts import adapters
+from modules.platform_contracts.registry import CONSUMER_CLASSES
+
 from . import leases, restrictions, tasks
 from .leases import _utc
 from .relay import OUTBOX, TEST_DB
@@ -238,13 +241,21 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
     if kind == "resolved":
         return r["resolution"]
     await _hook(hooks, "claimed")
-    semantic = _semantic(ev)
+    cur, cls, diag = adapters.as_current(ev)  # T15 P3: the adapter runs first (REQ-43)
+    semantic = None if diag and ev.get("type") in LINES else _semantic(cur or ev)
     if semantic:  # T14 REQ-21: no retry and no provider call
         return await _dead(d, r, lease, semantic, hooks=hooks)
-    if await restrictions.covers(d, ev["entity_id"], ev["at"]):  # T14 REQ-17: never reissue a restricted event
+    if isinstance(ev.get("entity_id"), str) and isinstance(ev.get("at"), datetime) and await restrictions.covers(
+            d, ev["entity_id"], ev["at"]):  # T14 REQ-17: never reissue a restricted event (before the schema)
         return await _final(d, r, lease, "skipped", "restricted", hooks=hooks)
-    if ev.get("v", 1) not in ACCEPTS:  # T14 REQ-18 (after the restriction, the dry run's precedence)
-        return await _final(d, r, lease, "skipped", "schema_refused", hooks=hooks)
+    if diag or cur.get("v", 1) not in ACCEPTS:  # T14 REQ-18 / T15 REQ-45: held, with the missing adapter named
+        await _dlq_entry(d, {**r, "reason": "schema_refused"}, "schema_refused", diagnosis=diag or "no_adapter")
+        return await _final(d, r, lease, "skipped", "schema_refused", hooks=hooks, diagnosis=diag or "no_adapter")
+    if cls not in CONSUMER_CLASSES.get(CONSUMER, ("ids_only",)):  # T15 REQ-44: a class this consumer may not act on
+        return await _final(d, r, lease, "skipped", "restricted_class", hooks=hooks, data_class=cls)
+    ev = cur
+    if cls != "ids_only":  # recorded on the receipt, so no export discloses it (exports allow ids_only only)
+        await d[RECEIPTS].update_one({"_id": r["_id"]}, {"$set": {"data_class": cls}})
     acc = await d.identity_accounts.find_one({"_id": ev["entity_id"]}, {"email": 1, "security_version": 1})
     if acc is None:
         return await _dead(d, r, lease, "missing_entity", hooks=hooks)
@@ -385,11 +396,12 @@ def _semantic(ev: dict) -> str | None:
     return None
 
 
-async def _dlq_entry(d, r: dict, reason: str) -> None:
+async def _dlq_entry(d, r: dict, reason: str, diagnosis: str | None = None) -> None:
     now = _now()
     await d[DLQ].update_one({"_id": r["_id"]}, {"$setOnInsert": {
         "consumer": CONSUMER, "event_id": r["event_id"], "entity_id": r.get("entity_id"), "type": r.get("type"),
-        "reason": reason, "state": "open", "at": now, "audit": []},
+        "reason": reason, "state": "open", "at": now, "audit": [],
+        **({"diagnosis": diagnosis} if diagnosis else {})},
         "$set": {"attempts": r.get("attempt", 0), "updated_at": now}}, upsert=True)
 
 
@@ -429,7 +441,8 @@ async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: f
         if (await scope_state(d)).get("paused"):  # read after my lease was granted: see set_scope_paused
             return {"paused": 1}
         await reconcile(d)  # T14 REQ-29: held work from a late publish (reads only when there is none)
-        rows = d[OUTBOX].find(_open(_now()), {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1}).sort(
+        rows = d[OUTBOX].find(_open(_now()), {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1, "seq": 1,
+                                              "data_class": 1}).sort(
             [("entity_id", 1), ("rev", 1)]).limit(SCAN_PER_PASS)
         groups: dict[str, list] = {}
         handled = 0

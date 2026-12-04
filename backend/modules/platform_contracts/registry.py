@@ -21,6 +21,10 @@ import bson
 
 MAX_EVENT_BYTES = 512  # REQ-38: one serialized (BSON) event, worst case over every field's maximum
 DATA_CLASSES = ("ids_only", "internal", "restricted")
+_BREADTH = {c: i for i, c in enumerate(DATA_CLASSES)}  # how sensitive a class is: restricted is the most
+# T15 P3: the classes each consumer may act on (docs/events/restricted-policy.md). A security notice goes only to
+# the account's own current main email and carries no data, so it may act on `restricted`; exports never do.
+CONSUMER_CLASSES = {"security_notice": ("ids_only", "restricted")}
 ORDERING = ("entity_id", "rev")
 
 # Field types. Only the first five may appear in an `ids_only` event: each is an opaque identifier, a registered
@@ -52,6 +56,7 @@ class EventContract:
     fields: tuple[Field, ...]
     consumers: dict = field(default_factory=dict)  # consumer -> accepted versions
     ordering: tuple[str, ...] = ORDERING
+    old_versions: tuple[int, ...] = ()  # T15 P3: versions that still exist in data; each needs an adapter path
 
     def field_map(self) -> dict[str, Field]:
         return {f.name: f for f in self.fields}
@@ -71,7 +76,8 @@ _IDENTITY_FIELDS = (
 
 def _identity(t: str) -> EventContract:
     return EventContract(type=t, version=1, producer="identity", data_class="ids_only", retention_days=90,
-                         fields=_IDENTITY_FIELDS, consumers={"security_notice": (1,)})
+                         fields=_IDENTITY_FIELDS, consumers={"security_notice": (1,)},
+                         old_versions=(0,))
 
 
 REGISTRY: dict[str, EventContract] = {c.type: c for c in map(_identity, (

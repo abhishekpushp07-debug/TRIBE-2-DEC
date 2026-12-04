@@ -49,6 +49,8 @@ import asyncio
 import time
 from datetime import datetime, timedelta, timezone
 
+from modules.platform_contracts import adapters
+
 from . import consumer, leases, ops
 from .producer import event_id
 from .relay import OUTBOX, SUBSCRIPTIONS
@@ -85,8 +87,10 @@ async def plan(d, consumer_name: str, frm: datetime, to: datetime, operator: str
     q = {"at": {"$gte": frm, "$lte": to}, "type": {"$in": list(SUBSCRIPTIONS[consumer_name])}}
     if await d[OUTBOX].count_documents(q, limit=MAX_EVENTS + 1) > MAX_EVENTS:
         raise Refused("too_many_events")
-    evs = [e async for e in d[OUTBOX].find(q, {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1, "todo": 1})]
-    evs.sort(key=lambda e: (e["entity_id"], e["rev"]))
+    evs = [e async for e in d[OUTBOX].find(q, {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1, "todo": 1,
+                                                    "seq": 1, "data_class": 1})]
+    evs = [adapters.as_current(e)[0] or e for e in evs]  # T15 P3: planned at the current version where possible
+    evs.sort(key=lambda e: (e["entity_id"], e.get("rev", e.get("seq", 0))))
     rows, left_to_live = [], 0
     for i in range(0, len(evs), 500):
         chunk = evs[i:i + 500]
@@ -100,9 +104,10 @@ async def plan(d, consumer_name: str, frm: datetime, to: datetime, operator: str
                 continue
             mark = marks.get(e["entity_id"])
             p = ("restricted" if mark and _utc(e["at"]) <= mark else
-                 "schema_refused" if e.get("v", 1) not in consumer.ACCEPTS else
+                 "schema_refused" if adapters.as_current(e)[2] or (adapters.as_current(e)[0] or {}).get("v", 1)
+                 not in consumer.ACCEPTS else
                  "already_applied" if e["_id"] in final else "would_apply")
-            rows.append({"event_id": e["_id"], "entity_id": e["entity_id"], "type": e["type"], "rev": e["rev"],
+            rows.append({"event_id": e["_id"], "entity_id": e["entity_id"], "type": e["type"], "rev": e.get("rev", e.get("seq")),
                          "plan": p})
     now = _now()
     doc = {"_id": "rpl_" + event_id()[4:], "consumer": consumer_name, "from": frm, "to": to, "state": "dry_run",
@@ -156,7 +161,8 @@ async def apply(d, run_id: str, operator: str, reason: str, holder: str, *, hook
                 if "replay" in await ops.paused(d):  # an operator pause stops a replay at a safe point too
                     raise Refused("paused")
                 ev = await d[OUTBOX].find_one({"_id": row["event_id"]},
-                                              {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1})
+                                              {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1, "seq": 1,
+                                               "data_class": 1})
                 for _ in range(BUSY_TRIES):
                     while await consumer.has_todo(d):  # shed first: live delivery goes before any replay row
                         await asyncio.sleep(SHED_PAUSE_S)
