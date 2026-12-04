@@ -54,6 +54,8 @@ class Migration:
     # index (REQ-14): the target query whose plan is recorded before and after. "$hot" in the filter is replaced by
     # the value of `hot` that has the most documents (the busiest account), so the plan is measured where it matters.
     probe: dict | None = None
+    # contract (REQ-21): how long the archived values are kept (0 = no archive declared, so the contract is refused)
+    retention_days: int = 0
 
     @property
     def owner(self) -> str:

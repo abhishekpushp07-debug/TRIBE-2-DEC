@@ -190,6 +190,8 @@ HANDLERS = {"expand": _expand, "backfill": _backfill, "index": _index}
 
 async def run_one(d, m: Migration, states: tuple[str, ...] = ("planned", "failed"), **kw) -> dict:
     """A paused run is resumed only by the operator (`resume`), never by `run` or the startup runner."""
+    if m.kind == "contract":  # REQ-21/22: only the contract command, and a contracted record is never reopened
+        return {"id": m.id, "state": (await ledger.get(d, m.id) or {}).get("state"), "skipped": "contract command only"}
     attempt = await ledger.claim(d, m.id, states)
     if attempt is None:
         return {"id": m.id, "state": (await ledger.get(d, m.id) or {}).get("state"), "skipped": "not claimable"}

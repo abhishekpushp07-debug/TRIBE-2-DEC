@@ -6,6 +6,7 @@
   cd /app/backend && python -m modules.platform_schema.cli pause ID
   cd /app/backend && python -m modules.platform_schema.cli resume ID [--budget-ms N]
   cd /app/backend && python -m modules.platform_schema.cli verify [ID]
+  cd /app/backend && python -m modules.platform_schema.cli contract ID [--window-s N]
 
 Output is JSON: ledger records and plans only, never document contents.
 """
@@ -48,6 +49,8 @@ def main(argv=None) -> int:
     for name in ("run", "verify"):
         sub.add_parser(name).add_argument("id", nargs="?")
     sub.add_parser("pause").add_argument("id")
+    sub.add_parser("contract").add_argument("id")
+    sub.choices["contract"].add_argument("--window-s", type=float, default=30.0)
     sub.add_parser("resume").add_argument("id")
     for name in ("run", "resume"):
         sub.choices[name].add_argument("--budget-ms", type=float)
@@ -68,6 +71,10 @@ def main(argv=None) -> int:
                 return await runner.run(d, only=a.id, **({"budget_ms": a.budget_ms} if a.budget_ms else {}))
             if a.cmd == "pause":
                 return {"id": a.id, "pause_requested": await ledger.request_pause(d, a.id)}
+            if a.cmd == "contract":
+                from .contract import contract
+                await ledger.sync(d, discover())
+                return await contract(d, next(x for x in discover() if x.id == a.id), window_s=a.window_s)
             if a.cmd == "resume":
                 m = next(x for x in discover() if x.id == a.id)
                 return await runner.resume(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms else {}))

@@ -1,0 +1,97 @@
+{
+ "tries": [
+  {
+   "case": "no approval",
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "blocked",
+   "missing": [
+    "approval: no approval record at docs/approvals/platform_schema.9300_contract_synthetic_note.md"
+   ]
+  },
+  {
+   "case": "no archive",
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "blocked",
+   "missing": [
+    "archive: no archive retention declared"
+   ]
+  },
+  {
+   "case": "one runtime read in the window",
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "blocked",
+   "missing": [
+    "zero usage: 1 runtime reads or writes in the window"
+   ]
+  },
+  {
+   "case": "code still references it",
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "blocked",
+   "missing": [
+    "zero usage: code still references it (1 places)"
+   ]
+  },
+  {
+   "case": "all three proofs",
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "completed",
+   "archived": 200,
+   "removed": 200,
+   "left": 0
+  }
+ ],
+ "field_docs_while_blocked": 200,
+ "record": {
+  "state": "completed",
+  "attempt": 5,
+  "contracted": true,
+  "archived": 200,
+  "removed": 200,
+  "runtime": {
+   "window_s": 5.0,
+   "operations_seen": 0,
+   "reads_or_writes_naming_field": 0
+  },
+  "approval": true,
+  "retain_until": "2027-01-03 06:11:57.055000+00:00"
+ },
+ "archive_records": 200,
+ "rollback": {
+  "old_binary_requests": [
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "field_docs_after": 0,
+  "contract_again": {
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "completed",
+   "refused": "not claimable"
+  },
+  "run": {
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "completed",
+   "skipped": "contract command only"
+  },
+  "resume": {
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "state": "completed",
+   "skipped": "contract command only"
+  },
+  "restore_without_approval": {
+   "id": "platform_schema.9300_contract_synthetic_note",
+   "restored": 0,
+   "refused": "no approval record at docs/approvals/platform_schema.9300_contract_synthetic_note.restore.md"
+  }
+ },
+ "kept_field_untouched": 300,
+ "cleanup": {
+  "collection_dropped": true,
+  "archive_records_left": 0,
+  "ledger_record_deleted": true,
+  "profiling": 0
+ }
+}

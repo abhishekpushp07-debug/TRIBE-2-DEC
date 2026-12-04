@@ -48,6 +48,8 @@ def check(module: str, migrations: tuple[Migration, ...], fields: dict, current:
             raise SchemaRegistryError(f"{m.id}: an index build names its index and the query it serves (probe)")
         if (m.kind == "backfill") != bool(m.compute) or (m.kind == "backfill" and not (m.v_from < m.v_to and m.window > 0)):
             raise SchemaRegistryError(f"{m.id}: a backfill, and only a backfill, computes stages from v_from to a higher v_to")
+        if m.kind == "contract" and not m.removes:
+            raise SchemaRegistryError(f"{m.id}: a contract names the fields it removes")
         if m.kind == "expand":
             if m.removes:
                 raise SchemaRegistryError(f"{m.id}: an expand may only add fields; it removes {list(m.removes)}")
