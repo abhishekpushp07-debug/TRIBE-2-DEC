@@ -69,6 +69,19 @@ def routes_identity() -> dict:
             "route_digest": info.route_digest(server.app)}  # REQ-28: the full table, for when the schema is hidden
 
 
+def contract_identity() -> dict:
+    """Tribe 12 CS-161 (REQ-6/7/8): refuse to cut while the contract test fails; record the snapshot."""
+    from modules.platform_api import contract as api  # noqa: PLC0415
+    findings = api.gate()
+    if findings:
+        raise RuntimeError(f"contract test fails: {len(findings)} finding(s), first {json.dumps(findings[0])}")
+    rel = str(api.SNAPSHOT.relative_to(REPO))
+    if not git("ls-files", "--", rel, repo=REPO):
+        raise RuntimeError(f"{rel} is not committed")
+    return {"snapshot": rel, "sha256": sha256_bytes(api.SNAPSHOT.read_bytes()),
+            "n1_released": api.last_released()[0]}
+
+
 def default_evidence(repo: Path = REPO) -> list[str]:
     ev = sorted(str(p.relative_to(repo)) for p in (repo / "docs" / "evidence" / "tribe").glob("phase-00*/summary.md"))
     return ev + ["docs/evidence/tribe/phase-006/"]
@@ -86,7 +99,8 @@ def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dic
         raise RuntimeError("; ".join(parts) + "; commit first")
     dirty = modified + untracked_code
     commit = git("rev-parse", "HEAD", repo=repo)
-    return {"manifest_version": MANIFEST_VERSION, "id": cid, "source_commit": commit,
+    contract = contract_identity()
+    return {"manifest_version": MANIFEST_VERSION, "id": cid, "source_commit": commit, "contract": contract,
             "lockfiles": lockfiles(commit, repo), "flags": flags_identity(), "declared_routes": routes_identity(),
             "uncommitted_documents": sorted(set(changed) - set(dirty) - {STAMP_FILE}),
             "schema_revision": SCHEMA_REVISION, "evidence": evidence if evidence is not None else default_evidence(repo),
@@ -102,6 +116,10 @@ def write(manifest: dict, out_root: Path = RELEASE_DIR) -> Path:
     p.write_text(json.dumps(manifest, indent=1, sort_keys=True) + "\n")
     if Path(out_root).resolve() == RELEASE_DIR.resolve():  # the real candidate stamps the commit; test copies do not
         (REPO / STAMP_FILE).write_text(manifest["source_commit"] + "\n")
+        if manifest.get("contract"):  # Tribe 12: this candidate's contract, the N-1 for the next one once Released
+            from modules.platform_api import contract as api  # noqa: PLC0415
+            api.RELEASED_DIR.mkdir(parents=True, exist_ok=True)
+            (api.RELEASED_DIR / f"{manifest['id']}.openapi.json").write_bytes(api.SNAPSHOT.read_bytes())
     return p
 
 

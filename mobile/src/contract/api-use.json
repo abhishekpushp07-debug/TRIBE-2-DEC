@@ -1,0 +1,192 @@
+{
+ "client": "mobile",
+ "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool.",
+ "uses": [
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/email/request",
+   "sends": [
+    "email"
+   ],
+   "requires": [
+    "status"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/email/verify",
+   "sends": [
+    "email",
+    "code"
+   ],
+   "requires": [
+    "ticket",
+    "needs_age_confirmation"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/google/exchange",
+   "sends": [
+    "session_id"
+   ],
+   "requires": [
+    "ticket",
+    "needs_age_confirmation"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/session",
+   "sends": [
+    "ticket",
+    "age_confirmed",
+    "device"
+   ],
+   "requires": [
+    "session_id",
+    "expires_in",
+    "account",
+    "account.id",
+    "account.email_masked",
+    "account.age_state"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/refresh",
+   "sends": [
+    "refresh_token"
+   ],
+   "requires": [
+    "session_id",
+    "expires_in",
+    "account",
+    "account.id",
+    "account.email_masked",
+    "account.age_state"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/signout",
+   "sends": [],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/auth/me",
+   "sends": [],
+   "requires": [
+    "account",
+    "account.id",
+    "account.email_masked",
+    "account.age_state"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/auth/devices",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "devices",
+    "devices[].id",
+    "devices[].label",
+    "devices[].device",
+    "devices[].current",
+    "devices[].created",
+    "devices[].last_active",
+    "next_cursor"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/auth/devices/{session_id}",
+   "sends": [
+    "param:path.session_id",
+    "label"
+   ],
+   "requires": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/auth/devices/{session_id}",
+   "sends": [
+    "param:path.session_id"
+   ],
+   "requires": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/devices/signout-others",
+   "sends": [],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/auth/methods",
+   "sends": [],
+   "requires": [
+    "methods",
+    "methods[].id",
+    "methods[].provider",
+    "methods[].display",
+    "methods[].removable",
+    "can_add_email"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/methods/email/request",
+   "sends": [
+    "email"
+   ],
+   "requires": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/auth/methods/email/verify",
+   "sends": [
+    "email",
+    "code"
+   ],
+   "requires": [
+    "methods",
+    "methods[].id",
+    "methods[].provider",
+    "methods[].display",
+    "methods[].removable",
+    "can_add_email"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/auth/methods/{method_id}",
+   "sends": [
+    "param:path.method_id"
+   ],
+   "requires": [
+    "methods",
+    "methods[].id",
+    "methods[].provider",
+    "methods[].display",
+    "methods[].removable",
+    "can_add_email"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/flags",
+   "sends": [],
+   "requires": [
+    "signed",
+    "payload",
+    "signature",
+    "kid",
+    "alg"
+   ]
+  }
+ ]
+}

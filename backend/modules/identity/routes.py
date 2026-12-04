@@ -278,7 +278,8 @@ async def list_devices(request: Request, cursor: str | None = None, limit: int =
 async def rename_device(session_id: str, body: LabelIn, request: Request, actor: Actor = Depends(require_actor)):
     label = devices.normalise_label(body.label)
     if label is None:  # REQ-7: refused, the old label stays
-        return problem(422, "Use 1 to 40 characters for the name.")
+        return problem(422, "Use 1 to 40 characters for the name.", code="validation_failed",  # T12 REQ-9
+                       errors=[{"field": "label", "reason": "Use 1 to 40 characters"}])
     if not await devices.rename(db(), actor.account_id, session_id, label):
         return problem_404(request.url.path)  # REQ-11: not mine or unknown, the same canonical 404
     s = await db().identity_sessions.find_one({"_id": session_id}, devices._FIELDS)

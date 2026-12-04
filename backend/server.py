@@ -128,9 +128,16 @@ async def api_not_here(request, exc):
     path = request.url.path
     if exc.status_code in (404, 405) and (path == "/api" or path.startswith("/api/")):
         return problem_404(path)
+    if path == "/api" or path.startswith("/api/"):  # Tribe 12 REQ-9: every other /api error is a problem too
+        return http_problem(exc.status_code, exc.detail, getattr(exc, "headers", None))
     return await http_exception_handler(request, exc)
 
 app.add_exception_handler(StarletteHTTPException, api_not_here)
+from fastapi.exceptions import RequestValidationError  # noqa: E402
+from modules.platform_api.problems import http_problem, patch_openapi, validation_problem  # noqa: E402
+app.add_exception_handler(RequestValidationError, validation_problem)  # Tribe 12 REQ-9: 422 is RFC 9457 + errors
+_base_openapi = app.openapi
+app.openapi = lambda: patch_openapi(_base_openapi())  # the documented 422 is the problem actually served
 
 from modules.platform_api.idempotency import IdempotencyMiddleware  # noqa: E402  Tribe 11 CS-157 (REQ-1-5)
 app.add_middleware(IdempotencyMiddleware)  # added before CORS, so it runs inside it: preflights and CORS headers are unchanged

@@ -186,7 +186,10 @@ def _canon(obj) -> str:
 async def api_baseline_schema_unchanged(ctx):
     """Baseline paths and baseline component schemas are byte-identical; extra schema paths are exactly the
     routes declared in_schema=True in added_routes.py."""
-    base, cur = ctx.baseline.app.openapi(), ctx.current.app.openapi()
+    import copy  # noqa: PLC0415
+    from modules.platform_api.problems import patch_openapi  # noqa: PLC0415
+    # Tribe 12 REQ-9: the one documented change to baseline paths is the 422 schema (now the RFC 9457 problem)
+    base, cur = patch_openapi(copy.deepcopy(ctx.baseline.app.openapi())), ctx.current.app.openapi()
     changed = [p for p, item in base["paths"].items() if _canon(cur["paths"].get(p)) != _canon(item)]
     assert not changed, f"baseline schema paths changed: {changed}"
     bcomp, ccomp = base.get("components", {}).get("schemas", {}), cur.get("components", {}).get("schemas", {})

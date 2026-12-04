@@ -5,6 +5,7 @@ canonical RFC 9457 404 of a flag-off route (platform_flags.guard.problem_404). E
 default. The real app runs in-process over httpx's ASGI transport: one event loop, no startup jobs, flags read only.
 """
 import asyncio
+import json
 import re
 import sys
 from datetime import datetime, timezone
@@ -12,7 +13,6 @@ from pathlib import Path
 
 import httpx
 import pytest
-from fastapi.exception_handlers import http_exception_handler
 from starlette.exceptions import HTTPException
 from starlette.requests import Request
 
@@ -105,25 +105,26 @@ def test_route_table_digest_unchanged_by_the_handler():
     assert not any(getattr(r, "name", "") == "api_not_here" for r in app.routes)  # a handler, never a route
 
 
-def test_validation_422_keeps_fastapi_shape():
+def test_validation_422_is_rfc9457_with_errors():  # Tribe 12 REQ-9 replaces FastAPI's {"detail": [...]}
     async def go():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=server_app()), base_url="http://t2.invalid") as c:
             return await c.post("/api/status", json={})
     r = asyncio.run(go())
-    assert r.status_code == 422 and r.headers["content-type"] == "application/json"
-    assert set(r.json()) == {"detail"} and r.json()["detail"][0]["loc"] == ["body", "client_name"]
+    assert r.status_code == 422 and r.headers["content-type"] == "application/problem+json"
+    b = r.json()
+    assert b["code"] == "validation_failed" and b["errors"][0]["field"] == "client_name" and "detail" not in b
 
 
 @pytest.mark.parametrize("status", [400, 401, 403, 409, 422, 429, 500, 503])
-def test_every_other_status_falls_through_to_fastapi_default(status):
+def test_every_other_api_status_is_a_problem(status):  # Tribe 12 REQ-9 (was: FastAPI's default {"detail"})
     import server  # noqa: PLC0415
     req = Request({"type": "http", "method": "GET", "path": "/api/v1/release", "headers": [], "query_string": b""})
     exc = HTTPException(status, detail="synthetic", headers={"x-synthetic": "1"})
 
-    async def both():
-        return await server.api_not_here(req, exc), await http_exception_handler(req, exc)
-    got, want = asyncio.run(both())
-    assert (got.status_code, got.body, dict(got.headers)) == (want.status_code, want.body, dict(want.headers))
+    got = asyncio.run(server.api_not_here(req, exc))
+    assert got.status_code == status and got.headers["content-type"] == "application/problem+json"
+    assert json.loads(got.body) == {"type": "about:blank", "title": "synthetic", "status": status}
+    assert got.headers["x-synthetic"] == "1"
 
 
 def test_outside_api_keeps_fastapi_default():
