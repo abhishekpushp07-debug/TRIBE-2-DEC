@@ -69,6 +69,7 @@ def _f(code: str, type_: str, detail: str = "") -> dict:
 
 def findings(registry: dict[str, EventContract] | None = None, code: dict | None = None,
              snapshot: dict | None = None) -> list[dict]:
+    real_tree = registry is None and code is None
     reg = REGISTRY if registry is None else registry
     code = _code() if code is None else code
     if snapshot is None:
@@ -110,6 +111,10 @@ def findings(registry: dict[str, EventContract] | None = None, code: dict | None
             elif c.version not in c.consumers[consumer] or c.version not in accepts:
                 out.append(_f("consumer_incompatible", t, f"{consumer} accepts {list(accepts)}, v{c.version}"))
     out += adapter_findings(reg)
+    if real_tree:  # REQ-47: the direct-access gate runs on the real tree
+        from . import lineage  # noqa: PLC0415
+        out += [{"code": f["code"], "event_type": None, "detail": ",".join(f["files"])}
+                for f in lineage.direct_access() + lineage.stale_allowlist()]
     now = describe(reg)
     for t, old in sorted(snapshot.items()):
         new = now.get(t)

@@ -1,0 +1,35 @@
+{
+ "about": "T15 P4 (CS-220, REQ-47): reviewed cross-module collection access. The contract gate fails on any access by a module to another module's private collection that is not listed here, for the files listed, with a reason. Entries that no longer match code fail too (allowlist_stale). Ownership: platform_contracts.lineage.owners(). Edits need review.",
+ "entries": [
+  {
+   "access": "platform_events->identity_accounts",
+   "files": ["relay.py", "dlq.py", "ops.py", "restrictions.py"],
+   "reason": "Transactional outbox (T13 D-38): identity writes events into its own account document's pending_events in the same write. The relay moves them to events_outbox, and ops status, the DLQ view and restriction settling read or clear pending_events. Only the pending_events field is touched, never account fields. The security-notice email lookup is no longer here (REQ-48: identity.public.main_email_for)."
+  },
+  {
+   "access": "platform_contracts->events_dlq",
+   "files": ["exports.py"],
+   "reason": "T15 P2 operator export dlq_summary: a read of IDs and codes only, class-checked through the registry, command line only."
+  },
+  {
+   "access": "platform_contracts->events_receipts",
+   "files": ["exports.py"],
+   "reason": "T15 P2 operator export receipt_outcomes: a read of IDs and codes only; restricted-class receipts are excluded."
+  },
+  {
+   "access": "platform_contracts->events_restrictions",
+   "files": ["exports.py"],
+   "reason": "T15 P2: each exported row's entity is checked against the restriction watermark as it is written (REQ-41), so a restricted entity is never disclosed."
+  },
+  {
+   "access": "integrations->flags_emergency",
+   "files": ["ops.py"],
+   "reason": "Integrations ops CLI checks a provider's kill switch before acting (a read-only existence check). The flags module has no sync public reader for the CLI."
+  },
+  {
+   "access": "platform_release->flags_audit",
+   "files": ["canary_timing.py"],
+   "reason": "Canary timing proof reads the canary-halt audit record written through platform_flags, to time a halt end to end (a read only)."
+  }
+ ]
+}

@@ -87,7 +87,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from modules.identity import email_otp
-from modules.identity.migrations import read as read_identity
+from modules.identity import public as identity_public
 from modules.integrations.client import call
 from modules.platform_flags.guard import environment
 
@@ -256,14 +256,13 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
     ev = cur
     if cls != "ids_only":  # recorded on the receipt, so no export discloses it (exports allow ids_only only)
         await d[RECEIPTS].update_one({"_id": r["_id"]}, {"$set": {"data_class": cls}})
-    acc = await d.identity_accounts.find_one({"_id": ev["entity_id"]}, {"email": 1, "security_version": 1})
+    acc = await identity_public.main_email_for(d, ev["entity_id"])  # T15 REQ-48: identity's public lookup
     if acc is None:
         return await _dead(d, r, lease, "missing_entity", hooks=hooks)
-    acc = read_identity("identity_accounts", acc)
-    email = (acc or {}).get("email")
+    email = acc.email
     if not email:
         return await _final(d, r, lease, "skipped", "no_main_email", hooks=hooks)
-    if ev["type"] in LOCK_FAMILY and acc.get("security_version", 0) > ev["rev"]:
+    if ev["type"] in LOCK_FAMILY and acc.security_version > ev["rev"]:
         return await _final(d, r, lease, "skipped", "superseded", hooks=hooks)
     env = environment()
     if env != "production" and email.rpartition("@")[2].lower() not in TEST_DOMAINS:

@@ -349,10 +349,25 @@ def main(argv=None) -> int:
     ex.add_argument("--out", help="a file inside the gitignored export directory")
     ex.add_argument("--max-rows", type=int)
     ex.add_argument("--db")
+    ln = sub.add_parser("lineage", help="T15: producers, types, consumers, collections, adapters, release (no data)")
+    ln_g = ln.add_mutually_exclusive_group()
+    ln_g.add_argument("--type")
+    ln_g.add_argument("--collection")
+    ln.add_argument("--json", action="store_true")
     a = ap.parse_args(argv)
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     if a.cmd == "replay":
         return _replay(a)
+    if a.cmd == "lineage":  # code and registry only: no database, no data values
+        from modules.platform_contracts import lineage  # noqa: PLC0415
+        from modules.platform_contracts.registry import REGISTRY  # noqa: PLC0415
+        if a.type and a.type not in REGISTRY:
+            raise SystemExit("refused: unknown event type")
+        r = lineage.report(a.type, a.collection)
+        if a.collection and not r["collections"]:
+            raise SystemExit("refused: unknown collection")
+        print(json.dumps(r, indent=1) if a.json else lineage.render(r))
+        return 0
     env, _ = resolve_for_cli()
     client = MongoClient(os.environ["MONGO_URL"], tz_aware=True)
     db = client[a.db or os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]
