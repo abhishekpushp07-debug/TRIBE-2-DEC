@@ -29,12 +29,26 @@ def ops(*args):
     return r.stdout
 
 
+# D-49: the preview pause state is shared, and xdist runs test modules side by side. A pause holds an inter-process
+# lock until its resume, so one test's resume never lifts another test's pause. Callers resume in `finally`.
+_LOCK_PATH, _held = "/tmp/t13_preview_pause.lock", {}
+
+
 def pause(kind="all"):
+    import fcntl  # noqa: PLC0415
+    f = open(_LOCK_PATH, "w")  # noqa: SIM115 - held until resume()
+    fcntl.flock(f, fcntl.LOCK_EX)
+    _held[kind] = f
     return ops("pause", "--kind", kind, "--operator", "tscheck-sdet", "--reason", "tscheck t13 test")
 
 
 def resume(kind="all"):
-    return ops("resume", "--kind", kind, "--operator", "tscheck-sdet", "--reason", "tscheck t13 done")
+    try:
+        return ops("resume", "--kind", kind, "--operator", "tscheck-sdet", "--reason", "tscheck t13 done")
+    finally:
+        f = _held.pop(kind, None)
+        if f is not None:
+            f.close()  # releases the lock
 
 
 def wait_for(fn, timeout=40, step=0.5):

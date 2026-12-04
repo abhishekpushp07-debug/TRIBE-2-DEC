@@ -28,10 +28,10 @@ from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_flags.guard import environment
 from modules.platform_flags.registry import MIN_APP_VERSION
 
-from . import consumer, leases, ops, relay
+from . import consumer, dlq, leases, ops, relay
 
 KEY = "platform.events_workers"
-INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5
+INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
 log = logging.getLogger("platform_events")
 
 
@@ -41,6 +41,9 @@ async def workers_on() -> bool:
         return evaluate(KEY, ctx, await store.snapshot(), datetime.now(timezone.utc))
     except Exception:  # noqa: BLE001
         return False
+
+
+PASS_LIMIT = 1000  # T14 Q-3: items per relay or consumer pass under a backlog
 
 
 class _Guard:
@@ -68,32 +71,53 @@ async def _notice_lease(d, held: leases.Lease | None, holder: str) -> leases.Lea
 
 
 async def run_forever() -> None:
-    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=2)
+    """T14 P2: the relay and the consumer run as two loops side by side (a long consumer pass never holds up the
+    relay, Q-3); the flag, alarm and pause reads stay as before, and an idle loop makes no writes."""
+    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=96)  # 16 relay + 64 consumer entities
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
-    holder, on, checked = f"{socket.gethostname()}:{os.getpid()}", False, 0.0
-    notice: leases.Lease | None = None
-    try:
+    holder = f"{socket.gethostname()}:{os.getpid()}"
+    state = {"on": False, "checked": 0.0, "alarmed": 0.0, "notice": None}
+    episodes = dlq.Episodes(log)  # T14 REQ-24: read-only checks; one warning per episode
+
+    async def relay_step() -> bool:
+        if time.monotonic() - state["checked"] >= FLAG_EVERY_S:
+            state["on"], state["checked"] = await workers_on(), time.monotonic()
+        if time.monotonic() - state["alarmed"] >= ALARM_EVERY_S:  # also while the flag is off: the D-45 gate
+            state["alarmed"] = time.monotonic()
+            episodes.observe(await dlq.check(d))
+        if not state["on"] or "relay" in await ops.paused(d) or not await relay.has_pending(d):
+            return False
+        fence = await relay.acquire(d, holder, LEASE_TTL_S)
+        if fence is None:
+            return False
+        stats = await relay.relay_once(d, fence, limit=PASS_LIMIT,
+                                       stop=_Guard(d, "relay", leases.Lease("relay", "relay", holder, fence)))
+        if stats["moved"] or stats["duplicates"] or stats["stale_claim"] or stats["stale_clear"]:
+            log.info("events relay: %s", stats)
+        return stats["moved"] > 0  # work was there: look again at once (Q-3); an idle loop keeps its wait
+
+    async def consumer_step() -> bool:
+        if not state["on"] or consumer.KIND in await ops.paused(d) or not await consumer.has_todo(d):
+            return False
+        state["notice"] = await _notice_lease(d, state["notice"], holder)
+        if state["notice"] is None:
+            return False
+        cs = await consumer.consume_once(d, state["notice"], limit=PASS_LIMIT,
+                                         stop=_Guard(d, consumer.KIND, state["notice"]))
+        log.info("events consumer: %s", cs)
+        return any(cs.get(k) for k in ("applied", "skipped", "failed", "dead_lettered", "retry"))
+
+    async def loop(step) -> None:
         while True:
             try:
-                if time.monotonic() - checked >= FLAG_EVERY_S:
-                    on, checked = await workers_on(), time.monotonic()
-                stopped = await ops.paused(d) if on else set()
-                if (on and "relay" not in stopped and await relay.has_pending(d)
-                        and (fence := await relay.acquire(d, holder, LEASE_TTL_S)) is not None):
-                    lease = leases.Lease("relay", "relay", holder, fence)
-                    stats = await relay.relay_once(d, fence, stop=_Guard(d, "relay", lease))
-                    if stats["moved"] or stats["duplicates"] or stats["stale_claim"] or stats["stale_clear"]:
-                        log.info("events relay: %s", stats)
-                if on and consumer.KIND not in stopped and await consumer.has_todo(d):
-                    notice = await _notice_lease(d, notice, holder)
-                    if notice is not None:
-                        log.info("events consumer: %s", await consumer.consume_once(
-                            d, notice, stop=_Guard(d, consumer.KIND, notice)))
-                await asyncio.sleep(INTERVAL_S)
+                busy = await step()
+                await asyncio.sleep(0.02 if busy else INTERVAL_S)  # a backlog drains without the idle wait
             except asyncio.CancelledError:
                 raise
             except Exception as e:  # noqa: BLE001 - delivery waits; it never fails a request
                 log.warning("events relay paused: %s", type(e).__name__)
                 await asyncio.sleep(ERROR_PAUSE_S)
+    try:
+        await asyncio.gather(loop(relay_step), loop(consumer_step))
     finally:
         client.close()

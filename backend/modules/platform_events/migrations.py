@@ -8,6 +8,8 @@
 - `events_control` (P3): the operator's pause state per task kind.
 - `events_replay_runs` (T14 P1): the isolated view of a replay's dry run, its checkpoint and its results.
 - `events_restrictions` (T14 P1): the per-entity restriction watermark.
+- `events_dlq` (T14 P2): dead letters, `_id` = `"<consumer>:<event_id>"`. It holds IDs, the type, a reason and
+  attempts only.
 The relay's scan index lives on the owner's collection, so the owner declares it (`identity.0013`).
 """
 from __future__ import annotations
@@ -15,7 +17,7 @@ from __future__ import annotations
 from modules.platform_schema.spec import Index, Migration, upgrade
 
 COLLECTIONS = ("events_outbox", "events_leases", "events_receipts", "events_staged", "events_control",
-               "events_replay_runs", "events_restrictions")
+               "events_replay_runs", "events_restrictions", "events_dlq")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 MIGRATIONS = (

@@ -13,10 +13,11 @@ from modules.identity import accounts, security
 
 def test_paused_50_events_stay_pending_then_all_delivered_once():
     d = t13.db()
-    out = t13.pause("all")
-    assert json.loads(out)["changed"] == [{"kind": "relay", "paused": True}, {"kind": "security_notice", "paused": True},
-                                         {"kind": "replay", "paused": True}]  # T14: + replay
-    try:
+    try:  # D-49 rule: a test that pauses the shared preview workers resumes them in `finally`, whatever fails
+        out = t13.pause("all")
+        assert json.loads(out)["changed"] == [{"kind": "relay", "paused": True},
+                                             {"kind": "security_notice", "paused": True},
+                                             {"kind": "replay", "paused": True}]  # T14: + replay
         st = json.loads(t13.ops("status"))
         assert st["paused"] == {"relay": True, "security_notice": True, "replay": True}
         accs = [a for a, _ in dh.make_accounts("t13-jrn2-", 25)]

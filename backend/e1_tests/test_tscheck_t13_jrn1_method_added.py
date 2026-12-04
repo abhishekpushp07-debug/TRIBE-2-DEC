@@ -14,8 +14,8 @@ ULID = re.compile(r"^evt_[0-9A-HJKMNP-TV-Z]{26}$")
 def test_backup_email_add_emits_one_event_then_lands_in_outbox_once():
     aid, [(sid, tok)] = dh.make_account("t13-jrn1", ["ios"])
     d = t13.db()
-    t13.pause("relay")
-    try:
+    try:  # D-49 rule: a test that pauses the shared preview workers resumes them in `finally`
+        t13.pause("relay")
         email = f"delivered+tscheck-t13-jrn1-{uuid.uuid4().hex[:8]}@resend.dev"
         code = dh.scoped_code(email, sid)
         with httpx.Client(timeout=20) as c:

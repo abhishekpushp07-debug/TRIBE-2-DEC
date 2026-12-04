@@ -217,6 +217,7 @@ def test_attempts_count_real_calls_and_only_proven_non_sends_retry(ident, monkey
     r = receipt(db, retry_acc, "identity.account_locked")
     assert (r["status"], r["reason"], r["attempt"]) == ("retry", "provider_refused", 1) and fake.sent == []
     db.events_receipts.update_one({"_id": r["_id"]}, {"$set": {"next_at": r["created_at"]}})  # its wait is over
+    db.events_outbox.update_one({"_id": r["event_id"]}, {"$unset": {"due_at": ""}})  # T14: the row's wait too
     arun(move_and_consume)
     r = receipt(db, retry_acc, "identity.account_locked")
     assert (r["status"], r["attempt"]) == ("applied", 2) and len(fake.sent) == 1

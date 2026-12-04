@@ -111,6 +111,8 @@ def status(db, workers_on: bool | None, environment: str) -> dict:
                     "receipts_in_progress": {s: db[RECEIPTS].count_documents({"status": s})
                                              for s in ("claimed", "sending", "retry")},
                     "staged_outputs": db[STAGED].count_documents({})},
+        "counts": {CONSUMER: _counts(db, CONSUMER)},
+        "alarms": asyncio.run(_alarms(db)),
         "lag_s": {"oldest_pending_event": _seconds(oldest_pending, now),
                   "oldest_open_outbox_row": _seconds(oldest_todo["at"], now) if oldest_todo else None,
                   "commit_to_send_p50": q(0.5), "commit_to_send_p95": q(0.95), "sample": len(lags)},
@@ -187,6 +189,35 @@ def _replay(a) -> int:
     return 0
 
 
+def _counts(db, name: str) -> dict:
+    """T14 REQ-26, per consumer:
+    - offered: every row given to it (a receipt, or still open without one);
+    - accepted: claimed at least once (a receipt);
+    - completed: a final applied or skipped receipt;
+    - rejected: failed or dead-lettered."""
+    from .consumer import RECEIPTS  # noqa: PLC0415
+    from .relay import OUTBOX  # noqa: PLC0415
+    by = {r["_id"]: r["n"] for r in db[RECEIPTS].aggregate([{"$match": {"consumer": name}},
+                                                           {"$group": {"_id": "$status", "n": {"$sum": 1}}}])}
+    open_ids = [f"{name}:{o['_id']}" for o in db[OUTBOX].find({"todo": name}, {"_id": 1})]
+    unclaimed = len(open_ids) - db[RECEIPTS].count_documents({"_id": {"$in": open_ids}})
+    accepted = sum(by.values())
+    return {"offered": accepted + unclaimed, "accepted": accepted,
+            "completed": by.get("applied", 0) + by.get("skipped", 0),
+            "rejected": by.get("failed", 0) + by.get("dead", 0)}
+
+
+async def _alarms(db) -> dict:
+    from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+
+    from .dlq import check  # noqa: PLC0415
+    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=1)
+    try:
+        return await check(client[db.name])
+    finally:
+        client.close()
+
+
 def main(argv=None) -> int:
     from dotenv import load_dotenv  # noqa: PLC0415
     from pymongo import MongoClient  # noqa: PLC0415
@@ -224,6 +255,12 @@ def main(argv=None) -> int:
     rs.add_argument("--operator", required=True)
     rs.add_argument("--at", help="ISO time (default now)")
     rs.add_argument("--db")
+    dq = sub.add_parser("dlq", help="T14: dead letters (list, show, requeue, discard)")
+    dq.add_argument("action", choices=("list", "show", "requeue", "discard"))
+    dq.add_argument("entry", nargs="?")
+    dq.add_argument("--operator", required=True)
+    dq.add_argument("--reason", required=True)
+    dq.add_argument("--db")
     a = ap.parse_args(argv)
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     if a.cmd == "replay":
@@ -239,6 +276,19 @@ def main(argv=None) -> int:
             except Exception:  # noqa: BLE001
                 on = None
             out = status(db, on, env)
+        elif a.cmd == "dlq":
+            from . import dlq  # noqa: PLC0415
+            from .restrictions import check_operator  # noqa: PLC0415
+            check_operator(a.operator, a.reason)  # every action, reads included, names an operator and a reason
+            if a.action in ("show", "requeue", "discard") and not a.entry:
+                raise SystemExit("refused: an entry ID is required")
+            out = {"environment": env, a.action: (dlq.list_open(db) if a.action == "list" else
+                                                  dlq.show(db, a.entry) if a.action == "show" else
+                                                  getattr(dlq, a.action)(db, a.entry, a.operator, a.reason))}
+            if a.action in ("list", "show"):
+                db[CONTROL].update_one({"_id": "dlq_reads"}, {"$push": {"audit": {"$each": [
+                    {"action": a.action, "entry": a.entry, "by": a.operator, "reason": a.reason, "at": _now()}],
+                    "$slice": -50}}}, upsert=True)  # reads are audited too
         elif a.cmd == "restrict":
             from .restrictions import restrict  # noqa: PLC0415
             out = {"environment": env, "restricted": restrict(db, a.entity, a.reason, a.operator,

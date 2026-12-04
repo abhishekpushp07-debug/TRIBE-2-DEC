@@ -38,6 +38,15 @@ receipt. A stale attempt's late result is rejected and its stage deleted at once
   provider call.
 - An event whose `v` is not in `ACCEPTS` becomes `skipped` / `schema_refused`.
 
+**Poison messages (Tribe 14 P2, REQ-21..23):**
+- A semantic failure goes to `events_dlq` on its first attempt with 0 provider calls: `unknown_type`, `bad_shape`,
+  or `missing_entity` (no account document).
+- A transient failure is retried with capped exponential backoff (2, 4, 8, 16 s; at most 60 s), for at most
+  `MAX_ATTEMPTS` real calls, then goes to the DLQ as `retries_exhausted`.
+- The wait lives in the data (the outbox row's `due_at`), never in a lease. A parked receipt is `dead` (not final),
+  so `ops dlq requeue` can bring it back within REQ-17 and REQ-20.
+- One pass takes at most `PER_ENTITY_PER_PASS` rows of any one entity, so a poison entity can't hold up the rest.
+
 **Ordering and superseded events (REQ-9):** see `docs/events/security-notice-policy.md`.
 - Lock and unlock are state notices: one whose `rev` is behind the account's current `security_version` is
   `skipped` with reason `superseded`.
@@ -91,7 +100,9 @@ KIND = CONSUMER  # the lease kind: leases.KINDS["security_notice"] slots
 ACCEPTS = (1,)  # T14 REQ-18: event schema versions this consumer understands (an event without `v` is version 1)
 FINAL = ("applied", "skipped", "failed")
 LOCK_FAMILY = ("identity.account_locked", "identity.account_unlocked")  # state notices: the newest wins
-CLAIM_TTL_S, MAX_ATTEMPTS, PREVIEW_SENDS_PER_HOUR = 30.0, 3, 3
+CLAIM_TTL_S, MAX_ATTEMPTS, PREVIEW_SENDS_PER_HOUR = 30.0, 5, 3  # T14 REQ-22: at most 5 real calls, then the DLQ
+DLQ, PER_ENTITY_PER_PASS, SCAN_PER_PASS, BACKOFF_CAP_S = "events_dlq", 20, 2000, 60
+ENTITY_CONCURRENCY = 64  # T14 Q-3: entities are handled side by side; one entity's rows stay in rev order  # T14 REQ-23: one entity can't fill a pass
 TEST_DOMAINS = ("resend.dev", "example.com")  # the reserved test domains the sign-in sink accepts
 NO_CALL = {"disabled", "circuit_open"}  # the integration client made no provider call: not an attempt
 # Proof that nothing was sent, so a retry is safe: a 4xx answer (HTTPStatusError), the 429 throttle (RuntimeError) or a
@@ -124,15 +135,21 @@ def notice(type_: str) -> tuple[str, str]:
     return subject, html
 
 
+def _open(now: datetime) -> dict:
+    """Open rows that are due: a row waiting out a retry backoff (`due_at` in the future) is not work yet (T14)."""
+    return {"todo": CONSUMER, "$or": [{"due_at": {"$exists": False}}, {"due_at": {"$lte": now}}]}
+
+
 async def has_todo(d) -> bool:
-    return await d[OUTBOX].find_one({"todo": CONSUMER}, {"_id": 1}) is not None
+    return await d[OUTBOX].find_one(_open(_now()), {"_id": 1}) is not None
 
 
 async def _done(d, event_id: str) -> None:
     """Take this consumer off the row's todo; drop the empty array so the todo index holds open work only."""
     await d[OUTBOX].update_one({"_id": event_id, "todo": CONSUMER}, [
         {"$set": {"todo": {"$filter": {"input": "$todo", "cond": {"$ne": ["$$this", CONSUMER]}}}}},
-        {"$set": {"todo": {"$cond": [{"$eq": [{"$size": "$todo"}, 0]}, "$$REMOVE", "$todo"]}}}])
+        {"$set": {"todo": {"$cond": [{"$eq": [{"$size": "$todo"}, 0]}, "$$REMOVE", "$todo"]},
+                  "due_at": "$$REMOVE"}}])
 
 
 async def _final(d, r: dict, lease: leases.Lease, status: str, reason: str, *, attempt: int = 0,
@@ -155,14 +172,17 @@ async def _claim(d, ev: dict, lease: leases.Lease, now: datetime) -> tuple[str, 
     rid = f"{CONSUMER}:{ev['_id']}"
     mine = {"holder": lease.holder, "lease": lease.slot, "claim": lease.fence, "updated_at": now}
     try:
-        doc = {"_id": rid, "consumer": CONSUMER, "event_id": ev["_id"], "entity_id": ev["entity_id"],
-               "type": ev["type"], "rev": ev["rev"], "status": "claimed", "attempt": 0, "created_at": now, **mine}
+        doc = {"_id": rid, "consumer": CONSUMER, "event_id": ev["_id"], "entity_id": ev.get("entity_id"),
+               "type": ev.get("type"), "rev": ev.get("rev"), "status": "claimed", "attempt": 0, "created_at": now,
+               **mine}
         await d[RECEIPTS].insert_one(doc)
         return "mine", doc
     except DuplicateKeyError:
         cur = await d[RECEIPTS].find_one({"_id": rid})
     if cur["status"] in FINAL:
         return "final", cur
+    if cur["status"] == "dead":  # parked in the DLQ: only `ops dlq requeue` brings it back
+        return "dead", cur
     owner = (cur.get("lease"), cur.get("claim"))
     if cur["status"] in ("claimed", "sending") and (owner == (lease.slot, lease.fence) or (
             owner[0] and await leases.live(d, owner[0], owner[1]))):
@@ -204,15 +224,24 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
     if kind == "final":
         await _done(d, ev["_id"])
         return "already"
+    if kind == "dead":  # a crash between parking and the DLQ entry: finish both, idempotently
+        await _dlq_entry(d, r, r.get("reason", "unknown"))
+        await _done(d, ev["_id"])
+        return "dead_lettered"
     if kind == "resolved":
         return r["resolution"]
     await _hook(hooks, "claimed")
+    semantic = _semantic(ev)
+    if semantic:  # T14 REQ-21: no retry and no provider call
+        return await _dead(d, r, lease, semantic, hooks=hooks)
     if await restrictions.covers(d, ev["entity_id"], ev["at"]):  # T14 REQ-17: never reissue a restricted event
         return await _final(d, r, lease, "skipped", "restricted", hooks=hooks)
     if ev.get("v", 1) not in ACCEPTS:  # T14 REQ-18 (after the restriction, the dry run's precedence)
         return await _final(d, r, lease, "skipped", "schema_refused", hooks=hooks)
     acc = await d.identity_accounts.find_one({"_id": ev["entity_id"]}, {"email": 1, "security_version": 1})
-    acc = read_identity("identity_accounts", acc) if acc else None
+    if acc is None:
+        return await _dead(d, r, lease, "missing_entity", hooks=hooks)
+    acc = read_identity("identity_accounts", acc)
     email = (acc or {}).get("email")
     if not email:
         return await _final(d, r, lease, "skipped", "no_main_email", hooks=hooks)
@@ -252,14 +281,47 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
     if res.outcome not in NOT_SENT:
         return await _final(d, sending, lease, "failed", "outcome_unknown", attempt=1, hooks=hooks)
     calls = 0 if res.outcome in NO_CALL else 1
-    if sending.get("attempt", 0) + calls >= MAX_ATTEMPTS:
-        return await _final(d, sending, lease, "failed", "provider_refused", attempt=calls, hooks=hooks)
-    wait = 30 if calls == 0 else min(60, 2 ** (sending.get("attempt", 0) + 1))
+    used = sending.get("attempt", 0) + calls - sending.get("budget_base", 0)  # real calls since the last requeue
+    if used >= MAX_ATTEMPTS:  # T14 REQ-22: the cap is reached, so it goes to the DLQ
+        return await _dead(d, sending, lease, "retries_exhausted", attempt=calls, hooks=hooks)
+    wait = 30 if calls == 0 else min(BACKOFF_CAP_S, 2 ** used)  # capped exponential: 2, 4, 8, 16 s
+    next_at = _now() + timedelta(seconds=wait)
     ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": "sending"},
                              {"status": "retry", "reason": "provider_unavailable" if calls == 0 else "provider_refused",
-                              "next_at": _now() + timedelta(seconds=wait), "updated_at": _now()},
+                              "next_at": next_at, "updated_at": _now()},
                              inc={"attempt": calls})
+    if ok:  # the wait lives in the data, not in a lease: the row is simply not due until then
+        await d[OUTBOX].update_one({"_id": ev["_id"]}, {"$set": {"due_at": next_at}})
     return "retry" if ok else "stale"
+
+
+def _semantic(ev: dict) -> str | None:
+    """A known semantic failure: it can never succeed, so it is not retried (T14 REQ-21)."""
+    if ev.get("type") not in LINES:
+        return "unknown_type"
+    if not (isinstance(ev.get("entity_id"), str) and type(ev.get("rev")) is int and isinstance(ev.get("at"), datetime)):
+        return "bad_shape"
+    return None
+
+
+async def _dlq_entry(d, r: dict, reason: str) -> None:
+    now = _now()
+    await d[DLQ].update_one({"_id": r["_id"]}, {"$setOnInsert": {
+        "consumer": CONSUMER, "event_id": r["event_id"], "entity_id": r.get("entity_id"), "type": r.get("type"),
+        "reason": reason, "state": "open", "at": now, "audit": []},
+        "$set": {"attempts": r.get("attempt", 0), "updated_at": now}}, upsert=True)
+
+
+async def _dead(d, r: dict, lease: leases.Lease, reason: str, *, attempt: int = 0, hooks: dict | None = None) -> str:
+    """Park the receipt as `dead` (fenced publish), then write the DLQ entry (IDs, type, reason, attempts only), then
+    leave the todo. Every step is idempotent, so a crash in between is finished by the next pass."""
+    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": r["status"]},
+                             {"status": "dead", "reason": reason, "updated_at": _now()}, inc={"attempt": attempt})
+    if not ok:
+        return "stale"
+    await _dlq_entry(d, {**r, "attempt": r.get("attempt", 0) + attempt}, reason)
+    await _done(d, r["event_id"])
+    return "dead_lettered"
 
 
 async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: float = CLAIM_TTL_S,
@@ -283,14 +345,34 @@ async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: f
                 return not await leases.heartbeat(d, lease, ttl)
     try:
         await tasks.sweep(d, KIND)
-        rows = d[OUTBOX].find({"todo": CONSUMER}, {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1}).sort(
-            [("entity_id", 1), ("rev", 1)]).limit(limit)
+        rows = d[OUTBOX].find(_open(_now()), {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1}).sort(
+            [("entity_id", 1), ("rev", 1)]).limit(SCAN_PER_PASS)
+        groups: dict[str, list] = {}
+        handled = 0
         async for ev in rows:
-            if stop is not None and await stop():
-                stats["stopped"] = 1
+            g = groups.setdefault(str(ev.get("entity_id")), [])
+            if len(g) >= PER_ENTITY_PER_PASS:  # T14 REQ-23: the rest of this entity waits a pass
+                continue
+            if handled >= limit:
                 break
-            out = await handle(d, ev, lease, hooks=hooks)
-            stats[out] = stats.get(out, 0) + 1
+            g.append(ev)
+            handled += 1
+        # One entity at a time with hooks (tests, the crash CLI) and on preview, where D-46's send budget is a
+        # count-then-send check that must not race; elsewhere ENTITY_CONCURRENCY entities side by side.
+        side_by_side = 1 if hooks or environment() == "preview" else ENTITY_CONCURRENCY
+        gate, halted = asyncio.Semaphore(side_by_side), {"v": False}
+
+        async def entity(evs: list) -> None:  # one entity's rows in rev order; entities side by side
+            async with gate:
+                for ev in evs:
+                    if halted["v"] or (stop is not None and await stop()):
+                        halted["v"] = True
+                        return
+                    out = await handle(d, ev, lease, hooks=hooks)
+                    stats[out] = stats.get(out, 0) + 1
+        await asyncio.gather(*(entity(g) for g in groups.values()))
+        if halted["v"]:
+            stats["stopped"] = 1
     finally:
         if own:
             await leases.release(d, lease)
