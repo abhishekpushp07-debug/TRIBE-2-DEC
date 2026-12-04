@@ -9,7 +9,9 @@ T9C1 = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed"
 
 def test_routes_digest_unchanged():
     r = httpx.get("http://localhost:8001/api/v1/release")
-    assert r.status_code == 200 and r.json()["routes_digest"] == T9C1, r.text[:200]
+    from test_tscheck_t13_jrn10_regression import DIGEST, digest_without_storage  # T16 P1: storage routes only
+    assert r.status_code == 200 and r.json()["routes_digest"] == DIGEST, r.text[:200]
+    assert digest_without_storage()[0] == T9C1
 
 
 @pytest.mark.quiet_db_subprocess  # T14-R1: the harness run takes the exclusive quiet-db lock itself

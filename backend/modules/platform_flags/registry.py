@@ -111,6 +111,10 @@ ENTRIES: tuple[Feature, ...] = (
     # through an environment rule; off in production. Server-only.
     _f("platform.contracts_projection", "Feed the security_state read-model projection", "Tribe 15", audience="test",
        notes={"surface": "server-only"}),
+    # Storage uploads (Tribe 16 P1, CS-175, D-56): reserve + upload routes under /api/v1/storage. On in preview
+    # through an environment rule; off in production. No UI until Tribe 17.
+    _f("platform.storage_uploads", "Reserve and send uploads (avatar first) through the storage routes", "Tribe 16",
+       audience="test"),
     # Endpoint fences (Tribe 12, CS-162): on = fenced. Set only with a reason and an expiry (platform_api.fence).
     *(_f(f"fence.{t}_{mode}", f"Fence: {what} {'disabled (503)' if mode == 'disabled' else 'throttled'}", "Tribe 12",
          risk="ops", audience="fence", notes={"surface": "server-only"})
@@ -154,6 +158,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 9  # 9: platform.contracts_projection (Tribe 15); 8: platform.events_workers (Tribe 13); 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
+REGISTRY_VERSION = 10  # 10: platform.storage_uploads (Tribe 16); 9: platform.contracts_projection (Tribe 15); 8: platform.events_workers (Tribe 13); 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]

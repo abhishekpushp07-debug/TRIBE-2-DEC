@@ -20,7 +20,8 @@ from datetime import datetime, timezone
 
 from .relay import current_fence
 
-TYPES = ("identity.method_added", "identity.method_removed", "identity.account_locked", "identity.account_unlocked")
+TYPES = ("identity.method_added", "identity.method_removed", "identity.account_locked", "identity.account_unlocked",
+         "storage.asset_ready")  # T16 P1 (REQ-69): produced by platform_storage on its own storage_assets document
 EVENT_KEYS = ("event_id", "type", "entity_id", "rev", "at")
 ID = re.compile(r"^[a-z]{2,5}_[0-9A-HJKMNP-TV-Z]{26}$")  # what an owner ID looks like (the Q-6 schema test)
 _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"

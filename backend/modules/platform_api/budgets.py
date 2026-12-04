@@ -10,6 +10,8 @@ Each `/api` request gets a class from the patterns owning modules `register`; an
   token. Over budget gives `429` + `Retry-After`. Per-IP buckets (trusted client IP) are only a high ceiling, so 300
   actors behind one campus NAT are each served within their own budget.
 - **Slow bodies (T11-R2):** the body is read before a slot is taken, within `BODY_DEADLINE`, else `408`.
+- **Upload bodies (T16 P1, REQ-68):** the `upload` class takes its own slot first, then reads the body within
+  `UPLOAD_BODY_DEADLINE`; at its cap it sheds with `503` at once.
 - **Shape:** every answer here is the canonical problem.
 
 Caps and buckets are per process, and bucket memory is bounded (least recently used dropped).
@@ -49,7 +51,14 @@ CLASSES: dict[str, Budget] = {
     "priority": Budget(16 * 1024, 10.0, 64, 1.0, 30, 100.0, 6000),
     "protected": Budget(64 * 1024, 10.0, 64, 20.0, 300, 200.0, 12000),
     "public": Budget(64 * 1024, 30.0, 128, 20.0, 300, 200.0, 12000),
+    # T16 P1 (REQ-68): upload bodies. 5 MiB (the largest purpose cap); the body has UPLOAD_BODY_DEADLINE, sized for
+    # 5 MiB on a slow mobile link (about 50 KB/s), and the rest of the class deadline covers encrypt + put retries.
+    # Its own small pool, taken before the body is read (SLOT_FIRST), so slow uploads are bounded and never hold a
+    # `priority` or `protected` slot.
+    "upload": Budget(5 * 1024 * 1024, 200.0, 8, 0.5, 20, 20.0, 600),
 }
+SLOT_FIRST = frozenset({"upload"})
+UPLOAD_BODY_DEADLINE = 120.0
 _PATTERNS: list[tuple[re.Pattern, str]] = []
 _IN_FLIGHT = {k: 0 for k in CLASSES}
 _BUCKETS: OrderedDict[str, tuple[float, float]] = OrderedDict()
@@ -153,9 +162,20 @@ class BudgetMiddleware:
         length = headers.get("content-length")
         if length is not None and length.isdigit() and int(length) > b.body:
             return await _problem(413, "body_too_large", "This request is too large.")(scope, receive, send)
+        if cls in SLOT_FIRST:  # T16 P1 (REQ-68): its own pool bounds how many bodies are in flight at all
+            if _IN_FLIGHT[cls] >= b.cap:
+                return await _problem(503, "overloaded", BUSY, 1)(scope, receive, send)
+            _IN_FLIGHT[cls] += 1
+            try:
+                return await self._admit(scope, receive, send, cls, b, UPLOAD_BODY_DEADLINE, holding=True)
+            finally:
+                _IN_FLIGHT[cls] -= 1
+        return await self._admit(scope, receive, send, cls, b, BODY_DEADLINE, holding=False)
+
+    async def _admit(self, scope, receive, send, cls: str, b: Budget, body_deadline: float, holding: bool):
         began = time.monotonic()
         try:  # T11-R2: the body is read under its own deadline and before a slot is taken, so a slow body holds none
-            chunks = await asyncio.wait_for(self._body(scope, receive), min(BODY_DEADLINE, b.deadline))
+            chunks = await asyncio.wait_for(self._body(scope, receive), min(body_deadline, b.deadline))
         except _TooLarge:
             return await _problem(413, "body_too_large", "This request is too large.")(scope, receive, send)
         except asyncio.TimeoutError:
@@ -163,6 +183,8 @@ class BudgetMiddleware:
                 scope, receive, send)
         if chunks is None:  # the client went away
             return
+        if holding:
+            return await self._run(scope, receive, send, chunks, max(0.1, b.deadline - (time.monotonic() - began)))
         if _IN_FLIGHT[cls] >= b.cap:
             return await _problem(503, "overloaded", BUSY, 1)(scope, receive, send)
         _IN_FLIGHT[cls] += 1

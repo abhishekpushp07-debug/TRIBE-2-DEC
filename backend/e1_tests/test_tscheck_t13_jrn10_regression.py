@@ -10,7 +10,25 @@ import pytest
 import t13
 
 API = "http://localhost:8001/api"
-DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed"
+BASE_DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed"  # T9-C1 .. T15-C1
+# T16 P1 (CS-175, approved contract change): the two storage routes are added; nothing else in the table changes
+DIGEST = "sha256:6728402a31b8c0628b0e5b3fe03ce24bdc33df5f108151e54552e70066a8df4d"
+STORAGE_ROUTES = ["POST /api/v1/storage/uploads", "PUT /api/v1/storage/uploads/{upload_id}"]
+
+
+def digest_without_storage() -> tuple[str, list[str]]:
+    """The served route table's digest with the T16 storage routes taken out, and those routes."""
+    import hashlib
+    from server import app
+    from modules.platform_release import info
+    table = info.route_table(app)
+    rest = [line for line in table if not line.split(" ", 1)[1].startswith("/api/v1/storage/")]
+    return "sha256:" + hashlib.sha256("\n".join(rest).encode()).hexdigest(), sorted(set(table) - set(rest))
+
+
+def test_routes_digest_changes_only_by_storage_routes():
+    base, added = digest_without_storage()
+    assert base == BASE_DIGEST and added == STORAGE_ROUTES, (base, added)
 IDENT = ("/auth/email/request", "/auth/email/verify", "/auth/devices", "/auth/methods", "/auth/lock")
 
 

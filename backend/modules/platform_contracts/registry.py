@@ -83,6 +83,10 @@ def _identity(t: str) -> EventContract:
 
 REGISTRY: dict[str, EventContract] = {c.type: c for c in map(_identity, (
     "identity.method_added", "identity.method_removed", "identity.account_locked", "identity.account_unlocked"))}
+# T16 P1 (REQ-69): an asset's revision is pinned `ready`. IDs only (the asset ID and its revision); no consumer yet
+# (the avatar, Tribe 17, is the first). Same five keys as the identity events.
+REGISTRY["storage.asset_ready"] = EventContract(type="storage.asset_ready", version=1, producer="platform_storage",
+                                                data_class="ids_only", retention_days=90, fields=_IDENTITY_FIELDS)
 
 
 def _sample(f: Field):
