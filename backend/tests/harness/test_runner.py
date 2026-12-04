@@ -5,11 +5,16 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 from core import (CONTROL, EXPECTED_DENIAL, MISSING_ACCESS, PASSED, SELFTEST, SELFTEST_MSG, STATUSES,
                   TEST_FAILURE, UNKNOWN, Check, ExpectedDenial, MissingAccess, Result, execute_check,
                   exit_code, selftest_result)
 
 RUN = Path(__file__).resolve().parent / "run.py"
+# T14-R1: every harness run takes the exclusive quiet-db lock itself (run.py), so "db.writes_confined" is proved with no
+# other test running; these tests hold no lock of their own so that the child's lock never waits on its parent.
+pytestmark = pytest.mark.quiet_db_subprocess
 BACKEND = Path(__file__).resolve().parents[2]
 
 

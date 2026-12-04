@@ -102,6 +102,7 @@ def test_server_mounts_export_outside_schema():
         assert c.get("/api/v1/export/").status_code == 200
 
 
+@pytest.mark.quiet_db_subprocess  # T14-R1: the harness run takes the exclusive quiet-db lock itself
 @pytest.mark.parametrize("args,code", [((), 0), (("--self-test-break-control",), 2)])
 def test_harness_unchanged(tmp_path, args, code):
     p = subprocess.run([sys.executable, "tests/harness/run.py", "--profile", "read-only", "--runs-dir",

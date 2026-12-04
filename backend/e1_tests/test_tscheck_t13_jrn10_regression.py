@@ -5,6 +5,7 @@ import json
 import subprocess
 
 import httpx
+import pytest
 
 import t13
 
@@ -26,6 +27,7 @@ def test_openapi_parity_and_digest():
     assert r.status_code == 200 and r.json()["routes_digest"] == DIGEST, r.text[:200]
 
 
+@pytest.mark.quiet_db_subprocess  # T14-R1: the harness run takes the exclusive quiet-db lock itself
 def test_contract_check_zero_findings_and_harness():
     r = subprocess.run([t13.PY, "-m", "modules.platform_api.contract", "check"], cwd=t13.CWD, capture_output=True,
                        text=True, timeout=120)

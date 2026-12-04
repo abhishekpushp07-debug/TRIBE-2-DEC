@@ -5,6 +5,8 @@ import os
 import subprocess
 import sys
 
+import pytest
+
 sys.path.insert(0, "/app/backend/e1_tests")
 import t10  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
@@ -28,6 +30,7 @@ def snapshot():
             "meta": d.flags_meta.find_one({"_id": "epoch"})}
 
 
+@pytest.mark.preview_quiet  # T14-R1: the real flags' audit count must not move under another module's flag write
 def test_flag_gate_on_refused_until_completed_off_never_blocked():
     cli_ = MongoClient(os.environ["MONGO_URL"])
     s = cli_["tscheck_t10_flags"]
