@@ -1,0 +1,65 @@
+{
+ "contract": {
+  "n1_released": "T11-C1",
+  "sha256": "b46f6d020bd2b34736ccb956388fd6d37f87d9237d67a869c0d70f050a21ee50",
+  "snapshot": "docs/contracts/openapi.json"
+ },
+ "created_utc": "2026-12-04T09:18:33Z",
+ "declared_routes": {
+  "count": 33,
+  "file_sha256": "f5111ded6c0f8194bd45194257e6722073bf4b85cfe919307df78d4504f55996",
+  "route_digest": "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/auth/devices",
+   "/api/v1/auth/devices/signout-others",
+   "/api/v1/auth/devices/{session_id}",
+   "/api/v1/auth/email/request",
+   "/api/v1/auth/email/verify",
+   "/api/v1/auth/google/exchange",
+   "/api/v1/auth/me",
+   "/api/v1/auth/methods",
+   "/api/v1/auth/methods/email/request",
+   "/api/v1/auth/methods/email/verify",
+   "/api/v1/auth/methods/{method_id}",
+   "/api/v1/auth/refresh",
+   "/api/v1/auth/session",
+   "/api/v1/auth/signout",
+   "/api/v1/flags",
+   "/api/v1/release"
+  ],
+  "sha256": "a780e9d1463697219b54bb3241c613a0f998473872bf99d64b4dc5c97eef8dad"
+ },
+ "evidence": [
+  "docs/evidence/tribe/phase-002/summary.md",
+  "docs/evidence/tribe/phase-005/summary.md",
+  "docs/evidence/tribe/phase-006/summary.md",
+  "docs/evidence/tribe/phase-007/summary.md",
+  "docs/evidence/tribe/phase-006/"
+ ],
+ "flags": {
+  "registry_digest": "a69ea0e96acdf7e2",
+  "registry_sha256": "a69ea0e96acdf7e244db156ab3f7481f295b7943eae1266b823df1a478fffe5b",
+  "registry_version": 7
+ },
+ "id": "T12-C1",
+ "lockfiles": {
+  "backend/requirements.txt": {
+   "sha256": "4e9cc10650751052c4cd626e28f00be13725f36e2f3a132aac096c148683cf32",
+   "tracked": true
+  },
+  "frontend/yarn.lock": {
+   "sha256": "264da73fb5d360c8cfb37ba0fa730a91936b15215384f4cd7d7bd3b6a8ec4194",
+   "tracked": true
+  },
+  "mobile/yarn.lock": {
+   "sha256": "47ffbb7997cc23f229634f0d705c77bb6bb08dbee80679402d47eccc02b9b1b2",
+   "tracked": true
+  }
+ },
+ "manifest_version": 1,
+ "schema_revision": "r0: no migrations; MongoDB collections are created on first write",
+ "source_commit": "0b5defe5827c9897bd77d65b475c489632cda862",
+ "uncommitted_documents": []
+}
