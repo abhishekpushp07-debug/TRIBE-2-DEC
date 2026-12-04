@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
-from modules.platform_api import budgets, idempotency
+from modules.platform_api import budgets, builds, idempotency
 from modules.platform_api.client_ip import client_ip as shared_client_ip
 from modules.platform_api.cursor import invalid_cursor as codec_invalid
 from modules.platform_flags import store as flag_store
@@ -485,3 +485,8 @@ for _p in ("/email/request", "/email/verify", "/google/exchange", "/session", "/
     budgets.register(router.prefix + _p, "priority", exact=True)
 for _p in ("/me", "/devices", "/methods"):  # the /live socket is not HTTP: never budgeted here
     budgets.register(router.prefix + _p, "protected")
+
+# --- Tribe 12 · CS-160 (REQ-3): sign-out and account security keep working on a blocked build.
+for _m, _p in (("POST", "/signout"), ("DELETE", "/devices/{session_id}"), ("POST", "/devices/signout-others"),
+               ("DELETE", "/methods/{method_id}")):
+    builds.exempt(_m, router.prefix + _p)

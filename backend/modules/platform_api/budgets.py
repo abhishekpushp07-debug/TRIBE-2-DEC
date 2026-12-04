@@ -27,6 +27,7 @@ from dataclasses import dataclass
 
 from starlette.datastructures import Headers
 
+from . import builds
 from .client_ip import from_headers
 
 PROBLEM = b"application/problem+json"
@@ -113,6 +114,14 @@ BUSY = "We're busy right now. Try again in a moment."
 BODY_DEADLINE = 5.0  # seconds to receive a body (T11-R2); the handler gets what is left of the class deadline
 
 
+def _with_headers(send, extra: list[tuple[bytes, bytes]]):
+    async def wrapped(m):
+        if m["type"] == "http.response.start":
+            m = {**m, "headers": [*m.get("headers", []), *extra]}
+        await send(m)
+    return wrapped
+
+
 class BudgetMiddleware:
     def __init__(self, app):
         self.app = app
@@ -121,9 +130,14 @@ class BudgetMiddleware:
         path = scope.get("path", "")
         if scope["type"] != "http" or not (path == "/api" or path.startswith("/api/")) or scope["method"] == "OPTIONS":
             return await self.app(scope, receive, send)
+        headers = Headers(scope=scope)
+        pol = builds.policy(scope, headers)  # Tribe 12 CS-160: 426 for a blocked build's writes, headers if deprecated
+        if pol and pol[0] == "refuse":
+            return await pol[1](scope, receive, send)
+        if pol:
+            send = _with_headers(send, pol[1])
         cls = classify(path)
         b = CLASSES[cls]
-        headers = Headers(scope=scope)
         now = time.monotonic()
         actor = _actor(headers)
         ip = from_headers(headers.get("x-forwarded-for"), scope["client"][0] if scope.get("client") else None)
