@@ -19,11 +19,11 @@ from modules.identity import accounts, security  # noqa: E402
 from modules.identity.tests.support import ENV, ident, set_flag, worker_db_name  # noqa: E402,F401
 from modules.integrations import state as integ_state  # noqa: E402
 from modules.integrations.client import RetryableError  # noqa: E402
-from modules.platform_events import consumer, producer, relay, worker  # noqa: E402
+from modules.platform_events import consumer, leases, producer, relay, worker  # noqa: E402
 from modules.platform_flags import store  # noqa: E402
 
 RECEIPT_KEYS = {"_id", "consumer", "event_id", "entity_id", "type", "rev", "status", "attempt", "created_at",
-                "holder", "claim", "claim_until", "updated_at", "reason", "called_at", "sent_at", "next_at"}
+                "holder", "lease", "claim", "updated_at", "reason", "called_at", "sent_at", "next_at"}
 
 
 def arun(fn):
@@ -74,14 +74,22 @@ async def move_and_consume(d, holder="t", passes=3):
         await consumer.consume_once(d, holder, limit=1000)
 
 
+async def handle(d, row, holder):
+    """One row under a fresh security_notice lease (P3: a receipt claim is a lease)."""
+    lease = await leases.grant(d, consumer.KIND, holder, 5)
+    try:
+        return await consumer.handle(d, row, lease)
+    finally:
+        await leases.release(d, lease)
+
+
 def receipt(db, acc, type_):
     return db.events_receipts.find_one({"entity_id": acc, "type": type_})
 
 
 def assert_ids_only(doc):
     assert set(doc) <= RECEIPT_KEYS, set(doc) - RECEIPT_KEYS
-    assert "@" not in json.dumps({k: v for k, v in doc.items() if not k.endswith("_at") and k != "claim_until"},
-                                 default=str)
+    assert "@" not in json.dumps({k: v for k, v in doc.items() if not k.endswith("_at")}, default=str)
 
 
 # ---- JRN-4, REQ-8, Q-6: one plain notice, receipt applied, nothing personal kept
@@ -98,7 +106,9 @@ def test_jrn4_lock_sends_one_plain_bilingual_notice_and_an_applied_receipt(ident
     assert mail["to"] == db.identity_accounts.find_one({"_id": acc})["email"]  # the current main email
     assert mail["subject"].endswith("security notice")
     en, hi = consumer.LINES["identity.account_locked"]
-    assert f"<p style=\"font-family:Arial,sans-serif\">{en}</p>" in mail["html"] and hi in mail["html"]
+    support_en, support_hi = consumer.SUPPORT
+    assert f"<p style=\"font-family:Arial,sans-serif\">{en}. {support_en}</p>" in mail["html"]
+    assert f"<p lang=\"hi\" style=\"font-family:Arial,sans-serif\">{hi}। {support_hi}</p>" in mail["html"]
     assert not re.search(r"\d|href|http|www\.", mail["html"])  # no links, no codes
     r = receipt(db, acc, "identity.account_locked")
     assert (r["status"], r["reason"], r["attempt"]) == ("applied", "sent", 1) and r["_id"] == mail["receipt"]
@@ -106,7 +116,7 @@ def test_jrn4_lock_sends_one_plain_bilingual_notice_and_an_applied_receipt(ident
     assert "todo" not in db.events_outbox.find_one({"_id": r["event_id"]})
     # the replay (the same row again, and a whole pass) sends nothing
     row = db.events_outbox.find_one({"_id": r["event_id"]})
-    assert arun(lambda d: consumer.handle(d, row, "again")) == "already"
+    assert arun(lambda d: handle(d, row, "again")) == "already"
     arun(move_and_consume)
     assert len(fake.sent) == 1 and db.events_receipts.count_documents({}) == 1
 
@@ -141,8 +151,8 @@ def test_jrn6_unlocked_before_locked_sends_no_stale_notice(ident, monkeypatch):
     arun(move)
     # a: out-of-order replay, "unlocked" handled first, then "locked"
     rows = {o["type"]: o for o in db.events_outbox.find({"entity_id": a})}
-    first = arun(lambda d: consumer.handle(d, rows["identity.account_unlocked"], "t"))
-    second = arun(lambda d: consumer.handle(d, rows["identity.account_locked"], "t"))
+    first = arun(lambda d: handle(d, rows["identity.account_unlocked"], "t"))
+    second = arun(lambda d: handle(d, rows["identity.account_locked"], "t"))
     assert (first, second) == ("applied", "skipped")
     assert receipt(db, a, "identity.account_locked")["reason"] == "superseded"
     # b: in order in one pass: "locked" is already behind the current version, so only "unlocked" is told

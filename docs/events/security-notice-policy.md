@@ -39,13 +39,17 @@ Revs are compared only within a family.
    - If the account has no main email at consume time, the event is `skipped` with reason `no_main_email`.
    - The address is always read at consume time, by `entity_id`. It is never copied into an event, the outbox or a
      receipt.
-4. **On preview:**
+4. **Outside production** (preview, or an environment that can't be told):
    - Non-test addresses (anything other than `@resend.dev` or `@example.com`) are `skipped` with
      `preview_refused`, as the sign-in sink refuses them.
-   - Past 3 receipts with a provider call in a rolling hour, notices are `skipped` with `preview_send_budget`. A
-     retried receipt counts once, at its latest call, and with one worker per process the count is not contended. The provider's
-     20 per hour is shared with sign-in codes, and the live suites lock many test accounts.
+5. **On preview only (D-46):**
+   - Past 3 receipts with a provider call in a rolling hour, notices are `skipped` with `preview_send_budget`.
+   - A retried receipt counts once, at its latest call. With one worker per process, the count is not contended.
+   - The provider's 20 per hour is shared with sign-in codes, and the live suites lock many test accounts.
+   - Production has no budget.
    - A skipped event is final. It is never sent later.
+6. **The notice copy:** each line ends with "If this wasn't you, contact support" (in Hindi: "अगर यह आपने नहीं
+   किया, तो सहायता से संपर्क करें"). There is no link and no code.
 
 ## Receipts and attempts
 - There is one receipt per `(consumer, event_id)`, with `_id` = `"security_notice:<event_id>"`.

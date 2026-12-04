@@ -2,8 +2,9 @@
 
 The Tribe 3 design proof (`platform_probe/outbox.py`, unchanged) on the app's own collections, in motor:
 
-- `events_leases` `{_id: "relay", holder, fence, lease_until}`: the fence rises on every grant or renewal, and a
-  grant raises `relay_fence` on every pending entity to the new fence (the fence floor).
+- The lease is the general task lease (`leases.py`, P3), kind `relay` with one slot (the `relay` document), so
+  exactly one relay runs per environment. The fence rises on every grant or renewal, and a grant raises
+  `relay_fence` on every pending entity to the new fence (the fence floor).
 - Each outbox row carries `todo`: the consumers subscribed to its type (P2).
 - Move, per entity: check my lease -> **claim** (`relay_fence <= mine`, set to mine) -> **copy** every pending event
   into `events_outbox`, whose `_id` is the `event_id` (a duplicate key means already delivered) -> **clear** the
@@ -26,10 +27,11 @@ import os
 import re
 import signal
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 
-from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
+
+from . import leases
 
 LEASES, OUTBOX = "events_leases", "events_outbox"
 SOURCES = ("identity_accounts",)  # the owner collections that carry pending_events
@@ -38,7 +40,6 @@ SOURCES = ("identity_accounts",)  # the owner collections that carry pending_eve
 SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_removed", "identity.account_locked",
                                      "identity.account_unlocked")}
 PENDING = {"pending_events.event_id": {"$exists": True}}  # served by the sparse index identity.0013
-LEASE_MARGIN = timedelta(milliseconds=5)  # BSON datetimes are ms-precision; never act on the last instant
 CRASH_POINTS = ("acquired", "claimed", "copied_one", "copied", "cleared")
 TEST_DB = re.compile(r"^tribe_(harness|probe)_[a-z0-9_]+$")
 
@@ -73,32 +74,21 @@ async def raise_fence_floor(d, fence: int) -> int:
 
 
 async def acquire(d, holder: str, ttl_s: float) -> int | None:
-    """Grant or renew the lease; the new fence, or None while another holder's lease is live."""
-    t = _now()
-    doc = await d[LEASES].find_one_and_update(
-        {"_id": "relay", "$or": [{"lease_until": {"$lt": t}}, {"holder": holder}]},
-        {"$set": {"holder": holder, "lease_until": t + timedelta(seconds=ttl_s)}, "$inc": {"fence": 1}},
-        return_document=ReturnDocument.AFTER)
-    if doc:
-        fence = doc["fence"]
-    else:
-        try:
-            await d[LEASES].insert_one({"_id": "relay", "holder": holder, "fence": 1,
-                                        "lease_until": t + timedelta(seconds=ttl_s)})
-            fence = 1
-        except DuplicateKeyError:
-            return None
-    await raise_fence_floor(d, fence)
-    return fence
+    """Grant or renew the one relay lease (P3: the general lease, kind `relay`, one slot); the new fence, or None
+    while another holder's lease is live. A grant raises the fence floor on every pending entity."""
+    lease = await leases.grant(d, "relay", holder, ttl_s)
+    if lease is None:
+        return None
+    await raise_fence_floor(d, lease.fence)
+    return lease.fence
 
 
 async def release(d, holder: str, fence: int) -> None:
-    await d[LEASES].update_one({"_id": "relay", "holder": holder, "fence": fence}, {"$set": {"lease_until": _now()}})
+    await leases.release(d, leases.Lease("relay", "relay", holder, fence))
 
 
 async def lease_valid(d, fence: int) -> bool:
-    lease = await d[LEASES].find_one({"_id": "relay"}, {"fence": 1, "lease_until": 1})
-    return bool(lease) and lease["fence"] == fence and _utc(lease["lease_until"]) > _now() + LEASE_MARGIN
+    return await leases.live(d, "relay", fence)
 
 
 def _clear(ids: list[str]) -> list[dict]:
@@ -117,14 +107,19 @@ async def _hook(hooks, point: str) -> None:
             await r
 
 
-async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = True, hooks: dict | None = None) -> dict:
+async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = True, hooks: dict | None = None,
+                     stop=None) -> dict:
     """One pass over up to `limit` pending entities. `check_lease=False` simulates a relay paused after its lease
-    check, so only the entity fence can stop it. `hooks` run at the named points (tests and the crash CLI)."""
+    check, so only the entity fence can stop it. `hooks` run at the named points (tests and the crash CLI). `stop()`
+    is the worker's safe point between entities (P3)."""
     stats = {"entities": 0, "moved": 0, "duplicates": 0, "cleared": 0, "stale_claim": 0, "stale_clear": 0,
              "lease_lost": 0}
     await _hook(hooks, "acquired")
     for src in SOURCES:
         async for ent in d[src].find(PENDING, {"pending_events": 1}).limit(limit):
+            if stop is not None and await stop():  # P3: a pause or a lost heartbeat, between entities
+                stats["stopped"] = 1
+                return stats
             if check_lease and not await lease_valid(d, fence):
                 stats["lease_lost"] += 1
                 return stats
@@ -135,6 +130,9 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
                 stats["stale_claim"] += 1
                 continue
             await _hook(hooks, "claimed")
+            if check_lease and not await lease_valid(d, fence):  # P3: never copy under a lease that ran out
+                stats["lease_lost"] += 1
+                return stats
             ids = []
             for ev in ent["pending_events"]:
                 ids.append(ev["event_id"])

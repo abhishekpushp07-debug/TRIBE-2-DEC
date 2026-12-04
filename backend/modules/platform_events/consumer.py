@@ -11,13 +11,14 @@ It reads outbox rows whose `todo` names it, and records one receipt per `(consum
   the final receipt and only pulls.
 
 **At most one notice per event, and why it holds (the CS-164 race):**
-1. Only a holder whose claim is current may move the receipt from `claimed` to `sending`. That is one
-   compare-and-set on the unique receipt, with the claim token in the filter. MongoDB applies it at most once, so
-   at most one process can ever be in `sending` for an event.
+1. Only the attempt whose claim is current, under a live lease, may move the receipt from `claimed` to `sending`.
+   That is one compare-and-set on the unique receipt, with the claim in the filter. MongoDB applies it at most once,
+   so at most one process can ever be in `sending` for an event. P3: the claim is the attempt's `security_notice`
+   lease `(slot, fence)`, and a claim is taken over only after that lease is no longer live.
 2. The provider is called only after that move succeeds, and once (`retries=0`: no hidden resend inside the
    integration client).
-3. Nothing ever moves a receipt out of `sending` back to `claimed`. A replay that finds `sending` with an expired
-   claim does not call the provider: the outcome of that call is unknown. It records `failed` with reason
+3. Nothing ever moves a receipt out of `sending` back to `claimed`. A replay that finds `sending` under a lease that
+   is no longer live does not call the provider: the outcome of that call is unknown. It records `failed` with reason
    `outcome_unknown` and attempt +1.
 4. A `retry` comes only from a provider answer that proves nothing was sent: a 4xx, the 429 throttle, or a
    connection that never opened. A 5xx (a gateway 502/504 may follow a send), a timeout or a broken reply is
@@ -28,6 +29,10 @@ The provider offers no idempotency key that we can verify, so a crash between th
 recorded as `outcome_unknown`, not `applied`. The guarantee is at most once. Exactly once would need the provider
 to confirm.
 
+**Attempt-scoped output (P3, REQ-11):** every final or retry state is published through `tasks.publish`. It is
+staged under the attempt's fence and applied only while the attempt's lease is live and its claim still holds the
+receipt. A stale attempt's late result is rejected and its stage deleted at once.
+
 **Ordering and superseded events (REQ-9):** see `docs/events/security-notice-policy.md`.
 - Lock and unlock are state notices: one whose `rev` is behind the account's current `security_version` is
   `skipped` with reason `superseded`.
@@ -36,12 +41,15 @@ to confirm.
 **Privacy (Q-6):** the main email is read by `entity_id` at consume time and held only for the send. Receipts and
 logs carry IDs, types, revs, states, reasons and counts only.
 
-**On preview:**
-- Only reserved test domains get mail; others are `skipped` with `preview_refused`, as the sign-in sink refuses
-  them.
-- At most `PREVIEW_SENDS_PER_HOUR` receipts with a provider call go out in a rolling hour (a retried receipt counts
-  once, at its latest call; one worker per process, so the check-then-call gap is not contended), because the provider's 20 per hour is shared
-  with sign-in codes. Past that the notice is `skipped` with `preview_send_budget`.
+**Outside production:** only reserved test domains get mail; others are `skipped` with `preview_refused`, as the
+sign-in sink refuses them.
+
+**On preview only (D-46):**
+- At most `PREVIEW_SENDS_PER_HOUR` receipts with a provider call go out in a rolling hour, because the provider's
+  20 per hour is shared with sign-in codes. Past that the notice is `skipped` with `preview_send_budget`.
+- A retried receipt counts once, at its latest call. With one worker per process, the check-then-call gap is not
+  contended.
+- Production has no budget.
 
 The CLI runs one consumer pass in its own process with a fake provider, so a test can `kill -9` it at a named point
 (test databases only):
@@ -57,7 +65,7 @@ import json
 import os
 import signal
 import sys
-import uuid
+import time
 from datetime import datetime, timedelta, timezone
 from html import escape
 
@@ -69,9 +77,12 @@ from modules.identity.migrations import read as read_identity
 from modules.integrations.client import call
 from modules.platform_flags.guard import environment
 
-from .relay import OUTBOX, TEST_DB, _utc
+from . import leases, tasks
+from .leases import _utc
+from .relay import OUTBOX, TEST_DB
 
 CONSUMER, RECEIPTS = "security_notice", "events_receipts"
+KIND = CONSUMER  # the lease kind: leases.KINDS["security_notice"] slots
 FINAL = ("applied", "skipped", "failed")
 LOCK_FAMILY = ("identity.account_locked", "identity.account_unlocked")  # state notices: the newest wins
 CLAIM_TTL_S, MAX_ATTEMPTS, PREVIEW_SENDS_PER_HOUR = 30.0, 3, 3
@@ -81,7 +92,7 @@ NO_CALL = {"disabled", "circuit_open"}  # the integration client made no provide
 # connection that never opened. A 5xx (RetryableError) is not proof: a gateway 502 or 504 may follow a send.
 NOT_SENT = NO_CALL | {"error:RuntimeError", "error:HTTPStatusError", "error:ConnectError", "error:ConnectTimeout"}
 CRASH_POINTS = ("claimed", "sending", "sent", "applied")
-LINES = {  # one plain English line, then Hindi; no links, no codes, no final period (D-35)
+LINES = {  # one plain English line, then Hindi, each ending with SUPPORT; no links, no codes, no final period (D-35)
     "identity.method_added": ("A new sign-in method was added to your account",
                               "आपके खाते में साइन-इन का एक नया तरीका जोड़ा गया"),
     "identity.method_removed": ("A sign-in method was removed from your account",
@@ -90,6 +101,7 @@ LINES = {  # one plain English line, then Hindi; no links, no codes, no final pe
                                 "आपका खाता सुरक्षित रखने के लिए लॉक किया गया"),
     "identity.account_unlocked": ("Your account was unlocked", "आपका खाता अनलॉक किया गया"),
 }
+SUPPORT = ("If this wasn't you, contact support", "अगर यह आपने नहीं किया, तो सहायता से संपर्क करें")  # no link
 PROVIDER = {"send": email_otp.emergent_send}  # the existing provider; tests and the CLI swap in a fake
 SENDING = contextvars.ContextVar("events_receipt", default=None)  # the receipt being sent (fake providers read it)
 
@@ -101,8 +113,8 @@ def _now() -> datetime:
 def notice(type_: str) -> tuple[str, str]:
     en, hi = LINES[type_]
     subject = f"{os.environ['EMAIL_FROM_NAME']} security notice"
-    html = (f'<p style="font-family:Arial,sans-serif">{escape(en)}</p>'
-            f'<p lang="hi" style="font-family:Arial,sans-serif">{escape(hi)}</p>')
+    html = (f'<p style="font-family:Arial,sans-serif">{escape(en, False)}. {escape(SUPPORT[0], False)}</p>'
+            f'<p lang="hi" style="font-family:Arial,sans-serif">{escape(hi, False)}। {escape(SUPPORT[1], False)}</p>')
     return subject, html
 
 
@@ -117,22 +129,25 @@ async def _done(d, event_id: str) -> None:
         {"$set": {"todo": {"$cond": [{"$eq": [{"$size": "$todo"}, 0]}, "$$REMOVE", "$todo"]}}}])
 
 
-async def _final(d, r: dict, status: str, reason: str, *, attempt: int = 0, hooks: dict | None = None,
-                 **extra) -> str:
-    """Move my receipt (matched by its claim token and current state) to a final state, then leave the todo."""
-    res = await d[RECEIPTS].update_one({"_id": r["_id"], "claim": r["claim"], "status": r["status"]},
-                                       {"$set": {"status": status, "reason": reason, "updated_at": _now(), **extra},
-                                        "$inc": {"attempt": attempt}})
-    if res.matched_count:
-        await _hook(hooks, "applied")  # between the final receipt and leaving the todo
-        await _done(d, r["event_id"])
-        return status
-    return "busy"
+async def _final(d, r: dict, lease: leases.Lease, status: str, reason: str, *, attempt: int = 0,
+                 hooks: dict | None = None, **extra) -> str:
+    """Publish a final state through the attempt's staged output (tasks.publish): only while my lease is live and
+    the receipt is still claimed by my (slot, fence) in the state I read. A stale attempt gets `stale`."""
+    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": r["status"]},
+                             {"status": status, "reason": reason, "updated_at": _now(), **extra},
+                             inc={"attempt": attempt})
+    if not ok:
+        return "stale"
+    await _hook(hooks, "applied")  # between the final receipt and leaving the todo
+    await _done(d, r["event_id"])
+    return status
 
 
-async def _claim(d, ev: dict, holder: str, now: datetime, ttl: float) -> tuple[str, dict | None]:
-    rid, claim = f"{CONSUMER}:{ev['_id']}", uuid.uuid4().hex
-    mine = {"holder": holder, "claim": claim, "claim_until": now + timedelta(seconds=ttl), "updated_at": now}
+async def _claim(d, ev: dict, lease: leases.Lease, now: datetime) -> tuple[str, dict | None]:
+    """Claim the receipt for my lease's (slot, fence). Another attempt's claim is taken over only once its lease is
+    no longer live (P3: the claim is the lease, not a timer)."""
+    rid = f"{CONSUMER}:{ev['_id']}"
+    mine = {"holder": lease.holder, "lease": lease.slot, "claim": lease.fence, "updated_at": now}
     try:
         doc = {"_id": rid, "consumer": CONSUMER, "event_id": ev["_id"], "entity_id": ev["entity_id"],
                "type": ev["type"], "rev": ev["rev"], "status": "claimed", "attempt": 0, "created_at": now, **mine}
@@ -142,18 +157,28 @@ async def _claim(d, ev: dict, holder: str, now: datetime, ttl: float) -> tuple[s
         cur = await d[RECEIPTS].find_one({"_id": rid})
     if cur["status"] in FINAL:
         return "final", cur
-    live = _utc(cur["claim_until"]) > now
-    if cur["status"] == "sending":
-        if live:
-            return "busy", None
-        # The sender died after committing to the call: its outcome is unknown, and it is never sent again.
-        return "resolved", {**cur, "resolution": await _final(d, cur, "failed", "outcome_unknown", attempt=1)}
-    if (cur["status"] == "claimed" and live) or (cur["status"] == "retry" and _utc(cur["next_at"]) > now):
+    owner = (cur.get("lease"), cur.get("claim"))
+    if cur["status"] in ("claimed", "sending") and (owner == (lease.slot, lease.fence) or (
+            owner[0] and await leases.live(d, owner[0], owner[1]))):
+        return "busy", None  # a live attempt (maybe this one) owns it
+    if cur["status"] == "retry" and _utc(cur["next_at"]) > now:
         return "busy", None
-    took = await d[RECEIPTS].find_one_and_update({"_id": rid, "status": cur["status"], "claim": cur["claim"]},
-                                                 {"$set": {"status": "claimed", **mine}},
-                                                 return_document=ReturnDocument.AFTER)
-    return ("mine", took) if took else ("busy", None)
+    took = await d[RECEIPTS].find_one_and_update(  # the old claim, exactly as read, becomes mine
+        {"_id": rid, "status": cur["status"], "lease": cur.get("lease"), "claim": cur.get("claim")},
+        {"$set": mine}, return_document=ReturnDocument.AFTER)
+    if took is None:
+        return "busy", None
+    if took["status"] == "sending":
+        # The sender's lease ran out after it committed to the call: the outcome is unknown, and it is never sent
+        # again. Published under my lease, so the old attempt's own late result is rejected by its fence.
+        return "resolved", {**took, "resolution": await _final(d, took, lease, "failed", "outcome_unknown", attempt=1)}
+    if took["status"] == "retry":
+        took = await d[RECEIPTS].find_one_and_update({"_id": rid, "status": "retry", "lease": lease.slot,
+                                                      "claim": lease.fence}, {"$set": {"status": "claimed"}},
+                                                     return_document=ReturnDocument.AFTER)
+        if took is None:
+            return "busy", None
+    return "mine", took
 
 
 async def _hook(hooks, point: str) -> None:
@@ -164,10 +189,10 @@ async def _hook(hooks, point: str) -> None:
             await r
 
 
-async def handle(d, ev: dict, holder: str, *, ttl: float = CLAIM_TTL_S, hooks: dict | None = None) -> str:
-    """Handle one outbox row; returns the receipt's resulting state, or `busy` / `already`."""
+async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None) -> str:
+    """Handle one outbox row under `lease`; returns the receipt's resulting state, or `busy` / `already` / `stale`."""
     now = _now()
-    kind, r = await _claim(d, ev, holder, now, ttl)
+    kind, r = await _claim(d, ev, lease, now)
     if kind == "busy":
         return "busy"
     if kind == "final":
@@ -180,22 +205,25 @@ async def handle(d, ev: dict, holder: str, *, ttl: float = CLAIM_TTL_S, hooks: d
     acc = read_identity("identity_accounts", acc) if acc else None
     email = (acc or {}).get("email")
     if not email:
-        return await _final(d, r, "skipped", "no_main_email")
+        return await _final(d, r, lease, "skipped", "no_main_email", hooks=hooks)
     if ev["type"] in LOCK_FAMILY and acc.get("security_version", 0) > ev["rev"]:
-        return await _final(d, r, "skipped", "superseded")
-    preview = environment() != "production"
-    if preview and email.rpartition("@")[2].lower() not in TEST_DOMAINS:
-        return await _final(d, r, "skipped", "preview_refused")
-    if preview and await d[RECEIPTS].count_documents(
+        return await _final(d, r, lease, "skipped", "superseded", hooks=hooks)
+    env = environment()
+    if env != "production" and email.rpartition("@")[2].lower() not in TEST_DOMAINS:
+        return await _final(d, r, lease, "skipped", "preview_refused", hooks=hooks)
+    if env == "preview" and await d[RECEIPTS].count_documents(  # D-46: the shared sink's budget, on preview only
             {"consumer": CONSUMER, "called_at": {"$gte": now - timedelta(hours=1)}}) >= PREVIEW_SENDS_PER_HOUR:
-        return await _final(d, r, "skipped", "preview_send_budget")
+        return await _final(d, r, lease, "skipped", "preview_send_budget", hooks=hooks)
+    if not await leases.live(d, lease.slot, lease.fence):
+        return "stale"  # never commit to a send under a lease that has run out
     sending = await d[RECEIPTS].find_one_and_update(  # the one commitment to call the provider (see the docstring)
-        {"_id": r["_id"], "status": "claimed", "claim": r["claim"]},
-        {"$set": {"status": "sending", "called_at": _now(), "claim_until": _now() + timedelta(seconds=ttl)}},
-        return_document=ReturnDocument.AFTER)
+        {"_id": r["_id"], "status": "claimed", "lease": lease.slot, "claim": lease.fence},
+        {"$set": {"status": "sending", "called_at": _now()}}, return_document=ReturnDocument.AFTER)
     if sending is None:
         return "busy"
     await _hook(hooks, "sending")
+    if not await leases.live(d, lease.slot, lease.fence):
+        return "stale"  # it ran out between the commitment and the call: no call; the next attempt resolves it
     subject, html = notice(ev["type"])
 
     async def send() -> None:
@@ -208,28 +236,52 @@ async def handle(d, ev: dict, holder: str, *, ttl: float = CLAIM_TTL_S, hooks: d
     del email, html
     if res.outcome == "ok":
         await _hook(hooks, "sent")
-        return await _final(d, sending, "applied", "sent", attempt=1, hooks=hooks, sent_at=_now())
+        return await _final(d, sending, lease, "applied", "sent", attempt=1, hooks=hooks, sent_at=_now())
     if res.outcome not in NOT_SENT:
-        return await _final(d, sending, "failed", "outcome_unknown", attempt=1)
+        return await _final(d, sending, lease, "failed", "outcome_unknown", attempt=1, hooks=hooks)
     calls = 0 if res.outcome in NO_CALL else 1
     if sending.get("attempt", 0) + calls >= MAX_ATTEMPTS:
-        return await _final(d, sending, "failed", "provider_refused", attempt=calls)
+        return await _final(d, sending, lease, "failed", "provider_refused", attempt=calls, hooks=hooks)
     wait = 30 if calls == 0 else min(60, 2 ** (sending.get("attempt", 0) + 1))
-    res2 = await d[RECEIPTS].update_one({"_id": r["_id"], "status": "sending", "claim": r["claim"]},
-                                        {"$set": {"status": "retry", "reason": "provider_unavailable" if calls == 0
-                                                  else "provider_refused", "next_at": _now() + timedelta(seconds=wait),
-                                                  "updated_at": _now()}, "$inc": {"attempt": calls}})
-    return "retry" if res2.matched_count else "busy"
+    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": "sending"},
+                             {"status": "retry", "reason": "provider_unavailable" if calls == 0 else "provider_refused",
+                              "next_at": _now() + timedelta(seconds=wait), "updated_at": _now()},
+                             inc={"attempt": calls})
+    return "retry" if ok else "stale"
 
 
-async def consume_once(d, holder: str, *, limit: int = 200, ttl: float = CLAIM_TTL_S, hooks: dict | None = None) -> dict:
-    """One pass: open rows in order per entity by rev (REQ-9)."""
+async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: float = CLAIM_TTL_S,
+                       hooks: dict | None = None, stop=None) -> dict:
+    """One pass under a `security_notice` lease: open rows in order per entity by rev (REQ-9). Given a holder name
+    instead of a lease, it takes one for the pass and releases it after. `stop()` is checked between rows: the
+    worker's heartbeat and pause (a safe point)."""
     stats: dict[str, int] = {}
-    rows = d[OUTBOX].find({"todo": CONSUMER}, {"entity_id": 1, "type": 1, "rev": 1}).sort(
-        [("entity_id", 1), ("rev", 1)]).limit(limit)
-    async for ev in rows:
-        out = await handle(d, ev, holder, ttl=ttl, hooks=hooks)
-        stats[out] = stats.get(out, 0) + 1
+    own = isinstance(lease, str)
+    if own:
+        lease = await leases.grant(d, KIND, lease, ttl)
+        if lease is None:
+            return {"no_lease": 1}
+        if stop is None:  # keep my own lease alive across a long pass, as the worker does
+            beat = {"t": time.monotonic()}
+
+            async def stop():
+                if time.monotonic() - beat["t"] < min(ttl, leases.MAX_TTL_S) / 3:
+                    return False
+                beat["t"] = time.monotonic()
+                return not await leases.heartbeat(d, lease, ttl)
+    try:
+        await tasks.sweep(d, KIND)
+        rows = d[OUTBOX].find({"todo": CONSUMER}, {"entity_id": 1, "type": 1, "rev": 1}).sort(
+            [("entity_id", 1), ("rev", 1)]).limit(limit)
+        async for ev in rows:
+            if stop is not None and await stop():
+                stats["stopped"] = 1
+                break
+            out = await handle(d, ev, lease, hooks=hooks)
+            stats[out] = stats.get(out, 0) + 1
+    finally:
+        if own:
+            await leases.release(d, lease)
     return stats
 
 

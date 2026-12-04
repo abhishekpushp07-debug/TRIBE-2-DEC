@@ -3,13 +3,16 @@
 - `events_outbox`: one document per delivered event, `_id` = `event_id` (unique, so a re-insert is a no-op).
 - `events_leases`: the relay lease and its fence.
 - `events_receipts` (P2): one receipt per `(consumer, event_id)`, `_id` = `"<consumer>:<event_id>"` (unique).
+- `events_staged` (P3): an attempt's staged output, `_id` = `"<task>@<slot>#<fence>"`. It is short-lived: deleted on
+  publish or on rejection.
+- `events_control` (P3): the operator's pause state per task kind.
 The relay's scan index lives on the owner's collection, so the owner declares it (`identity.0013`).
 """
 from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("events_outbox", "events_leases", "events_receipts")
+COLLECTIONS = ("events_outbox", "events_leases", "events_receipts", "events_staged", "events_control")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 MIGRATIONS = (
