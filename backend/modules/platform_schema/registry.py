@@ -87,6 +87,15 @@ def discover(root: Path = MODULES) -> tuple[Migration, ...]:
     return tuple(out)
 
 
+def current_version(collection: str) -> int:
+    """The schema_v the owning module's read adapter produces; 0 for a collection no module declares."""
+    for path in sorted(MODULES.glob("*/migrations.py")):
+        mod = importlib.import_module(f"modules.{path.parent.name}.migrations")
+        if collection in mod.CURRENT:
+            return mod.CURRENT[collection]
+    return 0
+
+
 def adapter(collection: str):
     """The owning module's read adapter for `collection` (REQ-3)."""
     for path in sorted(MODULES.glob("*/migrations.py")):

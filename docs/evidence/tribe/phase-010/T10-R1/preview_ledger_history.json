@@ -1,0 +1,45 @@
+{
+ "attempt": 4,
+ "state": "completed",
+ "counts": {
+  "offered": 322,
+  "accepted": 0,
+  "completed": 0,
+  "rejected": 322
+ },
+ "history": [
+  {
+   "attempt": 1,
+   "state": "completed",
+   "counts": {
+    "offered": 268,
+    "accepted": 264,
+    "completed": 264,
+    "rejected": 4
+   },
+   "completed_at": "2026-12-04 05:52:56.263000"
+  },
+  {
+   "attempt": 2,
+   "state": "completed",
+   "counts": {
+    "offered": 322,
+    "accepted": 6,
+    "completed": 6,
+    "rejected": 316
+   },
+   "completed_at": "2026-12-04 06:23:54.525000"
+  },
+  {
+   "attempt": 3,
+   "state": "completed",
+   "counts": {
+    "offered": 322,
+    "accepted": 0,
+    "completed": 0,
+    "rejected": 322
+   },
+   "completed_at": "2026-12-04 06:24:30.992000"
+  }
+ ]
+}

@@ -200,6 +200,18 @@ async def run_one(d, m: Migration, states: tuple[str, ...] = ("planned", "failed
     return await HANDLERS[m.kind](d, m, attempt, **kw) if kw else await HANDLERS[m.kind](d, m, attempt)
 
 
+async def rerun(d, m: Migration, **kw) -> dict:
+    """T10-R1 (REQ-11, REQ-13): an old binary may still write below-target documents after a backfill completed.
+    A rerun opens a new fenced attempt (the last one kept in `history`) and lifts only what is still below target;
+    the conditional update makes it idempotent."""
+    if m.kind != "backfill":
+        return {"id": m.id, "skipped": "only a backfill can be rerun"}
+    attempt = await ledger.reopen(d, m.id)
+    if attempt is None:
+        return {"id": m.id, "state": (await ledger.get(d, m.id) or {}).get("state"), "skipped": "not completed"}
+    return await _backfill(d, m, attempt, **kw)
+
+
 async def resume(d, m: Migration, **kw) -> dict:
     """REQ-11: continue from the checkpoint under a new attempt. A worker that died while `running` is resumed the
     same way: its attempt is fenced off, so a late step from it can't move the checkpoint."""
@@ -222,7 +234,13 @@ async def run(d, only: str | None = None, auto: bool = False, **kw) -> list[dict
     states = {r["_id"]: r["state"] for r in await ledger.records(d)}
     out = []
     for m in migs:
-        if (only and m.id != only) or states.get(m.id) == "completed":
+        if only and m.id != only:
+            continue
+        if states.get(m.id) == "completed":
+            # T10-R1 catch-up: one existence probe per completed backfill. Only when a document is still below
+            # target is it reopened, and the backfill's own window and health pause throttle the work.
+            if m.kind == "backfill" and await d[m.collection].find_one(pending(m), {"_id": 1}) is not None:
+                out.append({**await rerun(d, m, **kw), "catch_up": True})
             continue
         if m.kind == "contract":
             out.append({"id": m.id, "state": states.get(m.id), "skipped": "a contract runs only through the contract command"})

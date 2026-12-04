@@ -86,7 +86,13 @@ async def contract(d, m: Migration, window_s: float = 30.0, roots=CODE_ROOTS, ap
     consumers = {f: list(CONSUMERS.get(f"{m.collection}.{f}", ())) for f in m.removes}
     usage = await runtime_usage(d, m.collection, m.removes, window_s)
     appr = approval(m.id, root=approvals_root)
+    from .registry import current_version  # T10-R1: no document may still be below the collection's target
+    target = current_version(m.collection)
+    below = await d[m.collection].count_documents(
+        {"$or": [{"schema_v": {"$exists": False}}, {"schema_v": {"$lt": target}}]}) if target else 0
     missing = []
+    if below:
+        missing.append(f"zero usage: {below} documents below schema_v {target}")
     if any(refs.values()):
         missing.append(f"zero usage: code still references it ({sum(map(len, refs.values()))} places)")
     if usage["reads_or_writes_naming_field"]:
@@ -97,7 +103,7 @@ async def contract(d, m: Migration, window_s: float = 30.0, roots=CODE_ROOTS, ap
         missing.append("archive: no archive retention declared")
     if not appr["ok"]:
         missing.append(f"approval: {appr['why']}")
-    proofs = {"static_refs": refs, "runtime": usage, "consumers": consumers, "retention_days": m.retention_days,
+    proofs = {"below_target": {"schema_v": target, "documents": below}, "static_refs": refs, "runtime": usage, "consumers": consumers, "retention_days": m.retention_days,
               "approval": appr}
     if missing:
         await ledger.finish(d, m.id, attempt, "blocked", missing=missing, proofs=proofs)

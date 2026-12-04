@@ -58,6 +58,18 @@ async def finish(d, mid: str, attempt: int, state: str, **notes) -> bool:
     return r.modified_count == 1
 
 
+async def reopen(d, mid: str) -> int | None:
+    """T10-R1: a new fenced attempt on a completed record. The finished attempt is pushed to `history` as it was,
+    then the checkpoint and counts start again from empty. Returns the new attempt, or None if not completed."""
+    r = await d[COLL].find_one_and_update({"_id": mid, "state": "completed"}, [{"$set": {
+        "history": {"$concatArrays": [{"$ifNull": ["$history", []]}, [{
+            "attempt": "$attempt", "state": "$state", "counts": "$counts", "checkpoint": "$checkpoint",
+            "completed_at": "$timings.completed_at"}]]},
+        "state": "running", "checkpoint": None, "counts": dict.fromkeys(COUNTS, 0), "pause_requested": False,
+        "attempt": {"$add": ["$attempt", 1]}, "timings.started_at": _now()}}], return_document=ReturnDocument.AFTER)
+    return r["attempt"] if r else None
+
+
 async def request_pause(d, mid: str) -> bool:
     """REQ-10: the running backfill stops at its next window boundary and keeps its checkpoint."""
     r = await d[COLL].update_one({"_id": mid, "state": "running"}, {"$set": {"pause_requested": True}})

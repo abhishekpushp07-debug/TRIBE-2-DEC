@@ -5,6 +5,7 @@
   cd /app/backend && python -m modules.platform_schema.cli run [ID] [--budget-ms N]
   cd /app/backend && python -m modules.platform_schema.cli pause ID
   cd /app/backend && python -m modules.platform_schema.cli resume ID [--budget-ms N]
+  cd /app/backend && python -m modules.platform_schema.cli rerun ID [--budget-ms N]
   cd /app/backend && python -m modules.platform_schema.cli verify [ID]
   cd /app/backend && python -m modules.platform_schema.cli contract ID [--window-s N]
 
@@ -52,7 +53,8 @@ def main(argv=None) -> int:
     sub.add_parser("contract").add_argument("id")
     sub.choices["contract"].add_argument("--window-s", type=float, default=30.0)
     sub.add_parser("resume").add_argument("id")
-    for name in ("run", "resume"):
+    sub.add_parser("rerun").add_argument("id")
+    for name in ("run", "resume", "rerun"):
         sub.choices[name].add_argument("--budget-ms", type=float)
     a = ap.parse_args(argv)
 
@@ -68,7 +70,7 @@ def main(argv=None) -> int:
             if a.cmd == "plan":
                 return runner.plan(discover(), await ledger.records(d))
             if a.cmd == "run":
-                return await runner.run(d, only=a.id, **({"budget_ms": a.budget_ms} if a.budget_ms else {}))
+                return await runner.run(d, only=a.id, **({"budget_ms": a.budget_ms} if a.budget_ms is not None else {}))
             if a.cmd == "pause":
                 return {"id": a.id, "pause_requested": await ledger.request_pause(d, a.id)}
             if a.cmd == "contract":
@@ -77,7 +79,10 @@ def main(argv=None) -> int:
                 return await contract(d, next(x for x in discover() if x.id == a.id), window_s=a.window_s)
             if a.cmd == "resume":
                 m = next(x for x in discover() if x.id == a.id)
-                return await runner.resume(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms else {}))
+                return await runner.resume(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms is not None else {}))
+            if a.cmd == "rerun":
+                m = next(x for x in discover() if x.id == a.id)
+                return await runner.rerun(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms is not None else {}))
             return await _verify(d, a.id)
         finally:
             client.close()
