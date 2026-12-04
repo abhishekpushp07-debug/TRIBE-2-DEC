@@ -9,7 +9,8 @@ import time
 import httpx
 
 sys.path.insert(0, "/app/backend/e1_tests")
-from devhelp import API, H, make_account  # noqa: E402
+from devhelp import API, H, run  # noqa: E402
+from modules.identity import accounts, sessions  # noqa: E402
 
 NAT = "203.0.113.201"
 
@@ -31,7 +32,9 @@ async def main(toks):
             t = time.perf_counter()
             await c.get(f"{API}/auth/me", headers=hdr(toks[2]))
             lat.append((time.perf_counter() - t) * 1000)
-        greedy = [(await c.get(f"{API}/auth/me", headers=hdr(toks[0]))) for _ in range(80)]
+        greedy = []
+        for _ in range(10):  # one actor, 500 calls in bursts of 50: well past its burst of 300
+            greedy += await asyncio.gather(*[c.get(f"{API}/auth/me", headers=hdr(toks[0])) for _ in range(50)])
         neighbour = await c.get(f"{API}/auth/me", headers=hdr(toks[1]))
     first429 = next((r for r in greedy if r.status_code == 429), None)
     return {
@@ -46,5 +49,12 @@ async def main(toks):
 
 
 if __name__ == "__main__":
-    toks = [make_account(f"t11p3n{i}", ["web"])[1][0][1] for i in range(300)]
+    async def make(d):  # one database client for all 300 (port budget)
+        out = []
+        for i in range(300):
+            addr = f"t11p3n{i}-{time.time_ns()}" + chr(64) + "example.invalid"
+            acc, _ = await accounts.resolve_or_create(d, "email_otp", addr, addr, True)
+            out.append((await sessions.issue(d, acc, "web")).access_token)
+        return out
+    toks = run(make)
     print(json.dumps(asyncio.run(main(toks)), indent=1))

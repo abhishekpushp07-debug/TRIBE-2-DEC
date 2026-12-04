@@ -11,7 +11,7 @@
   "of": 300
  },
  "429": {
-  "greedy_429": 3,
+  "greedy_429": 181,
   "first_429": [
    429,
    "rate_limited",
@@ -19,5 +19,5 @@
   ],
   "neighbour": 200
  },
- "me_p95_ms_live_40_calls": 46.0
+ "me_p95_ms_live_40_calls": 46.1
 }

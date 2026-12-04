@@ -45,8 +45,8 @@ class Budget:
 
 CLASSES: dict[str, Budget] = {
     "priority": Budget(16 * 1024, 10.0, 64, 1.0, 30, 100.0, 6000),
-    "protected": Budget(64 * 1024, 10.0, 64, 5.0, 60, 200.0, 12000),
-    "public": Budget(64 * 1024, 30.0, 128, 10.0, 120, 200.0, 12000),
+    "protected": Budget(64 * 1024, 10.0, 64, 20.0, 300, 200.0, 12000),
+    "public": Budget(64 * 1024, 30.0, 128, 20.0, 300, 200.0, 12000),
 }
 _PATTERNS: list[tuple[re.Pattern, str]] = []
 _IN_FLIGHT = {k: 0 for k in CLASSES}

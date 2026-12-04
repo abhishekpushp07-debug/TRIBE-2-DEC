@@ -181,7 +181,7 @@ def test_jrn9_q6_campus_nat_300_actors_one_ip_all_served(ident):  # noqa: F811
                                             for t in toks[i:i + 50]])
                 codes += [r.status_code for r in rs]
         greedy = [(await c.get(ME, headers={"authorization": f"Bearer {toks[0]}", **NAT})).status_code
-                  for _ in range(budgets.CLASSES["protected"].actor_burst + 10)]
+                  for _ in range(2 * budgets.CLASSES["protected"].actor_burst)]
         neighbour = await c.get(ME, headers={"authorization": f"Bearer {toks[1]}", **NAT})
         return codes, greedy, neighbour
     codes, greedy, neighbour = _run(f)

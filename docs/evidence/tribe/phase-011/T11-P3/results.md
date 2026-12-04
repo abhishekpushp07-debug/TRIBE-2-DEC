@@ -12,8 +12,8 @@
   | Class | Body | Deadline | Cap | Actor rate / burst | Per-IP ceiling rate / burst |
   |---|---|---|---|---|---|
   | priority | 16 KiB | 10 s | 64 | 1/s / 30 | 100/s / 6000 |
-  | protected | 64 KiB | 10 s | 64 | 5/s / 60 | 200/s / 12000 |
-  | public | 64 KiB | 30 s | 128 | 10/s / 120 | 200/s / 12000 |
+  | protected | 64 KiB | 10 s | 64 | 20/s / 300 | 200/s / 12000 |
+  | public | 64 KiB | 30 s | 128 | 20/s / 300 | 200/s / 12000 |
 
   - Each class has its own pool, so `priority`'s capacity is reserved.
   - An actor is the sha256 of its bearer token or access cookie; anonymous requests meet only the IP ceiling.
@@ -32,7 +32,10 @@
 | JRN-10 (spoofed first hop, same real hop) | 21st code request → 429 (the real hop is counted). Naming another address first charges it nothing |
 | Q-7 (`/auth/me`, 200 calls, bare app vs full stack, in-process) | p95 2.32 → 2.35 ms: **+0.03 ms** (Must 10) |
 | Q-1 / Q-2 per mutation route (all 10 opted-in routes, 50 concurrent same-key + 1 repeat + a different body or path) | every route: 1 effect (**0 duplicates**), the repeat replayed, and **100%** `409 idempotency_conflict` |
-| Live preview (`live_probe.json`) | `413 body_too_large`; 300 actors on one IP 300/300; one actor over budget → `429 rate_limited` with `Retry-After: 1` while its neighbour is 200; `/me` p95 46 ms through the ingress-less local port |
+| Live preview (`live_probe.json`) | `413 body_too_large`; 300 actors on one IP 300/300; one actor making 500 calls in bursts of 50 → 181 × `429 rate_limited` with `Retry-After: 1`, while its neighbour is 200; `/me` p95 46 ms through the ingress-less local port |
+
+## Follow-up (after the phase-end full suite)
+The first protected and public actor budgets (5/s, burst 60) refused the repo's own single-actor measurement probes: `e1_tests` T9-C flags-off sweep (144 calls) and the T10 protected p95 during backfill (400 calls). They were raised to 20/s, burst 300. Both probes pass, and `test_t11_p3_budgets.py` still passes 7/7 (Q-6 still 1,500/1,500). The live probe was re-run, and the 1,084 synthetic live accounts it and P1/P2 made were deleted afterwards.
 
 ## Observation for the owner (not changed, outside REQ-19)
 `email_otp.MAX_PER_IP = 20` codes/h is an anonymous per-IP limit. Behind one campus NAT, more than 20 sign-ins an hour from that IP would be refused. REQ-15 is about authenticated actors, so this file was left alone; it needs a ruling if campus sign-in bursts are expected.
