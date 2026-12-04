@@ -142,7 +142,8 @@ def test_jrn7_old_data_lists_safely_in_a_stable_order(ident):
         assert d["last_active"] == "earlier" and d["label"] is None
     assert rows["ses_00OLD0000000000000000000A1"]["created"] == "earlier"
     assert rows["ses_00OLD0000000000000000000A3"]["device"] == "unknown" and rows["ses_00OLD0000000000000000000A4"]["label"] is None
-    assert bad.status_code == 422 and bad.headers["content-type"] == "application/problem+json"
+    assert bad.status_code == 400 and bad.headers["content-type"] == "application/problem+json"  # T11 REQ-8
+    assert bad.json()["code"] == "invalid_cursor"
 
 
 def test_req12_pages_hold_at_most_50(ident):

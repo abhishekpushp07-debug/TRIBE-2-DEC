@@ -6,6 +6,9 @@
 - **Order (REQ-5):** sessions with a real `last_used_at` come first, newest first, ties broken by ID. Then come old
   or imported rows whose `last_used_at` is missing or not a date, by ID. Each part is a keyset over an index-friendly
   sort, and the cursor says which part it stopped in, so pages never skip or repeat a row (REQ-8, REQ-12).
+  Tribe 11 (CS-158): the cursor is the shared signed codec, bound to the actor, 15 min. Paging mode: a snapshot-free
+  keyset. Sessions created after page 1 sort before the cursor, so they never duplicate or displace existing rows;
+  they show on the next first-page load.
 - **Labels (REQ-6/7):** normalised once on write: NFC; control, format (bidi, zero-width) and private-use
   characters removed; whitespace collapsed and trimmed; 1-40 characters. A stored label that isn't already in that
   form is shown as no label.
@@ -19,6 +22,7 @@ import json
 import unicodedata
 from datetime import datetime, timedelta, timezone
 
+from modules.platform_api import cursor as codec
 from modules.platform_schema import enums
 
 from .sessions import revoke_family
@@ -61,22 +65,33 @@ def entry(s: dict, current: str, now: datetime) -> dict:
             "current": s["_id"] == current}
 
 
-def _encode(part: str, ts: datetime | None, sid: str) -> str:
-    return base64.urlsafe_b64encode(json.dumps([part, ts.isoformat() if ts else None, sid]).encode()).decode().rstrip("=")
+ROUTE = "identity.devices.list"
+# T11 REQ-11: a Tribe 9 cursor (unsigned, no expiry) is still read until this sunset, so mixed app and server versions
+# keep paging through the rollout. It can only say where a page starts: the actor's scope is applied whatever it says.
+LEGACY_UNTIL = datetime(2027, 1, 31, tzinfo=timezone.utc)
 
 
-def _decode(cursor: str) -> tuple[str, datetime | None, str]:
+def _position(part: str, ts, sid: str) -> tuple[str, datetime | None, str]:
+    assert part in ("d", "n") and isinstance(sid, str) and (part == "n" or ts)
+    return part, datetime.fromisoformat(ts) if ts else None, sid
+
+
+def _decode(cursor: str, account_id: str, now: datetime) -> tuple[str, datetime | None, str]:
+    """T11 (REQ-7/8/11): the shared codec, or a Tribe 9 cursor before LEGACY_UNTIL. Anything else is BadCursor."""
     try:
+        if cursor.startswith(codec.PREFIX):
+            return _position(*codec.open_cursor(cursor, ROUTE, account_id, {}))
+        if now >= LEGACY_UNTIL:
+            raise BadCursor("legacy cursor past its sunset")
         part, ts, sid = json.loads(base64.urlsafe_b64decode(cursor + "=" * (-len(cursor) % 4)))
-        assert part in ("d", "n") and isinstance(sid, str) and (part == "n" or ts)
-        return part, datetime.fromisoformat(ts) if ts else None, sid
-    except Exception as e:  # noqa: BLE001 - any malformed cursor is the same refusal
+        return _position(part, ts, sid)
+    except Exception as e:  # noqa: BLE001 - any malformed, re-signed, expired or foreign cursor is the same refusal
         raise BadCursor("bad cursor") from e
 
 
 async def list_devices(d, account_id: str, current: str, cursor: str | None, limit: int) -> dict:
     now, limit = datetime.now(timezone.utc), max(1, min(limit, PAGE_MAX))
-    part, ts, sid = _decode(cursor) if cursor else ("d", None, None)
+    part, ts, sid = _decode(cursor, account_id, now) if cursor else ("d", None, None)
     live = {"account_id": account_id, "revoked_at": None}
     rows: list[dict] = []
     if part == "d":
@@ -93,7 +108,8 @@ async def list_devices(d, account_id: str, current: str, cursor: str | None, lim
     page, nxt = rows[:limit], None
     if len(rows) > limit:
         last = page[-1]
-        nxt = _encode(last["_part"], last.get("last_used_at") if last["_part"] == "d" else None, last["_id"])
+        ts = last.get("last_used_at") if last["_part"] == "d" else None
+        nxt = codec.seal(ROUTE, account_id, {}, [last["_part"], ts.isoformat() if ts else None, last["_id"]])
     return {"devices": [entry(r, current, now) for r in page], "next_cursor": nxt}
 
 

@@ -12,6 +12,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pydantic import BaseModel, Field
 
 from modules.platform_api import idempotency
+from modules.platform_api.cursor import invalid_cursor as codec_invalid
 from modules.platform_flags import store as flag_store
 from modules.platform_flags.evaluate import evaluate
 from modules.platform_flags.guard import PROBLEM, FlagOff, context, flag_gate, problem_404, require_flag
@@ -266,8 +267,8 @@ async def list_devices(request: Request, cursor: str | None = None, limit: int =
                        actor: Actor = Depends(require_actor)):
     try:
         out = await devices.list_devices(db(), actor.account_id, actor.session_id, cursor, limit)
-    except devices.BadCursor:
-        return problem(422, "That list link is no longer valid. Open Devices again.")
+    except devices.BadCursor:  # T11 REQ-8: the shared 400 invalid_cursor (Tribe 9 answered 422)
+        return codec_invalid()
     return JSONResponse(out, headers=NO_STORE)
 
 
