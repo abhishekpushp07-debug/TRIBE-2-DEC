@@ -96,3 +96,6 @@ credentials.json
 .emergent/cross_platform_fork_in_progress
 .emergent/mono_fork_setup_complete
 .emergent/.fork_pod_run_id
+
+# T15 P2: operator report exports (never committed; evidence holds hashes and counts only)
+backend/exports/

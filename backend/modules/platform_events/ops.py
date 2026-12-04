@@ -341,6 +341,14 @@ def main(argv=None) -> int:
     dq.add_argument("--operator", required=True)
     dq.add_argument("--reason", required=True)
     dq.add_argument("--db")
+    from modules.platform_contracts.exports import REPORTS  # noqa: PLC0415 - T15 P2
+    ex = sub.add_parser("export", help="T15: a safe operator report as CSV (no route; see platform_contracts.exports)")
+    ex.add_argument("report", choices=tuple(REPORTS))
+    ex.add_argument("--operator", required=True)
+    ex.add_argument("--reason", required=True)
+    ex.add_argument("--out", help="a file inside the gitignored export directory")
+    ex.add_argument("--max-rows", type=int)
+    ex.add_argument("--db")
     a = ap.parse_args(argv)
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     if a.cmd == "replay":
@@ -369,6 +377,10 @@ def main(argv=None) -> int:
                 db[CONTROL].update_one({"_id": "dlq_reads"}, {"$push": {"audit": {"$each": [
                     {"action": a.action, "entry": a.entry, "by": a.operator, "reason": a.reason, "at": _now()}],
                     "$slice": -50}}}, upsert=True)  # reads are audited too
+        elif a.cmd == "export":
+            from modules.platform_contracts import exports  # noqa: PLC0415
+            m = exports.run(db, a.report, a.operator, a.reason, out=a.out, max_rows=a.max_rows)
+            out = {"environment": env, "export": m}
         elif a.cmd == "restrict":
             from .restrictions import restrict  # noqa: PLC0415
             out = {"environment": env, "restricted": restrict(db, a.entity, a.reason, a.operator,
