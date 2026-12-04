@@ -2,6 +2,7 @@
 The real worker loop runs in its own process on a throwaway harness DB (fake provider, the preview environment as
 resolved, default EVENTS_WORKER_POOL). Reduced surge: HEALTHY real lock writes in bursts beside POISON poison rows
 from one entity that sorts first (the worst case). Healthy p95 lag (outbox `at` -> `sent_at`) must be < 5 s."""
+import pytest  # T15-R2: notice receipts only; with the preview projection flag on, security_state receipts exist too
 import asyncio
 import os
 import subprocess
@@ -29,6 +30,7 @@ def spawn_worker(dbn, seconds):
                             stderr=subprocess.PIPE, text=True)
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_poison_entity_does_not_block_healthy_surge():
     from modules.identity import security
     from modules.platform_events.producer import event_id
@@ -54,7 +56,7 @@ def test_poison_entity_does_not_block_healthy_surge():
                                                          "entity_id": bad, "rev": 10_000 + j, "at": t14b.now(),
                                                          "todo": ["security_notice"]} for j in range(POISON // 2)])
             t0 = time.monotonic()
-            while (await md.events_receipts.count_documents({"status": "applied"}) < HEALTHY
+            while (await md.events_receipts.count_documents({"consumer": "security_notice", "status": "applied"}) < HEALTHY
                    or await md.events_dlq.count_documents({}) < POISON + POISON // 2) and time.monotonic() - t0 < 90:
                 await asyncio.sleep(0.2)
         run_harness(dbn, go)
@@ -64,7 +66,7 @@ def test_poison_entity_does_not_block_healthy_surge():
             _, err = proc.communicate(timeout=15)
     try:
         at = {o["_id"]: o["at"] for o in d.events_outbox.find({"entity_id": {"$in": accs}}, {"at": 1})}
-        recs = list(d.events_receipts.find({"entity_id": {"$in": accs}}, {"status": 1, "reason": 1, "sent_at": 1,
+        recs = list(d.events_receipts.find({"consumer": "security_notice", "entity_id": {"$in": accs}}, {"status": 1, "reason": 1, "sent_at": 1,
                                                                           "event_id": 1}))
         applied = [r for r in recs if r["status"] == "applied"]
         lags = sorted((r["sent_at"] - at[r["event_id"]]).total_seconds() for r in applied)

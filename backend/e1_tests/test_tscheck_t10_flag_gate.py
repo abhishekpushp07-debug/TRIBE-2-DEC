@@ -10,6 +10,7 @@ import pytest
 sys.path.insert(0, "/app/backend/e1_tests")
 import t10  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 MID = "tscheck.9001_gate_probe"
 REAL = [t10.PY, "-m", "modules.platform_flags.cli"]
@@ -23,7 +24,7 @@ def sh(cmd, *a):
 
 
 def snapshot():
-    d = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    d = shared_client()[os.environ["DB_NAME"]]
     rc, out, _ = sh(REAL, "list")
     assert rc == 0
     return {"list": json.loads(out), "audit_n": d.flags_audit.count_documents({}),
@@ -32,7 +33,7 @@ def snapshot():
 
 @pytest.mark.preview_quiet  # T14-R1: the real flags' audit count must not move under another module's flag write
 def test_flag_gate_on_refused_until_completed_off_never_blocked():
-    cli_ = MongoClient(os.environ["MONGO_URL"])
+    cli_ = shared_client()
     s = cli_["tscheck_t10_flags"]
     cli_.drop_database("tscheck_t10_flags")
     before = snapshot()

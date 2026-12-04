@@ -11,6 +11,7 @@ import uuid
 import t13
 from modules.identity import accounts, security
 from modules.platform_events import relay
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 
 def seed(dbn, n):
@@ -40,7 +41,7 @@ def consume(dbn, sink, holder, crash=None):
 def test_crash_after_send_before_receipt_never_resends():
     dbn = t13.harness_name()
     sink = tempfile.mktemp(prefix="tscheck-jrn5-", suffix=".jsonl")
-    m = t13.MongoClient(os.environ["MONGO_URL"], tz_aware=True)[dbn]
+    m = shared_client(True)[dbn]
     try:
         seed(dbn, 1)
         ev = m.events_outbox.find_one({"type": "identity.account_locked"})

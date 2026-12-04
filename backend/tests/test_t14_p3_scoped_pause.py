@@ -3,11 +3,11 @@ rollback safety, the worker's bounded pool; JRN-24..JRN-28, Q-6 (and Q-1, Q-2, Q
 
 Every pause here is on a per-test database (`ident`); the shared preview workers are never paused by this file.
 """
-import importlib.util
 import json
 import logging
 import re
 import subprocess
+import types
 import sys
 import time
 from pathlib import Path
@@ -228,15 +228,13 @@ def _older_build(name, rev="73cf6b2"):
     dead letters or scoped pauses."""
     src = subprocess.run(["git", "show", f"{rev}:backend/modules/platform_events/{name}.py"], cwd=BACKEND,
                          capture_output=True, text=True, check=True).stdout
-    path = BACKEND / "modules" / "platform_events" / f"_rollback_{name}.py"
-    path.write_text(src)
-    try:
-        spec = importlib.util.spec_from_file_location(f"modules.platform_events._rollback_{name}", path)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-        return mod
-    finally:
-        path.unlink()
+    # T15-R2: built in memory, not written into backend/modules, so the dev server's file watcher (uvicorn --reload)
+    # never restarts the preview backend in the middle of a suite run
+    mod = types.ModuleType(f"modules.platform_events._rollback_{name}")
+    mod.__package__ = "modules.platform_events"
+    mod.__file__ = f"<git {rev}:backend/modules/platform_events/{name}.py>"
+    exec(compile(src, mod.__file__, "exec"), mod.__dict__)  # noqa: S102 - our own source, from git
+    return mod
 
 
 def test_jrn27_rollback_keeps_restricted_restricted_and_discarded_never_rerun(ident, monkeypatch):
@@ -332,6 +330,7 @@ def test_worker_pool_is_bounded_and_configurable(monkeypatch):
         assert n == want and relay_n + consumer_n <= max(2, n - worker.POOL_HEADROOM) and min(relay_n, consumer_n) >= 1
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_sign_in_p95_is_unaffected_while_the_worker_drains_at_its_default_pool(ident):
     db, sink, _ = ident
     accs = make(db, 6000)

@@ -134,12 +134,28 @@ def spawn_worker(db, seconds=60):
 
 
 Q3_RUNS = int(os.environ.get("Q3_RUNS", "3"))  # T15-R1: independent runs, pooled (see the test docstring)
+QUIET: list = []  # seconds waited for a quiet mongod before each surge
 RESET = ("identity_accounts", "events_outbox", "events_receipts", "events_dlq", "events_staged", "events_leases")
+
+
+def _quiet(db, timeout_s=30.0) -> float:
+    """T15-R2: wait until mongod is quiet (fewer than 100 operations per second, 3 samples in a row) so a surge does not
+    measure a neighbour's leftover work (a previous test's writes, index builds, a checkpoint). Returns the wait."""
+    def ops():
+        return sum(db.client.admin.command("serverStatus")["opcounters"].values())
+    t0, calm, last = time.monotonic(), 0, ops()
+    while calm < 3 and time.monotonic() - t0 < timeout_s:
+        time.sleep(0.5)
+        now = ops()
+        calm = calm + 1 if now - last < 50 else 0
+        last = now
+    return round(time.monotonic() - t0, 1)
 
 
 def _q3_run(db):
     """One surge: 2,000 real lock writes in 20 bursts beside POISON_N poison rows; returns (lags, poison dead)."""
     accs = make(db, 2000)
+    QUIET.append(_quiet(db))
     POISON_N and poison(db, "acc_00000000000000000000000000", POISON_N, type="identity.bogus")
     proc = spawn_worker(db)
     try:
@@ -163,6 +179,7 @@ def _q3_run(db):
     return lags, db.events_dlq.count_documents({"reason": "unknown_type"})
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     """The worker runs in its own process (as the one lease-holding relay does beside the API processes), with the fake
     provider; this process makes the surge: 2,000 real lock writes in 20 bursts, beside 500 poison rows from one
@@ -175,6 +192,7 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     with each run's p95 reported beside it."""
     db, _, _ = ident
     runs = []
+    QUIET.clear()
     for i in range(Q3_RUNS):
         if i:
             for c in RESET:
@@ -187,7 +205,8 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     p95 = p(pooled, 0.95)
     print("Q-3", {"runs": Q3_RUNS, "healthy_per_run": 2000, "poison": POISON_N,
                   "run_p95_s": [p(r, 0.95) for r in runs], "run_max_s": [round(r[-1], 2) for r in runs],
-                  "pooled_p50_s": p(pooled, 0.5), "pooled_p95_s": p95, "pooled_max_s": round(pooled[-1], 2)})
+                  "pooled_p50_s": p(pooled, 0.5), "pooled_p95_s": p95, "pooled_max_s": round(pooled[-1], 2),
+                  "quiet_wait_s": QUIET})
     assert p95 < 5  # Must 5 s (plan 2 s), on the pooled event lags
 
 

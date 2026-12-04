@@ -13,6 +13,7 @@ from pymongo import MongoClient
 import t13
 from modules.platform_events import relay
 from modules.platform_events.producer import event_id, with_event
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 DBN = f"tribe_harness_tscheck_{uuid.uuid4().hex[:8]}"
 URL = os.environ["MONGO_URL"]
@@ -48,7 +49,7 @@ def kill9(point, holder, nth):
 
 
 def test_kill9_between_copy_and_clear_no_dup_no_loss_and_stale_relay_rejected():
-    sync = MongoClient(URL, tz_aware=True)
+    sync = shared_client(True)
     m = sync[DBN]
     try:
         run(lambda d: seed(d, 20, 3))
@@ -110,4 +111,4 @@ def test_kill9_between_copy_and_clear_no_dup_no_loss_and_stale_relay_rejected():
         print("stale claim", sa, "stale clear A", sa2, "B", sb2)
     finally:
         sync.drop_database(DBN)  # our own throwaway test database only
-        sync.close()
+        # T15-R2: not closed here; the shared client is closed at exit

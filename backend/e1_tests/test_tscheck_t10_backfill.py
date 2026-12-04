@@ -11,6 +11,7 @@ import t10  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
 from modules.platform_schema import ledger, runner  # noqa: E402
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 N = 50_000
 COLL = "tscheck_synth"
@@ -49,7 +50,7 @@ def test_backfill_pause_live_writes_kill_resume_equals_control():
         mid = "tscheck.0001_intr"
         p = t10.worker("run", "intr", COLL)
         _wait_offered(d, mid, 10_000, p)
-        assert MongoClient(os.environ["MONGO_URL"])  # noqa
+        assert shared_client()  # noqa
         d.schema_migrations.update_one({"_id": mid, "state": "running"}, {"$set": {"pause_requested": True}})
         out, err = p.communicate(timeout=120)
         r1 = d.schema_migrations.find_one({"_id": mid})
@@ -121,7 +122,7 @@ def test_backfill_pause_live_writes_kill_resume_equals_control():
 
 
 def test_real_identity_accounts_no_v0_and_locks_kept():
-    d = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    d = shared_client()[os.environ["DB_NAME"]]
     locked_before = d.identity_accounts.count_documents({"security_state": "LOCKED"})
     import subprocess
     r = subprocess.run([t10.PY, "-m", "modules.platform_schema.cli", "run", "identity.0011_backfill_accounts_v1"],

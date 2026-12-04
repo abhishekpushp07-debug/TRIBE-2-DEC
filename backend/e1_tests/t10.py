@@ -14,6 +14,7 @@ from pymongo import MongoClient  # noqa: E402
 
 from modules.identity.migrations import ACCOUNT_V1_PIPELINE  # noqa: E402
 from modules.platform_schema.spec import Migration  # noqa: E402
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 SCRATCH = "tscheck_t10"
 PY = "/root/.venv/bin/python"
@@ -27,7 +28,7 @@ def mig(slug: str, coll: str, window: int = 200, budget_ms: float = 100.0) -> Mi
 
 
 def sync_db():
-    return MongoClient(os.environ["MONGO_URL"], tz_aware=True)[SCRATCH]
+    return shared_client(True)[SCRATCH]
 
 
 def seed(coll: str, n: int) -> int:
@@ -66,4 +67,4 @@ def arun(coro_fn):
 
 
 def drop_scratch():
-    MongoClient(os.environ["MONGO_URL"]).drop_database(SCRATCH)
+    shared_client().drop_database(SCRATCH)

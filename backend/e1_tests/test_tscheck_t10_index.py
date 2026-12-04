@@ -9,6 +9,7 @@ from pymongo import MongoClient
 
 import t10
 from modules.identity.migrations import MIGRATIONS
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 DB = "tscheck_t10b"
 COLL = "tscheck_sessions"
@@ -30,7 +31,7 @@ print(json.dumps(t10.arun(go), default=str))
 
 
 def cli():
-    return MongoClient(os.environ["MONGO_URL"], tz_aware=True)
+    return shared_client(True)
 
 
 def seed(n_total, hot=1000):

@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 import t13
 from modules.identity import accounts, security
 from modules.platform_events import consumer, ops, relay, worker
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 
 def cli(*args):
@@ -38,7 +39,7 @@ def test_status_pause_resume_safe_point_prod_off_and_zero_writes():
         sends.append(consumer.SENDING.get())
     orig, budget = consumer.PROVIDER["send"], consumer.PREVIEW_SENDS_PER_HOUR
     consumer.PROVIDER["send"], consumer.PREVIEW_SENDS_PER_HOUR = fake, 10**9
-    m = t13.MongoClient(os.environ["MONGO_URL"], tz_aware=True)[dbn]
+    m = shared_client(True)[dbn]
     try:
         async def prep(d):
             await seed(d, 3)

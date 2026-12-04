@@ -7,6 +7,7 @@ from pymongo import MongoClient
 
 import t10
 from modules.platform_schema import ledger, runner
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 BF = "identity.0011_backfill_accounts_v1"
 
@@ -83,7 +84,7 @@ def test_cli_budget_ms_zero_honoured():
 
 
 def test_preview_accounts_all_v1():
-    d = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    d = shared_client()[os.environ["DB_NAME"]]
     below = d.identity_accounts.count_documents({"$or": [{"schema_v": {"$exists": False}}, {"schema_v": {"$lt": 1}}]})
     rec = d.schema_migrations.find_one({"_id": BF})
     assert below == 0 and rec["state"] == "completed" and rec.get("history"), (below, rec["state"])

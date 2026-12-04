@@ -16,6 +16,7 @@ from motor.motor_asyncio import AsyncIOMotorClient  # noqa: E402
 from modules.platform_schema.registry import SchemaRegistryError, check, discover  # noqa: E402
 from modules.platform_schema.spec import Field, Migration  # noqa: E402
 from modules.platform_schema.static import scan  # noqa: E402
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 CLI = [t10.PY, "-m", "modules.platform_schema.cli"]
 MODULES = Path("/app/backend/modules")
@@ -86,12 +87,12 @@ def test_baselines_identical_to_app_start_and_not_rebuilt():
         asyncio.run(startup(scratch))
         fresh = _indexes(scratch, colls)
     finally:
-        MongoClient(os.environ["MONGO_URL"]).drop_database(scratch)
+        shared_client().drop_database(scratch)
     prev = {c: {n: v for n, v in ix.items() if n not in built} for c, ix in before.items()}
     assert json.dumps(prev, sort_keys=True, default=str) == json.dumps(fresh, sort_keys=True, default=str)
     asyncio.run(startup(os.environ["DB_NAME"]))  # the app-start path a reload runs
     assert _indexes(os.environ["DB_NAME"], colls) == before
-    led = MongoClient(os.environ["MONGO_URL"], tz_aware=True)[os.environ["DB_NAME"]].schema_migrations
+    led = shared_client(True)[os.environ["DB_NAME"]].schema_migrations
     for m in base:
         r = led.find_one({"_id": m.id})
         assert r["notes"].get("adopted") is True and r["notes"].get("rebuilt") is False, r["_id"]

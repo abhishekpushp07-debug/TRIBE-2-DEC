@@ -13,6 +13,7 @@ import t10c as X
 from modules.identity import accounts, sessions
 from modules.identity.security import is_locked
 from modules.platform_schema import enums
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 pytestmark = pytest.mark.skipif(not X.old_up(), reason="old binary not running on :8003")
 SCRATCH = "tscheck_t10c_restore"
@@ -128,7 +129,7 @@ def dump_restore(colls, query_by, fx):
 
 def drop_scratch():
     from pymongo import MongoClient
-    MongoClient(os.environ["MONGO_URL"]).drop_database(SCRATCH)
+    shared_client().drop_database(SCRATCH)
     subprocess.run(["rm", "-rf", "/tmp/tscheck_t10c_dump"])
 
 

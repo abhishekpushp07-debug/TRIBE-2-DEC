@@ -3,6 +3,7 @@
 Q-6 (200 out-of-order deliveries, then a rebuild: 0 broadened), kill -9 between effect and receipt (0 divergence),
 Q-9 and Q-3 with the second consumer running, and an idle consumer making 0 writes.
 """
+import pytest
 import asyncio
 import json
 import os
@@ -288,6 +289,7 @@ def _spawn(db, seconds=60):
     return subprocess.Popen([sys.executable, "-c", code], cwd=str(BACKEND), env=env)
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_idle_projection_consumer_makes_zero_writes(ident):
     db, _, _ = ident
     before = {c: db[c].count_documents({}) for c in db.list_collection_names() if not c.startswith("system.")}
@@ -304,6 +306,7 @@ def _surge(db, n, burst, poison_n=0):
     accs = make(db, n)
     if poison_n:
         t14.poison(db, "acc_00000000000000000000000000", poison_n, type="identity.bogus")
+    t14._quiet(db)  # T15-R2: start from a quiet mongod
     proc = _spawn(db, seconds=90)
     try:
         time.sleep(2)
@@ -333,6 +336,7 @@ def _p(xs, q):
     return round(xs[int(q * (len(xs) - 1))], 3)
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_q9_lag_with_the_projection_consumer_running(ident):
     db, _, _ = ident
     notice, proj = _surge(db, 200, 200)
@@ -343,6 +347,7 @@ def test_q9_lag_with_the_projection_consumer_running(ident):
     assert db.events_dlq.count_documents({}) == 0 and db[P].count_documents({"locked": True}) == 200
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_q3_notice_lag_must_holds_beside_the_projection_consumer(ident):
     """T14 Q-3 re-run (2,000 real lock writes in 20 bursts beside 500 poison rows) with the second consumer on."""
     db, _, _ = ident

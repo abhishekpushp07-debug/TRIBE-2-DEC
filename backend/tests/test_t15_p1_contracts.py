@@ -2,6 +2,7 @@
 
 REQ-34..REQ-38; JRN-30..JRN-33; Q-1, Q-2, Q-8, Q-9.
 """
+import pytest
 import asyncio
 import dataclasses
 import json
@@ -163,6 +164,7 @@ def test_q8_validation_adds_well_under_2ms_per_event(ident):
     assert p95 < 2  # Must 2 ms (plan 0.5 ms)
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_q9_lag_200_events_through_the_worker(ident):
     db, _, _ = ident
     accs = make(db, 200)

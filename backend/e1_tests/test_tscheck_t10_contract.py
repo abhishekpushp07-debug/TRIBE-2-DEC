@@ -13,6 +13,7 @@ import t10  # noqa: F401  (env + path)
 from modules.platform_schema import contract as C
 from modules.platform_schema import ledger, registry, runner
 from modules.platform_schema.spec import Migration
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 DB, COLL, FIELD = "tscheck_t10c", "tscheck_contract", "tscheck_legacy_note"
 MID = "tscheck.0009_contract_legacy_note"
@@ -34,7 +35,7 @@ def approvals_repo(tmp: Path) -> Path:
 
 
 def test_contract_gate_refusals_then_archive_then_remove():
-    sync = MongoClient(os.environ["MONGO_URL"])
+    sync = shared_client()
     sync.drop_database(DB)
     sd = sync[DB]
     sd[COLL].insert_many([{"_id": f"d{i:03d}", "schema_v": 1, "kept": i, **({FIELD: f"n{i}"} if i < 200 else {})}

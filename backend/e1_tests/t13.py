@@ -12,13 +12,14 @@ load_dotenv("/app/backend/.env")
 os.environ.setdefault("APP_URL", "https://mytribe-app--7gr1cjom.preview.emergentagent.com")
 
 from pymongo import MongoClient  # noqa: E402
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 PY = sys.executable
 CWD = "/app/backend"
 
 
 def db():
-    c = MongoClient(os.environ["MONGO_URL"], tz_aware=True)
+    c = shared_client(True)
     return c[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]
 
 
@@ -88,11 +89,11 @@ def run_harness(dbn, fn):
 
 def drop(dbn):
     assert dbn.startswith("tribe_harness_tscheck_")
-    MongoClient(os.environ["MONGO_URL"]).drop_database(dbn)  # our own throwaway test database only
+    shared_client().drop_database(dbn)  # our own throwaway test database only
 
 
 def ns_writes(dbn):
     """insert+update+remove counts per namespace of harness DB `dbn` (mongod `top`)."""
-    t = MongoClient(os.environ["MONGO_URL"]).admin.command("top")["totals"]
+    t = shared_client().admin.command("top")["totals"]
     return {k: v["insert"]["count"] + v["update"]["count"] + v["remove"]["count"]
             for k, v in t.items() if k.startswith(dbn + ".")}

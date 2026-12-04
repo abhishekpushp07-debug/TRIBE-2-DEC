@@ -5,6 +5,7 @@ runs while we measure
       /email/request would spend the shared 20/hour provider quota, so it is not hit over HTTP),
 200 calls before vs 200 during; p95 change must be <= +20 ms. Then 200 live lock events are written during the replay
 and consumed by the live consumer; p95 lag must be < 5 s. Size: REPLAY_N rows (reduced from 10,000)."""
+import pytest
 import asyncio
 import signal
 import subprocess
@@ -87,6 +88,7 @@ def live_lag(dbn, accs):
     return run_harness(dbn, go)
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_replay_does_not_slow_sign_in_or_live_delivery(tmp_path):
     dbn = t14b.harness_name()
     sink = str(tmp_path / "sends.jsonl")

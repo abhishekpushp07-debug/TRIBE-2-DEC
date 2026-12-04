@@ -6,6 +6,7 @@ import uuid
 
 import t13
 from t13 import PY, CWD, harness_name, run_harness, drop, ns_writes  # noqa: F401
+from shared_mongo import client as shared_client  # noqa: E402  T15-R2: no client per call
 
 
 def ops_rc(*args):
@@ -55,7 +56,7 @@ def build(dbn, n=3):
 
 def mdb(dbn):
     assert dbn.startswith("tribe_harness_tscheck_")
-    return t13.MongoClient(t13.os.environ["MONGO_URL"], tz_aware=True)[dbn]
+    return shared_client(True)[dbn]
 
 
 def sink_lines(path):

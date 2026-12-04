@@ -69,6 +69,7 @@ def test_jrn6_q4_stalled_provider_100_identical_refreshes_one_upstream_call(inte
                                    "healthy": {"callers": 100, "upstream_calls": healthy.calls}})
 
 
+@pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_q3_p99_to_fallback_when_the_provider_stalls(integ):
     fake = Fake("stall")
 

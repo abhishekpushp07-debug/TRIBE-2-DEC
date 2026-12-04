@@ -34,6 +34,8 @@ _session: dict = {}
 
 def pytest_configure(config):
     config.addinivalue_line("markers", "preview_quiet: runs with no other test running (exclusive quiet-db lock)")
+    config.addinivalue_line("markers", "load_isolated: a latency/throughput measurement; runs with no other test "
+                                       "running (the same exclusive lock), so a neighbour's load is not measured (T15-R2)")
     config.addinivalue_line("markers", "quiet_db_subprocess: holds no quiet-db lock; a subprocess it starts (the "
                                        "read-only harness) takes the exclusive lock itself")
     if os.environ.get("PYTEST_XDIST_WORKER") or os.environ.get(OWNER):
@@ -61,9 +63,26 @@ def pytest_unconfigure(config):
 def _quiet_db_lock(request):
     if request.node.get_closest_marker("quiet_db_subprocess"):  # its child takes the exclusive lock itself
         yield
-    elif request.node.get_closest_marker("preview_quiet"):
+    elif request.node.get_closest_marker("preview_quiet") or request.node.get_closest_marker("load_isolated"):
         with shared_writes(), quiet_db():  # exclusive: converted in place, so later quiet_db() calls nest safely
             yield
     else:
         with shared_writes():
             yield
+
+
+# T15-R2: an optional trace of module boundaries, so a resource sampler outside pytest (mongod's open files and
+# connections) can be read per test module. Off unless TRIBE_MODULE_TRACE names a file; one line per module start.
+_TRACE = os.environ.get("TRIBE_MODULE_TRACE")
+_last_module: dict = {}
+
+
+def pytest_runtest_logstart(nodeid, location):
+    if not _TRACE:
+        return
+    mod = nodeid.split("::", 1)[0]
+    if _last_module.get("m") != mod:
+        _last_module["m"] = mod
+        import time  # noqa: PLC0415
+        with open(_TRACE, "a") as f:
+            f.write(f"{time.time():.3f} {os.environ.get('PYTEST_XDIST_WORKER', 'main')} {mod}\n")
