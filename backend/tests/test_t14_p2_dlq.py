@@ -118,6 +118,21 @@ def test_jrn19_q4_transient_failures_back_off_and_dead_letter_after_5_real_calls
 # ---- JRN-20, REQ-23, Q-3, Q-8: 2,000 healthy + 500 poison from one entity; healthy lag holds
 
 
+def spawn_worker(db, seconds=60):
+    """The real worker loop in its own process, at its default pool (EVENTS_WORKER_POOL unset), with the fake provider
+    and no shared-sink budget (D-46 applies to the preview sink only)."""
+    code = ("import asyncio,sys; sys.path.insert(0,'.')\n"
+            "from modules.platform_events import consumer, worker\n"
+            "async def fake(*a): return None\n"
+            "async def on(): return True\n"
+            "consumer.PROVIDER['send'] = fake; consumer.environment = lambda: 'staging'; worker.workers_on = on\n"
+            f"try:\n asyncio.run(asyncio.wait_for(worker.run_forever(), {seconds}))\n"
+            "except (asyncio.TimeoutError, TimeoutError):\n pass\n")
+    env = {k: v for k, v in os.environ.items() if k != "EVENTS_WORKER_POOL"}
+    env.update(DB_NAME=db.name, IDENTITY_DB_NAME=db.name)
+    return subprocess.Popen([sys.executable, "-c", code], cwd=str(BACKEND), env=env)
+
+
 def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     """The worker runs in its own process (as the one lease-holding relay does beside the API processes), with the fake
     provider; this process makes the surge: 2,000 real lock writes in 20 bursts, beside 500 poison rows from one
@@ -125,19 +140,7 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     db, _, _ = ident
     accs = make(db, 2000)
     POISON_N and poison(db, "acc_00000000000000000000000000", POISON_N, type="identity.bogus")
-    code = ("import asyncio,sys; sys.path.insert(0,'.')\n"
-            "from modules.platform_events import consumer, worker\n"
-            "async def fake(*a): return None\n"
-            "async def on(): return True\n"
-            "consumer.PROVIDER['send'] = fake; consumer.environment = lambda: 'staging'; worker.workers_on = on\n"
-            "try:\n asyncio.run(asyncio.wait_for(worker.run_forever(), 60))\n"
-            "except (asyncio.TimeoutError, TimeoutError):\n pass\n")
-    env = {**os.environ, "DB_NAME": db.name, "IDENTITY_DB_NAME": db.name}
-    if os.environ.get("Q3_PROFILE"):
-        open("/tmp/wk.py", "w").write(code.replace("60))", "25))"))
-        proc = subprocess.Popen([sys.executable, "-m", "cProfile", "-o", "/tmp/wk.prof", "/tmp/wk.py"], cwd=str(BACKEND), env=env)
-    else:
-        proc = subprocess.Popen([sys.executable, "-c", code], cwd=str(BACKEND), env=env)
+    proc = spawn_worker(db)
     try:
         time.sleep(2)  # the worker is up
 
@@ -151,8 +154,6 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
                 await asyncio.sleep(0.1)
         arun(go)
     finally:
-        if os.environ.get("Q3_PROFILE"):
-            proc.wait(40)
         proc.terminate()
         proc.wait(10)
     at = {o["_id"]: o["at"] for o in db.events_outbox.find({"entity_id": {"$in": accs}}, {"at": 1})}

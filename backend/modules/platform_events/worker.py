@@ -43,6 +43,27 @@ async def workers_on() -> bool:
         return False
 
 
+POOL_ENV, POOL_DEFAULT, POOL_MIN, POOL_MAX, POOL_HEADROOM = "EVENTS_WORKER_POOL", 40, 4, 48, 4
+
+
+def pool_plan() -> tuple[int, int, int]:
+    """T14 P3: the worker's own Mongo connection budget, bounded and configurable (docs/events/connection-budget.md).
+    `EVENTS_WORKER_POOL` (default 40) is clamped to 4..48. Four connections are headroom for the flag, pause, lease
+    and alarm reads; of the rest, a third relays entities side by side and two thirds consume them."""
+    raw = os.environ.get(POOL_ENV, "").strip()
+    try:
+        n = int(raw) if raw else POOL_DEFAULT
+    except ValueError:
+        log.warning("events worker pool: %s is not a number; using %d", POOL_ENV, POOL_DEFAULT)
+        n = POOL_DEFAULT
+    if not POOL_MIN <= n <= POOL_MAX:
+        log.warning("events worker pool: %s=%d is outside %d..%d; clamped", POOL_ENV, n, POOL_MIN, POOL_MAX)
+        n = max(POOL_MIN, min(POOL_MAX, n))
+    work = max(2, n - POOL_HEADROOM)
+    relay_n = max(1, work // 3)
+    return n, relay_n, max(1, work - relay_n)
+
+
 PASS_LIMIT = 1000  # T14 Q-3: items per relay or consumer pass under a backlog
 
 
@@ -73,7 +94,8 @@ async def _notice_lease(d, held: leases.Lease | None, holder: str) -> leases.Lea
 async def run_forever() -> None:
     """T14 P2: the relay and the consumer run as two loops side by side (a long consumer pass never holds up the
     relay, Q-3); the flag, alarm and pause reads stay as before, and an idle loop makes no writes."""
-    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=96)  # 16 relay + 64 consumer entities
+    pool, relay_n, consumer_n = pool_plan()  # T14 P3: a bounded pool of its own, apart from the request pools
+    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=pool)
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
     state = {"on": False, "checked": 0.0, "alarmed": 0.0, "notice": None}
@@ -90,19 +112,20 @@ async def run_forever() -> None:
         fence = await relay.acquire(d, holder, LEASE_TTL_S)
         if fence is None:
             return False
-        stats = await relay.relay_once(d, fence, limit=PASS_LIMIT,
+        stats = await relay.relay_once(d, fence, limit=PASS_LIMIT, concurrency=relay_n,
                                        stop=_Guard(d, "relay", leases.Lease("relay", "relay", holder, fence)))
         if stats["moved"] or stats["duplicates"] or stats["stale_claim"] or stats["stale_clear"]:
             log.info("events relay: %s", stats)
         return stats["moved"] > 0  # work was there: look again at once (Q-3); an idle loop keeps its wait
 
     async def consumer_step() -> bool:
-        if not state["on"] or consumer.KIND in await ops.paused(d) or not await consumer.has_todo(d):
+        if (not state["on"] or consumer.KIND in await ops.paused(d)
+                or (await consumer.scope_state(d)).get("paused") or not await consumer.has_todo(d)):
             return False
         state["notice"] = await _notice_lease(d, state["notice"], holder)
         if state["notice"] is None:
             return False
-        cs = await consumer.consume_once(d, state["notice"], limit=PASS_LIMIT,
+        cs = await consumer.consume_once(d, state["notice"], limit=PASS_LIMIT, concurrency=consumer_n,
                                          stop=_Guard(d, consumer.KIND, state["notice"]))
         log.info("events consumer: %s", cs)
         return any(cs.get(k) for k in ("applied", "skipped", "failed", "dead_lettered", "retry"))

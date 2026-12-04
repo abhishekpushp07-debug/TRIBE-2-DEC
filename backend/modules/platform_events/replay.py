@@ -166,6 +166,8 @@ async def apply(d, run_id: str, operator: str, reason: str, holder: str, *, hook
                     if out != "busy":
                         break
                     await asyncio.sleep(SHED_PAUSE_S)  # a live attempt owns this receipt: let it finish
+                if out in ("paused", "held"):  # T14 P3: the consumer's scope is paused; resume the run later
+                    raise Refused("consumer_paused")
                 if out in ("busy", "stale"):  # never move the checkpoint past a row that was not settled
                     raise Refused("row_busy" if out == "busy" else "lease_lost")
                 await _hook(hooks, "effect")  # after the effect, before the checkpoint

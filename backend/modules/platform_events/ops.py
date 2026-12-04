@@ -32,11 +32,14 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .leases import KINDS
+from motor.motor_asyncio import AsyncIOMotorClient
+
+from .leases import KINDS, LEASES
 
 CONTROL = "events_control"
 
@@ -63,6 +66,79 @@ def set_paused(db, kinds: list[str], value: bool, operator: str, reason: str) ->
         db[CONTROL].update_one({"_id": kind}, {"$set": entry, "$push": {"audit": {"$each": [entry], "$slice": -20}}},
                                upsert=True)
         out.append({"kind": kind, "paused": value})
+    return out
+
+
+SCOPE_RE = re.compile(r"^(security_notice)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
+POLICIES = ("hold", "drain")
+
+
+def set_scope_paused(db, scope: str, value: bool, policy: str, operator: str, reason: str,
+                     reconcile_now: bool = True) -> dict:
+    """T14 REQ-27/REQ-30: pause or resume one consumer at one version. `hold` raises the scope's epoch and marks the
+    receipts in flight under that version, so a publish an attempt makes after the pause no longer matches (REQ-28);
+    `drain` lets claimed work finish and takes nothing new. Resume reconciles held work once (REQ-29)."""
+    from .consumer import IN_FLIGHT, RECEIPTS, VERSION  # noqa: PLC0415
+    from .restrictions import check_operator  # noqa: PLC0415
+    check_operator(operator, reason)
+    m = SCOPE_RE.match(scope or "")
+    if not m:
+        raise SystemExit("refused: --consumer must be <consumer>@v<n>, for example security_notice@v1")
+    if policy not in POLICIES:
+        raise SystemExit("refused: --policy must be hold or drain")
+    name, version = scope.split("@")
+    t = _now()
+    entry = {"paused": value, "by": operator, "reason": reason, "at": t, **({"policy": policy} if value else {})}
+    upd = {"$set": entry, "$push": {"audit": {"$each": [entry], "$slice": -20}}}
+    if value and policy == "hold":
+        upd["$inc"] = {"epoch": 1}
+    db[CONTROL].update_one({"_id": f"consumer:{scope}"}, upd, upsert=True)
+    doc = db[CONTROL].find_one({"_id": f"consumer:{scope}"})
+    out = {"scope": scope, "paused": value, "policy": doc.get("policy"), "epoch": doc.get("epoch", 0)}
+    if value and policy == "hold":
+        # 1. Fence: raise the fence of every lease that runs this consumer (its own slots, and replay's, which
+        #    applies through it). An attempt in flight now fails every liveness check, so it cannot commit to a
+        #    call and its publish is rejected (REQ-28); a pass can only go on under a new grant, and a pass reads
+        #    the pause after its grant (consumer.consume_once), so nothing new runs while held.
+        out["fenced_leases"] = db[LEASES].update_many({"kind": {"$in": [name, "replay"]}},
+                                                      {"$inc": {"fence": 1}}).modified_count
+        # 2. Epoch: mark the receipts in flight, so a rejected publish is recognised as held work (consumer._hold)
+        #    and reconciled once on resume, and a claim stranded before any call is given back.
+        versions = [version, None] if version == VERSION else [version]  # receipts from before P3 are v1
+        out["marked_in_flight"] = db[RECEIPTS].update_many(
+            {"consumer": name, "version": {"$in": versions}, "status": {"$in": list(IN_FLIGHT)}},
+            {"$set": {"epoch": doc["epoch"], "stranded": True}}).modified_count
+    if not value and version == VERSION and reconcile_now:  # (a caller inside an event loop awaits it itself)
+        out["reconciled"] = asyncio.run(_reconcile(db.name))
+    return out
+
+
+async def _reconcile(name: str) -> dict:
+    from .consumer import reconcile  # noqa: PLC0415
+    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=2)
+    try:
+        return await reconcile(client[name])
+    finally:
+        client.close()
+
+
+def _scopes(db, control: dict) -> dict:
+    """Each scoped pause: its policy and epoch, and its state: `running`, `held`, `draining` or `drained`."""
+    from .consumer import HELD_KIND, IN_FLIGHT, RECEIPTS  # noqa: PLC0415
+    from .tasks import STAGED  # noqa: PLC0415
+    out = {}
+    for cid, c in control.items():
+        if not cid.startswith("consumer:"):
+            continue
+        name, version = cid.split(":", 1)[1].split("@")
+        in_flight = db[RECEIPTS].count_documents({"consumer": name, "status": {"$in": list(IN_FLIGHT)},
+                                                  "stranded": {"$ne": True}})
+        held = db[STAGED].count_documents({"kind": HELD_KIND, "scope": f"{name}@{version}"})
+        state = ("running" if not c.get("paused") else "held" if c.get("policy") == "hold" else
+                 "draining" if in_flight else "drained")
+        out[f"{name}@{version}"] = {"paused": bool(c.get("paused")), "policy": c.get("policy"),
+                                    "epoch": c.get("epoch", 0), "state": state, "in_flight": in_flight,
+                                    "held_outputs": held}
     return out
 
 
@@ -105,6 +181,7 @@ def status(db, workers_on: bool | None, environment: str) -> dict:
     return {
         "environment": environment, "workers_flag_on": workers_on,
         "paused": {k: bool(control.get(k, {}).get("paused")) for k in KINDS},
+        "scopes": _scopes(db, control),  # T14 P3: scoped consumer pauses
         "leases": leases,
         "pending": {"entities": pending_entities, "events": pending_events,
                     "outbox_open": {CONSUMER: db[OUTBOX].count_documents({"todo": CONSUMER})},
@@ -231,6 +308,9 @@ def main(argv=None) -> int:
     for name in ("pause", "resume"):
         p = sub.add_parser(name)
         p.add_argument("--kind", choices=("all", *KINDS), default="all")
+        p.add_argument("--consumer", help="T14: one consumer at a version, e.g. security_notice@v1 (not --kind)")
+        if name == "pause":
+            p.add_argument("--policy", choices=POLICIES, default="hold")
         p.add_argument("--operator", required=True)
         p.add_argument("--reason", required=True)
         p.add_argument("--db")
@@ -293,6 +373,9 @@ def main(argv=None) -> int:
             from .restrictions import restrict  # noqa: PLC0415
             out = {"environment": env, "restricted": restrict(db, a.entity, a.reason, a.operator,
                                                               _when(a.at) if a.at else None)}
+        elif a.consumer:
+            out = {"environment": env, "scope": set_scope_paused(db, a.consumer, a.cmd == "pause",
+                                                                 getattr(a, "policy", "hold"), a.operator, a.reason)}
         else:
             kinds = list(KINDS) if a.kind == "all" else [a.kind]
             out = {"environment": env, "changed": set_paused(db, kinds, a.cmd == "pause", a.operator, a.reason)}

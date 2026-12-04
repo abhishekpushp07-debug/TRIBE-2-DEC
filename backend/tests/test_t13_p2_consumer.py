@@ -23,7 +23,8 @@ from modules.platform_events import consumer, leases, producer, relay, worker  #
 from modules.platform_flags import store  # noqa: E402
 
 RECEIPT_KEYS = {"_id", "consumer", "event_id", "entity_id", "type", "rev", "status", "attempt", "created_at",
-                "holder", "lease", "claim", "updated_at", "reason", "called_at", "sent_at", "next_at"}
+                "holder", "lease", "claim", "updated_at", "reason", "called_at", "sent_at", "next_at",
+                "version", "epoch", "stranded"}  # T14 P3: the claim's consumer version and pause epoch
 
 
 def arun(fn):

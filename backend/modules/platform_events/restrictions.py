@@ -43,7 +43,46 @@ def restrict(db, entity_id: str, reason: str, operator: str, at: datetime | None
                                                      "$set": {"by": operator, "reason": reason, "set_at": now},
                                                      "$push": {"audit": {"$each": [entry], "$slice": -20}}},
                                 upsert=True)
-    return {"entity_id": entity_id, "watermark": db[RESTRICTIONS].find_one({"_id": entity_id})["watermark"]}
+    wm = db[RESTRICTIONS].find_one({"_id": entity_id})["watermark"]
+    settle(db, entity_id, wm)
+    return {"entity_id": entity_id, "watermark": wm}
+
+
+def settle(db, entity_id: str, watermark: datetime) -> dict:
+    """T14 P3 (REQ-31): write the restriction into the receipts at once, not only into the watermark, so that no
+    build reissues it, including an older build after a release rollback that knows nothing of `events_restrictions`.
+    Every covered event of the entity, open in the outbox or still pending on its owner (not yet relayed), gets a
+    final `skipped restricted` receipt (a waiting or dead-lettered one is closed the same way), and its row leaves
+    the consumer's todo. Every build treats a final receipt as done (REQ-20). An attempt in flight is left to its own
+    restriction check, which runs again after its commitment and before any call."""
+    from .consumer import CONSUMER, DLQ, RECEIPTS  # noqa: PLC0415
+    from .relay import OUTBOX, SOURCES  # noqa: PLC0415
+    now, wm = datetime.now(timezone.utc), _utc(watermark)
+    events = [r for r in db[OUTBOX].find({"entity_id": entity_id, "todo": CONSUMER},
+                                         {"type": 1, "rev": 1, "at": 1}) if _utc(r["at"]) <= wm]
+    for src in SOURCES:
+        owner = db[src].find_one({"_id": entity_id}, {"pending_events": 1}) or {}
+        events += [{"_id": e["event_id"], "type": e["type"], "rev": e["rev"], "at": e["at"]}
+                   for e in owner.get("pending_events", []) if _utc(e["at"]) <= wm]
+    closed = {"status": "skipped", "reason": "restricted", "updated_at": now}
+    out = {"settled": 0}
+    for e in events:
+        rid = f"{CONSUMER}:{e['_id']}"
+        db[RECEIPTS].update_one({"_id": rid}, {"$setOnInsert": {
+            "consumer": CONSUMER, "event_id": e["_id"], "entity_id": entity_id, "type": e["type"], "rev": e["rev"],
+            "attempt": 0, "created_at": now, **closed}}, upsert=True)
+        db[RECEIPTS].update_one({"_id": rid, "status": {"$in": ["retry", "dead"]}}, {"$set": closed})
+        if db[RECEIPTS].find_one({"_id": rid, "status": "skipped", "reason": "restricted"}, {"_id": 1}):
+            out["settled"] += 1
+            db[OUTBOX].update_one({"_id": e["_id"]}, [  # as consumer._done: leave the todo, drop an empty one
+                {"$set": {"todo": {"$filter": {"input": "$todo", "cond": {"$ne": ["$$this", CONSUMER]}}}}},
+                {"$set": {"todo": {"$cond": [{"$eq": [{"$size": "$todo"}, 0]}, "$$REMOVE", "$todo"]},
+                          "due_at": "$$REMOVE"}}])
+            db[DLQ].update_one({"_id": rid, "state": "open"}, {"$set": {"state": "restricted", "updated_at": now},
+                                                               "$push": {"audit": {"$each": [{
+                                                                   "action": "restricted", "by": "restriction",
+                                                                   "at": now}], "$slice": -20}}})
+    return out
 
 
 async def covers(d, entity_id: str, at: datetime) -> bool:

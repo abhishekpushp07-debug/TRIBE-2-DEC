@@ -102,7 +102,10 @@ FINAL = ("applied", "skipped", "failed")
 LOCK_FAMILY = ("identity.account_locked", "identity.account_unlocked")  # state notices: the newest wins
 CLAIM_TTL_S, MAX_ATTEMPTS, PREVIEW_SENDS_PER_HOUR = 30.0, 5, 3  # T14 REQ-22: at most 5 real calls, then the DLQ
 DLQ, PER_ENTITY_PER_PASS, SCAN_PER_PASS, BACKOFF_CAP_S = "events_dlq", 20, 2000, 60
-ENTITY_CONCURRENCY = 64  # T14 Q-3: entities are handled side by side; one entity's rows stay in rev order  # T14 REQ-23: one entity can't fill a pass
+ENTITY_CONCURRENCY = 14  # T14 Q-3 default: entities side by side (the worker derives its own from its pool)
+VERSION = "v1"  # T14 P3 (REQ-27): this build's consumer version; a scoped pause names `security_notice@v1`
+SCOPE, CONTROL, HELD_KIND = f"{CONSUMER}@{VERSION}", "events_control", f"{KIND}:held"
+IN_FLIGHT = ("claimed", "sending")
 TEST_DOMAINS = ("resend.dev", "example.com")  # the reserved test domains the sign-in sink accepts
 NO_CALL = {"disabled", "circuit_open"}  # the integration client made no provider call: not an attempt
 # Proof that nothing was sent, so a retry is safe: a 4xx answer (HTTPStatusError), the 429 throttle (RuntimeError) or a
@@ -156,21 +159,22 @@ async def _final(d, r: dict, lease: leases.Lease, status: str, reason: str, *, a
                  hooks: dict | None = None, **extra) -> str:
     """Publish a final state through the attempt's staged output (tasks.publish): only while my lease is live and
     the receipt is still claimed by my (slot, fence) in the state I read. A stale attempt gets `stale`."""
-    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": r["status"]},
-                             {"status": status, "reason": reason, "updated_at": _now(), **extra},
-                             inc={"attempt": attempt})
+    result = {"status": status, "reason": reason, "updated_at": _now(), **extra}
+    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, _expect(r), result, inc={"attempt": attempt})
     if not ok:
-        return "stale"
+        return "held" if await _hold(d, r, lease, result, {"attempt": attempt}) else "stale"
     await _hook(hooks, "applied")  # between the final receipt and leaving the todo
     await _done(d, r["event_id"])
     return status
 
 
-async def _claim(d, ev: dict, lease: leases.Lease, now: datetime) -> tuple[str, dict | None]:
+async def _claim(d, ev: dict, lease: leases.Lease, now: datetime, epoch: int = 0) -> tuple[str, dict | None]:
     """Claim the receipt for my lease's (slot, fence). Another attempt's claim is taken over only once its lease is
-    no longer live (P3: the claim is the lease, not a timer)."""
+    no longer live (P3: the claim is the lease, not a timer). T14 P3: the claim records my version and the scope's
+    pause epoch, which every later publish of this attempt must still match."""
     rid = f"{CONSUMER}:{ev['_id']}"
-    mine = {"holder": lease.holder, "lease": lease.slot, "claim": lease.fence, "updated_at": now}
+    mine = {"holder": lease.holder, "lease": lease.slot, "claim": lease.fence, "updated_at": now,
+            "version": VERSION, "epoch": epoch}
     try:
         doc = {"_id": rid, "consumer": CONSUMER, "event_id": ev["_id"], "entity_id": ev.get("entity_id"),
                "type": ev.get("type"), "rev": ev.get("rev"), "status": "claimed", "attempt": 0, "created_at": now,
@@ -191,7 +195,7 @@ async def _claim(d, ev: dict, lease: leases.Lease, now: datetime) -> tuple[str, 
         return "busy", None
     took = await d[RECEIPTS].find_one_and_update(  # the old claim, exactly as read, becomes mine
         {"_id": rid, "status": cur["status"], "lease": cur.get("lease"), "claim": cur.get("claim")},
-        {"$set": mine}, return_document=ReturnDocument.AFTER)
+        {"$set": mine, "$unset": {"stranded": ""}}, return_document=ReturnDocument.AFTER)
     if took is None:
         return "busy", None
     if took["status"] == "sending":
@@ -218,7 +222,10 @@ async def _hook(hooks, point: str) -> None:
 async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None) -> str:
     """Handle one outbox row under `lease`; returns the receipt's resulting state, or `busy` / `already` / `stale`."""
     now = _now()
-    kind, r = await _claim(d, ev, lease, now)
+    gate = await scope_state(d)
+    if gate.get("paused"):  # T14 REQ-27: a paused scope takes nothing new (hold and drain alike)
+        return "paused"
+    kind, r = await _claim(d, ev, lease, now, gate.get("epoch", 0))
     if kind == "busy":
         return "busy"
     if kind == "final":
@@ -254,15 +261,17 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
             {"consumer": CONSUMER, "called_at": {"$gte": now - timedelta(hours=1)}}) >= PREVIEW_SENDS_PER_HOUR:
         return await _final(d, r, lease, "skipped", "preview_send_budget", hooks=hooks)
     if not await leases.live(d, lease.slot, lease.fence):
-        return "stale"  # never commit to a send under a lease that has run out
+        return await _give_back(d, r, lease)  # never commit to a send under a lease that has run out
     sending = await d[RECEIPTS].find_one_and_update(  # the one commitment to call the provider (see the docstring)
-        {"_id": r["_id"], "status": "claimed", "lease": lease.slot, "claim": lease.fence},
+        {"_id": r["_id"], "status": "claimed", "lease": lease.slot, "claim": lease.fence, "epoch": r.get("epoch")},
         {"$set": {"status": "sending", "called_at": _now()}}, return_document=ReturnDocument.AFTER)
     if sending is None:
         return "busy"
     await _hook(hooks, "sending")
     if not await leases.live(d, lease.slot, lease.fence):
-        return "stale"  # it ran out between the commitment and the call: no call; the next attempt resolves it
+        # it ran out between the commitment and the call: no call. A hold's fence (T14 P3) gives it back at once;
+        # any other loss of the lease leaves it to the next attempt, which resolves it as before (REQ-12)
+        return await _give_back(d, sending, lease)
     if await restrictions.covers(d, ev["entity_id"], ev["at"]):  # restricted after the claim: no call, ever
         return await _final(d, sending, lease, "skipped", "restricted", hooks=hooks)
     subject, html = notice(ev["type"])
@@ -286,13 +295,85 @@ async def handle(d, ev: dict, lease: leases.Lease, *, hooks: dict | None = None)
         return await _dead(d, sending, lease, "retries_exhausted", attempt=calls, hooks=hooks)
     wait = 30 if calls == 0 else min(BACKOFF_CAP_S, 2 ** used)  # capped exponential: 2, 4, 8, 16 s
     next_at = _now() + timedelta(seconds=wait)
-    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": "sending"},
-                             {"status": "retry", "reason": "provider_unavailable" if calls == 0 else "provider_refused",
-                              "next_at": next_at, "updated_at": _now()},
-                             inc={"attempt": calls})
+    result = {"status": "retry", "reason": "provider_unavailable" if calls == 0 else "provider_refused",
+              "next_at": next_at, "updated_at": _now()}
+    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, _expect(sending), result, inc={"attempt": calls})
     if ok:  # the wait lives in the data, not in a lease: the row is simply not due until then
         await d[OUTBOX].update_one({"_id": ev["_id"]}, {"$set": {"due_at": next_at}})
-    return "retry" if ok else "stale"
+        return "retry"
+    return "held" if await _hold(d, sending, lease, result, {"attempt": calls}) else "stale"
+
+
+async def scope_state(d) -> dict:
+    """T14 REQ-27: this version's scoped pause, `{paused, policy, epoch}` (no document: running, epoch 0). Read
+    before every claim, so neither policy takes anything new once it is set. An attempt already past this read is
+    stopped by the hold's fence bump (REQ-28; see `ops.set_scope_paused`); under drain it finishes."""
+    return await d[CONTROL].find_one({"_id": f"consumer:{SCOPE}"}, {"paused": 1, "policy": 1, "epoch": 1}) or {}
+
+
+def _expect(r: dict) -> dict:
+    """A publish matches the receipt's state as I read it and the pause epoch my claim was made under."""
+    return {"status": r["status"], "epoch": r.get("epoch")}
+
+
+async def _give_back(d, r: dict, lease: leases.Lease) -> str:
+    """My lease is gone before any provider call. If a hold took it (the receipt is marked `stranded`), the receipt
+    is given back as due again: no call was made, so nothing is lost and nothing can be duplicated. Otherwise this
+    is an ordinary stale attempt."""
+    back = await d[RECEIPTS].update_one(
+        {"_id": r["_id"], "status": r["status"], "lease": lease.slot, "claim": lease.fence, "stranded": True},
+        {"$set": {"status": "retry", "next_at": _now(), "updated_at": _now()}, "$unset": {"stranded": ""}})
+    return "paused" if back.modified_count else "stale"
+
+
+async def _hold(d, r: dict, lease: leases.Lease, result: dict, inc: dict) -> bool:
+    """T14 REQ-28: my publish was rejected. If only a hold's epoch rejected it (the receipt is still my claim, in the
+    state I read), the work is kept as held output, reconciled once on resume. Otherwise it is an ordinary stale
+    attempt and nothing is kept."""
+    cur = await d[RECEIPTS].find_one({"_id": r["_id"]}, {"status": 1, "lease": 1, "claim": 1, "epoch": 1})
+    if (cur is None or cur["status"] != r["status"] or (cur.get("lease"), cur.get("claim")) != (lease.slot, lease.fence)
+            or cur.get("epoch") == r.get("epoch")):
+        return False
+    await d[tasks.STAGED].update_one(
+        {"_id": f"{r['_id']}@held#{lease.fence}"},
+        {"$setOnInsert": {"kind": HELD_KIND, "task": r["_id"], "event_id": r["event_id"], "scope": SCOPE,
+                          "expect": {"status": cur["status"], "lease": cur["lease"], "claim": cur["claim"],
+                                     "epoch": cur["epoch"]}, "result": result, "inc": inc, "staged_at": _now()}},
+        upsert=True)
+    return True
+
+
+async def reconcile(d) -> dict:
+    """T14 REQ-29, on resume (and at the start of any unpaused pass): apply each held output once, by compare-and-set
+    on the receipt exactly as the hold left it, then give back claims a hold stranded before any call. Nothing is
+    re-sent: a held output records a call that already happened; a stranded claim made none and is simply due
+    again, and is re-checked against restrictions (REQ-17) and final receipts (REQ-20) like any row."""
+    out = {"reconciled": 0, "superseded": 0, "released": 0}
+    epoch = (await scope_state(d)).get("epoch", 0)
+    if await d[tasks.STAGED].find_one({"kind": HELD_KIND}, {"_id": 1}):
+        async for h in d[tasks.STAGED].find({"kind": HELD_KIND}):
+            upd = {"$set": {**h["result"], "epoch": epoch}, "$unset": {"stranded": ""}}
+            if any(h.get("inc", {}).values()):
+                upd["$inc"] = h["inc"]
+            done = await d[RECEIPTS].find_one_and_update({"_id": h["task"], **h["expect"]}, upd,
+                                                         return_document=ReturnDocument.AFTER)
+            if done is None:
+                out["superseded"] += 1  # already reconciled, or resolved another way: never applied twice
+            else:
+                out["reconciled"] += 1
+                st = done["status"]
+                if st == "dead":
+                    await _dlq_entry(d, done, done.get("reason", "unknown"))
+                if st in FINAL or st == "dead":
+                    await _done(d, h["event_id"])
+                elif st == "retry":
+                    await d[OUTBOX].update_one({"_id": h["event_id"]}, {"$set": {"due_at": done["next_at"]}})
+            await d[tasks.STAGED].delete_one({"_id": h["_id"]})
+    stranded = {"consumer": CONSUMER, "status": "claimed", "stranded": True}
+    if await d[RECEIPTS].find_one(stranded, {"_id": 1}):
+        out["released"] = (await d[RECEIPTS].update_many(stranded, {"$set": {
+            "status": "retry", "next_at": _now(), "epoch": epoch}, "$unset": {"stranded": ""}})).modified_count
+    return out
 
 
 def _semantic(ev: dict) -> str | None:
@@ -315,17 +396,17 @@ async def _dlq_entry(d, r: dict, reason: str) -> None:
 async def _dead(d, r: dict, lease: leases.Lease, reason: str, *, attempt: int = 0, hooks: dict | None = None) -> str:
     """Park the receipt as `dead` (fenced publish), then write the DLQ entry (IDs, type, reason, attempts only), then
     leave the todo. Every step is idempotent, so a crash in between is finished by the next pass."""
-    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, {"status": r["status"]},
-                             {"status": "dead", "reason": reason, "updated_at": _now()}, inc={"attempt": attempt})
+    result = {"status": "dead", "reason": reason, "updated_at": _now()}
+    ok = await tasks.publish(d, RECEIPTS, r["_id"], lease, _expect(r), result, inc={"attempt": attempt})
     if not ok:
-        return "stale"
+        return "held" if await _hold(d, r, lease, result, {"attempt": attempt}) else "stale"
     await _dlq_entry(d, {**r, "attempt": r.get("attempt", 0) + attempt}, reason)
     await _done(d, r["event_id"])
     return "dead_lettered"
 
 
 async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: float = CLAIM_TTL_S,
-                       hooks: dict | None = None, stop=None) -> dict:
+                       hooks: dict | None = None, stop=None, concurrency: int | None = None) -> dict:
     """One pass under a `security_notice` lease: open rows in order per entity by rev (REQ-9). Given a holder name
     instead of a lease, it takes one for the pass and releases it after. `stop()` is checked between rows: the
     worker's heartbeat and pause (a safe point)."""
@@ -345,6 +426,9 @@ async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: f
                 return not await leases.heartbeat(d, lease, ttl)
     try:
         await tasks.sweep(d, KIND)
+        if (await scope_state(d)).get("paused"):  # read after my lease was granted: see set_scope_paused
+            return {"paused": 1}
+        await reconcile(d)  # T14 REQ-29: held work from a late publish (reads only when there is none)
         rows = d[OUTBOX].find(_open(_now()), {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1}).sort(
             [("entity_id", 1), ("rev", 1)]).limit(SCAN_PER_PASS)
         groups: dict[str, list] = {}
@@ -359,7 +443,7 @@ async def consume_once(d, lease: leases.Lease | str, *, limit: int = 200, ttl: f
             handled += 1
         # One entity at a time with hooks (tests, the crash CLI) and on preview, where D-46's send budget is a
         # count-then-send check that must not race; elsewhere ENTITY_CONCURRENCY entities side by side.
-        side_by_side = 1 if hooks or environment() == "preview" else ENTITY_CONCURRENCY
+        side_by_side = 1 if hooks or environment() == "preview" else (concurrency or ENTITY_CONCURRENCY)
         gate, halted = asyncio.Semaphore(side_by_side), {"v": False}
 
         async def entity(evs: list) -> None:  # one entity's rows in rev order; entities side by side

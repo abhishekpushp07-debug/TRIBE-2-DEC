@@ -34,7 +34,7 @@ from pymongo.errors import DuplicateKeyError
 from . import leases
 
 LEASES, OUTBOX = "events_leases", "events_outbox"
-RELAY_CONCURRENCY = 16  # T14 P2 Q-3: entities relayed side by side
+RELAY_CONCURRENCY = 6  # T14 P2 Q-3: entities relayed side by side (the worker derives its own from its pool)
 SOURCES = ("identity_accounts",)  # the owner collections that carry pending_events
 # P2: who consumes which event type. The relay writes the consumers into each row's `todo`; a consumer leaves the
 # todo when its receipt is final (consumer.py).
@@ -109,7 +109,7 @@ async def _hook(hooks, point: str) -> None:
 
 
 async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = True, hooks: dict | None = None,
-                     stop=None) -> dict:
+                     stop=None, concurrency: int | None = None) -> dict:
     """One pass over up to `limit` pending entities. `check_lease=False` simulates a relay paused after its lease
     check, so only the entity fence can stop it. `hooks` run at the named points (tests and the crash CLI). `stop()`
     is the worker's safe point between entities (P3)."""
@@ -118,7 +118,7 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
     await _hook(hooks, "acquired")
     # T14 P2 (Q-3): entities are relayed side by side (each entity's own claim/copy/clear stays in order); with
     # hooks (tests and the crash CLI) the pass stays strictly one entity at a time, as before.
-    gate, halted = asyncio.Semaphore(1 if hooks else RELAY_CONCURRENCY), {"v": False}
+    gate, halted = asyncio.Semaphore(1 if hooks else (concurrency or RELAY_CONCURRENCY)), {"v": False}
 
     async def one(src: str, ent: dict) -> None:
         async with gate:
@@ -127,11 +127,7 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
             if stop is not None and await stop():  # P3: a pause or a lost heartbeat, between entities
                 stats["stopped"], halted["v"] = 1, True
                 return
-            if check_lease and not await lease_valid(d, fence):
-                stats["lease_lost"] += 1
-                halted["v"] = True
-                return
-            stats["entities"] += 1
+            stats["entities"] += 1  # T14 P3: the lease is checked after the claim (below), the check that matters
             claim = await d[src].update_one({"_id": ent["_id"], "relay_fence": {"$lte": fence}},
                                             {"$set": {"relay_fence": fence}})
             if claim.matched_count == 0:
