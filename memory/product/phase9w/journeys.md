@@ -1,0 +1,41 @@
+# Tribe 9w — Journeys
+
+- **JRN-1**
+  - steps: Sign in on the web, make the access cookie expire (or delete only it), then reload.
+  - expected:
+    - The person is still signed in, and Profile shows the masked email.
+    - Any state-changing action still works, because the CSRF token was restored.
+    - Web Storage holds no token.
+- **JRN-2**
+  - steps: With a second session on the account, open Profile → Devices.
+  - expected:
+    - "This device" is first, and the other device shows its band.
+    - Rename shows the cleaned label.
+    - "End" removes the device, and that session gets 401.
+    - "Sign out all other devices" leaves only this device.
+- **JRN-3**
+  - steps: Open Profile → Sign-in methods and add a backup email with its code. Then try an address another account already owns.
+  - expected:
+    - The backup is listed masked.
+    - The owned address shows Expo's "This email can't be added" message only after the code.
+    - Removing the only method is refused.
+- **JRN-4**
+  - steps: The operator locks the account while the web app is open. Then sign in again with a code.
+  - expected:
+    - The app returns to Welcome with nothing of the account in the DOM.
+    - After the code, Expo's locked message shows and no session is created.
+- **JRN-5**
+  - steps: Sign in as A, open Devices and Sign-in methods, sign out, then sign in as B.
+  - expected:
+    - On Welcome, nothing of A is left: no tab bar, no account or session IDs.
+    - After signing in as B, there is one tab bar and only B's data.
+- **JRN-6**
+  - steps: Run the new screens at 390 px and 1440 px, in light and dark, in English and Hindi, using the keyboard only.
+  - expected:
+    - The words match Expo.
+    - Every control can be reached, with a visible focus ring.
+    - axe shows 0 serious or critical violations.
+    - There are no console errors other than expected signed-out 401s.
+- **JRN-7** (regression)
+  - steps: Re-run the 8w checks: tabs, Create sheet, side rail, email sign-in and sign-out, and storage hygiene.
+  - expected: Everything still passes.

@@ -48,6 +48,8 @@ A tool's page stays **hidden** until all five of its gates pass. That holds even
 | **T** | OCR layouts, tables, structured output | **Expansion:** ocr-region, ocr-layout-json, ocr-table, ocr-form, ocr-reviewed-export, ocr-sidecar · **Gated:** ocr-handwriting, ocr-equation | 8 | Labelled fixtures, region/order scores, cell alignment, versioned exports |
 
 **Total: 96 tools** (counted by script from the cards).
+
+**Founder tools tab (D-37):** a further **520 BF cards + 18 campus presets** live in founder families FT-H … FT-T, next to I–T, with 3 founder pilots (BF-002, BF-009, BF-004) in the first pass. See `23-founder-tools.md` and `tools/founder-roster.md`.
 - Pilots: 6
 - Core: 31
 - Expansion: 48

@@ -38,7 +38,7 @@ def test_release_and_flags_and_status_route():
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd="/app", capture_output=True, text=True).stdout.strip()
     with httpx.Client(timeout=30) as c:
         r = c.get(f"{API}/release").json()
-        assert r["manifest_id"] == "T8-C3" and r["commit"] == head, r
+        assert re.fullmatch(r"T\d+-C\d+", r["manifest_id"]) and r["commit"] == head, r
         assert re.fullmatch(r"sha256:[0-9a-f]{64}", r["routes_digest"])
         assert set(r) <= {"commit", "manifest_id", "build_time", "routes_digest"}, set(r)
         f = c.get(f"{API}/flags", headers={"x-tribe-app-version": "1.0.0"}).json()

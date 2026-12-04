@@ -70,6 +70,14 @@ This file is the canonical entry point. `plan/STATUS.md` is the phase table, and
     - 8 of 26 parity rows were flagged, likely a harness artifact (Expo web keeps hidden tabs mounted). Needs visual proof.
     - The reload-after-15-minutes problem (CSRF token kept only in memory) → Tribe 9.
 
+## 2b. Update 2026-12-03 19:15 UTC (post-fork job)
+- **Fork:** new pod `mytribe-app--7gr1cjom`, git history collapsed (D-32).
+- **Step 1 is done:**
+  - Independent retests of Tribe 8, 8w and Tribe 7 all pass (iterations 13–21).
+  - New pockets: C2, C3x and C5, plus web evidence hygiene.
+  - Candidate **T8-C4** has a preview close-out of Released. **Use `--id T8-C4`, not T8-C3, in step 3.**
+- **Now waiting on:** the owner's deploy and the two human checks (step 2).
+
 ## 3. What to do next (in order, one pocket at a time)
 1. **Independent retest of Tribe 8 + Tribe 7.** Use `e2e_tester` in **two calls of 4 rows** (8 rows timed out).
    - **Inputs:** mode `retest`, `preview_url` = the Expo URL above, `env_slug` `tribe-campus--4ho1yjy0`, phase 8 docs, previous report `/app/test_reports/iteration_12.json`, sign-in method `/app/memory/test_credentials.md`.

@@ -52,6 +52,7 @@
 - REQ-21 [always] The system shall never write tokens, codes, cookies or full emails to logs. Emails in logs are masked to their first letter and domain.
 
 ### P6 · Mobile
+- **Copy note (T9-R3 ruling):** UI strings never end with "." or "।" (copy rule in `strings.test.mjs`). The quoted sentences match word for word without the final period. API messages keep their punctuation.
 - REQ-22 [event] When a signed-out person opens the app, the system shall show a Welcome screen with the Tribe wordmark, "Continue with Google", and "Continue with email".
 - REQ-23 [event] When the email path is chosen, the system shall show email entry, then a 6-digit code entry (paste and autofill supported), then the 18+ confirmation for new accounts, then the Home tab.
 - REQ-24 [event] When a signed-in person opens Profile, the system shall show their masked email and a "Sign out" action that returns to Welcome.

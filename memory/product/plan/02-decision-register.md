@@ -195,6 +195,44 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Allowed elsewhere:** `memory/` planning docs and `backend/e1_tests/` may name the public preview host.
   - **Never allowed anywhere:** secrets, tokens, cookies, one-time codes or real emails. Reserved `delivered+…@resend.dev` test addresses are synthetic.
   - **Why:** the T8-C4 housekeeping commit scan found only host and URL hits in those files. A stricter rule would have blocked a commit that changes no served code.
+- **D-35** · Owner direction 2026-12-03 · **Functionality and architecture first. UI polish later.**
+  - **Owner's words:** "UI bekar hai but abhi focus on functionalities and architecture. UI baad me lucid kr lenge."
+  - **Effect:**
+    - New screens from Tribe 9 on are plain and functional, built with the existing tokens, strings and Lucide icons.
+    - No redesign or visual polish happens inside feature phases.
+    - A dedicated UI pass is added later as its own phase, by owner request. Its scope comes from a design-review score of every screen.
+  - **Unchanged:** the tribe-design rules (no purple, gradients or glow), the a11y floors (axe 0 serious, contrast), and English + Hindi.
+- **D-36** · Decided 2026-12-03 by E3 · **Tribe 9 choices.**
+  1. **Pocket order:** P0 web reload → P1 CS-004 → P2 CS-006 → P3 CS-005 → P4 mobile screens → 9w web parity. CS-006 is built before CS-005 because CS-005's race ("recovery vs lock") needs the lock.
+  2. **Staff containment is operator command line only**, as with integrations status (Tribe 8 P0), until operator accounts and roles exist.
+  3. **Recovery means a verified backup email:** a second `email_otp` identity on the same account.
+     - Why: Indian college emails often stop working after graduation. Sign-in is passwordless, so the only safe recovery is a second proven way in that is added *before* access is lost.
+     - The cap is 3 identities: 2 emails and 1 Google.
+     - Tribe 8 REQ-3 linking extends to any email identity of the account.
+     - Staff-reviewed recovery for people with no working method is out of scope until operator accounts exist.
+  4. **Device data:**
+     - Labels are user-controlled and normalised once on write.
+     - Times are shown only as bands (`now`, `today`, `this_week`, `this_month`, `earlier`).
+     - No IP or user agent is stored or returned.
+  5. **The lock is enforced at the server on every authenticated path, with no flag.**
+     - `security_version` is fenced with compare-and-set, so a stale approval can never reopen an account.
+     - Versions are separate (EP-04): `security_version` and `identities_version`. Missing reads as 0, which is additive.
+  6. **New flags** `identity.devices` and `identity.backup_email`: on in preview, off in production.
+  7. **Deploy window:** T8-C4 is the deployable candidate until Tribe 9 code starts. (D-36 item 7 continues below D-37.)
+- **D-37** · Owner direction, recorded 2026-12-03 by E3 · **Founder tools are a second tab inside AItools, built in the same A–Z programme.**
+  - **Input:** the owner's 287-page BrokeFounder PDF. It holds 520 BF cards (151 live and 369 coming soon on the reference site, in 24 categories) plus 18 campus presets.
+  - **Owner's words:** "ek tab bana kar tools me. Founder tools. Phase jo tools banaoge usi me."
+  - **Choice:**
+    - The tab sits inside AItools, not in Tribe's Colleges as the book suggests. Tribe's five buttons do not change.
+    - The book's five phases are our five gates.
+    - The book's A–Z is mapped into the AItools A–Z, with no second track.
+    - Founder families FT-H … FT-T sit next to the file families I–T.
+    - Three founder pilots: BF-002, BF-009 and BF-004.
+    - PDF and image BF cards alias the existing file tools: one engine, no copy.
+    - v1 runs in the session with explicit export. Saved workspaces wait for an AItools account decision (FT-OPEN-1), because D-18 means no shared data with Tribe.
+    - Publishing to Tribe is deferred.
+  - **Plan:** `plan/aitools/23-founder-tools.md`, `plan/aitools/tools/founder-roster.md`.
+  - **When:** AItools is a separate Emergent project (D-18) and starts after the Tribe phases in flight. Nothing about this changes Tribe 9. After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

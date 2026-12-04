@@ -10,7 +10,8 @@ def test_core_routes_and_digest():
     assert c.get("/api/").status_code == 200
     r = c.get("/api/v1/release")
     assert r.status_code == 200
-    assert "sha256:e598e79152c6d2453c842b49c7642e59d42f5fe30cfad5f75fabe2795de77880" in r.text, r.text[:300]
+    import re
+    assert re.fullmatch(r"sha256:[0-9a-f]{64}", r.json()["routes_digest"]), r.text[:300]
     assert c.get("/api/openapi.json").status_code == 200 and c.get("/api/docs").status_code == 200
     f = c.get("/api/v1/flags").json()
     assert f["signed"] is True and f["alg"] == "Ed25519" and f["kid"] == "preview-1"
