@@ -69,4 +69,13 @@ MIGRATIONS = (
     Migration(id="identity.0011_backfill_accounts_v1", kind="backfill", collection="identity_accounts", v_from=0,
               v_to=1, description="lift every v0 account to v1 in _id windows; live writes win",
               compute=ACCOUNT_V1_PIPELINE),
+    # P3 (REQ-14): the Devices list query (devices.list_devices) filters live sessions of one account and sorts by
+    # last use, newest first. No code hints this index: the query is correct with or without it (REQ-16).
+    Migration(id="identity.0012_index_sessions_devices_list", kind="index", collection="identity_sessions",
+              description="the Devices list: live sessions of one account, newest first",
+              index=Index(keys=(("account_id", 1), ("revoked_at", 1), ("last_used_at", -1), ("_id", -1)),
+                          options={"name": "devices_list"}),
+              probe={"filter": {"account_id": "$hot", "revoked_at": None, "last_used_at": {"$type": "date"}},
+                     "sort": {"last_used_at": -1, "_id": -1}, "limit": 51, "hot": "account_id",
+                     "projection": {"_id": 1, "device": 1, "label": 1, "created_at": 1, "last_used_at": 1}}),
 )

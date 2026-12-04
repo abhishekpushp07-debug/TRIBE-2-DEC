@@ -51,6 +51,9 @@ class Migration:
     compute: tuple[dict, ...] = ()
     window: int = 500
     budget_ms: float = 100.0
+    # index (REQ-14): the target query whose plan is recorded before and after. "$hot" in the filter is replaced by
+    # the value of `hot` that has the most documents (the busiest account), so the plan is measured where it matters.
+    probe: dict | None = None
 
     @property
     def owner(self) -> str:

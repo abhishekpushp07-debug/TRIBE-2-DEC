@@ -44,6 +44,8 @@ def check(module: str, migrations: tuple[Migration, ...], fields: dict, current:
                                       f"(current {current[m.collection]})")
         if (m.kind == "index") != (m.index is not None) or (m.baseline and m.kind != "index"):
             raise SchemaRegistryError(f"{m.id}: an index migration, and only one, names its index")
+        if m.kind == "index" and not m.baseline and not (m.probe and m.index.options.get("name")):
+            raise SchemaRegistryError(f"{m.id}: an index build names its index and the query it serves (probe)")
         if (m.kind == "backfill") != bool(m.compute) or (m.kind == "backfill" and not (m.v_from < m.v_to and m.window > 0)):
             raise SchemaRegistryError(f"{m.id}: a backfill, and only a backfill, computes stages from v_from to a higher v_to")
         if m.kind == "expand":

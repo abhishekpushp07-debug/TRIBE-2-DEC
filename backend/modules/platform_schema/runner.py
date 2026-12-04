@@ -12,6 +12,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import time
 
 from . import ledger
@@ -108,7 +109,83 @@ async def _backfill(d, m: Migration, attempt: int, budget_ms: float | None = Non
                                                            "replication_lag": lag})
 
 
-HANDLERS = {"expand": _expand, "backfill": _backfill}
+async def _probe_query(d, m: Migration) -> dict:
+    p = m.probe
+    flt = dict(p["filter"])
+    if p.get("hot"):
+        top = await d[m.collection].aggregate([{"$group": {"_id": f"${p['hot']}", "n": {"$sum": 1}}},
+                                               {"$sort": {"n": -1}}, {"$limit": 1}]).to_list(1)
+        flt = {k: (top[0]["_id"] if top else None) if v == "$hot" else v for k, v in flt.items()}
+    return {"find": m.collection, "filter": flt, "sort": p["sort"], "limit": p["limit"],
+            **({"projection": p["projection"]} if p.get("projection") else {})}
+
+
+def _stages(plan: dict) -> list[str]:
+    out = []
+    while plan:
+        out.append(plan["stage"] + (f"({plan['indexName']})" if plan.get("indexName") else ""))
+        plan = plan.get("inputStage") or (plan.get("inputStages") or [None])[0]
+    return out
+
+
+async def explain(d, query: dict) -> dict:
+    """The plan and its counts. `filter` values that identify a person are never recorded, only counts and stages."""
+    e = await d.command({"explain": query, "verbosity": "executionStats"})
+    st = e["executionStats"]
+    total = await d[query["find"]].estimated_document_count()
+    return {"plan": _stages(e["queryPlanner"]["winningPlan"]), "docs_examined": st["totalDocsExamined"],
+            "keys_examined": st["totalKeysExamined"], "returned": st["nReturned"], "ms": st["executionTimeMillis"],
+            "examined_per_returned": round(st["totalDocsExamined"] / max(st["nReturned"], 1), 2),
+            "selectivity": round(st["nReturned"] / max(total, 1), 6), "collection_docs": total}
+
+
+async def builds_in_progress(d, collection: str) -> int:
+    ops = await d.client.admin.command({"currentOp": 1, "active": True, "ns": f"{d.name}.{collection}",
+                                        "command.createIndexes": collection})
+    return len(ops.get("inprog", []))
+
+
+async def _drop_partial(d, m: Migration) -> dict:
+    name = m.index.options["name"]
+    listed = name in await d[m.collection].index_information()
+    if listed:
+        await d[m.collection].drop_index(name)
+    return {"partial_index_listed": listed, "dropped": listed,
+            "listed_after_cleanup": name in await d[m.collection].index_information()}
+
+
+async def _index(d, m: Migration, attempt: int) -> dict:
+    """REQ-14..REQ-15: explain before -> online build -> verify -> explain after, or clean up on cancel or failure."""
+    from pymongo.errors import OperationFailure
+    query = await _probe_query(d, m)
+    before = await explain(d, query)
+    await ledger.advance(d, m.id, attempt, explain_before=before)
+    opts = dict(m.index.options)
+    t0 = time.perf_counter()
+    try:  # MongoDB 4.2+ builds are online: only brief exclusive locks at the start and end of the build
+        await d[m.collection].create_index(list(m.index.keys), **opts)
+    except (OperationFailure, asyncio.CancelledError) as exc:
+        cleanup = await _drop_partial(d, m)
+        await ledger.finish(d, m.id, attempt, "failed", error=type(exc).__name__, error_code=getattr(exc, "code", None),
+                            cleanup=cleanup, explain_after_failure=await explain(d, query))
+        return {"id": m.id, "state": "failed", "cleanup": cleanup}
+    build_s = round(time.perf_counter() - t0, 3)
+    listed = _same_index(await d[m.collection].index_information(), m) == opts["name"]
+    busy = await builds_in_progress(d, m.collection)
+    after = await explain(d, query)
+    uses = any(f"({opts['name']})" in s for s in after["plan"])
+    # On a tiny collection the planner may tie and keep an older index; the index must still serve the query.
+    hinted = None if uses else await explain(d, {**query, "hint": opts["name"]})
+    serves = uses or (hinted is not None and hinted["examined_per_returned"] <= max(before["examined_per_returned"], 1))
+    state = "completed" if listed and busy == 0 and serves else "failed"
+    await ledger.finish(d, m.id, attempt, state, build_seconds=build_s, explain_after=after,
+                        **({"explain_after_hinted": hinted} if hinted else {}),
+                        verified={"listed": listed, "builds_in_progress": busy, "plan_uses_index": uses,
+                                  "index_serves_query": serves})
+    return {"id": m.id, "state": state, "before": before["examined_per_returned"], "after": after["examined_per_returned"]}
+
+
+HANDLERS = {"expand": _expand, "backfill": _backfill, "index": _index}
 
 
 async def run_one(d, m: Migration, states: tuple[str, ...] = ("planned", "failed"), **kw) -> dict:
@@ -148,7 +225,7 @@ async def run(d, only: str | None = None, auto: bool = False, **kw) -> list[dict
         if m.kind == "contract":
             out.append({"id": m.id, "state": states.get(m.id), "skipped": "a contract runs only through the contract command"})
             continue
-        if m.kind not in HANDLERS and not (m.kind == "index" and m.baseline):
+        if m.kind not in HANDLERS:
             out.append({"id": m.id, "state": states.get(m.id), "skipped": f"no handler for {m.kind} yet"})
             continue
         wait = None if m.baseline else _blocked_by(m, migs, states)  # a baseline records a fact of app start

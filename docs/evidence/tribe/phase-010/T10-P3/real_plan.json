@@ -1,0 +1,11 @@
+[
+ {
+  "id": "identity.0012_index_sessions_devices_list",
+  "kind": "index",
+  "owner": "identity",
+  "collection": "identity_sessions",
+  "schema_v": "0->0",
+  "state": "unrecorded",
+  "action": "index"
+ }
+]

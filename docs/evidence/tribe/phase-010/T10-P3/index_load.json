@@ -1,0 +1,99 @@
+{
+ "n": 1001000,
+ "seed_seconds": 8.0,
+ "kill": {
+  "killed_after_s": 0.69,
+  "op_seen": true
+ },
+ "jrn8_result": {
+  "id": "identity.9200_synth_devices_index",
+  "state": "failed",
+  "cleanup": {
+   "partial_index_listed": false,
+   "dropped": false,
+   "listed_after_cleanup": false
+  }
+ },
+ "jrn8": {
+  "state": "failed",
+  "error_code": 11601,
+  "cleanup": {
+   "partial_index_listed": false,
+   "dropped": false,
+   "listed_after_cleanup": false
+  },
+  "indexes_after": [
+   "_id_",
+   "account_id_1"
+  ],
+  "plan_after_failure": [
+   "PROJECTION_SIMPLE",
+   "SORT",
+   "FETCH",
+   "IXSCAN(account_id_1)"
+  ],
+  "query_still_answers": 51
+ },
+ "jrn7": {
+  "state": "completed",
+  "attempt": 2,
+  "build_seconds": 1.994,
+  "verified": {
+   "listed": true,
+   "builds_in_progress": 0,
+   "plan_uses_index": true,
+   "index_serves_query": true
+  },
+  "explain_before": {
+   "plan": [
+    "PROJECTION_SIMPLE",
+    "SORT",
+    "FETCH",
+    "IXSCAN(account_id_1)"
+   ],
+   "docs_examined": 1000,
+   "keys_examined": 1000,
+   "returned": 51,
+   "ms": 1,
+   "examined_per_returned": 19.61,
+   "selectivity": 5.1e-05,
+   "collection_docs": 1001000
+  },
+  "explain_after": {
+   "plan": [
+    "LIMIT",
+    "PROJECTION_SIMPLE",
+    "FETCH",
+    "SORT_MERGE",
+    "IXSCAN(devices_list)"
+   ],
+   "docs_examined": 51,
+   "keys_examined": 51,
+   "returned": 51,
+   "ms": 1,
+   "examined_per_returned": 1.0,
+   "selectivity": 5.1e-05,
+   "collection_docs": 1001000
+  },
+  "devices_p95_before": {
+   "p50": 45.0,
+   "p95": 46.04,
+   "n": 200
+  },
+  "devices_p95_during_build": {
+   "p50": 45.04,
+   "p95": 47.02,
+   "n": 60
+  },
+  "added_p95_ms": 0.98
+ },
+ "q7": {
+  "before": 19.61,
+  "after": 1.0
+ },
+ "replication_lag": "n/a (standalone)",
+ "cleanup": {
+  "collection_dropped": true,
+  "ledger_record_deleted": true
+ }
+}

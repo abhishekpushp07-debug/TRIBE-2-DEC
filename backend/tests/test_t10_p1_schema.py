@@ -72,7 +72,9 @@ def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811
         recs = await ledger.records(d)
         return before, out, after, again, recs
     before, out, after, again, recs = _run(f)
-    assert before == after  # same names, keys, options and versions: nothing was built, dropped or rebuilt
+    built = {m.index.options["name"] for m in discover() if m.kind == "index" and not m.baseline}
+    before, after = ({c: {n: v for n, v in ix.items() if n not in built} for c, ix in x.items()} for x in (before, after))
+    assert before == after  # baselines: same names, keys, options and versions; nothing dropped or rebuilt
     assert [r["state"] for r in out] == ["completed"] * len(discover())
     assert sum(1 for r in out if r.get("adopted")) == 11  # every baseline adopted
     assert again == []  # completed migrations are not re-run
