@@ -232,7 +232,45 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - v1 runs in the session with explicit export. Saved workspaces wait for an AItools account decision (FT-OPEN-1), because D-18 means no shared data with Tribe.
     - Publishing to Tribe is deferred.
   - **Plan:** `plan/aitools/23-founder-tools.md`, `plan/aitools/tools/founder-roster.md`.
-  - **When:** AItools is a separate Emergent project (D-18) and starts after the Tribe phases in flight. Nothing about this changes Tribe 9. After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
+  - **When:** AItools is a separate Emergent project (D-18) and starts after the Tribe phases in flight. Nothing about this changes Tribe 9.
+- **D-38** · Owner direction 2026-12-04 · **Deploy once, at the very end.**
+  - **Owner's words:** "Mai ab sidha last me krunga deploy."
+  - **Effect:**
+    - Every phase still ends with a candidate whose preview close-out is Released, so the final deploy is always safe.
+    - The production checks (HANDOFF §3 step 3) and the human checks (a real Google sign-in, a real inbox code and paste) move to that final deploy.
+    - The latest Released candidate at that time is what ships.
+- **D-39** · Decided 2026-12-04 by E3 · **Tribe 10 choices.**
+  1. **MongoDB mapping:**
+     - The ledger is the `schema_migrations` collection.
+     - Each document carries a `schema_v`, with missing read as 0.
+     - Each collection has one read adapter.
+     - Backfills use `_id` keyset windows with conditional, pipeline-computed updates.
+     - Indexes use MongoDB's online builds, with explain before and after.
+     - Postgres-only measures (WAL, pg_catalog) are mapped to what MongoDB exposes: op latency, documents and keys examined, oplog or replication lag on a replica set. Measures that don't exist on the preview's standalone server are labelled n/a, never faked.
+  2. **Real targets:**
+     - Backfill of `identity_accounts` (makes Tribe 9's "missing = 0" values explicit).
+     - Devices index on `identity_sessions`.
+     - Retirement is proved on a synthetic field only. No real field is retired without a real zero-usage case and an approval.
+  3. **Indexes created at start-up today** are adopted as baseline ledger records and never rebuilt.
+  4. **Production:** with no shell there, the runner works on its own under a lease, behind the signed flag `platform.schema_runner`. That flag is off in production until release approval. Contraction is never automatic. It needs a committed approval under `docs/approvals/`.
+  5. **Unknown enum values** read as the most restrictive meaning, and writers refuse them.
+  6. **No UI**, so no 10w.
+  7. *(Added 2026-12-04 on iteration 29.)* An existing account whose `age_state` is not confirmed (unknown values included) must confirm 18+ again at its next sign-in completion. That uses the same `needs_age_confirmation` path as new accounts. Declining gives no session and never deletes the existing account. Existing sessions are unchanged. This is the most restrictive reading of D-03. Repair pocket T10-R2.
+- **D-40** · Owner direction 2026-12-04 · **All tools come last. Tribe main features come first. Reuse the owner's ChatGPT-built PDF and image tools before building any.**
+  - **Owner's words:** "tools last me banana sara … Lets build tribe main features first". The tools are "Code AItools mein laake 5 gates se pass karwana".
+  - **Effect:**
+    - The AItools file tools and the founder tools (D-37) start only after the Tribe build phases.
+    - At that point, the owner provides the link and code of an existing ChatGPT-built PDF and image tools website. Today the code form is unknown.
+    - AItools Phase A then begins with an **intake audit** of that code, tool by tool: licence, privacy (do files leave the device?), trackers and ads, quality.
+    - Every tool that is good enough is brought in and must pass all five gates; it is not rebuilt. Weak ones are fixed or replaced.
+    - Until then, nothing about it is built and nothing is linked.
+- **D-41** · Owner direction 2026-12-04 · **Full authority, no questions, no pauses; the bar is world-class.**
+  - **Owner's words:** "UI and UX better than Instagram. Architecture … database … server … api … redis cache … better than YouTube … Do not ask me any questions … Do not pause in between."
+  - **Effect:**
+    1. E3 decides everything and records it here, never asking. Status is reported without stopping.
+    2. **UI:** the owner's inspiration is saved in `research/ui-inspiration-2026-12.md`: liquid glass, 36 micro-interactions, the sky palette and dark ops dashboards. A dedicated **UI phase** runs after the core Tribe feature phases (D-35), using the "10 directions → choose one" workflow. That phase may reopen the tribe-design colour rules (no purple, no gradients) with this evidence. The contrast floors are never reopened.
+    3. **Cache (Redis):** caching is planned in Tribe 32 (CS-169–174: safe public read, restricted derived cache, a switch-off per cache family, a cache hit never overriding a tombstone). Redis is adopted there **only if** measurement shows MongoDB plus in-process caches miss the budget. It needs a managed Redis the platform can reach, decided at Tribe 32. Nothing is added before it is measured. This is the "lightest" golden rule.
+    4. **Scale targets:** each phase's Q-budgets stay measured. Tribe 71–100 audits prove scale. After that, the owner deploys only when E3 says "Safe to deploy" for a newer Released candidate.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

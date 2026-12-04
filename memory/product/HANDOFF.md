@@ -77,6 +77,11 @@ This file is the canonical entry point. `plan/STATUS.md` is the phase table, and
   - New pockets: C2, C3x and C5, plus web evidence hygiene.
   - Candidate **T8-C4** has a preview close-out of Released. **Use `--id T8-C4`, not T8-C3, in step 3.**
 - **Now waiting on:** the owner's deploy and the two human checks (step 2).
+- **Later the same day:**
+  - Tribe 9 and 9w are built and independently verified (iterations 22–27).
+  - Candidate **T9-C1** has a preview close-out of Released (`daca910`). **Deploy T9-C1 and use `--id T9-C1` in step 3.**
+  - Founder tools are planned (D-37).
+  - The next phase is Tribe 10.
 
 ## 3. What to do next (in order, one pocket at a time)
 1. **Independent retest of Tribe 8 + Tribe 7.** Use `e2e_tester` in **two calls of 4 rows** (8 rows timed out).
