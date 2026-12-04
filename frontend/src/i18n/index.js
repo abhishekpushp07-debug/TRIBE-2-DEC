@@ -1,6 +1,7 @@
 // The active language comes from the browser (navigator.languages), exactly as on Expo web. The table is generated
 // from mobile/src/i18n/strings.ts; a missing Hindi value falls back to English.
 import { strings } from "../generated/strings.js";
+import { webStrings } from "./web-strings.js";
 
 export function pick(e, lang) {
   return (lang === "hi" && e.hi) || e.en;
@@ -32,5 +33,12 @@ export const language = pickLanguage(deviceLocales());
 export function t(key) {
   const e = strings[key];
   if (!e) throw new Error(`unknown string key: ${key}`);
+  return pick(e, language);
+}
+
+/** The few web-only lines (i18n/web-strings.js), picked the same way. */
+export function tWeb(key) {
+  const e = webStrings[key];
+  if (!e) throw new Error(`unknown web string key: ${key}`);
   return pick(e, language);
 }

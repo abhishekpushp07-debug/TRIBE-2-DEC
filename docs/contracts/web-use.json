@@ -1,6 +1,6 @@
 {
  "client": "web",
- "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Mirrors frontend/src (12w wires it).",
+ "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required).",
  "uses": [
   {
    "method": "POST",
@@ -8,9 +8,7 @@
    "sends": [
     "email"
    ],
-   "requires": [
-    "status"
-   ]
+   "requires": []
   },
   {
    "method": "POST",
@@ -44,12 +42,8 @@
     "device"
    ],
    "requires": [
-    "session_id",
-    "expires_in",
     "account",
-    "account.id",
-    "account.email_masked",
-    "account.age_state"
+    "account.email_masked"
    ]
   },
   {
@@ -57,12 +51,8 @@
    "path": "/api/v1/auth/refresh",
    "sends": [],
    "requires": [
-    "session_id",
-    "expires_in",
     "account",
-    "account.id",
-    "account.email_masked",
-    "account.age_state"
+    "account.email_masked"
    ]
   },
   {
@@ -77,9 +67,7 @@
    "sends": [],
    "requires": [
     "account",
-    "account.id",
-    "account.email_masked",
-    "account.age_state"
+    "account.email_masked"
    ]
   },
   {
@@ -94,7 +82,6 @@
     "devices[].label",
     "devices[].device",
     "devices[].current",
-    "devices[].created",
     "devices[].last_active",
     "next_cursor"
    ]
@@ -185,6 +172,16 @@
     "kid",
     "alg"
    ]
+  }
+ ],
+ "unchecked": [
+  {
+   "method": "GET",
+   "path": "/api/v1/integrations/aitools-link",
+   "requires": [
+    "url"
+   ],
+   "why": "read by the Profile Tools row (features/aitools-link), but the route is hidden from the OpenAPI contract (include_in_schema=False), so the N-1 gate cannot check it; listed here, not under uses"
   }
  ]
 }

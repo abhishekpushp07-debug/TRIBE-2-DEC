@@ -10,7 +10,7 @@ import { Icon } from "../../shell/parts";
 async function fetchLink() {
   try {
     const res = await fetch(`${process.env.REACT_APP_BACKEND_URL}/api/v1/integrations/aitools-link`, {
-      headers: { "x-tribe-app-version": APP_VERSION },
+      headers: { "x-tribe-app-version": APP_VERSION, "x-tribe-platform": "web" },
       credentials: "omit",
       cache: "no-store",
     });

@@ -24,7 +24,7 @@ function set(next) {
 async function fetchSigned() {
   const base = process.env.REACT_APP_BACKEND_URL;
   if (!base) return null;
-  const res = await fetch(`${base}/api/v1/flags`, { headers: { "x-tribe-app-version": APP_VERSION }, cache: "no-store", credentials: "omit" });
+  const res = await fetch(`${base}/api/v1/flags`, { headers: { "x-tribe-app-version": APP_VERSION, "x-tribe-platform": "web" }, cache: "no-store", credentials: "omit" });
   return res.ok ? res.json() : null;
 }
 

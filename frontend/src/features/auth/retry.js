@@ -2,14 +2,15 @@
 // line (scripts/__tests__/retry.test.mjs compares the two). Pure: no browser APIs, so it runs under `node --test`.
 // - **One key per user action:** a state-changing call gets one `Idempotency-Key`, and every automatic retry reuses it,
 //   so the server runs the action once.
-// - **When to retry:** a 429/503 shed (`rate_limited`, `overloaded`) or a 409 `idempotency_in_progress`, waiting at
+// - **When to retry:** a 429/503 shed (`rate_limited`, `overloaded`, Tribe 12's `endpoint_fenced`) or a 409
+//   `idempotency_in_progress`, waiting at
 //   least `Retry-After` plus jitter; and a network failure, only where the key makes that safe (not the code requests,
 //   where a resend would send a new code). At most 2 retries; then the caller shows "Try again in a moment".
 // - **Not retried:** a long `Retry-After` (the code limits answer in minutes), and every other answer.
 
 export const MAX_RETRIES = 2;
 export const MAX_WAIT_S = 10;
-export const BUSY_CODES = new Set(["rate_limited", "overloaded", "idempotency_in_progress"]);
+export const BUSY_CODES = new Set(["rate_limited", "overloaded", "idempotency_in_progress", "endpoint_fenced"]); // T12: a fence
 export const NO_NETWORK_RETRY = new Set(["/email/request", "/methods/email/request"]);
 
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";

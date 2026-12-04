@@ -396,6 +396,22 @@ export const strings = {
     "en": "This email can't be added",
     "hi": "यह ईमेल नहीं जोड़ा जा सकता"
   },
+  "update.title": {
+    "en": "Update Tribe to keep going",
+    "hi": "जारी रखने के लिए Tribe अपडेट करें"
+  },
+  "update.body": {
+    "en": "This version of Tribe is no longer supported. Update it from your app store",
+    "hi": "Tribe का यह वर्शन अब सपोर्ट नहीं होता। इसे अपने ऐप स्टोर से अपडेट करें"
+  },
+  "update.notice": {
+    "en": "A new version of Tribe is available",
+    "hi": "Tribe का नया वर्शन उपलब्ध है"
+  },
+  "update.dismiss": {
+    "en": "Dismiss",
+    "hi": "हटाएं"
+  },
   "common.tryAgainMoment": {
     "en": "Try again in a moment",
     "hi": "थोड़ी देर में फिर से कोशिश करें"
@@ -472,6 +488,10 @@ export const requiredHindi = [
   "methods.cantAdd",
   "methods.cap",
   "common.tryAgainMoment",
+  "update.title",
+  "update.body",
+  "update.notice",
+  "update.dismiss",
   "methods.last",
   "methods.busy"
 ];

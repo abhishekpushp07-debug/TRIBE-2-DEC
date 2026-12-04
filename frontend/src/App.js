@@ -1,5 +1,6 @@
 import { Navigate, Outlet, RouterProvider, ScrollRestoration, createBrowserRouter } from "react-router-dom";
 
+import { DeprecationNotice, UpgradeGate } from "./features/auth/client-build-ui";
 import { AuthGate } from "./features/auth/gate";
 import { AgeScreen, CallbackScreen, CodeScreen, EmailScreen, WelcomeScreen } from "./features/auth/screens";
 import { DevicesScreen } from "./features/auth/devices";
@@ -13,7 +14,10 @@ function Root() {
   return (
     <>
       <AuthGate>
-        <Outlet />
+        <UpgradeGate>
+          <Outlet />
+        </UpgradeGate>
+        <DeprecationNotice />
       </AuthGate>
       <ScrollRestoration />
     </>

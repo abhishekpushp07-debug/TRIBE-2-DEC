@@ -2,6 +2,7 @@
 // HTTP-only cookies: `x-tribe-transport: cookie` asks for them, `credentials: "include"` sends them, and the
 // session-bound CSRF token goes in `X-CSRF-Token` on state-changing requests. Tokens and codes are never logged.
 import { APP_VERSION } from "../../generated/flags.js";
+import { noteResponse } from "./client-build";
 import { newIdempotencyKey, withRetry } from "./retry";
 
 const BASE = process.env.REACT_APP_BACKEND_URL;
@@ -10,7 +11,7 @@ const BASE = process.env.REACT_APP_BACKEND_URL;
  * A replayed answer (`Idempotent-Replayed: true`) carries the stored status and body, so a replayed success is a success. */
 export async function call(path, opts = {}) {
   const method = opts.method ?? "GET";
-  const headers = { "x-tribe-app-version": APP_VERSION, "x-tribe-transport": "cookie" };
+  const headers = { "x-tribe-app-version": APP_VERSION, "x-tribe-platform": "web", "x-tribe-transport": "cookie" }; // T12 REQ-1
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.csrf) headers["x-csrf-token"] = opts.csrf;
   // T11 REQ-17: one key per user action, the same on every retry below (the server ignores it on code requests)
@@ -26,8 +27,9 @@ export async function call(path, opts = {}) {
       });
       const data = await res.json().catch(() => ({}));
       const ra = Number(res.headers.get("retry-after"));
-      return { status: res.status, ok: res.ok, data, code: typeof data?.code === "string" ? data.code : undefined,
-               retryAfter: Number.isFinite(ra) && ra > 0 ? ra : null };
+      const code = typeof data?.code === "string" ? data.code : undefined;
+      noteResponse(res.status, code, res.headers.has("deprecation")); // T12 REQ-14/16: 426 screen, deprecation notice
+      return { status: res.status, ok: res.ok, data, code, retryAfter: Number.isFinite(ra) && ra > 0 ? ra : null };
     } catch {
       return { status: 0, ok: false, data: {}, code: undefined, retryAfter: null };
     }
