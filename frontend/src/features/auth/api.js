@@ -2,26 +2,39 @@
 // HTTP-only cookies: `x-tribe-transport: cookie` asks for them, `credentials: "include"` sends them, and the
 // session-bound CSRF token goes in `X-CSRF-Token` on state-changing requests. Tokens and codes are never logged.
 import { APP_VERSION } from "../../generated/flags.js";
+import { newIdempotencyKey, withRetry } from "./retry";
 
 const BASE = process.env.REACT_APP_BACKEND_URL;
 
-/** Returns { ok: true, data } or { ok: false, problem: { status (0 = network), title, ...RFC 9457 extras } }. */
+/** Returns { ok: true, data } or { ok: false, problem: { status (0 = network), title, busy, ...RFC 9457 extras } }.
+ * A replayed answer (`Idempotent-Replayed: true`) carries the stored status and body, so a replayed success is a success. */
 export async function call(path, opts = {}) {
+  const method = opts.method ?? "GET";
   const headers = { "x-tribe-app-version": APP_VERSION, "x-tribe-transport": "cookie" };
   if (opts.body !== undefined) headers["content-type"] = "application/json";
   if (opts.csrf) headers["x-csrf-token"] = opts.csrf;
-  try {
-    const res = await fetch(`${BASE}/api/v1/auth${path}`, {
-      method: opts.method ?? "GET",
-      headers,
-      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
-      credentials: "include",
-      cache: "no-store",
-    });
-    const data = await res.json().catch(() => ({}));
-    if (res.ok) return { ok: true, data };
-    return { ok: false, problem: { status: res.status, title: String(data?.title ?? ""), ...data } };
-  } catch {
-    return { ok: false, problem: { status: 0, title: "" } };
-  }
+  // T11 REQ-17: one key per user action, the same on every retry below (the server ignores it on code requests)
+  if (method !== "GET") headers["idempotency-key"] = opts.idempotencyKey ?? newIdempotencyKey();
+  const send = async () => {
+    try {
+      const res = await fetch(`${BASE}/api/v1/auth${path}`, {
+        method,
+        headers,
+        body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+        credentials: "include",
+        cache: "no-store",
+      });
+      const data = await res.json().catch(() => ({}));
+      const ra = Number(res.headers.get("retry-after"));
+      return { status: res.status, ok: res.ok, data, code: typeof data?.code === "string" ? data.code : undefined,
+               retryAfter: Number.isFinite(ra) && ra > 0 ? ra : null };
+    } catch {
+      return { status: 0, ok: false, data: {}, code: undefined, retryAfter: null };
+    }
+  };
+  // T11 REQ-18: a shed (429/503) or an in-flight duplicate waits Retry-After + jitter, at most 2 retries
+  const { last, busy } = await withRetry(path, send);
+  if (last.ok) return { ok: true, data: last.data };
+  if (last.status === 0) return { ok: false, problem: { status: 0, title: "" } };
+  return { ok: false, problem: { status: last.status, title: String(last.data?.title ?? ""), ...last.data, busy } };
 }

@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-04T07:41:53Z",
+  "results": {
+    "sign-in by product ticket": {
+      "pass": true,
+      "detail": "3 tickets -> POST /session [200, 200, 200]; sink codes used: 0"
+    },
+    "P1 lost response, same key, one rename": {
+      "pass": true,
+      "detail": "attempts=2 same key=True key length=32; first attempt at the server -> (200, None) then connection reset; retry after 0.7 s -> (200, 'true') (status, Idempotent-Replayed); UI shows the new name, error shown=0; server label = new name"
+    },
+    "P2 429 Retry-After 1 (en)": {
+      "pass": true,
+      "detail": "tries=3 (1 + 2 retries) same key=True; gaps=[1.5, 1.24] s (>= 1 s + jitter up to 50%); message after 2.83 s = 'Try again in a moment' (shared en string: True); no further tries in 2.5 s; label unchanged"
+    },
+    "P2 429 Retry-After 3 (en)": {
+      "pass": true,
+      "detail": "tries=3 (1 + 2 retries) same key=True; gaps=[4.19, 4.38] s (>= 3 s + jitter up to 50%); message after 8.86 s = 'Try again in a moment' (shared en string: True); no further tries in 2.5 s; label unchanged"
+    },
+    "P2 429 Retry-After 1 (hi)": {
+      "pass": true,
+      "detail": "tries=3 (1 + 2 retries) same key=True; gaps=[1.12, 1.14] s (>= 1 s + jitter up to 50%); message after 2.32 s = 'थोड़ी देर में फिर से कोशिश करें' (shared hi string: True); no further tries in 2.5 s; label unchanged"
+    },
+    "P3 one key per action": {
+      "pass": true,
+      "detail": "{'device rename': [('PATCH', '/devices/ses_<id>', 32)], 'device end': [('DELETE', '/devices/ses_<id>', 32)], 'sign out others': [('POST', '/devices/signout-others', 32)], 'method add (MOCKED)': [('POST', '/methods/email/request', 32)], 'method verify (MOCKED)': [('POST', '/methods/email/verify', 32)], 'method remove (MOCKED)': [('DELETE', '/methods/idn_<id>', 32)], 'sign out': [('POST', '/signout', 32)]}; keys distinct across actions=True; GETs with a key=[]"
+    },
+    "console": {
+      "pass": true,
+      "detail": "errors seen (expected: the reset connection, the stubbed 429s): ['Failed to load resource: net::ERR_CONNECTION_RESET', 'Failed to load resource: the server responded with a status of 429 (Too Many Requests)']"
+    }
+  }
+}

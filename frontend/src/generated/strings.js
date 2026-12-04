@@ -396,6 +396,10 @@ export const strings = {
     "en": "This email can't be added",
     "hi": "यह ईमेल नहीं जोड़ा जा सकता"
   },
+  "common.tryAgainMoment": {
+    "en": "Try again in a moment",
+    "hi": "थोड़ी देर में फिर से कोशिश करें"
+  },
   "methods.cap": {
     "en": "You can have up to 2 emails and 1 Google sign-in",
     "hi": "आप ज़्यादा से ज़्यादा 2 ईमेल और 1 Google साइन-इन रख सकते हैं"
@@ -467,6 +471,7 @@ export const requiredHindi = [
   "methods.confirm",
   "methods.cantAdd",
   "methods.cap",
+  "common.tryAgainMoment",
   "methods.last",
   "methods.busy"
 ];

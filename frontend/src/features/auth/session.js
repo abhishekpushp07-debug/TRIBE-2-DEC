@@ -6,6 +6,7 @@
 import { useSyncExternalStore } from "react";
 
 import { call } from "./api";
+import { newIdempotencyKey } from "./retry";
 
 let state = { status: "loading", account: null };
 const listeners = new Set();
@@ -60,8 +61,10 @@ function refresh() {
 }
 
 export async function authed(path, opts = {}) {
-  let r = await call(path, { ...opts, csrf });
-  if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call(path, { ...opts, csrf });
+  // T11 REQ-17: the replay after a refresh is the same user action, so it carries the same Idempotency-Key
+  const idempotencyKey = opts.method && opts.method !== "GET" ? newIdempotencyKey() : undefined;
+  let r = await call(path, { ...opts, csrf, idempotencyKey });
+  if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call(path, { ...opts, csrf, idempotencyKey });
   return r;
 }
 

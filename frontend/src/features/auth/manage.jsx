@@ -56,6 +56,7 @@ export const TITLE_KEYS = {
 
 export function problemKey(p) {
   if (p.status === 0) return "auth.network";
+  if (p.busy) return "common.tryAgainMoment"; // T11 REQ-18: still shed after the retries
   if (p.status === 429) return "auth.tryAgainIn";
   if (p.reason === "code_wrong") return "auth.code.wrong";
   if (p.reason === "code_expired") return "auth.code.expired";
