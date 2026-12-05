@@ -47,11 +47,6 @@ async def blocked(d, a: str, b: str) -> bool:
     return await d[BLOCKS].find_one({"_id": pair_id(a, b), "by.0": {"$exists": True}}, {"_id": 1}) is not None
 
 
-async def blocked_by(d, actor: str, other: str) -> bool:
-    """`actor` blocked `other` (one direction; T19 P1a, D-63: someone I blocked stays reportable)."""
-    return await d[BLOCKS].find_one({"_id": pair_id(actor, other), "by.account": actor}, {"_id": 1}) is not None
-
-
 async def _write(d, pid: str, doc: dict | None, by: list, pair: list) -> bool:
     """A compare-and-set on `rev` (an upsert for a pair's first block). False: another write won; re-read."""
     pipeline = await with_event(d, {"$set": {"by": by, "pair": pair, "updated_at": _now()}, "$inc": {"rev": 1}},

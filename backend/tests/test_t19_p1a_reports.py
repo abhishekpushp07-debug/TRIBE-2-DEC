@@ -1,4 +1,4 @@
-"""Tribe 19 P1a · CS-133: accept a safety report (REQ-119-REQ-127; JRN-93-JRN-96; Q-1, Q-2, Q-3, Q-10; D-63, D-72).
+"""Tribe 19 P1a · CS-133: accept a safety report (REQ-119-REQ-127, REQ-155; JRN-93, JRN-95, JRN-96, JRN-112; Q-1, Q-2, Q-3, Q-10; D-63, D-72).
 Fake mail sink, synthetic accounts, isolated database. Report notes never leave the report document."""
 import asyncio
 import json
@@ -11,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from modules.identity import erasure
 from modules.identity import routes as identity_routes
 from modules.safety import store as safety
 from tests.test_t16_p1_uploads import bulk, stor  # noqa: F401
@@ -19,6 +20,7 @@ from tests.test_t17_p1_policy_profile import me_id, prof, signed_in  # noqa: F40
 from tests.test_t17_p3_avatar import av  # noqa: F401
 from tests.test_t18_p1_blocks import B, bl, campus_world, member, run  # noqa: F401
 from tests.test_t18_p3a_deletion import DEL, de  # noqa: F401
+from tests.test_t18_p3b1_erasure import _due
 from modules.identity.tests.support import ident  # noqa: F401
 
 R, MINE = "/api/v1/reports", "/api/v1/reports/mine"
@@ -94,20 +96,23 @@ def test_jrn93_report_receipt_event_ids_only_and_my_reports(de):
 
 
 # ---------------------------------------------------------------- JRN-94 · no existence oracle (Q-2)
-def test_jrn94_q2_unknown_erased_closing_hidden_blocked_look_identical(de):
+def test_jrn112_q2_every_target_looks_identical_and_only_unknown_or_erased_stay_unresolved(de):
+    """JRN-112 (supersedes JRN-94; REQ-155, D-73): seven target classes, erased measured as its own Q-2 class."""
     db, sink, fake = de
-    out = {}
 
     async def go(c):
-        a, x, _, _ = await member(c, sink, "t19a2@example.com", "Asha")
+        a, x, x_h, _ = await member(c, sink, "t19a2@example.com", "Asha")
         targets = {}
-        for k in ("real", "blocked", "closing", "hidden"):
+        for k in ("real", "blocks_me", "i_block", "closing", "hidden", "erased"):
             auth, acc, h, _ = await member(c, sink, f"t19{k}@example.com", k.title())
             targets[k] = (auth, acc, h)
-        campus_world(x, targets["real"][1], targets["blocked"][1], targets["closing"][1])  # `hidden` is off campus
-        assert (await c.post(B, headers=targets["blocked"][0], json={"handle": a and (await c.get(
-            "/api/v1/profile/me", headers=a)).json()["handle"]})).status_code == 200
-        assert (await c.post(DEL, headers=targets["closing"][0], json={})).status_code == 200
+        campus_world(x, *(targets[k][1] for k in ("real", "blocks_me", "i_block", "closing", "erased")))  # hidden: off campus
+        assert (await c.post(B, headers=targets["blocks_me"][0], json={"handle": x_h})).status_code == 200
+        assert (await c.post(B, headers=a, json={"handle": targets["i_block"][2]})).status_code == 200
+        for k in ("closing", "erased"):
+            assert (await c.post(DEL, headers=targets[k][0], json={})).status_code == 200
+        _due(db, targets["erased"][1])  # the synthetic erasure fixture: the real runner, register + retired handle
+        assert (await erasure.run_pass(identity_routes.db()))["erased"] == [targets["erased"][1]]
         handles = {k: v[2] for k, v in targets.items()} | {"unknown": "pf_" + "0" * 20}
         times = {k: [] for k in handles}
         first = {}
@@ -121,6 +126,8 @@ def test_jrn94_q2_unknown_erased_closing_hidden_blocked_look_identical(de):
             db[safety.REPORTS].update_many({"reporter": x}, {"$set": {"received_at": safety.clock() - timedelta(days=2)}})
         return x, targets, first, times
     x, targets, first, times = run(go)
+    erased = targets["erased"]
+    assert db.identity_erasures.find_one({"_id": erased[1]}) and db.profile_retired_handles.find_one({"handle": erased[2]})
     shapes = {k: _strip(r) for k, r in first.items()}
     assert len({json.dumps(v, sort_keys=True) for v in shapes.values()}) == 1, shapes
     bodies = {k: len(r.content) for k, r in first.items()}
@@ -128,10 +135,13 @@ def test_jrn94_q2_unknown_erased_closing_hidden_blocked_look_identical(de):
     p95 = {k: round(_p95(v), 2) for k, v in times.items()}
     spread = max(p95.values()) - min(p95.values())
     assert spread < 20, p95
-    res = {d["subject"]: d["resolved"] for d in db[safety.REPORTS].find({"reporter": x})}
-    assert res[targets["real"][1]]  # the only one that resolves; a member who blocked A is hidden from A
-    assert all(targets[k][1] not in res for k in ("blocked", "closing", "hidden"))  # stored under an opaque key
-    assert not any(v for k, v in res.items() if k.startswith("h:"))
+    docs = list(db[safety.REPORTS].find({"reporter": x}))
+    by_subject = {d["subject"]: d["resolved"] for d in docs}
+    for k in ("real", "blocks_me", "i_block", "closing", "hidden"):  # every live account resolves (REQ-155)
+        assert by_subject.get(targets[k][1]) is True, k
+    assert erased[1] not in by_subject  # erased: stored under an opaque key, unresolved
+    opaque = [d for d in docs if d["subject"].startswith("h:")]
+    assert len({d["subject"] for d in opaque}) == 2 and not any(d["resolved"] for d in opaque)  # unknown + erased
     _measure("Q-2", {"classes": sorted(first), "body_bytes": bodies, "byte_difference": 0, "p95_ms": p95,
                      "p95_spread_ms": round(spread, 2), "must_ms": 20, "rounds": 30})
 
@@ -181,7 +191,7 @@ def test_jrn95_same_key_new_key_conflict_overlap_and_block_meanwhile(de):
     assert after.status_code == 201 and mine_blocked.status_code == 201
     hate = db[safety.REPORTS].find_one({"_id": after.json()["receipt_id"]})
     imp = db[safety.REPORTS].find_one({"_id": mine_blocked.json()["receipt_id"]})
-    assert not hate["resolved"] and imp["resolved"] and imp["subject"] == y
+    assert hate["resolved"] and hate["subject"] == y and imp["resolved"] and imp["subject"] == y  # REQ-155
 
 
 # ---------------------------------------------------------------- JRN-96 · limits, Retry-After, idempotency

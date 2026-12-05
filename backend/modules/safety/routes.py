@@ -16,14 +16,13 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from modules.identity import public as identity_public
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.identity.routes import NO_STORE, _actor_scope, db
 from modules.platform_api import budgets, idempotency
 from modules.platform_api import cursor as codec
 from modules.platform_api.problems import problem
-from modules.policy import providers
 from modules.profile import store as profiles
-from modules.relationships import store as relationships
 
 from . import policy, store
 
@@ -60,14 +59,13 @@ class MyReports(BaseModel):
 
 
 async def _subject(reporter: str, handle: str) -> tuple[str | None, str, bool]:
-    """(account, subject key, resolved). The same four lookups for every target (REQ-120)."""
+    """(account, subject key, resolved). The same two lookups for every target (REQ-120). REQ-155 (D-73): every live
+    account resolves, whether closing, hidden by audience or blocked either way; only an unknown handle or an erased
+    account (its handle retired, or the register has it) stays unresolved."""
     acc = await profiles.account_for_handle(profiles.db(), handle)
     who = acc or NOBODY
-    closing = await providers.closing(who)  # erased dominates (T18 P3b-3): the register counts as closing
-    visible = await profiles.card(profiles.db(), reporter, handle) is not None
-    i_blocked = await relationships.blocked_by(relationships.db(), reporter, who)  # one lookup, as for `blocked`
-    # D-63: someone I blocked stays reportable; a member who blocked me is hidden from me, so unresolved (JRN-94)
-    resolved = bool(acc) and not closing and (visible or i_blocked)
+    erased = bool(await identity_public.erased(db(), [who]))
+    resolved = bool(acc) and not erased
     return acc, (acc if resolved else store.opaque(handle)), resolved
 
 

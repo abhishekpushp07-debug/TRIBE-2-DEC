@@ -1,0 +1,35 @@
+{
+ "Q-2": {
+  "classes": [
+   "blocks_me",
+   "closing",
+   "erased",
+   "hidden",
+   "i_block",
+   "real",
+   "unknown"
+  ],
+  "body_bytes": {
+   "real": 116,
+   "blocks_me": 116,
+   "i_block": 116,
+   "closing": 116,
+   "hidden": 116,
+   "erased": 116,
+   "unknown": 116
+  },
+  "byte_difference": 0,
+  "p95_ms": {
+   "real": 5.86,
+   "blocks_me": 5.56,
+   "i_block": 5.47,
+   "closing": 5.8,
+   "hidden": 5.53,
+   "erased": 5.56,
+   "unknown": 5.51
+  },
+  "p95_spread_ms": 0.39,
+  "must_ms": 20,
+  "rounds": 30
+ }
+}
