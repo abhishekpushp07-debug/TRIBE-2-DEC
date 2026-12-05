@@ -1,0 +1,107 @@
+{
+ "contract": {
+  "n1_released": "T17-C1",
+  "sha256": "a37016af6b9cf69813170c5058c03db1d24d68d69397867730de33386ff2e603",
+  "snapshot": "docs/contracts/openapi.json"
+ },
+ "created_utc": "2026-12-05T12:53:54Z",
+ "declared_routes": {
+  "count": 48,
+  "file_sha256": "9a21797f13c63dc34143f8a6d6c518f129d7cc26c76e24bdced278c35e034889",
+  "route_digest": "sha256:a0b2ff38b0639898555db67cfc96844730f97ba6cc6a9d0eff7ff70580e64e28",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/account/deletion",
+   "/api/v1/account/deletion/code",
+   "/api/v1/auth/devices",
+   "/api/v1/auth/devices/signout-others",
+   "/api/v1/auth/devices/{session_id}",
+   "/api/v1/auth/email/request",
+   "/api/v1/auth/email/verify",
+   "/api/v1/auth/google/exchange",
+   "/api/v1/auth/me",
+   "/api/v1/auth/methods",
+   "/api/v1/auth/methods/email/request",
+   "/api/v1/auth/methods/email/verify",
+   "/api/v1/auth/methods/{method_id}",
+   "/api/v1/auth/refresh",
+   "/api/v1/auth/session",
+   "/api/v1/auth/signout",
+   "/api/v1/blocks",
+   "/api/v1/blocks/{handle}",
+   "/api/v1/flags",
+   "/api/v1/mutes",
+   "/api/v1/mutes/{handle}",
+   "/api/v1/profile/me",
+   "/api/v1/profile/me/avatar",
+   "/api/v1/profile/me/preview",
+   "/api/v1/profiles/{handle}/card",
+   "/api/v1/release",
+   "/api/v1/storage/assets/{asset_id}/read-grant",
+   "/api/v1/storage/assets/{asset_id}/revoke",
+   "/api/v1/storage/media/{asset_id}",
+   "/api/v1/storage/uploads",
+   "/api/v1/storage/uploads/{upload_id}"
+  ],
+  "sha256": "a0fa31826197c4670cb2d7183296dc8e8d6e7ddf18c0012b849c01fe5d710eb7"
+ },
+ "evidence": [
+  "docs/evidence/tribe/phase-002/summary.md",
+  "docs/evidence/tribe/phase-005/summary.md",
+  "docs/evidence/tribe/phase-006/summary.md",
+  "docs/evidence/tribe/phase-007/summary.md",
+  "docs/evidence/tribe/phase-006/"
+ ],
+ "flags": {
+  "registry_digest": "bf74e4fca18643ce",
+  "registry_sha256": "bf74e4fca18643ceefe141c03741be514b7a5facf473b1c2e2ba314c4ec40bb3",
+  "registry_version": 15
+ },
+ "id": "T18-C1",
+ "lockfiles": {
+  "backend/requirements.txt": {
+   "sha256": "b07684722c3a908506b0c171a4dd4b5b1d469ed985081c9361b786cc181b7aec",
+   "tracked": true
+  },
+  "frontend/yarn.lock": {
+   "sha256": "264da73fb5d360c8cfb37ba0fa730a91936b15215384f4cd7d7bd3b6a8ec4194",
+   "tracked": true
+  },
+  "mobile/yarn.lock": {
+   "sha256": "5cfc6ca6792cc8d081dc637208ead3f4a9a35abe15913860d1d505dbb38f2cfa",
+   "tracked": true
+  }
+ },
+ "manifest_version": 1,
+ "perf": {
+  "passed": 3,
+  "pause_operator": "E1-perf-gate",
+  "profile": "perf",
+  "required": 3,
+  "results": [
+   {
+    "exit": 0,
+    "load_per_cpu": 0.02,
+    "pass": 1,
+    "summary": "4 passed, 10 warnings in 111.85s (0:01:51)"
+   },
+   {
+    "exit": 0,
+    "load_per_cpu": 0.096,
+    "pass": 2,
+    "summary": "4 passed, 10 warnings in 111.57s (0:01:51)"
+   },
+   {
+    "exit": 0,
+    "load_per_cpu": 0.133,
+    "pass": 3,
+    "summary": "4 passed, 10 warnings in 111.37s (0:01:51)"
+   }
+  ],
+  "workers_paused": true
+ },
+ "schema_revision": "r0: no migrations; MongoDB collections are created on first write",
+ "source_commit": "df1c7e8eb6f52b25c39dbbdc3531239f8f1922cd",
+ "uncommitted_documents": []
+}
