@@ -151,6 +151,16 @@
      "handle": {
       "title": "Handle",
       "type": "string"
+     },
+     "muted": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/MutedMark"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -417,6 +427,158 @@
      "can_add_email"
     ],
     "title": "MethodsOut",
+    "type": "object"
+   },
+   "MuteIn": {
+    "properties": {
+     "duration": {
+      "enum": [
+       "8h",
+       "7d",
+       "30d",
+       "until_removed"
+      ],
+      "title": "Duration",
+      "type": "string"
+     },
+     "handle": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Handle",
+      "type": "string"
+     },
+     "scope": {
+      "default": "person",
+      "enum": [
+       "person",
+       "topic"
+      ],
+      "title": "Scope",
+      "type": "string"
+     }
+    },
+    "required": [
+     "handle",
+     "duration"
+    ],
+    "title": "MuteIn",
+    "type": "object"
+   },
+   "MuteOut": {
+    "properties": {
+     "handle": {
+      "title": "Handle",
+      "type": "string"
+     },
+     "muted": {
+      "title": "Muted",
+      "type": "boolean"
+     },
+     "until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until"
+     }
+    },
+    "required": [
+     "handle",
+     "muted"
+    ],
+    "title": "MuteOut",
+    "type": "object"
+   },
+   "MutedItem": {
+    "properties": {
+     "handle": {
+      "title": "Handle",
+      "type": "string"
+     },
+     "seconds_left": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Seconds Left"
+     },
+     "until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until"
+     }
+    },
+    "required": [
+     "handle",
+     "until",
+     "seconds_left"
+    ],
+    "title": "MutedItem",
+    "type": "object"
+   },
+   "MutedList": {
+    "properties": {
+     "mutes": {
+      "items": {
+       "$ref": "#/components/schemas/MutedItem"
+      },
+      "title": "Mutes",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "mutes",
+     "next_cursor"
+    ],
+    "title": "MutedList",
+    "type": "object"
+   },
+   "MutedMark": {
+    "properties": {
+     "until": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Until"
+     }
+    },
+    "required": [
+     "until"
+    ],
+    "title": "MutedMark",
     "type": "object"
    },
    "PatchIn": {
@@ -1838,6 +2000,149 @@
      }
     },
     "summary": "Feature flags for this request's context, signed"
+   }
+  },
+  "/api/v1/mutes": {
+   "get": {
+    "operationId": "muted_list_api_v1_mutes_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 1024,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MutedList"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Muted List",
+    "tags": [
+     "relationships"
+    ]
+   },
+   "post": {
+    "operationId": "mute_api_v1_mutes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MuteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MuteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Mute",
+    "tags": [
+     "relationships"
+    ]
+   }
+  },
+  "/api/v1/mutes/{handle}": {
+   "delete": {
+    "operationId": "unmute_api_v1_mutes__handle__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "handle",
+      "required": true,
+      "schema": {
+       "title": "Handle",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MuteOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Unmute",
+    "tags": [
+     "relationships"
+    ]
    }
   },
   "/api/v1/profile/me": {

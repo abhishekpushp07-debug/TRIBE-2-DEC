@@ -64,6 +64,8 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/profile/me/preview", frozenset({"GET"}), True, "Tribe 17 P2 preview my card (CS-020) · phase17 REQ-94"),
     Added("/api/v1/blocks", frozenset({"GET", "POST"}), True, "Tribe 18 P1 block and my blocked list (CS-022) · phase18 REQ-101/105"),
     Added("/api/v1/blocks/{handle}", frozenset({"DELETE"}), True, "Tribe 18 P1 unblock, initiator only (CS-022) · phase18 REQ-101"),
+    Added("/api/v1/mutes", frozenset({"GET", "POST"}), True, "Tribe 18 P2 mute and my muted list (CS-023) · phase18 REQ-107/110"),
+    Added("/api/v1/mutes/{handle}", frozenset({"DELETE"}), True, "Tribe 18 P2 unmute (CS-023) · phase18 REQ-107"),
     Added("/api/v1/profiles/{handle}/card", frozenset({"GET"}), True, "Tribe 17 P2 student card (CS-020) · phase17 REQ-90/91"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )

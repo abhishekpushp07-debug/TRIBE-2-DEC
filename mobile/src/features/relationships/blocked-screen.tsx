@@ -29,7 +29,7 @@ export function BlockedAccountsScreen() {
     },
     getNextPageParam: (last) => last.next_cursor,
   });
-  const rows = mergePages(q.data?.pages ?? [], removed);
+  const rows = mergePages((q.data?.pages ?? []).map((p) => p.blocks), removed);
 
   async function onUnblock(handle: string) {
     setBusy(handle);

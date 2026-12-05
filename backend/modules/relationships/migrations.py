@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("relationships_blocks",)
+COLLECTIONS = ("relationships_blocks", "relationships_mutes")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 
@@ -22,6 +22,18 @@ MIGRATIONS = (
               description="the blocked list: the pairs a member blocked",
               index=Index(keys=(("by.account", 1), ("_id", 1)), options={"name": "by_account"}),
               probe={"filter": {"by.account": "$hot"}, "hot": "by.account", "sort": {"_id": 1}, "limit": 50,
+                     "projection": {"_id": 1}}),
+    # T18 P2 (REQ-107): my muted list, by the opaque mute ID
+    Migration(id="relationships.0003_index_mutes_by_viewer", kind="index", collection="relationships_mutes",
+              description="the muted list: a member's own mutes",
+              index=Index(keys=(("viewer", 1), ("_id", 1)), options={"name": "by_viewer"}),
+              probe={"filter": {"viewer": "$hot"}, "hot": "viewer", "sort": {"_id": 1}, "limit": 50,
+                     "projection": {"_id": 1}}),
+    # T18 P2 (REQ-108): the optional expired-mute sweeper; expiry itself is evaluated at read time
+    Migration(id="relationships.0004_index_mutes_until", kind="index", collection="relationships_mutes",
+              description="the expired-mute sweeper",
+              index=Index(keys=(("until", 1),), options={"name": "until", "sparse": True}),
+              probe={"filter": {"until": {"$ne": None}}, "sort": {"until": 1}, "limit": 500,
                      "projection": {"_id": 1}}),
 )
 

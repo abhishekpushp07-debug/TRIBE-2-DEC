@@ -1,6 +1,6 @@
 // Tribe 18 P1 (CS-022, REQ-102, REQ-106, JRN-83): another member's card at /u/<handle>, rendered from the card
 // endpoint (the policy decides what shows, never the app). More → Block, with a confirm that says what block does.
-// Mute is a placeholder until P2.
+// P2: More → Mute opens the duration sheet; Unmute shows while I have this person muted.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -14,8 +14,8 @@ import { AvatarImage } from "@/src/features/profile/avatar-image";
 import { isOn, useFlags } from "@/src/flags";
 import { t } from "@/src/i18n";
 
-import { block, getCard, keys } from "./api";
-import { blockMessageKey, cardState } from "./logic";
+import { block, getCard, keys, mute, unmute } from "./api";
+import { blockMessageKey, cardState, DURATIONS, type Duration } from "./logic";
 
 const TEXT = ["display_name", "headline", "pronouns"] as const;
 
@@ -24,7 +24,11 @@ export function MemberCardScreen() {
   const qc = useQueryClient();
   const { handle = "" } = useLocalSearchParams<{ handle: string }>();
   const account = useAuth().account?.id ?? "";
-  const blocksOn = isOn(useFlags(), "relationships.blocks");
+  const flags = useFlags();
+  const blocksOn = isOn(flags, "relationships.blocks");
+  const mutesOn = isOn(flags, "relationships.mutes");
+  const [muteSheet, setMuteSheet] = useState(false);
+  const [mutedNow, setMutedNow] = useState<boolean | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -49,10 +53,36 @@ export function MemberCardScreen() {
     await qc.invalidateQueries({ queryKey: ["relationships", account] });
   }
 
+  async function onMute(d: Duration) {
+    setBusy(true);
+    setErr(null);
+    const r = await mute(handle, d);
+    setBusy(false);
+    if (!r.ok) return setErr(t(r.problem.status === 404 ? "relationships.unavailable" : "relationships.muteFailed"));
+    setMuteSheet(false);
+    setMenu(false);
+    setMutedNow(true);
+    setNote(t("relationships.muted"));
+    await qc.invalidateQueries({ queryKey: ["relationships", account] });
+  }
+
+  async function onUnmute() {
+    setBusy(true);
+    setErr(null);
+    const r = await unmute(handle);
+    setBusy(false);
+    if (!r.ok && r.problem.status !== 404) return setErr(t("relationships.unmuteFailed"));
+    setMenu(false);
+    setMutedNow(false);
+    setNote(t("relationships.unmuted"));
+    await qc.invalidateQueries({ queryKey: ["relationships", account] });
+  }
+
   const card = q.data;
+  const isMuted = mutedNow ?? !!card?.muted;
   return (
     <Page testID="member-card" title={t("relationships.card.title")}>
-      {blocksOn ? (
+      {blocksOn || mutesOn ? (
         <View style={styles.bar}>
           <Button testID="member-card-more-button" label={t("relationships.more")} onPress={() => setMenu(!menu)} />
         </View>
@@ -60,13 +90,21 @@ export function MemberCardScreen() {
       {menu ? (
         <Group>
           <View testID="member-card-menu" style={styles.menu}>
-            <Button testID="member-card-block-button" label={t("relationships.block")} onPress={() => setConfirming(true)} />
-            <View testID="member-card-mute-placeholder" style={[styles.soon, { borderColor: c.hairline }]}>
-              <Text style={[type.ui, { color: c.textMuted }]}>{t("relationships.mute")}</Text>
-              <Text style={[type.meta, { color: c.textMuted }]}>{t("relationships.mute.soon")}</Text>
-            </View>
+            {blocksOn ? <Button testID="member-card-block-button" label={t("relationships.block")} onPress={() => setConfirming(true)} /> : null}
+            {mutesOn && isMuted ? <Button testID="member-card-unmute-button" label={t("relationships.unmute")} busy={busy} onPress={onUnmute} /> : null}
+            {mutesOn && !isMuted ? <Button testID="member-card-mute-button" label={t("relationships.mute")} onPress={() => setMuteSheet(true)} /> : null}
           </View>
         </Group>
+      ) : null}
+      {muteSheet ? (
+        <View testID="member-card-mute-sheet" accessibilityRole="menu" style={[styles.prompt, { borderColor: c.hairline, backgroundColor: c.surface }]}>
+          <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t("relationships.mute.title")}</Text>
+          <Text style={[type.meta, { color: c.textSecondary }]}>{t("relationships.mute.body")}</Text>
+          {DURATIONS.map((d) => (
+            <Button key={d} testID={`member-card-mute-${d}`} label={t(`relationships.mute.${d}`)} busy={busy} onPress={() => onMute(d)} />
+          ))}
+          <Button testID="member-card-mute-cancel" label={t("relationships.confirm.no")} onPress={() => setMuteSheet(false)} />
+        </View>
       ) : null}
       {confirming ? (
         <View testID="member-card-block-confirm" accessibilityRole="alert" style={[styles.prompt, { borderColor: c.hairline, backgroundColor: c.surface }]}>
@@ -109,7 +147,6 @@ export function MemberCardScreen() {
 const styles = StyleSheet.create({
   bar: { flexDirection: "row", justifyContent: "flex-end" },
   menu: { padding: space.m, gap: space.s },
-  soon: { minHeight: 48, borderRadius: radius.card, borderWidth: hairlineWidth, padding: space.s, justifyContent: "center" },
   prompt: { borderRadius: radius.card, borderWidth: hairlineWidth * 2, padding: space.m, gap: space.s },
   card: { padding: space.m, gap: space.m12 },
 });

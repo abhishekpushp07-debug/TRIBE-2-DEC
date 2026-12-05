@@ -118,3 +118,10 @@ async def viewer(viewer_id: str | None, owner_id: str, client: str = "current", 
                   recipient_lists=frozenset(await p.relationship.recipient_lists(owner_id, viewer_id)),
                   age=await p.eligibility.age(viewer_id), market=await p.eligibility.market(viewer_id),
                   eligibility_expired=bool(await p.eligibility.expired(viewer_id)), client=client)
+
+
+async def mute_for(viewer_id: str | None, owner_id: str, p: Providers | None = None) -> dict | None:
+    """T18 P2 (REQ-109): the viewer's own active mute of the owner ({until}) or None. Viewer-only: it is shown on the
+    viewer's card of the owner and never changes what the owner sees."""
+    f = getattr((p or _current).relationship, "mute", None)
+    return await f(viewer_id, owner_id) if f and viewer_id else None

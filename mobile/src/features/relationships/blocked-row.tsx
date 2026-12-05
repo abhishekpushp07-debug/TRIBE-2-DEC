@@ -1,4 +1,5 @@
-// Tribe 18 P1 (REQ-106): the Settings entry point on Profile → Blocked accounts; shown while relationships.blocks is on.
+// Tribe 18 P1/P2 (REQ-106, REQ-110): the Settings entry points on Profile → Blocked accounts and Muted accounts,
+// each shown while its flag is on.
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -7,17 +8,28 @@ import { isOn, useFlags } from "@/src/flags";
 import { t } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
+const ROWS = [
+  { flag: "relationships.blocks", label: "relationships.blockedAccounts", href: "/blocked-accounts", testID: "profile-blocked-row" },
+  { flag: "relationships.mutes", label: "relationships.mutedAccounts", href: "/muted-accounts", testID: "profile-muted-row" },
+] as const;
+
 export function BlockedRow() {
   const c = useColors();
   const router = useRouter();
-  if (!isOn(useFlags(), "relationships.blocks")) return null;
+  const flags = useFlags();
+  const rows = ROWS.filter((r) => isOn(flags, r.flag));
+  if (!rows.length) return null;
   return (
     <View style={styles.wrap}>
       <View style={[styles.group, { backgroundColor: c.surface, borderColor: c.hairline }]}>
-        <TribePressable testID="profile-blocked-row" label={t("relationships.blockedAccounts")}
-          onPress={() => router.push("/blocked-accounts" as never)} style={styles.action}>
-          <Text style={[type.ui, { color: c.textPrimary }]}>{t("relationships.blockedAccounts")}</Text>
-        </TribePressable>
+        {rows.map((r, i) => (
+          <View key={r.href}>
+            {i > 0 ? <View style={{ height: hairlineWidth, backgroundColor: c.hairline }} /> : null}
+            <TribePressable testID={r.testID} label={t(r.label)} onPress={() => router.push(r.href as never)} style={styles.action}>
+              <Text style={[type.ui, { color: c.textPrimary }]}>{t(r.label)}</Text>
+            </TribePressable>
+          </View>
+        ))}
       </View>
     </View>
   );

@@ -9,6 +9,8 @@ from __future__ import annotations
 
 from typing import Literal
 
+from datetime import datetime
+
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
@@ -63,9 +65,14 @@ async def _out(account_id: str, view: dict) -> ProfileOut:
     return ProfileOut(**view, public_eligible=(await providers.owner_facts(account_id)).public_eligible)
 
 
+class MutedMark(BaseModel):
+    until: datetime | None  # null: until removed
+
+
 class CardOut(BaseModel):
     handle: str
     fields: dict[str, str | dict[str, str] | None]
+    muted: MutedMark | None = None  # T18 P2 (REQ-109): only on the muting viewer's own card answer
 
 
 class PreviewOut(BaseModel):

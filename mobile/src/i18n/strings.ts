@@ -191,7 +191,6 @@ export const strings = {
   "relationships.more": { en: "More", hi: "और" }, // T18 P1
   "relationships.block": { en: "Block", hi: "ब्लॉक करें" }, // T18 P1
   "relationships.mute": { en: "Mute", hi: "म्यूट करें" }, // T18 P1
-  "relationships.mute.soon": { en: "Coming soon", hi: "जल्द आ रहा है" }, // T18 P1
   "relationships.confirm.title": { en: "Block this person", hi: "इस व्यक्ति को ब्लॉक करें" }, // T18 P1
   "relationships.confirm.body": { en: "You won't see each other's cards or photos, and they won't be told. You can still report them, and you can unblock any time in Blocked accounts", hi: "आप दोनों एक-दूसरे का कार्ड या फ़ोटो नहीं देख पाएंगे, और उन्हें बताया नहीं जाएगा। आप फिर भी उनकी रिपोर्ट कर सकते हैं, और कभी भी ब्लॉक किए गए अकाउंट में जाकर अनब्लॉक कर सकते हैं" }, // T18 P1
   "relationships.confirm.yes": { en: "Block", hi: "ब्लॉक करें" }, // T18 P1
@@ -206,13 +205,33 @@ export const strings = {
   "relationships.blockedAccounts.failed": { en: "Your blocked accounts couldn't load", hi: "आपके ब्लॉक किए गए अकाउंट लोड नहीं हो सके" }, // T18 P1
   "relationships.unblock": { en: "Unblock", hi: "अनब्लॉक करें" }, // T18 P1
   "relationships.loadMore": { en: "Show more", hi: "और दिखाएं" }, // T18 P1
+  "relationships.mute.title": { en: "Mute this person", hi: "इस व्यक्ति को म्यूट करें" }, // T18 P2
+  "relationships.mute.body": { en: "Their posts leave your lists for the time you pick. They won't be told, and nothing changes for them", hi: "आपके चुने समय तक उनकी पोस्ट आपकी सूचियों में नहीं दिखेंगी। उन्हें बताया नहीं जाएगा, और उनके लिए कुछ नहीं बदलेगा" }, // T18 P2
+  "relationships.mute.8h": { en: "8 hours", hi: "8 घंटे" }, // T18 P2
+  "relationships.mute.7d": { en: "7 days", hi: "7 दिन" }, // T18 P2
+  "relationships.mute.30d": { en: "30 days", hi: "30 दिन" }, // T18 P2
+  "relationships.mute.until_removed": { en: "Until I unmute", hi: "जब तक मैं अनम्यूट न करूं" }, // T18 P2
+  "relationships.muted": { en: "Muted", hi: "म्यूट किया गया" }, // T18 P2
+  "relationships.unmuted": { en: "Unmuted", hi: "अनम्यूट किया गया" }, // T18 P2
+  "relationships.unmute": { en: "Unmute", hi: "अनम्यूट करें" }, // T18 P2
+  "relationships.muteFailed": { en: "Couldn't mute right now. Try again", hi: "अभी म्यूट नहीं हो सका। फिर कोशिश करें" }, // T18 P2
+  "relationships.unmuteFailed": { en: "Couldn't unmute right now. Try again", hi: "अभी अनम्यूट नहीं हो सका। फिर कोशिश करें" }, // T18 P2
+  "relationships.mutedAccounts": { en: "Muted accounts", hi: "म्यूट किए गए अकाउंट" }, // T18 P2
+  "relationships.mutedAccounts.note": { en: "Only you see this list. People you mute aren't told", hi: "यह सूची सिर्फ़ आपको दिखती है। जिन्हें आप म्यूट करते हैं, उन्हें बताया नहीं जाता" }, // T18 P2
+  "relationships.mutedAccounts.empty": { en: "You haven't muted anyone", hi: "आपने किसी को म्यूट नहीं किया है" }, // T18 P2
+  "relationships.mutedAccounts.failed": { en: "Your muted accounts couldn't load", hi: "आपके म्यूट किए गए अकाउंट लोड नहीं हो सके" }, // T18 P2
+  "relationships.left.untilRemoved": { en: "Until you unmute", hi: "जब तक आप अनम्यूट न करें" }, // T18 P2
+  "relationships.left.days": { en: "{n} days left", hi: "{n} दिन बाकी" }, // T18 P2
+  "relationships.left.hours": { en: "{n} hours left", hi: "{n} घंटे बाकी" }, // T18 P2
+  "relationships.left.minutes": { en: "{n} minutes left", hi: "{n} मिनट बाकी" }, // T18 P2
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
-  "relationships.card.title", "relationships.card.unavailable", "relationships.card.failed", "relationships.more", "relationships.block", "relationships.mute", "relationships.mute.soon", "relationships.confirm.title", "relationships.confirm.body", "relationships.confirm.yes", "relationships.confirm.no", "relationships.blocked", "relationships.blockFailed", "relationships.unblockFailed", "relationships.unavailable", "relationships.blockedAccounts", "relationships.blockedAccounts.note", "relationships.blockedAccounts.empty", "relationships.blockedAccounts.failed", "relationships.unblock", "relationships.loadMore",
+  "relationships.mute.title", "relationships.mute.body", "relationships.mute.8h", "relationships.mute.7d", "relationships.mute.30d", "relationships.mute.until_removed", "relationships.muted", "relationships.unmuted", "relationships.unmute", "relationships.muteFailed", "relationships.unmuteFailed", "relationships.mutedAccounts", "relationships.mutedAccounts.note", "relationships.mutedAccounts.empty", "relationships.mutedAccounts.failed", "relationships.left.untilRemoved", "relationships.left.days", "relationships.left.hours", "relationships.left.minutes",
+  "relationships.card.title", "relationships.card.unavailable", "relationships.card.failed", "relationships.more", "relationships.block", "relationships.mute", "relationships.confirm.title", "relationships.confirm.body", "relationships.confirm.yes", "relationships.confirm.no", "relationships.blocked", "relationships.blockFailed", "relationships.unblockFailed", "relationships.unavailable", "relationships.blockedAccounts", "relationships.blockedAccounts.note", "relationships.blockedAccounts.empty", "relationships.blockedAccounts.failed", "relationships.unblock", "relationships.loadMore",
   "profile.photo.uploadInvalid", "profile.photo.conflict",
   "profile.photo", "profile.photo.choose", "profile.photo.remove", "profile.photo.none", "profile.photo.uploading", "profile.photo.checking", "profile.photo.done", "profile.photo.removed", "profile.photo.note", "profile.photo.permissionWhy", "profile.photo.permissionContinue", "profile.photo.permissionDenied", "profile.photo.openSettings", "profile.photo.corrupt", "profile.photo.tooLarge", "profile.photo.tooBig", "profile.photo.type", "profile.photo.quota", "profile.photo.unavailable", "profile.photo.failed", "profile.field.avatar",
   "profile.edit", "profile.preview", "profile.field.display_name", "profile.field.headline", "profile.field.pronouns", "profile.audience", "profile.audience.owner", "profile.audience.campus", "profile.audience.public", "profile.public.unavailable", "profile.public.confirmTitle", "profile.public.confirmBody", "profile.public.confirm", "profile.public.cancel", "profile.save", "profile.saved", "profile.loading", "profile.loadFailed", "profile.retry", "profile.conflict", "profile.reload", "profile.reloaded", "profile.invalid.length.display_name", "profile.invalid.length.headline", "profile.invalid.length.pronouns", "profile.invalid.forbidden_character", "profile.invalid.no_links_or_emails", "profile.invalid.other", "profile.publicIneligible", "profile.assentRequired", "profile.audienceUnavailable", "profile.saveFailed", "profile.preview.as", "profile.preview.guest", "profile.preview.campus", "profile.preview.empty", "profile.preview.note", "profile.card.label",

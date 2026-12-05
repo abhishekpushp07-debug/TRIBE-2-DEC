@@ -303,7 +303,7 @@
    ]
   }
  ],
- "unchecked_note": "T18 P1: the block routes are new in T18, so the N-1 server (T17-C1) has none of them; listed here in the `uses` shape and checked against the T18 snapshot instead, as T17-C1 did for the web (D-63). They move into `uses` once T18-C1 is the Released N-1. On an N-1 server the app never calls them: they sit behind `relationships.blocks`.",
+ "unchecked_note": "T18 P1/P2: the block and mute routes are new in T18, so the N-1 server (T17-C1) has none of them; listed here in the `uses` shape and checked against the T18 snapshot instead, as T17-C1 did for the web (D-63). They move into `uses` once T18-C1 is the Released N-1. On an N-1 server the app never calls them: they sit behind `relationships.blocks` and `relationships.mutes`.",
  "unchecked": [
   {
    "method": "POST",
@@ -336,6 +336,42 @@
    "requires": [
     "blocks",
     "blocks[].handle",
+    "next_cursor"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/mutes",
+   "sends": [
+    "handle",
+    "duration"
+   ],
+   "requires": [
+    "handle",
+    "muted"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/mutes/{handle}",
+   "sends": [
+    "param:path.handle"
+   ],
+   "requires": [
+    "handle",
+    "muted"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/mutes",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "mutes",
+    "mutes[].handle",
+    "mutes[].seconds_left",
     "next_cursor"
    ]
   }

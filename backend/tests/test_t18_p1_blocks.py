@@ -19,7 +19,7 @@ from modules.platform_storage import routes as storage_routes
 from modules.policy import providers
 from modules.policy.providers import CampusMembership, Providers
 from modules.profile import routes as profile_routes, store
-from modules.relationships import moderation, routes as block_routes, store as blocks
+from modules.relationships import moderation, mute_routes, routes as block_routes, store as blocks
 from modules.relationships.provider import Blocks
 from tests.test_t16_p1_uploads import bulk, stor  # noqa: F401
 from tests.test_t16_p2_reads import grant, rd  # noqa: F401
@@ -53,7 +53,8 @@ def run(fn):
     async def go():
         budgets.reset()
         a = id_app()
-        for r in (profile_routes.router, profile_routes.cards, storage_routes.router, block_routes.router):
+        for r in (profile_routes.router, profile_routes.cards, storage_routes.router, block_routes.router,
+                  mute_routes.router):  # T18 P2: the mute routes beside the block routes
             a.include_router(r)
         a.add_exception_handler(RequestValidationError, validation_problem)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=BudgetMiddleware(IdempotencyMiddleware(a))),

@@ -17,5 +17,5 @@ def test_spec_has_storage_routes_and_digests():
     ops = {f"{m.upper()} {p}" for p, d in served["paths"].items() for m in d}
     assert set(STORAGE_ROUTES) <= ops
     assert httpx.get(f"{API}/v1/release", timeout=20).json()["routes_digest"] == DIGEST
-    assert DIGEST.endswith("3624") and BASE_DIGEST.endswith("7fed")  # T18 P1: + the 3 block routes (T17-C1: 8b42; T16-C1: 0ac4)
+    assert DIGEST.endswith("4316") and BASE_DIGEST.endswith("7fed")  # T18 P2: + 3 mute routes; P1: + 3 block routes (3624); T17-C1: 8b42
     assert digest_without_storage()[0] == BASE_DIGEST

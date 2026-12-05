@@ -222,7 +222,13 @@ async def card(d, viewer_id: str | None, handle: str, client: str = "current", p
     fields, klass = _visible(doc, subj, await providers.viewer(viewer_id, doc["_id"], client, p))
     if not fields:
         return None
-    return {"handle": handle, "fields": fields}, etag(doc, klass)
+    body = {"handle": handle, "fields": fields}
+    m = await providers.mute_for(viewer_id, doc["_id"], p)  # T18 P2: the viewer's own mute marker, viewer only
+    if m is not None:
+        until = m["until"]
+        body["muted"] = {"until": until.isoformat() if until else None}
+        klass = [*klass, f"muted:{body['muted']['until']}"]  # a mute or re-mute changes the viewer's ETag only
+    return body, etag(doc, klass)
 
 
 SYNTHETIC = "synthetic_preview_viewer"
