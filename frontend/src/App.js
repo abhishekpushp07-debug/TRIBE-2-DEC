@@ -1,5 +1,7 @@
 import { Navigate, Outlet, RouterProvider, ScrollRestoration, createBrowserRouter } from "react-router-dom";
 
+import { DeletionFrame } from "./features/account/banner";
+import { DeleteAccountScreen } from "./features/account/delete-screen";
 import { DeprecationFrame, UpgradeGate } from "./features/auth/client-build-ui";
 import { AuthGate } from "./features/auth/gate";
 import { AgeScreen, CallbackScreen, CodeScreen, EmailScreen, WelcomeScreen } from "./features/auth/screens";
@@ -21,7 +23,9 @@ function Root() {
       <AuthGate>
         <UpgradeGate>
           <DeprecationFrame>
-            <Outlet />
+            <DeletionFrame>
+              <Outlet />
+            </DeletionFrame>
           </DeprecationFrame>
         </UpgradeGate>
       </AuthGate>
@@ -49,6 +53,7 @@ const router = createBrowserRouter([
       { path: "/u/:handle", element: <MemberCardScreen /> },
       { path: "/blocked-accounts", element: <BlockedAccountsScreen /> },
       { path: "/muted-accounts", element: <MutedAccountsScreen /> },
+      { path: "/delete-account", element: <DeleteAccountScreen /> },
       { path: "/welcome", element: <WelcomeScreen /> },
       { path: "/sign-in/email", element: <EmailScreen /> },
       { path: "/sign-in/code", element: <CodeScreen /> },

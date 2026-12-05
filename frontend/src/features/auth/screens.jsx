@@ -5,6 +5,7 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { exchangeGoogle, finish, flow, message, requestCode, sessionIdFrom, startGoogle, verifyCode } from "./flow";
 import { Button, ErrorText, Shell, Spinner, field } from "./ui";
+import { ClosedNote } from "../account/closed-note";
 import { isOn, useFlags } from "../../flags";
 import { t } from "../../i18n";
 import { clsx as cn } from "clsx";
@@ -45,6 +46,7 @@ export function WelcomeScreen() {
           <Button testId="welcome-email-button" label={t("auth.email")} primary onClick={() => navigate("/sign-in/email")} />
         ) : null}
         <ErrorText testId="welcome-error" text={error} />
+        <ClosedNote />
       </div>
     </Shell>
   );
