@@ -385,6 +385,30 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - Preview mongod hits its 1024 open-file limit, which causes the `connection closed` flakes. Raise preview mongod's open-file limit through its supervisor configuration (preview environment only, documented).
     - Prove that the test suite does not leak database clients, by checking that open files do not grow across a full run.
     - In production, connection limits follow `connection-budget.md`.
+- **D-56** · Decided 2026-12-04 by E3 · **Tribe 16 storage design.** It is based on the facts P0 proved: no delete, no signed URLs, no conditional writes, no range reads and no multipart.
+  - **Crypto-shredding:** every object is encrypted with AES-256-GCM using its own data key. That key is wrapped by a storage master key from the environment and stored in Mongo. Erasure means destroying the wrapped key, followed by a tombstone. This meets DPDP erasure even though the provider cannot delete, and it closes the open item in 0006.
+  - **Master key:** it is server-generated, the same way as the flag-signing keys. Losing it means losing all media, so it goes on the production deploy checklist with a backup procedure.
+  - **Uploads and reads:** both go through our backend. Grants are app-issued: an upload grant lasts 10 minutes and is single-use; a read grant lasts 60 seconds. Paths are immutable and unique. Mongo is the index.
+  - **Upload body budget:** uploads get their own body budget, separate from the T11 5-second deadline.
+  - **First purpose:** `avatar` (JPEG, PNG or WebP, at most 5 MB). The routes are flag-gated: on in preview, off in production. No UI until Tribe 17.
+  - **P0 residue:** P0 left undeletable plaintext test objects under `tribe/poc/`, about 1.8 GB including 500 MB and 1 GiB files. That exceeds 0006's "one 1-byte object" plan. It is accepted in writing here as test data only, with no user data. Later pockets must keep storage test writes minimal: at most 1 MB per test and a small number of objects.
+- **D-57** · Decided 2026-12-04 by E3 · **Accepting T16 P1 and P2.**
+  - **Routes:** five storage routes behind two flags, `platform.storage_uploads` and `platform.storage_reads`, both off in production. routes_digest changes only by these routes.
+  - **Read grants:** sent in the `X-Read-Grant` header, never in the path, so grants never reach access logs. A grant allows 3 uses in 60 s.
+  - **Refusals:** every refusal is the canonical 404, so a refusal never reveals whether an asset exists.
+  - **Q-6 and Q-7:** measured as composites (fake store plus the P0 provider p95). Accepted.
+  - **For Tribe 17:** the mobile and web image cache must live in memory only and be dropped on sign-out or account switch. Never write decrypted media to the disk cache. The residual limits are in `docs/storage/access.md`.
+- **D-58** · Decided 2026-12-05 by E3 · **Accepting T16 P3 to P6 and closing the Tribe 16 build.**
+  - **Accepted:**
+    - claims with opposing compare-and-set conditions decide a stalled upload;
+    - the avatar caps as interpreted;
+    - the breaker parameters and the pre-slot gate;
+    - retention for avatars: 30 days after a revoke, 7 days after a watermark;
+    - one disposition path only, enforced by a tripwire test.
+  - **Rollback gap accepted:** after a rollback to P5, the owner can read a held but still-ready asset again. A hold exists to preserve, and an owner reading their own avatar is low risk.
+  - **DLQ triage:** 1,036 entries of test residue were discarded with an audit record, and the leaking helper was fixed.
+  - **Independent proof:** iterations 46–48 passed JRN-52 to JRN-64 with 0 app bugs.
+  - **T16-R1, test-only:** the P5 recovery test's final-state assertion is timing-sensitive under 2 workers and must be fixed without weakening it.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

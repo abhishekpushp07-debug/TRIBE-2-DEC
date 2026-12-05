@@ -12,8 +12,10 @@ only through the platform's secure secrets card (Deployment panel -> Secrets), n
 
 ## Checks
 
-- [ ] The storage master key is set in production and its offline backup is recorded (holder and date in the
-      decision register, never the value).
-- [ ] `platform.storage_uploads` stays **off** in production until its approval sheet says otherwise.
+- [ ] **BLOCKING (T16-C1):** The storage master key is set in production and its offline backup is recorded
+      (holder and date in the decision register, never the value). A deploy that turns on
+      `platform.storage_uploads` or `platform.storage_reads` stops here until this box is ticked.
+- [ ] `platform.storage_uploads` and `platform.storage_reads` stay **off** in production until their approval
+      sheet says otherwise.
 - [ ] No `*.preview.env` key file is relied on in production (they are loaded only in a positively identified
       preview).
