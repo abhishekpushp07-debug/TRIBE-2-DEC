@@ -17,13 +17,16 @@ BASE_DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6
 # T17 P1 (CS-019): + GET/PATCH /api/v1/profile/me (sha256:f7ba757…5ce9). T17 P2 (CS-020): + GET
 # /api/v1/profile/me/preview and GET /api/v1/profiles/{handle}/card; nothing else changes.
 # T17 P3 (CS-021): + POST and DELETE /api/v1/profile/me/avatar (P2: sha256:ca2dcfba…0f7a).
-DIGEST = "sha256:899895d9ab566845c4aaf74142f9aced5e26f7283a4c3e7dcd2a2d8b532c8b42"
+# T17-C1 was sha256:899895d9ab566845c4aaf74142f9aced5e26f7283a4c3e7dcd2a2d8b532c8b42.
+# T18 P1 (CS-022), approved contract change: + the 3 block routes; nothing else changes.
+DIGEST = "sha256:1a31747e1d1dcadd42bd05cd0bfa666f64f4dd5be6d941f9504f0d021bdb3624"
 STORAGE_ROUTES = ["GET /api/v1/storage/media/{asset_id}", "POST /api/v1/storage/assets/{asset_id}/read-grant",
                   "POST /api/v1/storage/assets/{asset_id}/revoke", "POST /api/v1/storage/uploads",
                   "PUT /api/v1/storage/uploads/{upload_id}"]
 PROFILE_ROUTES = ["DELETE /api/v1/profile/me/avatar", "GET /api/v1/profile/me", "GET /api/v1/profile/me/preview",
                   "PATCH /api/v1/profile/me", "POST /api/v1/profile/me/avatar",
                   "GET /api/v1/profiles/{handle}/card"]  # T17 P1, P2, P3
+BLOCK_ROUTES = ["DELETE /api/v1/blocks/{handle}", "GET /api/v1/blocks", "POST /api/v1/blocks"]  # T18 P1
 
 
 def digest_without_storage() -> tuple[str, list[str]]:
@@ -32,13 +35,13 @@ def digest_without_storage() -> tuple[str, list[str]]:
     from server import app
     from modules.platform_release import info
     table = info.route_table(app)
-    rest = [line for line in table if not line.split(" ", 1)[1].startswith(("/api/v1/storage/", "/api/v1/profile/", "/api/v1/profiles/"))]
+    rest = [line for line in table if not line.split(" ", 1)[1].startswith(("/api/v1/storage/", "/api/v1/profile/", "/api/v1/profiles/", "/api/v1/blocks"))]
     return "sha256:" + hashlib.sha256("\n".join(rest).encode()).hexdigest(), sorted(set(table) - set(rest))
 
 
 def test_routes_digest_changes_only_by_storage_routes():
     base, added = digest_without_storage()
-    assert base == BASE_DIGEST and added == sorted(PROFILE_ROUTES + STORAGE_ROUTES), (base, added)
+    assert base == BASE_DIGEST and added == sorted(PROFILE_ROUTES + STORAGE_ROUTES + BLOCK_ROUTES), (base, added)
 IDENT = ("/auth/email/request", "/auth/email/verify", "/auth/devices", "/auth/methods", "/auth/lock")
 
 

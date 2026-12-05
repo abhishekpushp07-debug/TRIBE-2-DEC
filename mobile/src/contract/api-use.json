@@ -195,6 +195,149 @@
    "requires": [
     "url"
    ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/storage/uploads",
+   "sends": [
+    "purpose",
+    "content_type",
+    "size"
+   ],
+   "requires": [
+    "upload_id",
+    "upload_grant"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/storage/uploads/{upload_id}",
+   "sends": [
+    "param:path.upload_id",
+    "param:header.x-upload-grant"
+   ],
+   "requires": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/storage/assets/{asset_id}/read-grant",
+   "sends": [
+    "param:path.asset_id"
+   ],
+   "requires": [
+    "read_grant"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/storage/media/{asset_id}",
+   "sends": [
+    "param:path.asset_id",
+    "param:header.x-read-grant"
+   ],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/profile/me",
+   "sends": [],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/profile/me",
+   "sends": [
+    "expected_rev",
+    "fields"
+   ],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/profile/me/preview",
+   "sends": [
+    "param:query.as"
+   ],
+   "requires": [
+    "fields"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/profile/me/avatar",
+   "sends": [
+    "upload_id",
+    "profile_rev"
+   ],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/profile/me/avatar",
+   "sends": [
+    "param:query.profile_rev"
+   ],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/profiles/{handle}/card",
+   "sends": [
+    "param:path.handle"
+   ],
+   "requires": [
+    "handle",
+    "fields"
+   ]
+  }
+ ],
+ "unchecked_note": "T18 P1: the block routes are new in T18, so the N-1 server (T17-C1) has none of them; listed here in the `uses` shape and checked against the T18 snapshot instead, as T17-C1 did for the web (D-63). They move into `uses` once T18-C1 is the Released N-1. On an N-1 server the app never calls them: they sit behind `relationships.blocks`.",
+ "unchecked": [
+  {
+   "method": "POST",
+   "path": "/api/v1/blocks",
+   "sends": [
+    "handle"
+   ],
+   "requires": [
+    "handle",
+    "blocked"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/blocks/{handle}",
+   "sends": [
+    "param:path.handle"
+   ],
+   "requires": [
+    "handle",
+    "blocked"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/blocks",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "blocks",
+    "blocks[].handle",
+    "next_cursor"
+   ]
   }
  ]
 }

@@ -62,7 +62,7 @@ def test_discovery_finds_every_declared_migration():
     ids = [m.id for m in discover()]
     assert len(ids) == len(set(ids)) and sum(1 for m in discover() if m.baseline) == 12  # Tribe 11: + api_idempotency TTL
     assert all(i.startswith(("identity.", "platform_schema.", "platform_api.", "platform_events.",
-                             "platform_contracts.", "platform_storage.", "profile.")) for i in ids)  # T15 P2: + the export manifests index; T16 P1: + storage; T17 P1: + profile
+                             "platform_contracts.", "platform_storage.", "profile.", "relationships.")) for i in ids)  # T15 P2: + the export manifests index; T16 P1: + storage; T17 P1: + profile
 
 
 def test_jrn1_baseline_adopted_never_rebuilt(ident):  # noqa: F811

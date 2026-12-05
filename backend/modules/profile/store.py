@@ -239,3 +239,24 @@ async def preview(d, account_id: str, as_: str, p=None) -> dict:
         account_id=SYNTHETIC, campus_id=owner.campus_id, campus_active=owner.campus_id is not None,
         campus_verified=owner.campus_id is not None)
     return {"as": as_, "fields": _visible(doc, subj, who)[0]}
+
+
+# ------------------------------------------------------------------------------- T18 P1: for relationships (block)
+async def account_for_handle(d, handle: str) -> str | None:
+    """The account behind an opaque card handle, or None. For the block routes, which address members by handle."""
+    if not isinstance(handle, str) or not 1 <= len(handle) <= 40:
+        return None
+    doc = await d[PROFILES].find_one({"handle": handle}, {"_id": 1})
+    return doc["_id"] if doc else None
+
+
+async def handles_for(d, account_ids: list[str]) -> dict[str, str]:
+    """account id -> handle, for the blocked list (only handles, never another field)."""
+    return {doc["_id"]: doc["handle"] async for doc in d[PROFILES].find({"_id": {"$in": account_ids}},
+                                                                        {"handle": 1}) if doc.get("handle")}
+
+
+async def bump_policy_epoch(d, account_id: str) -> None:
+    """T18 P1 (REQ-101): a relationship changed, so every cached card or ETag of this profile is stale. A profile that
+    doesn't exist yet has nothing cached, so nothing is created."""
+    await d[PROFILES].update_one({"_id": account_id}, {"$inc": {"policy_epoch": 1}})

@@ -185,12 +185,34 @@ export const strings = {
   "profile.field.avatar": { en: "Photo", hi: "फ़ोटो" }, // T17 P3
   "profile.photo.uploadInvalid": { en: "Upload the photo again. Your current photo stays", hi: "फ़ोटो फिर से अपलोड करें। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17-R1
   "profile.photo.conflict": { en: "Your profile changed on another device. Try again, your current photo stays", hi: "आपकी प्रोफ़ाइल किसी दूसरे डिवाइस पर बदली गई। फिर कोशिश करें, आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17-R1
+  "relationships.card.title": { en: "Member card", hi: "सदस्य कार्ड" }, // T18 P1
+  "relationships.card.unavailable": { en: "This card isn't available", hi: "यह कार्ड उपलब्ध नहीं है" }, // T18 P1
+  "relationships.card.failed": { en: "This card couldn't load", hi: "यह कार्ड लोड नहीं हो सका" }, // T18 P1
+  "relationships.more": { en: "More", hi: "और" }, // T18 P1
+  "relationships.block": { en: "Block", hi: "ब्लॉक करें" }, // T18 P1
+  "relationships.mute": { en: "Mute", hi: "म्यूट करें" }, // T18 P1
+  "relationships.mute.soon": { en: "Coming soon", hi: "जल्द आ रहा है" }, // T18 P1
+  "relationships.confirm.title": { en: "Block this person", hi: "इस व्यक्ति को ब्लॉक करें" }, // T18 P1
+  "relationships.confirm.body": { en: "You won't see each other's cards or photos, and they won't be told. You can still report them, and you can unblock any time in Blocked accounts", hi: "आप दोनों एक-दूसरे का कार्ड या फ़ोटो नहीं देख पाएंगे, और उन्हें बताया नहीं जाएगा। आप फिर भी उनकी रिपोर्ट कर सकते हैं, और कभी भी ब्लॉक किए गए अकाउंट में जाकर अनब्लॉक कर सकते हैं" }, // T18 P1
+  "relationships.confirm.yes": { en: "Block", hi: "ब्लॉक करें" }, // T18 P1
+  "relationships.confirm.no": { en: "Cancel", hi: "रद्द करें" }, // T18 P1
+  "relationships.blocked": { en: "Blocked", hi: "ब्लॉक किया गया" }, // T18 P1
+  "relationships.blockFailed": { en: "Couldn't block right now. Try again", hi: "अभी ब्लॉक नहीं हो सका। फिर कोशिश करें" }, // T18 P1
+  "relationships.unblockFailed": { en: "Couldn't unblock right now. Try again", hi: "अभी अनब्लॉक नहीं हो सका। फिर कोशिश करें" }, // T18 P1
+  "relationships.unavailable": { en: "This person isn't available", hi: "यह व्यक्ति उपलब्ध नहीं है" }, // T18 P1
+  "relationships.blockedAccounts": { en: "Blocked accounts", hi: "ब्लॉक किए गए अकाउंट" }, // T18 P1
+  "relationships.blockedAccounts.note": { en: "Only you see this list. People you block aren't told", hi: "यह सूची सिर्फ़ आपको दिखती है। जिन्हें आप ब्लॉक करते हैं, उन्हें बताया नहीं जाता" }, // T18 P1
+  "relationships.blockedAccounts.empty": { en: "You haven't blocked anyone", hi: "आपने किसी को ब्लॉक नहीं किया है" }, // T18 P1
+  "relationships.blockedAccounts.failed": { en: "Your blocked accounts couldn't load", hi: "आपके ब्लॉक किए गए अकाउंट लोड नहीं हो सके" }, // T18 P1
+  "relationships.unblock": { en: "Unblock", hi: "अनब्लॉक करें" }, // T18 P1
+  "relationships.loadMore": { en: "Show more", hi: "और दिखाएं" }, // T18 P1
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "relationships.card.title", "relationships.card.unavailable", "relationships.card.failed", "relationships.more", "relationships.block", "relationships.mute", "relationships.mute.soon", "relationships.confirm.title", "relationships.confirm.body", "relationships.confirm.yes", "relationships.confirm.no", "relationships.blocked", "relationships.blockFailed", "relationships.unblockFailed", "relationships.unavailable", "relationships.blockedAccounts", "relationships.blockedAccounts.note", "relationships.blockedAccounts.empty", "relationships.blockedAccounts.failed", "relationships.unblock", "relationships.loadMore",
   "profile.photo.uploadInvalid", "profile.photo.conflict",
   "profile.photo", "profile.photo.choose", "profile.photo.remove", "profile.photo.none", "profile.photo.uploading", "profile.photo.checking", "profile.photo.done", "profile.photo.removed", "profile.photo.note", "profile.photo.permissionWhy", "profile.photo.permissionContinue", "profile.photo.permissionDenied", "profile.photo.openSettings", "profile.photo.corrupt", "profile.photo.tooLarge", "profile.photo.tooBig", "profile.photo.type", "profile.photo.quota", "profile.photo.unavailable", "profile.photo.failed", "profile.field.avatar",
   "profile.edit", "profile.preview", "profile.field.display_name", "profile.field.headline", "profile.field.pronouns", "profile.audience", "profile.audience.owner", "profile.audience.campus", "profile.audience.public", "profile.public.unavailable", "profile.public.confirmTitle", "profile.public.confirmBody", "profile.public.confirm", "profile.public.cancel", "profile.save", "profile.saved", "profile.loading", "profile.loadFailed", "profile.retry", "profile.conflict", "profile.reload", "profile.reloaded", "profile.invalid.length.display_name", "profile.invalid.length.headline", "profile.invalid.length.pronouns", "profile.invalid.forbidden_character", "profile.invalid.no_links_or_emails", "profile.invalid.other", "profile.publicIneligible", "profile.assentRequired", "profile.audienceUnavailable", "profile.saveFailed", "profile.preview.as", "profile.preview.guest", "profile.preview.campus", "profile.preview.empty", "profile.preview.note", "profile.card.label",

@@ -91,6 +91,11 @@ REGISTRY["storage.asset_ready"] = EventContract(type="storage.asset_ready", vers
 # never a value or an audience; no consumer yet.
 REGISTRY["profile.changed"] = EventContract(type="profile.changed", version=1, producer="profile",
                                             data_class="ids_only", retention_days=90, fields=_IDENTITY_FIELDS)
+# T18 P1 (REQ-101): a block between two members was added or removed. IDs only (the pair's opaque blk_ ID and its
+# rev), never who blocked whom; no consumer yet (feeds, notifications, chat and dating re-check policy at effect time).
+REGISTRY["policy.relationship_changed"] = EventContract(type="policy.relationship_changed", version=1,
+                                                        producer="relationships", data_class="ids_only",
+                                                        retention_days=90, fields=_IDENTITY_FIELDS)
 
 
 def _sample(f: Field):

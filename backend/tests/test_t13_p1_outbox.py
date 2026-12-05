@@ -307,7 +307,7 @@ def test_q5_producer_overhead_p95_under_10ms(ident, monkeypatch):
 
 def test_events_workers_flag_is_server_only_off_by_default_and_waits_for_its_index():
     f = flags_registry.BY_KEY["platform.events_workers"]
-    assert f.default is False and f.notes == {"surface": "server-only"} and flags_registry.REGISTRY_VERSION == 12  # T15 P5: 9; T16 P1: 10; T16 P2: 11; T17 P1: 12
+    assert f.default is False and f.notes == {"surface": "server-only"} and flags_registry.REGISTRY_VERSION == 13  # T15 P5: 9; T16 P1: 10; T16 P2: 11; T17 P1: 12; T18 P1: 13
     assert f.requires_migrations == ("identity.0013_index_accounts_pending_events",)
     src = (BACKEND / "server.py").read_text()
     assert src.count("run_events_relay()") == 1 and src.count("platform_events") == 1

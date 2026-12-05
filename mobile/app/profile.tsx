@@ -5,6 +5,7 @@ import { AccountSection } from "@/src/features/auth/account-section";
 import { useAuth } from "@/src/features/auth/session";
 import { ToolsRow } from "@/src/features/aitools-link/tools-row";
 import { ProfileRows } from "@/src/features/profile/rows";
+import { BlockedRow } from "@/src/features/relationships/blocked-row";
 import { StackedScreen } from "@/src/shell/screens";
 
 export default function Screen() {
@@ -14,6 +15,7 @@ export default function Screen() {
     return (
       <View testID="screen-profile" style={{ flex: 1, backgroundColor: c.ground }}>
         <ProfileRows />
+        <BlockedRow />
         <AccountSection />
         <ToolsRow />
       </View>
