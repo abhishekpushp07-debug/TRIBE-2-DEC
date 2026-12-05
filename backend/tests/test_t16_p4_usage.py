@@ -2,6 +2,7 @@
 
 Fake store only (D-56). Same in-process stack as P1 and P2.
 """
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import asyncio
 import dataclasses
 import json
@@ -178,6 +179,7 @@ def test_a_quiet_preview_does_not_trip_the_floor(rd, monkeypatch):
 
 
 # ------------------------------------------------------------------------------- isolation: text and sign-in
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_a_storage_pause_or_cap_never_slows_text_or_sign_in(rd, monkeypatch):
     db, sink, fake = rd
 

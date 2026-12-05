@@ -193,6 +193,7 @@ def test_flags_off_close_session_routes(ident):
     assert run(lambda c: c.post(S, json={"ticket": "x" * 43})).status_code == 404
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q5_verify_to_session_p95(ident):
     """Q-5: server-side ms from code verify to session issued, 200 synthetic runs."""
     db, sink, _ = ident

@@ -1,4 +1,5 @@
 """Tribe 9 P1 · CS-004 Devices (REQ-3..REQ-12, JRN-2..JRN-7, Q-2, Q-4, Q-6 for the new routes)."""
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import json
 import re
 import statistics
@@ -189,6 +190,7 @@ def test_cookie_writes_need_csrf(ident):
     assert no.status_code == 403 and yes.status_code == 200 and listed.status_code == 200
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q2_device_list_p95_with_20_sessions(ident):
     db, sink, _ = ident
     with TestClient(app(), headers=H) as tc:

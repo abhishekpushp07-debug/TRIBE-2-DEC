@@ -1,4 +1,5 @@
 """Tribe 11 R2 · self-revoking replays (REQ-2) and slow bodies (CS-159)."""
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import asyncio
 import json
 import statistics
@@ -125,6 +126,7 @@ async def _slow_body(stack, token, path=f"{DEV}/signout-others"):
     return sent[0]["status"], body.get("code"), dict(sent[0]["headers"]).get(b"content-type")
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_slow_bodies_hold_no_slot_and_end_with_408(ident, monkeypatch):  # noqa: F811
     _db, sink, _ = ident
     monkeypatch.setattr(budgets, "BODY_DEADLINE", 1.0)  # 5 s in production; 1 s keeps the test short

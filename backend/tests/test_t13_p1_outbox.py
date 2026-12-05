@@ -2,6 +2,7 @@
 
 REQ-1..REQ-5; JRN-1 (in process), JRN-2, JRN-3, JRN-9 for events and the outbox; Q-1, Q-5, Q-6.
 """
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import asyncio
 import json
 import re
@@ -223,6 +224,7 @@ def test_stale_relay_rejected_at_claim_and_at_clear(ident):
 # ---- REQ-2, REQ-4, JRN-2: workers paused keep events pending; after the resume all are delivered once
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_jrn2_paused_workers_keep_50_pending_then_deliver_all_once(ident, monkeypatch, caplog):
     db, _, _ = ident
     accs = new_accounts(db, 5)

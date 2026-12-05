@@ -1,4 +1,5 @@
 """Tribe 11 P3 · CS-159 budgets and the trusted client IP (REQ-12-16, JRN-7-10, Q-4-7), plus Q-1/Q-2 per mutation route."""
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import asyncio
 import json
 import statistics
@@ -114,6 +115,7 @@ def test_jrn8_rate_413_504_canonical_and_other_actors_unaffected(ident, monkeypa
 
 
 # ---------------------------------------------------------------------------------------------- JRN-7, Q-4, Q-5
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_jrn7_q4_q5_protected_saturated_sheds_at_once_priority_stays_fast(ident, monkeypatch):  # noqa: F811
     _db, sink, _ = ident
     cap = 8

@@ -2,6 +2,7 @@
 
 REQ-10..REQ-12; JRN-7, JRN-8; Q-3; the D-46 condition (the send budget is preview-only); the support line.
 """
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import asyncio
 import json
 import os
@@ -223,6 +224,7 @@ def test_jrn8_ops_cli_status_pause_resume_and_no_http_route(ident, monkeypatch):
     assert not [r.path for r in server.app.routes if "event" in getattr(r, "path", "")]
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_jrn8_paused_worker_moves_nothing_then_resume_delivers(ident, monkeypatch):
     db, _, _ = ident
     accs = make(db, 4)

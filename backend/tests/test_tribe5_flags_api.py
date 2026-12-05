@@ -74,6 +74,7 @@ class TestFlagsEndpoint:
     def test_cache_control_no_store(self):
         assert "no-store" in get_flags(V).headers.get("cache-control", "")
 
+    @pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
     def test_p95_latency(self):
         s, ts = requests.Session(), []
         for _ in range(40):

@@ -89,6 +89,7 @@ def test_req53_adoption_report_names_each_actor_and_version(ident, monkeypatch, 
     assert all(x["last_used_at"] >= x["first_used_at"] for x in r["adoption"])
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q8_adoption_adds_no_measurable_cost_and_writes_once_per_minute(ident, monkeypatch):
     db, _, _ = ident
     writes = {"n": 0}

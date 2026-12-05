@@ -2,6 +2,7 @@
 
 REQ-43..REQ-45; JRN-37..JRN-39; Q-5, Q-8, Q-9 (Q-9 by the P1 test).
 """
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import json
 import statistics
 import sys
@@ -155,6 +156,7 @@ def test_jrn39_kill9_during_a_replay_of_old_events_resumes_with_zero_extra_sends
 # ---- Q-8: adapter + validation per event
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q8_adapter_plus_validation_per_event():
     evs = [c["input"] for c in FIXTURES] * 10
     times = []

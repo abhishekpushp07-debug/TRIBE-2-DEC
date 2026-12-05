@@ -3,6 +3,7 @@
 Also confirms root's P3 acceptance condition: the requeue of a held `schema_refused` entry still obeys the
 restriction watermark and the other final-receipt rules.
 """
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import json
 import logging
 import statistics
@@ -32,6 +33,7 @@ def lineage_cli(*args):
 # ---- JRN-40, REQ-46: ops lineage --type, generated from the registry and code; no data values; runtime
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_jrn40_lineage_for_a_type_is_generated_and_holds_no_values():
     times = []
     for _ in range(5):

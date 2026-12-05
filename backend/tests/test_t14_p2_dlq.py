@@ -135,6 +135,8 @@ def spawn_worker(db, seconds=60):
 
 Q3_RUNS = int(os.environ.get("Q3_RUNS", "3"))  # T15-R1: independent runs, pooled (see the test docstring)
 QUIET: list = []  # seconds waited for a quiet mongod before each surge
+READY: list = []  # T17-R2: seconds until the spawned worker held a lease, before each surge
+CALM: list = []  # T17-R2: seconds waited for a calm machine (CPU), before each surge
 RESET = ("identity_accounts", "events_outbox", "events_receipts", "events_dlq", "events_staged", "events_leases")
 
 
@@ -152,14 +154,50 @@ def _quiet(db, timeout_s=30.0) -> float:
     return round(time.monotonic() - t0, 1)
 
 
+def _cpu_busy(dt=0.5) -> float:
+    """The machine's busy CPU fraction over dt seconds (from /proc/stat)."""
+    def sample():
+        v = [int(x) for x in open("/proc/stat").readline().split()[1:]]
+        return sum(v), v[3] + v[4]  # total, idle + iowait
+    t0, i0 = sample()
+    time.sleep(dt)
+    t1, i1 = sample()
+    return 1 - (i1 - i0) / max(1, t1 - t0)
+
+
+def _calm(timeout_s=60.0) -> float:
+    """T17-R2 (D-53): wait until the whole machine is calm (under 25% CPU busy, 3 samples in a row). The quiet-mongod
+    wait sees only the database; a neighbour outside this session (a bundler, another agent's process) loads the
+    CPU the worker needs. Returns the wait; after timeout_s it goes ahead and the wait is reported."""
+    t0, calm = time.monotonic(), 0
+    while calm < 3 and time.monotonic() - t0 < timeout_s:
+        calm = calm + 1 if _cpu_busy() < 0.25 else 0
+    return round(time.monotonic() - t0, 1)
+
+
+def _ready(db, proc, timeout_s=30.0) -> float:
+    """T17-R2 (D-53): wait until the spawned worker holds a lease (it is up and consuming the poison rows that are
+    already pending), instead of a fixed 2 s sleep. A slow interpreter start no longer counts as event lag."""
+    t0 = time.monotonic()
+    while not db.events_leases.find_one({"holder": {"$regex": f":{proc.pid}$"}}, {"_id": 1}):
+        assert proc.poll() is None and time.monotonic() - t0 < timeout_s, "the worker took no lease"
+        time.sleep(0.05)
+    return round(time.monotonic() - t0, 2)
+
+
 def _q3_run(db):
     """One surge: 2,000 real lock writes in 20 bursts beside POISON_N poison rows; returns (lags, poison dead)."""
     accs = make(db, 2000)
     QUIET.append(_quiet(db))
+    CALM.append(_calm())
     POISON_N and poison(db, "acc_00000000000000000000000000", POISON_N, type="identity.bogus")
     proc = spawn_worker(db)
     try:
-        time.sleep(2)  # the worker is up
+        # The surge starts 2 s after the worker comes up, as before (the scenario accepted since T14): the poison
+        # rows are already being consumed. A slow start now waits for the worker rather than being counted as lag.
+        ready = _ready(db, proc) if POISON_N else 0.0  # nothing pending: no lease to wait for
+        READY.append(ready)
+        time.sleep(max(0.0, 2 - ready))
 
         async def go(d):
             for i in range(0, 2000, 100):  # a surge: 20 bursts of 100 real lock writes
@@ -192,7 +230,7 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     with each run's p95 reported beside it."""
     db, _, _ = ident
     runs = []
-    QUIET.clear()
+    QUIET.clear(), READY.clear(), CALM.clear()
     for i in range(Q3_RUNS):
         if i:
             for c in RESET:
@@ -206,7 +244,7 @@ def test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events(ident):
     print("Q-3", {"runs": Q3_RUNS, "healthy_per_run": 2000, "poison": POISON_N,
                   "run_p95_s": [p(r, 0.95) for r in runs], "run_max_s": [round(r[-1], 2) for r in runs],
                   "pooled_p50_s": p(pooled, 0.5), "pooled_p95_s": p95, "pooled_max_s": round(pooled[-1], 2),
-                  "quiet_wait_s": QUIET})
+                  "quiet_wait_s": QUIET, "calm_wait_s": CALM, "worker_ready_s": READY})
     assert p95 < 5  # Must 5 s (plan 2 s), on the pooled event lags
 
 

@@ -149,6 +149,7 @@ def test_jrn33_runtime_violation_is_dead_lettered_without_values_and_the_write_s
 # ---- Q-8: validation overhead per event; Q-9: lag
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q8_validation_adds_well_under_2ms_per_event(ident):
     db, _, _ = ident
     accs = make(db, 1000)

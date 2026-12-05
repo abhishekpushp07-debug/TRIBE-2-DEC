@@ -472,6 +472,7 @@ def test_real_provider_sample(stor):
 
 
 # --------------------------------------------------------------------------------------------------- Q-6
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q6_reserve_upload_pin_2mb_30_runs(stor, bulk):
     db, sink, fake = stor
     body = jpeg(2 * MB)
@@ -513,6 +514,7 @@ def _sign_in_calls(c, sink, tag, n):
     return go()
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_jrn55_slow_uploads_use_their_own_budget_and_sign_in_p95_holds(stor, bulk):
     db, sink, fake = stor
     size, chunk, pause = 2 * MB, 64 * KB, 0.25  # 32 chunks: about 8 s per upload, far past the 5 s T11 body deadline

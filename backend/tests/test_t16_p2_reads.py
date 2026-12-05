@@ -218,6 +218,7 @@ def test_flag_off_hides_the_read_routes(rd):
 
 
 # --------------------------------------------------------------------------------------------------- Q-7
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q7_grant_and_first_byte_2mb_30_runs(rd):
     db, sink, fake = rd
 
@@ -242,6 +243,7 @@ def test_q7_grant_and_first_byte_2mb_30_runs(rd):
 
 
 # --------------------------------------------------------------------------- REQ-71: a media surge vs text
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_media_surge_sheds_in_its_own_pool_and_text_keeps_its_p95(rd):
     db, sink, fake = rd
 

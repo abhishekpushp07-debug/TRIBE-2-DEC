@@ -69,19 +69,60 @@ def test_jrn6_q4_stalled_provider_100_identical_refreshes_one_upstream_call(inte
                                    "healthy": {"callers": 100, "upstream_calls": healthy.calls}})
 
 
+class _VirtualClock(asyncio.SelectorEventLoop):
+    """T17-R2 (D-53): an event loop on a virtual clock. Time moves only when the loop would sleep with nothing ready
+    (it jumps to the next timer), so no neighbour's load can stretch a measurement. A loop that would block with no
+    timer waits on real I/O as usual."""
+    def __init__(self):
+        super().__init__()
+        self.now, real = 0.0, self._selector.select
+
+        def select(timeout=None):
+            ready = real(0)
+            if ready or timeout == 0:
+                return ready
+            if timeout is None:
+                return real(None)
+            self.now += timeout
+            return []
+        self._selector.select = select
+
+    def time(self):
+        return self.now
+
+
 @pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
-def test_q3_p99_to_fallback_when_the_provider_stalls(integ):
+def test_q3_p99_to_fallback_when_the_provider_stalls(integ, monkeypatch):
+    """T17-R2 (D-53): driven on a virtual clock, so the result is the same on a busy machine.
+    - The wrapper's clock is injected (`client.time`) and the event loop's own clock is the same virtual one, so
+      the deadline, the stall and the measured `ms` all run on it.
+    - The kill-switch read is warmed first, on a real loop: with a 1 s cache, a burst makes one flag read. The
+      measured burst then does no real I/O.
+    - The limit is unchanged: p99 within deadline + 20 ms. The real wall time of the burst is also bounded, which
+      proves no stall was really waited out."""
     fake = Fake("stall")
+    install_small_app_clients()
+    client.reset()
+    assert asyncio.run(state.usable(P)) is True  # warm the kill-switch cache (one real flag read)
+    loop = _VirtualClock()
+    monkeypatch.setattr(client, "time", type("VirtualTime", (), {"monotonic": staticmethod(loop.time)}))
 
     async def go():
         return await asyncio.gather(*(client.call(P, f"read-{i}", fake.refresh, fallback="safe", deadline_ms=200)
                                       for i in range(200)))
-    rs = run(go())
+    wall = time.monotonic()
+    try:
+        rs = loop.run_until_complete(go())
+    finally:
+        loop.close()
+    wall_s = time.monotonic() - wall
     lat = [r.ms for r in rs]
-    assert all(r.value == "safe" for r in rs) and fake.calls == 200
-    summary = {"calls": 200, "deadline_ms": 200, "p50_ms": pct(lat, 0.5), "p99_ms": pct(lat, 0.99), "max_ms": max(lat)}
+    assert all(r.value == "safe" and r.outcome == "timeout" for r in rs) and fake.calls == 200
+    summary = {"calls": 200, "deadline_ms": 200, "clock": "virtual", "p50_ms": pct(lat, 0.5),
+               "p99_ms": pct(lat, 0.99), "max_ms": max(lat), "wall_s": round(wall_s, 3)}
     dump("q3-fallback.json", summary)
     assert summary["p99_ms"] <= 200 + 20  # Plan: deadline + 20 ms
+    assert wall_s < 5  # the 30 s stalls were never really waited
 
 
 def test_retry_only_retryable_classes_with_jitter(integ):

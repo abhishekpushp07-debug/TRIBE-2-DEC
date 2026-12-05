@@ -501,6 +501,7 @@ def test_an_unreadable_stored_audience_is_denied(prof):
 
 
 # ------------------------------------------------------------------------------------------------- Q-7
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q7_decide_p95_microseconds():
     subj = _subject(policy.InvitedCampusesScope(frozenset({"CI"})))
     viewers = [policy.Viewer("X"), policy.Viewer("C", campus_id="CA", campus_active=True), policy.Viewer(),

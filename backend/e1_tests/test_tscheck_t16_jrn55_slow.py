@@ -1,5 +1,6 @@
 """JRN-55: 8 slow live uploads fill the upload pool; the 9th is shed 503; /auth/me p95 holds (+20 ms).
 The slow bodies end with PNG bytes declared as JPEG, so they are refused at the sniff: nothing reaches the provider."""
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import asyncio
 import time
 
@@ -20,6 +21,7 @@ async def _me(c, h, n):
     return ms
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_live_slow_upload_isolation(live_users):
     (a1, up), (a2, me) = live_users
     size, chunk, pause = 1 * MB, 32 * KB, 0.5  # 32 chunks, about 16 s each

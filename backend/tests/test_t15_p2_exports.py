@@ -198,6 +198,7 @@ def test_exports_hold_no_email_name_code_token_or_ip_and_respect_the_cap(ident):
     assert hits == [] and not any(e.split("@")[0] in blob for e in emails)
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_export_budget_leaves_sign_in_p95_unaffected(ident):
     db, sink, _ = ident
     accs = make(db, 200)

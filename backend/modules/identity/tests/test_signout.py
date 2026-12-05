@@ -1,4 +1,5 @@
 """Tribe 8 P5 (REQ-19..21, CS-003, JRN-9, Q-3): sign-out revokes requests and realtime connections."""
+import pytest  # noqa: E402  T17-R2: the load_isolated marker
 import json
 import logging
 import re
@@ -40,6 +41,7 @@ def closed_code(ws) -> int | None:
         return e.code
 
 
+@pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_sign_out_refuses_requests_closes_socket_and_keeps_other_devices(ident, caplog):
     caplog.set_level(logging.INFO)
     caplog.set_level(logging.DEBUG, logger="identity")
