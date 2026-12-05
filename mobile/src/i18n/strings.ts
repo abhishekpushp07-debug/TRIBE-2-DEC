@@ -175,20 +175,23 @@ export const strings = {
   "profile.photo.permissionContinue": { en: "Continue", hi: "आगे बढ़ें" }, // T17 P3
   "profile.photo.permissionDenied": { en: "Photo access is off. Turn it on in Settings to choose a photo", hi: "फ़ोटो की अनुमति बंद है। फ़ोटो चुनने के लिए सेटिंग्स में चालू करें" }, // T17 P3
   "profile.photo.openSettings": { en: "Open Settings", hi: "सेटिंग्स खोलें" }, // T17 P3
-  "profile.photo.corrupt": { en: "This image couldn't be read. Try another photo", hi: "यह इमेज पढ़ी नहीं जा सकी। दूसरी फ़ोटो आज़माएं" }, // T17 P3
-  "profile.photo.tooLarge": { en: "This image is too large. Use one up to 4096 pixels a side", hi: "यह इमेज बहुत बड़ी है। हर तरफ़ 4096 पिक्सल तक वाली इस्तेमाल करें" }, // T17 P3
-  "profile.photo.tooBig": { en: "This file is over 5 MB. Choose a smaller photo", hi: "यह फ़ाइल 5 MB से बड़ी है। छोटी फ़ोटो चुनें" }, // T17 P3
-  "profile.photo.type": { en: "Use a JPEG, PNG or WebP photo", hi: "JPEG, PNG या WebP फ़ोटो इस्तेमाल करें" }, // T17 P3
-  "profile.photo.quota": { en: "You've changed your photo a lot today. Try again tomorrow", hi: "आज आपने कई बार फ़ोटो बदली है। कल फिर कोशिश करें" }, // T17 P3
+  "profile.photo.corrupt": { en: "This image couldn't be read. Try another photo, your current photo stays", hi: "यह इमेज पढ़ी नहीं जा सकी। दूसरी फ़ोटो आज़माएं, आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
+  "profile.photo.tooLarge": { en: "This image is too large. Use one up to 4096 pixels a side, your current photo stays", hi: "यह इमेज बहुत बड़ी है। हर तरफ़ 4096 पिक्सल तक वाली इस्तेमाल करें, आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
+  "profile.photo.tooBig": { en: "This file is over 5 MB. Choose a smaller photo, your current photo stays", hi: "यह फ़ाइल 5 MB से बड़ी है। छोटी फ़ोटो चुनें, आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
+  "profile.photo.type": { en: "Use a JPEG, PNG or WebP photo. Your current photo stays", hi: "JPEG, PNG या WebP फ़ोटो इस्तेमाल करें। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
+  "profile.photo.quota": { en: "You've changed your photo a lot today. Try again tomorrow, your current photo stays", hi: "आज आपने कई बार फ़ोटो बदली है। कल फिर कोशिश करें, आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
   "profile.photo.unavailable": { en: "Photos can't be saved right now. Your current photo stays", hi: "अभी फ़ोटो सेव नहीं हो सकती। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
   "profile.photo.failed": { en: "Your photo couldn't be saved. Your current photo stays", hi: "आपकी फ़ोटो सेव नहीं हो सकी। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
   "profile.field.avatar": { en: "Photo", hi: "फ़ोटो" }, // T17 P3
+  "profile.photo.uploadInvalid": { en: "Upload the photo again. Your current photo stays", hi: "फ़ोटो फिर से अपलोड करें। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17-R1
+  "profile.photo.conflict": { en: "Your profile changed on another device. Try again, your current photo stays", hi: "आपकी प्रोफ़ाइल किसी दूसरे डिवाइस पर बदली गई। फिर कोशिश करें, आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17-R1
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "profile.photo.uploadInvalid", "profile.photo.conflict",
   "profile.photo", "profile.photo.choose", "profile.photo.remove", "profile.photo.none", "profile.photo.uploading", "profile.photo.checking", "profile.photo.done", "profile.photo.removed", "profile.photo.note", "profile.photo.permissionWhy", "profile.photo.permissionContinue", "profile.photo.permissionDenied", "profile.photo.openSettings", "profile.photo.corrupt", "profile.photo.tooLarge", "profile.photo.tooBig", "profile.photo.type", "profile.photo.quota", "profile.photo.unavailable", "profile.photo.failed", "profile.field.avatar",
   "profile.edit", "profile.preview", "profile.field.display_name", "profile.field.headline", "profile.field.pronouns", "profile.audience", "profile.audience.owner", "profile.audience.campus", "profile.audience.public", "profile.public.unavailable", "profile.public.confirmTitle", "profile.public.confirmBody", "profile.public.confirm", "profile.public.cancel", "profile.save", "profile.saved", "profile.loading", "profile.loadFailed", "profile.retry", "profile.conflict", "profile.reload", "profile.reloaded", "profile.invalid.length.display_name", "profile.invalid.length.headline", "profile.invalid.length.pronouns", "profile.invalid.forbidden_character", "profile.invalid.no_links_or_emails", "profile.invalid.other", "profile.publicIneligible", "profile.assentRequired", "profile.audienceUnavailable", "profile.saveFailed", "profile.preview.as", "profile.preview.guest", "profile.preview.campus", "profile.preview.empty", "profile.preview.note", "profile.card.label",
   "tab.home", "tab.colleges", "tab.tribes", "tab.connections", "tab.create",

@@ -163,6 +163,11 @@ logging.basicConfig(
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
 )
 logger = logging.getLogger(__name__)
+# T17-R1: the Mongo drivers echo whole commands, values included, at DEBUG (pymongo.command, .connection,
+# .serverSelection, motor). Pin them to INFO or above whatever the root level is, in every environment.
+DRIVER_LOGGERS = ("pymongo", "motor")
+for _name in DRIVER_LOGGERS:
+    logging.getLogger(_name).setLevel(max(logging.INFO, logging.getLogger().getEffectiveLevel()))
 
 @app.on_event("startup")
 async def start_index_build():

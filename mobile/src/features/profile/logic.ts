@@ -138,7 +138,8 @@ export function photoMessageKey(p: ProblemLike): StringKey {
     case "too_large": return "profile.photo.tooBig";
     case "storage_quota": return "profile.photo.quota";
     case "storage_unavailable": case "storage_paused": return "profile.photo.unavailable";
-    case "profile_conflict": return "profile.conflict";
-    default: return p.status === 0 ? "auth.network" : "profile.photo.failed";
+    case "avatar_upload_invalid": return "profile.photo.uploadInvalid";
+    case "profile_conflict": return "profile.photo.conflict"; // T17-R1: every photo failure says the photo stays
+    default: return "profile.photo.failed"; // network included: the message still says the current photo stays
   }
 }

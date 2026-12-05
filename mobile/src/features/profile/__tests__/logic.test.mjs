@@ -1,9 +1,11 @@
 // Tribe 17 P2: Edit profile logic (REQ-93, JRN-73) and the profile copy rule. Run: node --test "src/**/__tests__/*.test.mjs"
 import assert from "node:assert/strict";
+import { Buffer } from "node:buffer";
 import { test } from "node:test";
 
 import { strings } from "../../../i18n/strings.ts";
-import { changes, kindAvailable, messageKey, onConflict, onReload, onSaved, start } from "../logic.ts";
+import { keysAvatar } from "../api-keys.mjs";
+import { avatarId, changes, dataUri, kindAvailable, messageKey, onConflict, onReload, onSaved, photoMessageKey, start } from "../logic.ts";
 
 const server = (rev, over = {}) => ({
   handle: "pf_x", public_eligible: false, profile_rev: rev, policy_epoch: rev,
@@ -86,8 +88,6 @@ test("profile copy: English and Hindi, no final punctuation, campus says after v
 });
 
 // ---- T17 P3: the avatar
-import { avatarId, dataUri, photoMessageKey } from "../logic.ts";
-import { keysAvatar } from "../api-keys.mjs";
 
 test("avatar bytes become an in-memory data URI identical to base64", () => {
   for (const n of [0, 1, 2, 3, 4, 5, 255, 1000]) {
@@ -108,7 +108,8 @@ test("the avatar's audience can change; its value is never sent by Save", () => 
 test("photo problems map to messages that keep the current photo, never values", () => {
   const cases = { avatar_corrupt: "profile.photo.corrupt", avatar_too_large_image: "profile.photo.tooLarge",
     avatar_type_mismatch: "profile.photo.type", type_mismatch: "profile.photo.type", too_large: "profile.photo.tooBig",
-    storage_quota: "profile.photo.quota", storage_unavailable: "profile.photo.unavailable", profile_conflict: "profile.conflict" };
+    storage_quota: "profile.photo.quota", storage_unavailable: "profile.photo.unavailable", profile_conflict: "profile.photo.conflict",
+    avatar_upload_invalid: "profile.photo.uploadInvalid" };
   for (const [code, key] of Object.entries(cases)) assert.equal(photoMessageKey({ status: 422, code }), key);
   assert.equal(photoMessageKey({ status: 500 }), "profile.photo.failed");
   assert.match(strings["profile.photo.failed"].en, /current photo stays/);
@@ -117,4 +118,17 @@ test("photo problems map to messages that keep the current photo, never values",
 test("JRN-77: avatar cache keys carry the account, so another account never reads this one's entry", () => {
   assert.notDeepEqual(keysAvatar("acc_A", "ast_1"), keysAvatar("acc_B", "ast_1"));
   assert.equal(keysAvatar("acc_A", "ast_1")[0], "profile");
+});
+
+test("T17-R1 (REQ-97): every avatar failure says the current photo stays, in English and Hindi", () => {
+  const codes = ["avatar_corrupt", "avatar_type_mismatch", "avatar_too_large_image", "avatar_upload_invalid",
+    "storage_unavailable", "profile_conflict", "type_mismatch", "type_not_allowed", "too_large", "storage_quota",
+    "storage_paused", "something_else"];
+  const problems = [...codes.map((code) => ({ status: 422, code })), { status: 0 }, { status: 500 }];
+  for (const p of problems) {
+    const k = photoMessageKey(p);
+    assert.match(strings[k].en, /current photo stays/, `${p.code ?? p.status}: ${k}`);
+    assert.match(strings[k].hi, /मौजूदा फ़ोटो बनी रहेगी/, `${p.code ?? p.status}: ${k} (hi)`);
+    assert.ok(!/[.।!?]$/.test(strings[k].en) && !/[.।!?]$/.test(strings[k].hi), k);
+  }
 });
