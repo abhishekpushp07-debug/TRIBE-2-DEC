@@ -7,12 +7,14 @@
   reconciliation (Tribe 22).
 - `safety_cases` (P2, CS-134): one open case per subject, `_id` `case_<ULID>`: severity, `due_at`, `rev`, display
   counts and the report links (`cases.py`). `safety_case_versions`: append-only, `<case_id>#<rev>`.
+- `safety_staff` (P3a-1, CS-135): one grant per staff account (`_id` = account). `safety_access`: one IDs-only row
+  per case read (staff, case, time), by case.
 """
 from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("safety_reports", "safety_cases", "safety_case_versions")
+COLLECTIONS = ("safety_reports", "safety_cases", "safety_case_versions", "safety_staff", "safety_access")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 
@@ -48,6 +50,12 @@ MIGRATIONS = (
               description="the queue view: open cases by severity and due time",
               index=Index(keys=(("open", 1), ("severity", 1), ("due_at", 1)), options={"name": "queue"}),
               probe={"filter": {"open": True, "severity": "S0"}, "sort": {"due_at": 1}, "limit": 50,
+                     "projection": {"_id": 1}}),
+    # REQ-141: the case-read access rows, by case
+    Migration(id="safety.0006_index_access_case", kind="index", collection="safety_access",
+              description="case-read access rows by case and time",
+              index=Index(keys=(("case_id", 1), ("at", 1)), options={"name": "case_at"}),
+              probe={"filter": {"case_id": "$hot"}, "hot": "case_id", "sort": {"at": 1}, "limit": 50,
                      "projection": {"_id": 1}}),
 )
 

@@ -1,0 +1,160 @@
+"""Safety staff routes (Tribe 19 P3a-1, CS-135; REQ-138-REQ-141, REQ-148; D-72, D-74), under `/api/v1/safety`:
+
+    GET    /staff/me                 the caller's grant (role, lanes, scope)
+    GET    /queues                   per queue: open, oldest age, due within 1 h, past due (counts only)
+    POST   /claims                   claim the next case (the most severe lane first, then the earliest due)
+    POST   /claims/{case_id}/renew   renew my live claim for another 15 minutes
+    DELETE /claims/{case_id}         release my live claim
+    GET    /cases/{case_id}          the audited case read, for the live claimant only
+
+Every route is behind `safety.console` (on in preview, off in production) and a live `safety_staff` grant, read on
+every request. Both gates run before the body is read, and each refusal is the canonical 404, byte-identical to an
+unknown route (REQ-139). That covers a signed-out caller, a member without a grant, someone else's claim and an
+unknown case alike, so none of them is an oracle.
+"""
+from __future__ import annotations
+
+from datetime import datetime
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import JSONResponse, Response
+from fastapi.encoders import jsonable_encoder
+from pydantic import BaseModel
+
+from modules.identity.actor import IdentityRoute, actor_context
+from modules.identity.routes import NO_STORE, db
+from modules.platform_api import budgets
+from modules.platform_flags.guard import FlagOff, flag_gate, problem_404, require_flag
+
+from . import cases, staff
+
+KEY = "safety.console"
+
+
+async def _staff(request: Request) -> None:
+    a = await actor_context(request)
+    g = await staff.live_grant(db(), a.account_id if a.authenticated else None)
+    if g is None:
+        raise FlagOff(KEY)  # the canonical 404: not staff looks exactly like no such route
+    request.state.staff = g
+
+
+_staff.__name__ = "require_staff[safety.console]"
+router = APIRouter(prefix="/api/v1/safety", route_class=IdentityRoute, tags=["safety-staff"],
+                   dependencies=[Depends(require_flag(KEY)), Depends(flag_gate(_staff))])
+
+
+def _ok(body, status: int = 200) -> JSONResponse:
+    return JSONResponse(jsonable_encoder(body), status_code=status, headers=NO_STORE)
+
+
+def _404(request: Request) -> JSONResponse:
+    return problem_404(request.url.path)  # the same bytes as an unknown route
+
+
+class StaffMe(BaseModel):
+    role: str
+    lanes: list[str]
+    scope: str
+
+
+class Queue(BaseModel):
+    open: int
+    oldest_age_s: int | None
+    due_within_1h: int
+    past_due: int
+
+
+class Queues(BaseModel):
+    queues: dict[str, Queue]
+
+
+class ClaimHold(BaseModel):
+    fence: int
+    until: datetime
+
+
+class Claim(BaseModel):
+    case_id: str
+    severity: str
+    due_at: datetime
+    rev: int
+    claim: ClaimHold
+
+
+class ClaimNext(BaseModel):
+    claim: Claim | None
+
+
+class Due(BaseModel):
+    category: str
+    received_at: datetime
+    due_at: datetime
+
+
+class Note(BaseModel):
+    category: str
+    note: str
+    received_at: datetime
+
+
+class CaseSubject(BaseModel):
+    fields: dict
+
+
+class Case(BaseModel):
+    case_id: str
+    state: str
+    severity: str
+    due_at: datetime
+    rev: int
+    report_count: int
+    categories: dict[str, int]
+    dues: list[Due]
+    notes: list[Note]
+    first_received_at: datetime | None
+    policy: str | None
+    claim: ClaimHold
+    subject: CaseSubject
+
+
+@router.get("/staff/me", response_model=StaffMe)
+async def me(request: Request):
+    g = request.state.staff
+    return _ok({"role": g["role"], "lanes": g["lanes"], "scope": g["scope"]})
+
+
+@router.get("/queues", response_model=Queues)
+async def queues(request: Request):
+    return _ok({"queues": await cases.queues(db())})
+
+
+@router.post("/claims", response_model=ClaimNext)
+async def claim_next(request: Request):
+    return _ok({"claim": await staff.claim_next(db(), request.state.staff)})
+
+
+@router.post("/claims/{case_id}/renew", response_model=Claim)
+async def renew(case_id: str, request: Request):
+    c = await staff.renew(db(), request.state.staff["_id"], case_id)
+    if c is None:
+        return _404(request)
+    return _ok(c)
+
+
+@router.delete("/claims/{case_id}", status_code=204)
+async def release(case_id: str, request: Request):
+    if not await staff.release(db(), request.state.staff["_id"], case_id):
+        return _404(request)
+    return Response(status_code=204, headers=NO_STORE)
+
+
+@router.get("/cases/{case_id}", response_model=Case)
+async def read_case(case_id: str, request: Request):
+    c = await staff.read_case(db(), request.state.staff["_id"], case_id)
+    if c is None:
+        return _404(request)
+    return _ok(c)
+
+
+budgets.register(router.prefix, "safety")

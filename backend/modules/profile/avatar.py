@@ -169,7 +169,13 @@ async def avatar_rule(_sd, actor: str, asset: dict) -> bool:
     if doc is None or (doc.get("fields", {}).get("avatar") or {}).get("value") != asset.get("_id"):
         return False
     subj = store.subject(doc, await providers.owner_facts(doc["_id"]), await store._state(d, doc["_id"]))
-    return policy.decide(await providers.viewer(actor, doc["_id"]), subj, "avatar").allow
+    if policy.decide(await providers.viewer(actor, doc["_id"]), subj, "avatar").allow:
+        return True
+    # T19 P3a-1 (REQ-141): a staff-bound grant, for a reviewer holding a live claim on a case about this member,
+    # when the member shares the avatar beyond Owner
+    from modules.safety.staff import claims_subject  # noqa: PLC0415 - safety owns grants and claims
+    return "avatar" in subj.fields and policy.staff_visible(subj.fields["avatar"]) and \
+        await claims_subject(actor, doc["_id"])
 
 
 media.register("avatar", avatar_rule)

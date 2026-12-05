@@ -114,4 +114,11 @@ def is_public(scope: Scope) -> bool:
     return level(scope) == Level.PUBLIC
 
 
-__all__ = ["Decision", "FieldAudience", "Subject", "Viewer", "decide", "may_set", "is_public"]
+def staff_visible(fa: FieldAudience) -> bool:
+    """T19 P3a-1 (REQ-141, D-72): a safety reviewer holding a live claim on a member's case sees the fields the member
+    shares beyond Owner, and never an Owner-only field. Pure, like `decide`: the caller checks the claim first.
+    Reason: a reviewer must judge what the member shows to others, and nothing the member kept to themselves."""
+    return level(fa.scope) > Level.OWNER
+
+
+__all__ = ["Decision", "FieldAudience", "Subject", "Viewer", "decide", "may_set", "is_public", "staff_visible"]

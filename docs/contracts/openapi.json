@@ -170,6 +170,187 @@
     "title": "CardOut",
     "type": "object"
    },
+   "Case": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "categories": {
+      "additionalProperties": {
+       "type": "integer"
+      },
+      "title": "Categories",
+      "type": "object"
+     },
+     "claim": {
+      "$ref": "#/components/schemas/ClaimHold"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "dues": {
+      "items": {
+       "$ref": "#/components/schemas/Due"
+      },
+      "title": "Dues",
+      "type": "array"
+     },
+     "first_received_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Received At"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/Note"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "policy": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Policy"
+     },
+     "report_count": {
+      "title": "Report Count",
+      "type": "integer"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "severity": {
+      "title": "Severity",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/CaseSubject"
+     }
+    },
+    "required": [
+     "case_id",
+     "state",
+     "severity",
+     "due_at",
+     "rev",
+     "report_count",
+     "categories",
+     "dues",
+     "notes",
+     "first_received_at",
+     "policy",
+     "claim",
+     "subject"
+    ],
+    "title": "Case",
+    "type": "object"
+   },
+   "CaseSubject": {
+    "properties": {
+     "fields": {
+      "additionalProperties": true,
+      "title": "Fields",
+      "type": "object"
+     }
+    },
+    "required": [
+     "fields"
+    ],
+    "title": "CaseSubject",
+    "type": "object"
+   },
+   "Claim": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "claim": {
+      "$ref": "#/components/schemas/ClaimHold"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "severity": {
+      "title": "Severity",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "severity",
+     "due_at",
+     "rev",
+     "claim"
+    ],
+    "title": "Claim",
+    "type": "object"
+   },
+   "ClaimHold": {
+    "properties": {
+     "fence": {
+      "title": "Fence",
+      "type": "integer"
+     },
+     "until": {
+      "format": "date-time",
+      "title": "Until",
+      "type": "string"
+     }
+    },
+    "required": [
+     "fence",
+     "until"
+    ],
+    "title": "ClaimHold",
+    "type": "object"
+   },
+   "ClaimNext": {
+    "properties": {
+     "claim": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Claim"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "required": [
+     "claim"
+    ],
+    "title": "ClaimNext",
+    "type": "object"
+   },
    "CodeSent": {
     "properties": {
      "expires_in": {
@@ -320,6 +501,31 @@
      "next_cursor"
     ],
     "title": "DevicesOut",
+    "type": "object"
+   },
+   "Due": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "category",
+     "received_at",
+     "due_at"
+    ],
+    "title": "Due",
     "type": "object"
    },
    "EmailIn": {
@@ -735,6 +941,30 @@
     "title": "MyReports",
     "type": "object"
    },
+   "Note": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "note": {
+      "title": "Note",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "category",
+     "note",
+     "received_at"
+    ],
+    "title": "Note",
+    "type": "object"
+   },
    "PatchIn": {
     "properties": {
      "expected_rev": {
@@ -876,6 +1106,57 @@
      "fields"
     ],
     "title": "ProfileOut",
+    "type": "object"
+   },
+   "Queue": {
+    "properties": {
+     "due_within_1h": {
+      "title": "Due Within 1H",
+      "type": "integer"
+     },
+     "oldest_age_s": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Oldest Age S"
+     },
+     "open": {
+      "title": "Open",
+      "type": "integer"
+     },
+     "past_due": {
+      "title": "Past Due",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "open",
+     "oldest_age_s",
+     "due_within_1h",
+     "past_due"
+    ],
+    "title": "Queue",
+    "type": "object"
+   },
+   "Queues": {
+    "properties": {
+     "queues": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/Queue"
+      },
+      "title": "Queues",
+      "type": "object"
+     }
+    },
+    "required": [
+     "queues"
+    ],
+    "title": "Queues",
     "type": "object"
    },
    "ReadGrant": {
@@ -1273,6 +1554,32 @@
      "signature"
     ],
     "title": "SignedFlags",
+    "type": "object"
+   },
+   "StaffMe": {
+    "properties": {
+     "lanes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Lanes",
+      "type": "array"
+     },
+     "role": {
+      "title": "Role",
+      "type": "string"
+     },
+     "scope": {
+      "title": "Scope",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role",
+     "lanes",
+     "scope"
+    ],
+    "title": "StaffMe",
     "type": "object"
    },
    "StatusCheck": {
@@ -2858,6 +3165,188 @@
     "summary": "Mine",
     "tags": [
      "safety"
+    ]
+   }
+  },
+  "/api/v1/safety/cases/{case_id}": {
+   "get": {
+    "operationId": "read_case_api_v1_safety_cases__case_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Case"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Read Case",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/claims": {
+   "post": {
+    "operationId": "claim_next_api_v1_safety_claims_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ClaimNext"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Claim Next",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/claims/{case_id}": {
+   "delete": {
+    "operationId": "release_api_v1_safety_claims__case_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Release",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/claims/{case_id}/renew": {
+   "post": {
+    "operationId": "renew_api_v1_safety_claims__case_id__renew_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Claim"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Renew",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/queues": {
+   "get": {
+    "operationId": "queues_api_v1_safety_queues_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Queues"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Queues",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/staff/me": {
+   "get": {
+    "operationId": "me_api_v1_safety_staff_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StaffMe"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "safety-staff"
     ]
    }
   },

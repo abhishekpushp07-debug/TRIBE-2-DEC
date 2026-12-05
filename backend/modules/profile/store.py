@@ -247,6 +247,17 @@ async def card(d, viewer_id: str | None, handle: str, client: str = "current", p
     return body, etag(doc, klass)
 
 
+async def staff_view(d, owner_id: str, p=None) -> dict:
+    """T19 P3a-1 (REQ-141): what a safety reviewer with a live claim sees of `owner_id`: the fields shared beyond
+    Owner, decided by `policy.staff_visible`. Owner-only fields are never in it. The avatar is `{asset_id}`."""
+    doc = await get(d, owner_id)
+    if doc is None:
+        return {}
+    subj = subject(doc, await providers.owner_facts(owner_id, p), await _state(d, owner_id))
+    return {f: shown(f, v["value"]) for f, v in _fields(doc).items()
+            if v.get("value") is not None and f in subj.fields and policy.staff_visible(subj.fields[f])}
+
+
 SYNTHETIC = "synthetic_preview_viewer"
 
 

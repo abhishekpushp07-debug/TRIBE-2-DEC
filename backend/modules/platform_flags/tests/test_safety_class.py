@@ -42,7 +42,11 @@ def test_no_mounted_route_depends_on_a_safety_key():
     for r in server.app.routes:
         if getattr(r, "dependant", None) is not None:
             walk(r.dependant)
-    assert not [n for n in names if n.startswith("require_flag[safety.")], names
+    # AR DR SF40: no route may depend on a safety-class key. T19 P3a-1: `safety.console` (the staff console, REQ-148)
+    # is a standard-risk key in the safety area, so the check is on the class, not the name.
+    keyed = [n[len("require_flag["):-1] for n in names if n.startswith("require_flag[")]
+    assert not [k for k in keyed if registry.BY_KEY[k].risk == "safety"], names
+    assert "safety.console" in keyed and registry.BY_KEY["safety.reporting"].risk == "safety"
 
 
 def _app():

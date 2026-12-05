@@ -85,7 +85,8 @@ async def _attach(d, case: dict, r: dict, hooks) -> dict:
         upd = {"$set": {"severity": new_sev, "due_at": new_due, "updated_at": clock(),
                         f"links.{r['_id']}": {"rev": rev, "severity": new_sev, "due_at": new_due,
                                               "report_severity": sev, "report_due_at": due}},
-               "$inc": {"rev": 1, "report_count": 1}, "$addToSet": {"reporters": r["reporter"]}}
+               "$inc": {"rev": 1, "report_count": 1}, "$addToSet": {"reporters": r["reporter"]},
+               "$min": {"first_received_at": _utc(r["received_at"])}}  # D-74: the oldest age counts from here
         got = await d[CASES].find_one_and_update(
             {"_id": case["_id"], "rev": case["rev"], f"links.{r['_id']}": {"$exists": False}}, upd,
             return_document=ReturnDocument.AFTER)
@@ -136,13 +137,15 @@ async def apply(d, report_id: str, *, hooks: dict | None = None) -> str:
 
 
 async def queues(d, now: datetime | None = None) -> dict:
-    """REQ-136: per queue, the open count, the oldest open case's age (seconds), the count due within 1 h and the
+    """REQ-136: per queue, the open count, the oldest open case's age (seconds, from its earliest report's
+    `received_at`, D-74), the count due within 1 h and the
     count past due. IDs and counts only. The service function behind `ops safety queues` and, from P3a, the staff
     queue API."""
     now = now or clock()
     out = {q: {"open": 0, "oldest_age_s": None, "due_within_1h": 0, "past_due": 0} for q in policy.QUEUES}
     pipeline = [{"$match": {"open": True, "severity": {"$in": list(policy.QUEUES)}}},
-                {"$group": {"_id": "$severity", "open": {"$sum": 1}, "oldest": {"$min": "$created_at"},
+                {"$group": {"_id": "$severity", "open": {"$sum": 1},
+                            "oldest": {"$min": {"$ifNull": ["$first_received_at", "$created_at"]}},  # D-74
                             "soon": {"$sum": {"$cond": [{"$and": [{"$gt": ["$due_at", now]},
                                                                   {"$lte": ["$due_at", now + timedelta(hours=1)]}]},
                                                         1, 0]}},

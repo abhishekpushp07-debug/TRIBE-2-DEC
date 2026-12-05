@@ -412,7 +412,7 @@
    ]
   }
  ],
- "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1.",
+ "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1. T19 P3a-1: the staff routes (the console comes in P3b).",
  "unchecked": [
   {
    "method": "POST",
@@ -441,6 +441,67 @@
     "reports[].state",
     "reports[].received_at",
     "next_cursor"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/staff/me",
+   "sends": [],
+   "requires": [
+    "role",
+    "lanes",
+    "scope"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/queues",
+   "sends": [],
+   "requires": [
+    "queues"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/claims",
+   "sends": [],
+   "requires": [
+    "claim"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/claims/{case_id}/renew",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": [
+    "case_id",
+    "claim"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/safety/claims/{case_id}",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/cases/{case_id}",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": [
+    "case_id",
+    "severity",
+    "due_at",
+    "rev",
+    "categories",
+    "notes",
+    "subject"
    ]
   }
  ]

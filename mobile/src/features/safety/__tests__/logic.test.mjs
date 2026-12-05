@@ -70,6 +70,7 @@ test("every report control has a testID, and the new routes are unchecked until 
   }
   const use = JSON.parse(src("../../../contract/api-use.json"));
   const un = use.unchecked.map((u) => `${u.method} ${u.path}`);
-  assert.deepEqual(un, ["POST /api/v1/reports", "GET /api/v1/reports/mine"]);
+  assert.deepEqual(un.slice(0, 2), ["POST /api/v1/reports", "GET /api/v1/reports/mine"]);
+  assert.ok(un.slice(2).every((u) => u.includes(" /api/v1/safety/")));  // T19 P3a-1: the staff routes
   assert.ok(!use.uses.some((u) => u.path.startsWith("/api/v1/reports")));
 });

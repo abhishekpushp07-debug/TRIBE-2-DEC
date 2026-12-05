@@ -20,7 +20,8 @@ PREVIEW_ON = {"identity.email_otp", "identity.google", "integrations.emergent_em
               "relationships.blocks",  # Tribe 18 P1 CS-022: on in preview, off in production
               "relationships.mutes",  # Tribe 18 P2 CS-023: on in preview, off in production
               "identity.erasure",  # Tribe 18 P3a CS-024: on in preview, off in production
-              "safety.triage"}  # Tribe 19 P2 CS-134: on in preview, off in production (server-only)
+              "safety.triage",  # Tribe 19 P2 CS-134: on in preview, off in production (server-only)
+              "safety.console"}  # Tribe 19 P3a-1 CS-135: on in preview, off in production (server-only)
 
 import pytest
 import requests
