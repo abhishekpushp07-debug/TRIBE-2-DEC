@@ -16,12 +16,14 @@ BASE_DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6
 # T16-C1 (storage routes only) was sha256:89f56c9ca8e2ba92e0cfcaec170c14e5a421ca7e8839db7cf33123e14b560ac4.
 # T17 P1 (CS-019): + GET/PATCH /api/v1/profile/me (sha256:f7ba757…5ce9). T17 P2 (CS-020): + GET
 # /api/v1/profile/me/preview and GET /api/v1/profiles/{handle}/card; nothing else changes.
-DIGEST = "sha256:ca2dcfba3a28065cfa7cbf6bcaa0ce093de01fe6ec15a63a844e303d38cd0f7a"
+# T17 P3 (CS-021): + POST and DELETE /api/v1/profile/me/avatar (P2: sha256:ca2dcfba…0f7a).
+DIGEST = "sha256:899895d9ab566845c4aaf74142f9aced5e26f7283a4c3e7dcd2a2d8b532c8b42"
 STORAGE_ROUTES = ["GET /api/v1/storage/media/{asset_id}", "POST /api/v1/storage/assets/{asset_id}/read-grant",
                   "POST /api/v1/storage/assets/{asset_id}/revoke", "POST /api/v1/storage/uploads",
                   "PUT /api/v1/storage/uploads/{upload_id}"]
-PROFILE_ROUTES = ["GET /api/v1/profile/me", "GET /api/v1/profile/me/preview", "PATCH /api/v1/profile/me",
-                  "GET /api/v1/profiles/{handle}/card"]  # T17 P1, P2
+PROFILE_ROUTES = ["DELETE /api/v1/profile/me/avatar", "GET /api/v1/profile/me", "GET /api/v1/profile/me/preview",
+                  "PATCH /api/v1/profile/me", "POST /api/v1/profile/me/avatar",
+                  "GET /api/v1/profiles/{handle}/card"]  # T17 P1, P2, P3
 
 
 def digest_without_storage() -> tuple[str, list[str]]:

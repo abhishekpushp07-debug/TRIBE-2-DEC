@@ -24,7 +24,9 @@ from datetime import datetime, timedelta, timezone
 from modules.platform_events import restrictions
 
 from . import breaker, crypto, provider, usage
-from .purposes import AUDIENCE, EXTENSIONS
+from modules.policy import media
+
+from .purposes import EXTENSIONS
 from .uploads import ASSETS, GRANTS, Problem, _audit, grant_digest
 
 READ_TTL = timedelta(seconds=60)
@@ -52,7 +54,7 @@ async def readable(d, asset: dict | None) -> bool:
 
 async def issue(d, actor: str, aid: str) -> dict:
     a = await d[ASSETS].find_one({"_id": aid})
-    if a is None or not await AUDIENCE[a["purpose"]](d, actor, a) or not await readable(d, a):
+    if a is None or not await media.allowed(d, actor, a) or not await readable(d, a):
         raise _not_found()
     await _capped(d, a, actor)
     grant, now = secrets.token_urlsafe(32), _now()
@@ -65,7 +67,7 @@ async def issue(d, actor: str, aid: str) -> dict:
 
 async def _live(d, aid: str, rev: int, actor: str) -> dict:
     a = await d[ASSETS].find_one({"_id": aid})
-    if a is None or a["rev"] != rev or not await AUDIENCE[a["purpose"]](d, actor, a) or not await readable(d, a):
+    if a is None or a["rev"] != rev or not await media.allowed(d, actor, a) or not await readable(d, a):
         raise _not_found()
     return a
 
@@ -128,3 +130,23 @@ async def revoke(d, aid: str, by: str, actor: str | None = None) -> bool:
     await d[GRANTS].update_many({"asset_id": aid, "kind": "read", "revoked": {"$ne": True}},
                                 {"$set": {"revoked": True}})
     return True
+
+
+async def plaintext(d, aid: str) -> tuple[bytes, dict]:
+    """T17 P3: the server's own read of a ready asset (the avatar sanitise step). No grant, never served; the same
+    breaker, GCM check and digest as `read`. Problem 503 `storage_unavailable` on any storage or integrity failure."""
+    a = await d[ASSETS].find_one({"_id": aid, "state": "ready"})
+    if a is None:
+        raise _not_found()
+    p = a["pinned"]
+    try:
+        ct = await breaker.call(provider.current().get, p["path"])
+        body = crypto.open_(ct, p["nonce"], p["wrapped_key"], p["kid"], aid, p["rev"])
+    except breaker.Open as e:
+        raise Problem(503, "storage_unavailable", "This file can't be loaded right now. Try again in a moment.",
+                      e.retry_after) from None
+    except Exception:  # noqa: BLE001
+        raise Problem(503, "storage_unavailable", "This file can't be loaded right now. Try again in a moment.", 2) from None
+    if hashlib.sha256(body).hexdigest() != p["sha256"]:
+        raise Problem(503, "storage_unavailable", "This file can't be loaded right now. Try again in a moment.", 2)
+    return body, a

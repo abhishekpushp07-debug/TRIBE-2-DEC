@@ -84,3 +84,37 @@ test("profile copy: English and Hindi, no final punctuation, campus says after v
   assert.equal(strings["profile.audience.campus"].en, "Your campus (after verification)");
   assert.equal(strings["profile.audience.owner"].en, "Only me");
 });
+
+// ---- T17 P3: the avatar
+import { avatarId, dataUri, photoMessageKey } from "../logic.ts";
+import { keysAvatar } from "../api-keys.mjs";
+
+test("avatar bytes become an in-memory data URI identical to base64", () => {
+  for (const n of [0, 1, 2, 3, 4, 5, 255, 1000]) {
+    const b = Uint8Array.from({ length: n }, (_, i) => (i * 37 + 11) & 255);
+    assert.equal(dataUri(b.buffer), `data:image/webp;base64,${Buffer.from(b).toString("base64")}`);
+  }
+});
+
+test("the avatar's audience can change; its value is never sent by Save", () => {
+  const s = start(server(2, { avatar: { value: { asset_id: "ast_1" }, audience: "campus" } }));
+  assert.equal(avatarId(s.server.fields.avatar.value), "ast_1");
+  assert.equal(s.draft.avatar.value, "");
+  assert.deepEqual(changes(s.draft, s.server, new Set()), {});
+  s.draft.avatar = { value: "x", audience: "owner" };
+  assert.deepEqual(changes(s.draft, s.server, new Set()), { avatar: { audience: "owner" } });
+});
+
+test("photo problems map to messages that keep the current photo, never values", () => {
+  const cases = { avatar_corrupt: "profile.photo.corrupt", avatar_too_large_image: "profile.photo.tooLarge",
+    avatar_type_mismatch: "profile.photo.type", type_mismatch: "profile.photo.type", too_large: "profile.photo.tooBig",
+    storage_quota: "profile.photo.quota", storage_unavailable: "profile.photo.unavailable", profile_conflict: "profile.conflict" };
+  for (const [code, key] of Object.entries(cases)) assert.equal(photoMessageKey({ status: 422, code }), key);
+  assert.equal(photoMessageKey({ status: 500 }), "profile.photo.failed");
+  assert.match(strings["profile.photo.failed"].en, /current photo stays/);
+});
+
+test("JRN-77: avatar cache keys carry the account, so another account never reads this one's entry", () => {
+  assert.notDeepEqual(keysAvatar("acc_A", "ast_1"), keysAvatar("acc_B", "ast_1"));
+  assert.equal(keysAvatar("acc_A", "ast_1")[0], "profile");
+});

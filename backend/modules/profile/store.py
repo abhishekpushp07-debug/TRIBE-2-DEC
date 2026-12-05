@@ -33,9 +33,9 @@ from .migrations import read as _read
 from .text import Invalid, clean
 
 PROFILES = "profile_records"
-FIELDS = ("display_name", "headline", "pronouns")
+FIELDS = ("display_name", "headline", "pronouns", "avatar")  # P3: avatar's value is its served asset id
 DEFAULTS: dict[str, policy.Scope] = {"display_name": policy.CampusScope(), "headline": policy.OwnerScope(),
-                                     "pronouns": policy.OwnerScope()}
+                                     "pronouns": policy.OwnerScope(), "avatar": policy.CampusScope()}
 OFFERED = {"owner": policy.OwnerScope(), "campus": policy.CampusScope(), "public": policy.PublicScope()}
 SELECTABLE = frozenset(OFFERED)
 _client = None
@@ -83,7 +83,15 @@ def view(doc: dict | None) -> dict:
     """The owner's own view: every field with its value and audience kind."""
     return {"profile_rev": (doc or {}).get("profile_rev", 0), "policy_epoch": (doc or {}).get("policy_epoch", 0),
             "handle": (doc or {}).get("handle"),
-            "fields": {f: {"value": v.get("value"), "audience": v["scope"]["kind"]} for f, v in _fields(doc).items()}}
+            "fields": {f: {"value": shown(f, v.get("value")), "audience": v["scope"]["kind"]}
+                       for f, v in _fields(doc).items()}}
+
+
+def shown(field: str, value):
+    """P3: the avatar is shown as `{asset_id}` (the client asks storage for a read grant); text fields as text."""
+    if field == "avatar":
+        return {"asset_id": value} if value else None
+    return value
 
 
 async def get(d, account_id: str) -> dict | None:
@@ -102,6 +110,9 @@ async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict],
         if name not in FIELDS:
             raise Problem(422, "profile_invalid", "That profile field does not exist.", field=name, rule="unknown_field")
         entry = dict(current[name])
+        if name == "avatar" and "value" in ch:  # P3: only the avatar routes set or clear it
+            raise Problem(422, "profile_invalid", "Set or remove the photo with the photo controls.", field=name,
+                          rule="avatar_via_upload")
         if "value" in ch:
             try:
                 entry["value"] = clean(name, ch["value"])
@@ -164,7 +175,7 @@ async def read_for(d, viewer_id: str | None, owner_id: str, client: str = "curre
         return {}
     subj = subject(doc, await providers.owner_facts(owner_id, p))
     who = await providers.viewer(viewer_id, owner_id, client, p)
-    return {f: v["value"] for f, v in _fields(doc).items() if policy.decide(who, subj, f).allow}
+    return {f: shown(f, v["value"]) for f, v in _fields(doc).items() if policy.decide(who, subj, f).allow}
 
 
 # ------------------------------------------------------------------------------------------- P2: the card
@@ -180,8 +191,8 @@ def _visible(doc: dict, subj: policy.Subject, who: policy.Viewer) -> tuple[dict,
     fields, klass = {}, []
     for f, v in _fields(doc).items():
         dec = policy.decide(who, subj, f)
-        if dec.allow:
-            fields[f] = v["value"]
+        if dec.allow and v.get("value") is not None:  # P3: an unset field (no avatar yet) is not shown at all
+            fields[f] = shown(f, v["value"])
             klass.append(f"{f}:{dec.reason}")
     return fields, klass
 

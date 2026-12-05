@@ -12,7 +12,8 @@ import { t } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
 import { getPreview, keys } from "./api";
-import { FIELDS } from "./logic";
+import { AvatarImage } from "./avatar-image";
+import { avatarId, TEXT_FIELDS } from "./logic";
 
 export function PreviewCardScreen() {
   const c = useColors();
@@ -23,7 +24,8 @@ export function PreviewCardScreen() {
     if (!r.ok) throw r.problem;
     return r.data;
   }, enabled: !!account, staleTime: 0 });
-  const shown = FIELDS.filter((f) => q.data?.fields[f] !== undefined);
+  const shown = TEXT_FIELDS.filter((f) => q.data?.fields[f] !== undefined);
+  const photo = avatarId(q.data?.fields.avatar);
   return (
     <Page testID="profile-preview" title={t("profile.preview")}>
       <Text style={[type.meta, { color: c.textMuted }]}>{t("profile.preview.as")}</Text>
@@ -47,12 +49,13 @@ export function PreviewCardScreen() {
         <Group>
           <View testID={`profile-preview-card-${as}`} accessibilityLabel={t("profile.card.label")} style={styles.card}>
             <Text style={[type.stamp, { color: c.stampInk }]}>{t("profile.card.label")}</Text>
-            {shown.length === 0 ? (
+            {photo ? <AvatarImage testID="profile-preview-photo" assetId={photo} size={64} /> : null}
+            {shown.length === 0 && !photo ? (
               <Text testID="profile-preview-empty" style={[type.ui, { color: c.textMuted }]}>{t("profile.preview.empty")}</Text>
             ) : shown.map((f) => (
               <View key={f} testID={`profile-preview-field-${f}`} style={styles.row}>
                 <Text style={[type.meta, { color: c.textMuted }]}>{t(`profile.field.${f}`)}</Text>
-                <Text style={[f === "display_name" ? type.title : type.ui, { color: c.textPrimary }]}>{q.data.fields[f]}</Text>
+                <Text style={[f === "display_name" ? type.title : type.ui, { color: c.textPrimary }]}>{String(q.data.fields[f] ?? "")}</Text>
               </View>
             ))}
           </View>

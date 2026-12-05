@@ -252,7 +252,10 @@ def test_operator_can_force_open_close_and_hand_back_audited(br):
 
 
 # ------------------------------------------------------------------------------------- the text-only path
-ALLOWED = {"platform_events/ops.py": "the CLI-only reconcile alarm (P3), never on a request or worker path"}
+ALLOWED = {"platform_events/ops.py": "the CLI-only reconcile alarm (P3), never on a request or worker path",
+           # T17 P3 (D-61 pending): the avatar sanitise step, in the upload pool behind the storage breaker gate
+           "profile/avatar.py": "the avatar sanitise step (POST/DELETE /profile/me/avatar): upload pool, breaker-gated",
+           "profile/routes.py": "registers the avatar route's upload pool and breaker gate; text routes never call storage"}
 
 
 def test_nothing_outside_storage_imports_storage():

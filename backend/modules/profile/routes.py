@@ -18,7 +18,7 @@ from modules.platform_api import budgets, idempotency
 from modules.platform_api.problems import problem
 from modules.platform_flags.guard import problem_404, require_flag
 
-from . import store
+from . import avatar, store
 
 router = APIRouter(prefix="/api/v1/profile", route_class=IdentityRoute, tags=["profile"])
 _on = require_flag("profile.cards")
@@ -36,7 +36,7 @@ class PatchIn(BaseModel):
 
 
 class FieldOut(BaseModel):
-    value: str | None
+    value: str | dict[str, str] | None  # P3: the avatar is {asset_id}
     audience: str
 
 
@@ -65,19 +65,42 @@ async def _out(account_id: str, view: dict) -> ProfileOut:
 
 class CardOut(BaseModel):
     handle: str
-    fields: dict[str, str | None]
+    fields: dict[str, str | dict[str, str] | None]
 
 
 class PreviewOut(BaseModel):
     model_config = {"populate_by_name": True}
     as_: str = Field(alias="as")
-    fields: dict[str, str | None]
+    fields: dict[str, str | dict[str, str] | None]
 
 
 @router.get("/me/preview", response_model=PreviewOut, response_model_by_alias=True, dependencies=[Depends(_on)])
 async def my_preview(as_: Literal["guest", "campus"] = Query(alias="as"), actor: Actor = Depends(require_actor)):
     """REQ-94: your own card as a synthetic guest or same-campus member sees it (decided here, never in the app)."""
     return JSONResponse(await store.preview(store.db(), actor.account_id, as_), headers={"Cache-Control": "no-store"})
+
+
+class AvatarIn(BaseModel):
+    upload_id: str = Field(min_length=1, max_length=40)
+    profile_rev: int = Field(ge=0, le=2**53)
+
+
+@router.post("/me/avatar", response_model=ProfileOut, dependencies=[Depends(_on)])
+async def set_avatar(body: AvatarIn, actor: Actor = Depends(require_actor)):
+    """P3 (REQ-96): sanitise an uploaded original (T16 purpose `avatar`) into the served variant and swap it in."""
+    try:
+        return await _out(actor.account_id, await avatar.set_avatar(actor.account_id, body.upload_id, body.profile_rev))
+    except store.Problem as e:
+        return _problem(e)
+
+
+@router.delete("/me/avatar", response_model=ProfileOut, dependencies=[Depends(_on)])
+async def remove_avatar(profile_rev: int = Query(ge=0, le=2**53), actor: Actor = Depends(require_actor)):
+    """P3 (REQ-97): remove the avatar (compare-and-set on `profile_rev`) and revoke its asset."""
+    try:
+        return await _out(actor.account_id, await avatar.remove_avatar(actor.account_id, profile_rev))
+    except store.Problem as e:
+        return _problem(e)
 
 
 cards = APIRouter(prefix="/api/v1/profiles", route_class=IdentityRoute, tags=["profile"])
@@ -115,5 +138,12 @@ async def _actor_scope(request: Request, _body) -> str | None:
 
 
 idempotency.register("profile.me.patch", "PATCH", router.prefix + "/me", _actor_scope, store.db)
+idempotency.register("profile.me.avatar.set", "POST", router.prefix + "/me/avatar", _actor_scope, store.db)
+idempotency.register("profile.me.avatar.remove", "DELETE", router.prefix + "/me/avatar", _actor_scope, store.db)
+# P3: the sanitise step decodes and re-encodes up to 5 MB: the T16 upload pool, never the protected one (first match
+# wins, so this is registered before the profile prefix); the storage breaker fails it fast while open
+from modules.platform_storage import breaker as _breaker  # noqa: E402
+budgets.register(router.prefix + "/me/avatar", "upload", exact=True)
+budgets.register_gate(router.prefix + "/me/avatar", _breaker.gate)
 budgets.register(router.prefix, "protected")
 budgets.register(cards.prefix, "protected")  # P2

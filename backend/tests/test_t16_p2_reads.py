@@ -30,6 +30,13 @@ P1_MEASURE = Path(__file__).resolve().parents[2] / "docs" / "evidence" / "tribe"
 @pytest.fixture()
 def rd(stor, bulk, monkeypatch):
     db, sink, fake = stor
+    # T17 P3: the served avatar rule is the profile's (policy.media); these T16 storage contract tests keep the T16
+    # owner-only rule for raw uploads, which are never served in the product
+    from modules.policy import media
+
+    async def owner_only(d, actor, asset):
+        return asset.get("owner") == actor
+    monkeypatch.setitem(media.RULES, "avatar", owner_only)
     flags_cli.set_rule(db, "platform.storage_reads", "environment", "preview", True, "tests", "on in preview")
     monkeypatch.setitem(budgets.CLASSES, "media", dataclasses.replace(budgets.CLASSES["media"], actor_rate=1e6,
                                                                        actor_burst=10**6, ip_rate=1e6, ip_burst=10**6))

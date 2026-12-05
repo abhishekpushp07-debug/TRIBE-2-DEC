@@ -35,14 +35,8 @@ MAX_BYTES = max(p.max_bytes for p in PURPOSES.values())  # the upload body budge
 EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
-async def owner_only(d, actor: str, asset: dict) -> bool:
-    return asset.get("owner") == actor
-
-
-# T16 P2 (REQ-70): who may be granted a read, per purpose: `async (db, actor, asset) -> bool`, read live at every
-# grant and every use. Tribe 17 widens `avatar` here (for example to signed-in viewers), and nowhere else.
-AUDIENCE = {"avatar": owner_only}
-assert set(AUDIENCE) == set(PURPOSES), "every purpose needs an audience rule"
+# Who may be granted a read is no longer decided here: T17 P3 (REQ-98) moved the T16 purpose hook into
+# `modules.policy.media` (the avatar rule is the profile's, through `policy.decide`).
 
 
 def sniff(head: bytes) -> str | None:

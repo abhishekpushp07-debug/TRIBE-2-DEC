@@ -1,22 +1,20 @@
 {
  "platform_contracts/projection.py": {
-  "counts": {"audience_compare": 3},
+  "counts": {
+   "audience_compare": 3
+  },
   "reason": "T15 P3 projection data class (ids_only | restricted) for event-fed rows. This is redaction of an event's data class, not a content audience on the A5 lattice."
  },
  "platform_flags/evaluate.py": {
-  "counts": {"audience_compare": 2},
+  "counts": {
+   "audience_compare": 2
+  },
   "reason": "Feature-flag rollout audience (shell | safety | test | fence). It decides whether a feature is on for a client, not who may read a person's content."
  },
  "platform_flags/registry.py": {
-  "counts": {"audience_compare": 4},
+  "counts": {
+   "audience_compare": 4
+  },
   "reason": "Registry validation of the flag rollout audience (shell | safety | test | fence). Not a content audience."
- },
- "platform_storage/purposes.py": {
-  "counts": {"audience_branch": 1, "audience_compare": 1},
-  "reason": "T16 P2 storage purpose audience hook: an import-time check that every purpose has an audience rule, and the owner-only rule for `avatar`. Tribe 17 P3 (REQ-98) routes the avatar's read audience through policy.decide."
- },
- "platform_storage/reads.py": {
-  "counts": {"audience_branch": 2},
-  "reason": "T16 P2 read grant and read call the purpose audience hook (owner only today). Tribe 17 P3 (REQ-98) points the hook at policy.decide for the avatar field."
  }
 }

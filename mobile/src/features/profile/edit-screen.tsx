@@ -14,8 +14,9 @@ import { t, type StringKey } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
 import { getMe, keys, saveMe } from "./api";
+import { PhotoRow } from "./photo-row";
 import {
-  changes, FIELDS, kindAvailable, KINDS, MAX, messageKey, onConflict, onReload, onSaved, start,
+  changes, FIELDS, kindAvailable, KINDS, MAX, messageKey, onConflict, onReload, onSaved, start, TEXT_FIELDS,
   type EditState, type FieldName, type Kind,
 } from "./logic";
 
@@ -103,9 +104,16 @@ export function EditProfileScreen() {
         <Group key={f}>
           <View style={styles.field}>
             <Text style={[type.meta, { color: c.textMuted }]}>{t(`profile.field.${f}`)}</Text>
-            <TextInput testID={`profile-input-${f}`} value={s.draft[f].value} maxLength={MAX[f] + 20}
-              accessibilityLabel={t(`profile.field.${f}`)} onChangeText={(v) => setField(f, { value: v })}
-              style={[type.ui, styles.input, { color: c.textPrimary, backgroundColor: c.sunken }]} />
+            {f === "avatar" ? (
+              <PhotoRow server={s.server} onUpdated={(p) => {
+                qc.setQueryData(keys.me(account), p);
+                setS({ ...s, server: p }); // the new rev is the base; typed text stays
+              }} />
+            ) : (
+              <TextInput testID={`profile-input-${f}`} value={s.draft[f].value} maxLength={MAX[f as (typeof TEXT_FIELDS)[number]] + 20}
+                accessibilityLabel={t(`profile.field.${f}`)} onChangeText={(v) => setField(f, { value: v })}
+                style={[type.ui, styles.input, { color: c.textPrimary, backgroundColor: c.sunken }]} />
+            )}
             {msg?.field === f ? <ErrorText testID={`profile-error-${f}`} text={t(msg.key)} /> : null}
             <Text style={[type.meta, { color: c.textMuted }]}>{t("profile.audience")}</Text>
             <View style={styles.kinds}>

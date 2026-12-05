@@ -24,6 +24,28 @@
     "title": "AccountOut",
     "type": "object"
    },
+   "AvatarIn": {
+    "properties": {
+     "profile_rev": {
+      "maximum": 9007199254740992.0,
+      "minimum": 0.0,
+      "title": "Profile Rev",
+      "type": "integer"
+     },
+     "upload_id": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Upload Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "upload_id",
+     "profile_rev"
+    ],
+    "title": "AvatarIn",
+    "type": "object"
+   },
    "CardOut": {
     "properties": {
      "fields": {
@@ -31,6 +53,12 @@
        "anyOf": [
         {
          "type": "string"
+        },
+        {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object"
         },
         {
          "type": "null"
@@ -187,6 +215,12 @@
         "type": "string"
        },
        {
+        "additionalProperties": {
+         "type": "string"
+        },
+        "type": "object"
+       },
+       {
         "type": "null"
        }
       ],
@@ -341,6 +375,12 @@
        "anyOf": [
         {
          "type": "string"
+        },
+        {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object"
         },
         {
          "type": "null"
@@ -1632,6 +1672,91 @@
      }
     },
     "summary": "Edit",
+    "tags": [
+     "profile"
+    ]
+   }
+  },
+  "/api/v1/profile/me/avatar": {
+   "delete": {
+    "description": "P3 (REQ-97): remove the avatar (compare-and-set on `profile_rev`) and revoke its asset.",
+    "operationId": "remove_avatar_api_v1_profile_me_avatar_delete",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "profile_rev",
+      "required": true,
+      "schema": {
+       "maximum": 9007199254740992,
+       "minimum": 0,
+       "title": "Profile Rev",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Remove Avatar",
+    "tags": [
+     "profile"
+    ]
+   },
+   "post": {
+    "description": "P3 (REQ-96): sanitise an uploaded original (T16 purpose `avatar`) into the served variant and swap it in.",
+    "operationId": "set_avatar_api_v1_profile_me_avatar_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AvatarIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Set Avatar",
     "tags": [
      "profile"
     ]

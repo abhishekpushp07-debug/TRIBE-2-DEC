@@ -162,12 +162,34 @@ export const strings = {
   "profile.preview.empty": { en: "Nothing on your card is visible to this viewer", hi: "इस व्यक्ति को आपके कार्ड पर कुछ नहीं दिखेगा" }, // T17 P2
   "profile.preview.note": { en: "Shown exactly as the server answers for this viewer", hi: "यह वैसा ही है जैसा सर्वर इस व्यक्ति को दिखाता है" }, // T17 P2
   "profile.card.label": { en: "Student card", hi: "स्टूडेंट कार्ड" }, // T17 P2
+  "profile.photo": { en: "Profile photo", hi: "प्रोफ़ाइल फ़ोटो" }, // T17 P3
+  "profile.photo.choose": { en: "Choose photo", hi: "फ़ोटो चुनें" }, // T17 P3
+  "profile.photo.remove": { en: "Remove photo", hi: "फ़ोटो हटाएं" }, // T17 P3
+  "profile.photo.none": { en: "No photo yet", hi: "अभी कोई फ़ोटो नहीं" }, // T17 P3
+  "profile.photo.uploading": { en: "Uploading your photo", hi: "आपकी फ़ोटो अपलोड हो रही है" }, // T17 P3
+  "profile.photo.checking": { en: "Checking and cleaning your photo", hi: "आपकी फ़ोटो जांची और साफ़ की जा रही है" }, // T17 P3
+  "profile.photo.done": { en: "Photo updated", hi: "फ़ोटो बदल गई" }, // T17 P3
+  "profile.photo.removed": { en: "Photo removed", hi: "फ़ोटो हटा दी गई" }, // T17 P3
+  "profile.photo.note": { en: "We remove location and camera details before anyone sees it", hi: "किसी को दिखने से पहले हम जगह और कैमरे की जानकारी हटा देते हैं" }, // T17 P3
+  "profile.photo.permissionWhy": { en: "Tribe needs access to your photos so you can choose a profile photo", hi: "प्रोफ़ाइल फ़ोटो चुनने के लिए Tribe को आपकी फ़ोटो तक पहुंच चाहिए" }, // T17 P3
+  "profile.photo.permissionContinue": { en: "Continue", hi: "आगे बढ़ें" }, // T17 P3
+  "profile.photo.permissionDenied": { en: "Photo access is off. Turn it on in Settings to choose a photo", hi: "फ़ोटो की अनुमति बंद है। फ़ोटो चुनने के लिए सेटिंग्स में चालू करें" }, // T17 P3
+  "profile.photo.openSettings": { en: "Open Settings", hi: "सेटिंग्स खोलें" }, // T17 P3
+  "profile.photo.corrupt": { en: "This image couldn't be read. Try another photo", hi: "यह इमेज पढ़ी नहीं जा सकी। दूसरी फ़ोटो आज़माएं" }, // T17 P3
+  "profile.photo.tooLarge": { en: "This image is too large. Use one up to 4096 pixels a side", hi: "यह इमेज बहुत बड़ी है। हर तरफ़ 4096 पिक्सल तक वाली इस्तेमाल करें" }, // T17 P3
+  "profile.photo.tooBig": { en: "This file is over 5 MB. Choose a smaller photo", hi: "यह फ़ाइल 5 MB से बड़ी है। छोटी फ़ोटो चुनें" }, // T17 P3
+  "profile.photo.type": { en: "Use a JPEG, PNG or WebP photo", hi: "JPEG, PNG या WebP फ़ोटो इस्तेमाल करें" }, // T17 P3
+  "profile.photo.quota": { en: "You've changed your photo a lot today. Try again tomorrow", hi: "आज आपने कई बार फ़ोटो बदली है। कल फिर कोशिश करें" }, // T17 P3
+  "profile.photo.unavailable": { en: "Photos can't be saved right now. Your current photo stays", hi: "अभी फ़ोटो सेव नहीं हो सकती। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
+  "profile.photo.failed": { en: "Your photo couldn't be saved. Your current photo stays", hi: "आपकी फ़ोटो सेव नहीं हो सकी। आपकी मौजूदा फ़ोटो बनी रहेगी" }, // T17 P3
+  "profile.field.avatar": { en: "Photo", hi: "फ़ोटो" }, // T17 P3
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "profile.photo", "profile.photo.choose", "profile.photo.remove", "profile.photo.none", "profile.photo.uploading", "profile.photo.checking", "profile.photo.done", "profile.photo.removed", "profile.photo.note", "profile.photo.permissionWhy", "profile.photo.permissionContinue", "profile.photo.permissionDenied", "profile.photo.openSettings", "profile.photo.corrupt", "profile.photo.tooLarge", "profile.photo.tooBig", "profile.photo.type", "profile.photo.quota", "profile.photo.unavailable", "profile.photo.failed", "profile.field.avatar",
   "profile.edit", "profile.preview", "profile.field.display_name", "profile.field.headline", "profile.field.pronouns", "profile.audience", "profile.audience.owner", "profile.audience.campus", "profile.audience.public", "profile.public.unavailable", "profile.public.confirmTitle", "profile.public.confirmBody", "profile.public.confirm", "profile.public.cancel", "profile.save", "profile.saved", "profile.loading", "profile.loadFailed", "profile.retry", "profile.conflict", "profile.reload", "profile.reloaded", "profile.invalid.length.display_name", "profile.invalid.length.headline", "profile.invalid.length.pronouns", "profile.invalid.forbidden_character", "profile.invalid.no_links_or_emails", "profile.invalid.other", "profile.publicIneligible", "profile.assentRequired", "profile.audienceUnavailable", "profile.saveFailed", "profile.preview.as", "profile.preview.guest", "profile.preview.campus", "profile.preview.empty", "profile.preview.note", "profile.card.label",
   "tab.home", "tab.colleges", "tab.tribes", "tab.connections", "tab.create",
   "action.search", "action.inbox", "action.profile", "action.back", "action.backHome", "action.close",

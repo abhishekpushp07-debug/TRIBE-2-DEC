@@ -210,3 +210,36 @@ async def upload(d, actor: str, aid: str, grant: str, content_type: str | None, 
     await usage.count(d, g["purpose"], bytes_put=n, objects_put=1, bytes_pinned=len(sealed.ciphertext), **tries)
     await _audit(d, "pinned", aid, g["purpose"], actor)
     return {"upload_id": aid, "status": "ready", "rev": rev, "size": n, "sha256": sha}
+
+
+async def store_variant(d, owner: str, purpose: str, body: bytes, ctype: str, source: str) -> str:
+    """T17 P3 (REQ-96): pin server-made bytes (the sanitised avatar) as a fresh asset: a fresh path, a fresh data
+    key, the same Mongo-first attempt index, breaker and retries as `upload`. Marked `variant: served`, with the
+    original's id. Problem 503 `storage_unavailable` when it cannot be stored (the asset is then left reserved
+    for the P3 sweeper to abandon and shred)."""
+    aid, now = asset_id(), _now()
+    await d[ASSETS].insert_one({"_id": aid, "owner": owner, "purpose": purpose, "state": "reserved",
+                                "content_type": ctype, "size": len(body), "rev": 0, "created_at": now,
+                                "deadline": now + GRANT_TTL, "attempts": [], "variant": "served", "source": source})
+    tries = {"put_attempts": 0, "failures": 0}
+    try:
+        path, sealed = await _put_with_retries(d, aid, 1, body, ctype, tries)
+    except BaseException:
+        if tries["put_attempts"]:
+            await usage.count(d, purpose, **tries)
+        raise
+    pinned = {"rev": 1, "path": path, "sha256": hashlib.sha256(body).hexdigest(), "size": len(body),
+              "content_type": ctype, "nonce": sealed.nonce, "wrapped_key": sealed.wrapped_key, "kid": sealed.kid,
+              "pinned_at": _now()}
+    pipeline = await with_event(d, {"$set": {"state": "ready", "pinned": pinned, "ready_at": _now()},
+                                    "$inc": {"rev": 1}}, "storage.asset_ready", aid, "rev")
+    await d[ASSETS].update_one({"_id": aid, "state": "reserved", "rev": 0}, pipeline)
+    await usage.count(d, purpose, bytes_put=len(body), objects_put=1, bytes_pinned=len(sealed.ciphertext), **tries)
+    await _audit(d, "pinned_variant", aid, purpose, owner)
+    return aid
+
+
+async def original(d, aid: str, owner: str, purpose: str) -> dict | None:
+    """T17 P3: an owner's ready, client-uploaded asset (not a variant), for the sanitise step; None otherwise."""
+    return await d[ASSETS].find_one({"_id": aid, "owner": owner, "purpose": purpose, "state": "ready",
+                                     "variant": {"$exists": False}}, {"content_type": 1, "size": 1})

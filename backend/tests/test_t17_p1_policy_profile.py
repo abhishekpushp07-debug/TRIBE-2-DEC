@@ -193,7 +193,7 @@ def test_jrn65_owner_sets_fields_rev_bumps_and_profile_changed_ids_only(prof):
     first, r, again, acc = run(go)
     assert first == {"profile_rev": 0, "policy_epoch": 0, "handle": None, "public_eligible": False, "fields": {  # P2
         "display_name": {"value": None, "audience": "campus"}, "headline": {"value": None, "audience": "owner"},
-        "pronouns": {"value": None, "audience": "owner"}}}
+        "pronouns": {"value": None, "audience": "owner"}, "avatar": {"value": None, "audience": "campus"}}}
     assert r.status_code == 200, r.text
     assert again == r.json() and again["profile_rev"] == 1 and again["policy_epoch"] == 1
     assert again["fields"]["display_name"] == {"value": "Ana  Rao", "audience": "campus"}

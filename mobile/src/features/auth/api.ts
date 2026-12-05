@@ -35,16 +35,20 @@ export type Problem = {
   code?: string; // Tribe 11: rate_limited, overloaded, idempotency_conflict, invalid_cursor, ...
   busy?: boolean; // Tribe 11 P4: still shed after the retries: show "Try again in a moment"
 };
-export type Method = "GET" | "POST" | "PATCH" | "DELETE";
+export type Method = "GET" | "POST" | "PATCH" | "DELETE" | "PUT";
+/** T17 P3: a byte body (the avatar upload) or a byte answer (a media read), with extra headers (grants). */
+export type Raw = { body?: Blob | ArrayBuffer | Uint8Array; contentType?: string; headers?: Record<string, string>; bytes?: boolean };
 export type Result<T> = { ok: true; data: T } | { ok: false; problem: Problem };
 
 export async function call<T>(
   path: string,
-  opts: { method?: Method; body?: unknown; token?: string | null; csrf?: string | null; idempotencyKey?: string } = {},
+  opts: { method?: Method; body?: unknown; token?: string | null; csrf?: string | null; idempotencyKey?: string; raw?: Raw } = {},
 ): Promise<Result<T>> {
   const method = opts.method ?? "GET";
   const headers: Record<string, string> = { "x-tribe-app-version": APP_VERSION };
   if (opts.body !== undefined) headers["content-type"] = "application/json";
+  if (opts.raw?.contentType) headers["content-type"] = opts.raw.contentType;
+  Object.assign(headers, opts.raw?.headers ?? {});
   if (WEB) headers["x-tribe-transport"] = "cookie";
   const os = process.env.EXPO_OS; // T12 REQ-1: the build's platform, so the registry can tell ios / android / web apart
   if (os === "ios" || os === "android" || os === "web") headers["x-tribe-platform"] = os;
@@ -58,11 +62,12 @@ export async function call<T>(
       const res = await fetch(`${BASE}${path.startsWith("/api/") ? path : `/api/v1/auth${path}`}`, {
         method,
         headers,
-        body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+        body: (opts.raw?.body as BodyInit | undefined) ?? (opts.body === undefined ? undefined : JSON.stringify(opts.body)),
         credentials: WEB ? "include" : "omit",
         cache: "no-store",
       });
-      const data = await res.json().catch(() => ({}));
+      // T17 P3: a byte answer stays in memory as an ArrayBuffer (never a file, never a URL)
+      const data = opts.raw?.bytes && res.ok ? await res.arrayBuffer() : await res.json().catch(() => ({}));
       const ra = Number(res.headers.get("retry-after"));
       const code = typeof data?.code === "string" ? data.code : undefined;
       noteResponse(res.status, code, res.headers.has("deprecation")); // T12 REQ-14: 426 screen, deprecation notice

@@ -8,7 +8,7 @@ import { useSyncExternalStore } from "react";
 import { queryClient } from "@/src/query-client";
 import { storage } from "@/src/utils/storage";
 
-import { call, WEB, type Account, type Method, type Result, type SessionOut } from "./api";
+import { call, WEB, type Account, type Method, type Raw, type Result, type SessionOut } from "./api";
 import { newIdempotencyKey } from "./retry";
 
 // expo-secure-store accepts only [A-Za-z0-9._-] in key names.
@@ -82,7 +82,7 @@ function refresh(): Promise<boolean> {
   return refreshing;
 }
 
-export async function authed<T>(path: string, opts: { method?: Method; body?: unknown } = {}): Promise<Result<T>> {
+export async function authed<T>(path: string, opts: { method?: Method; body?: unknown; raw?: Raw } = {}): Promise<Result<T>> {
   // T11 REQ-17: the replay after a refresh is the same user action, so it carries the same Idempotency-Key
   const idempotencyKey = opts.method && opts.method !== "GET" ? newIdempotencyKey() : undefined;
   let r = await call<T>(path, { ...opts, token: await access(), csrf, idempotencyKey });
