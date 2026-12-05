@@ -76,7 +76,8 @@ def settle(db, entity_id: str, watermark: datetime) -> dict:
         db[RECEIPTS].update_one({"_id": rid, "status": {"$in": ["retry", "dead"]}}, {"$set": closed})
         if db[RECEIPTS].find_one({"_id": rid, "status": "skipped", "reason": "restricted"}, {"_id": 1}):
             out["settled"] += 1
-            db[OUTBOX].update_one({"_id": e["_id"]}, [  # as consumer._done: leave the todo, drop an empty one
+            db[OUTBOX].update_one({"_id": e["_id"], "todo": CONSUMER}, [  # as consumer._done (T17-R3: the same filter,
+                # so a row the live consumer finished meanwhile, its todo already dropped, is left alone)
                 {"$set": {"todo": {"$filter": {"input": "$todo", "cond": {"$ne": ["$$this", CONSUMER]}}}}},
                 {"$set": {"todo": {"$cond": [{"$eq": [{"$size": "$todo"}, 0]}, "$$REMOVE", "$todo"]},
                           "due_at": "$$REMOVE"}}])

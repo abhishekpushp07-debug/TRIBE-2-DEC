@@ -98,6 +98,24 @@ async def get(d, account_id: str) -> dict | None:
     return _read(PROFILES, await d[PROFILES].find_one({"_id": account_id}, {"pending_events": 0, "relay_fence": 0}))
 
 
+async def commit(d, account_id: str, expected_rev: int, doc: dict | None, fields: dict[str, dict]) -> bool:
+    """The one profile write (T17-R3): a compare-and-set on `profile_rev` that bumps it and `policy_epoch` and appends
+    `profile.changed` (IDs only). At `profile_rev` 0 it is the first write: an upsert that creates the record with
+    its defaults and handle; a concurrent first write loses on the unique `_id` (DuplicateKeyError) or the filter.
+    False means another write won (the caller answers 409)."""
+    now = _now()
+    sets = {"fields": fields, "updated_at": now, **({} if doc else {"created_at": now, "handle": new_handle()})}
+    pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
+                                account_id, "profile_rev")
+    flt = {"_id": account_id, "profile_rev": expected_rev} if expected_rev else {"_id": account_id,
+                                                                                   "profile_rev": {"$exists": False}}
+    try:
+        r = await d[PROFILES].update_one(flt, pipeline, upsert=not expected_rev)
+    except DuplicateKeyError:
+        return False
+    return not (r.matched_count == 0 and r.upserted_id is None)
+
+
 async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict], p=None) -> dict:
     doc = await get(d, account_id)
     if (doc or {}).get("profile_rev", 0) != expected_rev:
@@ -137,16 +155,7 @@ async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict],
             raise Problem(422, "profile_invalid", "That value is not allowed for this field.", field=name,
                           rule="length")
         current[name] = entry
-    sets = {"fields": current, "updated_at": now, **({} if doc else {"created_at": now, "handle": new_handle()})}
-    pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
-                                account_id, "profile_rev")
-    flt = {"_id": account_id, "profile_rev": expected_rev} if expected_rev else {"_id": account_id,
-                                                                                   "profile_rev": {"$exists": False}}
-    try:
-        r = await d[PROFILES].update_one(flt, pipeline, upsert=not expected_rev)
-    except DuplicateKeyError:
-        r = None
-    if r is None or (r.matched_count == 0 and r.upserted_id is None):
+    if not await commit(d, account_id, expected_rev, doc, current):
         latest = await get(d, account_id)
         raise Problem(409, "profile_conflict", "This profile changed since you loaded it. Reload and try again.",
                       profile_rev=(latest or {}).get("profile_rev", 0))

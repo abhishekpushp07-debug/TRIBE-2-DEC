@@ -28,7 +28,6 @@ from datetime import datetime, timezone
 from PIL import Image, ImageCms, ImageOps
 
 from modules import policy
-from modules.platform_events.producer import with_event
 from modules.platform_storage import reads, uploads
 from modules.platform_storage.uploads import Problem as StorageProblem
 from modules.policy import media, providers
@@ -94,14 +93,10 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-async def _cas(d, account_id: str, expected_rev: int, doc: dict, value: str | None) -> bool:
-    fields = store._fields(doc)
+async def _cas(d, account_id: str, expected_rev: int, doc: dict | None, value: str | None) -> bool:
+    fields = store._fields(doc)  # the defaults when there is no record yet (T17-R3)
     fields["avatar"] = {**fields["avatar"], "value": value}
-    pipeline = await with_event(d, {"$set": {"fields": fields, "updated_at": _now()},
-                                    "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed", account_id,
-                                "profile_rev")
-    r = await d[store.PROFILES].update_one({"_id": account_id, "profile_rev": expected_rev}, pipeline)
-    return r.matched_count == 1
+    return await store.commit(d, account_id, expected_rev, doc, fields)  # the same first-write upsert as PATCH
 
 
 def _conflict(rev: int):
@@ -111,13 +106,13 @@ def _conflict(rev: int):
 
 async def set_avatar(account_id: str, upload_id: str, expected_rev: int) -> dict:
     d, sd = store.db(), uploads.db()
-    doc = await store.get(d, account_id)
-    if doc is None or doc.get("profile_rev", 0) != expected_rev:
+    doc = await store.get(d, account_id)  # None for a new account: its first write creates the record (T17-R3)
+    if (doc or {}).get("profile_rev", 0) != expected_rev:
         raise _conflict((doc or {}).get("profile_rev", 0))
     original = await uploads.original(sd, upload_id, account_id, "avatar")
     if original is None:
         raise store.Problem(422, "avatar_upload_invalid", "Upload the photo again, then try once more.")
-    prior = (doc["fields"].get("avatar") or {}).get("value")
+    prior = store._fields(doc)["avatar"].get("value")
     variant = None
     try:
         await _step("fetch", account_id)
@@ -154,9 +149,11 @@ async def _drop(sd, variant: str | None):
 async def remove_avatar(account_id: str, expected_rev: int) -> dict:
     d, sd = store.db(), uploads.db()
     doc = await store.get(d, account_id)
-    if doc is None or doc.get("profile_rev", 0) != expected_rev:
+    if (doc or {}).get("profile_rev", 0) != expected_rev:
         raise _conflict((doc or {}).get("profile_rev", 0))
-    prior = (doc["fields"].get("avatar") or {}).get("value")
+    prior = store._fields(doc)["avatar"].get("value")
+    if not prior:  # T17-R3: nothing to remove (a new account, or no photo): a no-op, nothing written
+        return store.view(doc)
     if not await _cas(d, account_id, expected_rev, doc, None):
         raise _conflict(((await store.get(d, account_id)) or {}).get("profile_rev", 0))
     if prior:
