@@ -449,6 +449,66 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **17w:** the web mirror of the profile screens is commit `56bc6f4`. It passed independently in iterations 52 and 53, after R3.
   - **Preview hot-reload:** preview's uvicorn reload watches the test directories. Full suites need a quiet `backend/` tree. Production does not hot-reload. Noted, with no change.
   - **`aitools.link`:** off in preview is the intended state.
+- **D-63** · Decided 2026-12-05 by E3 · **Tribe 18 choices.**
+  - **T17-C1 web-use:** the `unchecked` list is accepted. In T18 housekeeping its routes move to `uses`, and mobile `api-use.json` declares the profile and storage routes.
+  - **Block:**
+    - One bilateral block is stored per unordered pair, and only the initiator can unblock.
+    - A blocked answer equals the canonical unavailable answer.
+    - Block never removes the ability to report.
+  - **Mute:**
+    - It is viewer-only. The durations are 8 h, 7 d, 30 d and until removed.
+    - Expiry is evaluated at read time, so no job ever re-applies a mute.
+    - Topic mute is representable but refused until topics exist.
+  - **Erasure:**
+    - Requesting it needs a fresh email code or a sign-in within the last 10 minutes.
+    - There is a 14-day grace period, which the member can cancel.
+    - After that, a staged, resumable erase runs.
+    - An IDs-only `identity_erasures` register dominates replays and restores.
+    - Handles are retired for ever.
+    - Retained-restricted security audit rows hold IDs only.
+  - **Future surfaces:** feeds, chat, notifications and dating will consume `policy.relationship_changed` and `policy.filter_candidates` when they are built.
+- **D-64** · Decided 2026-12-05 by E3 · **Accepting T18 P1.**
+  - **Approved:**
+    - one block document per pair, with `by[]`, so the pair stays blocked while anyone in `by` still blocks;
+    - the profile `store.py` helpers `account_for_handle`, `handles_for` and `bump_policy_epoch`;
+    - the 3 block routes in mobile `unchecked` until T18-C1.
+  - **T14 Q-3:** surge 0 is now an unmeasured warm-up, because it also creates collections and indexes on a fresh database. The 5 s Must is unchanged.
+  - **Preview limit:** with the real providers there is no campus yet, so another member's card is already unavailable before any block. The visible-card case is proven by fixture tests. One MOCKED screenshot shows the visible state.
+- **D-65** · Decided 2026-12-05 by E3 · **Accepting T18 P2 and splitting P3.**
+  - **P2 approved:**
+    - the additive `muted.until` card field;
+    - no event is emitted for mutes.
+  - **P3 is split into three pockets,** because of the builder's context budget:
+    - **P3a (backend):** the purpose-bound erasure code, request, status and cancel; the 14-day grace period; the `closing` fact in policy; ending other sessions; refusing block or mute writes to a closing account.
+    - **P3b (backend):** the staged erase runner, the `identity_erasures` register, the dominance drills, the case evidence, ops commands and notices.
+    - **P3c (Expo):** the Delete account flow.
+  - Each pocket is one commit, tested in full.
+- **D-66** · Decided 2026-12-05 by E3 · **Splitting P3b further.** A fresh builder ran out of context before starting P3b. Each piece now fits in one context:
+  - **P3b-1:** the runner and the `erasure` lease, plus stages 1 (sessions and identities), 2 (watermark), 7 (register) and 8 (case), with the kill test.
+  - **P3b-2:** stages 3 (storage), 4 (profile tombstone and handle retirement), 5 (projection) and 6 (relationships).
+  - **P3b-3:** the dominance drills, same email after erase, and the ops CLI.
+  - Each builder reads only the handover and the files it touches.
+- **D-67** · Decided 2026-12-05 by E3 · **Accepting the T18 P3 pockets and R1, and moving the surge tests to a perf gate.**
+  - **Accepted:**
+    - P3b-2 and P3b-3: stage bodies live in their owning modules, and the erased fact is read only behind the watermark.
+    - R1: ops reads the environment through `resolve_for_cli`, and the preview rule was already in place.
+    - P3c: the Expo Delete account flow.
+  - **Notice-lag surge tests (T14 P2 Q-3, T15 P5 Q-3):** they keep failing under machine contention, even though they are `load_isolated`.
+    - They move to a `perf` profile that runs at each release cut, on a calm machine, and must pass 3 out of 3.
+    - They leave the everyday full suite. The 5 s Must is unchanged.
+  - **Tabs banner:** the pending-deletion banner currently overlays the top of a tab. It must move to an inline safe-area slot, as the T12 banner does, in T18-R2.
+- **D-68** · Decided 2026-12-05 by E3 · **Closing Tribe 18 on mobile and deferring 18w.**
+  - **Independent proof:**
+    - iteration 54 (backend): 5/5;
+    - iteration 55 (Expo UI): 4/4 with 0 bugs, covering block, mute, Delete account, the inline banner and regression.
+  - **R2 accepted:**
+    - the inline `DeletionFrame`;
+    - the `perf` profile gate at the cut (3/3 on a calm machine);
+    - the `OPTIONAL_ON` reset fixture.
+  - **18w deferred:**
+    - The web specialist's context is exhausted, and it cannot reset inside this session. The 18w web mirror (block, mute and delete on web) waits for a fresh web-agent session. Its spec is `phase18w/requirement.md`.
+    - Until then, web users cannot block, mute or delete on web; those features exist on mobile. This gap is recorded for parity.
+  - T18-C1 is cut without 18w. `web-use.json` stays unchanged.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

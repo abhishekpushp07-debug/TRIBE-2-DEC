@@ -34,3 +34,26 @@ built the app (Publish, then an iOS or Android build). Expo Go and the web previ
 - [ ] **A real Google sign-in on the phone (Tribe 8; HANDOFF step 2).** It must end in the same account as email
       sign-in for the same address.
 - [ ] **A real email code arriving in a real inbox (Tribe 8; HANDOFF step 2),** pasted into the app to sign in.
+
+## Human checks after deploy (T18-C1)
+These need a person, a real device and a real inbox. Do them once the owner has deployed and built the app. Expo Go
+and the web preview do not count.
+
+- [ ] **Account deletion on a real phone (Tribe 18 P3a/P3c).** Use a real account you can afford to lose, never an
+      owner or campus account. Profile → Delete account:
+  - **What it says:** the screen states what is deleted, what is kept and why (security records, IDs only,
+    400 days), and the 14-day wait.
+  - **Request:** "Delete my account" leads to the pending state with the date. If the last sign-in is over
+    10 minutes old, an emailed deletion code is asked for first. That code must not sign anyone in.
+  - **Notice email:** a real "deletion requested" security email arrives in the account's real inbox.
+  - **Other devices:** a second signed-in device is signed out.
+  - **Grace banner:** sign in again during the grace period. The pending banner shows on the tabs and on Profile,
+    with Cancel, and signing in alone cancels nothing.
+  - **Cancel:** Cancel leads to "Deletion cancelled", and a real "deletion cancelled" security email arrives.
+  - Do it on iOS and Android.
+- [ ] **Erasure notices in a real inbox.** Both security emails (the request and the cancellation) arrive in a real
+      inbox, not spam. Each has the support line and contains no code or link that signs you in. After an erase
+      begins, no further email arrives for that account.
+- [ ] **Production stays off:** `identity.erasure` has no production rule, so the runner and the routes are off in
+      production until the owner turns them on deliberately. Check it with
+      `python -m modules.identity.ops erasure status --operator <name> --reason <text>`, run against production.
