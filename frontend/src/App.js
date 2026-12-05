@@ -5,6 +5,8 @@ import { AuthGate } from "./features/auth/gate";
 import { AgeScreen, CallbackScreen, CodeScreen, EmailScreen, WelcomeScreen } from "./features/auth/screens";
 import { DevicesScreen } from "./features/auth/devices";
 import { MethodsScreen } from "./features/auth/methods";
+import { EditProfileScreen } from "./features/profile/edit";
+import { PreviewCardScreen } from "./features/profile/preview";
 import { ProfileScreen } from "./pages/profile";
 import { ErrorScreen, NotAvailable, StackedScreen, TabScreen } from "./shell/screens";
 import { TabsLayout } from "./shell/tabs-layout";
@@ -39,6 +41,8 @@ const router = createBrowserRouter([
       { path: "/profile", element: <ProfileScreen /> },
       { path: "/devices", element: <DevicesScreen /> },
       { path: "/sign-in-methods", element: <MethodsScreen /> },
+      { path: "/profile-edit", element: <EditProfileScreen /> },
+      { path: "/profile-preview", element: <PreviewCardScreen /> },
       { path: "/welcome", element: <WelcomeScreen /> },
       { path: "/sign-in/email", element: <EmailScreen /> },
       { path: "/sign-in/code", element: <CodeScreen /> },

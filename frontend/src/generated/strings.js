@@ -427,10 +427,315 @@ export const strings = {
   "methods.busy": {
     "en": "Something changed at the same time. Try again",
     "hi": "उसी समय कुछ बदल गया। फिर कोशिश करें"
+  },
+  "profile.edit": {
+    "en": "Edit profile",
+    "hi": "प्रोफ़ाइल बदलें"
+  },
+  "profile.preview": {
+    "en": "Preview my card",
+    "hi": "मेरा कार्ड देखें"
+  },
+  "profile.field.display_name": {
+    "en": "Display name",
+    "hi": "दिखने वाला नाम"
+  },
+  "profile.field.headline": {
+    "en": "Headline",
+    "hi": "परिचय"
+  },
+  "profile.field.pronouns": {
+    "en": "Pronouns",
+    "hi": "सर्वनाम"
+  },
+  "profile.audience": {
+    "en": "Who can see this",
+    "hi": "इसे कौन देख सकता है"
+  },
+  "profile.audience.owner": {
+    "en": "Only me",
+    "hi": "सिर्फ़ मैं"
+  },
+  "profile.audience.campus": {
+    "en": "Your campus (after verification)",
+    "hi": "आपका कैंपस (सत्यापन के बाद)"
+  },
+  "profile.audience.public": {
+    "en": "Public",
+    "hi": "सार्वजनिक"
+  },
+  "profile.public.unavailable": {
+    "en": "Public opens after campus verification",
+    "hi": "कैंपस सत्यापन के बाद सार्वजनिक चुन सकेंगे"
+  },
+  "profile.public.confirmTitle": {
+    "en": "Make this public",
+    "hi": "इसे सार्वजनिक करें"
+  },
+  "profile.public.confirmBody": {
+    "en": "Anyone, including people outside Tribe, will be able to see it",
+    "hi": "Tribe के बाहर के लोग भी इसे देख सकेंगे"
+  },
+  "profile.public.confirm": {
+    "en": "Yes, make it public",
+    "hi": "हां, सार्वजनिक करें"
+  },
+  "profile.public.cancel": {
+    "en": "Keep it as it is",
+    "hi": "जैसा है वैसा रखें"
+  },
+  "profile.save": {
+    "en": "Save",
+    "hi": "सेव करें"
+  },
+  "profile.saved": {
+    "en": "Saved",
+    "hi": "सेव हो गया"
+  },
+  "profile.loading": {
+    "en": "Loading your profile",
+    "hi": "आपकी प्रोफ़ाइल लोड हो रही है"
+  },
+  "profile.loadFailed": {
+    "en": "Your profile couldn't load",
+    "hi": "आपकी प्रोफ़ाइल लोड नहीं हो सकी"
+  },
+  "profile.retry": {
+    "en": "Try again",
+    "hi": "फिर कोशिश करें"
+  },
+  "profile.conflict": {
+    "en": "This profile changed on another device. Reload to get the latest version, your typed text stays here",
+    "hi": "यह प्रोफ़ाइल किसी दूसरे डिवाइस पर बदली गई है। नया वर्शन लाने के लिए रीलोड करें, आपका लिखा यहीं रहेगा"
+  },
+  "profile.reload": {
+    "en": "Reload",
+    "hi": "रीलोड करें"
+  },
+  "profile.reloaded": {
+    "en": "Latest version loaded. Check your text and save again",
+    "hi": "नया वर्शन आ गया। अपना लिखा देखें और फिर सेव करें"
+  },
+  "profile.invalid.length.display_name": {
+    "en": "Use 1 to 40 characters for the name",
+    "hi": "नाम में 1 से 40 अक्षर रखें"
+  },
+  "profile.invalid.length.headline": {
+    "en": "Use up to 120 characters for the headline",
+    "hi": "परिचय में ज़्यादा से ज़्यादा 120 अक्षर रखें"
+  },
+  "profile.invalid.length.pronouns": {
+    "en": "Use up to 20 characters for pronouns",
+    "hi": "सर्वनाम में ज़्यादा से ज़्यादा 20 अक्षर रखें"
+  },
+  "profile.invalid.forbidden_character": {
+    "en": "Remove hidden or special characters",
+    "hi": "छिपे हुए या खास अक्षर हटाएं"
+  },
+  "profile.invalid.no_links_or_emails": {
+    "en": "Links and email addresses aren't allowed here",
+    "hi": "यहां लिंक और ईमेल पते नहीं डाल सकते"
+  },
+  "profile.invalid.other": {
+    "en": "This can't be saved. Check the field",
+    "hi": "यह सेव नहीं हो सका। फ़ील्ड जांचें"
+  },
+  "profile.publicIneligible": {
+    "en": "Public isn't available for your account yet",
+    "hi": "आपके खाते के लिए सार्वजनिक अभी उपलब्ध नहीं है"
+  },
+  "profile.assentRequired": {
+    "en": "Confirm that you want this to be public",
+    "hi": "पुष्टि करें कि आप इसे सार्वजनिक करना चाहते हैं"
+  },
+  "profile.audienceUnavailable": {
+    "en": "That audience isn't available yet",
+    "hi": "यह विकल्प अभी उपलब्ध नहीं है"
+  },
+  "profile.saveFailed": {
+    "en": "Couldn't save. Try again",
+    "hi": "सेव नहीं हो सका। फिर कोशिश करें"
+  },
+  "profile.preview.as": {
+    "en": "See it as",
+    "hi": "ऐसे देखें"
+  },
+  "profile.preview.guest": {
+    "en": "Guest",
+    "hi": "मेहमान"
+  },
+  "profile.preview.campus": {
+    "en": "Campus member",
+    "hi": "कैंपस सदस्य"
+  },
+  "profile.preview.empty": {
+    "en": "Nothing on your card is visible to this viewer",
+    "hi": "इस व्यक्ति को आपके कार्ड पर कुछ नहीं दिखेगा"
+  },
+  "profile.preview.note": {
+    "en": "Shown exactly as the server answers for this viewer",
+    "hi": "यह वैसा ही है जैसा सर्वर इस व्यक्ति को दिखाता है"
+  },
+  "profile.card.label": {
+    "en": "Student card",
+    "hi": "स्टूडेंट कार्ड"
+  },
+  "profile.photo": {
+    "en": "Profile photo",
+    "hi": "प्रोफ़ाइल फ़ोटो"
+  },
+  "profile.photo.choose": {
+    "en": "Choose photo",
+    "hi": "फ़ोटो चुनें"
+  },
+  "profile.photo.remove": {
+    "en": "Remove photo",
+    "hi": "फ़ोटो हटाएं"
+  },
+  "profile.photo.none": {
+    "en": "No photo yet",
+    "hi": "अभी कोई फ़ोटो नहीं"
+  },
+  "profile.photo.uploading": {
+    "en": "Uploading your photo",
+    "hi": "आपकी फ़ोटो अपलोड हो रही है"
+  },
+  "profile.photo.checking": {
+    "en": "Checking and cleaning your photo",
+    "hi": "आपकी फ़ोटो जांची और साफ़ की जा रही है"
+  },
+  "profile.photo.done": {
+    "en": "Photo updated",
+    "hi": "फ़ोटो बदल गई"
+  },
+  "profile.photo.removed": {
+    "en": "Photo removed",
+    "hi": "फ़ोटो हटा दी गई"
+  },
+  "profile.photo.note": {
+    "en": "We remove location and camera details before anyone sees it",
+    "hi": "किसी को दिखने से पहले हम जगह और कैमरे की जानकारी हटा देते हैं"
+  },
+  "profile.photo.permissionWhy": {
+    "en": "Tribe needs access to your photos so you can choose a profile photo",
+    "hi": "प्रोफ़ाइल फ़ोटो चुनने के लिए Tribe को आपकी फ़ोटो तक पहुंच चाहिए"
+  },
+  "profile.photo.permissionContinue": {
+    "en": "Continue",
+    "hi": "आगे बढ़ें"
+  },
+  "profile.photo.permissionDenied": {
+    "en": "Photo access is off. Turn it on in Settings to choose a photo",
+    "hi": "फ़ोटो की अनुमति बंद है। फ़ोटो चुनने के लिए सेटिंग्स में चालू करें"
+  },
+  "profile.photo.openSettings": {
+    "en": "Open Settings",
+    "hi": "सेटिंग्स खोलें"
+  },
+  "profile.photo.corrupt": {
+    "en": "This image couldn't be read. Try another photo, your current photo stays",
+    "hi": "यह इमेज पढ़ी नहीं जा सकी। दूसरी फ़ोटो आज़माएं, आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.tooLarge": {
+    "en": "This image is too large. Use one up to 4096 pixels a side, your current photo stays",
+    "hi": "यह इमेज बहुत बड़ी है। हर तरफ़ 4096 पिक्सल तक वाली इस्तेमाल करें, आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.tooBig": {
+    "en": "This file is over 5 MB. Choose a smaller photo, your current photo stays",
+    "hi": "यह फ़ाइल 5 MB से बड़ी है। छोटी फ़ोटो चुनें, आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.type": {
+    "en": "Use a JPEG, PNG or WebP photo. Your current photo stays",
+    "hi": "JPEG, PNG या WebP फ़ोटो इस्तेमाल करें। आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.quota": {
+    "en": "You've changed your photo a lot today. Try again tomorrow, your current photo stays",
+    "hi": "आज आपने कई बार फ़ोटो बदली है। कल फिर कोशिश करें, आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.unavailable": {
+    "en": "Photos can't be saved right now. Your current photo stays",
+    "hi": "अभी फ़ोटो सेव नहीं हो सकती। आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.failed": {
+    "en": "Your photo couldn't be saved. Your current photo stays",
+    "hi": "आपकी फ़ोटो सेव नहीं हो सकी। आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.field.avatar": {
+    "en": "Photo",
+    "hi": "फ़ोटो"
+  },
+  "profile.photo.uploadInvalid": {
+    "en": "Upload the photo again. Your current photo stays",
+    "hi": "फ़ोटो फिर से अपलोड करें। आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "profile.photo.conflict": {
+    "en": "Your profile changed on another device. Try again, your current photo stays",
+    "hi": "आपकी प्रोफ़ाइल किसी दूसरे डिवाइस पर बदली गई। फिर कोशिश करें, आपकी मौजूदा फ़ोटो बनी रहेगी"
   }
 };
 
 export const requiredHindi = [
+  "profile.photo.uploadInvalid",
+  "profile.photo.conflict",
+  "profile.photo",
+  "profile.photo.choose",
+  "profile.photo.remove",
+  "profile.photo.none",
+  "profile.photo.uploading",
+  "profile.photo.checking",
+  "profile.photo.done",
+  "profile.photo.removed",
+  "profile.photo.note",
+  "profile.photo.permissionWhy",
+  "profile.photo.permissionContinue",
+  "profile.photo.permissionDenied",
+  "profile.photo.openSettings",
+  "profile.photo.corrupt",
+  "profile.photo.tooLarge",
+  "profile.photo.tooBig",
+  "profile.photo.type",
+  "profile.photo.quota",
+  "profile.photo.unavailable",
+  "profile.photo.failed",
+  "profile.field.avatar",
+  "profile.edit",
+  "profile.preview",
+  "profile.field.display_name",
+  "profile.field.headline",
+  "profile.field.pronouns",
+  "profile.audience",
+  "profile.audience.owner",
+  "profile.audience.campus",
+  "profile.audience.public",
+  "profile.public.unavailable",
+  "profile.public.confirmTitle",
+  "profile.public.confirmBody",
+  "profile.public.confirm",
+  "profile.public.cancel",
+  "profile.save",
+  "profile.saved",
+  "profile.loading",
+  "profile.loadFailed",
+  "profile.retry",
+  "profile.conflict",
+  "profile.reload",
+  "profile.reloaded",
+  "profile.invalid.length.display_name",
+  "profile.invalid.length.headline",
+  "profile.invalid.length.pronouns",
+  "profile.invalid.forbidden_character",
+  "profile.invalid.no_links_or_emails",
+  "profile.invalid.other",
+  "profile.publicIneligible",
+  "profile.assentRequired",
+  "profile.audienceUnavailable",
+  "profile.saveFailed",
+  "profile.preview.as",
+  "profile.preview.guest",
+  "profile.preview.campus",
+  "profile.preview.empty",
+  "profile.preview.note",
+  "profile.card.label",
   "tab.home",
   "tab.colleges",
   "tab.tribes",
