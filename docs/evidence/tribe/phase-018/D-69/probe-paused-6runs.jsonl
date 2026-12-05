@@ -1,0 +1,23 @@
+{"run": 1, "exit": 1, "summary": ["1 failed, 3 passed, 10 warnings in 96.55s (0:01:36)"], "jrn20_run_p95_s": ["[4.04, 3.98, 4.05]"], "jrn20_pooled_p95_s": ["4.03"], "t15_notice_p95_s": ["7.113"], "wall_s": 96.9, "checkpoints_during": 2, "checkpoint_windows_offset_dur_s": [[83.7, 0.25]], "checkpoint_max_ms": 481}
+{"run": 2, "exit": 0, "summary": ["4 passed, 10 warnings in 94.19s (0:01:34)"], "jrn20_run_p95_s": ["[4.03, 4.16, 4.29]"], "jrn20_pooled_p95_s": ["4.15"], "t15_notice_p95_s": ["4.637"], "wall_s": 94.5, "checkpoints_during": 1, "checkpoint_windows_offset_dur_s": [[47.0, 0.25]], "checkpoint_max_ms": 481}
+{"run": 3, "exit": 0, "summary": ["4 passed, 10 warnings in 92.82s (0:01:32)"], "jrn20_run_p95_s": ["[4.17, 4.13, 4.18]"], "jrn20_pooled_p95_s": ["4.17"], "t15_notice_p95_s": ["4.142"], "wall_s": 93.1, "checkpoints_during": 2, "checkpoint_windows_offset_dur_s": [[12.7, 0.25], [72.9, 0.25]], "checkpoint_max_ms": 481}
+{"run": 4, "exit": 0, "summary": ["4 passed, 10 warnings in 93.60s (0:01:33)"], "jrn20_run_p95_s": ["[4.1, 4.27, 4.09]"], "jrn20_pooled_p95_s": ["4.17"], "t15_notice_p95_s": ["4.175"], "wall_s": 93.9, "checkpoints_during": 1, "checkpoint_windows_offset_dur_s": [[40.0, 0.25]], "checkpoint_max_ms": 481}
+{"run": 5, "exit": 0, "summary": ["4 passed, 10 warnings in 93.76s (0:01:33)"], "jrn20_run_p95_s": ["[4.27, 4.57, 4.23]"], "jrn20_pooled_p95_s": ["4.37"], "t15_notice_p95_s": ["4.127"], "wall_s": 94.1, "checkpoints_during": 2, "checkpoint_windows_offset_dur_s": [[6.2, 0.25]], "checkpoint_max_ms": 481}
+{"run": 6, "exit": 0, "summary": ["4 passed, 10 warnings in 95.36s (0:01:35)"], "jrn20_run_p95_s": ["[4.13, 4.25, 4.49]"], "jrn20_pooled_p95_s": ["4.33"], "t15_notice_p95_s": ["4.942"], "wall_s": 95.7, "checkpoints_during": 2, "checkpoint_windows_offset_dur_s": [[32.6, 0.25], [92.7, 0.25]], "checkpoint_max_ms": 481}
+{
+ "environment": "preview",
+ "changed": [
+  {
+   "kind": "relay",
+   "paused": false
+  },
+  {
+   "kind": "security_notice",
+   "paused": false
+  },
+  {
+   "kind": "replay",
+   "paused": false
+  },
+  
+{"runs": 6, "clean": 5}

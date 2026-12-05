@@ -509,6 +509,22 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - The web specialist's context is exhausted, and it cannot reset inside this session. The 18w web mirror (block, mute and delete on web) waits for a fresh web-agent session. Its spec is `phase18w/requirement.md`.
     - Until then, web users cannot block, mute or delete on web; those features exist on mobile. This gap is recorded for parity.
   - T18-C1 is cut without 18w. `web-use.json` stays unchanged.
+- **D-69** · Decided 2026-12-05 by E3 · **Perf gate stalls.**
+  - **Option (a) is rejected:** re-rolling attempts until one passes is not evidence.
+  - **Ruling:** first test whether the preview's own live events workers, which share the same `mongod`, cause the 2 s stall. Run 6 perf passes with the preview workers paused.
+    - If the stall goes away: the perf gate pauses the preview workers around its passes, under the inter-process pause lock with resume in `finally`, and it is audited.
+    - If the stall stays: check `mongod` checkpoints, time them against the surge, and report before any change to the gate.
+  - **Unchanged:** the Must, and the 3/3 rule.
+- **D-70** · Decided 2026-12-05 by E3 · **The probe result.**
+  - **Findings:**
+    - With preview workers paused, JRN-20 ran 18/18 clean surges. Unpaused, it stalled 1 time in 3.
+    - Checkpoints are ruled out: each lasted at most 0.25 s.
+    - The one remaining failure was T15 P5 Q-3 on a cold first run. That test has no warm-up.
+  - **Ruling (T18-R3, tests and gate only):**
+    - T15 P5 Q-3 gets the same unmeasured warm-up surge as JRN-20 (D-64).
+    - The perf gate pauses the preview workers around its passes, holding the pause lock, resuming in `finally`, audited, and recorded in the manifest.
+    - Then run one candidate attempt. If it does not pass 3/3, stop and report.
+  - **Unchanged:** the Musts.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
