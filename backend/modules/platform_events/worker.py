@@ -34,6 +34,7 @@ KEY = "platform.events_workers"
 PROJECTION_KEY = "platform.contracts_projection"  # T15 P5: the security_state consumer and its relay subscription
 YIELD_EVERY_S = 0.25  # T15 P5: how often a projection pass checks for waiting notices
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
+ERASURE_EVERY_S = 30.0  # T18 P3b-2: the erase runner's cadence (erasure is due days ahead; a pass is a few reads)
 log = logging.getLogger("platform_events")
 
 
@@ -109,7 +110,7 @@ async def run_forever() -> None:
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
     state = {"on": False, "proj": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
-             "notices": False}
+             "notices": False, "erased": 0.0}
     episodes = dlq.Episodes(log)  # T14 REQ-24: read-only checks; one warning per episode
 
     async def relay_step() -> bool:
@@ -168,6 +169,18 @@ async def run_forever() -> None:
         log.info("events projection: %s", ps)
         return any(ps.get(k) for k in ("applied", "skipped", "dead_lettered"))
 
+    async def erasure_step() -> bool:
+        """T18 P3b-2: the erase runner, at most every ERASURE_EVERY_S while the workers flag is on. `run_pass`
+        checks its own flag (`identity.erasure`) and `ops pause erasure`; idle, it only reads."""
+        if not state["on"] or time.monotonic() - state["erased"] < ERASURE_EVERY_S:
+            return False
+        state["erased"] = time.monotonic()
+        from modules.identity import erasure  # noqa: PLC0415 - identity owns the runner
+        r = await erasure.run_pass(d)
+        if r.get("ran"):
+            log.info("erasure: %d account(s)", len(r["erased"]))
+        return False
+
     async def loop(step) -> None:
         while True:
             try:
@@ -179,6 +192,6 @@ async def run_forever() -> None:
                 log.warning("events relay paused: %s", type(e).__name__)
                 await asyncio.sleep(ERROR_PAUSE_S)
     try:
-        await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step))
+        await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(erasure_step))
     finally:
         client.close()

@@ -140,3 +140,44 @@ tests use. T14 Q-3 has an unmeasured warm-up run (D-64); don't remove it.
 - **Pins moved in P3b-1:** the lease kind lists in `tests/test_t13_p3_leases.py`,
   `e1_tests/test_tscheck_t13_jrn8_ops_cli.py` and `e1_tests/test_tscheck_t13_jrn2_pause_resume.py`. P3b-1 added no
   routes, migrations, flags or event types.
+
+## Added by P3b-2: notes for P3b-3 (the dominance drills and `ops identity erasure status|list|case`)
+- **All eight stages are real.** The stage bodies live in the modules that own the data, and
+  `identity/erasure.py` only orders them and records the result:
+  - stage 3 is `platform_storage.disposition.erase_owner`;
+  - stage 4 is `profile.store.erase`;
+  - stage 5 is `platform_contracts.projection.on_restricted`;
+  - stage 6 is `relationships.store.erase`.
+  
+  The contract gate's `direct_access` rule enforces this ownership. `identity/erasure.py` is on the
+  T16 P5 storage-import allowlist (worker path only).
+- **Scheduling:** the events worker runs a fourth loop, `erasure_step`. It runs at most every `ERASURE_EVERY_S`
+  (30 s) and only while `platform.events_workers` is on. It calls `run_pass`, which checks `identity.erasure` and
+  `ops pause erasure`. An idle pass is reads only.
+- **Events after erasing begins:** two state-change events, each written once:
+  - stage 4 writes one IDs-only `profile.changed` (the filter `state != erased`);
+  - stage 6 writes one `policy.relationship_changed` per pair where the account had blocked (through `_write`).
+  
+  There are no notices.
+- **Retired handles:** they go in `profile_retired_handles` (`profile.0003`, unique on `handle`).
+  `profile.store.new_handle(d)` is now **async** and skips retired handles. `retire_handle` is an idempotent
+  upsert.
+- **Tombstone:** the profile row keeps `_id`, `state: erased`, `fields: {}`, the revisions and `erased_at`. Its
+  handle is unset, so the old card link returns 404.
+- **P3b-3 dominance drills still owed:**
+  1. Replay old events at a consumer and check that the T14 watermark refuses them.
+  2. Inject a delayed `profile.changed`.
+  3. Restore an old `profile_records` document (with fields and handle) after the erase. Profile reads must check
+     `identity_erasures` or the watermark and serve nothing.
+  4. Restore an old `storage_assets` row (with `wrapped_key`). Read grants must refuse the owner, because the
+     watermark covers the pin.
+  5. Show that policy reports `erased`. The lifecycle provider currently reports `closing` for `erasing` and
+     `erased` (`deletion.HIDDEN`); P3b-3 should add a distinct `erased` fact from the register.
+- **Ops:** `ops identity erasure status|list|case <id>`. IDs only and audited. Read `identity_erasure_cases`
+  (`stage`, `stages.<n>`, `closed_at`) and `identity_erasures`.
+- **Pins moved in P3b-2:**
+  - the ledger, 31 → 32 (`profile.0003`);
+  - `tests/test_t17_p2_card.py` (`new_handle` is now async);
+  - the T16 P5 `ALLOWED` storage-import list.
+  
+  P3b-2 added no routes, flags or event types.

@@ -197,3 +197,23 @@ async def hidden(d, viewer: str, authors: frozenset[str]) -> frozenset[str]:
     out |= {by_mute[doc["_id"]] async for doc in d[MUTES].find({"_id": {"$in": list(by_mute)}}, {"until": 1})
             if active(doc, now)}
     return frozenset(out)
+
+
+async def erase(d, account: str) -> dict:
+    """T18 P3b-2 (CS-024), the erase runner's stage 6. The account's own blocks are removed through `_write` (the
+    compare-and-set; a lost race re-reads). Blocks OF the account stay, as IDs-only rows, so the other member stays
+    protected. Every mute by or of the account is deleted. A resume finds nothing left to remove."""
+    removed = 0
+    async for ref in d[BLOCKS].find({"by.account": account}, {"_id": 1}):
+        for _ in range(5):
+            doc = await d[BLOCKS].find_one({"_id": ref["_id"]}, {"pending_events": 0})
+            by = list(doc.get("by") or [])
+            if not any(x["account"] == account for x in by):
+                break
+            if await _write(d, doc["_id"], doc, [x for x in by if x["account"] != account], doc["pair"]):
+                removed += 1
+                break
+    kept = await d[BLOCKS].count_documents({"pair": account, "by.0": {"$exists": True}})
+    mutes = (await d[MUTES].delete_many({"$or": [{"viewer": account}, {"target": account}]})).deleted_count
+    return {"purged": {"blocks_by_removed": removed, "mutes_deleted": mutes},
+            "retained_restricted": {"relationships_blocks": kept}}

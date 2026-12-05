@@ -1,4 +1,4 @@
-"""The erase runner (Tribe 18 P3b-1, CS-024; REQ-112/114, Q-6; D-65). Identity owns it.
+"""The erase runner (Tribe 18 P3b-1, P3b-2, CS-024; REQ-112/114, Q-6; D-65). Identity owns it.
 
 - **Trigger:** `identity_deletions` rows with `state: pending` and `effective_at <= now`. One compare-and-set moves a
   row to `erasing` (`deletion.cancel` only matches `pending`, so cancel is refused from then on) and opens its case.
@@ -6,11 +6,12 @@
   `stages.<n>` records what that stage purged, retained-restricted and held. IDs and counts only, never personal data.
 - **Each stage** does its (idempotent) work, then moves `stage` from N-1 to N with a compare-and-set. A kill at any
   point resumes at the recorded stage, and re-running a done stage changes nothing.
-- **Stages:** 1 sessions and sign-in identities; 2 the restriction watermark; 3-6 storage, profile, projection and
-  relationships are **deferred** to P3b-2 (recorded as deferred no-ops); 7 the `identity_erasures` register;
-  8 close the case.
-- **No notices:** nothing here emits an event, and the deletion row's own notice events end with the request and
-  cancel (P3a).
+- **Stages:** 1 sessions and sign-in identities; 2 the restriction watermark; 3 storage disposition (holds stay
+  held); 4 the profile tombstone and retired handle; 5 the security_state projection restricted; 6 relationships
+  (own blocks and all mutes removed, blocks of the account kept); 7 the `identity_erasures` register; 8 close the case.
+- **No notices:** nothing here emits a notice. The only events are IDs-only state changes: stage 4's
+  `profile.changed` and stage 6's `policy.relationship_changed`, once each (the CAS filters stop a repeat).
+- **Scheduled** from the events worker (`worker.erasure_step`), throttled; an idle pass only reads.
 - **Gate:** the flag `identity.erasure`, with an `erasure` lease (1 slot). An idle pass writes nothing.
 """
 from __future__ import annotations
@@ -32,7 +33,6 @@ CASES, REGISTER = "identity_erasure_cases", "identity_erasures"
 FLAG, KIND, TTL_S = "identity.erasure", "erasure", 60.0
 AUDIT_RETENTION_DAYS = 400  # security audit rows (IDs only) stay restricted this long, then T16-style disposal
 STAGES = 8
-DEFERRED = {3: "storage", 4: "profile", 5: "projection", 6: "relationships"}  # P3b-2
 RUNNER = "erasure-runner"
 KILL_AT = "ERASURE_KILL_AT"  # tests only (Q-6): "<stage>" kills -9 after that stage's work, before its CAS
 
@@ -98,13 +98,40 @@ async def _stage8(d, acc: str) -> dict:
     return {"purged": {}, "closed": True}
 
 
-def _deferred(n: int):
-    async def stage(d, acc: str) -> dict:
-        return {"deferred": DEFERRED[n], "note": "P3b-2"}
-    return stage
+async def _stage3(d, acc: str) -> dict:
+    """Storage owns the work (`disposition.erase_owner`): T16 P6 disposition, reason `erasure`; holds stay held."""
+    from modules.platform_storage import disposition  # noqa: PLC0415 - storage's public erasure step
+    return await disposition.erase_owner(d, acc)
 
 
-RUN = {1: _stage1, 2: _stage2, **{n: _deferred(n) for n in DEFERRED}, 7: _stage7, 8: _stage8}
+async def _stage4(d, acc: str) -> dict:
+    """Profile owns the work (`profile.store.erase`): the tombstone and the retired handle."""
+    from modules.profile import store as profiles  # noqa: PLC0415
+    return await profiles.erase(d, acc)
+
+
+async def _stage5(d, acc: str) -> dict:
+    """The security_state projection row is restricted (T15 P5 `on_restricted`, sync, idempotent). Stage 2's
+    `restrict` already did it; this stage makes it hold on its own and records it."""
+    from modules.platform_contracts import projection  # noqa: PLC0415
+
+    def go():
+        c, sdb = _sync_db()
+        try:
+            projection.on_restricted(sdb, acc)
+        finally:
+            c.close()
+    await asyncio.to_thread(go)
+    return {"purged": {"projection_fields": 1}, "retained_restricted": {"security_state": "restricted"}}
+
+
+async def _stage6(d, acc: str) -> dict:
+    """Relationships own the work (`relationships.store.erase`)."""
+    from modules.relationships import store as rel  # noqa: PLC0415
+    return await rel.erase(d, acc)
+
+
+RUN = {1: _stage1, 2: _stage2, 3: _stage3, 4: _stage4, 5: _stage5, 6: _stage6, 7: _stage7, 8: _stage8}
 
 
 def _kill_hook(n: int) -> None:

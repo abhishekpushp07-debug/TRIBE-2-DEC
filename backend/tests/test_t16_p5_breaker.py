@@ -255,7 +255,9 @@ def test_operator_can_force_open_close_and_hand_back_audited(br):
 ALLOWED = {"platform_events/ops.py": "the CLI-only reconcile alarm (P3), never on a request or worker path",
            # T17 P3 (D-61 pending): the avatar sanitise step, in the upload pool behind the storage breaker gate
            "profile/avatar.py": "the avatar sanitise step (POST/DELETE /profile/me/avatar): upload pool, breaker-gated",
-           "profile/routes.py": "registers the avatar route's upload pool and breaker gate; text routes never call storage"}
+           "profile/routes.py": "registers the avatar route's upload pool and breaker gate; text routes never call storage",
+           # T18 P3b-2: the erase runner's stage 3 calls storage's public step; a worker path, never a request
+           "identity/erasure.py": "the erase runner's stage 3 (disposition.erase_owner), in the events worker only"}
 
 
 def test_nothing_outside_storage_imports_storage():

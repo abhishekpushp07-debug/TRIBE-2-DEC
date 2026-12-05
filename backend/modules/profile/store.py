@@ -33,6 +33,7 @@ from .migrations import read as _read
 from .text import Invalid, clean
 
 PROFILES = "profile_records"
+RETIRED = "profile_retired_handles"  # T18 P3b-2: an erased profile's handle, never issued again (profile.0003)
 FIELDS = ("display_name", "headline", "pronouns", "avatar")  # P3: avatar's value is its served asset id
 DEFAULTS: dict[str, policy.Scope] = {"display_name": policy.CampusScope(), "headline": policy.OwnerScope(),
                                      "pronouns": policy.OwnerScope(), "avatar": policy.CampusScope()}
@@ -63,9 +64,22 @@ def _fields(doc: dict | None) -> dict[str, dict]:
     return {f: stored.get(f) or {"value": None, "scope": policy.to_doc(DEFAULTS[f])} for f in FIELDS}
 
 
-def new_handle() -> str:
-    """P2 (REQ-90): the card's opaque handle. Random, so it says nothing about the email or the account id."""
-    return "pf_" + secrets.token_hex(10)
+async def new_handle(d) -> str:
+    """P2 (REQ-90): the card's opaque handle. Random, so it says nothing about the email or the account id.
+    T18 P3b-2: never a retired handle (an erased profile's), so an old link can never reach a new member."""
+    for _ in range(5):
+        h = "pf_" + secrets.token_hex(10)
+        if await d[RETIRED].find_one({"handle": h}, {"_id": 1}) is None:
+            return h
+    raise RuntimeError("new_handle: no free handle")
+
+
+async def retire_handle(d, handle: str) -> None:
+    """Idempotent: an upsert on `handle` (unique, profile.0003); a second call for the same handle is a no-op."""
+    try:
+        await d[RETIRED].update_one({"handle": handle}, {"$setOnInsert": {"retired_at": _now()}}, upsert=True)
+    except DuplicateKeyError:  # two concurrent first retirements: the index lets one in
+        pass
 
 
 async def ensure_handle(d, account_id: str) -> None:
@@ -73,7 +87,7 @@ async def ensure_handle(d, account_id: str) -> None:
     for _ in range(3):
         try:
             await d[PROFILES].update_one({"_id": account_id, "handle": {"$exists": False}},
-                                         {"$set": {"handle": new_handle()}})
+                                         {"$set": {"handle": await new_handle(d)}})
             return
         except DuplicateKeyError:
             continue
@@ -104,7 +118,7 @@ async def commit(d, account_id: str, expected_rev: int, doc: dict | None, fields
     its defaults and handle; a concurrent first write loses on the unique `_id` (DuplicateKeyError) or the filter.
     False means another write won (the caller answers 409)."""
     now = _now()
-    sets = {"fields": fields, "updated_at": now, **({} if doc else {"created_at": now, "handle": new_handle()})}
+    sets = {"fields": fields, "updated_at": now, **({} if doc else {"created_at": now, "handle": await new_handle(d)})}
     pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
                                 account_id, "profile_rev")
     flt = {"_id": account_id, "profile_rev": expected_rev} if expected_rev else {"_id": account_id,
@@ -267,3 +281,22 @@ async def bump_policy_epoch(d, account_id: str) -> None:
     """T18 P1 (REQ-101): a relationship changed, so every cached card or ETag of this profile is stale. A profile that
     doesn't exist yet has nothing cached, so nothing is created."""
     await d[PROFILES].update_one({"_id": account_id}, {"$inc": {"policy_epoch": 1}})
+
+
+async def erase(d, account_id: str) -> dict:
+    """T18 P3b-2 (CS-024), the erase runner's stage 4. The handle is retired for good first, then one
+    compare-and-set tombstones the record: state erased, every field value gone, the handle unset, rev and epoch
+    bumped, one IDs-only `profile.changed`. The filter (`state != erased`) means a resume appends no second event."""
+    doc = await d[PROFILES].find_one({"_id": account_id}, {"handle": 1, "state": 1})
+    if doc is None:
+        return {"purged": {"profile_fields": 0}}
+    if doc.get("handle"):
+        await retire_handle(d, doc["handle"])
+    if doc.get("state") != "erased":
+        pipeline = await with_event(d, {"$set": {"state": "erased", "fields": {}, "erased_at": _now()},
+                                        "$inc": {"profile_rev": 1, "policy_epoch": 1}, "$unset": ["handle"]},
+                                    "profile.changed", account_id, "profile_rev")
+        await d[PROFILES].update_one({"_id": account_id, "state": {"$ne": "erased"}}, pipeline)
+    return {"purged": {"profile_fields": 1},
+            "retained_restricted": {"profile_records": "the IDs-only tombstone (state erased)",
+                                    "profile_retired_handles": "the retired handle, kept for good"}}

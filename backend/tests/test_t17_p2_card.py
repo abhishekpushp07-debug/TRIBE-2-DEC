@@ -197,7 +197,7 @@ def test_profiles_created_before_p2_get_a_handle(prof):
         await c.patch(ME, headers=oa, json={"expected_rev": 0, "fields": {"display_name": {"value": "Old"}}})
         acc = await me_id(c, oa)
         db.profile_records.update_one({"_id": acc}, {"$unset": {"handle": ""}})
-        return (await c.get(ME, headers=oa)).json()["handle"]
-    h = run(go)
+        return (await c.get(ME, headers=oa)).json()["handle"], [await store.new_handle(store.db()) for _ in "ab"]
+    h, two = run(go)
     assert h.startswith("pf_") and len(h) == 23
-    assert store.new_handle() != store.new_handle()
+    assert two[0] != two[1]

@@ -164,3 +164,23 @@ async def release(d, hid: str, operator: str, reason: str) -> bool:
     await d["storage_audit"].insert_one({"at": _now(), "kind": "hold_released", "hold": hid, "operator": operator,
                                          "reason": reason, "changed": bool(r.modified_count)})
     return bool(r.modified_count)
+
+
+async def erase_owner(d, owner: str) -> dict:
+    """T18 P3b-2 (CS-024), the erase runner's stage 3: every live asset of the owner goes through disposition with
+    reason `erasure` (no retention wait). A held asset stays held: recorded in `storage_cases` (`_block`) and in the
+    returned record, never read. `finish` is idempotent, so a resume never disposes twice; the counts are read back,
+    not accumulated. IDs and counts only."""
+    held = []
+    async for a in d[ASSETS].find({"owner": owner, "$or": [{"state": {"$in": list(LIVE)}}, {"disposition": "pending"}]}):
+        hs = await holds_for(d, a)
+        if hs:
+            await _block(d, a, "erasure", hs, _now())
+            held.append(a["_id"])
+            continue
+        await d[ASSETS].update_one({"_id": a["_id"], "state": {"$in": list(LIVE)}, "disposition": {"$exists": False}},
+                                   {"$set": {"disposition": "pending", "disposed_reason": "erasure"}})
+        if await finish(d, a["_id"]) == "held":
+            held.append(a["_id"])
+    disposed = await d[ASSETS].count_documents({"owner": owner, "state": "disposed", "disposed_reason": "erasure"})
+    return {"purged": {"storage_assets_disposed": disposed}, "held": {"storage_assets": sorted(held)}}
