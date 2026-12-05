@@ -22,6 +22,7 @@ from modules.platform_api import budgets, idempotency
 from modules.platform_api import cursor as codec
 from modules.platform_api.problems import problem
 from modules.platform_flags.guard import problem_404, require_flag
+from modules.policy import providers
 from modules.profile import store as profiles
 
 from . import store
@@ -60,7 +61,7 @@ async def mute(body: MuteIn, request: Request, actor: Actor = Depends(require_ac
     if body.scope != "person":
         return problem(422, "mute_scope_unavailable", "Muting a topic isn't available yet.")
     target = await profiles.account_for_handle(profiles.db(), body.handle)
-    if target is None:
+    if target is None or await providers.closing(target):  # T18 P3a: a closing account is unavailable
         return problem_404(request.url.path)
     if target == actor.account_id:
         return problem(422, "mute_self", "You can't mute yourself.")

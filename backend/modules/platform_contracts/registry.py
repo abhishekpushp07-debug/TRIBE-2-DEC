@@ -93,6 +93,11 @@ REGISTRY["profile.changed"] = EventContract(type="profile.changed", version=1, p
                                             data_class="ids_only", retention_days=90, fields=_IDENTITY_FIELDS)
 # T18 P1 (REQ-101): a block between two members was added or removed. IDs only (the pair's opaque blk_ ID and its
 # rev), never who blocked whom; no consumer yet (feeds, notifications, chat and dating re-check policy at effect time).
+# T18 P3a (REQ-111): a deletion was requested or cancelled. IDs only (the account ID and the deletion's rev); the
+# security_notice consumer sends the one bilateral notice for each.
+for _t in ("identity.deletion_requested", "identity.deletion_cancelled"):
+    REGISTRY[_t] = EventContract(type=_t, version=1, producer="identity", data_class="ids_only", retention_days=90,
+                                 fields=_IDENTITY_FIELDS, consumers={"security_notice": (1,)})
 REGISTRY["policy.relationship_changed"] = EventContract(type="policy.relationship_changed", version=1,
                                                         producer="relationships", data_class="ids_only",
                                                         retention_days=90, fields=_IDENTITY_FIELDS)

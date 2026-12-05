@@ -80,6 +80,15 @@
     "restrictions.py"
    ],
    "reason": "Transactional outbox (T13 D-38), T18 P1 REQ-101: relationships writes policy.relationship_changed into its own block-pair document's pending_events in the block or unblock write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never who blocked."
+  },
+  {
+   "access": "platform_events->identity_deletions",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T18 P3a REQ-111: identity writes identity.deletion_requested and identity.deletion_cancelled into the account's own deletion document's pending_events in the request or cancel write. The relay moves them to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched."
   }
  ]
 }

@@ -58,8 +58,10 @@ def test_jrn30_gate_on_current_code_has_zero_findings_and_reports_every_type():
         want = {"storage": "platform_storage", "profile": "profile", "policy": "relationships"}.get(t.split(".")[0], "identity")
         assert r["version"] == 1 and r["producer"] == want and r["data_class"] == "ids_only"
         assert r["ordering"] == ["entity_id", "rev"] and r["retention_days"] == 90
-        assert set(r["fields"]) == {*producer.EVENT_KEYS, "v"} and r["consumers"] == ({} if storage else {"security_notice": [1], "security_state": [1]})  # T15 P5
-        assert r["max_size_bytes"] <= r["size_limit_bytes"] == 512 and r["consumer_count"] == (0 if storage else 2)
+        notice_only = t.startswith("identity.deletion_")  # T18 P3a: the deletion notices go to security_notice only
+        want_c = {} if storage else {"security_notice": [1]} if notice_only else {"security_notice": [1], "security_state": [1]}
+        assert set(r["fields"]) == {*producer.EVENT_KEYS, "v"} and r["consumers"] == want_c  # T15 P5
+        assert r["max_size_bytes"] <= r["size_limit_bytes"] == 512 and r["consumer_count"] == len(want_c)
     print("JRN-30", {t: (r["max_size_bytes"], r["consumer_count"]) for t, r in rep.items()})
     out = json.loads(__import__("subprocess").run([sys.executable, "-m", "modules.platform_api.contract", "check"],
                                                  cwd=str(BACKEND), capture_output=True, text=True).stdout)

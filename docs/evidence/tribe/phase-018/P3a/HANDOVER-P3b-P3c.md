@@ -1,0 +1,85 @@
+# Handover: T18 P3b (the erase runner) and P3c (Expo, ops, the rest), from P3a
+
+P3a gives you `identity_deletions` (pending, `effective_at`, `rev`), request, status and cancel routes, the
+purpose-bound code, the `closing` fact in policy, and one notice each on request and cancel. These are the plug-in
+points.
+
+## P3b: the erase runner (backend)
+- **Due work:** `identity_deletions` with `state: pending` and `effective_at <= clock()`. `deletion.clock` can be
+  injected; tests patch it. A cancel after `effective_at` is already refused (409), so the runner can't race a
+  late cancel.
+- **The lease:** add kind `erasure` to `platform_events/leases.KINDS` (see `leases.grant` for slots), and follow the
+  `platform_events/worker.run_forever` pattern. Each stage is a compare-and-set from a recorded stage to the next
+  (`stage: 0..8` on the deletion document or on `identity_erasure_cases`), so a kill -9 resumes at the recorded
+  stage. Kill-test patterns: the T14 P2 tests (`spawn_worker` subprocess) and the T16 P6 tests.
+- **Stages:**
+  1. **Sessions and identities:** `devices.revoke_family` for every session (`devices.end_others` with
+     `current=""` ends them all), plus the account's refresh tokens; remove identities and backup emails.
+  2. **Watermark:** `platform_events/restrictions.restrict(db, entity_id, watermark, reason="erasure")` then
+     `settle`. `SOURCES` includes `identity_accounts`, `profile_records`, `relationships_blocks` and
+     `identity_deletions`; `settle` is race-safe since T17-R3.
+  3. **Storage:** the T16 P6 disposition / crypto-shred path with reason `erasure`. Legal holds are respected; a
+     held asset stays and the case records it.
+  4. **Profile:** tombstone `profile_records`, and retire the handle into a retired set. `profile.store.new_handle()`
+     (called by `store.commit` on the first write) must check that set, and the unique index on
+     `profile_records.handle` already exists.
+  5. **Projection:** mark the projection (`security_state`) restricted.
+  6. **Relationships:** `relationships_blocks` holds one document per pair, `by: [{account, at}]`, with `rev` CAS
+     through `store._write`, which emits `policy.relationship_changed`.
+     - Blocks *by* the account: remove its `by` entry.
+     - Blocks *of* the account: keep them. That keeps the other person protected; `_id` is an opaque hash, but
+       `pair` and `by.account` hold IDs only.
+     - Mutes (`relationships_mutes`): delete those where `viewer` is the account; mutes of the account can go too.
+     - Document this.
+  7. **Register:** write `identity_erasures` (IDs only, `erased_at`).
+  8. **Close the case:** `identity_erasure_cases` records, per stage, what was purged, what was kept restricted
+     (security audit rows, IDs only, with a retention period) and what was held. It holds no personal data.
+- **Dominance (Q-5):** after erasure, `identity_erasures` (or the watermark) must win over:
+  - `policy.providers.owner_facts` and `viewer`: extend `Lifecycle` in `identity/deletion.py` to also answer
+    erased;
+  - replay (`platform_events/replay.py`) and every consumer (`consumer.py`, `security_state.py`);
+  - profile reads (`profile/store.get`, `read_for`, `card`);
+  - storage grants (`policy/media.py`, `platform_storage/reads.py`).
+  - Drills: replay the old events, inject a delayed `profile.changed`, and restore old `profile_records` and
+    `storage_assets` documents.
+- **The same email afterwards** must create a new account (`accounts.py` `new_account`): the old identities are
+  gone after stage 1, and the old ID is never reused.
+- **Notices:** nothing after the erase. The only deletion notice types are the two P3a ones, and
+  `consumer._handle` skips `no_main_email` once identities are gone.
+- **Ops:** `ops identity erasure status|list|case` shows IDs only and is audited. See `platform_events/ops.py` and
+  `platform_storage` ops for the CLI patterns.
+
+## P3c: Expo
+- **Settings → Delete account:** add a row beside Blocked and Muted accounts in
+  `mobile/src/features/relationships/blocked-row.tsx`. Its `ROWS` takes `{flag, label, href, testID}`; the flag is
+  `identity.erasure`.
+- **The flow:** explain what is deleted and what is kept (and why), the 14 days, and how to cancel. Then
+  `POST /api/v1/account/deletion/code`, the code entry, `POST /api/v1/account/deletion {code}`, the pending state
+  with the date and Cancel (`DELETE ?rev=`), and `GET` for the status after sign-in.
+- **Mobile `src/contract/api-use.json`:** add the 4 deletion routes to `unchecked` (they aren't in N-1 = T17-C1).
+- **Preview UI sign-in without burning the sink:**
+  - Get a code: `cd backend && python3 -c "import sys; sys.path.insert(0,'e1_tests'); from conftest import
+    fresh_email, sink_code; e=fresh_email('slug'); print(e, sink_code(e))"`.
+  - In Playwright, route `**/api/v1/auth/email/request` to a fake `{"status":"sent","expires_in":600}`, then type
+    the code (welcome-email-button, email-input, email-continue-button, code-input, code-continue-button,
+    age-confirm-button).
+  - That is one sink code per sign-in. The erasure code needs one more, so use the fresh-sign-in proof (under 10
+    minutes) to avoid it where you can.
+  - A live request sends a real notice; budget for it.
+- **Note:** another member's real card is "unavailable" in preview (no campus providers yet). Use the backend
+  fixture worlds for visibility proofs.
+
+## Pins every pocket must move
+- `e1_tests/test_tscheck_t13_jrn10_regression.py` (`DIGEST` and the route lists).
+- `e1_tests/test_tscheck_t16_jrn64_regression.py` (the digest suffix).
+- `e1_tests/test_tscheck_t10_ledger_registry.py` (migration count, now 31).
+- `tests/test_tribe5_flags_api.py` (the known flags).
+- `tests/test_t13_p1_outbox.py` (registry version, now 15).
+- `tests/test_t15_p1_contracts.py` (the producer and consumers for a new event type).
+- `tests/harness/added_routes.py`.
+- `docs/contracts/{openapi,events}.json` snapshots (`python -m modules.platform_api.contract snapshot`,
+  `python -m modules.platform_contracts.gate snapshot`).
+
+## Running suites
+Nobody may write under `backend/` during a full run: uvicorn `--reload` restarts the preview API that the ingress
+tests use. T14 Q-3 has an unmeasured warm-up run (D-64); don't remove it.

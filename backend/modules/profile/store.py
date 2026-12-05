@@ -172,6 +172,7 @@ def subject(doc: dict | None, owner, state: str = "active") -> policy.Subject:
         except policy.UnknownAudience:
             scope = policy.OwnerScope()
         fas[f] = policy.FieldAudience(scope, bool(v.get("public_assent_at")))
+    state = "closing" if getattr(owner, "closing", False) and state == "active" else state  # T18 P3a
     return policy.Subject(owner_id=doc["_id"], fields=fas, epoch=doc.get("policy_epoch", 0), state=state,
                           owner_campus_id=owner.campus_id, owner_tribe_id=owner.tribe_id,
                           owner_public_eligible=owner.public_eligible)

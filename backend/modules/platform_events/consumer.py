@@ -123,6 +123,10 @@ LINES = {  # one plain English line, then Hindi, each ending with SUPPORT; no li
     "identity.account_locked": ("Your account was locked to keep it safe",
                                 "आपका खाता सुरक्षित रखने के लिए लॉक किया गया"),
     "identity.account_unlocked": ("Your account was unlocked", "आपका खाता अनलॉक किया गया"),
+    # T18 P3a (REQ-111): one notice on request, one on cancel; nothing is ever sent after the erase
+    "identity.deletion_requested": ("Your account is set to be deleted. Sign in within two weeks to cancel",
+                                    "आपका खाता मिटाया जाएगा। रद्द करने के लिए दो हफ़्ते के अंदर साइन इन करें"),
+    "identity.deletion_cancelled": ("Deleting your account was cancelled", "आपका खाता मिटाना रद्द किया गया"),
 }
 SUPPORT = ("If this wasn't you, contact support", "अगर यह आपने नहीं किया, तो सहायता से संपर्क करें")  # no link
 PROVIDER = {"send": email_otp.emergent_send}  # the existing provider; tests and the CLI swap in a fake

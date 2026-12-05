@@ -25,7 +25,7 @@ FIELDS = {
     "identity_tokens": {"kind": S, "session_id": S, "account_id": S, "issued_at": D, "expires_at": D, "used_at": D},
 }
 COLLECTIONS = ("identity_accounts", "identity_identities", "identity_sessions", "identity_tokens", "identity_tickets",
-               "identity_otp", "identity_otp_requests", "identity_audit")
+               "identity_otp", "identity_otp_requests", "identity_audit", "identity_deletions")  # T18 P3a
 CURRENT = {**dict.fromkeys(COLLECTIONS, 0), "identity_accounts": 1}
 ACCOUNT_V1_DEFAULTS = {"security_state": "ACTIVE", "security_version": 0, "identities_version": 0}
 
@@ -82,6 +82,12 @@ MIGRATIONS = (
     # emptied array, so the index holds pending accounts only. The relay is correct without it.
     Migration(id="identity.0013_index_accounts_pending_events", kind="index", collection="identity_accounts",
               description="the events relay: accounts with pending events",
+              index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
+              probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
+                     "projection": {"_id": 1, "pending_events": 1}}),
+    # T18 P3a (REQ-111): the events relay reads deletion documents with pending notices (relay.SOURCES)
+    Migration(id="identity.0014_index_deletions_pending_events", kind="index", collection="identity_deletions",
+              description="the events relay: deletion requests and cancels with pending events",
               index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
               probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
                      "projection": {"_id": 1, "pending_events": 1}}),

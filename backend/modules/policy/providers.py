@@ -12,7 +12,7 @@ eligible. Fixture providers live in the tests and the harness and are installed 
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol
 
 from .decide import Viewer
@@ -30,6 +30,7 @@ class OwnerFacts:
     campus_id: str | None
     tribe_id: str | None
     public_eligible: bool
+    closing: bool = False  # T18 P3a (REQ-111): a deletion is pending; nothing of the account is shown
 
 
 class Membership(Protocol):
@@ -79,11 +80,21 @@ class NoEligibility:
         return False
 
 
+class NoLifecycle:
+    """T18 P3a: no account is closing. Identity installs the real one (identity.deletion)."""
+    async def closing(self, account_id):
+        return False
+
+    async def closing_among(self, account_ids):
+        return frozenset()
+
+
 @dataclass
 class Providers:
     membership: Membership
     relationship: Relationship
     eligibility: Eligibility
+    lifecycle: object = field(default_factory=NoLifecycle)  # T18 P3a: closing accounts (a deletion pending)
 
 
 REAL = Providers(NoMembership(), NoRelationship(), NoEligibility())
@@ -104,7 +115,7 @@ async def owner_facts(owner_id: str, p: Providers | None = None) -> OwnerFacts:
     p = p or _current
     c = await p.membership.campus(owner_id)
     return OwnerFacts(c.campus_id if c and c.active else None, await p.membership.tribe(owner_id),
-                      bool(await p.eligibility.public_eligible(owner_id)))
+                      bool(await p.eligibility.public_eligible(owner_id)), bool(await p.lifecycle.closing(owner_id)))
 
 
 async def viewer(viewer_id: str | None, owner_id: str, client: str = "current", p: Providers | None = None) -> Viewer:
@@ -125,3 +136,8 @@ async def mute_for(viewer_id: str | None, owner_id: str, p: Providers | None = N
     viewer's card of the owner and never changes what the owner sees."""
     f = getattr((p or _current).relationship, "mute", None)
     return await f(viewer_id, owner_id) if f and viewer_id else None
+
+
+async def closing(account_id: str, p: Providers | None = None) -> bool:
+    """T18 P3a: is a deletion pending for this account? (block and mute writes to it get the canonical 404)."""
+    return bool(await (p or _current).lifecycle.closing(account_id))

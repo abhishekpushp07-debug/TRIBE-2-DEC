@@ -53,9 +53,10 @@ def digest(*parts: str) -> str:
     return hmac.new(os.environ["IDENTITY_OTP_PEPPER"].encode(), "\x1f".join(parts).encode(), hashlib.sha256).hexdigest()
 
 
-def template(code: str, adding: bool = False) -> tuple[str, str]:
+def template(code: str, adding: bool = False, erasure: bool = False) -> tuple[str, str]:
     brand = escape(os.environ["EMAIL_FROM_NAME"])
     what = "code to add this email to your account" if adding else "sign-in code"  # T9-P3: backup email
+    what = "code to delete your account" if erasure else what  # T18 P3a: purpose-bound, never a sign-in code
     subject = f"Your {brand} {what}"
     html = ('<table role="presentation" width="100%"><tr><td style="padding:24px;font-family:Arial,sans-serif">'
             f'<p>Your {brand} {what} is</p><p style="font-size:28px;letter-spacing:6px"><strong>{escape(code)}'
@@ -105,7 +106,8 @@ async def request_code(d, raw_email: str, ip: str, scope: str | None = None) -> 
     await d.identity_otp.replace_one({"_id": digest("otp-id", *_ids(email, scope))},
                                      {"digest": digest("otp", *_ids(email, scope), code), "expires_at": now + CODE_TTL,
                                       "wrong": 0}, upsert=True)
-    subject, html = template(code, adding=scope is not None)
+    erasure = bool(scope and scope.startswith("erasure:"))
+    subject, html = template(code, adding=scope is not None and not erasure, erasure=erasure)
     from modules.integrations.client import call
     async def send() -> None:
         await SENDER["send"](email, subject, html)

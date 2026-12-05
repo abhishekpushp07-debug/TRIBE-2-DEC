@@ -113,6 +113,7 @@ from modules.profile.routes import router as profile_router; app.include_router(
 from modules.profile.routes import cards as cards_router; app.include_router(cards_router)  # noqa: E402,E702  Tribe 17 P2
 from modules.relationships.routes import router as blocks_router; app.include_router(blocks_router)  # noqa: E402,E702  Tribe 18 P1, D-63
 from modules.relationships.mute_routes import router as mutes_router; app.include_router(mutes_router)  # noqa: E402,E702  Tribe 18 P2, D-64
+from modules.identity.deletion_routes import router as deletion_router; app.include_router(deletion_router)  # noqa: E402,E702  Tribe 18 P3a, D-65
 
 # OpenAPI under /api (ingress routes only /api/* here). Additive: root /openapi.json and /docs stay. See docs/decisions/0002.
 @app.get("/api/openapi.json", include_in_schema=False)

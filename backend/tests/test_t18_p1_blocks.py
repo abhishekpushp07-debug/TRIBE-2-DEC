@@ -15,6 +15,7 @@ from modules.platform_api.budgets import BudgetMiddleware
 from modules.platform_api.idempotency import IdempotencyMiddleware
 from modules.platform_api.problems import validation_problem
 from modules.platform_flags import cli as flags_cli
+from modules.identity import deletion_routes
 from modules.platform_storage import routes as storage_routes
 from modules.policy import providers
 from modules.policy.providers import CampusMembership, Providers
@@ -54,7 +55,7 @@ def run(fn):
         budgets.reset()
         a = id_app()
         for r in (profile_routes.router, profile_routes.cards, storage_routes.router, block_routes.router,
-                  mute_routes.router):  # T18 P2: the mute routes beside the block routes
+                  mute_routes.router, deletion_routes.router):  # T18 P2 mutes, P3a deletion
             a.include_router(r)
         a.add_exception_handler(RequestValidationError, validation_problem)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=BudgetMiddleware(IdempotencyMiddleware(a))),
@@ -69,7 +70,7 @@ def campus_world(*accounts):
     for a in accounts:
         w.campus[a] = CampusMembership("CAMPUS_A_001", True, True)
     p = w.providers()
-    providers.use(Providers(p.membership, Blocks(), p.eligibility))
+    providers.use(Providers(p.membership, Blocks(), p.eligibility, providers.REAL.lifecycle))  # T18 P3a: + closing
 
 
 async def member(c, sink, email, name):

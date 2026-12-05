@@ -18,6 +18,7 @@ from modules.platform_api import budgets, idempotency
 from modules.platform_api import cursor as codec
 from modules.platform_api.problems import problem
 from modules.platform_flags.guard import problem_404, require_flag
+from modules.policy import providers
 from modules.profile import store as profiles
 
 from . import store
@@ -55,7 +56,7 @@ async def _changed(a: str, b: str) -> None:
 @router.post("", response_model=BlockOut, dependencies=[Depends(_on)])
 async def block(body: BlockIn, request: Request, actor: Actor = Depends(require_actor)):
     other = await profiles.account_for_handle(profiles.db(), body.handle)
-    if other is None:
+    if other is None or await providers.closing(other):  # T18 P3a: a closing account is unavailable
         return problem_404(request.url.path)
     if other == actor.account_id:
         return problem(422, "block_self", "You can't block yourself.")

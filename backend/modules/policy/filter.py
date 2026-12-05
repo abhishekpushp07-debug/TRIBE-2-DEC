@@ -2,7 +2,7 @@
 
 Whatever produced a page (a query, a cache, a page fetched with an old cursor from before a block or mute), it passes
 through here last. An item goes when its author is blocked either way with the viewer, or muted by the viewer now
-(read-time expiry). The facts come from the relationship provider in one lookup per page, never per item.
+(read-time expiry), or closing (T18 P3a: a deletion is pending). The facts come from the relationship provider in one lookup per page, never per item.
 """
 from __future__ import annotations
 
@@ -26,4 +26,5 @@ async def filter_candidates(viewer_id: str | None, items: Sequence[T], author: C
     authors = frozenset(author(i) for i in items) - {viewer_id}
     find = getattr(rel, "hidden", None)
     hidden = await find(viewer_id, authors) if find and authors else frozenset()
+    hidden |= await (p or providers.current()).lifecycle.closing_among(authors - hidden) if authors else frozenset()
     return [i for i in items if author(i) not in hidden]
