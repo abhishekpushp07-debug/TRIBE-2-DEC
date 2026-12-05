@@ -224,12 +224,42 @@ export const strings = {
   "relationships.left.days": { en: "{n} days left", hi: "{n} दिन बाकी" }, // T18 P2
   "relationships.left.hours": { en: "{n} hours left", hi: "{n} घंटे बाकी" }, // T18 P2
   "relationships.left.minutes": { en: "{n} minutes left", hi: "{n} मिनट बाकी" }, // T18 P2
+  "account.delete": { en: "Delete account", hi: "अकाउंट डिलीट करें" }, // T18 P3c
+  "account.delete.intro": { en: "Your account closes now and is erased after 14 days. Until then you can sign in and cancel", hi: "आपका अकाउंट अभी बंद हो जाएगा और 14 दिन बाद मिटा दिया जाएगा। तब तक आप साइन इन करके इसे रद्द कर सकते हैं" }, // T18 P3c
+  "account.delete.goneTitle": { en: "What we delete", hi: "हम क्या मिटाते हैं" }, // T18 P3c
+  "account.delete.gone.signIn": { en: "Your sign-in, your sessions on every device and your backup emails", hi: "आपका साइन-इन, हर डिवाइस पर आपके सेशन और आपके बैकअप ईमेल" }, // T18 P3c
+  "account.delete.gone.profile": { en: "Your profile, your card and your handle. Your handle is never given to anyone else", hi: "आपकी प्रोफ़ाइल, आपका कार्ड और आपका हैंडल। आपका हैंडल किसी और को कभी नहीं दिया जाता" }, // T18 P3c
+  "account.delete.gone.photos": { en: "Your photos, unless a legal hold means we must keep them", hi: "आपकी फ़ोटो, जब तक किसी कानूनी रोक की वजह से उन्हें रखना ज़रूरी न हो" }, // T18 P3c
+  "account.delete.gone.relationships": { en: "The people you blocked or muted, and other people's mutes of you", hi: "जिन्हें आपने ब्लॉक या म्यूट किया, और दूसरों के आपको किए गए म्यूट" }, // T18 P3c
+  "account.delete.keptTitle": { en: "What we keep, and why", hi: "हम क्या रखते हैं, और क्यों" }, // T18 P3c
+  "account.delete.kept.security": { en: "Security records for 400 days, with IDs only and no name or email, so we can look into abuse", hi: "400 दिन तक सुरक्षा रिकॉर्ड, सिर्फ़ ID के साथ, बिना नाम या ईमेल के, ताकि हम गलत इस्तेमाल की जांच कर सकें" }, // T18 P3c
+  "account.delete.kept.blocks": { en: "Other people's blocks of you, as IDs only, so they stay protected", hi: "दूसरों के आपको किए गए ब्लॉक, सिर्फ़ ID के रूप में, ताकि वे सुरक्षित रहें" }, // T18 P3c
+  "account.delete.kept.register": { en: "A note that this account was erased: its ID and the date, nothing else", hi: "यह जानकारी कि यह अकाउंट मिटाया गया: उसकी ID और तारीख, और कुछ नहीं" }, // T18 P3c
+  "account.delete.otherDevices": { en: "This signs you out on your other devices. You stay signed in here so you can cancel", hi: "इससे आप अपने दूसरे डिवाइस पर साइन आउट हो जाएंगे। यहां आप साइन इन रहेंगे ताकि रद्द कर सकें" }, // T18 P3c
+  "account.delete.confirm": { en: "Delete my account", hi: "मेरा अकाउंट डिलीट करें" }, // T18 P3c
+  "account.delete.codeTitle": { en: "Enter the code we emailed you", hi: "हमने जो कोड ईमेल किया है, वह डालें" }, // T18 P3c
+  "account.delete.codeHint": { en: "It confirms that you want to delete this account. It can't be used to sign in", hi: "इससे पुष्टि होती है कि आप यह अकाउंट डिलीट करना चाहते हैं। इससे साइन इन नहीं किया जा सकता" }, // T18 P3c
+  "account.delete.codeLabel": { en: "Deletion code", hi: "डिलीट करने का कोड" }, // T18 P3c
+  "account.delete.resend": { en: "Send a new code", hi: "नया कोड भेजें" }, // T18 P3c
+  "account.delete.resent": { en: "We sent a new code", hi: "हमने नया कोड भेज दिया है" }, // T18 P3c
+  "account.delete.pendingTitle": { en: "Your account is closing", hi: "आपका अकाउंट बंद हो रहा है" }, // T18 P3c
+  "account.delete.pendingBody": { en: "It will be erased on {date}. Until then nobody else can see it, and you can cancel", hi: "इसे {date} को मिटा दिया जाएगा। तब तक इसे कोई और नहीं देख सकता, और आप रद्द कर सकते हैं" }, // T18 P3c
+  "account.delete.banner": { en: "Your account will be erased on {date}", hi: "आपका अकाउंट {date} को मिटा दिया जाएगा" }, // T18 P3c
+  "account.delete.cancel": { en: "Cancel deletion", hi: "डिलीट करना रद्द करें" }, // T18 P3c
+  "account.delete.cancelled": { en: "Deletion cancelled. Your account is back", hi: "डिलीट करना रद्द हो गया। आपका अकाउंट वापस आ गया है" }, // T18 P3c
+  "account.delete.started": { en: "Deletion has already started", hi: "डिलीट करना पहले ही शुरू हो चुका है" }, // T18 P3c
+  "account.delete.changed": { en: "This changed on another device. Check the status and try again", hi: "यह किसी दूसरे डिवाइस पर बदल गया। स्थिति देखें और फिर से कोशिश करें" }, // T18 P3c
+  "account.delete.proof": { en: "Confirm with the code we email you, or sign in again", hi: "हमारे ईमेल किए गए कोड से पुष्टि करें, या फिर से साइन इन करें" }, // T18 P3c
+  "account.delete.failed": { en: "That didn't work. Try again", hi: "यह नहीं हो सका। फिर से कोशिश करें" }, // T18 P3c
+  "account.delete.statusFailed": { en: "Your deletion status couldn't load", hi: "डिलीट करने की स्थिति लोड नहीं हो सकी" }, // T18 P3c
+  "account.closed": { en: "This account is closed", hi: "यह अकाउंट बंद हो चुका है" }, // T18 P3c
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "account.delete", "account.delete.intro", "account.delete.goneTitle", "account.delete.gone.signIn", "account.delete.gone.profile", "account.delete.gone.photos", "account.delete.gone.relationships", "account.delete.keptTitle", "account.delete.kept.security", "account.delete.kept.blocks", "account.delete.kept.register", "account.delete.otherDevices", "account.delete.confirm", "account.delete.codeTitle", "account.delete.codeHint", "account.delete.codeLabel", "account.delete.resend", "account.delete.resent", "account.delete.pendingTitle", "account.delete.pendingBody", "account.delete.banner", "account.delete.cancel", "account.delete.cancelled", "account.delete.started", "account.delete.changed", "account.delete.proof", "account.delete.failed", "account.delete.statusFailed", "account.closed",
   "relationships.mute.title", "relationships.mute.body", "relationships.mute.8h", "relationships.mute.7d", "relationships.mute.30d", "relationships.mute.until_removed", "relationships.muted", "relationships.unmuted", "relationships.unmute", "relationships.muteFailed", "relationships.unmuteFailed", "relationships.mutedAccounts", "relationships.mutedAccounts.note", "relationships.mutedAccounts.empty", "relationships.mutedAccounts.failed", "relationships.left.untilRemoved", "relationships.left.days", "relationships.left.hours", "relationships.left.minutes",
   "relationships.card.title", "relationships.card.unavailable", "relationships.card.failed", "relationships.more", "relationships.block", "relationships.mute", "relationships.confirm.title", "relationships.confirm.body", "relationships.confirm.yes", "relationships.confirm.no", "relationships.blocked", "relationships.blockFailed", "relationships.unblockFailed", "relationships.unavailable", "relationships.blockedAccounts", "relationships.blockedAccounts.note", "relationships.blockedAccounts.empty", "relationships.blockedAccounts.failed", "relationships.unblock", "relationships.loadMore",
   "profile.photo.uploadInvalid", "profile.photo.conflict",

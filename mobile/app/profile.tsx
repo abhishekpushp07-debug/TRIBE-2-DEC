@@ -1,6 +1,7 @@
 import { View } from "react-native";
 
-import { useColors } from "@/src/design";
+import { gutter, layout, space, useColors } from "@/src/design";
+import { DeletionBanner } from "@/src/features/account/banner";
 import { AccountSection } from "@/src/features/auth/account-section";
 import { useAuth } from "@/src/features/auth/session";
 import { ToolsRow } from "@/src/features/aitools-link/tools-row";
@@ -14,6 +15,7 @@ export default function Screen() {
   if (auth.status === "signed_in") {
     return (
       <View testID="screen-profile" style={{ flex: 1, backgroundColor: c.ground }}>
+        <DeletionBanner id="profile" style={{ width: "100%", maxWidth: layout.contentMax, alignSelf: "center", paddingHorizontal: gutter.form, paddingTop: space.m }} />
         <ProfileRows />
         <BlockedRow />
         <AccountSection />

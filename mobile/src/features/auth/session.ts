@@ -3,6 +3,7 @@
 // - `establish()`: after a sign-in.
 // - `signOut()`: from Profile.
 // - `authed()`: authenticated calls. It refreshes once on a 401.
+import { Image } from "expo-image";
 import { useSyncExternalStore } from "react";
 
 import { queryClient } from "@/src/query-client";
@@ -23,7 +24,11 @@ let csrf: string | null = null;
 let refreshing: Promise<boolean> | null = null;
 
 function set(next: AuthState) {
-  if (state.status === "signed_in" && next.status !== "signed_in") queryClient.clear(); // T9-R1: no per-account cache survives
+  if (state.status === "signed_in" && next.status !== "signed_in") {
+    queryClient.clear(); // T9-R1: no per-account cache survives
+    void Image.clearMemoryCache(); // T18 P3c: nor any cached photo (after an erase, or any sign-out)
+    void Image.clearDiskCache();
+  }
   state = next;
   listeners.forEach((l) => l());
 }

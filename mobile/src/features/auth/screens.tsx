@@ -12,6 +12,7 @@ import { TribePressable } from "@/src/shell/pressable";
 import { exchangeGoogle, finish, flow, message, requestCode, sessionIdFrom, startGoogle, verifyCode, type Finish } from "./flow";
 import { resetTo, useSignInEnabled } from "./gate";
 import { isOn, useFlags } from "@/src/flags";
+import { ClosedNote } from "@/src/features/account/closed-note";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -101,6 +102,7 @@ export function WelcomeScreen() {
           <Button testID="welcome-email-button" label={t("auth.email")} primary onPress={() => router.push("/sign-in/email")} />
         ) : null}
         <ErrorText testID="welcome-error" text={error} />
+        <ClosedNote />
       </View>
     </Shell>
   );

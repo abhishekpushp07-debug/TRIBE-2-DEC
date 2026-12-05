@@ -1,5 +1,5 @@
-// Tribe 18 P1/P2 (REQ-106, REQ-110): the Settings entry points on Profile → Blocked accounts and Muted accounts,
-// each shown while its flag is on.
+// Tribe 18 P1/P2/P3c (REQ-106, REQ-110, REQ-111): the Settings entry points on Profile → Blocked accounts, Muted
+// accounts and Delete account, each shown while its flag is on.
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -11,6 +11,7 @@ import { TribePressable } from "@/src/shell/pressable";
 const ROWS = [
   { flag: "relationships.blocks", label: "relationships.blockedAccounts", href: "/blocked-accounts", testID: "profile-blocked-row" },
   { flag: "relationships.mutes", label: "relationships.mutedAccounts", href: "/muted-accounts", testID: "profile-muted-row" },
+  { flag: "identity.erasure", label: "account.delete", href: "/delete-account", testID: "profile-delete-account-row" }, // T18 P3c
 ] as const;
 
 export function BlockedRow() {
