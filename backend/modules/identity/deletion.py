@@ -24,6 +24,7 @@ from . import devices
 DELETIONS = "identity_deletions"
 GRACE = timedelta(days=14)
 FRESH_SIGN_IN = timedelta(minutes=10)
+HIDDEN = ["pending", "erasing", "erased"]  # T18 P3b-1: closing from the request on; it never comes back
 REQUESTED, CANCELLED = "identity.deletion_requested", "identity.deletion_cancelled"
 
 
@@ -89,14 +90,14 @@ class Lifecycle:
         self.db = db
 
     async def closing(self, account_id: str) -> bool:
-        return await self.db()[DELETIONS].find_one({"_id": account_id, "state": "pending"}, {"_id": 1}) is not None
+        return await self.db()[DELETIONS].find_one({"_id": account_id, "state": {"$in": HIDDEN}}, {"_id": 1}) is not None
 
     async def closing_among(self, account_ids) -> frozenset[str]:
         ids = list(account_ids)
         if not ids:
             return frozenset()
         return frozenset([doc["_id"] async for doc in self.db()[DELETIONS].find(
-            {"_id": {"$in": ids}, "state": "pending"}, {"_id": 1})])
+            {"_id": {"$in": ids}, "state": {"$in": HIDDEN}}, {"_id": 1})])
 
 
 def install(db) -> None:

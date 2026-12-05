@@ -110,3 +110,33 @@ tests use. T14 Q-3 has an unmeasured warm-up run (D-64); don't remove it.
 - **After the erase, the app shows Welcome:** every session is revoked in stage 1, so the next authed call gets 401.
   The auth client then clears the session and the cache (T9-R1) and routes to Welcome. Only a test is needed.
 - **Mobile `api-use.json`:** add the 4 deletion routes under `unchecked` (absent from N-1 = T17-C1).
+
+## Added by P3b-1: notes for P3b-2
+- **Runner:** `modules/identity/erasure.py`. `run_pass(d, now=None)` checks the `identity.erasure` flag, then
+  `ops pause erasure`, then reads for due work. An idle pass writes nothing. Only then does it take lease kind
+  `erasure` (1 slot). `claim()` does the one compare-and-set from `pending` to `erasing`; `deletion.cancel` matches
+  `pending` only, so it returns 409 from then on. `erase(d, acc)` resumes from `identity_erasure_cases.stage`.
+- **Stage contract:** `RUN[n](d, acc)` does the work and returns an IDs-only record (`purged`,
+  `retained_restricted`, `held`). Then a compare-and-set moves `stage` from n-1 to n and writes `stages.<n>`. Every
+  stage body must therefore be safe to run twice. A kill lands between the work and the compare-and-set
+  (`ERASURE_KILL_AT`, tests only).
+- **Stages 3–6** are `_deferred(n)` no-ops, recorded as `{"deferred": ...}`: 3 storage, 4 profile, 5 projection,
+  6 relationships. Replace the `RUN` entries in place and keep the numbering.
+- **Stage 2:** `restrictions.restrict` already settles the work and calls `projection.on_restricted`. Stage 5 may
+  only need to verify and record this. On a resume, stage 2 only settles again, because a second `restrict` would
+  add another audit entry.
+- **Deletion row:** it moves from `erasing` to `erased` only after the stage 8 compare-and-set (in `erase`, which
+  is idempotent).
+- **Closing state:** `deletion.HIDDEN` (`pending`, `erasing`, `erased`) keeps the account closing, so it never
+  becomes visible again. P3b-2's dominance checks are still owed: the erase register, profile reads, storage grants
+  and replay.
+- **Stage 1:**
+  - It unsets `identity_accounts.email`.
+  - It replaces `primary_identity` with `erased:<id>`, because that index is unique and not sparse.
+  - It deletes the account's `identity_identities` rows.
+  - It revokes every session through `devices.end_others(d, acc, "")`.
+- **Scheduling:** the runner is not scheduled yet. P3b-2 should call `run_pass` from the worker loop, or add an
+  `ops identity erasure` command together with `status|list|case`.
+- **Pins moved in P3b-1:** the lease kind lists in `tests/test_t13_p3_leases.py`,
+  `e1_tests/test_tscheck_t13_jrn8_ops_cli.py` and `e1_tests/test_tscheck_t13_jrn2_pause_resume.py`. P3b-1 added no
+  routes, migrations, flags or event types.
