@@ -59,6 +59,7 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/storage/assets/{asset_id}/read-grant", frozenset({"POST"}), True, "Tribe 16 P2 read grant (CS-176) · phase16 REQ-70"),
     Added("/api/v1/storage/assets/{asset_id}/revoke", frozenset({"POST"}), True, "Tribe 16 P2 owner revoke (CS-176) · phase16 REQ-72"),
     Added("/api/v1/storage/media/{asset_id}", frozenset({"GET"}), True, "Tribe 16 P2 media read (CS-176) · phase16 REQ-71"),
+    Added("/api/v1/profile/me", frozenset({"GET", "PATCH"}), True, "Tribe 17 P1 own profile and field audiences (CS-019) · phase17 REQ-86/87"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
 

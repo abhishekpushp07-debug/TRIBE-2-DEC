@@ -24,7 +24,8 @@ from contextlib import contextmanager
 from pymongo import MongoClient
 
 APP_CLIENT_MODULES = ("modules.platform_flags.store", "modules.integrations.state", "modules.identity.routes",
-                      "modules.platform_probe.routes", "modules.platform_storage.uploads")
+                      "modules.platform_probe.routes", "modules.platform_storage.uploads",
+                      "modules.profile.store")  # T17 P1
 
 
 def worker_name(prefix: str = "tribe_harness_") -> str:

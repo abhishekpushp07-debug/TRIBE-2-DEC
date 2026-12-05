@@ -1,0 +1,146 @@
+"""Profiles (Tribe 17 P1, CS-019; REQ-85..REQ-88).
+
+- One profile per account: `_id` is the account id. Fields `display_name`, `headline`, `pronouns`. P3 adds the
+  avatar. Every field has its own audience, stored as a typed scope document (`policy.to_doc`).
+- Defaults: display_name Campus, headline and pronouns Owner. This phase offers Owner, Campus and Public; the other
+  lattice levels are representable (`policy.lattice`) and refused here as `profile_audience_unavailable`.
+- Public needs the owner's public eligibility (provider; false for everyone until Tribe 23) and an explicit
+  `public_assent` on that change. Both are decided by `policy.may_set`.
+- An edit names the `profile_rev` the owner last saw. One compare-and-set on it: a mismatch is 409
+  `profile_conflict`. A success bumps `profile_rev` and `policy_epoch` and appends `profile.changed` (IDs only) in
+  the same document write (T13 outbox).
+- Every read for another person goes through `read_for`, which loads the current document and asks
+  `policy.decide` per field; nothing is cached, so an older epoch can never grant access (REQ-88). A denied field
+  is absent: zero bytes.
+- Profile values are never logged and never put in an event.
+"""
+from __future__ import annotations
+
+import os
+from datetime import datetime, timezone
+
+from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo.errors import DuplicateKeyError
+
+from modules import policy
+from modules.platform_events.producer import with_event
+from modules.policy import providers
+
+from .migrations import read as _read
+from .text import Invalid, clean
+
+PROFILES = "profile_records"
+FIELDS = ("display_name", "headline", "pronouns")
+DEFAULTS: dict[str, policy.Scope] = {"display_name": policy.CampusScope(), "headline": policy.OwnerScope(),
+                                     "pronouns": policy.OwnerScope()}
+OFFERED = {"owner": policy.OwnerScope(), "campus": policy.CampusScope(), "public": policy.PublicScope()}
+SELECTABLE = frozenset(OFFERED)
+_client = None
+
+
+def db():
+    global _client
+    if _client is None:
+        _client = AsyncIOMotorClient(os.environ["MONGO_URL"], serverSelectionTimeoutMS=2000, tz_aware=True)
+    return _client[os.environ.get("PROFILE_DB_NAME") or os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]
+
+
+class Problem(Exception):
+    def __init__(self, status: int, code: str, title: str, **extra):
+        super().__init__(code)
+        self.status, self.code, self.title, self.extra = status, code, title, extra
+
+
+def _now():
+    return datetime.now(timezone.utc)
+
+
+def _fields(doc: dict | None) -> dict[str, dict]:
+    stored = (doc or {}).get("fields") or {}
+    return {f: stored.get(f) or {"value": None, "scope": policy.to_doc(DEFAULTS[f])} for f in FIELDS}
+
+
+def view(doc: dict | None) -> dict:
+    """The owner's own view: every field with its value and audience kind."""
+    return {"profile_rev": (doc or {}).get("profile_rev", 0), "policy_epoch": (doc or {}).get("policy_epoch", 0),
+            "fields": {f: {"value": v.get("value"), "audience": v["scope"]["kind"]} for f, v in _fields(doc).items()}}
+
+
+async def get(d, account_id: str) -> dict | None:
+    return _read(PROFILES, await d[PROFILES].find_one({"_id": account_id}, {"pending_events": 0, "relay_fence": 0}))
+
+
+async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict], p=None) -> dict:
+    doc = await get(d, account_id)
+    if (doc or {}).get("profile_rev", 0) != expected_rev:
+        raise Problem(409, "profile_conflict", "This profile changed since you loaded it. Reload and try again.",
+                      profile_rev=(doc or {}).get("profile_rev", 0))
+    current = _fields(doc)
+    owner = await providers.owner_facts(account_id, p)
+    now = _now()
+    for name, ch in changes.items():
+        if name not in FIELDS:
+            raise Problem(422, "profile_invalid", "That profile field does not exist.", field=name, rule="unknown_field")
+        entry = dict(current[name])
+        if "value" in ch:
+            try:
+                entry["value"] = clean(name, ch["value"])
+            except Invalid as e:
+                raise Problem(422, "profile_invalid", "That value is not allowed for this field.", field=e.field,
+                              rule=e.rule) from None
+        kind = ch.get("audience") or entry["scope"]["kind"]
+        scope = OFFERED.get(kind)
+        if scope is None:
+            raise Problem(422, "profile_audience_unavailable", "That audience is not available yet.", field=name)
+        ok = policy.may_set(scope, bool(ch.get("public_assent")), owner.public_eligible, SELECTABLE)
+        if not ok.allow:
+            raise Problem(*{"public_ineligible": (403, "profile_public_ineligible",
+                                                  "Public is not available for your account yet."),
+                            "public_no_assent": (422, "profile_public_assent_required",
+                                                 "Confirm that you want this field to be public."),
+                            }.get(ok.reason, (422, "profile_audience_unavailable", "That audience is not available yet.")),
+                          field=name)
+        entry["scope"] = policy.to_doc(scope)
+        entry["public_assent_at"] = now if policy.is_public(scope) else None
+        if name == "display_name" and entry["value"] is None:
+            raise Problem(422, "profile_invalid", "That value is not allowed for this field.", field=name,
+                          rule="length")
+        current[name] = entry
+    sets = {"fields": current, "updated_at": now, **({} if doc else {"created_at": now})}
+    pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
+                                account_id, "profile_rev")
+    flt = {"_id": account_id, "profile_rev": expected_rev} if expected_rev else {"_id": account_id,
+                                                                                   "profile_rev": {"$exists": False}}
+    try:
+        r = await d[PROFILES].update_one(flt, pipeline, upsert=not expected_rev)
+    except DuplicateKeyError:
+        r = None
+    if r is None or (r.matched_count == 0 and r.upserted_id is None):
+        latest = await get(d, account_id)
+        raise Problem(409, "profile_conflict", "This profile changed since you loaded it. Reload and try again.",
+                      profile_rev=(latest or {}).get("profile_rev", 0))
+    return view(await get(d, account_id))
+
+
+def subject(doc: dict | None, owner, state: str = "active") -> policy.Subject:
+    """The policy subject from the current stored document. An unreadable audience is denied (Owner never leaks)."""
+    fas = {}
+    for f, v in _fields(doc).items():
+        try:
+            scope = policy.from_doc(v.get("scope"))
+        except policy.UnknownAudience:
+            scope = policy.OwnerScope()
+        fas[f] = policy.FieldAudience(scope, bool(v.get("public_assent_at")))
+    return policy.Subject(owner_id=doc["_id"], fields=fas, epoch=doc.get("policy_epoch", 0), state=state,
+                          owner_campus_id=owner.campus_id, owner_tribe_id=owner.tribe_id,
+                          owner_public_eligible=owner.public_eligible)
+
+
+async def read_for(d, viewer_id: str | None, owner_id: str, client: str = "current", p=None) -> dict[str, str | None]:
+    """The fields of `owner_id`'s profile that `viewer_id` may see now, and nothing else (REQ-85, REQ-88)."""
+    doc = await get(d, owner_id)
+    if doc is None:
+        return {}
+    subj = subject(doc, await providers.owner_facts(owner_id, p))
+    who = await providers.viewer(viewer_id, owner_id, client, p)
+    return {f: v["value"] for f, v in _fields(doc).items() if policy.decide(who, subj, f).allow}

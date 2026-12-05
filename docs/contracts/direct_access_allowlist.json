@@ -62,6 +62,15 @@
     "projection.py"
    ],
    "reason": "T15 P5 ops projection rebuild (REQ-51): reads the four identity.* outbox rows (IDs, type, rev, at) to rebuild security_state into a shadow collection, by the same apply as live. Read only; command line only."
+  },
+  {
+   "access": "platform_events->profile_records",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T17 P1 REQ-87: profile writes profile.changed into its own profile document's pending_events in the edit write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never profile fields."
   }
  ]
 }

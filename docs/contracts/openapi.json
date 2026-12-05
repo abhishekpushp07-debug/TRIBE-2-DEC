@@ -111,6 +111,67 @@
     "title": "EmailIn",
     "type": "object"
    },
+   "FieldChange": {
+    "properties": {
+     "audience": {
+      "anyOf": [
+       {
+        "maxLength": 32,
+        "minLength": 1,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Audience"
+     },
+     "public_assent": {
+      "default": false,
+      "title": "Public Assent",
+      "type": "boolean"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "maxLength": 400,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "title": "FieldChange",
+    "type": "object"
+   },
+   "FieldOut": {
+    "properties": {
+     "audience": {
+      "title": "Audience",
+      "type": "string"
+     },
+     "value": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Value"
+     }
+    },
+    "required": [
+     "value",
+     "audience"
+    ],
+    "title": "FieldOut",
+    "type": "object"
+   },
    "GoogleIn": {
     "properties": {
      "session_id": {
@@ -216,6 +277,31 @@
     "title": "MethodsOut",
     "type": "object"
    },
+   "PatchIn": {
+    "properties": {
+     "expected_rev": {
+      "maximum": 9007199254740992.0,
+      "minimum": 0.0,
+      "title": "Expected Rev",
+      "type": "integer"
+     },
+     "fields": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/FieldChange"
+      },
+      "maxProperties": 8,
+      "minProperties": 1,
+      "title": "Fields",
+      "type": "object"
+     }
+    },
+    "required": [
+     "expected_rev",
+     "fields"
+    ],
+    "title": "PatchIn",
+    "type": "object"
+   },
    "Problem": {
     "properties": {
      "code": {
@@ -255,6 +341,32 @@
      "status"
     ],
     "title": "Problem",
+    "type": "object"
+   },
+   "ProfileOut": {
+    "properties": {
+     "fields": {
+      "additionalProperties": {
+       "$ref": "#/components/schemas/FieldOut"
+      },
+      "title": "Fields",
+      "type": "object"
+     },
+     "policy_epoch": {
+      "title": "Policy Epoch",
+      "type": "integer"
+     },
+     "profile_rev": {
+      "title": "Profile Rev",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "profile_rev",
+     "policy_epoch",
+     "fields"
+    ],
+    "title": "ProfileOut",
     "type": "object"
    },
    "ReadGrant": {
@@ -1390,6 +1502,66 @@
      }
     },
     "summary": "Feature flags for this request's context, signed"
+   }
+  },
+  "/api/v1/profile/me": {
+   "get": {
+    "operationId": "me_api_v1_profile_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "profile"
+    ]
+   },
+   "patch": {
+    "operationId": "edit_api_v1_profile_me_patch",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PatchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProfileOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Edit",
+    "tags": [
+     "profile"
+    ]
    }
   },
   "/api/v1/release": {

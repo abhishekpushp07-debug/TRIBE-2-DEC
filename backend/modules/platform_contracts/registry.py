@@ -87,6 +87,10 @@ REGISTRY: dict[str, EventContract] = {c.type: c for c in map(_identity, (
 # (the avatar, Tribe 17, is the first). Same five keys as the identity events.
 REGISTRY["storage.asset_ready"] = EventContract(type="storage.asset_ready", version=1, producer="platform_storage",
                                                 data_class="ids_only", retention_days=90, fields=_IDENTITY_FIELDS)
+# T17 P1 (REQ-87): a profile field or its audience changed. IDs only (the account id and the new profile_rev),
+# never a value or an audience; no consumer yet.
+REGISTRY["profile.changed"] = EventContract(type="profile.changed", version=1, producer="profile",
+                                            data_class="ids_only", retention_days=90, fields=_IDENTITY_FIELDS)
 
 
 def _sample(f: Field):

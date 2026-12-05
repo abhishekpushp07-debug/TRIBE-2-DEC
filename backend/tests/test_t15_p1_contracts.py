@@ -54,8 +54,9 @@ def test_jrn30_gate_on_current_code_has_zero_findings_and_reports_every_type():
     rep = gate.report()
     assert set(rep) == set(producer.TYPES) == set(registry.REGISTRY)
     for t, r in rep.items():
-        storage = t.startswith("storage.")  # T16 P1 (REQ-69): produced by platform_storage, no consumer yet
-        assert r["version"] == 1 and r["producer"] == ("platform_storage" if storage else "identity") and r["data_class"] == "ids_only"
+        storage = t.startswith(("storage.", "profile."))  # T16 P1 / T17 P1: produced by storage / profile, no consumer yet
+        want = {"storage": "platform_storage", "profile": "profile"}.get(t.split(".")[0], "identity")
+        assert r["version"] == 1 and r["producer"] == want and r["data_class"] == "ids_only"
         assert r["ordering"] == ["entity_id", "rev"] and r["retention_days"] == 90
         assert set(r["fields"]) == {*producer.EVENT_KEYS, "v"} and r["consumers"] == ({} if storage else {"security_notice": [1], "security_state": [1]})  # T15 P5
         assert r["max_size_bytes"] <= r["size_limit_bytes"] == 512 and r["consumer_count"] == (0 if storage else 2)

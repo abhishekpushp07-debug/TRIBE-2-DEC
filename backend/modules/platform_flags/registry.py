@@ -118,6 +118,8 @@ ENTRIES: tuple[Feature, ...] = (
     # Storage reads (Tribe 16 P2, CS-176): read grants, media reads and owner revoke. On in preview, off in production.
     _f("platform.storage_reads", "Read grants, media reads and revoke through the storage routes", "Tribe 16",
        audience="test"),
+    # Profiles (Tribe 17 P1, CS-019): GET/PATCH /api/v1/profile/me (and the P2 card). On in preview, off in production.
+    _f("profile.cards", "Profile: own profile, per-field audiences and the student card", "Tribe 17", audience="test"),
     # Endpoint fences (Tribe 12, CS-162): on = fenced. Set only with a reason and an expiry (platform_api.fence).
     *(_f(f"fence.{t}_{mode}", f"Fence: {what} {'disabled (503)' if mode == 'disabled' else 'throttled'}", "Tribe 12",
          risk="ops", audience="fence", notes={"surface": "server-only"})
@@ -161,6 +163,6 @@ def validate(entries: tuple[Feature, ...]) -> None:
 
 validate(ENTRIES)
 BY_KEY: dict[str, Feature] = {e.key: e for e in ENTRIES}
-REGISTRY_VERSION = 11  # 11: platform.storage_reads (Tribe 16 P2); 10: platform.storage_uploads (Tribe 16); 9: platform.contracts_projection (Tribe 15); 8: platform.events_workers (Tribe 13); 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
+REGISTRY_VERSION = 12  # 12: profile.cards (Tribe 17 P1); 11: platform.storage_reads (Tribe 16 P2); 10: platform.storage_uploads (Tribe 16); 9: platform.contracts_projection (Tribe 15); 8: platform.events_workers (Tribe 13); 7: endpoint fences, risk ops (Tribe 12); 6: platform.schema_runner + requires_migrations (Tribe 10); 5: identity.devices, identity.backup_email (Tribe 9); 2: safety risk class (Tribe 6 P0); 3: provider kill switches (Tribe 7 P1)
 REGISTRY_DIGEST = hashlib.sha256(
     json.dumps([asdict(e) for e in ENTRIES], sort_keys=True, separators=(",", ":")).encode()).hexdigest()[:16]
