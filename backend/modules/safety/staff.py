@@ -138,7 +138,7 @@ async def claims_subject(staff_id: str, subject: str) -> bool:
     return await d[CASES].find_one({"subject": subject, "open": True, **_mine(staff_id, clock())}, {"_id": 1}) is not None
 
 
-async def read_case(d, staff_id: str, case_id: str) -> dict | None:
+async def read_case(d, staff_id: str, case_id: str, role: str = "moderator") -> dict | None:
     """REQ-141 for the live claimant only; None (the canonical 404) for anyone else."""
     from modules.platform_storage import reads, uploads  # noqa: PLC0415
     from modules.profile import store as profiles  # noqa: PLC0415
@@ -155,6 +155,7 @@ async def read_case(d, staff_id: str, case_id: str) -> dict | None:
         if r.get("note"):
             notes.append({"category": r["category"], "note": r["note"], "received_at": rec})
     fields = await profiles.staff_view(profiles.db(), c["subject"])
+    profile_rev = ((await profiles.get(profiles.db(), c["subject"])) or {}).get("profile_rev", 0)  # P3a-R2 (D-79)
     avatar = fields.get("avatar")
     if avatar:
         try:
@@ -169,4 +170,4 @@ async def read_case(d, staff_id: str, case_id: str) -> dict | None:
             "rev": c["rev"], "report_count": c["report_count"], "categories": cats, "dues": dues, "notes": notes,
             "first_received_at": c.get("first_received_at"), "policy": c.get("policy"),
             "claim": {"fence": c["claim"]["fence"], "until": c["claim"]["until"]},
-            "subject": {"fields": fields}}
+            "subject": {"fields": fields, "profile_rev": profile_rev}, "vocab": policy.staff_vocab(role)}

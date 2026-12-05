@@ -111,6 +111,15 @@ class Note(BaseModel):
 
 class CaseSubject(BaseModel):
     fields: dict
+    profile_rev: int  # T19 P3a-R2 (D-79): send it back as `expected_profile_rev`
+
+
+class Vocab(BaseModel):
+    """T19 P3a-R2 (D-79): the console's choices, from `safety/policy.py` (actions filtered by the caller's role)."""
+    reason_codes: list[str]
+    actions: list[str]
+    clearable_fields: list[str]
+    escalate_lanes: list[str]
 
 
 class Case(BaseModel):
@@ -127,6 +136,7 @@ class Case(BaseModel):
     policy: str | None
     claim: ClaimHold
     subject: CaseSubject
+    vocab: Vocab
 
 
 @router.get("/staff/me", response_model=StaffMe)
@@ -162,7 +172,7 @@ async def release(case_id: str, request: Request):
 
 @router.get("/cases/{case_id}", response_model=Case)
 async def read_case(case_id: str, request: Request):
-    c = await staff.read_case(db(), request.state.staff["_id"], case_id)
+    c = await staff.read_case(db(), request.state.staff["_id"], case_id, request.state.staff.get("role", "moderator"))
     if c is None:
         return _404(request)
     return _ok(c)

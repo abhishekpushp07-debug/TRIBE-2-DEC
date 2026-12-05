@@ -32,5 +32,13 @@ LEAD_ONLY = ("hide_profile", "unhide_profile")
 CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile")  # escalate stays open
 CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
 ESCALATE_TO = ("L", "S0")
+def staff_vocab(role: str) -> dict:
+    """T19 P3a-R2 (D-79): what the console may offer, from this one source. The actions are filtered by role (a
+    moderator never sees a lead-only action); no account, handle or reporter identity is in it."""
+    return {"reason_codes": list(REASON_CODES),
+            "actions": [a for a in ACTIONS if role == "lead" or a not in LEAD_ONLY],
+            "clearable_fields": list(CLEARABLE), "escalate_lanes": list(ESCALATE_TO)}
+
+
 REASON_CODES = ("no_violation", "harassment", "hate", "sexual_content", "child_safety", "self_harm", "violence",
                 "impersonation", "spam", "privacy", "legal", "needs_senior_review", "other")

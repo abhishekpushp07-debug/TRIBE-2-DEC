@@ -348,6 +348,9 @@
      },
      "subject": {
       "$ref": "#/components/schemas/CaseSubject"
+     },
+     "vocab": {
+      "$ref": "#/components/schemas/Vocab"
      }
     },
     "required": [
@@ -363,7 +366,8 @@
      "first_received_at",
      "policy",
      "claim",
-     "subject"
+     "subject",
+     "vocab"
     ],
     "title": "Case",
     "type": "object"
@@ -374,10 +378,15 @@
       "additionalProperties": true,
       "title": "Fields",
       "type": "object"
+     },
+     "profile_rev": {
+      "title": "Profile Rev",
+      "type": "integer"
      }
     },
     "required": [
-     "fields"
+     "fields",
+     "profile_rev"
     ],
     "title": "CaseSubject",
     "type": "object"
@@ -1794,6 +1803,47 @@
      "code"
     ],
     "title": "VerifyIn",
+    "type": "object"
+   },
+   "Vocab": {
+    "description": "T19 P3a-R2 (D-79): the console's choices, from `safety/policy.py` (actions filtered by the caller's role).",
+    "properties": {
+     "actions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Actions",
+      "type": "array"
+     },
+     "clearable_fields": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Clearable Fields",
+      "type": "array"
+     },
+     "escalate_lanes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Escalate Lanes",
+      "type": "array"
+     },
+     "reason_codes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "reason_codes",
+     "actions",
+     "clearable_fields",
+     "escalate_lanes"
+    ],
+    "title": "Vocab",
     "type": "object"
    }
   }
