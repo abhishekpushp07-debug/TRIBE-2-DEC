@@ -1,0 +1,28 @@
+{
+  "iteration": 49,
+  "phase": "17",
+  "batch": "A of 3 (backend rows P1 policy/profile, P2 card)",
+  "passed": 3,
+  "failed": 0,
+  "flaky": 1,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "item": "Card p95 via ingress went over 150 ms once, during the full 4-file run on 2 xdist workers (concurrent race and matrix load). Run alone twice, it passed: p50 about 90 ms, p95 107-109 ms. Counted as flaky, not a bug."},
+    {"type": "note", "severity": "low", "item": "The ingress turns the card ETag into a weak one (W/\"...\") and rewrites Cache-Control to 'no-store, no-cache, must-revalidate', as spec_deviations says. Because an If-None-Match sent through the ingress never matches, it fails safe: always a fresh 200."},
+    {"type": "note", "severity": "low", "item": "The flag-off test uses an expiring campus-scoped override with a header only these tests send (x-tribe-campus: TSCHECK_T17_OFF). An account override would not work: platform_flags.guard.context sets account=None. The test deletes the rule afterwards and the preview-wide rule is never changed. It is marked preview_quiet."},
+    {"type": "note", "severity": "low", "item": "The canonical 404s are byte-identical per path: the body's 'instance' is the request path, so the unknown-handle body is compared after putting the real handle back in. Blocked and muted use fixture providers in-process (store.card returns None, so the route sends problem_404). Closed uses a real watermark on the tscheck owner over live HTTP, and that row is then deleted by its id."},
+    {"type": "note", "severity": "low", "item": "JRN-68 log check: at DEBUG, pymongo.command echoes raw Mongo commands, including the values. That is the driver, not the app. The app loggers ('modules') are captured at DEBUG and everything else at INFO, the same as the dev suite. There were 0 app log leaks, and the supervisor backend logs have 0 hits for the live test values."}
+  ],
+  "retest_needed": true,
+  "checks": [
+    {"criterion": "JRN-65 + JRN-67: profile edit, rules and Public gating", "name": "e1_tests/test_tscheck_t17_jrn65_67_profile_edit.py", "lane": "backend", "status": "passed",
+     "evidence": "11 tests. PATCH /api/v1/profile/me 200: display_name campus, headline owner, profile_rev and policy_epoch +1, handle pf_<20hex>. events_outbox has profile.changed with no todo after relay and no values. Text rules give 422 profile_invalid with field and rule (no_links_or_emails x3, forbidden_character for zero-width and BEL, length for display_name 41 and pronouns 21); the value never appears in the body. Public while ineligible: 403 profile_public_ineligible. Tribe and Recipients: 422 profile_audience_unavailable. avatar value: 422 avatar_via_upload. Eligible fixture without assent: 422 profile_public_assent_required, and with assent it is set. Flag off: GET and PATCH both give 404 {type about:blank, title Not Found, status 404, instance /api/v1/profile/me}, Cache-Control no-store."},
+    {"criterion": "JRN-66: concurrent edit conflict", "name": "e1_tests/test_tscheck_t17_jrn66_conflict.py", "lane": "backend", "status": "passed",
+     "evidence": "15 rounds: 3 first-ever upserts on fresh accounts and 12 on an existing rev, each two PATCHes behind a thread barrier. Every round gave [200, 409 profile_conflict]; BAD=[]. Final profile_rev is 13."},
+    {"criterion": "JRN-68: 13-role actor matrix and the policy gate", "name": "e1_tests/test_tscheck_t17_jrn68_matrix.py", "lane": "backend", "status": "passed",
+     "evidence": "13 roles x 3 fields x Owner/Campus/Public = 117 cells, checked on direct read (read_for), card, an old-client ETag cached from the widest state, logs, exports (receipt_outcomes, dlq_summary) and events_outbox. false_allow=[], false_deny=[], stale_304=[], 0 leaks in logs, exports and events. `python -m modules.policy.gate` exits 0 with {findings: []}. A fixture module comparing post.audience == 'public' is flagged audience_compare, count 2."},
+    {"criterion": "JRN-69 + JRN-70: card, stale ETag and the unavailable oracle", "name": "e1_tests/test_tscheck_t17_jrn69_70_card.py", "lane": "backend", "status": "flaky",
+     "evidence": "GET /profiles/{h}/card 200 with only the set fields (pronouns and avatar omitted), ETag, Cache-Control 'private, no-cache', Vary Authorization, Cookie; current ETag gives 304 with an empty body; signed out gives 401. Via the ingress: 200, no-store/no-cache. 60 narrow-then-revalidate rounds (30 concurrent): hidden_served 0, stale_304 0. all_fields_denied, unknown handle, blocked, muted and closed (watermark) each give a 404 identical to problem_404, with no ETag and Cache-Control no-store. preview as=guest/campus gives {} under real providers; with the fixture, campus shows display_name; as=moderator gives 422. p95 via the ingress was 107-109 ms alone, but went over 150 ms once under the 2-worker full run (flaky)."}
+  ],
+  "fixture_hygiene": "Only tscheck accounts made through devhelp.make_accounts. Their profile_records and accounts are deleted by their own ids, and so are the restriction row and the campus-scoped flag rule. No seeded rows were touched. The preview is unpaused (ops status: paused all false, scopes {})."
+}

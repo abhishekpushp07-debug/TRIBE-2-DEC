@@ -1,0 +1,15 @@
+{
+  "iteration": 21,
+  "batch": "G2 (final)",
+  "passed": 3,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [],
+  "retest_needed": false,
+  "sink_codes_used": 3,
+  "checks": [
+    {"criterion": "Sign-in regression after C3x, Expo app (JRN-1/2, REQ-24) + JRN-9 Tools row absent with flag off", "name": "email-signin-signout", "lane": "browser", "status": "passed", "evidence": "Re-run of the saved check at 390x844: Welcome -> email -> code -> 18+ -> Home with tabs [Home, Colleges, Tribes, Connections, Create]. Profile shows 'Signed in as d…@resend.dev' and only a Sign out row; the profile screenshot shows no Tools row (the saved script has no Tools assertion, so this comes from the screenshot). Sign out -> Welcome, still there after reload. Only console errors: 2x 401 while signed out (expected)."},
+    {"criterion": "Sign-in regression after C3x, web app (8w JRN-8, JRN-10) + Tools row absent", "name": "web-email-signin-storage-signout", "lane": "browser", "status": "passed", "evidence": "Same five tabs. Masked email shown. Tools rows: 0. localStorage keys: [tribe.flags.signed.v1], sessionStorage empty, document.cookie empty, so no token is stored. Cookies tribe_at/tribe_rt are HttpOnly, Secure, SameSite=None (preview edge rewrite). Sign-out survives reload. /auth/me with the old cookies returns 401. Only console errors: 2x expected signed-out 401s."},
+    {"criterion": "JRN-9 / Q-3 timing record: open socket closed on sign-out", "name": "e1_tests/test_tscheck_open_socket_signout.py", "lane": "backend", "status": "passed", "evidence": "Changed to use ONE sink code: one ticket redeemed by 4 concurrent POST /api/v1/auth/session calls, which gave 4 sessions (consistent with JRN-7). 3 runs, seconds from sign-out response to socket close: 0.48 / 0.48 / 0.48. Each run: close code 4401, GET /api/v1/auth/me with the old token 401, reconnect refused with 4401. Meets Must <=5 s and Plan <=1 s. Second session of the same account (reported only, not judged): its socket stayed open for 6 s after the other session signed out, and /auth/me with its token returned 200, so sign-out covers only that session. Ran with -o addopts='' because pytest.ini adds xdist flags; 1 passed in 8.62s."}
+  ]
+}

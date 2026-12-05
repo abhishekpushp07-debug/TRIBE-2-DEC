@@ -1,0 +1,24 @@
+{
+  "iteration": 27,
+  "phase": "9w",
+  "passed": 9,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "web-email-signin-storage-signout (real emailed code) was not re-run: all 4 allowed sink codes were used (2 for backup/owned-address add codes, 2 for the locked-after-code sign-in, which ran twice because of a selector fix in the check). Storage hygiene and sign-out were covered by the ticket-based w9 checks instead."},
+    {"type": "note", "severity": "low", "detail": "Q-1 copy parity was checked by testing that every visible line on Profile, Devices and Sign-in methods (en and hi) appears in Expo's canonical string table (mobile/src/i18n/strings.ts), which Expo renders from. There was no side-by-side DOM diff against a live Expo screen."},
+    {"type": "note", "severity": "low", "detail": "Refusing to remove the only method was confirmed in the UI: no Remove control is shown when there is one method. A direct DELETE sent from the page without CSRF got 403 (the CSRF guard), so the API's 409 refusal was not exercised here. It was verified in earlier backend iterations."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "9w JRN-1 / REQ-1 backend reload contract", "name": "test_tscheck_t9_web_reload.py", "lane": "backend", "status": "passed", "evidence": "3 passed in 1.53s"},
+    {"criterion": "9w JRN-1 / REQ-1 reload after access-cookie expiry", "name": "w9-reload-access-expired-keeps-session", "lane": "browser", "status": "passed", "evidence": "After deleting only tribe_at and reloading: Profile showed d…@resend.dev with no Welcome; exactly 1 refresh call; renaming the device (PATCH) returned 200 and showed 'Web reload'; localStorage/sessionStorage had no token-like values; document.cookie was empty. With all cookies cleared, reload showed Welcome after 1 refresh call (no loop)"},
+    {"criterion": "9w JRN-2 + JRN-3 / REQ-2..4, Q-1 Devices and Sign-in methods match Expo", "name": "w9-devices-methods-parity", "lane": "browser", "status": "passed", "evidence": "Profile shows the Devices and Sign-in methods rows; This device is listed first; the other device shows the band 'Active now'; a rename to '  Lab \\t  tablet  ' displays 'Lab tablet'; End removes the row and its token gets /me 401; Sign out all other devices leaves 1 row. With one method there is no Remove control. The owned address shows no error at the code step and \"This email can't be added\" only after the code. The backup is added and listed masked (2 rows d…@resend.dev). Every visible string on profile/devices/methods/code step, en and hi, is in Expo's string table: 0 diffs"},
+    {"criterion": "9w JRN-4 + JRN-5 / REQ-5, REQ-6 lock and clean sign-out", "name": "w9-lock-and-clean-signout", "lane": "browser", "status": "passed", "evidence": "CLI lock rc 0 → next action → Welcome with 0 navs and no acc/sid/email in outerHTML; real-code sign-in shows 'This account is locked for safety. Try again later' only after the code, with 0 live sessions and 0 tribe cookies; unlock rc 0. A sign-out after opening Devices/Methods leaves no navs, ids, email or rows; the same holds after Back; B gets 1 tab bar and no A ids. The first run failed because of a wrong check assumption (Profile is a stack screen with no tab bar); after fixing the check it passed on rerun"},
+    {"criterion": "9w JRN-6 / REQ-7, Q-3 a11y + keyboard on new screens", "name": "w9-a11y-keyboard-new-screens", "lane": "browser", "status": "passed", "evidence": "Profile, Devices and Sign-in methods at 390 and 1440, light and dark: axe serious+critical [] on all 12 scans. Keyboard Tab reached every control (4/5/2) with a visible outline/box-shadow; 0 misses"},
+    {"criterion": "9w JRN-7 regression: tab shell", "name": "web-shell-tabs-notfound", "lane": "browser", "status": "passed", "evidence": "re-run by name: tabs Home/Colleges/Tribes/Connections/Create; not-found screen OK"},
+    {"criterion": "9w JRN-7 regression: Create sheet", "name": "web-create-sheet-scroll-esc", "lane": "browser", "status": "passed", "evidence": "re-run by name: focusOk true, no scroll, errs []"},
+    {"criterion": "9w JRN-7 regression: side rail", "name": "web-side-rail-desktop", "lane": "browser", "status": "passed", "evidence": "re-run by name: rail at 1024/1440, bar at 1023"},
+    {"criterion": "9w JRN-7 regression: contrast/parity node tests", "name": "node --test contrast.test.mjs parity.test.mjs", "lane": "backend", "status": "passed", "evidence": "tests 9 pass 9 fail 0"}
+  ]
+}

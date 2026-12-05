@@ -1,0 +1,25 @@
+{
+  "iteration": 30,
+  "phase": "10",
+  "batch": "T10-C",
+  "passed": 3,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "notes": [
+    "Old binary (T9-C1 1dd00be) returns 500 for a sign-in ticket with an unknown provider ('apple'); the current binary returns 400 (more restrictive, as REQ-18 asks). This is old-binary behaviour and is not a defect in the current build. The only 2 x 500 lines in the old server log are from this probe (the differential ran twice).",
+    "Old binary reads unknown security_state 'SUSPENDED' as active (/me 200). The current binary refuses it (401). Unknown age 'teen_verified': old shows the raw value, current shows AGE_UNCONFIRMED. Both differences go the more-restrictive way.",
+    "The old binary needs the served process's APP_URL in its environment. Without it the identity flags are off and every route returns 404. It was passed at run time only.",
+    "Catch-up: 2 accounts below v1 (created by the old binary in this run) were lifted by `modules.platform_schema.cli rerun identity.0011_backfill_accounts_v1` (rc 0, state completed, remaining 0). 0 accounts below v1 afterwards.",
+    "Cleanup: the old server on :8003 was stopped, the worktree /tmp/t9c1 removed, the scratch DB tscheck_t10c_restore dropped and the dump dir deleted. No supervisor service was touched and no sink codes were used. Only tscheck-prefixed synthetic accounts were created."
+  ],
+  "action_items": [],
+  "checks": [
+    {"criterion": "JRN-3 / REQ-5, REQ-13, Q-4: old and new binaries on the same DB", "name": "e1_tests/test_tscheck_t10_mixed.py", "lane": "backend", "status": "passed",
+     "evidence": "4 accounts (2 created on old, 2 on new); every step crossed binaries: ticket sign-in, /me, 2nd device, list/rename devices, in-process backup add, then GET/DELETE /auth/methods, refresh, DELETE device (token 401 on other side), lock via CURRENT CLI (both binaries: /me refused and sign-in 403), unlock then sign-in 200. 84 steps, 0 5xx, 0 errors, 0 lost fields. The old-created accounts had schema_v None but kept security_version, identities_version and security_state. Rerun: 2 below v1 before, 0 after."},
+    {"criterion": "JRN-10 differential with restore / REQ-18, REQ-20", "name": "e1_tests/test_tscheck_t10_differential.py", "lane": "backend", "status": "passed",
+     "evidence": "known_active/known_locked identical on old and new (me 200 with AGE_DECLARED, web device and 1 method / me 401). Unknown values: security SUSPENDED old 200 vs new 401; age teen_verified old raw vs new AGE_UNCONFIRMED; device 'watch' unknown on both; provider 'apple' identity listed on both, ticket old 500 vs new 400; token kind 'magic' 401 on both. Adapters (is_locked, Account.from_mongo, enums.read) on the live DB equal the mongodump->mongorestore scratch copy, restored in 2 rounds of 2 collections. Scratch dropped."},
+    {"criterion": "T10-R2 / D-39 item 7: age re-confirmation", "name": "e1_tests/test_tscheck_t10_age.py", "lane": "backend", "status": "passed",
+     "evidence": "Checked for teen_verified and AGE_UNCONFIRMED. No answer: POST /auth/session -> 409 needs_age_confirmation. Declined: 403 'Tribe is for students aged 18 and over' with under_18; the account is kept with its age unchanged, session count unchanged, the old session /me 200, and the ticket spent (400). Confirmed: 200 on the same account, AGE_DECLARED, sv 2 / iv 3 / schema_v unchanged. The next sign-in gives 200 with no prompt. A confirmed account gets 200 with no prompt. Locked + unknown age: 403 locked (no age prompt) and age_state unchanged, even with age_confirmed true."}
+  ]
+}

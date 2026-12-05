@@ -1,0 +1,41 @@
+{
+ "passed": 4,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [],
+ "retest_needed": false,
+ "notes": [
+  "Batch C of 4, backend command line only. All 4 files ran on throwaway tribe_harness_tscheck_* DBs with the fake provider. The preview DB pause state was not touched and is still unpaused. New helper: e1_tests/t14c.py.",
+  "Between test passes the tests reset the integration circuit breaker (client.reset). Without that, the breaker opens after 5 back-to-back failures, which is expected behaviour and not a bug."
+ ],
+ "checks": [
+  {
+   "criterion": "JRN-21: alarms",
+   "name": "test_tscheck_t14_jrn21_alarms.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Harness DB: ops status alarms dlq_age=true (dlq_oldest_s>3600) and pending_age=true (pending_oldest_s>900, no consumer run). dlq.check twice = 0 writes (mongod top). Episodes: 5 observes give 2 warnings (one per alarm), 3 clears give 2 'cleared' lines, no '@'. A real worker with the flag off and ALARM_EVERY_S=0.5 logged exactly one line per alarm and made 0 writes."
+  },
+  {
+   "criterion": "JRN-22: ops dlq list/show/requeue/discard",
+   "name": "test_tscheck_t14_jrn22_dlq_ops.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Made 4 real dead letters (fake failing provider, 20 calls = 5 each). Missing --operator gives rc 2. '@' in operator or reason is refused and the entry stays open. list/show are audited in dlq_reads. requeue sets retry with budget_base=5, then exactly 5 more calls until dead. Refusals seen: not_open, restricted (after ops restrict), final_receipt, discarded. discard makes the receipt skipped and is audited. The replay dry run plans the discarded event as already_applied."
+  },
+  {
+   "criterion": "JRN-23: ops status counts",
+   "name": "test_tscheck_t14_jrn23_status_counts.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "counts.security_notice = offered 4, accepted 3, completed 2, rejected 1 (2 applied, 1 dead, 1 unclaimed). Alarms keys are present. Scope security_notice@v1 shows state=held. Apart from the scope name, the status stdout has no '@'."
+  },
+  {
+   "criterion": "JRN-24 + JRN-26: scoped pause hold / drain",
+   "name": "test_tscheck_t14_jrn24_26_scoped_pause.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Hold @v1: the relay moved 3 rows to the outbox, consume_once returned {paused:1}, 0 provider calls, 0 receipts, and a replay dry run returned rc 0 with a plan. Pausing @v2 with v1 resumed: applied 3. Drain set at the claimed hook: state was 'draining' while in flight, then applied 1 and paused 2, then status showed drained. Whole-kind pause --kind security_notice: a real worker run (flag on) made 0 new receipts. Everything ran on throwaway harness DBs, which were dropped. The preview DB was never paused, and its status shows all kinds unpaused and no scopes."
+  }
+ ]
+}

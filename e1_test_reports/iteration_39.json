@@ -1,0 +1,46 @@
+{
+ "iteration": 39,
+ "phase": "14",
+ "batch": "B of 4",
+ "passed": 4,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [],
+ "notes": [
+  "Backend and ops command line only (REQ-33: no UI or HTTP route), so there are no browser checks.",
+  "All work ran on throwaway tribe_harness_tscheck_* DBs, all dropped afterwards. The preview DB was only read: flags/integrations config and the neutral /email/verify 400 path.",
+  "Preview was left unpaused after the run: relay, security_notice and replay all show paused=False.",
+  "Shared helper added: e1_tests/t14b.py. It extends the iteration_38 suite."
+ ],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "JRN-15: replay crash between effect and checkpoint",
+   "name": "test_tscheck_t14_jrn15_replay_crash.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Harness DB, 40 missed lock events, dry run plus inspect through the ops CLI. `ops replay --apply --crash-at effect` was killed with SIGKILL (rc -9) 5 times. After each kill the checkpoint was at k (0,1,2,3,4), so it never passed the crashed row, and the fake sink gained exactly 1 line per kill. The final resume (rc 0) reached state=applied with checkpoint 40, results {already:5, applied:35}. Sends 40, unique 40, extra sends 0. Note: a resume right after a kill is refused replay_running until the dead holder's lease lapses (--lease-ttl 2), and the test retries."
+  },
+  {
+   "criterion": "JRN-17: replay budget isolation",
+   "name": "test_tscheck_t14_jrn17_replay_budget.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Size 5,000 replay rows (reduced from 10,000). The replay ran at the default 200 rows/s in its own process with the fake provider, and was still running throughout (checkpoint 100 -> 930 -> 961). 200 calls before and 200 during. HTTP sign-in on live :8001 (POST /api/v1/auth/email/verify, 400) p95 43.99 -> 44.01 ms (+0.02). Email request+verify code path in-process on the harness with a fake sender: p95 3.13 -> 3.07 ms. 200 live lock events were all applied during the replay, live lag p95 2.21 s (< 5 s). The replay advanced only 31 rows while live work was open, so shed-first holds. /email/request was not called over HTTP, to protect the shared 20/h provider quota."
+  },
+  {
+   "criterion": "JRN-18 + JRN-19: poison and transient failures",
+   "name": "test_tscheck_t14_jrn18_19_poison_transient.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "JRN-18: unknown_type, bad_shape (rev '7') and missing_entity rows each went to events_dlq on the first pass. attempts=0, state=open, provider calls 0, receipts dead with attempt 0. Entry keys are a subset of {_id, consumer, event_id, entity_id, type, reason, attempts, state, at, updated_at, audit}, with no '@'. JRN-19: the provider raised ConnectError each time. Backoff due_at waits were [2,4,8,16] s. The event was dead-lettered retries_exhausted with attempts=5 and real calls=5. The breaker was not reset, and no no-call waits occurred."
+  },
+  {
+   "criterion": "JRN-20: poison isolation",
+   "name": "test_tscheck_t14_jrn20_poison_isolation.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Reduced surge: 600 healthy real lock writes in bursts of 50, plus 300 poison (identity.tscheck_bogus) rows from one entity that sorts first (200 before the surge, 100 mid-surge). The real worker.run_forever ran in its own process: preview environment (one entity at a time), default pool, fake provider. Result: 600/600 applied, 300/300 poison dead-lettered unknown_type, 0 healthy entities in the DLQ. Healthy lag p50 1.59 s, p95 3.06 s, max 3.68 s (< 5 s Must; an earlier run gave p95 2.58 s)."
+  }
+ ]
+}

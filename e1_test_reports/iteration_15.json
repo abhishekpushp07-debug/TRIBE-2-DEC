@@ -1,0 +1,16 @@
+{
+  "iteration": 15,
+  "batch": "C1",
+  "passed": 1,
+  "failed": 0,
+  "blocked": 1,
+  "bugs": [],
+  "action_items": [
+    {"type": "blocked_environment", "severity": "medium", "check": "tools-row-opens-exact-url-flag-off-hides", "detail": "identity sink refused both allowed code requests with 'refused: Too many attempts. Try again later.' (17:51 UTC and 17:55 UTC, after a 4-minute wait). Sign-in was impossible, so the Tools row was never reached. Re-run the check by name once the sink/IP rate window clears (5/address/h and 20/IP/h; earlier batches used up the IP budget). The check flips aitools.link on and off itself only at its end. Before re-running, set the flag ON with: cli set aitools.link --scope environment --match preview --value on --operator e2e --reason 'c1 tools check'. The check sets it back off."}
+  ],
+  "retest_needed": true,
+  "checks": [
+    {"criterion": "Tribe 7 JRN-8/JRN-9: Tools row opens exact URL in a new tab with no referrer; flag off hides it", "name": "tools-row-opens-exact-url-flag-off-hides", "lane": "browser", "status": "blocked", "evidence": "Sign-in blocked: identity_sink.py code -> 'refused: Too many attempts. Try again later.' on two attempts (the budget of 2). Flag state restored: audit lines 17:50:56 on 'c1 tools check', 17:51:21 off 'restore after sink refusal', 17:55:22 on 'retry', 17:55:31 value false 'c1 tools check final restore'. GET /api/v1/integrations/aitools-link now returns 404 (link off). Final state is false, as found."},
+    {"criterion": "Tribe 8 JRN-6 / REQ-11, REQ-12: Google path", "name": "google-path-redirect-and-bogus-callback", "lane": "browser", "status": "passed", "evidence": "Re-run persisted check PASSED at 390px. 'Continue with Google' leads to auth.emergentagent.com?redirect=https://mytribe-app--7gr1cjom.expo.preview.emergentagent.com/auth-callback. Bogus callback: exchange returns 400, lands on /welcome?error=google and shows the message. API cross-check: POST /api/v1/auth/google/exchange {session_id:'tscheck-bogus-c1'} returns 400 {title:\"Google sign-in didn't finish. Try again.\",reason:'code_wrong'} with no Set-Cookie (no session)."}
+  ]
+}

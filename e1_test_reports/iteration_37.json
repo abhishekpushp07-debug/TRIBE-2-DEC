@@ -1,0 +1,53 @@
+{
+  "iteration": 37,
+  "phase": "13",
+  "batch": "C of 3 (JRN-9, JRN-10, flake triage)",
+  "passed": 5,
+  "failed": 0,
+  "bugs": [],
+  "notes": [
+    "JRN-9 log scan: the only app-emitted email trace is a single masked fragment in backend.err.log (identity.email_otp WARNING 'code email to d…@resend.dev not sent: error:RuntimeError', 10:02 today, an email-provider failure path from Tribe 8 code). It holds the first letter and the domain, not a full address. This is a note, not a bug. The builder may want to drop the domain too if 'no email anywhere' is meant strictly.",
+    "JRN-9 log scan: uvicorn transport access lines (platform supervisor command: uvicorn --reload with access logging on) include the client socket address. Of the ~91k lines, none has a public/global IP. The addresses are loopback, TEST-NET 198.51.x/203.0.x addresses that our own tests forge in X-Forwarded-For, and cluster-internal 10.x. Pagination `cursor=` values (opaque signed cursors, including tampered ones from the cursor tests) look like JWTs but are not credentials, so the scan excludes them.",
+    "JRN-10: served /api/openapi.json equals docs/contracts/openapi.json except for the `x-hidden` key. Since T12-R2 that key lives in the snapshot only and is never served (modules/platform_api/contract.py). With it removed the two are equal, so this matches the spec.",
+    "Flake triage, root cause in the TEST: the product was correct in every failing run. The failing slot did get `408` with `content-type: application/problem+json` and `content-length: 126`. But `r.read(800)` returns as soon as any bytes are buffered, so when the body arrived in a later TCP segment the test saw only headers and missed 'request_timeout', giving 63/64. Fix in e1_tests/test_tscheck_t11_r2.py: read the framed response exactly (readuntil CRLFCRLF, then readexactly(content-length)). The failure message now lists the offending slots."
+  ],
+  "action_items": [],
+  "retest_needed": false,
+  "checks": [
+    {
+      "criterion": "JRN-9: privacy scan of events/outbox/receipts/lease/stage, logs, ops status",
+      "name": "e1_tests/test_tscheck_t13_jrn9_privacy.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "3 passed. Scanned every doc in events_outbox(1516)/events_receipts(1100)/events_leases/events_control/events_staged, plus account pending_events: 0 banned keys (email/name/code/token/ticket/cookie/ip/user_agent...) and 0 email/IPv4/JWT values. Outbox docs hold only _id,type,entity_id,rev,at,source,moved_at,fence. `ops status` JSON: 0 hits. backend.out/err.log app lines: 0 full emails, OTPs, bearer tokens, JWTs or cookies, and 0 public IPs in any line (see notes)."
+    },
+    {
+      "criterion": "JRN-10: regression (suites, contract, openapi, digest, harness, identity shapes)",
+      "name": "e1_tests/test_tscheck_t13_jrn10_regression.py + full suites",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "backend tests+modules: 500 passed. e1_tests: 122 passed, 4 skipped (pre-existing skips). New regression file: 3 passed. `contract check` -> {findings: [], ok: true}. Served openapi == snapshot minus x-hidden. GET /api/v1/release routes_digest = sha256:640c1631…6787fed. `harness --profile read-only` exit 0 (hygiene clean, 396 files). Identity paths (email request/verify, devices, methods, lock), fully $ref-resolved, are equal to the 43fabda (T12-C1) contract."
+    },
+    {
+      "criterion": "JRN-10: Expo app still signs in and opens Profile -> Devices and Sign-in methods",
+      "name": "t13-expo-signin-devices-methods",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Expo preview at 390x844. Email sign-in with a fresh delivered+t13c-* address, sink code, 18+ confirm, bottom tab bar, Profile. Sign-in methods screen showed methods-add-button. Devices screen showed the first row as 'This device'. Console: 2x 401, which is the expected pre-login /auth/me probe."
+    },
+    {
+      "criterion": "Flake triage: test_slow_bodies_dont_shed_and_408 (before fix)",
+      "name": "e1_tests/test_tscheck_t11_r2.py::test_slow_bodies_dont_shed_and_408 [baseline x10]",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Run alone 10 times before the fix: 9/10 passed. The failing run gave 'assert 63 == 64'. In a second instrumented failure, slot 46 had status 408 with a problem+json content-length: 126 header, but the body was missing from the read buffer. Normal traffic was all 200 (p95 45 ms), so protected traffic was not shed. Chunked 60 KiB -> 200."
+    },
+    {
+      "criterion": "Flake triage: test made deterministic",
+      "name": "e1_tests/test_tscheck_t11_r2.py::test_slow_bodies_dont_shed_and_408 [after fix x10]",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "After the fix (exact HTTP framing read) it passed 10/10 when run alone. It also passes in the full e1 suite. Verdict: the test was at fault, not the product. The Tribe 11 slow-body defense (pre-slot body read with a 5 s deadline -> 408 problem, no shedding) behaved correctly in all 20 runs."
+    }
+  ]
+}

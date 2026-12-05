@@ -1,0 +1,38 @@
+{
+  "iteration": 31,
+  "phase": "11",
+  "batch": "T11-A",
+  "git_head": "22fdee7",
+  "passed": 3,
+  "failed": 1,
+  "retest_needed": true,
+  "stale_e1_tests_updated": [
+    "test_tscheck_devices_list_rename.py::test_paging_55_sessions - a bad cursor now expects 400 code invalid_cursor (it was 422), per REQ-8",
+    "test_tscheck_t10_ledger_registry.py::test_cli_status_plan_verify_ledger - now expects 15 migrations and 12 baselines (adds platform_api.0001_baseline_idempotency_ttl)",
+    "test_tscheck_t10_ledger_registry.py::test_baselines_identical_to_app_start_and_not_rebuilt - the scratch startup now also runs platform_api.idempotency.ensure_indexes, so the api_idempotency TTL index matches",
+    "test_tscheck_t10_enums.py::test_unknown_age_state_not_confirmed - an unknown age now expects 409 needs_age_confirmation=true, per D-39 item 7",
+    "Email-code per-IP ceiling 300/hour (D-42): no e1 test asserted 20, so the new contract is covered in test_tscheck_t11_client_ip.py",
+    "Re-ran all 4 updated tests: 10 passed. The 3 sink-based tests (open_socket_signout, refresh_rotation, signout_everywhere) were not re-run because this batch allows no sink codes.",
+    "devhelp.py gained helpers: scoped_code (writes a backup code the same way request_code stores it, so no email is sent), delete_account(s), make_accounts (batch)"
+  ],
+  "checks": [
+    {"criterion": "JRN-1..3 / REQ-1..6, Q-1, Q-2: idempotency on identity mutations", "name": "test_tscheck_t11_idempotency.py", "lane": "backend", "status": "failed",
+     "evidence": "4 of 5 tests passed. For device rename, device end, sign-out-others and backup add/remove, 5 repeats (3 concurrent + 2 in sequence) gave exactly 1 effect, 2 replays with identical status and body plus Idempotent-Replayed: true, and 2 answers of 409 idempotency_in_progress with Retry-After: 1. Ending the device again without a key gives 404; removing the method again gives 404; sign-out-others ended=3 on every replay. Same key with a different body gives 409 idempotency_conflict and the label stays unchanged. Bad key formats (short, 65 chars, spaces) give 400 invalid_idempotency_key as a problem response. Without the header, the routes behave as before. Actor B using A's key on B's own device runs fresh (no replay); B using it on A's device is refused with no replay. FAILED: POST /auth/signout with a key: [200 signed_out, 409 in_progress, 409 in_progress, 401 'Your session has ended', 401]. Sequential retries are not replayed. Failed again on rerun."},
+    {"criterion": "JRN-4..6 / REQ-7..11, Q-3: cursor codec", "name": "test_tscheck_t11_cursor.py", "lane": "backend", "status": "passed",
+     "evidence": "Paged 120 sessions in pages of 50 and added 6 sessions between pages: 0 duplicates, 0 skipped, and the new rows all appear on the next first page. These all give 400 invalid_cursor as a problem response: tampered, used by another actor (B), changed filter, other route, expired (sealed 16 min ago with the codec) and garbage. If B re-signs A's position, B still sees only B's rows. A Tribe 9 cursor gives A's page 2 (50 of A's own rows); in B's hands it returns 0 rows (own only). Fuzz of 357 mutated cursors split across 2 actors: 336 got 400, 21 got 200 with own rows only, 0 widened, 0 other."},
+    {"criterion": "JRN-7..9 / REQ-12..15, Q-4..7: budgets, shedding, priority lane, campus NAT", "name": "test_tscheck_t11_budgets.py", "lane": "backend", "status": "passed",
+     "evidence": "1 worker, protected cap 64. Opened 128 protected PATCHes whose body never finishes arriving: 64 held, 64 got 503 overloaded with Retry-After at once. An extra protected GET /auth/me got 503 in 3 ms with retry-after=1 (no queueing). During saturation, 20 POST /auth/session (ticket) calls had p95 48 ms and 20 POST /auth/signout calls had p95 47 ms, all 200. The operator lock CLI returned rc=0 in 695 ms, but that includes Python start-up because lock is a CLI, not HTTP. Actor A made 360 reads: 318 got 200 and 42 got 429 rate_limited with Retry-After: 1, while actor B got 200. A 70 KiB body got 413 body_too_large. 300 distinct actors with the same X-Forwarded-For were all served 3/3. /auth/me end-to-end over 200 calls: p50 45.6 ms, p95 46.9 ms; middleware overhead was not isolated because there is no pre-T11 build to compare."},
+    {"criterion": "JRN-10 / REQ-16 + T11-R1: trusted client IP and campus sign-in ceiling", "name": "test_tscheck_t11_client_ip.py", "lane": "backend", "status": "passed",
+     "evidence": "client_ip.from_headers takes the right-most hop (TRUSTED_PROXIES=1). Both identity/routes.py and platform_probe/routes.py import the shared function. Live: planted 299 records for a fresh trusted hop 198.51.100.x; the 300th request (spoofed first hop) got 200 and sent 1 real email to a resend.dev test address. The next 4 requests, with 4 different spoofed first entries, each got 429 with Retry-After: 3600 as a problem response. The trusted bucket stayed at 300 and the spoofed IPs were charged 0. Per-address: a 6th request after 5 planted got 429 with retry-after 3600. MAX_PER_IP=300 and MAX_PER_EMAIL=5. Planted and generated rows were removed by their keys."}
+  ],
+  "bugs": [
+    {"severity": "medium", "criterion": "JRN-1..3 / REQ-2", "title": "A retried sign-out with an Idempotency-Key gets 401, not the stored 200 replay",
+     "evidence": "POST /api/v1/auth/signout sent 5 times with the same Idempotency-Key (3 concurrent + 2 in sequence) returned [200 {status:signed_out}, 409 idempotency_in_progress, 409, 401 'Your session has ended. Sign in again.', 401]. There is exactly one effect, but the sequential repeats are not replayed. Cause (read, not changed): identity/routes.py _actor_scope resolves the actor from the now-revoked token and returns None, so the middleware skips the stored record and the route answers 401. The same thing happens to any route where the caller revokes its own session (for example DELETE /devices/{own current session}). A client whose sign-out response was lost sees an error instead of the stored success."}
+  ],
+  "action_items": [
+    {"type": "note", "detail": "The operator lock has no HTTP route; it is the CLI modules.identity.security lock. It stayed functional during saturation (rc 0), but its time includes Python start-up."},
+    {"type": "note", "detail": "Possible slow-body exposure (outside the criterion): BudgetMiddleware counts a request against the class cap before reading its body, and the 10 s deadline covers only the handler, not the body read. A client that never finishes sending its body holds a protected slot until it disconnects. The saturation test relies on this, and 64 such sockets shed all other protected traffic. Consider putting a deadline on the body read."},
+    {"type": "note", "detail": "Q-7 middleware overhead is not isolated (no before-build on this pod). /auth/me p95 end-to-end is 46.9 ms."},
+    {"type": "note", "detail": "Cleanup: every synthetic tscheck-t11 account was deleted (0 remain). Teardown in the first budgets run hit ephemeral-port exhaustion (one Mongo client per account), so the leftover 208 accounts were deleted by a filter on this run's own tscheck-t11 email prefix rather than by returned ids. Helpers now batch on one Mongo client. No scratch collections were used, and stale .backup files were removed from checks/."}
+  ]
+}

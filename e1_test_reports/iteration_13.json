@@ -1,0 +1,23 @@
+{
+  "iteration": 13,
+  "mode": "retest",
+  "batch": "A of 3 (Tribe 8 sign-in core)",
+  "passed": 6,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "The previous_report /app/test_reports/iteration_12.json named a live suite /app/tests/test_tribe8_identity_live.py, but that file does not exist on this forked pod. I reused the existing /app/backend/e1_tests files and added two new ones (refresh rotation, under-18/expired)."},
+    {"type": "environment", "severity": "low", "detail": "identity_sink.py always uses the network key 'operator-cli', so every sink-issued code counts against one 20-per-hour IP limit for all testers. My first backend run hit 'Too many attempts' in the sink (a test-environment refusal, not a product bug). I waited for the window to roll over and re-ran: all passed. Batches B and C should budget sink calls with this in mind."},
+    {"type": "note", "severity": "low", "detail": "Expo web keeps hidden copies of earlier stack screens in the page, so ids like welcome-screen match 2 elements. The checks select with :visible."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-4 / REQ-8 parallel wrong-code race", "name": "e1_tests/test_tscheck_req8_race.py", "lane": "backend", "status": "passed", "evidence": "3 runs on 3 fresh addresses (run 3 passed only on the second invocation; on the first, the sink hit the operator-cli rate limit before the race ran). Each run: 15 parallel POST /api/v1/auth/email/verify with a wrong code -> exactly 5x400 + 10x429. Each 429 carries a retry time (Retry-After header or retry_after in the body); the server message is the neutral 'Too many attempts. Try again later.' After the lock, the correct code also gets 429. 3/3 exact."},
+    {"criterion": "JRN-1 + JRN-2 + REQ-24 email sign-in UI at 390x844 + sign-out", "name": "email-signin-signout", "lane": "browser", "status": "passed", "evidence": "Signed-out open shows Welcome with the wordmark, 'Continue with Google' and 'Continue with email', and no tab bar. Email -> code (from the sink) -> age confirm -> tab bar with 5 tabs [Home, Colleges, Tribes, Connections, Create]. /profile shows the masked email 'd…@resend.dev'. Sign out returns to Welcome, and a reload stays on Welcome. Console shows only the expected signed-out 401s."},
+    {"criterion": "JRN-3 + REQ-6 under-18 decline + expired/missing code (UI)", "name": "under18-decline-and-missing-code", "lane": "browser", "status": "passed", "evidence": "Decline shows 'Tribe is for students aged 18 and over' and 'Back to start', which returns to Welcome. A second sign-in for the same address shows the 18+ screen again. A never-requested code gets verify 400, and the UI shows 'That code has expired. Send a new code', which differs from the wrong-code text. /email/request was stubbed in the browser to save provider sends; the codes came from the sink. First run failed only on a selector clash (hidden duplicate welcome-screen); it passed on rerun once I fixed the selector."},
+    {"criterion": "JRN-3 + REQ-6 under-18 decline + expired/missing code (API)", "name": "e1_tests/test_tscheck_under18_expired.py", "lane": "backend", "status": "passed", "evidence": "A never-requested code gets 400 'That code didn't work. Request a new one.', which differs from the wrong-code body. POST /auth/session with age_confirmed=false is refused (4xx). A later verify for that address returns needs_age_confirmation=true, so no account was kept."},
+    {"criterion": "JRN-8 / REQ-15, REQ-16 refresh rotation and family revocation", "name": "e1_tests/test_tscheck_refresh_rotation.py", "lane": "backend", "status": "passed", "evidence": "An immediate replay of a used refresh token gets 200 with the same new pair. A replay after 16 s gets 401, and the rotated token and access token of that family then get 401 too. A refresh in a separate family still gets 200."},
+    {"criterion": "JRN-9 / REQ-19, REQ-20 sign-out revokes access token and socket", "name": "e1_tests/test_tscheck_signout_everywhere.py", "lane": "backend", "status": "passed", "evidence": "Before sign-out: GET /auth/me 200 and the ws /api/v1/auth/live socket sends 'ready'. POST /auth/signout 200. Afterwards /auth/me gets 401 within 5 s, and reconnecting the socket with the old token is closed with code 4401."}
+  ],
+  "notes": "Fresh delivered+tscheck-*@resend.dev addresses per flow; no codes or tokens written to evidence. Only 1 real provider send was used (the UI flow in email-signin-signout). The open-socket close on sign-out is inferred from the 4401 refusal on reconnect plus the server's revoke path; the existing test does not hold a socket open across sign-out."
+}

@@ -1,0 +1,26 @@
+{
+ "iteration": 43,
+ "phase": "15",
+ "batch": "B of 3 (P3 adapters, P4 lineage)",
+ "passed": 4,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [],
+ "retest_needed": false,
+ "notes": [
+  "These are backend-only criteria with no UI surface, so there are no browser checks. All tests run on throwaway tribe_harness_tscheck_* databases, which are dropped afterwards, and use the in-process fake provider or `replay --fake-provider`. No real email was sent and no seeded or user data was touched.",
+  "First run: 1 test_error in my own fixture. I used non-ULID ids, so registry.validate rejected them. I fixed this in the test, not the app. The full t15 e1 suite then passed 22/22 under the supported pytest run (-n 2).",
+  "Preview pause state was confirmed all false (unpaused) after the run.",
+  "The JRN-39 kill -9 proof here uses 40 v0 events and 2 kills plus a resume. The developer's own suite covers 200 events and 3 kills."
+ ],
+ "checks": [
+  {"criterion": "JRN-37: old-version adapter", "name": "e1_tests/test_tscheck_t15_adapter.py", "lane": "backend", "status": "passed",
+   "evidence": "adapt(v0) gives v=1, rev=seq, no seq and no origin, class restricted, and validate is []. All fixtures in tests/fixtures/adapters/identity_v0.json match bson.encode byte for byte, with the expected data_class. gate.adapter_findings returns adapter_missing, adapter_invalid_output and adapter_nondeterministic for the three bad fixtures, and [] for the real tree."},
+  {"criterion": "JRN-38 + JRN-39: missing scope defaults to restricted, and no adapter", "name": "e1_tests/test_tscheck_t15_restricted_noadapter.py", "lane": "backend", "status": "passed",
+   "evidence": "v0 outbox row gives receipt applied with data_class=restricted, and 1 fake send. exports receipt_outcomes gives rows=0 and excluded.class>=1. v7 row gives receipt reason=schema_refused with diagnosis no_adapter:identity.account_locked:v7->v1. `ops dlq show` contains the diagnosis, with no 'lock by support' and no '@'. Replay dry-run counts.schema_refused=1. A pending v7 event in the relay lands in DLQ relay:<id> with no_adapter and no free text. Replay of 40 v0 events with 2x kill -9 (rc -9) at effect, then resume: 40 sends, max 1 per receipt (0 extra), 40 applied restricted receipts."},
+  {"criterion": "JRN-40 + JRN-41: lineage and the direct-access gate", "name": "e1_tests/test_tscheck_t15_lineage.py", "lane": "backend", "status": "passed",
+   "evidence": "`ops lineage --type identity.account_locked --json` gives rc 0, producer identity, adapters include v0->v1, consumers security_notice and security_state with accepts, identity writes identity_accounts, platform_events reads, release.manifest_id is set. The text output has 'release manifest:'. Neither output has '@', 'acc_' or 'evt_'. A fixture module (d.x and db[CONST]) gives direct_access:tscheckrep->identity_accounts. A reasoned allowlist entry clears it, an empty reason does not, and a wrong file gives allowlist_stale. The real-tree gate gives []."},
+  {"criterion": "JRN-42: notice after the move to identity.public", "name": "e1_tests/test_tscheck_t15_notice_public.py", "lane": "backend", "status": "passed",
+   "evidence": "consumer.py has no identity_accounts and uses main_email_for, and the lineage scan agrees. security.lock on a tscheck delivered+...@resend.dev account, then relay+consume, gives receipt applied and 1 fake send to that address. (subject, html) == consumer.notice(type), with the English and Hindi lines. No email appears in caplog or stdout/stderr."}
+ ]
+}

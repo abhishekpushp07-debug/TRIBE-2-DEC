@@ -1,0 +1,19 @@
+{
+ "iteration": 50, "phase": "17", "batch": "B of 3 (Expo UI, mobile 390x844)",
+ "passed": 5, "failed": 0, "retest_needed": false,
+ "bugs": [],
+ "notes": [
+  {"type": "improvement", "detail": "Audience picker buttons (profile-audience-<field>-<kind>) expose no selected state (TribePressable only sets aria-selected when role=tab), so a screen reader cannot tell which audience is chosen. I confirmed persistence through GET /api/v1/profile/me instead."},
+  {"type": "note", "detail": "The only app console errors were 2x 401 on the pre-sign-in session probe on every page, plus the 409, 422 and 500 responses my checks triggered on purpose (the 500s were forced by a route stub). There were no page errors."},
+  {"type": "note", "detail": "In JRN-73, device B is a second browser context that shares A's session cookies (storageState clone) rather than a separate sign-in, to save sink quota. The server-side stale-rev 409 path is the same either way."},
+  {"type": "note", "detail": "Sink: the fixed address delivered+t17b-it50@resend.dev was refused ('Too many attempts') on its 3rd code within the hour, so the later checks used fresh +labels. No real storage writes were made. The preview was left unpaused."}
+ ],
+ "action_items": [],
+ "checks": [
+  {"criterion": "JRN-71: Edit profile on Expo", "name": "t17-expo-jrn71-edit-profile", "lane": "browser", "status": "passed", "evidence": "Inputs plus Only me / Your campus (after verification) / Public for display_name, headline and pronouns. Public is aria-disabled with the reason 'Public opens after campus verification', and tapping it opens no confirm. PATCH /profile/me 200 and the saved note shows. A URL in the headline gives 422 and the message \"Links and email addresses aren't allowed here\", which does not echo the value. After reload all 3 values are kept. GET /me audiences: headline=campus, pronouns=owner. A hi-IN context shows 'इसे कौन देख सकता है' and the Hindi reason. All controls have testIDs."},
+  {"criterion": "JRN-72: Preview my card", "name": "t17-expo-jrn72-preview-card", "lane": "browser", "status": "passed", "evidence": "With a stubbed slow 500, the profile-preview-loading spinner shows, then profile-preview-error, then Retry. Then GET /api/v1/profile/me/preview?as=guest 200 {\"as\":\"guest\",\"fields\":{}} and the campus toggle sends ?as=campus 200 {\"as\":\"campus\",\"fields\":{}}. Both cards show profile-preview-empty, as the spec deviation says."},
+  {"criterion": "JRN-73: two-device conflict", "name": "t17-expo-jrn73-two-device-conflict", "lane": "browser", "status": "passed", "evidence": "B saves pronouns: 200. A saves headline with a stale rev: 409 profile_conflict, the profile-conflict-prompt shows and A's typed headline is kept. Reload clears the prompt; the headline stays as A typed it and pronouns now shows B's value. Save gives 200, and the response has headline='tscheck A …' and pronouns='pb…', so both survive."},
+  {"criterion": "T9/T12 regression on Expo", "name": "t17-expo-regression-signin-devices-signout", "lane": "browser", "status": "passed", "evidence": "Fresh email sign-in and 18+ work. The tab bar box is y=793, h=51 inside 844 with no overlap, and the Profile screenshot is clean. Devices shows 'This device'. Sign-in methods lists a row and the Add button. After sign-out the DOM has {welcome:1, tabs:0, profile nodes:0, saved display name present:false}. The only console errors are the 2x pre-sign-in 401 probes."},
+  {"criterion": "iteration_49 card p95 re-run (load_isolated)", "name": "e1_tests/test_tscheck_t17_jrn69_70_card.py::test_card_p95_via_ingress", "lane": "backend", "status": "passed", "evidence": "Run alone 3 times, all passed. The last run printed 'P95 ingress ms 96.7 123.8' (p50 96.7, p95 123.8, budget 150) over 60 GETs /profiles/{h}/card via ingress. The iteration_49 flake looks like load contention."}
+ ]
+}

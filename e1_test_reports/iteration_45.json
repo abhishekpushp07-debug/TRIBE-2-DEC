@@ -1,0 +1,5 @@
+{"passed":2,"failed":0,"bugs":[],"action_items":[],"retest_needed":false,
+"checks":[
+{"criterion":"JRN-42 test is deterministic under load","name":"e1_tests/test_tscheck_t15_notice_public.py x5 (-n 2)","lane":"backend","status":"passed","evidence":"Hardened the test. It now runs one move+consume pass at a time and polls until the receipt is final (not retry/pending/processing), with a 60 s monotonic deadline and a 1 s sleep between passes. No assertion was weakened: it still checks status=='applied', exactly 1 send to the account email, subject/html equal to consumer.notice(T), both the English and Hindi lines present, and no email in the logs or stdout/stderr. Runs 1-5: 2 passed each time (~2.0 s)."},
+{"criterion":"JRN-42 test is deterministic under load","name":"e1_tests/test_tscheck_t15_*.py (-n 2)","lane":"backend","status":"passed","evidence":"35 passed, 13 warnings in 29.45s"}],
+"notes":"I changed no application code. Preview pause state was not touched (left unpaused)."}

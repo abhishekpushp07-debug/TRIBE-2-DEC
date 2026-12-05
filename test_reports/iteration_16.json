@@ -1,0 +1,36 @@
+{
+  "summary": "Tribe 14 P1 (CS-166) limited replay: backend verification. (1) The requested 5 files collect 44 tests, not 52 (t14_p1 9, t13_p3 12, t13_p2 11, t13_p1 9, t13_r1 3). All 44 pass in 76 s. (2) Preview, read-only: ops status exits 0 with environment=preview, paused all false (relay, security_notice, replay), and pending/receipts/staged all 0. ops replay --dry-run --from=-8d --operator ta --reason operator_test exits 3 with {refused: window_too_wide}. events_replay_runs held 0 docs before and after, and events_restrictions holds 0. (3) The routes digest in-process and from GET /api/v1/release is sha256:640c1631...7fed (unchanged). contract.gate() == []. No route path contains event, replay or restrict. (4) Harness read-only exits 0: 15 passed, plus the 1 deliberate control failure; hygiene clean. (5) Code review: the dry run writes only one RUNS doc, after every refusal check. Apply re-checks restriction per row through consumer.handle (after the claim and again after sending, before the call). The checkpoint uses a CAS on the old value. A final receipt gives 'already', so nothing is sent twice. Two defects were confirmed by probe (see backend_issues). Neither causes a double send. No apply, restrict or pause was run on preview, no real email was triggered, and no product code was modified.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "replay.apply (shed loop)", "issue": "The shed wait (`while has_todo: sleep`) never heartbeats the replay lease. If the live backlog lasts longer than LEASE_TTL_S (30 s), consumer.handle runs under a dead lease and returns 'stale'. The checkpoint still advances (results.stale += 1), then the run fails with lease_lost. On resume the run starts after that row, so it is never applied: a missed notice, and the receipt is left 'claimed' with no todo. Probe reproduced this with a 1 s TTL and a 2.5 s backlog: results {stale: 1}, checkpoint 1, 0 of 2 sends. It is not a double send, but it breaks 'apply all would_apply rows'. Fix: heartbeat inside the shed loop and grant/check liveness before handle. Do not advance the checkpoint on 'stale' or 'busy'; raise or retry the row instead.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "ops restrict / restrictions.restrict", "issue": "--entity is not checked. An entity id holding '@' (e.g. an email typed by mistake) is stored as the _id in events_restrictions, which breaks the Q-7 'no @ in restrictions' rule. Probe confirmed it, and the probe doc was deleted by id. Fix: refuse '@' in entity_id (or require the acc_ id format)."},
+      {"endpoint": "ops replay / restrict", "issue": "check_operator raises SystemExit, so an '@' in --operator gives exit 1 with a stderr text. The documented contract is a JSON {refused: code} with exit 3; bad_reason follows it. The refusal works but is inconsistent."},
+      {"endpoint": "consumer.handle vs replay.plan", "issue": "Precedence differs. plan checks restricted before schema_refused; handle checks schema before restriction. An event that is both restricted and v2 is planned 'restricted' but recorded skipped/schema_refused. Either way it is skipped; only the reason differs."},
+      {"endpoint": "replay.apply", "issue": "Any 'busy' result also advances the checkpoint, so that row is never retried in the run. This is unlikely because of the shed, but it is the same class as the critical issue."},
+      {"endpoint": "restrictions.restrict --at", "issue": "A future --at is accepted, and $max means it can never be lowered. A typo can silence an entity's notices until that time. Consider refusing at > now."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/pytest/t14p1_results.xml", "/app/test_reports/test_t14p1_probe.py", "/app/test_reports/t14p1_gates_check.py", "/tmp/t14p1_ta/"],
+  "action_items": [
+    "replay.apply: heartbeat (or re-grant) the replay lease during the shed wait. Never advance the checkpoint for 'stale'/'busy' outcomes; raise instead so resume retries the row. Add a test for a backlog longer than the TTL.",
+    "restrictions.restrict: refuse an entity_id containing '@'.",
+    "Make check_operator refusals print {refused: code} and exit 3 in the ops CLI.",
+    "Fix the review request's test count: the 5 files hold 44 tests, not 52.",
+    "The review cites /app/docs/evidence/tribe/phase-014/P1/results.md but it does not exist; only freeze.md is present."
+  ],
+  "critical_code_review_comments": [
+    "plan(): every refusal comes before insert_one; reads only otherwise. OK.",
+    "apply(): the run is read before the lease grant. That is safe, since the checkpoint CAS rejects a stale reader.",
+    "The no-double-send path holds: the claimed->sending CAS, the live check, the restriction re-check before the call, and FINAL -> 'already'."
+  ],
+  "updated_files": ["/app/test_reports/iteration_16.json", "/app/test_reports/test_t14p1_probe.py", "/app/test_reports/t14p1_gates_check.py"],
+  "success_rate": {"backend": "44/44 requested tests pass; 2/2 tester probes fail (confirmed defects)", "frontend": "N/A (skipped)"},
+  "seed_data_creation": "None on preview. The probes used the isolated per-worker test DB from the ident fixture.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the probes: cd /app/backend && python -m pytest /app/test_reports/test_t14p1_probe.py -q -s -p no:cacheprovider --rootdir=/app/backend (both should pass after the fixes). Gates: python /app/test_reports/t14p1_gates_check.py. Never apply, restrict or pause on preview.",
+  "rca_of_issue": "Shed loop: replay.py lines 156-157 sleep without leases.heartbeat. The heartbeat is only at lines 166-169, after the checkpoint. handle() under the expired lease inserts the claim, fails leases.live and returns 'stale'. Lines 162-163 then advance the checkpoint without checking the outcome."
+}

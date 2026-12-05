@@ -1,0 +1,18 @@
+{
+  "batch": "T9-B",
+  "passed": 4, "failed": 0, "retest_needed": false, "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "No browser checks: all 4 criteria are API/operator-CLI only (web reload UI comes in 9w). Mobile form factor not exercised in this batch."},
+    {"type": "residue", "severity": "low", "detail": "tscheck-namespace synthetic accounts (delivered+t9a-tscheck-* / t9b-tscheck-*) left LOCKED by lock/web-reload tests; no other accounts touched. Sink and /email/request not called."}
+  ],
+  "checks": [
+    {"criterion": "JRN-8 / REQ-13,14,17: lock revokes everything and blocks new access", "name": "e1_tests/test_tscheck_t9_lock.py", "lane": "backend", "status": "passed",
+     "evidence": "5 runs, CLI `python -m modules.identity.security lock --reason compromised` -> socket /auth/live closed in [0.7,0.7,0.69,0.69,0.69]s (incl. CLI process start; Plan 1 s). sessions_ended=3; GET /api/v1/auth/me x3 -> 401; POST /auth/refresh with each of 3 refresh tokens -> 401; POST /auth/session with in-process ticket -> 403 'This account is locked for safety. Try again later.' no access_token. identity_audit lock row: reason=compromised, operator=tscheck-op, security_version; no '@', 'token', 'cookie' in any audit row."},
+    {"criterion": "JRN-9 / REQ-15,16: fencing against stale approvals", "name": "e1_tests/test_tscheck_t9_fencing.py", "lane": "backend", "status": "passed",
+     "evidence": "unlock expected N-1 -> exit 2 refused, state LOCKED, unlock_refused audited; unlock N -> ACTIVE, version N+1, POST /auth/session 200; lock -> N+2; replay unlock N -> refused, LOCKED, 2nd unlock_refused audit, /auth/session 403. Concurrent asyncio.gather of 2 unlocks(N): refused=[False,True], final version N+1 ACTIVE."},
+    {"criterion": "JRN-13 / REQ-18: separately versioned state", "name": "e1_tests/test_tscheck_t9_versions.py", "lane": "backend", "status": "passed",
+     "evidence": "Account doc before/after lock/after unlock identical except security_version, security_state, lock_reason, policy_epoch (policy_epoch bump is the documented revocation mechanism); identities_version and age_state unchanged. $unset security_version/identities_version/security_state -> lock gives version 1, unlock(expected 1) -> ACTIVE v2; identities_version still absent."},
+    {"criterion": "JRN-1 / REQ-1,2: web session survives reload (backend contract)", "name": "e1_tests/test_tscheck_t9_web_reload.py", "lane": "backend", "status": "passed",
+     "evidence": "Cookie session via POST /auth/session x-tribe-transport:cookie: body has no tokens, 2 Set-Cookie HttpOnly+Secure. With only tribe_rt: GET /auth/me 401; POST /auth/refresh Origin=preview -> 200 with csrf_token+session_id, no access/refresh token in body, new tribe_at HttpOnly+Secure, /me 200 with it. POST /auth/signout with cookie but no X-CSRF-Token -> 403 (session still valid). Foreign Origin -> 403, no Origin -> 403 (refresh token not consumed; subsequent valid refresh 200). Locked account refresh -> 401, no csrf_token."}
+  ]
+}

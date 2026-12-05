@@ -1,0 +1,34 @@
+{
+  "summary": "Tribe 13 P3 (CS-165) leased, fenced background tasks: backend verification. All 6 requested checks pass. (1) test_t13_p3_leases.py + test_t13_p2_consumer.py + test_t13_p1_outbox.py: 32 passed in 52.3 s. (2) Code review of leases/tasks/consumer/worker holds. The fence is raised by $inc on every grant, including a holder's own renewal, and is per slot. Heartbeat keeps the fence and needs a live lease with the same fence and holder. The TTL is capped at 60 s. KINDS gives relay=1 and security_notice=2. tasks.publish stages the output, checks leases.live, and then does a CAS whose filter includes lease slot + claim fence + the expected status. Its delete_many cleans every stage when the publish goes through, and a rejected attempt deletes its own stage at once. The provider is called only after the claimed->sending CAS (claim in the filter) and a second live check. A stale 'sending' is resolved only to failed/outcome_unknown, so nothing is sent twice. The idle and paused paths only read (has_pending, has_todo, paused, find_one); the sweep reads before it writes. The D-46 budget is gated on env == 'preview'. The notice copy has the English and Hindi lines, each ending in SUPPORT, with no link. (3) ops status (read-only) on preview: exit 0 with JSON environment=preview and workers_flag_on=true. It lists slots relay (fence 1064), security_notice:0 (fence 10) and security_notice:1 (fence 0, never granted). It shows pending counts (all 0), staged_outputs 0 and lag_s (p50 0.78 s, p95 1.37 s, sample 8), with 0 '@' characters. (4) ops pause --kind all --db tribe_harness_ta_check without --operator/--reason: argparse error, exit 2. (5) The routes digest computed in-process and from GET /api/v1/release is sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed (unchanged). contract.gate() == [] and no route path contains 'event'. (6) Harness read-only: exit 0. 15 passed; the 1 'test failure' is the deliberate control. db.writes_confined showed 0 writes over 124 namespaces with the live preview worker running, so the idle worker is quiet. Hygiene is clean. No real emails were triggered, pause/resume were not run on preview, and no product code was modified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "consumer.handle (D-46 preview budget)", "issue": "The budget check is count_documents(called_at in the last hour) >= 3, and it runs before the claimed->sending CAS that sets called_at. With security_notice=2 slots, two processes holding both slots could each pass the check at the same moment, so the budget can be exceeded by 1. The docstring assumes one worker per process. The risk is low on the single preview pod. A conditional reservation (e.g. a budget counter doc with a CAS) would close the gap."},
+      {"endpoint": "worker.run_forever relay path", "issue": "relay.acquire is called on every 0.5 s loop while anything is pending. Each call is a grant, so the fence is $inc'd and raise_fence_floor runs update_many every iteration, instead of heartbeating a held lease as the notice path does. This is correct, but the fence grows fast (preview relay fence is already 1064) and it adds writes while pending."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_t13_p3_leases.py",
+    "/app/backend/tests/test_t13_p2_consumer.py",
+    "/app/backend/tests/test_t13_p1_outbox.py",
+    "/app/test_reports/t13p3_routes_check.py",
+    "/tmp/t13p3_ta/run_20261204t113755z_195b70.json"
+  ],
+  "action_items": [
+    "Optional: make the preview send budget a CAS reservation so two security_notice slots can't exceed 3/hour by one.",
+    "Optional: in the worker, heartbeat a held relay lease instead of re-granting on every loop (fewer fence bumps and update_many calls)."
+  ],
+  "critical_code_review_comments": [
+    "ops.status rebuilds the lease table inline; it duplicates leases.table() (DRY). It could call a sync equivalent or share the formatter.",
+    "ops pause/resume --db accepts any database name without a TEST_DB guard. This is acceptable for an operator tool, but note it.",
+    "leases.grant raises the fence when a holder renews its own live slot, which invalidates that holder's in-flight attempt. This is safe because the worker is single-threaded per process and uses heartbeat for renewal."
+  ],
+  "updated_files": ["/app/test_reports/t13p3_routes_check.py", "/app/test_reports/iteration_15.json"],
+  "success_rate": {"backend": "100% (32/32 pytest + 5/5 CLI/digest/gate/harness checks)", "frontend": "N/A (skipped as requested)"},
+  "seed_data_creation": "None on preview. The pause argparse check ran with --db tribe_harness_ta_check and exited before any DB access.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Do not trigger real email on preview (20/hour shared with sign-in codes). Do not run ops pause/resume on preview. Read-only checks: python -m modules.platform_events.ops status; python /app/test_reports/t13p3_routes_check.py (digest/gate/event routes); python /app/test_reports/t13p2_receipts_check.py.",
+  "rca_of_issue": ""
+}

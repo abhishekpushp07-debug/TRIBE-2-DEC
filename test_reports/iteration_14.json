@@ -1,0 +1,30 @@
+{
+  "summary": "Tribe 13 P2 (CS-164) security-notice consumer backend verification. All 6 requested checks pass: test_t13_p2_consumer.py + test_t13_p1_outbox.py 20/20 passed (26.7 s); routes digest unchanged sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6787fed; contract.gate() == []; harness read-only exit 0 (15 passed, 1 'test failure' = deliberate control, db.writes_confined 0 writes over 116 namespaces, hygiene clean). Preview DB events_receipts: 409 docs (8 applied/sent, 1 skipped/preview_refused, 105 skipped/preview_send_budget, 295 skipped/superseded), 0 open todo rows, every _id == 'security_notice:<event_id>', only allowed keys, no '@' in any non-time field. No email address in platform_events log lines (the only '@' in backend.err.log is a pre-existing masked 'd…@resend.dev' from identity.email_otp sign-in code path, not the consumer). Code review of the at-most-once argument holds: the provider is called only after the single claimed->sending CAS (claim token in filter), with retries=0 and key=None (no single-flight/hidden resend); an expired 'sending' is only ever CAS'd to failed/outcome_unknown, never back to claimed; timeouts / unknown errors / 'budget' are final outcome_unknown. Policy doc matches code. No real emails were triggered by this test run; no product code modified.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "consumer.NOT_SENT (RetryableError from emergent_send on any HTTP >=500)", "issue": "A 5xx (esp. 502/504 from a gateway in front of the provider) does not strictly prove nothing was sent, yet it is classified retry -> a second provider call on the same receipt is possible. The docstring/policy claim 'an error status proves nothing was sent' is slightly stronger than reality. Consider treating 502/504 (or all 5xx) as outcome_unknown, or documenting the accepted risk."},
+      {"endpoint": "consumer.handle preview budget", "issue": "Budget counts receipts with called_at in the last hour, not provider calls: called_at is overwritten on each retry, so a receipt with 2-3 calls counts once (doc says '3 real provider calls per rolling hour'). Also the count-then-CAS is not atomic, so concurrent consumers could exceed 3. Low impact (single worker lease), but doc/code mismatch."},
+      {"endpoint": "consumer.handle outcome 'budget'", "issue": "client.call can return 'budget' without calling fn (ambient budget() exhausted); it is recorded failed/outcome_unknown with attempt +1 although no call was made (REQ-7 says attempt counts real calls only). Unreachable in the worker today (no ambient budget), but NO_CALL could include 'budget' when returned before the call."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/pytest/t13_p2.xml", "/app/test_reports/t13p2_receipts_check.py", "/tmp/t13p2_ta/run_20261204t110335z_39992c.json"],
+  "action_items": [
+    "Optional: decide whether 5xx (502/504) should be outcome_unknown instead of retry, or state the accepted risk in the policy doc",
+    "Optional: align preview budget wording (receipts vs calls) or count calls",
+    "Evidence note: results.md says '2 real sends only' for JRN-4; preview DB shows 8 applied receipts in total (09:55:21-09:56:30 five sends, before the budget existed, as results.md item 1 admits; plus 3 method notices at 10:59). Make the total real send count explicit in the evidence."
+  ],
+  "critical_code_review_comments": [
+    "At-most-once holds: _claim never moves 'sending' anywhere but a final state; handle calls PROVIDER exactly once per claimed->sending CAS; retry only on NOT_SENT outcomes, and each retry re-enters through a fresh claim + CAS",
+    "If an original sender outlives its claim (stalled loop > 30 s TTL) and a replay resolves failed/outcome_unknown, the late sender's _final misses (claim/status filter) and returns busy: receipt says failed although mail went out - consistent with at-most-once, documented",
+    "Method events never superseded; lock family superseded when security_version > rev - matches policy doc"
+  ],
+  "updated_files": ["/app/test_reports/t13p2_receipts_check.py", "/app/test_reports/iteration_14.json"],
+  "success_rate": {"backend": "100% (20/20 pytest + 5/5 other checks)", "frontend": "N/A (not requested)"},
+  "seed_data_creation": "None. Receipts check is read-only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Do not trigger real email on preview (20/hour shared with sign-in codes). Read-only receipts check: python /app/test_reports/t13p2_receipts_check.py. P3 not started.",
+  "rca_of_issue": ""
+}

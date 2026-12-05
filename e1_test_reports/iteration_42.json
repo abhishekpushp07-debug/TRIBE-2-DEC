@@ -1,0 +1,22 @@
+{
+ "phase": "15", "batch": "A of 3",
+ "passed": 4, "failed": 0,
+ "bugs": [],
+ "action_items": [],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-30 + JRN-32: CI event contract gate", "name": "e1_tests/test_tscheck_t15_gate.py", "lane": "backend", "status": "passed",
+   "evidence": "6/6 passed. contract.gate()==[]; `python -m modules.platform_api.contract check` rc=0, findings [], ok true; 4 identity.* types each version>=1, producer identity, data_class ids_only, ordering [entity_id,rev], retention_days>0, fields, max_size_bytes<=512, consumers. Fixtures: extra type -> unregistered_type; extra key -> unregistered_field(tscheck_extra); 600B field -> oversize; accepts security_notice=(2,) -> consumer_incompatible; baseline fixture 0 findings."},
+  {"criterion": "JRN-31 + JRN-33: raw text / email field, and runtime violation", "name": "e1_tests/test_tscheck_t15_runtime.py", "lane": "backend", "status": "passed",
+   "evidence": "2/2 passed (first run failed only on test's own assertion: pymongo DEBUG driver log echoed the test's $push; fixed to exclude pymongo logger, then passed). Registry fixtures 'note'(text) and 'contact_email' -> forbidden_field. Harness DB: bad event (+email field) and valid event in pending_events -> relay_once stats contract_violation=1, moved>=1; events_dlq relay:<evt> consumer=relay reason=contract_violation violations [forbidden_field:email], secret value absent from DLQ doc, app logs and stdout/stderr; not in outbox; valid event in outbox; account marker write still committed, pending cleared."},
+  {"criterion": "JRN-34 + JRN-35: operator export and CSV safety", "name": "e1_tests/test_tscheck_t15_export.py", "lane": "backend", "status": "passed",
+   "evidence": "1/1 passed. `ops export dlq_summary --db <harness>` with OPS_EXPORT_DIR=temp: rc 0, no BOM, CRLF, sha256(file)==manifest sha256, rows=12, classes [ids_only], unregistered-type row excluded.class=1; manifest in contracts_export_manifests has no row contents. 12 hostile values (= + - @ \\t \\r, fullwidth ＝＋－＠, U+2212, leading space) all prefixed with ' and round-trip literally. Refused (rc!=0, 'refused'): empty operator, blank reason, '@' in operator, '@' in reason, --out /tmp/..., --out ../escape.csv; missing --operator rejected by argparse. receipt_outcomes export rc 0."},
+  {"criterion": "JRN-36: restriction set during an export", "name": "e1_tests/test_tscheck_t15_restrict_mid.py", "lane": "backend", "status": "passed",
+   "evidence": "1/1 passed. 6 rows alternating entities A/B; restrict(A) set via on_row hook after row 1: A rows exported=1 (written before), B=3, manifest excluded.restricted=2 (also in stored manifest). Follow-up export: 0 rows of A, excluded.restricted=3."}
+ ],
+ "notes": [
+  "All fixtures in throwaway tribe_harness_tscheck_* DBs (dropped) and temp export dirs; preview DB untouched.",
+  "Preview left unpaused: ops status paused all false, scopes {}.",
+  "Run serially: python -m pytest -q -p no:cacheprovider -n 0 e1_tests/test_tscheck_t15_*.py (~9s)."
+ ]
+}

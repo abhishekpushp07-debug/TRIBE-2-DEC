@@ -1,0 +1,20 @@
+{
+  "iteration": 55,
+  "phase": "18",
+  "batch": "B of 2 (Expo UI, 390x844)",
+  "passed": 4,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "Sink budget: exactly 4 codes were used. One went to an API-created target account that was then left unused, because its handle stays null until a display-name PATCH and its token was lost between shells. One went to a first UI run that failed on a wrong test assumption: the photo row is on Edit profile, not on Profile. The last 2 went to the final combined run (first sign-in, then the grace-period sign-in). To stay within budget, all four criteria were run in ONE browser check. Each criterion has its own checks[] entry below, citing that check's evidence."},
+    {"type": "note", "severity": "low", "detail": "The block and mute target was pf_914aaf93ddb9f1c125aa ('tscheck t18b'), a synthetic account created in iteration 54. The check left it unblocked and unmuted. The UI account delivered+tscheck-t18b-ui-*@resend.dev was asked to delete, then the deletion was cancelled, so it is active. The existing P3c pending account was not touched."},
+    {"type": "note", "severity": "low", "detail": "Console showed only resource-load lines: two 401s (the /auth/me probe before sign-in) and three 404s (the canonical card 404, since preview has no campus). There were no page errors and no app console errors. Card visibility before a block cannot be shown on preview, as agreed in spec_deviations."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-83: block on Expo", "name": "t18-expo-block-mute-delete-regression", "lane": "browser", "status": "passed", "evidence": "On /u/pf_914a…, More → Block opened member-card-block-confirm. It read: 'Block this person. You won't see each other's cards or photos, and they won't be told. You can still report them, and you can unblock any time in Blocked accounts'. After Yes, member-card-unavailable was shown. In Hindi (hi-IN context) the confirm contained 'उन्हें बताया नहीं जाएगा' and the card read 'यह कार्ड उपलब्ध नहीं है'. /blocked-accounts showed blocked-row-<handle>, and blocked-unblock removed it (count 0). All controls were found by testID."},
+    {"criterion": "JRN-86: mute on Expo", "name": "t18-expo-block-mute-delete-regression", "lane": "browser", "status": "passed", "evidence": "The mute sheet showed 8 hours, 7 days, 30 days and Until I unmute. After picking 7d the menu showed member-card-unmute-button 'Unmute'. muted-left read '7 days left' in English and '7 दिन बाकी' in Hindi. muted-unmute removed the row."},
+    {"criterion": "JRN-87: delete account on Expo", "name": "t18-expo-block-mute-delete-regression", "lane": "browser", "status": "passed", "evidence": "The explain view showed the intro ('14 days'), what is deleted, and what is kept ('400 days', IDs only). On a fresh session, confirm sent POST /account/deletion with no code step (code-step count 0). The pending view read 'erased on 19 December 2026' and offered Cancel. Sign-out showed 1 Welcome. Signing in during grace showed tabs-deletion-slot {y:0,h:93} with the header avatar at y=97, so the slot does not overlap the header. 0 DELETE requests were sent before Cancel. Tapping delete-account-cancel-button sent 1 DELETE, and the explain view returned with the confirm button."},
+    {"criterion": "Regression on Expo", "name": "t18-expo-block-mute-delete-regression", "lane": "browser", "status": "passed", "evidence": "Email sign-in and the 18+ screen worked. Edit profile saved the display name, and profile-tab-name updated. profile-photo-row was shown on Edit. The Preview card rendered (1 card). Devices showed 'This device'. Sign-in methods listed rows plus the add button. The Blocked, Muted and Delete rows were shown. Sign-out led to exactly 1 welcome-screen and 0 tab bars. There were no page errors."}
+  ]
+}
