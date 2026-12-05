@@ -671,10 +671,350 @@ export const strings = {
   "profile.photo.conflict": {
     "en": "Your profile changed on another device. Try again, your current photo stays",
     "hi": "आपकी प्रोफ़ाइल किसी दूसरे डिवाइस पर बदली गई। फिर कोशिश करें, आपकी मौजूदा फ़ोटो बनी रहेगी"
+  },
+  "relationships.card.title": {
+    "en": "Member card",
+    "hi": "सदस्य कार्ड"
+  },
+  "relationships.card.unavailable": {
+    "en": "This card isn't available",
+    "hi": "यह कार्ड उपलब्ध नहीं है"
+  },
+  "relationships.card.failed": {
+    "en": "This card couldn't load",
+    "hi": "यह कार्ड लोड नहीं हो सका"
+  },
+  "relationships.more": {
+    "en": "More",
+    "hi": "और"
+  },
+  "relationships.block": {
+    "en": "Block",
+    "hi": "ब्लॉक करें"
+  },
+  "relationships.mute": {
+    "en": "Mute",
+    "hi": "म्यूट करें"
+  },
+  "relationships.confirm.title": {
+    "en": "Block this person",
+    "hi": "इस व्यक्ति को ब्लॉक करें"
+  },
+  "relationships.confirm.body": {
+    "en": "You won't see each other's cards or photos, and they won't be told. You can still report them, and you can unblock any time in Blocked accounts",
+    "hi": "आप दोनों एक-दूसरे का कार्ड या फ़ोटो नहीं देख पाएंगे, और उन्हें बताया नहीं जाएगा। आप फिर भी उनकी रिपोर्ट कर सकते हैं, और कभी भी ब्लॉक किए गए अकाउंट में जाकर अनब्लॉक कर सकते हैं"
+  },
+  "relationships.confirm.yes": {
+    "en": "Block",
+    "hi": "ब्लॉक करें"
+  },
+  "relationships.confirm.no": {
+    "en": "Cancel",
+    "hi": "रद्द करें"
+  },
+  "relationships.blocked": {
+    "en": "Blocked",
+    "hi": "ब्लॉक किया गया"
+  },
+  "relationships.blockFailed": {
+    "en": "Couldn't block right now. Try again",
+    "hi": "अभी ब्लॉक नहीं हो सका। फिर कोशिश करें"
+  },
+  "relationships.unblockFailed": {
+    "en": "Couldn't unblock right now. Try again",
+    "hi": "अभी अनब्लॉक नहीं हो सका। फिर कोशिश करें"
+  },
+  "relationships.unavailable": {
+    "en": "This person isn't available",
+    "hi": "यह व्यक्ति उपलब्ध नहीं है"
+  },
+  "relationships.blockedAccounts": {
+    "en": "Blocked accounts",
+    "hi": "ब्लॉक किए गए अकाउंट"
+  },
+  "relationships.blockedAccounts.note": {
+    "en": "Only you see this list. People you block aren't told",
+    "hi": "यह सूची सिर्फ़ आपको दिखती है। जिन्हें आप ब्लॉक करते हैं, उन्हें बताया नहीं जाता"
+  },
+  "relationships.blockedAccounts.empty": {
+    "en": "You haven't blocked anyone",
+    "hi": "आपने किसी को ब्लॉक नहीं किया है"
+  },
+  "relationships.blockedAccounts.failed": {
+    "en": "Your blocked accounts couldn't load",
+    "hi": "आपके ब्लॉक किए गए अकाउंट लोड नहीं हो सके"
+  },
+  "relationships.unblock": {
+    "en": "Unblock",
+    "hi": "अनब्लॉक करें"
+  },
+  "relationships.loadMore": {
+    "en": "Show more",
+    "hi": "और दिखाएं"
+  },
+  "relationships.mute.title": {
+    "en": "Mute this person",
+    "hi": "इस व्यक्ति को म्यूट करें"
+  },
+  "relationships.mute.body": {
+    "en": "Their posts leave your lists for the time you pick. They won't be told, and nothing changes for them",
+    "hi": "आपके चुने समय तक उनकी पोस्ट आपकी सूचियों में नहीं दिखेंगी। उन्हें बताया नहीं जाएगा, और उनके लिए कुछ नहीं बदलेगा"
+  },
+  "relationships.mute.8h": {
+    "en": "8 hours",
+    "hi": "8 घंटे"
+  },
+  "relationships.mute.7d": {
+    "en": "7 days",
+    "hi": "7 दिन"
+  },
+  "relationships.mute.30d": {
+    "en": "30 days",
+    "hi": "30 दिन"
+  },
+  "relationships.mute.until_removed": {
+    "en": "Until I unmute",
+    "hi": "जब तक मैं अनम्यूट न करूं"
+  },
+  "relationships.muted": {
+    "en": "Muted",
+    "hi": "म्यूट किया गया"
+  },
+  "relationships.unmuted": {
+    "en": "Unmuted",
+    "hi": "अनम्यूट किया गया"
+  },
+  "relationships.unmute": {
+    "en": "Unmute",
+    "hi": "अनम्यूट करें"
+  },
+  "relationships.muteFailed": {
+    "en": "Couldn't mute right now. Try again",
+    "hi": "अभी म्यूट नहीं हो सका। फिर कोशिश करें"
+  },
+  "relationships.unmuteFailed": {
+    "en": "Couldn't unmute right now. Try again",
+    "hi": "अभी अनम्यूट नहीं हो सका। फिर कोशिश करें"
+  },
+  "relationships.mutedAccounts": {
+    "en": "Muted accounts",
+    "hi": "म्यूट किए गए अकाउंट"
+  },
+  "relationships.mutedAccounts.note": {
+    "en": "Only you see this list. People you mute aren't told",
+    "hi": "यह सूची सिर्फ़ आपको दिखती है। जिन्हें आप म्यूट करते हैं, उन्हें बताया नहीं जाता"
+  },
+  "relationships.mutedAccounts.empty": {
+    "en": "You haven't muted anyone",
+    "hi": "आपने किसी को म्यूट नहीं किया है"
+  },
+  "relationships.mutedAccounts.failed": {
+    "en": "Your muted accounts couldn't load",
+    "hi": "आपके म्यूट किए गए अकाउंट लोड नहीं हो सके"
+  },
+  "relationships.left.untilRemoved": {
+    "en": "Until you unmute",
+    "hi": "जब तक आप अनम्यूट न करें"
+  },
+  "relationships.left.days": {
+    "en": "{n} days left",
+    "hi": "{n} दिन बाकी"
+  },
+  "relationships.left.hours": {
+    "en": "{n} hours left",
+    "hi": "{n} घंटे बाकी"
+  },
+  "relationships.left.minutes": {
+    "en": "{n} minutes left",
+    "hi": "{n} मिनट बाकी"
+  },
+  "account.delete": {
+    "en": "Delete account",
+    "hi": "अकाउंट डिलीट करें"
+  },
+  "account.delete.intro": {
+    "en": "Your account closes now and is erased after 14 days. Until then you can sign in and cancel",
+    "hi": "आपका अकाउंट अभी बंद हो जाएगा और 14 दिन बाद मिटा दिया जाएगा। तब तक आप साइन इन करके इसे रद्द कर सकते हैं"
+  },
+  "account.delete.goneTitle": {
+    "en": "What we delete",
+    "hi": "हम क्या मिटाते हैं"
+  },
+  "account.delete.gone.signIn": {
+    "en": "Your sign-in, your sessions on every device and your backup emails",
+    "hi": "आपका साइन-इन, हर डिवाइस पर आपके सेशन और आपके बैकअप ईमेल"
+  },
+  "account.delete.gone.profile": {
+    "en": "Your profile, your card and your handle. Your handle is never given to anyone else",
+    "hi": "आपकी प्रोफ़ाइल, आपका कार्ड और आपका हैंडल। आपका हैंडल किसी और को कभी नहीं दिया जाता"
+  },
+  "account.delete.gone.photos": {
+    "en": "Your photos, unless a legal hold means we must keep them",
+    "hi": "आपकी फ़ोटो, जब तक किसी कानूनी रोक की वजह से उन्हें रखना ज़रूरी न हो"
+  },
+  "account.delete.gone.relationships": {
+    "en": "The people you blocked or muted, and other people's mutes of you",
+    "hi": "जिन्हें आपने ब्लॉक या म्यूट किया, और दूसरों के आपको किए गए म्यूट"
+  },
+  "account.delete.keptTitle": {
+    "en": "What we keep, and why",
+    "hi": "हम क्या रखते हैं, और क्यों"
+  },
+  "account.delete.kept.security": {
+    "en": "Security records for 400 days, with IDs only and no name or email, so we can look into abuse",
+    "hi": "400 दिन तक सुरक्षा रिकॉर्ड, सिर्फ़ ID के साथ, बिना नाम या ईमेल के, ताकि हम गलत इस्तेमाल की जांच कर सकें"
+  },
+  "account.delete.kept.blocks": {
+    "en": "Other people's blocks of you, as IDs only, so they stay protected",
+    "hi": "दूसरों के आपको किए गए ब्लॉक, सिर्फ़ ID के रूप में, ताकि वे सुरक्षित रहें"
+  },
+  "account.delete.kept.register": {
+    "en": "A note that this account was erased: its ID and the date, nothing else",
+    "hi": "यह जानकारी कि यह अकाउंट मिटाया गया: उसकी ID और तारीख, और कुछ नहीं"
+  },
+  "account.delete.otherDevices": {
+    "en": "This signs you out on your other devices. You stay signed in here so you can cancel",
+    "hi": "इससे आप अपने दूसरे डिवाइस पर साइन आउट हो जाएंगे। यहां आप साइन इन रहेंगे ताकि रद्द कर सकें"
+  },
+  "account.delete.confirm": {
+    "en": "Delete my account",
+    "hi": "मेरा अकाउंट डिलीट करें"
+  },
+  "account.delete.codeTitle": {
+    "en": "Enter the code we emailed you",
+    "hi": "हमने जो कोड ईमेल किया है, वह डालें"
+  },
+  "account.delete.codeHint": {
+    "en": "It confirms that you want to delete this account. It can't be used to sign in",
+    "hi": "इससे पुष्टि होती है कि आप यह अकाउंट डिलीट करना चाहते हैं। इससे साइन इन नहीं किया जा सकता"
+  },
+  "account.delete.codeLabel": {
+    "en": "Deletion code",
+    "hi": "डिलीट करने का कोड"
+  },
+  "account.delete.resend": {
+    "en": "Send a new code",
+    "hi": "नया कोड भेजें"
+  },
+  "account.delete.resent": {
+    "en": "We sent a new code",
+    "hi": "हमने नया कोड भेज दिया है"
+  },
+  "account.delete.pendingTitle": {
+    "en": "Your account is closing",
+    "hi": "आपका अकाउंट बंद हो रहा है"
+  },
+  "account.delete.pendingBody": {
+    "en": "It will be erased on {date}. Until then nobody else can see it, and you can cancel",
+    "hi": "इसे {date} को मिटा दिया जाएगा। तब तक इसे कोई और नहीं देख सकता, और आप रद्द कर सकते हैं"
+  },
+  "account.delete.banner": {
+    "en": "Your account will be erased on {date}",
+    "hi": "आपका अकाउंट {date} को मिटा दिया जाएगा"
+  },
+  "account.delete.cancel": {
+    "en": "Cancel deletion",
+    "hi": "डिलीट करना रद्द करें"
+  },
+  "account.delete.cancelled": {
+    "en": "Deletion cancelled. Your account is back",
+    "hi": "डिलीट करना रद्द हो गया। आपका अकाउंट वापस आ गया है"
+  },
+  "account.delete.started": {
+    "en": "Deletion has already started",
+    "hi": "डिलीट करना पहले ही शुरू हो चुका है"
+  },
+  "account.delete.changed": {
+    "en": "This changed on another device. Check the status and try again",
+    "hi": "यह किसी दूसरे डिवाइस पर बदल गया। स्थिति देखें और फिर से कोशिश करें"
+  },
+  "account.delete.proof": {
+    "en": "Confirm with the code we email you, or sign in again",
+    "hi": "हमारे ईमेल किए गए कोड से पुष्टि करें, या फिर से साइन इन करें"
+  },
+  "account.delete.failed": {
+    "en": "That didn't work. Try again",
+    "hi": "यह नहीं हो सका। फिर से कोशिश करें"
+  },
+  "account.delete.statusFailed": {
+    "en": "Your deletion status couldn't load",
+    "hi": "डिलीट करने की स्थिति लोड नहीं हो सकी"
+  },
+  "account.closed": {
+    "en": "This account is closed",
+    "hi": "यह अकाउंट बंद हो चुका है"
   }
 };
 
 export const requiredHindi = [
+  "account.delete",
+  "account.delete.intro",
+  "account.delete.goneTitle",
+  "account.delete.gone.signIn",
+  "account.delete.gone.profile",
+  "account.delete.gone.photos",
+  "account.delete.gone.relationships",
+  "account.delete.keptTitle",
+  "account.delete.kept.security",
+  "account.delete.kept.blocks",
+  "account.delete.kept.register",
+  "account.delete.otherDevices",
+  "account.delete.confirm",
+  "account.delete.codeTitle",
+  "account.delete.codeHint",
+  "account.delete.codeLabel",
+  "account.delete.resend",
+  "account.delete.resent",
+  "account.delete.pendingTitle",
+  "account.delete.pendingBody",
+  "account.delete.banner",
+  "account.delete.cancel",
+  "account.delete.cancelled",
+  "account.delete.started",
+  "account.delete.changed",
+  "account.delete.proof",
+  "account.delete.failed",
+  "account.delete.statusFailed",
+  "account.closed",
+  "relationships.mute.title",
+  "relationships.mute.body",
+  "relationships.mute.8h",
+  "relationships.mute.7d",
+  "relationships.mute.30d",
+  "relationships.mute.until_removed",
+  "relationships.muted",
+  "relationships.unmuted",
+  "relationships.unmute",
+  "relationships.muteFailed",
+  "relationships.unmuteFailed",
+  "relationships.mutedAccounts",
+  "relationships.mutedAccounts.note",
+  "relationships.mutedAccounts.empty",
+  "relationships.mutedAccounts.failed",
+  "relationships.left.untilRemoved",
+  "relationships.left.days",
+  "relationships.left.hours",
+  "relationships.left.minutes",
+  "relationships.card.title",
+  "relationships.card.unavailable",
+  "relationships.card.failed",
+  "relationships.more",
+  "relationships.block",
+  "relationships.mute",
+  "relationships.confirm.title",
+  "relationships.confirm.body",
+  "relationships.confirm.yes",
+  "relationships.confirm.no",
+  "relationships.blocked",
+  "relationships.blockFailed",
+  "relationships.unblockFailed",
+  "relationships.unavailable",
+  "relationships.blockedAccounts",
+  "relationships.blockedAccounts.note",
+  "relationships.blockedAccounts.empty",
+  "relationships.blockedAccounts.failed",
+  "relationships.unblock",
+  "relationships.loadMore",
   "profile.photo.uploadInvalid",
   "profile.photo.conflict",
   "profile.photo",

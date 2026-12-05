@@ -1,6 +1,6 @@
 {
  "client": "web",
- "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required).",
+ "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required). 18w-a adds the card (GET /profiles/{handle}/card, read by /u/:handle) and the six block and mute routes; `muted` on the card is read only when present.",
  "uses": [
   {
    "method": "POST",
@@ -274,6 +274,74 @@
    "requires": [
     "profile_rev",
     "fields"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/profiles/{handle}/card",
+   "sends": [
+    "param:path.handle"
+   ],
+   "requires": [
+    "fields"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/blocks",
+   "sends": [
+    "handle"
+   ],
+   "requires": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/blocks/{handle}",
+   "sends": [
+    "param:path.handle"
+   ],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/blocks",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "blocks",
+    "blocks[].handle",
+    "next_cursor"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/mutes",
+   "sends": [
+    "handle",
+    "duration"
+   ],
+   "requires": []
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/mutes/{handle}",
+   "sends": [
+    "param:path.handle"
+   ],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/mutes",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "mutes",
+    "mutes[].handle",
+    "mutes[].seconds_left",
+    "next_cursor"
    ]
   }
  ]

@@ -76,7 +76,7 @@ test("web-use.json declares exactly the endpoints the web source calls (method +
       called.add(`${x[3] ?? "GET"} /api/v1/auth${path}`);
     }
     for (const x of s.matchAll(/fetch\(`\$\{[^}]+\}(\/api\/v1\/[\w/-]+)`/g)) called.add(`GET ${x[1]}`);
-    for (const x of s.matchAll(/\b(?:call|authed)\(\w+ \? `(\/[\w/-]+)\?/g)) called.add(`GET /api/v1/auth${x[1]}`); // paged GET
+    for (const x of s.matchAll(/\b(?:call|authed)\(\w+ \? `(\/[\w/-]+)\?/g)) called.add(`GET ${x[1].startsWith("/api/") ? "" : "/api/v1/auth"}${x[1]}`); // paged GET (18w-a: full paths too)
   }
   assert.deepEqual([...called].sort(), [...declared].sort());
 });

@@ -8,6 +8,9 @@ import { MethodsScreen } from "./features/auth/methods";
 import { EditProfileScreen } from "./features/profile/edit";
 import { PreviewCardScreen } from "./features/profile/preview";
 import { ProfileScreen } from "./pages/profile";
+import { BlockedAccountsScreen } from "./features/relationships/blocked-screen";
+import { MemberCardScreen } from "./features/relationships/card-screen";
+import { MutedAccountsScreen } from "./features/relationships/muted-screen";
 import { ErrorScreen, NotAvailable, StackedScreen, TabScreen } from "./shell/screens";
 import { TabsLayout } from "./shell/tabs-layout";
 import { tabs } from "./shell/registry";
@@ -43,6 +46,9 @@ const router = createBrowserRouter([
       { path: "/sign-in-methods", element: <MethodsScreen /> },
       { path: "/profile-edit", element: <EditProfileScreen /> },
       { path: "/profile-preview", element: <PreviewCardScreen /> },
+      { path: "/u/:handle", element: <MemberCardScreen /> },
+      { path: "/blocked-accounts", element: <BlockedAccountsScreen /> },
+      { path: "/muted-accounts", element: <MutedAccountsScreen /> },
       { path: "/welcome", element: <WelcomeScreen /> },
       { path: "/sign-in/email", element: <EmailScreen /> },
       { path: "/sign-in/code", element: <CodeScreen /> },
