@@ -181,3 +181,32 @@ tests use. T14 Q-3 has an unmeasured warm-up run (D-64); don't remove it.
   - the T16 P5 `ALLOWED` storage-import list.
   
   P3b-2 added no routes, flags or event types.
+
+## Added by P3b-3: notes for P3c (the Expo Delete account flow)
+The backend for deletion is now complete: request, grace and cancel (P3a); the staged erase (P3b-1, P3b-2); and the
+erased fact and dominance (P3b-3). P3c is Expo only. It uses the four P3a routes and adds no backend routes. The
+"## P3c: Expo" section above still applies. In addition:
+- **What the screen must say** (REQ-111/112 copy), in English and Hindi:
+  - **Deleted:** sign-in, the profile and card, photos (unless under a legal hold), your blocks and mutes, and
+    other people's mutes of you.
+  - **Kept, IDs only:**
+    - security audit rows (400 days);
+    - other people's blocks of you, so they stay protected;
+    - an erase register entry (account ID and date only).
+  - **Timing and cancelling:** the 14-day wait, and cancelling by signing in during it.
+  - Do not show any of the numbers above as a promise you cannot keep.
+- **States:** `GET /api/v1/account/deletion` returns `none | pending | erasing | erased`. The app only ever sees
+  `none` or `pending`:
+  - Once `erasing` starts, every session is revoked and the app gets 401. Send the user to the signed-out welcome
+    screen with a neutral "This account is closed" note, and never retry sign-in for the old account.
+  - `DELETE ?rev=` returns 409 once erasing has started. Show "Deletion has already started", not a retry.
+- **Signing up again with the same email** creates a new, empty account (a new ID). The app must not cache or
+  restore anything from the old account: clear the local profile, blocked and muted caches, and any avatar images
+  cached in `expo-image`, on 401 after deletion.
+- **Cards of erased members** return the canonical 404 ("unavailable"), as for any unknown handle. No special case
+  is needed.
+- **Testing in preview:** the erase cannot happen in preview during the 14-day wait. For UI proofs, use the
+  backend fixture `tests/test_t18_p3b1_erasure._world` and `_due` in backend tests. For the screens, use mocked
+  route responses (`erasing` → 401). Do not run a real erase in preview.
+- **Ops for support:** `python -m modules.identity.ops erasure status|list|case <id> --operator <name> --reason
+  <text> [--dry-run]`. Output is IDs only, every call is audited, and `@` is refused in `--operator`.

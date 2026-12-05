@@ -25,6 +25,20 @@ async def main_email_for(d, entity_id) -> MainEmail | None:
     return MainEmail(acc.get("email") or None, acc.get("security_version", 0))
 
 
+ERASURES = "identity_erasures"  # T18 P3b-1: the erase register (account_id, erased_at only)
+
+
+async def erased(d, entity_ids) -> frozenset[str]:
+    """T18 P3b-3 (CS-024, Q-5): which of these IDs are erased accounts (the register, written at stage 7). An
+    erased account dominates: every reader that checks this serves nothing of it, whatever a replica restored."""
+    ids = list(entity_ids)
+    if not ids:
+        return frozenset()
+    if len(ids) == 1:
+        return frozenset(ids) if await d[ERASURES].find_one({"_id": ids[0]}, {"_id": 1}) else frozenset()
+    return frozenset([r["_id"] async for r in d[ERASURES].find({"_id": {"$in": ids}}, {"_id": 1})])
+
+
 async def method_count_for(d, entity_id) -> int:
     """How many sign-in methods (linked identities) the account has now: a count only, no method details."""
     return await d.identity_identities.count_documents({"account_id": entity_id})

@@ -89,8 +89,20 @@ def settle(db, entity_id: str, watermark: datetime) -> dict:
 
 
 async def covers(d, entity_id: str, at: datetime) -> bool:
+    """The watermark covers `at`, or (T18 P3b-3) the entity is an erased account: erasure covers every event,
+    whenever it is dated, so a delayed or restored event can never act for it. Erasure sets the watermark first
+    (stage 2, before the register at stage 7), so the register is read only for a restricted entity: the hot path
+    (no watermark) costs no extra read."""
     doc = await d[RESTRICTIONS].find_one({"_id": entity_id}, {"watermark": 1})
-    return bool(doc) and _utc(at) <= _utc(doc["watermark"])
+    if not doc:
+        return False
+    return _utc(at) <= _utc(doc["watermark"]) or bool(await erased(d, [entity_id]))
+
+
+async def erased(d, entity_ids) -> frozenset[str]:
+    """T18 P3b-3: erased accounts among these IDs, from identity's public surface (never its collections)."""
+    from modules.identity import public as identity_public  # noqa: PLC0415
+    return await identity_public.erased(d, entity_ids)
 
 
 async def watermarks(d, entity_ids: list[str]) -> dict[str, datetime]:

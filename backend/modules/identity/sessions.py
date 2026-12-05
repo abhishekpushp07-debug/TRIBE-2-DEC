@@ -33,6 +33,7 @@ from modules.platform_schema import enums
 
 from .accounts import AGE_DECLARED, Account, AgeRequired, resolve_or_create, ulid
 from .email_otp import digest as ticket_digest
+from . import public
 from .security import LOCKED_MESSAGE, audit, is_locked
 
 ACCESS_TTL, REFRESH_IDLE, GRACE = timedelta(minutes=15), timedelta(days=30), timedelta(seconds=10)
@@ -181,6 +182,8 @@ async def refresh(d, refresh_token: str) -> Issued:
         raise Refused(401, SIGN_IN_AGAIN)
     if is_locked(await d.identity_accounts.find_one({"_id": sess["account_id"]}, {"security_state": 1})):
         raise Refused(401, SIGN_IN_AGAIN)  # T9-P2 (REQ-14): no refresh while locked
+    if await public.erased(d, [sess["account_id"]]):
+        raise Refused(401, SIGN_IN_AGAIN)  # T18 P3b-3: a restored session of an erased account is refused
     won = await d.identity_tokens.update_one({"_id": rid, "used_at": None}, {"$set": {"used_at": now}})
     if won.modified_count != 1:
         used = (await d.identity_tokens.find_one({"_id": rid}) or {}).get("used_at")
@@ -204,7 +207,9 @@ async def authenticate(d, access_token: str) -> tuple[dict, dict] | None:
     if not sess or sess.get("revoked_at"):
         return None
     acc = await d.identity_accounts.find_one({"_id": sess["account_id"]})
-    return (sess, acc) if acc and not is_locked(acc) else None  # T9-P2 (REQ-17): every authenticated path, no flag
+    if not acc or is_locked(acc) or await public.erased(d, [acc["_id"]]):  # T18 P3b-3: erased dominates a restore
+        return None
+    return sess, acc  # T9-P2 (REQ-17): every authenticated path, no flag
 
 
 async def session_of_refresh(d, refresh_token: str) -> str | None:

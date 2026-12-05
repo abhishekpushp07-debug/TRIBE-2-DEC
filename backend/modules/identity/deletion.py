@@ -19,7 +19,7 @@ from pymongo.errors import DuplicateKeyError
 from modules.platform_events.producer import with_event
 from modules.policy import providers
 
-from . import devices
+from . import devices, public
 
 DELETIONS = "identity_deletions"
 GRACE = timedelta(days=14)
@@ -90,14 +90,20 @@ class Lifecycle:
         self.db = db
 
     async def closing(self, account_id: str) -> bool:
-        return await self.db()[DELETIONS].find_one({"_id": account_id, "state": {"$in": HIDDEN}}, {"_id": 1}) is not None
+        return await self.db()[DELETIONS].find_one({"_id": account_id, "state": {"$in": HIDDEN}},
+                                                   {"_id": 1}) is not None or await self.erased(account_id)
 
     async def closing_among(self, account_ids) -> frozenset[str]:
         ids = list(account_ids)
         if not ids:
             return frozenset()
         return frozenset([doc["_id"] async for doc in self.db()[DELETIONS].find(
-            {"_id": {"$in": ids}, "state": {"$in": HIDDEN}}, {"_id": 1})])
+            {"_id": {"$in": ids}, "state": {"$in": HIDDEN}}, {"_id": 1})]) | await public.erased(self.db(), ids)
+
+    async def erased(self, account_id: str) -> bool:
+        """T18 P3b-3: the erase register has the account (stage 7). Read from the register, not the deletion row,
+        so a restored or lost deletion row changes nothing."""
+        return bool(await public.erased(self.db(), [account_id]))
 
 
 def install(db) -> None:

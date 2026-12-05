@@ -51,7 +51,7 @@ from datetime import datetime, timedelta, timezone
 
 from modules.platform_contracts import adapters, versions
 
-from . import consumer, leases, ops
+from . import consumer, leases, ops, restrictions
 from .producer import event_id
 from .relay import OUTBOX, SUBSCRIPTIONS
 from .restrictions import _utc, check_operator, watermarks
@@ -98,12 +98,13 @@ async def plan(d, consumer_name: str, frm: datetime, to: datetime, operator: str
             {"_id": {"$in": [f"{consumer_name}:{e['_id']}" for e in chunk]}, "status": {"$in": list(consumer.FINAL)}},
             {"event_id": 1})}
         marks = await watermarks(d, list({e["entity_id"] for e in chunk}))
+        gone = await restrictions.erased(d, set(marks))  # T18 P3b-3: erasure covers all (restricted entities only)
         for e in chunk:
             if consumer_name in e.get("todo", []):
                 left_to_live += 1
                 continue
             mark = marks.get(e["entity_id"])
-            p = ("restricted" if mark and _utc(e["at"]) <= mark else
+            p = ("restricted" if (mark and _utc(e["at"]) <= mark) or e["entity_id"] in gone else
                  "schema_refused" if adapters.as_current(e)[2] or (adapters.as_current(e)[0] or {}).get("v", 1)
                  not in consumer.ACCEPTS else
                  "already_applied" if e["_id"] in final else "would_apply")

@@ -28,8 +28,9 @@ from modules.platform_flags.guard import environment
 from modules.platform_flags.registry import MIN_APP_VERSION
 
 from . import deletion, devices
+from .public import ERASURES as REGISTER  # one name for the register (identity.public reads it)
 
-CASES, REGISTER = "identity_erasure_cases", "identity_erasures"
+CASES = "identity_erasure_cases"
 FLAG, KIND, TTL_S = "identity.erasure", "erasure", 60.0
 AUDIT_RETENTION_DAYS = 400  # security audit rows (IDs only) stay restricted this long, then T16-style disposal
 STAGES = 8

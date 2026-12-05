@@ -6,6 +6,7 @@ import subprocess
 import sys
 from datetime import timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -243,7 +244,7 @@ def test_p3b2_stages_3_to_6_held_assets_survive_and_the_other_side_stays_protect
 def test_p3b2_new_handle_never_reissues_a_retired_handle(er, monkeypatch):
     db, sink, fake = er
     seq = iter(["ab" * 10, "cd" * 10])
-    monkeypatch.setattr(profiles.secrets, "token_hex", lambda n: next(seq))
+    monkeypatch.setattr(profiles, "secrets", SimpleNamespace(token_hex=lambda n: next(seq)))
 
     async def go(c):
         d = identity_routes.db()

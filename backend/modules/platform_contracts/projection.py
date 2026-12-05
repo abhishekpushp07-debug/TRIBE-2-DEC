@@ -74,8 +74,12 @@ def _restricted_set(spec: Spec, at=None, rf=None, rev=None) -> list[dict]:
 
 
 async def covered(d, entity_id: str, at: datetime) -> bool:
+    """The watermark covers `at`, or (T18 P3b-3) the entity is an erased account: the row never widens again."""
+    from modules.identity import public as identity_public  # noqa: PLC0415
     doc = await d["events_restrictions"].find_one({"_id": entity_id}, {"watermark": 1})
-    return bool(doc) and _utc(at) <= _utc(doc["watermark"])
+    if not doc:  # erasure always sets the watermark first (stage 2), so no watermark means not erased
+        return False
+    return _utc(at) <= _utc(doc["watermark"]) or bool(await identity_public.erased(d, [entity_id]))
 
 
 async def apply(proj: Proj, entity_id: str, rev: int, state: dict, audience: str, *, family: str = "rev") -> str:

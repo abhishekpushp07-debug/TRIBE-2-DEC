@@ -31,6 +31,7 @@ class OwnerFacts:
     tribe_id: str | None
     public_eligible: bool
     closing: bool = False  # T18 P3a (REQ-111): a deletion is pending; nothing of the account is shown
+    erased: bool = False  # T18 P3b-3: the erase register has the account; it dominates every other fact
 
 
 class Membership(Protocol):
@@ -88,6 +89,9 @@ class NoLifecycle:
     async def closing_among(self, account_ids):
         return frozenset()
 
+    async def erased(self, account_id):
+        return False
+
 
 @dataclass
 class Providers:
@@ -113,14 +117,21 @@ def use(p: Providers | None) -> None:
 
 async def owner_facts(owner_id: str, p: Providers | None = None) -> OwnerFacts:
     p = p or _current
+    if await _erased(p, owner_id):  # T18 P3b-3: erased dominates; nothing else is looked up
+        return OwnerFacts(None, None, False, True, True)
     c = await p.membership.campus(owner_id)
     return OwnerFacts(c.campus_id if c and c.active else None, await p.membership.tribe(owner_id),
                       bool(await p.eligibility.public_eligible(owner_id)), bool(await p.lifecycle.closing(owner_id)))
 
 
+async def _erased(p: Providers, account_id: str) -> bool:
+    f = getattr(p.lifecycle, "erased", None)  # fixture lifecycles from before P3b-3 have no erased fact
+    return bool(f and await f(account_id))
+
+
 async def viewer(viewer_id: str | None, owner_id: str, client: str = "current", p: Providers | None = None) -> Viewer:
     p = p or _current
-    if viewer_id is None:
+    if viewer_id is None or await _erased(p, viewer_id):  # T18 P3b-3: an erased viewer is nobody (anonymous)
         return Viewer(client=client)
     c = await p.membership.campus(viewer_id)
     return Viewer(account_id=viewer_id, campus_id=c.campus_id if c else None, campus_active=bool(c and c.active),
