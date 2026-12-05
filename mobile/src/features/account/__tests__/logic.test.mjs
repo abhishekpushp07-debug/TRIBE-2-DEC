@@ -63,7 +63,7 @@ test("the screen and banner carry their testIDs and use the T11 client", () => {
   assert.ok(banner.includes("deletion-banner-cancel-button") && banner.includes("cancelDeletion(rev)"));
   assert.ok(api.includes('from "@/src/features/auth/session"') && !api.includes("fetch("));
   const use = JSON.parse(readFileSync(new URL("../../../contract/api-use.json", import.meta.url), "utf8"));
-  const paths = use.unchecked.map((u) => `${u.method} ${u.path}`);
+  const paths = use.uses.map((u) => `${u.method} ${u.path}`); // T19 H1: in `uses` now that T18-C1 is the N-1
   for (const r of ["GET /api/v1/account/deletion", "POST /api/v1/account/deletion", "DELETE /api/v1/account/deletion",
     "POST /api/v1/account/deletion/code"]) assert.ok(paths.includes(r), r);
 });
