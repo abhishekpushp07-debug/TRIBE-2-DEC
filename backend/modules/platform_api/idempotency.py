@@ -56,17 +56,20 @@ class Route:
     scope: ScopeFn
     db: Callable[[], Any]
     alias: Callable[[Request], str | None] | None = None
+    gate: Callable[[Request], Any] | None = None
 
 
 _ROUTES: list[Route] = []
 
 
 def register(route_id: str, method: str, path: str, scope: ScopeFn, db: Callable[[], Any],
-             alias: Callable[[Request], str | None] | None = None) -> None:
+             alias: Callable[[Request], str | None] | None = None, gate: Callable[[Request], Any] | None = None) -> None:
     """`alias`: a digest of the presented credential. T11-R2: a call that revokes that credential (sign-out, ending
-    the current device) can still find its own receipt with it. It only ever finds a receipt; it authorizes nothing."""
+    the current device) can still find its own receipt with it. It only ever finds a receipt; it authorizes nothing.
+    `gate` (T19 P3a-2): an async check run before any key handling. When it says no, the request goes straight to
+    the app untouched, so a route that must look unknown (REQ-139) can't be revealed by a key-format 400."""
     pattern = re.compile("^" + re.sub(r"\\\{[^}]+\\\}", "[^/]+", re.escape(path)) + "$")
-    _ROUTES.append(Route(route_id, method.upper(), pattern, scope, db, alias))
+    _ROUTES.append(Route(route_id, method.upper(), pattern, scope, db, alias, gate))
 
 
 def subject(route_id: str, value: str | None) -> str | None:
@@ -123,7 +126,7 @@ class IdempotencyMiddleware:
             return await self.app(scope, receive, send)
         key = Headers(scope=scope).get(HEADER)
         route = _match(scope["method"], scope["path"]) if key is not None else None
-        if route is None:
+        if route is None or (route.gate is not None and not await route.gate(Request(scope))):
             return await self.app(scope, receive, send)
         if not KEY_RE.fullmatch(key):
             return await problem(400, "invalid_idempotency_key",

@@ -25,7 +25,7 @@ TYPES = ("identity.method_added", "identity.method_removed", "identity.account_l
          "profile.changed",  # T17 P1 (REQ-87): produced by profile on its own profiles document
          "policy.relationship_changed",  # T18 P1
          "identity.deletion_requested", "identity.deletion_cancelled",
-         "moderation.report_received")  # T18 P3a: produced by identity on identity_deletions; T19 P1: by safety on its own report
+         "moderation.report_received", "moderation.action_applied")  # T18 P3a: produced by identity on identity_deletions; T19 P1: by safety on its own report
 EVENT_KEYS = ("event_id", "type", "entity_id", "rev", "at")
 ID = re.compile(r"^[a-z]{2,5}_[0-9A-HJKMNP-TV-Z]{26}$")  # what an owner ID looks like (the Q-6 schema test)
 _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"

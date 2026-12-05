@@ -503,6 +503,24 @@
     "notes",
     "subject"
    ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/cases/{case_id}/actions",
+   "sends": [
+    "param:path.case_id",
+    "action",
+    "reason_code",
+    "note",
+    "expected_rev",
+    "expected_profile_rev"
+   ],
+   "requires": [
+    "case_id",
+    "rev",
+    "state",
+    "action"
+   ]
   }
  ]
 }

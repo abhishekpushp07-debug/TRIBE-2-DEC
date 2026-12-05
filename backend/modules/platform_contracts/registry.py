@@ -103,6 +103,11 @@ for _t in ("identity.deletion_requested", "identity.deletion_cancelled"):
 REGISTRY["moderation.report_received"] = EventContract(type="moderation.report_received", version=1, producer="safety",
                                                        data_class="ids_only", retention_days=90,
                                                        fields=_IDENTITY_FIELDS, consumers={"safety_triage": (1,)})
+# T19 P3a-2 (CS-135, REQ-142; D-72): one per applied moderation action, IDs only (the case and its rev); never the
+# staff note or a reason text. No consumer yet, so no `todo`.
+REGISTRY["moderation.action_applied"] = EventContract(type="moderation.action_applied", version=1, producer="safety",
+                                                      data_class="ids_only", retention_days=90,
+                                                      fields=_IDENTITY_FIELDS)
 REGISTRY["policy.relationship_changed"] = EventContract(type="policy.relationship_changed", version=1,
                                                         producer="relationships", data_class="ids_only",
                                                         retention_days=90, fields=_IDENTITY_FIELDS)

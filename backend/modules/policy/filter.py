@@ -27,4 +27,5 @@ async def filter_candidates(viewer_id: str | None, items: Sequence[T], author: C
     find = getattr(rel, "hidden", None)
     hidden = await find(viewer_id, authors) if find and authors else frozenset()
     hidden |= await (p or providers.current()).lifecycle.closing_among(authors - hidden) if authors else frozenset()
+    hidden |= await providers.hidden_among(authors - hidden, p) if authors else frozenset()  # T19 P3a-2
     return [i for i in items if author(i) not in hidden]

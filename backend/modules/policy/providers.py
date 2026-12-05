@@ -32,6 +32,7 @@ class OwnerFacts:
     public_eligible: bool
     closing: bool = False  # T18 P3a (REQ-111): a deletion is pending; nothing of the account is shown
     erased: bool = False  # T18 P3b-3: the erase register has the account; it dominates every other fact
+    moderation_hidden: bool = False  # T19 P3a-2 (REQ-137): hidden by a moderator; closing and erased dominate it
 
 
 class Membership(Protocol):
@@ -93,12 +94,22 @@ class NoLifecycle:
         return False
 
 
+class NoModeration:
+    """T19 P3a-2: no profile is moderation-hidden. Safety installs the real one (`safety.actions.install`)."""
+    async def hidden(self, account_id):
+        return False
+
+    async def hidden_among(self, account_ids):
+        return frozenset()
+
+
 @dataclass
 class Providers:
     membership: Membership
     relationship: Relationship
     eligibility: Eligibility
     lifecycle: object = field(default_factory=NoLifecycle)  # T18 P3a: closing accounts (a deletion pending)
+    moderation: object = field(default_factory=NoModeration)  # T19 P3a-2: moderation-hidden profiles (REQ-137)
 
 
 REAL = Providers(NoMembership(), NoRelationship(), NoEligibility())
@@ -121,7 +132,19 @@ async def owner_facts(owner_id: str, p: Providers | None = None) -> OwnerFacts:
         return OwnerFacts(None, None, False, True, True)
     c = await p.membership.campus(owner_id)
     return OwnerFacts(c.campus_id if c and c.active else None, await p.membership.tribe(owner_id),
-                      bool(await p.eligibility.public_eligible(owner_id)), bool(await p.lifecycle.closing(owner_id)))
+                      bool(await p.eligibility.public_eligible(owner_id)), bool(await p.lifecycle.closing(owner_id)),
+                      moderation_hidden=bool(await _hidden(p, owner_id)))
+
+
+async def _hidden(p: Providers, account_id: str) -> bool:
+    f = getattr(getattr(p, "moderation", None), "hidden", None)  # fixture providers may predate the fact
+    return bool(await f(account_id)) if f else False
+
+
+async def hidden_among(account_ids, p: Providers | None = None) -> frozenset:
+    """T19 P3a-2: the moderation-hidden accounts among `account_ids`, in one lookup (list filtering)."""
+    f = getattr(getattr(p or _current, "moderation", None), "hidden_among", None)
+    return frozenset(await f(account_ids)) if f and account_ids else frozenset()
 
 
 async def _erased(p: Providers, account_id: str) -> bool:

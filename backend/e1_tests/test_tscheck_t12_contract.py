@@ -106,7 +106,9 @@ def test_invalid_bodies_422_problem_and_sweep(live):
                             r = c.request(meth.upper(), url, headers=A, content="[]")
                         ok = r.status_code == 422 and _is_problem(r) and isinstance(r.json().get("errors"), list) \
                             and r.json()["errors"] and {"field", "reason"} <= set(r.json()["errors"][0])
-                        if not ok:
+                        staff_gate = r.status_code == 404 and p.startswith("/api/v1/safety/")  # T19 P3a-2: REQ-139,
+                        # the staff gate answers a non-staff caller with the canonical 404 before any body is read
+                        if not ok and not staff_gate:
                             missing422.append((meth, p, r.status_code, r.text[:120]))
             r = c.patch(f"/api/v1/auth/devices/{sid}", headers=A, content='{"label":""}')
             assert r.status_code == 422 and r.json()["errors"][0]["field"] == "label", r.text[:200]

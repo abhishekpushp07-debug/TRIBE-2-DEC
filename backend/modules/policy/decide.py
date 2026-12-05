@@ -41,7 +41,7 @@ class Subject:
     owner_id: str
     fields: Mapping[str, FieldAudience]
     epoch: int = 0
-    state: str = "active"  # active | closed
+    state: str = "active"  # active | closed | closing | erased | hidden (T19 P3a-2: moderation-hidden)
     owner_campus_id: str | None = None
     owner_tribe_id: str | None = None
     owner_public_eligible: bool = False
@@ -62,9 +62,12 @@ def decide(viewer: Viewer, subject: Subject, field_name: str) -> Decision:
     fa = subject.fields.get(field_name)
     if fa is None:
         return _d(False, "unknown_field")
+    owner = viewer.account_id is not None and viewer.account_id == subject.owner_id
+    if subject.state == "hidden" and owner:  # T19 P3a-2 (REQ-137): the member still sees their own hidden profile
+        return _d(True, "owner")
     if subject.state != "active":
         return _d(False, "unavailable")
-    if viewer.account_id is not None and viewer.account_id == subject.owner_id:
+    if owner:
         return _d(True, "owner")
     if viewer.relation in ("blocked", "muted"):
         return _d(False, viewer.relation)

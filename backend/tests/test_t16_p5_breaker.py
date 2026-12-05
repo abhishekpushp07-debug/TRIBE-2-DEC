@@ -260,7 +260,9 @@ ALLOWED = {"platform_events/ops.py": "the CLI-only reconcile alarm (P3), never o
            # T18 P3b-2: the erase runner's stage 3 calls storage's public step; a worker path, never a request
            "identity/erasure.py": "the erase runner's stage 3 (disposition.erase_owner), in the events worker only",
            # T19 P3a-1: the audited case read issues a staff-bound avatar read grant (a grant row, no provider call)
-           "safety/staff.py": "the case read's staff-bound avatar read grant (reads.issue): metadata only, no provider call"}
+           "safety/staff.py": "the case read's staff-bound avatar read grant (reads.issue): metadata only, no provider call",
+           # T19 P3a-2: the restore check reads T16 holds (disposition.holds_for): metadata only, no provider call
+           "safety/actions.py": "the unhide check's T16 hold lookup (disposition.holds_for): metadata only"}
 
 
 def test_nothing_outside_storage_imports_storage():

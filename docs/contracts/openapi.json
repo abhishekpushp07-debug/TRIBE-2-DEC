@@ -24,6 +24,108 @@
     "title": "AccountOut",
     "type": "object"
    },
+   "ActionIn": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "expected_profile_rev": {
+      "title": "Expected Profile Rev",
+      "type": "integer"
+     },
+     "expected_rev": {
+      "title": "Expected Rev",
+      "type": "integer"
+     },
+     "fields": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Fields"
+     },
+     "lane": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lane"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "action",
+     "reason_code",
+     "expected_rev",
+     "expected_profile_rev"
+    ],
+    "title": "ActionIn",
+    "type": "object"
+   },
+   "ActionOut": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+     },
+     "profile_rev": {
+      "title": "Profile Rev",
+      "type": "integer"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "rev",
+     "state",
+     "action",
+     "decision_id",
+     "profile_rev"
+    ],
+    "title": "ActionOut",
+    "type": "object"
+   },
    "AvatarIn": {
     "properties": {
      "profile_rev": {
@@ -3205,6 +3307,59 @@
      }
     },
     "summary": "Read Case",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/cases/{case_id}/actions": {
+   "post": {
+    "description": "T19 P3a-2 (REQ-142-REQ-147): one moderation action by the live claimant, under a T11 Idempotency-Key.",
+    "operationId": "act_api_v1_safety_cases__case_id__actions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ActionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ActionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Act",
     "tags": [
      "safety-staff"
     ]

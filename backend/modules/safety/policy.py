@@ -24,3 +24,13 @@ TABLE: dict[str, tuple[str, timedelta]] = {
 SELECTABLE = tuple(c for c in TABLE if c != "legal_order")
 SEVERITY_ORDER = ("S0", "L", "S1", "S2", "S3")  # P2 (REQ-133): the case severity is the first of its reports' here
 QUEUES = ("L", "S0", "S1", "S2", "S3")  # REQ-136: the queue view's order
+
+# T19 P3a-2 (REQ-142, REQ-143; D-76): the moderation actions and the fixed reason codes. A staff note (0-500, NFC,
+# no control or hidden characters) lives only in the decision log.
+ACTIONS = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "escalate")
+LEAD_ONLY = ("hide_profile", "unhide_profile")
+CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile")  # escalate stays open
+CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
+ESCALATE_TO = ("L", "S0")
+REASON_CODES = ("no_violation", "harassment", "hate", "sexual_content", "child_safety", "self_harm", "violence",
+                "impersonation", "spam", "privacy", "legal", "needs_senior_review", "other")

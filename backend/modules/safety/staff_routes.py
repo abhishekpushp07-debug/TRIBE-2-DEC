@@ -16,17 +16,18 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.encoders import jsonable_encoder
 from pydantic import BaseModel
 
 from modules.identity.actor import IdentityRoute, actor_context
-from modules.identity.routes import NO_STORE, db
+from modules.identity.routes import NO_STORE, _actor_scope, db
+from modules.platform_api import idempotency
 from modules.platform_api import budgets
 from modules.platform_flags.guard import FlagOff, flag_gate, problem_404, require_flag
 
-from . import cases, staff
+from . import actions, cases, staff
 
 KEY = "safety.console"
 
@@ -40,6 +41,16 @@ async def _staff(request: Request) -> None:
 
 
 _staff.__name__ = "require_staff[safety.console]"
+
+
+async def _key_gate(request: Request) -> bool:
+    """T11 key handling only for an on-flag live staff caller; everyone else reaches the canonical 404 (REQ-139)."""
+    try:
+        await require_flag(KEY)(request)
+        await _staff(request)
+    except (FlagOff, HTTPException):
+        return False
+    return True
 router = APIRouter(prefix="/api/v1/safety", route_class=IdentityRoute, tags=["safety-staff"],
                    dependencies=[Depends(require_flag(KEY)), Depends(flag_gate(_staff))])
 
@@ -157,4 +168,42 @@ async def read_case(case_id: str, request: Request):
     return _ok(c)
 
 
+class ActionIn(BaseModel):
+    action: str
+    reason_code: str
+    note: str | None = None
+    expected_rev: int
+    expected_profile_rev: int
+    fields: list[str] | None = None  # clear_fields: headline, pronouns, display_name
+    lane: str | None = None  # escalate: L or S0
+
+
+class ActionOut(BaseModel):
+    case_id: str
+    rev: int
+    state: str
+    action: str
+    decision_id: str
+    profile_rev: int
+
+
+@router.post("/cases/{case_id}/actions", response_model=ActionOut)
+async def act(case_id: str, body: ActionIn, request: Request):
+    """T19 P3a-2 (REQ-142-REQ-147): one moderation action by the live claimant, under a T11 Idempotency-Key."""
+    if not request.headers.get("Idempotency-Key"):
+        return JSONResponse({"type": "about:blank", "title": "idempotency_key_required", "status": 428,
+                             "code": "idempotency_key_required"},
+                            status_code=428, headers=NO_STORE, media_type="application/problem+json")
+    try:
+        return _ok(await actions.apply(db(), request.state.staff, case_id, body.model_dump()))
+    except actions.Refused as e:
+        if e.status == 404:
+            return _404(request)
+        return JSONResponse({"type": "about:blank", "title": e.code, "status": e.status, "code": e.code},
+                            status_code=e.status, headers=NO_STORE, media_type="application/problem+json")
+
+
+actions.install()
+idempotency.register("safety.action", "POST", f"{router.prefix}/cases/{{case_id}}/actions", _actor_scope, db,
+                     gate=_key_gate)  # claims stay key-free
 budgets.register(router.prefix, "safety")

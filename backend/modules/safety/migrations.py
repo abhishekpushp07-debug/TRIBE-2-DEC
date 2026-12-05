@@ -14,7 +14,8 @@ from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("safety_reports", "safety_cases", "safety_case_versions", "safety_staff", "safety_access")
+COLLECTIONS = ("safety_reports", "safety_cases", "safety_case_versions", "safety_staff", "safety_access",
+               "safety_decisions", "safety_hidden")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 
@@ -57,6 +58,12 @@ MIGRATIONS = (
               index=Index(keys=(("case_id", 1), ("at", 1)), options={"name": "case_at"}),
               probe={"filter": {"case_id": "$hot"}, "hot": "case_id", "sort": {"at": 1}, "limit": 50,
                      "projection": {"_id": 1}}),
+    # T19 P3a-2: safety_cases carries moderation.action_applied, so the relay needs its pending_events index
+    Migration(id="safety.0007_index_cases_pending_events", kind="index", collection="safety_cases",
+              description="outbox relay: cases with unrelayed events",
+              index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
+              probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
+                     "projection": {"_id": 1, "pending_events": 1}}),
 )
 
 

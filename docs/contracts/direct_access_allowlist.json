@@ -98,6 +98,15 @@
     "restrictions.py"
    ],
    "reason": "Transactional outbox (T13 D-38), T19 P1 REQ-119: safety writes moderation.report_received (IDs only) into the report's own pending_events in the report write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never the note."
+  },
+  {
+   "access": "platform_events->safety_cases",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "T19 P3a-2: safety_cases carries moderation.action_applied in pending_events (relay, ops, restrictions)"
   }
  ]
 }

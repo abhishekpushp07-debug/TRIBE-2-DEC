@@ -186,7 +186,8 @@ def subject(doc: dict | None, owner, state: str = "active") -> policy.Subject:
         except policy.UnknownAudience:
             scope = policy.OwnerScope()
         fas[f] = policy.FieldAudience(scope, bool(v.get("public_assent_at")))
-    state = "closing" if getattr(owner, "closing", False) and state == "active" else state  # T18 P3a
+    state = "hidden" if getattr(owner, "moderation_hidden", False) and state == "active" else state  # T19 P3a-2
+    state = "closing" if getattr(owner, "closing", False) and state in ("active", "hidden") else state  # T18 P3a
     state = "erased" if getattr(owner, "erased", False) else state  # T18 P3b-3: erased dominates
     return policy.Subject(owner_id=doc["_id"], fields=fas, epoch=doc.get("policy_epoch", 0), state=state,
                           owner_campus_id=owner.campus_id, owner_tribe_id=owner.tribe_id,
