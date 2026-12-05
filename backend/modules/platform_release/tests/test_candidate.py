@@ -89,6 +89,7 @@ def test_untracked_code_is_named_as_untracked(monkeypatch):
 
 
 # ---- T18-R2 (D-67): the perf profile at the cut
+from contextlib import nullcontext as _no_pause  # noqa: E402 - the gate's own pause is tested below (T18-R3)
 def test_perf_gate_needs_three_green_passes_on_a_calm_machine():
     from modules.platform_release import perf
     calls = []
@@ -96,15 +97,16 @@ def test_perf_gate_needs_three_green_passes_on_a_calm_machine():
     def green():
         calls.append(1)
         return 0, "4 passed, 925 deselected in 120.0s"
-    out = perf.gate(runner=green, calm_check=lambda: (True, 0.1))
-    assert out["passed"] == out["required"] == 3 and len(calls) == 3
+    out = perf.gate(runner=green, calm_check=lambda: (True, 0.1), paused=_no_pause)
+    assert out["passed"] == out["required"] == 3 and len(calls) == 3 and out["workers_paused"] is True
     with pytest.raises(perf.Refused, match="pass 2 of 3"):
         seq = iter([(0, "4 passed"), (1, "1 failed, 3 passed")])
-        perf.gate(runner=lambda: next(seq), calm_check=lambda: (True, 0.1))
+        perf.gate(runner=lambda: next(seq), calm_check=lambda: (True, 0.1), paused=_no_pause)
     with pytest.raises(perf.Refused, match="not calm before pass 1"):
-        perf.gate(runner=green, calm_check=lambda: (False, 0.9))
+        perf.gate(runner=green, calm_check=lambda: (False, 0.9), paused=_no_pause)
     with pytest.raises(perf.Refused, match="not green"):
-        perf.gate(runner=lambda: (4, "another backend pytest session is already running"), calm_check=lambda: (True, 0.1))
+        perf.gate(runner=lambda: (4, "another backend pytest session is already running"), calm_check=lambda: (True, 0.1),
+                  paused=_no_pause)
 
 
 def test_the_cut_runs_the_perf_gate_and_refuses_without_it(monkeypatch, tmp_path, capsys):
@@ -129,3 +131,44 @@ def test_perf_tests_are_left_out_of_the_default_suite():
     marked = [p for p in (Path(__file__).resolve().parents[3]).glob("*/test_*.py")
               if re.search(r"^@pytest\.mark\.perf\b", p.read_text(), re.M)]
     assert len(marked) == 4
+
+
+def test_t18_r3_the_gate_pauses_preview_workers_and_resumes_them_after_a_failed_or_raising_pass(tmp_path):
+    from modules.platform_release import perf
+    events = []
+
+    def paused():
+        return perf.preview_workers_paused(pause=lambda: events.append("pause"), resume=lambda: events.append("resume"),
+                                           lock_path=str(tmp_path / "pause.lock"))
+    with pytest.raises(perf.Refused, match="pass 2 of 3"):
+        seq = iter([(0, "4 passed"), (1, "1 failed, 3 passed")])
+        perf.gate(runner=lambda: (events.append("pass"), next(seq))[1], calm_check=lambda: (True, 0.1), paused=paused)
+    assert events == ["pause", "pass", "pass", "resume"]  # resumed after the failed pass
+    events.clear()
+
+    def boom():
+        events.append("pass")
+        raise KeyboardInterrupt
+    with pytest.raises(KeyboardInterrupt):
+        perf.gate(runner=boom, calm_check=lambda: (True, 0.1), paused=paused)
+    assert events == ["pause", "pass", "resume"]  # and after a pass that raises
+    events.clear()
+    with pytest.raises(perf.Refused, match="not calm"):
+        perf.gate(runner=boom, calm_check=lambda: (False, 0.9), paused=paused)
+    assert events == ["pause", "resume"]
+    events.clear()
+    out = perf.gate(runner=lambda: (events.append("pass"), (0, "4 passed"))[1], calm_check=lambda: (True, 0.1),
+                    paused=paused)
+    assert events == ["pause", "pass", "pass", "pass", "resume"] and out["workers_paused"] is True
+    assert out["pause_operator"] == "E1-perf-gate"
+
+
+def test_t18_r3_the_real_pause_uses_the_t13_lock_and_an_audited_operator(monkeypatch):
+    from modules.platform_release import perf
+    calls = []
+    monkeypatch.setattr(perf, "_ops", lambda *a: calls.append(a))
+    perf.pause_workers()
+    perf.resume_workers()
+    assert [c[:3] for c in calls] == [("pause", "--kind", "all"), ("resume", "--kind", "all")]
+    assert all(c[c.index("--operator") + 1] == "E1-perf-gate" and c[c.index("--reason") + 1] for c in calls)
+    assert perf.PAUSE_LOCK == "/tmp/t13_preview_pause.lock"

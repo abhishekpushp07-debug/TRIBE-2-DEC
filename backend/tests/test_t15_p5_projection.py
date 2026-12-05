@@ -350,11 +350,19 @@ def test_q9_lag_with_the_projection_consumer_running(ident):
 @pytest.mark.perf  # T18-R2 (D-67): a real-time 2,000+ event surge; the perf profile only, never the default suite
 @pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_q3_notice_lag_must_holds_beside_the_projection_consumer(ident):
-    """T14 Q-3 re-run (2,000 real lock writes in 20 bursts beside 500 poison rows) with the second consumer on."""
+    """T14 Q-3 re-run (2,000 real lock writes in 20 bursts beside 500 poison rows) with the second consumer on.
+
+    T18-R3 (D-70): first an unmeasured warm-up surge, as JRN-20 has (D-64). The first surge in a fresh test database
+    also creates its collections and indexes under load; the D-69 probe saw it at p95 7.1 s once in 6 runs against
+    4.1-4.9 s otherwise. It is reported as `warmup_p95_s` and not measured. The 5 s Must is unchanged."""
     db, _, _ = ident
+    warm, _ = _surge(db, 2000, 100, poison_n=t14.POISON_N)
+    for c in (*t14.RESET, "contracts_proj_security_state"):
+        db[c].delete_many({})
     notice, proj = _surge(db, 2000, 100, poison_n=t14.POISON_N)
     dead = db.events_dlq.count_documents({"reason": "unknown_type"})
-    print("Q-3", {"healthy": len(notice), "poison_dead_lettered": dead, "notice_p50_s": _p(notice, 0.5),
+    print("Q-3", {"healthy": len(notice), "poison_dead_lettered": dead, "warmup_p95_s": _p(warm, 0.95),
+                  "notice_p50_s": _p(notice, 0.5),
                   "notice_p95_s": _p(notice, 0.95), "projection_applied": len(proj),
                   "projection_p95_s": _p(proj, 0.95)})
     assert len(notice) == 2000 and dead == t14.POISON_N and len(proj) == 2000

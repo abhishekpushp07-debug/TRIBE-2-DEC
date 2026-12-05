@@ -26,6 +26,15 @@ cd /app/backend && python -m pytest -q -p no:cacheprovider -m perf
   `modules/platform_release/perf.py` before it builds the manifest:
   - **Calm machine:** before every pass, the 1-minute load per CPU must be at most 0.25, and no other pytest
     session may be running.
+  - **Preview's workers paused (T18-R3, D-70):**
+    - The gate holds the T13 pause lock (`/tmp/t13_preview_pause.lock`, D-49) for all three passes.
+    - It pauses every preview worker kind with `ops pause --kind all`, operator `E1-perf-gate`, audited.
+    - It resumes them in `finally`, even when a pass fails, raises or is interrupted.
+    - The manifest's `perf` section records `workers_paused: true`.
+    - The reason (D-69): with the workers paused, JRN-20 had 18/18 clean surges, against 1 stalled surge in 3
+      unpaused. Mongo checkpoints were ruled out (all ≤0.25 s).
+  - **T15 P5 Q-3** has an unmeasured warm-up surge, as JRN-20 has (D-64, D-70). It is reported as
+    `warmup_p95_s`.
   - **3 passes of `-m perf`,** one after another, and all 3 must be green.
   - **Otherwise the cut is refused** (exit 2). The result goes into the manifest under `perf`.
   - Run the gate on its own with `python -m modules.platform_release.perf`.
