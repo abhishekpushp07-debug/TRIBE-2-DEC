@@ -23,6 +23,10 @@
 | Web mirror 8w (F-44, pulled forward) | **Independently verified** (iterations 16, 17, 19, 21). JRN-1–10, 12–14 pass. axe: 0 violations of any impact, light and dark. Keyboard and focus pass. Parity of the 8 flagged rows: they match (6 checked by the tester, 2 Create-sheet rows checked by E3 from screenshots). No token in Web Storage. Evidence hygiene fixed (`fd408ac`). Open → Tribe 9: reload after 15 minutes (CSRF held in memory). A human must check a real paste of the code and a real Google sign-in | `phase8w/`, `docs/evidence/web/phase-8w/` |
 | Tribe 7 post-fix retest | **Closed, independently verified** (iterations 14, 18, 21). The Tools row opens the exact URL in a new tab with no opener and no referrer, and is hidden when the flag is off. The registry data lists are correct. The CLI shows the effective status | `e1_test_reports/` |
 | Utility U-01 · Owner download page | **Completed**, verified by E3 (5/5 files byte-identical, bad names → 404) | `<preview>/api/v1/export/`, commits `38320f3`, `bc4abe4`, decision 0003 |
+| Tribe 13–17 · Outbox I/II, data contracts, object storage, profiles I | **Completed; T13-C1 … T17-C1 Released (preview).** Tribe 17 web mirror 17w built and independently verified | `phase13/`…`phase17w/`, `docs/evidence/tribe/phase-013…017/`, D-44–D-62 |
+| Tribe 18 · Profiles and privacy II | **Completed; T18-C1 Released (preview) at `b7009f8`.** Perf gate 3/3 with preview workers paused (D-70). Iterations 54 (backend, 5/5) and 55 (Expo, 4/4) | `phase18/`, `docs/evidence/release/T18-C1/`, D-63–D-70 |
+| Web mirror 18w | **Completed.** 18w-a `a1efadc` (block, mute), 18w-b `ce9c5e0` (Delete account, inline banner). Iteration 56: 6/6, 0 bugs | `phase18w/`, D-71 |
+| Tribe 19 · Reporting and review I | **In progress.** Pockets H1 → P1 → P2 → P3a → P3b, then 19w | `phase19/`, D-72 |
 | Tribe 4–100 | Planned | `plan/tribe/10-…`, `plan/tribe/11-…` |
 | AItools A–Z | Planned (separate project, D-18). 96 file tools + **Founder tools tab: 520 BF cards + 18 presets (D-37)** | `plan/aitools/`, `23-founder-tools.md` |
 
@@ -37,4 +41,6 @@
   - mobile `tsc` errors in `src/theme.ts` (Tribe 4)
   - 19 Expo packages behind the SDK (Tribe 6, own pocket)
 
-**Next action on resume:** Tribe 13 (Outbox and durable delivery I). Deploy only at the very end (D-38): the latest Released candidate. Earlier note: the owner deploys **T9-C1**. It supersedes T8-C4 and includes it. Then E3 runs the production checks in `../HANDOFF.md` §3 step 3, using `--id T9-C1`, plus the human checks (real Google, a real inbox code, pasting the code). Then Tribes 8 and 9 close and Tribe 10 starts. Founder tools are planned in `plan/aitools/23-founder-tools.md` (D-37).
+**Next action on resume:** Tribe 19 (Reporting and review I), pocket by pocket per D-72. Production deploy only when the owner asks (D-38).
+
+**Older note (kept for history):** Tribe 13 (Outbox and durable delivery I). Deploy only at the very end (D-38): the latest Released candidate. Earlier note: the owner deploys **T9-C1**. It supersedes T8-C4 and includes it. Then E3 runs the production checks in `../HANDOFF.md` §3 step 3, using `--id T9-C1`, plus the human checks (real Google, a real inbox code, pasting the code). Then Tribes 8 and 9 close and Tribe 10 starts. Founder tools are planned in `plan/aitools/23-founder-tools.md` (D-37).

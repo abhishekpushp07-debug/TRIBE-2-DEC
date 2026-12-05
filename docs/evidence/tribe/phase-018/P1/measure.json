@@ -28,10 +28,10 @@
  },
  "Q-7": {
   "decide_calls": 10000,
-  "decide_p50_us": 1.25,
-  "decide_p95_us": 1.42,
+  "decide_p50_us": 1.23,
+  "decide_p95_us": 1.39,
   "lookup_calls": 400,
-  "lookup_p50_ms": 0.392,
-  "lookup_p95_ms": 0.51
+  "lookup_p50_ms": 0.696,
+  "lookup_p95_ms": 0.845
  }
 }

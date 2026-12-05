@@ -525,6 +525,26 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - The perf gate pauses the preview workers around its passes, holding the pause lock, resuming in `finally`, audited, and recorded in the manifest.
     - Then run one candidate attempt. If it does not pass 3/3, stop and report.
   - **Unchanged:** the Musts.
+- **D-71** · Decided 2026-12-05 by E3 · **Resuming 18w in two pockets.**
+  - The session was compacted, so the web specialist is retried with a small brief. 18w is split into 18w-a (block and mute) and 18w-b (Delete account and the inline banner). Each pocket is one commit.
+  - T18-C1 is now N-1, so the 10 Tribe 18 routes go straight into web `uses` (checked against T18-C1), not `unchecked`.
+  - If the specialist stops again with no change, 18w stays deferred and Tribe 19 goes ahead. The gap stays recorded for parity.
+  - **Result:** 18w-a `a1efadc` and 18w-b `ce9c5e0` built. Independent web check, iteration 56: 6/6 passed, 0 bugs. **Accepted deviations:** the `/u/:handle` page is not flag-gated (only the menu and rows, as on Expo); the card GET is also in `uses`; the banner is hidden on the Delete account page itself; the deletion date only is kept in localStorage, as on Expo; the 401 sign-out is proven by a Node test. The 18w parity gap is closed.
+- **D-72** · Decided 2026-12-05 by E3 · **Tribe 19 choices.**
+  - **What can be reported:** only `profile` exists. Other kinds are representable and refused with `422 report_kind_unavailable` until they are built (same pattern as topic mute).
+  - **Receipt:** always a neutral `201`. A report about an unknown, erased, closing, hidden or blocked target gets an identical receipt and never opens a case.
+  - **Cases:** one open case per subject. Severity is the highest of its reports, and `due_at` the earliest. Counts are display only, never a verdict.
+  - **Clocks (`safety_policy v1`), from the IT Rules amendment notified 10 Feb 2026:** NCII 2 h; court or government order 3 h (lane L, intake at Tribe 20); removal complaints 36 h; other grievances 7 d; acknowledgement 24 h, met by the receipt itself. `child_safety` uses 2 h. `self_harm` and `violence_threat` use 24 h. Those two are E3's choice, stricter than the rules.
+  - **Limits:** 20 reports per rolling hour and 60 per rolling day per reporter. A new `safety` budget class has its own pool.
+  - **Staff:** granted only by the ops CLI, audited. Roles `moderator` and `lead`, with lanes. Scope `platform` only until campuses exist (Tribe 23). Non-staff get the canonical 404.
+  - **Staff view:** only the subject's fields shared beyond Owner (decided inside `policy`). Notes are shown to the claimant. No reporter identity. Every case read is audited, IDs only.
+  - **Actions:** `dismiss`, `remove_avatar`, `clear_fields`, `hide_profile`, `unhide_profile` (lead only), `escalate`. Restrictive actions always apply. Restores are refused under erasure, closing or legal hold.
+  - **Reporter status:** neutral only: Received, In review, Reviewed.
+  - **Deferred, on purpose:** statement of reasons to the subject, and appeals (Tribe 20, CS-137). Evidence purpose codes and the cross-scope matrix (Tribe 20, CS-136). Reconciling erasure of reporters and subjects inside safety records (Tribe 22, CS-143); until then safety rows hold opaque account IDs only.
+  - **Flags:** `safety.reporting` stays as registered (always on, emergency-exempt). New flags `safety.triage` and `safety.console` are on in preview and off in production.
+  - **Events:** `moderation.report_received` v1 and `moderation.action_applied` v1, both `ids_only`.
+  - **AI triage:** stays off (D-16).
+  - **Pockets:** H1, P1, P2, P3a, P3b, then 19w. One commit each, and the builder stops and reports after each pocket.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

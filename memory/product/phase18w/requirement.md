@@ -20,7 +20,13 @@
 - REQ-18w-4 [state] While a deletion is pending, the system shall show an inline top banner with Cancel that never covers content, stacked under the T12 banner when both apply. A sign-in never cancels.
 - REQ-18w-5 [unwanted] If a 401 arrives after erasing starts, then the system shall sign out to Welcome and clear all state and images.
 - REQ-18w-6 [always] The system shall support English and Hindi, follow the no-final-punctuation rule, give every control a data-testid, and reuse the web retry/idempotency client.
-- REQ-18w-7 [always] The system shall change only `/app/frontend` and `docs/contracts/web-use.json` (new routes under `unchecked`).
+- REQ-18w-7 [always] The system shall change only `/app/frontend` and `docs/contracts/web-use.json`.
+  - T18-C1 is now the Released N-1 contract, so the 10 Tribe 18 routes go straight into `uses` and must pass `python -m modules.platform_api.contract check` with `[]` (interpreted: replaces the earlier "under `unchecked`").
+
+## Pockets (D-71), one commit each
+- **18w-a:** REQ-18w-1, REQ-18w-2 (block and mute). Journeys JRN-18w-1, JRN-18w-2, JRN-18w-4.
+- **18w-b:** REQ-18w-3 to REQ-18w-5 (Delete account and the inline banner). Journeys JRN-18w-3, JRN-18w-5, JRN-18w-4.
+- REQ-18w-6 and REQ-18w-7 apply to both.
 
 ## Journeys
 - **JRN-18w-1:** Block from `/u/:handle`.

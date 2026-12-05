@@ -36,9 +36,9 @@
  "Q-7": {
   "calls": 10000,
   "half_erased": true,
-  "p50_us": 6.86,
-  "p95_us": 7.23,
-  "p99_us": 9.95,
+  "p50_us": 6.82,
+  "p95_us": 7.17,
+  "p99_us": 9.96,
   "must_us": 500,
   "includes": "subject() with the erased fact + decide"
  },
