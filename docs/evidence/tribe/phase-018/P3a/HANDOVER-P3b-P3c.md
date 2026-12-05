@@ -83,3 +83,30 @@ points.
 ## Running suites
 Nobody may write under `backend/` during a full run: uvicorn `--reload` restarts the preview API that the ingress
 tests use. T14 Q-3 has an unmeasured warm-up run (D-64); don't remove it.
+
+## Added before P3b started: verified entry points (no code written)
+- **Watermark (stage 2):** `platform_events/restrictions.restrict(db, entity_id, reason, operator, at=None)` takes a
+  **sync** pymongo `db` (the operator CLI's), validates `reason in REASONS` and calls `check_operator`.
+  - Add `"erasure"` to `REASONS`.
+  - Then call `settle(db, entity_id, watermark)`, also sync.
+  - From the async runner, use a sync client (see `tests/worker_db`), or `asyncio.to_thread`.
+- **Storage (stage 3):** `platform_storage/disposition.py`.
+  - `_due()` selects by purpose, retention and watermark. For erasure, select the owner's `LIVE` assets
+    (`ready`, `revoked`) directly and mark each `disposition: "pending"`, as `run_pass` does.
+  - Then call `finish(d, aid)`, which does steps 3–5 and the crash resume and returns the case state: `held` when
+    `holds_for()` finds a hold, otherwise disposed.
+  - `holds_for(d, a)` and `held(d, a)` check holds, and `_block(...)` records a held case.
+  - The watermark from stage 2 already makes `_due()` treat the owner's assets as restricted; erasure skips the
+    retention wait.
+- **Leases:** `platform_events/leases.KINDS = {"relay": 1, "security_notice": 2, "replay": 1, "security_state": 1,
+  "storage_sweeper": 1}`. Add `"erasure": 1`. `grant`, `heartbeat` and `status` already work on any kind.
+- **Projection (stage 5):** `security_state.py` skips restricted classes at line ~150 (`restricted_class`). Find
+  where it writes the per-account projection and set its restricted marker there.
+
+## P3c notes (Expo, ops, the rest)
+- The P3c Expo notes above still hold.
+- **Ops:** if P3b doesn't ship `ops identity erasure status|list|case`, P3c must. It shows IDs only, and every call
+  writes an `identity_audit` row (see `platform_events/ops.py` for the audited CLI pattern).
+- **After the erase, the app shows Welcome:** every session is revoked in stage 1, so the next authed call gets 401.
+  The auth client then clears the session and the cache (T9-R1) and routes to Welcome. Only a test is needed.
+- **Mobile `api-use.json`:** add the 4 deletion routes under `unchecked` (absent from N-1 = T17-C1).
