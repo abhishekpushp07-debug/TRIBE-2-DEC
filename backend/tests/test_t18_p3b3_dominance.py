@@ -249,3 +249,22 @@ def test_q7_decide_p95_with_the_erased_fact():
     assert p95 <= 500
     _measure("Q-7", {"calls": 10_000, "half_erased": True, "p50_us": round(p50, 2), "p95_us": round(p95, 2),
                      "p99_us": round(p99, 2), "must_us": 500, "includes": "subject() with the erased fact + decide"})
+
+
+# ------------------------------------------------------------------------------------------------ T18-R1
+def test_r1_ops_status_from_a_plain_shell_reports_the_preview_flag_on(er, monkeypatch):
+    """The account-less `identity.erasure` check is on in preview (the audited environment rule) and the ops command
+    line reads the environment the shared way, so a shell without APP_URL reports what the worker sees."""
+    import os
+    import subprocess
+    import sys
+    db, sink, fake = er
+    env = {k: v for k, v in os.environ.items() if k != "APP_URL"}
+    r = subprocess.run([sys.executable, "-m", "modules.identity.ops", "erasure", "status", "--operator", "ops-1",
+                        "--reason", "r1 check", "--db", db.name], cwd=Path(__file__).resolve().parents[1], env=env,
+                       capture_output=True, text=True, timeout=60)
+    out = json.loads(r.stdout)
+    assert r.returncode == 0 and out["environment"] == "preview" and out["status"]["flag_on"] is True
+    rule = db.flags_rules.find_one({"key": "identity.erasure", "scope": "environment", "match": "preview"})
+    assert rule["value"] is True and rule["operator"] and rule["reason"]  # audited
+    assert db.flags_rules.count_documents({"key": "identity.erasure", "match": "production"}) == 0  # off: default

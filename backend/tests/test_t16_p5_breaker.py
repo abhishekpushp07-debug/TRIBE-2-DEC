@@ -168,6 +168,7 @@ def test_q8_storage_faults_never_slow_sign_in_or_text(br, mode, monkeypatch):
 
 
 # ------------------------------------------------------------------------------------ REQ-79: no stampede
+@pytest.mark.load_isolated  # T18-R1 (D-53): a sped-up wall-clock breaker ramp; a neighbour's load must not stall it
 def test_recovery_readmits_gradually_and_keeps_the_provider_rate_within_budget(br):
     db, sink, fake = br
 

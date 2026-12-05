@@ -8,6 +8,9 @@
   by construction (`erasure`).
 - **Audit:** every call, reads included, writes one `identity_audit` row `erasure_ops:<cmd>` with the operator and
   reason. `@` in `--operator` or `--reason` is refused (`restrictions.check_operator`).
+- **Environment (T18-R1):** read with `platform_config.environment.resolve_for_cli`, as the flags and events command
+  lines do, so `flag_on` is what the server and worker see. A plain shell has no `APP_URL`, and without that
+  reading it saw `unknown` and reported the flag off.
 - **`--dry-run`:** also lists the rows due now: pending with `effective_at <= now`, or `erasing` (a resume). It
   claims nothing and runs no stage.
 """
@@ -89,8 +92,11 @@ def main(argv=None) -> int:
     from dotenv import load_dotenv
     from motor.motor_asyncio import AsyncIOMotorClient
 
+    from modules.platform_config.environment import resolve_for_cli
+
     from .accounts import db_name
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    env, _ = resolve_for_cli()  # T18-R1: the shared CLI reading, so a shell sees the flag as the server does
     ap = argparse.ArgumentParser(prog="ops identity")
     area = ap.add_subparsers(dest="area", required=True).add_parser("erasure")
     area.add_argument("cmd", choices=("status", "list", "case"))
@@ -107,7 +113,7 @@ def main(argv=None) -> int:
             return await run(client[a.db or db_name()], a.cmd, a.operator, a.reason, a.account_id, a.dry_run)
         finally:
             client.close()
-    out = asyncio.run(go())
+    out = {"environment": env, **asyncio.run(go())}
     print(json.dumps(out, indent=1, default=str))
     return 0
 
