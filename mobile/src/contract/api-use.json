@@ -413,5 +413,35 @@
   }
  ],
  "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1.",
- "unchecked": []
+ "unchecked": [
+  {
+   "method": "POST",
+   "path": "/api/v1/reports",
+   "sends": [
+    "kind",
+    "handle",
+    "category",
+    "note"
+   ],
+   "requires": [
+    "receipt_id",
+    "status",
+    "received_at"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reports/mine",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "reports",
+    "reports[].receipt_id",
+    "reports[].state",
+    "reports[].received_at",
+    "next_cursor"
+   ]
+  }
+ ]
 }

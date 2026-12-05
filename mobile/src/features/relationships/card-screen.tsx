@@ -1,6 +1,7 @@
 // Tribe 18 P1 (CS-022, REQ-102, REQ-106, JRN-83): another member's card at /u/<handle>, rendered from the card
 // endpoint (the policy decides what shows, never the app). More → Block, with a confirm that says what block does.
 // P2: More → Mute opens the duration sheet; Unmute shows while I have this person muted.
+// T19 P1b (CS-133, JRN-97): More → Report opens the report sheet; reporting is always on, whatever the block state.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
@@ -11,6 +12,7 @@ import { Group, Page } from "@/src/features/auth/manage";
 import { Button, ErrorText } from "@/src/features/auth/screens";
 import { useAuth } from "@/src/features/auth/session";
 import { AvatarImage } from "@/src/features/profile/avatar-image";
+import { ReportSheet } from "@/src/features/safety/report-sheet";
 import { isOn, useFlags } from "@/src/flags";
 import { t } from "@/src/i18n";
 
@@ -28,6 +30,7 @@ export function MemberCardScreen() {
   const blocksOn = isOn(flags, "relationships.blocks");
   const mutesOn = isOn(flags, "relationships.mutes");
   const [muteSheet, setMuteSheet] = useState(false);
+  const [reportSheet, setReportSheet] = useState(false);
   const [mutedNow, setMutedNow] = useState<boolean | null>(null);
   const [menu, setMenu] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -82,20 +85,22 @@ export function MemberCardScreen() {
   const isMuted = mutedNow ?? !!card?.muted;
   return (
     <Page testID="member-card" title={t("relationships.card.title")}>
-      {blocksOn || mutesOn ? (
+      {reportSheet ? null : (
         <View style={styles.bar}>
           <Button testID="member-card-more-button" label={t("relationships.more")} onPress={() => setMenu(!menu)} />
         </View>
-      ) : null}
+      )}
       {menu ? (
         <Group>
           <View testID="member-card-menu" style={styles.menu}>
             {blocksOn ? <Button testID="member-card-block-button" label={t("relationships.block")} onPress={() => setConfirming(true)} /> : null}
             {mutesOn && isMuted ? <Button testID="member-card-unmute-button" label={t("relationships.unmute")} busy={busy} onPress={onUnmute} /> : null}
             {mutesOn && !isMuted ? <Button testID="member-card-mute-button" label={t("relationships.mute")} onPress={() => setMuteSheet(true)} /> : null}
+            <Button testID="member-card-report-button" label={t("safety.report")} onPress={() => { setMenu(false); setReportSheet(true); }} />
           </View>
         </Group>
       ) : null}
+      {reportSheet ? <ReportSheet testID="member-card-report-sheet" handle={handle} onClose={() => setReportSheet(false)} /> : null}
       {muteSheet ? (
         <View testID="member-card-mute-sheet" accessibilityRole="menu" style={[styles.prompt, { borderColor: c.hairline, backgroundColor: c.surface }]}>
           <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t("relationships.mute.title")}</Text>

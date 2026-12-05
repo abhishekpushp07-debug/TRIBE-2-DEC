@@ -253,12 +253,42 @@ export const strings = {
   "account.delete.failed": { en: "That didn't work. Try again", hi: "यह नहीं हो सका। फिर से कोशिश करें" }, // T18 P3c
   "account.delete.statusFailed": { en: "Your deletion status couldn't load", hi: "डिलीट करने की स्थिति लोड नहीं हो सकी" }, // T18 P3c
   "account.closed": { en: "This account is closed", hi: "यह अकाउंट बंद हो चुका है" }, // T18 P3c
+  "safety.report": { en: "Report", hi: "रिपोर्ट करें" }, // T19 P1b
+  "safety.report.title": { en: "Report this profile", hi: "इस प्रोफ़ाइल की रिपोर्ट करें" }, // T19 P1b
+  "safety.report.body": { en: "Pick what's wrong. They won't be told who reported them", hi: "चुनें कि क्या गलत है। उन्हें नहीं बताया जाएगा कि रिपोर्ट किसने की" }, // T19 P1b
+  "safety.report.note": { en: "Add a note (optional)", hi: "नोट जोड़ें (ज़रूरी नहीं)" }, // T19 P1b
+  "safety.report.notePlaceholder": { en: "What happened", hi: "क्या हुआ" }, // T19 P1b
+  "safety.report.submit": { en: "Submit", hi: "भेजें" }, // T19 P1b
+  "safety.report.thanks": { en: "Thanks. We got your report", hi: "धन्यवाद। हमें आपकी रिपोर्ट मिल गई है" }, // T19 P1b
+  "safety.report.reference": { en: "Reference {ref}", hi: "संदर्भ {ref}" }, // T19 P1b
+  "safety.report.self": { en: "You can't report yourself", hi: "आप अपनी रिपोर्ट नहीं कर सकते" }, // T19 P1b
+  "safety.report.limit": { en: "You've sent a lot of reports. Try again later", hi: "आपने बहुत सारी रिपोर्ट भेजी हैं। बाद में फिर से कोशिश करें" }, // T19 P1b
+  "safety.report.noteInvalid": { en: "The note is too long or has characters we can't accept", hi: "नोट बहुत लंबा है या उसमें ऐसे अक्षर हैं जो हम नहीं ले सकते" }, // T19 P1b
+  "safety.report.failed": { en: "Your report didn't send. Try again", hi: "आपकी रिपोर्ट नहीं भेजी जा सकी। फिर से कोशिश करें" }, // T19 P1b
+  "safety.category.child_safety": { en: "Child safety", hi: "बच्चों की सुरक्षा" }, // T19 P1b
+  "safety.category.intimate_imagery": { en: "Intimate images shared without consent", hi: "बिना सहमति के साझा की गई निजी तस्वीरें" }, // T19 P1b
+  "safety.category.self_harm": { en: "Self-harm or suicide", hi: "खुद को नुकसान या आत्महत्या" }, // T19 P1b
+  "safety.category.violence_threat": { en: "Threat of violence", hi: "हिंसा की धमकी" }, // T19 P1b
+  "safety.category.harassment": { en: "Harassment or bullying", hi: "उत्पीड़न या धमकाना" }, // T19 P1b
+  "safety.category.hate": { en: "Hate", hi: "नफ़रत" }, // T19 P1b
+  "safety.category.impersonation": { en: "Pretending to be someone else", hi: "किसी और होने का दिखावा" }, // T19 P1b
+  "safety.category.spam": { en: "Spam", hi: "स्पैम" }, // T19 P1b
+  "safety.category.other": { en: "Something else", hi: "कुछ और" }, // T19 P1b
+  "safety.mine.title": { en: "My reports", hi: "मेरी रिपोर्ट" }, // T19 P1b
+  "safety.mine.note": { en: "Only you see this list. It shows where each report is, not what was decided", hi: "यह सूची सिर्फ़ आपको दिखती है। इसमें हर रिपोर्ट की स्थिति दिखती है, फ़ैसला नहीं" }, // T19 P1b
+  "safety.mine.empty": { en: "You haven't reported anything", hi: "आपने अभी तक कोई रिपोर्ट नहीं की है" }, // T19 P1b
+  "safety.mine.failed": { en: "Your reports couldn't load", hi: "आपकी रिपोर्ट लोड नहीं हो सकीं" }, // T19 P1b
+  "safety.mine.more": { en: "Show more", hi: "और दिखाएं" }, // T19 P1b
+  "safety.state.received": { en: "Received", hi: "मिल गई" }, // T19 P1b
+  "safety.state.in_review": { en: "In review", hi: "जांच जारी" }, // T19 P1b
+  "safety.state.reviewed": { en: "Reviewed", hi: "जांच हो गई" }, // T19 P1b
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "safety.report", "safety.report.title", "safety.report.body", "safety.report.note", "safety.report.notePlaceholder", "safety.report.submit", "safety.report.thanks", "safety.report.reference", "safety.report.self", "safety.report.limit", "safety.report.noteInvalid", "safety.report.failed", "safety.category.child_safety", "safety.category.intimate_imagery", "safety.category.self_harm", "safety.category.violence_threat", "safety.category.harassment", "safety.category.hate", "safety.category.impersonation", "safety.category.spam", "safety.category.other", "safety.mine.title", "safety.mine.note", "safety.mine.empty", "safety.mine.failed", "safety.mine.more", "safety.state.received", "safety.state.in_review", "safety.state.reviewed", // T19 P1b
   "account.delete", "account.delete.intro", "account.delete.goneTitle", "account.delete.gone.signIn", "account.delete.gone.profile", "account.delete.gone.photos", "account.delete.gone.relationships", "account.delete.keptTitle", "account.delete.kept.security", "account.delete.kept.blocks", "account.delete.kept.register", "account.delete.otherDevices", "account.delete.confirm", "account.delete.codeTitle", "account.delete.codeHint", "account.delete.codeLabel", "account.delete.resend", "account.delete.resent", "account.delete.pendingTitle", "account.delete.pendingBody", "account.delete.banner", "account.delete.cancel", "account.delete.cancelled", "account.delete.started", "account.delete.changed", "account.delete.proof", "account.delete.failed", "account.delete.statusFailed", "account.closed",
   "relationships.mute.title", "relationships.mute.body", "relationships.mute.8h", "relationships.mute.7d", "relationships.mute.30d", "relationships.mute.until_removed", "relationships.muted", "relationships.unmuted", "relationships.unmute", "relationships.muteFailed", "relationships.unmuteFailed", "relationships.mutedAccounts", "relationships.mutedAccounts.note", "relationships.mutedAccounts.empty", "relationships.mutedAccounts.failed", "relationships.left.untilRemoved", "relationships.left.days", "relationships.left.hours", "relationships.left.minutes",
   "relationships.card.title", "relationships.card.unavailable", "relationships.card.failed", "relationships.more", "relationships.block", "relationships.mute", "relationships.confirm.title", "relationships.confirm.body", "relationships.confirm.yes", "relationships.confirm.no", "relationships.blocked", "relationships.blockFailed", "relationships.unblockFailed", "relationships.unavailable", "relationships.blockedAccounts", "relationships.blockedAccounts.note", "relationships.blockedAccounts.empty", "relationships.blockedAccounts.failed", "relationships.unblock", "relationships.loadMore",

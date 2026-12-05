@@ -1,5 +1,6 @@
 // Tribe 18 P1 (CS-022, REQ-105, REQ-106, JRN-83): Settings → Blocked accounts. Only the people I blocked, never who
 // blocked me. Unblock per row; empty, loading and error states; more pages through the signed cursor.
+// T19 P1b (CS-133, REQ-131): Report per row opens the report sheet under that row (a block never removes reporting).
 import { useInfiniteQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
@@ -8,6 +9,7 @@ import { hairlineWidth, space, type, useColors } from "@/src/design";
 import { Group, Page } from "@/src/features/auth/manage";
 import { Button, ErrorText } from "@/src/features/auth/screens";
 import { useAuth } from "@/src/features/auth/session";
+import { ReportSheet } from "@/src/features/safety/report-sheet";
 import { t } from "@/src/i18n";
 
 import { keys, listBlocked, unblock } from "./api";
@@ -19,6 +21,7 @@ export function BlockedAccountsScreen() {
   const account = useAuth().account?.id ?? "";
   const [removed, setRemoved] = useState<Set<string>>(new Set());
   const [busy, setBusy] = useState<string | null>(null);
+  const [reporting, setReporting] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const q = useInfiniteQuery({
     queryKey: keys.blocked(account), initialPageParam: null as string | null, enabled: !!account, staleTime: 0,
@@ -61,9 +64,15 @@ export function BlockedAccountsScreen() {
               {i > 0 ? <View style={{ height: hairlineWidth, backgroundColor: c.hairline }} /> : null}
               <View testID={`blocked-row-${b.handle}`} style={styles.row}>
                 <Text style={[type.ui, { color: c.textPrimary, flex: 1 }]} numberOfLines={1}>{b.handle}</Text>
+                <Button testID={`blocked-report-${b.handle}`} label={t("safety.report")} onPress={() => setReporting(b.handle)} />
                 <Button testID={`blocked-unblock-${b.handle}`} label={t("relationships.unblock")} busy={busy === b.handle}
                   onPress={() => onUnblock(b.handle)} />
               </View>
+              {reporting === b.handle ? (
+                <View style={{ padding: space.s }}>
+                  <ReportSheet testID={`blocked-report-sheet-${b.handle}`} handle={b.handle} onClose={() => setReporting(null)} />
+                </View>
+              ) : null}
             </View>
           ))}
         </Group>

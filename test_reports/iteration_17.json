@@ -1,0 +1,26 @@
+{
+  "summary": "Tribe 19 P1b (CS-133, JRN-97) mobile-only check on the Expo web preview at 390x844. 1 sink code was used (fake 200 on /auth/email/request), the account got the 18+ screen, and 2 report targets were made with devhelp.make_accounts. Everything requested passed. Fresh account: my-reports-empty says 'You haven't reported anything'. /u/<A> shows 'This card isn't available', and More -> Report opens the sheet with 9 categories and counter 0/500. Submit stays disabled (aria-disabled) until a category is picked, and tapping it sends no request. Typing a note updates the counter (22/500). Submit gives the exact thanks text 'Thanks. We got your report' and 'Reference 4Y29F91S'. Close and Cancel both close the sheet. Block B (More -> Block -> confirm), then Profile -> Blocked accounts -> blocked-report-<B> opens the sheet (9 categories). Submit gives thanks and a Reference. Profile -> My reports (profile-my-reports-row) lists both receipts: 'Received', a reference and '5 Dec 2026', with no handle, category or outcome. Self-report on /u/<own> gives \"You can't report yourself\" and no thanks. A 501-char note makes the counter 501/500 in danger colour rgb(158,51,40) with Submit disabled. At 500 it is muted and Submit is enabled. Leading and trailing spaces are not counted. Same reporter, subject and category again returns the same receipt (dedupe). Forcing a 500 on /mine shows my-reports-error 'Your reports couldn't load', and Retry then recovers. Show more was tested by forcing limit=1: 3 pages, no duplicates, and the button hides at the end. Hindi (navigator.languages hi-IN with an init script and reload): the sheet, the categories, 'भेजें', the thanks 'धन्यवाद। हमें आपकी रिपोर्ट मिल गई है', 'संदर्भ …', My reports 'मिल गई', 'और दिखाएं' and the date '5 दिस॰ 2026' all appear in Hindi. Every interactive control has a data-testid.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Blocked accounts", "issues": ["At 390px the handle is cut off ('pf_a51f399779a3…') because the row now holds both Report and Unblock. This is cosmetic."]},
+      {"screen": "Member card", "issues": ["More can be tapped while the report sheet is open, so the menu and the sheet can show at the same time. This is minor, and the menu's Report just reopens the sheet."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/tmp/t19/setup.py", "/tmp/t19/me.py"],
+  "action_items": ["None blocking. Optional: (1) let the blocked-row handle wrap, or stack the Report and Unblock buttons on narrow widths; (2) close the More menu or the report sheet when the other one opens."],
+  "critical_code_review_comments": [
+    "report-sheet.tsx: the client counts the note as NFC, trimmed, in code points, the same way the server does. maxLength is NOTE_MAX+50, so the danger state can be reached. Submit is guarded against no category and an over-long note.",
+    "On your own card, More -> Report is offered, and the server refuses it with neutral copy. This matches the spec.",
+    "my-reports uses react-query's default retry (3 attempts), so the error state appears a few seconds late. That is acceptable."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not run (by request)", "frontend": "100%"},
+  "seed_data_creation": "3 synthetic tscheck accounts were created: 2 with devhelp.make_accounts('t19tester',2) and 1 through the sink sign-in (delivered+tscheck-t19tester-@resend.dev; its +label was empty because of a shell typo). All 3 were deleted with devhelp.delete_accounts (returned 3). 4 reports were filed by those accounts and remain in the safety store.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Web sign-in can be reused in one session: save context.storage_state() after sign-in, then add_cookies and restore localStorage through add_init_script. Show more can be tested by rewriting /reports/mine to add limit=1. Use a random +label (xxd is not on the pod; use python or uuid)."
+}
