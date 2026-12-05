@@ -69,7 +69,7 @@ def set_paused(db, kinds: list[str], value: bool, operator: str, reason: str) ->
     return out
 
 
-SCOPE_RE = re.compile(r"^(security_notice|security_state)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
+SCOPE_RE = re.compile(r"^(security_notice|security_state|safety_triage)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
 POLICIES = ("hold", "drain")
 
 
@@ -184,7 +184,8 @@ def status(db, workers_on: bool | None, environment: str) -> dict:
         "scopes": _scopes(db, control),  # T14 P3: scoped consumer pauses
         "leases": leases,
         "pending": {"entities": pending_entities, "events": pending_events,
-                    "outbox_open": {CONSUMER: db[OUTBOX].count_documents({"todo": CONSUMER})},
+                    "outbox_open": {c: db[OUTBOX].count_documents({"todo": c})
+                                    for c in (CONSUMER, "safety_triage")},  # T19 P2: the triage backlog too
                     "receipts_in_progress": {s: db[RECEIPTS].count_documents({"status": s})
                                              for s in ("claimed", "sending", "retry")},
                     "staged_outputs": db[STAGED].count_documents({})},

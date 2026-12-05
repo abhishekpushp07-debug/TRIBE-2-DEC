@@ -308,7 +308,11 @@
   "version": 1
  },
  "moderation.report_received": {
-  "consumers": {},
+  "consumers": {
+   "safety_triage": [
+    1
+   ]
+  },
   "data_class": "ids_only",
   "fields": {
    "at": {

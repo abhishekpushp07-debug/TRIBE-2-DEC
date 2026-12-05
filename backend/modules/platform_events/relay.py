@@ -45,8 +45,9 @@ SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_r
                                      "identity.account_unlocked", "identity.deletion_requested",
                                      "identity.deletion_cancelled"),  # T18 P3a: the two deletion notices
                  "security_state": ("identity.method_added", "identity.method_removed", "identity.account_locked",
-                                    "identity.account_unlocked")}  # T15 P5
-OPTIONAL = {"security_state"}  # subscribed only while its flag is on (worker sets OPTIONAL_ON)
+                                    "identity.account_unlocked"),  # T15 P5
+                 "safety_triage": ("moderation.report_received",)}  # T19 P2 (CS-134)
+OPTIONAL = {"security_state", "safety_triage"}  # subscribed only while its flag is on (worker sets OPTIONAL_ON)
 OPTIONAL_ON: set[str] = set()
 
 

@@ -48,11 +48,6 @@ def _utc(t: datetime) -> datetime:
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
 
 
-def rule(category: str) -> tuple[str, datetime | None, timedelta]:
-    sev, clk = policy.TABLE[category]
-    return sev, None, clk
-
-
 async def _hook(hooks, point: str) -> None:
     fn = (hooks or {}).get(point)
     if fn:
@@ -122,9 +117,9 @@ async def apply(d, report_id: str, *, hooks: dict | None = None) -> str:
     if not r.get("resolved"):
         return "unresolved"
     if r.get("case_id"):
-        case = await d[CASES].find_one({"_id": r["case_id"]}, {"links": {"$slice": 0}, f"links.{report_id}": 1,
-                                                                  "_id": 1}) if False else \
-            await d[CASES].find_one({"_id": r["case_id"]}, {f"links.{report_id}": 1})
+        case = await d[CASES].find_one({"_id": r["case_id"]}, {f"links.{report_id}": 1})
+        if not case or report_id not in (case.get("links") or {}):
+            return "missing"  # the linked case is gone (a manual cleanup): a semantic failure for the DLQ
         await _version(d, case, report_id, hooks)  # finish an append a kill interrupted
         return "already"
     case = await d[CASES].find_one({"subject": r["subject"], "links." + report_id: {"$exists": True}},

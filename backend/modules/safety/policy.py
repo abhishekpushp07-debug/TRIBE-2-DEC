@@ -22,3 +22,5 @@ TABLE: dict[str, tuple[str, timedelta]] = {
     "other": ("S3", timedelta(days=7)),
 }
 SELECTABLE = tuple(c for c in TABLE if c != "legal_order")
+SEVERITY_ORDER = ("S0", "L", "S1", "S2", "S3")  # P2 (REQ-133): the case severity is the first of its reports' here
+QUEUES = ("L", "S0", "S1", "S2", "S3")  # REQ-136: the queue view's order

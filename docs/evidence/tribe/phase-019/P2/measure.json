@@ -1,0 +1,95 @@
+{
+ "Q-6": {
+  "kills_per_point": {
+   "claimed": 20,
+   "case_create": 20,
+   "case_attach": 20,
+   "version": 20,
+   "report_link": 20,
+   "applied": 20
+  },
+  "reports": 120,
+  "duplicate_cases": 0,
+  "duplicate_links": 0,
+  "duplicate_versions": 0,
+  "count_mismatches": 0,
+  "must": 0
+ },
+ "Q-9": {
+  "categories": 10,
+  "escalation_steps": 5,
+  "wrong_due_at": 0,
+  "must": 0,
+  "queues_now": {
+   "L": {
+    "open": 1,
+    "oldest_age_s": 0,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S0": {
+    "open": 3,
+    "oldest_age_s": 0,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S1": {
+    "open": 2,
+    "oldest_age_s": 0,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S2": {
+    "open": 3,
+    "oldest_age_s": 0,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S3": {
+    "open": 2,
+    "oldest_age_s": 0,
+    "due_within_1h": 0,
+    "past_due": 0
+   }
+  }
+ },
+ "Q-5_JRN-99": {
+  "reports": 5003,
+  "reporters": 503,
+  "queues": {
+   "L": {
+    "open": 0,
+    "oldest_age_s": null,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S0": {
+    "open": 3,
+    "oldest_age_s": 19,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S1": {
+    "open": 0,
+    "oldest_age_s": null,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S2": {
+    "open": 0,
+    "oldest_age_s": null,
+    "due_within_1h": 0,
+    "past_due": 0
+   },
+   "S3": {
+    "open": 999,
+    "oldest_age_s": 19,
+    "due_within_1h": 0,
+    "past_due": 0
+   }
+  },
+  "s0_before_every_s3": true,
+  "closed_or_actioned": 0,
+  "seconds": 34.0
+ }
+}

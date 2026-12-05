@@ -34,11 +34,12 @@ from .registry import _BREADTH  # noqa: E402
 
 def _code():
     """What the code emits and consumes (read at call time, so tests can pass their own)."""
-    from modules.platform_events import consumer, producer, relay, security_state  # noqa: PLC0415
+    from modules.platform_events import consumer, producer, relay, safety_triage, security_state  # noqa: PLC0415
     return {"types": tuple(producer.TYPES), "keys": tuple(producer.EVENT_KEYS),
             "subscriptions": {k: tuple(v) for k, v in relay.SUBSCRIPTIONS.items()},
             "accepts": {consumer.CONSUMER: tuple(consumer.ACCEPTS),
-                        security_state.CONSUMER: tuple(security_state.ACCEPTS)}}
+                        security_state.CONSUMER: tuple(security_state.ACCEPTS),
+                        safety_triage.CONSUMER: tuple(safety_triage.ACCEPTS)}}
 
 
 def describe(registry: dict[str, EventContract] | None = None) -> dict:

@@ -28,10 +28,11 @@ from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_flags.guard import environment
 from modules.platform_flags.registry import MIN_APP_VERSION
 
-from . import consumer, dlq, leases, ops, relay, security_state
+from . import consumer, dlq, leases, ops, relay, safety_triage, security_state
 
 KEY = "platform.events_workers"
 PROJECTION_KEY = "platform.contracts_projection"  # T15 P5: the security_state consumer and its relay subscription
+TRIAGE_KEY = "safety.triage"  # T19 P2 (CS-134): the safety_triage consumer and its relay subscription
 YIELD_EVERY_S = 0.25  # T15 P5: how often a projection pass checks for waiting notices
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
 ERASURE_EVERY_S = 30.0  # T18 P3b-2: the erase runner's cadence (erasure is due days ahead; a pass is a few reads)
@@ -46,10 +47,10 @@ async def workers_on() -> bool:
         return False
 
 
-async def projection_on() -> bool:
+async def projection_on(key: str = PROJECTION_KEY) -> bool:
     try:  # unavailable flags mean off
         ctx = Context(environment=environment(), campus=None, app_version=MIN_APP_VERSION, account=None)
-        return evaluate(PROJECTION_KEY, ctx, await store.snapshot(), datetime.now(timezone.utc))
+        return evaluate(key, ctx, await store.snapshot(), datetime.now(timezone.utc))
     except Exception:  # noqa: BLE001
         return False
 
@@ -109,7 +110,7 @@ async def run_forever() -> None:
     client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=pool)
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
-    state = {"on": False, "proj": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
+    state = {"on": False, "proj": False, "triage": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
              "notices": False, "erased": 0.0}
     episodes = dlq.Episodes(log)  # T14 REQ-24: read-only checks; one warning per episode
 
@@ -121,6 +122,11 @@ async def run_forever() -> None:
                 relay.OPTIONAL_ON.add(security_state.CONSUMER)
             else:
                 relay.OPTIONAL_ON.discard(security_state.CONSUMER)
+            state["triage"] = state["on"] and await projection_on(TRIAGE_KEY)  # T19 P2: the same pattern
+            if state["triage"]:
+                relay.OPTIONAL_ON.add(safety_triage.CONSUMER)
+            else:
+                relay.OPTIONAL_ON.discard(safety_triage.CONSUMER)
         if time.monotonic() - state["alarmed"] >= ALARM_EVERY_S:  # also while the flag is off: the D-45 gate
             state["alarmed"] = time.monotonic()
             episodes.observe(await dlq.check(d))
@@ -169,6 +175,22 @@ async def run_forever() -> None:
         log.info("events projection: %s", ps)
         return any(ps.get(k) for k in ("applied", "skipped", "dead_lettered"))
 
+    async def triage_step() -> bool:
+        """T19 P2 (CS-134): the safety_triage consumer, the same shape as the projection: below the security notices
+        (it yields between rows while one waits), only while `safety.triage` is on and it is not paused. Idle, it
+        only reads."""
+        if (not state["on"] or not state["triage"] or await safety_triage.paused(d)
+                or not await safety_triage.has_todo(d)):
+            return False
+        state["yield_read"] = 0.0
+        if await notices_waiting():
+            return False
+        ts = await safety_triage.consume_once(d, holder, limit=PASS_LIMIT, ttl=LEASE_TTL_S,
+                                              concurrency=max(1, min(safety_triage.ENTITY_CONCURRENCY, consumer_n)),
+                                              stop=notices_waiting)
+        log.info("events triage: %s", ts)
+        return any(ts.get(k) for k in ("applied", "skipped", "dead_lettered"))
+
     async def erasure_step() -> bool:
         """T18 P3b-2: the erase runner, at most every ERASURE_EVERY_S while the workers flag is on. `run_pass`
         checks its own flag (`identity.erasure`) and `ops pause erasure`; idle, it only reads."""
@@ -192,6 +214,7 @@ async def run_forever() -> None:
                 log.warning("events relay paused: %s", type(e).__name__)
                 await asyncio.sleep(ERROR_PAUSE_S)
     try:
-        await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(erasure_step))
+        await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(triage_step),
+                             loop(erasure_step))
     finally:
         client.close()

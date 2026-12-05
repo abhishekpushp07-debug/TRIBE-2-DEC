@@ -3,13 +3,16 @@
 - `safety_reports`: one document per report, `_id` `rpt_<ULID>`. It holds the reporter, the subject (an account
   ID, or for an unresolvable target an opaque `h:` key), the kind, the category, the NFC note, `resolved`, `open`,
   `state` and `received_at`. A report about an unknown, erased, closing, hidden or blocked target is stored
-  `resolved: false` and never opens a case (D-72). Opaque IDs only, until erasure reconciliation (Tribe 22).
+  `resolved: false` and never opens a case (D-72; D-73: only unknown or erased). Opaque IDs only, until erasure
+  reconciliation (Tribe 22).
+- `safety_cases` (P2, CS-134): one open case per subject, `_id` `case_<ULID>`: severity, `due_at`, `rev`, display
+  counts and the report links (`cases.py`). `safety_case_versions`: append-only, `<case_id>#<rev>`.
 """
 from __future__ import annotations
 
 from modules.platform_schema.spec import Index, Migration, upgrade
 
-COLLECTIONS = ("safety_reports",)
+COLLECTIONS = ("safety_reports", "safety_cases", "safety_case_versions")
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 
@@ -32,6 +35,19 @@ MIGRATIONS = (
               description="my reports and the report limits: a reporter's reports by time",
               index=Index(keys=(("reporter", 1), ("_id", -1)), options={"name": "by_reporter"}),
               probe={"filter": {"reporter": "$hot"}, "hot": "reporter", "sort": {"_id": -1}, "limit": 50,
+                     "projection": {"_id": 1}}),
+    # REQ-133: one open case per subject, so a race opens at most one
+    Migration(id="safety.0004_index_cases_open_subject", kind="index", collection="safety_cases",
+              description="triage: one open case per subject",
+              index=Index(keys=(("subject", 1),), options={"name": "open_subject", "unique": True,
+                                                           "partialFilterExpression": {"open": True}}),
+              probe={"filter": {"subject": "$hot", "open": True}, "hot": "subject", "sort": {"_id": 1}, "limit": 1,
+                     "projection": {"_id": 1}}),
+    # REQ-136: the queue view, open cases by severity and due time
+    Migration(id="safety.0005_index_cases_queue", kind="index", collection="safety_cases",
+              description="the queue view: open cases by severity and due time",
+              index=Index(keys=(("open", 1), ("severity", 1), ("due_at", 1)), options={"name": "queue"}),
+              probe={"filter": {"open": True, "severity": "S0"}, "sort": {"due_at": 1}, "limit": 50,
                      "projection": {"_id": 1}}),
 )
 

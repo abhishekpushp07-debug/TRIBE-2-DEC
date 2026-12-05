@@ -1,12 +1,10 @@
 """Safety reports (Tribe 19 P1, CS-133; REQ-119-REQ-127; D-63, D-72). The owner of `safety_reports`.
 
-- **No existence oracle (REQ-120, Q-2):** every submission does the same lookups (handle, lifecycle, card,
-  block) and the same writes, whatever the target. The receipt is identical in shape, status and headers for a
-  real, unknown, erased, closing, hidden or blocked target.
-  - **Unresolved:** an unknown, erased, closing or hidden target is stored `resolved: false`. Its subject is an
-    opaque `h:` key derived from the handle, and it never opens a case.
-  - **Blocked:** a target blocked in either direction is resolved. Reporting stays available whatever the block
-    state is (REQ-121, D-63), which is why Blocked accounts has a Report entry.
+- **No existence oracle (REQ-120, Q-2):** every submission does the same lookups (handle, erase register) and the
+  same writes, whatever the target. The receipt is identical in shape, status and headers for every target.
+  - **Resolved (REQ-155, D-73):** every live account, whether closing, hidden by audience or blocked either way.
+  - **Unresolved:** only an unknown handle or an erased account. Its subject is an opaque `h:` key derived from the
+    handle, and it never opens a case.
 - **Dedupe (REQ-122, Q-3):** one open report per reporter, subject and category. The partial unique index
   `open_dedupe` settles a race, and the loser gets the winner's receipt.
 - **Limits (REQ-124):** at most 20 new reports per rolling hour and 60 per rolling day per reporter. A dedupe
@@ -14,7 +12,7 @@
 - **The note (REQ-123):** 0-500 characters after NFC, with control and hidden (format) characters refused. It is
   stored on the report only, and never goes into an event, a log line or a receipt.
 - **Event (REQ-119):** one IDs-only `moderation.report_received` v1 per new report, through the T13 producer on
-  the report's own write. It has no consumer until P2.
+  the report's own write. Its consumer is `safety_triage` (P2, `cases.py`).
 """
 from __future__ import annotations
 

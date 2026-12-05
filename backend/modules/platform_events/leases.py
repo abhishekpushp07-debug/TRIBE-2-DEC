@@ -23,7 +23,7 @@ from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 LEASES = "events_leases"
-KINDS = {"relay": 1, "security_notice": 2, "replay": 1, "security_state": 1, "storage_sweeper": 1, "erasure": 1}  # T18 P3b-1: the erase runner  # T16 P3: the storage sweeper  # T15 P5: the projection  # at most N concurrent leases per kind (T14: one replay)
+KINDS = {"relay": 1, "security_notice": 2, "replay": 1, "security_state": 1, "storage_sweeper": 1, "erasure": 1, "safety_triage": 1}  # T18 P3b-1: the erase runner  # T16 P3: the storage sweeper  # T15 P5: the projection  # at most N concurrent leases per kind (T14: one replay)
 MAX_TTL_S = 60.0
 MARGIN = timedelta(milliseconds=5)  # BSON datetimes are ms-precision; never act on the last instant
 

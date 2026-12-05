@@ -51,7 +51,7 @@ from datetime import datetime, timedelta, timezone
 
 from modules.platform_contracts import adapters, versions
 
-from . import consumer, leases, ops, restrictions
+from . import consumer, leases, ops, restrictions, safety_triage
 from .producer import event_id
 from .relay import OUTBOX, SUBSCRIPTIONS
 from .restrictions import _utc, check_operator, watermarks
@@ -165,6 +165,7 @@ async def _apply(d, run_id: str, operator: str, reason: str, holder: str, *, hoo
         await d[RUNS].update_one({"_id": run_id, "state": {"$in": ["inspected", "applying"]}},
                                  {"$set": {"state": "applying", "applied_by": operator, "apply_reason": reason}})
         beat, gap = time.monotonic(), 1.0 / rate
+        live = {"safety_triage": safety_triage}.get(run["consumer"], consumer)  # T19 P2: the run's own consumer
         for i in range(run["checkpoint"], len(run["rows"])):
             row, t0 = run["rows"][i], time.monotonic()
             out = row["plan"]
@@ -175,11 +176,11 @@ async def _apply(d, run_id: str, operator: str, reason: str, holder: str, *, hoo
                                               {"entity_id": 1, "type": 1, "rev": 1, "at": 1, "v": 1, "seq": 1,
                                                "data_class": 1})
                 for _ in range(BUSY_TRIES):
-                    while await consumer.has_todo(d):  # shed first: live delivery goes before any replay row
+                    while await live.has_todo(d):  # shed first: live delivery goes before any replay row
                         await asyncio.sleep(SHED_PAUSE_S)
                         beat = await _keep(d, lease, beat)
                     beat = await _keep(d, lease, beat)
-                    out = "missing" if ev is None else await consumer.handle(d, ev, lease, hooks=hooks)
+                    out = "missing" if ev is None else await live.handle(d, ev, lease, hooks=hooks)
                     if out != "busy":
                         break
                     await asyncio.sleep(SHED_PAUSE_S)  # a live attempt owns this receipt: let it finish

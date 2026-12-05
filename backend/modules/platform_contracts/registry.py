@@ -25,7 +25,8 @@ _BREADTH = {c: i for i, c in enumerate(DATA_CLASSES)}  # how sensitive a class i
 # T15 P3: the classes each consumer may act on (docs/events/restricted-policy.md). A security notice goes only to
 # the account's own current main email and carries no data, so it may act on `restricted`; exports never do.
 CONSUMER_CLASSES = {"security_notice": ("ids_only", "restricted"),
-                    "security_state": ("ids_only", "restricted")}  # T15 P5: restricted rows are withheld
+                    "security_state": ("ids_only", "restricted"),  # T15 P5: restricted rows are withheld
+                    "safety_triage": ("ids_only",)}  # T19 P2: reports are ids_only
 ORDERING = ("entity_id", "rev")
 
 # Field types. Only the first five may appear in an `ids_only` event: each is an opaque identifier, a registered
@@ -98,10 +99,10 @@ REGISTRY["profile.changed"] = EventContract(type="profile.changed", version=1, p
 for _t in ("identity.deletion_requested", "identity.deletion_cancelled"):
     REGISTRY[_t] = EventContract(type=_t, version=1, producer="identity", data_class="ids_only", retention_days=90,
                                  fields=_IDENTITY_FIELDS, consumers={"security_notice": (1,)})
-# T19 P1 (CS-133, REQ-119; D-72): IDs only, never the note. No consumer until P2 (`safety_triage`), so no `todo`.
+# T19 P1 (CS-133, REQ-119; D-72): IDs only, never the note. T19 P2: consumed by `safety_triage` (CS-134).
 REGISTRY["moderation.report_received"] = EventContract(type="moderation.report_received", version=1, producer="safety",
                                                        data_class="ids_only", retention_days=90,
-                                                       fields=_IDENTITY_FIELDS)
+                                                       fields=_IDENTITY_FIELDS, consumers={"safety_triage": (1,)})
 REGISTRY["policy.relationship_changed"] = EventContract(type="policy.relationship_changed", version=1,
                                                         producer="relationships", data_class="ids_only",
                                                         retention_days=90, fields=_IDENTITY_FIELDS)
