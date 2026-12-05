@@ -409,6 +409,46 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **DLQ triage:** 1,036 entries of test residue were discarded with an audit record, and the leaking helper was fixed.
   - **Independent proof:** iterations 46–48 passed JRN-52 to JRN-64 with 0 app bugs.
   - **T16-R1, test-only:** the P5 recovery test's final-state assertion is timing-sensitive under 2 workers and must be fixed without weakening it.
+- **D-59** · Decided 2026-12-05 by E3 · **Tribe 17 choices.**
+  - **Policy module:** one module, `backend/modules/policy/`, owns every audience decision. A CI gate stops any other module from comparing audiences.
+  - **Providers:** membership, relationship and eligibility come through provider interfaces. The real providers return none until Tribes 18, 23 and 25, so a Campus audience reaches the owner only for now. Fixture providers drive the 13-role matrix.
+  - **Profile fields:** display_name, headline, pronouns and avatar.
+    - Defaults: display_name and avatar Campus; headline and pronouns Owner.
+    - Public needs eligibility plus explicit assent. Public eligibility is off for everyone until campus verification, which is Tribe 23 (interpreted).
+  - **Stale cards:** cards are never trusted from a cache. Every read recomputes against the policy epoch. The ETag includes the epoch, with `private, no-cache`.
+  - **Unavailable answers:** every unavailable answer is byte-identical.
+  - **Avatar:**
+    - It is decoded and checked: at most 4096 px a side and 25 MP.
+    - Metadata is stripped and it is re-encoded to at most 1024 px. Only the sanitised variant is ever served.
+    - The swap is one compare-and-set.
+    - No content-safety scan exists until moderation (Tribes 19–21). "Scanned" is interpreted as structural validation plus sanitising.
+  - **Web mirror:** 17w, after P3.
+- **D-60** · Decided 2026-12-05 by E3 · **Accepting T17 P1 and P2.**
+  - **Approved:**
+    - A profile-owned opaque handle `pf_<20 hex>`, under a unique index. It never contains the email or the account id.
+    - In `auth/api.ts`, paths starting with `/api/` pass through unchanged, so profile calls reuse the T11/T12 client.
+    - A relay fix: no `todo` field is written when an event type has no subscriber. This stops false `pending_age` alarms, and 7 preview rows were cleaned.
+    - The card route is for signed-in viewers only until Public opens in Tribe 23.
+  - **Merge rule on Reload:** after a conflict, fields edited on this device keep what was typed and untouched fields take the server value.
+- **D-61** · Decided 2026-12-05 by E3 · **Accepting T17 P3.**
+  - **Approved:**
+    - `auth/api.ts` and `session.ts` accept raw byte bodies and answers and the PUT method, so avatar calls reuse the T11/T12 client.
+    - New storage functions `reads.plaintext`, `uploads.store_variant` and `uploads.original`; profile calls these instead of reading storage collections directly.
+    - The two avatar routes get text-only tripwire `ALLOWED` entries, with a runtime tripwire proof.
+    - `pillow==13.0.0` is pinned in `requirements.txt`. It was missing, so production would have broken.
+    - `expo-image-picker` is added with photo permission only.
+    - The avatar audience hook moved into `policy/media.py`.
+  - **Known gaps:**
+    - The native permission flow has not been tested on a device; this is a human check after deploy.
+    - Upload progress is shown in steps, not as a percentage.
+- **D-62** · Decided 2026-12-05 by E3 · **Accepting T17-R1 to R3 and 17w, and closing Tribe 17.**
+  - **R2:** the Tribe 7 Q-3 test now runs on a virtual clock. T14 Q-3 waits for a calm CPU and for the worker to be ready. 35 tests are marked `load_isolated`. No limits were raised.
+  - **R3:**
+    - `store.commit` is now the single profile write, with an upsert at rev 0, so a fresh account can set its first photo. This bug was found by the independent web test.
+    - The `restrictions.settle` race fix (a `todo` filter on the outbox update) is approved.
+  - **17w:** the web mirror of the profile screens is commit `56bc6f4`. It passed independently in iterations 52 and 53, after R3.
+  - **Preview hot-reload:** preview's uvicorn reload watches the test directories. Full suites need a quiet `backend/` tree. Production does not hot-reload. Noted, with no change.
+  - **`aitools.link`:** off in preview is the intended state.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

@@ -19,3 +19,18 @@ only through the platform's secure secrets card (Deployment panel -> Secrets), n
       sheet says otherwise.
 - [ ] No `*.preview.env` key file is relied on in production (they are loaded only in a positively identified
       preview).
+
+## Human checks after deploy (T17-C1)
+These need a person and a real device, so no preview run can tick them. Do them once the owner has deployed and
+built the app (Publish, then an iOS or Android build). Expo Go and the web preview do not count.
+
+- [ ] **Photo permission flow, on a real phone (Tribe 17 P3, D-60 known gap).** Edit profile → Add photo:
+  - the short explanation shows first, then the system photo prompt;
+  - allow → pick → "Uploading", "Checking", the photo is set;
+  - deny once → asked once more with the reason;
+  - deny again → an **Open Settings** button opens the app's settings;
+  - with access off, the rest of Edit profile still works.
+  - Do it on iOS and Android. The iOS prompt text is the `NSPhotoLibraryUsageDescription` in `mobile/app.json`.
+- [ ] **A real Google sign-in on the phone (Tribe 8; HANDOFF step 2).** It must end in the same account as email
+      sign-in for the same address.
+- [ ] **A real email code arriving in a real inbox (Tribe 8; HANDOFF step 2),** pasted into the app to sign in.

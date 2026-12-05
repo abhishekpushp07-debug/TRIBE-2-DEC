@@ -1,0 +1,30 @@
+# Tribe 17w — Journeys (web)
+
+- **JRN-17w-1**
+  - steps: Sign in on web, open Profile → Edit profile, then edit the name and the headline audience and save.
+  - expected:
+    - The change is saved and persists after a reload.
+    - The Public option is unavailable and shows its reason.
+    - A URL in the headline shows a message that does not echo the value.
+- **JRN-17w-2**
+  - steps: Two tabs are signed in as the same user. Save in tab B, then save in tab A.
+  - expected:
+    - Tab A shows a Reload prompt and keeps what was typed.
+    - After Reload and Save, both edits survive.
+- **JRN-17w-3**
+  - steps: Open Preview my card and toggle between Guest and Campus member.
+  - expected: Both views are rendered from the preview endpoint.
+- **JRN-17w-4**
+  - steps: Set a photo, then remove it.
+  - expected:
+    - The photo appears in Profile, Edit profile and Preview where it is allowed.
+    - A corrupt file shows "your current photo stays".
+    - The image is fetched with the X-Read-Grant header and shown from a revoked-on-unmount object URL.
+- **JRN-17w-5**
+  - steps: Sign out, then sign in as another account.
+  - expected:
+    - No previous profile data or photo appears.
+    - Persistent storage holds no image bytes.
+- **JRN-17w-6** (regression)
+  - steps: Use web sign-in, Devices, Sign-in methods, the banners and the Tools link.
+  - expected: All are unchanged.

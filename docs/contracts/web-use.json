@@ -180,6 +180,104 @@
    "requires": [
     "url"
    ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/storage/uploads",
+   "sends": [
+    "purpose",
+    "content_type",
+    "size"
+   ],
+   "requires": [
+    "upload_id",
+    "upload_grant"
+   ]
+  },
+  {
+   "method": "PUT",
+   "path": "/api/v1/storage/uploads/{upload_id}",
+   "sends": [
+    "param:path.upload_id",
+    "param:header.x-upload-grant"
+   ],
+   "requires": []
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/storage/assets/{asset_id}/read-grant",
+   "sends": [
+    "param:path.asset_id"
+   ],
+   "requires": [
+    "read_grant"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/storage/media/{asset_id}",
+   "sends": [
+    "param:path.asset_id",
+    "param:header.x-read-grant"
+   ],
+   "requires": []
+  }
+ ],
+ "unchecked_note": "T17-C1: the profile routes the web calls (17w, 56bc6f4) are new in T17, so the N-1 server (T16-C1) has none of them and `contract check` would report missing_operation. They are listed here, in the same shape as `uses`, and checked against the T17 snapshot instead. They move into `uses` once T17-C1 is the Released N-1. On an N-1 server the web never calls them: they sit behind `profile.cards`, which that server does not serve.",
+ "unchecked": [
+  {
+   "method": "GET",
+   "path": "/api/v1/profile/me",
+   "sends": [],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/v1/profile/me",
+   "sends": [
+    "expected_rev",
+    "fields"
+   ],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/profile/me/preview",
+   "sends": [
+    "param:query.as"
+   ],
+   "requires": [
+    "fields"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/profile/me/avatar",
+   "sends": [
+    "upload_id",
+    "profile_rev"
+   ],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/profile/me/avatar",
+   "sends": [
+    "param:query.profile_rev"
+   ],
+   "requires": [
+    "profile_rev",
+    "fields"
+   ]
   }
  ]
 }

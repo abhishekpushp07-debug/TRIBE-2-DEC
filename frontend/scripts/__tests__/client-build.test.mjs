@@ -66,9 +66,13 @@ test("web-use.json declares exactly the endpoints the web source calls (method +
   for (const f of files(SRC)) {
     const s = readFileSync(f, "utf8");
     for (const x of s.matchAll(/\b(?:call|authed)\(\s*(?:"([^"]+)"|`([^`]+)`)(?:\s*,\s*\{[^}]*?method:\s*"(\w+)")?/g)) {
+      const full = (x[1] ?? x[2]).split("?")[0];
+      if (full.startsWith("/api/")) { // T17-C1: full paths (profile, storage) are checked like the rest
+        called.add(`${x[3] ?? "GET"} ${full.replace(/\$\{enc\((?:[\w.]+\.)?(\w+)\)\}/g, (_, v) => `{${v === "assetId" ? "asset_id" : v}}`)}`);
+        continue;
+      }
       const path = (x[1] ?? x[2]).split("?")[0].replace(/\$\{[^}]*(after|cursor)[^}]*\}/, "").replace(/\$\{encodeURIComponent\((\w+)\)\}/, (_, v) => `{${v === "id" ? (f.includes("methods") ? "method_id" : "session_id") : v}}`);
       if (path.includes("${")) continue; // the generic helpers (`${path}`) themselves
-      if (path.startsWith("/api/")) continue; // 17w profile/storage routes: not in web-use.json yet (contracts unchanged in 17w)
       called.add(`${x[3] ?? "GET"} /api/v1/auth${path}`);
     }
     for (const x of s.matchAll(/fetch\(`\$\{[^}]+\}(\/api\/v1\/[\w/-]+)`/g)) called.add(`GET ${x[1]}`);
