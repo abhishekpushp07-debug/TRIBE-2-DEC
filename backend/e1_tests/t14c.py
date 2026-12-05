@@ -44,7 +44,8 @@ async def consume(d, prov, hooks=None):
     orig, budget = consumer.PROVIDER["send"], consumer.PREVIEW_SENDS_PER_HOUR
     consumer.PROVIDER["send"], consumer.PREVIEW_SENDS_PER_HOUR = prov.send, 10**9
     try:
-        return await consumer.consume_once(d, f"tscheck-c-{uuid.uuid4().hex[:6]}", hooks=hooks)
+        # no "-" before the hex, so an all-digit draw never reads as a standalone code in ops output
+        return await consumer.consume_once(d, f"tscheck-c{uuid.uuid4().hex[:6]}", hooks=hooks)
     finally:
         consumer.PROVIDER["send"], consumer.PREVIEW_SENDS_PER_HOUR = orig, budget
 

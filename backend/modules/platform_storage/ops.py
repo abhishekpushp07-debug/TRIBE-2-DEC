@@ -17,7 +17,7 @@ import json
 import os
 import socket
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timezone  # noqa: F401 (hold --until)
 
 
 async def _main(a) -> int:
@@ -45,6 +45,25 @@ async def _main(a) -> int:
             out["alarm"]["reads_paused"] = sorted(p for p, c in ctl.items() if c["reads_paused"])
         elif a.cmd == "cost":
             out = await usage.cost(d, a.days)
+        elif a.cmd in ("assets", "holds", "cases", "hold", "release"):
+            from . import disposition  # noqa: PLC0415
+            if a.cmd == "hold":
+                until = datetime.fromisoformat(a.until) if a.until else None
+                out = {"hold": await disposition.hold(d, a.scope, a.target, a.operator, a.reason, until)}
+            elif a.cmd == "release":
+                out = {"hold": a.id, "released": await disposition.release(d, a.id, a.operator, a.reason)}
+            else:  # ids, states, times, counts and reason codes only
+                col, flt, fields = {
+                    "assets": ("storage_assets", {"state": a.state} if getattr(a, "state", None) else {},
+                               ("state", "purpose", "created_at", "revoked_at", "disposed_at", "disposed_reason",
+                                "disposition")),
+                    "holds": ("storage_holds", {}, ("scope", "created_at", "until", "released_at")),
+                    "cases": ("storage_cases", {}, ("kind", "state", "asset_id", "opened_at", "cleared_at",
+                                                    "cleared_by", "due_reason", "holds")),
+                }[a.cmd]
+                rows = [{"id": x["_id"], **{k: x.get(k) for k in fields}}
+                        async for x in d[col].find(flt).sort("_id", 1).limit(a.limit)]
+                out = {a.cmd: rows, "count": await d[col].count_documents(flt)}
         elif a.cmd == "breaker":
             from . import breaker  # noqa: PLC0415
             mode = "open" if a.open else "closed" if a.close else None
@@ -85,6 +104,24 @@ def main(argv=None) -> int:
     c = sub.add_parser("cost")
     c.add_argument("--days", type=int, default=7)
     c.add_argument("--db")
+    for name in ("assets", "holds", "cases"):  # P6
+        x = sub.add_parser(name)
+        x.add_argument("--limit", type=int, default=50)
+        x.add_argument("--db")
+        if name == "assets":
+            x.add_argument("--state")
+    h = sub.add_parser("hold")
+    h.add_argument("--scope", choices=("asset", "owner", "purpose"), required=True)
+    h.add_argument("--target", required=True)
+    h.add_argument("--until")
+    h.add_argument("--operator", required=True)
+    h.add_argument("--reason", required=True)
+    h.add_argument("--db")
+    rl = sub.add_parser("release")
+    rl.add_argument("--id", required=True)
+    rl.add_argument("--operator", required=True)
+    rl.add_argument("--reason", required=True)
+    rl.add_argument("--db")
     br = sub.add_parser("breaker")  # P5: force open or closed for an incident; --auto hands it back
     bm = br.add_mutually_exclusive_group(required=True)
     bm.add_argument("--open", action="store_true")
@@ -108,7 +145,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     load_dotenv(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))
     resolve_for_cli()
-    if (a.cmd == "reconcile" and a.apply) or a.cmd in ("resume", "breaker"):
+    if (a.cmd == "reconcile" and a.apply) or a.cmd in ("resume", "breaker", "hold", "release"):
         check_operator(a.operator, a.reason)
     return asyncio.run(_main(a))
 

@@ -43,6 +43,9 @@ async def readable(d, asset: dict | None) -> bool:
     """Ready, not revoked or held, and not covered by a restriction watermark (owner or asset)."""
     if asset is None or asset.get("state") != "ready" or asset.get("hold") or not asset.get("pinned"):
         return False
+    from .disposition import held  # noqa: PLC0415  P6: a legal hold also stops reads
+    if await held(d, asset):
+        return False
     at = asset["pinned"]["pinned_at"]
     return not (await restrictions.covers(d, asset["owner"], at) or await restrictions.covers(d, asset["_id"], at))
 

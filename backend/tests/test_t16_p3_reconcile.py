@@ -67,6 +67,7 @@ def test_jrn58_past_deadline_is_abandoned_shredded_with_residue_counted_and_idle
     for aid in (plain, failed):
         expire(db, aid)
     stats = sweep()
+    assert stats.pop("disposition") == {"disposed": 0, "blocked_by_hold": 0, "pending": 0}  # P6 shares the pass
     assert stats == {"abandoned": 2, "orphans": 0, "closed": 2, "pending": 0}, stats
     for aid, objects in ((plain, 0), (failed, 3)):
         a = db.storage_assets.find_one({"_id": aid})

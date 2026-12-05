@@ -64,7 +64,8 @@ async def has_work(d, now: datetime | None = None) -> bool:
     for flt in (PENDING, due(now), ORPHANS):
         if await d[ASSETS].find_one(flt, {"_id": 1}):
             return True
-    return False
+    from . import disposition  # noqa: PLC0415  P6: disposition runs in the same pass and lease
+    return await disposition.has_work(d, now)
 
 
 async def plan(d, now: datetime | None = None) -> dict:
@@ -142,6 +143,8 @@ async def run_pass(d, limit: int = 500, now: datetime | None = None) -> dict:
         stats["orphans"] += r.modified_count
     async for a in d[ASSETS].find(PENDING, {"_id": 1}).limit(limit):
         stats[await settle(d, a["_id"])] += 1
+    from . import disposition  # noqa: PLC0415
+    stats["disposition"] = await disposition.run_pass(d, now)
     return stats
 
 

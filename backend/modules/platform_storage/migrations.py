@@ -11,7 +11,8 @@ from __future__ import annotations
 from modules.platform_schema.spec import Index, Migration, upgrade
 
 COLLECTIONS = ("storage_assets", "storage_grants", "storage_audit", "storage_reconcile", "storage_usage",
-               "storage_usage_hourly", "storage_usage_users", "storage_controls")  # P3, P4
+               "storage_usage_hourly", "storage_usage_users", "storage_controls", "storage_holds",
+               "storage_cases")  # P3, P4, P6
 CURRENT = dict.fromkeys(COLLECTIONS, 0)
 UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
 

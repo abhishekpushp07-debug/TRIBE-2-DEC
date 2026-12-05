@@ -22,6 +22,9 @@ class Purpose:
     global_put_per_day: int = 2048 * MB
     global_served_per_day: int = 20480 * MB
     anomaly_floor_per_hour: int = 50 * MB
+    # T16 P6 (REQ-80): disposal after a revoke (abuse/safety review grace) and after an owner restriction/erasure
+    revoked_retention_days: int = 30
+    restricted_retention_days: int = 7
 
 
 PURPOSES: dict[str, Purpose] = {
