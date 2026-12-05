@@ -1,0 +1,74 @@
+{
+ "contract": {
+  "n1_released": "T16-C1",
+  "sha256": "8f53d86b7d538ed21a413fc0d727e1158cab20bc4a48e8e80c4f5850778955fc",
+  "snapshot": "docs/contracts/openapi.json"
+ },
+ "created_utc": "2026-12-05T05:58:29Z",
+ "declared_routes": {
+  "count": 42,
+  "file_sha256": "8137dac3958976a942529fea42db38c238bd89fe1e96c081aa12bfef8be8b4aa",
+  "route_digest": "sha256:899895d9ab566845c4aaf74142f9aced5e26f7283a4c3e7dcd2a2d8b532c8b42",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/auth/devices",
+   "/api/v1/auth/devices/signout-others",
+   "/api/v1/auth/devices/{session_id}",
+   "/api/v1/auth/email/request",
+   "/api/v1/auth/email/verify",
+   "/api/v1/auth/google/exchange",
+   "/api/v1/auth/me",
+   "/api/v1/auth/methods",
+   "/api/v1/auth/methods/email/request",
+   "/api/v1/auth/methods/email/verify",
+   "/api/v1/auth/methods/{method_id}",
+   "/api/v1/auth/refresh",
+   "/api/v1/auth/session",
+   "/api/v1/auth/signout",
+   "/api/v1/flags",
+   "/api/v1/profile/me",
+   "/api/v1/profile/me/avatar",
+   "/api/v1/profile/me/preview",
+   "/api/v1/profiles/{handle}/card",
+   "/api/v1/release",
+   "/api/v1/storage/assets/{asset_id}/read-grant",
+   "/api/v1/storage/assets/{asset_id}/revoke",
+   "/api/v1/storage/media/{asset_id}",
+   "/api/v1/storage/uploads",
+   "/api/v1/storage/uploads/{upload_id}"
+  ],
+  "sha256": "b58d2849244acff93ac2779b5ff6501f77e5d2ce2f06b06a842dbc4a2052f07a"
+ },
+ "evidence": [
+  "docs/evidence/tribe/phase-002/summary.md",
+  "docs/evidence/tribe/phase-005/summary.md",
+  "docs/evidence/tribe/phase-006/summary.md",
+  "docs/evidence/tribe/phase-007/summary.md",
+  "docs/evidence/tribe/phase-006/"
+ ],
+ "flags": {
+  "registry_digest": "9cd6ac53a96ee635",
+  "registry_sha256": "9cd6ac53a96ee635c1e5ddc3240d5011b69e84f8602398550ed30659d8e94559",
+  "registry_version": 12
+ },
+ "id": "T17-C1",
+ "lockfiles": {
+  "backend/requirements.txt": {
+   "sha256": "b07684722c3a908506b0c171a4dd4b5b1d469ed985081c9361b786cc181b7aec",
+   "tracked": true
+  },
+  "frontend/yarn.lock": {
+   "sha256": "264da73fb5d360c8cfb37ba0fa730a91936b15215384f4cd7d7bd3b6a8ec4194",
+   "tracked": true
+  },
+  "mobile/yarn.lock": {
+   "sha256": "5cfc6ca6792cc8d081dc637208ead3f4a9a35abe15913860d1d505dbb38f2cfa",
+   "tracked": true
+  }
+ },
+ "manifest_version": 1,
+ "schema_revision": "r0: no migrations; MongoDB collections are created on first write",
+ "source_commit": "786709adadd4fa7f3e1bd345ffccefafa97a649b",
+ "uncommitted_documents": []
+}
