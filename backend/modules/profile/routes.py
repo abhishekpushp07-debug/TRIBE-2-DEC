@@ -7,13 +7,16 @@ preview, off in production), signed-in only, Tribe 11 idempotency and Tribe 12 p
 """
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Header, Query, Request
+from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.platform_api import budgets, idempotency
 from modules.platform_api.problems import problem
-from modules.platform_flags.guard import require_flag
+from modules.platform_flags.guard import problem_404, require_flag
 
 from . import store
 
@@ -38,6 +41,8 @@ class FieldOut(BaseModel):
 
 
 class ProfileOut(BaseModel):
+    handle: str | None
+    public_eligible: bool = False  # P2: the app shows Public as unavailable, with a reason, while this is false
     profile_rev: int
     policy_epoch: int
     fields: dict[str, FieldOut]
@@ -49,14 +54,56 @@ def _problem(e: store.Problem):
 
 @router.get("/me", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def me(actor: Actor = Depends(require_actor)):
-    return ProfileOut(**store.view(await store.get(store.db(), actor.account_id)))
+    await store.ensure_handle(store.db(), actor.account_id)
+    return await _out(actor.account_id, store.view(await store.get(store.db(), actor.account_id)))
+
+
+async def _out(account_id: str, view: dict) -> ProfileOut:
+    from modules.policy import providers  # noqa: PLC0415
+    return ProfileOut(**view, public_eligible=(await providers.owner_facts(account_id)).public_eligible)
+
+
+class CardOut(BaseModel):
+    handle: str
+    fields: dict[str, str | None]
+
+
+class PreviewOut(BaseModel):
+    model_config = {"populate_by_name": True}
+    as_: str = Field(alias="as")
+    fields: dict[str, str | None]
+
+
+@router.get("/me/preview", response_model=PreviewOut, response_model_by_alias=True, dependencies=[Depends(_on)])
+async def my_preview(as_: Literal["guest", "campus"] = Query(alias="as"), actor: Actor = Depends(require_actor)):
+    """REQ-94: your own card as a synthetic guest or same-campus member sees it (decided here, never in the app)."""
+    return JSONResponse(await store.preview(store.db(), actor.account_id, as_), headers={"Cache-Control": "no-store"})
+
+
+cards = APIRouter(prefix="/api/v1/profiles", route_class=IdentityRoute, tags=["profile"])
+
+
+@cards.get("/{handle}/card", response_model=CardOut, dependencies=[Depends(_on)],
+           responses={304: {"description": "Not modified: the If-None-Match is the current ETag"}})
+async def card(handle: str, request: Request, actor: Actor = Depends(require_actor),
+               if_none_match: str | None = Header(default=None, max_length=100)):
+    """REQ-90/91: only the fields the policy allows now. Every unavailable reason is the one canonical 404.
+    Signed-in viewers only: Public is never eligible before Tribe 23, so a guest could see nothing anyway."""
+    got = await store.card(store.db(), actor.account_id, handle) if len(handle) <= 40 else None
+    if got is None:
+        return problem_404(request.url.path)
+    body, tag = got
+    headers = {"ETag": tag, "Cache-Control": "private, no-cache", "Vary": "Authorization, Cookie"}
+    if if_none_match == tag:  # only the current tag; a stale one always gets the fresh card (REQ-88, Q-2)
+        return Response(status_code=304, headers=headers)
+    return JSONResponse(body, headers=headers)
 
 
 @router.patch("/me", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def edit(body: PatchIn, actor: Actor = Depends(require_actor)):
     changes = {name: ch.model_dump(include=ch.model_fields_set | {"public_assent"}) for name, ch in body.fields.items()}
     try:
-        return ProfileOut(**await store.patch(store.db(), actor.account_id, body.expected_rev, changes))
+        return await _out(actor.account_id, await store.patch(store.db(), actor.account_id, body.expected_rev, changes))
     except store.Problem as e:
         return _problem(e)
 
@@ -69,3 +116,4 @@ async def _actor_scope(request: Request, _body) -> str | None:
 
 idempotency.register("profile.me.patch", "PATCH", router.prefix + "/me", _actor_scope, store.db)
 budgets.register(router.prefix, "protected")
+budgets.register(cards.prefix, "protected")  # P2

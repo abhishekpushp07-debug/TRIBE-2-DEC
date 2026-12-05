@@ -16,13 +16,16 @@
 """
 from __future__ import annotations
 
+import hashlib
 import os
+import secrets
 from datetime import datetime, timezone
 
 from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import DuplicateKeyError
 
 from modules import policy
+from modules.platform_events import restrictions
 from modules.platform_events.producer import with_event
 from modules.policy import providers
 
@@ -60,9 +63,26 @@ def _fields(doc: dict | None) -> dict[str, dict]:
     return {f: stored.get(f) or {"value": None, "scope": policy.to_doc(DEFAULTS[f])} for f in FIELDS}
 
 
+def new_handle() -> str:
+    """P2 (REQ-90): the card's opaque handle. Random, so it says nothing about the email or the account id."""
+    return "pf_" + secrets.token_hex(10)
+
+
+async def ensure_handle(d, account_id: str) -> None:
+    """Give an existing profile its handle (profiles created before P2); a no-op once it has one."""
+    for _ in range(3):
+        try:
+            await d[PROFILES].update_one({"_id": account_id, "handle": {"$exists": False}},
+                                         {"$set": {"handle": new_handle()}})
+            return
+        except DuplicateKeyError:
+            continue
+
+
 def view(doc: dict | None) -> dict:
     """The owner's own view: every field with its value and audience kind."""
     return {"profile_rev": (doc or {}).get("profile_rev", 0), "policy_epoch": (doc or {}).get("policy_epoch", 0),
+            "handle": (doc or {}).get("handle"),
             "fields": {f: {"value": v.get("value"), "audience": v["scope"]["kind"]} for f, v in _fields(doc).items()}}
 
 
@@ -106,7 +126,7 @@ async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict],
             raise Problem(422, "profile_invalid", "That value is not allowed for this field.", field=name,
                           rule="length")
         current[name] = entry
-    sets = {"fields": current, "updated_at": now, **({} if doc else {"created_at": now})}
+    sets = {"fields": current, "updated_at": now, **({} if doc else {"created_at": now, "handle": new_handle()})}
     pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
                                 account_id, "profile_rev")
     flt = {"_id": account_id, "profile_rev": expected_rev} if expected_rev else {"_id": account_id,
@@ -119,6 +139,7 @@ async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict],
         latest = await get(d, account_id)
         raise Problem(409, "profile_conflict", "This profile changed since you loaded it. Reload and try again.",
                       profile_rev=(latest or {}).get("profile_rev", 0))
+    await ensure_handle(d, account_id)
     return view(await get(d, account_id))
 
 
@@ -144,3 +165,57 @@ async def read_for(d, viewer_id: str | None, owner_id: str, client: str = "curre
     subj = subject(doc, await providers.owner_facts(owner_id, p))
     who = await providers.viewer(viewer_id, owner_id, client, p)
     return {f: v["value"] for f, v in _fields(doc).items() if policy.decide(who, subj, f).allow}
+
+
+# ------------------------------------------------------------------------------------------- P2: the card
+CLOSED = "closed"
+
+
+async def _state(d, owner_id: str) -> str:
+    """A closed or erased account (the T14 restriction watermark) has no card."""
+    return CLOSED if await restrictions.watermarks(d, [owner_id]) else "active"
+
+
+def _visible(doc: dict, subj: policy.Subject, who: policy.Viewer) -> tuple[dict, list]:
+    fields, klass = {}, []
+    for f, v in _fields(doc).items():
+        dec = policy.decide(who, subj, f)
+        if dec.allow:
+            fields[f] = v["value"]
+            klass.append(f"{f}:{dec.reason}")
+    return fields, klass
+
+
+def etag(doc: dict, klass: list) -> str:
+    """REQ-90: hash(profile_rev, policy_epoch, viewer class). The class is which fields the viewer may see and why,
+    so two viewers who see the same thing share it, and any narrowing changes it."""
+    raw = f"{doc.get('profile_rev', 0)}|{doc.get('policy_epoch', 0)}|{','.join(sorted(klass))}"
+    return '"' + hashlib.sha256(raw.encode()).hexdigest()[:32] + '"'
+
+
+async def card(d, viewer_id: str | None, handle: str, client: str = "current", p=None) -> tuple[dict, str] | None:
+    """The card `viewer_id` may see now: (body, ETag), or None for every unavailable reason alike (REQ-91)."""
+    doc = _read(PROFILES, await d[PROFILES].find_one({"handle": handle}, {"pending_events": 0, "relay_fence": 0}))
+    if doc is None:
+        return None
+    subj = subject(doc, await providers.owner_facts(doc["_id"], p), await _state(d, doc["_id"]))
+    fields, klass = _visible(doc, subj, await providers.viewer(viewer_id, doc["_id"], client, p))
+    if not fields:
+        return None
+    return {"handle": handle, "fields": fields}, etag(doc, klass)
+
+
+SYNTHETIC = "synthetic_preview_viewer"
+
+
+async def preview(d, account_id: str, as_: str, p=None) -> dict:
+    """REQ-94: the owner's own card as a synthetic guest or same-campus member sees it, decided by the policy."""
+    doc = await get(d, account_id)
+    if doc is None:
+        return {"as": as_, "fields": {}}
+    owner = await providers.owner_facts(account_id, p)
+    subj = subject(doc, owner, await _state(d, account_id))
+    who = policy.Viewer() if as_ == "guest" else policy.Viewer(
+        account_id=SYNTHETIC, campus_id=owner.campus_id, campus_active=owner.campus_id is not None,
+        campus_verified=owner.campus_id is not None)
+    return {"as": as_, "fields": _visible(doc, subj, who)[0]}

@@ -24,6 +24,34 @@
     "title": "AccountOut",
     "type": "object"
    },
+   "CardOut": {
+    "properties": {
+     "fields": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Fields",
+      "type": "object"
+     },
+     "handle": {
+      "title": "Handle",
+      "type": "string"
+     }
+    },
+    "required": [
+     "handle",
+     "fields"
+    ],
+    "title": "CardOut",
+    "type": "object"
+   },
    "DeviceOut": {
     "properties": {
      "created": {
@@ -302,6 +330,34 @@
     "title": "PatchIn",
     "type": "object"
    },
+   "PreviewOut": {
+    "properties": {
+     "as": {
+      "title": "As",
+      "type": "string"
+     },
+     "fields": {
+      "additionalProperties": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Fields",
+      "type": "object"
+     }
+    },
+    "required": [
+     "as",
+     "fields"
+    ],
+    "title": "PreviewOut",
+    "type": "object"
+   },
    "Problem": {
     "properties": {
      "code": {
@@ -352,6 +408,17 @@
       "title": "Fields",
       "type": "object"
      },
+     "handle": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Handle"
+     },
      "policy_epoch": {
       "title": "Policy Epoch",
       "type": "integer"
@@ -359,9 +426,15 @@
      "profile_rev": {
       "title": "Profile Rev",
       "type": "integer"
+     },
+     "public_eligible": {
+      "default": false,
+      "title": "Public Eligible",
+      "type": "boolean"
      }
     },
     "required": [
+     "handle",
      "profile_rev",
      "policy_epoch",
      "fields"
@@ -1559,6 +1632,116 @@
      }
     },
     "summary": "Edit",
+    "tags": [
+     "profile"
+    ]
+   }
+  },
+  "/api/v1/profile/me/preview": {
+   "get": {
+    "description": "REQ-94: your own card as a synthetic guest or same-campus member sees it (decided here, never in the app).",
+    "operationId": "my_preview_api_v1_profile_me_preview_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "as",
+      "required": true,
+      "schema": {
+       "enum": [
+        "guest",
+        "campus"
+       ],
+       "title": "As",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PreviewOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "My Preview",
+    "tags": [
+     "profile"
+    ]
+   }
+  },
+  "/api/v1/profiles/{handle}/card": {
+   "get": {
+    "description": "REQ-90/91: only the fields the policy allows now. Every unavailable reason is the one canonical 404.\nSigned-in viewers only: Public is never eligible before Tribe 23, so a guest could see nothing anyway.",
+    "operationId": "card_api_v1_profiles__handle__card_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "handle",
+      "required": true,
+      "schema": {
+       "title": "Handle",
+       "type": "string"
+      }
+     },
+     {
+      "in": "header",
+      "name": "if-none-match",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "If-None-Match"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CardOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "304": {
+      "description": "Not modified: the If-None-Match is the current ETag"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Card",
     "tags": [
      "profile"
     ]

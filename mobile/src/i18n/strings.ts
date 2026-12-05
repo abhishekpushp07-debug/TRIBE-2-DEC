@@ -124,12 +124,51 @@ export const strings = {
   "methods.cap": { en: "You can have up to 2 emails and 1 Google sign-in", hi: "आप ज़्यादा से ज़्यादा 2 ईमेल और 1 Google साइन-इन रख सकते हैं" },
   "methods.last": { en: "You can't remove your only sign-in method", hi: "आप साइन-इन का अपना इकलौता तरीका नहीं हटा सकते" },
   "methods.busy": { en: "Something changed at the same time. Try again", hi: "उसी समय कुछ बदल गया। फिर कोशिश करें" },
+  "profile.edit": { en: "Edit profile", hi: "प्रोफ़ाइल बदलें" }, // T17 P2
+  "profile.preview": { en: "Preview my card", hi: "मेरा कार्ड देखें" }, // T17 P2
+  "profile.field.display_name": { en: "Display name", hi: "दिखने वाला नाम" }, // T17 P2
+  "profile.field.headline": { en: "Headline", hi: "परिचय" }, // T17 P2
+  "profile.field.pronouns": { en: "Pronouns", hi: "सर्वनाम" }, // T17 P2
+  "profile.audience": { en: "Who can see this", hi: "इसे कौन देख सकता है" }, // T17 P2
+  "profile.audience.owner": { en: "Only me", hi: "सिर्फ़ मैं" }, // T17 P2
+  "profile.audience.campus": { en: "Your campus (after verification)", hi: "आपका कैंपस (सत्यापन के बाद)" }, // T17 P2
+  "profile.audience.public": { en: "Public", hi: "सार्वजनिक" }, // T17 P2
+  "profile.public.unavailable": { en: "Public opens after campus verification", hi: "कैंपस सत्यापन के बाद सार्वजनिक चुन सकेंगे" }, // T17 P2
+  "profile.public.confirmTitle": { en: "Make this public", hi: "इसे सार्वजनिक करें" }, // T17 P2
+  "profile.public.confirmBody": { en: "Anyone, including people outside Tribe, will be able to see it", hi: "Tribe के बाहर के लोग भी इसे देख सकेंगे" }, // T17 P2
+  "profile.public.confirm": { en: "Yes, make it public", hi: "हां, सार्वजनिक करें" }, // T17 P2
+  "profile.public.cancel": { en: "Keep it as it is", hi: "जैसा है वैसा रखें" }, // T17 P2
+  "profile.save": { en: "Save", hi: "सेव करें" }, // T17 P2
+  "profile.saved": { en: "Saved", hi: "सेव हो गया" }, // T17 P2
+  "profile.loading": { en: "Loading your profile", hi: "आपकी प्रोफ़ाइल लोड हो रही है" }, // T17 P2
+  "profile.loadFailed": { en: "Your profile couldn't load", hi: "आपकी प्रोफ़ाइल लोड नहीं हो सकी" }, // T17 P2
+  "profile.retry": { en: "Try again", hi: "फिर कोशिश करें" }, // T17 P2
+  "profile.conflict": { en: "This profile changed on another device. Reload to get the latest version, your typed text stays here", hi: "यह प्रोफ़ाइल किसी दूसरे डिवाइस पर बदली गई है। नया वर्शन लाने के लिए रीलोड करें, आपका लिखा यहीं रहेगा" }, // T17 P2
+  "profile.reload": { en: "Reload", hi: "रीलोड करें" }, // T17 P2
+  "profile.reloaded": { en: "Latest version loaded. Check your text and save again", hi: "नया वर्शन आ गया। अपना लिखा देखें और फिर सेव करें" }, // T17 P2
+  "profile.invalid.length.display_name": { en: "Use 1 to 40 characters for the name", hi: "नाम में 1 से 40 अक्षर रखें" }, // T17 P2
+  "profile.invalid.length.headline": { en: "Use up to 120 characters for the headline", hi: "परिचय में ज़्यादा से ज़्यादा 120 अक्षर रखें" }, // T17 P2
+  "profile.invalid.length.pronouns": { en: "Use up to 20 characters for pronouns", hi: "सर्वनाम में ज़्यादा से ज़्यादा 20 अक्षर रखें" }, // T17 P2
+  "profile.invalid.forbidden_character": { en: "Remove hidden or special characters", hi: "छिपे हुए या खास अक्षर हटाएं" }, // T17 P2
+  "profile.invalid.no_links_or_emails": { en: "Links and email addresses aren't allowed here", hi: "यहां लिंक और ईमेल पते नहीं डाल सकते" }, // T17 P2
+  "profile.invalid.other": { en: "This can't be saved. Check the field", hi: "यह सेव नहीं हो सका। फ़ील्ड जांचें" }, // T17 P2
+  "profile.publicIneligible": { en: "Public isn't available for your account yet", hi: "आपके खाते के लिए सार्वजनिक अभी उपलब्ध नहीं है" }, // T17 P2
+  "profile.assentRequired": { en: "Confirm that you want this to be public", hi: "पुष्टि करें कि आप इसे सार्वजनिक करना चाहते हैं" }, // T17 P2
+  "profile.audienceUnavailable": { en: "That audience isn't available yet", hi: "यह विकल्प अभी उपलब्ध नहीं है" }, // T17 P2
+  "profile.saveFailed": { en: "Couldn't save. Try again", hi: "सेव नहीं हो सका। फिर कोशिश करें" }, // T17 P2
+  "profile.preview.as": { en: "See it as", hi: "ऐसे देखें" }, // T17 P2
+  "profile.preview.guest": { en: "Guest", hi: "मेहमान" }, // T17 P2
+  "profile.preview.campus": { en: "Campus member", hi: "कैंपस सदस्य" }, // T17 P2
+  "profile.preview.empty": { en: "Nothing on your card is visible to this viewer", hi: "इस व्यक्ति को आपके कार्ड पर कुछ नहीं दिखेगा" }, // T17 P2
+  "profile.preview.note": { en: "Shown exactly as the server answers for this viewer", hi: "यह वैसा ही है जैसा सर्वर इस व्यक्ति को दिखाता है" }, // T17 P2
+  "profile.card.label": { en: "Student card", hi: "स्टूडेंट कार्ड" }, // T17 P2
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "profile.edit", "profile.preview", "profile.field.display_name", "profile.field.headline", "profile.field.pronouns", "profile.audience", "profile.audience.owner", "profile.audience.campus", "profile.audience.public", "profile.public.unavailable", "profile.public.confirmTitle", "profile.public.confirmBody", "profile.public.confirm", "profile.public.cancel", "profile.save", "profile.saved", "profile.loading", "profile.loadFailed", "profile.retry", "profile.conflict", "profile.reload", "profile.reloaded", "profile.invalid.length.display_name", "profile.invalid.length.headline", "profile.invalid.length.pronouns", "profile.invalid.forbidden_character", "profile.invalid.no_links_or_emails", "profile.invalid.other", "profile.publicIneligible", "profile.assentRequired", "profile.audienceUnavailable", "profile.saveFailed", "profile.preview.as", "profile.preview.guest", "profile.preview.campus", "profile.preview.empty", "profile.preview.note", "profile.card.label",
   "tab.home", "tab.colleges", "tab.tribes", "tab.connections", "tab.create",
   "action.search", "action.inbox", "action.profile", "action.back", "action.backHome", "action.close",
   "create.post", "create.question", "create.event", "create.photo", "create.confession", "create.notYet",

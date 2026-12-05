@@ -190,7 +190,9 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
                     await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
                                                 "rev": ev["rev"], "at": ev["at"], "source": src,
                                                 "moved_at": _now(), "fence": fence,
-                                                "todo": subscribers(ev["type"]),
+                                                # T17 P2: no subscriber, no `todo` (the consumer's invariant:
+                                                # `todo` exists only while non-empty; dlq.check alarms on it)
+                                                **({"todo": subs} if (subs := subscribers(ev["type"])) else {}),
                                                 **({"v": ev["v"]} if "v" in ev else {}), **meta})
                     stats["moved"] += 1
                 except DuplicateKeyError:

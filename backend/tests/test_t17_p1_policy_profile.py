@@ -55,6 +55,7 @@ def prof(ident):
 def _app():
     a = id_app()
     a.include_router(profile_routes.router)
+    a.include_router(profile_routes.cards)  # P2
     a.add_exception_handler(RequestValidationError, validation_problem)
     return a
 
@@ -190,7 +191,7 @@ def test_jrn65_owner_sets_fields_rev_bumps_and_profile_changed_ids_only(prof):
         again = (await c.get(ME, headers=auth)).json()
         return first, r, again, await me_id(c, auth)
     first, r, again, acc = run(go)
-    assert first == {"profile_rev": 0, "policy_epoch": 0, "fields": {
+    assert first == {"profile_rev": 0, "policy_epoch": 0, "handle": None, "public_eligible": False, "fields": {  # P2
         "display_name": {"value": None, "audience": "campus"}, "headline": {"value": None, "audience": "owner"},
         "pronouns": {"value": None, "audience": "owner"}}}
     assert r.status_code == 200, r.text
@@ -208,6 +209,9 @@ def test_jrn65_owner_sets_fields_rev_bumps_and_profile_changed_ids_only(prof):
         await relay.release(d, "t17-p1", fence)
     arun(move)
     out = db.events_outbox.find_one({"type": "profile.changed", "entity_id": acc})
+    assert "todo" not in out  # T17 P2: no subscriber, so no `todo` and no pending-age alarm
+    from modules.platform_events import dlq
+    assert arun(dlq.check)["pending_oldest_s"] is None
     assert out and "Ana" not in json.dumps(out, default=str) and "physics" not in json.dumps(out, default=str)
     assert REGISTRY["profile.changed"].data_class == "ids_only" and REGISTRY["profile.changed"].producer == "profile"
 

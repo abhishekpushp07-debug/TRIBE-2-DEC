@@ -20,6 +20,12 @@ MIGRATIONS = (
               index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
               probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
                      "projection": {"_id": 1, "pending_events": 1}}),
+    # P2 (REQ-90): a card is looked up by the profile's opaque handle; one handle per profile
+    Migration(id="profile.0002_index_records_handle", kind="index", collection="profile_records",
+              description="the student card: a profile by its opaque handle",
+              index=Index(keys=(("handle", 1),), options={"name": "handle", "unique": True, "sparse": True}),
+              probe={"filter": {"handle": "$hot"}, "hot": "handle", "sort": {"_id": 1}, "limit": 1,
+                     "projection": {"_id": 1}}),
 )
 
 

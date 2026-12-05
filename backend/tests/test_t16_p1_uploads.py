@@ -184,7 +184,7 @@ def test_jrn52_reserve_upload_pin_encrypted_unique_path_event(stor):
     assert "pending_events" not in a and stats["moved"] >= 1
     ev = db.events_outbox.find_one({"entity_id": rid})
     assert ev["type"] == "storage.asset_ready" and ev["rev"] == 1 and ev["source"] == "storage_assets"
-    assert ev["todo"] == [] and set(ev) <= {"_id", "type", "entity_id", "rev", "at", "source", "moved_at", "fence", "todo"}
+    assert "todo" not in ev and set(ev) <= {"_id", "type", "entity_id", "rev", "at", "source", "moved_at", "fence", "todo"}
     # the grant: only its sha256 is stored; it is spent
     g = db.storage_grants.find_one({"_id": hashlib.sha256(grant.encode()).hexdigest()})
     assert g["state"] == "used" and grant not in json.dumps(list(db.storage_grants.find()), default=str)

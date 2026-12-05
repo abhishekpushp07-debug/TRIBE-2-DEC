@@ -54,7 +54,8 @@ export async function call<T>(
   if (method !== "GET") headers["idempotency-key"] = opts.idempotencyKey ?? newIdempotencyKey();
   const send = async () => {
     try {
-      const res = await fetch(`${BASE}/api/v1/auth${path}`, {
+      // T17 P2: a path that starts with /api/ is another module's route (profile); auth paths stay relative
+      const res = await fetch(`${BASE}${path.startsWith("/api/") ? path : `/api/v1/auth${path}`}`, {
         method,
         headers,
         body: opts.body === undefined ? undefined : JSON.stringify(opts.body),

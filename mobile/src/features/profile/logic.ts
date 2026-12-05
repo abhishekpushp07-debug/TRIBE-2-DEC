@@ -1,0 +1,105 @@
+// Tribe 17 P2 (CS-020): the pure part of Edit profile, so it runs in plain Node tests.
+// - A draft per field (value and audience). Only changed fields are sent, with the profile_rev last seen.
+// - A 409 keeps the draft exactly as typed; Reload takes the newer rev and keeps the draft (JRN-73).
+// - Problem codes map to string keys; a message never echoes a value (REQ-93).
+import type { StringKey } from "../../i18n/strings";
+
+export type FieldName = "display_name" | "headline" | "pronouns";
+export const FIELDS: FieldName[] = ["display_name", "headline", "pronouns"];
+export type Kind = "owner" | "campus" | "public";
+export const KINDS: Kind[] = ["owner", "campus", "public"];
+export const MAX: Record<FieldName, number> = { display_name: 40, headline: 120, pronouns: 20 };
+
+export type FieldOut = { value: string | null; audience: string };
+export type Profile = {
+  handle: string | null;
+  public_eligible: boolean;
+  profile_rev: number;
+  policy_epoch: number;
+  fields: Record<FieldName, FieldOut>;
+};
+export type Draft = Record<FieldName, { value: string; audience: Kind }>;
+export type FieldChange = { value?: string; audience?: Kind; public_assent?: boolean };
+
+function kind(a: string): Kind {
+  return (KINDS as string[]).includes(a) ? (a as Kind) : "owner";
+}
+
+export function draftFrom(p: Profile): Draft {
+  const d = {} as Draft;
+  for (const f of FIELDS) d[f] = { value: p.fields[f]?.value ?? "", audience: kind(p.fields[f]?.audience ?? "owner") };
+  return d;
+}
+
+/** Public can be picked only while the account is eligible (false for everyone until campus verification). */
+export function kindAvailable(k: Kind, eligible: boolean): boolean {
+  return k !== "public" || eligible;
+}
+
+/** The PATCH fields: only what differs from the server copy. A field that ends up Public carries the assent. */
+export function changes(draft: Draft, server: Profile, assented: ReadonlySet<FieldName>): Partial<Record<FieldName, FieldChange>> {
+  const out: Partial<Record<FieldName, FieldChange>> = {};
+  for (const f of FIELDS) {
+    const was = server.fields[f];
+    const ch: FieldChange = {};
+    if (draft[f].value !== (was?.value ?? "")) ch.value = draft[f].value;
+    if (draft[f].audience !== kind(was?.audience ?? "owner")) ch.audience = draft[f].audience;
+    if (Object.keys(ch).length === 0) continue;
+    if (draft[f].audience === "public") ch.public_assent = assented.has(f);
+    out[f] = ch;
+  }
+  return out;
+}
+
+export type ProblemLike = { status: number; code?: string; field?: string; rule?: string; busy?: boolean };
+
+export function messageKey(p: ProblemLike): { key: StringKey; field?: FieldName } {
+  const field = (FIELDS as string[]).includes(p.field ?? "") ? (p.field as FieldName) : undefined;
+  if (p.status === 0) return { key: "auth.network" };
+  if (p.busy) return { key: "common.tryAgainMoment" };
+  switch (p.code) {
+    case "profile_conflict":
+      return { key: "profile.conflict" };
+    case "profile_public_ineligible":
+      return { key: "profile.publicIneligible", field };
+    case "profile_public_assent_required":
+      return { key: "profile.assentRequired", field };
+    case "profile_audience_unavailable":
+      return { key: "profile.audienceUnavailable", field };
+    case "profile_invalid":
+      if (p.rule === "length" && field) return { key: `profile.invalid.length.${field}`, field };
+      if (p.rule === "forbidden_character") return { key: "profile.invalid.forbidden_character", field };
+      if (p.rule === "no_links_or_emails") return { key: "profile.invalid.no_links_or_emails", field };
+      return { key: "profile.invalid.other", field };
+    default:
+      return { key: "profile.saveFailed" };
+  }
+}
+
+export type EditState = { server: Profile; draft: Draft; conflict: boolean; reloaded: boolean };
+
+export function start(p: Profile): EditState {
+  return { server: p, draft: draftFrom(p), conflict: false, reloaded: false };
+}
+
+/** A 409: nothing typed is lost; the prompt offers Reload. */
+export function onConflict(s: EditState): EditState {
+  return { ...s, conflict: true, reloaded: false };
+}
+
+/** Reload: the newer server copy (and its rev) becomes the base. A field this device changed keeps exactly what
+ *  was typed; a field it did not touch takes the newer value, so the other device's edit is not overwritten. */
+export function onReload(s: EditState, latest: Profile): EditState {
+  const before = draftFrom(s.server);
+  const fresh = draftFrom(latest);
+  const draft = {} as Draft;
+  for (const f of FIELDS) {
+    const touched = s.draft[f].value !== before[f].value || s.draft[f].audience !== before[f].audience;
+    draft[f] = touched ? s.draft[f] : fresh[f];
+  }
+  return { server: latest, draft, conflict: false, reloaded: true };
+}
+
+export function onSaved(latest: Profile): EditState {
+  return start(latest);
+}
