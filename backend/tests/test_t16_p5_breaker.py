@@ -22,16 +22,33 @@ from tests.test_t16_p3_reconcile import expire
 
 BACKEND = Path(__file__).resolve().parents[1]
 K = 20.0  # breaker seconds per real second: OPEN_S 15 -> 0.75 s, RAMP_S 30 -> 1.5 s
+SKEW = [0.0]  # breaker seconds a test adds on top (T16-R1: recovery steps are driven, not raced against the CPU)
 
 
 @pytest.fixture()
 def br(rd, monkeypatch):
-    base = time.monotonic()
-    monkeypatch.setattr(breaker, "clock", lambda: base + (time.monotonic() - base) * K)
+    base, SKEW[0] = time.monotonic(), 0.0
+    monkeypatch.setattr(breaker, "clock", lambda: base + (time.monotonic() - base) * K + SKEW[0])
     monkeypatch.setattr(breaker, "CALL_TIMEOUT_S", 0.5)
     breaker.BREAKER.reset()
     yield rd
     breaker.BREAKER.reset()
+
+
+async def drive_to_closed(c, auth, aid, step=0.5, max_steps=400) -> int:
+    """Advance the breaker clock `step` per admitted read until the ramp has ended (closed, ramp_from None).
+
+    Bounded by steps, not wall time: OPEN_S * 1.2 + the half-open closes + RAMP_S is about 50 breaker seconds, so
+    at most about 100 steps however slow the shared CPU is. Returns the steps used."""
+    for n in range(max_steps):
+        if breaker.BREAKER.state == "closed" and breaker.BREAKER.ramp_from is None:
+            return n
+        SKEW[0] += step
+        r = await grant(c, auth, aid)
+        if r.status_code == 201:
+            await fetch(c, auth, aid, r.json()["read_grant"])  # a real (fake-store) provider call, recorded
+        await asyncio.sleep(0.005)  # lets the spawned health probe run
+    raise AssertionError(f"breaker not closed after {max_steps} steps: {breaker.BREAKER.state}")
 
 
 async def text_calls(c, auth, n):
@@ -73,7 +90,8 @@ def test_jrn61_errors_open_the_breaker_fail_fast_then_recover_gradually(br, capl
                 if r.status_code == 404:  # admitted: stands in for a successful provider call
                     breaker.BREAKER.record(True)
                 await asyncio.sleep(0.01)
-                if time.monotonic() - t0 > 10:
+                SKEW[0] += 0.25  # T16-R1: at least 0.25 breaker s per step, so the bound is steps, not CPU time
+                if len(seen) > 800:
                     break
         return first, fast, pools, revoke_ok, swept, seen, time.monotonic() - t0
 
@@ -98,6 +116,7 @@ def test_jrn61_errors_open_the_breaker_fail_fast_then_recover_gradually(br, capl
 
 
 # ------------------------------------------------------------------------------------------- Q-8 isolation
+@pytest.mark.load_isolated  # T16-R1: a +20 ms p95 latency Must; a neighbour's load must not be measured (T15-R2)
 @pytest.mark.parametrize("mode", ["error", "timeout", "hang"])
 def test_q8_storage_faults_never_slow_sign_in_or_text(br, mode, monkeypatch):
     db, sink, fake = br
@@ -180,10 +199,12 @@ def test_recovery_readmits_gradually_and_keeps_the_provider_rate_within_budget(b
         await asyncio.sleep(3.0)
         stop.set()
         await asyncio.gather(*tasks)
-        return t_out, t_rec
+        after_window = breaker.BREAKER.state  # the measured window is over; nothing below is counted in it
+        steps = await drive_to_closed(c, auth, aid)
+        return t_out, t_rec, after_window, steps
 
-    t_out, t_rec = run(go)
-    calls = fake.calls
+    t_out, t_rec, after_window, steps = run(go)
+    calls = [x for x in fake.calls if x < t_rec + 3.0]
 
     def per_s(a, b):
         return sum(1 for x in calls if a <= x < b) / (b - a)
@@ -195,7 +216,8 @@ def test_recovery_readmits_gradually_and_keeps_the_provider_rate_within_budget(b
                           "budget_calls_per_s": round(budget, 1), "windows_per_s": [round(w, 1) for w in windows],
                           "calls_during_outage_per_s": round(per_s(t_out + 0.3, t_rec), 1), "time_scale": K})
     assert peak <= budget, (steady, windows)
-    assert breaker.BREAKER.state == "closed"
+    assert after_window in ("half_open", "closed")  # the provider is back: the breaker has left open by then
+    assert breaker.BREAKER.state == "closed" and breaker.BREAKER.ramp_from is None, steps  # and recovery completes
 
 
 # --------------------------------------------------------------------------------------- ops override
