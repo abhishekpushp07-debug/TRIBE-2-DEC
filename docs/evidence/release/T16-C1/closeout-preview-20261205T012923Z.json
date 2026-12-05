@@ -1,0 +1,48 @@
+{
+ "candidate": "T16-C1",
+ "checked_utc": "2026-12-05T01:29:23Z",
+ "label": "preview",
+ "manifest_commit": "0c35626",
+ "observed": {
+  "flags": {
+   "registry_digest": "1b66caee0a4352f0",
+   "registry_version": 11
+  },
+  "negative": 404,
+  "release": {
+   "build_time": "2026-12-05T01:29:07Z",
+   "commit": "ce1b1df",
+   "manifest_id": "T16-C1",
+   "routes_digest": "sha256:89f56c9ca8e2ba92e0cfcaec170c14e5a421ca7e8839db7cf33123e14b560ac4"
+  },
+  "routes_digest": "sha256:89f56c9ca8e2ba92e0cfcaec170c14e5a421ca7e8839db7cf33123e14b560ac4",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/auth/devices",
+   "/api/v1/auth/devices/signout-others",
+   "/api/v1/auth/devices/{session_id}",
+   "/api/v1/auth/email/request",
+   "/api/v1/auth/email/verify",
+   "/api/v1/auth/google/exchange",
+   "/api/v1/auth/me",
+   "/api/v1/auth/methods",
+   "/api/v1/auth/methods/email/request",
+   "/api/v1/auth/methods/email/verify",
+   "/api/v1/auth/methods/{method_id}",
+   "/api/v1/auth/refresh",
+   "/api/v1/auth/session",
+   "/api/v1/auth/signout",
+   "/api/v1/flags",
+   "/api/v1/release",
+   "/api/v1/storage/assets/{asset_id}/read-grant",
+   "/api/v1/storage/assets/{asset_id}/revoke",
+   "/api/v1/storage/media/{asset_id}",
+   "/api/v1/storage/uploads",
+   "/api/v1/storage/uploads/{upload_id}"
+  ]
+ },
+ "reasons": [],
+ "status": "Released",
+ "unverified": []
+}
