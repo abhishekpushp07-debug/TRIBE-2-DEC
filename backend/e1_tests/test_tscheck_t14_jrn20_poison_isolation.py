@@ -30,6 +30,7 @@ def spawn_worker(dbn, seconds):
                             stderr=subprocess.PIPE, text=True)
 
 
+@pytest.mark.perf  # T18-R2 (D-67): a real-time 2,000+ event surge; the perf profile only, never the default suite
 @pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_poison_entity_does_not_block_healthy_surge():
     from modules.identity import security

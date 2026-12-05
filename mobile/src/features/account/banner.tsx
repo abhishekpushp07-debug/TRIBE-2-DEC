@@ -1,13 +1,15 @@
 // Tribe 18 P3c (CS-024, REQ-112): the pending banner. A sign-in during the grace period shows it, with Cancel; signing
-// in never cancels a deletion by itself; only a tap on Cancel does. Shown over the tabs and on Profile while
-// `identity.erasure` is on.
+// in never cancels a deletion by itself; only a tap on Cancel does. Shown on every tab and on Profile while
+// `identity.erasure` is on. T18-R2: on the tabs it takes an inline top safe-area slot (`DeletionFrame`, the T12
+// `DeprecationFrame` pattern): the strip pads the top inset and everything below gets top 0, so it never covers
+// content. Under a deprecation notice (whose children already get top 0) the two stack.
 import { useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
+import { SafeAreaInsetsContext, useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { hairlineWidth, radius, space, type, useColors } from "@/src/design";
-import { Button } from "@/src/features/auth/screens";
-import { ErrorText } from "@/src/features/auth/screens";
+import { gutter, hairlineWidth, radius, space, type, useColors } from "@/src/design";
+import { Button, ErrorText } from "@/src/features/auth/screens";
 import { useAuth } from "@/src/features/auth/session";
 import { isOn, useFlags } from "@/src/flags";
 import { t } from "@/src/i18n";
@@ -55,13 +57,41 @@ function Banner({ id, style }: Placement) {
 }
 
 export function DeletionBanner({ id, style }: Placement) {
-  const flags = useFlags();
-  const auth = useAuth();
-  if (auth.status !== "signed_in" || !isOn(flags, "identity.erasure")) return null;
+  if (!useShown()) return null;
   return <Banner id={id} style={style} />;
 }
 
 const styles = StyleSheet.create({
+  frame: { flex: 1 },
+  slot: { paddingHorizontal: gutter.feed, paddingBottom: space.s, borderBottomWidth: hairlineWidth },
   banner: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.s, padding: space.m12,
     borderRadius: radius.card, borderWidth: hairlineWidth },
 });
+
+function useShown(): boolean {
+  const flags = useFlags();
+  const auth = useAuth();
+  return auth.status === "signed_in" && isOn(flags, "identity.erasure");
+}
+
+/** The tab shell's frame. One stable tree whether or not a deletion is pending, so the tabs never remount. */
+export function DeletionFrame({ children }: { children: ReactNode }) {
+  const c = useColors();
+  const insets = useSafeAreaInsets();
+  const shown = useShown();
+  const q = useDeletion(shown);
+  const pending = shown && q.data?.state === "pending";
+  return (
+    <View style={styles.frame}>
+      {pending ? (
+        <View testID="tabs-deletion-slot" style={[styles.slot, { paddingTop: insets.top + space.s, backgroundColor: c.ground,
+          borderBottomColor: c.hairline }]}>
+          <Banner id="tabs" />
+        </View>
+      ) : null}
+      <SafeAreaInsetsContext.Provider value={{ ...insets, top: pending ? 0 : insets.top }}>
+        <View style={styles.frame}>{children}</View>
+      </SafeAreaInsetsContext.Provider>
+    </View>
+  );
+}

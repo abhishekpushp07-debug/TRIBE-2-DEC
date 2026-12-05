@@ -1,0 +1,25 @@
+{
+ "profile": "perf",
+ "required": 3,
+ "passed": 3,
+ "results": [
+  {
+   "pass": 1,
+   "load_per_cpu": 0.008,
+   "exit": 0,
+   "summary": "4 passed, 10 warnings in 92.30s (0:01:32)"
+  },
+  {
+   "pass": 2,
+   "load_per_cpu": 0.076,
+   "exit": 0,
+   "summary": "4 passed, 10 warnings in 91.68s (0:01:31)"
+  },
+  {
+   "pass": 3,
+   "load_per_cpu": 0.069,
+   "exit": 0,
+   "summary": "4 passed, 10 warnings in 92.84s (0:01:32)"
+  }
+ ]
+}

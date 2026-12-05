@@ -10,6 +10,28 @@ cd /app/backend && python -m pytest -q -p no:cacheprovider
 - A subset is fine, for example `python -m pytest tests/test_t14_p3_scoped_pause.py -q -p no:cacheprovider`. It is
   still **one session**.
 
+## The perf profile (T18-R2, D-67)
+```
+cd /app/backend && python -m pytest -q -p no:cacheprovider -m perf
+```
+- **`@pytest.mark.perf`** marks the real-time surge measurements, which the default suite leaves out (deselected
+  in the root `conftest.py`):
+  - `tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events`;
+  - `tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer`;
+  - `e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge`;
+  - `tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag`.
+- Their Musts are unchanged (notice p95 < 5 s). On a shared host they measure the neighbours as much as the code,
+  so they run only in this profile. They are also `load_isolated`.
+- **At the release cut**, the candidate step (`python -m modules.platform_release.candidate`) runs
+  `modules/platform_release/perf.py` before it builds the manifest:
+  - **Calm machine:** before every pass, the 1-minute load per CPU must be at most 0.25, and no other pytest
+    session may be running.
+  - **3 passes of `-m perf`,** one after another, and all 3 must be green.
+  - **Otherwise the cut is refused** (exit 2). The result goes into the manifest under `perf`.
+  - Run the gate on its own with `python -m modules.platform_release.perf`.
+- A new real-time surge test of the same kind (thousands of events through the live worker against a wall-clock
+  Must) gets `perf` as well as `load_isolated`.
+
 ## One session at a time
 - All the suites share one preview backend and one MongoDB. The root `conftest.py` therefore allows only one backend
   pytest session at a time.

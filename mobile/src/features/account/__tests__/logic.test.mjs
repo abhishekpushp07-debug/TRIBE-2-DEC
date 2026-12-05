@@ -67,3 +67,20 @@ test("the screen and banner carry their testIDs and use the T11 client", () => {
   for (const r of ["GET /api/v1/account/deletion", "POST /api/v1/account/deletion", "DELETE /api/v1/account/deletion",
     "POST /api/v1/account/deletion/code"]) assert.ok(paths.includes(r), r);
 });
+
+test("T18-R2: the tabs banner is an inline safe-area slot, never an overlay, and stacks under a deprecation notice", () => {
+  const layout = readFileSync(new URL("../../../../app/(tabs)/_layout.tsx", import.meta.url), "utf8");
+  const banner = readFileSync(new URL("../banner.tsx", import.meta.url), "utf8");
+  const deprecation = readFileSync(new URL("../../auth/client-build-ui.tsx", import.meta.url), "utf8");
+  const root = readFileSync(new URL("../../../../app/_layout.tsx", import.meta.url), "utf8");
+  assert.ok(layout.includes("<DeletionFrame>") && layout.includes("</DeletionFrame>"));
+  assert.ok(!layout.includes('position: "absolute"') && !layout.includes("<DeletionBanner"));
+  // the slot pads the top inset itself; everything under it gets top 0, so no title bar or content sits beneath it
+  assert.ok(banner.includes("paddingTop: insets.top + space.s"));
+  assert.ok(banner.includes("SafeAreaInsetsContext.Provider value={{ ...insets, top: pending ? 0 : insets.top }}"));
+  assert.ok(!banner.includes('position: "absolute"'));
+  // one stable tree: the tabs are always rendered under the same frame and provider (no remount when it appears)
+  assert.ok(/<View style=\{styles\.frame\}>\{children\}<\/View>/.test(banner));
+  // stacking: the deprecation frame is outside the stack (its children get top 0), the tabs frame is inside it
+  assert.ok(deprecation.includes("value={{ ...insets, top: 0 }}") && root.includes("DeprecationFrame"));
+});

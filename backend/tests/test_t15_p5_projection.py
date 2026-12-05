@@ -347,6 +347,7 @@ def test_q9_lag_with_the_projection_consumer_running(ident):
     assert db.events_dlq.count_documents({}) == 0 and db[P].count_documents({"locked": True}) == 200
 
 
+@pytest.mark.perf  # T18-R2 (D-67): a real-time 2,000+ event surge; the perf profile only, never the default suite
 @pytest.mark.load_isolated  # T15-R2: a timing measurement runs alone
 def test_q3_notice_lag_must_holds_beside_the_projection_consumer(ident):
     """T14 Q-3 re-run (2,000 real lock writes in 20 bursts beside 500 poison rows) with the second consumer on."""

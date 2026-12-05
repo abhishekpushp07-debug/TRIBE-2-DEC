@@ -1,10 +1,9 @@
 import { Tabs } from "expo-router";
 import { useState } from "react";
 import { View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { gutter, layout, space, useColors } from "@/src/design";
-import { DeletionBanner } from "@/src/features/account/banner";
+import { useColors } from "@/src/design";
+import { DeletionFrame } from "@/src/features/account/banner";
 import { t } from "@/src/i18n";
 import { CreateSheet } from "@/src/shell/create-sheet";
 import { tabs } from "@/src/shell/registry";
@@ -18,9 +17,11 @@ export default function TabsLayout() {
   const c = useColors();
   const wide = useWide();
   const [createOpen, setCreateOpen] = useState(false);
-  const insets = useSafeAreaInsets();
   return (
     <View style={{ flex: 1, backgroundColor: c.ground }}>
+      {/* T18-R2: the pending-deletion banner takes an inline top safe-area slot (the T12 deprecation pattern), so it
+          never covers content; under a deprecation notice the two stack */}
+      <DeletionFrame>
       <Tabs
         backBehavior="initialRoute"
         screenOptions={{ headerShown: false, tabBarPosition: wide ? "left" : "bottom", animation: "none", sceneStyle: { backgroundColor: c.ground } }}
@@ -33,9 +34,7 @@ export default function TabsLayout() {
             <Tabs.Screen key={e.id} name={e.id} options={{ title: t(e.labelKey), href: e.enabled ? undefined : null }} />
           ))}
       </Tabs>
-      {/* T18 P3c: the pending-deletion banner, under the title bar on every tab (sign-in never cancels silently) */}
-      <DeletionBanner id="tabs" style={{ position: "absolute", top: insets.top + layout.titleBar + space.s,
-        left: (wide ? layout.railWidth : 0) + gutter.feed, right: gutter.feed }} />
+      </DeletionFrame>
       <CreateSheet visible={createOpen} onClose={() => setCreateOpen(false)} />
     </View>
   );

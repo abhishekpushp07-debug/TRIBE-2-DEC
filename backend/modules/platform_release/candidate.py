@@ -12,6 +12,9 @@ Writes one canonical, immutable `docs/evidence/release/<ID>/manifest.json` descr
 - the evidence links;
 - the UTC creation time.
 
+T18-R2 (D-67): it first runs the perf profile (`perf.gate`: `pytest -m perf`, 3 passes of 3, each on a calm machine)
+and refuses the cut otherwise; the result is recorded under `perf`.
+
 The command refuses if tracked files differ from HEAD outside `docs/` and `memory/` (documents, never served), so the manifest describes a commit
 and not a working tree.
 """
@@ -87,7 +90,7 @@ def default_evidence(repo: Path = REPO) -> list[str]:
     return ev + ["docs/evidence/tribe/phase-006/"]
 
 
-def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dict:
+def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO, perf: dict | None = None) -> dict:
     changed = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--untracked-files=no", repo=repo)
                .splitlines() if ln.strip()]
     untracked_code = [ln[3:] for ln in git("status", "--porcelain", "--untracked-files=all", "--", *CODE_DIRS, repo=repo)
@@ -104,6 +107,7 @@ def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO) -> dic
             "lockfiles": lockfiles(commit, repo), "flags": flags_identity(), "declared_routes": routes_identity(),
             "uncommitted_documents": sorted(set(changed) - set(dirty) - {STAMP_FILE}),
             "schema_revision": SCHEMA_REVISION, "evidence": evidence if evidence is not None else default_evidence(repo),
+            **({"perf": perf} if perf is not None else {}),
             "created_utc": utc_iso()}
 
 
@@ -134,7 +138,8 @@ def main(argv=None) -> int:
         print("refused: bad candidate id", file=sys.stderr)
         return 2
     try:
-        p = write(build(a.id, a.evidence), a.out_root)
+        from . import perf  # noqa: PLC0415 - T18-R2 (D-67): the perf profile, 3 of 3 on a calm machine, or no cut
+        p = write(build(a.id, a.evidence, perf=perf.gate()), a.out_root)
     except (RuntimeError, FileExistsError) as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2

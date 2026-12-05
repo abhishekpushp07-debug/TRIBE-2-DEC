@@ -86,3 +86,46 @@ def test_untracked_code_is_named_as_untracked(monkeypatch):
     with pytest.raises(RuntimeError, match=r"untracked code files: \['backend/new_module.py'\]") as e:
         candidate.build("T6-UNTRACKED")
     assert "tracked files differ" not in str(e.value)
+
+
+# ---- T18-R2 (D-67): the perf profile at the cut
+def test_perf_gate_needs_three_green_passes_on_a_calm_machine():
+    from modules.platform_release import perf
+    calls = []
+
+    def green():
+        calls.append(1)
+        return 0, "4 passed, 925 deselected in 120.0s"
+    out = perf.gate(runner=green, calm_check=lambda: (True, 0.1))
+    assert out["passed"] == out["required"] == 3 and len(calls) == 3
+    with pytest.raises(perf.Refused, match="pass 2 of 3"):
+        seq = iter([(0, "4 passed"), (1, "1 failed, 3 passed")])
+        perf.gate(runner=lambda: next(seq), calm_check=lambda: (True, 0.1))
+    with pytest.raises(perf.Refused, match="not calm before pass 1"):
+        perf.gate(runner=green, calm_check=lambda: (False, 0.9))
+    with pytest.raises(perf.Refused, match="not green"):
+        perf.gate(runner=lambda: (4, "another backend pytest session is already running"), calm_check=lambda: (True, 0.1))
+
+
+def test_the_cut_runs_the_perf_gate_and_refuses_without_it(monkeypatch, tmp_path, capsys):
+    from modules.platform_release import perf
+    monkeypatch.setattr(candidate, "git", lambda *a, **k: "" if a[0] == "status" else git(*a, **k))
+
+    def refuse():
+        raise perf.Refused("perf: the machine is not calm before pass 1 (load per CPU 0.9 > 0.25)")
+    monkeypatch.setattr(perf, "gate", refuse)
+    assert candidate.main(["--id", "T18-R2-TEST", "--out-root", str(tmp_path)]) == 2
+    assert "not calm" in capsys.readouterr().err and not (tmp_path / "T18-R2-TEST").exists()
+    monkeypatch.setattr(perf, "gate", lambda: {"profile": "perf", "required": 3, "passed": 3, "results": []})
+    assert candidate.main(["--id", "T18-R2-TEST", "--out-root", str(tmp_path)]) == 0
+    assert json.loads((tmp_path / "T18-R2-TEST" / "manifest.json").read_text())["perf"]["passed"] == 3
+
+
+def test_perf_tests_are_left_out_of_the_default_suite():
+    import re
+    from pathlib import Path
+    conftest = (Path(__file__).resolve().parents[3] / "conftest.py").read_text()
+    assert 'get_closest_marker("perf")' in conftest and "pytest_deselected" in conftest
+    marked = [p for p in (Path(__file__).resolve().parents[3]).glob("*/test_*.py")
+              if re.search(r"^@pytest\.mark\.perf\b", p.read_text(), re.M)]
+    assert len(marked) == 4

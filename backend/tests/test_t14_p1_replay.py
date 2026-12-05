@@ -257,6 +257,7 @@ def _sign_in_calls(tc, sink, tag, n=100):
     return ms
 
 
+@pytest.mark.perf  # T18-R2 (D-67): a real-time 10,000-event replay beside live traffic; the perf profile only, never the default suite
 @pytest.mark.load_isolated  # T17-R2 (D-53): a wall-clock threshold; a neighbour's load must not be measured
 def test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag(ident, monkeypatch, tmp_path):
     db, sink, _ = ident

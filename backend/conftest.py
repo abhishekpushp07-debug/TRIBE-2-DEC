@@ -36,6 +36,8 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "preview_quiet: runs with no other test running (exclusive quiet-db lock)")
     config.addinivalue_line("markers", "load_isolated: a latency/throughput measurement; runs with no other test "
                                        "running (the same exclusive lock), so a neighbour's load is not measured (T15-R2)")
+    config.addinivalue_line("markers", "perf: a real-time surge measurement (T18-R2, D-67). Deselected from the default "
+                                       "suite; run as the perf profile (`-m perf`) on a calm machine, 3 of 3 at the cut")
     config.addinivalue_line("markers", "quiet_db_subprocess: holds no quiet-db lock; a subprocess it starts (the "
                                        "read-only harness) takes the exclusive lock itself")
     if os.environ.get("PYTEST_XDIST_WORKER") or os.environ.get(OWNER):
@@ -50,6 +52,18 @@ def pytest_configure(config):
                     "-p no:cacheprovider  (see TESTING.md)", returncode=4)
     os.environ[OWNER] = str(os.getpid())  # inherited by the xdist workers and any nested run
     _session["fh"] = fh
+
+
+def pytest_collection_modifyitems(config, items):
+    """T18-R2 (D-67): `perf` tests run only when the mark expression asks for them (`-m perf`)."""
+    if "perf" in (config.getoption("markexpr") or ""):
+        return
+    keep, drop = [], []
+    for it in items:
+        (drop if it.get_closest_marker("perf") else keep).append(it)
+    if drop:
+        config.hook.pytest_deselected(items=drop)
+        items[:] = keep
 
 
 def pytest_unconfigure(config):
@@ -69,6 +83,17 @@ def _quiet_db_lock(request):
     else:
         with shared_writes():
             yield
+
+
+@pytest.fixture(autouse=True)
+def _optional_subscriptions_reset():
+    """T18-R2: the relay's optional subscriptions (`relay.OPTIONAL_ON`, set by an in-process worker while the
+    projection flag is on) are process-global; no test inherits another test's. Moving the perf tests out of the
+    default suite changed which tests share an xdist worker and exposed this leak."""
+    from modules.platform_events import relay  # noqa: PLC0415
+    relay.OPTIONAL_ON.clear()
+    yield
+    relay.OPTIONAL_ON.clear()
 
 
 # T15-R2: an optional trace of module boundaries, so a resource sampler outside pytest (mongod's open files and

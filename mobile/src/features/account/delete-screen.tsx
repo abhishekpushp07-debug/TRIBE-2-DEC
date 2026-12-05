@@ -20,10 +20,10 @@ import { DELETED, deletionMessageKey, digits, dueDate, KEPT, stepFor, type Delet
 
 export const LOCALE = language === "hi" ? "hi-IN" : "en-IN";
 
-export function useDeletion() {
+export function useDeletion(on = true) {
   const account = useAuth().account?.id ?? "";
   return useQuery({
-    queryKey: keys.deletion(account), enabled: !!account, staleTime: 0,
+    queryKey: keys.deletion(account), enabled: on && !!account, staleTime: 0,
     queryFn: async () => {
       const r = await getDeletion();
       if (!r.ok) throw new Error("deletion");
