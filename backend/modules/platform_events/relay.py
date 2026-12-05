@@ -37,7 +37,8 @@ from . import leases
 
 LEASES, OUTBOX = "events_leases", "events_outbox"
 RELAY_CONCURRENCY = 6  # T14 P2 Q-3: entities relayed side by side (the worker derives its own from its pool)
-SOURCES = ("identity_accounts", "storage_assets", "profile_records", "relationships_blocks", "identity_deletions")  # owner collections with pending_events (T16 P1, T17 P1)
+SOURCES = ("identity_accounts", "storage_assets", "profile_records", "relationships_blocks", "identity_deletions",
+           "safety_reports")  # owner collections with pending_events (T16 P1, T17 P1)
 # P2: who consumes which event type. The relay writes the consumers into each row's `todo`; a consumer leaves the
 # todo when its receipt is final (consumer.py).
 SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_removed", "identity.account_locked",

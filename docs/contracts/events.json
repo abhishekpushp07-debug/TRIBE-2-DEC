@@ -307,6 +307,50 @@
   "retention_days": 90,
   "version": 1
  },
+ "moderation.report_received": {
+  "consumers": {},
+  "data_class": "ids_only",
+  "fields": {
+   "at": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "datetime"
+   },
+   "entity_id": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "entity_id"
+   },
+   "event_id": {
+    "max_bytes": 30,
+    "required": true,
+    "type": "event_id"
+   },
+   "rev": {
+    "max_bytes": 0,
+    "required": true,
+    "type": "int"
+   },
+   "type": {
+    "max_bytes": 32,
+    "required": true,
+    "type": "event_type"
+   },
+   "v": {
+    "max_bytes": 0,
+    "required": false,
+    "type": "int"
+   }
+  },
+  "old_versions": [],
+  "ordering": [
+   "entity_id",
+   "rev"
+  ],
+  "producer": "safety",
+  "retention_days": 90,
+  "version": 1
+ },
  "policy.relationship_changed": {
   "consumers": {},
   "data_class": "ids_only",

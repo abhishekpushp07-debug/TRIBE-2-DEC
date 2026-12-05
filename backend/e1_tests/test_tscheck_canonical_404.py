@@ -10,7 +10,8 @@ B = "http://localhost:8001"
 LIVE = {("/api/", "GET"), ("/api/status", "GET"), ("/api/status", "POST"), ("/api/v1/flags", "GET"),
         ("/api/v1/release", "GET"), ("/api/openapi.json", "GET"), ("/api/docs", "GET"),
         ("/api/v1/probe/facts", "GET"), ("/api/v1/integrations/refs/{provider}/{ref_id}", "GET"),
-        ("/api/v1/flags/test/safety", "GET")}
+        ("/api/v1/flags/test/safety", "GET"),
+        ("/api/v1/reports", "POST"), ("/api/v1/reports/mine", "GET")}  # T19 P1a: reporting is always on (401 signed out)
 
 
 def canon(r, path):

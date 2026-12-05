@@ -50,12 +50,15 @@ def _measure(key, value):
     MEASURE.write_text(json.dumps(data, indent=1, default=str) + "\n")
 
 
+from modules.safety import routes as reports_routes  # noqa: E402 - T19 P1
+
+
 def run(fn):
     async def go():
         budgets.reset()
         a = id_app()
         for r in (profile_routes.router, profile_routes.cards, storage_routes.router, block_routes.router,
-                  mute_routes.router, deletion_routes.router):  # T18 P2 mutes, P3a deletion
+                  mute_routes.router, deletion_routes.router, reports_routes.router):  # T18 P2/P3a; T19 P1 reports
             a.include_router(r)
         a.add_exception_handler(RequestValidationError, validation_problem)
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=BudgetMiddleware(IdempotencyMiddleware(a))),

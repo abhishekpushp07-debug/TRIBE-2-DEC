@@ -660,6 +660,81 @@
     "title": "MutedMark",
     "type": "object"
    },
+   "MyReport": {
+    "properties": {
+     "category": {
+      "title": "Category",
+      "type": "string"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "receipt_id": {
+      "title": "Receipt Id",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     },
+     "reviewed_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reviewed At"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "receipt_id",
+     "kind",
+     "category",
+     "state",
+     "received_at",
+     "reviewed_at"
+    ],
+    "title": "MyReport",
+    "type": "object"
+   },
+   "MyReports": {
+    "properties": {
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "reports": {
+      "items": {
+       "$ref": "#/components/schemas/MyReport"
+      },
+      "title": "Reports",
+      "type": "array"
+     }
+    },
+    "required": [
+     "reports",
+     "next_cursor"
+    ],
+    "title": "MyReports",
+    "type": "object"
+   },
    "PatchIn": {
     "properties": {
      "expected_rev": {
@@ -837,6 +912,30 @@
     "title": "ReadGrant",
     "type": "object"
    },
+   "Receipt": {
+    "properties": {
+     "receipt_id": {
+      "title": "Receipt Id",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "receipt_id",
+     "status",
+     "received_at"
+    ],
+    "title": "Receipt",
+    "type": "object"
+   },
    "RefreshIn": {
     "properties": {
      "refresh_token": {
@@ -888,6 +987,47 @@
      "routes_digest"
     ],
     "title": "ReleaseInfo",
+    "type": "object"
+   },
+   "ReportIn": {
+    "properties": {
+     "category": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Category",
+      "type": "string"
+     },
+     "handle": {
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Handle",
+      "type": "string"
+     },
+     "kind": {
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Kind",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 2000,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "kind",
+     "handle",
+     "category"
+    ],
+    "title": "ReportIn",
     "type": "object"
    },
    "ReserveIn": {
@@ -2617,6 +2757,108 @@
      }
     },
     "summary": "What this backend is serving"
+   }
+  },
+  "/api/v1/reports": {
+   "post": {
+    "operationId": "report_api_v1_reports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Receipt"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Report",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
+  "/api/v1/reports/mine": {
+   "get": {
+    "operationId": "mine_api_v1_reports_mine_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MyReports"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Mine",
+    "tags": [
+     "safety"
+    ]
    }
   },
   "/api/v1/storage/assets/{asset_id}/read-grant": {

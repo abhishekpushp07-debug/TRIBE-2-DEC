@@ -1,0 +1,40 @@
+"""safety: schema migrations (Tribe 19 P1, CS-133).
+
+- `safety_reports`: one document per report, `_id` `rpt_<ULID>`. It holds the reporter, the subject (an account
+  ID, or for an unresolvable target an opaque `h:` key), the kind, the category, the NFC note, `resolved`, `open`,
+  `state` and `received_at`. A report about an unknown, erased, closing, hidden or blocked target is stored
+  `resolved: false` and never opens a case (D-72). Opaque IDs only, until erasure reconciliation (Tribe 22).
+"""
+from __future__ import annotations
+
+from modules.platform_schema.spec import Index, Migration, upgrade
+
+COLLECTIONS = ("safety_reports",)
+CURRENT = dict.fromkeys(COLLECTIONS, 0)
+UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
+
+MIGRATIONS = (
+    # REQ-119: the events relay reads reports with pending events (relay.SOURCES)
+    Migration(id="safety.0001_index_reports_pending_events", kind="index", collection="safety_reports",
+              description="the events relay: reports with pending events",
+              index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
+              probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
+                     "projection": {"_id": 1, "pending_events": 1}}),
+    # REQ-122 (Q-3): one open report per reporter, subject and category, so a race stores at most one
+    Migration(id="safety.0002_index_reports_open_dedupe", kind="index", collection="safety_reports",
+              description="report dedupe: one open report per reporter, subject and category",
+              index=Index(keys=(("reporter", 1), ("subject", 1), ("category", 1)),
+                          options={"name": "open_dedupe", "unique": True, "partialFilterExpression": {"open": True}}),
+              probe={"filter": {"reporter": "$hot", "open": True}, "hot": "reporter", "sort": {"_id": 1}, "limit": 1,
+                     "projection": {"_id": 1}}),
+    # REQ-125/124: my reports, newest first, and the rolling-window limits
+    Migration(id="safety.0003_index_reports_by_reporter", kind="index", collection="safety_reports",
+              description="my reports and the report limits: a reporter's reports by time",
+              index=Index(keys=(("reporter", 1), ("_id", -1)), options={"name": "by_reporter"}),
+              probe={"filter": {"reporter": "$hot"}, "hot": "reporter", "sort": {"_id": -1}, "limit": 50,
+                     "projection": {"_id": 1}}),
+)
+
+
+def read(collection: str, doc: dict | None) -> dict | None:
+    return None if doc is None else upgrade(doc, UPGRADES[collection], CURRENT[collection])

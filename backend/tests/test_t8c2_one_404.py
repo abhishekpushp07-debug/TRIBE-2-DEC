@@ -25,7 +25,8 @@ METHODS = ("GET", "POST", "PUT", "PATCH", "DELETE", "HEAD")
 SERVED = {("GET", "/api/"), ("GET", "/api/status"), ("POST", "/api/status"), ("GET", "/api/v1/flags"),
           ("GET", "/api/v1/flags/test/safety"), ("GET", "/api/v1/release"), ("GET", "/api/v1/probe/facts"),
           ("GET", "/api/v1/integrations/refs/{provider}/{ref_id}"), ("GET", "/api/openapi.json"),
-          ("GET", "/api/docs")}
+          ("GET", "/api/docs"),
+          ("POST", "/api/v1/reports"), ("GET", "/api/v1/reports/mine")}  # T19 P1a: `safety.reporting` is always on (no route flag)
 
 
 def server_app():

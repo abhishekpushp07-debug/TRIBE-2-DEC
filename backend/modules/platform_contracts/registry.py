@@ -98,6 +98,10 @@ REGISTRY["profile.changed"] = EventContract(type="profile.changed", version=1, p
 for _t in ("identity.deletion_requested", "identity.deletion_cancelled"):
     REGISTRY[_t] = EventContract(type=_t, version=1, producer="identity", data_class="ids_only", retention_days=90,
                                  fields=_IDENTITY_FIELDS, consumers={"security_notice": (1,)})
+# T19 P1 (CS-133, REQ-119; D-72): IDs only, never the note. No consumer until P2 (`safety_triage`), so no `todo`.
+REGISTRY["moderation.report_received"] = EventContract(type="moderation.report_received", version=1, producer="safety",
+                                                       data_class="ids_only", retention_days=90,
+                                                       fields=_IDENTITY_FIELDS)
 REGISTRY["policy.relationship_changed"] = EventContract(type="policy.relationship_changed", version=1,
                                                         producer="relationships", data_class="ids_only",
                                                         retention_days=90, fields=_IDENTITY_FIELDS)

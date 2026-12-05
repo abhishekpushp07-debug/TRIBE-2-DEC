@@ -20,8 +20,9 @@ BASE_DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6
 # T17-C1 was sha256:899895d9ab566845c4aaf74142f9aced5e26f7283a4c3e7dcd2a2d8b532c8b42.
 # T18 P1 (CS-022), approved contract change: + the 3 block routes (sha256:1a31747e1d1dcadd42bd05cd0bfa666f64f4dd5be6d941f9504f0d021bdb3624).
 # T18 P2 (CS-023): + the 3 mute routes (sha256:8f9b1a474502c5832ce3eb5c912b9ea4af251f2f908b98f0bbd34dba8fc84316).
-# T18 P3a (CS-024): + the 4 account deletion routes; nothing else changes in the route table.
-DIGEST = "sha256:a0b2ff38b0639898555db67cfc96844730f97ba6cc6a9d0eff7ff70580e64e28"
+# T18 P3a (CS-024): + the 4 account deletion routes (T18-C1 sha256:a0b2ff38b0639898555db67cfc96844730f97ba6cc6a9d0eff7ff70580e64e28).
+# T19 P1a (CS-133): + POST /api/v1/reports and GET /api/v1/reports/mine; nothing else changes in the route table.
+DIGEST = "sha256:aa469d0abe784e05e11a29fd728fa279bfd5eaec11da05fb3676b822e0111511"
 STORAGE_ROUTES = ["GET /api/v1/storage/media/{asset_id}", "POST /api/v1/storage/assets/{asset_id}/read-grant",
                   "POST /api/v1/storage/assets/{asset_id}/revoke", "POST /api/v1/storage/uploads",
                   "PUT /api/v1/storage/uploads/{upload_id}"]
@@ -31,7 +32,8 @@ PROFILE_ROUTES = ["DELETE /api/v1/profile/me/avatar", "GET /api/v1/profile/me", 
 BLOCK_ROUTES = ["DELETE /api/v1/blocks/{handle}", "GET /api/v1/blocks", "POST /api/v1/blocks",  # T18 P1
                 "DELETE /api/v1/mutes/{handle}", "GET /api/v1/mutes", "POST /api/v1/mutes",  # T18 P2
                 "DELETE /api/v1/account/deletion", "GET /api/v1/account/deletion", "POST /api/v1/account/deletion",
-                "POST /api/v1/account/deletion/code"]  # T18 P3a
+                "POST /api/v1/account/deletion/code",  # T18 P3a
+                "GET /api/v1/reports/mine", "POST /api/v1/reports"]  # T19 P1a
 
 
 def digest_without_storage() -> tuple[str, list[str]]:
@@ -40,7 +42,7 @@ def digest_without_storage() -> tuple[str, list[str]]:
     from server import app
     from modules.platform_release import info
     table = info.route_table(app)
-    rest = [line for line in table if not line.split(" ", 1)[1].startswith(("/api/v1/storage/", "/api/v1/profile/", "/api/v1/profiles/", "/api/v1/blocks", "/api/v1/mutes", "/api/v1/account/deletion"))]
+    rest = [line for line in table if not line.split(" ", 1)[1].startswith(("/api/v1/storage/", "/api/v1/profile/", "/api/v1/profiles/", "/api/v1/blocks", "/api/v1/mutes", "/api/v1/account/deletion", "/api/v1/reports"))]
     return "sha256:" + hashlib.sha256("\n".join(rest).encode()).hexdigest(), sorted(set(table) - set(rest))
 
 

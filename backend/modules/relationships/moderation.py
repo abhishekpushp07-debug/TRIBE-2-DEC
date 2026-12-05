@@ -4,4 +4,6 @@ from __future__ import annotations
 
 
 def can_report(viewer: str, subject: str) -> bool:
-    return bool(viewer) and bool(subject) and viewer != subject
+    """T19 P1 (REQ-121): replaced by the safety module's check; this import path stays for existing callers."""
+    from modules.safety.store import can_report as safety_can_report  # noqa: PLC0415
+    return safety_can_report(viewer, subject)

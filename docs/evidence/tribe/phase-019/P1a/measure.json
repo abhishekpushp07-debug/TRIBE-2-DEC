@@ -1,0 +1,53 @@
+{
+ "Q-2": {
+  "classes": [
+   "blocked",
+   "closing",
+   "hidden",
+   "real",
+   "unknown"
+  ],
+  "body_bytes": {
+   "real": 116,
+   "blocked": 116,
+   "closing": 116,
+   "hidden": 116,
+   "unknown": 116
+  },
+  "byte_difference": 0,
+  "p95_ms": {
+   "real": 10.38,
+   "blocked": 9.89,
+   "closing": 9.36,
+   "hidden": 9.84,
+   "unknown": 7.78
+  },
+  "p95_spread_ms": 2.6,
+  "must_ms": 20,
+  "rounds": 30
+ },
+ "Q-3": {
+  "rounds": 200,
+  "concurrent_per_round": 4,
+  "duplicates": 0
+ },
+ "Q-1": {
+  "cold_p95_ms": 11.6,
+  "warm_p95_ms": 10.7,
+  "must_ms": 400,
+  "cold_n": 6,
+  "warm_n": 54
+ },
+ "Q-10": {
+  "protected_p95_ms_baseline": 2.24,
+  "protected_p95_ms_under_flood": 10.35,
+  "ratio": 4.627,
+  "flood_requests": 100,
+  "flood_statuses": {
+   "201": 80,
+   "429": 20
+  },
+  "protected_refused": 0,
+  "note": "in-process ASGI: both lanes share one event loop"
+ }
+}

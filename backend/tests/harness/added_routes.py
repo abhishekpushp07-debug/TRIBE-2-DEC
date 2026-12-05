@@ -68,6 +68,8 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/mutes/{handle}", frozenset({"DELETE"}), True, "Tribe 18 P2 unmute (CS-023) · phase18 REQ-107"),
     Added("/api/v1/account/deletion", frozenset({"GET", "POST", "DELETE"}), True, "Tribe 18 P3a close my account: request, status, cancel (CS-024) · phase18 REQ-111/112"),
     Added("/api/v1/account/deletion/code", frozenset({"POST"}), True, "Tribe 18 P3a the purpose-bound erasure code (CS-024) · phase18 REQ-111"),
+    Added("/api/v1/reports", frozenset({"POST"}), True, "Tribe 19 P1a accept a safety report (CS-133) · phase19 REQ-119-125"),
+    Added("/api/v1/reports/mine", frozenset({"GET"}), True, "Tribe 19 P1a my reports (CS-133) · phase19 REQ-126"),
     Added("/api/v1/profiles/{handle}/card", frozenset({"GET"}), True, "Tribe 17 P2 student card (CS-020) · phase17 REQ-90/91"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )
