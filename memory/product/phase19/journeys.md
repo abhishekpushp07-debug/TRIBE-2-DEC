@@ -18,6 +18,13 @@ Sign-in: `/app/memory/test_credentials.md`. Preview has no campus (D-64), so ano
   - expected:
     - Every answer is byte-identical in shape, status and headers to JRN-93's (apart from `receipt_id` and `received_at`), and the time difference is within Q-2.
     - None of them opens a case.
+- **JRN-112** (P1-R1, oracle and resolution)
+  - superseded: [JRN-94]
+  - steps: A reports an unknown handle, an erased member's retired handle (synthetic erasure fixture), a closing member, a member hidden from A by audience, a member who blocked A, and a member A blocked.
+  - expected:
+    - Every answer is byte-identical in shape, status and headers to JRN-93's (apart from `receipt_id` and `received_at`), and the timing difference is within Q-2, with erased measured as its own class.
+    - The unknown and erased reports are stored unresolved and never open a case.
+    - The closing, hidden and both blocked reports are resolved to their subject (and open a case once P2 triage runs) (interpreted).
 - **JRN-95** (P1, race)
   - steps: A sends the same report twice with the same Idempotency-Key, then once more with a new key, then the same key with a different body, then two overlapping identical requests. Meanwhile B blocks A.
   - expected:

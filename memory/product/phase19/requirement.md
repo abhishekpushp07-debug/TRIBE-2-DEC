@@ -36,6 +36,8 @@
   - The report emits an IDs-only `moderation.report_received` v1 event through the T13 outbox.
 - REQ-120 [unwanted] If the handle is unknown, erased, closing, hidden by audience, or blocked in either direction, then the system shall answer with a receipt whose shape, status and headers are identical to a real one, and do the same amount of work (no existence oracle).
   - Internally such a report is marked unresolved and never opens a case.
+  - **Amended by REQ-155 (D-73).**
+- REQ-155 [always] The system shall resolve a report to its subject whenever the handle belongs to a live account, including closing, hidden by audience and blocked in either direction, and mark it unresolved only when the handle is unknown or erased. The receipt stays byte-identical for every case (REQ-120), so this adds no oracle (interpreted: a harasser who blocks the victim first can no longer void the victim's report).
 - REQ-121 [always] The system shall keep reporting available whatever the block or mute state is (D-63). The existing `relationships/moderation.can_report` hook is replaced by the `safety` module's check.
 - REQ-122 [unwanted] If the same reporter reports the same subject with the same category while their earlier report is still open, then the system shall return the earlier receipt and store nothing new.
 - REQ-123 [unwanted] If a request repeats an Idempotency-Key with a different body, then the system shall answer the existing T11 conflict problem and store nothing.

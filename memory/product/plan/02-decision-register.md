@@ -545,6 +545,17 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Events:** `moderation.report_received` v1 and `moderation.action_applied` v1, both `ids_only`.
   - **AI triage:** stays off (D-16).
   - **Pockets:** H1, P1, P2, P3a, P3b, then 19w. One commit each, and the builder stops and reports after each pocket.
+- **D-73** · Decided 2026-12-05 by E3 · **Accepting T19 H1 and P1, with one amendment.**
+  - **Accepted:**
+    - H1 (`2e61c58`): `effective_at` is no longer required, because the server sends it as null.
+    - P1a (`fd40b83`) and P1b (`32791e2`):
+      - no route flag, because `safety.reporting` cannot be flag-guarded; signed out gives 401 as on every member route;
+      - the `safety` budget at 16 concurrent, 5 per second per actor and a burst of 60;
+      - `relationships.store.blocked_by`;
+      - the `node:test` runner.
+  - **Amended (REQ-155, JRN-112 supersedes JRN-94):** a report resolves for every live account, whether closing, hidden or blocked either way. Only unknown or erased handles stay unresolved. Otherwise a harasser could block the victim first and void the report. The receipt stays identical, so there is no oracle. Erased is measured as its own Q-2 class with a synthetic erasure fixture.
+  - **Q-10:** admission isolation is proven: 0 protected requests refused under a flood. The in-process p95 rise (2.46 → 11.35 ms) is contention on a shared event loop, and it stays far below the T11 priority Must. The Plan line (within 10%) is re-measured once against the live server at the T19 cut, outside the perf gate.
+  - **Cosmetic:** a handle cut off on a 390 px Blocked row is left for the UI overhaul.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
