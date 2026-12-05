@@ -195,7 +195,8 @@ async def act(case_id: str, body: ActionIn, request: Request):
                              "code": "idempotency_key_required"},
                             status_code=428, headers=NO_STORE, media_type="application/problem+json")
     try:
-        return _ok(await actions.apply(db(), request.state.staff, case_id, body.model_dump()))
+        return _ok(await actions.apply(db(), request.state.staff, case_id, body.model_dump(),
+                                       request.headers.get("Idempotency-Key")))
     except actions.Refused as e:
         if e.status == 404:
             return _404(request)

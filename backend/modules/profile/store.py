@@ -112,15 +112,21 @@ async def get(d, account_id: str) -> dict | None:
     return _read(PROFILES, await d[PROFILES].find_one({"_id": account_id}, {"pending_events": 0, "relay_fence": 0}))
 
 
-async def commit(d, account_id: str, expected_rev: int, doc: dict | None, fields: dict[str, dict]) -> bool:
+async def commit(d, account_id: str, expected_rev: int, doc: dict | None, fields: dict[str, dict],
+                 writer: str | None = None) -> bool:
     """The one profile write (T17-R3): a compare-and-set on `profile_rev` that bumps it and `policy_epoch` and appends
     `profile.changed` (IDs only). At `profile_rev` 0 it is the first write: an upsert that creates the record with
     its defaults and handle; a concurrent first write loses on the unique `_id` (DuplicateKeyError) or the filter.
-    False means another write won (the caller answers 409)."""
+    False means another write won (the caller answers 409).
+    `writer` (T19 P3a-R1, D-77): a moderation decision ID, kept in `moderation_writes` (the last 20) in the same
+    write, so a resumed action can tell its own effect from an author's edit. Never in a view or an event."""
     now = _now()
     sets = {"fields": fields, "updated_at": now, **({} if doc else {"created_at": now, "handle": await new_handle(d)})}
     pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
                                 account_id, "profile_rev")
+    if writer:
+        pipeline.append({"$set": {"moderation_writes": {"$slice": [{"$concatArrays": [
+            {"$ifNull": ["$moderation_writes", []]}, [{"$literal": writer}]]}, -20]}}})
     flt = {"_id": account_id, "profile_rev": expected_rev} if expected_rev else {"_id": account_id,
                                                                                    "profile_rev": {"$exists": False}}
     try:
@@ -288,6 +294,11 @@ async def handles_for(d, account_ids: list[str]) -> dict[str, str]:
     """account id -> handle, for the blocked list (only handles, never another field)."""
     return {doc["_id"]: doc["handle"] async for doc in d[PROFILES].find({"_id": {"$in": account_ids}},
                                                                         {"handle": 1}) if doc.get("handle")}
+
+
+def written_by(doc: dict | None, writer: str) -> bool:
+    """T19 P3a-R1: whether this moderation decision's profile write is already in (see `commit`)."""
+    return writer in ((doc or {}).get("moderation_writes") or [])
 
 
 async def bump_policy_epoch(d, account_id: str) -> None:

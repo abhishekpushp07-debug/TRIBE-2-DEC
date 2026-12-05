@@ -93,10 +93,11 @@ def _now():
     return datetime.now(timezone.utc)
 
 
-async def _cas(d, account_id: str, expected_rev: int, doc: dict | None, value: str | None) -> bool:
+async def _cas(d, account_id: str, expected_rev: int, doc: dict | None, value: str | None,
+               writer: str | None = None) -> bool:
     fields = store._fields(doc)  # the defaults when there is no record yet (T17-R3)
     fields["avatar"] = {**fields["avatar"], "value": value}
-    return await store.commit(d, account_id, expected_rev, doc, fields)  # the same first-write upsert as PATCH
+    return await store.commit(d, account_id, expected_rev, doc, fields, writer)  # the same first-write upsert as PATCH
 
 
 def _conflict(rev: int):
@@ -146,17 +147,22 @@ async def _drop(sd, variant: str | None):
         await reads.revoke(sd, variant, "system")
 
 
-async def remove_avatar(account_id: str, expected_rev: int) -> dict:
+async def remove_avatar(account_id: str, expected_rev: int, writer: str | None = None, revoke: bool = True) -> dict:
+    """`writer` (T19 P3a-R1): a moderation decision ID. When its write is already in, only the (idempotent) revoke
+    is left, and that is the caller's, from the asset ID it recorded. `revoke=False`: the caller revokes (it records
+    the asset first, so a crash between the two writes can finish the revoke)."""
     d, sd = store.db(), uploads.db()
     doc = await store.get(d, account_id)
+    if writer and store.written_by(doc, writer):
+        return store.view(doc)
     if (doc or {}).get("profile_rev", 0) != expected_rev:
         raise _conflict((doc or {}).get("profile_rev", 0))
     prior = store._fields(doc)["avatar"].get("value")
     if not prior:  # T17-R3: nothing to remove (a new account, or no photo): a no-op, nothing written
         return store.view(doc)
-    if not await _cas(d, account_id, expected_rev, doc, None):
+    if not await _cas(d, account_id, expected_rev, doc, None, writer):
         raise _conflict(((await store.get(d, account_id)) or {}).get("profile_rev", 0))
-    if prior:
+    if prior and revoke:
         await reads.revoke(sd, prior, "system")
     return store.view(await store.get(d, account_id))
 

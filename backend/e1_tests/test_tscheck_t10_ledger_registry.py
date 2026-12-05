@@ -44,7 +44,7 @@ def test_cli_status_plan_verify_ledger():
     assert rc == 0, err
     st = json.loads(out)
     ids = {r["id"]: r for r in st}
-    assert len(st) == 39 and sum(1 for m in discover() if m.baseline) == 12  # T11 adds platform_api.0001_baseline_idempotency_ttl; T18 P1 adds relationships.0001/0002; T13 adds identity.0013, platform_events.0001/0002, T14 0003, T15 platform_contracts.0001, 0002, T16 P1 platform_storage.0001, 0002, T16 P4 0003, T17 P1 profile.0001, P2 0002, T18 P3b-2 profile.0003, T19 P1 safety.0001-0003, P2 0004-0005, P3a-1 0006, P3a-2 0007 (not baselines)
+    assert len(st) == 40 and sum(1 for m in discover() if m.baseline) == 12  # T11 adds platform_api.0001_baseline_idempotency_ttl; T18 P1 adds relationships.0001/0002; T13 adds identity.0013, platform_events.0001/0002, T14 0003, T15 platform_contracts.0001, 0002, T16 P1 platform_storage.0001, 0002, T16 P4 0003, T17 P1 profile.0001, P2 0002, T18 P3b-2 profile.0003, T19 P1 safety.0001-0003, P2 0004-0005, P3a-1 0006, P3a-2 0007 (not baselines)
     for r in st:
         assert {"kind", "owner", "state", "counts"} <= set(r)
         assert r["state"] == "completed", r

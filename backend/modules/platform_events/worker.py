@@ -35,6 +35,7 @@ PROJECTION_KEY = "platform.contracts_projection"  # T15 P5: the security_state c
 TRIAGE_KEY = "safety.triage"  # T19 P2 (CS-134): the safety_triage consumer and its relay subscription
 YIELD_EVERY_S = 0.25  # T15 P5: how often a projection pass checks for waiting notices
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
+RECONCILE_EVERY_S = 30.0  # T19 P3a-R1: the moderation-action reconciler (prepared intents older than the claim TTL)
 ERASURE_EVERY_S = 30.0  # T18 P3b-2: the erase runner's cadence (erasure is due days ahead; a pass is a few reads)
 log = logging.getLogger("platform_events")
 
@@ -111,7 +112,7 @@ async def run_forever() -> None:
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
     state = {"on": False, "proj": False, "triage": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
-             "notices": False, "erased": 0.0}
+             "notices": False, "erased": 0.0, "reconciled": 0.0}
     episodes = dlq.Episodes(log)  # T14 REQ-24: read-only checks; one warning per episode
 
     async def relay_step() -> bool:
@@ -203,6 +204,18 @@ async def run_forever() -> None:
             log.info("erasure: %d account(s)", len(r["erased"]))
         return False
 
+    async def reconcile_step() -> bool:
+        """T19 P3a-R1 (D-77): the moderation-action reconciler, at most every RECONCILE_EVERY_S, with the triage
+        gating (workers flag and `safety.triage` on); `ops pause safety_actions` stops it. Idle, it only reads."""
+        if not state["on"] or not state["triage"] or time.monotonic() - state["reconciled"] < RECONCILE_EVERY_S:
+            return False
+        state["reconciled"] = time.monotonic()
+        from modules.safety import actions  # noqa: PLC0415 - safety owns the reconciler
+        r = await actions.reconcile_once(d, holder, ttl=LEASE_TTL_S)
+        if r.get("completed") or r.get("aborted"):
+            log.info("safety actions reconciled: %s", r)
+        return False
+
     async def loop(step) -> None:
         while True:
             try:
@@ -215,6 +228,6 @@ async def run_forever() -> None:
                 await asyncio.sleep(ERROR_PAUSE_S)
     try:
         await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(triage_step),
-                             loop(erasure_step))
+                             loop(erasure_step), loop(reconcile_step))
     finally:
         client.close()

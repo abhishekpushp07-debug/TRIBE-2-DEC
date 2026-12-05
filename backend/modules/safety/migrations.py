@@ -64,6 +64,12 @@ MIGRATIONS = (
               index=Index(keys=(("pending_events.event_id", 1),), options={"name": "pending_events", "sparse": True}),
               probe={"filter": {"pending_events.event_id": {"$exists": True}}, "sort": {"_id": 1}, "limit": 200,
                      "projection": {"_id": 1, "pending_events": 1}}),
+    # T19 P3a-R1 (D-77): the reconciler's scan of prepared action intents (oldest first); idle it is an empty read
+    Migration(id="safety.0008_index_decisions_prepared", kind="index", collection="safety_decisions",
+              description="moderation-action reconciler: prepared intents by age",
+              index=Index(keys=(("state", 1), ("at", 1)),
+                          options={"name": "prepared_by_age", "partialFilterExpression": {"state": "prepared"}}),
+              probe={"filter": {"state": "prepared"}, "sort": {"at": 1}, "limit": 200, "projection": {"_id": 1}}),
 )
 
 

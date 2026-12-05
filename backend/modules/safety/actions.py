@@ -10,34 +10,53 @@
   the policy providers). Every non-owner viewer then gets the canonical unavailable 404.
 - `escalate`: moves the case to lane L or S0 (stricter clock if earlier) and keeps it open.
 
-**Order, so an action applies at most once and never to a changed subject (Q-7):**
-1. Checks: the caller holds the live claim on an open case (else 404, checked first), `expected_rev` is the case rev (else `409 case_changed`),
-   and `expected_profile_rev` is the subject's (else `409 subject_changed`). An `unhide_profile` while the subject
-   is erased, closing or under a T16 hold is `409 restricted_by_policy`; restrictive actions always apply.
-2. An acting lock: one compare-and-set on the case (rev, claim, no live lock), so a second request finds it taken.
-3. The subject write, with the profile's own compare-and-set on `expected_profile_rev`. On a conflict the lock is
-   dropped, nothing is applied and the claim is kept.
-4. One compare-and-set on the case that bumps `rev`, records the decision, drops the lock and appends the IDs-only
-   `moderation.action_applied` v1 event in the same write.
-5. One decision-log row `<case_id>#<rev>` in `safety_decisions` (action, reason code, note, staff, revs).
-6. On close, every linked report becomes `reviewed` (REQ-147).
+**Crash-safe order (T19 P3a-R1, D-77): intent, effect, commit.** An action applies at most once and never to a
+changed subject (Q-7). A kill at any point leaves no closed case without an `applied` decision, and no `applied`
+decision without its effect.
+1. Checks: the live claim on an open case (else 404, checked first), `expected_rev` (else `409 case_changed`) and
+   `expected_profile_rev` (else `409 subject_changed`). `unhide_profile` while the subject is erased, closing or held
+   is `409 restricted_by_policy`.
+2. **Intent:** the decision row is inserted first, as `prepared`. Its ID is deterministic, from the case ID, the case
+   rev, the staff ID and the hashed Idempotency-Key. It holds what a resume needs: the expected revs, the avatar asset
+   and `was_hidden`.
+3. **Lock:** one compare-and-set on the case (rev, open, live claim, no lock) sets `acting.decision`. A loser marks
+   its intent `aborted` (`case_changed`). The lock has no timer: it holds until the commit or an abort.
+4. **Effect, idempotent:** profile writes carry the decision ID (`profile.store.commit(writer=)`), so a resume can
+   see its own write. The avatar revoke and the hide/unhide row are no-ops when already done.
+5. **Commit:** one compare-and-set on the case (only if `acting.decision` is this decision). It bumps `rev`, closes or
+   escalates, records `decision_id` and appends the IDs-only `moderation.action_applied` v1 event, all in the same
+   pipeline (T13).
+6. On close, the linked reports become `reviewed` (REQ-147). Then the decision becomes `applied`, only from
+   `prepared`, so an `aborted` intent never turns `applied`.
+
+`reconcile_once` is the `safety_actions` worker kind: its own lease, the triage gating, `ops pause safety_actions`. It
+finishes every `prepared` intent older than the claim TTL:
+- committed: step 6;
+- still locked and valid: steps 4-6;
+- otherwise: `aborted` with an IDs-only reason, undoing any hide/unhide it made.
+
+Idle, it only reads.
 
 The staff note lives only in the decision log, never in an event, a response or a log line.
 """
 from __future__ import annotations
 
+import hashlib
 import secrets
 from datetime import datetime, timedelta, timezone
+
+from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 
 from modules.platform_events.producer import with_event
 from modules.policy import providers
 
 from . import policy
 from .cases import CASES
+from .staff import CLAIM_TTL
 from .store import REPORTS, Refused as NoteRefused, clean_note
 
 DECISIONS, HIDDEN = "safety_decisions", "safety_hidden"
-LOCK_TTL = timedelta(seconds=30)
 
 
 class Refused(Exception):
@@ -130,13 +149,47 @@ async def _subject_write(action: str, subject: str, expected_profile_rev: int, b
     return expected_profile_rev
 
 
-async def apply(d, staff: dict, case_id: str, body: dict) -> dict:
+CRASH_POINTS = ("prepared", "locked", "effect_profile", "effect", "committed", "reviewed")
+KIND = "safety_actions"  # the reconciler's lease and pause kind (platform_events.leases.KINDS)
+RECONCILE_LIMIT = 200
+
+
+async def _hook(hooks, point: str) -> None:
+    fn = (hooks or {}).get(point)
+    if fn is not None:
+        r = fn()
+        if hasattr(r, "__await__"):
+            await r
+
+
+def decision_id(case_id: str, rev: int, staff_id: str, key: str) -> str:
+    """Deterministic per (case, case rev, staff, Idempotency-Key); the key is only ever hashed."""
+    return "dec_" + hashlib.sha256(f"{case_id}\x1f{rev}\x1f{staff_id}\x1f{key}".encode()).hexdigest()[:32]
+
+
+def _key_hash(key: str) -> str:
+    return hashlib.sha256(f"safety.action\x1f{key}".encode()).hexdigest()[:32]
+
+
+def _avatar_asset(doc: dict | None) -> str | None:
+    from modules.profile import store as profiles  # noqa: PLC0415
+    v = (profiles._fields(doc).get("avatar") or {}).get("value") if doc else None
+    return v.get("asset_id") if isinstance(v, dict) else v
+
+
+async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None, hooks: dict | None = None) -> dict:
     from modules.profile import store as profiles  # noqa: PLC0415
     action, code, note = _validate(staff, body)
     now = clock()
     case = await d[CASES].find_one({"_id": case_id}, {"links": 0, "reporters": 0})
     if case is None:
         raise Refused(404, "not_found")
+    key = key or secrets.token_hex(16)
+    did, kh = decision_id(case_id, case["rev"], staff["_id"], key), _key_hash(key)
+    for cand in dict.fromkeys([did, (case.get("acting") or {}).get("decision"), case.get("decision_id")]):
+        prior = await d[DECISIONS].find_one({"_id": cand, "staff": staff["_id"], "key_hash": kh}) if cand else None
+        if prior is not None:  # this same request again after a crash (even past its commit): resume, never twice
+            return await _resume(d, prior, hooks)
     claim = case.get("claim") or {}
     if not case.get("open") or claim.get("by") != staff["_id"] or claim.get("until") is None or \
             providers_utc(claim["until"]) <= now:
@@ -150,46 +203,268 @@ async def apply(d, staff: dict, case_id: str, body: dict) -> dict:
         raise Refused(409, "subject_changed")
     if action == "unhide_profile" and await _restricted(subject):
         raise Refused(409, "restricted_by_policy")
-    token = secrets.token_hex(8)
+    intent = {"_id": did, "state": "prepared", "case_id": case_id, "case_rev": case["rev"], "action": action,
+              "reason_code": code, "note": note, "staff": staff["_id"], "subject": subject, "key_hash": kh,
+              "profile_rev_before": before, "at": now,
+              **({"lane": body["lane"]} if action == "escalate" else {}),
+              **({"fields": sorted(body["fields"])} if action == "clear_fields" else {}),
+              **({"asset_id": _avatar_asset(prof)} if action == "remove_avatar" else {}),
+              **({"was_hidden": await d[HIDDEN].find_one({"_id": subject}, {"_id": 1}) is not None}
+                 if action == "unhide_profile" else {})}
+    try:
+        await d[DECISIONS].insert_one(intent)
+    except DuplicateKeyError:
+        return await _resume(d, await d[DECISIONS].find_one({"_id": did}), hooks)
+    await _hook(hooks, "prepared")
     locked = await d[CASES].update_one(
         {"_id": case_id, "rev": case["rev"], "open": True, "claim.by": staff["_id"], "claim.until": {"$gt": now},
-         "$or": [{"acting": None}, {"acting.until": {"$lte": now}}]},
-        {"$set": {"acting": {"token": token, "until": now + LOCK_TTL}}})
+         "acting": None},
+        {"$set": {"acting": {"decision": did, "at": now}}})
     if not locked.modified_count:
+        await _abort(d, intent, "case_changed")
         raise Refused(409, "case_changed")
-    try:
-        after = await _subject_write(action, subject, before, body)
-    except BaseException:
-        await d[CASES].update_one({"_id": case_id, "acting.token": token}, {"$set": {"acting": None}})
-        raise
-    if after is None:
-        await d[CASES].update_one({"_id": case_id, "acting.token": token}, {"$set": {"acting": None}})
-        raise Refused(409, "subject_changed")
-    closes = action in policy.CLOSING
-    sets = {"acting": None, "updated_at": now,
-            "decision": {"action": action, "reason_code": code, "by": staff["_id"], "at": now}}
-    if closes:
+    await _hook(hooks, "locked")
+    return await _finish(d, intent, hooks)
+
+
+async def _effect(d, D: dict, hooks) -> int | None:
+    """The subject effect, safe to run again: the profile rev after it, or None when the subject changed and this
+    decision's own write is not in (stale)."""
+    from modules.platform_storage import reads, uploads  # noqa: PLC0415
+    from modules.profile import avatar, store as profiles  # noqa: PLC0415
+    pd, subject, exp, did, a = profiles.db(), D["subject"], D["profile_rev_before"], D["_id"], D["action"]
+    doc = await profiles.get(pd, subject)
+    mine = profiles.written_by(doc, did)
+    rev = exp + 1 if mine else (doc or {}).get("profile_rev", 0)
+    if not mine and rev != exp:
+        return None
+    if a == "remove_avatar":
+        if not mine:
+            try:
+                rev = (await avatar.remove_avatar(subject, exp, writer=did, revoke=False))["profile_rev"]
+            except profiles.Problem:
+                return None
+            await _hook(hooks, "effect_profile")
+        if D.get("asset_id"):
+            await reads.revoke(uploads.db(), D["asset_id"], "system")  # a no-op once revoked
+    elif a == "clear_fields":
+        if not mine:
+            if doc is None:
+                return None
+            fields = {k: dict(v) for k, v in profiles._fields(doc).items()}
+            for f in D["fields"]:
+                fields[f]["value"] = policy.CLEARABLE[f]
+            if not await profiles.commit(pd, subject, exp, doc, fields, writer=did) and \
+                    not profiles.written_by(await profiles.get(pd, subject), did):
+                return None
+            rev = exp + 1
+    elif a == "hide_profile":
+        try:
+            await d[HIDDEN].update_one({"_id": subject}, {"$setOnInsert": {"at": clock(), "decision": did}},
+                                       upsert=True)
+        except DuplicateKeyError:
+            pass
+        await profiles.bump_policy_epoch(pd, subject)  # every cached card and ETag of this profile is stale
+    elif a == "unhide_profile":
+        await d[HIDDEN].delete_one({"_id": subject})
+        await profiles.bump_policy_epoch(pd, subject)
+    return rev
+
+
+async def _commit(d, D: dict) -> dict | None:
+    """The case compare-and-set, once: None when the lock is not this decision's and it never committed."""
+    cid, did = D["case_id"], D["_id"]
+    case = await d[CASES].find_one({"_id": cid}, {"due_at": 1, "acting": 1, "decision_id": 1, "rev": 1, "open": 1})
+    if case is None:
+        return None
+    if case.get("decision_id") == did:
+        return case
+    if (case.get("acting") or {}).get("decision") != did:
+        return None
+    now = clock()
+    sets = {"acting": None, "updated_at": now, "decision_id": did,
+            "decision": {"id": did, "action": D["action"], "reason_code": D["reason_code"], "by": D["staff"],
+                         "at": now}}
+    if D["action"] in policy.CLOSING:
         sets.update(open=False, state="closed", closed_at=now, claim=None)
-    if action == "escalate":
-        lane = body["lane"]
+    if D["action"] == "escalate":
+        lane = D["lane"]
         sets.update(severity=lane, due_at=min(providers_utc(case["due_at"]), now + policy.TABLE[
             "legal_order" if lane == "L" else "child_safety"][1]))
-    pipeline = await with_event(d, {"$set": sets, "$inc": {"rev": 1}}, "moderation.action_applied", case_id, "rev")
-    done = await d[CASES].update_one({"_id": case_id, "acting.token": token}, pipeline)
-    if not done.modified_count:  # only if the 30 s lock ran out between steps 3 and 4 (not seen in the races)
+    pipeline = await with_event(d, {"$set": sets, "$inc": {"rev": 1}}, "moderation.action_applied", cid, "rev")
+    done = await d[CASES].find_one_and_update({"_id": cid, "acting.decision": did}, pipeline,
+                                              projection={"rev": 1, "open": 1}, return_document=ReturnDocument.AFTER)
+    if done is None:
+        again = await d[CASES].find_one({"_id": cid}, {"decision_id": 1, "rev": 1, "open": 1})
+        return again if (again or {}).get("decision_id") == did else None
+    return done
+
+
+async def _finish(d, D: dict, hooks) -> dict:
+    after = await _effect(d, D, hooks)
+    if after is None:
+        await _abort(d, D, "subject_changed")
+        raise Refused(409, "subject_changed")
+    await _hook(hooks, "effect")
+    case = await _commit(d, D)
+    if case is None:
         raise Refused(409, "case_changed")
-    rev = case["rev"] + 1
-    await d[DECISIONS].insert_one({"_id": f"{case_id}#{rev}", "case_id": case_id, "rev": rev, "action": action,
-                                   "reason_code": code, "note": note, "staff": staff["_id"], "subject": subject,
-                                   "profile_rev_before": before, "profile_rev_after": after, "at": now,
-                                   **({"lane": body["lane"]} if action == "escalate" else {}),
-                                   **({"fields": sorted(body["fields"])} if action == "clear_fields" else {})})
+    await _hook(hooks, "committed")
+    return await _settle(d, D, case, after, hooks)
+
+
+async def _settle(d, D: dict, case: dict, after: int, hooks) -> dict:
+    now = clock()
+    closes = D["action"] in policy.CLOSING
     if closes:
-        await d[REPORTS].update_many({"case_id": case_id}, {"$set": {"state": "reviewed", "reviewed_at": now,
-                                                                      "open": False}})
-    return {"case_id": case_id, "rev": rev, "state": "closed" if closes else "open", "action": action,
-            "decision_id": f"{case_id}#{rev}", "profile_rev": after}
+        await d[REPORTS].update_many({"case_id": D["case_id"], "state": {"$ne": "reviewed"}},
+                                     {"$set": {"state": "reviewed", "reviewed_at": now, "open": False}})
+        await _hook(hooks, "reviewed")
+    await d[DECISIONS].update_one({"_id": D["_id"], "state": "prepared"},  # never from aborted (no retroactive edit)
+                                  {"$set": {"state": "applied", "rev": case["rev"], "profile_rev_after": after,
+                                            "applied_at": now}})
+    return {"case_id": D["case_id"], "rev": case["rev"], "state": "closed" if closes else "open",
+            "action": D["action"], "decision_id": D["_id"], "profile_rev": after}
+
+
+async def _abort(d, D: dict, reason: str) -> None:
+    """Undo a hide/unhide this intent may have made, release its lock, then mark it aborted (from prepared only).
+    Profile actions abort only when their own write is not in, so there is nothing of theirs to undo."""
+    from modules.profile import store as profiles  # noqa: PLC0415
+    subject, did = D["subject"], D["_id"]
+    if D["action"] == "hide_profile":
+        if (await d[HIDDEN].delete_one({"_id": subject, "decision": did})).deleted_count:
+            await profiles.bump_policy_epoch(profiles.db(), subject)
+    elif D["action"] == "unhide_profile" and D.get("was_hidden"):
+        try:
+            r = await d[HIDDEN].update_one({"_id": subject}, {"$setOnInsert": {"at": clock(), "decision": did}},
+                                           upsert=True)
+            if r.upserted_id is not None:
+                await profiles.bump_policy_epoch(profiles.db(), subject)
+        except DuplicateKeyError:
+            pass
+    await d[CASES].update_one({"_id": D["case_id"], "acting.decision": did}, {"$set": {"acting": None}})
+    await d[DECISIONS].update_one({"_id": did, "state": "prepared"},
+                                  {"$set": {"state": "aborted", "abort_reason": reason, "aborted_at": clock()}})
+
+
+async def _complete(d, D: dict, hooks) -> dict:
+    """One `prepared` intent to its end: settled when committed, finished when still locked and valid, else aborted."""
+    from modules.profile import store as profiles  # noqa: PLC0415
+    case = await d[CASES].find_one({"_id": D["case_id"]}, {"acting": 1, "decision_id": 1, "rev": 1, "open": 1})
+    if case is not None and case.get("decision_id") == D["_id"]:  # the effect came before the commit
+        doc = await profiles.get(profiles.db(), D["subject"])
+        after = D["profile_rev_before"] + (1 if profiles.written_by(doc, D["_id"]) else 0)
+        return await _settle(d, D, case, after, hooks)
+    if case is None or (case.get("acting") or {}).get("decision") != D["_id"]:
+        await _abort(d, D, "not_locked")
+        raise Refused(409, "case_changed")
+    if D["action"] == "unhide_profile" and await _restricted(D["subject"]):
+        await _abort(d, D, "restricted_by_policy")
+        raise Refused(409, "restricted_by_policy")
+    return await _finish(d, D, hooks)
+
+
+async def _resume(d, D: dict, hooks) -> dict:
+    if D["state"] == "applied":
+        return {"case_id": D["case_id"], "rev": D["rev"], "action": D["action"], "decision_id": D["_id"],
+                "state": "closed" if D["action"] in policy.CLOSING else "open", "profile_rev": D["profile_rev_after"]}
+    if D["state"] == "aborted":
+        raise Refused(409, "restricted_by_policy" if D.get("abort_reason") == "restricted_by_policy"
+                      else "subject_changed" if D.get("abort_reason") == "subject_changed" else "case_changed")
+    return await _complete(d, D, hooks)
+
+
+# ---------------------------------------------------------------- the reconciler (D-77)
+def _todo(older_than: timedelta) -> dict:
+    return {"state": "prepared", "at": {"$lte": clock() - older_than}}
+
+
+async def has_todo(d, older_than: timedelta = CLAIM_TTL) -> bool:
+    return await d[DECISIONS].find_one(_todo(older_than), {"_id": 1}) is not None
+
+
+async def paused(d) -> bool:
+    from modules.platform_events import ops  # noqa: PLC0415 - the one pause registry (`ops pause safety_actions`)
+    return KIND in await ops.paused(d)
+
+
+async def reconcile_once(d, holder: str, *, ttl: float = 30.0, older_than: timedelta = CLAIM_TTL,
+                         limit: int = RECONCILE_LIMIT, hooks: dict | None = None) -> dict:
+    """One pass over `prepared` intents older than the claim TTL. Idle (nothing old enough, or paused), it only
+    reads; otherwise it takes its own lease for the pass. Reasons stay IDs-only codes."""
+    from modules.platform_events import leases  # noqa: PLC0415
+    if await paused(d):
+        return {"paused": 1}
+    if not await has_todo(d, older_than):
+        return {}
+    lease = await leases.grant(d, KIND, holder, ttl)
+    if lease is None:
+        return {"no_lease": 1}
+    stats: dict[str, int] = {}
+    try:
+        async for D in d[DECISIONS].find(_todo(older_than)).sort("at", 1).limit(limit):
+            try:
+                await _complete(d, D, hooks)
+                k = "completed"
+            except Refused:
+                k = "aborted"
+            stats[k] = stats.get(k, 0) + 1
+    finally:
+        await leases.release(d, lease)
+    return stats
+
+
+def main(argv=None) -> int:
+    """Test and crash CLI (test databases only): `--case/--staff/--body/--key` applies one action, `--reconcile` runs
+    one reconciler pass (`--older-than 0`); `--crash-at P` SIGKILLs this process right after write point P."""
+    import argparse  # noqa: PLC0415
+    import asyncio  # noqa: PLC0415
+    import json  # noqa: PLC0415
+    import os  # noqa: PLC0415
+    import signal  # noqa: PLC0415
+
+    from motor.motor_asyncio import AsyncIOMotorClient  # noqa: PLC0415
+
+    from modules.platform_events.relay import TEST_DB  # noqa: PLC0415
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--db", required=True)
+    ap.add_argument("--case")
+    ap.add_argument("--staff")
+    ap.add_argument("--role", default="lead")
+    ap.add_argument("--body")
+    ap.add_argument("--key")
+    ap.add_argument("--reconcile", action="store_true")
+    ap.add_argument("--older-than", type=float, default=CLAIM_TTL.total_seconds())
+    ap.add_argument("--crash-at", choices=CRASH_POINTS)
+    a = ap.parse_args(argv)
+    if not TEST_DB.match(a.db) or os.environ.get("DB_NAME") != a.db:
+        print("refused: the actions CLI runs only on a test database (DB_NAME must be it)")
+        return 2
+    hooks = {a.crash_at: lambda: os.kill(os.getpid(), signal.SIGKILL)} if a.crash_at else None
+
+    async def run():
+        client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True)
+        try:
+            d = client[a.db]
+            if a.reconcile:
+                print(await reconcile_once(d, "actions-cli", older_than=timedelta(seconds=a.older_than),
+                                           hooks=hooks))
+            else:
+                print(await apply(d, {"_id": a.staff, "role": a.role}, a.case, json.loads(a.body), a.key, hooks))
+        finally:
+            client.close()
+    asyncio.run(run())
+    return 0
 
 
 def providers_utc(t: datetime) -> datetime:
     return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+if __name__ == "__main__":
+    from pathlib import Path
+
+    from dotenv import load_dotenv
+    load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+    raise SystemExit(main())

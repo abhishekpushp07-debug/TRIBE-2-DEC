@@ -1,0 +1,110 @@
+{
+ "kills": {
+  "kills_per_point": {
+   "prepared": 20,
+   "locked": 20,
+   "effect_profile": 20,
+   "effect": 20,
+   "committed": 20,
+   "reviewed": 20
+  },
+  "outcomes": {
+   "applied": 100,
+   "aborted": 20
+  },
+  "closed_without_applied": 0,
+  "applied_without_effect": 0,
+  "duplicate_effects_or_events": 0,
+  "locks_left": 0,
+  "prepared_left": 0,
+  "must": 0
+ },
+ "sigkill": {
+  "prepared": {
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "aborted": 1
+   },
+   "final": "aborted",
+   "bad": []
+  },
+  "locked": {
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "effect_profile": {
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "effect": {
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "committed": {
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "reviewed": {
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  }
+ },
+ "no_retroactive_edit_idle_pause": {
+  "idle": {},
+  "idle_lease_writes": 0,
+  "young_left_alone": true,
+  "aborted_stays_aborted": true,
+  "paused": {
+   "paused": 1
+  }
+ },
+ "rerun_on_this_tree": {
+  "Q-7": {
+   "rounds": 200,
+   "applied_twice": 0,
+   "applied_to_changed_subject": 0,
+   "actions_applied": 136,
+   "must": 0
+  },
+  "Q-8": {
+   "rounds": 200,
+   "post_action_uses": 600,
+   "served_after_action": 0,
+   "must": 0,
+   "served_while_racing_before_commit": 327
+  },
+  "Q-4": {
+   "found": {
+    "reporter_ids": 0,
+    "note_in_events_logs": 0
+   },
+   "must": 0
+  }
+ }
+}

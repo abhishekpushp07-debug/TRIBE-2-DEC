@@ -20,10 +20,10 @@ def test_paused_50_events_stay_pending_then_all_delivered_once():
                                              {"kind": "replay", "paused": True},
                                              {"kind": "security_state", "paused": True},
                                              {"kind": "storage_sweeper", "paused": True}, {"kind": "erasure", "paused": True},
-                                             {"kind": "safety_triage", "paused": True}]  # T14: + replay; T15 P5; T16 P3; T19 P2
+                                             {"kind": "safety_triage", "paused": True}, {"kind": "safety_actions", "paused": True}]  # T14: + replay; T15 P5; T16 P3; T19 P2
         st = json.loads(t13.ops("status"))
         assert st["paused"] == {"relay": True, "security_notice": True, "replay": True, "security_state": True,
-                               "storage_sweeper": True, "erasure": True, "safety_triage": True}  # T16 P3; T18 P3b-1; T19 P2
+                               "storage_sweeper": True, "erasure": True, "safety_triage": True, "safety_actions": True}  # T16 P3; T18 P3b-1; T19 P2
         accs = [a for a, _ in dh.make_accounts("t13-jrn2-", 25)]
 
         async def fire():

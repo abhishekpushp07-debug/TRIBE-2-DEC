@@ -66,7 +66,7 @@ def test_req10_req12_at_most_n_leases_per_kind_and_exactly_one_relay(ident):
             await leases.release(d, x)
         return await leases.table(d)
     table = arun(go)
-    assert [t["slot"] for t in table] == ["relay", f"{K}:0", f"{K}:1", "replay", "security_state", "storage_sweeper", "erasure", "safety_triage"] and not any(t["live"] for t in table)
+    assert [t["slot"] for t in table] == ["relay", f"{K}:0", f"{K}:1", "replay", "security_state", "storage_sweeper", "erasure", "safety_triage", "safety_actions"] and not any(t["live"] for t in table)
 
 
 # ---- REQ-11, JRN-7, Q-3: 100 forced lease expiries, 0 stale outputs published
@@ -209,16 +209,16 @@ def test_jrn8_ops_cli_status_pause_resume_and_no_http_route(ident, monkeypatch):
     s = json.loads(st.stdout)
     assert s["environment"] == "preview" and s["pending"]["entities"] == 3 and s["pending"]["events"] == 3
     assert s["lag_s"]["oldest_pending_event"] is not None and {x["slot"] for x in s["leases"]} == {
-        "relay", f"{K}:0", f"{K}:1", "replay", "security_state", "storage_sweeper", "erasure", "safety_triage"}  # T14 replay; T15 P5 security_state; T16 P3 storage_sweeper; T18 P3b-1; T19 P2
+        "relay", f"{K}:0", f"{K}:1", "replay", "security_state", "storage_sweeper", "erasure", "safety_triage", "safety_actions"}  # T14 replay; T15 P5 security_state; T16 P3 storage_sweeper; T18 P3b-1; T19 P2
     assert not re.search(r"@", st.stdout)  # Q-6: IDs and counts only
     assert run_ops("pause", "--db", worker_db_name()).returncode == 2  # operator and reason are required
     p = run_ops("pause", "--kind", "all", "--operator", "tests", "--reason", "JRN-8", "--db", worker_db_name())
     assert p.returncode == 0 and json.loads(run_ops("status", "--db", worker_db_name()).stdout)["paused"] == {
-        "relay": True, K: True, "replay": True, "security_state": True, "storage_sweeper": True, "erasure": True, "safety_triage": True}  # T15 P5, T16 P3, T18 P3b-1, T19 P2
+        "relay": True, K: True, "replay": True, "security_state": True, "storage_sweeper": True, "erasure": True, "safety_triage": True, "safety_actions": True}  # T15 P5, T16 P3, T18 P3b-1, T19 P2
     arun(move_and_consume)  # a direct pass still works; the paused flag is the workers' safe point
     r = run_ops("resume", "--kind", "all", "--operator", "tests", "--reason", "JRN-8", "--db", worker_db_name())
     s = json.loads(run_ops("status", "--db", worker_db_name()).stdout)
-    assert r.returncode == 0 and s["paused"] == {"relay": False, K: False, "replay": False, "security_state": False, "storage_sweeper": False, "erasure": False, "safety_triage": False} and len(fake.sent) == 3
+    assert r.returncode == 0 and s["paused"] == {"relay": False, K: False, "replay": False, "security_state": False, "storage_sweeper": False, "erasure": False, "safety_triage": False, "safety_actions": False} and len(fake.sent) == 3
     assert s["pending"]["outbox_open"][K] == 0 and s["lag_s"]["sample"] == 3
     import server  # noqa: PLC0415 - command line only: no route mentions the events platform
     assert not [r.path for r in server.app.routes if "event" in getattr(r, "path", "")]

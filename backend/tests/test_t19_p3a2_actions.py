@@ -168,11 +168,11 @@ def test_jrn106_107_remove_avatar_on_hold_clear_fields_escalate_dismiss_and_stal
     assert esc.json()["state"] == "open" and esc_case["severity"] == "S0" and esc_case["open"]
     assert dis.json()["state"] == "closed"
     assert [x.status_code for x in bad] == [422, 422, 422]
-    assert db.safety_decisions.count_documents({}) == 4  # one row per applied action (rm, clear, escalate, dismiss)
+    assert db.safety_decisions.count_documents({"state": "applied"}) == 4  # one row per applied action (rm, clear, escalate, dismiss)
 
 
 async def edit(c, b, p, i):
-    await asyncio.sleep((i % 8) * 0.002)  # the author edit lands before, between or after the actions' steps
+    await asyncio.sleep((i % 8) * 0.006)  # the author edit lands before, between or after the actions' steps (P3a-R1: 2 more writes)
     return await c.patch(ME, headers=b, json={"expected_rev": p, "fields": {"headline": {"value": f"edit {i}",
                                                                                            "audience": "campus"}}})
 
@@ -202,7 +202,7 @@ def test_q7_200_races_zero_applied_twice_zero_applied_to_a_changed_subject(st):
                 edit(c, b, p, i))
             ok = [r for r in res[:3] if r.status_code == 200]
             applied += len(ok)
-            twice += db.safety_decisions.count_documents({"case_id": cid}) > 1 or len(ok) > 1
+            twice += db.safety_decisions.count_documents({"case_id": cid, "state": "applied"}) > 1 or len(ok) > 1
             author_won = res[3].status_code == 200
             changed += any(r.json()["action"] == "clear_fields" for r in ok) and author_won
         return twice, changed, applied
