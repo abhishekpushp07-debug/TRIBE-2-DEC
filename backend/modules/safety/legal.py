@@ -99,15 +99,26 @@ async def intake(d, *, operator: str, authority: str, reference: str, received_a
 async def release(d, *, operator: str, case_id: str | None) -> dict:
     from modules.platform_storage import disposition, uploads
 
-    from .actions import HIDDEN, legal_hold_id
+    from .actions import DECISIONS, HIDDEN, legal_hold_id
     await _legal_lead(d, operator, "operator")
     now = clock()
-    c = await d[CASES].find_one_and_update(
-        {"_id": case_id or "", "kind": "legal", "legal.state": {"$ne": "released"}, "acting": None},
-        {"$set": {"legal.state": "released", "legal.released_at": now, "legal.released_by": operator,
-                  "updated_at": now}, "$inc": {"rev": 1}}, projection={"subject": 1})
+    did = f"dec_legal_release_{case_id}"  # T21 H2 (REQ-188): one release per legal case, so one decision row
+    c = await d[CASES].find_one_and_update(  # T21 H2: release also closes the case: out of the queues (`open`),
+        {"_id": case_id or "", "kind": "legal", "legal.state": {"$ne": "released"}, "acting": None},  # and the
+        {"$set": {"legal.state": "released", "legal.released_at": now, "legal.released_by": operator,  # watcher
+                  "legal.release_decision": did, "open": False, "state": "closed", "closed_at": now,  # reads
+                  "claim": None, "updated_at": now}, "$inc": {"rev": 1}},  # only open cases
+        projection={"subject": 1, "rev": 1}, return_document=True)
     if c is None:
-        raise Refused("no standing legal instruction with that case ID")
+        c = await d[CASES].find_one({"_id": case_id or "", "kind": "legal", "legal.release_decision": did},
+                                    {"subject": 1, "rev": 1})
+        if c is None or await d[DECISIONS].find_one({"_id": did}, {"_id": 1}):
+            raise Refused("no standing legal instruction with that case ID")
+        # a crash between the close and its decision row: this run writes the row (and finishes the release)
+    await d[DECISIONS].update_one({"_id": did}, {"$setOnInsert": {  # IDs and codes only, never the reference
+        "state": "applied", "case_id": case_id, "case_rev": c["rev"], "action": "legal_release",
+        "reason_code": "legal_release", "staff": operator, "subject": c["subject"], "basis": "legal",
+        "legal_case": case_id, "at": now}}, upsert=True)
     held = await disposition.release(uploads.db(), legal_hold_id(case_id), operator, "legal release")
     unmarked = await d[HIDDEN].update_one({"_id": c["subject"], "legal.case": case_id}, {"$unset": {"legal": ""}})
     return {"case_id": case_id, "released_at": now, "released_at_ist": policy.ist(now), "hold_released": held,

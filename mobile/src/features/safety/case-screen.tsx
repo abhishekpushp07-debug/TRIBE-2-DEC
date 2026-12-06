@@ -18,7 +18,6 @@ import { t, tMaybe } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
 import { act, caseAvatarBytes, consoleKeys, readCase, release, renew } from "./console-api";
-import { legalVocab } from "./legal-logic";
 import { LegalPanel } from "./legal-panel";
 import { type ActionChoice, actionOutcome, type CaseRead, countdown, keepChoice, noteCount, ready, renewDelay, subjectView } from "./console-logic";
 import { ReporterNotes } from "./reporter-notes";
@@ -125,7 +124,7 @@ export function CaseScreen() {
           {confirming && choice ? (
             <Confirm choice={choice} busy={busy} err={err} onConfirm={onConfirm} onBack={() => setConfirming(false)} />
           ) : (
-            <Actions data={data.legal ? { ...data, vocab: legalVocab(data) } : data} choice={choice} setChoice={setChoice} err={err} msg={msg} onNext={() => { setErr(null); setConfirming(true); }} />
+            <Actions data={data} choice={choice} setChoice={setChoice} err={err} msg={msg} onNext={() => { setErr(null); setConfirming(true); }} />
           )}
         </>
       ) : null}

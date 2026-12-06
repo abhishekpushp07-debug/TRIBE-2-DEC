@@ -6,7 +6,8 @@ import { test } from "node:test";
 
 import { requiredHindi, strings } from "../../../i18n/strings.ts";
 import { countdown } from "../console-logic.ts";
-import { escalation, LEGAL_ACTION, legalView, legalVocab, queuesBanner } from "../legal-logic.ts";
+import * as legalLogic from "../legal-logic.ts";
+import { escalation, legalView, queuesBanner } from "../legal-logic.ts";
 
 const legal = { authority: "court", instruction: "remove_avatar", verification: "verified", state: "received",
   received_at: "2026-12-06T10:00:00+00:00", received_at_ist: "06 Dec 2026, 15:30 IST" };
@@ -48,13 +49,13 @@ test("countdown runs down to the due time and then shows overdue", () => {
   assert.equal(a.overdue, false); assert.equal(o.overdue, true); assert.notEqual(a.text, b.text);
 });
 
-test("instruction action: legal case offers only the instructed action, only while received; other cases keep the server vocab", () => {
-  assert.deepEqual(legalVocab(kase).actions, ["remove_avatar"]);
-  assert.deepEqual(legalVocab(kase).escalate_lanes, []);
-  assert.deepEqual(legalVocab({ ...kase, legal: { ...legal, instruction: "restrict" } }).actions, [LEGAL_ACTION.restrict]);
-  assert.deepEqual(legalVocab({ ...kase, legal: { ...legal, state: "applied" } }).actions, []);
-  assert.deepEqual(legalVocab({ ...kase, legal: null }), vocab);
-  assert.deepEqual(legalVocab({ ...kase, legal: undefined }).actions, vocab.actions);
+test("T21 H2 (REQ-187): no client-side instruction mapping; the action panel gets the server vocab as sent", () => {
+  assert.ok(!("LEGAL_ACTION" in legalLogic) && !("legalVocab" in legalLogic));
+  const src = readFileSync(new URL("../legal-logic.ts", import.meta.url), "utf8");
+  assert.ok(!/hide_profile|remove_avatar"|"preserve/.test(src), "no instruction→action table in the client");
+  const screen = readFileSync(new URL("../case-screen.tsx", import.meta.url), "utf8");
+  assert.ok(screen.includes("<Actions data={data} choice={choice}") && !screen.includes("legalVocab"));
+  assert.ok(kase.vocab.actions.includes("remove_avatar"));  // the vocab passes through untouched
 });
 
 test("copy: en+hi, no final full stop or danda; testIDs on every control; reference kept in memory only", () => {

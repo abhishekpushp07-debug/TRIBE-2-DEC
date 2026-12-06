@@ -58,9 +58,16 @@ def ist(t: datetime | None) -> str | None:
     if t is None:
         return None
     return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(IST).strftime("%Y-%m-%d %H:%M IST")
-def staff_vocab(role: str) -> dict:
+def staff_vocab(role: str, legal: dict | None = None) -> dict:
     """T19 P3a-R2 (D-79): what the console may offer, from this one source. The actions are filtered by role (a
-    moderator never sees a lead-only action); no account, handle or reporter identity is in it."""
+    moderator never sees a lead-only action); no account, handle or reporter identity is in it.
+    T21 H2 (REQ-187, D-98): for a legal case the server, not the client, maps the instruction: only its one action
+    (`LEGAL_INSTRUCTIONS`), only while the instruction is `received`, and no escalation. Same shape (additive)."""
+    if legal is not None:
+        a = LEGAL_INSTRUCTIONS.get(legal.get("instruction"))
+        return {"reason_codes": list(REASON_CODES),
+                "actions": [a] if a and legal.get("state") == "received" else [],
+                "clearable_fields": [], "escalate_lanes": []}
     return {"reason_codes": list(REASON_CODES),
             "actions": [a for a in ACTIONS if role == "lead" or a not in LEAD_ONLY],
             "clearable_fields": list(CLEARABLE), "escalate_lanes": list(ESCALATE_TO)}

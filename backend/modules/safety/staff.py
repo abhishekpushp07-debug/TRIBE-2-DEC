@@ -222,7 +222,7 @@ async def read_case(d, grant: dict, case_id: str) -> dict | None:
             "note_count": note_count,
             "first_received_at": c.get("first_received_at"), "policy": c.get("policy"),
             "claim": {"fence": c["claim"]["fence"], "until": c["claim"]["until"]},
-            "subject": {"fields": fields, "profile_rev": profile_rev}, "vocab": policy.staff_vocab(grant["role"])}
+            "subject": {"fields": fields, "profile_rev": profile_rev}, "vocab": policy.staff_vocab(grant["role"], c.get("legal") if c.get("kind") == "legal" else None)}
 
 
 EVIDENCE_KINDS = ("reporter_notes",)
