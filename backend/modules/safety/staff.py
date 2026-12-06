@@ -80,6 +80,19 @@ async def revoke(d, account_id: str) -> bool:
     return (await d[STAFF].delete_one({"_id": account_id})).deleted_count == 1
 
 
+async def release_all(d, account_id: str) -> list[str]:
+    """T19 P3a-R3: after a revoke, every claim this account holds goes back to its queue at once. One compare-and-set
+    per case on `claim.by` and `claim.fence`, so a claim won by someone else in between is never touched. Expired
+    claims are cleared too (they are free already; clearing them keeps `claim.by` honest). Returns the case IDs."""
+    out = []
+    async for c in d[CASES].find({"claim.by": account_id}, {"claim.fence": 1}):
+        r = await d[CASES].update_one({"_id": c["_id"], "claim.by": account_id, "claim.fence": c["claim"]["fence"]},
+                                      {"$set": {"claim": None}})
+        if r.modified_count:
+            out.append(c["_id"])
+    return sorted(out)
+
+
 async def list_staff(d) -> list[dict]:
     return [{"account_id": s["_id"], "role": s["role"], "lanes": s["lanes"], "scope": s["scope"]}
             async for s in d[STAFF].find({}).sort("_id", 1)]

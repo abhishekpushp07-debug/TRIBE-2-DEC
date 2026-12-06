@@ -47,12 +47,15 @@ async def run(d, cmd: str, operator: str, reason: str, *, sub: str | None = None
             out = {"granted": await staff.grant(d, account, role or "", lanes or [], scope)}
         elif sub == "revoke":
             out = {"revoked": await staff.revoke(d, account), "account_id": account}
+            # P3a-R3: the grant goes first (no new claim can start), then every claim it held is released
+            out["released_case_ids"] = await staff.release_all(d, account)
         else:
             out = {"staff": await staff.list_staff(d)}
     except staff.Refused as e:
         raise Refused(e.code) from None  # invalid: refused and not audited
     await audit(d, f"safety_ops:staff_{sub}", account or "-", operator=operator, reason=reason, dry_run=False,
-                **({"role": role, "lanes": out["granted"]["lanes"]} if sub == "grant" else {}))
+                **({"role": role, "lanes": out["granted"]["lanes"]} if sub == "grant" else {}),
+                **({"released_case_ids": out["released_case_ids"]} if sub == "revoke" else {}))
     return out
 
 
