@@ -13,6 +13,7 @@ import { ProfileScreen } from "./pages/profile";
 import { BlockedAccountsScreen } from "./features/relationships/blocked-screen";
 import { MemberCardScreen } from "./features/relationships/card-screen";
 import { MutedAccountsScreen } from "./features/relationships/muted-screen";
+import { MyReportsScreen } from "./features/safety/my-reports-screen";
 import { ErrorScreen, NotAvailable, StackedScreen, TabScreen } from "./shell/screens";
 import { TabsLayout } from "./shell/tabs-layout";
 import { tabs } from "./shell/registry";
@@ -54,6 +55,7 @@ const router = createBrowserRouter([
       { path: "/blocked-accounts", element: <BlockedAccountsScreen /> },
       { path: "/muted-accounts", element: <MutedAccountsScreen /> },
       { path: "/delete-account", element: <DeleteAccountScreen /> },
+      { path: "/my-reports", element: <MyReportsScreen /> },
       { path: "/welcome", element: <WelcomeScreen /> },
       { path: "/sign-in/email", element: <EmailScreen /> },
       { path: "/sign-in/code", element: <CodeScreen /> },

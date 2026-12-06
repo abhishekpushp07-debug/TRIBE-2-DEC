@@ -6,7 +6,9 @@ import { Spinner } from "./ui";
 import { useDocumentTitle } from "../../shell/parts";
 import { BackButton } from "../../shell/title-bar";
 
-export function Page({ testId, title, children }) {
+/** `refresh` (T19 P3b, optional): the web stand-in for Expo's pull to refresh, a button in the header (the page passes
+ * its label), on pages that list live data. Absent, the page is exactly as before. */
+export function Page({ testId, title, children, refresh }) {
   useDocumentTitle(title);
   return (
     <div data-testid={testId} className="tr-bg-ground flex min-h-dvh flex-col">
@@ -14,6 +16,8 @@ export function Page({ testId, title, children }) {
         <div className="flex min-h-[52px] items-center gap-2 pr-2">
           <BackButton testId={`${testId}-back-button`} />
           <h1 className="tr-type-title tr-fg-text-primary truncate">{title}</h1>
+          {refresh ? <span className="flex-1" /> : null}
+          {refresh ? <Small testId={`${testId}-refresh`} label={refresh.label} busy={refresh.refreshing} onClick={refresh.onRefresh} /> : null}
         </div>
       </header>
       <main className="flex-1 pb-[calc(env(safe-area-inset-bottom)+24px)] pt-6">

@@ -22,16 +22,17 @@ export function ListStates({ id, list, rows, failedKey, emptyKey, children }) {
   );
 }
 
-export function Row({ testId, first, children }) {
+export function Row({ testId, first, children, below = null }) {
   return (
     <li data-testid={testId}>
       {first ? null : <div aria-hidden="true" className="tr-bg-hairline h-px" />}
       <div className="flex min-h-14 items-center gap-2 px-4 py-2">{children}</div>
+      {below}
     </li>
   );
 }
 
-export function MoreButton({ id, list }) {
+export function MoreButton({ id, list, label = t("relationships.loadMore") }) {
   if (!list.next || list.status === "error") return null;
-  return <Small testId={`${id}-more-button`} label={t("relationships.loadMore")} busy={list.fetchingMore} onClick={list.more} />;
+  return <Small testId={`${id}-more-button`} label={label} busy={list.fetchingMore} onClick={list.more} />;
 }

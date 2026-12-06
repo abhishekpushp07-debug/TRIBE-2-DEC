@@ -1,6 +1,6 @@
 {
  "client": "web",
- "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required). 18w-a adds the card (GET /profiles/{handle}/card, read by /u/:handle) and the six block and mute routes; `muted` on the card is read only when present. 18w-b adds the four deletion routes; `effective_at` is read only when the state is pending (null-safe).",
+ "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required). 18w-a adds the card (GET /profiles/{handle}/card, read by /u/:handle) and the six block and mute routes; `muted` on the card is read only when present. 18w-b adds the four deletion routes; `effective_at` is read only when the state is pending (null-safe). 19w-a adds the two report routes (POST /reports, GET /reports/mine).",
  "uses": [
   {
    "method": "POST",
@@ -379,6 +379,33 @@
    "requires": [
     "state",
     "rev"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/reports",
+   "sends": [
+    "kind",
+    "handle",
+    "category",
+    "note"
+   ],
+   "requires": [
+    "receipt_id"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/reports/mine",
+   "sends": [
+    "param:query.cursor"
+   ],
+   "requires": [
+    "reports",
+    "reports[].receipt_id",
+    "reports[].state",
+    "reports[].received_at",
+    "next_cursor"
    ]
   }
  ]

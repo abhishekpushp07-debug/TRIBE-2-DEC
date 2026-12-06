@@ -943,10 +943,485 @@ export const strings = {
   "account.closed": {
     "en": "This account is closed",
     "hi": "यह अकाउंट बंद हो चुका है"
+  },
+  "safety.report": {
+    "en": "Report",
+    "hi": "रिपोर्ट करें"
+  },
+  "safety.report.title": {
+    "en": "Report this profile",
+    "hi": "इस प्रोफ़ाइल की रिपोर्ट करें"
+  },
+  "safety.report.body": {
+    "en": "Pick what's wrong. They won't be told who reported them",
+    "hi": "चुनें कि क्या गलत है। उन्हें नहीं बताया जाएगा कि रिपोर्ट किसने की"
+  },
+  "safety.report.note": {
+    "en": "Add a note (optional)",
+    "hi": "नोट जोड़ें (ज़रूरी नहीं)"
+  },
+  "safety.report.notePlaceholder": {
+    "en": "What happened",
+    "hi": "क्या हुआ"
+  },
+  "safety.report.submit": {
+    "en": "Submit",
+    "hi": "भेजें"
+  },
+  "safety.report.thanks": {
+    "en": "Thanks. We got your report",
+    "hi": "धन्यवाद। हमें आपकी रिपोर्ट मिल गई है"
+  },
+  "safety.report.reference": {
+    "en": "Reference {ref}",
+    "hi": "संदर्भ {ref}"
+  },
+  "safety.report.self": {
+    "en": "You can't report yourself",
+    "hi": "आप अपनी रिपोर्ट नहीं कर सकते"
+  },
+  "safety.report.limit": {
+    "en": "You've sent a lot of reports. Try again later",
+    "hi": "आपने बहुत सारी रिपोर्ट भेजी हैं। बाद में फिर से कोशिश करें"
+  },
+  "safety.report.noteInvalid": {
+    "en": "The note is too long or has characters we can't accept",
+    "hi": "नोट बहुत लंबा है या उसमें ऐसे अक्षर हैं जो हम नहीं ले सकते"
+  },
+  "safety.report.failed": {
+    "en": "Your report didn't send. Try again",
+    "hi": "आपकी रिपोर्ट नहीं भेजी जा सकी। फिर से कोशिश करें"
+  },
+  "safety.category.child_safety": {
+    "en": "Child safety",
+    "hi": "बच्चों की सुरक्षा"
+  },
+  "safety.category.intimate_imagery": {
+    "en": "Intimate images shared without consent",
+    "hi": "बिना सहमति के साझा की गई निजी तस्वीरें"
+  },
+  "safety.category.self_harm": {
+    "en": "Self-harm or suicide",
+    "hi": "खुद को नुकसान या आत्महत्या"
+  },
+  "safety.category.violence_threat": {
+    "en": "Threat of violence",
+    "hi": "हिंसा की धमकी"
+  },
+  "safety.category.harassment": {
+    "en": "Harassment or bullying",
+    "hi": "उत्पीड़न या धमकाना"
+  },
+  "safety.category.hate": {
+    "en": "Hate",
+    "hi": "नफ़रत"
+  },
+  "safety.category.impersonation": {
+    "en": "Pretending to be someone else",
+    "hi": "किसी और होने का दिखावा"
+  },
+  "safety.category.spam": {
+    "en": "Spam",
+    "hi": "स्पैम"
+  },
+  "safety.category.other": {
+    "en": "Something else",
+    "hi": "कुछ और"
+  },
+  "safety.mine.title": {
+    "en": "My reports",
+    "hi": "मेरी रिपोर्ट"
+  },
+  "safety.mine.note": {
+    "en": "Only you see this list. It shows where each report is, not what was decided",
+    "hi": "यह सूची सिर्फ़ आपको दिखती है। इसमें हर रिपोर्ट की स्थिति दिखती है, फ़ैसला नहीं"
+  },
+  "safety.mine.empty": {
+    "en": "You haven't reported anything",
+    "hi": "आपने अभी तक कोई रिपोर्ट नहीं की है"
+  },
+  "safety.mine.failed": {
+    "en": "Your reports couldn't load",
+    "hi": "आपकी रिपोर्ट लोड नहीं हो सकीं"
+  },
+  "safety.mine.more": {
+    "en": "Show more",
+    "hi": "और दिखाएं"
+  },
+  "safety.state.received": {
+    "en": "Received",
+    "hi": "मिल गई"
+  },
+  "safety.state.in_review": {
+    "en": "In review",
+    "hi": "जांच जारी"
+  },
+  "safety.state.reviewed": {
+    "en": "Reviewed",
+    "hi": "जांच हो गई"
+  },
+  "safety.console.title": {
+    "en": "Moderation",
+    "hi": "मॉडरेशन"
+  },
+  "safety.console.role.lead": {
+    "en": "Lead",
+    "hi": "लीड"
+  },
+  "safety.console.role.moderator": {
+    "en": "Moderator",
+    "hi": "मॉडरेटर"
+  },
+  "safety.console.age.s": {
+    "en": "{n}s",
+    "hi": "{n} सेकंड"
+  },
+  "safety.console.age.m": {
+    "en": "{n} min",
+    "hi": "{n} मिनट"
+  },
+  "safety.console.age.h": {
+    "en": "{n} h",
+    "hi": "{n} घंटे"
+  },
+  "safety.console.age.d": {
+    "en": "{n} d",
+    "hi": "{n} दिन"
+  },
+  "safety.console.age.none": {
+    "en": "none",
+    "hi": "कोई नहीं"
+  },
+  "safety.console.lost": {
+    "en": "This case is no longer yours",
+    "hi": "यह केस अब आपके पास नहीं है"
+  },
+  "safety.console.nothing": {
+    "en": "Nothing waiting in your queues",
+    "hi": "आपकी कतारों में कुछ भी इंतज़ार में नहीं है"
+  },
+  "safety.console.queuesFailed": {
+    "en": "Couldn't load the queues",
+    "hi": "कतारें लोड नहीं हो सकीं"
+  },
+  "safety.console.open": {
+    "en": "{n} open",
+    "hi": "{n} खुले"
+  },
+  "safety.console.oldest": {
+    "en": "Oldest: {age}",
+    "hi": "सबसे पुराना: {age}"
+  },
+  "safety.console.due": {
+    "en": "Due soon {soon} · Past due {past}",
+    "hi": "जल्द देय {soon} · समय निकला {past}"
+  },
+  "safety.console.claim": {
+    "en": "Claim next",
+    "hi": "अगला लें"
+  },
+  "safety.console.lane.L": {
+    "en": "Legal",
+    "hi": "कानूनी"
+  },
+  "safety.console.lane.S0": {
+    "en": "Urgent",
+    "hi": "अति ज़रूरी"
+  },
+  "safety.console.lane.S1": {
+    "en": "High",
+    "hi": "ऊँची"
+  },
+  "safety.console.lane.S2": {
+    "en": "Standard",
+    "hi": "सामान्य"
+  },
+  "safety.console.lane.S3": {
+    "en": "Low",
+    "hi": "कम"
+  },
+  "safety.console.err.case_changed": {
+    "en": "This case changed while you were looking. It has been reloaded",
+    "hi": "आपके देखते समय यह केस बदल गया। इसे फिर से लोड किया गया है"
+  },
+  "safety.console.err.subject_changed": {
+    "en": "The member changed their profile. Check it again before you act",
+    "hi": "सदस्य ने अपनी प्रोफ़ाइल बदली है। कार्रवाई से पहले इसे फिर देखें"
+  },
+  "safety.console.err.restricted": {
+    "en": "This can't be restored now. The account is closing, erased or on hold",
+    "hi": "इसे अभी वापस नहीं किया जा सकता। खाता बंद हो रहा है, मिटाया गया है या रोक पर है"
+  },
+  "safety.console.err.invalid": {
+    "en": "Check the reason and the note",
+    "hi": "कारण और नोट जाँचें"
+  },
+  "safety.console.err.failed": {
+    "en": "Something went wrong. Try again",
+    "hi": "कुछ गलत हो गया। फिर कोशिश करें"
+  },
+  "safety.console.case": {
+    "en": "Case",
+    "hi": "केस"
+  },
+  "safety.console.caseFailed": {
+    "en": "Couldn't load the case",
+    "hi": "केस लोड नहीं हो सका"
+  },
+  "safety.console.overdue": {
+    "en": "Overdue by {time}",
+    "hi": "{time} से समय निकल चुका"
+  },
+  "safety.console.dueIn": {
+    "en": "Due in {time}",
+    "hi": "{time} में देय"
+  },
+  "safety.console.reports": {
+    "en": "{n} reports",
+    "hi": "{n} रिपोर्ट"
+  },
+  "safety.console.categories": {
+    "en": "Categories",
+    "hi": "श्रेणियाँ"
+  },
+  "safety.console.notes": {
+    "en": "Reporters' notes",
+    "hi": "रिपोर्ट करने वालों के नोट"
+  },
+  "safety.console.noNotes": {
+    "en": "No notes",
+    "hi": "कोई नोट नहीं"
+  },
+  "safety.console.subject": {
+    "en": "Reported profile",
+    "hi": "रिपोर्ट की गई प्रोफ़ाइल"
+  },
+  "safety.console.subjectEmpty": {
+    "en": "Nothing shared beyond the owner",
+    "hi": "मालिक के अलावा कुछ भी साझा नहीं"
+  },
+  "safety.console.actions": {
+    "en": "Action",
+    "hi": "कार्रवाई"
+  },
+  "safety.console.action.dismiss": {
+    "en": "Dismiss",
+    "hi": "खारिज करें"
+  },
+  "safety.console.action.remove_avatar": {
+    "en": "Remove photo",
+    "hi": "फ़ोटो हटाएँ"
+  },
+  "safety.console.action.clear_fields": {
+    "en": "Clear fields",
+    "hi": "फ़ील्ड साफ़ करें"
+  },
+  "safety.console.action.hide_profile": {
+    "en": "Hide profile",
+    "hi": "प्रोफ़ाइल छिपाएँ"
+  },
+  "safety.console.action.unhide_profile": {
+    "en": "Unhide profile",
+    "hi": "प्रोफ़ाइल फिर दिखाएँ"
+  },
+  "safety.console.action.escalate": {
+    "en": "Escalate",
+    "hi": "आगे बढ़ाएँ"
+  },
+  "safety.console.lanePick": {
+    "en": "Escalate to",
+    "hi": "किसे आगे बढ़ाएँ"
+  },
+  "safety.console.fieldsPick": {
+    "en": "Fields to clear",
+    "hi": "साफ़ करने वाले फ़ील्ड"
+  },
+  "safety.console.reason": {
+    "en": "Reason",
+    "hi": "कारण"
+  },
+  "safety.console.reasonCode.no_violation": {
+    "en": "No violation",
+    "hi": "कोई उल्लंघन नहीं"
+  },
+  "safety.console.reasonCode.harassment": {
+    "en": "Harassment",
+    "hi": "उत्पीड़न"
+  },
+  "safety.console.reasonCode.hate": {
+    "en": "Hate",
+    "hi": "नफ़रत"
+  },
+  "safety.console.reasonCode.sexual_content": {
+    "en": "Sexual content",
+    "hi": "यौन सामग्री"
+  },
+  "safety.console.reasonCode.child_safety": {
+    "en": "Child safety",
+    "hi": "बच्चों की सुरक्षा"
+  },
+  "safety.console.reasonCode.self_harm": {
+    "en": "Self-harm",
+    "hi": "खुद को नुकसान"
+  },
+  "safety.console.reasonCode.violence": {
+    "en": "Violence",
+    "hi": "हिंसा"
+  },
+  "safety.console.reasonCode.impersonation": {
+    "en": "Impersonation",
+    "hi": "किसी और का रूप धरना"
+  },
+  "safety.console.reasonCode.spam": {
+    "en": "Spam",
+    "hi": "स्पैम"
+  },
+  "safety.console.reasonCode.privacy": {
+    "en": "Privacy",
+    "hi": "निजता"
+  },
+  "safety.console.reasonCode.legal": {
+    "en": "Legal",
+    "hi": "कानूनी"
+  },
+  "safety.console.reasonCode.needs_senior_review": {
+    "en": "Needs senior review",
+    "hi": "वरिष्ठ समीक्षा चाहिए"
+  },
+  "safety.console.reasonCode.other": {
+    "en": "Other",
+    "hi": "अन्य"
+  },
+  "safety.console.note": {
+    "en": "Staff note (optional, only in the decision log)",
+    "hi": "स्टाफ़ नोट (वैकल्पिक, केवल निर्णय लॉग में)"
+  },
+  "safety.console.notePlaceholder": {
+    "en": "Why you chose this",
+    "hi": "आपने यह क्यों चुना"
+  },
+  "safety.console.next": {
+    "en": "Continue",
+    "hi": "आगे"
+  },
+  "safety.console.confirmTitle": {
+    "en": "Confirm this action",
+    "hi": "इस कार्रवाई की पुष्टि करें"
+  },
+  "safety.console.reasonIs": {
+    "en": "Reason: {reason}",
+    "hi": "कारण: {reason}"
+  },
+  "safety.console.confirm": {
+    "en": "Confirm",
+    "hi": "पुष्टि करें"
+  },
+  "safety.console.back": {
+    "en": "Back",
+    "hi": "वापस"
+  },
+  "safety.console.release": {
+    "en": "Release case",
+    "hi": "केस छोड़ें"
   }
 };
 
 export const requiredHindi = [
+  "safety.console.title",
+  "safety.console.role.lead",
+  "safety.console.role.moderator",
+  "safety.console.age.s",
+  "safety.console.age.m",
+  "safety.console.age.h",
+  "safety.console.age.d",
+  "safety.console.age.none",
+  "safety.console.lost",
+  "safety.console.nothing",
+  "safety.console.queuesFailed",
+  "safety.console.open",
+  "safety.console.oldest",
+  "safety.console.due",
+  "safety.console.claim",
+  "safety.console.lane.L",
+  "safety.console.lane.S0",
+  "safety.console.lane.S1",
+  "safety.console.lane.S2",
+  "safety.console.lane.S3",
+  "safety.console.err.case_changed",
+  "safety.console.err.subject_changed",
+  "safety.console.err.restricted",
+  "safety.console.err.invalid",
+  "safety.console.err.failed",
+  "safety.console.case",
+  "safety.console.caseFailed",
+  "safety.console.overdue",
+  "safety.console.dueIn",
+  "safety.console.reports",
+  "safety.console.categories",
+  "safety.console.notes",
+  "safety.console.noNotes",
+  "safety.console.subject",
+  "safety.console.subjectEmpty",
+  "safety.console.actions",
+  "safety.console.action.dismiss",
+  "safety.console.action.remove_avatar",
+  "safety.console.action.clear_fields",
+  "safety.console.action.hide_profile",
+  "safety.console.action.unhide_profile",
+  "safety.console.action.escalate",
+  "safety.console.lanePick",
+  "safety.console.fieldsPick",
+  "safety.console.reason",
+  "safety.console.reasonCode.no_violation",
+  "safety.console.reasonCode.harassment",
+  "safety.console.reasonCode.hate",
+  "safety.console.reasonCode.sexual_content",
+  "safety.console.reasonCode.child_safety",
+  "safety.console.reasonCode.self_harm",
+  "safety.console.reasonCode.violence",
+  "safety.console.reasonCode.impersonation",
+  "safety.console.reasonCode.spam",
+  "safety.console.reasonCode.privacy",
+  "safety.console.reasonCode.legal",
+  "safety.console.reasonCode.needs_senior_review",
+  "safety.console.reasonCode.other",
+  "safety.console.note",
+  "safety.console.notePlaceholder",
+  "safety.console.next",
+  "safety.console.confirmTitle",
+  "safety.console.reasonIs",
+  "safety.console.confirm",
+  "safety.console.back",
+  "safety.console.release",
+  "safety.report",
+  "safety.report.title",
+  "safety.report.body",
+  "safety.report.note",
+  "safety.report.notePlaceholder",
+  "safety.report.submit",
+  "safety.report.thanks",
+  "safety.report.reference",
+  "safety.report.self",
+  "safety.report.limit",
+  "safety.report.noteInvalid",
+  "safety.report.failed",
+  "safety.category.child_safety",
+  "safety.category.intimate_imagery",
+  "safety.category.self_harm",
+  "safety.category.violence_threat",
+  "safety.category.harassment",
+  "safety.category.hate",
+  "safety.category.impersonation",
+  "safety.category.spam",
+  "safety.category.other",
+  "safety.mine.title",
+  "safety.mine.note",
+  "safety.mine.empty",
+  "safety.mine.failed",
+  "safety.mine.more",
+  "safety.state.received",
+  "safety.state.in_review",
+  "safety.state.reviewed",
   "account.delete",
   "account.delete.intro",
   "account.delete.goneTitle",
