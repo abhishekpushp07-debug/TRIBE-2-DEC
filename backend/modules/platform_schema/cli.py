@@ -8,6 +8,7 @@
   cd /app/backend && python -m modules.platform_schema.cli rerun ID [--budget-ms N]
   cd /app/backend && python -m modules.platform_schema.cli verify [ID]
   cd /app/backend && python -m modules.platform_schema.cli contract ID [--window-s N]
+  cd /app/backend && python -m modules.platform_schema.cli recover ID --operator NAME --reason TEXT   (T20 H2)
 
 Output is JSON: ledger records and plans only, never document contents.
 """
@@ -54,9 +55,15 @@ def main(argv=None) -> int:
     sub.choices["contract"].add_argument("--window-s", type=float, default=30.0)
     sub.add_parser("resume").add_argument("id")
     sub.add_parser("rerun").add_argument("id")
+    sub.add_parser("recover").add_argument("id")  # T20 H2: a migration stuck at `running` after its runner died
+    sub.choices["recover"].add_argument("--operator", required=True)
+    sub.choices["recover"].add_argument("--reason", required=True)
     for name in ("run", "resume", "rerun"):
         sub.choices[name].add_argument("--budget-ms", type=float)
     a = ap.parse_args(argv)
+    if a.cmd == "recover" and (not a.operator.strip() or not a.reason.strip() or "@" in a.operator + a.reason):
+        print("refused: --operator and --reason are required and must not hold an address", file=sys.stderr)
+        return 2
 
     async def go():
         client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=2)
@@ -80,6 +87,10 @@ def main(argv=None) -> int:
             if a.cmd == "resume":
                 m = next(x for x in discover() if x.id == a.id)
                 return await runner.resume(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms is not None else {}))
+            if a.cmd == "recover":
+                if not next((x for x in discover() if x.id == a.id), None):
+                    return {"id": a.id, "refused": "unknown migration"}
+                return await ledger.recover(d, a.id, a.operator.strip(), a.reason.strip())
             if a.cmd == "rerun":
                 m = next(x for x in discover() if x.id == a.id)
                 return await runner.rerun(d, m, **({"budget_ms": a.budget_ms} if a.budget_ms is not None else {}))
@@ -92,7 +103,7 @@ def main(argv=None) -> int:
         print(f"refused: {e}", file=sys.stderr)
         return 2
     print(json.dumps(out, indent=1, default=lambda o: o.isoformat() if isinstance(o, datetime) else str(o)))
-    return 0
+    return 1 if isinstance(out, dict) and out.get("refused") else 0
 
 
 if __name__ == "__main__":

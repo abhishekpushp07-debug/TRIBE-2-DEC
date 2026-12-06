@@ -39,3 +39,23 @@ sleep 8; grep "open files" /proc/$(pgrep -x mongod)/limits
 
 ## Leak check (T15-R2)
 `docs/evidence/tribe/phase-015/R2/results.md` has the open files and connections sampled through a full run.
+
+## A migration stuck at `running` (T20 H2, REQ-158, REQ-159)
+
+A schema runner that dies mid-run (a backend reload, a crash) leaves its migration at `running`, and nothing claims a
+`running` record again. This happened in T17 and in T19 P3a-2; each time the ledger was fixed by hand. Now:
+
+```
+cd /app/backend && python -m modules.platform_schema.cli status          # find the record at "running"
+cd /app/backend && python -m modules.platform_schema.cli recover <migration_id> --operator <name> --reason <text>
+cd /app/backend && python -m modules.platform_schema.cli resume <migration_id>
+```
+
+- `recover` acts only when the record is at `running` **and** the runner lease (`schema_runner_lease`) has expired
+  (2 minutes after its holder stopped renewing) or was never taken. It moves the record to `paused` (notes
+  `paused_by: {signal: recover, attempt}`) with a compare-and-set on the attempt it saw, so the dead attempt is fenced
+  off. It writes one IDs-only row in `schema_audit` (time, kind, migration, attempt, operator, reason).
+- A live lease, any other state, or an unknown migration is refused with no change; the command exits 1 with
+  `{"refused": ...}`. A missing `--operator` or `--reason`, or one holding an address, exits 2.
+- `resume` then continues from the checkpoint under a new attempt, as for any paused migration. A run started by
+  hand from this command line holds no lease: check `status` (its `timings.updated_at` keeps moving) before recovering.
