@@ -8,14 +8,14 @@
   "legal_state_read": "received",
   "p50_fired": [
    [
-    "case_01M95QBBG4GTVFE0R6KP6JHCZG",
+    "case_01M966WVANN0JFA92ZDXAN4VE2",
     "p50"
    ]
   ],
   "q_before_open": 1,
   "api_before_open": 1,
   "rel": {
-   "case_id": "case_01M95QBBG4GTVFE0R6KP6JHCZG",
+   "case_id": "case_01M966WVANN0JFA92ZDXAN4VE2",
    "hold_released": false
   },
   "after": {
@@ -29,8 +29,8 @@
    "state": "applied",
    "action": "legal_release",
    "reason_code": "legal_release",
-   "staff": "acc_01M95QBBEPK5C7B6VG5FPM4ZGT",
-   "subject": "acc_01M95QBBCYB8FF1ME1QFNKKB2K",
+   "staff": "acc_01M966WV9B1B7K8GX116FF57XK",
+   "subject": "acc_01M966WV7R58Y86QHPSRDKM9WJ",
    "basis": "legal"
   },
   "row_has_reference": false,

@@ -267,3 +267,53 @@ def test_d100_report_limit_and_rejected_upload_signals_end_to_end(st):  # noqa: 
         assert out[kind] == {"rows": 1, "kind": [kind], "count": [level], "s2_cases": 1, "restrictions": 0,
                              "check": None}, (kind, out[kind])
     assert "trust_abuse_signals" in out["collections"] and "safety_cases" in out["collections"]
+
+
+# ---------------------------------------------------------------- D-101 carry 2: closing through the real deletion flow
+def test_d101_jrn133_closing_through_the_real_deletion_request(st):  # noqa: F811
+    import asyncio  # noqa: PLC0415
+
+    import httpx  # noqa: PLC0415
+    from fastapi.exceptions import RequestValidationError  # noqa: PLC0415
+
+    from modules.identity import deletion_routes  # noqa: PLC0415
+    from modules.identity.tests.support import H  # noqa: PLC0415
+    from modules.identity.tests.support import app as id_app  # noqa: PLC0415
+    from modules.platform_api.budgets import BudgetMiddleware  # noqa: PLC0415
+    from modules.platform_api.idempotency import IdempotencyMiddleware  # noqa: PLC0415
+    from modules.platform_api.problems import validation_problem  # noqa: PLC0415
+    from modules.platform_storage import routes as storage_routes  # noqa: PLC0415
+    from modules.profile import routes as profile_routes  # noqa: PLC0415
+    from tests.test_t18_p3a_deletion import DEL, code_from  # noqa: PLC0415
+    _db, sink, _fake = st
+
+    async def go(c):
+        d = identity_routes.db()
+        k, kid, _, _ = await member(c, sink, "t21p2dk@example.com", "Kai")
+        world(kid)
+        b = await _me(c, k)
+        sent = await c.post(f"{DEL}/code", headers=k)
+        req = await c.post(DEL, headers=k, json={"code": code_from(sink[-1])})
+        row = await d["identity_deletions"].find_one({"_id": kid}, {"state": 1})
+        kw = await _widen(c, k, b["rev"])
+        ka = await c.post(AV, headers=k, json={"upload_id": "upl_none", "profile_rev": b["rev"]})
+        a = await _me(c, k)
+        return {"code_sent": sent.status_code, "request": req.status_code, "deletion_state": (row or {}).get("state"),
+                "widen": [kw.status_code, kw.json().get("code"), kw.json().get("reason")],
+                "avatar": [ka.status_code, ka.json().get("code"), ka.json().get("reason")], "unchanged": a == b}
+
+    async def main():
+        budgets.reset()
+        a = id_app()
+        for r in (profile_routes.router, storage_routes.router, deletion_routes.router):
+            a.include_router(r)
+        a.add_exception_handler(RequestValidationError, validation_problem)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=BudgetMiddleware(IdempotencyMiddleware(a))),
+                                     base_url="http://t", headers=H, timeout=120) as c:
+            return await go(c)
+
+    out = asyncio.run(main())
+    _measure("d101_closing_real_flow", out)
+    assert out["code_sent"] in (200, 202) and out["request"] in (200, 202) and out["deletion_state"] == "pending"
+    assert out["widen"] == [403, "publication_not_allowed", "identity_closing"] == out["avatar"]
+    assert out["unchanged"]

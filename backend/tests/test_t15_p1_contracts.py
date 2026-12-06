@@ -55,13 +55,15 @@ def test_jrn30_gate_on_current_code_has_zero_findings_and_reports_every_type():
     assert set(rep) == set(producer.TYPES) == set(registry.REGISTRY)
     for t, r in rep.items():
         storage = t.startswith(("storage.", "profile.", "policy.", "moderation.action"))  # T16-T18 P1, T19 P3a-2: no consumer yet
-        want = {"storage": "platform_storage", "profile": "profile", "policy": "relationships", "moderation": "safety"}.get(t.split(".")[0], "identity")
+        want = {"storage": "platform_storage", "profile": "profile", "policy": "relationships", "moderation": "safety",
+                "trust": "trust"}.get(t.split(".")[0], "identity")  # T21 P3: trust.revoked
         assert r["version"] == 1 and r["producer"] == want and r["data_class"] == "ids_only"
         assert r["ordering"] == ["entity_id", "rev"] and r["retention_days"] == 90
         notice_only = t.startswith("identity.deletion_")  # T18 P3a: the deletion notices go to security_notice only
         triage = t == "moderation.report_received"  # T19 P2: the report event goes to safety_triage only
-        want_c = ({} if storage else {"safety_triage": [1]} if triage else {"security_notice": [1]} if notice_only
-                  else {"security_notice": [1], "security_state": [1]})
+        revoked = t == "trust.revoked"  # T21 P3: the revocation event goes to revocation_fanout only
+        want_c = ({} if storage else {"safety_triage": [1]} if triage else {"revocation_fanout": [1]} if revoked
+                  else {"security_notice": [1]} if notice_only else {"security_notice": [1], "security_state": [1]})
         assert set(r["fields"]) == {*producer.EVENT_KEYS, "v"} and r["consumers"] == want_c  # T15 P5
         assert r["max_size_bytes"] <= r["size_limit_bytes"] == 512 and r["consumer_count"] == len(want_c)
     print("JRN-30", {t: (r["max_size_bytes"], r["consumer_count"]) for t, r in rep.items()})

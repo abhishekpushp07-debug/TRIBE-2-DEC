@@ -54,6 +54,11 @@ Every builder and tester brief carries the short form (the "Brief block" at the 
 4. **State coverage honestly.** Report what was read in full, in part, or not at all. A part that was not read is never called clean.
 5. **Read-only.** No app change, load run or deploy without the owner's separate go-ahead.
 
+## Canonical sources (golden rule 8)
+- The owner's original lean-context skill from 2026-12-03, `memory/product/lean-context/` (SKILL.md, ctx.py, team-rules.md), is the canonical method and helper.
+- This file only adapts it to this harness. Where they differ on harness specifics (paths, timeouts, tools), this file wins. Everywhere else the skill wins.
+- `lean-context/ctx.py` is the canonical helper. The short copy below is a fallback for agents that cannot read that path.
+
 ## Step 0 helper: `/tmp/lean/ctx.py`
 Each agent writes this file at the start of its session. It is a sandbox helper: never in app code, never under `backend/`, never committed. Use it with `import sys; sys.path.insert(0, "/tmp/lean"); from ctx import *`.
 ```python

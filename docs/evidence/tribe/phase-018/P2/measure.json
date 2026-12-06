@@ -16,8 +16,8 @@
   "page": 50,
   "authors": 25,
   "calls": 300,
-  "p50_ms": 1.865,
-  "p95_ms": 2.074,
+  "p50_ms": 2.061,
+  "p95_ms": 2.365,
   "lookups_per_page": 2
  }
 }

@@ -132,6 +132,29 @@ async def revoke(d, aid: str, by: str, actor: str | None = None) -> bool:
     return True
 
 
+async def revoke_for(d, row: dict) -> int:
+    """T21 P3 (CS-141, REQ-196): the derived store `storage_read_grants` of the revocation fanout. Every outstanding
+    read grant on a revocation's subjects' assets held by an affected viewer is marked revoked: `all` (a narrowing,
+    a hide, an erasure) is anyone but the owner; `mutual` (a block) is the other subject only. A grant was minted under
+    the policy state before the revocation, so it ends whatever it was for; a viewer still allowed simply gets a new
+    one through the live rule (`issue`). Idempotent: a revoked grant is never matched again, so a replay or a resumed
+    pass revokes nothing twice. Canonical safety never waits for this: `_live` re-decides at every use."""
+    now, subjects = _now(), list(row.get("subjects") or [])
+    owner = {a["_id"]: a["owner"] async for a in d[ASSETS].find({"owner": {"$in": subjects}}, {"owner": 1})}
+    if not owner:
+        return 0
+    n = 0
+    flt = {"kind": "read", "asset_id": {"$in": list(owner)}, "revoked": {"$ne": True}, "expires_at": {"$gt": now}}
+    async for g in d[GRANTS].find(flt, {"asset_id": 1, "actor": 1}):
+        mine = g["actor"] == owner[g["asset_id"]]
+        if mine or (row.get("scope") == "mutual" and g["actor"] not in subjects):
+            continue  # the owner's own grant, or (a block) a viewer outside the pair
+        r = await d[GRANTS].update_one({"_id": g["_id"], "revoked": {"$ne": True}},
+                                       {"$set": {"revoked": True, "revoked_at": now, "revocation": row["_id"]}})
+        n += r.modified_count
+    return n
+
+
 async def plaintext(d, aid: str) -> tuple[bytes, dict]:
     """T17 P3: the server's own read of a ready asset (the avatar sanitise step). No grant, never served; the same
     breaker, GCM check and digest as `read`. Problem 503 `storage_unavailable` on any storage or integrity failure."""

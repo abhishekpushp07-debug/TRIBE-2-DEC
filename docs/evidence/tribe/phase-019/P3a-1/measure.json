@@ -8,7 +8,7 @@
      "case_s0_c",
      "case_s3_00000"
     ],
-    "ms_per_claim": 3.17
+    "ms_per_claim": 3.14
    },
    {
     "order": [
@@ -17,7 +17,7 @@
      "case_s0_c",
      "case_s3_00000"
     ],
-    "ms_per_claim": 3.37
+    "ms_per_claim": 3.19
    },
    {
     "order": [
@@ -26,7 +26,7 @@
      "case_s0_c",
      "case_s3_00000"
     ],
-    "ms_per_claim": 3.08
+    "ms_per_claim": 3.5
    }
   ],
   "s0_first_pct": 100,

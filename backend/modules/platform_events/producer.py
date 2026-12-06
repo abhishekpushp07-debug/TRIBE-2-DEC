@@ -25,7 +25,8 @@ TYPES = ("identity.method_added", "identity.method_removed", "identity.account_l
          "profile.changed",  # T17 P1 (REQ-87): produced by profile on its own profiles document
          "policy.relationship_changed",  # T18 P1
          "identity.deletion_requested", "identity.deletion_cancelled",
-         "moderation.report_received", "moderation.action_applied")  # T18 P3a: produced by identity on identity_deletions; T19 P1: by safety on its own report
+         "moderation.report_received", "moderation.action_applied",
+         "trust.revoked")  # T18 P3a: produced by identity on identity_deletions; T19 P1: by safety on its own report
 EVENT_KEYS = ("event_id", "type", "entity_id", "rev", "at")
 ID = re.compile(r"^[a-z]{2,5}_[0-9A-HJKMNP-TV-Z]{26}$")  # what an owner ID looks like (the Q-6 schema test)
 _B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -50,9 +51,11 @@ def _owner_stages(update: dict) -> list[dict]:
     return out
 
 
-async def with_event(d, update: dict, type_: str, entity_id: str, rev_field: str) -> list[dict]:
-    """The owner's update plus its event, as one update pipeline (see the module docstring)."""
-    if type_ not in TYPES:  # a programming error, caught by the tests; the entity ID is the owner's opaque _id
+async def with_event(d, update: dict, type_: str, entity_id: str, rev_field: str, also: list[dict] = ()) -> list[dict]:
+    """The owner's update plus its event, as one update pipeline (see the module docstring). `also` (T21 P3): more
+    events for the same write, already literal (`trust.revocations.pending`), appended after it in order."""
+    # a programming error, caught by the tests; the entity ID is the owner's opaque _id
+    if type_ not in TYPES or any(e["type"]["$literal"] not in TYPES for e in also):
         raise ValueError(f"unknown event type {type_!r}")
     try:  # the fence only narrows a stale relay's window; exactly-once never depends on it, so it never fails a write
         fence = await current_fence(d)
@@ -63,5 +66,5 @@ async def with_event(d, update: dict, type_: str, entity_id: str, rev_field: str
              "at": {"$literal": datetime.now(timezone.utc)}}
     return [*_owner_stages(update),
             {"$set": {"relay_fence": {"$max": [{"$ifNull": ["$relay_fence", 0]}, fence]},
-                      "pending_events": {"$concatArrays": [{"$ifNull": ["$pending_events", []]}, [event]]}}}]
+                      "pending_events": {"$concatArrays": [{"$ifNull": ["$pending_events", []]}, [event, *also]]}}}]
 

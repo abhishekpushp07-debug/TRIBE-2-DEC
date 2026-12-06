@@ -78,6 +78,7 @@ def purge_test_accounts(ids, *, operator, reason, action="test_hygiene:purge", d
                     await d[coll].delete_many({"account": account_id})
                 await d.trust_restriction_heads.delete_one({"_id": account_id})
                 out["deleted"] += (await d.identity_accounts.delete_one({"_id": account_id})).deleted_count
+            await _drain_revocations(d, match)  # T21 P3: their revocation entries, after the workers are done
         await d.identity_audit.insert_one({"_id": f"aud_{ulid()}", "account_id": None, "action": action,
                                            "operator": operator, "reason": reason, "dry_run": dry_run,
                                            "rule": TEST_ADDRESS.pattern, "counts": out, "at": datetime.now(UTC)})
@@ -122,6 +123,28 @@ async def _settled(d, ids, timeout=30.0):
 
 
 
+async def _drain_revocations(d, ids, timeout=15.0):
+    """T21 P3 (CS-141): the synthetic accounts' revocation entries end with them. Wait (bounded) until the preview
+    workers have fanned them out (no `trust.revoked` row still owed), then remove the entries, their events and
+    receipts: purging an entry a consumer still owes sends it to the DLQ as `missing_entity`."""
+    loop = asyncio.get_running_loop()
+    end, rids = loop.time() + timeout, []
+    while True:
+        rids = [r["_id"] async for r in d.trust_revocations.find({"subjects": {"$in": list(ids)}}, {"_id": 1})]
+        owed = await d.events_outbox.count_documents({"type": "trust.revoked", "entity_id": {"$in": rids},
+                                                     "todo": {"$exists": True}}) if rids else 0
+        if owed == 0 or loop.time() > end:
+            break
+        await asyncio.sleep(0.25)
+    if not rids:
+        return 0
+    evs = [e["_id"] async for e in d.events_outbox.find({"type": "trust.revoked", "entity_id": {"$in": rids}},
+                                                        {"_id": 1})]
+    await d.events_receipts.delete_many({"_id": {"$in": [f"revocation_fanout:{e}" for e in evs]}})
+    await d.events_outbox.delete_many({"_id": {"$in": evs}})
+    return (await d.trust_revocations.delete_many({"_id": {"$in": rids}})).deleted_count
+
+
 async def _dispose_synthetic(d, account_id):
     """T20 P1-R1 (D-87): a synthetic account's assets go through T16 disposition (crypto-shred) before the account
     record does, after its safety `case_evidence` retain holds are removed; T20 P2a (D-88): then its profile record.
@@ -137,9 +160,14 @@ async def _dispose_synthetic(d, account_id):
 
 async def _remove_synthetic_profile(d, account_id):
     """T20 P2a (D-88): a synthetic owner's profile record goes too. First the public T18 erase (handle retired for
-    good, every field value gone, one IDs-only `profile.changed`), then the tombstone itself is removed."""
+    good, every field value gone, one IDs-only `profile.changed`), then the tombstone itself is removed. T21 P3: once
+    the relay has taken the tombstone's events (bounded), so its revocation entry is never written after the purge."""
     from modules.profile import store as profiles  # noqa: PLC0415
     await profiles.erase(d, account_id)
+    for _ in range(40):
+        if not await d[profiles.PROFILES].find_one({"_id": account_id, "pending_events.0": {"$exists": True}}, {"_id": 1}):
+            break
+        await asyncio.sleep(0.25)
     return (await d[profiles.PROFILES].delete_one({"_id": account_id, "state": "erased"})).deleted_count
 
 def delete_account(account_id):
@@ -153,6 +181,7 @@ def delete_account(account_id):
         await d.identity_sessions.delete_many({"account_id": account_id})
         await d.identity_identities.delete_many({"account_id": account_id})
         await d.identity_accounts.delete_one({"_id": account_id})
+        await _drain_revocations(d, [account_id])  # T21 P3
         return 1
     return run(f)
 
@@ -160,7 +189,7 @@ def delete_account(account_id):
 def delete_accounts(ids):
     """Batch version of delete_account (one client): only tscheck accounts, by their own ids."""
     async def f(d):
-        n = 0
+        n, done = 0, []
         await _settled(d, list(ids))
         for account_id in ids:
             acc = await d.identity_accounts.find_one({"_id": account_id})
@@ -174,6 +203,8 @@ def delete_accounts(ids):
             await d.trust_restriction_heads.delete_one({"_id": account_id})
             await d.identity_accounts.delete_one({"_id": account_id})
             n += 1
+            done.append(account_id)
+        await _drain_revocations(d, done)  # T21 P3: their revocation entries, after the workers are done
         return n
     return run(f)
 

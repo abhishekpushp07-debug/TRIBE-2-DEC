@@ -39,6 +39,10 @@
 - New endpoints are additive (`/api/v1/<module>/...`). Existing response shapes never change without a versioned ruling.
 
 **Lightness**
+- "Do not trust" (owner, 2026-12-06): no claim from a builder or a specialist counts until it is verified.
+  - E3 spot-checks every pocket report itself: the commit exists and touches only the allowed paths, `contract check` gives `[]`, and the numbers are in the evidence files.
+  - An independent tester checks every phase.
+  - Anything unverified is reported as unverified.
 - Every new dependency needs a reason in the handback. Prefer what the stack already has.
 - Lean context (owner, 2026-12-05): every byte that enters an agent's context must be one the answer needs. Read in slices, filter in code, loop in code, mask personal data, save what works, and label claims measured / inferred / guessed. Playbook: `plan/05-lean-context.md`; every brief carries its Brief block.
 - No dead code, no speculative features (YAGNI). Only confirmed scope.

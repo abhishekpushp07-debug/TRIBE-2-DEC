@@ -107,6 +107,15 @@
     "restrictions.py"
    ],
    "reason": "T19 P3a-2: safety_cases carries moderation.action_applied in pending_events (relay, ops, restrictions)"
+  },
+  {
+   "access": "platform_events->trust_revocations",
+   "files": [
+    "ops.py",
+    "relay.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T21 P3 REQ-196/197: a hide's or an erasure's revocation entry is its own trust_revocations row with trust.revoked in its pending_events, so the ledger is a relay source; the relay moves and clears pending_events, writes the ledger row of an entry that rode in an owner's pipeline (an upsert by the entry ID, through trust.revocations.materialize), and restriction settling reads pending_events like every source. ops status reads pending_events and the applied lag fields (lag_ms, applied) for the per-consumer lag. The consumer reads and marks entries only through trust.revocations."
   }
  ]
 }

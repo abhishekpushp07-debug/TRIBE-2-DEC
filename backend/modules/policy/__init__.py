@@ -9,9 +9,9 @@
 from .decide import Decision, FieldAudience, Subject, Viewer, decide, is_public, may_set, staff_visible
 from .filter import filter_candidates  # T18 P2 (REQ-109)
 from .lattice import (CampusScope, InvitedCampusesScope, OwnerScope, PublicScope, RecipientsScope, Scope, TribeScope,
-                      UnknownAudience, from_doc, narrowest, to_doc)
+                      UnknownAudience, from_doc, narrowed, narrowest, to_doc)
 
 __all__ = ["filter_candidates", "Decision", "FieldAudience", "Subject", "Viewer", "decide", "is_public", "may_set", "staff_visible", "CampusScope",
            "InvitedCampusesScope",
            "OwnerScope", "PublicScope", "RecipientsScope", "Scope", "TribeScope", "UnknownAudience", "from_doc",
-           "narrowest", "to_doc"]
+           "narrowed", "narrowest", "to_doc"]

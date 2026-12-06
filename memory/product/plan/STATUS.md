@@ -1,6 +1,6 @@
 # Build status (resume point)
 
-**Updated:** 2026-12-03 · **Mode:** full owner delegation (golden rule 7) · **Builder:** `mobile_dev` (Expo)
+**Updated:** 2026-12-06 · **Mode:** full owner delegation (golden rule 7) · **Builder:** `mobile_dev` (Expo)
 
 | Phase | State | Evidence |
 |---|---|---|
@@ -26,7 +26,11 @@
 | Tribe 13–17 · Outbox I/II, data contracts, object storage, profiles I | **Completed; T13-C1 … T17-C1 Released (preview).** Tribe 17 web mirror 17w built and independently verified | `phase13/`…`phase17w/`, `docs/evidence/tribe/phase-013…017/`, D-44–D-62 |
 | Tribe 18 · Profiles and privacy II | **Completed; T18-C1 Released (preview) at `b7009f8`.** Perf gate 3/3 with preview workers paused (D-70). Iterations 54 (backend, 5/5) and 55 (Expo, 4/4) | `phase18/`, `docs/evidence/release/T18-C1/`, D-63–D-70 |
 | Web mirror 18w | **Completed.** 18w-a `a1efadc` (block, mute), 18w-b `ce9c5e0` (Delete account, inline banner). Iteration 56: 6/6, 0 bugs | `phase18w/`, D-71 |
-| Tribe 19 · Reporting and review I | **In progress.** Pockets H1 → P1 → P2 → P3a → P3b, then 19w | `phase19/`, D-72 |
+| Tribe 19 · Reporting and review I | **Completed; T19-C1 Released (preview) at `152d85c`.** Candidate `acdad1c`. Q-3 notice lag fixed by engineering: PERF-1 `a961509` moved the events worker to pymongo AsyncMongoClient (D-84, D-85). Iteration 57: 8/8. **Open:** Q-10 Plan "within 10%" missed; the Must passed | `phase19/`, `docs/evidence/release/T19-C1/`, `T19-PERF-1.md`, D-72–D-85 |
+| Web mirror 19w | **Completed.** `3ad3ac9`, `c9cc688`. Iteration 58: 4/4 | `phase19w/`, D-86 |
+| Tribe 20 · Reporting and review II | **Completed; T20-C1 Released (preview) at `85d7569`.** Source `225a813`, candidate `73d63b8`. Perf 3/3 on its first run. Suite 1007 passed. Manifest deviation disclosed (D-97). Iteration 59: 8/8 | `phase20/`, `docs/evidence/release/T20-C1/`, D-86–D-97 |
+| Web mirror 20w | **Completed.** `abe8f21`, `0b5b41f`. Iteration 60: 5/5 | `phase20w/`, D-98 |
+| Tribe 21 · Abuse controls and revocation | **In progress.** H1 `fa24914`, H2 `b3e1e85`, P0 `3f9b0cd`, P1 `b472457` and P2 `e2825c8` are accepted (D-99–D-101). P3 is in flight. Then P4 → independent test → T21-C1 cut → 21w | `phase21/`, `docs/evidence/tribe/phase-021/`, D-98–D-101 |
 | Tribe 4–100 | Planned | `plan/tribe/10-…`, `plan/tribe/11-…` |
 | AItools A–Z | Planned (separate project, D-18). 96 file tools + **Founder tools tab: 520 BF cards + 18 presets (D-37)** | `plan/aitools/`, `23-founder-tools.md` |
 
@@ -41,6 +45,7 @@
   - mobile `tsc` errors in `src/theme.ts` (Tribe 4)
   - 19 Expo packages behind the SDK (Tribe 6, own pocket)
 
-**Next action on resume:** Tribe 19 (Reporting and review I), pocket by pocket per D-72. Production deploy only when the owner asks (D-38). **Deep audit:** pending, read-only, and starts only when the owner says so. Method: `plan/05-lean-context.md` → "Deep audit method".
+**Next action on resume (2026-12-06):** follow `../HANDOFF.md` §3 (after-fork checks), then §7.1: finish Tribe 21 (P3 → P4 → independent test → T21-C1 → 21w), then Tribe 22.
+**Earlier note:** the T20-C1 cut, then 20w, then Tribe 21 onward. Lettered inserts per D-96: 27A Design System v2, 38A rivalry, 57A–57D Stories, Reels, long video and Chat III, and 62A First APK. The owner's first look is M-APK1 at 62A. (Earlier note: Tribe 19 pocket by pocket per D-72.) Production deploy only when the owner asks (D-38). **Deep audit:** pending, read-only, and starts only when the owner says so. Method: `plan/05-lean-context.md` → "Deep audit method".
 
 **Older note (kept for history):** Tribe 13 (Outbox and durable delivery I). Deploy only at the very end (D-38): the latest Released candidate. Earlier note: the owner deploys **T9-C1**. It supersedes T8-C4 and includes it. Then E3 runs the production checks in `../HANDOFF.md` §3 step 3, using `--id T9-C1`, plus the human checks (real Google, a real inbox code, pasting the code). Then Tribes 8 and 9 close and Tribe 10 starts. Founder tools are planned in `plan/aitools/23-founder-tools.md` (D-37).

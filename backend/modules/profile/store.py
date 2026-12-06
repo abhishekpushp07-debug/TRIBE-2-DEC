@@ -28,6 +28,7 @@ from modules import policy
 from modules.platform_events import restrictions
 from modules.platform_events.producer import with_event
 from modules.policy import providers
+from modules.trust import revocations
 
 from .migrations import read as _read
 from .text import Invalid, clean
@@ -113,17 +114,21 @@ async def get(d, account_id: str) -> dict | None:
 
 
 async def commit(d, account_id: str, expected_rev: int, doc: dict | None, fields: dict[str, dict],
-                 writer: str | None = None) -> bool:
+                 writer: str | None = None, narrowed: list[str] | None = None) -> bool:
     """The one profile write (T17-R3): a compare-and-set on `profile_rev` that bumps it and `policy_epoch` and appends
     `profile.changed` (IDs only). At `profile_rev` 0 it is the first write: an upsert that creates the record with
     its defaults and handle; a concurrent first write loses on the unique `_id` (DuplicateKeyError) or the filter.
     False means another write won (the caller answers 409).
     `writer` (T19 P3a-R1, D-77): a moderation decision ID, kept in `moderation_writes` (the last 20) in the same
-    write, so a resumed action can tell its own effect from an author's edit. Never in a view or an event."""
+    write, so a resumed action can tell its own effect from an author's edit. Never in a view or an event.
+    `narrowed` (T21 P3, REQ-196): the fields whose audience narrows in this write; their one revocation entry and
+    `trust.revoked` ride in the same pipeline, so they commit with the change or not at all."""
     now = _now()
     sets = {"fields": fields, "updated_at": now, **({} if doc else {"created_at": now, "handle": await new_handle(d)})}
+    also = [revocations.pending(revocations.new_id(), revocations.entry("audience_narrowed", [account_id],
+                                                                         fields=narrowed))] if narrowed else []
     pipeline = await with_event(d, {"$set": sets, "$inc": {"profile_rev": 1, "policy_epoch": 1}}, "profile.changed",
-                                account_id, "profile_rev")
+                                account_id, "profile_rev", also=also)
     if writer:
         pipeline.append({"$set": {"moderation_writes": {"$slice": [{"$concatArrays": [
             {"$ifNull": ["$moderation_writes", []]}, [{"$literal": writer}]]}, -20]}}})
@@ -142,6 +147,7 @@ async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict],
         raise Problem(409, "profile_conflict", "This profile changed since you loaded it. Reload and try again.",
                       profile_rev=(doc or {}).get("profile_rev", 0))
     current = _fields(doc)
+    before = {f: v["scope"] for f, v in current.items()}
     owner = await providers.owner_facts(account_id, p)
     now = _now()
     for name, ch in changes.items():
@@ -175,7 +181,8 @@ async def patch(d, account_id: str, expected_rev: int, changes: dict[str, dict],
             raise Problem(422, "profile_invalid", "That value is not allowed for this field.", field=name,
                           rule="length")
         current[name] = entry
-    if not await commit(d, account_id, expected_rev, doc, current):
+    narrowed = sorted(f for f in changes if doc is not None and policy.narrowed(before[f], current[f]["scope"]))
+    if not await commit(d, account_id, expected_rev, doc, current, narrowed=narrowed):
         latest = await get(d, account_id)
         raise Problem(409, "profile_conflict", "This profile changed since you loaded it. Reload and try again.",
                       profile_rev=(latest or {}).get("profile_rev", 0))
@@ -312,14 +319,17 @@ async def erase(d, account_id: str) -> dict:
     compare-and-set tombstones the record: state erased, every field value gone, the handle unset, rev and epoch
     bumped, one IDs-only `profile.changed`. The filter (`state != erased`) means a resume appends no second event."""
     doc = await d[PROFILES].find_one({"_id": account_id}, {"handle": 1, "state": 1})
-    if doc is None:
+    if doc is None:  # T21 P3: no profile, yet the stage was reached: its one entry is the ledger row itself
+        await revocations.record(d, f"erasure:{account_id}", revocations.entry("erasure", [account_id]))
         return {"purged": {"profile_fields": 0}}
     if doc.get("handle"):
         await retire_handle(d, doc["handle"])
-    if doc.get("state") != "erased":
+    if doc.get("state") != "erased":  # T21 P3: the erasure's one revocation entry rides in the tombstone write
+        also = [revocations.pending(revocations.new_id(f"erasure:{account_id}"),
+                                    revocations.entry("erasure", [account_id]))]
         pipeline = await with_event(d, {"$set": {"state": "erased", "fields": {}, "erased_at": _now()},
                                         "$inc": {"profile_rev": 1, "policy_epoch": 1}, "$unset": ["handle"]},
-                                    "profile.changed", account_id, "profile_rev")
+                                    "profile.changed", account_id, "profile_rev", also=also)
         await d[PROFILES].update_one({"_id": account_id, "state": {"$ne": "erased"}}, pipeline)
     return {"purged": {"profile_fields": 1},
             "retained_restricted": {"profile_records": "the IDs-only tombstone (state erased)",

@@ -1,6 +1,6 @@
 # Requirements: Tribe (with linked AItools)
 
-> **Status:** Plan approved for writing. Build not started.
+> **Status (2026-12-06):** Tribe 1–20 completed (latest preview release T20-C1). Tribe 21 in progress. Resume point: `HANDOFF.md`.
 > **Sources:** four owner-supplied books (see `plan/README.md` §4). The books mark their own names, numbers and interpretations as *proposed* until the founder approves them. Owner choices are tracked in `plan/02-decision-register.md`.
 > **Full plan:** `plan/README.md`.
 
@@ -72,6 +72,13 @@ Built **mobile first (Expo)**, then the web (React) on the same backend. **AItoo
 | F-43 | 30 audit-only phases: regression, domain, security, a11y, data, migration, recovery, capacity, cells, cost, compliance, stores, ops, release, launch, handoff | Owner | Tribe 71–100 |
 | F-44 | Web app (React) mirroring the mobile app on the same backend | Student | After the mobile phases it mirrors are Completed (separate port phases, planned before kickoff) |
 | F-45 | AItools: 26 project phases A–Z, 96 tools × 5 gates each | Student (via link) | AItools A–Z (separate project) |
+| F-46 | Design System v2 "lucid UI": the owner's inspiration, motion, Indic typography; every screen re-skinned; a UI gate on every new screen | All | Tribe 27A (D-96) |
+| F-47 | Inter-college rivalry: campus-vs-campus and Tribe challenges, season leaderboards, pride pages | Student, organizer | Tribe 38A (D-96) |
+| F-48 | Stories (24 h) with policy audiences, close friends, viewers, highlights | Student | Tribe 57A (D-96) |
+| F-49 | Reels: a vertical short-video feed and creation | Student | Tribe 57B (D-96) |
+| F-50 | Long-form video, channels and playlists (YouTube class) | Student, organizer | Tribe 57C (D-96) |
+| F-51 | Chat III: media, voice notes, sharing, story replies, message requests | Student | Tribe 57D (D-96) |
+| F-52 | First APK (M-APK1): the owner's first look on a real low-end Android | Owner | Tribe 62A (D-96) |
 
 ## Phases
 - **Tribe 1** → Baseline and inventory (read-only) → F-1 · `phase1/requirement.md`, `phase1/journeys.md`
@@ -79,16 +86,17 @@ Built **mobile first (Expo)**, then the web (React) on the same backend. **AItoo
 - **Tribe 8–16** → Identity and data discipline → F-7…F-10
 - **Tribe 17–22** → Privacy and safety base → F-11…F-13
 - **Tribe 23–27** → Colleges and Tribes, Campus Pilot exit → F-14…F-16
-- **Tribe 28–46** → Campus content, Marketplace of Ideas exit → F-17…F-27
+- **Tribe 27A** → Design System v2 "lucid UI" → F-46 (D-96)
+- **Tribe 28–46** → Campus content, Marketplace of Ideas exit → F-17…F-27. **38A** inter-college rivalry → F-47
 - **Tribe 47–53** → Voices and connections, wave exit → F-28…F-31
-- **Tribe 54–62** → Media and play, wave exit → F-32…F-36
+- **Tribe 54–62** → Media and play, wave exit → F-32…F-36. **57A–57D** Stories, Reels, long video, Chat III → F-48…F-51. **62A** First APK → F-52
 - **Tribe 63–67** → Personal tools, wave exit → F-37…F-40
 - **Tribe 68–70** → Adult lane (closed), design proof, build freeze → F-41, F-42
 - **Tribe 71–100** → Audits and checks only → F-43
 - **Web port** → F-44 (phase docs written before kickoff)
 - **AItools A–Z** → F-45 (separate project, own phase docs)
 
-Per-phase detail: `plan/tribe/10-roadmap-build-001-070.md`, `plan/tribe/11-roadmap-audit-071-100.md`, `plan/aitools/20-roadmap-a-z.md`.
+Per-phase detail: `plan/tribe/10-roadmap-build-001-070.md`, `plan/tribe/11-roadmap-audit-071-100.md`, `plan/tribe/12-roadmap-additions-instagram-class.md` (lettered inserts, D-96), `plan/aitools/20-roadmap-a-z.md`.
 
 ## UI/UX Rules
 - **Navigation:**

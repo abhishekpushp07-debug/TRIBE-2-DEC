@@ -5,6 +5,7 @@
   directions. Only a member in `by` can take themself out (unblock); the other side cannot see or change it.
 - `rev` counts every change, and each change appends `policy.relationship_changed` (IDs only: the pair's ID and its
   rev) to the document's own `pending_events`, in the same write (the T13 outbox). The relay moves it.
+- T21 P3: a block that applies also appends one revocation entry (`trust.revocations`) in the same write.
 - After the write, both profiles' `policy_epoch` is bumped (profile's own write), so cached cards are never reused.
 - Blocking never deletes the other person's data, and unblock restores normal policy.
 """
@@ -18,6 +19,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import DuplicateKeyError
 
 from modules.platform_events.producer import with_event
+from modules.trust import revocations
 
 BLOCKS = "relationships_blocks"
 EVENT = "policy.relationship_changed"
@@ -48,9 +50,13 @@ async def blocked(d, a: str, b: str) -> bool:
 
 
 async def _write(d, pid: str, doc: dict | None, by: list, pair: list) -> bool:
-    """A compare-and-set on `rev` (an upsert for a pair's first block). False: another write won; re-read."""
+    """A compare-and-set on `rev` (an upsert for a pair's first block). False: another write won; re-read.
+    T21 P3 (REQ-196): when the pair goes from not blocked to blocked, its one revocation entry (both directions) and
+    `trust.revoked` ride in this same write. A second member's block on a blocked pair revokes nothing new."""
+    applies = bool(by) and not (doc or {}).get("by")
+    also = [revocations.pending(revocations.new_id(), revocations.entry("block", pair, "mutual"))] if applies else []
     pipeline = await with_event(d, {"$set": {"by": by, "pair": pair, "updated_at": _now()}, "$inc": {"rev": 1}},
-                                EVENT, pid, "rev")
+                                EVENT, pid, "rev", also=also)
     flt = {"_id": pid, "rev": doc["rev"]} if doc else {"_id": pid}
     try:
         r = await d[BLOCKS].update_one(flt, pipeline, upsert=doc is None)

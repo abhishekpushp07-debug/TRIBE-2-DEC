@@ -1,0 +1,39 @@
+# Tribe 21 — Journeys
+
+- **JRN-128** (H1)
+  - steps: Run the contract check. Rewrite `.emergent/stripped_env_names` during a dry cut, then rewrite a served file during a dry cut.
+  - expected: Findings `[]`. The cut passes with only the `.emergent` drift and refuses the other.
+- **JRN-129** (H2)
+  - steps: A legal lead opens a `preserve` L case, then runs `legal release`.
+  - expected: The vocab offers only the preserve action. After release the case is closed, has no further escalations and leaves the queues.
+- **JRN-130** (P1)
+  - steps: A moderator restricts B for 24 h on `profile.edit` and `profile.avatar`. B tries to edit the profile, upload a photo, block someone and report someone.
+  - expected:
+    - The edit and the upload get `403 restricted` with `until`.
+    - Block and report work.
+    - B's Account notices show the restriction.
+    - At expiry (on a short test clock), the edit works again.
+- **JRN-131** (P1, race)
+  - steps: Two moderators restrict B at once. Then a lead lifts the restriction. Then 200 accounts sign in from one IP.
+  - expected:
+    - One restriction applies and the other gets `409 case_changed`.
+    - The lift is logged.
+    - 0 genuine sign-ins are refused.
+- **JRN-132** (P1)
+  - steps: B receives 30 blocks within 24 h (synthetic).
+  - expected: One abuse signal row and one S2 review case. No automatic restriction.
+- **JRN-133** (P2)
+  - steps: An old-client PATCH arrives without audience fields. A restricted member widens an audience. A hidden member publishes an avatar.
+  - expected: Least privilege, or `403 publication_not_allowed` with a reason, each time. Nothing changes.
+- **JRN-134** (P3)
+  - steps: B narrows `display_name` to Owner while A holds a cached card and an outstanding avatar grant. Then the fanout consumer is stalled for 6 minutes.
+  - expected:
+    - A's next read is denied at once.
+    - The ledger entry is applied after resume, with no duplicates.
+    - Lag is shown, and one alarm fires and then clears.
+- **JRN-135** (P4, Expo)
+  - steps: A moderator uses the restrict picker in the console. B opens Edit profile.
+  - expected: The inline notice shows the capability and until, in English and Hindi.
+- **JRN-136** (regression)
+  - steps: Run all suites, the gates, the perf gate at the cut and the Expo and web smoke checks.
+  - expected: Everything from T13 to T20 is unchanged.

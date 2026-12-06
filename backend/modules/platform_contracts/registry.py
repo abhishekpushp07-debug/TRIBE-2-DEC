@@ -26,7 +26,8 @@ _BREADTH = {c: i for i, c in enumerate(DATA_CLASSES)}  # how sensitive a class i
 # the account's own current main email and carries no data, so it may act on `restricted`; exports never do.
 CONSUMER_CLASSES = {"security_notice": ("ids_only", "restricted"),
                     "security_state": ("ids_only", "restricted"),  # T15 P5: restricted rows are withheld
-                    "safety_triage": ("ids_only",)}  # T19 P2: reports are ids_only
+                    "safety_triage": ("ids_only",),  # T19 P2: reports are ids_only
+                    "revocation_fanout": ("ids_only",)}  # T21 P3: the revocation ledger entry's ID only
 ORDERING = ("entity_id", "rev")
 
 # Field types. Only the first five may appear in an `ids_only` event: each is an opaque identifier, a registered
@@ -108,6 +109,11 @@ REGISTRY["moderation.report_received"] = EventContract(type="moderation.report_r
 REGISTRY["moderation.action_applied"] = EventContract(type="moderation.action_applied", version=1, producer="safety",
                                                       data_class="ids_only", retention_days=90,
                                                       fields=_IDENTITY_FIELDS)
+# T21 P3 (CS-141, REQ-196; D-98): one per revocation ledger entry, IDs only (the entry's `rvk_` ID, rev 1); the
+# subjects and the cause stay in `trust_revocations`. Consumed by `revocation_fanout`.
+REGISTRY["trust.revoked"] = EventContract(type="trust.revoked", version=1, producer="trust", data_class="ids_only",
+                                          retention_days=90, fields=_IDENTITY_FIELDS,
+                                          consumers={"revocation_fanout": (1,)})
 REGISTRY["policy.relationship_changed"] = EventContract(type="policy.relationship_changed", version=1,
                                                         producer="relationships", data_class="ids_only",
                                                         retention_days=90, fields=_IDENTITY_FIELDS)

@@ -55,8 +55,8 @@ def test_concurrent_first_photo_and_first_patch_exactly_one_wins(av, monkeypatch
     monkeypatch.setattr(store, "get", held_get)
     real_commit, commits = store.commit, []
 
-    async def counted(*a):
-        ok = await real_commit(*a)
+    async def counted(*a, **kw):  # T21 P3: commit also takes `narrowed`
+        ok = await real_commit(*a, **kw)
         commits.append(ok)
         return ok
     monkeypatch.setattr(store, "commit", counted)

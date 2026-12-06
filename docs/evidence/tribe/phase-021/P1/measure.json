@@ -35,7 +35,7 @@
      "profile.avatar",
      "profile.edit"
     ],
-    "until": "2026-12-07T14:33:43.367000+00:00",
+    "until": "2026-12-07T17:32:37.503000+00:00",
     "state": "active",
     "lifted_at": null
    }
@@ -74,8 +74,8 @@
    "appeals": 0
   },
   "q5_checks": 200,
-  "q5_p95_ms": 0.386,
-  "q5_median_ms": 0.319,
+  "q5_p95_ms": 0.529,
+  "q5_median_ms": 0.407,
   "collections_queried": {
    "relationships": [
     "relationships_blocks",
@@ -109,6 +109,7 @@
    "case_id",
    "count",
    "first_at",
+   "hits",
    "kind",
    "last_at"
   ],
@@ -142,7 +143,7 @@
   "q2": {
    "accounts": 200,
    "refused": 0,
-   "seconds": 1.7,
+   "seconds": 2.1,
    "signals": 0
   }
  },

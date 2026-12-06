@@ -1,169 +1,308 @@
-# HANDOFF: read this first in the forked chat (written 2026-12-03, by E3)
+# HANDOFF: the one entry point after a fork (rewritten 2026-12-06 by E3)
 
-You are E3, the orchestrator, continuing **Tribe**: a college social platform built mobile first (Expo), then web, plus the separate **AItools** product. The owner has given **full authority**: decide everything yourself, ask no questions, and record each decision with its reason in `plan/02-decision-register.md`.
-
-This file is the canonical entry point. `plan/STATUS.md` is the phase table, and this file is the plan for what to do next.
+> **Canonical.** This replaces the 2026-12-03 version, which is still in git history.
+>
+> | File | What it is |
+> |---|---|
+> | `golden-rules.md` | The owner's rules. They override everything, this file included. Read it in full |
+> | `plan/STATUS.md` | The phase table, with evidence paths |
+> | `plan/02-decision-register.md` | Every decision, D-01 to D-102 (D-102 is this handoff). Never re-open a decided item without a new D-entry |
+> | This file | How to resume, what is done, what is left, and the exact next step |
+>
+> Claim labels used here: **measured** (a run or number exists), **inferred** (reasoned), **guessed** (not done).
 
 ---
 
-## 1. Read in this order (lean: open the next only when needed)
-1. `golden-rules.md`: owner rules 1–8. They override everything.
-   - **1–5:** small, isolated pockets; never rush; protect what is built; lightest and most capable; perfect, with evidence.
-   - **6:** a world-class bar (aspiration, not a claim).
-   - **7:** full delegation, no questions.
-   - **8:** canonical form for everything.
-2. `lean-context/SKILL.md` + `lean-context/team-rules.md`: the token-lean working method, with helper `lean-context/ctx.py`.
-3. `skills/INDEX.md`: which skill to load for which job. **11 skills** (section 4 below).
-4. `plan/STATUS.md`: the phase table, with evidence paths.
-5. `plan/02-decision-register.md`: D-01 to D-31. Already decided; do not re-open them.
-6. `overview.md`: the formal requirements: features F-1 to F-44 and the phases.
-7. The phase you are working on: `phase8/requirement.md` + `phase8/journeys.md`. Then write `phase9/…` before Tribe 9 starts.
-8. Only when needed:
-   - `plan/README.md` (master guide)
-   - `plan/tribe/10-roadmap-build-001-070.md` and `11-roadmap-audit-071-100.md`
-   - `plan/tribe/13-traceability.md`
-   - `plan/tribe/pockets/tribe-NNN.md`
-   - `plan/aitools/20-roadmap-a-z.md`, `21-five-gates.md`, `tools/*.md`
+## 0. For the owner: forking safely (simple steps)
+1. **Wait for E3's message "ab fork safe hai".**
+   - A builder may be in the middle of a pocket.
+   - A fork copies the disk exactly as it is, half-done files included. Support says so, but they did not confirm it in writing (inferred).
+2. **Back up first (recommended):** Save → **Save to GitHub**.
+3. **Fork from the web app** (the mobile Emergent app has no Fork):
+   1. In the chat box, press **+** and choose **Fork this chat**.
+   2. Choose **Take summary to new chat** and check the summary.
+   3. Press **Start Forking**.
+4. **As the first message in the new chat,** paste the text from `PASTE-PROMPT.md`.
+5. **The new chat runs §3 by itself.** These are the after-fork checks, and it asks the owner nothing.
 
-## 2. Where things stand (facts, with evidence)
-- **Plan:**
-  - Tribe 1–70 build, Tribe 71–100 audit only (findings go back to the owning phase).
-  - All 240 source pockets are mapped, each to one home phase.
-  - AItools A–Z: 96 tools with 5 gates each.
-- **Done (independently tested, then re-verified by E3):** Tribe 1–7. Details and evidence are in `plan/STATUS.md`.
-  - **Exception:** Tribe 7's 4 post-fix repairs (Tools link opening a new tab, the registry list, the CLI "enabled" message, the URL rewrite) were checked by the builder only. **Their independent retest is still open.**
-- **Tribe 8 · Accounts and sessions I:** **built, not yet independently verified by E3.**
-  - **Pockets:** all 7 are committed. P0–P6, where P6 is the mobile Welcome → email → 6-digit code → 18+ → Home flow, plus Google and Profile sign-out. The carry-overs are:
-    - REQ-27: the flags key loads only on preview.
-    - REQ-28: `routes_digest` in `/api/v1/release`.
-    - REQ-29: one CORS allowlist in `backend/modules/platform_config/origins.py`.
-    - REQ-30: test database and pool hygiene (peak 44% of open files).
-  - **Candidate:** **T8-C3**, built from `f85ce51`; the stamp commit is `7f5fcf8`. Preview close-out: Released.
-  - **Builder's tester (`/app/test_reports/iteration_12.json`):** JRN-1–11 passed after the wrong-code race was fixed. `retest_needed: true`.
-  - **Measured:**
+## 1. Mission
+- **What Tribe is:** a verified college social network for Indian students.
+  - Expo app first (`/app/mobile`), then a React web mirror (`/app/frontend`).
+  - Both run on one FastAPI (`/app/backend`) and MongoDB backend.
+  - Product definition, personas and features F-1 to F-52: `overview.md`.
+- **The owner's bar, in their own words:**
+  - "world's lightest, most efficient, more importantly, most powerful, ultra-capable platform … must be perfect"
+  - "Never rush", "Do not trust"
+  - "Everything must be lucid. Everything must be beautiful"
+  - "messaging service, stories, basically all the features of Instagram, posts, and videos … rethought for my college social networking and an Indian rivalry"
+  - "more powerful than Instagram and YouTube, but focused on college students"
+- **The order of work:**
+  1. Function and architecture first (D-35).
+  2. Design System v2 "lucid UI" at **27A**, before any content screen (D-96).
+  3. The owner's first look is the **First APK at 62A**.
+  4. Audits only, Tribe 71–100.
+  5. **One production deploy at the very end, and only when the owner says so (D-38).**
+- **Plan size (D-96):** 70 build Tribes plus 7 lettered inserts (27A, 38A, 57A–57D, 62A) gives **77 build Tribes**. Adding the 30 audit Tribes gives **107**.
+- **AItools and Founder tools** (D-18, D-37) are a separate project, **deferred by the owner**. Reusing an external PDF or image tool is deferred too.
 
-    | Measure | Result |
-    |---|---|
-    | Accounts per identity (Q-2) | 1, 20/20 rounds |
-    | Sign-out to refused (Q-3) | 0.487 s worst |
-    | Code to session p95 (Q-5) | 7.23 ms |
-    | Secrets in logs (Q-4) | 0 |
-    | Backend tests | 332 pass |
-    | Mobile tests | 31 pass |
+## 2. Golden rules: a one-line index (canonical text in `golden-rules.md`)
+1. **Small, perfect pockets.** Editing one pocket never disturbs another.
+2. **Don't rush. Give your best.**
+3. **Be very sensitive to what is built.** No rewrites or "clean-ups" outside the pocket.
+4. **Lightest, most efficient, most powerful.** Lean code, dependencies and context.
+5. **Perfect means evidence.** Nothing is done without it.
+6. **World-class bar,** met by measurement, never by claims.
+7. **Full delegation (D-41).** Decide, record a D-entry, continue. **Never stop to reconfirm.** The owner once asked "Ruke kyu? golden rules yaad nahi?" because E3 paused to ask.
+   - **Still needs the owner's own word:** a production deploy, a paid provider, real student data, app-store submission, irreversible data moves and policy changes. See "Approvals" at the end of the register.
+8. **Canonical form.** One representation and one source of truth for each fact: IDs, UTC times, normalized emails, the RFC 9457 error shape, and one flags registry.
 
-  - **E3's own `e2e_tester` run with 8 rows TIMED OUT, which means unverified and not a pass.** It must be re-run (section 3).
-- **Production (owner deploys; E3 can only read public URLs):**
-  - **Live:** **T8-C1** (commit `0876360`) on `https://billpe.ai` (www redirects to the apex with 308) and `https://tribe-campus.emergent.host`.
-  - **Verified 404:** export page and files (spoofing included), auth routes, `/api/v1/integrations/status`.
-  - **Database:** `/api/v1/probe/facts` returns replica set with transactions on (Observed; preview is standalone).
-  - **Known open on production until the next deploy:**
-    - flags are signed with the preview key (fixed in T8-C3, REQ-27);
-    - close-out stays Pending because the production edge hides `/api/openapi.json` (T8-C3 adds the route digest, REQ-28).
-  - **Not deploy-safe yet:** T8-C3 waits for the independent retest.
-- **What the owner sees:**
-  - **Main preview URL** `https://mytribe-app--7gr1cjom.preview.emergentagent.com/`: now the **Tribe web app** (web mirror 8w, React), with sign-in on preview.
-  - **Expo app:** `https://tribe-campus--4ho1yjy0.expo.preview.emergentagent.com/`, or on a phone through Expo Go and the QR code.
-  - **billpe.ai:** still the old React starter page until the next deploy (T8-C3 plus web 8w).
-- **Web mirror 8w (D-31):** built by `e1_web_frontend_dev` in 8 commits under `/app/frontend`. Its run was cut off by the owner's pause before it sent its final report. See `phase8w/requirement.md` (status note at the top), `/app/memory/web/iteration_1.md` and `docs/evidence/web/phase-8w/`.
-  - **Rebuilding shared sources:** they are generated from `mobile/` with `cd /app/frontend && node scripts/gen-shared.mjs`. Never hand-edit `src/generated/`. Run its tests with `node --test "scripts/__tests__/*.test.mjs"` (13 tests).
-  - **Open:**
-    - 8 of 26 parity rows were flagged, likely a harness artifact (Expo web keeps hidden tabs mounted). Needs visual proof.
-    - The reload-after-15-minutes problem (CSRF token kept only in memory) → Tribe 9.
+**How E3 enforces them:**
+- **"Do not trust" (owner, 2026-12-06).** Every builder report is spot-checked (§6). Every phase gets an independent `e2e_tester` run. Anything unverified is said to be unverified.
+- **Lean context (D-75, `plan/05-lean-context.md`):**
+  - read in slices, never twice;
+  - filter in code and cap output;
+  - mask emails and phones; no secrets;
+  - put the Brief block in every brief;
+  - after 3 failed tries on one check, stop and explain.
+  - **Never claim "98% lean":** no saving was measured.
 
-## 2b. Update 2026-12-03 19:15 UTC (post-fork job)
-- **Fork:** new pod `mytribe-app--7gr1cjom`, git history collapsed (D-32).
-- **Step 1 is done:**
-  - Independent retests of Tribe 8, 8w and Tribe 7 all pass (iterations 13–21).
-  - New pockets: C2, C3x and C5, plus web evidence hygiene.
-  - Candidate **T8-C4** has a preview close-out of Released. **Use `--id T8-C4`, not T8-C3, in step 3.**
-- **Now waiting on:** the owner's deploy and the two human checks (step 2).
-- **Later the same day:**
-  - Tribe 9 and 9w are built and independently verified (iterations 22–27).
-  - Candidate **T9-C1** has a preview close-out of Released (`daca910`). **Deploy T9-C1 and use `--id T9-C1` in step 3.**
-  - Founder tools are planned (D-37).
-  - The next phase is Tribe 10.
-
-## 3. What to do next (in order, one pocket at a time)
-1. **Independent retest of Tribe 8 + Tribe 7.** Use `e2e_tester` in **two calls of 4 rows** (8 rows timed out).
-   - **Inputs:** mode `retest`, `preview_url` = the Expo URL above, `env_slug` `tribe-campus--4ho1yjy0`, phase 8 docs, previous report `/app/test_reports/iteration_12.json`, sign-in method `/app/memory/test_credentials.md`.
-   - **Email limit:** the provider throttles after about 11 sends in 10 minutes, so space out the sends.
-   - **Call A:**
-     - wrong-code race: 15 parallel wrong guesses give 5 × 400 and 10 × 429, 3 of 3 runs;
-     - the full email sign-in UI at 390 px through to Home, then Profile sign-out, staying signed out after a reload;
-     - a distinct expired-code message and "Back to start" on the under-18 screen;
-     - after sign-out the old token gets 401 within 5 s and the socket reconnect is refused.
-   - **Call B:**
-     - CORS: a foreign origin gets no ACAO header and is never `*`;
-     - `/api/v1/release` has T8-C3 and `routes_digest`, and preview flags are signed `preview-1`;
-     - Tribe 7 Tools link: the exact URL opens in a new tab with no referrer, and the Tribe tab stays where it was;
-     - Tribe 7 ops CLI: separate provider entries, the truthful "enabled" state, and integrations status returning 404.
-   - **Declared deviations:**
-     - a full Google sign-in needs a human (only the bogus-session 400 path is testable);
-     - the preview edge rewrites SameSite to `None; Partitioned`;
-     - the per-IP limit uses the first `X-Forwarded-For` entry;
-     - provider 429 errors are expected.
-   - **Read** each report file and count every status. Blocked or error counts are not passes.
-   - **Failures:** send narrow fixes to `mobile_dev`, with at most 2 rounds.
-   - **Call C (web mirror 8w):** `preview_url` = the main preview URL, form_factor mobile, then desktop at 1440. Docs: `phase8w/requirement.md` + `journeys.md`.
-     - JRN-1–4: five tabs at 390 px, the Create sheet returns to the same tab and scroll position, Esc returns focus, and the side rail at 1440.
-     - JRN-8–10: email sign-in on the web, no token in Web Storage, sign-out survives a reload.
-     - JRN-14: axe and contrast in light and dark.
-     - A visual parity check of Colleges, Tribes, Connections and the Create sheet against Expo (the 8 flagged rows).
-     - Web fixes go to `e1_web_frontend_dev` (mobile_dev cannot edit the web), with at most 2 rounds.
-2. **Tribe 8 human-only checks** (tell the owner simply, as a checklist):
-   - a real Google sign-in on the phone through Expo Go, ending in the same account as email sign-in for the same address;
-   - a real email code arriving in a real inbox.
-3. **Then tell the owner "Safe to deploy" (T8-C3 + web 8w).** The deploy also replaces the starter page on billpe.ai with the Tribe five-tab web app, with sign-in off in production. Cut a new release candidate first if web commits make T8-C3 no longer serving-equivalent: check with close-out on preview, per decision 0008. After the deploy, from the pod:
-   - `cd /app/backend && /root/.venv/bin/python -m modules.platform_release.closeout --id T8-C3 --target https://billpe.ai --label production`, then the same with `--target https://tribe-campus.emergent.host`. **Expected: Released.**
-   - Check that production `/api/v1/flags` returns `signed:false` and that `/api/v1/release` shows T8-C3 with `routes_digest`.
-   - Check that export, auth and integrations-status routes still return 404, and that a foreign origin gets no ACAO header.
-   - Check the production cookie `SameSite` value. It only matters once sign-in is switched on in production; record it now.
-4. **Close Tribe 8:** update `plan/STATUS.md`. Regenerate the export bundle through the builder (`ALL-SKILLS-ONE-FILE.md`, `MANIFEST.md`, `export/tribe-skills-bundle.zip`), because the skills changed (free-assets, ui-libraries).
-5. **Tribe 9 · Accounts and sessions II** (`plan/tribe/10-roadmap-build-001-070.md`, "Tribe 9", EP-PROMPTS-04).
-   - Load `e4-product-spec`, then write `phase9/requirement.md` + `journeys.md` from the roadmap section **and** what Tribe 8 actually delivered.
-   - Send one complete phase brief to the existing `mobile_dev` (`send_message`). Wait for events and do not poll.
-   - Then test independently: at most 8 rows per call, split if large.
-6. **Continue Stage 1 (Tribe 8–16) in order.** Later phases follow the roadmap. Write each phase's spec just before it starts.
-
-## 4. Skills the owner taught (all in `skills/`, indexed in `skills/INDEX.md`)
-| Skill | When to load | Key points |
+## 3. First hour after the fork (in order, read-only unless stated)
+| # | Check | Expected / action |
 |---|---|---|
-| `lean-context` (`../lean-context/`) | always (the working method) | Capped output that keeps head and tail; exit codes and stderr kept; pandas filtering; PII masking with a private vault (0600); bounded polling; change detection by hash; reusable scripts. Read whole functions before risky edits. Mark claims measured, inferred or guessed. Synthetic students only. |
-| `tribe-design` | any Tribe screen | Warm paper, ink green, notice-board and ID-stamp character. No purple, gradients or glow. Five tabs (Home · Colleges · Tribes · Connections · Create); Create is an overlay. Lucide icons only, 1.75 px stroke at 22 px. English/Hindi, light/dark, reduced motion. |
-| `expo-engineering` | mobile code | Expo SDK 58 patterns, performance, native checks. |
-| `react-web` | the future web mirror | Waterfalls and bundle first; component APIs; keyboard and focus; CRA + Tailwind stack. |
-| `build-method` | every phase | Pockets, freeze declarations, evidence, close-out. |
-| `app-security` | auth, data, integrations | Server-side enforcement, secrets never in code or chat, least data. |
-| `design-review` | before any UI is "done" | Score screens; contrast floor across 44 pairs. |
-| `media-video` | Tribe 16+ media | Upload, transcode and playback rules. |
-| `skill-authoring` | saving a new skill | Format and rationalisation table. |
-| `free-assets` (**new**) | any third-party model, texture, sound, sprite or fixture | Licence per file. **CC0 first.** Amber only with a decision record; Red (NC, SA, GPL, editorial, unknown) never. One `manifest.json` per package, checked by a test. Best use: AItools fixtures; Tribe 60–61 game sounds. Research: `research/free-game-assets-2026-12.md` (20 of 24 sources; items 21–24 not captured). D-30. |
-| `ui-libraries` (**new**) | choosing a UI library or test tool | The 17 repos mapped, web → Expo. shadcn, Radix, Tailwind, Sonner, cmdk, Embla and input-otp are already in `/app/frontend`. Lucide is the only icon set. Magic UI is banned (glow). axe-core and Playwright are required for web. **The advisor method:** a second opinion before a big approach, after the same error twice, and before "done"; a timed-out reviewer means unverified. |
+| 1 | `get_preview_url` | Note the `env_slug`. Web is `https://<slug>.preview.emergentagent.com/` and Expo is `https://<slug>.expo.preview.emergentagent.com/`. At writing the slug was `mytribe-app--7gr1cjom`. CORS followed the new pod automatically at the last fork (D-32, measured) |
+| 2 | `git log --oneline -8`, `git rev-list --count HEAD` | 186 commits when this was written. **If history collapsed into one commit,** as at the first fork (D-32), old commit IDs become history only: record a D-entry and cut the next candidate from the new HEAD |
+| 3 | `git status --short` | Expected: clean, except platform `.emergent/` files and `measure.json` files the suite rewrote. **If unfinished-pocket files remain (§4.3):** don't commit, delete or "fix" them yourself. Brief a fresh `mobile_dev` to read them, then finish, commit or explicitly revert them under a D-ruling |
+| 4 | `supervisorctl status` | backend, frontend, mobile and mongodb are RUNNING |
+| 5 | `grep "open files" /proc/$(pgrep -x mongod)/limits` | Must be `64000`. If it is `1024`, the builder applies `docs/ops/preview-environment.md` → "Repeating on a fresh pod", while no tests are running |
+| 6 | `curl -s <preview>/api/v1/release` and `/api/openapi.json` | The commit equals HEAD. The manifest is T20-C1, or T21-C1 if it was cut. openapi returns 200 |
+| 7 | `secrets_list` (names only, never values) | At writing it showed these, set or empty: `EMERGENT_LLM_KEY` (managed), `EMERGENT_EMAIL_KEY` (managed), `EMAIL_FROM_NAME`, `IDENTITY_OTP_PEPPER`, `IDENTITY_TOKEN_PEPPER`, `IDENTITY_WEB_ORIGINS` (no longer read), `TIGRIS_BUCKET`, `TIGRIS_ENDPOINT`, plus system keys. Only re-request a key that `secrets_list` shows missing. Never request managed keys |
+| 8 | Gitignored preview key files: `stat -c %s` and `sha256sum \| cut -c1-12`. **Never print their contents** | `backend/flags_signing.preview.env` is 91 bytes, prefix `6548f5e28198`. `backend/storage_master.preview.env` is 93 bytes, prefix `df8b8bfae300`. If either is missing or different, preview flag signatures and stored preview media cannot be verified or decrypted. Preview holds synthetic data only, so record a D-entry and have the builder regenerate the preview key. Never build a new file-based secret workaround, and never let one reach production |
+| 9 | Data baseline: the builder runs one read-only script that prints counts and IDs only, using **real collection names** (the D-99 lesson) | Measured by the builder at P2: 1 real account (never touch it), 0 test accounts, 26 erasure tombstones (kept by design), and 0 staff, open cases, restrictions, holds and open DLQ. Workers are unpaused with scopes `{}`, and the breaker is closed. The schema ledger has no `running` record; if one exists, use `cli recover` then `resume` (ops doc) |
+| 10 | Open web and Expo in a browser (smoke) | Both load, and sign-in screens show |
+| 11 | Then go to §7 "Next step" | No questions to the owner |
 
-Plus `research/college-social-practices.md` (college social apps around the world).
+## 4. Where things stand (2026-12-06)
+### 4.1 Progress (phase counts, not effort; inferred)
+- Tribes 1–20 are complete: **20 of 77 build Tribes (26%)**.
+- Counting Tribe 21's finished pockets, it is about **27% of the build** and about **19% of all 107**.
 
-## 5. Standing technical rules (do not relearn the hard way)
-- **E3 never writes app code.**
-  - `mobile_dev` builds Expo + backend.
-  - The web mirror (`/app/frontend`) belongs to `e1_web_frontend_dev`. After each mobile phase, run one small web parity pocket (D-31).
-  - E3 edits only `/app/memory/product/` docs.
-- **Never stop or restart the shared preview server for experiments.**
-- **The deploy copies gitignored files into the image.** Any preview-only file must be gated in code by positive preview detection (lesson from REQ-27).
-- **The production edge hides `/api/openapi.json`.** Release checks use `routes_digest`.
-- **Mongo file limit is 1024.** Tests reuse one database per worker and close their pools (REQ-30). The pod has about 1024 ephemeral ports, so avoid running test suites back to back.
-- **Secrets:** use only the `secrets_list` and `secrets_request` tools. Never print values or ask for keys in chat. The production flag key `prod-1` is due at Tribe 98 (decision 0007).
-- **Storage, D-27:** user content goes to an owner-owned AWS S3 bucket in `ap-south-1`, because support confirmed Emergent Object Store has no delete and no presigned URLs.
-  - Re-verify with `support_agent` before Tribe 16, because the platform default is Emergent Object Storage.
-  - Collect AWS keys only through `secrets_request`.
-- **Production issue reports:** always ask first "preview or production?". Production-only environment or domain issues go to Emergent Support.
-- **Leftovers the builder flagged, each to its own owning pocket later:**
-  - flag-rule ties within the same millisecond (break ties by `_id`, owner `platform_flags`);
-  - the per-IP rate-limit key (pick the `X-Forwarded-For` position once the production hop count is known);
-  - `CORS_ORIGINS` and `IDENTITY_WEB_ORIGINS` are no longer read and can be dropped from deployment secrets;
-  - `frontend/yarn.lock` is untracked until the web phase.
+### 4.2 Releases
+- **Latest preview release: T20-C1.**
+  - **Commits:** source `225a813`, candidate `73d63b8`, Released `85d7569`.
+  - **Contract:** 62 routes and 5 additive operations, with 0 breaking.
+  - **Gates:** perf 3/3 on its first run, suite 1007 passed.
+  - **Disclosed deviation (D-97):** the manifest was built through `build()`/`write()` after the platform rewrote `.emergent/` during the passes. That drift check was fixed in T21 H1.
+- **The preview now serves newer commits** (`e2825c8` at writing) under the label T20-C1. Newer code is **not a release** until T21-C1 is cut.
+- **Production is old:**
+  - `https://billpe.ai` and `https://tribe-campus.emergent.host` still run **T8-C1** (`0876360`, 2026-12-03).
+  - Nothing has been deployed since (D-38). This is intended.
 
-## 6. How to talk to the owner
-- **Language:** simple English or Hinglish, short, no jargon. The owner is non-technical and ambitious.
-- **Decisions:** never ask questions. Decide, record, continue. Stop only at clean checkpoints (for example "Safe to deploy").
-- **Honesty:** never claim "tested" without a report. Say clearly what still needs a human (real Google sign-in, real-device gestures and haptics, inbox delivery).
-- **When the owner says "start":** continue section 3 from the first unfinished step.
+### 4.3 Tribe 21: abuse controls and revocation
+Docs: `phase21/requirement.md` and `journeys.md`. Order: H1 → H2 → P0 → P1 → P2 → P3 → P4 → independent test → cut → 21w.
+
+| Pocket | State | Commit / notes |
+|---|---|---|
+| H1 housekeeping (REQ-186) | Accepted (D-99) | `fa24914` |
+| H2 legal follow-ups (REQ-187/188) | Accepted (D-99) | `b3e1e85` |
+| P0 test-data hygiene (inserted, D-99) | Accepted (D-100) | `3f9b0cd`. 98 test accounts purged, session-end guard added |
+| P1 temporary restrictions (REQ-189–193) | Accepted (D-100) | `b472457` |
+| P2 publication entitlement (REQ-194/195) | Accepted (D-101) | `e2825c8`. Full suite 1025 passed, 6 skipped. Entitlement p95 2.1 ms |
+| **P3 revocation propagation (REQ-196/197, JRN-134)** | **In flight at writing** (`mobile_dev`) | Carries from D-101: (a) the full suite must cover the cleanup helper's trust-row purge; (b) JRN-133's closing case must be proven once through the real deletion flow (request, then pending), not only a fixture. **Uncommitted work at writing:** new `backend/modules/trust/revocations.py`, `backend/modules/platform_events/revocation_fanout.py`, `backend/tests/test_t21_p3_revocation.py`, `backend/e1_tests/t21_p3_live_lag.py`, `docs/evidence/tribe/phase-021/P3/`, plus edits in platform_events, policy, profile, relationships, safety/actions, storage reads and `docs/contracts/events.json` |
+| P4 Expo (REQ-198/199, JRN-135) | Not started | Console restrict picker (capability, duration, reason from the server vocab) and lead lift. Inline notice for a restricted member, in EN and HI |
+| Independent test | Not started | `e2e_tester`, JRN-128–136, in 2 calls of at most 4–5 rows. The next report is iteration 61 |
+| T21-C1 cut | Not started | JRN-136. The perf gate must pass 3/3 on its first run |
+| 21w web mirror | Not started | `e1_web_frontend_dev`: restrict picker, inline notice, and legal actions taken from the server vocab (the web part of REQ-187). Then a web test |
+
+**Open while P3 is running:**
+- **Uncommitted docs:** the product docs (`memory/product/**`, including the untracked `phase20w/`, `phase21/` and `plan/tribe/12-…`) and `e1_test_reports/iteration_60.json` were uncommitted. A docs-only housekeeping commit was requested after P3, as with `0062e55`.
+- **If you find them still uncommitted after the fork,** the next builder makes that commit first. It touches only those paths.
+
+## 5. What is done (compact; detail in `plan/STATUS.md`, evidence in `docs/evidence/`)
+| Tribes | What | Proof |
+|---|---|---|
+| 1–7 | Baseline, harness and fixtures, runtime proof, design system and five tabs, signed flags (Ed25519), release pipeline, provider seams | STATUS rows; candidates T6-C3, T7-C3 |
+| 8–9 + 8w, 9w | Email OTP and Google accounts linked to one account, sessions, devices, security lock, backup email | T8-C4, T9-C1; iterations 13–27 |
+| 10–12 + 11w, 12w | Schema ledger, backfill and online index, idempotency, signed cursors, budgets, client-build registry, contract gate, RFC 9457 | T10–T12; iterations 28–34 |
+| 13–15 | Embedded outbox, durable workers, leases, DLQ, replay, data contracts | T13-C1 … T15-C1; D-44 onward |
+| 16 | Object storage, backend-proxied, AES-256-GCM per object, crypto-shred, grants (D-56, D-57) | T16-C1 |
+| 17–18 + 17w, 18w | One audience policy (`modules/policy`), profiles and avatar, two-way block, mute, close and erase account | T17-C1, T18-C1 (`b7009f8`); iterations 54–56 |
+| 19 + 19w | Reports with neutral receipts, severity triage S0 > L > S1 > S2 > S3 with clocks, staff CLI and claims, crash-safe actions, staff console | T19-C1 (`152d85c`); iterations 57 (8/8) and 58 (4/4) |
+| 20 + 20w | Audited evidence access, a 14-day appeal to an independent reviewer, the legal channel and holds, the deadline watcher | T20-C1 (`85d7569`); iterations 59 (8/8) and 60 (5/5) |
+
+**Architecture facts every new pocket must respect** (canonical homes in brackets):
+- **Errors and refusals:**
+  - Every error is RFC 9457.
+  - Every unavailable or unauthorized resource is the **same canonical 404**, so nothing hints at existence (D-33).
+- **Policy and gates:**
+  - **One audience policy** decides every read (`modules/policy`).
+  - **One `trust.check`** decides every write path. `safety.report` is never restrictable.
+  - **One `trust.entitlement`** decides every publication. It fails closed. Old clients get least privilege, Owner only.
+- **Events and workers:**
+  - Writes plus events go through the embedded outbox.
+  - Events are **IDs only**.
+  - The events worker uses `pymongo.AsyncMongoClient` (`a961509`). Request paths stay on Motor.
+- **Storage:**
+  - Encrypted per asset, with Mongo as the authority.
+  - The provider cannot delete, so **never claim physical deletion**. Erasure is a crypto-shred plus a tombstone.
+  - A `legal` hold blocks reads and disposition. A `retain` hold blocks only disposition.
+  - An unknown hold kind fails safe as legal.
+  - Profile media is cached in memory only.
+- **Safety:**
+  - Reporter identity is never disclosed.
+  - The appeal reviewer is never the original decider or anyone who touched the case.
+  - Legal restrictions cannot be reversed by an appeal.
+  - Staff and legal leads are granted only through the audited CLI (`/app/memory/test_credentials.md` describes the method, with no secret values). There is no standing moderator in preview.
+- **Contracts:** `docs/contracts/` (openapi, events, policy, direct-access allowlist, retirements).
+  - Every pocket ends with `contract check` → `[]`.
+  - New endpoints are additive.
+
+## 6. How E3 accepts a pocket (every time, no exceptions)
+1. **The commit exists:** `git show --stat <sha>`. It touches only the brief's allowed paths, and the suite's `measure.json` rewrites are restored.
+2. **Contract check is clean:** it gives `[]`, and the events, policy and schema gates are clean.
+3. **The numbers are in the evidence files** under `docs/evidence/tribe/phase-0NN/<pocket>/`, not just in the report text.
+4. **The full suite ran after the last code or test change.** A targeted rerun is not a full pass. If a later edit was only targeted, carry "full-suite coverage" to the next pocket (as D-100 and D-101 did).
+5. **Preview is clean afterwards:** no leaked test accounts, workers unpaused, DLQ 0. Counts use real collection names.
+6. **Record a D-entry:** Accepted, accepted deviations, carries and open items. Then brief the next pocket.
+
+## 7. What remains, in order
+### 7.1 Next step (resume here)
+1. **Finish Tribe 21.**
+   - **First check P3's state (§3 #3).** When P3 is committed, accept it per §6, including both D-101 carries.
+   - **Then P4 (Expo).**
+   - **Then the independent `e2e_tester` run** for JRN-128–136, split into 2 calls.
+   - **Then the T21-C1 cut.**
+   - **Then 21w** (web), followed by its web test.
+   - **Update `plan/STATUS.md`** and the register at each step.
+2. **Tribe 22 · Privacy rights: download, erasure, history** (CS-142–144, `backend/modules/privacy/`).
+   - Load `e4-product-spec`. Write `phase22/requirement.md` and `journeys.md` from the roadmap **and** from what T17–T21 actually delivered.
+   - **Must include:** the export holds only the user's own data; erasure reconciles every registered module, with holds excepted; the **`preserved_by` marker becomes enforced against deletion** (carried from T20); deletion works on mobile and web.
+
+### 7.2 Carried open items, each to its owning pocket
+| Item | Owner / when | State |
+|---|---|---|
+| The P2 cleanup-helper change needs full-suite coverage | T21 P3 | Open |
+| JRN-133 "closing" must be proven through the real deletion flow | T21 P3 | Open |
+| Each live check deletes what it creates; today the session-end guard sweeps the rest | Next test-hygiene pocket | Open (the guard holds 0 leaks, measured) |
+| The counterparty block gate is registered but no current action uses it | When the first counterparty action lands (posts, chat) | Open by design |
+| T19 Q-10 priority Plan "within 10%" was missed. The Must (<500 ms) passed: p95 48 ms normal, 107 ms under a flood | Production-readiness work / audits | Open |
+| Intermittent `backend/tests/test_t16_p5_breaker.py`: "half_open after 400 steps" | Investigate when it reproduces. **Never relax the bounds** | Cause unknown |
+| `preserved_by` is not enforced against deletion | Tribe 22 | Open |
+| 229 storage residue objects with no keys (the provider has no delete) | Accepted (D-99, D-56) | Closed as accepted |
+
+### 7.3 The roadmap after Tribe 22 (each phase gets its docs right before kickoff)
+- **Stage 3 · Colleges and Tribes:**
+  - **23–24** campus verification and membership.
+  - **25–26** exactly 12 Tribes, mapping, exceptions, rosters.
+  - **27** Campus Pilot exit.
+- **27A · Design System v2 "lucid UI"** (`plan/tribe/12-…`, `research/ui-inspiration-2026-12.md`).
+  - Steps: baseline score → about 10 directions → tokens and motion → re-skin every screen.
+  - **From then on, a UI gate on every new screen:** design-review threshold, 60 fps scroll, tap feedback under 100 ms on low-end Android, light and dark, EN and HI, a11y.
+  - These are targets, not achievements yet.
+- **28–46:**
+  - posts, feed, cache and observability (Redis only if measurement demands it, D-41), comments and votes;
+  - Pages, clubs and events, then **38A rivalry**;
+  - Tribe resources, search, notifications, experiments;
+  - wave exit at 46.
+- **47–53:** follow graph, chat I and II, confessions, wave exit.
+- **54–62:**
+  - photos, video on demand, then **57A Stories, 57B Reels, 57C long video and channels, 57D Chat III**;
+  - live events, one game, wave exit at 62;
+  - **62A First APK**: the owner's first look on a real low-end Android, with every pending human check.
+- **63–67:** Google Drive, opportunities, client resilience and a11y, wave exit.
+- **68–70:** 18+ dating lane behind a closed flag, design proof, build freeze.
+- **71–100:** audits only. Findings go back to the owning phase.
+- **Deep audit:** read-only, and **only when the owner says so.** Method: `plan/05-lean-context.md` → "Deep audit method".
+
+### 7.4 Owner decisions still open (prepare a ready-to-sign sheet when the phase arrives; never fake it)
+| Decision | What is open | When needed |
+|---|---|---|
+| D-12 | Video provider and budget | Tribe 56 |
+| D-13 | Live provider | Tribe 58 |
+| D-14 | Google Cloud project for Drive | Tribe 63 |
+| D-10 | Age assurance | Tribe 68 |
+| D-16 | Optional AI moderation help | Optional |
+
+### 7.5 Before the one production deploy (only on the owner's word)
+- **Storage master key:** production `STORAGE_MASTER_KEY` and `STORAGE_MASTER_KID` (`prod-1`) are provisioned through secret tools, with a **recorded offline backup**. This is BLOCKING; losing the key loses all media (`docs/ops/deploy-checklist.md`).
+- **Production flag-signing key:** provisioned through secret tools (decision 0007).
+- **No production reliance on `*.preview.env` files.**
+- **Ship the latest Released candidate,** then run the close-out against production.
+- **Human checks:** a real Google sign-in, a real inbox OTP and paste, native photo permission, account delete on a device, gestures, haptics and APK performance.
+
+## 8. How the team works
+- **E3 never writes app code.** E3 edits only `/app/memory/product/`. `execute_bash` is for reading only.
+- **Agents:**
+  - **`mobile_dev`** builds Expo and the backend. Use one instance at a time; start it with `mobile_dev`, then use `send_message`.
+  - **`e1_web_frontend_dev`** owns the web mirror `/app/frontend` (D-31). `mobile_dev` must never edit the web.
+    - Shared sources are generated with `cd /app/frontend && node scripts/gen-shared.mjs`.
+    - Never hand-edit `src/generated/`.
+  - **`e2e_tester`** is the independent tester. Use at most 8 rows per call, and 4–5 when the rows are heavy.
+    - Pass `preview_url`, `env_slug`, the phase docs, seed facts and deviations.
+    - **Read the report file.** A `blocked` or `test_error` result is not a pass.
+  - **`explore_agent`** handles bulk reading. Ask for 30 lines or fewer with path:line pointers.
+  - **`support_agent`** answers platform questions. Relay its answer verbatim.
+- **A new builder has no memory.** Its first message says:
+  - the app exists, and which parts matter;
+  - the pocket only, with REQ and JRN IDs, the phase doc paths and the HANDOVER file;
+  - the allowed file list;
+  - the golden-rule summary and the lean Brief block;
+  - "openapi at `/api/openapi.json`";
+  - "one commit per pocket; full suite after the last change; restore rewritten `measure.json`; no production deploy".
+- **Event-driven:** never poll.
+  - `get_agent_status` is only for when the owner asks for status.
+  - The status tool once said "done" while a replacement still held the name. **Never start a duplicate builder.**
+- **When a builder's context runs low:** it commits at a clean point, writes `HANDOVER-*.md`, and stops. Then split the pocket smaller. This happened often in T19 and T20.
+
+## 9. Standing technical rules (learned the hard way)
+- **Backend tests:**
+  - Run `cd /app/backend && python -m pytest -q -p no:cacheprovider` (default xdist `-n 2`).
+  - Never run two suites at once. Never write under `backend/` while a suite runs.
+  - The suite rewrites historical `measure.json` files. Restore them.
+  - A targeted rerun is not a full pass.
+- **Restarting the API:** it does not reliably auto-reload. Restart the backend before live checks, only to load new code. **Never stop the shared preview for experiments.**
+- **Locks:** `preview_quiet` and `load_isolated` keep live probes and perf from interfering.
+- **Perf gate (release):**
+  - The 4 heavy tests are excluded from the default suite. A release needs **3/3 on the first run, with no retry-until-green.**
+  - Load must be ≤ 0.25 before the pass.
+  - Every **registered** worker kind is paused and then restored in `finally`. Per-test results are recorded.
+  - The 5 s notice-lag Must is never weakened. When it failed in T19, the fix was engineering (PERF-1), not a new bar (D-84).
+- **Email:**
+  - The provider and the sink share a quota of 20 per hour.
+  - Preview security notices are capped at 3 real sends per rolling hour.
+  - Never raise these quotas for tests.
+- **Hygiene:**
+  - Evidence never holds emails, phones, secrets, private upload URLs, or literal test addresses or DB names.
+  - Hashes are labelled `sha256:`.
+  - The harness has a deliberate failing control and still exits 0. That is not a product failure.
+- **Counting data:** synthetic-data counts must query **real collection names**. In D-99, "0 accounts" turned out to be 7,457.
+- **Lint:** never run a broad Ruff auto-fix on lines outside the pocket.
+- **Preview-only files:** the deploy copies gitignored files, so anything preview-only is gated by positive preview detection (REQ-27).
+- **Production edge:** it hides `/api/openapi.json`. Production release checks use `routes_digest`.
+- **Copy:** EN and HI strings never end in `.` or `।`.
+- **Dates:** member-facing dates are in IST and stored in UTC. The deadline shown is the last minute before close.
+
+## 10. Talking to the owner
+- **Style:** simple Hinglish, short, no jargon. The owner is non-technical and ambitious.
+- **Say what is proven and what is not.** Use the labels measured, inferred or guessed. Never call unverified work done.
+- **Don't ask the owner to reconfirm.** Report status and keep working. Ask only for true human-only steps (§7.5), and then as a checklist.
+- **For any issue report,** first ask "preview or production?".
+- **Preview links:** web `https://<slug>.preview.emergentagent.com/`, and Expo `https://<slug>.expo.preview.emergentagent.com/` or Expo Go through the QR code. Tell the owner plainly that the current design is the plain v1. Lucid v2 arrives at 27A. Posts, stories, reels and chat are later phases.
+
+## 11. File map
+| Path | What |
+|---|---|
+| `golden-rules.md` | Owner rules (canonical) |
+| `overview.md` | Requirements: features F-1 to F-52, phases, UI rules, integrations, seed rules |
+| `plan/STATUS.md` | Phase table and evidence paths |
+| `plan/02-decision-register.md` | D-01 to D-102, plus "Approvals" |
+| `plan/04-pocket-method.md`, `skills/build-method/` | Pocket method |
+| `plan/05-lean-context.md`, `lean-context/` | Lean working method, `ctx.py` |
+| `plan/tribe/10-…`, `11-…`, `12-…`, `13-traceability.md`, `pockets/tribe-NNN.md` | Roadmaps (build, audit, inserts), traceability, pocket cards |
+| `phaseN/`, `phaseNw/` | Phase docs; `phase21/` is current |
+| `skills/INDEX.md` | Which skill for which job (load only when needed) |
+| `research/` | College-social practices, UI inspiration (27A), free assets |
+| `plan/aitools/` | AItools A–Z and Founder tools (deferred) |
+| `/app/memory/test_credentials.md` | How testers sign in and how staff and legal are granted (no secret values) |
+| `/app/e1_test_reports/iteration_N.json` | Independent tester reports (latest 60) |
+| `/app/docs/evidence/tribe/phase-0NN/`, `/app/docs/evidence/release/` | Pocket and release evidence |
+| `/app/docs/contracts/`, `/app/docs/ops/`, `/app/docs/storage/` | Contracts, ops runbooks (preview environment, deploy checklist), storage lifecycle |

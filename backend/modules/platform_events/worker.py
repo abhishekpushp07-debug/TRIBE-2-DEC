@@ -28,11 +28,13 @@ from modules.platform_flags.evaluate import Context, evaluate
 from modules.platform_flags.guard import environment
 from modules.platform_flags.registry import MIN_APP_VERSION
 
-from . import consumer, dlq, leases, ops, relay, safety_triage, security_state
+from . import consumer, dlq, leases, ops, relay, revocation_fanout, safety_triage, security_state
 
 KEY = "platform.events_workers"
 PROJECTION_KEY = "platform.contracts_projection"  # T15 P5: the security_state consumer and its relay subscription
 TRIAGE_KEY = "safety.triage"  # T19 P2 (CS-134): the safety_triage consumer and its relay subscription
+REVOCATION_KEY = "trust.revocation_fanout"  # T21 P3 (CS-141): the revocation_fanout consumer and its subscription
+LAG_EVERY_S = 5.0  # T21 P3 (REQ-197): how often the revocation lag alarm is checked (reads only, unless an edge)
 YIELD_EVERY_S = 0.25  # T15 P5: how often a projection pass checks for waiting notices
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
 RECONCILE_EVERY_S = 30.0  # T19 P3a-R1: the moderation-action reconciler (prepared intents older than the claim TTL)
@@ -116,7 +118,7 @@ async def run_forever() -> None:
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
     state = {"on": False, "proj": False, "triage": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
-             "notices": False, "erased": 0.0, "reconciled": 0.0}
+             "notices": False, "erased": 0.0, "reconciled": 0.0, "revoke": False, "lagged": 0.0}
     episodes = dlq.Episodes(log)  # T14 REQ-24: read-only checks; one warning per episode
 
     async def relay_step() -> bool:
@@ -132,6 +134,11 @@ async def run_forever() -> None:
                 relay.OPTIONAL_ON.add(safety_triage.CONSUMER)
             else:
                 relay.OPTIONAL_ON.discard(safety_triage.CONSUMER)
+            state["revoke"] = state["on"] and await projection_on(REVOCATION_KEY)  # T21 P3: the same pattern
+            if state["revoke"]:
+                relay.OPTIONAL_ON.add(revocation_fanout.CONSUMER)
+            else:
+                relay.OPTIONAL_ON.discard(revocation_fanout.CONSUMER)
         if time.monotonic() - state["alarmed"] >= ALARM_EVERY_S:  # also while the flag is off: the D-45 gate
             state["alarmed"] = time.monotonic()
             episodes.observe(await dlq.check(d))
@@ -196,6 +203,29 @@ async def run_forever() -> None:
         log.info("events triage: %s", ts)
         return any(ts.get(k) for k in ("applied", "skipped", "dead_lettered"))
 
+    async def fanout_step() -> bool:
+        """T21 P3 (CS-141): the revocation_fanout consumer, the triage shape: below the security notices, only while
+        `trust.revocation_fanout` is on and it is not paused. Idle, it only reads."""
+        if (not state["on"] or not state.get("revoke") or await revocation_fanout.paused(d)
+                or not await revocation_fanout.has_todo(d)):
+            return False
+        if await notices_waiting():
+            return False
+        rs = await revocation_fanout.consume_once(d, holder, limit=PASS_LIMIT, ttl=LEASE_TTL_S,
+                                                  concurrency=max(1, min(revocation_fanout.ENTITY_CONCURRENCY,
+                                                                         consumer_n)), stop=notices_waiting)
+        log.info("events revocation fanout: %s", rs)
+        return any(rs.get(k) for k in ("applied", "skipped", "dead_lettered"))
+
+    async def lag_step() -> bool:
+        """T21 P3 (REQ-197): the revocation lag alarm, every LAG_EVERY_S while the flag is on, also while the
+        consumer is paused or stalled (that is when it matters). It writes only when an episode starts or ends."""
+        if not state["on"] or not state.get("revoke") or time.monotonic() - state.get("lagged", 0.0) < LAG_EVERY_S:
+            return False
+        state["lagged"] = time.monotonic()
+        await revocation_fanout.watch_lag(d)
+        return False
+
     async def erasure_step() -> bool:
         """T18 P3b-2: the erase runner, at most every ERASURE_EVERY_S while the workers flag is on. `run_pass`
         checks its own flag (`identity.erasure`) and `ops pause erasure`; idle, it only reads."""
@@ -242,6 +272,7 @@ async def run_forever() -> None:
                 await asyncio.sleep(ERROR_PAUSE_S)
     try:
         await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(triage_step),
-                             loop(erasure_step), loop(reconcile_step), loop(deadline_step))
+                             loop(erasure_step), loop(reconcile_step), loop(deadline_step), loop(fanout_step),
+                             loop(lag_step))
     finally:
         await client.close()

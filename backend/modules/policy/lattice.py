@@ -79,6 +79,17 @@ def narrowest(*scopes: Scope) -> Scope:
     return min(scopes, key=level)
 
 
+def narrowed(before: dict | None, after: dict | None) -> bool:
+    """T21 P3 (CS-141, REQ-196): whether a stored audience change can take a viewer away, so it is a revocation: a
+    lower level, or the same level with another reference (campus, tribe, list or invited set). An unreadable stored
+    audience counts as narrowed (fail safe). A move to a wider level is not a narrowing."""
+    try:
+        a, b = from_doc(before), from_doc(after)
+    except UnknownAudience:
+        return True
+    return level(b) < level(a) or (level(b) == level(a) and to_doc(a) != to_doc(b))
+
+
 def to_doc(scope: Scope) -> dict:
     if isinstance(scope, RecipientsScope):
         return {"kind": scope.kind, "list_id": scope.list_id}

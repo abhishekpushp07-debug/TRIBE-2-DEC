@@ -87,8 +87,8 @@
   },
   "q5": {
    "writes": 200,
-   "p95_ms": 2.638,
-   "median_ms": 2.295
+   "p95_ms": 2.541,
+   "median_ms": 2.132
   }
  },
  "carry_rolling_window": {
@@ -151,5 +151,21 @@
    "trust_abuse_signals",
    "trust_restrictions"
   ]
+ },
+ "d101_closing_real_flow": {
+  "code_sent": 200,
+  "request": 200,
+  "deletion_state": "pending",
+  "widen": [
+   403,
+   "publication_not_allowed",
+   "identity_closing"
+  ],
+  "avatar": [
+   403,
+   "publication_not_allowed",
+   "identity_closing"
+  ],
+  "unchanged": true
  }
 }

@@ -1,28 +1,34 @@
 {
  "Q-2": {
   "classes": [
-   "blocked",
+   "blocks_me",
    "closing",
+   "erased",
    "hidden",
+   "i_block",
    "real",
    "unknown"
   ],
   "body_bytes": {
    "real": 116,
-   "blocked": 116,
+   "blocks_me": 116,
+   "i_block": 116,
    "closing": 116,
    "hidden": 116,
+   "erased": 116,
    "unknown": 116
   },
   "byte_difference": 0,
   "p95_ms": {
-   "real": 10.38,
-   "blocked": 9.89,
-   "closing": 9.36,
-   "hidden": 9.84,
-   "unknown": 7.78
+   "real": 8.57,
+   "blocks_me": 7.64,
+   "i_block": 6.75,
+   "closing": 6.82,
+   "hidden": 7.12,
+   "erased": 7.71,
+   "unknown": 7.39
   },
-  "p95_spread_ms": 2.6,
+  "p95_spread_ms": 1.82,
   "must_ms": 20,
   "rounds": 30
  },
@@ -32,16 +38,16 @@
   "duplicates": 0
  },
  "Q-1": {
-  "cold_p95_ms": 11.6,
-  "warm_p95_ms": 10.7,
+  "cold_p95_ms": 7.7,
+  "warm_p95_ms": 8.0,
   "must_ms": 400,
   "cold_n": 6,
   "warm_n": 54
  },
  "Q-10": {
-  "protected_p95_ms_baseline": 2.24,
-  "protected_p95_ms_under_flood": 10.35,
-  "ratio": 4.627,
+  "protected_p95_ms_baseline": 2.58,
+  "protected_p95_ms_under_flood": 10.53,
+  "ratio": 4.085,
   "flood_requests": 100,
   "flood_statuses": {
    "201": 80,

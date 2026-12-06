@@ -4,7 +4,7 @@
   "post_action_uses": 600,
   "served_after_action": 0,
   "must": 0,
-  "served_while_racing_before_commit": 202
+  "served_while_racing_before_commit": 400
  },
  "Q-4": {
   "found": {
@@ -18,7 +18,7 @@
   "rounds": 200,
   "applied_twice": 0,
   "applied_to_changed_subject": 0,
-  "actions_applied": 52,
+  "actions_applied": 155,
   "must": 0
  }
 }

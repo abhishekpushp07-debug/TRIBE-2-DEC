@@ -69,7 +69,7 @@ def set_paused(db, kinds: list[str], value: bool, operator: str, reason: str) ->
     return out
 
 
-SCOPE_RE = re.compile(r"^(security_notice|security_state|safety_triage)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
+SCOPE_RE = re.compile(r"^(security_notice|security_state|safety_triage|revocation_fanout)@v[0-9]{1,3}$")  # T14 REQ-27: `<consumer>@<version>`
 POLICIES = ("hold", "drain")
 
 
@@ -146,6 +146,23 @@ def _seconds(t: datetime | None, now: datetime) -> float | None:
     return round((now - _utc(t)).total_seconds(), 1) if t else None
 
 
+def _revocation(db, now: datetime) -> dict:
+    """T21 P3 (REQ-197): revocation lag per consumer, from the ledger `at` to applied; and its alarm. Reads only."""
+    from .relay import OUTBOX  # noqa: PLC0415
+    from .revocation_fanout import ALARM, CONSUMER as RF, LAG_ALARM_S, LEDGER  # noqa: PLC0415
+    oldest = db[OUTBOX].find_one({"todo": RF}, {"at": 1}, sort=[("at", 1)])
+    recent = sorted(r["lag_ms"][RF] for r in db[LEDGER].find({f"applied.{RF}": {"$exists": True}},
+                                                             {f"lag_ms.{RF}": 1}).sort(f"applied.{RF}", -1).limit(200))
+
+    def q(p):
+        return round(recent[min(len(recent) - 1, int(p * len(recent)))] / 1000, 3) if recent else None
+    alarm = db[CONTROL].find_one({"_id": ALARM}) or {}
+    return {RF: {"current_lag_s": _seconds(oldest["at"], now) if oldest else 0.0,
+                 "open": db[OUTBOX].count_documents({"todo": RF}), "applied_p50_s": q(0.5), "applied_p95_s": q(0.95),
+                 "sample": len(recent), "alarm": {"active": bool(alarm.get("active")), "threshold_s": LAG_ALARM_S,
+                                                  "fired": alarm.get("fired", 0), "cleared": alarm.get("cleared", 0)}}}
+
+
 def status(db, workers_on: bool | None, environment: str) -> dict:
     from .consumer import CONSUMER, RECEIPTS  # noqa: PLC0415
     from .relay import OUTBOX, PENDING, SOURCES  # noqa: PLC0415
@@ -185,7 +202,7 @@ def status(db, workers_on: bool | None, environment: str) -> dict:
         "leases": leases,
         "pending": {"entities": pending_entities, "events": pending_events,
                     "outbox_open": {c: db[OUTBOX].count_documents({"todo": c})
-                                    for c in (CONSUMER, "safety_triage")},  # T19 P2: the triage backlog too
+                                    for c in (CONSUMER, "safety_triage", "revocation_fanout")},  # T19 P2, T21 P3
                     "receipts_in_progress": {s: db[RECEIPTS].count_documents({"status": s})
                                              for s in ("claimed", "sending", "retry")},
                     "staged_outputs": db[STAGED].count_documents({})},
@@ -194,6 +211,7 @@ def status(db, workers_on: bool | None, environment: str) -> dict:
         "lag_s": {"oldest_pending_event": _seconds(oldest_pending, now),
                   "oldest_open_outbox_row": _seconds(oldest_todo["at"], now) if oldest_todo else None,
                   "commit_to_send_p50": q(0.5), "commit_to_send_p95": q(0.95), "sample": len(lags)},
+        "revocation_lag": _revocation(db, now),  # T21 P3 (REQ-197)
     }
 
 

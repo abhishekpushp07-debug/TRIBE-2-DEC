@@ -381,6 +381,10 @@ async def _effect(d, D: dict, hooks) -> int | None:
                 await d[HIDDEN].update_one({"_id": subject}, {"$set": upd["$set"]})
         if legal:
             await _mark(d, did, "fresh_denied_at")  # card reads see the hidden row from here on
+        row = await d[HIDDEN].find_one({"_id": subject}, {"decision": 1})
+        if (row or {}).get("decision") == did:  # T21 P3: this decision set it; its one entry, once per decision
+            from modules.trust import revocations  # noqa: PLC0415
+            await revocations.record(d, f"hidden:{did}", revocations.entry("hidden", [subject]))
         await profiles.bump_policy_epoch(pd, subject)  # every cached card and ETag of this profile is stale
     elif a == "unhide_profile":
         await d[HIDDEN].delete_one({"_id": subject, "legal": None})  # T20 P3a-1: a legal hide is never lifted here

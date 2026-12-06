@@ -134,6 +134,10 @@ def test_jrn79_q1_q3_block_denies_every_surface_both_ways_identically_to_unavail
     assert all(epochs2[x] == epochs[x] + 1 for x in (a_id, b_id))  # both epochs bump
     doc = db[blocks.BLOCKS].find_one({"_id": blocks.pair_id(a_id, b_id)})
     evs = doc.get("pending_events", []) + list(db.events_outbox.find({"entity_id": doc["_id"]}))
+    rv = [e for e in evs if e["type"] == "trust.revoked"]  # T21 P3: the block's one revocation entry, same write
+    evs = [e for e in evs if e["type"] != "trust.revoked"]
+    assert len(rv) == 1 and set(rv[0]) - {"ledger"} <= {"event_id", "type", "entity_id", "rev", "at"}
+    assert rv[0]["entity_id"].startswith("rvk_") and rv[0]["ledger"]["cause"] == "block"  # the relay strips `ledger`
     assert len(evs) == 1 and evs[0]["type"] == "policy.relationship_changed" and evs[0]["entity_id"].startswith("blk_")
     assert set(evs[0]) <= {"_id", "event_id", "type", "entity_id", "rev", "at", "todo", "seq", "v"}
     assert a_id not in json.dumps(evs, default=str) and b_id not in json.dumps(evs, default=str)  # IDs only, never who

@@ -25,31 +25,49 @@
     "open": 1,
     "oldest_age_s": 0,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S0": {
     "open": 3,
     "oldest_age_s": 0,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S1": {
     "open": 2,
     "oldest_age_s": 0,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S2": {
     "open": 3,
     "oldest_age_s": 0,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S3": {
     "open": 2,
     "oldest_age_s": 0,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
+   },
+   "A": {
+    "open": 0,
+    "oldest_age_s": null,
+    "due_within_1h": 0,
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    }
   }
  },
@@ -61,35 +79,53 @@
     "open": 0,
     "oldest_age_s": null,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S0": {
     "open": 3,
-    "oldest_age_s": 19,
+    "oldest_age_s": 32,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S1": {
     "open": 0,
     "oldest_age_s": null,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S2": {
     "open": 0,
     "oldest_age_s": null,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    },
    "S3": {
     "open": 999,
-    "oldest_age_s": 19,
+    "oldest_age_s": 32,
     "due_within_1h": 0,
-    "past_due": 0
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
+   },
+   "A": {
+    "open": 0,
+    "oldest_age_s": null,
+    "due_within_1h": 0,
+    "past_due": 0,
+    "escalated_p50": 0,
+    "escalated_p80": 0
    }
   },
   "s0_before_every_s3": true,
   "closed_or_actioned": 0,
-  "seconds": 34.0
+  "seconds": 33.0
  }
 }

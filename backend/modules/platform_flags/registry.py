@@ -134,6 +134,10 @@ ENTRIES: tuple[Feature, ...] = (
     # preview through an environment rule; off in production. Server-only.
     _f("safety.console", "Safety staff routes: queues, claims and the audited case read", "Tribe 19",
        audience="test", notes={"surface": "server-only"}),
+    # Revocation fanout (Tribe 21 P3, CS-141, D-98): the revocation_fanout consumer and its relay subscription. On
+    # in preview through an environment rule; off in production. Server-only.
+    _f("trust.revocation_fanout", "Fan revocations out to derived stores (the revocation_fanout consumer)", "Tribe 21",
+       audience="test", notes={"surface": "server-only"}),
     # Endpoint fences (Tribe 12, CS-162): on = fenced. Set only with a reason and an expiry (platform_api.fence).
     *(_f(f"fence.{t}_{mode}", f"Fence: {what} {'disabled (503)' if mode == 'disabled' else 'throttled'}", "Tribe 12",
          risk="ops", audience="fence", notes={"surface": "server-only"})

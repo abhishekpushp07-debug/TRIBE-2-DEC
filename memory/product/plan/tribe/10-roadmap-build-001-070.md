@@ -377,6 +377,8 @@ Every phase also follows `../04-pocket-method.md`:
 
 ## Stage 4 · Campus content (Tribe 28–46) — wave: Campus Marketplace of Ideas
 
+> **Insert, Tribe 27A: Design System v2 "lucid UI"** (D-96). Details are in `12-roadmap-additions-instagram-class.md`.
+
 ### Tribe 28 — Posts I: drafts, publish, edit · source I · EP-PROMPTS-09/10
 - **Pockets:**
   - CS-037 Save draft posts
@@ -502,6 +504,8 @@ Every phase also follows `../04-pocket-method.md`:
   - Cards: `pockets/tribe-038.md`
 - **Owns:** `events`.
 - **Exit:** Waitlist promotions expire (no phantom seats), the attendance export is understandable, and RSVPs are never counted as attendance.
+
+> **Insert, Tribe 38A: Inter-college rivalry** (D-96). Details are in `12-roadmap-additions-instagram-class.md`.
 
 ### Tribe 39 — Tribe resources I: intake, scan, review · source L · EP-PROMPTS-16
 - **Pockets:**
@@ -713,6 +717,8 @@ Every phase also follows `../04-pocket-method.md`:
 - **Owns:** `media_video`.
 - **Exit:** H.264/AAC ABR with a low-data option, no default autoplay audio, Hindi/English captions, expired-grant denial.
 
+> **Inserts, Tribes 57A–57D:** Stories, Reels, long-form video and channels, and Chat III (D-96). Details are in `12-roadmap-additions-instagram-class.md`.
+
 ### Tribe 58 — Live events I · source R · EP-PROMPTS-30
 - **Pockets:**
   - CS-073 Schedule an authorized live event
@@ -767,6 +773,8 @@ Every phase also follows `../04-pocket-method.md`:
 - **Exit:** PB p.20 Media and Play exit proof (asset lifecycle, stage/broadcast variants, tested emergency stop, limits).
 
 ## Stage 7 · Personal tools (Tribe 63–67) — wave: Personal Tools
+
+> **Insert, Tribe 62A: First APK (M-APK1), the owner's first look** (D-96). Details are in `12-roadmap-additions-instagram-class.md`.
 
 ### Tribe 63 — Google Drive I: connect, pick, import · source T · EP-PROMPTS-33
 - **Pockets:**

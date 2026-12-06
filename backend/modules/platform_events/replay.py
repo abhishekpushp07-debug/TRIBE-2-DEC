@@ -51,7 +51,7 @@ from datetime import datetime, timedelta, timezone
 
 from modules.platform_contracts import adapters, versions
 
-from . import consumer, leases, ops, restrictions, safety_triage
+from . import consumer, leases, ops, restrictions, revocation_fanout, safety_triage
 from .producer import event_id
 from .relay import OUTBOX, SUBSCRIPTIONS
 from .restrictions import _utc, check_operator, watermarks
@@ -165,7 +165,7 @@ async def _apply(d, run_id: str, operator: str, reason: str, holder: str, *, hoo
         await d[RUNS].update_one({"_id": run_id, "state": {"$in": ["inspected", "applying"]}},
                                  {"$set": {"state": "applying", "applied_by": operator, "apply_reason": reason}})
         beat, gap = time.monotonic(), 1.0 / rate
-        live = {"safety_triage": safety_triage}.get(run["consumer"], consumer)  # T19 P2: the run's own consumer
+        live = {"safety_triage": safety_triage, "revocation_fanout": revocation_fanout}.get(run["consumer"], consumer)  # T19 P2: the run's own consumer
         for i in range(run["checkpoint"], len(run["rows"])):
             row, t0 = run["rows"][i], time.monotonic()
             out = row["plan"]

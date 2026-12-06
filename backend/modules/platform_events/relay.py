@@ -38,7 +38,7 @@ from . import leases
 LEASES, OUTBOX = "events_leases", "events_outbox"
 RELAY_CONCURRENCY = 6  # T14 P2 Q-3: entities relayed side by side (the worker derives its own from its pool)
 SOURCES = ("identity_accounts", "storage_assets", "profile_records", "relationships_blocks", "identity_deletions",
-           "safety_reports", "safety_cases")  # owner collections with pending_events (T16 P1, T17 P1)
+           "safety_reports", "safety_cases", "trust_revocations")  # owner collections with pending_events (T16 P1, T17 P1)
 # P2: who consumes which event type. The relay writes the consumers into each row's `todo`; a consumer leaves the
 # todo when its receipt is final (consumer.py).
 SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_removed", "identity.account_locked",
@@ -46,8 +46,9 @@ SUBSCRIPTIONS = {"security_notice": ("identity.method_added", "identity.method_r
                                      "identity.deletion_cancelled"),  # T18 P3a: the two deletion notices
                  "security_state": ("identity.method_added", "identity.method_removed", "identity.account_locked",
                                     "identity.account_unlocked"),  # T15 P5
-                 "safety_triage": ("moderation.report_received",)}  # T19 P2 (CS-134)
-OPTIONAL = {"security_state", "safety_triage"}  # subscribed only while its flag is on (worker sets OPTIONAL_ON)
+                 "safety_triage": ("moderation.report_received",),  # T19 P2 (CS-134)
+                 "revocation_fanout": ("trust.revoked",)}  # T21 P3 (CS-141)
+OPTIONAL = {"security_state", "safety_triage", "revocation_fanout"}  # subscribed only while its flag is on (worker sets OPTIONAL_ON)
 OPTIONAL_ON: set[str] = set()
 
 
@@ -174,6 +175,9 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
             ids = []
             for ev in ent["pending_events"]:
                 ids.append(ev.get("event_id"))
+                ledger = ev.get("ledger") if isinstance(ev, dict) else None  # T21 P3: a revocation entry's own part
+                if ledger is not None:  # it goes to trust_revocations, never into the copied event
+                    ev = {k: v for k, v in ev.items() if k != "ledger"}
                 cur, cls, diag = adapters.adapt(ev)  # T15 P3: an old version is adapted first (REQ-43)
                 await versions.note(d, "relay", ev.get("type"), adapters.version_of(ev))  # T15 P6 (REQ-53)
                 if diag and ev.get("type") not in contracts.REGISTRY:  # not a version question: REQ-37 names it
@@ -189,6 +193,9 @@ async def relay_once(d, fence: int, *, limit: int = 200, check_lease: bool = Tru
                     continue
                 meta = {} if cur is ev else {"adapted_from": adapters.version_of(ev), "data_class": cls}
                 ev = cur
+                if ev["type"] == "trust.revoked":  # T21 P3: the ledger row first (an upsert by its ID), then the copy
+                    from modules.trust import revocations  # noqa: PLC0415 - the ledger imports the producer
+                    await revocations.materialize(d, ev, ledger)
                 try:
                     await d[OUTBOX].insert_one({"_id": ev["event_id"], "type": ev["type"], "entity_id": ev["entity_id"],
                                                 "rev": ev["rev"], "at": ev["at"], "source": src,
