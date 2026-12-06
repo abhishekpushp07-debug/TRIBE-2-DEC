@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, Field
 
+from modules import trust  # T21 P1 (CS-139): the one capability check
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.platform_api import budgets, idempotency
 from modules.platform_api.problems import problem
@@ -95,6 +96,8 @@ class AvatarIn(BaseModel):
 @router.post("/me/avatar", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def set_avatar(body: AvatarIn, actor: Actor = Depends(require_actor)):
     """P3 (REQ-96): sanitise an uploaded original (T16 purpose `avatar`) into the served variant and swap it in."""
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "profile.avatar")) is not None:  # T21 P1 (REQ-191)
+        return _r
     try:
         return await _out(actor.account_id, await avatar.set_avatar(actor.account_id, body.upload_id, body.profile_rev))
     except store.Problem as e:
@@ -104,6 +107,8 @@ async def set_avatar(body: AvatarIn, actor: Actor = Depends(require_actor)):
 @router.delete("/me/avatar", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def remove_avatar(profile_rev: int = Query(ge=0, le=2**53), actor: Actor = Depends(require_actor)):
     """P3 (REQ-97): remove the avatar (compare-and-set on `profile_rev`) and revoke its asset."""
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "profile.avatar")) is not None:  # T21 P1 (REQ-191)
+        return _r
     try:
         return await _out(actor.account_id, await avatar.remove_avatar(actor.account_id, profile_rev))
     except store.Problem as e:
@@ -131,6 +136,8 @@ async def card(handle: str, request: Request, actor: Actor = Depends(require_act
 
 @router.patch("/me", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def edit(body: PatchIn, actor: Actor = Depends(require_actor)):
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "profile.edit")) is not None:  # T21 P1 (REQ-191)
+        return _r
     changes = {name: ch.model_dump(include=ch.model_fields_set | {"public_assent"}) for name, ch in body.fields.items()}
     try:
         return await _out(actor.account_id, await store.patch(store.db(), actor.account_id, body.expected_rev, changes))

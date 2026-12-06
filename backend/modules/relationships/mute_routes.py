@@ -17,6 +17,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 
+from modules import trust  # T21 P1 (CS-139): the one capability check
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.platform_api import budgets, idempotency
 from modules.platform_api import cursor as codec
@@ -58,6 +59,8 @@ class MutedList(BaseModel):
 
 @router.post("", response_model=MuteOut, dependencies=[Depends(_on)])
 async def mute(body: MuteIn, request: Request, actor: Actor = Depends(require_actor)):
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "relationships.block_mute")) is not None:  # T21 P1 (REQ-191)
+        return _r
     if body.scope != "person":
         return problem(422, "mute_scope_unavailable", "Muting a topic isn't available yet.")
     target = await profiles.account_for_handle(profiles.db(), body.handle)
@@ -71,6 +74,8 @@ async def mute(body: MuteIn, request: Request, actor: Actor = Depends(require_ac
 
 @router.delete("/{handle}", response_model=MuteOut, dependencies=[Depends(_on)])
 async def unmute(handle: str, request: Request, actor: Actor = Depends(require_actor)):
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "relationships.block_mute")) is not None:  # T21 P1 (REQ-191)
+        return _r
     target = await profiles.account_for_handle(profiles.db(), handle)
     if target is None or not await store.unmute(store.db(), actor.account_id, target):
         return problem_404(request.url.path)

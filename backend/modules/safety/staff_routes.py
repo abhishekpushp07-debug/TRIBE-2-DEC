@@ -123,6 +123,8 @@ class Vocab(BaseModel):
     actions: list[str]
     clearable_fields: list[str]
     escalate_lanes: list[str]
+    restrict_capabilities: list[str] = []  # T21 P1 (REQ-190): additive
+    restrict_durations: list[str] = []
 
 
 class LegalCase(BaseModel):  # T20 P3a-1 (REQ-176, REQ-181): no reference here (it is legal evidence)
@@ -232,6 +234,8 @@ class ActionIn(BaseModel):
     expected_profile_rev: int
     fields: list[str] | None = None  # clear_fields: headline, pronouns, display_name
     lane: str | None = None  # escalate: L or S0
+    capabilities: list[str] | None = None  # T21 P1 restrict_account: keys from vocab.restrict_capabilities
+    duration: str | None = None  # T21 P1 restrict_account: 24h | 7d | 30d
 
 
 class ActionOut(BaseModel):
@@ -241,6 +245,29 @@ class ActionOut(BaseModel):
     action: str
     decision_id: str
     profile_rev: int
+
+
+class LiftIn(BaseModel):
+    reason_code: str
+
+
+class LiftOut(BaseModel):
+    restriction_id: str
+    state: str
+    log_id: str
+    lifted_at: datetime | None
+
+
+@router.post("/restrictions/{restriction_id}/lift", response_model=LiftOut)
+async def lift_restriction(restriction_id: str, body: LiftIn, request: Request):
+    """T21 P1 (REQ-190): a lead lifts a restriction early; the lift is logged in the decision log."""
+    try:
+        return _ok(await actions.lift_restriction(db(), request.state.staff, restriction_id, body.reason_code))
+    except actions.Refused as e:
+        if e.status == 404:
+            return _404(request)
+        return JSONResponse({"type": "about:blank", "title": e.code, "status": e.status, "code": e.code},
+                            status_code=e.status, headers=NO_STORE, media_type="application/problem+json")
 
 
 @router.post("/cases/{case_id}/actions", response_model=ActionOut)
@@ -314,7 +341,7 @@ class AppealDecisionOut(BaseModel):
     state: str
     decision: str
     outcome: str  # upheld | reversed
-    effect: str  # unhidden | restored | recorded | none
+    effect: str  # unhidden | restored | recorded | lifted | none
     decision_id: str
 
 

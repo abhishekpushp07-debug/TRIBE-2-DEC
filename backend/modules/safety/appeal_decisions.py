@@ -42,7 +42,8 @@ DECISIONS, HIDDEN = actions.DECISIONS, actions.HIDDEN
 CRASH_POINTS = ("prepared", "locked", "effect", "committed", "unlocked")
 Refused = actions.Refused
 OUTCOME = {"uphold": "upheld", "reverse": "reversed"}
-PLAN = {"hide_profile": "unhide", "clear_fields": "restore", "remove_avatar": "record"}
+PLAN = {"hide_profile": "unhide", "clear_fields": "restore", "remove_avatar": "record",
+        "restrict_account": "lift"}  # T21 P1 (REQ-193): reversing the appeal lifts the restriction
 
 
 def clock():
@@ -186,6 +187,10 @@ async def _effect(d, D: dict) -> str:
             await d[HIDDEN].delete_one({"_id": subject, "decision": row.get("decision")})
         await profiles.bump_policy_epoch(pd, subject)  # every cached card and ETag is stale; harmless again
         return "unhidden"
+    if plan == "lift":
+        from modules import trust  # noqa: PLC0415
+        await trust.lift(D["original_decision"], D["staff"], "appeal_reversed")  # a no-op once lifted or ended
+        return "lifted"
     if plan == "restore":
         doc = await profiles.get(pd, subject)
         if profiles.written_by(doc, did):

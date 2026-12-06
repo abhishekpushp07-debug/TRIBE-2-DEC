@@ -17,6 +17,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from modules import trust  # T21 P1 (CS-139): the one capability check
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.identity.routes import NO_STORE, _actor_scope, db
 from modules.platform_api import cursor as codec
@@ -42,6 +43,13 @@ class AppealStatus(BaseModel):
     decided_at: datetime | None
 
 
+class RestrictionView(BaseModel):  # T21 P1 (REQ-193)
+    capabilities: list[str]
+    until: datetime
+    state: str  # active | ended | lifted
+    lifted_at: datetime | None = None
+
+
 class Notice(BaseModel):
     decision_id: str
     action: str  # remove_avatar | clear_fields | hide_profile
@@ -49,6 +57,7 @@ class Notice(BaseModel):
     decided_at: datetime
     appeal_window_ends_at: datetime
     appeal: AppealStatus | None
+    restriction: RestrictionView | None = None  # T21 P1 (REQ-193): only for restrict_account; additive
 
 
 class Notices(BaseModel):
@@ -78,6 +87,9 @@ async def notices_mine(actor: Annotated[Actor, Depends(require_actor)], cursor: 
 
 @router.post("/appeals", status_code=201, response_model=AppealStatus)
 async def appeal(body: AppealIn, request: Request, actor: Annotated[Actor, Depends(require_actor)]):
+    if (_r := await trust.check(actor.account_id, "safety.appeal")) is not None and \
+            not await appeals.is_restriction(db(), body.decision_id):  # a restriction itself stays appealable
+        return trust.refusal(_r)  # T21 P1 (REQ-191)
     received_at = appeals.clock()  # the server's receipt time decides the window (REQ-168)
     key = request.headers.get("Idempotency-Key")
     if not key:

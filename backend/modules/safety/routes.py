@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
+from modules import trust  # T21 P1 (CS-139): the one capability check
 from modules.identity import public as identity_public
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.identity.routes import NO_STORE, _actor_scope, db
@@ -86,6 +87,8 @@ async def report(body: ReportIn, actor: Actor = Depends(require_actor)):
             raise store.Refused(422, "report_self")
         r = await store.submit(db(), actor.account_id, subject, resolved, body.kind, body.category, note)
     except store.Refused as e:
+        if e.code == "report_limit":
+            await trust.signal("report_limit", actor.account_id)  # T21 P1 (REQ-192); reporting is never restricted
         return _refused(e)
     return JSONResponse({"receipt_id": r["receipt_id"], "status": r["status"], "received_at": r["received_at"].isoformat()},
                         status_code=201, headers=NO_STORE)

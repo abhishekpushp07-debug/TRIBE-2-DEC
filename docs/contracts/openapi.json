@@ -30,6 +30,31 @@
       "title": "Action",
       "type": "string"
      },
+     "capabilities": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Capabilities"
+     },
+     "duration": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Duration"
+     },
      "expected_profile_rev": {
       "title": "Expected Profile Rev",
       "type": "integer"
@@ -1263,6 +1288,55 @@
     "title": "LegalInstruction",
     "type": "object"
    },
+   "LiftIn": {
+    "properties": {
+     "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason_code"
+    ],
+    "title": "LiftIn",
+    "type": "object"
+   },
+   "LiftOut": {
+    "properties": {
+     "lifted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lifted At"
+     },
+     "log_id": {
+      "title": "Log Id",
+      "type": "string"
+     },
+     "restriction_id": {
+      "title": "Restriction Id",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "restriction_id",
+     "state",
+     "log_id",
+     "lifted_at"
+    ],
+    "title": "LiftOut",
+    "type": "object"
+   },
    "MeOut": {
     "properties": {
      "account": {
@@ -1624,6 +1698,16 @@
      "reason_code": {
       "title": "Reason Code",
       "type": "string"
+     },
+     "restriction": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RestrictionView"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "required": [
@@ -2084,6 +2168,45 @@
     "title": "Reserved",
     "type": "object"
    },
+   "RestrictionView": {
+    "properties": {
+     "capabilities": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Capabilities",
+      "type": "array"
+     },
+     "lifted_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lifted At"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "until": {
+      "format": "date-time",
+      "title": "Until",
+      "type": "string"
+     }
+    },
+    "required": [
+     "capabilities",
+     "until",
+     "state"
+    ],
+    "title": "RestrictionView",
+    "type": "object"
+   },
    "Revoked": {
     "properties": {
      "asset_id": {
@@ -2433,6 +2556,22 @@
        "type": "string"
       },
       "title": "Reason Codes",
+      "type": "array"
+     },
+     "restrict_capabilities": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Restrict Capabilities",
+      "type": "array"
+     },
+     "restrict_durations": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Restrict Durations",
       "type": "array"
      }
     },
@@ -4379,6 +4518,59 @@
      }
     },
     "summary": "Queues",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/restrictions/{restriction_id}/lift": {
+   "post": {
+    "description": "T21 P1 (REQ-190): a lead lifts a restriction early; the lift is logged in the decision log.",
+    "operationId": "lift_restriction_api_v1_safety_restrictions__restriction_id__lift_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "restriction_id",
+      "required": true,
+      "schema": {
+       "title": "Restriction Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LiftIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/LiftOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Lift Restriction",
     "tags": [
      "safety-staff"
     ]

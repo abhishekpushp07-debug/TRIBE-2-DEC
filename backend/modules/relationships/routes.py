@@ -13,6 +13,7 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 
+from modules import trust  # T21 P1 (CS-139): the one capability check
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.platform_api import budgets, idempotency
 from modules.platform_api import cursor as codec
@@ -55,6 +56,8 @@ async def _changed(a: str, b: str) -> None:
 
 @router.post("", response_model=BlockOut, dependencies=[Depends(_on)])
 async def block(body: BlockIn, request: Request, actor: Actor = Depends(require_actor)):
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "relationships.block_mute")) is not None:  # T21 P1 (REQ-191)
+        return _r
     other = await profiles.account_for_handle(profiles.db(), body.handle)
     if other is None or await providers.closing(other):  # T18 P3a: a closing account is unavailable
         return problem_404(request.url.path)
@@ -62,11 +65,14 @@ async def block(body: BlockIn, request: Request, actor: Actor = Depends(require_
         return problem(422, "block_self", "You can't block yourself.")
     if await store.block(store.db(), actor.account_id, other):
         await _changed(actor.account_id, other)
+        await trust.signal("blocks_received", other)  # T21 P1 (REQ-192): many blocks received in a day
     return BlockOut(handle=body.handle, blocked=True)
 
 
 @router.delete("/{handle}", response_model=BlockOut, dependencies=[Depends(_on)])
 async def unblock(handle: str, request: Request, actor: Actor = Depends(require_actor)):
+    if (_r := await trust.refuse_if_restricted(actor.account_id, "relationships.block_mute")) is not None:  # T21 P1 (REQ-191)
+        return _r
     other = await profiles.account_for_handle(profiles.db(), handle)
     if other is None or not await store.unblock(store.db(), actor.account_id, other):
         return problem_404(request.url.path)

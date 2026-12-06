@@ -29,15 +29,17 @@ QUEUES = ("L", "S0", "S1", "S2", "S3", "A")
 
 # T19 P3a-2 (REQ-142, REQ-143; D-76): the moderation actions and the fixed reason codes. A staff note (0-500, NFC,
 # no control or hidden characters) lives only in the decision log.
-ACTIONS = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "escalate")
+ACTIONS = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "escalate",
+           "restrict_account")  # T21 P1 (REQ-190)
 LEAD_ONLY = ("unhide_profile",)  # T20 H1 (D-86, REQ-157): moderators may hide; restoring stays lead-only
-CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "preserve")  # escalate stays open
+CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "preserve",
+           "restrict_account")  # escalate stays open
 CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
 # T20 P1 (REQ-163; D-86, D-87): a restrictive decision keeps an evidence snapshot; where the avatar is the evidence
 # (it is removed, or hidden) its asset gets a T16 `retain` hold, reason `case_evidence`, until the appeal window
 # closes + 30 days. A retain hold stops only disposition; reads follow normal policy. `clear_fields` leaves the
 # avatar untouched, so it keeps a snapshot without a hold.
-RESTRICTIVE = ("remove_avatar", "clear_fields", "hide_profile")
+RESTRICTIVE = ("remove_avatar", "clear_fields", "hide_profile", "restrict_account")  # T21 P1: noticed, appealable
 HOLDING = ("remove_avatar", "hide_profile")
 APPEAL_WINDOW, EVIDENCE_GRACE = timedelta(days=14), timedelta(days=30)
 APPEAL_CLOCK, STATEMENT_MAX = timedelta(days=7), 1000  # T20 P2a2-1 (REQ-167): an appeal case's clock; statement length
@@ -67,10 +69,12 @@ def staff_vocab(role: str, legal: dict | None = None) -> dict:
         a = LEGAL_INSTRUCTIONS.get(legal.get("instruction"))
         return {"reason_codes": list(REASON_CODES),
                 "actions": [a] if a and legal.get("state") == "received" else [],
-                "clearable_fields": [], "escalate_lanes": []}
+                "clearable_fields": [], "escalate_lanes": [], "restrict_capabilities": [], "restrict_durations": []}
+    from modules import trust  # noqa: PLC0415 - T21 P1: the registry owns the capability keys and durations
     return {"reason_codes": list(REASON_CODES),
             "actions": [a for a in ACTIONS if role == "lead" or a not in LEAD_ONLY],
-            "clearable_fields": list(CLEARABLE), "escalate_lanes": list(ESCALATE_TO)}
+            "clearable_fields": list(CLEARABLE), "escalate_lanes": list(ESCALATE_TO),
+            "restrict_capabilities": list(trust.RESTRICTABLE), "restrict_durations": list(trust.DURATIONS)}
 
 
 # T20 P2a2-2 (REQ-171): an appeal reviewer upholds or reverses; the reason codes are the same fixed list.

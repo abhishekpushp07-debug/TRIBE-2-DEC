@@ -43,7 +43,7 @@ RANK = {s: i for i, s in enumerate(policy.SEVERITY_ORDER)}  # 0 is the most seve
 def OPEN_REPORT_CASE(subject: str) -> dict:  # noqa: N802
     """T20 P2a2-1: the subject's open report case. An appeal case (`kind: appeal`, lane A) is never one; a case
     stored before safety.0010 has no `kind` and is a report case."""
-    return {"subject": subject, "open": True, "kind": {"$nin": ["appeal", "legal"]}}  # T20 P3a-1: nor a legal case
+    return {"subject": subject, "open": True, "kind": {"$nin": ["appeal", "legal", "signal"]}}  # T21 P1: nor a signal  # T20 P3a-1: nor a legal case
 
 
 def clock() -> datetime:
@@ -77,6 +77,22 @@ async def _open_case(d, subject: str, hooks) -> dict:
         return await d[CASES].find_one(OPEN_REPORT_CASE(subject))
     await _hook(hooks, "case_create")
     return doc
+
+
+async def open_signal_case(d, subject: str, signal_id: str) -> str:
+    """T21 P1 (REQ-192): one S2 review case per sustained abuse signal (deterministic ID). It is reviewed like any
+    case and never restricts by itself (REQ-135, D-16)."""
+    import hashlib  # noqa: PLC0415
+    now = clock()
+    cid = "case_sig_" + hashlib.sha256(signal_id.encode()).hexdigest()[:24]
+    try:
+        await d[CASES].insert_one({"_id": cid, "kind": "signal", "schema_v": 1, "subject": subject, "open": True,
+                                   "state": "open", "severity": "S2", "due_at": now + timedelta(hours=36), "rev": 1,
+                                   "report_count": 0, "reporters": [], "links": {}, "policy": policy.VERSION,
+                                   "created_at": now, "first_received_at": now, "signal": signal_id})
+    except DuplicateKeyError:
+        pass
+    return cid
 
 
 async def _attach(d, case: dict, r: dict, hooks) -> dict:

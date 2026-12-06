@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from modules import trust  # T21 P1 (CS-139): the one capability check
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.platform_api import budgets, idempotency
 from modules.platform_api.problems import problem
@@ -62,9 +63,13 @@ def _problem(e: uploads.Problem, request: Request | None = None):
 
 @router.post("/uploads", status_code=201, response_model=Reserved, dependencies=[Depends(_on)])
 async def reserve(body: ReserveIn, actor: Actor = Depends(require_actor)):
+    if body.purpose == "avatar" and (_r := await trust.refuse_if_restricted(actor.account_id, "profile.avatar")):
+        return _r  # T21 P1 (REQ-191): a photo upload is the avatar write path
     try:
         out = await uploads.reserve(uploads.db(), actor.account_id, body.purpose, body.content_type, body.size)
     except uploads.Problem as e:
+        if e.code in ("purpose_unknown", "type_not_allowed", "too_large"):
+            await trust.signal("upload_rejected", actor.account_id)  # T21 P1 (REQ-192): IDs only
         return _problem(e)
     return Reserved(**out)
 

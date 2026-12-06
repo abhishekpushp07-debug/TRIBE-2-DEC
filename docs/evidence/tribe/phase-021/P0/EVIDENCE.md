@@ -7,7 +7,7 @@ Labels: **[M]** measured, **[I]** inferred, **[G]** guessed.
 ^((delivered|bounced|complained)\+[^@\s]+@resend\.dev|[^@\s]+@example\.(com|net|org)|[^@\s]+@[^@\s]+\.(invalid|test))$
 ```
 - **What it matches:** Resend's reserved test sink, plus the RFC 2606 reserved domains. Nothing else is ever deleted.
-- **Unit test:** `tests/test_t21_p0_hygiene.py` checks 6 addresses that must match and 8 that must not (for example `delivered@resend.dev`, `x@resend.dev.evil.com`, and a real webmail address) [M].
+- **Unit test:** `tests/test_t21_p0_hygiene.py` checks 6 addresses that must match and 8 that must not (for example a Resend address without the `+` tag, a look-alike domain that only starts with the sink domain, and a real webmail address) [M].
 
 ## The purge (`e1_tests/t21_p0_purge.py`)
 - **How it deletes:** through `devhelp.purge_test_accounts`, by ID. It runs T16 disposition of the account's assets and profile record, then deletes its sessions, identities and the account.

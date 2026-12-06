@@ -101,6 +101,12 @@ def _validate(staff: dict, body: dict) -> tuple[str, str, str]:
         raise Refused(422, "fields_unknown")
     if action == "escalate" and body.get("lane") not in policy.ESCALATE_TO:
         raise Refused(422, "lane_unknown")
+    if action == "restrict_account":  # T21 P1 (REQ-190): capabilities from the registry, a fixed duration
+        from modules import trust  # noqa: PLC0415
+        try:
+            trust.validate(body)
+        except ValueError as e:
+            raise Refused(422, str(e)) from None
     try:
         note = clean_note(body.get("note"))
     except NoteRefused as e:
@@ -237,6 +243,7 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
               "profile_rev_before": before, "at": now,
               **({"basis": "legal", "legal_case": case_id} if legal else {}),
               **({"lane": body["lane"]} if action == "escalate" else {}),
+              **(_restriction(body, now) if action == "restrict_account" else {}),
               **({"fields": sorted(body["fields"]),  # T20 P2a2-2: the stored values it clears, for a reversal
                   "cleared": {f: profiles._fields(prof)[f]["value"] for f in body["fields"]} if prof else {}}
                  if action == "clear_fields" else {}),
@@ -249,6 +256,11 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
     except DuplicateKeyError:
         return await _resume(d, await d[DECISIONS].find_one({"_id": did}), hooks)
     await _hook(hooks, "prepared")
+    if action == "restrict_account":  # T21 P1 (JRN-131): one standing restriction per account
+        from modules import trust  # noqa: PLC0415
+        if not await trust.claim_head(subject, did, intent["until"], now):
+            await _abort(d, intent, "case_changed")
+            raise Refused(409, "case_changed")
     locked = await d[CASES].update_one(
         {"_id": case_id, "rev": case["rev"], "open": True, "claim.by": staff["_id"], "claim.until": {"$gt": now},
          "acting": None, "appeal_lock": None},  # T20 P2a2-1 (REQ-167): an appealed case takes no new action
@@ -258,6 +270,37 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
         raise Refused(409, "case_changed")
     await _hook(hooks, "locked")
     return await _finish(d, intent, hooks)
+
+
+async def lift_restriction(d, staff: dict, restriction_id: str, code: str) -> dict:
+    """T21 P1 (REQ-190): a lead lifts an active restriction. The lift is logged first (one `lift_restriction` row,
+    IDs and codes only), then applied; a rerun after a crash finds the row and finishes the lift."""
+    from modules import trust  # noqa: PLC0415
+    if staff["role"] != "lead":
+        raise Refused(403, "action_not_allowed")
+    if code not in policy.REASON_CODES:
+        raise Refused(422, "reason_unknown")
+    v = await trust.view(restriction_id)
+    D = await d[DECISIONS].find_one({"_id": restriction_id, "action": "restrict_account", "state": "applied"},
+                                    {"subject": 1, "case_id": 1})
+    if v is None or D is None:
+        raise Refused(404, "not_found")
+    if v["state"] != "active":
+        raise Refused(409, "restriction_not_active")
+    lid = f"dec_lift_{restriction_id}"
+    await d[DECISIONS].update_one({"_id": lid}, {"$setOnInsert": {
+        "state": "applied", "action": "lift_restriction", "reason_code": code, "staff": staff["_id"],
+        "subject": D["subject"], "case_id": D["case_id"], "restriction": restriction_id, "at": clock()}}, upsert=True)
+    r = await trust.lift(restriction_id, staff["_id"], code)
+    return {"restriction_id": restriction_id, "state": "lifted", "log_id": lid,
+            "lifted_at": (r or {}).get("lifted_at") or (await trust.view(restriction_id) or {}).get("lifted_at")}
+
+
+def _restriction(body: dict, now: datetime) -> dict:
+    """T21 P1: what the effect writes, fixed in the intent (so a resume writes the same `until`)."""
+    from modules import trust  # noqa: PLC0415
+    caps, dur = trust.validate(body)
+    return {"capabilities": caps, "duration": dur, "until": now + trust.DURATIONS[dur]}
 
 
 async def _snapshot(prof: dict | None, subject: str, code: str, before: int, now: datetime) -> dict:
@@ -342,6 +385,9 @@ async def _effect(d, D: dict, hooks) -> int | None:
     elif a == "unhide_profile":
         await d[HIDDEN].delete_one({"_id": subject, "legal": None})  # T20 P3a-1: a legal hide is never lifted here
         await profiles.bump_policy_epoch(pd, subject)
+    elif a == "restrict_account":  # T21 P1: one row per decision; never a ban, a sign-out or an erasure
+        from modules import trust  # noqa: PLC0415
+        await trust.write_restriction(D)
     elif a == "preserve":  # T20 P3a-1: the hold above, and the subject's safety records are marked preserved
         for coll in (CASES, DECISIONS, REPORTS):
             await d[coll].update_many({"subject": subject, "preserved_by": None},
@@ -417,6 +463,9 @@ async def _abort(d, D: dict, reason: str) -> None:
     Profile actions abort only when their own write is not in, so there is nothing of theirs to undo."""
     from modules.profile import store as profiles  # noqa: PLC0415
     subject, did = D["subject"], D["_id"]
+    if D.get("action") == "restrict_account":  # T21 P1: an aborted restriction never stands
+        from modules import trust  # noqa: PLC0415
+        await trust.release_head(subject, did)
     if D.get("basis") == "legal":  # T20 P3a-1: undo this intent's own legal marks (never another's)
         from modules.platform_storage import disposition, uploads  # noqa: PLC0415
         await d[HIDDEN].update_one({"_id": subject, "legal.decision": did}, {"$unset": {"legal": ""}})

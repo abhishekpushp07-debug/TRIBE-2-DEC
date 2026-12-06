@@ -100,9 +100,18 @@ async def notices(d, subject: str, after: list | None, limit: int) -> list[dict]
     ids = [appeal_id(r["_id"]) for r in rows]
     got = {c["_id"]: c async for c in d[CASES].find({"_id": {"$in": ids}, "kind": "appeal"}, STATUS_FIELDS)} if ids \
         else {}
+    from modules import trust  # noqa: PLC0415 - T21 P1 (REQ-193): a restriction's capability, until and state
+    views = {r["_id"]: await trust.view(r["_id"]) for r in rows if r["action"] == "restrict_account"}
     return [{"decision_id": r["_id"], "action": r["action"], "reason_code": r["reason_code"],
              "decided_at": _utc(r["at"]), "appeal_window_ends_at": window_ends(r["at"]),
-             "appeal": status(got.get(appeal_id(r["_id"])))} for r in rows]
+             "appeal": status(got.get(appeal_id(r["_id"]))),
+             **({"restriction": views[r["_id"]]} if r["_id"] in views else {})} for r in rows]
+
+
+async def is_restriction(d, decision_id: str) -> bool:
+    """T21 P1: an applied `restrict_account` decision (its own appeal is never blocked by `safety.appeal`)."""
+    return await d[DECISIONS].find_one({"_id": decision_id, "state": "applied", "action": "restrict_account"},
+                                       {"_id": 1}) is not None
 
 
 async def _excluded(d, D: dict) -> tuple[list[str], dict | None]:
