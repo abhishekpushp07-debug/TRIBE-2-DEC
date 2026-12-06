@@ -142,5 +142,5 @@ test("T20 P1: reporter notes come only from the purpose-coded evidence read, hel
     assert.ok(requiredHindi.includes(k) && strings[k].hi && !/[.।]$/.test(strings[k].en) && !/[.।]$/.test(strings[k].hi), k);
   }
   const use = JSON.parse(src("../../../contract/api-use.json"));
-  assert.ok(use.unchecked.some((u) => u.method === "POST" && u.path === "/api/v1/safety/cases/{case_id}/evidence"));
+  assert.ok(use.uses.some((u) => u.method === "POST" && u.path === "/api/v1/safety/cases/{case_id}/evidence")); // T21 H1: moved from unchecked after T20-C1
 });

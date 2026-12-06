@@ -1,608 +1,601 @@
 {
- "client": "mobile",
- "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool.",
- "uses": [
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/email/request",
-   "sends": [
-    "email"
-   ],
-   "requires": [
-    "status"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/email/verify",
-   "sends": [
-    "email",
-    "code"
-   ],
-   "requires": [
-    "ticket",
-    "needs_age_confirmation"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/google/exchange",
-   "sends": [
-    "session_id"
-   ],
-   "requires": [
-    "ticket",
-    "needs_age_confirmation"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/session",
-   "sends": [
-    "ticket",
-    "age_confirmed",
-    "device"
-   ],
-   "requires": [
-    "session_id",
-    "expires_in",
-    "account",
-    "account.id",
-    "account.email_masked",
-    "account.age_state"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/refresh",
-   "sends": [
-    "refresh_token"
-   ],
-   "requires": [
-    "session_id",
-    "expires_in",
-    "account",
-    "account.id",
-    "account.email_masked",
-    "account.age_state"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/signout",
-   "sends": [],
-   "requires": []
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/auth/me",
-   "sends": [],
-   "requires": [
-    "account",
-    "account.id",
-    "account.email_masked",
-    "account.age_state"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/auth/devices",
-   "sends": [
-    "param:query.cursor"
-   ],
-   "requires": [
-    "devices",
-    "devices[].id",
-    "devices[].label",
-    "devices[].device",
-    "devices[].current",
-    "devices[].created",
-    "devices[].last_active",
-    "next_cursor"
-   ]
-  },
-  {
-   "method": "PATCH",
-   "path": "/api/v1/auth/devices/{session_id}",
-   "sends": [
-    "param:path.session_id",
-    "label"
-   ],
-   "requires": []
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/auth/devices/{session_id}",
-   "sends": [
-    "param:path.session_id"
-   ],
-   "requires": []
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/devices/signout-others",
-   "sends": [],
-   "requires": []
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/auth/methods",
-   "sends": [],
-   "requires": [
-    "methods",
-    "methods[].id",
-    "methods[].provider",
-    "methods[].display",
-    "methods[].removable",
-    "can_add_email"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/methods/email/request",
-   "sends": [
-    "email"
-   ],
-   "requires": []
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/auth/methods/email/verify",
-   "sends": [
-    "email",
-    "code"
-   ],
-   "requires": [
-    "methods",
-    "methods[].id",
-    "methods[].provider",
-    "methods[].display",
-    "methods[].removable",
-    "can_add_email"
-   ]
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/auth/methods/{method_id}",
-   "sends": [
-    "param:path.method_id"
-   ],
-   "requires": [
-    "methods",
-    "methods[].id",
-    "methods[].provider",
-    "methods[].display",
-    "methods[].removable",
-    "can_add_email"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/flags",
-   "sends": [],
-   "requires": [
-    "signed",
-    "payload",
-    "signature",
-    "kid",
-    "alg"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/integrations/aitools-link",
-   "sends": [],
-   "requires": [
-    "url"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/storage/uploads",
-   "sends": [
-    "purpose",
-    "content_type",
-    "size"
-   ],
-   "requires": [
-    "upload_id",
-    "upload_grant"
-   ]
-  },
-  {
-   "method": "PUT",
-   "path": "/api/v1/storage/uploads/{upload_id}",
-   "sends": [
-    "param:path.upload_id",
-    "param:header.x-upload-grant"
-   ],
-   "requires": []
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/storage/assets/{asset_id}/read-grant",
-   "sends": [
-    "param:path.asset_id"
-   ],
-   "requires": [
-    "read_grant"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/storage/media/{asset_id}",
-   "sends": [
-    "param:path.asset_id",
-    "param:header.x-read-grant"
-   ],
-   "requires": []
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/profile/me",
-   "sends": [],
-   "requires": [
-    "profile_rev",
-    "fields"
-   ]
-  },
-  {
-   "method": "PATCH",
-   "path": "/api/v1/profile/me",
-   "sends": [
-    "expected_rev",
-    "fields"
-   ],
-   "requires": [
-    "profile_rev",
-    "fields"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/profile/me/preview",
-   "sends": [
-    "param:query.as"
-   ],
-   "requires": [
-    "fields"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/profile/me/avatar",
-   "sends": [
-    "upload_id",
-    "profile_rev"
-   ],
-   "requires": [
-    "profile_rev",
-    "fields"
-   ]
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/profile/me/avatar",
-   "sends": [
-    "param:query.profile_rev"
-   ],
-   "requires": [
-    "profile_rev",
-    "fields"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/profiles/{handle}/card",
-   "sends": [
-    "param:path.handle"
-   ],
-   "requires": [
-    "handle",
-    "fields"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/blocks",
-   "sends": [
-    "handle"
-   ],
-   "requires": [
-    "handle",
-    "blocked"
-   ]
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/blocks/{handle}",
-   "sends": [
-    "param:path.handle"
-   ],
-   "requires": [
-    "handle",
-    "blocked"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/blocks",
-   "sends": [
-    "param:query.cursor"
-   ],
-   "requires": [
-    "blocks",
-    "blocks[].handle",
-    "next_cursor"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/mutes",
-   "sends": [
-    "handle",
-    "duration"
-   ],
-   "requires": [
-    "handle",
-    "muted"
-   ]
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/mutes/{handle}",
-   "sends": [
-    "param:path.handle"
-   ],
-   "requires": [
-    "handle",
-    "muted"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/mutes",
-   "sends": [
-    "param:query.cursor"
-   ],
-   "requires": [
-    "mutes",
-    "mutes[].handle",
-    "mutes[].seconds_left",
-    "next_cursor"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/account/deletion",
-   "sends": [],
-   "requires": [
-    "state",
-    "rev"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/account/deletion/code",
-   "sends": [],
-   "requires": [
-    "status"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/account/deletion",
-   "sends": [
-    "code"
-   ],
-   "requires": [
-    "state",
-    "rev"
-   ]
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/account/deletion",
-   "sends": [
-    "param:query.rev"
-   ],
-   "requires": [
-    "state",
-    "rev"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/reports",
-   "sends": [
-    "kind",
-    "handle",
-    "category",
-    "note"
-   ],
-   "requires": [
-    "receipt_id",
-    "status",
-    "received_at"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/reports/mine",
-   "sends": [
-    "param:query.cursor"
-   ],
-   "requires": [
-    "reports",
-    "reports[].receipt_id",
-    "reports[].state",
-    "reports[].received_at",
-    "next_cursor"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/safety/staff/me",
-   "sends": [],
-   "requires": [
-    "role",
-    "lanes",
-    "scope"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/safety/queues",
-   "sends": [],
-   "requires": [
-    "queues"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/safety/claims",
-   "sends": [],
-   "requires": [
-    "claim"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/safety/claims/{case_id}/renew",
-   "sends": [
-    "param:path.case_id"
-   ],
-   "requires": [
-    "case_id",
-    "claim"
-   ]
-  },
-  {
-   "method": "DELETE",
-   "path": "/api/v1/safety/claims/{case_id}",
-   "sends": [
-    "param:path.case_id"
-   ],
-   "requires": []
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/safety/cases/{case_id}",
-   "sends": [
-    "param:path.case_id"
-   ],
-   "requires": [
-    "case_id",
-    "severity",
-    "due_at",
-    "rev",
-    "categories",
-    "notes",
-    "subject"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/safety/cases/{case_id}/actions",
-   "sends": [
-    "param:path.case_id",
-    "action",
-    "reason_code",
-    "note",
-    "expected_rev",
-    "expected_profile_rev"
-   ],
-   "requires": [
-    "case_id",
-    "rev",
-    "state",
-    "action"
-   ]
-  }
- ],
- "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1. T19 P3a-1: the staff routes (the console comes in P3b). T20 H1: the 9 T19 operations moved into `uses` once T19-C1 became the Released N-1. New T20 routes go here and move into `uses` after T20-C1. T20 P2a2-1: notices and appeals (the Expo screens come in P2b). T20 P2a2-2: the appeal case read and decision (the console comes in P2b).",
- "unchecked": [
-  {
-   "method": "POST",
-   "path": "/api/v1/safety/cases/{case_id}/evidence",
-   "sends": [
-    "param:path.case_id",
-    "purpose"
-   ],
-   "requires": [
-    "case_id",
-    "purpose",
-    "kinds",
-    "notes"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/safety/notices/mine",
-   "sends": [
-    "param:query.cursor"
-   ],
-   "requires": [
-    "notices",
-    "next_cursor",
-    "decision_id",
-    "action",
-    "reason_code",
-    "decided_at",
-    "appeal_window_ends_at",
-    "appeal"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/safety/appeals",
-   "sends": [
-    "decision_id",
-    "statement"
-   ],
-   "requires": [
-    "appeal_id",
-    "status",
-    "submitted_at",
-    "in_review_at",
-    "decided_at"
-   ]
-  },
-  {
-   "method": "GET",
-   "path": "/api/v1/safety/appeals/{case_id}",
-   "sends": [
-    "param:path.case_id"
-   ],
-   "requires": [
-    "case_id",
-    "rev",
-    "statement",
-    "original",
-    "evidence",
-    "subject",
-    "vocab",
-    "claim"
-   ]
-  },
-  {
-   "method": "POST",
-   "path": "/api/v1/safety/appeals/{case_id}/decisions",
-   "sends": [
-    "param:path.case_id",
-    "decision",
-    "reason_code",
-    "expected_rev"
-   ],
-   "requires": [
-    "case_id",
-    "rev",
-    "state",
-    "decision",
-    "outcome",
-    "effect",
-    "decision_id"
-   ]
-  }
- ]
+  "client": "mobile",
+  "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool.",
+  "uses": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/email/request",
+      "sends": [
+        "email"
+      ],
+      "requires": [
+        "status"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/email/verify",
+      "sends": [
+        "email",
+        "code"
+      ],
+      "requires": [
+        "ticket",
+        "needs_age_confirmation"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/google/exchange",
+      "sends": [
+        "session_id"
+      ],
+      "requires": [
+        "ticket",
+        "needs_age_confirmation"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/session",
+      "sends": [
+        "ticket",
+        "age_confirmed",
+        "device"
+      ],
+      "requires": [
+        "session_id",
+        "expires_in",
+        "account",
+        "account.id",
+        "account.email_masked",
+        "account.age_state"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "sends": [
+        "refresh_token"
+      ],
+      "requires": [
+        "session_id",
+        "expires_in",
+        "account",
+        "account.id",
+        "account.email_masked",
+        "account.age_state"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/signout",
+      "sends": [],
+      "requires": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "sends": [],
+      "requires": [
+        "account",
+        "account.id",
+        "account.email_masked",
+        "account.age_state"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/devices",
+      "sends": [
+        "param:query.cursor"
+      ],
+      "requires": [
+        "devices",
+        "devices[].id",
+        "devices[].label",
+        "devices[].device",
+        "devices[].current",
+        "devices[].created",
+        "devices[].last_active",
+        "next_cursor"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/auth/devices/{session_id}",
+      "sends": [
+        "param:path.session_id",
+        "label"
+      ],
+      "requires": []
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/auth/devices/{session_id}",
+      "sends": [
+        "param:path.session_id"
+      ],
+      "requires": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/devices/signout-others",
+      "sends": [],
+      "requires": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/methods",
+      "sends": [],
+      "requires": [
+        "methods",
+        "methods[].id",
+        "methods[].provider",
+        "methods[].display",
+        "methods[].removable",
+        "can_add_email"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/methods/email/request",
+      "sends": [
+        "email"
+      ],
+      "requires": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/methods/email/verify",
+      "sends": [
+        "email",
+        "code"
+      ],
+      "requires": [
+        "methods",
+        "methods[].id",
+        "methods[].provider",
+        "methods[].display",
+        "methods[].removable",
+        "can_add_email"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/auth/methods/{method_id}",
+      "sends": [
+        "param:path.method_id"
+      ],
+      "requires": [
+        "methods",
+        "methods[].id",
+        "methods[].provider",
+        "methods[].display",
+        "methods[].removable",
+        "can_add_email"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/flags",
+      "sends": [],
+      "requires": [
+        "signed",
+        "payload",
+        "signature",
+        "kid",
+        "alg"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/integrations/aitools-link",
+      "sends": [],
+      "requires": [
+        "url"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/storage/uploads",
+      "sends": [
+        "purpose",
+        "content_type",
+        "size"
+      ],
+      "requires": [
+        "upload_id",
+        "upload_grant"
+      ]
+    },
+    {
+      "method": "PUT",
+      "path": "/api/v1/storage/uploads/{upload_id}",
+      "sends": [
+        "param:path.upload_id",
+        "param:header.x-upload-grant"
+      ],
+      "requires": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/storage/assets/{asset_id}/read-grant",
+      "sends": [
+        "param:path.asset_id"
+      ],
+      "requires": [
+        "read_grant"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/storage/media/{asset_id}",
+      "sends": [
+        "param:path.asset_id",
+        "param:header.x-read-grant"
+      ],
+      "requires": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/me",
+      "sends": [],
+      "requires": [
+        "profile_rev",
+        "fields"
+      ]
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/profile/me",
+      "sends": [
+        "expected_rev",
+        "fields"
+      ],
+      "requires": [
+        "profile_rev",
+        "fields"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profile/me/preview",
+      "sends": [
+        "param:query.as"
+      ],
+      "requires": [
+        "fields"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/profile/me/avatar",
+      "sends": [
+        "upload_id",
+        "profile_rev"
+      ],
+      "requires": [
+        "profile_rev",
+        "fields"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/profile/me/avatar",
+      "sends": [
+        "param:query.profile_rev"
+      ],
+      "requires": [
+        "profile_rev",
+        "fields"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles/{handle}/card",
+      "sends": [
+        "param:path.handle"
+      ],
+      "requires": [
+        "handle",
+        "fields"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/blocks",
+      "sends": [
+        "handle"
+      ],
+      "requires": [
+        "handle",
+        "blocked"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/blocks/{handle}",
+      "sends": [
+        "param:path.handle"
+      ],
+      "requires": [
+        "handle",
+        "blocked"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/blocks",
+      "sends": [
+        "param:query.cursor"
+      ],
+      "requires": [
+        "blocks",
+        "blocks[].handle",
+        "next_cursor"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/mutes",
+      "sends": [
+        "handle",
+        "duration"
+      ],
+      "requires": [
+        "handle",
+        "muted"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/mutes/{handle}",
+      "sends": [
+        "param:path.handle"
+      ],
+      "requires": [
+        "handle",
+        "muted"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/mutes",
+      "sends": [
+        "param:query.cursor"
+      ],
+      "requires": [
+        "mutes",
+        "mutes[].handle",
+        "mutes[].seconds_left",
+        "next_cursor"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/account/deletion",
+      "sends": [],
+      "requires": [
+        "state",
+        "rev"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/account/deletion/code",
+      "sends": [],
+      "requires": [
+        "status"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/account/deletion",
+      "sends": [
+        "code"
+      ],
+      "requires": [
+        "state",
+        "rev"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/account/deletion",
+      "sends": [
+        "param:query.rev"
+      ],
+      "requires": [
+        "state",
+        "rev"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/reports",
+      "sends": [
+        "kind",
+        "handle",
+        "category",
+        "note"
+      ],
+      "requires": [
+        "receipt_id",
+        "status",
+        "received_at"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/reports/mine",
+      "sends": [
+        "param:query.cursor"
+      ],
+      "requires": [
+        "reports",
+        "reports[].receipt_id",
+        "reports[].state",
+        "reports[].received_at",
+        "next_cursor"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/safety/staff/me",
+      "sends": [],
+      "requires": [
+        "role",
+        "lanes",
+        "scope"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/safety/queues",
+      "sends": [],
+      "requires": [
+        "queues"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/safety/claims",
+      "sends": [],
+      "requires": [
+        "claim"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/safety/claims/{case_id}/renew",
+      "sends": [
+        "param:path.case_id"
+      ],
+      "requires": [
+        "case_id",
+        "claim"
+      ]
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/safety/claims/{case_id}",
+      "sends": [
+        "param:path.case_id"
+      ],
+      "requires": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/safety/cases/{case_id}",
+      "sends": [
+        "param:path.case_id"
+      ],
+      "requires": [
+        "case_id",
+        "severity",
+        "due_at",
+        "rev",
+        "categories",
+        "notes",
+        "subject"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/safety/cases/{case_id}/actions",
+      "sends": [
+        "param:path.case_id",
+        "action",
+        "reason_code",
+        "note",
+        "expected_rev",
+        "expected_profile_rev"
+      ],
+      "requires": [
+        "case_id",
+        "rev",
+        "state",
+        "action"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/safety/cases/{case_id}/evidence",
+      "sends": [
+        "param:path.case_id",
+        "purpose"
+      ],
+      "requires": [
+        "case_id",
+        "purpose",
+        "kinds",
+        "notes"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/safety/notices/mine",
+      "sends": [
+        "param:query.cursor"
+      ],
+      "requires": [
+        "notices",
+        "next_cursor"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/safety/appeals",
+      "sends": [
+        "decision_id",
+        "statement"
+      ],
+      "requires": [
+        "appeal_id",
+        "status",
+        "submitted_at",
+        "in_review_at",
+        "decided_at"
+      ]
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/safety/appeals/{case_id}",
+      "sends": [
+        "param:path.case_id"
+      ],
+      "requires": [
+        "case_id",
+        "rev",
+        "statement",
+        "original",
+        "evidence",
+        "subject",
+        "vocab",
+        "claim"
+      ]
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/safety/appeals/{case_id}/decisions",
+      "sends": [
+        "param:path.case_id",
+        "decision",
+        "reason_code",
+        "expected_rev"
+      ],
+      "requires": [
+        "case_id",
+        "rev",
+        "state",
+        "decision",
+        "outcome",
+        "effect",
+        "decision_id"
+      ]
+    }
+  ],
+  "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1. T19 P3a-1: the staff routes (the console comes in P3b). T20 H1: the 9 T19 operations moved into `uses` once T19-C1 became the Released N-1. New T20 routes go here and move into `uses` after T20-C1. T20 P2a2-1: notices and appeals (the Expo screens come in P2b). T20 P2a2-2: the appeal case read and decision (the console comes in P2b). T21 H1: the 5 Tribe 20 operations (evidence read, member notices, appeal submit, appeal read, appeal decisions) moved into `uses` once T20-C1 became the Released N-1.",
+  "unchecked": []
 }

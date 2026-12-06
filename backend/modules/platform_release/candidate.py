@@ -15,7 +15,7 @@ Writes one canonical, immutable `docs/evidence/release/<ID>/manifest.json` descr
 T18-R2 (D-67): it first runs the perf profile (`perf.gate`: `pytest -m perf`, 3 passes of 3, each on a calm machine)
 and refuses the cut otherwise; the result is recorded under `perf`.
 
-The command refuses if tracked files differ from HEAD outside `docs/` and `memory/` (documents, never served), so the manifest describes a commit
+The command refuses if tracked files differ from HEAD outside `docs/`, `memory/` (documents, never served) and the platform-owned `.emergent/` (T21 H1), so the manifest describes a commit
 and not a working tree.
 """
 from __future__ import annotations
@@ -32,6 +32,7 @@ LOCKFILES = ("backend/requirements.txt", "mobile/yarn.lock", "frontend/yarn.lock
 SCHEMA_REVISION = "r0: no migrations; MongoDB collections are created on first write"
 MANIFEST_VERSION = 1
 NON_CODE = ("docs/", "memory/")  # evidence and planning documents: never served, may be uncommitted
+PLATFORM_OWNED = (".emergent/",)  # T21 H1 (D-97): platform-written, never served; the ONLY other drift the cut ignores
 CODE_DIRS = ("backend", "mobile", "frontend")  # untracked files here would be served but not in the commit
 ROUTES_FILE = "backend/tests/harness/added_routes.py"
 STAMP_FILE = "backend/RELEASE_COMMIT"  # written by write(): the serving commit for images without .git
@@ -62,9 +63,10 @@ def flags_identity() -> dict:
 
 
 def routes_identity() -> dict:
-    from . import info  # noqa: PLC0415
-    from tests.harness.added_routes import ADDED_ROUTES
     import server  # the real app: schema paths as served, not as hoped
+    from tests.harness.added_routes import ADDED_ROUTES
+
+    from . import info
     declared = [dataclasses.asdict(a) for a in ADDED_ROUTES]
     return {"sha256": sha256_bytes(_canon(declared)), "count": len(declared),
             "file_sha256": sha256_bytes((REPO / ROUTES_FILE).read_bytes()),  # hidden routes included; checked at close-out
@@ -74,7 +76,7 @@ def routes_identity() -> dict:
 
 def contract_identity() -> dict:
     """Tribe 12 CS-161 (REQ-6/7/8): refuse to cut while the contract test fails; record the snapshot."""
-    from modules.platform_api import contract as api  # noqa: PLC0415
+    from modules.platform_api import contract as api
     findings = api.gate()
     if findings:
         raise RuntimeError(f"contract test fails: {len(findings)} finding(s), first {json.dumps(findings[0])}")
@@ -90,22 +92,29 @@ def default_evidence(repo: Path = REPO) -> list[str]:
     return ev + ["docs/evidence/tribe/phase-006/"]
 
 
-def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO, perf: dict | None = None) -> dict:
+def drift(repo: Path = REPO) -> list[str]:
+    """The tracked-tree drift check, before the perf passes and again at build (T21 H1, D-97). Ignored: documents
+    (`docs/`, `memory/`), the stamp, and platform-owned `.emergent/` only. Anything else (a served file, a test file,
+    untracked code) refuses. Returns every changed tracked path (the ignored ones end up in `uncommitted_documents`)."""
     changed = [ln.split(maxsplit=1)[1] for ln in git("status", "--porcelain", "--untracked-files=no", repo=repo)
                .splitlines() if ln.strip()]
     untracked_code = [ln[3:] for ln in git("status", "--porcelain", "--untracked-files=all", "--", *CODE_DIRS, repo=repo)
                       .splitlines() if ln.startswith("??") and ln[3:] not in LOCKFILES]
-    modified = [f for f in changed if not f.startswith(NON_CODE) and f != STAMP_FILE]
+    modified = [f for f in changed if not f.startswith(NON_CODE + PLATFORM_OWNED) and f != STAMP_FILE]
     if modified or untracked_code:
         parts = ([f"tracked files differ from HEAD: {modified[:5]}"] if modified else []) + \
                 ([f"untracked code files: {untracked_code[:5]}"] if untracked_code else [])
         raise RuntimeError("; ".join(parts) + "; commit first")
-    dirty = modified + untracked_code
+    return changed
+
+
+def build(cid: str, evidence: list[str] | None = None, repo: Path = REPO, perf: dict | None = None) -> dict:
+    changed = drift(repo)
     commit = git("rev-parse", "HEAD", repo=repo)
     contract = contract_identity()
     return {"manifest_version": MANIFEST_VERSION, "id": cid, "source_commit": commit, "contract": contract,
             "lockfiles": lockfiles(commit, repo), "flags": flags_identity(), "declared_routes": routes_identity(),
-            "uncommitted_documents": sorted(set(changed) - set(dirty) - {STAMP_FILE}),
+            "uncommitted_documents": sorted(set(changed) - {STAMP_FILE}),
             "schema_revision": SCHEMA_REVISION, "evidence": evidence if evidence is not None else default_evidence(repo),
             **({"perf": perf} if perf is not None else {}),
             "created_utc": utc_iso()}
@@ -121,7 +130,7 @@ def write(manifest: dict, out_root: Path = RELEASE_DIR) -> Path:
     if Path(out_root).resolve() == RELEASE_DIR.resolve():  # the real candidate stamps the commit; test copies do not
         (REPO / STAMP_FILE).write_text(manifest["source_commit"] + "\n")
         if manifest.get("contract"):  # Tribe 12: this candidate's contract, the N-1 for the next one once Released
-            from modules.platform_api import contract as api  # noqa: PLC0415
+            from modules.platform_api import contract as api
             api.RELEASED_DIR.mkdir(parents=True, exist_ok=True)
             (api.RELEASED_DIR / f"{manifest['id']}.openapi.json").write_bytes(api.SNAPSHOT.read_bytes())
     return p
@@ -138,9 +147,11 @@ def main(argv=None) -> int:
         print("refused: bad candidate id", file=sys.stderr)
         return 2
     try:
-        from . import perf  # noqa: PLC0415 - T18-R2 (D-67): the perf profile, 3 of 3 on a calm machine, or no cut
-        import time as _t  # noqa: PLC0415
+        import time as _t
+
+        from . import perf
         rec = a.out_root / f"{a.id}-perf-{_t.strftime('%Y%m%dT%H%M%SZ', _t.gmtime())}.json"  # D-81: kept either way
+        drift()  # T21 H1: refuse before spending the perf passes; build() checks again after them
         p = write(build(a.id, a.evidence, perf=perf.gate(record=rec)), a.out_root)
     except (RuntimeError, FileExistsError) as e:
         print(f"refused: {e}", file=sys.stderr)

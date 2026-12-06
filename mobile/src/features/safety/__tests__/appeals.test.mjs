@@ -118,7 +118,7 @@ test("copy: English and Hindi for every new key, no final full stop or danda", (
   }
 });
 
-test("testIDs on every control, and the new routes are in mobile unchecked", () => {
+test("testIDs on every control, and the T20 routes are in mobile uses (T21 H1, after T20-C1)", () => {
   const n = src("../notices-screen.tsx");
   for (const id of ["account-notices", "account-notices-loading", "account-notices-error", "account-notices-retry-button", "account-notices-empty",
     "account-notices-more-button", "notice-appeal-open-", "notice-appeal-input-", "notice-appeal-counter-", "notice-appeal-submit-",
@@ -131,6 +131,6 @@ test("testIDs on every control, and the new routes are in mobile unchecked", () 
   assert.ok(src("../../relationships/blocked-row.tsx").includes("profile-account-notices-row"));
   const use = JSON.parse(src("../../../contract/api-use.json"));
   for (const [m, p] of [["GET", "/api/v1/safety/notices/mine"], ["POST", "/api/v1/safety/appeals"], ["GET", "/api/v1/safety/appeals/{case_id}"],
-    ["POST", "/api/v1/safety/appeals/{case_id}/decisions"]]) assert.ok(use.unchecked.some((u) => u.method === m && u.path === p), p);
+    ["POST", "/api/v1/safety/appeals/{case_id}/decisions"]]) assert.ok(use.uses.some((u) => u.method === m && u.path === p) && !use.unchecked.some((u) => u.path === p), p);
   assert.ok(src("../appeal-api.ts").includes("idempotencyKey: key"));
 });
