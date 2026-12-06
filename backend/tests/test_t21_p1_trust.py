@@ -310,7 +310,7 @@ def test_jrn132_thirty_blocks_received_one_signal_one_s2_case_no_restriction(st)
     out = run(go)
     _measure("jrn132", out)
     assert out["signal_rows"] == 1 and out["count"] == 30 and out["kind"] == "blocks_received"
-    assert out["ids_only"] == ["_id", "account", "case_id", "count", "first_at", "kind", "last_at"]
+    assert out["ids_only"] == ["_id", "account", "case_id", "count", "first_at", "hits", "kind", "last_at"]
     assert out["s2_cases"] == 1 and out["severity"] == "S2" and out["open"] is True
     assert out["restrictions"] == 0 and out["check"] is None
 

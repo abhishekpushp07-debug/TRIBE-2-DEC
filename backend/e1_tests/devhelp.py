@@ -169,6 +169,9 @@ def delete_accounts(ids):
             await _dispose_synthetic(d, account_id)
             await d.identity_sessions.delete_many({"account_id": account_id})
             await d.identity_identities.delete_many({"account_id": account_id})
+            for coll in ("trust_abuse_signals", "trust_restrictions"):  # T21 P2: the account's own trust rows
+                await d[coll].delete_many({"account": account_id})
+            await d.trust_restriction_heads.delete_one({"_id": account_id})
             await d.identity_accounts.delete_one({"_id": account_id})
             n += 1
         return n

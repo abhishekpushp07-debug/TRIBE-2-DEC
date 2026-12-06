@@ -96,8 +96,9 @@ class AvatarIn(BaseModel):
 @router.post("/me/avatar", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def set_avatar(body: AvatarIn, actor: Actor = Depends(require_actor)):
     """P3 (REQ-96): sanitise an uploaded original (T16 purpose `avatar`) into the served variant and swap it in."""
-    if (_r := await trust.refuse_if_restricted(actor.account_id, "profile.avatar")) is not None:  # T21 P1 (REQ-191)
-        return _r
+    e = await trust.entitlement(actor.account_id, "profile.avatar.publish", None, body.profile_rev)  # T21 P2
+    if not e["allow"]:
+        return trust.publication_refusal(e)
     try:
         return await _out(actor.account_id, await avatar.set_avatar(actor.account_id, body.upload_id, body.profile_rev))
     except store.Problem as e:
@@ -136,8 +137,15 @@ async def card(handle: str, request: Request, actor: Actor = Depends(require_act
 
 @router.patch("/me", response_model=ProfileOut, dependencies=[Depends(_on)])
 async def edit(body: PatchIn, actor: Actor = Depends(require_actor)):
-    if (_r := await trust.refuse_if_restricted(actor.account_id, "profile.edit")) is not None:  # T21 P1 (REQ-191)
-        return _r
+    asked = {n: ch for n, ch in body.fields.items() if "audience" in ch.model_fields_set and ch.audience}
+    if asked:  # T21 P2 (REQ-194): an audience change is a publication: the one entitlement gate decides
+        scopes = [(store.OFFERED.get(ch.audience), bool(ch.public_assent)) for ch in asked.values()]
+        e = await trust.entitlement(actor.account_id, "profile.audience", [  # an unoffered kind: the store's 422
+            trust.Audience(s, assent, store.SELECTABLE) for s, assent in scopes if s is not None], body.expected_rev)
+        if not e["allow"] and e["reason"] not in trust.SCOPE_REASONS:  # scope answers stay the store's (unchanged)
+            return trust.publication_refusal(e)
+    elif (_r := await trust.refuse_if_restricted(actor.account_id, "profile.edit")) is not None:  # T21 P1 (REQ-191)
+        return _r  # REQ-195: no audience fields (an old client): each field keeps its own audience, never wider
     changes = {name: ch.model_dump(include=ch.model_fields_set | {"public_assent"}) for name, ch in body.fields.items()}
     try:
         return await _out(actor.account_id, await store.patch(store.db(), actor.account_id, body.expected_rev, changes))
