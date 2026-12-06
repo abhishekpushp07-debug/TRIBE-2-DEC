@@ -31,11 +31,19 @@ from .registry import SchemaRegistryError, discover
 
 async def _verify(d, mid: str | None) -> list[dict]:
     out = []
-    for m in discover():
+    migs = discover()
+    replacer = {x.replaces: x for x in migs if x.replaces}
+    for m in migs:
         if mid and m.id != mid:
             continue
         rec = await ledger.get(d, m.id) or {}
         ok = rec.get("state") == "completed"
+        later = replacer.get(m.index.options.get("name")) if m.kind == "index" else None
+        if later is not None and ((await ledger.get(d, later.id)) or {}).get("state") == "completed":
+            # T20 P2a2-1: replaced by a later completed build, so verified as gone, not as present
+            ok = ok and m.index.options["name"] not in await d[m.collection].index_information()
+            out.append({"id": m.id, "state": rec.get("state", "unrecorded"), "verified": ok, "replaced_by": later.id})
+            continue
         if m.kind == "index":
             ok = ok and runner._same_index(await d[m.collection].index_information(), m) is not None
         out.append({"id": m.id, "state": rec.get("state", "unrecorded"), "verified": ok})

@@ -217,7 +217,7 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
     await _hook(hooks, "prepared")
     locked = await d[CASES].update_one(
         {"_id": case_id, "rev": case["rev"], "open": True, "claim.by": staff["_id"], "claim.until": {"$gt": now},
-         "acting": None},
+         "acting": None, "appeal_lock": None},  # T20 P2a2-1 (REQ-167): an appealed case takes no new action
         {"$set": {"acting": {"decision": did, "at": now}}})
     if not locked.modified_count:
         await _abort(d, intent, "case_changed")

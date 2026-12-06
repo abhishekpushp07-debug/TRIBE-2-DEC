@@ -22,8 +22,10 @@ TABLE: dict[str, tuple[str, timedelta]] = {
     "other": ("S3", timedelta(days=7)),
 }
 SELECTABLE = tuple(c for c in TABLE if c != "legal_order")
-SEVERITY_ORDER = ("S0", "L", "S1", "S2", "S3")  # P2 (REQ-133): the case severity is the first of its reports' here
-QUEUES = ("L", "S0", "S1", "S2", "S3")  # REQ-136: the queue view's order
+SEVERITY_ORDER = ("S0", "L", "A", "S1", "S2", "S3")  # P2 (REQ-133): the case severity is the first of its reports' here
+# REQ-136: the queue view's order. T20 P2a2-1 (REQ-167): lane `A` holds appeal cases; claim next takes it after S0 and L
+# (SEVERITY_ORDER), by `due_at`. No report category maps to `A`.
+QUEUES = ("L", "S0", "S1", "S2", "S3", "A")
 
 # T19 P3a-2 (REQ-142, REQ-143; D-76): the moderation actions and the fixed reason codes. A staff note (0-500, NFC,
 # no control or hidden characters) lives only in the decision log.
@@ -38,6 +40,7 @@ CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
 RESTRICTIVE = ("remove_avatar", "clear_fields", "hide_profile")
 HOLDING = ("remove_avatar", "hide_profile")
 APPEAL_WINDOW, EVIDENCE_GRACE = timedelta(days=14), timedelta(days=30)
+APPEAL_CLOCK, STATEMENT_MAX = timedelta(days=7), 1000  # T20 P2a2-1 (REQ-167): an appeal case's clock; statement length
 ESCALATE_TO = ("L", "S0")
 def staff_vocab(role: str) -> dict:
     """T19 P3a-R2 (D-79): what the console may offer, from this one source. The actions are filtered by role (a

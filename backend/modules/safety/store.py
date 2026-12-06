@@ -43,10 +43,10 @@ class Refused(Exception):
         self.status, self.code, self.retry_after = status, code, retry_after
 
 
-def clean_note(note: str | None) -> str:
-    """NFC, trimmed, at most 500 characters; control (Cc) and hidden (Cf, Co, Cs, Cn) characters refused."""
+def clean_note(note: str | None, limit: int = NOTE_MAX) -> str:
+    """NFC, trimmed, at most `limit` (500) characters; control (Cc) and hidden (Cf, Co, Cs, Cn) characters refused."""
     n = unicodedata.normalize("NFC", note or "").strip()
-    if len(n) > NOTE_MAX:
+    if len(n) > limit:
         raise Refused(422, "report_note_too_long")
     if any(ch not in ALLOWED_CONTROLS and unicodedata.category(ch) in ("Cc", "Cf", "Co", "Cs", "Cn") for ch in n):
         raise Refused(422, "report_note_invalid")

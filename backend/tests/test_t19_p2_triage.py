@@ -34,9 +34,12 @@ def _measure(key, value):
 
 
 def _indexes(db):
-    from modules.safety.migrations import MIGRATIONS  # the safety indexes, as the schema runner builds them
-    for m in MIGRATIONS:
-        db[m.collection].create_index(list(m.index.keys), **m.index.options)
+    from modules.safety.migrations import built_indexes, replaced_indexes  # the safety indexes, as the schema runner builds them
+    for coll, name in replaced_indexes():
+        if name in db[coll].index_information():
+            db[coll].drop_index(name)
+    for coll, keys, opts in built_indexes():
+        db[coll].create_index(keys, **opts)
 
 
 _CTX: dict = {}
@@ -200,8 +203,8 @@ def test_jrn101_q9_every_clock_escalation_and_the_queue_view(tri):
     # the queue view, now and two hours on (S0 2 h, L 3 h)
     q_now = _run(lambda d: cases.queues(d))
     q_later = _run(lambda d: cases.queues(d, cases.clock() + timedelta(hours=2, minutes=30)))
-    assert [q_now[k]["open"] for k in policy.QUEUES] == [1, 3, 2, 3, 2]  # L, S0 (+esc), S1, S2, S3
-    assert all(q_now[k]["past_due"] == 0 and q_now[k]["oldest_age_s"] >= 0 for k in policy.QUEUES)
+    assert [q_now[k]["open"] for k in policy.QUEUES] == [1, 3, 2, 3, 2, 0]  # L, S0 (+esc), S1, S2, S3, A (T20 P2a2-1)
+    assert all(q_now[k]["past_due"] == 0 and q_now[k]["oldest_age_s"] >= 0 for k in policy.QUEUES if k != "A")
     assert q_later["S0"]["past_due"] == 3 and q_later["L"]["due_within_1h"] == 1 and q_later["S3"]["past_due"] == 0
     rc = subprocess.run([sys.executable, "-m", "modules.safety.ops", "queues", "--operator", "tests", "--reason",
                          "p2 queue check", "--db", db.name], cwd=BACKEND, capture_output=True, text=True, timeout=60)

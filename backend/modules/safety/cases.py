@@ -4,8 +4,8 @@ The owner of `safety_cases` and `safety_case_versions`. The `safety_triage` cons
 (`platform_events/safety_triage.py`) calls `apply` once per `moderation.report_received` event. Everything here is
 idempotent, so a replay after a kill at any write point adds nothing (REQ-134, Q-6).
 
-- **One open case per subject (REQ-133):** the partial unique index `open_subject` (safety.0004) settles a race to
-  open it. The case `_id` is `case_<ULID>`.
+- **One open report case per subject (REQ-133):** the partial unique index `open_report_subject` (safety.0011, which
+  replaced safety.0004's `open_subject` in T20 P2a2-1 so appeal cases stay outside it) settles a race to open it. The case `_id` is `case_<ULID>`.
 - **Severity and clock (REQ-132):** from `safety_policy v1` only. The case severity is the highest of its reports
   (S0, then L, then S1, S2, S3), and `due_at` is the earliest of `received_at + clock`, in UTC, from the server's
   `received_at`. Both are stored once and formatted only at the edge.
@@ -40,6 +40,12 @@ CRASH_POINTS = ("case_create", "case_attach", "version", "report_link")
 RANK = {s: i for i, s in enumerate(policy.SEVERITY_ORDER)}  # 0 is the most severe
 
 
+def OPEN_REPORT_CASE(subject: str) -> dict:  # noqa: N802
+    """T20 P2a2-1: the subject's open report case. An appeal case (`kind: appeal`, lane A) is never one; a case
+    stored before safety.0010 has no `kind` and is a report case."""
+    return {"subject": subject, "open": True, "kind": {"$ne": "appeal"}}
+
+
 def clock() -> datetime:
     return datetime.now(timezone.utc)
 
@@ -57,17 +63,18 @@ async def _hook(hooks, point: str) -> None:
 
 
 async def _open_case(d, subject: str, hooks) -> dict:
-    cur = await d[CASES].find_one({"subject": subject, "open": True})
+    cur = await d[CASES].find_one(OPEN_REPORT_CASE(subject))
     if cur:
         return cur
     now = clock()
-    doc = {"_id": "case_" + ulid(int(now.timestamp() * 1000)), "subject": subject, "open": True, "state": "open",
+    doc = {"_id": "case_" + ulid(int(now.timestamp() * 1000)), "kind": "report", "schema_v": 1, "subject": subject,
+           "open": True, "state": "open",
            "severity": None, "due_at": None, "rev": 0, "report_count": 0, "reporters": [], "links": {},
            "policy": policy.VERSION, "created_at": now}
     try:
         await d[CASES].insert_one(doc)
     except DuplicateKeyError:  # another attempt opened it first: one open case per subject
-        return await d[CASES].find_one({"subject": subject, "open": True})
+        return await d[CASES].find_one(OPEN_REPORT_CASE(subject))
     await _hook(hooks, "case_create")
     return doc
 

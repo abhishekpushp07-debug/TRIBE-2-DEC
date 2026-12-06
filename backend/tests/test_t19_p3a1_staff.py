@@ -56,9 +56,12 @@ def st(de, monkeypatch):
     db, sink, fake = de
     flags_cli.set_rule(db, "safety.console", "environment", "preview", True, "tests", "on in preview")
     monkeypatch.setattr(relay, "OPTIONAL_ON", {"safety_triage"})
-    from modules.safety.migrations import MIGRATIONS  # the safety indexes, as the schema runner builds them
-    for m in MIGRATIONS:
-        db[m.collection].create_index(list(m.index.keys), **m.index.options)
+    from modules.safety.migrations import built_indexes, replaced_indexes  # the safety indexes, as the schema runner builds them
+    for coll, name in replaced_indexes():
+        if name in db[coll].index_information():
+            db[coll].drop_index(name)
+    for coll, keys, opts in built_indexes():
+        db[coll].create_index(keys, **opts)
     yield db, sink, fake
 
 
@@ -126,7 +129,7 @@ def test_jrn102_non_staff_404_is_byte_identical_and_revocation_applies_to_the_ne
             assert got[0] == 404 and got[1] == bytes(want[1]) and got[2] == want[2] and got[3] == want[3], (who, m, p)
     assert me.status_code == 200 and me.json() == {"role": "moderator", "lanes": ["S0", "L", "S1", "S2", "S3"],
                                                  "scope": "platform"}
-    assert q.status_code == 200 and set(q.json()["queues"]) == set(LANES)
+    assert q.status_code == 200 and set(q.json()["queues"]) == set(LANES) | {"A"}  # T20 P2a2-1: + lane A
     assert after[:2] == (404, bytes(canon[f"{S}/staff/me"][1])) and off[:2] == after[:2]
     rows = list(db.identity_audit.find({"action": {"$in": ["safety_ops:staff_grant", "safety_ops:staff_revoke"]}}))
     assert [r["action"] for r in rows].count("safety_ops:staff_revoke") == 1

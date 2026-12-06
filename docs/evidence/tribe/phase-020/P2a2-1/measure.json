@@ -1,0 +1,22 @@
+{
+ "migration_scratch": {
+  "cases_before": 30,
+  "cases_after": 30,
+  "intact": true
+ },
+ "jrn118_119": {
+  "pass": true,
+  "bodies": 8,
+  "found": []
+ },
+ "q4": {
+  "q8_notices_scanned": 200,
+  "q8_found": [],
+  "rounds": 200,
+  "extra_appeals": 0,
+  "wrong_window_decisions": 0,
+  "appeals_stored": 150,
+  "expected_appeals": 150,
+  "first_failures": []
+ }
+}

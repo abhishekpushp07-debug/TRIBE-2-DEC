@@ -121,8 +121,10 @@ async def claim_next(d, staff: dict) -> dict | None:
     scoped = {} if kind == "platform" else {f"locality.{kind}": ident}  # T20 P1: only cases inside the grant's scope
     for sev in [s for s in policy.SEVERITY_ORDER if s in staff["lanes"]]:
         c = await d[CASES].find_one_and_update(
-            {"open": True, "severity": sev, "$or": [{"claim": None}, {"claim.until": {"$lte": now}}], **scoped},
-            [{"$set": {"claim_seq": {"$add": [{"$ifNull": ["$claim_seq", 0]}, 1]}}},
+            {"open": True, "severity": sev, "$or": [{"claim": None}, {"claim.until": {"$lte": now}}],
+             "excluded_staff": {"$ne": staff["_id"]}, **scoped},  # T20 P2a2-1: an appeal's original actors never get it
+            [{"$set": {"claim_seq": {"$add": [{"$ifNull": ["$claim_seq", 0]}, 1]},
+                       "first_claimed_at": {"$ifNull": ["$first_claimed_at", now]}}},  # an appeal's In review date
              {"$set": {"claim": {"by": staff["_id"], "fence": "$claim_seq", "until": now + CLAIM_TTL, "at": now}}}],
             sort=[("due_at", 1)], projection={"links": 0, "reporters": 0}, return_document=ReturnDocument.AFTER)
         if c:

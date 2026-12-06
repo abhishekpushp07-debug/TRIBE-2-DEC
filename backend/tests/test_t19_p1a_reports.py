@@ -39,9 +39,12 @@ def _measure(key, value):
 @pytest.fixture(autouse=True)
 def _report_indexes(de):
     """The safety migrations' indexes (the runner applies them in preview; the isolated test database needs them)."""
-    from modules.safety.migrations import MIGRATIONS
-    for m in MIGRATIONS:
-        de[0][m.collection].create_index(list(m.index.keys), **m.index.options)
+    from modules.safety.migrations import built_indexes, replaced_indexes
+    for coll, name in replaced_indexes():
+        if name in de[0][coll].index_information():
+            de[0][coll].drop_index(name)
+    for coll, keys, opts in built_indexes():
+        de[0][coll].create_index(keys, **opts)
 
 
 def _key():

@@ -78,6 +78,8 @@ ADDED_ROUTES: tuple[Added, ...] = (
     Added("/api/v1/safety/cases/{case_id}", frozenset({"GET"}), True, "Tribe 19 P3a-1 case read (CS-135) · phase19 REQ-141"),
     Added("/api/v1/safety/cases/{case_id}/actions", frozenset({"POST"}), True, "Tribe 19 P3a-2 moderation action (CS-135) · phase19 REQ-142"),
     Added("/api/v1/safety/cases/{case_id}/evidence", frozenset({"POST"}), True, "Tribe 20 P1 purpose-coded evidence read (CS-136) · phase20 REQ-162"),
+    Added("/api/v1/safety/notices/mine", frozenset({"GET"}), True, "Tribe 20 P2a2-1 my notices (CS-137) · phase20 REQ-166"),
+    Added("/api/v1/safety/appeals", frozenset({"POST"}), True, "Tribe 20 P2a2-1 appeal a decision (CS-137) · phase20 REQ-167-169"),
     Added("/api/v1/profiles/{handle}/card", frozenset({"GET"}), True, "Tribe 17 P2 student card (CS-020) · phase17 REQ-90/91"),
     Added("/api/v1/flags/test/safety", frozenset({"GET"}), False, "Tribe 5 P3; never flag-guarded since Tribe 6 P0 · docs/decisions/0007"),
 )

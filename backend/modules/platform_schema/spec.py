@@ -45,6 +45,8 @@ class Migration:
     renames: tuple[tuple[str, str], ...] = ()
     retypes: tuple[Field, ...] = ()
     index: Index | None = None
+    # index: an older index this one replaces. It is dropped only after the new build is verified, in the same record.
+    replaces: str = ""
     baseline: bool = False  # an index created at app start: adopted into the ledger, never built here (REQ-7)
     # backfill (REQ-8): update-pipeline stages computed from the current document, the window size, and the probe
     # latency budget that pauses the run by itself (REQ-12)

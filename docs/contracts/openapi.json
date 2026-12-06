@@ -126,6 +126,77 @@
     "title": "ActionOut",
     "type": "object"
    },
+   "AppealIn": {
+    "properties": {
+     "decision_id": {
+      "maxLength": 64,
+      "minLength": 1,
+      "title": "Decision Id",
+      "type": "string"
+     },
+     "statement": {
+      "default": "",
+      "maxLength": 4000,
+      "title": "Statement",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision_id"
+    ],
+    "title": "AppealIn",
+    "type": "object"
+   },
+   "AppealStatus": {
+    "properties": {
+     "appeal_id": {
+      "title": "Appeal Id",
+      "type": "string"
+     },
+     "decided_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Decided At"
+     },
+     "in_review_at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "In Review At"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "submitted_at": {
+      "format": "date-time",
+      "title": "Submitted At",
+      "type": "string"
+     }
+    },
+    "required": [
+     "appeal_id",
+     "status",
+     "submitted_at",
+     "in_review_at",
+     "decided_at"
+    ],
+    "title": "AppealStatus",
+    "type": "object"
+   },
    "AvatarIn": {
     "properties": {
      "profile_rev": {
@@ -1126,6 +1197,80 @@
      "received_at"
     ],
     "title": "Note",
+    "type": "object"
+   },
+   "Notice": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "appeal": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/AppealStatus"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "appeal_window_ends_at": {
+      "format": "date-time",
+      "title": "Appeal Window Ends At",
+      "type": "string"
+     },
+     "decided_at": {
+      "format": "date-time",
+      "title": "Decided At",
+      "type": "string"
+     },
+     "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+     },
+     "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision_id",
+     "action",
+     "reason_code",
+     "decided_at",
+     "appeal_window_ends_at",
+     "appeal"
+    ],
+    "title": "Notice",
+    "type": "object"
+   },
+   "Notices": {
+    "properties": {
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     },
+     "notices": {
+      "items": {
+       "$ref": "#/components/schemas/Notice"
+      },
+      "title": "Notices",
+      "type": "array"
+     }
+    },
+    "required": [
+     "notices",
+     "next_cursor"
+    ],
+    "title": "Notices",
     "type": "object"
    },
    "PatchIn": {
@@ -3372,6 +3517,47 @@
     ]
    }
   },
+  "/api/v1/safety/appeals": {
+   "post": {
+    "operationId": "appeal_api_v1_safety_appeals_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppealIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppealStatus"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Appeal",
+    "tags": [
+     "safety"
+    ]
+   }
+  },
   "/api/v1/safety/cases/{case_id}": {
    "get": {
     "operationId": "read_case_api_v1_safety_cases__case_id__get",
@@ -3615,6 +3801,67 @@
     "summary": "Renew",
     "tags": [
      "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/notices/mine": {
+   "get": {
+    "operationId": "notices_mine_api_v1_safety_notices_mine_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 50,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Notices"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Notices Mine",
+    "tags": [
+     "safety"
     ]
    }
   },

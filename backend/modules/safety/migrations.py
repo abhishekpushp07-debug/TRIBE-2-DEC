@@ -7,17 +7,27 @@
   reconciliation (Tribe 22).
 - `safety_cases` (P2, CS-134): one open case per subject, `_id` `case_<ULID>`: severity, `due_at`, `rev`, display
   counts and the report links (`cases.py`). `safety_case_versions`: append-only, `<case_id>#<rev>`.
+  T20 P2a2-1 (schema_v 1): `kind` is `report` or `appeal`; an appeal case (`apl_<decision>`, lane A) is `appeals.py`.
 - `safety_staff` (P3a-1, CS-135): one grant per staff account (`_id` = account). `safety_access`: one IDs-only row
   per case read (staff, case, time), by case.
 """
 from __future__ import annotations
 
-from modules.platform_schema.spec import Index, Migration, upgrade
+from modules.platform_schema.spec import Field, Index, Migration, upgrade
 
 COLLECTIONS = ("safety_reports", "safety_cases", "safety_case_versions", "safety_staff", "safety_access",
                "safety_decisions", "safety_hidden")
-CURRENT = dict.fromkeys(COLLECTIONS, 0)
-UPGRADES: dict[str, dict] = {c: {} for c in COLLECTIONS}
+CURRENT = {**dict.fromkeys(COLLECTIONS, 0), "safety_cases": 1}
+
+
+def _case_v0_to_v1(doc: dict) -> dict:
+    """T20 P2a2-1: every case stored before appeals is a report case."""
+    return {**doc, "kind": doc.get("kind") or "report"}
+
+
+UPGRADES: dict[str, dict] = {**{c: {} for c in COLLECTIONS}, "safety_cases": {0: _case_v0_to_v1}}
+# The same lift as one atomic update from the current document: a `kind` a live writer set always stays.
+CASE_V1_PIPELINE = ({"$set": {"kind": {"$ifNull": ["$kind", "report"]}, "schema_v": 1}},)
 
 MIGRATIONS = (
     # REQ-119: the events relay reads reports with pending events (relay.SOURCES)
@@ -70,7 +80,41 @@ MIGRATIONS = (
               index=Index(keys=(("state", 1), ("at", 1)),
                           options={"name": "prepared_by_age", "partialFilterExpression": {"state": "prepared"}}),
               probe={"filter": {"state": "prepared"}, "sort": {"at": 1}, "limit": 200, "projection": {"_id": 1}}),
+    # T20 P2a2-1 (REQ-167; D-89): appeal cases live in safety_cases as `kind: appeal` (lane A), so the one-open-case
+    # rule narrows to report cases. Expand, backfill `kind: report` onto every older case, build the narrowed index,
+    # and only then drop `open_subject`; the index ledger record holds both the build and the drop.
+    Migration(id="safety.0009_expand_cases_kind", kind="expand", collection="safety_cases", v_from=0, v_to=1,
+              description="cases carry kind (report or appeal) and schema_v",
+              adds=(Field("schema_v", "int", 0), Field("kind", "string", "report"))),
+    Migration(id="safety.0010_backfill_cases_kind", kind="backfill", collection="safety_cases", v_from=0, v_to=1,
+              description="every older case is a report case; live writes win", compute=CASE_V1_PIPELINE),
+    Migration(id="safety.0011_index_cases_open_report_subject", kind="index", collection="safety_cases",
+              description="triage: one open report case per subject (appeal cases outside it); replaces open_subject",
+              index=Index(keys=(("subject", 1),), options={"name": "open_report_subject", "unique": True,
+                                                           "partialFilterExpression": {"open": True, "kind": "report"}}),
+              replaces="open_subject",
+              probe={"filter": {"subject": "$hot", "open": True, "kind": "report"}, "hot": "subject",
+                     "sort": {"_id": 1}, "limit": 1, "projection": {"_id": 1}}),
+    # T20 P2a2-1 (REQ-166): my notices, a subject's decisions newest first
+    Migration(id="safety.0012_index_decisions_by_subject", kind="index", collection="safety_decisions",
+              description="my notices: a subject's decisions by time",
+              index=Index(keys=(("subject", 1), ("at", -1), ("_id", -1)), options={"name": "by_subject"}),
+              probe={"filter": {"subject": "$hot", "state": "applied"}, "hot": "subject", "sort": {"at": -1, "_id": -1},
+                     "limit": 51, "projection": {"_id": 1}}),
 )
+
+
+def built_indexes() -> list[tuple[str, list, dict]]:
+    """The indexes as the schema runner leaves them, in order: each index migration's, without one a later migration
+    replaces. Test fixtures build exactly these."""
+    gone = {m.replaces for m in MIGRATIONS if m.replaces}
+    return [(m.collection, list(m.index.keys), dict(m.index.options)) for m in MIGRATIONS
+            if m.index is not None and m.index.options["name"] not in gone]
+
+
+def replaced_indexes() -> list[tuple[str, str]]:
+    """(collection, index name) of every index a later migration replaced: a reused test database drops them."""
+    return [(m.collection, m.replaces) for m in MIGRATIONS if m.replaces]
 
 
 def read(collection: str, doc: dict | None) -> dict | None:

@@ -33,7 +33,7 @@ def test_triage_one_case_s0_clock_queues():
         q = httpx.get(f"{API}/safety/queues", headers=s["h"], timeout=30)
         assert q.status_code == 200, q.text
         qs = q.json()["queues"]
-        assert list(qs) == ["L", "S0", "S1", "S2", "S3"], list(qs)
+        assert list(qs) == ["L", "S0", "S1", "S2", "S3", "A"], list(qs)  # T20 P2a2-1: + lane A
         assert qs["S0"]["open"] >= 1 and qs["S0"]["oldest_age_s"] is not None
         assert all({"open", "oldest_age_s", "due_within_1h", "past_due"} <= set(v) for v in qs.values())
     finally:

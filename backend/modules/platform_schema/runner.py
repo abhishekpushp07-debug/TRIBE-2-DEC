@@ -154,6 +154,16 @@ async def _drop_partial(d, m: Migration) -> dict:
             "listed_after_cleanup": name in await d[m.collection].index_information()}
 
 
+async def _replace(d, m: Migration) -> dict:
+    """T20 P2a2-1: drop the index this one replaces, only after the new one is built and verified (build first,
+    then drop, so the rule it enforces is never absent)."""
+    listed = m.replaces in await d[m.collection].index_information()
+    if listed:
+        await d[m.collection].drop_index(m.replaces)
+    return {"index": m.replaces, "listed_before": listed, "dropped": listed,
+            "listed_after": m.replaces in await d[m.collection].index_information()}
+
+
 async def _index(d, m: Migration, attempt: int) -> dict:
     """REQ-14..REQ-15: explain before -> online build -> verify -> explain after, or clean up on cancel or failure."""
     from pymongo.errors import OperationFailure
@@ -178,7 +188,9 @@ async def _index(d, m: Migration, attempt: int) -> dict:
     hinted = None if uses else await explain(d, {**query, "hint": opts["name"]})
     serves = uses or (hinted is not None and hinted["examined_per_returned"] <= max(before["examined_per_returned"], 1))
     state = "completed" if listed and busy == 0 and serves else "failed"
+    replaced = await _replace(d, m) if state == "completed" and m.replaces else None
     await ledger.finish(d, m.id, attempt, state, build_seconds=build_s, explain_after=after,
+                        **({"replaced": replaced} if replaced else {}),
                         **({"explain_after_hinted": hinted} if hinted else {}),
                         verified={"listed": listed, "builds_in_progress": busy, "plan_uses_index": uses,
                                   "index_serves_query": serves})

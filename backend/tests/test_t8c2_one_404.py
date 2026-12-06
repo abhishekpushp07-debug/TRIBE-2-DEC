@@ -26,7 +26,8 @@ SERVED = {("GET", "/api/"), ("GET", "/api/status"), ("POST", "/api/status"), ("G
           ("GET", "/api/v1/flags/test/safety"), ("GET", "/api/v1/release"), ("GET", "/api/v1/probe/facts"),
           ("GET", "/api/v1/integrations/refs/{provider}/{ref_id}"), ("GET", "/api/openapi.json"),
           ("GET", "/api/docs"),
-          ("POST", "/api/v1/reports"), ("GET", "/api/v1/reports/mine")}  # T19 P1a: `safety.reporting` is always on (no route flag)
+          ("POST", "/api/v1/reports"), ("GET", "/api/v1/reports/mine"),  # T19 P1a: `safety.reporting` is always on (no route flag)
+          ("GET", "/api/v1/safety/notices/mine"), ("POST", "/api/v1/safety/appeals")}  # T20 P2a2-1: a member's notices and appeals, never flag-guarded
 
 
 def server_app():
