@@ -41,6 +41,6 @@
   - mobile `tsc` errors in `src/theme.ts` (Tribe 4)
   - 19 Expo packages behind the SDK (Tribe 6, own pocket)
 
-**Next action on resume:** Tribe 19 (Reporting and review I), pocket by pocket per D-72. Production deploy only when the owner asks (D-38).
+**Next action on resume:** Tribe 19 (Reporting and review I), pocket by pocket per D-72. Production deploy only when the owner asks (D-38). **Deep audit:** pending, read-only, and starts only when the owner says so. Method: `plan/05-lean-context.md` → "Deep audit method".
 
 **Older note (kept for history):** Tribe 13 (Outbox and durable delivery I). Deploy only at the very end (D-38): the latest Released candidate. Earlier note: the owner deploys **T9-C1**. It supersedes T8-C4 and includes it. Then E3 runs the production checks in `../HANDOFF.md` §3 step 3, using `--id T9-C1`, plus the human checks (real Google, a real inbox code, pasting the code). Then Tribes 8 and 9 close and Tribe 10 starts. Founder tools are planned in `plan/aitools/23-founder-tools.md` (D-37).

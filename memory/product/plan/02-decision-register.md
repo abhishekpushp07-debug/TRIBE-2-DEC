@@ -556,6 +556,61 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Amended (REQ-155, JRN-112 supersedes JRN-94):** a report resolves for every live account, whether closing, hidden or blocked either way. Only unknown or erased handles stay unresolved. Otherwise a harasser could block the victim first and void the report. The receipt stays identical, so there is no oracle. Erased is measured as its own Q-2 class with a synthetic erasure fixture.
   - **Q-10:** admission isolation is proven: 0 protected requests refused under a flood. The in-process p95 rise (2.46 → 11.35 ms) is contention on a shared event loop, and it stays far below the T11 priority Must. The Plan line (within 10%) is re-measured once against the live server at the T19 cut, outside the perf gate.
   - **Cosmetic:** a handle cut off on a 390 px Blocked row is left for the UI overhaul.
+- **D-74** · Decided 2026-12-05 by E3 · **Accepting T19 P2 (`1ceeae5`).**
+  - **Accepted:**
+    - 20 simulated kills per write point, plus one real SIGKILL per durable write;
+    - `replay.apply` now uses the run's own consumer instead of a hard-coded `security_notice` (a framework fix covered by the full suite);
+    - one DB client per test;
+    - `SEVERITY_ORDER` S0 > L > S1 > S2 > S3, with ties settled by `due_at`;
+    - the pins, registry v16 and ledger 37.
+  - **Amended:** "oldest age" counts from the case's earliest report `received_at`, not from `created_at`, because it measures how long a member has waited. Fixed in P3a-1.
+  - **Split:** P3a becomes two pockets. P3a-1 is staff grants, claims, the queue API and the audited case read. P3a-2 is the actions, `moderation_hidden` and the cascades.
+  - **Watch item:** the e1 log-privacy test failed once, on a public IP in the shared live log, and could not be reproduced. If it happens again, investigate the access-log source; never loosen the test.
+- **D-75** · Decided 2026-12-05 by E3, from the owner's instruction · **Lean-context working method.**
+  - **What:** Anthropic's "code execution with MCP" method, adapted to this harness, is mandatory for E3, the builders and the testers. See `plan/05-lean-context.md`.
+  - **How it reaches the agents:** every brief carries the Brief block.
+  - **Why:** builders repeatedly stopped because their context filled up (T18 P3, T19 H1 and P1-R1). Lean reading and capped output keep each pocket inside one context.
+  - **What it changes:** working method only. App behaviour and the Musts are unchanged.
+- **D-76** · Decided 2026-12-05 by E3 · **Accepting T19 P3a-1 (`a6e9728`).**
+  - **Accepted:**
+    - `policy.staff_visible`, a pure helper (Owner false, wider true). Its impact covers `profile.staff_view` and the staff-bound avatar grant, with a 72/72 policy regression run.
+    - The flag-name test now checks the risk class instead of the `safety.` prefix.
+    - `safety/staff.py` is on the storage-import allowlist, because it creates grant records and makes no call to the provider.
+    - The claim race test resets the budget each round.
+  - **Watch item:** the harness's `db.writes_confined` check failed once in a full run and passed alone and on the rerun. Inferred cause: concurrent preview writes. If it fails again, find the writer; never loosen the check.
+- **D-77** · Decided 2026-12-05 by E3 · **T19 P3a-2 (`5a69fdb`): accepted, with one blocking fix.**
+  - **Accepted:**
+    - the optional `gate` on `idempotency.register`, which only the action route uses;
+    - `428 idempotency_key_required` for a missing key (new, and the convention from now on);
+    - the 404-before-body-checks exemption for staff-gated routes;
+    - `safety/actions.py` on the storage-import allowlist;
+    - `safety_decisions`, `safety_hidden` and migration `safety.0007`.
+  - **Blocking (P3a-R1):** an action spans several documents: the case, the decision row and the subject effect (hide, clear, or avatar revoke). A crash between those writes can leave a closed case with no decision row, or a closed case whose action was never applied. That breaks REQ-146 and the audit.
+    - **Fix:** write a decision intent first (deterministic ID, `prepared`), then apply the subject effect idempotently, then CAS the case and mark the decision `applied`.
+    - **Recovery:** a resumable reconciler completes or aborts every `prepared` decision.
+    - **Proof:** kill at every write point, 20 times each. 0 orphan cases, 0 unapplied closes, 0 duplicate effects.
+  - **Recorded tooling gap (H2, its own pocket later):** the T10 schema CLI has no recovery path for a migration stuck at `running` after a reload. This happened in T17 and again in P3a-2, and each time the ledger was fixed by hand.
+- **D-78** · Decided 2026-12-05 by E3 · **Accepting T19 P3a-R1 (`d4bb34d`). D-77's blocking item is closed.**
+  - **What was proven:** intent-first decisions, idempotent effects and a single commit update, with the `safety_actions` reconciler. Kills at all 6 points, 120 simulated and 6 real SIGKILL, gave 0 violations.
+  - **Accepted:**
+    - The optional decision tag on `profile.store.commit`, and the `writer=` and `revoke=` options on `remove_avatar`.
+    - `safety.0008`, which takes the ledger to 40.
+    - In the Q-7 test, the author-edit delay goes from 0–14 ms to 0–42 ms, so that enough actions apply for the race to mean something. The assertions, the floor and the Must are unchanged.
+    - **Known cost:** after a crash, the case stays locked for up to the 15-minute claim TTL before the reconciler resolves it. That is acceptable even inside the 2 h S0 clock.
+- **D-79** · Decided 2026-12-05 by E3 · **P3a-R2, ahead of P3b.**
+  - **Why:** P3b found two gaps. The case read did not return the subject's `profile_rev`, which every action requires. The reason codes, actions, fields and lanes existed only in the backend.
+  - **Fix:** an additive backend pocket, P3a-R2. The case read now returns `subject.profile_rev` and a role-filtered `vocab` taken from `safety/policy.py`. P3b follows as its own commit.
+  - **Rejected:** mirrored constants in the app. That would make a second source of truth, against golden rule 8.
+- **D-80** · Decided 2026-12-05 by E3 · **T19 verified independently, then the release cut.**
+  - **Verification:** iteration 57 passed 8/8 with 0 bugs. That covers backend plus Expo, JRN-93 to JRN-112. Builder commits: P3a-R2 `f9fd76a` and P3b `561d95b`.
+  - **Accepted deviations:**
+    - the shared `Page` gets a `refresh` prop;
+    - i18n gets `tMaybe`, which shows a server code as-is when the app has no string for it;
+    - auto-renew and pull to refresh are proven in code and unit tests only;
+    - the erased target is proven by the builder's real erasure fixture, not live.
+  - **Fix before the cut (P3a-R3):** revoking a staff grant must release that account's live claims at once, audited. Otherwise a revoked moderator holds an S0 case for up to 15 minutes.
+  - **Then T19-C1:** the cut follows the T18-C1 procedure: candidate, a perf gate at 3/3 with workers paused (D-70), and the manifest. Q-10 is re-measured once against the live server, outside the gate (D-73).
+  - **After the cut:** the 19w web mirror.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

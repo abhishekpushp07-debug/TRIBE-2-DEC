@@ -1,0 +1,18 @@
+{
+  "summary": "T19 P3b moderator console retest, mobile only (390px Expo web preview, real API, seed.py data, lead grant). Mobile unit tests: 81 of 81 pass. FIX 1 PASS: after revoking the grant while on the case, Confirm (dismiss) gets POST actions 404, then GET queues 404 and GET staff/me 404. The app lands on /moderation?lost=1 showing moderation-notice 'This case is no longer yours', with Claim next disabled. Header back then shows Profile with no profile-moderation-row. FIX 2 PASS: after Claim next opens B1's case, moderation-case-back-button sends DELETE claims 204 and GET queues 200. The DB shows no claim held, S2 shows the correct '2 open', and Claim next opens the same case again. Error-state Release PASS: a persistent 500 on GET cases/{id} shows moderation-case-error with Try again and moderation-case-release-button. Tapping Release sends DELETE 204 and returns to the queues, and the claim is freed. Regression PASS: after re-grant, hide_profile with a reason and Confirm worked on both cases. S2 went 2 to 1 to 0, both safety_hidden rows were created, and Claim next on the empty queues shows 'Nothing waiting in your queues'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["browser_automation run (single session: FIX2, error-state release, FIX1, regression)", "/tmp/lean/seed.py helper"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "case-screen.tsx:54-56: the unmount-release effect depends on [id, account, qc]. If account changed while the screen was mounted (for example a session refresh that briefly empties account), the cleanup would release a live claim mid-review. This is low risk today but worth noting. A ref for account, with [] or [id] as deps, would be safer.",
+    "The unmount release ignores failure. A 5xx on DELETE silently leaves the claim held until its TTL, which is acceptable since the server expires it.",
+    "Server side, as before: a claim survives a grant revoke. After a revoke and re-grant, the old case stays claimed by the lead, so Claim next skips it until the TTL. This was observed again in this run: B1 was still held after the re-grant. It is not a mobile defect."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped as requested)", "frontend": "100% (all requested items)"},
+  "seed_data_creation": "seed.py make, report B1 R1 and B2 R2 harassment, and grant. A temporary T1 helper (since deleted) set claim=None on B1's own test case after the revoke and re-grant. Cleanup: revoke + cleanup ran, 8 accounts were deleted, staff list is [], and the safety_* collections all count 0.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The sign-in intercept with CORS headers works. One session covered all flows, using one code. To force the case error state, make the 500 route on GET /api/v1/safety/cases/{id} persistent, because the auth client retries 3 times."
+}

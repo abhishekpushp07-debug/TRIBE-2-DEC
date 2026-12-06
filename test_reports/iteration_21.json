@@ -1,0 +1,25 @@
+{
+  "summary": "T19 P3a-2 fix re-verify. Ran the focused pytest (test_t19_p3a2_actions + test_t19_p3a1_staff): 11 passed. Ran a live script on localhost:8001 with a real report, a safety_triage case and real ULID case ids: 31/33 passed. Both failures were mistakes in my test, not app bugs. (1) An empty Idempotency-Key header gets the T11 400 invalid_idempotency_key, not 428. That is correct, because 428 is only for a missing header. (2) clear_fields closes the case, so the unhide after it correctly got 404. FIX 1 is verified: a non-claimant staff member gets a 404 byte-identical to an unknown ULID case, whether expected_rev is right or stale and expected_profile_rev is stale or not, and nothing changes. A closed case with a stale or current rev gets 404 for both the ex-claimant and the lead. The claimant with a stale rev gets 409 case_changed, a stale profile rev gets 409 subject_changed, and the claim is kept with no acting lock. FIX 2 is verified: the claimant with no key gets 428 idempotency_key_required (application/problem+json) and nothing is applied. A non-staff caller with no key and a signed-out caller both get the canonical 404. FIX 3 is verified in code: the try/except in apply() releases the lock and re-raises. Live, a held acting lock gives 409, and no lock remains after any request. The in-process pytest stays green. Regression passed: moderator hide gives 403, dismiss gives 200 and closes the case, the idempotent replay is identical, the report becomes reviewed, there is one decision row, the note is not in the response, and escalate and clear_fields both return 200. Cleanup is done: staff list is empty, synthetic accounts, reports, cases and decisions are deleted, workers are unpaused, and open DLQ is 0 before and after.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/v1/safety/cases/{case_id}/actions", "issue": "Route-existence oracle through T11. A non-staff member or signed-out caller who sends a malformed Idempotency-Key ('' or 'short') gets 400 invalid_idempotency_key, while an unknown /api/v1/safety/* route gets 404. The T11 middleware checks the key format before the safety.console flag and staff gates run. This conflicts with REQ-139 (every refusal byte-identical to an unknown route), and with the flag off in production it would also show that the route exists. A valid-format key correctly gives 404."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/backend/tests/test_t19_p3a2_actions.py", "/app/backend/tests/test_t19_p3a1_staff.py", "/app/test_reports/live_t19a2_fix.py", "/app/test_reports/probe_badkey.py"],
+  "action_items": [
+    "Optional (minor): make the T11 key-format check on the safety actions route run after the flag and staff gates, or return the canonical 404 there for non-staff, so a malformed Idempotency-Key is not a route-existence oracle."
+  ],
+  "critical_code_review_comments": [
+    "actions.apply: the 404 claim/open check now runs before the rev check. Good.",
+    "The except BaseException branch releases the acting lock and re-raises, so cancellation is covered. Good.",
+    "The route checks for a missing key (428) before apply(), so a staff non-claimant with no key gets 428, not 404. This is uniform for every case_id, so case existence is not leaked. It only confirms that the caller is staff, which they already know."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% of the fixes verified (31/33 live checks; the 2 failures were test-design mistakes; 11/11 pytest)", "frontend": "N/A"},
+  "seed_data_creation": "Created 4 synthetic accounts, 1 report and 2 cases (one from triage, one inserted with a case_<ULID> id), plus temporary staff grants. All were revoked or deleted by id. One more synthetic account was created for the probe and deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use case_<ULID> ids (modules.identity.accounts.ulid). clear_fields, dismiss, remove_avatar and hide/unhide all close a case, and escalate keeps it open. An empty Idempotency-Key gets 400 from T11, and only a missing one gets 428. The live script is at /app/test_reports/live_t19a2_fix.py."
+}

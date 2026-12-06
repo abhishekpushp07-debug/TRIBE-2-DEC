@@ -1,0 +1,31 @@
+{
+  "summary": "T19 P3b Expo moderator console, mobile only (390px web preview), using the real API with seeded lead, B1 and R1 test data. Mobile unit tests: 80 of 80 pass. PASS: lead sees the Moderation row and role; queue rows L,S0-S3 show open, oldest and due; Claim next opens the case (severity S2, countdown ticks every second, avatar loads, notes and categories show); lead vocab includes hide_profile and unhide_profile; 14 reason chips; note counter (10/500, 505/500 turns red and disables Continue); clear_fields with no field chosen disables Continue; Release returns 204, goes back to the queues, and the same case can be claimed again; claim lost by a DB unclaim then Confirm returns 404, goes back to /moderation?lost=1 and shows 'This case is no longer yours'; Nothing waiting notice; queues and case error states with Try again (after the auth client's 3 retries) recover; moderator role shows only dismiss, remove_avatar, clear_fields and escalate (no hide or unhide), and escalate offers lanes L and S0 only; Hindi via navigator.languages renders welcome, Profile row, role, queue titles and labels in Hindi. FAIL/GAP: when the grant is revoked while on the case, Confirm returns 404 and the app ends on Profile with no notice. 'This case is no longer yours' never appears for that path.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "404 after grant revoke (review item 6)", "issue": "case-screen lost() does dismissTo('/moderation?lost=1') and invalidates queues. The queues refetch then returns 404 (grant gone), and queues-screen.tsx:40-45 calls router.back() to Profile without a word. The user lands on Profile, the Moderation row is gone and no 'This case is no longer yours' notice is shown. Reproduced: POST actions 404, then GET queues 404, then GET staff/me 404, and the app ends at /profile with moderation-notice absent. Either show the notice on Profile or accept the silent exit and update the spec. Today it contradicts the review expectation.", "affected_testIDs": ["moderation-notice", "moderation-confirm-button"]},
+      {"flow": "Leaving the case without Release", "issue": "Header or system back from the case screen does not release the claim, and the case-screen error state has no Release button. The claim stays held for CLAIM_TTL (15 min). Claim next then says 'Nothing waiting in your queues' while S2 shows '1 open'. The server's claim_next only takes unclaimed or expired cases and does not return the caller's own live claim. Reproduced twice, including after a revoke and re-grant (the old claim survived the revoke). Suggestion: release on unmount or back, or have claim_next or the UI resume the caller's own claim, or let the notice tell 'you already hold a case' apart from nothing waiting.", "affected_testIDs": ["moderation-claim-button", "moderation-notice", "moderation-case-release-button"]}
+    ],
+    "design_issues": [],
+    "react_native_issues": []
+  },
+  "test_report_links": ["browser_automation runs (EN lead, EN moderator, HI); /tmp/lean/seed.py helper"],
+  "action_items": [
+    "Decide and implement the grant-revoked-on-case UX: today the user lands on Profile silently and never sees 'This case is no longer yours'",
+    "Release the claim when leaving the case screen by back or unmount (or resume your own claim on Claim next). Today the moderator is locked out of their own case for 15 min while being told 'Nothing waiting'",
+    "Optional: add a Release or Back-to-queues button to the moderation-case-error state"
+  ],
+  "critical_code_review_comments": [
+    "case-screen onRelease ignores the release result and always navigates back. That is fine for 404, but a 5xx leaves the claim held without a word",
+    "Auto-renew is not exercised: renewDelay is about 7.5 min for a 15 min TTL. Its 404 path shares lost(), so the revoke behaviour above applies to it as well",
+    "Pull to refresh: RefreshControl is wired through Page refresh; the gesture is not testable on web and was verified by code review only"
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped as requested)", "frontend": "~90% (1 spec mismatch, 1 UX gap)"},
+  "seed_data_creation": "seed.py make, grant, and report B1 R1 harassment; a temporary T1 unclaim helper (since deleted) set claim=None on B1's test case. Cleaned up: revoke + cleanup, staff list [], 8 test accounts deleted",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Playwright sign-in: intercept **/api/v1/auth/email/request with CORS headers (access-control-allow-origin set to the expo preview origin, allow-credentials true), or the app will not advance. Use the welcome-email-button flow, keyboard.type, and get the code via subprocess seed.py code. Limit is 5 codes per address per hour. Single 500s are retried by the auth client, so make an error-state intercept persistent. A claim survives a revoke; to simulate a lost claim, set claim=None on your own test case.",
+  "rca_of_issue": "Revoke path: case-screen.tsx lost() goes to /moderation?lost=1, but QueuesScreen's useEffect on q.data===null (a queues 404) calls router.back() and drops the lost param and notice. Lockout: there is no release on unmount, and staff.claim_next filters on claim None or expired, so the caller's own live claim is never returned."
+}

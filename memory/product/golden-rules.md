@@ -40,6 +40,7 @@
 
 **Lightness**
 - Every new dependency needs a reason in the handback. Prefer what the stack already has.
+- Lean context (owner, 2026-12-05): every byte that enters an agent's context must be one the answer needs. Read in slices, filter in code, loop in code, mask personal data, save what works, and label claims measured / inferred / guessed. Playbook: `plan/05-lean-context.md`; every brief carries its Brief block.
 - No dead code, no speculative features (YAGNI). Only confirmed scope.
 
 **Definition of perfect**
