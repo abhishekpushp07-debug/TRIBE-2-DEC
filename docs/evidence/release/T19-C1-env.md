@@ -65,8 +65,8 @@ procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
 | `tribe_harness_w_gw7` | 0.27 | 10 | 0 |
 | `tribe_harness_w_main` | 4.32 | 61 | 0 |
 
-- Kept: `admin`, `config`, `local`, `test_database`, `tribe_probe_tester_w_gw0`, `tribe_probe_tester_w_gw1`, `tribe_probe_tester_w_gw4`, `tribe_probe_tester_w_main`, `tribe_probe_unittest_w_gw0`, `tribe_probe_unittest_w_gw1`, `tribe_probe_unittest_w_main`. `tribe_probe_*` belongs to the backend's probe module (`modules/platform_probe/common.py`), not to conftest or the e1 helpers, so it was left.
-- Preview app database `test_database`: 56 collections, 219929 documents before and after; per-collection counts equal: True.
+- Kept: `admin`, `config`, `local`, the preview app database (`DB_NAME`), `tribe_probe_tester_w_gw0`, `tribe_probe_tester_w_gw1`, `tribe_probe_tester_w_gw4`, `tribe_probe_tester_w_main`, `tribe_probe_unittest_w_gw0`, `tribe_probe_unittest_w_gw1`, `tribe_probe_unittest_w_main`. `tribe_probe_*` belongs to the backend's probe module (`modules/platform_probe/common.py`), not to conftest or the e1 helpers, so it was left.
+- Preview app database (`DB_NAME`): 56 collections, 219929 documents before and after; per-collection counts equal: True.
 
 ## The projection test's fake (D-83 item 1) — measured
 - Positive control, the same worker string for 12 s on a scratch database: the old `async def on()` logged `events relay paused: TypeError` 3 times; `async def on(*_)` 0 times.
