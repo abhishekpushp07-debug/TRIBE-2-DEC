@@ -619,6 +619,48 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   2. **Q-10 (measured):** priority p95 went from 48 to 107 ms under a 2× report flood. 0 priority requests failed, and the flood was shed with 503.
      - **Accepted for T19:** the Must (500 ms) is met, and admission isolation is proven.
      - **Plan line (within 10%) not met:** recorded as an open item for production capacity planning (separate processes or workers per lane). It is not a T20 feature.
+- **D-82** · Decided 2026-12-06 by E3 · **T19-C1 attempt 2 refused. Q-3 notice lag is a probable regression until proven otherwise.**
+  - **Facts (measured):**
+    - Q-3 failed in 3 of 3 calm runs on T19: 5.4 s in diagnosis, and 2 failures in attempt 2.
+    - The pause set covered all 8 kinds, with 0 safety writes.
+    - T18-C1 passed 3/3 under the same rules (D-70).
+  - **Inferred leads:**
+    1. The new consumer and loops share the events-worker pool. Allocation per D-50 was 4 spare, 12 relay and 24 consume, and new slots may now shrink the notice share.
+    2. Per-cycle reads from the 2 new loops inside the test process.
+    3. Relay fan-out now has a subscriber for `moderation.*`.
+  - **Next, diagnosis only (not a retry):**
+    - A/B under identical calm conditions: run both Q-3 tests 3× with the T19 safety loops and consumer registration disabled in the test process, then 3× enabled.
+    - Run the T18-C1 code (`b7009f8`) as well, if that is feasible without touching preview data.
+    - Print the pool allocation and the slot usage per kind during Q-3.
+  - **If T19 is the cause:** fix it so notices keep their D-50 share. Safety work takes no notice capacity, and is cheap and idle when nothing is pending. Then attempt 3, under the same rules.
+  - **If no difference is found:** stop and report. The Must is never relaxed and the tests are never loosened.
+- **D-83** · Decided 2026-12-06 by E3 · **Q-3 is environment drift, not a T19 regression.**
+  - **Facts (measured):**
+    - The A/B/C means are within noise: t14 5.85, 5.93 and 6.06 s; t15 5.55, 5.68 and 5.65 s.
+    - The safety kinds used 0 connections, and the D-50 pool was intact.
+    - The T18-C1 code now misses the same Must, although it passed 3/3 at its own cut.
+  - **Rulings:**
+    1. **The projection test's fake:** fix it to accept the key (`async def on(*_)`) in its own test-only commit. This restores what the test measures and loosens nothing.
+    2. **Measure the environment against the T18-C1 cut:**
+       - mongod WiredTiger cache (used and dirty), the number and size of databases, the sizes of the events collections, connections, file descriptors, free disk, I/O wait, and host load and steal.
+       - Inventory the leftover test databases (`tribe_harness_*` and the other patterns the suite creates). Drop only those matching the suite's own patterns, never preview app data. The inventory and the counts go into evidence.
+       - If the cache is bloated, use the documented clean mongod restart, preserving the counts.
+    3. **Then one diagnostic run** of both Q-3 tests on T19.
+       - If the p95 is back under 5 s with margin, cut attempt 3 under the same rules: 3/3 required, no retry-until-green.
+       - If not, stop. The 5 s Must is never relaxed. The owner's go-ahead would be needed for any change of environment.
+- **D-84** · Decided 2026-12-06 by E3 · **Restore the Q-3 margin by engineering, not by changing the bar.**
+  - **Facts (measured):**
+    - Machine and database are healthy: cache at 3.6% with 0 dirty, 0.1% I/O wait, 0 steal.
+    - 30 leftover test databases were dropped. The app database counts are identical.
+    - Q-3 is still 5.75 s and 6.53 s.
+    - Since the fixed fake, t15 really runs T19 triage, and its first run was its worst (6.53 s, a single sample).
+  - **Conclusion:** the 5 s Must had only a thin, environment-sensitive margin (D-69/D-70). The release gate now blocks every build, including T18 code. The Must stays at 5 s.
+  - **Next pocket, PERF-1:**
+    1. **t15 A/B with the fixed fake:** safety on versus off, 3 runs each, to settle whether T19 triage adds lag.
+    2. **Per-stage latency breakdown** of a t14 surge, using an out-of-repo plugin: append → relay copy → claim → provider call → receipt final. Include every poll interval, sleep, batch size and flag-read cadence on the path.
+    3. **Fix the dominant stage** with a product-sound change. Keep idle zero writes, the D-50 pool shares, at-most-once receipts, and the pause, replay and DLQ semantics. The change goes in its own commit, with tests and measured gain.
+    4. **Then attempt 3** under the unchanged gate rules.
+  - **If no sound fix exists:** stop and report the stage numbers.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
