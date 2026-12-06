@@ -352,12 +352,55 @@ export const strings = {
   "safety.console.confirm": { en: "Confirm", hi: "पुष्टि करें" }, // T19 P3b
   "safety.console.back": { en: "Back", hi: "वापस" }, // T19 P3b
   "safety.console.release": { en: "Release case", hi: "केस छोड़ें" }, // T19 P3b
+  "safety.console.lane.A": { en: "Appeals", hi: "अपील" }, // T20 P2b
+  "safety.notices.title": { en: "Account notices", hi: "खाते की सूचनाएँ" }, // T20 P2b
+  "safety.notices.intro": { en: "Decisions our safety team made about your profile. You can appeal each one within 14 days", hi: "हमारी सुरक्षा टीम ने आपकी प्रोफ़ाइल पर जो फ़ैसले लिए। हर फ़ैसले पर 14 दिन के अंदर अपील कर सकते हैं" }, // T20 P2b
+  "safety.notices.failed": { en: "Couldn't load your notices", hi: "आपकी सूचनाएँ लोड नहीं हो सकीं" }, // T20 P2b
+  "safety.notices.empty": { en: "No notices. Nothing has been decided about your account", hi: "कोई सूचना नहीं। आपके खाते पर कोई फ़ैसला नहीं लिया गया" }, // T20 P2b
+  "safety.notices.more": { en: "Show more", hi: "और दिखाएँ" }, // T20 P2b
+  "safety.notices.action.hide_profile": { en: "Your profile was hidden", hi: "आपकी प्रोफ़ाइल छिपाई गई" }, // T20 P2b
+  "safety.notices.action.clear_fields": { en: "Some profile details were cleared", hi: "प्रोफ़ाइल की कुछ जानकारी हटाई गई" }, // T20 P2b
+  "safety.notices.action.remove_avatar": { en: "Your photo was removed", hi: "आपकी फ़ोटो हटाई गई" }, // T20 P2b
+  "safety.notices.reason": { en: "Reason: {reason}", hi: "कारण: {reason}" }, // T20 P2b
+  "safety.notices.date": { en: "Decided on {date}", hi: "फ़ैसले की तारीख़: {date}" }, // T20 P2b
+  "safety.notices.appealBy": { en: "Appeal by {date} IST ({d}d {h}h left)", hi: "{date} IST तक अपील करें ({d} दिन {h} घंटे बाकी)" }, // T20 P2b
+  "safety.notices.windowClosed": { en: "The appeal window has closed", hi: "अपील का समय खत्म हो गया" }, // T20 P2b
+  "safety.notices.appeal": { en: "Appeal", hi: "अपील करें" }, // T20 P2b
+  "safety.notices.statement": { en: "Tell us why this decision should change (optional)", hi: "बताएँ कि यह फ़ैसला क्यों बदलना चाहिए (वैकल्पिक)" }, // T20 P2b
+  "safety.notices.statementPlaceholder": { en: "Your statement", hi: "आपका बयान" }, // T20 P2b
+  "safety.notices.submit": { en: "Send appeal", hi: "अपील भेजें" }, // T20 P2b
+  "safety.notices.retrySubmit": { en: "Try sending again", hi: "फिर से भेजें" }, // T20 P2b
+  "safety.notices.status.submitted": { en: "Submitted", hi: "जमा की गई" }, // T20 P2b
+  "safety.notices.status.in_review": { en: "In review", hi: "समीक्षा में" }, // T20 P2b
+  "safety.notices.status.upheld": { en: "Upheld", hi: "फ़ैसला बरकरार" }, // T20 P2b
+  "safety.notices.status.reversed": { en: "Reversed", hi: "फ़ैसला पलटा गया" }, // T20 P2b
+  "safety.notices.err.closed": { en: "The 14-day appeal window has closed, so this decision can no longer be appealed", hi: "14 दिन का अपील समय खत्म हो गया, इसलिए इस फ़ैसले पर अब अपील नहीं हो सकती" }, // T20 P2b
+  "safety.notices.err.retry": { en: "We couldn't confirm your appeal. Try again, it won't be sent twice", hi: "आपकी अपील की पुष्टि नहीं हो सकी। फिर से कोशिश करें, यह दो बार नहीं भेजी जाएगी" }, // T20 P2b
+  "safety.notices.err.invalid": { en: "Check your statement: up to 1,000 characters, no hidden characters", hi: "अपना बयान जाँचें: 1,000 अक्षर तक, कोई छिपे अक्षर नहीं" }, // T20 P2b
+  "safety.notices.err.gone": { en: "This notice is no longer available", hi: "यह सूचना अब उपलब्ध नहीं है" }, // T20 P2b
+  "safety.notices.err.failed": { en: "Something went wrong. Try again", hi: "कुछ गड़बड़ हो गई। फिर से कोशिश करें" }, // T20 P2b
+  "safety.notices.inline": { en: "A safety decision was made about your profile. You can see it and appeal", hi: "आपकी प्रोफ़ाइल पर एक सुरक्षा फ़ैसला लिया गया। आप इसे देख सकते हैं और अपील कर सकते हैं" }, // T20 P2b
+  "safety.notices.open": { en: "View notices", hi: "सूचनाएँ देखें" }, // T20 P2b
+  "safety.appeal.title": { en: "Appeal", hi: "अपील" }, // T20 P2b
+  "safety.appeal.leadOnly": { en: "Escalated: only a lead can decide this appeal", hi: "आगे बढ़ाया गया: इस अपील पर केवल लीड फ़ैसला कर सकता है" }, // T20 P2b
+  "safety.appeal.original": { en: "Original decision", hi: "मूल फ़ैसला" }, // T20 P2b
+  "safety.appeal.snapshot": { en: "Evidence at the time", hi: "उस समय का सबूत" }, // T20 P2b
+  "safety.appeal.hadPhoto": { en: "A profile photo was part of the evidence", hi: "प्रोफ़ाइल फ़ोटो सबूत का हिस्सा थी" }, // T20 P2b
+  "safety.appeal.changed": { en: "The member has changed their profile since. Reversing a clear only records it", hi: "सदस्य ने तब से अपनी प्रोफ़ाइल बदली है। हटाई गई जानकारी का फ़ैसला पलटने पर बस दर्ज होगा" }, // T20 P2b
+  "safety.appeal.statement": { en: "Appellant's statement", hi: "अपील करने वाले का बयान" }, // T20 P2b
+  "safety.appeal.noStatement": { en: "No statement given", hi: "कोई बयान नहीं दिया गया" }, // T20 P2b
+  "safety.appeal.decision": { en: "Decision", hi: "फ़ैसला" }, // T20 P2b
+  "safety.appeal.decision.uphold": { en: "Uphold", hi: "बरकरार रखें" }, // T20 P2b
+  "safety.appeal.decision.reverse": { en: "Reverse", hi: "पलटें" }, // T20 P2b
+  "safety.appeal.confirmTitle": { en: "Confirm this appeal decision", hi: "इस अपील फ़ैसले की पुष्टि करें" }, // T20 P2b
+  "safety.appeal.err.restricted": { en: "This can't be reversed: a legal hold or instruction applies. It has been sent to a lead", hi: "इसे पलटा नहीं जा सकता: कानूनी रोक या निर्देश लागू है। इसे लीड को भेज दिया गया है" }, // T20 P2b
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "safety.console.lane.A", "safety.notices.title", "safety.notices.intro", "safety.notices.failed", "safety.notices.empty", "safety.notices.more", "safety.notices.action.hide_profile", "safety.notices.action.clear_fields", "safety.notices.action.remove_avatar", "safety.notices.reason", "safety.notices.date", "safety.notices.appealBy", "safety.notices.windowClosed", "safety.notices.appeal", "safety.notices.statement", "safety.notices.statementPlaceholder", "safety.notices.submit", "safety.notices.retrySubmit", "safety.notices.status.submitted", "safety.notices.status.in_review", "safety.notices.status.upheld", "safety.notices.status.reversed", "safety.notices.err.closed", "safety.notices.err.retry", "safety.notices.err.invalid", "safety.notices.err.gone", "safety.notices.err.failed", "safety.notices.inline", "safety.notices.open", "safety.appeal.title", "safety.appeal.leadOnly", "safety.appeal.original", "safety.appeal.snapshot", "safety.appeal.hadPhoto", "safety.appeal.changed", "safety.appeal.statement", "safety.appeal.noStatement", "safety.appeal.decision", "safety.appeal.decision.uphold", "safety.appeal.decision.reverse", "safety.appeal.confirmTitle", "safety.appeal.err.restricted",
   "safety.console.noteCount", "safety.console.showNotes", "safety.console.hideNotes", "safety.console.notesFailed",
   "safety.console.title", "safety.console.role.lead", "safety.console.role.moderator", "safety.console.age.s", "safety.console.age.m", "safety.console.age.h", "safety.console.age.d", "safety.console.age.none", "safety.console.lost", "safety.console.nothing", "safety.console.queuesFailed", "safety.console.open", "safety.console.oldest", "safety.console.due", "safety.console.claim", "safety.console.lane.L", "safety.console.lane.S0", "safety.console.lane.S1", "safety.console.lane.S2", "safety.console.lane.S3", "safety.console.err.case_changed", "safety.console.err.subject_changed", "safety.console.err.restricted", "safety.console.err.invalid", "safety.console.err.failed", "safety.console.case", "safety.console.caseFailed", "safety.console.overdue", "safety.console.dueIn", "safety.console.reports", "safety.console.categories", "safety.console.notes", "safety.console.noNotes", "safety.console.subject", "safety.console.subjectEmpty", "safety.console.actions", "safety.console.action.dismiss", "safety.console.action.remove_avatar", "safety.console.action.clear_fields", "safety.console.action.hide_profile", "safety.console.action.unhide_profile", "safety.console.action.escalate", "safety.console.lanePick", "safety.console.fieldsPick", "safety.console.reason", "safety.console.reasonCode.no_violation", "safety.console.reasonCode.harassment", "safety.console.reasonCode.hate", "safety.console.reasonCode.sexual_content", "safety.console.reasonCode.child_safety", "safety.console.reasonCode.self_harm", "safety.console.reasonCode.violence", "safety.console.reasonCode.impersonation", "safety.console.reasonCode.spam", "safety.console.reasonCode.privacy", "safety.console.reasonCode.legal", "safety.console.reasonCode.needs_senior_review", "safety.console.reasonCode.other", "safety.console.note", "safety.console.notePlaceholder", "safety.console.next", "safety.console.confirmTitle", "safety.console.reasonIs", "safety.console.confirm", "safety.console.back", "safety.console.release",
   "safety.report", "safety.report.title", "safety.report.body", "safety.report.note", "safety.report.notePlaceholder", "safety.report.submit", "safety.report.thanks", "safety.report.reference", "safety.report.self", "safety.report.limit", "safety.report.noteInvalid", "safety.report.failed", "safety.category.child_safety", "safety.category.intimate_imagery", "safety.category.self_harm", "safety.category.violence_threat", "safety.category.harassment", "safety.category.hate", "safety.category.impersonation", "safety.category.spam", "safety.category.other", "safety.mine.title", "safety.mine.note", "safety.mine.empty", "safety.mine.failed", "safety.mine.more", "safety.state.received", "safety.state.in_review", "safety.state.reviewed", // T19 P1b

@@ -12,6 +12,7 @@ import { Button, ErrorText } from "@/src/features/auth/screens";
 import { useAuth } from "@/src/features/auth/session";
 import { t, tMaybe } from "@/src/i18n";
 
+import { caseRoute } from "./appeal-logic";
 import { claimNext, consoleKeys, queues } from "./console-api";
 import { age, queueRows } from "./console-logic";
 
@@ -59,7 +60,7 @@ export function QueuesScreen() {
       setNotice(t("safety.console.nothing"));
       return q.refetch();
     }
-    router.push({ pathname: "/moderation-case", params: { case_id: r.data.claim.case_id } } as never);
+    router.push({ pathname: caseRoute(r.data.claim.severity), params: { case_id: r.data.claim.case_id } } as never); // T20 P2b: lane A
   }
 
   const rows = queueRows(q.data ?? undefined);

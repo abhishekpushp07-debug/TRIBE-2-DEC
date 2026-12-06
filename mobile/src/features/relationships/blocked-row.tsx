@@ -12,6 +12,7 @@ const ROWS = [
   { flag: "relationships.blocks", label: "relationships.blockedAccounts", href: "/blocked-accounts", testID: "profile-blocked-row" },
   { flag: "relationships.mutes", label: "relationships.mutedAccounts", href: "/muted-accounts", testID: "profile-muted-row" },
   { flag: null, label: "safety.mine.title", href: "/my-reports", testID: "profile-my-reports-row" }, // T19 P1b
+  { flag: null, label: "safety.notices.title", href: "/account-notices", testID: "profile-account-notices-row" }, // T20 P2b
   { flag: "identity.erasure", label: "account.delete", href: "/delete-account", testID: "profile-delete-account-row" }, // T18 P3c
 ] as const;
 
