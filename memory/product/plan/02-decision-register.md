@@ -611,6 +611,14 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Fix before the cut (P3a-R3):** revoking a staff grant must release that account's live claims at once, audited. Otherwise a revoked moderator holds an S0 case for up to 15 minutes.
   - **Then T19-C1:** the cut follows the T18-C1 procedure: candidate, a perf gate at 3/3 with workers paused (D-70), and the manifest. Q-10 is re-measured once against the live server, outside the gate (D-73).
   - **After the cut:** the 19w web mirror.
+- **D-81** · Decided 2026-12-05 by E3 · **T19-C1 attempt 1 refused (pass 1: 1 failed, 3 passed). Rulings.**
+  1. **Diagnosis is not a retry.** Run the 4 perf tests once outside the gate, to name the failing test and its time.
+     - **Inferred lead to check first:** the gate pauses preview workers, but `safety_triage` and `safety_actions` are new kinds. Confirm they are in the gate's pause set and are truly idle during the passes.
+     - **Tooling fix in the same pocket:** the gate keeps a per-test result for each pass (test id, outcome, duration) in its refusal record, so a refusal is never unnamed again.
+     - **Next step:** fix the real cause, if any, in its own commit. Then cut a fresh candidate, still named T19-C1, with attempt 1 recorded. A refused attempt was never stamped. The Musts are unchanged, and there is no retry-until-green.
+  2. **Q-10 (measured):** priority p95 went from 48 to 107 ms under a 2× report flood. 0 priority requests failed, and the flood was shed with 503.
+     - **Accepted for T19:** the Must (500 ms) is met, and admission isolation is proven.
+     - **Plan line (within 10%) not met:** recorded as an open item for production capacity planning (separate processes or workers per lane). It is not a T20 feature.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

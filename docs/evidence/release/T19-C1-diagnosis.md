@@ -14,12 +14,12 @@ the gate's calm conditions:
 
 | test | outcome | seconds |
 |------|---------|--------:|
-| `tests/test_t14_p2_dlq.py::test_poison_entity_does_not_block_healthy_surge` | passed | 6.96 |
-| `tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_does_not_block_and_pooled_lag_holds` | **failed** | **61.9** |
-| `tests/test_t14_p1_replay.py::...` | passed | (see junit) |
-| `e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::...notice_lag_must_holds_beside_the_projection_consumer` | passed | 38.8 |
+| `e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge` | passed | 6.96 |
+| `tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events` | **failed** | **61.89** |
+| `tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag` | passed | 75.40 |
+| `tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer` | passed | 38.83 |
 
-- **The failure:** the T14 **Q-3 pooled notice-lag Must**, measured at about 5.4 s against 5 s, in the test's own
+- **The failure:** the T14 **Q-3 pooled notice-lag Must**, measured at 5.4 s against 5 s (`assert 5.4 < 5`), in the test's own
   worker process on a throwaway database.
 - **The same test failed attempt 1** (inferred: same 1 failed / 3 passed shape; that pass kept no per-test output).
 
