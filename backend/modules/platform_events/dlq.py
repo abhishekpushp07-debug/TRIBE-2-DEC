@@ -23,6 +23,7 @@ ends, never once per loop.
 """
 from __future__ import annotations
 
+import inspect
 from datetime import datetime, timezone
 
 from .restrictions import RESTRICTIONS, _utc, check_operator
@@ -102,9 +103,12 @@ async def check(d) -> dict:
                                            "$or": [{"due_at": {"$exists": False}}, {"due_at": {"$lte": now}}]},
                                           {"at": 1}, sort=[("at", 1)])
     oldest_entity = None
-    async for x in d.identity_accounts.aggregate([{"$match": {"pending_events.event_id": {"$exists": True}}},
-                                                  {"$project": {"first": {"$min": "$pending_events.at"}}},
-                                                  {"$sort": {"first": 1}}, {"$limit": 1}]):
+    agg = d.identity_accounts.aggregate([{"$match": {"pending_events.event_id": {"$exists": True}}},
+                                         {"$project": {"first": {"$min": "$pending_events.at"}}},
+                                         {"$sort": {"first": 1}}, {"$limit": 1}])
+    if inspect.isawaitable(agg):  # T19 PERF-1: PyMongo's async client (the worker) returns the cursor from a coroutine
+        agg = await agg
+    async for x in agg:
         oldest_entity = x["first"]
     pend = [t for t in (oldest_row and oldest_row["at"], oldest_entity) if t]
     dlq_s = (now - _utc(oldest_dlq["at"])).total_seconds() if oldest_dlq else None

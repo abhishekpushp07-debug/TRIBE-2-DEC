@@ -21,7 +21,7 @@ import socket
 import time
 from datetime import datetime, timezone
 
-from motor.motor_asyncio import AsyncIOMotorClient
+from pymongo import AsyncMongoClient
 
 from modules.platform_flags import store
 from modules.platform_flags.evaluate import Context, evaluate
@@ -108,7 +108,10 @@ async def run_forever() -> None:
     """T14 P2: the relay and the consumer run as two loops side by side (a long consumer pass never holds up the
     relay, Q-3); the flag, alarm and pause reads stay as before, and an idle loop makes no writes."""
     pool, relay_n, consumer_n = pool_plan()  # T14 P3: a bounded pool of its own, apart from the request pools
-    client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=pool)
+    # T19 PERF-1 (D-84): PyMongo's native async client. Motor ran every operation on a thread pool and handed the
+    # result back to the loop; under a surge that hand-off held the worker at one core (the GIL) and set the Q-3 lag.
+    # Same pool size and shares (D-50); the code it runs is unchanged.
+    client = AsyncMongoClient(os.environ["MONGO_URL"], tz_aware=True, maxPoolSize=pool)
     d = client[os.environ.get("IDENTITY_DB_NAME") or os.environ["DB_NAME"]]  # where the owners write
     holder = f"{socket.gethostname()}:{os.getpid()}"
     state = {"on": False, "proj": False, "triage": False, "checked": 0.0, "alarmed": 0.0, "notice": None, "yield_read": 0.0,
@@ -230,4 +233,4 @@ async def run_forever() -> None:
         await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(triage_step),
                              loop(erasure_step), loop(reconcile_step))
     finally:
-        client.close()
+        await client.close()
