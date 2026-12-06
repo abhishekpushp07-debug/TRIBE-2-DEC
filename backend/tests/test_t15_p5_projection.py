@@ -279,7 +279,7 @@ def _spawn(db, seconds=60):
     code = ("import asyncio,sys; sys.path.insert(0,'.')\n"
             "from modules.platform_events import consumer, worker\n"
             "async def fake(*a): return None\n"
-            "async def on(): return True\n"
+            "async def on(*_): return True\n"
             "consumer.PROVIDER['send'] = fake; consumer.environment = lambda: 'staging'\n"
             "worker.workers_on = on; worker.projection_on = on\n"
             f"try:\n asyncio.run(asyncio.wait_for(worker.run_forever(), {seconds}))\n"
