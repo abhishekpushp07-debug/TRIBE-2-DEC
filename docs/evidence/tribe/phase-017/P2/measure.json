@@ -1,0 +1,32 @@
+{
+ "Q-2": {
+  "races": 200,
+  "hidden_served": 0,
+  "revalidate_status": [
+   200
+  ],
+  "raced_concurrently": 100,
+  "after_narrowing": 100
+ },
+ "Q-3": {
+  "reasons": [
+   "all_fields_denied",
+   "blocked",
+   "closed_account",
+   "muted",
+   "unknown_handle"
+  ],
+  "distinct_bodies_for_one_handle": 1,
+  "byte_differences": 0,
+  "same_as_unknown_route_404": true
+ },
+ "Q-6": {
+  "reads": 200,
+  "p50_ms": 1.73,
+  "p95_ms": 1.93,
+  "p99_ms": 2.07,
+  "must_ms": 150,
+  "plan_ms": 50,
+  "path": "in-process ASGI, identity auth + flag + policy + Mongo"
+ }
+}

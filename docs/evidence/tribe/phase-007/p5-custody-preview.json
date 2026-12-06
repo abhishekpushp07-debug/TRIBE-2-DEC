@@ -1,0 +1,38 @@
+{
+ "provider": "test.webhook",
+ "generated_utc": "2026-12-03T12:09:25Z",
+ "purpose": "Fake provider for webhook, rotation, deadline and exit proofs (tests only)",
+ "account_owner": "Tribe tests",
+ "region": "in-pod",
+ "kill_switch": {
+  "flag": "integrations.test_webhook",
+  "emergency_off": false
+ },
+ "stored_references": [
+  {
+   "collection": "integ_records",
+   "count": 0
+  }
+ ],
+ "credentials_to_revoke": [
+  {
+   "env": "INTEG_TEST_WEBHOOK_SECRET",
+   "set": false
+  },
+  {
+   "env": "INTEG_TEST_WEBHOOK_SECRET_NEXT",
+   "set": false
+  },
+  {
+   "env": "INTEG_TEST_WEBHOOK_OVERLAP_UNTIL",
+   "set": false
+  }
+ ],
+ "data_to_delete": "Delete integ_records for test.webhook; revoke the test secret",
+ "data_sent": [
+  "synthetic records"
+ ],
+ "data_received": [
+  "synthetic events"
+ ]
+}

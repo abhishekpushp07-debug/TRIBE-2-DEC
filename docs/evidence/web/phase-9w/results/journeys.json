@@ -1,0 +1,84 @@
+{
+  "results": {
+    "JRN-1": {
+      "pass": true,
+      "detail": "after deleting tribe_at + reload: profile shown=True; auth calls=GET /me   -> 401 POST /refresh   -> 200 GET /me   -> 200 GET /devices GET /devices   -> 200   -> 200 PATCH /devices/ses_01M8Z4Z80802XQEYWVSHKENNSN   -> 200 GET /devices   -> 200; refreshes=1; storage keys local=['tribe.flags.signed.v1'] session=['react-router-scroll-positions'] flagged=[]; state-changing after restore: rename PATCH -> 200, name shows 'Main browser' (ok); console=['error: Failed to load resource: the server responded with a status of 401 ()']",
+      "at": "2026-12-03T23:51:34Z"
+    },
+    "JRN-1 no loop": {
+      "pass": true,
+      "detail": "signed-out load: auth calls=GET /me   -> 401 POST /refresh   -> 401; landed <preview>/welcome",
+      "at": "2026-12-03T23:51:37Z"
+    },
+    "JRN-2 list+rename": {
+      "pass": true,
+      "detail": "rows=3 this-device first=True names=['Main browser', 'Web browser', 'Web browser'] bands=['Active now', 'Active now', 'Active now']; messy label -> 'Lab laptop' (focus back on None); 41 chars -> 'Use 1 to 40 characters for the name', name kept 'Lab laptop'",
+      "at": "2026-12-03T23:51:39Z"
+    },
+    "JRN-2 end": {
+      "pass": true,
+      "detail": "End -> rows 2; ended session /me=401 refresh=401",
+      "at": "2026-12-03T23:51:40Z"
+    },
+    "JRN-2 sign out others": {
+      "pass": true,
+      "detail": "rows 1 (this device only); other session /me=401 refresh=401; console=['error: Failed to load resource: the server responded with a status of 422 ()']",
+      "at": "2026-12-03T23:51:41Z"
+    },
+    "JRN-3 add backup": {
+      "pass": true,
+      "detail": "after Add email (code 3 of 6, confirmed in the earlier run): methods=[('d…@resend.dev', True), ('d…@resend.dev', True)] masked=True; Add backup email shown=0 (2-email cap, can_add_email false, as Expo)",
+      "at": "2026-12-03T23:54:02Z"
+    },
+    "JRN-3 owned address": {
+      "pass": true,
+      "detail": "B adds A's address: error at the email step=0; after the code: 'This email can't be added'; methods 1 -> 1; request path=['real request 200']; console=['error: Failed to load resource: the server responded with a status of 409 ()']",
+      "at": "2026-12-04T00:08:44Z"
+    },
+    "JRN-3 only method": {
+      "pass": true,
+      "detail": "no Remove on the only method=True; API DELETE of it -> 409 'You can't remove your only sign-in method.' (UI key methods.last via TITLE_KEYS); console=[]",
+      "at": "2026-12-03T23:55:41Z"
+    },
+    "JRN-5 sign out A": {
+      "pass": true,
+      "detail": "A values on screen before=1; on Welcome: A values left=[] tab bar/rail=0 ses_/acc_ IDs=0; storage local=['tribe.flags.signed.v1'] session=['react-router-scroll-positions'] flagged=[]; browser Back -> <preview>/welcome (A values [], bar 0, IDs 0)",
+      "at": "2026-12-03T23:57:58Z"
+    },
+    "JRN-5 then B": {
+      "pass": true,
+      "detail": "B signed in (saved session): bottom bars=1; A values on B's Devices=[]; Profile shows B's mask=True; console=['error: Failed to load resource: the server responded with a status of 401 ()', 'error: Failed to load resource: the server responded with a status of 401 ()']",
+      "at": "2026-12-03T23:58:00Z"
+    },
+    "JRN-6": {
+      "pass": true,
+      "detail": "48 screen states (Profile, Devices, rename form, Methods, email step, code step x 390/1440 x light/dark x en/hi): axe serious+critical=0; with unreached controls or a missing ring=[]; other axe impacts=[]; console=[]",
+      "at": "2026-12-03T23:59:45Z"
+    },
+    "Q-1 copy parity": {
+      "pass": true,
+      "detail": "6 screen pairs (Profile account, Devices, Sign-in methods x en/hi), differing=0: []",
+      "at": "2026-12-04T00:01:09Z"
+    },
+    "JRN-7 8w regression": {
+      "pass": true,
+      "detail": "{'bar': ['Home', 'Colleges', 'Tribes', 'Connections', 'Create'], 'sheet_rows': 5, 'focus_in_sheet': 'create-sheet-close-button', 'focus_after_esc': 'tab-create', 'storage_flagged': [], 'rail_light': ['Home', 'Colleges', 'Tribes', 'Connections', 'Create'], 'overflow_light': False, 'rail_dark': ['Home', 'Colleges', 'Tribes', 'Connections', 'Create'], 'overflow_dark': False}; axe scans=42 serious+critical=0 []",
+      "at": "2026-12-04T00:02:01Z"
+    },
+    "JRN-6 focus kept": {
+      "pass": true,
+      "detail": "after rename (real PATCH) focus=device-rename-ses_<id>; after End (MOCKED answers) focus=device-rename-ses_<id>; after Remove (MOCKED answers) focus=methods-add-button; console=[]",
+      "at": "2026-12-04T00:02:53Z"
+    },
+    "JRN-4 lock while open": {
+      "pass": true,
+      "detail": "UI sign-in -> <preview>/home; B values on Devices=2; operator lock rc=0 ({\"state\": \"LOCKED\", \"security_version\": 1, \"sessions_ended\": 1}); next action -> Welcome in 0.35 s; B values left=[] bar/rail=0 IDs=0",
+      "at": "2026-12-04T00:26:59Z"
+    },
+    "JRN-4 locked message": {
+      "pass": true,
+      "detail": "email field after the lock='' (the address typed at the earlier sign-in is gone from memory); after the code: 'This account is locked for safety. Try again later'; /me=401; tribe cookies=[]; still on sign-in/code; console=['error: Failed to load resource: the server responded with a status of 401 ()', 'error: Failed to load resource: the server responded with a status of 401 ()', 'error: Failed to load resource: the server responded with a status of 401 ()', 'error: Failed to load resource: the server responded with a status of 401 ()', 'error: Failed to load resource: the server responded with a status of 403 ()']",
+      "at": "2026-12-04T00:27:00Z"
+    }
+  }
+}

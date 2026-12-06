@@ -1,0 +1,62 @@
+{
+ "rule": "^((delivered|bounced|complained)\\+[^@\\s]+@resend\\.dev|[^@\\s]+@example\\.(com|net|org)|[^@\\s]+@[^@\\s]+\\.(invalid|test))$",
+ "before": {
+  "collections_queried": [
+   "identity_accounts",
+   "identity_sessions",
+   "identity_identities",
+   "identity_deletions",
+   "profile_records",
+   "storage_assets",
+   "identity_audit"
+  ],
+  "missing": [],
+  "accounts": 99,
+  "test_address": 98,
+  "not_test": 1,
+  "not_test_ids": [
+   "acc_01M8YBS52M906FMNC78BK4QP91"
+  ],
+  "sessions_of_test": 155,
+  "identities_of_test": 119,
+  "assets_of_test": 6,
+  "profile_records_of_test": 8,
+  "profile_records_without_account": 26,
+  "of_which_with_deletion_record": 26,
+  "audit_purge_rows": 0
+ },
+ "dry_run": {
+  "candidates": 98,
+  "present": 98,
+  "matched": 98,
+  "kept_not_test": 0,
+  "deleted": 0,
+  "dry_run": true
+ },
+ "applied": null,
+ "after": {
+  "collections_queried": [
+   "identity_accounts",
+   "identity_sessions",
+   "identity_identities",
+   "identity_deletions",
+   "profile_records",
+   "storage_assets",
+   "identity_audit"
+  ],
+  "missing": [],
+  "accounts": 99,
+  "test_address": 98,
+  "not_test": 1,
+  "not_test_ids": [
+   "acc_01M8YBS52M906FMNC78BK4QP91"
+  ],
+  "sessions_of_test": 155,
+  "identities_of_test": 119,
+  "assets_of_test": 6,
+  "profile_records_of_test": 8,
+  "profile_records_without_account": 26,
+  "of_which_with_deletion_record": 26,
+  "audit_purge_rows": 1
+ }
+}

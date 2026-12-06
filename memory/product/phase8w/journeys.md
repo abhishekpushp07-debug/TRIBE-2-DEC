@@ -1,0 +1,49 @@
+# Web mirror 1 journeys (phase-8w)
+
+The main preview address is `https://tribe-campus-1--8mnnzfpi.preview.emergentagent.com/`. Compare each screen against the Expo app at `https://tribe-campus--4ho1yjy0.expo.preview.emergentagent.com/`.
+
+- **JRN-1**
+  - steps: Open the main preview address on a 390 px phone-size window.
+  - expected: Tribe opens (not the Emergent starter page). It shows the Tribe wordmark and five bottom tabs: Home, Colleges, Tribes, Connections, Create. The Home empty state matches Expo's words.
+- **JRN-2**
+  - steps: Tap each of Home, Colleges, Tribes and Connections in turn.
+  - expected: Each opens its own screen. The title and empty state match Expo. The browser back button returns to the previous tab.
+- **JRN-3**
+  - steps: Scroll a little on Tribes, tap Create, then close the sheet once by tapping outside it and once with Esc.
+  - expected: The Create sheet opens over Tribes. Each close returns to Tribes at the same scroll position. After Esc, keyboard focus is on the Create control.
+- **JRN-4**
+  - steps: Widen the window to 1440 px.
+  - expected: The five destinations appear as a left side rail. Nothing overflows or is clipped. Create still opens the overlay.
+- **JRN-5**
+  - steps: Switch to dark mode, then to Hindi, then turn on reduced motion in the OS.
+  - expected: The colours switch to Expo's dark tokens. The labels switch to Expo's Hindi strings. The sheet opens without slide motion, dimming only.
+- **JRN-6**
+  - steps: Move through the whole app using only the keyboard (Tab, Shift+Tab, Enter, Esc).
+  - expected: Every control is reachable and shows a visible focus ring. Clicking with the mouse shows no focus ring.
+- **JRN-7**
+  - steps: On preview (identity flags on), open the app signed out.
+  - expected: Welcome shows "Continue with Google" and "Continue with email", with the same words as Expo.
+- **JRN-8**
+  - steps: Continue with email using a test address (`/app/memory/test_credentials.md`), enter the code, then confirm 18+.
+  - expected: Home with the five tabs appears. Profile shows the masked email. No token appears in localStorage, sessionStorage or `document.cookie`.
+- **JRN-9**
+  - steps: Enter a wrong code; then use an expired code; then decline 18+ on a new address.
+  - expected:
+    - The wrong code shows Expo's wrong-code message.
+    - The expired code shows Expo's "request a new one" message.
+    - Declining 18+ shows the under-18 screen with "Back to start", and no account is created.
+- **JRN-10**
+  - steps: Signed in, open Profile and tap Sign out; then reload the page.
+  - expected: Welcome appears and stays after the reload. The old session is refused by `/api/v1/auth/me`.
+- **JRN-11**
+  - steps: Tap "Continue with Google".
+  - expected: The browser goes to the Emergent-managed Google sign-in page. (A full sign-in needs a real Google account, so it needs a human.)
+- **JRN-12**
+  - steps: Simulate the identity flags off (as on production), for example by testing the production build against an unsigned or flags-off payload per the Expo approach.
+  - expected: The five-tab app shows with no Welcome or sign-in screen.
+- **JRN-13**
+  - steps: Open `/does-not-exist`.
+  - expected: The not-found screen appears with a way back to Home.
+- **JRN-14**
+  - steps: Run axe-core and the contrast check on every route, in light and in dark.
+  - expected: 0 serious or critical violations, and 0 token pairs below the floor.

@@ -1,0 +1,23 @@
+# Tribe 6 P3 · Old-new compatibility (CS-201, REQ-9/REQ-10) [observed 2026-12-03 UTC]
+
+- **Recording:** `python -m modules.platform_release.contract record --id T6-C1 --target <preview>` stored 7 cases in `docs/evidence/release/T6-C1/contract.json`, each with status and JSON shape only. There are 0 hosts and 0 values.
+  - The cases: root, status list, flags, flags for an old client, guarded off, safety, release.
+  - The JSON-string field `payload` of `/flags` is parsed and compared as well.
+- **Real code:** `contract check --against T6-C1 --target <preview>` gave **pass**, with 0 problems (`p3-compat-real.json`).
+- **Planted (JRN-5):**
+  - **Setup:** a scratch clone of HEAD with `build_time` removed from `info.serving()`, served by a second `uvicorn` on 127.0.0.1:18011.
+  - **Environment:** `.env` and the preview key were symlinked, not copied.
+  - **Result:** exit **1**, problems `["release.build_time: removed field"]` (`p3-compat-planted.json`).
+  - **Side finding:** without the signing key, the same clone also failed: `flags.alg`, `flags.kid` and `flags.signature` "became null".
+    - The unsigned production mode is a contract difference against a signed recording.
+    - Clients already treat it as a failed fetch (decision 0007).
+- **Unit tests:** `modules/platform_release/tests/test_contract.py`, 4 tests.
+  - Additive fields and new enum values pass.
+  - Each of these fails, with the field named:
+    - a field removed at the top level, nested, or inside the JSON payload;
+    - a type change;
+    - a value that became null;
+    - a 200 that became 422.
+- **Mobile (REQ-10, JRN-6):** `mobile/src/flags/__tests__/unknown-fields.test.mjs`, 4 tests, 26 of 26 mobile tests in total.
+  - **Accepted:** extra fields in the envelope and the payload, unknown context enums, and an unknown flag key. The five tabs render as with the defaults, and no lane turns on.
+  - **Rejected:** a non-boolean "enum" flag value, an unknown algorithm, an unknown kid, or a malformed envelope. All of these fall back to the defaults, and nothing turns on.

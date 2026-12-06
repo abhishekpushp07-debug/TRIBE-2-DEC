@@ -1,0 +1,37 @@
+{
+ "Q-1": {
+  "directions": 2,
+  "surfaces": [
+   "card",
+   "avatar_grant",
+   "avatar_media"
+  ],
+  "allows": 0,
+  "unaffected": {
+   "/me": [
+    200,
+    200
+   ],
+   "own_preview": [
+    200,
+    200
+   ]
+  }
+ },
+ "Q-2": {
+  "races": 210,
+  "served": {
+   "grant": 0,
+   "etag": 0,
+   "effect": 0
+  }
+ },
+ "Q-7": {
+  "decide_calls": 10000,
+  "decide_p50_us": 1.33,
+  "decide_p95_us": 1.5,
+  "lookup_calls": 400,
+  "lookup_p50_ms": 0.665,
+  "lookup_p95_ms": 0.848
+ }
+}

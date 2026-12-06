@@ -1,0 +1,22 @@
+# Tribe 7 P6 · AItools "Tools" row on Profile (CS-232, REQ-13, D-18, JRN-8/JRN-9) [observed 2026-12-03 UTC]
+
+- **Registry:** `aitools.link` in the provider registry has `settings.destination_url = ""`, empty until the owner sets it. Its flag, `aitools.link`, is off by default.
+- **Backend:** `GET /api/v1/integrations/aitools-link` is hidden and declared, built with `CanaryRoute` and guarded by `require_flag("aitools.link")`.
+  - It returns `{"url": <registry url or null>}`. Only plain https URLs with a host and no user info are passed through.
+  - When the flag is off, or the client is too old, it returns the RFC 9457 404.
+- **Mobile:** `mobile/src/features/aitools-link/`. `link.ts` holds the pure rules; `tools-row.tsx` is the row.
+  - **Shown:** only when the verified flag is on and the endpoint gives a safe URL.
+  - **Tap:** `Linking.openURL(url)` opens the system browser with exactly the registry URL. Nothing is appended: no account, token, query or file. The fetch uses `credentials: "omit"`.
+  - **Unavailable:** if the endpoint can't be reached, or opening fails, the row reads "Tools are unavailable right now", is disabled, and shows the `unavailable` icon.
+  - **URL removed (JRN-9):** the row is hidden, and Profile is otherwise unchanged.
+- **Profile:** `mobile/app/profile.tsx` gains one import and one row insertion (`<ToolsRow />` after the existing screen).
+- **Tests:**
+  - backend `tests/test_aitools_link.py` (2);
+  - mobile `__tests__/link.test.mjs` (3; the mobile total is 29/29);
+  - `tsc` 0 and eslint 0 errors.
+  - The synthetic `.invalid` test URL appears in the test files only.
+- **Web preview at 390 px** (`screenshots/t7-tools-row.jpeg`):
+  - **Setup:** `aitools.link` set on for preview through the flag tool, and the link endpoint intercepted to return the synthetic URL.
+  - **Result:** the "Tools · AItools · opens in your browser" row sits at the bottom of Profile.
+  - **Afterwards:** the flag was set back off.
+- **Icon:** `icons.ts` has no outbound-link key, and adding one is outside REQ-15. The row therefore has no trailing icon when available; the subtitle says it opens in the browser.

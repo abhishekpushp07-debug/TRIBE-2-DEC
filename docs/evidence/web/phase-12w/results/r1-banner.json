@@ -1,0 +1,29 @@
+{
+  "at": "2026-12-04T09:07:56Z",
+  "results": {
+    "sign-in by product ticket": {
+      "pass": true,
+      "detail": "POST /session -> 200; sink codes used: 0"
+    },
+    "banner never covers navigation (390)": {
+      "pass": true,
+      "detail": "banner at y=0 h=45 w=390; every tab fully on screen without scrolling=True; topmost + click-checkable while it shows: {'bottom-tab-bar': 'free', 'tab-home': 'free', 'tab-colleges': 'free', 'tab-tribes': 'free', 'tab-connections': 'free', 'tab-create': 'free', 'home-title-bar': 'free', 'home-wordmark': 'free', 'home-search-button': 'free', 'home-inbox-button': 'free', 'home-avatar-button': 'free', 'profile-back-button': 'free', 'profile-title': 'free', 'profile-devices-row': 'free', 'screen-devices-back-button': 'free', 'css:[data-testid=screen-devices] header h1': 'free'}; Colleges tab -> avatar -> Devices row -> Back -> Back lands on /colleges with the banner still shown=True; axe serious/critical home=[] devices=[]"
+    },
+    "dismiss once per session, memory only (390)": {
+      "pass": true,
+      "detail": "Dismiss reached by Tab (10 presses) with a ring=True; after dismiss the header is free={'colleges-avatar-button': 'free'}; deprecated answers so far me=2 devices=6, banner shown again in the session=0; Web Storage unchanged=True ([['tribe.flags.signed.v1'], []]); shown again after a reload=True; console=[]"
+    },
+    "banner never covers navigation (1440)": {
+      "pass": true,
+      "detail": "banner at y=0 h=45 w=1440; every tab fully on screen without scrolling=True; topmost + click-checkable while it shows: {'side-rail': 'free', 'tab-home': 'free', 'tab-colleges': 'free', 'tab-tribes': 'free', 'tab-connections': 'free', 'tab-create': 'free', 'home-title-bar': 'free', 'home-title': 'free', 'home-search-button': 'free', 'home-inbox-button': 'free', 'home-avatar-button': 'free', 'profile-back-button': 'free', 'profile-title': 'free', 'profile-devices-row': 'free', 'screen-devices-back-button': 'free', 'css:[data-testid=screen-devices] header h1': 'free'}; Colleges tab -> avatar -> Devices row -> Back -> Back lands on /colleges with the banner still shown=True; axe serious/critical home=[] devices=[]"
+    },
+    "dismiss once per session, memory only (1440)": {
+      "pass": true,
+      "detail": "Dismiss reached by Tab (10 presses) with a ring=True; after dismiss the header is free={'colleges-avatar-button': 'free'}; deprecated answers so far me=2 devices=6, banner shown again in the session=0; Web Storage unchanged=True ([['tribe.flags.signed.v1'], []]); shown again after a reload=True; console=[]"
+    },
+    "cleanup": {
+      "pass": true,
+      "detail": "synthetic account deleted by devhelp.delete_account -> 1"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+ "jrn129": {
+  "claimed": true,
+  "vocab_actions": [
+   "preserve"
+  ],
+  "vocab_escalate": [],
+  "legal_state_read": "received",
+  "p50_fired": [
+   [
+    "case_01M966WVANN0JFA92ZDXAN4VE2",
+    "p50"
+   ]
+  ],
+  "q_before_open": 1,
+  "api_before_open": 1,
+  "rel": {
+   "case_id": "case_01M966WVANN0JFA92ZDXAN4VE2",
+   "hold_released": false
+  },
+  "after": {
+   "open": false,
+   "state": "closed",
+   "claim": null
+  },
+  "legal_state": "released",
+  "rows": 1,
+  "row": {
+   "state": "applied",
+   "action": "legal_release",
+   "reason_code": "legal_release",
+   "staff": "acc_01M966WV9B1B7K8GX116FF57XK",
+   "subject": "acc_01M966WV7R58Y86QHPSRDKM9WJ",
+   "basis": "legal"
+  },
+  "row_has_reference": false,
+  "p80_after_release": {},
+  "escalations": {
+   "p50": true
+  },
+  "q_after_open": 0,
+  "api_after_open": 0,
+  "second_refused": true,
+  "resumed": true,
+  "third_refused": true,
+  "rows_after_resume": 1
+ }
+}

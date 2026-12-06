@@ -1,0 +1,85 @@
+{
+  "run": "160010",
+  "results": [
+    {
+      "jrn": "JRN-7",
+      "pass": true,
+      "detail": "url=<preview>/welcome google='Continue with Google' email='Continue with email'"
+    },
+    {
+      "jrn": "JRN-8",
+      "pass": true,
+      "detail": "tabs=['Home', 'Colleges', 'Tribes', 'Connections', 'Create'] masked=d…@resend.dev localStorage keys=['tribe.flags.signed.v1'] sessionStorage=['react-router-scroll-positions'] document.cookie=''"
+    },
+    {
+      "jrn": "Q-6 cookies",
+      "pass": true,
+      "detail": "HTTP-only: tribe_rt httpOnly=True secure=True sameSite=None path=/api/v1/auth, tribe_at httpOnly=True secure=True sameSite=None path=/api"
+    },
+    {
+      "jrn": "JRN-1",
+      "pass": true,
+      "detail": "wordmark=Tribe line1='Nothing from your campus yet' line2='Posts, questions and events from your college will appear here once you join'"
+    },
+    {
+      "jrn": "JRN-2",
+      "pass": true,
+      "detail": "screens=[('colleges', 'Colleges', 'No colleges to show yet'), ('tribes', 'Tribes', 'Tribes are not open yet'), ('connections', 'Connections', 'No connections yet')] back-><preview>/tribes back-><preview>/colleges"
+    },
+    {
+      "jrn": "JRN-3",
+      "pass": true,
+      "detail": "scrollY before=300 after outside-tap=300 after Esc=300; focus after Esc=tab-create (outline solid); rows=['Post', 'Question', 'Event', 'Photo', 'Confession']"
+    },
+    {
+      "jrn": "JRN-4",
+      "pass": true,
+      "detail": "rail=['Home', 'Colleges', 'Tribes', 'Connections', 'Create'] horizontal overflow=False"
+    },
+    {
+      "jrn": "JRN-6",
+      "pass": true,
+      "detail": "tab stops=[['home-search-button', True], ['home-inbox-button', True], ['home-avatar-button', True], ['tab-home', True], ['tab-colleges', True], ['tab-tribes', True], ['tab-connections', True], ['tab-create', True], ['BODY', False], ['home-search-button', True], ['home-inbox-button', True], ['home-avatar-button', True]]; shift+tab->home-inbox-button; focus in sheet=create-sheet-close-button; outline after mouse click=none"
+    },
+    {
+      "jrn": "JRN-5",
+      "pass": true,
+      "detail": "body bg=rgb(18, 18, 17) (dark ground #121211); labels=['होम', 'कॉलेज', 'ट्राइब्स', 'कनेक्शन', 'बनाएं']; sheet animation under reduced motion=tr-fade-in"
+    },
+    {
+      "jrn": "JRN-13",
+      "pass": true,
+      "detail": "title='This page isn't available', Back to Home -> <preview>/home"
+    },
+    {
+      "jrn": "JRN-10",
+      "pass": true,
+      "detail": "after sign out=<preview>/welcome; after reload=<preview>/welcome; old session on /api/v1/auth/me -> 401"
+    },
+    {
+      "jrn": "JRN-9",
+      "pass": true,
+      "detail": "wrong='That code isn't right. Check it and try again' expired='That code has expired. Send a new code' declined='Tribe is for students aged 18 and over' button='Back to start' account for declined address=none"
+    },
+    {
+      "jrn": "JRN-11",
+      "pass": true,
+      "detail": "navigated to <auth-provider>/oauth/?redirect=<preview>%2Fauth-callback (full Google sign-in needs a human)"
+    },
+    {
+      "jrn": "REQ-14",
+      "pass": true,
+      "detail": "href=<tools-fixture>/start opened=<tools-fixture>/start target=_blank rel=noopener noreferrer referrer='' opener null=True subtitle='AItools · opens in your browser'"
+    },
+    {
+      "jrn": "REQ-14 unavailable",
+      "pass": true,
+      "detail": "endpoint 503 -> 'Tools are unavailable right now'"
+    },
+    {
+      "jrn": "console",
+      "pass": false,
+      "detail": "console errors/warnings (platform noise filtered): ['error: Failed to load resource: the server responded with a status of 400 ()', 'error: Failed to load resource: the server responded with a status of 400 ()', 'error: Failed to load resource: the server responded with a status of 403 ()', 'error: Failed to load resource: the server responded with a status of 404 ()', 'error: Failed to load resource: the server responded with a status of 404 ()', 'error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)', 'error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)']"
+    }
+  ]
+}

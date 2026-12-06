@@ -1,0 +1,26 @@
+{
+ "phase": "17w", "mode": "generate", "passed": 4, "failed": 1, "retest_needed": true,
+ "bugs": [
+  {"severity": "high", "title": "A new account can't set its first photo: POST /api/v1/profile/me/avatar returns 409 profile_conflict even with the matching profile_rev 0",
+   "evidence": "Backend: a fresh account ran GET /profile/me (200, profile_rev=0), then POST /storage/uploads and PUT (ok), then POST /profile/me/avatar {upload_id, profile_rev:0}. The response was 409 {code:profile_conflict, profile_rev:0}. Browser: on a fresh web account, choosing a photo showed the 'uploading' step, then a 409 and no photo. Cause: modules/profile/avatar.py set_avatar raises _conflict when `doc is None`, because a profile document is only created by the first PATCH. Workaround used in the check: save the name first, after which the upload succeeds.",
+   "location": "backend/modules/profile/avatar.py set_avatar (doc is None branch)"}
+ ],
+ "action_items": [
+  {"type": "note", "detail": "The aitools.link flag is false in preview (last set by an e2e restore on 2026-12-03), so the Tools row is correctly hidden. The check confirmed it is hidden but could not test it opening, because the flag was left unchanged."},
+  {"type": "note", "detail": "The 'checking' photo step was not seen because the server step finished too fast. 'uploading' was seen, followed by the done note."},
+  {"type": "note", "detail": "Storage use: 2 valid 592 B PNG uploads (the first was rejected by the 409 bug), plus 1 corrupt 1.4 KB file. Every file was under 100 KB."},
+  {"type": "test_error_env", "detail": "test_tscheck_t17w_fresh_avatar.py could not run under pytest because the builder's pytest session was active (the lock refused it). The same test function was run directly with python and failed with the 409. Re-run it with the suite."}
+ ],
+ "checks": [
+  {"criterion": "JRN-17w-1: Edit profile on web", "name": "t17w-edit-profile-web", "lane": "browser", "status": "passed",
+   "evidence": "Three fields, each with 'Only me / Your campus (after verification) / Public' chips. Public is disabled with the reason 'Public opens after campus verification'. The PATCH returned 200 with body keys [expected_rev, fields], and the values plus the campus audience persisted after reload. The URL headline gave a 422 with the message \"Links and email addresses aren't allowed here\", which does not echo the value. Hindi via navigator.languages rendered Devanagari labels."},
+  {"criterion": "JRN-17w-2: two-tab conflict", "name": "t17w-two-tab-conflict", "lane": "browser", "status": "passed",
+   "evidence": "3/3 runs: B saved its pronouns. A's save got a 409 and profile-conflict-prompt appeared with A's typed name kept. Reload kept A's name and pulled in B's pronouns. After Save, tab B reloaded with both values."},
+  {"criterion": "JRN-17w-3 + JRN-17w-4: preview and photo", "name": "t17w-preview-and-photo", "lane": "browser", "status": "passed",
+   "evidence": "Preview as=guest and as=campus both returned 200 and the campus view showed the empty state. The photo src was blob: in Edit profile and on the Profile tab. The old Edit blob was revoked after going back (fetch failed). The corrupt file gave 'This image couldn't be read. Try another photo, your current photo stays' and the image stayed. Remove gave 'Photo removed'. There was 1 read grant, sent as the x-read-grant header and found in 0 URLs. This passed only with the workaround (save the name first); see bug 1."},
+  {"criterion": "JRN-17w-4 (API): first photo on a fresh account", "name": "test_tscheck_t17w_fresh_avatar.py", "lane": "backend", "status": "failed",
+   "evidence": "POST /api/v1/profile/me/avatar rev=0 returned 409 {\"code\":\"profile_conflict\",\"profile_rev\":0}. Run directly because the pytest lock was held."},
+  {"criterion": "JRN-17w-5 + JRN-17w-6: account switch and regression", "name": "t17w-switch-account-regression", "lane": "browser", "status": "passed",
+   "evidence": "Account B showed none of A's name or headline in the DOM, a placeholder avatar and empty inputs. Storage: localStorage held only tribe.flags.signed.v1, sessionStorage was empty, IndexedDB had no databases and the Cache API had no caches. Devices (device-this-device) and Sign-in methods (methods-add-button) worked. The T12 deprecation-notice appeared under the injected Deprecation header. The Tools row was hidden because the flag is off. There were 0 app console errors (only the expected pre-sign-in 401s on /auth/me)."}
+ ]
+}

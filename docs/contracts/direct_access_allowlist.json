@@ -1,0 +1,121 @@
+{
+ "about": "T15 P4 (CS-220, REQ-47): reviewed cross-module collection access. The contract gate fails on any access by a module to another module's private collection that is not listed here, for the files listed, with a reason. Entries that no longer match code fail too (allowlist_stale). Ownership: platform_contracts.lineage.owners(). Edits need review.",
+ "entries": [
+  {
+   "access": "platform_events->identity_accounts",
+   "files": [
+    "relay.py",
+    "dlq.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38): identity writes events into its own account document's pending_events in the same write. The relay moves them to events_outbox, and ops status, the DLQ view and restriction settling read or clear pending_events. Only the pending_events field is touched, never account fields. The security-notice email lookup is no longer here (REQ-48: identity.public.main_email_for)."
+  },
+  {
+   "access": "platform_events->storage_assets",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T16 P1 REQ-69: platform_storage writes storage.asset_ready into its own asset document's pending_events in the pin write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never asset fields."
+  },
+  {
+   "access": "platform_contracts->events_dlq",
+   "files": [
+    "exports.py"
+   ],
+   "reason": "T15 P2 operator export dlq_summary: a read of IDs and codes only, class-checked through the registry, command line only."
+  },
+  {
+   "access": "platform_contracts->events_receipts",
+   "files": [
+    "exports.py"
+   ],
+   "reason": "T15 P2 operator export receipt_outcomes: a read of IDs and codes only; restricted-class receipts are excluded."
+  },
+  {
+   "access": "platform_contracts->events_restrictions",
+   "files": [
+    "exports.py",
+    "projection.py"
+   ],
+   "reason": "T15 P2: each exported row's entity is checked against the restriction watermark as it is written (REQ-41), so a restricted entity is never disclosed. T15 P5 projection.apply: an update the watermark covers is refused and the row restricted (REQ-49); a rebuild starts from every restricted entity (REQ-51). Read only."
+  },
+  {
+   "access": "integrations->flags_emergency",
+   "files": [
+    "ops.py"
+   ],
+   "reason": "Integrations ops CLI checks a provider's kill switch before acting (a read-only existence check). The flags module has no sync public reader for the CLI."
+  },
+  {
+   "access": "platform_release->flags_audit",
+   "files": [
+    "canary_timing.py"
+   ],
+   "reason": "Canary timing proof reads the canary-halt audit record written through platform_flags, to time a halt end to end (a read only)."
+  },
+  {
+   "access": "platform_contracts->events_outbox",
+   "files": [
+    "projection.py"
+   ],
+   "reason": "T15 P5 ops projection rebuild (REQ-51): reads the four identity.* outbox rows (IDs, type, rev, at) to rebuild security_state into a shadow collection, by the same apply as live. Read only; command line only."
+  },
+  {
+   "access": "platform_events->profile_records",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T17 P1 REQ-87: profile writes profile.changed into its own profile document's pending_events in the edit write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never profile fields."
+  },
+  {
+   "access": "platform_events->relationships_blocks",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T18 P1 REQ-101: relationships writes policy.relationship_changed into its own block-pair document's pending_events in the block or unblock write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never who blocked."
+  },
+  {
+   "access": "platform_events->identity_deletions",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T18 P3a REQ-111: identity writes identity.deletion_requested and identity.deletion_cancelled into the account's own deletion document's pending_events in the request or cancel write. The relay moves them to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched."
+  },
+  {
+   "access": "platform_events->safety_reports",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T19 P1 REQ-119: safety writes moderation.report_received (IDs only) into the report's own pending_events in the report write. The relay moves it to events_outbox; ops status and restriction settling read or clear pending_events. Only the pending_events and relay_fence fields are touched, never the note."
+  },
+  {
+   "access": "platform_events->safety_cases",
+   "files": [
+    "relay.py",
+    "ops.py",
+    "restrictions.py"
+   ],
+   "reason": "T19 P3a-2: safety_cases carries moderation.action_applied in pending_events (relay, ops, restrictions)"
+  },
+  {
+   "access": "platform_events->trust_revocations",
+   "files": [
+    "ops.py",
+    "relay.py",
+    "restrictions.py"
+   ],
+   "reason": "Transactional outbox (T13 D-38), T21 P3 REQ-196/197: a hide's or an erasure's revocation entry is its own trust_revocations row with trust.revoked in its pending_events, so the ledger is a relay source; the relay moves and clears pending_events, writes the ledger row of an entry that rode in an owner's pipeline (an upsert by the entry ID, through trust.revocations.materialize), and restriction settling reads pending_events like every source. ops status reads pending_events and the applied lag fields (lag_ms, applied) for the per-consumer lag. The consumer reads and marks entries only through trust.revocations."
+  }
+ ]
+}

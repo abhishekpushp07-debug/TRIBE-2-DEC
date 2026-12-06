@@ -1,0 +1,20 @@
+{
+ "platform_contracts/projection.py": {
+  "counts": {
+   "audience_compare": 3
+  },
+  "reason": "T15 P3 projection data class (ids_only | restricted) for event-fed rows. This is redaction of an event's data class, not a content audience on the A5 lattice."
+ },
+ "platform_flags/evaluate.py": {
+  "counts": {
+   "audience_compare": 2
+  },
+  "reason": "Feature-flag rollout audience (shell | safety | test | fence). It decides whether a feature is on for a client, not who may read a person's content."
+ },
+ "platform_flags/registry.py": {
+  "counts": {
+   "audience_compare": 4
+  },
+  "reason": "Registry validation of the flag rollout audience (shell | safety | test | fence). Not a content audience."
+ }
+}

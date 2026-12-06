@@ -1,0 +1,38 @@
+{
+ "candidate": "T8-C2",
+ "checked_utc": "2026-12-03T15:00:48Z",
+ "label": "preview",
+ "manifest_commit": "e4c4791",
+ "observed": {
+  "flags": {
+   "registry_digest": "73964430c155ed2d",
+   "registry_version": 4
+  },
+  "negative": 404,
+  "release": {
+   "build_time": "2026-12-03T15:00:38Z",
+   "commit": "2aac497",
+   "manifest_id": "T8-C2",
+   "routes_digest": "sha256:e598e79152c6d2453c842b49c7642e59d42f5fe30cfad5f75fabe2795de77880"
+  },
+  "routes_digest": "sha256:e598e79152c6d2453c842b49c7642e59d42f5fe30cfad5f75fabe2795de77880",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/auth/email/request",
+   "/api/v1/auth/email/verify",
+   "/api/v1/auth/google/exchange",
+   "/api/v1/auth/me",
+   "/api/v1/auth/refresh",
+   "/api/v1/auth/session",
+   "/api/v1/auth/signout",
+   "/api/v1/flags",
+   "/api/v1/release"
+  ]
+ },
+ "reasons": [],
+ "status": "Released",
+ "unverified": [
+  "frontend/yarn.lock is untracked: checked in this working tree only, not provable on the target"
+ ]
+}

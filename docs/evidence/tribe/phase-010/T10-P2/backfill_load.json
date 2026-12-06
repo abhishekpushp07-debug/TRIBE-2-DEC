@@ -1,0 +1,109 @@
+{
+ "n": 200000,
+ "window": 500,
+ "replication_lag": "n/a (standalone)",
+ "v0_documents": 179876,
+ "before": {
+  "me": {
+   "p50": 43.93,
+   "p95": 45.01,
+   "p99": 45.07,
+   "n": 200
+  },
+  "devices": {
+   "p50": 44.04,
+   "p95": 45.05,
+   "p99": 46.0,
+   "n": 200
+  }
+ },
+ "still_running_after_during_calls": false,
+ "during": {
+  "me": {
+   "p50": 43.91,
+   "p95": 44.99,
+   "p99": 45.08,
+   "n": 200
+  },
+  "devices": {
+   "p50": 44.01,
+   "p95": 45.04,
+   "p99": 46.05,
+   "n": 200
+  }
+ },
+ "uninterrupted": {
+  "state": "completed",
+  "seconds": 17.62,
+  "counts": {
+   "offered": 200000,
+   "accepted": 179876,
+   "completed": 179876,
+   "rejected": 20124
+  }
+ },
+ "added_p95_ms": {
+  "me": -0.02,
+  "devices": -0.01
+ },
+ "runs": [
+  {
+   "mode": "pause + resume",
+   "state": "completed",
+   "attempts": 2,
+   "checkpoint_at_stop": 100999,
+   "counts": {
+    "offered": 200000,
+    "accepted": 179787,
+    "completed": 179787,
+    "rejected": 20213
+   },
+   "missed": 0,
+   "overwrites": 0,
+   "needed": 179787,
+   "duplicates": 0,
+   "applied_by_dead_attempt_unrecorded": 0,
+   "offered_beyond_n": 0
+  },
+  {
+   "mode": "pause + resume",
+   "state": "completed",
+   "attempts": 2,
+   "checkpoint_at_stop": 100999,
+   "counts": {
+    "offered": 200000,
+    "accepted": 179787,
+    "completed": 179787,
+    "rejected": 20213
+   },
+   "missed": 0,
+   "overwrites": 0,
+   "needed": 179787,
+   "duplicates": 0,
+   "applied_by_dead_attempt_unrecorded": 0,
+   "offered_beyond_n": 0
+  },
+  {
+   "mode": "kill -9 + resume",
+   "state": "completed",
+   "attempts": 2,
+   "checkpoint_at_stop": 100499,
+   "counts": {
+    "offered": 200000,
+    "accepted": 179329,
+    "completed": 179329,
+    "rejected": 20671
+   },
+   "missed": 0,
+   "overwrites": 0,
+   "needed": 179787,
+   "duplicates": 0,
+   "applied_by_dead_attempt_unrecorded": 458,
+   "offered_beyond_n": 0
+  }
+ ],
+ "cleanup": {
+  "collection_dropped": true,
+  "ledger_record_deleted": true
+ }
+}

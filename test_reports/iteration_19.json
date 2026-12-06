@@ -1,0 +1,20 @@
+{
+  "summary": "Tribe 19 P3a-1 (CS-135) safety staff, backend only. Ran pytest tests/test_t19_p3a1_staff.py once: 7 passed. Ran a live preview script (/tmp/live_t19.py, outside /app/backend) against http://localhost:8001/api/v1 with 4 devhelp accounts: 60/60 checks passed on the final run. Two earlier runs had failures caused by the test script itself (wrong rev key, reporters with no handle), not by the app. Covered: canonical 404 for signed-out, non-staff and bad-token callers on all 6 staff routes (same body apart from instance, application/problem+json, no-store); CLI refusals (operator with '@', short reason, unknown role, lane, account, scope campus, empty lanes) exit 2 with no identity_audit row; an accepted grant writes exactly 1 audit row; staff/me, queues, claim next (S2, fence 1), and a second staff's claim returns null; the case read shows categories {harassment:2}, both notes, display_name and dues, and leaves out the Owner-only headline, reporter account ids, reporter handles, emails and the subject account id; one IDs-only safety_access row per read and none on a refused read; the second staff gets the canonical 404 on read, renew and release; renew keeps the fence; release returns 204 with an empty body; a read after release is 404; a second release is 404; a re-claim by the other staff gets fence+1; after revoke, staff/me and claims are 404 on the very next request.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/v1/safety/cases/{id}", "issue": "Code review: read_case/_mine does not filter on open:True, so a live claimant can still read a case after it closes, until the claim expires. claim_next and claims_subject do require open. Only a problem if a close step can leave the claim in place."},
+      {"endpoint": "ops staff grant", "issue": "Code review: grant only checks method_count_for(account), so an account that is closing or erased can still get a grant. Low risk, because sessions are revoked anyway."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/pytest/t19_p3a1_staff.xml", "/tmp/live_t19.py"],
+  "action_items": ["Optional: decide whether the case read should require open:True (or whether closing a case must clear its claim)."],
+  "critical_code_review_comments": ["The ops audit rows' 'at' reads back without tzinfo through the devhelp client. This is cosmetic: the CLI uses tz_aware=True."],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (pytest 7/7; live 60/60)", "frontend": "N/A"},
+  "seed_data_creation": "None kept. Created 4 tscheck accounts x 3 runs, plus their reports, cases, versions, access rows and grants; all were deleted by id. The staff list is [], with 0 cases, 0 open reports and 0 tester accounts left. Flags and pause state were not touched. devhelp.delete_accounts does not delete the profiles/profile_records rows of the deleted test accounts (existing helper behaviour).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Profile PATCH returns profile_rev (not rev). Reporters need a display_name PATCH to get a handle. Preview had no open safety cases before testing, so claim next only touched test cases."
+}

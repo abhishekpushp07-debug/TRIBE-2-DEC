@@ -1,0 +1,32 @@
+[
+ {
+  "step": "no answer",
+  "status": 409,
+  "needs_age_confirmation": true,
+  "under_18": null
+ },
+ {
+  "step": "declined",
+  "status": 403,
+  "needs_age_confirmation": null,
+  "under_18": true
+ },
+ {
+  "step": "account kept after decline",
+  "exists": true
+ },
+ {
+  "step": "confirmed (new ticket)",
+  "status": 200,
+  "same_account": true
+ },
+ {
+  "step": "after confirm",
+  "age_state": "AGE_DECLARED",
+  "versions_unchanged": true
+ },
+ {
+  "step": "next sign-in, no answer",
+  "status": 200
+ }
+]

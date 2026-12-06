@@ -1,0 +1,58 @@
+{
+ "jrn123": {
+  "refusals": {
+   "member": true,
+   "non_legal_lead": true,
+   "non_legal_verifier": true,
+   "long_reference": true,
+   "no_offset": true,
+   "bad_verification": true,
+   "member_report_legal_order": true
+  },
+  "audit_rows": 1,
+  "due_at_utc": "2026-12-05T13:00:00+00:00",
+  "due_at_ist": "2026-12-05 18:30 IST",
+  "reference_in_logs": 0
+ },
+ "jrn125_q7": {
+  "reference_leaks": {},
+  "fresh": {
+   "card": 404,
+   "decision_marks": true,
+   "avatar": "refused:404",
+   "evidence_non_legal": 404
+  },
+  "attempts": {
+   "appeal_reversal": "restricted_by_policy",
+   "unhide_profile": "restricted_by_policy",
+   "t19c1_rollback_restricted": true,
+   "action_event_subscribers": []
+  },
+  "lifted_before_release": 0,
+  "release": {
+   "non_legal_refused": true,
+   "audit_rows": 1,
+   "second_refused": true,
+   "hold_released": true,
+   "legal_basis_removed": true
+  },
+  "unhide_after_release": 200,
+  "hidden_after_unhide": false,
+  "reference_in_logs": 0
+ },
+ "kills": {
+  "kills_per_point": {
+   "prepared": 20,
+   "locked": 20,
+   "legal_hold": 20,
+   "effect": 20,
+   "committed": 20,
+   "reviewed": 20
+  },
+  "outcomes": {
+   "aborted": 20,
+   "applied": 100
+  },
+  "violations": 0
+ }
+}

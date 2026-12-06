@@ -1,0 +1,27 @@
+{
+ "iteration": 44,
+ "phase": "15",
+ "batch": "C of 3 (P5 projection, P6 deprecation, full regression)",
+ "passed": 5,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"severity": "low", "item": "Test-side flake, not an app bug. In the full run, my iteration-43 test e1_tests/test_tscheck_t15_notice_public.py found the notice receipt still in 'retry' after its 3 fixed move+consume passes, while the suite was under load. Retry is valid consumer behaviour. The file passed on rerun (2/2). The test should poll until the receipt is final instead of using fixed passes. I will harden it next iteration."}
+ ],
+ "retest_needed": true,
+ "checks": [
+  {"criterion": "JRN-43 + JRN-44: newest privacy wins, and rebuild", "name": "e1_tests/test_tscheck_t15_projection.py", "lane": "backend", "status": "passed",
+   "evidence": "5/5 passed. apply sequence results: applied, stale (same rev), stale (older), restricted, kept_restricted (newer broad), kept_restricted (older broad), restricted (covered by watermark). The values are None and rev.security moved up to 5. The `ops projection rebuild --dry-run` CLI, after drift was injected, gave swapped=false with diff.different>=1, and the live row was unchanged. The real rebuild gave swapped=true, rows == live application, and the restricted entity stayed restricted. A second dry run gave diff.equal=true. 3 audit rows. An operator with '@' was refused. kill -9 at effect x2 (rc -9), then resume: 20/20 receipts applied, 0 divergent rows, rebuild equal. Idle worker for 6 s with the projection on: 0 writes in mongod top for the harness db. Flag platform.contracts_projection: production=False, preview=True."},
+  {"criterion": "JRN-45: deprecate and adoption", "name": "e1_tests/test_tscheck_t15_deprecate.py", "lane": "backend", "status": "passed",
+   "evidence": "2/2 passed. Through `ops contract deprecate`, these were refused: --window-days 13 ('at least 14'), v1 current, v9 unknown, unknown type, and an operator with '@'. None of them recorded anything. A 14-day window was recorded (window_ends - deprecated_at >= 14d) with adapter_kept=true. 30 days extended it. 14 days again did not shorten it. The audit shows 3 deprecate entries by tscheck-sdet. `ops contract adoption` lists consumer:security_notice v0, relay v0, replay:<run_id>, export:receipt_outcomes and job:tscheck_nightly, each with last_used_at."},
+  {"criterion": "JRN-46 + JRN-47: late job blocks retire, and rollback", "name": "e1_tests/test_tscheck_t15_retire.py", "lane": "backend", "status": "passed",
+   "evidence": "4/4 passed. `ops contract retire` inside the window gave refused=window_open. With a window that ended 1 day ago and a CLI `replay --apply` of v0 (fake provider) that ran in the window, the result was {refused: in_use, users: [replay:<run_id>]}. With no use, it retired with mode=adapter, the adapter was still present, audit [deprecate, retire], and a retirements_json_entry was returned. Held mode with no adapter: receipts were schema_refused with diagnosis retired:identity.account_locked:v0, the DLQ had the same diagnosis, and the outbox rows were kept. The gate reports removed_without_retirement without a retirements.json entry and clears it with one. Rollback: running the git archive ea8df37 build's relay+consumer after the retirement left the restricted receipts identical (0 reopened) and the projection rows identical (0 widened)."},
+  {"criterion": "JRN-48: full regression", "name": "full backend suite + e1_tests/test_tscheck_t15_regression.py", "lane": "backend", "status": "flaky",
+   "evidence": "Supported run `cd backend && python -m pytest -q -p no:cacheprovider` (pytest.ini -n 2 --dist loadscope): 749 passed, 4 skipped, 1 failed in 687.8 s. The 1 failure was e1 test_tscheck_t15_notice_public (receipt status 'retry' != 'applied'), which passed on rerun 2/2. The suite included the harness --profile read-only run (t13 jrn10 test passed) and the T13/T14 journey files. test_tscheck_t15_regression: platform_api.contract check findings [] and platform_contracts.gate findings [] (rc 0). Served /api/openapi.json == docs snapshot minus x-hidden. Identity paths and schemas == 288fa05 (T14-C1). GET /api/v1/release routes_digest sha256:640c1631...787fed. Preview was unpaused afterwards (all 4 kinds False, scopes {})."},
+  {"criterion": "JRN-48: Expo app still signs in and opens Profile -> Devices and Sign-in methods", "name": "t13-expo-signin-devices-methods", "lane": "browser", "status": "passed",
+   "evidence": "Re-ran the persisted check on https://mytribe-app--7gr1cjom.expo.preview.emergentagent.com at 390x844. Email OTP sign-in with a resend.dev test address and the sink code, then the 18+ screen, then the tab bar. Profile -> Sign-in methods showed the add button. Devices showed 'This device'. The only console errors were 2 expected 401s from the pre-sign-in session probe."}
+ ],
+ "notes": [
+  "All P5/P6 tests run on throwaway tribe_harness_tscheck_* databases, which are dropped afterwards, and use the in-process fake provider or `replay --fake-provider`. No seeded or user data was touched. The briefing asked for 4 criteria; the Expo part of JRN-48 has its own browser entry."
+ ]
+}

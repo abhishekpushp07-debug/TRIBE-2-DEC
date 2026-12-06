@@ -1,0 +1,33 @@
+{
+ "Q-5": {
+  "disposed": 100,
+  "decryptable": 0,
+  "served": 0,
+  "residue_bytes": 206400,
+  "kept": [
+   "revoked 29 days ago",
+   "ready"
+  ],
+  "idle_writes": 0
+ },
+ "Q-10": {
+  "held_and_due": 100,
+  "disposed_while_held": 0,
+  "evidence_cases": 100,
+  "after_release_or_expiry": {
+   "disposed": 100,
+   "blocked_by_hold": 0,
+   "pending": 0
+  },
+  "cleared_by": {
+   "owner_hold": "hold_released",
+   "asset_holds": "hold_expired"
+  }
+ },
+ "rollback": {
+  "build": "015138e (P5)",
+  "disposed_readable": false,
+  "held_state": "ready",
+  "held_has_key": true
+ }
+}

@@ -1,0 +1,27 @@
+{
+ "passed": 3, "failed": 0, "retest_needed": true,
+ "bugs": [],
+ "action_items": [
+  {"type":"blocked","severity":"medium","item":"Q-5 Create-sheet parity (light+dark, 2 of 8 rows): Expo web's Create sheet could not be captured in a visibly open state after 2 attempts (button click via text and via role; DOM text present but screenshot shows Home with no sheet). Web sheet screenshots are saved. A human needs to compare the Create sheet side by side, or the builder needs to supply a testid or a wait hook for the Expo sheet."},
+  {"type":"note","severity":"low","item":"JRN-3 scroll restore was exercised only trivially: at 390x844 the Tribes empty state does not scroll (maxY=0), so scrollY stayed 0 before and after. Restore after real scrolling is unverified until Tribes has content."},
+  {"type":"note","severity":"low","item":"The web Create sheet has extra 'Visible to:' text in the DOM next to each 'Campus' badge. It does not appear in the screenshot, so it is likely sr-only. Not a visible difference."},
+  {"type":"flaky","severity":"low","item":"web-dark-hindi-reduced-motion failed once: Welcome showed despite the flags route. It passed on rerun with route() registered before emulateMedia/addInitScript. This is a harness ordering artifact."}
+ ],
+ "parity_rows": {
+  "colleges-light":"match (title, empty copy, graduation-cap icon, tab order)",
+  "colleges-dark":"match (same copy/icons, dark ground/ink identical)",
+  "tribes-light":"match (network icon, copy, active tab colour)",
+  "tribes-dark":"match",
+  "connections-light":"match (users icon, copy)",
+  "connections-dark":"match",
+  "create-light":"blocked: Expo sheet was not captured open; web shows Create, subtitle, then Post/Question/Event/Photo/Confession with Campus badge + 'Not available yet', and the DOM order equals Expo's",
+  "create-dark":"blocked: same reason as create-light"
+ },
+ "screenshots_dir": "/app/docs/evidence/web/phase-8w/results/tscheck-parity/",
+ "checks": [
+  {"criterion":"JRN-1/2/12/13 shell, tabs, back, not-found","name":"web-shell-tabs-notfound","lane":"browser","status":"passed","evidence":"Flags unsigned: nav=[Home,Colleges,Tribes,Connections,Create], no Welcome. Each tab URL and empty state shown. Back goes connections->tribes. /does-not-exist shows 'This page isn't available ... Back to Home'."},
+  {"criterion":"JRN-3 Create sheet overlay, scroll, Esc focus","name":"web-create-sheet-scroll-esc","lane":"browser","status":"passed","evidence":"Dialog opens over /tribes. Outside tap and Esc both close it, URL stays /tribes, scrollY 0->0 (page not scrollable). activeElement is Create after Esc. 0 console errors."},
+  {"criterion":"REQ-5/7 JRN-5 dark, Hindi, reduced motion","name":"web-dark-hindi-reduced-motion","lane":"browser","status":"flaky","evidence":"Rerun passed. Tabs [होम,कॉलेज,ट्राइब्स,कनेक्शन,बनाएं]; empty state 'ट्राइब्स अभी शुरू नहीं हुए हैं'. body bg rgb(18,18,17)=dark.ground #121211; ink rgb(236,233,226)=textPrimary #ECE9E2. Reduced-motion sheet: transform none, animation tr-fade-in only."},
+  {"criterion":"Q-5 parity of 8 flagged rows","name":"parity-web-vs-expo-flagged-rows","lane":"browser","status":"blocked","evidence":"6/8 rows match visually (Colleges/Tribes/Connections, light+dark): same copy, order and Lucide icons. Create sheet light/dark is blocked because the Expo sheet was not visible in the screenshot (see also check parity-expo-create-sheet). The 6 matches suggest the builder's flags were mostly harness artifacts."}
+ ]
+}

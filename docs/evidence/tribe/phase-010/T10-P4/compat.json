@@ -1,0 +1,35 @@
+{
+ "openapi": {
+  "breaking": [],
+  "additive": true,
+  "paths_old": 18,
+  "paths_new": 18,
+  "added_paths": [],
+  "identical": true
+ },
+ "reads_direct": {
+  "same": 8,
+  "stricter": [
+   "acc_T10P4UK.locked: False -> True",
+   "acc_T10P4UK.age: TEEN_VERIFIED -> AGE_UNCONFIRMED"
+  ],
+  "looser": []
+ },
+ "dump": {
+  "mongodump_exit": 0,
+  "mongorestore_exit": 0,
+  "restored_docs": 6
+ },
+ "reads_restored": {
+  "same": 8,
+  "stricter": [
+   "acc_T10P4UK.locked: False -> True",
+   "acc_T10P4UK.age: TEEN_VERIFIED -> AGE_UNCONFIRMED"
+  ],
+  "looser": []
+ },
+ "cleanup": {
+  "collections_dropped": true,
+  "dump_dir_removed": true
+ }
+}

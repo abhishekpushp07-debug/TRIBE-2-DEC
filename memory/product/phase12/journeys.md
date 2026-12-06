@@ -1,0 +1,51 @@
+# Tribe 12 — Journeys
+
+- **JRN-1** (P1)
+  - steps: Call the API with app version `current`, `deprecated`, `blocked`, unknown, and missing.
+  - expected:
+    - `current` behaves normally.
+    - `deprecated` behaves normally and carries `Deprecation` and `Sunset` headers.
+    - `blocked`: state-changing calls get `426 upgrade_required`, while sign-out and safe reads still work.
+    - Unknown or missing: treated as the oldest supported build, with new flags off.
+- **JRN-2** (P1, race)
+  - steps: A client that has missed two forced updates sends an old payload shape to a current route.
+  - expected:
+    - It gets a typed 4xx or a 426, never a 500.
+    - Nothing is partly written.
+- **JRN-3** (P2)
+  - steps: Seed each non-additive change in turn: remove a field, change a type, add a required request field, make an optional response field required, remove a path, remove a method. Then seed one additive field.
+  - expected:
+    - The contract test fails on each of the 6 and names it.
+    - It passes on the additive field once the snapshot is updated.
+- **JRN-4** (P2, race)
+  - steps: Make the mobile contract file require a response field that the last Released candidate's snapshot lacks.
+  - expected: The client parity check fails before any candidate can be cut.
+- **JRN-5** (P2)
+  - steps: Send an invalid body to every route that takes one, for example an empty device label.
+  - expected:
+    - The answer is `422` problem+json with an `errors` list.
+    - A route sweep finds 0 non-problem error bodies.
+    - The apps still show their existing messages.
+- **JRN-6** (P3)
+  - steps: Disable the Devices list route with a fence, while sign-in, Profile and the other routes are under load. Then clear the fence.
+  - expected:
+    - The Devices list answers `503 endpoint_fenced` with `Retry-After` within 5 s.
+    - Everything else stays healthy.
+    - Clearing the fence restores the route within 5 s, and both actions are in the audit.
+- **JRN-7** (P3, race)
+  - steps: Fence a shared route, then call it as an ordinary user and as a designated emergency caller.
+  - expected:
+    - The user is fenced.
+    - The emergency caller passes, under its own quota.
+- **JRN-8** (P1 + P2, N-1)
+  - steps: Replay the Tribe 8–11 API flows with an N-1 client fixture against the current server, and the current client fixture against the T11-C1 server, run as a worktree.
+  - expected: 0 failures in both directions.
+- **JRN-9** (P4, Expo at 390 px, English and Hindi)
+  - steps: Stub a `426`, then an `endpoint_fenced`, then a `Deprecation` header.
+  - expected:
+    - The 426 shows the upgrade screen, with sign-out still reachable.
+    - The fence shows the calm retry message.
+    - The deprecation shows one dismissible notice.
+- **JRN-10** (regression)
+  - steps: Run every saved suite, the canonical 404 probe, the harness and the mixed-version check.
+  - expected: All pass, and `routes_digest` changes only for documented additions.

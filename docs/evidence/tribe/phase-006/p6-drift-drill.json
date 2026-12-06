@@ -1,0 +1,26 @@
+{
+ "control": "Released",
+ "cases": [
+  {
+   "case": "wrong commit",
+   "status": "Pending: drift: serving commit e4308f5 changes code since 9c18c71: ['backend/modules/platform_flags/cli.py', 'backend/modules/platform_flags/guard.py', 'backend/modules/platform_flags/registry.py']",
+   "detected": true
+  },
+  {
+   "case": "changed lockfile",
+   "status": "Pending: drift: lockfile mobile/yarn.lock changed",
+   "detected": true
+  },
+  {
+   "case": "undeclared route",
+   "status": "Pending: drift: undeclared route /api/v1/release",
+   "detected": true
+  },
+  {
+   "case": "changed hidden-route declarations",
+   "status": "Pending: drift: declared routes changed (hidden routes)",
+   "detected": true
+  }
+ ],
+ "detected": "4/4"
+}

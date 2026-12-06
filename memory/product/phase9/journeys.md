@@ -1,0 +1,83 @@
+# Tribe 9 — Journeys
+
+- **JRN-1** (P0)
+  - steps: Sign in on the web, wait until the access token has expired (or expire it in a test), then reload the page.
+  - expected:
+    - The person stays signed in, with Home and Profile shown with the masked email. Welcome does not appear.
+    - A state-changing request without the CSRF token still gets 403.
+- **JRN-2** (P1)
+  - steps: Sign in to one account on two devices (Expo and the web, or the API), then open Profile → Devices.
+  - expected:
+    - Both sessions are listed, newest activity first, and the current one is marked "This device".
+    - Each shows a device kind and an activity band.
+    - No IP, token, user agent or exact time appears anywhere in the response.
+- **JRN-3** (P1)
+  - steps: Rename the other device to a label containing a zero-width character, a bidi override and extra spaces. Then try an empty label and a 41-character label.
+  - expected:
+    - The first label is saved cleaned.
+    - The empty and the too-long labels are refused with a clear message, and the old label stays.
+- **JRN-4** (P1)
+  - steps: End the other device from Devices.
+  - expected:
+    - Within 5 s, that device's next request gets 401 and its open socket closes.
+    - The current device keeps working.
+- **JRN-5** (P1)
+  - steps: With three sessions, choose "Sign out all other devices".
+  - expected: Only the current session remains, and the other two are refused within 5 s.
+- **JRN-6** (P1, permission matrix)
+  - steps: Account B tries to list, rename and end account A's session by its ID.
+  - expected:
+    - B's list shows only B's sessions.
+    - Renaming or ending A's session answers the same canonical 404 as a made-up `ses_` ID, and A's session is unchanged.
+- **JRN-7** (P1, old data)
+  - steps: Seed synthetic sessions with a missing `last_used_at`, a missing `created_at` and a label with control characters, then list.
+  - expected:
+    - All of them are listed, with `earlier` bands and safe labels.
+    - The order is the same on 3 repeated calls.
+- **JRN-8** (P2)
+  - steps: The operator locks an account that has 3 sessions and an open socket.
+  - expected:
+    - Within 5 s, every session is refused and the socket is closed.
+    - Signing in again shows "This account is locked for safety. Try again later." after the code is entered.
+    - Refresh is refused.
+    - The audit record has the reason code and no credentials.
+- **JRN-9** (P2, fencing)
+  - steps: Lock, then unlock with a stale expected version. Then unlock with the right version. Then lock again and replay the earlier unlock.
+  - expected:
+    - The stale unlock is refused and the account stays locked.
+    - The right unlock works.
+    - The replay after the newer lock is refused, and the account stays locked.
+- **JRN-10** (P3)
+  - steps: Signed in, open Sign-in methods → Add backup email, enter a new test address and its code. Sign out, then sign in with the backup email.
+  - expected:
+    - The backup email is listed masked.
+    - Signing in with it opens the same `acc_` account.
+- **JRN-11** (P3)
+  - steps: Try to add an email that already belongs to another account, try to add a 4th identity, and try to remove the only remaining method.
+  - expected:
+    - "This email can't be added." appears, shown only after the code.
+    - The 4th identity is refused.
+    - Removing the last method is refused, and everything is unchanged.
+- **JRN-12** (P3, race)
+  - steps: Complete a backup-email sign-in at the same moment the operator locks the account, 50 rounds.
+  - expected:
+    - In every round the lock wins, so 0 sessions remain alive.
+    - The audit records the refused completion.
+- **JRN-13** (P2 + P3, versions)
+  - steps: Lock and unlock the account, then add and remove a backup email, reading the account versions after each step.
+  - expected:
+    - The lock and the unlock change only `security_version`.
+    - Adding and removing the email changes only `identities_version`.
+    - `age_state` never changes.
+- **JRN-14** (regression)
+  - steps: Run the Tribe 8 journeys: email sign-in, 18+ decline, sign-out, refresh rotation and the canonical 404 probe. Include the new routes with their flags off.
+  - expected:
+    - All still pass.
+    - With `identity.devices` or `identity.backup_email` off, their routes answer the canonical 404 and their Profile rows are hidden.
+- **JRN-15** (P4, Expo at 390 px, English and Hindi, light and dark)
+  - steps: Profile → Devices and Profile → Sign-in methods.
+  - expected:
+    - Every action from JRN-2 to JRN-5, JRN-10 and JRN-11 works from the screens.
+    - Every label exists in English and Hindi.
+    - There are no console errors.
+- **superseded:** none. Tribe 8 REQ-3 is extended, not replaced, by REQ-22.

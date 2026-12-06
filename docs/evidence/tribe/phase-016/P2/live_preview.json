@@ -1,0 +1,54 @@
+{
+ "openapi_storage_paths": {
+  "/api/v1/storage/uploads": [
+   "post"
+  ],
+  "/api/v1/storage/uploads/{upload_id}": [
+   "put"
+  ],
+  "/api/v1/storage/assets/{asset_id}/read-grant": [
+   "post"
+  ],
+  "/api/v1/storage/assets/{asset_id}/revoke": [
+   "post"
+  ],
+  "/api/v1/storage/media/{asset_id}": [
+   "get"
+  ]
+ },
+ "signed_out_grant": 401,
+ "grant_missing_asset": {
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "instance": "/api/v1/storage/assets/ast_00000000000000000000000000/read-grant"
+ },
+ "media_no_grant": {
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "instance": "/api/v1/storage/media/ast_00000000000000000000000000"
+ },
+ "media_wrong_grant": {
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "instance": "/api/v1/storage/media/ast_00000000000000000000000000"
+ },
+ "revoke_missing_asset": {
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "instance": "/api/v1/storage/assets/ast_00000000000000000000000000/revoke"
+ },
+ "unknown_route_for_comparison": {
+  "type": "about:blank",
+  "title": "Not Found",
+  "status": 404,
+  "instance": "/api/v1/storage/nothing-here"
+ },
+ "release": {
+  "manifest_id": "T15-C1",
+  "routes_digest": "sha256:89f56c9ca8e2ba92e0cfcaec170c14e5a421ca7e8839db7cf33123e14b560ac4"
+ }
+}

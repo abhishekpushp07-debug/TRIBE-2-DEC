@@ -1,0 +1,23 @@
+{
+  "iteration": 22,
+  "batch": "T9-A Devices (CS-004), API only, no sink",
+  "passed": 4,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "As instructed, I updated the stale tests test_tscheck_c3x_regression and test_tscheck_cors_release_flags. They no longer pin a fixed routes_digest or manifest ID; they check the format against /api/v1/release (currently T8-C4, sha256:640c16...). Both pass."},
+    {"type": "note", "severity": "low", "detail": "I made synthetic accounts and sessions with the product's own functions (accounts.resolve_or_create and sessions.issue) in e1_tests/devhelp.py, using emails like delivered+t9a-tscheck-*@resend.dev. I did not call the sink or /email/request. The test accounts are left in place in the tscheck namespace. The legacy documents I inserted were deleted by their ids."},
+    {"type": "note", "severity": "low", "detail": "No browser check was written because every criterion in this batch is API-only."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-2 + JRN-3 / REQ-3..7, REQ-12, Q-4: list and rename", "name": "test_tscheck_devices_list_rename.py", "lane": "backend", "status": "passed",
+     "evidence": "GET /api/v1/auth/devices -> 200, 3 items [web, android, ios]; only the calling ios session has current=true. Keys are exactly {id,label,device,created,last_active,current} and bands come from the allowed set. A scan of every key and value found no ISO timestamp, IP, token, 64-hex digest or user agent. PATCH 'My\\u200b  \\u202ePhone ' -> 200 label 'My Phone', also stored that way in the DB. '', 41 chars, spaces only and zero-width only each -> 422 application/problem+json, label unchanged. A 40-char label -> 200. 55 sessions: limit=500 is capped at 50; 2 pages cover all 55 with no duplicates; a garbage cursor -> 422."},
+    {"criterion": "JRN-4 + JRN-5 / REQ-9, REQ-10: end one device, sign out all others", "name": "test_tscheck_devices_end.py", "lane": "backend", "status": "passed",
+     "evidence": "DELETE /api/v1/auth/devices/{other} -> 200. In 3 runs, the ended session's /auth/me returned 401 after 0.09 s, 0.09 s and 0.09 s, and its /auth/live socket closed with code 4401 within 0.51 s, 0.53 s and 0.53 s. The current session's /auth/me stayed 200 and the list showed only it. POST /auth/devices/signout-others -> 200 {ended:2}; both others got 401 within 5 s; the list contains only the current session."},
+    {"criterion": "JRN-6 / REQ-11 + Q-6: permission matrix and no oracle", "name": "test_tscheck_devices_permissions.py", "lane": "backend", "status": "passed",
+     "evidence": "Account B's list contains only B's session. B's PATCH and DELETE on A's real session id are identical to the same calls on a made-up ses_ id: 404 application/problem+json {type:about:blank,title:Not Found,status:404}, apart from instance. Afterwards A's label 'A phone' was unchanged, revoked_at was null, and A's /auth/me returned 200. Without x-tribe-app-version, all 10 cases (GET, GET with trailing slash, PATCH, PATCH with malformed JSON, DELETE, DELETE with trailing slash, POST signout-others with and without trailing slash, POST/PUT /devices) returned exactly the same body as /api/v1/__nonexistent__, and the target session was untouched."},
+    {"criterion": "JRN-7 / REQ-8: old or imported session data", "name": "test_tscheck_devices_legacy.py", "lane": "backend", "status": "passed",
+     "evidence": "I inserted 4 documents directly: one with no last_used_at, one with no created_at, one whose label has control characters and is over 40 chars, and one with string timestamps, an unknown device and no revoked_at. GET /auth/devices -> 200 three times in the same order. Bands are 'earlier' where the timestamp is missing; the bad label is shown as null; device 'toaster' is shown as 'unknown'. Paging with limit=1 across the mixed rows matched the full order with no duplicates or gaps. No 500s. Inserted documents deleted by id."}
+  ]
+}

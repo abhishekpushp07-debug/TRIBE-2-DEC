@@ -1,0 +1,196 @@
+{
+ "Q-1": {
+  "attempts": 200,
+  "successful_writes": 0,
+  "by_kind_status": {
+   "replay": {
+    "409": 80
+   },
+   "expired": {
+    "403": 40
+   },
+   "foreign": {
+    "403": 30
+   },
+   "race_second": {
+    "409": 25
+   },
+   "race_replay": {
+    "409": 25
+   }
+  },
+  "provider_puts": 26,
+  "pinned_rev_after": 1
+ },
+ "Q-2": {
+  "fixtures": 50,
+  "accepted": 0,
+  "codes": {
+   "type_mismatch": 50
+  },
+  "names": [
+   "bmp",
+   "elf",
+   "gif",
+   "html",
+   "jpeg_truncated_magic",
+   "mp4",
+   "pdf",
+   "png_bad_8th",
+   "random",
+   "real image/jpeg",
+   "real image/png",
+   "real image/webp",
+   "svg",
+   "text",
+   "wav",
+   "webp_riff_only",
+   "zeros",
+   "zip"
+  ]
+ },
+ "JRN-54": {
+  "type_not_allowed": {
+   "status": 415,
+   "code": "type_not_allowed"
+  },
+  "too_large": {
+   "status": 413,
+   "code": "too_large"
+  },
+  "purpose_unknown": {
+   "status": 400,
+   "code": "purpose_unknown"
+  },
+  "validation": {
+   "status": 422,
+   "code": "validation_failed"
+  },
+  "header_type_mismatch": {
+   "status": 415,
+   "code": "type_mismatch"
+  },
+  "short_body": {
+   "status": 400,
+   "code": "size_mismatch"
+  },
+  "long_body": {
+   "status": 400,
+   "code": "size_mismatch"
+  },
+  "over_budget_body": {
+   "status": 413,
+   "code": "body_too_large"
+  },
+  "missing_grant": {
+   "status": 422,
+   "code": "validation_failed"
+  },
+  "wrong_grant": {
+   "status": 403,
+   "code": "grant_invalid"
+  }
+ },
+ "Q-4": {
+  "sample": 100,
+  "readable_as_plaintext": 0,
+  "distinct_wrapped_keys": 100,
+  "store": "fake"
+ },
+ "Q-6": {
+  "runs": 30,
+  "p50_ms": 8.7,
+  "p95_ms": 10.0,
+  "max_ms": 10.9,
+  "store": "fake (no provider time)",
+  "samples_ms": [
+   9.6,
+   8.7,
+   9.2,
+   8.7,
+   8.5,
+   9.0,
+   8.6,
+   8.8,
+   8.3,
+   10.0,
+   10.7,
+   10.9,
+   9.1,
+   9.3,
+   8.7,
+   8.7,
+   8.6,
+   9.0,
+   8.7,
+   8.7,
+   9.0,
+   8.7,
+   8.6,
+   8.7,
+   8.6,
+   8.8,
+   8.5,
+   8.7,
+   8.4,
+   9.3
+  ]
+ },
+ "JRN-55": {
+  "calls": [
+   100,
+   100
+  ],
+  "p95_before_ms": 1.96,
+  "p95_during_ms": 2.29,
+  "delta_ms": 0.34,
+  "pools_while_slow": {
+   "priority": 0,
+   "protected": 0,
+   "public": 0,
+   "upload": 8
+  },
+  "ninth_upload": [
+   503,
+   "overloaded"
+  ],
+  "slow_uploads_still_running_after_sign_ins": 8,
+  "slow_upload_results": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ]
+ },
+ "real_provider": {
+  "objects": 3,
+  "bytes_each": 65536,
+  "rows": [
+   {
+    "ms": 266.6,
+    "plaintext": false,
+    "decrypts": true,
+    "path_ok": true,
+    "path": "tribe/test/a/ast_01M91G1VB6WV0G71KKJDQ5M3CQ/1-92c90a6e2ee7ebad"
+   },
+   {
+    "ms": 104.8,
+    "plaintext": false,
+    "decrypts": true,
+    "path_ok": true,
+    "path": "tribe/test/a/ast_01M91G1VRSPRNDXG8JVCT6E63A/1-c70f123806794ac9"
+   },
+   {
+    "ms": 89.2,
+    "plaintext": false,
+    "decrypts": true,
+    "path_ok": true,
+    "path": "tribe/test/a/ast_01M91G1VX7143W5CG8J6V5SH4V/1-d11bb0ba673a10da"
+   }
+  ]
+ }
+}

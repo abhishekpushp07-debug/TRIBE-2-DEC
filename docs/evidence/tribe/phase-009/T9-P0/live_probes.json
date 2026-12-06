@@ -1,0 +1,31 @@
+{
+ "passed": 6,
+ "total": 6,
+ "sink_codes": 1,
+ "rows": [
+  {
+   "line": "access cookie expired -> /me 401 (the reloaded page)",
+   "pass": true
+  },
+  {
+   "line": "cookie refresh from allowlisted Origin, no CSRF -> 200, fresh csrf, no tokens in body",
+   "pass": true
+  },
+  {
+   "line": "/me after refresh -> 200, same session, masked email, csrf matches",
+   "pass": true
+  },
+  {
+   "line": "cookie refresh from a foreign Origin -> 403",
+   "pass": true
+  },
+  {
+   "line": "signout without CSRF -> 403",
+   "pass": true
+  },
+  {
+   "line": "signout with CSRF -> 200",
+   "pass": true
+  }
+ ]
+}

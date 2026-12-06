@@ -1,0 +1,7 @@
+{"iteration":53,"phase":"17w","mode":"retest","passed":1,"failed":0,
+"checks":[
+{"criterion":"A fresh account's first photo (API)","name":"test_tscheck_t17w_fresh_avatar.py","lane":"backend","status":"passed","evidence":"2 passed. Fresh account: GET /profile/me returned profile_rev 0. POST /api/v1/profile/me/avatar {upload_id, profile_rev:0} returned 200 with profile_rev 1. GET /profile/me then showed rev 1 and fields.avatar.value.asset_id set. DELETE avatar returned 200. Remove on a second fresh account with no photo: DELETE /profile/me/avatar?profile_rev=0 returned 200 (no-op). The iteration_52 409 profile_conflict is fixed."}
+],
+"bugs":[],
+"action_items":[{"type":"note","severity":"low","detail":"This run did not repeat the web Edit profile first-photo flow on a fresh account. The 2-upload storage limit was used by the backend test runs, because the first run had a wrong assertion in my test (avatar sits under fields.avatar), not an app bug. The API path the UI calls is verified. The UI photo flow passed in iteration_52 (t17w-preview-and-photo), but only with the save-name-first workaround. A short manual check on web is optional: fresh account, Edit profile, set a photo before anything else."}],
+"retest_needed":false}

@@ -1,0 +1,52 @@
+# Tribe 3 — Journeys
+
+- **JRN-1**
+  - steps: Run the harness with profile `synthetic-write`, then list databases and the storage probe prefix.
+  - expected: Every probe check reports a status. No `tribe_probe_*` database and no `tribe-probe/` object remain.
+- **JRN-2**
+  - steps: Run the harness with profile `read-only`.
+  - expected: Exits 0. Zero database writes. All Tribe 2 checks still pass.
+- **JRN-3**
+  - steps: Open the database rows of the capability matrix.
+  - expected: Server version, topology, and transaction support are each labelled Observed, Blocked or Unknown, with an evidence link.
+- **JRN-4**
+  - steps: Run the uniqueness and capacity probes 20 times.
+  - expected:
+    - Each run has exactly 1 winner for the duplicate key and exactly 1 current document per owner.
+    - Each run has exactly 10 successes for 10 seats.
+    - Zero violations in total.
+- **JRN-5**
+  - steps: Run the outbox proof, killing the relay between copying and clearing an event, then restart it.
+  - expected: The event appears in the outbox exactly once.
+- **JRN-6**
+  - steps: Run two relays at once.
+  - expected: Only the current lease holder moves events. The stale relay's write is rejected and recorded.
+- **JRN-7**
+  - steps: Connect to `/api/v1/probe/ws` through the public preview URL.
+  - expected: A round-trip message is recorded, or the row says Blocked with the named polling fallback.
+- **JRN-8**
+  - steps: Read the storage rows.
+  - expected:
+    - Private write works. An anonymous read is denied.
+    - A grant works before expiry and is denied after it.
+    - After deletion, a read is denied, and the time it takes is measured.
+- **JRN-9**
+  - steps: Read the provider and platform rows.
+  - expected:
+    - Managed integrations are listed by name only. No secret value appears anywhere.
+    - Deployed-only facts are labelled "Unknown: needs deploy or human check" with the exact check.
+- **JRN-10**
+  - steps: Open `capability-matrix.md` and `docs/decisions/`.
+  - expected: One row for each of U-01 to U-21. A fallback decision record exists for each Blocked row, plus one record confirming or re-opening D-01.
+- **JRN-11**
+  - steps: Compare the repository with `3a5f23f`.
+  - expected: Changes only in `backend/modules/platform_probe/`, the harness probe registration (including `ADDED_PATHS`), `docs/evidence/` and `docs/decisions/`, besides the earlier U-01 utility commits.
+- **JRN-12**
+  - steps: Call each probe HTTP route without a token, with an expired token, and with an already-used token.
+  - expected: Every call returns 404 and has no side effect. Only a fresh token minted by a harness run works, and only once.
+- **JRN-13**
+  - steps: Call `GET /api/v1/probe/facts` on the preview URL.
+  - expected: The response holds exactly the two keys `db_topology` and `transactions`. For the preview database it reads `standalone` and `false`.
+- **JRN-14**
+  - steps: Open `/api/openapi.json` on preview.
+  - expected: The document is identical to the baseline schema, with no probe or export routes listed.

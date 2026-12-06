@@ -1,0 +1,84 @@
+{
+ "passed": 15,
+ "total": 15,
+ "rows": [
+  {
+   "line": "JRN-14 GET /api/v1/__nonexistent__/",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 GET /api/v1/auth/me/",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 GET /api/v1/release/",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 GET /api/v1/flags/",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 GET /api/v1/integrations/aitools-link/",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 GET /api",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 POST {bad /api/v1/__nonexistent__",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 POST {bad /api/v1/auth/email/request (no app version)",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 POST {bad /api/v1/auth/email/verify (no app version)",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 POST {bad /api/v1/auth/google/exchange (no app version)",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 POST {bad /api/v1/auth/session (no app version)",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-14 POST {bad /api/v1/auth/refresh (no app version)",
+   "pass": true,
+   "status": 404
+  },
+  {
+   "line": "JRN-15 POST {bad /api/v1/auth/email/request (flag on) -> 422 as before",
+   "pass": true,
+   "status": 422
+  },
+  {
+   "line": "JRN-15 POST /api/v1/auth/session valid body, unknown ticket (flag on) -> processed: 400 ticket expired",
+   "pass": true,
+   "status": 400
+  },
+  {
+   "line": "JRN-15 GET /api/v1/export -> 307 /api/v1/export/ -> download page",
+   "pass": true,
+   "status": [
+    307,
+    200
+   ]
+  }
+ ]
+}

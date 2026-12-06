@@ -1,0 +1,43 @@
+{
+ "Q-4": {
+  "images": 50,
+  "formats": [
+   "JPEG",
+   "PNG",
+   "WEBP"
+  ],
+  "input_metadata": [
+   "EXIF (Make, Orientation)",
+   "GPS IFD",
+   "XMP (JPEG, WebP)",
+   "ICC",
+   "JPEG comment"
+  ],
+  "metadata_items_in_served": 0,
+  "served_chunks_seen": [
+   "VP8 "
+  ]
+ },
+ "Q-5": {
+  "swaps": 100,
+  "succeeded": 20,
+  "failed_by_step": {
+   "fetch": 20,
+   "sanitise": 20,
+   "store": 20,
+   "swap": 20
+  },
+  "moments_checked": 420,
+  "no_readable_avatar": 0,
+  "invalid_variant_served": 0,
+  "ready_avatar_assets_after": 1
+ },
+ "sanitise_5mb": {
+  "original_bytes": 4630013,
+  "runs": 12,
+  "p50_ms": 387,
+  "p95_ms": 428,
+  "pool": "upload",
+  "path": "upload + sanitise + variant + swap"
+ }
+}

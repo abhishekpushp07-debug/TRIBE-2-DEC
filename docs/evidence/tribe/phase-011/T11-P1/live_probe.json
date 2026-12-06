@@ -1,0 +1,31 @@
+{
+ "Q-1": {
+  "concurrent": 50,
+  "fresh_effects": 1,
+  "replayed_200": 0,
+  "in_progress_409": 49
+ },
+ "JRN-1": {
+  "repeats": [
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "all_replayed_same_body": true
+ },
+ "JRN-2": {
+  "status": 409,
+  "code": "idempotency_conflict",
+  "label_still_first": true
+ },
+ "JRN-3": {
+  "statuses": [
+   200,
+   200
+  ],
+  "replay_header": false,
+  "label_now": true
+ }
+}

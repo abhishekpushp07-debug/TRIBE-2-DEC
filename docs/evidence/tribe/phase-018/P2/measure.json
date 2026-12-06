@@ -1,0 +1,23 @@
+{
+ "Q-4": {
+  "expiries": 200,
+  "evaluations": 2000,
+  "active_past_until": 0,
+  "reapplied": 0,
+  "active_before_until": 200,
+  "remute_kept": 100,
+  "swept": 100,
+  "swept_again": 0,
+  "remute_rev": [
+   1
+  ]
+ },
+ "filter_candidates": {
+  "page": 50,
+  "authors": 25,
+  "calls": 300,
+  "p50_ms": 2.061,
+  "p95_ms": 2.365,
+  "lookups_per_page": 2
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "openapi_storage_paths": {
+  "/api/v1/storage/uploads": [
+   "post"
+  ],
+  "/api/v1/storage/uploads/{upload_id}": [
+   "put"
+  ]
+ },
+ "signed_out_reserve": 401,
+ "reserve": [
+  201,
+  [
+   "content_type",
+   "expires_at",
+   "size",
+   "upload_grant",
+   "upload_id"
+  ]
+ ],
+ "spoofed_send": [
+  415,
+  "application/problem+json",
+  "type_mismatch"
+ ],
+ "wrong_grant": [
+  403,
+  "grant_invalid"
+ ],
+ "over_budget": [
+  413,
+  "body_too_large"
+ ],
+ "release": {
+  "manifest_id": "T15-C1",
+  "routes_digest": "sha256:6728402a31b8c0628b0e5b3fe03ce24bdc33df5f108151e54552e70066a8df4d"
+ }
+}

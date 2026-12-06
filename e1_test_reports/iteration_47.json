@@ -1,0 +1,21 @@
+{
+ "phase": "16", "batch": "B of 3 (P2 reads, P3 reconcile, P4 cost)",
+ "passed": 4, "failed": 0, "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "All four criteria were tested in-process on the fake store (stor/rd fixtures). No real provider read or write was made. The one live call was POST /api/v1/tscheck-no-such-route, which returned the canonical problem+json 404. That body is the comparator for the no-oracle check. The in-process harness app returns FastAPI's default {\"detail\":\"Not Found\"} for unknown routes. This is a harness difference, not an app bug: live :8001 returns the canonical body for unknown routes and for read-grant refusals alike."},
+  {"type": "note", "severity": "low", "detail": "JRN-60: these tests did not measure sign-in or /auth/me p95 during a pause. That is covered by the developer test tests/test_t16_p4_usage.py::test_a_storage_pause_or_cap_never_slows_text_or_sign_in, which these tests did not re-run."}
+ ],
+ "retest_needed": false,
+ "storage_writes": "none (fake store only)",
+ "env_state": "Live `ops status`: breaker closed, forced=null (auto), reads {} (none paused), reconcile_overdue false. Nothing was paused live; the surge and resume test ran in the per-test database.",
+ "checks": [
+  {"criterion": "JRN-56: owner read grant and media", "name": "e1_tests/test_tscheck_t16_jrn56_reads.py", "lane": "backend", "status": "passed",
+   "evidence": "POST read-grant returned 201 with max_uses 3 and a TTL of 45-60 s. GET /media with X-Read-Grant returned 200 with the exact PNG bytes, Cache-Control private, no-store, nosniff, image/png, inline filename avatar-<id>.png, and no tribe/ path in the headers. The 4th use returned 404. These refusals all returned the canonical 404, the same body as the live unknown route: another user's grant, another user using the owner's grant, a missing grant, a wrong grant, a missing asset, an expired grant and a not-ready asset. Signed out returned 401. A flipped GCM tag bit returned 503 with no JPEG bytes."},
+  {"criterion": "JRN-57: revocation", "name": "e1_tests/test_tscheck_t16_jrn57_revoke.py", "lane": "backend", "status": "passed",
+   "evidence": "Owner revoke returned 200 {status: revoked}, and a second revoke returned 200 (idempotent). After the owner revoke and a T14 erasure watermark on another owner, all 10 outstanding grants returned the canonical 404 and served 0 bytes. New grants returned [404, 404]. A revoke at the checkpoint between fetch and send produced 404 and sent no body."},
+  {"criterion": "JRN-58 + JRN-59: reconcile abandoned uploads, and the in-flight race", "name": "e1_tests/test_tscheck_t16_jrn58_59_reconcile.py", "lane": "backend", "status": "passed",
+   "evidence": "`ops status` and `reconcile --dry-run` both exited 0 and changed no data. The dry-run plan showed abandon=2, and neither output contained owner, path or acc_. The sweep returned abandoned 2 and closed 2. Each case closed with checks {no_key_material: true, decrypt_fails: true}. Residue was 0 objects for the upload that was never sent and 3 for the failed one, with no path in either case. The reservation still in its window stayed reserved. An idle pass left the snapshot unchanged. Live claim (120 s lease), 3 uploads: 0 abandoned, all returned 200 and became ready. Expired claim, 3 uploads: 3 abandoned, the late puts returned 409 upload_closed, and the assets stayed abandoned with no pin."},
+  {"criterion": "JRN-60: caps and anomaly pause", "name": "e1_tests/test_tscheck_t16_jrn60_caps.py", "lane": "backend", "status": "passed",
+   "evidence": "Over the per-user cap, read-grant returned 429 storage_quota with Retry-After > 0. Over the global cap it returned 503 storage_paused. storage_usage and storage_usage_hourly held no owner id or acc_. Surge test: a 7-day baseline of 60 MB/h and 300 MB in the current hour (5x). The first fetch returned 200, then reads paused: the next fetch and grant returned 503 storage_paused with 0 bytes. There was 1 reads_paused audit record and 1 scrubbed warning. `ops resume --purpose avatar --operator --reason` returned resumed=true, and the next read returned 200. `ops cost --days 7` returned stages and explained_by, with no user data."}
+ ]
+}

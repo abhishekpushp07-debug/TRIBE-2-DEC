@@ -1,0 +1,22 @@
+# Tribe 8 · REQ-27 flags key only in positively identified preview [2026-12-03 UTC]
+
+- **Found** by root's production check after the T8-C1 deploy: production `/api/v1/flags` was signed with kid `preview-1`. The deploy copies gitignored files, so `backend/flags_signing.preview.env` was in the image.
+- **Server fix** (`modules/platform_flags/signing.py`):
+  - The file is loaded only if `platform_flags.guard.environment() == "preview"`. That is the one canonical detection, `.preview.` in `APP_URL`.
+  - Production and unknown, including a missing `APP_URL`, never load it.
+  - `FLAGS_SIGNING_KEY` from the environment still wins in every environment.
+- **Client fix** (`mobile/src/flags/trusted_keys.ts`):
+  - `preview-1` is trusted only when the build is positively preview: `__DEV__`, or a backend URL containing `.preview.` (the same rule as the server).
+  - Any other build trusts no key, until `prod-1` is added at Tribe 98, and so treats production flags as a failed fetch, falling back to the last verified copy or the built-in defaults.
+- **Tests:**
+  - **Backend** (`backend/tests/test_req27_flags_key.py`, 7 tests). The stand-in preview key file is generated in the test.
+    - `billpe.ai`, `tribe-campus.emergent.host`, an empty URL and no URL → `signed:false` with no public key.
+    - Preview → signed `preview-1`. An environment key in production → signed with its own kid.
+    - The real `/api/v1/flags` route under simulated production → 200 `signed:false` with context `production`.
+  - **Signing test:** `modules/platform_flags/tests/test_eval_guard.py` now signs with a key it generates and no longer skips outside preview. It also clears the key cache when it finishes.
+  - **Mobile** (`flags.test.mjs`, 31 pass in total):
+    - A production build's key list is empty, and preview detection needs a positive signal; under Node, the shipped list is the production list.
+    - A body signed by `preview-1` is rejected by a production build, as is the current unsigned production body. `nextState` then stays on `defaults` with the built-in defaults.
+- **Preview after the restart:** `/api/v1/flags` is still signed `preview-1`.
+- **Production:** it will serve `signed:false` after the next deploy. Production mobile builds then run on built-in defaults: the five shell tabs on and everything else off. This matches decision 0007 until `prod-1`.
+- **Checks:** full suite 312 passed, 0 skipped. Harness read-only 0, break-control 2. Mobile tsc 0, tests 31/0. Freeze check T8-REQ27: pass.

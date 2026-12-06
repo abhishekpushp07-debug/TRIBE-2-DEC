@@ -1,0 +1,15 @@
+{
+ "closing_matrix": {
+  "surfaces": [
+   "card",
+   "avatar_grant",
+   "avatar_media_pre_grant",
+   "own_preview",
+   "filter_candidates",
+   "block_write",
+   "mute_write"
+  ],
+  "allows": 0,
+  "cancel_restores_card": true
+ }
+}

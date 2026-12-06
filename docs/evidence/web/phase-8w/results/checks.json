@@ -1,0 +1,75 @@
+{
+  "JRN-12": {
+    "pass": true,
+    "preview-signed (refused by production keys)": {
+      "url": "<loopback>/home",
+      "welcome_shown": 0,
+      "tabs": [
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "/welcome lands on": "/home"
+    },
+    "unsigned": {
+      "url": "<loopback>/home",
+      "welcome_shown": 0,
+      "tabs": [
+        "Home",
+        "Colleges",
+        "Tribes",
+        "Connections",
+        "Create"
+      ],
+      "/welcome lands on": "/home"
+    }
+  },
+  "Q-2": {
+    "first_route_assets": {
+      "css/main.579cb3fa.css": {
+        "raw": 52827,
+        "gzip": 10117
+      },
+      "js/main.ee3d337d.js": {
+        "raw": 392009,
+        "gzip": 122301
+      },
+      "media/Fraunces-Wordmark.5a12358fa5b9ebbc71aa.ttf": {
+        "raw": 4028,
+        "gzip": 2529
+      }
+    },
+    "gzip_kb_total": 131.8
+  },
+  "Q-1": {
+    "runs_ms": [
+      118,
+      110,
+      111,
+      110,
+      110
+    ],
+    "median_ms": 110,
+    "throttled_runs_ms": [
+      2970,
+      2963,
+      2970,
+      2974,
+      2976
+    ],
+    "throttled_median_ms": 2970
+  },
+  "Q-7": {
+    "checked": 90,
+    "with_breaks": 0,
+    "details": []
+  },
+  "Q-3": {
+    "scans": 50,
+    "serious_or_critical": 0,
+    "details": [],
+    "other_impacts": []
+  }
+}

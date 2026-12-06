@@ -1,0 +1,38 @@
+{
+ "JRN-117": {
+  "hold_until_minus_decision_days": 44,
+  "holds": 1,
+  "hold_kind": "retain",
+  "owner_read_while_held": 201,
+  "hold_after_restore": "kept"
+ },
+ "Q-2": {
+  "wrong_scope": {
+   "probes": 200,
+   "canonical_404": 200,
+   "content": 0
+  },
+  "unclaimed": {
+   "probes": 200,
+   "canonical_404": 200,
+   "content": 0
+  },
+  "wrong_purpose": {
+   "probes": 200,
+   "canonical_404": 200,
+   "content": 0
+  },
+  "revoked_with_cached": {
+   "probes": 200,
+   "canonical_404": 200,
+   "content": 0
+  },
+  "must": 0
+ },
+ "Q-3": {
+  "evidence_reads_200": 1,
+  "evidence_access_rows": 1,
+  "without_row": 0,
+  "must": 0
+ }
+}

@@ -1,0 +1,23 @@
+{
+ "phase": "13",
+ "batch": "A of 3 (JRN-1..JRN-4)",
+ "passed": 4,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "The live preview send budget was already used up at test time (3 calls in the last hour), so the live consumer marked the JRN-1 method_added receipt skipped/preview_send_budget. This is expected (D-46). JRN-4 used the fake provider on a throwaway tribe_harness_tscheck_* database, which was dropped afterwards."},
+  {"type": "note", "severity": "low", "detail": "A test process run outside supervisor resolves environment='unknown' because APP_URL is set only in the backend's supervisor env. The e1 helper t13.py sets APP_URL to the preview URL with setdefault so the integration kill switch evaluates the same way the server does. This is not an app bug."},
+  {"type": "note", "severity": "low", "detail": "For JRN-1 and JRN-2 the shared preview workers were paused and then resumed with the ops CLI (operator tscheck-sdet). The final status shows relay and security_notice unpaused, with 0 pending."}
+ ],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-1: adding a backup email emits an event", "name": "backend/e1_tests/test_tscheck_t13_jrn1_method_added.py", "lane": "backend", "status": "passed",
+   "evidence": "With the relay paused: POST /api/v1/auth/methods/email/verify returned 200 with keys ['can_add_email','methods'], the same as GET /auth/methods, plus one more method and no evt_ in the body. Exactly 1 identity.method_added was in pending_events, with keys {event_id(evt_+ULID), type, entity_id, rev, at} and 0 in the outbox. After resume: 1 events_outbox row with _id=event_id, keys [_id,at,entity_id,fence,moved_at,rev,source,type] (todo already consumed), no '@'/PII, and pending_events cleared."},
+  {"criterion": "JRN-2: workers paused, 50 security events, resume", "name": "backend/e1_tests/test_tscheck_t13_jrn2_pause_resume.py", "lane": "backend", "status": "passed",
+   "evidence": "ops pause --kind all --operator --reason changed relay and security_notice to paused, and status showed both paused. 25 locks and 25 unlocks gave 50 unique event_ids. After 6 s paused, 50 were still pending and 0 were in the outbox. After ops resume: outbox 50, lost 0, pending left 0."},
+  {"criterion": "JRN-3: kill -9 relay between copy and clear, several times", "name": "backend/e1_tests/test_tscheck_t13_jrn3_kill9_relay.py", "lane": "backend", "status": "passed",
+   "evidence": "Own run on tribe_harness_tscheck_*: 60 events, 5 relay CLI processes killed with SIGKILL (rc -9 x5) at copied/copied_one, with 31 rows in the outbox after the crashes. A clean relay then returned {moved:29, duplicates:1, cleared:30}: the outbox has 60 rows, exactly the 60 event_ids, with 0 pending. Stale at claim: {stale_claim:1, moved:0}. Stale at clear (B took over between A's copy and clear): A {moved:2, stale_clear:1, cleared:0}, B {duplicates:2, cleared:2}. Total 63 rows, each exactly once."},
+  {"criterion": "JRN-4: lock an account, then security notice sent", "name": "backend/e1_tests/test_tscheck_t13_jrn4_lock_notice.py", "lane": "backend", "status": "passed",
+   "evidence": "security.lock returned LOCKED. Relay, then consume_once with a fake provider: 1 send to the main email (delivered+tscheck-...@resend.dev). There are 2 lines. EN: 'Your account was locked to keep it safe. If this wasn't you, contact support'. The HI line ends with 'सहायता से संपर्क करें'. No href, http or digit codes. Receipt security_notice:<event_id> has status applied, attempt 1. A second pass sent nothing."}
+ ]
+}

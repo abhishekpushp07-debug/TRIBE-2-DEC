@@ -1,0 +1,17 @@
+{
+ "iteration": 19, "phase": "8w", "batch": "F",
+ "passed": 2, "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "item": "Code paste: a synthetic ClipboardEvent did not fill code-input. Browsers do not apply the default insert action for synthetic paste events, so this proves nothing either way. The code was entered with fill(). A human should check a real Ctrl/Cmd+V paste."},
+  {"type": "note", "severity": "low", "item": "'Signing in again asks 18+ again' was not checked through the UI because of the sink budget of 1 code per row. After the decline, /auth/me returned 401, which means no session was created. The Expo check under18-decline-and-missing-code covered asking again in an earlier iteration."},
+  {"type": "note", "severity": "info", "item": "The cookies are tribe_at and tribe_rt, both HttpOnly and Secure, with SameSite=None (an edge rewrite listed in spec_deviations). Sink codes used: 2 of 2. POST /auth/email/request was stubbed in the browser."}
+ ],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "8w JRN-7 + JRN-8 + REQ-11 + Q-6 + REQ-14: web email sign-in with no token in JS-readable storage", "name": "web-email-signin-storage-signout", "lane": "browser", "status": "passed",
+   "evidence": "390x844 web: Welcome shows 'Continue with Google' and 'Continue with email' (same copy as Expo). Email, code and 18+ confirm lead to Home with 5 tabs (Home, Colleges, Tribes, Connections, Create). Profile shows the masked email matching ^d...@resend.dev with no local part. There are 0 profile-tools-row elements (aitools.link OFF). localStorage keys: ['tribe.flags.signed.v1'] only. sessionStorage is empty and document.cookie is empty. Storage contains no code, JWT or token pattern, and the console shows no code or JWT. Cookies: tribe_at and tribe_rt, both httpOnly=true and secure=true. Paste was inconclusive (see the note). The check also covers sign-out: Welcome appears, a reload stays on Welcome, and GET /api/v1/auth/me with the old cookies returns 401."},
+  {"criterion": "8w JRN-9 + JRN-10 / REQ-12: wrong/expired code, 18+ decline, sign-out survives reload", "name": "web-wrongcode-missing-under18", "lane": "browser", "status": "passed",
+   "evidence": "Never-requested code: verify returns 400 and the UI shows 'That code has expired. Send a new code'. Wrong code: verify returns 400 and the UI shows 'That code isn't right. Check it and try again' (a different message; both match the Expo copy). The correct code reaches the 18+ screen. Decline shows 'Tribe is for students aged 18 and over' with 'Back to start', which returns to Welcome. /auth/me afterwards returns 401. The sign-out part of this row is covered in web-email-signin-storage-signout."}
+ ]
+}

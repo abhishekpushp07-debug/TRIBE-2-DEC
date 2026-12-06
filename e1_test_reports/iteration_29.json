@@ -1,0 +1,27 @@
+{
+  "iteration": 29,
+  "batch": "T10-B",
+  "passed": 6,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "notes": [
+    {"severity": "low", "type": "note", "title": "Unknown age_state is read as AGE_UNCONFIRMED, but 18+ is not asked again when an existing account completes sign-in",
+     "evidence": "account with age_state='teen_verified': GET /auth/me 200 age_state=AGE_UNCONFIRMED; POST /auth/session without age_confirmed -> 200 (account.age_state AGE_UNCONFIRMED, created=false), not 409 needs_age_confirmation. REQ-18 only says 'means 18+ is not confirmed', which is met. The briefing's 'asked again on completion' is not met. Product decision: should an existing AGE_UNCONFIRMED account be asked again?"}
+  ],
+  "action_items": [],
+  "checks": [
+    {"criterion": "JRN-7 + JRN-8 / REQ-14..16, Q-7: Devices index and cancel cleanup", "name": "e1_tests/test_tscheck_t10_index.py", "lane": "backend", "status": "passed",
+     "evidence": "Preview ledger identity.0012 completed, verified listed+serves; explain 1.08 -> 1.0, IXSCAN(devices_list). Scratch (100,000 sessions, one account with 1,000): killOp on the running createIndexes -> failed, error_code 11601, cleanup listed_after_cleanup=false, no devices_list index, 0 builds in progress, the Devices query returned the same 51 ids on the old plan (IXSCAN(account_id_1)). Rerun attempt 2 completed: examined/returned 19.61 [SORT+IXSCAN(account_id_1)] -> 1.0 [SORT_MERGE+IXSCAN(devices_list)]. Scratch DB dropped."},
+    {"criterion": "JRN-9 + JRN-10 (no old binary) / REQ-17..20, Q-5: unknown enum values", "name": "e1_tests/test_tscheck_t10_enums.py", "lane": "backend", "status": "passed",
+     "evidence": "Live API with devhelp sessions/tickets: security_state SUSPENDED_V2 -> /auth/me 401, POST /auth/session 403 locked=true. age_state teen_verified -> age_state AGE_UNCONFIRMED (see note). carrier_pigeon ticket -> 400; stored identity carrier_pigeon -> 400; /auth/methods provider 'unknown'. device hologram -> /auth/devices 'unknown'. No 500s. Backend log lines name field=/value= only (no '@', acc_ or ses_). enums.check refuses all 5 unknown values. OpenAPI from a T9-C1 worktree (1dd00be), recomputed: 18 paths in both, identical, 0 breaking."},
+    {"criterion": "JRN-11 / REQ-21, REQ-22, Q-6: contraction gate", "name": "e1_tests/test_tscheck_t10_contract.py", "lane": "backend", "status": "passed",
+     "evidence": "Scratch, 300 docs, 200 with the field. Each refusal left the record blocked and named the missing proof: no approval ('no approval record at docs/approvals/...md'), retention 0 ('no archive retention declared'), a live reader ('876 runtime reads or writes in the window'), a code ref ('code still references it (1 places)'), and a v0 doc ('1 documents below schema_v 1'). current_version was patched in-process only for the scratch collection. All 200 values intact while blocked. With all proofs (approval committed in a temp git repo): completed, archived 200 (archived_at <= completed_at, retain_until set), then removed 200, 0 left, 'kept' still on all 300. Contract again: not claimable; run_one/resume: 'contract command only'; restore without its approval: refused, 0 restored; field still 0."},
+    {"criterion": "T10-R1 repairs + JRN-12 regression", "name": "e1_tests/test_tscheck_t10_rerun.py", "lane": "backend", "status": "passed",
+     "evidence": "Scratch: completed backfill + 3 v0 docs -> rerun attempt 2 completed=3; second rerun attempt 3 completed=0; history attempts [1,2]. Catch-up: startup.py calls runner.run(auto=True); runner.run on a scratch DB with a completed 0011 record + 3 v0 docs -> catch_up=true, attempt 2, 3 lifted; rerun again -> [] and the attempt stays 2. CLI 'rerun ... --budget-ms 0' (DB_NAME=scratch) -> paused by probe_latency_ms, budget 0.0. Preview identity_accounts: 0 of 329 below v1, 0011 completed with history."},
+    {"criterion": "T10-R1 repairs + JRN-12 regression", "name": "e1_tests/test_tscheck_t10_regress.py", "lane": "backend", "status": "passed",
+     "evidence": "GET /api/v1/release routes_digest sha256:640c1631...6787fed (= T9-C1); harness --profile read-only exit 0, 'hygiene: clean (333 files)'."},
+    {"criterion": "T10-R1 repairs + JRN-12 regression", "name": "e1_tests/{canonical_404,c3x_regression,cors_release_flags,devices_end,devices_list_rename,devices_permissions,devices_legacy,t9_lock}", "lane": "backend", "status": "passed",
+     "evidence": "18 passed in 24.98s (saved suites, devhelp sessions, no sink codes)."}
+  ]
+}

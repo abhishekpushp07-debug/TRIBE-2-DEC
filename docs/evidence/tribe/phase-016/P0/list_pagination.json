@@ -1,0 +1,60 @@
+{
+ "max_keys=2": {
+  "status": 200,
+  "paths": [
+   "0.txt",
+   "1.txt"
+  ],
+  "is_truncated": true,
+  "other": []
+ },
+ "max_keys=2&start_after=<last>": {
+  "status": 200,
+  "paths": [
+   "0.txt",
+   "1.txt"
+  ],
+  "is_truncated": true,
+  "other": []
+ },
+ "max_keys=2&continuation_token=<last>": {
+  "status": 200,
+  "paths": [
+   "0.txt",
+   "1.txt"
+  ],
+  "is_truncated": true,
+  "other": []
+ },
+ "max_keys=2&marker=<last>": {
+  "status": 200,
+  "paths": [
+   "0.txt",
+   "1.txt"
+  ],
+  "is_truncated": true,
+  "other": []
+ },
+ "max_keys=2&cursor=<last>": {
+  "status": 200,
+  "paths": [
+   "0.txt",
+   "1.txt"
+  ],
+  "is_truncated": true,
+  "other": []
+ },
+ "max_keys=2&after=<last>": {
+  "status": 200,
+  "paths": [
+   "0.txt",
+   "1.txt"
+  ],
+  "is_truncated": true,
+  "other": []
+ },
+ "no prefix, max_keys=1 (scope)": {
+  "status": 200,
+  "first_path_prefix": "tribe"
+ }
+}

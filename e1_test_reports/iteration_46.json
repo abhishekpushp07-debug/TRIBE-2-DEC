@@ -1,0 +1,22 @@
+{
+ "phase": "16", "batch": "A of 3 (P1 uploads)",
+ "passed": 4, "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "No PUT on the live preview reached the provider: a live success would write under tribe/a, not tribe/test/. The happy-path pin and the raw ciphertext readback ran in-process (stor fixture) with the real Emergent provider: 1 object of 32 KB under tribe/test/a, which is within the 3-object limit. Replay, concurrency and flag-off ran in-process on the fake store or test db. Live coverage: reserve, foreign/expired grants, every validation refusal, 401, and the slow-upload pool."},
+  {"type": "note", "severity": "low", "detail": "The 120 s body deadline was not exercised directly. The slow bodies (about 16 s each, past the 5 s T11 deadline) completed under the upload budget."}
+ ],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-52: reserve, upload and pin an avatar", "name": "e1_tests/test_tscheck_t16_jrn52_upload_pin.py", "lane": "backend", "status": "passed",
+   "evidence": "Live POST /api/v1/storage/uploads returned 201 with upload_id, upload_grant and expires_at (TTL 9-10 min); the asset is reserved and has no path in the response. In-process with the real provider: PUT returned 200 {status: ready, rev: 1, size, sha256 matches}. The pinned doc has wrapped_key, nonce and kid, with path tribe/test/a/... The raw provider object is not equal to the plaintext, has no FFD8 prefix and contains no plaintext marker; it decrypts to the body. storage.asset_ready is in events_outbox with no path or sha."},
+  {"criterion": "JRN-53: grant replay and expiry", "name": "e1_tests/test_tscheck_t16_jrn53_grants.py", "lane": "backend", "status": "passed",
+   "evidence": "Live: another user's grant returned 403. After expires_at was backdated, the grant returned 403 grant_expired and the asset stayed reserved. In-process: a replay after finalize returned 409 grant_used, and rev and pinned path were unchanged. A concurrent double use returned [200, 409] with exactly one provider put."},
+  {"criterion": "JRN-54: bad type, size and magic bytes", "name": "e1_tests/test_tscheck_t16_jrn54_validation.py", "lane": "backend", "status": "passed",
+   "evidence": "Live results: image/gif returned 415 type_not_allowed, 5 MiB+1 returned 413 too_large, signed out returned 401. A short body returned 400 size_mismatch. PNG bytes declared as JPEG returned 415 type_mismatch, the grant is still issued, the asset is still reserved, and there is no pinned field and no attempts. With the flag off (test db), POST and PUT both returned 404 Not Found."},
+  {"criterion": "JRN-55: slow upload isolation", "name": "e1_tests/test_tscheck_t16_jrn55_slow.py", "lane": "backend", "status": "passed",
+   "evidence": "Live: 8 slow 1 MiB uploads (about 16 s each) were in flight and the 9th was shed with 503 overloaded. /auth/me p95 was 44.2 ms before and 44.2 ms during, delta 0.0 ms over 40 calls each. All 8 were still running after the measurement and ended 415 type_mismatch by design, so nothing was stored."}
+ ],
+ "storage_writes": "1 real provider object (32 KB) under tribe/test/a",
+ "env_state": "Preview is unpaused (scopes {}). The storage breaker is closed with no operator override. Synthetic accounts were deleted with devhelp.delete_accounts."
+}

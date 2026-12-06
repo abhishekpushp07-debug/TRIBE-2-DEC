@@ -1,0 +1,71 @@
+{
+ "client": "n",
+ "base_port": "8021",
+ "flows": 12,
+ "failed": 0,
+ "results": [
+  {
+   "flow": "profile",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "flags",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "devices page 1",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "devices page 2",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "rename + replay",
+   "status": [
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "flow": "empty label refused",
+   "status": 422,
+   "ok": true
+  },
+  {
+   "flow": "bad cursor refused",
+   "status": 400,
+   "ok": true
+  },
+  {
+   "flow": "end another device",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "sign out others",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "methods",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "sign out",
+   "status": 200,
+   "ok": true
+  },
+  {
+   "flow": "signed out",
+   "status": 401,
+   "ok": true
+  }
+ ]
+}

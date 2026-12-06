@@ -1,0 +1,22 @@
+{
+  "iteration": 54,
+  "phase": "18",
+  "batch": "A of 2 (backend)",
+  "passed": 5,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "Sink budget overrun: the first run used the default xdist -n 2 setting, so each worker signed in its own 3 accounts. Later runs used -n 0. In total about 9 sign-in codes plus 1 erasure code were spent, more than the 4 the briefing allowed. All addresses were delivered+tscheck-t18*@resend.dev."},
+    {"type": "note", "severity": "low", "detail": "To prove the stale-session 403 over HTTP, the test moved the created_at of its own synthetic session (account C) 30 minutes into the past in identity_sessions. No other rows were changed."},
+    {"type": "note", "severity": "low", "detail": "The HTTP tests did not cover 'other sessions get 401 during grace', the per-notice event counts, the avatar grant and media denial, or filter_candidates with an injected clock. A second session or an avatar upload would have cost more sink codes. These are covered by the repo pytests test_t18_p1_blocks, test_t18_p2_mutes and test_t18_p3a_deletion, which all passed (29/29 for tests/test_t18_*.py)."},
+    {"type": "note", "severity": "low", "detail": "A nested pytest is refused by the root conftest session lock, so the erasure check runs the repo tests/test_t18_p3b*.py files in the same pytest invocation as the e1 ops-status file."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-79 to JRN-82: block", "name": "e1_tests/test_tscheck_t18_jrn79_82_block.py + tests/test_t18_p1_blocks.py", "lane": "backend", "status": "passed", "evidence": "Self-block POST /api/v1/blocks returns 422. An unknown handle returns 404. Blocking B returns 200 {handle, blocked:true}. policy_epoch was bumped for both A and B. The relationships_blocks pair has rev>=1 and its events carry IDs only. GET /profiles/{h}/card returns 404 both ways, byte-identical to an unknown handle. DELETE by the blocked side or a third party returns 404. The initiator's DELETE returns 200, and a repeat returns 404. GET /blocks lists only my blocks. The repo P1 tests passed (grant, ETag, flag-off)."},
+    {"criterion": "JRN-84 + JRN-85: mute", "name": "e1_tests/test_tscheck_t18_jrn84_85_mute.py + tests/test_t18_p2_mutes.py", "lane": "backend", "status": "passed", "evidence": "scope=topic returns 422 mute_scope_unavailable. POST 7d returns 200 muted:true. The target's card bytes, ETag and policy_epoch are unchanged. GET /mutes shows seconds_left of about 604800. The target's own list does not show the mute. DELETE returns 200, and a repeat returns 404. The repo P2 tests passed (filter_candidates, injected-clock expiry)."},
+    {"criterion": "JRN-87 (API) + closing: deletion request, grace, cancel", "name": "e1_tests/test_tscheck_t18_jrn87_deletion.py + tests/test_t18_p3a_deletion.py", "lane": "backend", "status": "passed", "evidence": "A stale session with no proof gets POST /account/deletion 403 erasure_proof_required. The erasure code is rejected at /auth/email/verify (non-200). The code is accepted for deletion: 200 pending, with effective_at equal to requested_at plus 14 days. The current session stays valid. Block, mute and card for the closing account return 404. 4 concurrent DELETE ?rev= gave exactly one 200 and the rest 409. The state is then cancelled and the account can be muted again. The repo P3a tests passed (other sessions 401, notice events)."},
+    {"criterion": "JRN-88 to JRN-90: erase and dominance (pytest)", "name": "tests/test_t18_p3b1_erasure.py + tests/test_t18_p3b3_dominance.py + e1_tests/test_tscheck_t18_jrn88_90_erasure.py", "lane": "backend", "status": "passed", "evidence": "15 passed in 10.89s. `python -m modules.identity.ops erasure status --operator tscheck --reason ...` returns environment=preview and flag_on=true, with no '@' in the output."},
+    {"criterion": "All T18 repo pytests", "name": "tests/test_t18_*.py", "lane": "backend", "status": "passed", "evidence": "29 passed, 56 warnings in 15.04s"}
+  ]
+}

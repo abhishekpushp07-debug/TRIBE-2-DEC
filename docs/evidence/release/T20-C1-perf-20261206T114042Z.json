@@ -1,0 +1,107 @@
+{
+ "profile": "perf",
+ "required": 3,
+ "passed": 3,
+ "workers_paused": true,
+ "pause_operator": "E1-perf-gate",
+ "pause_kinds": [
+  "relay",
+  "security_notice",
+  "replay",
+  "security_state",
+  "storage_sweeper",
+  "erasure",
+  "safety_triage",
+  "safety_actions",
+  "safety_deadlines"
+ ],
+ "results": [
+  {
+   "pass": 1,
+   "load_per_cpu": 0.051,
+   "exit": 0,
+   "summary": "4 passed, 10 warnings in 91.22s (0:01:31)",
+   "tests": [
+    {
+     "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge",
+     "outcome": "passed",
+     "seconds": 5.82
+    },
+    {
+     "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag",
+     "outcome": "passed",
+     "seconds": 12.57
+    },
+    {
+     "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events",
+     "outcome": "passed",
+     "seconds": 54.73
+    },
+    {
+     "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer",
+     "outcome": "passed",
+     "seconds": 76.84
+    }
+   ],
+   "junit": "sha256:2d53de146a77215c920689507a36bacd5f71b246bf18910680bc5684c1ac6109"
+  },
+  {
+   "pass": 2,
+   "load_per_cpu": 0.127,
+   "exit": 0,
+   "summary": "4 passed, 10 warnings in 90.95s (0:01:30)",
+   "tests": [
+    {
+     "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge",
+     "outcome": "passed",
+     "seconds": 5.86
+    },
+    {
+     "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events",
+     "outcome": "passed",
+     "seconds": 47.71
+    },
+    {
+     "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag",
+     "outcome": "passed",
+     "seconds": 60.41
+    },
+    {
+     "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer",
+     "outcome": "passed",
+     "seconds": 28.86
+    }
+   ],
+   "junit": "sha256:743cbfd1a01d5279e86253433bb659379dcb73b0d1a47e61859025089d78c3fc"
+  },
+  {
+   "pass": 3,
+   "load_per_cpu": 0.115,
+   "exit": 0,
+   "summary": "4 passed, 10 warnings in 91.51s (0:01:31)",
+   "tests": [
+    {
+     "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge",
+     "outcome": "passed",
+     "seconds": 6.05
+    },
+    {
+     "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events",
+     "outcome": "passed",
+     "seconds": 48.19
+    },
+    {
+     "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag",
+     "outcome": "passed",
+     "seconds": 61.1
+    },
+    {
+     "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer",
+     "outcome": "passed",
+     "seconds": 28.65
+    }
+   ],
+   "junit": "sha256:ba50ac44b52a07c11c758d980af78c6e32b24441c80393e3985a7185d380c9fe"
+  }
+ ]
+}

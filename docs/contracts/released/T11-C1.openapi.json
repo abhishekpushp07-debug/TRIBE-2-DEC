@@ -1,0 +1,1352 @@
+{
+ "components": {
+  "schemas": {
+   "AccountOut": {
+    "properties": {
+     "age_state": {
+      "title": "Age State",
+      "type": "string"
+     },
+     "email_masked": {
+      "title": "Email Masked",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "email_masked",
+     "age_state"
+    ],
+    "title": "AccountOut",
+    "type": "object"
+   },
+   "DeviceOut": {
+    "properties": {
+     "created": {
+      "title": "Created",
+      "type": "string"
+     },
+     "current": {
+      "title": "Current",
+      "type": "boolean"
+     },
+     "device": {
+      "title": "Device",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "label": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Label"
+     },
+     "last_active": {
+      "title": "Last Active",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "label",
+     "device",
+     "created",
+     "last_active",
+     "current"
+    ],
+    "title": "DeviceOut",
+    "type": "object"
+   },
+   "DevicesOut": {
+    "properties": {
+     "devices": {
+      "items": {
+       "$ref": "#/components/schemas/DeviceOut"
+      },
+      "title": "Devices",
+      "type": "array"
+     },
+     "next_cursor": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Next Cursor"
+     }
+    },
+    "required": [
+     "devices",
+     "next_cursor"
+    ],
+    "title": "DevicesOut",
+    "type": "object"
+   },
+   "EmailIn": {
+    "properties": {
+     "email": {
+      "maxLength": 254,
+      "title": "Email",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email"
+    ],
+    "title": "EmailIn",
+    "type": "object"
+   },
+   "GoogleIn": {
+    "properties": {
+     "session_id": {
+      "maxLength": 512,
+      "minLength": 1,
+      "title": "Session Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "session_id"
+    ],
+    "title": "GoogleIn",
+    "type": "object"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "title": "Detail",
+      "type": "array"
+     }
+    },
+    "title": "HTTPValidationError",
+    "type": "object"
+   },
+   "LabelIn": {
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     }
+    },
+    "required": [
+     "label"
+    ],
+    "title": "LabelIn",
+    "type": "object"
+   },
+   "MeOut": {
+    "properties": {
+     "account": {
+      "$ref": "#/components/schemas/AccountOut"
+     },
+     "csrf_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Csrf Token"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "account",
+     "session_id"
+    ],
+    "title": "MeOut",
+    "type": "object"
+   },
+   "MethodOut": {
+    "properties": {
+     "display": {
+      "title": "Display",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "provider": {
+      "title": "Provider",
+      "type": "string"
+     },
+     "removable": {
+      "title": "Removable",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "id",
+     "provider",
+     "display",
+     "removable"
+    ],
+    "title": "MethodOut",
+    "type": "object"
+   },
+   "MethodsOut": {
+    "properties": {
+     "can_add_email": {
+      "title": "Can Add Email",
+      "type": "boolean"
+     },
+     "methods": {
+      "items": {
+       "$ref": "#/components/schemas/MethodOut"
+      },
+      "title": "Methods",
+      "type": "array"
+     }
+    },
+    "required": [
+     "methods",
+     "can_add_email"
+    ],
+    "title": "MethodsOut",
+    "type": "object"
+   },
+   "RefreshIn": {
+    "properties": {
+     "refresh_token": {
+      "anyOf": [
+       {
+        "maxLength": 128,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Refresh Token"
+     }
+    },
+    "title": "RefreshIn",
+    "type": "object"
+   },
+   "ReleaseInfo": {
+    "properties": {
+     "build_time": {
+      "title": "Build Time",
+      "type": "string"
+     },
+     "commit": {
+      "title": "Commit",
+      "type": "string"
+     },
+     "manifest_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Manifest Id"
+     },
+     "routes_digest": {
+      "title": "Routes Digest",
+      "type": "string"
+     }
+    },
+    "required": [
+     "commit",
+     "manifest_id",
+     "build_time",
+     "routes_digest"
+    ],
+    "title": "ReleaseInfo",
+    "type": "object"
+   },
+   "Sent": {
+    "properties": {
+     "expires_in": {
+      "title": "Expires In",
+      "type": "integer"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "expires_in"
+    ],
+    "title": "Sent",
+    "type": "object"
+   },
+   "SessionIn": {
+    "properties": {
+     "age_confirmed": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Age Confirmed"
+     },
+     "device": {
+      "default": "unknown",
+      "maxLength": 16,
+      "title": "Device",
+      "type": "string"
+     },
+     "ticket": {
+      "maxLength": 128,
+      "minLength": 20,
+      "title": "Ticket",
+      "type": "string"
+     }
+    },
+    "required": [
+     "ticket"
+    ],
+    "title": "SessionIn",
+    "type": "object"
+   },
+   "SessionOut": {
+    "properties": {
+     "access_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Access Token"
+     },
+     "account": {
+      "$ref": "#/components/schemas/AccountOut"
+     },
+     "created": {
+      "default": false,
+      "title": "Created",
+      "type": "boolean"
+     },
+     "csrf_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Csrf Token"
+     },
+     "expires_in": {
+      "title": "Expires In",
+      "type": "integer"
+     },
+     "refresh_token": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Refresh Token"
+     },
+     "session_id": {
+      "title": "Session Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "expires_in",
+     "session_id",
+     "account"
+    ],
+    "title": "SessionOut",
+    "type": "object"
+   },
+   "SignedFlags": {
+    "properties": {
+     "alg": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Alg"
+     },
+     "kid": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kid"
+     },
+     "payload": {
+      "title": "Payload",
+      "type": "string"
+     },
+     "signature": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Signature"
+     },
+     "signed": {
+      "title": "Signed",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "signed",
+     "alg",
+     "kid",
+     "payload",
+     "signature"
+    ],
+    "title": "SignedFlags",
+    "type": "object"
+   },
+   "StatusCheck": {
+    "properties": {
+     "client_name": {
+      "title": "Client Name",
+      "type": "string"
+     },
+     "id": {
+      "title": "Id",
+      "type": "string"
+     },
+     "timestamp": {
+      "format": "date-time",
+      "title": "Timestamp",
+      "type": "string"
+     }
+    },
+    "required": [
+     "client_name"
+    ],
+    "title": "StatusCheck",
+    "type": "object"
+   },
+   "StatusCheckCreate": {
+    "properties": {
+     "client_name": {
+      "title": "Client Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "client_name"
+    ],
+    "title": "StatusCheckCreate",
+    "type": "object"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "title": "Location",
+      "type": "array"
+     },
+     "msg": {
+      "title": "Message",
+      "type": "string"
+     },
+     "type": {
+      "title": "Error Type",
+      "type": "string"
+     }
+    },
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError",
+    "type": "object"
+   },
+   "Verified": {
+    "properties": {
+     "needs_age_confirmation": {
+      "title": "Needs Age Confirmation",
+      "type": "boolean"
+     },
+     "status": {
+      "title": "Status",
+      "type": "string"
+     },
+     "ticket": {
+      "title": "Ticket",
+      "type": "string"
+     }
+    },
+    "required": [
+     "status",
+     "ticket",
+     "needs_age_confirmation"
+    ],
+    "title": "Verified",
+    "type": "object"
+   },
+   "VerifyIn": {
+    "properties": {
+     "code": {
+      "maxLength": 6,
+      "minLength": 6,
+      "title": "Code",
+      "type": "string"
+     },
+     "email": {
+      "maxLength": 254,
+      "title": "Email",
+      "type": "string"
+     }
+    },
+    "required": [
+     "email",
+     "code"
+    ],
+    "title": "VerifyIn",
+    "type": "object"
+   }
+  }
+ },
+ "info": {
+  "title": "FastAPI",
+  "version": "0.1.0"
+ },
+ "openapi": "3.1.0",
+ "paths": {
+  "/api/": {
+   "get": {
+    "operationId": "root_api__get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Root"
+   }
+  },
+  "/api/status": {
+   "get": {
+    "operationId": "get_status_checks_api_status_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/StatusCheck"
+         },
+         "title": "Response Get Status Checks Api Status Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get Status Checks"
+   },
+   "post": {
+    "operationId": "create_status_check_api_status_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusCheckCreate"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusCheck"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create Status Check"
+   }
+  },
+  "/api/v1/auth/devices": {
+   "get": {
+    "operationId": "list_devices_api_v1_auth_devices_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DevicesOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "My signed-in devices (bands only)",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/devices/signout-others": {
+   "post": {
+    "operationId": "end_other_devices_api_v1_auth_devices_signout_others_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sign out all my other devices",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/devices/{session_id}": {
+   "delete": {
+    "operationId": "end_device_api_v1_auth_devices__session_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "End one of my devices",
+    "tags": [
+     "auth"
+    ]
+   },
+   "patch": {
+    "operationId": "rename_device_api_v1_auth_devices__session_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "session_id",
+      "required": true,
+      "schema": {
+       "title": "Session Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LabelIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeviceOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rename one of my devices",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/email/request": {
+   "post": {
+    "operationId": "email_request_api_v1_auth_email_request_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sent"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send a sign-in code",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/email/verify": {
+   "post": {
+    "operationId": "email_verify_api_v1_auth_email_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Verified"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check a sign-in code",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/google/exchange": {
+   "post": {
+    "operationId": "google_exchange_api_v1_auth_google_exchange_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GoogleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Verified"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Finish Google sign-in (server-side exchange)",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/me": {
+   "get": {
+    "operationId": "me_api_v1_auth_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MeOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "The signed-in account (masked)",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/methods": {
+   "get": {
+    "operationId": "list_methods_api_v1_auth_methods_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MethodsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "My sign-in methods (masked)",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/methods/email/request": {
+   "post": {
+    "description": "REQ-19: the code is scoped to \"add to this account\" and bound to this session; Tribe 8 limits apply.",
+    "operationId": "backup_request_api_v1_auth_methods_email_request_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EmailIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Sent"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Send a code to add a backup email",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/methods/email/verify": {
+   "post": {
+    "operationId": "backup_verify_api_v1_auth_methods_email_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MethodsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Confirm the code and add the backup email",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/methods/{method_id}": {
+   "delete": {
+    "operationId": "remove_method_api_v1_auth_methods__method_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "method_id",
+      "required": true,
+      "schema": {
+       "title": "Method Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MethodsOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Remove a sign-in method",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/refresh": {
+   "post": {
+    "operationId": "refresh_api_v1_auth_refresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/RefreshIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Rotate the refresh token",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/session": {
+   "post": {
+    "operationId": "start_session_api_v1_auth_session_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SessionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Exchange a sign-in ticket for a session",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/auth/signout": {
+   "post": {
+    "description": "REQ-19: revoke this session and bump the policy epoch; its requests fail at once, its sockets close <= 1 s.",
+    "operationId": "signout_api_v1_auth_signout_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sign out this device",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/v1/flags": {
+   "get": {
+    "operationId": "get_flags_api_v1_flags_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedFlags"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Feature flags for this request's context, signed"
+   }
+  },
+  "/api/v1/release": {
+   "get": {
+    "operationId": "get_release_api_v1_release_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReleaseInfo"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "What this backend is serving"
+   }
+  }
+ },
+ "x-hidden": {
+  "components": {
+   "schemas": {
+    "AitoolsLinkOut": {
+     "properties": {
+      "url": {
+       "title": "Url",
+       "type": "string"
+      }
+     },
+     "required": [
+      "url"
+     ],
+     "title": "AitoolsLinkOut",
+     "type": "object"
+    },
+    "Problem": {
+     "properties": {
+      "code": {
+       "type": "string"
+      },
+      "errors": {
+       "items": {
+        "properties": {
+         "field": {
+          "type": "string"
+         },
+         "reason": {
+          "type": "string"
+         }
+        },
+        "required": [
+         "field",
+         "reason"
+        ],
+        "type": "object"
+       },
+       "type": "array"
+      },
+      "status": {
+       "type": "integer"
+      },
+      "title": {
+       "type": "string"
+      },
+      "type": {
+       "type": "string"
+      }
+     },
+     "required": [
+      "type",
+      "title",
+      "status"
+     ],
+     "title": "Problem",
+     "type": "object"
+    }
+   }
+  },
+  "paths": {
+   "/api/v1/integrations/aitools-link": {
+    "get": {
+     "description": "The AItools destination from the provider registry (D-18). Behind `aitools.link`, which is off by default. The\napp opens it in the system browser and adds nothing: no account, token or file.",
+     "operationId": "aitools_link_api_v1_integrations_aitools_link_get",
+     "responses": {
+      "200": {
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/AitoolsLinkOut"
+         }
+        }
+       },
+       "description": "Successful Response"
+      }
+     },
+     "summary": "Aitools Link"
+    }
+   }
+  }
+ }
+}

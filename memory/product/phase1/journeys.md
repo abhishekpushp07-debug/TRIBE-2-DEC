@@ -1,0 +1,33 @@
+# Tribe 1 — Journeys
+
+- **JRN-1**
+  - steps: After the phase, compare the application folders with the baseline commit.
+  - expected: Zero application files changed. Only files under `docs/evidence/tribe/phase-001/` were added.
+- **JRN-2**
+  - steps: Open `docs/evidence/tribe/phase-001/baseline.md`.
+  - expected: It shows the exact commit hash, the branch, the `git status` output, and the line "Greenfield: prior app contracts absent" (or the list of found Tribe code if any exists).
+- **JRN-3**
+  - steps: Open `route-matrix.md`.
+  - expected:
+    - Lists every mobile route file, every web route and every backend route, each labelled observed, reported or inferred.
+    - Includes the HTTP status of `/api/openapi.json`.
+- **JRN-4**
+  - steps: Open `commands.md`.
+  - expected: Each build/start/test command has its exit code. Any failing command is kept and marked "baseline failure", not hidden.
+- **JRN-5**
+  - steps: Open `environment.md`, then scan the whole evidence folder for secret values, tokens and signed URLs.
+  - expected: Only variable names appear. The scan finds 0 secret values.
+- **JRN-6**
+  - steps: Open `concept-map.md`.
+  - expected: Each of the 14 book concepts is marked present, absent or partial, with a file reference for anything present or partial.
+- **JRN-7**
+  - steps: Open `next-pockets.md`.
+  - expected:
+    - Exactly three first pockets, each with its file boundary and why it is safe.
+    - If `/api/openapi.json` was unreachable, the first pocket is "expose OpenAPI at /api/openapi.json".
+- **JRN-8**
+  - steps: Open `unknowns.md`.
+  - expected: Each unknown names the Tribe phase that will resolve it, for example "transactions supported? → Tribe 3".
+- **JRN-9**
+  - steps: Open the baseline screenshot.
+  - expected: It shows the current mobile preview start screen, taken in this phase.

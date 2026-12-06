@@ -1,0 +1,24 @@
+{
+ "JRN-4": {
+  "sessions": 60,
+  "pages": 2,
+  "duplicates": 0,
+  "skipped": 0,
+  "foreign": 0,
+  "codec_cursor": true
+ },
+ "JRN-5": {
+  "other_actor": [
+   400,
+   "invalid_cursor"
+  ],
+  "tampered": [
+   400,
+   "invalid_cursor"
+  ]
+ },
+ "JRN-6": {
+  "tribe9_cursor": 200,
+  "foreign_items": 0
+ }
+}

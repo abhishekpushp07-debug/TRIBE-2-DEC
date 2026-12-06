@@ -1,0 +1,33 @@
+{
+ "passed": 5,
+ "total": 5,
+ "sink_codes": 2,
+ "rows": [
+  {
+   "line": "JRN-8 lock (CLI) -> 3 sessions 401, socket 4401, < 5 s (CLI start included)",
+   "pass": true,
+   "seconds": 1.0
+  },
+  {
+   "line": "JRN-8 refresh refused",
+   "pass": true
+  },
+  {
+   "line": "JRN-8 sign in again: code verifies, then the locked message",
+   "pass": true
+  },
+  {
+   "line": "JRN-8 audit: reason code, no credentials",
+   "pass": true
+  },
+  {
+   "line": "JRN-9 stale unlock refused; right unlock works; replay after a newer lock refused; stays locked",
+   "pass": true,
+   "versions": [
+    1,
+    2,
+    3
+   ]
+  }
+ ]
+}

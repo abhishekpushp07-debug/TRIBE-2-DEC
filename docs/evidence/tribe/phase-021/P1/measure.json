@@ -1,0 +1,162 @@
+{
+ "jrn130": {
+  "vocab_has": true,
+  "vocab_caps": [
+   "profile.edit",
+   "profile.avatar",
+   "safety.appeal",
+   "relationships.block_mute"
+  ],
+  "vocab_durations": [
+   "24h",
+   "7d",
+   "30d"
+  ],
+  "restrict": 200,
+  "edit": [
+   403,
+   "restricted",
+   "profile.edit",
+   true
+  ],
+  "upload": [
+   403,
+   "restricted",
+   "profile.avatar"
+  ],
+  "read": 200,
+  "block": 200,
+  "report": 201,
+  "notice": {
+   "action": "restrict_account",
+   "reason_code": "harassment",
+   "restriction": {
+    "capabilities": [
+     "profile.avatar",
+     "profile.edit"
+    ],
+    "until": "2026-12-07T17:32:37.503000+00:00",
+    "state": "active",
+    "lifted_at": null
+   }
+  },
+  "changed_by_refusal": false,
+  "banned": {
+   "sessions_revoked": 0,
+   "account": 1
+  },
+  "edit_after_expiry": 200,
+  "notice_after_expiry": "ended"
+ },
+ "q1_q5": {
+  "attempts": 200,
+  "succeeded": 0,
+  "status_codes": [
+   403
+  ],
+  "non403": [],
+  "paths": [
+   "block",
+   "mute",
+   "profile.avatar:remove",
+   "profile.avatar:set",
+   "profile.avatar:upload",
+   "profile.edit",
+   "safety.appeal",
+   "unblock",
+   "unmute"
+  ],
+  "state": {
+   "profile_rev_changed": false,
+   "blocks": 0,
+   "mutes": 0,
+   "uploads": 0,
+   "appeals": 0
+  },
+  "q5_checks": 200,
+  "q5_p95_ms": 0.529,
+  "q5_median_ms": 0.407,
+  "collections_queried": {
+   "relationships": [
+    "relationships_blocks",
+    "relationships_mutes"
+   ],
+   "storage": [
+    "storage_assets"
+   ],
+   "safety": [
+    "safety_cases"
+   ]
+  },
+  "ctrl": {
+   "status": [
+    200,
+    201,
+    200
+   ],
+   "blocks": 1,
+   "mutes": 1,
+   "uploads": 1
+  }
+ },
+ "jrn132": {
+  "signal_rows": 1,
+  "count": 30,
+  "kind": "blocks_received",
+  "ids_only": [
+   "_id",
+   "account",
+   "case_id",
+   "count",
+   "first_at",
+   "hits",
+   "kind",
+   "last_at"
+  ],
+  "s2_cases": 1,
+  "severity": "S2",
+  "open": true,
+  "restrictions": 0,
+  "check": null
+ },
+ "jrn131_q2": {
+  "race": [
+   200,
+   409
+  ],
+  "lost_code": "case_changed",
+  "restriction_rows": 1,
+  "not_lead": 403,
+  "lift": 200,
+  "lift_body": {
+   "state": "lifted"
+  },
+  "lift_again": 409,
+  "lift_log_rows": 1,
+  "edit_after_lift": 200,
+  "appeal": 201,
+  "reverse": [
+   200,
+   "lifted"
+  ],
+  "after_reverse": "lifted",
+  "q2": {
+   "accounts": 200,
+   "refused": 0,
+   "seconds": 2.1,
+   "signals": 0
+  }
+ },
+ "q6": {
+  "rounds": 105,
+  "kills": 100,
+  "sigkill_rc": [
+   -9,
+   -9,
+   -9,
+   -9,
+   -9
+  ],
+  "violations": []
+ }
+}

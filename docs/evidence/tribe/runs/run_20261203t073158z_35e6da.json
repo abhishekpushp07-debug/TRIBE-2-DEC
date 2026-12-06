@@ -1,0 +1,118 @@
+{
+  "schema": "tribe-harness-run/1",
+  "run_id": "run_20261203t073158z_35e6da",
+  "profile": "read-only",
+  "self_test_break_control": true,
+  "started_utc": "2026-12-03T07:31:58.577695Z",
+  "ended_utc": "2026-12-03T07:31:59.079261Z",
+  "duration_ms": 501.6,
+  "commit": {
+    "head": "3fcda8252f15b11488b493c1d60e790c4c5a8eaf",
+    "branch": "main",
+    "boundary_dirty_paths": 1
+  },
+  "runtime": {
+    "python": "3.11.18"
+  },
+  "checks": [
+    {
+      "name": "control.deliberate_wrong_assertion",
+      "status": "passed",
+      "duration_ms": 0.0,
+      "detail": "control passed: only allowed with --self-test-break-control"
+    },
+    {
+      "name": "selftest.control_detected",
+      "status": "test failure",
+      "duration_ms": 0.0,
+      "detail": "harness self-test failed: control not detected (control status: passed)"
+    },
+    {
+      "name": "api.openapi_served_under_api",
+      "status": "passed",
+      "duration_ms": 2.8,
+      "detail": "200 JSON, OpenAPI 3.1.0, 2 paths, identical to /openapi.json"
+    },
+    {
+      "name": "api.docs_served_under_api",
+      "status": "passed",
+      "duration_ms": 0.3,
+      "detail": "200 HTML, Swagger UI bound to /api/openapi.json"
+    },
+    {
+      "name": "api.openapi_public",
+      "status": "passed",
+      "duration_ms": 187.8,
+      "detail": "public ingress: 200 JSON with /api/ and /api/status"
+    },
+    {
+      "name": "api.baseline_route_table_preserved",
+      "status": "passed",
+      "duration_ms": 0.0,
+      "detail": "11 baseline route/method pairs kept; added only ['/api/docs', '/api/openapi.json']"
+    },
+    {
+      "name": "api.baseline_schema_unchanged",
+      "status": "passed",
+      "duration_ms": 1.9,
+      "detail": "schema identical to baseline e1070db"
+    },
+    {
+      "name": "api.root_parity",
+      "status": "passed",
+      "duration_ms": 0.7,
+      "detail": "GET /api/ 200, body identical to baseline"
+    },
+    {
+      "name": "api.status_list_parity",
+      "status": "passed",
+      "duration_ms": 6.3,
+      "detail": "GET /api/status 200, 0 item(s), identical to baseline (application database, read only)"
+    },
+    {
+      "name": "api.unknown_route_denied",
+      "status": "expected denial",
+      "duration_ms": 0.3,
+      "detail": "unknown /api route -> 404 with minimal body"
+    },
+    {
+      "name": "synthetic.guard_refuses_non_harness_db",
+      "status": "expected denial",
+      "duration_ms": 0.0,
+      "detail": "write guard refused the application database name"
+    },
+    {
+      "name": "synthetic.status_post_parity",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    },
+    {
+      "name": "db.writes_confined",
+      "status": "passed",
+      "duration_ms": 0.5,
+      "detail": "0 insert/update/remove across 1 namespace(s); database list unchanged"
+    },
+    {
+      "name": "synthetic.throwaway_db_dropped",
+      "status": "missing access",
+      "duration_ms": 0.0,
+      "detail": "not executed: needs profile synthetic-write"
+    }
+  ],
+  "summary": {
+    "passed": 9,
+    "test failure": 1,
+    "expected denial": 2,
+    "missing access": 2,
+    "unknown behaviour": 0
+  },
+  "hygiene": {
+    "result": "not executed",
+    "files_scanned": 0,
+    "hits": [],
+    "detail": "hygiene scan arrives in Tribe 2 P3"
+  },
+  "exit_code": 2,
+  "verdict": "failed"
+}

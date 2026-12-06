@@ -1,0 +1,26 @@
+{
+ "iteration": 36,
+ "phase": "13",
+ "batch": "B of 3 (JRN-5..JRN-8), backend only",
+ "passed": 4,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-5: consumer crashes after send before receipt, then replays", "name": "e1_tests/test_tscheck_t13_jrn5_crash_after_send.py", "lane": "backend", "status": "passed",
+   "evidence": "harness DB with the consumer CLI and its fake provider. kill -9 at 'sent' left the receipt in 'sending'. Two replays returned {failed:1} then {}. The provider was called once, and the receipt is failed/outcome_unknown with attempt 1. kill -9 at 'applied': the replay returned {already:1}, the receipt stayed applied with attempt 1, and there was no second call. The todo was cleared and 0 stages were left."},
+  {"criterion": "JRN-6: out-of-order replay, unlocked handled before locked", "name": "e1_tests/test_tscheck_t13_jrn6_out_of_order.py", "lane": "backend", "status": "passed",
+   "evidence": "The account ends ACTIVE at security_version 2. unlocked rev2 was applied/sent. locked rev1 was skipped/superseded. method_added rev2 and rev1 and method_removed rev3 were handled newest first and all applied/sent. 4 fake sends, and none said 'was locked'."},
+  {"criterion": "JRN-7: lease expires while old attempt still running; new attempt finishes", "name": "e1_tests/test_tscheck_t13_jrn7_stale_attempt.py", "lane": "backend", "status": "passed",
+   "evidence": "A had a 0.3 s lease and was held at the 'claimed' hook. Its lease expired (live=false), and B was granted a higher fence and handled the event, which ended applied. A then returned 'stale', and A's late tasks.publish returned False. The receipt is applied/sent with attempt 1 and claim=(B.slot,B.fence). events_staged=0, there was exactly 1 fake send, and the replay sent nothing more."},
+  {"criterion": "JRN-8: ops CLI status/pause/resume, prod off, 0 writes idle/paused", "name": "e1_tests/test_tscheck_t13_jrn8_ops_cli.py", "lane": "backend", "status": "passed",
+   "evidence": "Ran with `ops status --db <harness>`. Output: environment=preview, workers_flag_on=true, paused for both kinds, 3 slots with holder/fence/live/expires_in_s/heartbeat_age_s, pending counts (outbox_open=3) and lag_s. The output has no '@'. pause with --operator or --reason missing, or with a blank operator, exits non-zero and writes nothing. pause and resume write audit entries [(True,tscheck-sdet,...),(False,...)]. A pause during a pass gave {applied:1, stopped:1} with no receipt in progress, and resume gave {applied:2}. platform.events_workers: the registry default is False; it evaluates to False for production and True for preview. The real worker.run_forever on the harness DB, run for 4 s, made 0 writes while idle (mongod top) and 0 writes while paused with work pending. After resume it relayed and delivered the work."}
+ ],
+ "notes": [
+  "The suite extends iteration_35: helpers were added to e1_tests/t13.py (harness_name, run_harness, drop, ns_writes).",
+  "Every test runs on its own throwaway tribe_harness_tscheck_* database with a fake provider, and each database is dropped afterwards. No real notices were sent, and the preview send budget was not used.",
+  "The shared preview workers were never paused by this batch. ops status on preview shows paused relay=false, security_notice=false at the end.",
+  "Run with -n0 -s to see the evidence prints. The suite also passes under the default xdist run."
+ ]
+}

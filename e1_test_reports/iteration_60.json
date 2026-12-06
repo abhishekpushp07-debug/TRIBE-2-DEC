@@ -1,0 +1,21 @@
+{
+  "iteration": 60,
+  "phase": "20w",
+  "target": "React web at preview root, 1440x900",
+  "passed": 5,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "No backend lane this iteration, as the briefing asked (backend unchanged, verified in iteration 59). Setup used e1_tests/t20w_ui.py: devhelp accounts and server-issued web cookies. No email codes were used."},
+    {"type": "note", "severity": "low", "detail": "JRN-20w-1 (decision A): the first status the UI showed was 'In review', not 'Submitted'. My own setup helper had claimed that appeal by mistake, then released it; this is a test-fixture artefact, not an app bug. The Submitted state was measured on decision B in w20-appeal-retry-and-window-closed. The In review state (after a different lead claimed lane A in the UI) and Reversed were measured on A."},
+    {"type": "note", "severity": "low", "detail": "Inferred: in the first two attempts at the retry check, the button stayed busy after one aborted POST when the automatic retry was sent on with Playwright route.continue(). Using route.fetch+fulfill instead behaved correctly. I take this as a test-harness quirk, not an app bug: the app's withRetry auto-retries status 0 twice with the same key, then shows 'Try again'."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-20w-1 web notices and appeal", "name": "w20-notices-inline-appealby-hindi", "lane": "browser", "status": "passed", "evidence": "measured: Profile inline notice -> /account-notices; card 'Your profile was hidden | Reason: Impersonation | Decided on <date> | Appeal by <date>, <time> IST (13d 23h left)'; counter 17/1000, 1001/1000 disables Send, 1000 enables; hi-IN context renders Devanagari (title 'खाते की सूचनाएँ', reason in Hindi). Only console errors: 2x 404, expected canonical 404 for staff/me on a non-staff account (inferred)"},
+    {"criterion": "JRN-20w-1 web notices and appeal / JRN-20w-3 appeal decision", "name": "w20-appeal-review-reverse", "lane": "browser", "status": "passed", "evidence": "measured: different lead claims via the queues Claim button -> /moderation-appeal; original 'Hide profile | Reason: Impersonation | <IST date>'; snapshot 'Display name ... | A profile photo was part of the evidence'; statement shown; subject notice 'In review'; Reverse + server reason list (13 codes) -> confirm 'Reverse | Reason: No violation' -> Confirm -> back on /moderation; subject notice 'Reversed'"},
+    {"criterion": "JRN-20w-2 web appeal retry and window", "name": "w20-appeal-retry-and-window-closed", "lane": "browser", "status": "passed", "evidence": "measured: mocked 409 appeal_window_closed -> 'The 14-day appeal window has closed, so this decision can no longer be appealed', statement kept, Send disabled; lost responses (server got 201 x3, client aborted) -> \"We couldn't confirm your appeal. Try again, it won't be sent twice\" + retry label; tap -> replay 201 Idempotent-Replayed=true -> 'Submitted'; all 4 POSTs after the 409 used one Idempotency-Key; DB appeal cases for this subject = 1"},
+    {"criterion": "JRN-20w-3 web notes reveal and appeal decision", "name": "w20-notes-reveal-queues", "lane": "browser", "status": "passed", "evidence": "measured: claimed report case: no note text in the DOM and 0 /evidence requests before the tap; tap -> exactly 1 POST evidence purpose=review, note shown; after reload, note gone and no new request; one 'review' safety_access row per run; queues UI lanes [A,L,S0,S1,S2,S3] == the server's GET /safety/queues keys"},
+    {"criterion": "JRN-20w-4 web legal view", "name": "w20-legal-case-view", "lane": "browser", "status": "passed", "evidence": "measured: L case received 150 min ago; queues top banner shown (server flag, within 90s); case: '80% of this case's time has passed. Act now | Legal instruction: restrict the profile | From a court · Not yet applied | Received <t> IST | Due <t> IST | Due in 00:29:46' (ticking); only action offered: hide_profile; reference not in the DOM until 'Show the legal reference', then shown, not in local/session storage, gone after reload. Cleanup: legal release rc=0, 21 synthetic accounts deleted, staff list [], every safety_* collection 0, 0 legal/case_evidence holds"}
+  ]
+}

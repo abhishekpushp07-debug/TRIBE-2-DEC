@@ -1,0 +1,33 @@
+{
+  "at": "2026-12-04T09:07:38Z",
+  "results": {
+    "sign-in by product ticket": {
+      "pass": true,
+      "detail": "POST /session -> 200; sink codes used: 0"
+    },
+    "REQ-1 x-tribe-platform: web": {
+      "pass": true,
+      "detail": "4 API requests (['/auth/devices', '/auth/me', '/flags']) all carry x-tribe-platform=web next to x-tribe-app-version: True"
+    },
+    "REQ-15 endpoint_fenced": {
+      "pass": true,
+      "detail": "503 endpoint_fenced Retry-After 1: tries=3 gaps=[1.16, 1.03] s; message after 2.37 s = 'Try again in a moment'"
+    },
+    "REQ-16 deprecation notice": {
+      "pass": true,
+      "detail": "notice='A new version of Tribe is available' (+ 'Dismiss'); axe serious/critical=[]; dismiss reached by Tab (1 presses) with a ring=True; after dismiss, 12 deprecated answers in total and the notice shown again=0; Web Storage keys unchanged=True ([['tribe.flags.signed.v1'], []]); after a reload it shows again=True; notice overlaps the header's Back=False (12w-R1: inline banner)"
+    },
+    "REQ-14 upgrade screen (hi)": {
+      "pass": true,
+      "detail": "426 upgrade_required on rename (tries=1, not retried) -> screen title='जारी रखने के लिए Tribe अपडेट करें' body='Tribe का यह वर्शन अब सपोर्ट नहीं होता। नया वर्शन पाने के लिए पेज फिर से लोड करें' buttons=['फिर से लोड करें', 'साइन आउट']; app replaced=True; axe serious/critical=[]"
+    },
+    "REQ-14 upgrade screen (en)": {
+      "pass": true,
+      "detail": "426 upgrade_required on rename (tries=1, not retried) -> screen title='Update Tribe to keep going' body='This version of Tribe is no longer supported. Reload to get the latest version' buttons=['Reload', 'Sign out']; app replaced=True; axe serious/critical=[]; keyboard reaches ['upgrade-required-reload-button', 'upgrade-required-sign-out-button'] with rings=[True, True]; Sign out -> /signout 200, /me then 401, screen stays=True; Reload -> 1 fetch of the page itself (code: cache mode reload; cache headers Playwright sees: [{'cache-control': None, 'pragma': None}]) then a navigation; after it the upgrade screen is gone (memory) and Welcome shows=True; console=['Failed to load resource: the server responded with a status of 401 ()', 'Failed to load resource: the server responded with a status of 426 (Upgrade Required)']"
+    },
+    "cleanup": {
+      "pass": true,
+      "detail": "synthetic account deleted by devhelp.delete_account -> 1"
+    }
+  }
+}

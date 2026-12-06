@@ -1,0 +1,10 @@
+{
+ "against": "T6-C3",
+ "checked_utc": "2026-12-03T12:18:44Z",
+ "cases": 7,
+ "problems": [],
+ "unverified": [
+  "status_list[]: empty array, element shape not verifiable"
+ ],
+ "result": "pass"
+}

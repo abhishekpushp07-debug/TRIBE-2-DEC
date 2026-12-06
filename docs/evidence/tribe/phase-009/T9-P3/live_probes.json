@@ -1,0 +1,31 @@
+{
+ "passed": 6,
+ "total": 6,
+ "sink_codes": 5,
+ "rows": [
+  {
+   "line": "JRN-10 add backup email: request 200, code confirms, listed masked",
+   "pass": true
+  },
+  {
+   "line": "JRN-10 sign in with the backup email opens the same acc_ account",
+   "pass": true
+  },
+  {
+   "line": "JRN-11 an email owned by another account: 'This email can't be added.' after the code",
+   "pass": true
+  },
+  {
+   "line": "JRN-11 a 4th identity (3rd email) is refused before any code is sent",
+   "pass": true
+  },
+  {
+   "line": "JRN-11 removing the only method is refused; unchanged",
+   "pass": true
+  },
+  {
+   "line": "Q-6 another account's method == made-up ID == unknown path (canonical 404)",
+   "pass": true
+  }
+ ]
+}

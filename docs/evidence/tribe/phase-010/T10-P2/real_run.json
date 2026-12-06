@@ -1,0 +1,17 @@
+[
+ {
+  "id": "identity.0010_accounts_explicit_versions",
+  "state": "completed",
+  "adds": [
+   "schema_v",
+   "security_state",
+   "security_version",
+   "identities_version"
+  ]
+ },
+ {
+  "id": "identity.0011_backfill_accounts_v1",
+  "state": "completed",
+  "remaining": 0
+ }
+]

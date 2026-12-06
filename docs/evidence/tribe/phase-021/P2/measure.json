@@ -1,0 +1,171 @@
+{
+ "jrn133": {
+  "old_client": {
+   "status": 200,
+   "audience_before": "owner",
+   "audience_after": "owner",
+   "value_after": "old",
+   "control_widen": [
+    200,
+    "campus"
+   ]
+  },
+  "restricted": {
+   "restrict": 200,
+   "status": 403,
+   "code": "publication_not_allowed",
+   "reason": "restricted",
+   "capability": "profile.edit",
+   "has_until": true,
+   "unchanged": true
+  },
+  "hidden": {
+   "hide": 200,
+   "status": 403,
+   "code": "publication_not_allowed",
+   "reason": "moderation_hidden",
+   "unchanged": true,
+   "had_avatar": true
+  },
+  "closing": {
+   "widen": [
+    403,
+    "publication_not_allowed",
+    "identity_closing"
+   ],
+   "avatar": [
+    403,
+    "publication_not_allowed",
+    "identity_closing"
+   ],
+   "unchanged": true,
+   "control_widen": 200
+  },
+  "reasons_fixed": [
+   "action_unknown",
+   "revision_missing",
+   "identity_closing",
+   "identity_erased",
+   "audience_unavailable",
+   "public_ineligible",
+   "public_no_assent",
+   "blocked",
+   "moderation_hidden",
+   "restricted",
+   "error"
+  ]
+ },
+ "probe_q5": {
+  "cold": {
+   "probes": 10,
+   "wrong_allows": 0,
+   "wrong_denies": 0
+  },
+  "warm": {
+   "probes": 500,
+   "wrong_allows": 0,
+   "wrong_denies": 0
+  },
+  "page_boundary": {
+   "probes": 10,
+   "wrong_allows": 0,
+   "wrong_denies": 0
+  },
+  "fail_closed": {
+   "unknown_action": {
+    "allow": false,
+    "reason": "action_unknown"
+   },
+   "no_rev": {
+    "allow": false,
+    "reason": "revision_missing"
+   },
+   "bad_audience": {
+    "allow": false,
+    "reason": "error"
+   }
+  },
+  "q5": {
+   "writes": 200,
+   "p95_ms": 2.541,
+   "median_ms": 2.132
+  }
+ },
+ "carry_rolling_window": {
+  "a_rows": 1,
+  "a_count": 25,
+  "a_cases": 1,
+  "b_rows": 1,
+  "b_count": 5,
+  "b_cases": 0,
+  "calendar_days_a": [
+   "2026-12-06",
+   "2026-12-07"
+  ],
+  "collections": [
+   "safety_cases",
+   "trust_abuse_signals"
+  ]
+ },
+ "carry_signals_e2e": {
+  "report_statuses": [
+   429,
+   429,
+   429
+  ],
+  "upload_statuses": [
+   415,
+   415,
+   415,
+   415,
+   415
+  ],
+  "control_upload": 201,
+  "report_limit": {
+   "rows": 1,
+   "kind": [
+    "report_limit"
+   ],
+   "count": [
+    3
+   ],
+   "s2_cases": 1,
+   "restrictions": 0,
+   "check": null
+  },
+  "upload_rejected": {
+   "rows": 1,
+   "kind": [
+    "upload_rejected"
+   ],
+   "count": [
+    5
+   ],
+   "s2_cases": 1,
+   "restrictions": 0,
+   "check": null
+  },
+  "collections": [
+   "safety_cases",
+   "safety_reports",
+   "trust_abuse_signals",
+   "trust_restrictions"
+  ]
+ },
+ "d101_closing_real_flow": {
+  "code_sent": 200,
+  "request": 200,
+  "deletion_state": "pending",
+  "widen": [
+   403,
+   "publication_not_allowed",
+   "identity_closing"
+  ],
+  "avatar": [
+   403,
+   "publication_not_allowed",
+   "identity_closing"
+  ],
+  "unchanged": true
+ }
+}

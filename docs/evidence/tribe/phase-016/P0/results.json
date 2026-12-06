@@ -1,0 +1,343 @@
+{
+ "run": "a234a924",
+ "prefix": "tribe/poc/a234a924/",
+ "base_host": "integrations.emergentagent.com",
+ "checks": {
+  "put_get": {
+   "put": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/hello.txt\",\"size\":14,\"etag\":\"\\\"md5:d95c7f10f3be…\\\"\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "get_status": 200,
+   "bytes_equal": true,
+   "get_content_type": "text/plain"
+  },
+  "content_type": {
+   "application/json": "application/json",
+   "image/png": "image/png",
+   "text/csv; charset=utf-8": "text/csv; charset=utf-8",
+   "application/x-tribe-custom": "application/x-tribe-custom",
+   "(none sent)": {
+    "put": 200,
+    "get": "application/octet-stream"
+   }
+  },
+  "overwrite": {
+   "first": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/over.txt\",\"size\":3,\"etag\":\"\\\"md5:f97c5d29941b…\\\"\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "second": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/over.txt\",\"size\":3,\"etag\":\"\\\"md5:b8a9f715dbb6…\\\"\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "get_after": "two",
+   "etag_changed": true
+  },
+  "conditional": {
+   "if_none_match_star_on_existing": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/over.txt\",\"size\":5,\"etag\":\"\\\"md5:35d6d33467aa…\\\"\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "if_match_stale_etag": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/over.txt\",\"size\":4,\"etag\":\"\\\"md5:8cbad96aced4…\\\"\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "content_after": "four",
+   "get_version_param": {
+    "status": 200,
+    "content_type": "text/plain",
+    "body": "four",
+    "etag": "\"md5:8cbad96aced4…\"",
+    "headers": [
+     "etag",
+     "last-modified"
+    ]
+   }
+  },
+  "delete": {
+   "delete": {
+    "status": 405,
+    "content_type": null,
+    "body": "",
+    "etag": null,
+    "headers": []
+   },
+   "get_after": 200
+  },
+  "list": {
+   "GET /objects?prefix=": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"objects\":[{\"path\":\"tribe/poc/a234a924/ct/0207e9\",\"size\":2,\"content_type\":\"\",\"etag\":\"\\\"md5:99914b932bd3…\\\"\",\"last_modified\":\"2026-12-04T20:56:51Z\"},{\"path\":\"tribe/poc/a234a924/ct/392dbe\",\"size\":2,\"content_type\":\"\",\"etag\":\"\\\"md5:99914b932bd3…\\\"\",\"last_modified\":\"2026-12",
+    "etag": null,
+    "headers": []
+   },
+   "GET /objects/<prefix>/": {
+    "status": 404,
+    "content_type": "application/json",
+    "body": "{\"error\":\"Object not found\",\"message\":\"Object does not exist at this path\",\"code\":\"not_found\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "GET /list?prefix=": {
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body": "404 page not found\n",
+    "etag": null,
+    "headers": [
+     "x-content-type-options"
+    ]
+   }
+  },
+  "signed_url": {
+   "POST /objects/<p>/sign": {
+    "status": 405,
+    "content_type": null,
+    "body": "",
+    "etag": null,
+    "headers": []
+   },
+   "GET /objects/<p>?signed=1&expires=60": {
+    "status": 200,
+    "content_type": "text/plain",
+    "body": "hello tribe 16",
+    "etag": "\"md5:d95c7f10f3be…\"",
+    "headers": [
+     "etag",
+     "last-modified"
+    ]
+   },
+   "POST /presign": {
+    "status": 404,
+    "content_type": "text/plain; charset=utf-8",
+    "body": "404 page not found\n",
+    "etag": null,
+    "headers": [
+     "x-content-type-options"
+    ]
+   }
+  },
+  "unauthenticated_get": {
+   "status": 400,
+   "content_type": "application/json",
+   "body": "{\"error\":\"Bad request\",\"message\":\"bad request: X-Storage-Key header is required\",\"code\":\"bad_request\"}\n",
+   "etag": null,
+   "headers": []
+  },
+  "range_get": {
+   "status": 200,
+   "content_type": "text/plain",
+   "body": "hello tribe 16",
+   "etag": "\"md5:d95c7f10f3be…\"",
+   "headers": [
+    "etag",
+    "last-modified"
+   ]
+  },
+  "multipart": {
+   "POST ?uploads (S3 style)": {
+    "status": 405,
+    "content_type": null,
+    "body": "",
+    "etag": null,
+    "headers": []
+   },
+   "PUT chunked (generator body)": {
+    "status": 500,
+    "content_type": "application/json",
+    "body": "{\"error\":\"Internal server error\",\"message\":\"An unexpected error occurred\",\"code\":\"internal_server_error\"}\n",
+    "etag": null,
+    "headers": [],
+    "get_size": null
+   }
+  },
+  "max_size": {
+   "10 MB": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/size/10mb.bin\",\"size\":10485760,\"etag\":\"\\\"md5:088233b2608e…\\\"\"}\n",
+    "etag": null,
+    "headers": [],
+    "ms": 358
+   },
+   "25 MB": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/size/25mb.bin\",\"size\":26214400,\"etag\":\"\\\"md5:041d8933972b…\\\"\"}\n",
+    "etag": null,
+    "headers": [],
+    "ms": 409
+   },
+   "50 MB": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/size/50mb.bin\",\"size\":52428800,\"etag\":\"\\\"md5:f883ad14b528…\\\"\"}\n",
+    "etag": null,
+    "headers": [],
+    "ms": 593
+   },
+   "100 MB": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/size/100mb.bin\",\"size\":104857600,\"etag\":\"\\\"md5:ae3d44153b26…\\\"\"}\n",
+    "etag": null,
+    "headers": [],
+    "ms": 798
+   },
+   "200 MB": {
+    "status": 200,
+    "content_type": "application/json",
+    "body": "{\"path\":\"tribe/poc/a234a924/size/200mb.bin\",\"size\":209715200,\"etag\":\"\\\"md5:0ab38d76c746…\\\"\"}\n",
+    "etag": null,
+    "headers": [],
+    "ms": 2685
+   }
+  },
+  "errors": {
+   "wrong_path_get": {
+    "status": 404,
+    "content_type": "application/json",
+    "body": "{\"error\":\"Object not found\",\"message\":\"Object does not exist at this path\",\"code\":\"not_found\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "bad_storage_key": {
+    "status": 503,
+    "content_type": "text/plain; charset=utf-8",
+    "body": "Service temporarily unavailable\n",
+    "etag": null,
+    "headers": [
+     "x-content-type-options"
+    ]
+   },
+   "missing_storage_key": {
+    "status": 400,
+    "content_type": "application/json",
+    "body": "{\"error\":\"Bad request\",\"message\":\"bad request: X-Storage-Key header is required\",\"code\":\"bad_request\"}\n",
+    "etag": null,
+    "headers": []
+   },
+   "bad_emergent_key_init": {
+    "status": 401,
+    "content_type": "application/json",
+    "body": "{\"error\":\"Invalid emergent key\",\"message\":\"invalid emergent key: invalid emergent key\",\"code\":\"unauthorized\"}\n",
+    "etag": null,
+    "headers": []
+   }
+  }
+ },
+ "init_ms": 1145.6,
+ "latency": {
+  "100KB": {
+   "runs": 30,
+   "put_p50_ms": 121.8,
+   "put_p95_ms": 200.4,
+   "get_p50_ms": 72.1,
+   "get_p95_ms": 113.8,
+   "put_mean_ms": 125.9
+  },
+  "5MB": {
+   "runs": 30,
+   "put_p50_ms": 276.7,
+   "put_p95_ms": 608.8,
+   "get_p50_ms": 145.4,
+   "get_p95_ms": 397.6,
+   "put_mean_ms": 2595.1
+  }
+ },
+ "cleanup": {
+  "delete_supported": false,
+  "objects_written": 73,
+  "left_in_place": [
+   "tribe/poc/a234a924/ct/0207e9",
+   "tribe/poc/a234a924/ct/392dbe",
+   "tribe/poc/a234a924/ct/9dd57b",
+   "tribe/poc/a234a924/ct/f51d3f",
+   "tribe/poc/a234a924/ct/none",
+   "tribe/poc/a234a924/del.txt",
+   "tribe/poc/a234a924/hello.txt",
+   "tribe/poc/a234a924/lat/100KB/0.bin",
+   "tribe/poc/a234a924/lat/100KB/1.bin",
+   "tribe/poc/a234a924/lat/100KB/10.bin",
+   "tribe/poc/a234a924/lat/100KB/11.bin",
+   "tribe/poc/a234a924/lat/100KB/12.bin",
+   "tribe/poc/a234a924/lat/100KB/13.bin",
+   "tribe/poc/a234a924/lat/100KB/14.bin",
+   "tribe/poc/a234a924/lat/100KB/15.bin",
+   "tribe/poc/a234a924/lat/100KB/16.bin",
+   "tribe/poc/a234a924/lat/100KB/17.bin",
+   "tribe/poc/a234a924/lat/100KB/18.bin",
+   "tribe/poc/a234a924/lat/100KB/19.bin",
+   "tribe/poc/a234a924/lat/100KB/2.bin",
+   "tribe/poc/a234a924/lat/100KB/20.bin",
+   "tribe/poc/a234a924/lat/100KB/21.bin",
+   "tribe/poc/a234a924/lat/100KB/22.bin",
+   "tribe/poc/a234a924/lat/100KB/23.bin",
+   "tribe/poc/a234a924/lat/100KB/24.bin",
+   "tribe/poc/a234a924/lat/100KB/25.bin",
+   "tribe/poc/a234a924/lat/100KB/26.bin",
+   "tribe/poc/a234a924/lat/100KB/27.bin",
+   "tribe/poc/a234a924/lat/100KB/28.bin",
+   "tribe/poc/a234a924/lat/100KB/29.bin",
+   "tribe/poc/a234a924/lat/100KB/3.bin",
+   "tribe/poc/a234a924/lat/100KB/4.bin",
+   "tribe/poc/a234a924/lat/100KB/5.bin",
+   "tribe/poc/a234a924/lat/100KB/6.bin",
+   "tribe/poc/a234a924/lat/100KB/7.bin",
+   "tribe/poc/a234a924/lat/100KB/8.bin",
+   "tribe/poc/a234a924/lat/100KB/9.bin",
+   "tribe/poc/a234a924/lat/5MB/0.bin",
+   "tribe/poc/a234a924/lat/5MB/1.bin",
+   "tribe/poc/a234a924/lat/5MB/10.bin",
+   "tribe/poc/a234a924/lat/5MB/11.bin",
+   "tribe/poc/a234a924/lat/5MB/12.bin",
+   "tribe/poc/a234a924/lat/5MB/13.bin",
+   "tribe/poc/a234a924/lat/5MB/14.bin",
+   "tribe/poc/a234a924/lat/5MB/15.bin",
+   "tribe/poc/a234a924/lat/5MB/16.bin",
+   "tribe/poc/a234a924/lat/5MB/17.bin",
+   "tribe/poc/a234a924/lat/5MB/18.bin",
+   "tribe/poc/a234a924/lat/5MB/19.bin",
+   "tribe/poc/a234a924/lat/5MB/2.bin",
+   "tribe/poc/a234a924/lat/5MB/20.bin",
+   "tribe/poc/a234a924/lat/5MB/21.bin",
+   "tribe/poc/a234a924/lat/5MB/22.bin",
+   "tribe/poc/a234a924/lat/5MB/23.bin",
+   "tribe/poc/a234a924/lat/5MB/24.bin",
+   "tribe/poc/a234a924/lat/5MB/25.bin",
+   "tribe/poc/a234a924/lat/5MB/26.bin",
+   "tribe/poc/a234a924/lat/5MB/27.bin",
+   "tribe/poc/a234a924/lat/5MB/28.bin",
+   "tribe/poc/a234a924/lat/5MB/29.bin",
+   "tribe/poc/a234a924/lat/5MB/3.bin",
+   "tribe/poc/a234a924/lat/5MB/4.bin",
+   "tribe/poc/a234a924/lat/5MB/5.bin",
+   "tribe/poc/a234a924/lat/5MB/6.bin",
+   "tribe/poc/a234a924/lat/5MB/7.bin",
+   "tribe/poc/a234a924/lat/5MB/8.bin",
+   "tribe/poc/a234a924/lat/5MB/9.bin",
+   "tribe/poc/a234a924/over.txt",
+   "tribe/poc/a234a924/size/100mb.bin",
+   "tribe/poc/a234a924/size/10mb.bin",
+   "tribe/poc/a234a924/size/200mb.bin",
+   "tribe/poc/a234a924/size/25mb.bin",
+   "tribe/poc/a234a924/size/50mb.bin"
+  ]
+ }
+}

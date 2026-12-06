@@ -1,0 +1,34 @@
+{
+  "summary": "Tribe 4 (design system + five-tab shell), Expo web preview only, backend skipped. All 11 journeys (JRN-1..11) and all static checks pass. Checks: tsc exit 0; eslint exit 0; an injected hex literal in app/ and in src/ fails lint (exit 1); node --test 13/13 pass (44 contrast pairs, 0 below floor); expo-doctor 20/20. The boundary is clean: 4bdc654..HEAD touches only mobile/ (allowed paths) and docs/evidence/tribe/phase-004/ (54 screenshots). Four minor (P2/P3) design notes, none blocking.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "TribePressable (src/shell/pressable.tsx)", "issue": "The focus ring also shows after mouse or touch presses on web, not only for keyboard focus. Clicking a tab leaves a 2px ink-green outline on it, and so does Create after the sheet closes when it was opened by pointer. The cause is that Pressable's 'focused' state is true for any focus; it should follow :focus-visible. In those moments the ring is an extra accent use on screen (tab label + ring).", "testID": "tab-tribes / tab-create", "priority": "P2"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Create sheet", "issues": ["The sheet has a fixed height (392px) with no maxHeight or ScrollView. On very short viewports (e.g. 390x300) the top of the sheet (title + close button) sits above the viewport (y=-92) and the close button can't be reached by pointer; Escape still works. Landscape 844x390 just fits (2px clipped). With Hindi or larger text it would overflow sooner. Suggest maxHeight ~90% plus a scrollable list.", "With non-reduced motion the RN Modal 'slide' moves the scrim up together with the sheet instead of fading it in (the whole modal content translates)."]},
+      {"screen": "Tabs at 680-1023px width (tablet / landscape phone)", "issues": ["The title bar row spans the full width (wordmark at x=16) while the content column is centred at max 680 (title at x=98). Title bar and content don't line up in the bottom-bar layout between 680 and 1024 px."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": [".screenshots/j1_home.jpeg", ".screenshots/j3_sheet.jpeg", ".screenshots/j7_dark_sheet.jpeg", ".screenshots/j8_hi_sheet.jpeg", ".screenshots/j9_wide.jpeg", ".screenshots/j10_focus_create.jpeg"],
+  "action_items": [
+    "P2: show the TribePressable focus ring only for keyboard focus (:focus-visible or a keyboard-modality flag), not after pointer press.",
+    "P3: give the Create sheet a maxHeight and make the rows scroll so the close button stays reachable on short or zoomed viewports.",
+    "P3 (optional): align the title bar row to the 680 content column in the bottom-bar layout at widths between 680 and 1024 px."
+  ],
+  "critical_code_review_comments": [
+    "Create-type rows are accessible listitems with aria-disabled and are not focus stops; this is consistent with 'no row creates content'.",
+    "The scrim is aria-hidden and not focusable, by design; Close and Escape are the accessible paths.",
+    "node --test prints MODULE_TYPELESS_PACKAGE_JSON warnings for .ts imports (harmless).",
+    "i18n language is fixed at module load (no reactive locale change); this is accepted per the brief."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped)", "frontend": "100% of JRN-1..11 assertions; 4 minor design notes"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Inactive tab screens stay mounted, so scope locators with :visible. To test scroll preservation use 390x300 and close the sheet with a JS click on create-sheet-close-button (it is off-screen at that height) or with Escape. For Hindi, use add_init_script to override navigator.languages before goto. Accent colours: light rgb(14,110,92), dark rgb(99,183,162). Dark ground is rgb(18,18,17).",
+  "rca_of_issue": "Focus ring on pointer: pressable.tsx applies the outline when the Pressable state 'focused' is true. On web, react-native-web sets that on any focus, including the focus that follows a mouse click and programmatic focus return from the Modal."
+}

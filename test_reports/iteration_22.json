@@ -1,0 +1,18 @@
+{
+  "summary": "T19 P3a-2 re-verify of the REQ-139 Idempotency-Key oracle fix (iteration_21 minor finding). Live script on localhost:8001 with a real report, a safety_triage case and real ULID case ids: 47/47 passed. Non-staff member and signed-out callers: for both the real case and an unknown ULID case, keys '', 'short', bad characters, 65 characters and no key each return a 404 that is byte-identical to the 404 the same caller gets with a valid key. That covers the body, content-type and cache-control. The body is exactly {type:about:blank,title:Not Found,status:404,instance:<path>}. A bad key plus an invalid body as non-staff also gets 404 (no 422 oracle). Live staff claimant: '', 'short', bad characters and too-long keys get 400 invalid_idempotency_key. A missing key gets 428 idempotency_key_required (problem+json). Neither one applies anything. A valid key gets 200 and closes the case. The replay is byte-identical with Idempotent-Replayed: true, the same key with a different body gets 409 idempotency_conflict, and there is one decision row. After the grant is revoked, the same caller gets 404 for both a short key and a replay of the stored key, so no receipt leaks. The requested T11 and P3a-2 regression pytest passed 15/15. Cleanup: the staff list is empty and the synthetic accounts, report, case, version and decision were deleted by id. I deleted the 3 events_outbox rows from my live run, plus the 2 from the e1_tests T11 run. No worker is paused, and open DLQ is 0 before and after.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/live_t19a2_keygate.py", "/app/backend/tests/test_t11_p1_idempotency.py", "/app/backend/e1_tests/test_tscheck_t11_idempotency.py", "/app/backend/tests/test_t19_p3a2_actions.py"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "idempotency.register gate: it runs only when an Idempotency-Key header is present and the route matches, so other T11 routes are unaffected. The regression is green.",
+    "_key_gate repeats the flag check, actor_context and live_grant that the router dependencies also run. That is 2 extra DB reads per keyed staff-route request. This is acceptable, but a later step could cache the grant on request.state for the handler (optional).",
+    "_key_gate only catches FlagOff and HTTPException. An unexpected DB error in the gate would surface as a 500 before the route runs. That is the same behavior as the dependency path, so it is not an oracle."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (47/47 live checks, 15/15 pytest)", "frontend": "N/A"},
+  "seed_data_creation": "3 synthetic accounts, 1 report, 1 triage case and 1 temporary moderator grant. All were revoked or deleted by id, along with their outbox rows. The 'api_idempotency' rows expire through the 24 h TTL.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The live script is /app/test_reports/live_t19a2_keygate.py. Other agents write to events_outbox at the same time, so clean up only the rows for the entity ids you created. The pytest suites under tests/ use a separate worker DB, but e1_tests hits the live server."
+}

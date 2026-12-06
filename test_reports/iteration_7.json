@@ -1,0 +1,45 @@
+{
+  "summary": "Tribe 5 (flags) tested through the public API, the CLI and the Expo web preview at 390px. JRN-1..10 all behave as specified: signed Ed25519 body (kid preview-1, 24 keys, only shell.* and safety.reporting on) that verifies with trusted_keys.ts and fails when tampered; the schema lists /api/v1/flags with no test, probe or export routes; RFC 9457 404 with no write when off; campus override on for A, off for B, expires after 2m, and audited; key emergency gives 404 in 0.56s with safety still 200; old, missing or invalid versions turn every non-shell flag off; prerequisite gating works; CLI refusals work; 4 tabs with no gap and /tribes shows not-available; the last verified copy is used when the fetch is blocked; tampered, unsigned or garbage responses fall back to defaults. Static checks: tsc 0, eslint 0 errors, node tests 21/21, harness read-only exit 0 and break-control exit 2, boundary clean, preview key gitignored and never committed. One real defect: emergency-off --risk standard also switches off all five shell.* tabs, so the app shows zero tabs and a 'not available' Home.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "cli emergency-off --risk standard -> GET /api/v1/flags", "issue": "The shell.* entries are risk 'standard' and not emergency_exempt, so a standard-risk emergency signs a payload with all five shell tabs false. The client trusts it, so the bottom bar is empty and Home shows the not-available screen (screenshot .screenshots/t5_risk_standard.jpeg). The client also caches it as the last verified copy, so the empty shell persists offline after the emergency is cleared. Fix: make shell.* exempt from risk-class emergency (key-level only), or give them their own risk class.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "GET /api/v1/flags (snapshot unavailable)", "issue": "On a DB error, get_flags signs an all-false map that includes shell.*. The client applies it and caches it, so a Mongo outage empties the navigation instead of falling back to the client defaults. Suggest serving the request as a failure (5xx or unsigned) so the client keeps its cache or defaults."},
+      {"endpoint": "GET /api/v1/flags/test/safety (old client)", "issue": "safety.reporting is not a shell entry, so clients at 0.9.0, with no version or with an invalid one get it off (404). REQ-14 says reporting stays available. Consider exempting the safety audience from the minimum-version gate."},
+      {"endpoint": "pytest suite", "issue": "Flaky: modules/platform_export/tests/test_export.py::test_harness_unchanged[args0-0] failed 1 of 3 runs under xdist -n 2. It passes alone and passed in the next 2 full runs. Likely the read-only harness counting DB writes from the parallel worker."},
+      {"endpoint": "emergency_timing.py / evidence", "issue": "Q-3 asks for 5 timed runs; emergency_timing.py does range(3) and emergency-timing.json has 3 runs."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [
+      {"flow": "Emergency off by risk class", "issue": "Same root cause as the backend critical item: all tabs disappear (tab-* count 0).", "affected_testIDs": ["bottom-tab-bar", "tab-home", "not-available-screen"]}
+    ],
+    "design_issues": [
+      {"screen": "Tab bar cold start with tribes off", "issues": ["The first frame renders the 5 default tabs, then the bar re-lays out to 4 once the fetch verifies (brief flash on cold start with no cache). This is acceptable fail-closed behaviour, noted only."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/backend/tests/test_tribe5_flags_api.py", "/app/backend/tests/tribe5_cli_journeys.py", "/app/test_reports/pytest/tribe5_flags_api.xml", "/tmp/tester5/"],
+  "action_items": [
+    "HIGH: Exempt shell.* from risk-class emergency off (or a separate risk class) so that 'emergency-off --risk standard' cannot blank the app. Add a test that asserts the shell flags stay on under each risk emergency.",
+    "Do not sign an all-false (shell-off) payload when the snapshot is unavailable; let the client fall back to its cache or defaults.",
+    "Decide whether safety.reporting should bypass the min-app-version gate (REQ-14).",
+    "Make the emergency timing 5 runs per Q-3, or document 3.",
+    "Optional: stabilise test_harness_unchanged under xdist."
+  ],
+  "critical_code_review_comments": [
+    "evaluate.py: the version gate runs before rules, which is correct for REQ-10. A cycle is guarded by _path. Expired rules are filtered. The ordering matches REQ-8.",
+    "verify.ts: there is no freshness or context check on issued_at or context, so any old validly signed payload (for example one captured during an emergency) is accepted forever as cache or replay. That is low risk because the server guards enforce regardless, but consider max-age plus an app_version match.",
+    "cli.py: 'restore' appends a new rule; rules are never pruned (flags_rules grows). Acceptable but worth a list --active filter.",
+    "guard.environment() derives preview/production from APP_URL; if that is unset, the environment is 'unknown' and environment rules never match. Ensure production sets APP_URL."
+  ],
+  "updated_files": ["/app/backend/tests/test_tribe5_flags_api.py (new)", "/app/backend/tests/tribe5_cli_journeys.py (new)"],
+  "success_rate": {"backend": "98% (16/16 API pytest, 28/29 CLI journey checks; the 1 fail is the risk-standard shell defect)", "frontend": "95% (JRN-8, JRN-9, unsigned, garbage and cache fallback all pass; the risk-emergency shell blank-out fails)"},
+  "seed_data_creation": "CLI rules and audit entries by operator TEST_tester5: platform.flag_probe and platform.flag_probe_child campus CAMPUS_A (expired after 2m), child CAMPUS_B (expired), and shell.tribes environment preview off then on (restored). Emergencies key:platform.flag_probe and risk:standard were both set and cleared (active:false). One flags_probe_writes doc was inserted by the intended POST 200 for CAMPUS_A. Final /api/v1/flags matches the defaults.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run the API tests: cd /app/backend && /root/.venv/bin/pytest -n 0 -q tests/test_tribe5_flags_api.py. Run the CLI journeys: /root/.venv/bin/python tests/tribe5_cli_journeys.py (takes about 2.5 min because it waits for the 2m expiry; it restores emergencies). Don't run it at the same time as the read-only harness. The UI cache key tribe.flags.signed.v1 stores a JSON string of the signed body.",
+  "rca_of_issue": "registry.py: the _f() default risk='standard' applies to shell.* entries; emergency_exempt is only true for safety.reporting. evaluate._emergency matches 'risk:standard', so the shell flags go false and the signed payload reaches the client. The client's applyFlags hides every tab and TabScreen renders NotAvailable. Repro: cli emergency-off --risk standard ...; GET /api/v1/flags -> shell.* false; load the app -> 0 tabs. Mitigation: set emergency_exempt (or a risk-exempt marker) on the shell audience, or give the shell a non-emergency risk class."
+}

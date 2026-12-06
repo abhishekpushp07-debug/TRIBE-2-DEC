@@ -1,0 +1,3642 @@
+[
+{
+"id": "BF-001",
+"status": "LIVE LINK",
+"name": "Default Alive Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-002",
+"status": "LIVE LINK",
+"name": "Runway Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-003",
+"status": "LIVE LINK",
+"name": "Burn Rate Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-004",
+"status": "LIVE LINK",
+"name": "MRR & ARR Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-005",
+"status": "LIVE LINK",
+"name": "MRR Growth Projector",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-006",
+"status": "LIVE LINK",
+"name": "Churn Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-007",
+"status": "LIVE LINK",
+"name": "LTV Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-008",
+"status": "LIVE LINK",
+"name": "CAC Payback Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-009",
+"status": "LIVE LINK",
+"name": "Break-even Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-010",
+"status": "LIVE LINK",
+"name": "Unit Economics Dashboard",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-011",
+"status": "LIVE LINK",
+"name": "Burn Multiple Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-012",
+"status": "LIVE LINK",
+"name": "SaaS Quick Ratio",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-013",
+"status": "LIVE LINK",
+"name": "Rule of 40 Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-014",
+"status": "LIVE LINK",
+"name": "Profit Margin Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source tool"
+},
+{
+"id": "BF-015",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cohort Retention Table",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-016",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cash Flow Forecast",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-017",
+"status": "COMING SOON ON REFERENCE",
+"name": "SaaS Financial Model",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-018",
+"status": "COMING SOON ON REFERENCE",
+"name": "Revenue Milestone Tracker",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-019",
+"status": "COMING SOON ON REFERENCE",
+"name": "Subscription Cost Auditor",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-020",
+"status": "COMING SOON ON REFERENCE",
+"name": "Compound Growth Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-021",
+"status": "COMING SOON ON REFERENCE",
+"name": "Magic Number Calculator",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-022",
+"status": "COMING SOON ON REFERENCE",
+"name": "Expense Tracker",
+"category": "Money & Metrics",
+"type": "Deterministic calculator · Open source category"
+},
+{
+"id": "BF-023",
+"status": "LIVE LINK",
+"name": "Search Console Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source tool"
+},
+{
+"id": "BF-024",
+"status": "LIVE LINK",
+"name": "Google Ads Search Terms Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source tool"
+},
+{
+"id": "BF-025",
+"status": "LIVE LINK",
+"name": "Bank Statement Categorizer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source tool"
+},
+{
+"id": "BF-026",
+"status": "LIVE LINK",
+"name": "Calendar Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source tool"
+},
+{
+"id": "BF-027",
+"status": "LIVE LINK",
+"name": "Stripe Export Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source tool"
+},
+{
+"id": "BF-028",
+"status": "LIVE LINK",
+"name": "X Analytics Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source tool"
+},
+{
+"id": "BF-029",
+"status": "COMING SOON ON REFERENCE",
+"name": "Paddle and Lemon Squeezy Export Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-030",
+"status": "COMING SOON ON REFERENCE",
+"name": "App Store Sales Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-031",
+"status": "COMING SOON ON REFERENCE",
+"name": "Google Analytics Export Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-032",
+"status": "COMING SOON ON REFERENCE",
+"name": "Meta Ads Export Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-033",
+"status": "COMING SOON ON REFERENCE",
+"name": "Google Ads Account Snapshot",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-034",
+"status": "COMING SOON ON REFERENCE",
+"name": "LinkedIn Analytics Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-035",
+"status": "COMING SOON ON REFERENCE",
+"name": "YouTube Analytics Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-036",
+"status": "COMING SOON ON REFERENCE",
+"name": "Newsletter List Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-037",
+"status": "COMING SOON ON REFERENCE",
+"name": "CRM Deals Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-038",
+"status": "COMING SOON ON REFERENCE",
+"name": "Shopify Orders Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-039",
+"status": "COMING SOON ON REFERENCE",
+"name": "Customer RFM Segmenter",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-040",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cloud Bill Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-041",
+"status": "COMING SOON ON REFERENCE",
+"name": "Keyword Clustering Tool",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-042",
+"status": "COMING SOON ON REFERENCE",
+"name": "Support Tickets Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-043",
+"status": "COMING SOON ON REFERENCE",
+"name": "Product Events Funnel",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-044",
+"status": "COMING SOON ON REFERENCE",
+"name": "Gumroad Sales Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-045",
+"status": "COMING SOON ON REFERENCE",
+"name": "Server Log Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-046",
+"status": "COMING SOON ON REFERENCE",
+"name": "Lighthouse Report Viewer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-047",
+"status": "COMING SOON ON REFERENCE",
+"name": "Slack Export Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-048",
+"status": "COMING SOON ON REFERENCE",
+"name": "SEO Crawl Analyzer",
+"category": "Export Analyzers",
+"type": "Local import worker · Open source category"
+},
+{
+"id": "BF-049",
+"status": "LIVE LINK",
+"name": "SAFE Conversion Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-050",
+"status": "LIVE LINK",
+"name": "Dilution Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-051",
+"status": "LIVE LINK",
+"name": "Pre and Post-Money Valuation Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-052",
+"status": "LIVE LINK",
+"name": "Cap Table Simulator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-053",
+"status": "LIVE LINK",
+"name": "Co-founder Equity Split Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-054",
+"status": "LIVE LINK",
+"name": "Vesting Schedule Visualizer",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-055",
+"status": "LIVE LINK",
+"name": "Investor Update Generator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-056",
+"status": "LIVE LINK",
+"name": "Convertible Note Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source tool"
+},
+{
+"id": "BF-057",
+"status": "COMING SOON ON REFERENCE",
+"name": "Option Pool Shuffle Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-058",
+"status": "COMING SOON ON REFERENCE",
+"name": "Exit Waterfall Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-059",
+"status": "COMING SOON ON REFERENCE",
+"name": "Stock Option Value Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-060",
+"status": "COMING SOON ON REFERENCE",
+"name": "Investor Pipeline Tracker",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-061",
+"status": "COMING SOON ON REFERENCE",
+"name": "Pitch Deck Outline Builder",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-062",
+"status": "COMING SOON ON REFERENCE",
+"name": "ARR Multiple Valuation",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-063",
+"status": "COMING SOON ON REFERENCE",
+"name": "Data Room Checklist",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-064",
+"status": "COMING SOON ON REFERENCE",
+"name": "Round Sizing Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-065",
+"status": "COMING SOON ON REFERENCE",
+"name": "Bootstrapped vs VC Outcome",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-066",
+"status": "COMING SOON ON REFERENCE",
+"name": "ESOP Pool Sizer",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-067",
+"status": "COMING SOON ON REFERENCE",
+"name": "KPI One-Pager",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-068",
+"status": "COMING SOON ON REFERENCE",
+"name": "Board Deck Outline",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-069",
+"status": "COMING SOON ON REFERENCE",
+"name": "Forwardable Intro Email Builder",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-070",
+"status": "COMING SOON ON REFERENCE",
+"name": "Term Sheet Glossary",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-071",
+"status": "COMING SOON ON REFERENCE",
+"name": "Pro-rata Rights Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-072",
+"status": "COMING SOON ON REFERENCE",
+"name": "Anti-dilution Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-073",
+"status": "COMING SOON ON REFERENCE",
+"name": "Secondary Sale Calculator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-074",
+"status": "COMING SOON ON REFERENCE",
+"name": "Accelerator Deal Comparator",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-075",
+"status": "COMING SOON ON REFERENCE",
+"name": "Board Minutes Template",
+"category": "Fundraising & Equity",
+"type": "Scenario calculator or private draft · Open source category"
+},
+{
+"id": "BF-076",
+"status": "LIVE LINK",
+"name": "Fully Loaded Employee Cost",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source tool"
+},
+{
+"id": "BF-077",
+"status": "LIVE LINK",
+"name": "Loan and Venture Debt Calculator",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source tool"
+},
+{
+"id": "BF-078",
+"status": "LIVE LINK",
+"name": "Revenue-based Financing Calculator",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source tool"
+},
+{
+"id": "BF-079",
+"status": "LIVE LINK",
+"name": "NPV and IRR Calculator",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source tool"
+},
+{
+"id": "BF-080",
+"status": "COMING SOON ON REFERENCE",
+"name": "Headcount Plan",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-081",
+"status": "COMING SOON ON REFERENCE",
+"name": "13-Week Cash Flow",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-082",
+"status": "COMING SOON ON REFERENCE",
+"name": "Budget vs Actual",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-083",
+"status": "COMING SOON ON REFERENCE",
+"name": "Department Budget Planner",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-084",
+"status": "COMING SOON ON REFERENCE",
+"name": "Scenario Planner",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-085",
+"status": "COMING SOON ON REFERENCE",
+"name": "Revenue Recognition Schedule",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-086",
+"status": "COMING SOON ON REFERENCE",
+"name": "Accounts Receivable Aging",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-087",
+"status": "COMING SOON ON REFERENCE",
+"name": "ACV and TCV Calculator",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-088",
+"status": "COMING SOON ON REFERENCE",
+"name": "Expense Report Builder",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-089",
+"status": "COMING SOON ON REFERENCE",
+"name": "Gross Margin by Product",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-090",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cash Conversion Cycle",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-091",
+"status": "COMING SOON ON REFERENCE",
+"name": "Sensitivity Table",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-092",
+"status": "COMING SOON ON REFERENCE",
+"name": "Depreciation Calculator",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-093",
+"status": "COMING SOON ON REFERENCE",
+"name": "Late Payment Interest Calculator",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-094",
+"status": "COMING SOON ON REFERENCE",
+"name": "Salary vs Dividends Simulator (France)",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-095",
+"status": "COMING SOON ON REFERENCE",
+"name": "Micro-entreprise Charges Calculator (France)",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-096",
+"status": "COMING SOON ON REFERENCE",
+"name": "Mileage Allowance Calculator (France)",
+"category": "Finance & Accounting",
+"type": "Deterministic scenario engine · Open source category"
+},
+{
+"id": "BF-097",
+"status": "LIVE LINK",
+"name": "Payment Fee Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source tool"
+},
+{
+"id": "BF-098",
+"status": "LIVE LINK",
+"name": "Freemium Conversion Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source tool"
+},
+{
+"id": "BF-099",
+"status": "LIVE LINK",
+"name": "Pricing Table Builder",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source tool"
+},
+{
+"id": "BF-100",
+"status": "LIVE LINK",
+"name": "Price Increase Impact Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source tool"
+},
+{
+"id": "BF-101",
+"status": "LIVE LINK",
+"name": "Annual Discount Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source tool"
+},
+{
+"id": "BF-102",
+"status": "COMING SOON ON REFERENCE",
+"name": "PPP Pricing Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-103",
+"status": "COMING SOON ON REFERENCE",
+"name": "App Store Fee Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-104",
+"status": "COMING SOON ON REFERENCE",
+"name": "Van Westendorp Price Analyzer",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-105",
+"status": "COMING SOON ON REFERENCE",
+"name": "Lifetime Deal Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-106",
+"status": "COMING SOON ON REFERENCE",
+"name": "Customer ROI Calculator Builder",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-107",
+"status": "COMING SOON ON REFERENCE",
+"name": "Usage-based Pricing Simulator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-108",
+"status": "COMING SOON ON REFERENCE",
+"name": "Discount Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-109",
+"status": "COMING SOON ON REFERENCE",
+"name": "Competitor Pricing Tracker",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-110",
+"status": "COMING SOON ON REFERENCE",
+"name": "Bundle Pricing Calculator",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-111",
+"status": "COMING SOON ON REFERENCE",
+"name": "Enterprise Quote Builder",
+"category": "Pricing",
+"type": "Deterministic scenario or reviewed builder · Open source category"
+},
+{
+"id": "BF-112",
+"status": "LIVE LINK",
+"name": "Launch Checklist",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-113",
+"status": "LIVE LINK",
+"name": "OG Image Generator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-114",
+"status": "LIVE LINK",
+"name": "Screenshot Beautifier",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-115",
+"status": "LIVE LINK",
+"name": "Directory Submission Tracker",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-116",
+"status": "LIVE LINK",
+"name": "Product Hunt Launch Kit",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-117",
+"status": "LIVE LINK",
+"name": "Link Preview Simulator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-118",
+"status": "LIVE LINK",
+"name": "Build in Public Card Maker",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-119",
+"status": "LIVE LINK",
+"name": "Revenue Chart Beautifier",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-120",
+"status": "LIVE LINK",
+"name": "App Store Screenshot Maker",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-121",
+"status": "LIVE LINK",
+"name": "Testimonial Card Maker",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-122",
+"status": "LIVE LINK",
+"name": "Hacker News Title Checker",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source tool"
+},
+{
+"id": "BF-123",
+"status": "COMING SOON ON REFERENCE",
+"name": "Changelog Page Generator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-124",
+"status": "COMING SOON ON REFERENCE",
+"name": "Waitlist Page Builder",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-125",
+"status": "COMING SOON ON REFERENCE",
+"name": "Device Mockup Generator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-126",
+"status": "COMING SOON ON REFERENCE",
+"name": "Social Banner Maker",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-127",
+"status": "COMING SOON ON REFERENCE",
+"name": "Email Signature Generator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-128",
+"status": "COMING SOON ON REFERENCE",
+"name": "Launch Day Timeline",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-129",
+"status": "COMING SOON ON REFERENCE",
+"name": "Press Kit Builder",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-130",
+"status": "COMING SOON ON REFERENCE",
+"name": "Wall of Love Generator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-131",
+"status": "COMING SOON ON REFERENCE",
+"name": "Press Release Template",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-132",
+"status": "COMING SOON ON REFERENCE",
+"name": "Launch Countdown Embed",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-133",
+"status": "COMING SOON ON REFERENCE",
+"name": "Reddit Post Formatter",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-134",
+"status": "COMING SOON ON REFERENCE",
+"name": "Beta Invite Code Generator",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-135",
+"status": "COMING SOON ON REFERENCE",
+"name": "Launch Metrics Log",
+"category": "Launch",
+"type": "Private draft or local renderer · Open source category"
+},
+{
+"id": "BF-136",
+"status": "LIVE LINK",
+"name": "Meta Tags Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-137",
+"status": "LIVE LINK",
+"name": "llms.txt Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-138",
+"status": "LIVE LINK",
+"name": "robots.txt Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-139",
+"status": "LIVE LINK",
+"name": "SERP Snippet Preview",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-140",
+"status": "LIVE LINK",
+"name": "JSON-LD Schema Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-141",
+"status": "LIVE LINK",
+"name": "Sitemap Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-142",
+"status": "LIVE LINK",
+"name": "Slug Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-143",
+"status": "LIVE LINK",
+"name": "URL Encoder and Decoder",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source tool"
+},
+{
+"id": "BF-144",
+"status": "COMING SOON ON REFERENCE",
+"name": "Page SEO Audit (paste HTML)",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-145",
+"status": "COMING SOON ON REFERENCE",
+"name": "Redirect Rules Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-146",
+"status": "COMING SOON ON REFERENCE",
+"name": "Keyword Density Checker",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-147",
+"status": "COMING SOON ON REFERENCE",
+"name": "Readability Checker",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-148",
+"status": "COMING SOON ON REFERENCE",
+"name": "Programmatic SEO Page Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-149",
+"status": "COMING SOON ON REFERENCE",
+"name": "FAQ Page Builder",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-150",
+"status": "COMING SOON ON REFERENCE",
+"name": "Web App Manifest Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-151",
+"status": "COMING SOON ON REFERENCE",
+"name": "hreflang Tag Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-152",
+"status": "COMING SOON ON REFERENCE",
+"name": "security.txt Generator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-153",
+"status": "COMING SOON ON REFERENCE",
+"name": "Structured Data Validator",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-154",
+"status": "COMING SOON ON REFERENCE",
+"name": "HTML to Markdown",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-155",
+"status": "COMING SOON ON REFERENCE",
+"name": "Image SEO Renamer",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-156",
+"status": "COMING SOON ON REFERENCE",
+"name": "Blog Post Outline Template",
+"category": "SEO & Web",
+"type": "Local generator or approved checked source · Open source category"
+},
+{
+"id": "BF-157",
+"status": "LIVE LINK",
+"name": "X Post Formatter",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source tool"
+},
+{
+"id": "BF-158",
+"status": "LIVE LINK",
+"name": "X Thread Splitter",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source tool"
+},
+{
+"id": "BF-159",
+"status": "LIVE LINK",
+"name": "Character Counter for Every Platform",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source tool"
+},
+{
+"id": "BF-160",
+"status": "LIVE LINK",
+"name": "X Feed Preview",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source tool"
+},
+{
+"id": "BF-161",
+"status": "LIVE LINK",
+"name": "LinkedIn Post Formatter",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source tool"
+},
+{
+"id": "BF-162",
+"status": "COMING SOON ON REFERENCE",
+"name": "YouTube Thumbnail Previewer",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-163",
+"status": "COMING SOON ON REFERENCE",
+"name": "Carousel Maker",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-164",
+"status": "COMING SOON ON REFERENCE",
+"name": "Content Calendar",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-165",
+"status": "COMING SOON ON REFERENCE",
+"name": "Posting Time Zone Converter",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-166",
+"status": "COMING SOON ON REFERENCE",
+"name": "Hook Templates",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-167",
+"status": "COMING SOON ON REFERENCE",
+"name": "Post Repurposer",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-168",
+"status": "COMING SOON ON REFERENCE",
+"name": "Follower Growth Projector",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-169",
+"status": "COMING SOON ON REFERENCE",
+"name": "Build in Public Update Template",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-170",
+"status": "COMING SOON ON REFERENCE",
+"name": "Social Image Size Guide",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-171",
+"status": "COMING SOON ON REFERENCE",
+"name": "Link in Bio Page Builder",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-172",
+"status": "COMING SOON ON REFERENCE",
+"name": "Alt Text Generator",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-173",
+"status": "COMING SOON ON REFERENCE",
+"name": "Emoji Finder",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-174",
+"status": "COMING SOON ON REFERENCE",
+"name": "YouTube Chapters Generator",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-175",
+"status": "COMING SOON ON REFERENCE",
+"name": "YouTube Description Template",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-176",
+"status": "COMING SOON ON REFERENCE",
+"name": "Podcast Show Notes Template",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-177",
+"status": "COMING SOON ON REFERENCE",
+"name": "Instagram Grid Preview",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-178",
+"status": "COMING SOON ON REFERENCE",
+"name": "Poll Results Visualizer",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-179",
+"status": "COMING SOON ON REFERENCE",
+"name": "Bio Writer Templates",
+"category": "Social & Content",
+"type": "Local preview or reviewed draft · Open source category"
+},
+{
+"id": "BF-180",
+"status": "LIVE LINK",
+"name": "UTM Builder",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-181",
+"status": "LIVE LINK",
+"name": "ROAS Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-182",
+"status": "LIVE LINK",
+"name": "Ad Metrics Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-183",
+"status": "LIVE LINK",
+"name": "Funnel Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-184",
+"status": "LIVE LINK",
+"name": "A/B Test Significance Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-185",
+"status": "LIVE LINK",
+"name": "Google Ads Preview",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-186",
+"status": "LIVE LINK",
+"name": "Ad Budget Planner",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-187",
+"status": "LIVE LINK",
+"name": "A/B Test Sample Size Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-188",
+"status": "LIVE LINK",
+"name": "Max CPA Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-189",
+"status": "LIVE LINK",
+"name": "Budget Pacing Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source tool"
+},
+{
+"id": "BF-190",
+"status": "COMING SOON ON REFERENCE",
+"name": "Keyword Match Type Formatter",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-191",
+"status": "COMING SOON ON REFERENCE",
+"name": "Keyword Mixer",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-192",
+"status": "COMING SOON ON REFERENCE",
+"name": "Negative Keyword List Builder",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-193",
+"status": "COMING SOON ON REFERENCE",
+"name": "Meta Ads Preview",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-194",
+"status": "COMING SOON ON REFERENCE",
+"name": "Referral Program Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-195",
+"status": "COMING SOON ON REFERENCE",
+"name": "Tracking Plan Builder",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-196",
+"status": "COMING SOON ON REFERENCE",
+"name": "Message Match Checker",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-197",
+"status": "COMING SOON ON REFERENCE",
+"name": "Lead Value Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-198",
+"status": "COMING SOON ON REFERENCE",
+"name": "Event Naming Builder",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-199",
+"status": "COMING SOON ON REFERENCE",
+"name": "GA4 Regex Builder",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-200",
+"status": "COMING SOON ON REFERENCE",
+"name": "Channel Mix Planner",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-201",
+"status": "COMING SOON ON REFERENCE",
+"name": "Influencer Campaign ROI",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-202",
+"status": "COMING SOON ON REFERENCE",
+"name": "Affiliate Commission Calculator",
+"category": "Ads & Analytics",
+"type": "Deterministic calculator or local planner · Open source category"
+},
+{
+"id": "BF-203",
+"status": "LIVE LINK",
+"name": "Cold Email Checker",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source tool"
+},
+{
+"id": "BF-204",
+"status": "LIVE LINK",
+"name": "SPF and DMARC Record Generator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source tool"
+},
+{
+"id": "BF-205",
+"status": "LIVE LINK",
+"name": "Pipeline Coverage Calculator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source tool"
+},
+{
+"id": "BF-206",
+"status": "LIVE LINK",
+"name": "Email List Cleaner",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source tool"
+},
+{
+"id": "BF-207",
+"status": "LIVE LINK",
+"name": "Email Subject Preview",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source tool"
+},
+{
+"id": "BF-208",
+"status": "COMING SOON ON REFERENCE",
+"name": "Mail Merge Previewer",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-209",
+"status": "COMING SOON ON REFERENCE",
+"name": "Proposal Generator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-210",
+"status": "COMING SOON ON REFERENCE",
+"name": "Sales Pipeline Board",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-211",
+"status": "COMING SOON ON REFERENCE",
+"name": "ICP Builder",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-212",
+"status": "COMING SOON ON REFERENCE",
+"name": "Sales Capacity Planner",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-213",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cold Email Sequence Builder",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-214",
+"status": "COMING SOON ON REFERENCE",
+"name": "Newsletter HTML Builder",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-215",
+"status": "COMING SOON ON REFERENCE",
+"name": "Email Address Checker",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-216",
+"status": "COMING SOON ON REFERENCE",
+"name": "Commission Calculator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-217",
+"status": "COMING SOON ON REFERENCE",
+"name": "Lead Scoring Calculator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-218",
+"status": "COMING SOON ON REFERENCE",
+"name": "Sales Quota Calculator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-219",
+"status": "COMING SOON ON REFERENCE",
+"name": "Win Rate and Sales Cycle Calculator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-220",
+"status": "COMING SOON ON REFERENCE",
+"name": "Merge Tag Checker",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-221",
+"status": "COMING SOON ON REFERENCE",
+"name": "Email Warm-up Planner",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-222",
+"status": "COMING SOON ON REFERENCE",
+"name": "Battlecard Builder",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-223",
+"status": "COMING SOON ON REFERENCE",
+"name": "Email Header Analyzer",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-224",
+"status": "COMING SOON ON REFERENCE",
+"name": "Email Metrics Calculator",
+"category": "Sales & Email",
+"type": "Local draft or private analysis · Open source category"
+},
+{
+"id": "BF-225",
+"status": "LIVE LINK",
+"name": "VAT Calculator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-226",
+"status": "LIVE LINK",
+"name": "Invoice Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-227",
+"status": "LIVE LINK",
+"name": "Privacy Policy Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-228",
+"status": "LIVE LINK",
+"name": "Terms of Service Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-229",
+"status": "LIVE LINK",
+"name": "Cookie Banner Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-230",
+"status": "LIVE LINK",
+"name": "NDA Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-231",
+"status": "LIVE LINK",
+"name": "Business Days Calculator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source tool"
+},
+{
+"id": "BF-232",
+"status": "COMING SOON ON REFERENCE",
+"name": "Refund Policy Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-233",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cookie Policy Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-234",
+"status": "COMING SOON ON REFERENCE",
+"name": "Co-founder Agreement Template",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-235",
+"status": "COMING SOON ON REFERENCE",
+"name": "Contractor Agreement Template",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-236",
+"status": "COMING SOON ON REFERENCE",
+"name": "Quote Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-237",
+"status": "COMING SOON ON REFERENCE",
+"name": "Legal Notice Generator (France)",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-238",
+"status": "COMING SOON ON REFERENCE",
+"name": "GDPR Checklist",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-239",
+"status": "COMING SOON ON REFERENCE",
+"name": "Advisor Agreement Template",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-240",
+"status": "COMING SOON ON REFERENCE",
+"name": "Contract Diff",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-241",
+"status": "COMING SOON ON REFERENCE",
+"name": "DPA Template",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-242",
+"status": "COMING SOON ON REFERENCE",
+"name": "Trademark Class Finder",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-243",
+"status": "COMING SOON ON REFERENCE",
+"name": "EU VAT Number Format Checker",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-244",
+"status": "COMING SOON ON REFERENCE",
+"name": "SLA Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-245",
+"status": "COMING SOON ON REFERENCE",
+"name": "Master Services Agreement Template",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-246",
+"status": "COMING SOON ON REFERENCE",
+"name": "Acceptable Use Policy Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-247",
+"status": "COMING SOON ON REFERENCE",
+"name": "EULA Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-248",
+"status": "COMING SOON ON REFERENCE",
+"name": "Disclaimer Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-249",
+"status": "COMING SOON ON REFERENCE",
+"name": "Accessibility Statement Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-250",
+"status": "COMING SOON ON REFERENCE",
+"name": "Subprocessor List Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-251",
+"status": "COMING SOON ON REFERENCE",
+"name": "Data Retention Policy Generator",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-252",
+"status": "COMING SOON ON REFERENCE",
+"name": "GDPR Processing Register",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-253",
+"status": "COMING SOON ON REFERENCE",
+"name": "Data Subject Request Templates",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-254",
+"status": "COMING SOON ON REFERENCE",
+"name": "Board Consent Template",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-255",
+"status": "COMING SOON ON REFERENCE",
+"name": "Employee Equity Grant Letter",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-256",
+"status": "COMING SOON ON REFERENCE",
+"name": "Company Setup Checklist (France)",
+"category": "Legal & Admin",
+"type": "Controlled template or scenario · Open source category"
+},
+{
+"id": "BF-257",
+"status": "LIVE LINK",
+"name": "PDF Merge",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-258",
+"status": "LIVE LINK",
+"name": "PDF Split",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-259",
+"status": "LIVE LINK",
+"name": "PDF Sign",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-260",
+"status": "LIVE LINK",
+"name": "Images to PDF",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-261",
+"status": "LIVE LINK",
+"name": "PDF Organizer",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-262",
+"status": "LIVE LINK",
+"name": "PDF to Images",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-263",
+"status": "LIVE LINK",
+"name": "PDF Page Numbers",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-264",
+"status": "LIVE LINK",
+"name": "PDF Watermark",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source tool"
+},
+{
+"id": "BF-265",
+"status": "COMING SOON ON REFERENCE",
+"name": "PDF Compress",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-266",
+"status": "COMING SOON ON REFERENCE",
+"name": "Markdown to PDF",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-267",
+"status": "COMING SOON ON REFERENCE",
+"name": "Company One-Pager Builder",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-268",
+"status": "COMING SOON ON REFERENCE",
+"name": "PDF Form Filler",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-269",
+"status": "COMING SOON ON REFERENCE",
+"name": "PDF Password Tool",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-270",
+"status": "COMING SOON ON REFERENCE",
+"name": "PDF Redaction",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-271",
+"status": "COMING SOON ON REFERENCE",
+"name": "Markdown to Slides",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-272",
+"status": "COMING SOON ON REFERENCE",
+"name": "PDF Text Extractor",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-273",
+"status": "COMING SOON ON REFERENCE",
+"name": "PDF Metadata Editor",
+"category": "PDF & Docs",
+"type": "Existing AItools or bounded document worker · Open source category"
+},
+{
+"id": "BF-274",
+"status": "LIVE LINK",
+"name": "Image Compressor",
+"category": "Images",
+"type": "Local image worker or opted server · Open source tool"
+},
+{
+"id": "BF-275",
+"status": "LIVE LINK",
+"name": "Image Converter",
+"category": "Images",
+"type": "Local image worker or opted server · Open source tool"
+},
+{
+"id": "BF-276",
+"status": "LIVE LINK",
+"name": "Image Resizer",
+"category": "Images",
+"type": "Local image worker or opted server · Open source tool"
+},
+{
+"id": "BF-277",
+"status": "LIVE LINK",
+"name": "Screenshot Annotator",
+"category": "Images",
+"type": "Local image worker or opted server · Open source tool"
+},
+{
+"id": "BF-278",
+"status": "LIVE LINK",
+"name": "Image Cropper",
+"category": "Images",
+"type": "Local image worker or opted server · Open source tool"
+},
+{
+"id": "BF-279",
+"status": "LIVE LINK",
+"name": "EXIF Remover",
+"category": "Images",
+"type": "Local image worker or opted server · Open source tool"
+},
+{
+"id": "BF-280",
+"status": "COMING SOON ON REFERENCE",
+"name": "Background Remover",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-281",
+"status": "COMING SOON ON REFERENCE",
+"name": "HEIC to JPG",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-282",
+"status": "COMING SOON ON REFERENCE",
+"name": "Watermark Tool",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-283",
+"status": "COMING SOON ON REFERENCE",
+"name": "Before and After Image Maker",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-284",
+"status": "COMING SOON ON REFERENCE",
+"name": "Photo Editor",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-285",
+"status": "COMING SOON ON REFERENCE",
+"name": "Screenshot to Text (OCR)",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-286",
+"status": "COMING SOON ON REFERENCE",
+"name": "Image Upscaler",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-287",
+"status": "COMING SOON ON REFERENCE",
+"name": "GIF Maker",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-288",
+"status": "COMING SOON ON REFERENCE",
+"name": "Image Color Picker",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-289",
+"status": "COMING SOON ON REFERENCE",
+"name": "Avatar Maker",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-290",
+"status": "COMING SOON ON REFERENCE",
+"name": "Bulk Image Renamer",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-291",
+"status": "COMING SOON ON REFERENCE",
+"name": "White Background Remover",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-292",
+"status": "COMING SOON ON REFERENCE",
+"name": "Sprite Sheet Generator",
+"category": "Images",
+"type": "Local image worker or opted server · Open source category"
+},
+{
+"id": "BF-293",
+"status": "LIVE LINK",
+"name": "Screen Recorder",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source tool"
+},
+{
+"id": "BF-294",
+"status": "LIVE LINK",
+"name": "Teleprompter",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source tool"
+},
+{
+"id": "BF-295",
+"status": "LIVE LINK",
+"name": "Safe Zone Checker",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source tool"
+},
+{
+"id": "BF-296",
+"status": "LIVE LINK",
+"name": "Subtitle Editor",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source tool"
+},
+{
+"id": "BF-297",
+"status": "LIVE LINK",
+"name": "Video Frame Grabber",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source tool"
+},
+{
+"id": "BF-298",
+"status": "LIVE LINK",
+"name": "Text to Speech",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source tool"
+},
+{
+"id": "BF-299",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video Compressor",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-300",
+"status": "COMING SOON ON REFERENCE",
+"name": "Auto Captions",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-301",
+"status": "COMING SOON ON REFERENCE",
+"name": "Audio Transcription",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-302",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video Resizer for Socials",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-303",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video Converter",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-304",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video Trimmer",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-305",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video to GIF",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-306",
+"status": "COMING SOON ON REFERENCE",
+"name": "Extract Audio",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-307",
+"status": "COMING SOON ON REFERENCE",
+"name": "Audiogram Maker",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-308",
+"status": "COMING SOON ON REFERENCE",
+"name": "YouTube Thumbnail Maker",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-309",
+"status": "COMING SOON ON REFERENCE",
+"name": "Audio Trimmer",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-310",
+"status": "COMING SOON ON REFERENCE",
+"name": "Demo Video Framer",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-311",
+"status": "COMING SOON ON REFERENCE",
+"name": "Audio Noise Remover",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-312",
+"status": "COMING SOON ON REFERENCE",
+"name": "Add Music to Video",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-313",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video Merger",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-314",
+"status": "COMING SOON ON REFERENCE",
+"name": "Video Speed Changer",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-315",
+"status": "COMING SOON ON REFERENCE",
+"name": "Mute Video",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-316",
+"status": "COMING SOON ON REFERENCE",
+"name": "Voice Recorder",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-317",
+"status": "COMING SOON ON REFERENCE",
+"name": "Subtitle Translator",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-318",
+"status": "COMING SOON ON REFERENCE",
+"name": "Meeting Recorder and Transcriber",
+"category": "Video & Audio",
+"type": "Capability-tested media worker · Open source category"
+},
+{
+"id": "BF-319",
+"status": "LIVE LINK",
+"name": "Contrast Checker",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source tool"
+},
+{
+"id": "BF-320",
+"status": "LIVE LINK",
+"name": "Tailwind Shade Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source tool"
+},
+{
+"id": "BF-321",
+"status": "LIVE LINK",
+"name": "Color Palette Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source tool"
+},
+{
+"id": "BF-322",
+"status": "LIVE LINK",
+"name": "Favicon Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source tool"
+},
+{
+"id": "BF-323",
+"status": "LIVE LINK",
+"name": "Color Converter",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source tool"
+},
+{
+"id": "BF-324",
+"status": "LIVE LINK",
+"name": "Gradient Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source tool"
+},
+{
+"id": "BF-325",
+"status": "COMING SOON ON REFERENCE",
+"name": "Logo Maker",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-326",
+"status": "COMING SOON ON REFERENCE",
+"name": "Font Pairing Previewer",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-327",
+"status": "COMING SOON ON REFERENCE",
+"name": "Brand Kit Builder",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-328",
+"status": "COMING SOON ON REFERENCE",
+"name": "Palette From Image",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-329",
+"status": "COMING SOON ON REFERENCE",
+"name": "SVG Optimizer",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-330",
+"status": "COMING SOON ON REFERENCE",
+"name": "Icon Search",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-331",
+"status": "COMING SOON ON REFERENCE",
+"name": "Background Pattern Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-332",
+"status": "COMING SOON ON REFERENCE",
+"name": "Design Tokens Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-333",
+"status": "COMING SOON ON REFERENCE",
+"name": "App Icon Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-334",
+"status": "COMING SOON ON REFERENCE",
+"name": "Type Scale Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-335",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSS Shadow Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-336",
+"status": "COMING SOON ON REFERENCE",
+"name": "Placeholder Image Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-337",
+"status": "COMING SOON ON REFERENCE",
+"name": "Business Card Maker",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-338",
+"status": "COMING SOON ON REFERENCE",
+"name": "Color Blindness Simulator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-339",
+"status": "COMING SOON ON REFERENCE",
+"name": "Dark Mode Palette Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-340",
+"status": "COMING SOON ON REFERENCE",
+"name": "Spacing Scale Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-341",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSS Button Generator",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-342",
+"status": "COMING SOON ON REFERENCE",
+"name": "Moodboard Maker",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-343",
+"status": "COMING SOON ON REFERENCE",
+"name": "Brand Voice Guide Template",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-344",
+"status": "COMING SOON ON REFERENCE",
+"name": "Image Collage Maker",
+"category": "Design & Brand",
+"type": "Typed local renderer · Open source category"
+},
+{
+"id": "BF-345",
+"status": "LIVE LINK",
+"name": "Word and Character Counter",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source tool"
+},
+{
+"id": "BF-346",
+"status": "LIVE LINK",
+"name": "Headline Analyzer",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source tool"
+},
+{
+"id": "BF-347",
+"status": "LIVE LINK",
+"name": "Text Diff Checker",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source tool"
+},
+{
+"id": "BF-348",
+"status": "LIVE LINK",
+"name": "Case Converter",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source tool"
+},
+{
+"id": "BF-349",
+"status": "COMING SOON ON REFERENCE",
+"name": "Markdown Editor",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-350",
+"status": "COMING SOON ON REFERENCE",
+"name": "Text Cleaner",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-351",
+"status": "COMING SOON ON REFERENCE",
+"name": "Line Tools",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-352",
+"status": "COMING SOON ON REFERENCE",
+"name": "Lorem Ipsum Generator",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-353",
+"status": "COMING SOON ON REFERENCE",
+"name": "Passive Voice Checker",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-354",
+"status": "COMING SOON ON REFERENCE",
+"name": "Jargon Finder",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-355",
+"status": "COMING SOON ON REFERENCE",
+"name": "Hidden Character Finder",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-356",
+"status": "COMING SOON ON REFERENCE",
+"name": "Bulk Find and Replace",
+"category": "Writing & Text",
+"type": "Deterministic local text or optional model · Open source category"
+},
+{
+"id": "BF-357",
+"status": "LIVE LINK",
+"name": "JSON Formatter",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-358",
+"status": "LIVE LINK",
+"name": "Code Screenshot",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-359",
+"status": "LIVE LINK",
+"name": "QR Code Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-360",
+"status": "LIVE LINK",
+"name": "CSV to JSON",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-361",
+"status": "LIVE LINK",
+"name": "JWT Decoder",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-362",
+"status": "LIVE LINK",
+"name": "API Key Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-363",
+"status": "LIVE LINK",
+"name": "Uptime and SLA Calculator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-364",
+"status": "LIVE LINK",
+"name": "Regex Tester",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-365",
+"status": "LIVE LINK",
+"name": "JSON to TypeScript",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source tool"
+},
+{
+"id": "BF-366",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSV Viewer",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-367",
+"status": "COMING SOON ON REFERENCE",
+"name": "Excel Viewer",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-368",
+"status": "COMING SOON ON REFERENCE",
+"name": "SQL Formatter",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-369",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cron Expression Builder",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-370",
+"status": "COMING SOON ON REFERENCE",
+"name": "Mock Data Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-371",
+"status": "COMING SOON ON REFERENCE",
+"name": "README Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-372",
+"status": "COMING SOON ON REFERENCE",
+"name": "License Picker",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-373",
+"status": "COMING SOON ON REFERENCE",
+"name": "LLM Token Counter",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-374",
+"status": "COMING SOON ON REFERENCE",
+"name": "AI API Cost Calculator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-375",
+"status": "COMING SOON ON REFERENCE",
+"name": "Chart Maker",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-376",
+"status": "COMING SOON ON REFERENCE",
+"name": "SQLite Browser",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-377",
+"status": "COMING SOON ON REFERENCE",
+"name": "OpenAPI Viewer",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-378",
+"status": "COMING SOON ON REFERENCE",
+"name": "Base64 Encoder and Decoder",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-379",
+"status": "COMING SOON ON REFERENCE",
+"name": "Hash Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-380",
+"status": "COMING SOON ON REFERENCE",
+"name": "UUID Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-381",
+"status": "COMING SOON ON REFERENCE",
+"name": "Timestamp Converter",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-382",
+"status": "COMING SOON ON REFERENCE",
+"name": "YAML to JSON",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-383",
+"status": "COMING SOON ON REFERENCE",
+"name": "cURL Converter",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-384",
+"status": "COMING SOON ON REFERENCE",
+"name": "Markdown Table Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-385",
+"status": "COMING SOON ON REFERENCE",
+"name": "Webhook Signature Checker",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-386",
+"status": "COMING SOON ON REFERENCE",
+"name": "Barcode Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-387",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSV Merger",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-388",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSV Deduplicator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-389",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSV Splitter",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-390",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSV Pivot Table",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-391",
+"status": "COMING SOON ON REFERENCE",
+"name": "JSON Schema Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-392",
+"status": "COMING SOON ON REFERENCE",
+"name": "JSONL Validator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-393",
+"status": "COMING SOON ON REFERENCE",
+"name": "Prompt Template Builder",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-394",
+"status": "COMING SOON ON REFERENCE",
+"name": "HTML, CSS and JS Minifier",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-395",
+"status": "COMING SOON ON REFERENCE",
+"name": ".gitignore Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-396",
+"status": "COMING SOON ON REFERENCE",
+"name": "Dockerfile Generator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-397",
+"status": "COMING SOON ON REFERENCE",
+"name": "GitHub Actions Builder",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-398",
+"status": "COMING SOON ON REFERENCE",
+"name": ".env Diff Checker",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-399",
+"status": "COMING SOON ON REFERENCE",
+"name": "Semver Calculator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-400",
+"status": "COMING SOON ON REFERENCE",
+"name": "Chmod Calculator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-401",
+"status": "COMING SOON ON REFERENCE",
+"name": "CIDR Calculator",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-402",
+"status": "COMING SOON ON REFERENCE",
+"name": "Database Schema Visualizer",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-403",
+"status": "COMING SOON ON REFERENCE",
+"name": "HTTP Status Code Reference",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-404",
+"status": "COMING SOON ON REFERENCE",
+"name": "Static Status Page Builder",
+"category": "Dev & Data",
+"type": "Local non-executing data utility · Open source category"
+},
+{
+"id": "BF-405",
+"status": "LIVE LINK",
+"name": "Sprint Capacity Planner",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source tool"
+},
+{
+"id": "BF-406",
+"status": "LIVE LINK",
+"name": "Incident Postmortem Template",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source tool"
+},
+{
+"id": "BF-407",
+"status": "LIVE LINK",
+"name": "Traffic and Capacity Estimator",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source tool"
+},
+{
+"id": "BF-408",
+"status": "LIVE LINK",
+"name": "Error Budget Calculator",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source tool"
+},
+{
+"id": "BF-409",
+"status": "COMING SOON ON REFERENCE",
+"name": "On-call Schedule Builder",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source category"
+},
+{
+"id": "BF-410",
+"status": "COMING SOON ON REFERENCE",
+"name": "Architecture Decision Record Template",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source category"
+},
+{
+"id": "BF-411",
+"status": "COMING SOON ON REFERENCE",
+"name": "Tech Debt Register",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source category"
+},
+{
+"id": "BF-412",
+"status": "COMING SOON ON REFERENCE",
+"name": "Code Review Checklist",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source category"
+},
+{
+"id": "BF-413",
+"status": "COMING SOON ON REFERENCE",
+"name": "Release Checklist",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source category"
+},
+{
+"id": "BF-414",
+"status": "COMING SOON ON REFERENCE",
+"name": "Database Size Estimator",
+"category": "Engineering",
+"type": "Local estimation or collaboration draft · Open source category"
+},
+{
+"id": "BF-415",
+"status": "LIVE LINK",
+"name": "NPS Calculator",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source tool"
+},
+{
+"id": "BF-416",
+"status": "LIVE LINK",
+"name": "Customer Interview Script",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source tool"
+},
+{
+"id": "BF-417",
+"status": "LIVE LINK",
+"name": "PRD Template",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source tool"
+},
+{
+"id": "BF-418",
+"status": "LIVE LINK",
+"name": "Roadmap Builder",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source tool"
+},
+{
+"id": "BF-419",
+"status": "COMING SOON ON REFERENCE",
+"name": "User Persona Builder",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-420",
+"status": "COMING SOON ON REFERENCE",
+"name": "Survey Results Analyzer",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-421",
+"status": "COMING SOON ON REFERENCE",
+"name": "Feature Request Board",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-422",
+"status": "COMING SOON ON REFERENCE",
+"name": "Customer Journey Map",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-423",
+"status": "COMING SOON ON REFERENCE",
+"name": "Kano Model Analyzer",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-424",
+"status": "COMING SOON ON REFERENCE",
+"name": "User Story Builder",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-425",
+"status": "COMING SOON ON REFERENCE",
+"name": "Usability Test Script",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-426",
+"status": "COMING SOON ON REFERENCE",
+"name": "A/B Test Plan Template",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-427",
+"status": "COMING SOON ON REFERENCE",
+"name": "Activation Rate Calculator",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-428",
+"status": "COMING SOON ON REFERENCE",
+"name": "Onboarding Flow Checklist",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-429",
+"status": "COMING SOON ON REFERENCE",
+"name": "Accessibility Checklist",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-430",
+"status": "COMING SOON ON REFERENCE",
+"name": "Responsive Preview",
+"category": "Product & UX",
+"type": "Private structured workspace · Open source category"
+},
+{
+"id": "BF-431",
+"status": "LIVE LINK",
+"name": "Customer Health Score",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source tool"
+},
+{
+"id": "BF-432",
+"status": "LIVE LINK",
+"name": "Canned Responses Library",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source tool"
+},
+{
+"id": "BF-433",
+"status": "LIVE LINK",
+"name": "CSAT Calculator",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source tool"
+},
+{
+"id": "BF-434",
+"status": "LIVE LINK",
+"name": "Support Staffing Calculator",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source tool"
+},
+{
+"id": "BF-435",
+"status": "COMING SOON ON REFERENCE",
+"name": "Customer Feedback Tagger",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source category"
+},
+{
+"id": "BF-436",
+"status": "COMING SOON ON REFERENCE",
+"name": "SLA Response Time Calculator",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source category"
+},
+{
+"id": "BF-437",
+"status": "COMING SOON ON REFERENCE",
+"name": "Help Center Article Template",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source category"
+},
+{
+"id": "BF-438",
+"status": "COMING SOON ON REFERENCE",
+"name": "Incident Message Templates",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source category"
+},
+{
+"id": "BF-439",
+"status": "COMING SOON ON REFERENCE",
+"name": "QBR Deck Outline",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source category"
+},
+{
+"id": "BF-440",
+"status": "COMING SOON ON REFERENCE",
+"name": "Renewal Forecast",
+"category": "Customer Success",
+"type": "Private scoped analyzer or draft · Open source category"
+},
+{
+"id": "BF-441",
+"status": "LIVE LINK",
+"name": "Meeting Cost Calculator",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source tool"
+},
+{
+"id": "BF-442",
+"status": "LIVE LINK",
+"name": "Hourly Rate Calculator",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source tool"
+},
+{
+"id": "BF-443",
+"status": "LIVE LINK",
+"name": "Time Zone Meeting Planner",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source tool"
+},
+{
+"id": "BF-444",
+"status": "LIVE LINK",
+"name": "RICE Prioritization",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source tool"
+},
+{
+"id": "BF-445",
+"status": "LIVE LINK",
+"name": "Decision Matrix",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source tool"
+},
+{
+"id": "BF-446",
+"status": "COMING SOON ON REFERENCE",
+"name": "Time Tracker",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-447",
+"status": "COMING SOON ON REFERENCE",
+"name": "Gantt Chart Maker",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-448",
+"status": "COMING SOON ON REFERENCE",
+"name": "Team Capacity Planner",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-449",
+"status": "COMING SOON ON REFERENCE",
+"name": "OKR Builder",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-450",
+"status": "COMING SOON ON REFERENCE",
+"name": "Kanban Board",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-451",
+"status": "COMING SOON ON REFERENCE",
+"name": "Focus Timer",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-452",
+"status": "COMING SOON ON REFERENCE",
+"name": "Eisenhower Matrix",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-453",
+"status": "COMING SOON ON REFERENCE",
+"name": "Weekly Review Template",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-454",
+"status": "COMING SOON ON REFERENCE",
+"name": "Meeting Agenda Template",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-455",
+"status": "COMING SOON ON REFERENCE",
+"name": "Meeting Notes Template",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-456",
+"status": "COMING SOON ON REFERENCE",
+"name": "RACI Matrix Builder",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-457",
+"status": "COMING SOON ON REFERENCE",
+"name": "SOP Template",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-458",
+"status": "COMING SOON ON REFERENCE",
+"name": "Retrospective Board",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-459",
+"status": "COMING SOON ON REFERENCE",
+"name": "Annual Planning Template",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-460",
+"status": "COMING SOON ON REFERENCE",
+"name": "Company Values Builder",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-461",
+"status": "COMING SOON ON REFERENCE",
+"name": "Time Blocking Planner",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-462",
+"status": "COMING SOON ON REFERENCE",
+"name": "Expense Splitter",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-463",
+"status": "COMING SOON ON REFERENCE",
+"name": "Random Picker",
+"category": "Productivity & Ops",
+"type": "Local calculator or account-private planner · Open source category"
+},
+{
+"id": "BF-464",
+"status": "LIVE LINK",
+"name": "Hiring Funnel Calculator",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source tool"
+},
+{
+"id": "BF-465",
+"status": "LIVE LINK",
+"name": "Job Description Builder",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source tool"
+},
+{
+"id": "BF-466",
+"status": "LIVE LINK",
+"name": "Total Comp Calculator",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source tool"
+},
+{
+"id": "BF-467",
+"status": "LIVE LINK",
+"name": "Salary Band Builder",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source tool"
+},
+{
+"id": "BF-468",
+"status": "COMING SOON ON REFERENCE",
+"name": "Employee Option Grant Calculator",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-469",
+"status": "COMING SOON ON REFERENCE",
+"name": "Onboarding Checklist Builder",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-470",
+"status": "COMING SOON ON REFERENCE",
+"name": "Employer Cost Calculator (France)",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-471",
+"status": "COMING SOON ON REFERENCE",
+"name": "Contractor vs Employee Cost",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-472",
+"status": "COMING SOON ON REFERENCE",
+"name": "Interview Scorecard",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-473",
+"status": "COMING SOON ON REFERENCE",
+"name": "Org Chart Maker",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-474",
+"status": "COMING SOON ON REFERENCE",
+"name": "Offer Letter Template",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-475",
+"status": "COMING SOON ON REFERENCE",
+"name": "1:1 Meeting Template",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-476",
+"status": "COMING SOON ON REFERENCE",
+"name": "Performance Review Template",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-477",
+"status": "COMING SOON ON REFERENCE",
+"name": "Offboarding Checklist",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-478",
+"status": "COMING SOON ON REFERENCE",
+"name": "Cost per Hire Calculator",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-479",
+"status": "COMING SOON ON REFERENCE",
+"name": "Employee Turnover Calculator",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-480",
+"status": "COMING SOON ON REFERENCE",
+"name": "eNPS Calculator",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-481",
+"status": "COMING SOON ON REFERENCE",
+"name": "Employee Handbook Template",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-482",
+"status": "COMING SOON ON REFERENCE",
+"name": "Remote Work Policy Template",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-483",
+"status": "COMING SOON ON REFERENCE",
+"name": "Interview Question Bank",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-484",
+"status": "COMING SOON ON REFERENCE",
+"name": "Reference Check Template",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-485",
+"status": "COMING SOON ON REFERENCE",
+"name": "PTO Tracker",
+"category": "Hiring & Team",
+"type": "Private team worksheet · Open source category"
+},
+{
+"id": "BF-486",
+"status": "LIVE LINK",
+"name": "Password Generator",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source tool"
+},
+{
+"id": "BF-487",
+"status": "LIVE LINK",
+"name": "Password Strength Checker",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source tool"
+},
+{
+"id": "BF-488",
+"status": "LIVE LINK",
+"name": "File Encryptor",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source tool"
+},
+{
+"id": "BF-489",
+"status": "LIVE LINK",
+"name": "PII Redactor",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source tool"
+},
+{
+"id": "BF-490",
+"status": "COMING SOON ON REFERENCE",
+"name": "Encrypted Note Link",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-491",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSV Anonymizer",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-492",
+"status": "COMING SOON ON REFERENCE",
+"name": "SOC 2 Readiness Checklist",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-493",
+"status": "COMING SOON ON REFERENCE",
+"name": "CSP Header Builder",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-494",
+"status": "COMING SOON ON REFERENCE",
+"name": "Security Questionnaire Library",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-495",
+"status": "COMING SOON ON REFERENCE",
+"name": "Incident Response Plan Template",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-496",
+"status": "COMING SOON ON REFERENCE",
+"name": "Vendor Security Checklist",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-497",
+"status": "COMING SOON ON REFERENCE",
+"name": "Breach Notification Template",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-498",
+"status": "COMING SOON ON REFERENCE",
+"name": "Risk Register",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-499",
+"status": "COMING SOON ON REFERENCE",
+"name": "Password Policy Generator",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-500",
+"status": "COMING SOON ON REFERENCE",
+"name": "SSL Certificate Decoder",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-501",
+"status": "COMING SOON ON REFERENCE",
+"name": "Link Inspector",
+"category": "Security & Privacy",
+"type": "Defensive local utility · Open source category"
+},
+{
+"id": "BF-502",
+"status": "LIVE LINK",
+"name": "Startup Name Generator",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source tool"
+},
+{
+"id": "BF-503",
+"status": "LIVE LINK",
+"name": "Lean Canvas Builder",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source tool"
+},
+{
+"id": "BF-504",
+"status": "LIVE LINK",
+"name": "TAM SAM SOM Calculator",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source tool"
+},
+{
+"id": "BF-505",
+"status": "LIVE LINK",
+"name": "Idea Validation Scorecard",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source tool"
+},
+{
+"id": "BF-506",
+"status": "COMING SOON ON REFERENCE",
+"name": "Domain Name Finder",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-507",
+"status": "COMING SOON ON REFERENCE",
+"name": "Business Model Canvas",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-508",
+"status": "COMING SOON ON REFERENCE",
+"name": "Competitor Comparison Table",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-509",
+"status": "COMING SOON ON REFERENCE",
+"name": "Positioning Statement Builder",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-510",
+"status": "COMING SOON ON REFERENCE",
+"name": "Value Proposition Canvas",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-511",
+"status": "COMING SOON ON REFERENCE",
+"name": "Go-to-Market Plan Template",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-512",
+"status": "COMING SOON ON REFERENCE",
+"name": "Diagram Editor",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-513",
+"status": "COMING SOON ON REFERENCE",
+"name": "SWOT Builder",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-514",
+"status": "COMING SOON ON REFERENCE",
+"name": "Jobs to Be Done Builder",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-515",
+"status": "COMING SOON ON REFERENCE",
+"name": "Moat Scorecard",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-516",
+"status": "COMING SOON ON REFERENCE",
+"name": "Pre-mortem Template",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-517",
+"status": "COMING SOON ON REFERENCE",
+"name": "North Star Metric Picker",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-518",
+"status": "COMING SOON ON REFERENCE",
+"name": "Five Forces Template",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-519",
+"status": "COMING SOON ON REFERENCE",
+"name": "Mind Map Maker",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+},
+{
+"id": "BF-520",
+"status": "COMING SOON ON REFERENCE",
+"name": "Side Project Idea Generator",
+"category": "Idea & Strategy",
+"type": "Private evidence workspace · Open source category"
+}
+]

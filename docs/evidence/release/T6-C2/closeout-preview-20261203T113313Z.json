@@ -1,0 +1,26 @@
+{
+ "candidate": "T6-C2",
+ "checked_utc": "2026-12-03T11:33:13Z",
+ "label": "preview",
+ "manifest_commit": "cf00970",
+ "observed": {
+  "flags": {
+   "registry_digest": "e9156e415691d640",
+   "registry_version": 2
+  },
+  "negative": 404,
+  "release": {
+   "build_time": "2026-12-03T11:32:55Z",
+   "commit": "cf00970",
+   "manifest_id": "T6-C2"
+  },
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/flags",
+   "/api/v1/release"
+  ]
+ },
+ "reasons": [],
+ "status": "Released"
+}

@@ -1,0 +1,78 @@
+{
+ "idle_and_flag": {
+  "idle": {
+   "result": {},
+   "lease_docs_written": 0
+  },
+  "fired": [
+   "p50",
+   "p80"
+  ],
+  "second": {
+   "standby": 1
+  },
+  "queue_flag": [
+   1,
+   1
+  ],
+  "slot_freed": true
+ },
+ "d93_remove_avatar_crash": {
+  "rounds": 20,
+  "kills": 20,
+  "outcomes": {
+   "aborted": 3,
+   "applied": 17
+  },
+  "violations": []
+ },
+ "q6_jrn124": {
+  "cases": 20,
+  "escalations_expected": 40,
+  "fired": 40,
+  "late_over_60s": [],
+  "max_lag_s": 14.726,
+  "kill_after_s": 13.3,
+  "killed_rc": -9,
+  "alarm_lines": 40,
+  "duplicates": 0,
+  "unscrubbed": 0,
+  "fired_by_killed": 0,
+  "all_fired_after_kill_s": 63.1
+ },
+ "tz_matrix": {
+  "mismatches": 0,
+  "rows": {
+   "Asia/Kolkata": {
+    "none": [],
+    "p50": [
+     "p50"
+    ],
+    "both": [
+     "p50",
+     "p80"
+    ]
+   },
+   "UTC": {
+    "none": [],
+    "p50": [
+     "p50"
+    ],
+    "both": [
+     "p50",
+     "p80"
+    ]
+   },
+   "America/Los_Angeles": {
+    "none": [],
+    "p50": [
+     "p50"
+    ],
+    "both": [
+     "p50",
+     "p80"
+    ]
+   }
+  }
+ }
+}

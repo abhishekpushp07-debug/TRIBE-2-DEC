@@ -1,0 +1,36 @@
+{
+ "runs": [
+  {
+   "apply_s": 1.06,
+   "code": "endpoint_fenced",
+   "retry_after": "5",
+   "clear_s": 1.0
+  },
+  {
+   "apply_s": 1.05,
+   "code": "endpoint_fenced",
+   "retry_after": "5",
+   "clear_s": 1.05
+  },
+  {
+   "apply_s": 1.01,
+   "code": "endpoint_fenced",
+   "retry_after": "5",
+   "clear_s": 1.04
+  },
+  {
+   "apply_s": 1.02,
+   "code": "endpoint_fenced",
+   "retry_after": "5",
+   "clear_s": 1.04
+  },
+  {
+   "apply_s": 1.05,
+   "code": "endpoint_fenced",
+   "retry_after": "5",
+   "clear_s": 1.08
+  }
+ ],
+ "unfenced_requests": 198,
+ "unfenced_errors": 0
+}

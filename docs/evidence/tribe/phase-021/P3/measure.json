@@ -1,0 +1,289 @@
+{
+ "req196": {
+  "steps": [
+   [
+    "widen_display_name",
+    200,
+    {}
+   ],
+   [
+    "value_only",
+    200,
+    {}
+   ],
+   [
+    "narrow_display_name",
+    200,
+    {
+     "audience_narrowed": 1
+    }
+   ],
+   [
+    "widen_back",
+    200,
+    {
+     "audience_narrowed": 1
+    }
+   ],
+   [
+    "block_a_b",
+    200,
+    {
+     "audience_narrowed": 1,
+     "block": 1
+    }
+   ],
+   [
+    "block_b_a_second",
+    200,
+    {
+     "audience_narrowed": 1,
+     "block": 1
+    }
+   ],
+   [
+    "hide_k",
+    200,
+    {
+     "audience_narrowed": 1,
+     "block": 1,
+     "hidden": 1
+    }
+   ],
+   [
+    "erase_k",
+    null,
+    {
+     "audience_narrowed": 1,
+     "block": 1,
+     "hidden": 1,
+     "erasure": 1
+    }
+   ],
+   [
+    "erase_k_again",
+    null,
+    {
+     "audience_narrowed": 1,
+     "block": 1,
+     "hidden": 1,
+     "erasure": 1
+    }
+   ],
+   [
+    "erase_no_profile",
+    null,
+    {
+     "audience_narrowed": 1,
+     "block": 1,
+     "hidden": 1,
+     "erasure": 2
+    }
+   ],
+   [
+    "erase_no_profile_again",
+    null,
+    {
+     "audience_narrowed": 1,
+     "block": 1,
+     "hidden": 1,
+     "erasure": 2
+    }
+   ]
+  ],
+  "ledger_rows": 5,
+  "events": 5,
+  "grants_revoked": {
+   "a_on_b": true,
+   "k_on_b": false,
+   "b_on_a": true,
+   "a_on_k": true
+  },
+  "registered": [
+   "storage_read_grants"
+  ],
+  "not_registered": {
+   "security_state": "not affected: its rows hold lock state, method count and audience class only",
+   "card_etag_cache": "none exists: cards and ETags are computed per request"
+  }
+ },
+ "jrn134": {
+  "c0": [
+   200,
+   true
+  ],
+  "c1": [
+   200,
+   false
+  ],
+  "c2": [
+   200,
+   false
+  ],
+  "stalled": {
+   "paused": 1
+  },
+  "watched": {
+   "1": null,
+   "4": null,
+   "5.5": "fired",
+   "6": null,
+   "6.5": null
+  },
+  "media_before": 200,
+  "media_after": 404,
+  "fresh": 201,
+  "cleared": [
+   "cleared",
+   null,
+   null
+  ],
+  "alarm": {
+   "active": false,
+   "fired": 1,
+   "lag_s": 330,
+   "since": "2026-12-06 17:32:49.338000+00:00",
+   "threshold_s": 300.0,
+   "cleared": 1,
+   "cleared_at": "2026-12-06 17:27:19.415000+00:00"
+  },
+  "during": {
+   "current_lag_s": 360.0,
+   "open": 1,
+   "applied_p50_s": null,
+   "applied_p95_s": null,
+   "sample": 0,
+   "alarm": {
+    "active": false,
+    "threshold_s": 300.0,
+    "fired": 0,
+    "cleared": 0
+   }
+  },
+  "after": {
+   "current_lag_s": 0.0,
+   "open": 0,
+   "applied_p50_s": 0.074,
+   "applied_p95_s": 0.074,
+   "sample": 1,
+   "alarm": {
+    "active": false,
+    "threshold_s": 300.0,
+    "fired": 1,
+    "cleared": 1
+   }
+  },
+  "alarm_lines": [
+   "revocation lag alarm: consumer revocation_fanout lag_s=330",
+   "revocation lag alarm cleared: consumer revocation_fanout"
+  ],
+  "threshold_s": 300.0,
+  "clock": "simulated 6 min stall"
+ },
+ "Q-3": {
+  "races": 200,
+  "per_mode": {
+   "cold": {
+    "races": 50,
+    "reads": 250,
+    "after_commit": 150,
+    "served_after_commit": 0,
+    "served_before": 53,
+    "control_served": 0,
+    "field_level_after": 200,
+    "statuses": {
+     "200": 250
+    }
+   },
+   "warm": {
+    "races": 50,
+    "reads": 250,
+    "after_commit": 150,
+    "served_after_commit": 0,
+    "served_before": 55,
+    "control_served": 50,
+    "field_level_after": 200,
+    "statuses": {
+     "200": 250
+    }
+   },
+   "stale_grant": {
+    "races": 50,
+    "reads": 200,
+    "after_commit": 150,
+    "served_after_commit": 0,
+    "served_before": 0,
+    "control_served": 50,
+    "field_level_after": 0,
+    "statuses": {
+     "404": 200
+    }
+   },
+   "etag": {
+    "races": 50,
+    "reads": 250,
+    "after_commit": 150,
+    "served_after_commit": 0,
+    "served_before": 54,
+    "control_served": 50,
+    "field_level_after": 196,
+    "statuses": {
+     "304": 54,
+     "200": 196
+    }
+   }
+  },
+  "served_after_commit": 0,
+  "must": 0,
+  "consumer": "paused in half the races, running beside them in the other half"
+ },
+ "Q-4_suite": {
+  "n": 100,
+  "p50_s": 0.204,
+  "p95_s": 0.55,
+  "max_s": 0.568,
+  "ops_status": {
+   "current_lag_s": 0.0,
+   "open": 0,
+   "applied_p50_s": 0.21,
+   "applied_p95_s": 0.55,
+   "sample": 100,
+   "alarm": {
+    "active": false,
+    "threshold_s": 300.0,
+    "fired": 0,
+    "cleared": 0
+   }
+  },
+  "must": "under 10 s"
+ },
+ "Q-6": {
+  "kills_per_point": {
+   "claimed": 20,
+   "storage_read_grants": 20,
+   "ledger_applied": 20,
+   "applied": 20
+  },
+  "sigkill_returncodes": {
+   "claimed": -9,
+   "storage_read_grants": -9,
+   "ledger_applied": -9,
+   "applied": -9
+  },
+  "invariants": {
+   "ledger_rows": 84,
+   "applied": 84,
+   "receipts": 84,
+   "receipts_applied": 84,
+   "grants_revoked": 84,
+   "grants_wrong_entry": 0,
+   "duplicate_events": 0,
+   "open": 0,
+   "dlq": 0,
+   "n": 84
+  },
+  "replay_of_all_receipts_changed_marks": false,
+  "duplicates": 0,
+  "must": 0
+ }
+}

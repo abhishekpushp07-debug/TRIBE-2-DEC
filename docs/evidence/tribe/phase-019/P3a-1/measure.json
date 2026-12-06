@@ -1,0 +1,55 @@
+{
+ "Q-5": {
+  "runs": [
+   {
+    "order": [
+     "case_s0_a",
+     "case_s0_b",
+     "case_s0_c",
+     "case_s3_00000"
+    ],
+    "ms_per_claim": 3.14
+   },
+   {
+    "order": [
+     "case_s0_a",
+     "case_s0_b",
+     "case_s0_c",
+     "case_s3_00000"
+    ],
+    "ms_per_claim": 3.19
+   },
+   {
+    "order": [
+     "case_s0_a",
+     "case_s0_b",
+     "case_s0_c",
+     "case_s3_00000"
+    ],
+    "ms_per_claim": 3.5
+   }
+  ],
+  "s0_first_pct": 100,
+  "must_pct": 100,
+  "queued": {
+   "S3": 5000,
+   "S0": 3
+  }
+ },
+ "claim_race": {
+  "rounds": 200,
+  "double_claims": 0,
+  "claims_won": 200,
+  "must": 0
+ },
+ "Q-4": {
+  "needles": 8,
+  "found": {
+   "responses": 0,
+   "events": 0,
+   "logs": 0
+  },
+  "must": 0,
+  "log_lines": 19
+ }
+}

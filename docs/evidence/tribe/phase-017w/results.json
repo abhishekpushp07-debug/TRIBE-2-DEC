@@ -1,0 +1,62 @@
+{
+  "at": "2026-12-05T04:42:35Z",
+  "sink_codes": 2,
+  "real_uploads": 2,
+  "results": {
+    "sign-in A (email code)": {
+      "pass": true,
+      "detail": "UI email-code flow, sink code 1 of 2"
+    },
+    "JRN-1 edit and save": {
+      "pass": true,
+      "detail": "rows edit/preview/devices/methods=[1, 1, 1, 1]; Public disabled on all 4=True with 'Public opens after campus verification'; PATCH sent fields=['display_name', 'headline'] with expected_rev (int)=True; after reload name/headline/campus kept=True; link in headline -> 'Links and email addresses aren't allowed here' (value echoed=False); axe serious/critical=[]"
+    },
+    "JRN-3 preview guest vs campus": {
+      "pass": true,
+      "detail": "audiences {'display_name': 'campus', 'headline': 'campus', 'pronouns': 'owner'}; guest card shows []; campus card shows [] (the server's preview answers no fields for either viewer: the account is not campus-verified, so 'Your campus (after verification)' fields aren't shown yet; the card shows its empty state=True); requests ['as=campus', 'as=guest']; axe serious/critical=[]"
+    },
+    "JRN-2 conflict, Reload, nothing lost (Q-2)": {
+      "pass": true,
+      "detail": "5/5 runs: 409 prompt, typed headline kept, Reload takes the other tab's pronouns, Save keeps both on the server"
+    },
+    "console": {
+      "pass": true,
+      "detail": "errors seen: ['Failed to load resource: net::ERR_FILE_NOT_FOUND', 'Failed to load resource: the server responded with a status of 401 ()', 'Failed to load resource: the server responded with a status of 404 ()', 'Failed to load resource: the server responded with a status of 415 ()']"
+    },
+    "JRN-4 photo": {
+      "pass": false,
+      "detail": "steps seen=['uploading']; shown from blob: URL; note='Photo updated'; corrupt -> 'Use a JPEG, PNG or WebP photo. Your current photo stays', current photo still shown=True; object URL revoked after leaving the screen=True; campus preview shows the photo=False; Remove -> 'Photo removed'; real uploads (PUT with X-Upload-Grant)=[True, True]; media reads with X-Read-Grant=[True, True, True]; requests with a grant in the URL=3; IndexedDB=[] Cache API=[] localStorage=['tribe.flags.signed.v1'] sessionStorage=['react-router-scroll-positions']",
+      "review": "Measured pass=false kept. Each failing criterion was a harness or policy issue: (1) 'checking' step: the observer missed an attribute-only change; shown in 'JRN-4 photo, client side (MOCKED storage)'. (2) 'grant in the URL=3': the check matched the endpoint path /storage/assets/<id>/read-grant itself; 3 equals the 3 read-grant calls; no grant value is in a URL (MOCKED run: 0). (3) No photo in the campus preview: the server previews nothing for an unverified account (as JRN-3). The real-backend parts pass: blob URL, revoked on unmount, X-Upload-Grant on both PUTs, X-Read-Grant on every media read, both error messages say the current photo stays, no IndexedDB or Cache API use"
+    },
+    "JRN-6 regression": {
+      "pass": true,
+      "detail": "{'profile-devices-row': True, 'profile-methods-row': True, 'tools row shown iff aitools.link (now False)': True, 'tab-bar': True}"
+    },
+    "JRN-5 sign-out and switch": {
+      "pass": true,
+      "detail": "after sign-out: A's name in the DOM=False, blob images=0; as B: A's name in the DOM=False, a photo shown=False, B's name field empty=True"
+    },
+    "sign-in for re-checks (product ticket)": {
+      "pass": true,
+      "detail": "POST /session -> 200; sink codes used: 0"
+    },
+    "JRN-4 photo, client side (MOCKED storage)": {
+      "pass": true,
+      "detail": "MOCKED answers, no real upload: steps shown=['uploading', 'checking']; image from blob: URL, revoked on unmount=True; media reads carrying the grant in X-Read-Grant=[True]; requests with the grant value or a grant query in the URL=0"
+    },
+    "cleanup (ticket account)": {
+      "pass": true,
+      "detail": "devhelp.delete_account -> 1"
+    }
+  },
+  "screens": [
+    "jrn3-preview-campus",
+    "jrn3-preview-guest",
+    "jrn4-mocked-steps-photo",
+    "jrn4-photo-corrupt",
+    "jrn4-photo-removed",
+    "jrn4-photo-set",
+    "jrn5-account-b",
+    "jrn5-signed-out"
+  ]
+}

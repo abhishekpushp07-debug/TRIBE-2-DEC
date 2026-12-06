@@ -1,0 +1,23 @@
+{
+ "413": [
+  413,
+  "body_too_large",
+  "application/problem+json"
+ ],
+ "Q-6": {
+  "actors": 300,
+  "one_ip": true,
+  "served": 300,
+  "of": 300
+ },
+ "429": {
+  "greedy_429": 181,
+  "first_429": [
+   429,
+   "rate_limited",
+   "1"
+  ],
+  "neighbour": 200
+ },
+ "me_p95_ms_live_40_calls": 46.1
+}

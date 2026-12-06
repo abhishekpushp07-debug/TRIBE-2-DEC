@@ -1,0 +1,9 @@
+{
+ "against": "T6-C1",
+ "checked_utc": "2026-12-03T11:20:13Z",
+ "cases": 7,
+ "problems": [
+  "release.build_time: removed field"
+ ],
+ "result": "fail"
+}

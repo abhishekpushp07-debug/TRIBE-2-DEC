@@ -1,0 +1,26 @@
+{
+ "candidate": "T8-C1",
+ "checked_utc": "2026-12-03T13:52:45Z",
+ "label": "production",
+ "manifest_commit": "0876360",
+ "observed": {
+  "flags": {
+   "registry_digest": "73964430c155ed2d",
+   "registry_version": 4
+  },
+  "negative": 404,
+  "release": {
+   "build_time": "2026-12-03T13:39:31Z",
+   "commit": "0876360",
+   "manifest_id": "T8-C1"
+  },
+  "schema_paths": null
+ },
+ "reasons": [
+  "drift: target schema unavailable"
+ ],
+ "status": "Pending: drift: target schema unavailable",
+ "unverified": [
+  "frontend/yarn.lock is untracked: checked in this working tree only, not provable on the target"
+ ]
+}

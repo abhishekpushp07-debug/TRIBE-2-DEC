@@ -1,0 +1,19 @@
+{
+  "summary": "Tribe 13 P1 (CS-163) backend verification. All 7 requested checks pass: test_t13_p1_outbox.py 9/9; T9 P3/P2 + identity module tests + T12 P2 contract 60/60; routes digest unchanged (sha256:640c1631...7fed); contract.gate() == []; harness read-only exit 0 with db.writes_confined = 0 writes over 112 namespaces (its only 'test failure' is the deliberate control); GET /api/v1/flags shows platform.events_workers=true and registry_version 8 on preview. Store evaluation gives production=False. A live preview check (synthetic acc_<ULID>, both in-process and through the security CLI) showed both events in pending_events with exactly {event_id,type,entity_id,rev,at}. The running relay moved them to events_outbox in 0.8-1.4 s, with _id = event_id, exactly the 8 outbox keys, no PII, and pending_events removed. The lock/unlock answers were unchanged. platform_probe/outbox.py, frontend/ and mobile/ were not modified.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/backend/tests/test_t13_p1_outbox.py", "/app/backend/tests/t13_p1_live_preview_check.py", "/tmp/t13_ta_harness"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "with_event awaits current_fence() (a read of events_leases) inside the request path. If that read fails, the identity write fails too. This is an extra round trip per write, not delivery. Acceptable, but 'delivery never blocks the request' covers the relay only.",
+    "With platform.events_workers off in production, pending_events will grow without limit on identity_accounts documents until the flag is turned on. There is no cap or alert. Consider one before the production rollout.",
+    "server.py shutdown does not cancel app.state.events_task (schema_task already had the same gap). The task dies with the loop, but a clean cancel would match index_task.",
+    "Race note (no defect): the fence is read before the write, so a lease grant in between can leave relay_fence below the new fence. The unique events_outbox _id still guarantees exactly-once, as the docstring says."
+  ],
+  "updated_files": ["/app/backend/tests/t13_p1_live_preview_check.py (new, not collected by pytest; run with python)"],
+  "success_rate": {"backend": "100%", "frontend": "N/A (skipped as requested)"},
+  "seed_data_creation": "Two synthetic acc_<ULID> accounts were created on preview test_database and deleted along with their identity_audit rows (2 each). Only their events_outbox rows remain, which is allowed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Live preview relay check: cd /app/backend && python tests/t13_p1_live_preview_check.py [--cli]. The harness read-only summary always contains 1 'test failure' = control.deliberate_wrong_assertion (intended)."
+}

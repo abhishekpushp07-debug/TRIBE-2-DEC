@@ -1,0 +1,68 @@
+{
+ "JRN-66": {
+  "rounds": 20,
+  "one_wins_one_409": 20,
+  "final_rev": 20
+ },
+ "Q-1": {
+  "roles": 13,
+  "fields": 3,
+  "audiences": [
+   "owner",
+   "campus",
+   "public"
+  ],
+  "points": [
+   "mutation",
+   "stored_state",
+   "direct_read",
+   "cached_delivery",
+   "logs",
+   "exports",
+   "events"
+  ],
+  "checks": 442,
+  "false_allows": 0,
+  "false_denies": 0,
+  "log_leaks": 0,
+  "export_leaks": 0,
+  "event_leaks": 0,
+  "profile_changed_events": 20
+ },
+ "REQ-88": {
+  "races": 200,
+  "hidden_served_after_narrowing": 0,
+  "stale_subject_would_allow": 200
+ },
+ "Q-7": {
+  "calls": 10000,
+  "p50_us": 1.11,
+  "p95_us": 1.49,
+  "p99_us": 1.54,
+  "must_us": 500,
+  "plan_us": 100
+ },
+ "gate": {
+  "tree_findings": 0,
+  "fixture_findings": [
+   {
+    "code": "audience_branch",
+    "path": "feed/bad.py",
+    "count": 2,
+    "allowed": 0
+   },
+   {
+    "code": "audience_compare",
+    "path": "feed/bad.py",
+    "count": 2,
+    "allowed": 0
+   },
+   {
+    "code": "lattice_internals",
+    "path": "feed/bad.py",
+    "count": 1,
+    "allowed": 0
+   }
+  ]
+ }
+}
