@@ -1,12 +1,13 @@
 // The read-only parts of the claimed case (mirrors Header, Facts and Subject in mobile case-screen.tsx): severity and
-// a live countdown, categories with counts, the reporters' notes, and the subject as shared beyond Owner. The
+// a live countdown, categories with counts, the note count (T20: the notes behind the audited evidence read), and the subject as shared beyond Owner. The
 // subject's avatar comes through the staff read grant as a Blob and is shown from a memory-only object URL, revoked
 // when the case is left and on sign-out (D-57): nothing goes to Web Storage, IndexedDB or the Cache API.
 import { clsx as cn } from "clsx";
 import { useEffect, useState } from "react";
 
 import { caseAvatarBlob } from "./console-api";
-import { countdown, subjectView } from "./console-logic";
+import { countdown, noteCount, subjectView } from "./console-logic";
+import { ReporterNotes } from "./reporter-notes";
 import { Group } from "../auth/manage";
 import { onLeave } from "../auth/session";
 import { t, tMaybe } from "../../i18n";
@@ -53,13 +54,7 @@ export function Facts({ data }) {
           </li>
         ))}
       </Group>
-      <h2 className="tr-type-ui-strong tr-fg-text-primary">{t("safety.console.notes")}</h2>
-      {data.notes.length ? data.notes.map((n, i) => (
-        <div key={`${n.received_at}-${i}`} data-testid={`moderation-case-note-${i}`} className="tr-bg-sunken tr-bd-hairline flex flex-col gap-1 rounded-[var(--radius-card)] border-2 p-4">
-          <p className="tr-type-meta tr-fg-text-muted">{tMaybe(`safety.category.${n.category}`, n.category)}</p>
-          <p className="tr-type-ui tr-fg-text-primary whitespace-pre-wrap break-words">{n.note}</p>
-        </div>
-      )) : <p data-testid="moderation-case-no-notes" className="tr-type-meta tr-fg-text-muted">{t("safety.console.noNotes")}</p>}
+      <ReporterNotes caseId={data.case_id} count={noteCount(data)} />
     </>
   );
 }

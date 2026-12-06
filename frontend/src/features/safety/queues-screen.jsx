@@ -7,7 +7,9 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { claimNext, queues } from "./console-api";
+import { caseRoute } from "./appeal-logic";
 import { age, queueRows } from "./console-logic";
+import { queuesBanner } from "./legal-logic";
 import { Group, Loading, Page } from "../auth/manage";
 import { Button, ErrorText } from "../auth/ui";
 import { useAuth } from "../auth/session";
@@ -82,13 +84,14 @@ export function QueuesScreen() {
       setNotice(t("safety.console.nothing"));
       return q.refetch();
     }
-    navigate(`/moderation-case?case_id=${encodeURIComponent(r.data.claim.case_id)}`);
+    navigate(`${caseRoute(r.data.claim.severity)}?case_id=${encodeURIComponent(r.data.claim.case_id)}`); // lane A: the appeal page
   }
 
   const rows = queueRows(q.data ?? undefined);
   const shown = notice ?? (lostParam ? t("safety.console.lost") : null); // back from a case whose claim or grant is gone
   return (
     <Page testId="moderation" title={t("safety.console.title")} refresh={{ label: t("profile.reload"), refreshing: q.refetching, onRefresh: q.refetch }}>
+      {queuesBanner(q.data?.queues) ? <p data-testid="moderation-deadline-banner" role="alert" className="tr-type-ui-strong tr-fg-danger">{t("safety.legal.queuesBanner")}</p> : null}
       {shown ? <p data-testid="moderation-notice" role="alert" className="tr-type-ui-strong tr-fg-text-primary">{shown}</p> : null}
       {q.status === "loading" ? <Loading testId="moderation-loading" /> : null}
       {q.status === "error" ? (

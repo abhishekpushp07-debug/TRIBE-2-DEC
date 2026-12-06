@@ -12,6 +12,10 @@ export const claimNext = () => authed("/api/v1/safety/claims", { method: "POST" 
 export const renew = (case_id) => authed(`/api/v1/safety/claims/${enc(case_id)}/renew`, { method: "POST" });
 export const release = (case_id) => authed(`/api/v1/safety/claims/${enc(case_id)}`, { method: "DELETE" });
 export const readCase = (case_id) => authed(`/api/v1/safety/cases/${enc(case_id)}`);
+/** T20 P1/P3b: the audited evidence read, purpose `review` (reporter notes) or `legal` (the legal reference). Never
+ * cached: the answer lives in the calling component's state only. */
+export const readEvidence = (case_id, purpose) =>
+  authed(`/api/v1/safety/cases/${enc(case_id)}/evidence`, { method: "POST", body: { purpose } });
 export const act = (c, ch) => authed(`/api/v1/safety/cases/${enc(c.case_id)}/actions`, { method: "POST", body: actionBody(c, ch) });
 
 /** The subject's avatar bytes, as a Blob in memory only (D-57), through the staff-bound read grant in a header. */

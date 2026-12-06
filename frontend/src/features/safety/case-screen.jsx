@@ -8,6 +8,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { Actions, Confirm } from "./case-actions";
 import { Facts, Header, Subject } from "./case-parts";
+import { LegalPanel } from "./legal-panel";
+import { legalVocab } from "./legal-logic";
 import { act, readCase, release, renew } from "./console-api";
 import { actionOutcome, keepChoice, renewDelay } from "./console-logic";
 import { Loading, Page } from "../auth/manage";
@@ -30,6 +32,27 @@ function useCase(account, id) {
   return { ...q, refetch: load };
 }
 
+/** Leaving a claimed case without acting hands the claim back, so it is not stuck with this moderator until it
+ * expires. The release waits one tick: React's development StrictMode unmounts and remounts once, and that is not a
+ * leave. Shared by the report and appeal case pages. */
+export function useReleaseOnLeave(id, settled) {
+  const leaving = useRef(null);
+  useEffect(() => {
+    if (leaving.current?.id === id) {
+      clearTimeout(leaving.current.h);
+      leaving.current = null;
+    }
+    return () => {
+      const h = setTimeout(() => {
+        leaving.current = null;
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- the latest value is wanted: settled at the time of leaving
+        if (!settled.current && id) void release(id);
+      }, 0);
+      leaving.current = { id, h };
+    };
+  }, [id, settled]);
+}
+
 export function CaseScreen() {
   const navigate = useNavigate();
   const id = useSearchParams()[0].get("case_id") ?? "";
@@ -48,22 +71,7 @@ export function CaseScreen() {
     navigate("/moderation?lost=1", { replace: true });
   };
 
-  // leaving the case without acting hands the claim back, so it is not stuck with this moderator until it expires.
-  // The release waits one tick: React's development StrictMode unmounts and remounts once, and that is not a leave.
-  const leaving = useRef(null);
-  useEffect(() => {
-    if (leaving.current?.id === id) {
-      clearTimeout(leaving.current.h);
-      leaving.current = null;
-    }
-    return () => {
-      const h = setTimeout(() => {
-        leaving.current = null;
-        if (!settled.current && id) void release(id);
-      }, 0);
-      leaving.current = { id, h };
-    };
-  }, [id]);
+  useReleaseOnLeave(id, settled);
   useEffect(() => {
     if (q.status === "gone") lost();
   }, [q.status]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -120,12 +128,13 @@ export function CaseScreen() {
       {data ? (
         <>
           <Header data={data} />
+          <LegalPanel data={data} />
           <Facts data={data} />
           <Subject data={data} />
           {confirming && choice ? (
             <Confirm choice={choice} busy={busy} err={err} onConfirm={onConfirm} onBack={() => setConfirming(false)} />
           ) : (
-            <Actions data={data} choice={choice} setChoice={setChoice} err={err} msg={msg} onNext={() => { setErr(null); setConfirming(true); }} />
+            <Actions data={data.legal ? { ...data, vocab: legalVocab(data) } : data} choice={choice} setChoice={setChoice} err={err} msg={msg} onNext={() => { setErr(null); setConfirming(true); }} />
           )}
         </>
       ) : null}

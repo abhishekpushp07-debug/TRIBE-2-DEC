@@ -20,8 +20,6 @@ const WEB = ["console-logic.js", "console-api.js", "moderation-row.jsx", "queues
 const ids = (s) => new Set([...s.matchAll(/(?:testID|testId|data-testid)=(?:"([^"]+)"|\{`([^`]+)`\})/g)].map((x) => (x[1] ?? x[2]).replace(/\$\{[^}]+\}/g, "${}")));
 const keys = (s) => new Set([...s.matchAll(/["`]((?:safety|profile)\.[\w.]+?)["`]/g)].map((x) => x[1]));
 const VOCAB = { reason_codes: ["no_violation", "harassment", "spam"], actions: ["dismiss", "hide_profile", "escalate", "clear_fields"], clearable_fields: ["bio", "display_name"], escalate_lanes: ["L", "S0"] };
-// Expo T20 P3b additions that pocket 20w-b mirrors (REQ-20w-5, the queues' legal deadline banner); nothing else.
-const LATER = new Set(["moderation-deadline-banner", "safety.legal.queuesBanner"]);
 const CASE = { case_id: "case_1", rev: 4, subject: { profile_rev: 7, fields: {} } };
 
 test("queue rows and ages equal mobile (lane order from the server)", () => {
@@ -93,11 +91,11 @@ test("no mirrored policy lists (D-79): actions, reasons, lanes and fields only f
 });
 
 test("screens: the Expo keys and test IDs; strings in en and hi with no final punctuation", () => {
-  for (const [wf, mf] of [[["moderation-row.jsx"], ["moderation-row.tsx"]], [["queues-screen.jsx"], ["queues-screen.tsx"]], [["case-screen.jsx", "case-parts.jsx", "case-actions.jsx"], ["case-screen.tsx"]]]) {
+  for (const [wf, mf] of [[["moderation-row.jsx"], ["moderation-row.tsx"]], [["queues-screen.jsx"], ["queues-screen.tsx"]], [["case-screen.jsx", "case-parts.jsx", "case-actions.jsx", "reporter-notes.jsx", "legal-panel.jsx"], ["case-screen.tsx", "reporter-notes.tsx", "legal-panel.tsx"]]]) {
     const ws = read(W, wf);
     const ms = read(M, mf);
-    for (const id of ids(ms)) assert.ok(ids(ws).has(id) || LATER.has(id), `${mf}: test ID ${id}`);
-    for (const k of keys(ms)) assert.ok(ws.includes(`"${k}"`) || ws.includes(`\`${k}`) || LATER.has(k), `${mf}: key ${k}`);
+    for (const id of ids(ms)) assert.ok(ids(ws).has(id), `${mf}: test ID ${id}`);
+    for (const k of keys(ms)) assert.ok(ws.includes(`"${k}"`) || ws.includes(`\`${k}`), `${mf}: key ${k}`);
   }
   const ks = Object.keys(strings).filter((k) => k.startsWith("safety.console."));
   assert.ok(ks.length >= 60, String(ks.length));

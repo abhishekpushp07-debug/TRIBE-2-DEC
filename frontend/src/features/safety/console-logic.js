@@ -70,6 +70,9 @@ export function actionBody(c, ch) {
   };
 }
 
+/** The note count from a T20 server, or the length of the T19 notes list (N-1 compatibility). */
+export const noteCount = (c) => c.note_count ?? c.notes.length;
+
 /** The subject's shown text fields, in a stable order, and the avatar's asset and staff read grant. */
 export function subjectView(fields) {
   const text = Object.entries(fields).filter(([k, v]) => k !== "avatar" && typeof v === "string" && v)

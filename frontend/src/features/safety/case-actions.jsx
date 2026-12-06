@@ -9,7 +9,7 @@ import { NOTE_MAX, noteLength } from "./logic";
 import { Button, ErrorText } from "../auth/ui";
 import { t, tMaybe } from "../../i18n";
 
-function Chip({ testId, label, on, onClick }) {
+export function Chip({ testId, label, on, onClick }) {
   return (
     <button type="button" data-testid={testId} aria-pressed={on} onClick={onClick}
       className={cn("tr-press tr-hover tr-type-ui inline-flex min-h-11 items-center rounded-[var(--radius-card)] border-2 px-4 py-2",

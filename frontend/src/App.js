@@ -13,6 +13,7 @@ import { ProfileScreen } from "./pages/profile";
 import { BlockedAccountsScreen } from "./features/relationships/blocked-screen";
 import { MemberCardScreen } from "./features/relationships/card-screen";
 import { MutedAccountsScreen } from "./features/relationships/muted-screen";
+import { AppealCaseScreen } from "./features/safety/appeal-case-screen";
 import { CaseScreen } from "./features/safety/case-screen";
 import { MyReportsScreen } from "./features/safety/my-reports-screen";
 import { NoticesScreen } from "./features/safety/notices-screen";
@@ -62,6 +63,7 @@ const router = createBrowserRouter([
       { path: "/account-notices", element: <NoticesScreen /> },
       { path: "/moderation", element: <QueuesScreen /> },
       { path: "/moderation-case", element: <CaseScreen /> },
+      { path: "/moderation-appeal", element: <AppealCaseScreen /> },
       { path: "/welcome", element: <WelcomeScreen /> },
       { path: "/sign-in/email", element: <EmailScreen /> },
       { path: "/sign-in/code", element: <CodeScreen /> },
