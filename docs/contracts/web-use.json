@@ -1,6 +1,6 @@
 {
  "client": "web",
- "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required). 18w-a adds the card (GET /profiles/{handle}/card, read by /u/:handle) and the six block and mute routes; `muted` on the card is read only when present. 18w-b adds the four deletion routes; `effective_at` is read only when the state is pending (null-safe). 19w-a adds the two report routes (POST /reports, GET /reports/mine).",
+ "note": "Tribe 12 CS-161 (REQ-8): the API this client uses: method + path, request fields it sends, response fields it requires. Checked against the last Released contract (the N-1 server) by `python -m modules.platform_api.contract check` and the candidate tool. Audited against frontend/src in 12w: `requires` lists only the fields the web code reads unconditionally (csrf_token on /session, /refresh and /me is read only when present, so it is not required). 18w-a adds the card (GET /profiles/{handle}/card, read by /u/:handle) and the six block and mute routes; `muted` on the card is read only when present. 18w-b adds the four deletion routes; `effective_at` is read only when the state is pending (null-safe). 19w-a adds the two report routes (POST /reports, GET /reports/mine). 19w-b adds the seven staff and action routes (the moderator console); the case avatar reuses the media route already listed.",
  "uses": [
   {
    "method": "POST",
@@ -407,6 +407,85 @@
     "reports[].received_at",
     "next_cursor"
    ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/staff/me",
+   "sends": [],
+   "requires": [
+    "role",
+    "lanes",
+    "scope"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/queues",
+   "sends": [],
+   "requires": [
+    "queues"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/claims",
+   "sends": [],
+   "requires": [
+    "claim"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/claims/{case_id}/renew",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": [
+    "case_id",
+    "claim"
+   ]
+  },
+  {
+   "method": "DELETE",
+   "path": "/api/v1/safety/claims/{case_id}",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": []
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/cases/{case_id}",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": [
+    "case_id",
+    "severity",
+    "due_at",
+    "rev",
+    "report_count",
+    "categories",
+    "notes",
+    "claim",
+    "subject",
+    "vocab"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/cases/{case_id}/actions",
+   "sends": [
+    "param:path.case_id",
+    "action",
+    "reason_code",
+    "note",
+    "expected_rev",
+    "expected_profile_rev",
+    "lane",
+    "fields"
+   ],
+   "requires": []
   }
  ]
 }

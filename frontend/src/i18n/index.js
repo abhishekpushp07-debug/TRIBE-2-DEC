@@ -36,6 +36,12 @@ export function t(key) {
   return pick(e, language);
 }
 
+/** A string when the table has the key, else the fallback (as mobile tMaybe): labels for codes the server sends. */
+export function tMaybe(key, fallback) {
+  const e = strings[key];
+  return e ? pick(e, language) : fallback;
+}
+
 /** The few web-only lines (i18n/web-strings.js), picked the same way. */
 export function tWeb(key) {
   const e = webStrings[key];
