@@ -1,0 +1,203 @@
+{
+ "contract": {
+  "n1_released": "T19-C1",
+  "sha256": "dc5b8f66187d449e3e67d1cf08ed2152bcf8471a57180fab4457596869714b10",
+  "snapshot": "docs/contracts/openapi.json"
+ },
+ "created_utc": "2026-12-06T11:48:30Z",
+ "declared_routes": {
+  "count": 62,
+  "file_sha256": "c4e34542935c6640bb1ff934a278826b9b2deb64590396a545820bca75ca565f",
+  "route_digest": "sha256:b0cee3c48faf40d7b490180163922cebfb6208d9baa80c0970bc2c28d6031064",
+  "schema_paths": [
+   "/api/",
+   "/api/status",
+   "/api/v1/account/deletion",
+   "/api/v1/account/deletion/code",
+   "/api/v1/auth/devices",
+   "/api/v1/auth/devices/signout-others",
+   "/api/v1/auth/devices/{session_id}",
+   "/api/v1/auth/email/request",
+   "/api/v1/auth/email/verify",
+   "/api/v1/auth/google/exchange",
+   "/api/v1/auth/me",
+   "/api/v1/auth/methods",
+   "/api/v1/auth/methods/email/request",
+   "/api/v1/auth/methods/email/verify",
+   "/api/v1/auth/methods/{method_id}",
+   "/api/v1/auth/refresh",
+   "/api/v1/auth/session",
+   "/api/v1/auth/signout",
+   "/api/v1/blocks",
+   "/api/v1/blocks/{handle}",
+   "/api/v1/flags",
+   "/api/v1/mutes",
+   "/api/v1/mutes/{handle}",
+   "/api/v1/profile/me",
+   "/api/v1/profile/me/avatar",
+   "/api/v1/profile/me/preview",
+   "/api/v1/profiles/{handle}/card",
+   "/api/v1/release",
+   "/api/v1/reports",
+   "/api/v1/reports/mine",
+   "/api/v1/safety/appeals",
+   "/api/v1/safety/appeals/{case_id}",
+   "/api/v1/safety/appeals/{case_id}/decisions",
+   "/api/v1/safety/cases/{case_id}",
+   "/api/v1/safety/cases/{case_id}/actions",
+   "/api/v1/safety/cases/{case_id}/evidence",
+   "/api/v1/safety/claims",
+   "/api/v1/safety/claims/{case_id}",
+   "/api/v1/safety/claims/{case_id}/renew",
+   "/api/v1/safety/notices/mine",
+   "/api/v1/safety/queues",
+   "/api/v1/safety/staff/me",
+   "/api/v1/storage/assets/{asset_id}/read-grant",
+   "/api/v1/storage/assets/{asset_id}/revoke",
+   "/api/v1/storage/media/{asset_id}",
+   "/api/v1/storage/uploads",
+   "/api/v1/storage/uploads/{upload_id}"
+  ],
+  "sha256": "9c2ff5cd77f4e4571d69ca0f7614b3ffa95a4764e554ff117fd9f382e0333327"
+ },
+ "evidence": [
+  "docs/evidence/tribe/phase-002/summary.md",
+  "docs/evidence/tribe/phase-005/summary.md",
+  "docs/evidence/tribe/phase-006/summary.md",
+  "docs/evidence/tribe/phase-007/summary.md",
+  "docs/evidence/tribe/phase-006/",
+  "docs/evidence/tribe/phase-020/",
+  "docs/evidence/release/T19-PERF-1.md"
+ ],
+ "flags": {
+  "registry_digest": "202f0a48bf53ef13",
+  "registry_sha256": "202f0a48bf53ef13e2eb2a8e1132649f0f5e938133a15b4f50dbc9898c9b81b2",
+  "registry_version": 17
+ },
+ "id": "T20-C1",
+ "lockfiles": {
+  "backend/requirements.txt": {
+   "sha256": "b07684722c3a908506b0c171a4dd4b5b1d469ed985081c9361b786cc181b7aec",
+   "tracked": true
+  },
+  "frontend/yarn.lock": {
+   "sha256": "264da73fb5d360c8cfb37ba0fa730a91936b15215384f4cd7d7bd3b6a8ec4194",
+   "tracked": true
+  },
+  "mobile/yarn.lock": {
+   "sha256": "5cfc6ca6792cc8d081dc637208ead3f4a9a35abe15913860d1d505dbb38f2cfa",
+   "tracked": true
+  }
+ },
+ "manifest_version": 1,
+ "perf": {
+  "passed": 3,
+  "pause_kinds": [
+   "relay",
+   "security_notice",
+   "replay",
+   "security_state",
+   "storage_sweeper",
+   "erasure",
+   "safety_triage",
+   "safety_actions",
+   "safety_deadlines"
+  ],
+  "pause_operator": "E1-perf-gate",
+  "profile": "perf",
+  "required": 3,
+  "results": [
+   {
+    "exit": 0,
+    "junit": "sha256:2d53de146a77215c920689507a36bacd5f71b246bf18910680bc5684c1ac6109",
+    "load_per_cpu": 0.051,
+    "pass": 1,
+    "summary": "4 passed, 10 warnings in 91.22s (0:01:31)",
+    "tests": [
+     {
+      "outcome": "passed",
+      "seconds": 5.82,
+      "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 12.57,
+      "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 54.73,
+      "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 76.84,
+      "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer"
+     }
+    ]
+   },
+   {
+    "exit": 0,
+    "junit": "sha256:743cbfd1a01d5279e86253433bb659379dcb73b0d1a47e61859025089d78c3fc",
+    "load_per_cpu": 0.127,
+    "pass": 2,
+    "summary": "4 passed, 10 warnings in 90.95s (0:01:30)",
+    "tests": [
+     {
+      "outcome": "passed",
+      "seconds": 5.86,
+      "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 47.71,
+      "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 60.41,
+      "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 28.86,
+      "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer"
+     }
+    ]
+   },
+   {
+    "exit": 0,
+    "junit": "sha256:ba50ac44b52a07c11c758d980af78c6e32b24441c80393e3985a7185d380c9fe",
+    "load_per_cpu": 0.115,
+    "pass": 3,
+    "summary": "4 passed, 10 warnings in 91.51s (0:01:31)",
+    "tests": [
+     {
+      "outcome": "passed",
+      "seconds": 6.05,
+      "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 48.19,
+      "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 61.1,
+      "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag"
+     },
+     {
+      "outcome": "passed",
+      "seconds": 28.65,
+      "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer"
+     }
+    ]
+   }
+  ],
+  "workers_paused": true
+ },
+ "schema_revision": "r0: no migrations; MongoDB collections are created on first write",
+ "source_commit": "225a8132e0f8671d9212e4e0fb4804d10064940e",
+ "uncommitted_documents": []
+}
