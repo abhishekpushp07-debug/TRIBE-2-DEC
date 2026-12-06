@@ -11,7 +11,10 @@
   material and decrypt fails (as P3). A crash anywhere leaves `disposition: pending`, and the next pass finishes the
   same steps (all idempotent).
 - **Holds (`storage_holds`):** scope `asset`, `owner` or `purpose`, with an optional `until`; they are released by
-  an operator. A hold always wins: a held asset is never disposed and never read (reads.readable). Due but held:
+  an operator. A hold always wins: a held asset is never disposed. **Kinds (T20 P1-R1, D-87):** `legal` (the
+  default, and what a hold with no `kind` is) also stops every read (reads.readable); `retain` (`retain()`) stops
+  only disposition and crypto-shred, and reads follow normal policy. Any other kind is read as `legal`, so a kind
+  this build does not know fails safe; builds before T20 ignore `kind` altogether, which is the same. Due but held:
   an evidence case `storage_cases` `hold_blocks_disposal:<asset>` (ids and counts only) stays open until a later
   pass disposes the asset, cleared as `hold_released` or `hold_expired`.
 - Runs inside the P3 sweeper pass (the `storage_sweeper` lease); `has_work` only reads.
@@ -27,6 +30,8 @@ from .purposes import PURPOSES
 from .uploads import ASSETS
 
 HOLDS, CASES = "storage_holds", "storage_cases"
+KINDS = ("legal", "retain")
+RETAIN = "retain"
 LIVE = ("ready", "revoked")
 
 
@@ -49,8 +54,18 @@ async def holds_for(d, a: dict, now: datetime | None = None) -> list[dict]:
     return [h async for h in d[HOLDS].find({**_active(now), "$and": [{"$or": scopes}]}, {"_id": 1, "until": 1})]
 
 
+async def read_holds(d, a: dict, now: datetime | None = None) -> list[dict]:
+    """The holds that also stop reads: every kind but `retain` (a missing or unknown kind is `legal`)."""
+    now = now or _now()
+    scopes = [{"scope": "asset", "target": a["_id"]}, {"scope": "owner", "target": a.get("owner")},
+              {"scope": "purpose", "target": a.get("purpose")}]
+    return [h async for h in d[HOLDS].find({**_active(now), "kind": {"$ne": RETAIN}, "$and": [{"$or": scopes}]},
+                                           {"_id": 1, "until": 1})]
+
+
 async def held(d, a: dict) -> bool:
-    return bool(await holds_for(d, a))
+    """Read-blocking: a legal (or unknown-kind) hold. Disposition checks `holds_for`, which counts every kind."""
+    return bool(await read_holds(d, a))
 
 
 async def _due(d, now: datetime, limit: int = 500) -> list[tuple[str, str]]:
@@ -149,13 +164,30 @@ async def run_pass(d, now: datetime | None = None) -> dict:
     return stats
 
 
-async def hold(d, scope: str, target: str, operator: str, reason: str, until: datetime | None = None) -> str:
-    hid = "hold_" + secrets.token_hex(6)
-    await d[HOLDS].insert_one({"_id": hid, "scope": scope, "target": target, "operator": operator, "reason": reason,
-                               "created_at": _now(), "until": until, "released_at": None})
+async def hold(d, scope: str, target: str, operator: str, reason: str, until: datetime | None = None,
+               kind: str = "legal", hold_id: str | None = None) -> str:
+    """Place a hold. With `hold_id` it is an idempotent upsert: placing the same ID again changes nothing and writes
+    no second audit row."""
+    if kind not in KINDS:
+        raise ValueError(f"unknown hold kind: {kind}")
+    hid = hold_id or "hold_" + secrets.token_hex(6)
+    doc = {"_id": hid, "kind": kind, "scope": scope, "target": target, "operator": operator, "reason": reason,
+           "created_at": _now(), "until": until, "released_at": None}
+    if hold_id:
+        r = await d[HOLDS].update_one({"_id": hid}, {"$setOnInsert": doc}, upsert=True)
+        if r.upserted_id is None:
+            return hid
+    else:
+        await d[HOLDS].insert_one(doc)
     await d["storage_audit"].insert_one({"at": _now(), "kind": "hold_placed", "hold": hid, "scope": scope,
-                                         "operator": operator, "reason": reason})
+                                         "hold_kind": kind, "operator": operator, "reason": reason})
     return hid
+
+
+async def retain(d, asset_id: str, operator: str, reason: str, until: datetime, hold_id: str) -> str:
+    """T20 P1-R1 (D-87): keep an asset from disposition and crypto-shred until `until`, without changing who may read
+    it. Idempotent on `hold_id`. Used by safety for `case_evidence`."""
+    return await hold(d, "asset", asset_id, operator, reason, until=until, kind=RETAIN, hold_id=hold_id)
 
 
 async def release(d, hid: str, operator: str, reason: str) -> bool:

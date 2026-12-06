@@ -21,7 +21,13 @@ or double counted. Reads of a disposed asset are the canonical 404. A test holds
 
 ## Legal holds (`storage_holds`)
 - Scope `asset`, `owner` or `purpose`; operator, reason, optional `until`; audited in `storage_audit`; `@` refused.
-- A hold always wins: never disposed, never read (`reads.readable`).
+- A hold always wins: never disposed (disposition, erasure, crypto-shred: `holds_for`, every kind).
+- **Kinds (T20 P1-R1, D-87):** `legal` (the default; a hold with no `kind`) is also never read
+  (`reads.readable` via `held`). `retain` (`disposition.retain(d, asset_id, operator, reason, until, hold_id)`,
+  idempotent on `hold_id`) blocks only disposition and crypto-shred; reads follow normal policy. Safety's
+  `case_evidence` holds (`hold_ev_<decision>`) are `retain`. Fail safe: a kind this build does not know reads as
+  `legal`, and builds before T20 ignore `kind`, so they treat a `retain` hold as legal (tested against T19-C1).
+  The ops command line places `legal` holds only.
 - Due but held: open case `storage_cases` `hold_blocks_disposal:<asset>` (ids and counts only). Cleared as
   `hold_released` or `hold_expired` when the disposal later goes ahead.
 

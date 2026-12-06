@@ -165,7 +165,7 @@ def test_jrn117_restrictive_actions_keep_a_snapshot_and_a_case_evidence_hold(st)
         clear = await act(c, m, clear_case, "clear_fields", 1, await prev_of(fid), fields=["headline"])
         hold_docs = [h async for h in uploads.db()["storage_holds"].find({"reason": "case_evidence"})]
         audit = await uploads.db()["storage_audit"].count_documents({"kind": "hold_placed", "reason": "case_evidence"})
-        owner_grant = await read_grant(c, b, baid)  # T16: a held asset is never read, by anyone
+        owner_grant = await read_grant(c, b, baid)  # P1-R1: a retain hold leaves reads to normal policy
         decisions = {x["action"]: x async for x in d["safety_decisions"].find({"case_id": {"$in": [hide_case, clear_case]}})}
         restore_case = await fake_case(d, bid, lid)
         restore = await act(c, ld, restore_case, "unhide_profile", 1, await prev_of(bid), code="no_violation")
@@ -174,19 +174,46 @@ def test_jrn117_restrictive_actions_keep_a_snapshot_and_a_case_evidence_hold(st)
         return hide, clear, hold_docs, audit, owner_grant, decisions, (bid, baid, fid, faid), (restore, released, owner_after)
     hide, clear, hold_docs, audit, owner_grant, decisions, (bid, baid, fid, faid), after = run(go)
     restore, released, owner_after = after
-    assert restore.status_code == 200, restore.text  # our own evidence hold does not block a restore
-    assert released["released_at"] is not None and owner_after.status_code == 201  # and the photo reads again
+    assert restore.status_code == 200, restore.text  # a retain hold restricts nothing
+    assert released["released_at"] is None and owner_after.status_code == 201  # P1-R1: the hold stays, reads go on
     assert hide.status_code == 200 and clear.status_code == 200, (hide.text, clear.text)
     D = decisions["hide_profile"]
     ev = D["evidence"]
     assert ev["avatar"] == {"asset_id": baid, "profile_rev": D["profile_rev_before"]} and ev["reason_code"] == "impersonation"
     assert "avatar" not in ev["fields"] and ev["fields"].get("headline") == "hi"
-    assert len(hold_docs) == 1 and D["hold_id"] == hold_docs[0]["_id"]
+    assert len(hold_docs) == 1 and D["hold_id"] == hold_docs[0]["_id"] == "hold_ev_" + D["_id"]
     h = hold_docs[0]
-    assert (h["scope"], h["target"], h["reason"], h["operator"]) == ("asset", baid, "case_evidence", f"safety:{D['_id']}")
+    assert (h["kind"], h["scope"], h["target"], h["reason"], h["operator"]) == (
+        "retain", "asset", baid, "case_evidence", f"safety:{D['_id']}")
     at = cases.providers_utc(D["at"]) if hasattr(cases, "providers_utc") else D["at"]
     assert abs((h["until"] - D["at"]) - timedelta(days=44)) < timedelta(seconds=1), (h["until"], at)
-    assert audit == 1 and owner_grant.status_code == 404
+    assert audit == 1 and owner_grant.status_code == 201  # P1-R1: the owner sees their own photo while hidden
     C = decisions["clear_fields"]  # a snapshot, but the avatar stays readable: no hold
     assert C["evidence"]["avatar"]["asset_id"] == faid and "hold_id" not in C
-    _measure("JRN-117", {"hold_until_minus_decision_days": 44, "holds": len(hold_docs), "owner_read_while_held": 404})
+    _measure("JRN-117", {"hold_until_minus_decision_days": 44, "holds": len(hold_docs), "hold_kind": "retain",
+                         "owner_read_while_held": owner_grant.status_code, "hold_after_restore": "kept"})
+
+
+# ---------------------------------------------------------------- P1-R1 · a crash between placing and recording
+def test_crash_between_placing_and_recording_the_hold_leaves_exactly_one(st):
+    db, sink, fake = st
+
+    async def go(c):
+        from modules.safety import actions
+        d = identity_routes.db()
+        b, bid, bh, baid = await member(c, sink, "t20r1h@example.com", "Hari")
+        m, mid, _, _ = await member(c, sink, "t20r1n@example.com", "Nina")
+        world(bid, mid)
+        await make_staff(d, mid)
+        cid = await fake_case(d, bid, mid)
+        hide = await act(c, m, cid, "hide_profile", 1, await prev_of(bid), code="impersonation")
+        D = await d["safety_decisions"].find_one({"case_id": cid})
+        # the crash: the hold went in, its ID never reached the decision; then the reconciler runs the step again
+        await d["safety_decisions"].update_one({"_id": D["_id"]}, {"$unset": {"hold_id": ""}})
+        await actions._evidence_hold(d, {**D, "hold_id": None})
+        await actions._evidence_hold(d, {**D, "hold_id": None})
+        holds = await uploads.db()["storage_holds"].count_documents({"target": baid})
+        audits = await uploads.db()["storage_audit"].count_documents({"kind": "hold_placed", "hold": "hold_ev_" + D["_id"]})
+        return hide, holds, audits, (await d["safety_decisions"].find_one({"_id": D["_id"]}))["hold_id"], D["_id"]
+    hide, holds, audits, recorded, did = run(go)
+    assert hide.status_code == 200 and holds == 1 and audits == 1 and recorded == "hold_ev_" + did

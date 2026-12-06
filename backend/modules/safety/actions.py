@@ -117,11 +117,7 @@ async def _restricted(subject: str) -> bool:
     doc = await profiles.get(profiles.db(), subject) or {}
     aid = (profiles._fields(doc).get("avatar") or {}).get("value") if doc else None
     probe = {"_id": (aid or {}).get("asset_id") if isinstance(aid, dict) else aid, "owner": subject, "purpose": "avatar"}
-    hs = [h["_id"] for h in await disposition.holds_for(uploads.db(), probe)]
-    if not hs:
-        return False
-    ours = set(await _db()[DECISIONS].distinct("hold_id", {"subject": subject, "hold_id": {"$in": hs}}))
-    return bool(set(hs) - ours)  # T20 P1: our own `case_evidence` holds preserve evidence; they don't block a restore
+    return await disposition.held(uploads.db(), probe)  # legal holds; a `retain` hold (T20 P1-R1) restricts nothing
 
 
 async def _subject_write(action: str, subject: str, expected_profile_rev: int, body: dict) -> int | None:
@@ -242,30 +238,24 @@ async def _snapshot(prof: dict | None, subject: str, code: str, before: int, now
             "hold_until": now + policy.APPEAL_WINDOW + policy.EVIDENCE_GRACE}
 
 
+def evidence_hold_id(decision_id: str) -> str:
+    return "hold_ev_" + decision_id
+
+
 async def _evidence_hold(d, D: dict) -> None:
-    """T20 P1 (REQ-163): the `case_evidence` hold, through T16's public `disposition.hold`, at most once per decision
-    (its ID is kept on the decision). Run before the effect and again when settling, so a crash at any point leaves
-    the hold in place before the case can close."""
+    """T20 P1 (REQ-163), P1-R1 (D-87): the `case_evidence` hold, a T16 `retain` hold (it stops disposition and
+    crypto-shred, not reads), through `disposition.retain`. Its ID is derived from the decision and placed by an
+    idempotent upsert, so a crash between placing and recording it still leaves exactly one. Run before the effect
+    and again when settling, so the hold is in place before the case can close."""
     av = (D.get("evidence") or {}).get("avatar")
     if D["action"] not in policy.HOLDING or not av:
         return
     if ((await d[DECISIONS].find_one({"_id": D["_id"]}, {"hold_id": 1})) or {}).get("hold_id"):
         return
     from modules.platform_storage import disposition, uploads  # noqa: PLC0415 - T16's public hold
-    hid = await disposition.hold(uploads.db(), "asset", av["asset_id"], f"safety:{D['_id']}", "case_evidence",
-                                 until=D["hold_until"])
+    hid = await disposition.retain(uploads.db(), av["asset_id"], f"safety:{D['_id']}", "case_evidence",
+                                   D["hold_until"], hold_id=evidence_hold_id(D["_id"]))
     await d[DECISIONS].update_one({"_id": D["_id"], "hold_id": None}, {"$set": {"hold_id": hid}})
-
-
-async def _release_hide_evidence(d, subject: str, did: str) -> None:
-    """T20 P1: a T16 hold stops every read of the asset, so a restored profile would keep an unreadable photo until
-    the hold expired. A restore therefore releases the `case_evidence` holds of the subject's hide decisions (the
-    snapshots stay on the decisions). Safe to run again: a released hold is not released twice."""
-    from modules.platform_storage import disposition, uploads  # noqa: PLC0415
-    async for x in d[DECISIONS].find({"subject": subject, "action": "hide_profile", "hold_id": {"$ne": None},
-                                      "hold_released_by": None}, {"hold_id": 1}):
-        await disposition.release(uploads.db(), x["hold_id"], f"safety:{did}", "profile restored")
-        await d[DECISIONS].update_one({"_id": x["_id"]}, {"$set": {"hold_released_by": did}})
 
 
 async def _effect(d, D: dict, hooks) -> int | None:
@@ -309,7 +299,6 @@ async def _effect(d, D: dict, hooks) -> int | None:
         await profiles.bump_policy_epoch(pd, subject)  # every cached card and ETag of this profile is stale
     elif a == "unhide_profile":
         await d[HIDDEN].delete_one({"_id": subject})
-        await _release_hide_evidence(d, subject, did)
         await profiles.bump_policy_epoch(pd, subject)
     return rev
 

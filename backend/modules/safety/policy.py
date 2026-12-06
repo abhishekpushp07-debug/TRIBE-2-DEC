@@ -31,9 +31,10 @@ ACTIONS = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_p
 LEAD_ONLY = ("unhide_profile",)  # T20 H1 (D-86, REQ-157): moderators may hide; restoring stays lead-only
 CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile")  # escalate stays open
 CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
-# T20 P1 (REQ-163; D-86): a restrictive decision keeps an evidence snapshot; where the avatar is the evidence (it is
-# removed, or hidden from everyone but its owner) its asset gets a T16 `case_evidence` hold until the appeal window
-# closes + 30 days. `clear_fields` leaves the avatar in place, and a hold stops every read of it, so it is not held.
+# T20 P1 (REQ-163; D-86, D-87): a restrictive decision keeps an evidence snapshot; where the avatar is the evidence
+# (it is removed, or hidden) its asset gets a T16 `retain` hold, reason `case_evidence`, until the appeal window
+# closes + 30 days. A retain hold stops only disposition; reads follow normal policy. `clear_fields` leaves the
+# avatar untouched, so it keeps a snapshot without a hold.
 RESTRICTIVE = ("remove_avatar", "clear_fields", "hide_profile")
 HOLDING = ("remove_avatar", "hide_profile")
 APPEAL_WINDOW, EVIDENCE_GRACE = timedelta(days=14), timedelta(days=30)

@@ -81,6 +81,16 @@ async def _settled(d, ids, timeout=30.0):
     return False
 
 
+
+async def _dispose_synthetic(d, account_id):
+    """T20 P1-R1 (D-87): a synthetic account's assets go through T16 disposition (crypto-shred) before the account
+    record does, after its safety `case_evidence` retain holds are removed. Only ever called for tscheck accounts."""
+    from modules.platform_storage import disposition  # noqa: PLC0415
+    aids = [a["_id"] async for a in d.storage_assets.find({"owner": account_id}, {"_id": 1})]
+    await d.storage_holds.delete_many({"target": {"$in": aids}, "kind": "retain", "reason": "case_evidence",
+                                       "operator": {"$regex": "^safety:"}})
+    return await disposition.erase_owner(d, account_id)
+
 def delete_account(account_id):
     """Remove only the synthetic account this suite created (by its own id) and its sessions/identities."""
     async def f(d):
@@ -88,6 +98,7 @@ def delete_account(account_id):
         acc = await d.identity_accounts.find_one({"_id": account_id})
         if not acc or "tscheck" not in str(acc.get("email", "")):
             return 0
+        await _dispose_synthetic(d, account_id)
         await d.identity_sessions.delete_many({"account_id": account_id})
         await d.identity_identities.delete_many({"account_id": account_id})
         await d.identity_accounts.delete_one({"_id": account_id})
@@ -104,6 +115,7 @@ def delete_accounts(ids):
             acc = await d.identity_accounts.find_one({"_id": account_id})
             if not acc or "tscheck" not in str(acc.get("email", "")):
                 continue
+            await _dispose_synthetic(d, account_id)
             await d.identity_sessions.delete_many({"account_id": account_id})
             await d.identity_identities.delete_many({"account_id": account_id})
             await d.identity_accounts.delete_one({"_id": account_id})
