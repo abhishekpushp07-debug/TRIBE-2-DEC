@@ -1,6 +1,6 @@
 // Tribe 9 P4 (REQ-26..29, D-35): the plain page frame for Devices and Sign-in methods: back, title, keyboard-aware scroll.
 import { type ReactNode } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { RefreshControl, StyleSheet, Text, View } from "react-native";
 import { KeyboardAwareScrollView } from "react-native-keyboard-controller";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -10,7 +10,10 @@ import { BackButton } from "@/src/shell/back-button";
 
 import type { Problem } from "./api";
 
-export function Page({ testID, title, children }: { testID: string; title: string; children: ReactNode }) {
+export function Page({ testID, title, children, refresh }: {
+  testID: string; title: string; children: ReactNode;
+  refresh?: { refreshing: boolean; onRefresh: () => void }; // T19 P3b: pull to refresh, where a page lists live data
+}) {
   const c = useColors();
   const insets = useSafeAreaInsets();
   return (
@@ -20,6 +23,7 @@ export function Page({ testID, title, children }: { testID: string; title: strin
         <Text accessibilityRole="header" style={[type.title, { color: c.textPrimary }]}>{title}</Text>
       </View>
       <KeyboardAwareScrollView bottomOffset={space.l} keyboardShouldPersistTaps="handled"
+        refreshControl={refresh ? <RefreshControl testID={`${testID}-refresh`} refreshing={refresh.refreshing} onRefresh={refresh.onRefresh} tintColor={c.accent} /> : undefined}
         contentContainerStyle={[styles.scroll, { paddingBottom: insets.bottom + space.l }]}>
         <View style={styles.column}>{children}</View>
       </KeyboardAwareScrollView>

@@ -7,6 +7,7 @@ import { useAuth } from "@/src/features/auth/session";
 import { ToolsRow } from "@/src/features/aitools-link/tools-row";
 import { ProfileRows } from "@/src/features/profile/rows";
 import { BlockedRow } from "@/src/features/relationships/blocked-row";
+import { ModerationRow } from "@/src/features/safety/moderation-row";
 import { StackedScreen } from "@/src/shell/screens";
 
 export default function Screen() {
@@ -18,6 +19,7 @@ export default function Screen() {
         <DeletionBanner id="profile" style={{ width: "100%", maxWidth: layout.contentMax, alignSelf: "center", paddingHorizontal: gutter.form, paddingTop: space.m }} />
         <ProfileRows />
         <BlockedRow />
+        <ModerationRow />
         <AccountSection />
         <ToolsRow />
       </View>
