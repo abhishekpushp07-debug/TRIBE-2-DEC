@@ -10,12 +10,15 @@
   with no live claim. The case carries `claim: {by, fence, until}`. `claim_seq` is the fence, incremented on every
   claim, so a case has at most one live claim. A claim lasts 15 minutes. Renew and release are compare-and-sets on
   `claim.by` and `claim.fence`. An expired claim needs no write: the next claim filter treats it as free.
-- **Case read (REQ-141):** only the live claimant of an open case gets it. Anyone else gets the same canonical 404 as an unknown
-  route. It returns severity, categories with counts, due times, state, `rev`, the reporters' notes (category, note,
-  received time) and the subject's fields shared beyond Owner (`profile.store.staff_view`, decided by
-  `policy.staff_visible`). The avatar comes with a T16 read grant bound to the staff account. It never returns a
-  reporter's account ID, handle or email, or an Owner-only field. Every read writes one IDs-only row in
-  `safety_access` (staff, case, time).
+- **Case read (REQ-141; T20 P1 REQ-161):** `access.decide(grant, case, "review")` for every read; anyone it refuses
+  gets the same canonical 404 as an unknown route. It returns severity, categories with counts, due times, state,
+  `rev`, the **note count** (T20 P1: `notes` stays in the shape for N-1 clients, always empty) and the subject's
+  fields shared beyond Owner (`profile.store.staff_view`, decided by `policy.staff_visible`). The avatar comes with a
+  T16 read grant bound to the staff account. It never returns a reporter's account ID, handle or email, or an
+  Owner-only field. Every read writes one IDs-only row in `safety_access` (staff, case, `read: case`, time).
+- **Evidence read (T20 P1, REQ-162, REQ-164):** `read_evidence` decides access live for the stated purpose, writes
+  one `safety_access` row (staff, case, purpose, the evidence kinds, time; IDs and kinds only) **before** any
+  content leaves, then returns the reporters' notes. No row, no content (Q-3).
 """
 from __future__ import annotations
 
@@ -25,7 +28,7 @@ from pymongo import ReturnDocument
 
 from modules.identity.accounts import ulid
 
-from . import policy
+from . import access, policy
 from .cases import CASES
 from .store import REPORTS
 
@@ -103,7 +106,7 @@ async def live_grant(d, account_id: str | None) -> dict | None:
     if not account_id:
         return None
     g = await d[STAFF].find_one({"_id": account_id})
-    return g if g and g.get("scope") == "platform" and g.get("role") in ROLES else None
+    return g if g and access.parse_scope(g.get("scope")) and g.get("role") in ROLES else None
 
 
 def _claim_view(c: dict) -> dict:
@@ -114,9 +117,11 @@ def _claim_view(c: dict) -> dict:
 async def claim_next(d, staff: dict) -> dict | None:
     """REQ-140: the most severe lane first, then the earliest due. None when the claimant's lanes are empty."""
     now = clock()
+    kind, ident = access.parse_scope(staff.get("scope")) or ("none", None)
+    scoped = {} if kind == "platform" else {f"locality.{kind}": ident}  # T20 P1: only cases inside the grant's scope
     for sev in [s for s in policy.SEVERITY_ORDER if s in staff["lanes"]]:
         c = await d[CASES].find_one_and_update(
-            {"open": True, "severity": sev, "$or": [{"claim": None}, {"claim.until": {"$lte": now}}]},
+            {"open": True, "severity": sev, "$or": [{"claim": None}, {"claim.until": {"$lte": now}}], **scoped},
             [{"$set": {"claim_seq": {"$add": [{"$ifNull": ["$claim_seq", 0]}, 1]}}},
              {"$set": {"claim": {"by": staff["_id"], "fence": "$claim_seq", "until": now + CLAIM_TTL, "at": now}}}],
             sort=[("due_at", 1)], projection={"links": 0, "reporters": 0}, return_document=ReturnDocument.AFTER)
@@ -146,27 +151,46 @@ async def release(d, staff_id: str, case_id: str) -> bool:
 async def claims_subject(staff_id: str, subject: str) -> bool:
     """For the staff-bound avatar read grant: a live grant and a live claim on an open case about `subject`."""
     d = db()
-    if await live_grant(d, staff_id) is None:
+    g = await live_grant(d, staff_id)
+    if g is None:
         return False
-    return await d[CASES].find_one({"subject": subject, "open": True, **_mine(staff_id, clock())}, {"_id": 1}) is not None
+    now = clock()
+    async for c in d[CASES].find({"subject": subject, "open": True, **_mine(staff_id, now)}, {"links": 0, "reporters": 0}):
+        if access.decide(g, c, "review", now):
+            return True
+    return False
 
 
-async def read_case(d, staff_id: str, case_id: str, role: str = "moderator") -> dict | None:
-    """REQ-141 for the live claimant only; None (the canonical 404) for anyone else."""
+async def _case_for(d, grant: dict, case_id: str, purpose: str, now: datetime) -> dict | None:
+    c = await d[CASES].find_one({"_id": case_id}, {"reporters": 0, "links": 0})
+    return c if access.decide(grant, c, purpose, now) else None
+
+
+def _utc(t: datetime) -> datetime:
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+
+async def _row(d, grant: dict, case_id: str, now: datetime, **extra) -> None:
+    await d[ACCESS].insert_one({"_id": "acc_" + ulid(int(now.timestamp() * 1000)), "staff": grant["_id"],
+                                "case_id": case_id, "at": now, **extra})
+
+
+async def read_case(d, grant: dict, case_id: str) -> dict | None:
+    """REQ-141, REQ-161: for the caller `access.decide` admits (purpose `review`); None (the canonical 404) else."""
     from modules.platform_storage import reads, uploads  # noqa: PLC0415
     from modules.profile import store as profiles  # noqa: PLC0415
-    now = clock()
-    c = await d[CASES].find_one({"_id": case_id, "open": True, **_mine(staff_id, now)}, {"reporters": 0})
+    now, staff_id = clock(), grant["_id"]
+    c = await _case_for(d, grant, case_id, "review", now)
     if c is None:
         return None
     cats: dict[str, int] = {}
-    notes, dues = [], []
-    async for r in d[REPORTS].find({"case_id": case_id}, {"category": 1, "note": 1, "received_at": 1}).sort("_id", 1):
+    dues, note_count = [], 0
+    async for r in d[REPORTS].find({"case_id": case_id}, {"category": 1, "received_at": 1, "has_note": {
+            "$gt": [{"$strLenCP": {"$ifNull": ["$note", ""]}}, 0]}}).sort("_id", 1):
         cats[r["category"]] = cats.get(r["category"], 0) + 1
-        rec = r["received_at"] if r["received_at"].tzinfo else r["received_at"].replace(tzinfo=timezone.utc)
+        rec = _utc(r["received_at"])
         dues.append({"category": r["category"], "received_at": rec, "due_at": rec + policy.TABLE[r["category"]][1]})
-        if r.get("note"):
-            notes.append({"category": r["category"], "note": r["note"], "received_at": rec})
+        note_count += 1 if r.get("has_note") else 0
     fields = await profiles.staff_view(profiles.db(), c["subject"])
     profile_rev = ((await profiles.get(profiles.db(), c["subject"])) or {}).get("profile_rev", 0)  # P3a-R2 (D-79)
     avatar = fields.get("avatar")
@@ -177,10 +201,26 @@ async def read_case(d, staff_id: str, case_id: str, role: str = "moderator") -> 
                                 "expires_at": g["expires_at"]}
         except uploads.Problem:
             fields.pop("avatar")  # not readable now (revoked, held or restricted): show nothing, never an error
-    await d[ACCESS].insert_one({"_id": "acc_" + ulid(int(now.timestamp() * 1000)), "staff": staff_id,
-                                "case_id": case_id, "at": now})
+    await _row(d, grant, case_id, now, read="case")
     return {"case_id": c["_id"], "state": c.get("state", "open"), "severity": c["severity"], "due_at": c["due_at"],
-            "rev": c["rev"], "report_count": c["report_count"], "categories": cats, "dues": dues, "notes": notes,
+            "rev": c["rev"], "report_count": c["report_count"], "categories": cats, "dues": dues, "notes": [],
+            "note_count": note_count,
             "first_received_at": c.get("first_received_at"), "policy": c.get("policy"),
             "claim": {"fence": c["claim"]["fence"], "until": c["claim"]["until"]},
-            "subject": {"fields": fields, "profile_rev": profile_rev}, "vocab": policy.staff_vocab(role)}
+            "subject": {"fields": fields, "profile_rev": profile_rev}, "vocab": policy.staff_vocab(grant["role"])}
+
+
+EVIDENCE_KINDS = ("reporter_notes",)
+
+
+async def read_evidence(d, grant: dict, case_id: str, purpose: str) -> dict | None:
+    """REQ-162, REQ-164: the reporters' note text for a purpose `access.decide` admits; None (the canonical 404)
+    else. The access row is written first: if it can't be written, nothing is returned."""
+    now = clock()
+    if await _case_for(d, grant, case_id, purpose, now) is None:
+        return None
+    await _row(d, grant, case_id, now, read="evidence", purpose=purpose, kinds=list(EVIDENCE_KINDS))
+    notes = [{"category": r["category"], "note": r["note"], "received_at": _utc(r["received_at"])}
+             async for r in d[REPORTS].find({"case_id": case_id, "note": {"$nin": [None, ""]}},
+                                            {"category": 1, "note": 1, "received_at": 1}).sort("_id", 1)]
+    return {"case_id": case_id, "purpose": purpose, "kinds": list(EVIDENCE_KINDS), "notes": notes}

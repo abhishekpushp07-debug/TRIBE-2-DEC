@@ -126,3 +126,21 @@ test("leaving a case without acting releases the claim; a lost case keeps its me
   assert.ok(src("../queues-screen.tsx").includes("if (!params.lost) router.back();"));
 });
 
+
+test("T20 P1: reporter notes come only from the purpose-coded evidence read, held in component memory", async () => {
+  const { noteCount } = await import("../console-logic.ts");
+  assert.equal(noteCount({ notes: [], note_count: 3 }), 3);
+  assert.equal(noteCount({ notes: [{}, {}] }), 2); // a T19 (N-1) server
+  const api = src("../console-api.ts");
+  assert.ok(api.includes("`${S}/cases/${id}/evidence`, { method: \"POST\", body: { purpose: \"review\" } }"));
+  const rn = src("../reporter-notes.tsx");
+  assert.ok(!/useQuery|setQueryData|storage/.test(rn), "notes never in the query cache or on disk");
+  for (const id of ["moderation-reporter-notes", "moderation-note-count", "moderation-show-notes-button", "moderation-notes-error",
+    "moderation-hide-notes-button"]) assert.ok(rn.includes(`testID="${id}"`), id);
+  assert.ok(!src("../case-screen.tsx").includes("data.notes.map"), "the case screen no longer renders notes from the case read");
+  for (const k of ["safety.console.noteCount", "safety.console.showNotes", "safety.console.hideNotes", "safety.console.notesFailed"]) {
+    assert.ok(requiredHindi.includes(k) && strings[k].hi && !/[.।]$/.test(strings[k].en) && !/[.।]$/.test(strings[k].hi), k);
+  }
+  const use = JSON.parse(src("../../../contract/api-use.json"));
+  assert.ok(use.unchecked.some((u) => u.method === "POST" && u.path === "/api/v1/safety/cases/{case_id}/evidence"));
+});

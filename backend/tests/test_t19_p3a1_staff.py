@@ -280,14 +280,15 @@ def test_jrn104_q4_case_read_shows_shared_fields_and_notes_never_reporter_identi
     body = read.json()
     assert read.status_code == 200 and body["severity"] == "S0" and body["categories"] == {"harassment": 1,
                                                                                           "intimate_imagery": 1}
-    assert sorted(n["note"] for n in body["notes"]) == ["sends threats every night", "shared my photo"]
+    assert body["notes"] == [] and body["note_count"] == 2  # T20 P1 (REQ-161): the text is behind the evidence read
+    assert "sends threats every night" not in read.text and "shared my photo" not in read.text
     assert len(body["dues"]) == 2 and body["rev"] == 2 and body["state"] == "open"
     f = body["subject"]["fields"]
     assert f.get("display_name") == "Bilal" and "headline" not in f and f["avatar"]["read_grant"]  # no Owner-only
     assert media.status_code == 200 and direct.status_code == 201 and after.status_code == 404
     assert direct_after.status_code == 404  # released: the staff-bound read grant is gone too
     assert db.safety_access.count_documents({"case_id": claim["case_id"]}) == 1
-    assert set(db.safety_access.find_one({})) == {"_id", "staff", "case_id", "at"}
+    assert set(db.safety_access.find_one({})) == {"_id", "staff", "case_id", "at", "read"}  # T20 P1: read: case
     # Q-4: scan every staff response, every event and every log line for any reporter ID, handle or email
     needles = [x for rep in reps for x in (rep[1], rep[2])] + emails + [e.split("@")[0] for e in emails]
     hay = {"responses": read.text + json.dumps(claim, default=str) + after.text,

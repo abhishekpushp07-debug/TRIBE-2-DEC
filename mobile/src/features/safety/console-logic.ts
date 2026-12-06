@@ -10,6 +10,7 @@ export type CaseRead = {
   case_id: string; state: string; severity: string; due_at: string; rev: number; report_count: number;
   categories: Record<string, number>; dues: { category: string; received_at: string; due_at: string }[];
   notes: { category: string; note: string; received_at: string }[]; first_received_at: string | null; policy: string | null;
+  note_count?: number; // T20 P1 (REQ-161): the case read gives the count; the text needs the audited evidence read
   claim: { fence: number; until: string };
   subject: { fields: Record<string, unknown>; profile_rev: number }; vocab: Vocab;
 };
@@ -100,3 +101,9 @@ export function subjectView(fields: Record<string, unknown>) {
 export function renewDelay(untilIso: string, nowMs: number): number {
   return Math.max(10_000, Math.floor((Date.parse(untilIso) - nowMs) / 2));
 }
+
+/** T20 P1 (REQ-162): the reporters' notes, from the purpose-coded evidence read. Held in component memory only. */
+export type Evidence = { case_id: string; purpose: string; kinds: string[]; notes: { category: string; note: string; received_at: string }[] };
+
+/** The note count from a T20 server, or the length of the T19 notes list (N-1 compatibility). */
+export const noteCount = (c: CaseRead) => c.note_count ?? c.notes.length;

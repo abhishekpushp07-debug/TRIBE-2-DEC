@@ -140,13 +140,13 @@ def test_kill_between_every_pair_of_writes_20_times_then_resume_or_reconcile(st)
                 def boom(p=point):
                     raise Killed(p)
                 try:
-                    await actions.apply(d, {"_id": mid, "role": "lead"}, cid, _body(action, 1, before), key,
+                    await actions.apply(d, {"_id": mid, "role": "lead", "scope": "platform"}, cid, _body(action, 1, before), key,
                                         {point: boom})
                 except Killed:
                     kills[point] += 1
                 if i % 2:  # resume: the same request again (same key)
                     try:
-                        await actions.apply(d, {"_id": mid, "role": "lead"}, cid, _body(action, 1, before), key)
+                        await actions.apply(d, {"_id": mid, "role": "lead", "scope": "platform"}, cid, _body(action, 1, before), key)
                     except actions.Refused:
                         pass
                 else:  # or the reconciler
@@ -229,7 +229,7 @@ def test_aborted_never_applied_later_idle_reconciler_reads_only_and_pause(st):
         def boom():
             raise Killed("locked")
         try:
-            await actions.apply(d, {"_id": mid, "role": "lead"}, cid, _body("clear_fields", 1, before), key,
+            await actions.apply(d, {"_id": mid, "role": "lead", "scope": "platform"}, cid, _body("clear_fields", 1, before), key,
                                 {"locked": boom})
         except Killed:
             pass
@@ -240,7 +240,7 @@ def test_aborted_never_applied_later_idle_reconciler_reads_only_and_pause(st):
         did = actions.decision_id(cid, 1, mid, key)
         dec = await d[actions.DECISIONS].find_one({"_id": did})
         try:
-            await actions.apply(d, {"_id": mid, "role": "lead"}, cid, _body("clear_fields", 1, before), key)
+            await actions.apply(d, {"_id": mid, "role": "lead", "scope": "platform"}, cid, _body("clear_fields", 1, before), key)
             retry = 200
         except actions.Refused as e:
             retry = e.code

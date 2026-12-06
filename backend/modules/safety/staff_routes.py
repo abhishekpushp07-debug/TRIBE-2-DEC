@@ -5,7 +5,8 @@
     POST   /claims                   claim the next case (the most severe lane first, then the earliest due)
     POST   /claims/{case_id}/renew   renew my live claim for another 15 minutes
     DELETE /claims/{case_id}         release my live claim
-    GET    /cases/{case_id}          the audited case read, for the live claimant only
+    GET    /cases/{case_id}          the audited case read, for the live claimant only (note count, no note text)
+    POST   /cases/{case_id}/evidence the purpose-coded, audited evidence read (T20 P1): the reporters' notes
 
 Every route is behind `safety.console` (on in preview, off in production) and a live `safety_staff` grant, read on
 every request. Both gates run before the body is read, and each refusal is the canonical 404, byte-identical to an
@@ -131,7 +132,8 @@ class Case(BaseModel):
     report_count: int
     categories: dict[str, int]
     dues: list[Due]
-    notes: list[Note]
+    notes: list[Note]  # T20 P1 (REQ-161): always empty; kept for N-1 clients. The text is behind /evidence
+    note_count: int
     first_received_at: datetime | None
     policy: str | None
     claim: ClaimHold
@@ -172,10 +174,30 @@ async def release(case_id: str, request: Request):
 
 @router.get("/cases/{case_id}", response_model=Case)
 async def read_case(case_id: str, request: Request):
-    c = await staff.read_case(db(), request.state.staff["_id"], case_id, request.state.staff.get("role", "moderator"))
+    c = await staff.read_case(db(), request.state.staff, case_id)
     if c is None:
         return _404(request)
     return _ok(c)
+
+
+class EvidenceIn(BaseModel):
+    purpose: str  # review, appeal_review or legal; anything else is the canonical 404 (REQ-160)
+
+
+class Evidence(BaseModel):
+    case_id: str
+    purpose: str
+    kinds: list[str]
+    notes: list[Note]
+
+
+@router.post("/cases/{case_id}/evidence", response_model=Evidence)
+async def read_evidence(case_id: str, body: EvidenceIn, request: Request):
+    """T20 P1 (REQ-162, REQ-164): decided live for this purpose; one access row before any content."""
+    e = await staff.read_evidence(db(), request.state.staff, case_id, body.purpose)
+    if e is None:
+        return _404(request)
+    return _ok(e)
 
 
 class ActionIn(BaseModel):

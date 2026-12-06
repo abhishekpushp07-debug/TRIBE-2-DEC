@@ -77,6 +77,8 @@ def cleanup(extra_ids=()):
     d = mdb()
     case_ids = [c["_id"] for c in d.safety_cases.find({"subject": {"$in": ids}}, {"_id": 1})]
     d.safety_reports.delete_many({"$or": [{"reporter": {"$in": ids}}, {"subject": {"$in": ids}}]})
+    holds = [x["hold_id"] for x in d.safety_decisions.find({"case_id": {"$in": case_ids}, "hold_id": {"$ne": None}}, {"hold_id": 1})]
+    d.storage_holds.delete_many({"_id": {"$in": holds}, "reason": "case_evidence"})  # T20 P1: the decisions' evidence holds
     for coll in ("safety_case_versions", "safety_access", "safety_decisions", "safety_actions"):
         d[coll].delete_many({"case_id": {"$in": case_ids}})
     d.safety_cases.delete_many({"_id": {"$in": case_ids}})

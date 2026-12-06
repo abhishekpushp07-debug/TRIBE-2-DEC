@@ -312,6 +312,10 @@
       ],
       "title": "First Received At"
      },
+     "note_count": {
+      "title": "Note Count",
+      "type": "integer"
+     },
      "notes": {
       "items": {
        "$ref": "#/components/schemas/Note"
@@ -363,6 +367,7 @@
      "categories",
      "dues",
      "notes",
+     "note_count",
      "first_received_at",
      "policy",
      "claim",
@@ -651,6 +656,53 @@
      "email"
     ],
     "title": "EmailIn",
+    "type": "object"
+   },
+   "Evidence": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "kinds": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Kinds",
+      "type": "array"
+     },
+     "notes": {
+      "items": {
+       "$ref": "#/components/schemas/Note"
+      },
+      "title": "Notes",
+      "type": "array"
+     },
+     "purpose": {
+      "title": "Purpose",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "purpose",
+     "kinds",
+     "notes"
+    ],
+    "title": "Evidence",
+    "type": "object"
+   },
+   "EvidenceIn": {
+    "properties": {
+     "purpose": {
+      "title": "Purpose",
+      "type": "string"
+     }
+    },
+    "required": [
+     "purpose"
+    ],
+    "title": "EvidenceIn",
     "type": "object"
    },
    "FieldChange": {
@@ -3410,6 +3462,59 @@
      }
     },
     "summary": "Act",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/cases/{case_id}/evidence": {
+   "post": {
+    "description": "T20 P1 (REQ-162, REQ-164): decided live for this purpose; one access row before any content.",
+    "operationId": "read_evidence_api_v1_safety_cases__case_id__evidence_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/EvidenceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Evidence"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Read Evidence",
     "tags": [
      "safety-staff"
     ]

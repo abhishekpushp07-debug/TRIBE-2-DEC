@@ -1,5 +1,5 @@
 // Tribe 19 P3b (CS-136, REQ-150, REQ-151, JRN-109, JRN-110): the claimed case. Severity and a live countdown to
-// `due_at` (overdue once past), categories with counts, the reporters' notes, the subject as shared beyond Owner (its
+// `due_at` (overdue once past), categories with counts, the note count (T20 P1: the notes behind the audited evidence read), the subject as shared beyond Owner (its
 // avatar from memory only, through the staff read grant, D-57), and the actions the server offers for this role.
 // Every action takes a reason (the server's codes) and an optional note, then a confirm step. A 409 shows its own
 // message and reloads the case, keeping the choice; any 404 means the claim or grant is gone: back to the queues.
@@ -18,7 +18,8 @@ import { t, tMaybe } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
 import { act, caseAvatarBytes, consoleKeys, readCase, release, renew } from "./console-api";
-import { type ActionChoice, actionOutcome, type CaseRead, countdown, keepChoice, ready, renewDelay, subjectView } from "./console-logic";
+import { type ActionChoice, actionOutcome, type CaseRead, countdown, keepChoice, noteCount, ready, renewDelay, subjectView } from "./console-logic";
+import { ReporterNotes } from "./reporter-notes";
 import { NOTE_MAX, noteLength } from "./logic";
 
 const LOST = { pathname: "/moderation", params: { lost: "1" } } as never;
@@ -170,13 +171,7 @@ function Facts({ data }: { data: CaseRead }) {
           </View>
         ))}
       </Group>
-      <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t("safety.console.notes")}</Text>
-      {data.notes.length ? data.notes.map((n, i) => (
-        <View key={`${n.received_at}-${i}`} testID={`moderation-case-note-${i}`} style={[styles.card, { backgroundColor: c.sunken, borderColor: c.hairline }]}>
-          <Text style={[type.meta, { color: c.textMuted }]}>{tMaybe(`safety.category.${n.category}`, n.category)}</Text>
-          <Text style={[type.ui, { color: c.textPrimary }]}>{n.note}</Text>
-        </View>
-      )) : <Text testID="moderation-case-no-notes" style={[type.meta, { color: c.textMuted }]}>{t("safety.console.noNotes")}</Text>}
+      <ReporterNotes caseId={data.case_id} count={noteCount(data)} />
     </>
   );
 }

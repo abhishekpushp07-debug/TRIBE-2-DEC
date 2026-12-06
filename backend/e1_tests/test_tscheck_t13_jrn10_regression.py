@@ -23,8 +23,9 @@ BASE_DIGEST = "sha256:640c1631ad46403a5286fa2ad18d12454fca8f30c339d104c1f35fe4b6
 # T18 P3a (CS-024): + the 4 account deletion routes (T18-C1 sha256:a0b2ff38b0639898555db67cfc96844730f97ba6cc6a9d0eff7ff70580e64e28).
 # T19 P1a (CS-133): + POST /api/v1/reports and GET /api/v1/reports/mine (sha256:aa469d0a…1511).
 # T19 P3a-1 (CS-135): + the 6 safety staff routes (sha256:89b22060…e50a).
-# T19 P3a-2 (CS-135): + POST /api/v1/safety/cases/{case_id}/actions; nothing else changes in the route table.
-DIGEST = "sha256:424e3c54466a2cf1bcf04d4653db8c70a75c5beb7417048f59c730f665713332"
+# T19 P3a-2 (CS-135): + POST /api/v1/safety/cases/{case_id}/actions (sha256:424e3c54…3332).
+# T20 P1 (CS-136): + POST /api/v1/safety/cases/{case_id}/evidence; nothing else changes in the route table.
+DIGEST = "sha256:26ff38401aa8cfb695a2bc594e5ebb9fc6bc57d47a7c9d8cf9e63bab4b43ecce"
 STORAGE_ROUTES = ["GET /api/v1/storage/media/{asset_id}", "POST /api/v1/storage/assets/{asset_id}/read-grant",
                   "POST /api/v1/storage/assets/{asset_id}/revoke", "POST /api/v1/storage/uploads",
                   "PUT /api/v1/storage/uploads/{upload_id}"]
@@ -39,7 +40,8 @@ BLOCK_ROUTES = ["DELETE /api/v1/blocks/{handle}", "GET /api/v1/blocks", "POST /a
                 "DELETE /api/v1/safety/claims/{case_id}", "GET /api/v1/safety/cases/{case_id}",
                 "GET /api/v1/safety/queues", "GET /api/v1/safety/staff/me", "POST /api/v1/safety/claims",
                 "POST /api/v1/safety/claims/{case_id}/renew",  # T19 P3a-1
-                "POST /api/v1/safety/cases/{case_id}/actions"]  # T19 P3a-2
+                "POST /api/v1/safety/cases/{case_id}/actions",  # T19 P3a-2
+                "POST /api/v1/safety/cases/{case_id}/evidence"]  # T20 P1
 
 
 def digest_without_storage() -> tuple[str, list[str]]:

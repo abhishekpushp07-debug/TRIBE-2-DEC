@@ -51,7 +51,7 @@ from pymongo.errors import DuplicateKeyError
 from modules.platform_events.producer import with_event
 from modules.policy import providers
 
-from . import policy
+from . import access, policy
 from .cases import CASES
 from .staff import CLAIM_TTL
 from .store import REPORTS, Refused as NoteRefused, clean_note
@@ -117,7 +117,11 @@ async def _restricted(subject: str) -> bool:
     doc = await profiles.get(profiles.db(), subject) or {}
     aid = (profiles._fields(doc).get("avatar") or {}).get("value") if doc else None
     probe = {"_id": (aid or {}).get("asset_id") if isinstance(aid, dict) else aid, "owner": subject, "purpose": "avatar"}
-    return bool(await disposition.holds_for(uploads.db(), probe))
+    hs = [h["_id"] for h in await disposition.holds_for(uploads.db(), probe)]
+    if not hs:
+        return False
+    ours = set(await _db()[DECISIONS].distinct("hold_id", {"subject": subject, "hold_id": {"$in": hs}}))
+    return bool(set(hs) - ours)  # T20 P1: our own `case_evidence` holds preserve evidence; they don't block a restore
 
 
 async def _subject_write(action: str, subject: str, expected_profile_rev: int, body: dict) -> int | None:
@@ -190,9 +194,7 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
         prior = await d[DECISIONS].find_one({"_id": cand, "staff": staff["_id"], "key_hash": kh}) if cand else None
         if prior is not None:  # this same request again after a crash (even past its commit): resume, never twice
             return await _resume(d, prior, hooks)
-    claim = case.get("claim") or {}
-    if not case.get("open") or claim.get("by") != staff["_id"] or claim.get("until") is None or \
-            providers_utc(claim["until"]) <= now:
+    if not access.decide(staff, case, "review", now):  # T20 P1: role, purpose, live claim and scope, decided live
         raise Refused(404, "not_found")  # before the rev check: no oracle for someone else's case
     if case["rev"] != body.get("expected_rev"):
         raise Refused(409, "case_changed")
@@ -210,7 +212,8 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
               **({"fields": sorted(body["fields"])} if action == "clear_fields" else {}),
               **({"asset_id": _avatar_asset(prof)} if action == "remove_avatar" else {}),
               **({"was_hidden": await d[HIDDEN].find_one({"_id": subject}, {"_id": 1}) is not None}
-                 if action == "unhide_profile" else {})}
+                 if action == "unhide_profile" else {}),
+              **(await _snapshot(prof, subject, code, before, now) if action in policy.RESTRICTIVE else {})}
     try:
         await d[DECISIONS].insert_one(intent)
     except DuplicateKeyError:
@@ -227,12 +230,51 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
     return await _finish(d, intent, hooks)
 
 
+async def _snapshot(prof: dict | None, subject: str, code: str, before: int, now: datetime) -> dict:
+    """T20 P1 (REQ-163): what was shared beyond Owner at decision time, the avatar asset and the profile revision
+    that pointed at it, and the reason. Written with the intent, so a crash never loses it."""
+    from modules.profile import store as profiles  # noqa: PLC0415
+    fields = await profiles.staff_view(profiles.db(), subject)
+    fields.pop("avatar", None)
+    aid = _avatar_asset(prof)
+    return {"evidence": {"fields": fields, "avatar": {"asset_id": aid, "profile_rev": before} if aid else None,
+                         "reason_code": code, "at": now},
+            "hold_until": now + policy.APPEAL_WINDOW + policy.EVIDENCE_GRACE}
+
+
+async def _evidence_hold(d, D: dict) -> None:
+    """T20 P1 (REQ-163): the `case_evidence` hold, through T16's public `disposition.hold`, at most once per decision
+    (its ID is kept on the decision). Run before the effect and again when settling, so a crash at any point leaves
+    the hold in place before the case can close."""
+    av = (D.get("evidence") or {}).get("avatar")
+    if D["action"] not in policy.HOLDING or not av:
+        return
+    if ((await d[DECISIONS].find_one({"_id": D["_id"]}, {"hold_id": 1})) or {}).get("hold_id"):
+        return
+    from modules.platform_storage import disposition, uploads  # noqa: PLC0415 - T16's public hold
+    hid = await disposition.hold(uploads.db(), "asset", av["asset_id"], f"safety:{D['_id']}", "case_evidence",
+                                 until=D["hold_until"])
+    await d[DECISIONS].update_one({"_id": D["_id"], "hold_id": None}, {"$set": {"hold_id": hid}})
+
+
+async def _release_hide_evidence(d, subject: str, did: str) -> None:
+    """T20 P1: a T16 hold stops every read of the asset, so a restored profile would keep an unreadable photo until
+    the hold expired. A restore therefore releases the `case_evidence` holds of the subject's hide decisions (the
+    snapshots stay on the decisions). Safe to run again: a released hold is not released twice."""
+    from modules.platform_storage import disposition, uploads  # noqa: PLC0415
+    async for x in d[DECISIONS].find({"subject": subject, "action": "hide_profile", "hold_id": {"$ne": None},
+                                      "hold_released_by": None}, {"hold_id": 1}):
+        await disposition.release(uploads.db(), x["hold_id"], f"safety:{did}", "profile restored")
+        await d[DECISIONS].update_one({"_id": x["_id"]}, {"$set": {"hold_released_by": did}})
+
+
 async def _effect(d, D: dict, hooks) -> int | None:
     """The subject effect, safe to run again: the profile rev after it, or None when the subject changed and this
     decision's own write is not in (stale)."""
     from modules.platform_storage import reads, uploads  # noqa: PLC0415
     from modules.profile import avatar, store as profiles  # noqa: PLC0415
     pd, subject, exp, did, a = profiles.db(), D["subject"], D["profile_rev_before"], D["_id"], D["action"]
+    await _evidence_hold(d, D)
     doc = await profiles.get(pd, subject)
     mine = profiles.written_by(doc, did)
     rev = exp + 1 if mine else (doc or {}).get("profile_rev", 0)
@@ -267,6 +309,7 @@ async def _effect(d, D: dict, hooks) -> int | None:
         await profiles.bump_policy_epoch(pd, subject)  # every cached card and ETag of this profile is stale
     elif a == "unhide_profile":
         await d[HIDDEN].delete_one({"_id": subject})
+        await _release_hide_evidence(d, subject, did)
         await profiles.bump_policy_epoch(pd, subject)
     return rev
 
@@ -315,6 +358,7 @@ async def _finish(d, D: dict, hooks) -> dict:
 
 async def _settle(d, D: dict, case: dict, after: int, hooks) -> dict:
     now = clock()
+    await _evidence_hold(d, D)
     closes = D["action"] in policy.CLOSING
     if closes:
         await d[REPORTS].update_many({"case_id": D["case_id"], "state": {"$ne": "reviewed"}},
@@ -343,6 +387,10 @@ async def _abort(d, D: dict, reason: str) -> None:
                 await profiles.bump_policy_epoch(profiles.db(), subject)
         except DuplicateKeyError:
             pass
+    held = ((await d[DECISIONS].find_one({"_id": did}, {"hold_id": 1})) or {}).get("hold_id")
+    if held:  # T20 P1: an aborted decision keeps no evidence hold
+        from modules.platform_storage import disposition, uploads  # noqa: PLC0415
+        await disposition.release(uploads.db(), held, f"safety:{did}", "decision aborted")
     await d[CASES].update_one({"_id": D["case_id"], "acting.decision": did}, {"$set": {"acting": None}})
     await d[DECISIONS].update_one({"_id": did, "state": "prepared"},
                                   {"$set": {"state": "aborted", "abort_reason": reason, "aborted_at": clock()}})
@@ -451,7 +499,7 @@ def main(argv=None) -> int:
                 print(await reconcile_once(d, "actions-cli", older_than=timedelta(seconds=a.older_than),
                                            hooks=hooks))
             else:
-                print(await apply(d, {"_id": a.staff, "role": a.role}, a.case, json.loads(a.body), a.key, hooks))
+                print(await apply(d, {"_id": a.staff, "role": a.role, "scope": "platform"}, a.case, json.loads(a.body), a.key, hooks))
         finally:
             client.close()
     asyncio.run(run())

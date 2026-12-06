@@ -37,7 +37,7 @@ def test_case_read_privacy_and_hide_cascade():
         cr = httpx.get(f"{API}/safety/cases/{c['_id']}", headers=lead["h"], timeout=30)
         assert cr.status_code == 200, cr.text[:200]
         j = cr.json(); txt = cr.text
-        assert j["severity"] == "S2" and j["categories"] == {"impersonation": 1} and j["notes"][0]["note"] == "tscheck impersonation note"
+        assert j["severity"] == "S2" and j["categories"] == {"impersonation": 1} and j["notes"] == [] and j["note_count"] == 1  # T20 P1
         assert "profile_rev" in j["subject"] and "vocab" in j and "display_name" in j["subject"]["fields"]
         assert rep["id"] not in txt and rep["handle"] not in txt and "resend.dev" not in txt and "reporter" not in txt, txt[:300]
         assert "headline" not in j["subject"]["fields"], j["subject"]  # owner-only field absent

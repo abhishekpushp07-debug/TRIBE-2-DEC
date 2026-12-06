@@ -3,7 +3,7 @@
 // a decoded subject avatar never outlives the session. Every staff route answers the canonical 404 to non-staff.
 import { authed } from "@/src/features/auth/session";
 
-import type { ActionChoice, CaseRead, Claim, Queues, StaffMe } from "./console-logic";
+import type { ActionChoice, CaseRead, Claim, Evidence, Queues, StaffMe } from "./console-logic";
 import { actionBody } from "./console-logic";
 
 const S = "/api/v1/safety";
@@ -21,6 +21,9 @@ export const claimNext = () => authed<{ claim: Claim | null }>(`${S}/claims`, { 
 export const renew = (id: string) => authed<Claim>(`${S}/claims/${id}/renew`, { method: "POST" });
 export const release = (id: string) => authed<unknown>(`${S}/claims/${id}`, { method: "DELETE" });
 export const readCase = (id: string) => authed<CaseRead>(`${S}/cases/${id}`);
+/** T20 P1 (REQ-162, REQ-165): the audited evidence read, purpose `review`. Never cached: not a query, no key. */
+export const readEvidence = (id: string) =>
+  authed<Evidence>(`${S}/cases/${id}/evidence`, { method: "POST", body: { purpose: "review" } });
 export const act = (c: CaseRead, ch: ActionChoice) =>
   authed<{ case_id: string; state: string; action: string }>(`${S}/cases/${c.case_id}/actions`, { method: "POST", body: actionBody(c, ch) });
 
