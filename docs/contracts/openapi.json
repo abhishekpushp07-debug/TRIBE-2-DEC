@@ -642,6 +642,17 @@
       "title": "Due At",
       "type": "string"
      },
+     "due_at_ist": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due At Ist"
+     },
      "dues": {
       "items": {
        "$ref": "#/components/schemas/Due"
@@ -660,6 +671,16 @@
        }
       ],
       "title": "First Received At"
+     },
+     "legal": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LegalCase"
+       },
+       {
+        "type": "null"
+       }
+      ]
      },
      "note_count": {
       "title": "Note Count",
@@ -1013,6 +1034,16 @@
       "title": "Case Id",
       "type": "string"
      },
+     "instruction": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/LegalInstruction"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "kinds": {
       "items": {
        "type": "string"
@@ -1147,6 +1178,89 @@
      "label"
     ],
     "title": "LabelIn",
+    "type": "object"
+   },
+   "LegalCase": {
+    "properties": {
+     "authority": {
+      "title": "Authority",
+      "type": "string"
+     },
+     "instruction": {
+      "title": "Instruction",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     },
+     "received_at_ist": {
+      "title": "Received At Ist",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "verification": {
+      "title": "Verification",
+      "type": "string"
+     }
+    },
+    "required": [
+     "authority",
+     "instruction",
+     "verification",
+     "state",
+     "received_at",
+     "received_at_ist"
+    ],
+    "title": "LegalCase",
+    "type": "object"
+   },
+   "LegalInstruction": {
+    "properties": {
+     "authority": {
+      "title": "Authority",
+      "type": "string"
+     },
+     "instruction": {
+      "title": "Instruction",
+      "type": "string"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     },
+     "reference": {
+      "title": "Reference",
+      "type": "string"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "verification": {
+      "title": "Verification",
+      "type": "string"
+     },
+     "verifier": {
+      "title": "Verifier",
+      "type": "string"
+     }
+    },
+    "required": [
+     "authority",
+     "reference",
+     "received_at",
+     "verification",
+     "verifier",
+     "instruction",
+     "state"
+    ],
+    "title": "LegalInstruction",
     "type": "object"
    },
    "MeOut": {

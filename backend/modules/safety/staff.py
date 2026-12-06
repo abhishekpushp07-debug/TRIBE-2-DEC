@@ -62,9 +62,11 @@ def _lanes(lanes) -> list[str]:
     return out
 
 
-async def grant(d, account_id: str, role: str, lanes, scope: str = "platform") -> dict:
+async def grant(d, account_id: str, role: str, lanes, scope: str = "platform", legal: bool = False) -> dict:
     if role not in ROLES:
         raise Refused("role_unknown")
+    if legal and role != "lead":
+        raise Refused("legal_requires_lead")  # T20 P3a-1 (D-86): the `legal` capability is lead only
     if scope not in SCOPES:
         raise Refused("scope_unknown")
     if scope != "platform":
@@ -74,7 +76,8 @@ async def grant(d, account_id: str, role: str, lanes, scope: str = "platform") -
         raise Refused("account_unknown")
     if await erased(d, [account_id]):
         raise Refused("account_unavailable")
-    doc = {"role": role, "lanes": _lanes(lanes), "scope": scope, "granted_at": clock()}
+    doc = {"role": role, "lanes": _lanes(lanes), "scope": scope, "capabilities": ["legal"] if legal else [],
+           "granted_at": clock()}
     await d[STAFF].update_one({"_id": account_id}, {"$set": doc, "$inc": {"rev": 1}}, upsert=True)
     return {"account_id": account_id, **doc}
 
@@ -96,8 +99,13 @@ async def release_all(d, account_id: str) -> list[str]:
     return sorted(out)
 
 
+def is_legal(staff: dict | None) -> bool:
+    return bool(staff) and staff.get("role") == "lead" and "legal" in (staff.get("capabilities") or [])
+
+
 async def list_staff(d) -> list[dict]:
-    return [{"account_id": s["_id"], "role": s["role"], "lanes": s["lanes"], "scope": s["scope"]}
+    return [{"account_id": s["_id"], "role": s["role"], "lanes": s["lanes"], "scope": s["scope"],
+             "capabilities": s.get("capabilities") or []}
             async for s in d[STAFF].find({}).sort("_id", 1)]
 
 
@@ -123,7 +131,8 @@ async def claim_next(d, staff: dict) -> dict | None:
         c = await d[CASES].find_one_and_update(
             {"open": True, "severity": sev, "$or": [{"claim": None}, {"claim.until": {"$lte": now}}],
              "excluded_staff": {"$ne": staff["_id"]}, **scoped,
-             **({} if staff.get("role") == "lead" else {"lead_only": {"$ne": True}})},  # T20 P2a2-1: an appeal's original actors never get it
+             **({} if staff.get("role") == "lead" else {"lead_only": {"$ne": True}}),
+             **({} if is_legal(staff) else {"kind": {"$ne": "legal"}})},  # T20 P3a-1: legal cases, legal leads only  # T20 P2a2-1: an appeal's original actors never get it
             [{"$set": {"claim_seq": {"$add": [{"$ifNull": ["$claim_seq", 0]}, 1]},
                        "first_claimed_at": {"$ifNull": ["$first_claimed_at", now]}}},  # an appeal's In review date
              {"$set": {"claim": {"by": staff["_id"], "fence": "$claim_seq", "until": now + CLAIM_TTL, "at": now}}}],
@@ -184,7 +193,8 @@ async def read_case(d, grant: dict, case_id: str) -> dict | None:
     from modules.platform_storage import reads, uploads  # noqa: PLC0415
     from modules.profile import store as profiles  # noqa: PLC0415
     now, staff_id = clock(), grant["_id"]
-    c = await _case_for(d, grant, case_id, "review", now)
+    kind = ((await d[CASES].find_one({"_id": case_id}, {"kind": 1})) or {}).get("kind")
+    c = await _case_for(d, grant, case_id, "legal" if kind == "legal" else "review", now)  # T20 P3a-1
     if c is None:
         return None
     cats: dict[str, int] = {}
@@ -207,7 +217,8 @@ async def read_case(d, grant: dict, case_id: str) -> dict | None:
             fields.pop("avatar")  # not readable now (revoked, held or restricted): show nothing, never an error
     await _row(d, grant, case_id, now, read="case")
     return {"case_id": c["_id"], "state": c.get("state", "open"), "severity": c["severity"], "due_at": c["due_at"],
-            "rev": c["rev"], "report_count": c["report_count"], "categories": cats, "dues": dues, "notes": [],
+            "rev": c["rev"], "report_count": c.get("report_count", 0), "categories": cats, "dues": dues, "notes": [],
+            "due_at_ist": policy.ist(_utc(c["due_at"])), "legal": _legal_view(c),
             "note_count": note_count,
             "first_received_at": c.get("first_received_at"), "policy": c.get("policy"),
             "claim": {"fence": c["claim"]["fence"], "until": c["claim"]["until"]},
@@ -217,12 +228,31 @@ async def read_case(d, grant: dict, case_id: str) -> dict | None:
 EVIDENCE_KINDS = ("reporter_notes",)
 
 
+def _legal_view(c: dict) -> dict | None:
+    """T20 P3a-1 (REQ-176, REQ-181): a legal case's instruction for the console, without its reference (that is
+    evidence, purpose `legal` only); UTC instants plus IST display strings."""
+    lg = c.get("legal") if c.get("kind") == "legal" else None
+    if not lg:
+        return None
+    rec = _utc(lg["received_at"])
+    return {"authority": lg["authority"], "instruction": lg["instruction"], "verification": lg["verification"],
+            "state": lg["state"], "received_at": rec, "received_at_ist": policy.ist(rec)}
+
+
 async def read_evidence(d, grant: dict, case_id: str, purpose: str) -> dict | None:
     """REQ-162, REQ-164: the reporters' note text for a purpose `access.decide` admits; None (the canonical 404)
     else. The access row is written first: if it can't be written, nothing is returned."""
     now = clock()
-    if await _case_for(d, grant, case_id, purpose, now) is None:
+    c = await _case_for(d, grant, case_id, purpose, now)
+    if c is None:
         return None
+    if c.get("kind") == "legal":  # T20 P3a-1 (REQ-180): only purpose `legal` reaches here (access.decide)
+        await _row(d, grant, case_id, now, read="evidence", purpose=purpose, kinds=["legal_instruction"])
+        lg = c["legal"]
+        return {"case_id": case_id, "purpose": purpose, "kinds": ["legal_instruction"], "notes": [],
+                "instruction": {"authority": lg["authority"], "reference": lg["reference"],
+                                "received_at": _utc(lg["received_at"]), "verification": lg["verification"],
+                                "verifier": lg["verifier"], "instruction": lg["instruction"], "state": lg["state"]}}
     await _row(d, grant, case_id, now, read="evidence", purpose=purpose, kinds=list(EVIDENCE_KINDS))
     notes = [{"category": r["category"], "note": r["note"], "received_at": _utc(r["received_at"])}
              async for r in d[REPORTS].find({"case_id": case_id, "note": {"$nin": [None, ""]}},

@@ -180,7 +180,7 @@ async def _effect(d, D: dict) -> str:
     pd, subject, did, plan = profiles.db(), D["subject"], D["_id"], D["plan"]
     if plan == "unhide":
         row = await d[HIDDEN].find_one({"_id": subject}, {"decision": 1})
-        if row is not None and row.get("decision") not in (None, D["original_decision"]):
+        if row is not None and (row.get("legal") or row.get("decision") not in (None, D["original_decision"])):
             return "recorded"  # a later hide stands (precedence): this reversal does not lift it
         if row is not None:
             await d[HIDDEN].delete_one({"_id": subject, "decision": row.get("decision")})

@@ -14,6 +14,8 @@
   the operator and reason, as the identity ops do. A call without an operator and a reason of at least 8
   characters, or with an address in either (`restrictions.check_operator`), is refused (exit 2) before anything is
   read or written. An invalid grant (unknown role, lane, scope or account) is refused and not audited.
+- **Legal (T20 P3a-1):** `staff grant --legal` (lead only), `legal intake` and `legal release` (`legal.py`): the
+  operator must be the account ID of a live legal lead; refused calls write nothing and no audit row.
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import cases, staff
+from . import cases, legal as legal_mod, staff
 
 
 class Refused(Exception):
@@ -32,7 +34,8 @@ class Refused(Exception):
 
 
 async def run(d, cmd: str, operator: str, reason: str, *, sub: str | None = None, account: str | None = None,
-              role: str | None = None, lanes: list[str] | None = None, scope: str = "platform") -> dict:
+              role: str | None = None, lanes: list[str] | None = None, scope: str = "platform", legal: bool = False,
+              intake: dict | None = None, case: str | None = None) -> dict:
     from modules.identity.security import audit  # noqa: PLC0415 - the shared ops audit trail
     if not operator.strip() or len(reason.strip()) < 8 or "@" in operator or "@" in reason:
         raise Refused("operator and a reason (8+ characters, no address) are required")
@@ -40,11 +43,24 @@ async def run(d, cmd: str, operator: str, reason: str, *, sub: str | None = None
         out = {"queues": await cases.queues(d)}
         await audit(d, "safety_ops:queues", "-", operator=operator, reason=reason, dry_run=False)
         return out
+    if cmd == "legal":  # T20 P3a-1: refused (and not audited) unless the operator is a live legal lead
+        try:
+            if sub == "intake":
+                out = await legal_mod.intake(d, operator=operator, **(intake or {}))
+                ids = {"instruction": out["instruction"]}
+            else:
+                out = await legal_mod.release(d, operator=operator, case_id=case)
+                ids = {"hold_released": out["hold_released"]}
+        except legal_mod.Refused as e:
+            raise Refused(str(e)) from None
+        await audit(d, f"safety_ops:legal_{sub}", out["case_id"], operator=operator, reason=reason, dry_run=False,
+                    **ids)  # IDs and codes only: never the reference
+        return out
     if sub in ("grant", "revoke") and not account:
         raise Refused("--account is required")
     try:
         if sub == "grant":
-            out = {"granted": await staff.grant(d, account, role or "", lanes or [], scope)}
+            out = {"granted": await staff.grant(d, account, role or "", lanes or [], scope, legal)}
         elif sub == "revoke":
             out = {"revoked": await staff.revoke(d, account), "account_id": account}
             # P3a-R3: the grant goes first (no new claim can start), then every claim it held is released
@@ -54,7 +70,7 @@ async def run(d, cmd: str, operator: str, reason: str, *, sub: str | None = None
     except staff.Refused as e:
         raise Refused(e.code) from None  # invalid: refused and not audited
     await audit(d, f"safety_ops:staff_{sub}", account or "-", operator=operator, reason=reason, dry_run=False,
-                **({"role": role, "lanes": out["granted"]["lanes"]} if sub == "grant" else {}),
+                **({"role": role, "lanes": out["granted"]["lanes"], "legal": legal} if sub == "grant" else {}),
                 **({"released_case_ids": out["released_case_ids"]} if sub == "revoke" else {}))
     return out
 
@@ -68,8 +84,12 @@ def main(argv=None) -> int:
     load_dotenv(Path(__file__).resolve().parents[2] / ".env")
     env, _ = resolve_for_cli()
     ap = argparse.ArgumentParser(prog="ops safety")
-    ap.add_argument("cmd", choices=("queues", "staff"))
-    ap.add_argument("sub", nargs="?", choices=("grant", "revoke", "list"))
+    ap.add_argument("cmd", choices=("queues", "staff", "legal"))
+    ap.add_argument("sub", nargs="?", choices=("grant", "revoke", "list", "intake", "release"))
+    ap.add_argument("--legal", action="store_true")  # T20 P3a-1: the lead-only legal capability on a grant
+    for flag in ("--authority", "--reference", "--received-at", "--verification", "--verifier", "--instruction",
+                 "--handle", "--case"):
+        ap.add_argument(flag)
     ap.add_argument("--account")
     ap.add_argument("--role")
     ap.add_argument("--lanes", default="")
@@ -78,15 +98,19 @@ def main(argv=None) -> int:
     ap.add_argument("--reason", required=True)
     ap.add_argument("--db")
     a = ap.parse_args(argv)
-    if a.cmd == "staff" and not a.sub:
-        print(json.dumps({"refused": "staff needs grant, revoke or list"}))
+    if (a.cmd == "staff" and a.sub not in ("grant", "revoke", "list")) or \
+            (a.cmd == "legal" and a.sub not in ("intake", "release")):
+        print(json.dumps({"refused": "staff needs grant, revoke or list; legal needs intake or release"}))
         return 2
+    intake = {"authority": a.authority, "reference": a.reference, "received_at": a.received_at,
+              "verification": a.verification, "verifier": a.verifier, "instruction": a.instruction, "handle": a.handle}
 
     async def go():
         client = AsyncIOMotorClient(os.environ["MONGO_URL"], tz_aware=True)
         try:
             return await run(client[a.db or db_name()], a.cmd, a.operator, a.reason, sub=a.sub, account=a.account,
-                             role=a.role, lanes=[x for x in a.lanes.split(",") if x], scope=a.scope)
+                             role=a.role, lanes=[x for x in a.lanes.split(",") if x], scope=a.scope, legal=a.legal,
+                             intake=intake, case=a.case)
         finally:
             client.close()
     try:

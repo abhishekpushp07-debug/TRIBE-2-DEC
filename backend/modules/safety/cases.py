@@ -43,7 +43,7 @@ RANK = {s: i for i, s in enumerate(policy.SEVERITY_ORDER)}  # 0 is the most seve
 def OPEN_REPORT_CASE(subject: str) -> dict:  # noqa: N802
     """T20 P2a2-1: the subject's open report case. An appeal case (`kind: appeal`, lane A) is never one; a case
     stored before safety.0010 has no `kind` and is a report case."""
-    return {"subject": subject, "open": True, "kind": {"$ne": "appeal"}}
+    return {"subject": subject, "open": True, "kind": {"$nin": ["appeal", "legal"]}}  # T20 P3a-1: nor a legal case
 
 
 def clock() -> datetime:

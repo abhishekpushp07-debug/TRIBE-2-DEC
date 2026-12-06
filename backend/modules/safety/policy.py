@@ -2,7 +2,7 @@
 categories and kinds. P2's triage assigns severity and the clock from this table, and from nothing else."""
 from __future__ import annotations
 
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 
 VERSION = "safety_policy v1"
 KINDS = ("profile", "post", "comment", "message", "media")  # representable now; only `profile` is built (D-72)
@@ -31,7 +31,7 @@ QUEUES = ("L", "S0", "S1", "S2", "S3", "A")
 # no control or hidden characters) lives only in the decision log.
 ACTIONS = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "escalate")
 LEAD_ONLY = ("unhide_profile",)  # T20 H1 (D-86, REQ-157): moderators may hide; restoring stays lead-only
-CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile")  # escalate stays open
+CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "preserve")  # escalate stays open
 CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
 # T20 P1 (REQ-163; D-86, D-87): a restrictive decision keeps an evidence snapshot; where the avatar is the evidence
 # (it is removed, or hidden) its asset gets a T16 `retain` hold, reason `case_evidence`, until the appeal window
@@ -42,6 +42,22 @@ HOLDING = ("remove_avatar", "hide_profile")
 APPEAL_WINDOW, EVIDENCE_GRACE = timedelta(days=14), timedelta(days=30)
 APPEAL_CLOCK, STATEMENT_MAX = timedelta(days=7), 1000  # T20 P2a2-1 (REQ-167): an appeal case's clock; statement length
 ESCALATE_TO = ("L", "S0")
+
+# T20 P3a-1 (REQ-176-REQ-181; D-86): the legal instruction channel. Intake only through `ops legal intake` by a live
+# lead with the `legal` capability; each instruction maps to the one action that applies it (`preserve` exists only
+# for legal cases). Every clock is UTC; IST is a display string only.
+LEGAL_AUTHORITIES = ("court", "government")
+LEGAL_VERIFICATION = ("court_portal", "registered_post", "signed_email", "in_person", "official_letterhead")
+LEGAL_INSTRUCTIONS = {"restrict": "hide_profile", "remove_avatar": "remove_avatar", "preserve": "preserve"}
+LEGAL_CLOCK, LEGAL_REFERENCE_MAX = timedelta(hours=3), 120
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def ist(t: datetime | None) -> str | None:
+    """A UTC instant as an IST display string (`2026-12-06 18:30 IST`), whatever the server's zone."""
+    if t is None:
+        return None
+    return (t if t.tzinfo else t.replace(tzinfo=timezone.utc)).astimezone(IST).strftime("%Y-%m-%d %H:%M IST")
 def staff_vocab(role: str) -> dict:
     """T19 P3a-R2 (D-79): what the console may offer, from this one source. The actions are filtered by role (a
     moderator never sees a lead-only action); no account, handle or reporter identity is in it."""

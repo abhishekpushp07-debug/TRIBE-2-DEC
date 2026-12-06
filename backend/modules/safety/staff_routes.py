@@ -123,6 +123,25 @@ class Vocab(BaseModel):
     escalate_lanes: list[str]
 
 
+class LegalCase(BaseModel):  # T20 P3a-1 (REQ-176, REQ-181): no reference here (it is legal evidence)
+    authority: str
+    instruction: str
+    verification: str
+    state: str  # received | applied | released
+    received_at: datetime
+    received_at_ist: str
+
+
+class LegalInstruction(BaseModel):  # T20 P3a-1 (REQ-180): purpose `legal` evidence only
+    authority: str
+    reference: str
+    received_at: datetime
+    verification: str
+    verifier: str
+    instruction: str
+    state: str
+
+
 class Case(BaseModel):
     case_id: str
     state: str
@@ -139,6 +158,8 @@ class Case(BaseModel):
     claim: ClaimHold
     subject: CaseSubject
     vocab: Vocab
+    due_at_ist: str | None = None  # T20 P3a-1 (REQ-181): display only; every clock is UTC
+    legal: LegalCase | None = None
 
 
 @router.get("/staff/me", response_model=StaffMe)
@@ -189,6 +210,7 @@ class Evidence(BaseModel):
     purpose: str
     kinds: list[str]
     notes: list[Note]
+    instruction: LegalInstruction | None = None  # T20 P3a-1: a legal case's instruction, purpose `legal` only
 
 
 @router.post("/cases/{case_id}/evidence", response_model=Evidence)

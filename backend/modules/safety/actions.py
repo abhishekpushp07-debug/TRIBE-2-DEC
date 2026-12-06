@@ -91,7 +91,7 @@ def install() -> None:
 
 def _validate(staff: dict, body: dict) -> tuple[str, str, str]:
     action, code = body.get("action"), body.get("reason_code")
-    if action not in policy.ACTIONS:
+    if action not in policy.ACTIONS and action != "preserve":  # `preserve` is a legal instruction only (apply)
         raise Refused(422, "action_unknown")
     if code not in policy.REASON_CODES:
         raise Refused(422, "reason_unknown")
@@ -108,11 +108,36 @@ def _validate(staff: dict, body: dict) -> tuple[str, str, str]:
     return action, code, note
 
 
+async def legal_standing(d, subject: str) -> bool:
+    """A legal instruction about the subject that has not been released (from intake on)."""
+    return await d[CASES].find_one({"subject": subject, "kind": "legal", "legal.state": {"$ne": "released"}},
+                                   {"_id": 1}) is not None
+
+
+def legal_hold_id(case_id: str) -> str:
+    return "hold_legal_" + case_id
+
+
+async def _legal_hold(D: dict) -> None:
+    """T20 P3a-1 (REQ-179): every applied instruction places one T16 `legal` (read-blocking) hold on the subject's
+    assets (owner scope), idempotent by its derived ID. It refuses fresh reads at once, and any code that honours
+    T16 holds (T19-C1 included) refuses unhide while it stands. `legal release` lifts it."""
+    from modules.platform_storage import disposition, uploads  # noqa: PLC0415
+    await disposition.hold(uploads.db(), "owner", D["subject"], f"safety:{D['_id']}", "legal_instruction",
+                           hold_id=legal_hold_id(D["legal_case"]))
+
+
+async def _mark(d, did: str, field: str) -> None:
+    await d[DECISIONS].update_one({"_id": did, field: None}, {"$set": {field: clock()}})
+
+
 async def _restricted(subject: str) -> bool:
     from modules.identity.public import erased  # noqa: PLC0415
     from modules.platform_storage import disposition, uploads  # noqa: PLC0415
     from modules.profile import store as profiles  # noqa: PLC0415
     if await erased(_db(), [subject]) or await providers.closing(subject):
+        return True
+    if await legal_standing(_db(), subject):  # T20 P3a-1 (REQ-180): only `legal release` lifts it
         return True
     doc = await profiles.get(profiles.db(), subject) or {}
     aid = (profiles._fields(doc).get("avatar") or {}).get("value") if doc else None
@@ -150,6 +175,7 @@ async def _subject_write(action: str, subject: str, expected_profile_rev: int, b
 
 
 CRASH_POINTS = ("prepared", "locked", "effect_profile", "effect", "committed", "reviewed")
+LEGAL_CRASH_POINTS = ("prepared", "locked", "legal_hold", "effect", "committed", "reviewed")  # T20 P3a-1
 KIND = "safety_actions"  # the reconciler's lease and pause kind (platform_events.leases.KINDS)
 RECONCILE_LIMIT = 200
 
@@ -190,8 +216,13 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
         prior = await d[DECISIONS].find_one({"_id": cand, "staff": staff["_id"], "key_hash": kh}) if cand else None
         if prior is not None:  # this same request again after a crash (even past its commit): resume, never twice
             return await _resume(d, prior, hooks)
-    if not access.decide(staff, case, "review", now):  # T20 P1: role, purpose, live claim and scope, decided live
+    legal = case.get("kind") == "legal"  # T20 P3a-1: a legal case is acted on with purpose `legal` only
+    if not access.decide(staff, case, "legal" if legal else "review", now):  # T20 P1: decided live
         raise Refused(404, "not_found")  # before the rev check: no oracle for someone else's case
+    if legal and action != policy.LEGAL_INSTRUCTIONS.get((case.get("legal") or {}).get("instruction")):
+        raise Refused(422, "action_not_instructed")
+    if not legal and action == "preserve":
+        raise Refused(422, "action_unknown")
     if case["rev"] != body.get("expected_rev"):
         raise Refused(409, "case_changed")
     subject = case["subject"]
@@ -204,6 +235,7 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
     intent = {"_id": did, "state": "prepared", "case_id": case_id, "case_rev": case["rev"], "action": action,
               "reason_code": code, "note": note, "staff": staff["_id"], "subject": subject, "key_hash": kh,
               "profile_rev_before": before, "at": now,
+              **({"basis": "legal", "legal_case": case_id} if legal else {}),
               **({"lane": body["lane"]} if action == "escalate" else {}),
               **({"fields": sorted(body["fields"]),  # T20 P2a2-2: the stored values it clears, for a reversal
                   "cleared": {f: profiles._fields(prof)[f]["value"] for f in body["fields"]} if prof else {}}
@@ -272,6 +304,10 @@ async def _effect(d, D: dict, hooks) -> int | None:
     rev = exp + 1 if mine else (doc or {}).get("profile_rev", 0)
     if not mine and rev != exp:
         return None
+    legal = D.get("basis") == "legal"
+    if legal:
+        await _legal_hold(D)  # fresh asset reads are refused from here on
+        await _hook(hooks, "legal_hold")
     if a == "remove_avatar":
         if not mine:
             try:
@@ -293,22 +329,34 @@ async def _effect(d, D: dict, hooks) -> int | None:
                 return None
             rev = exp + 1
     elif a == "hide_profile":
+        upd = {"$setOnInsert": {"at": clock(), "decision": did},
+               **({"$set": {"legal": {"case": D["legal_case"], "decision": did}}} if legal else {})}
         try:
-            await d[HIDDEN].update_one({"_id": subject}, {"$setOnInsert": {"at": clock(), "decision": did}},
-                                       upsert=True)
-        except DuplicateKeyError:
-            pass
+            await d[HIDDEN].update_one({"_id": subject}, upd, upsert=True)
+        except DuplicateKeyError:  # a concurrent hide inserted it first: the legal basis still goes on
+            if legal:
+                await d[HIDDEN].update_one({"_id": subject}, {"$set": upd["$set"]})
+        if legal:
+            await _mark(d, did, "fresh_denied_at")  # card reads see the hidden row from here on
         await profiles.bump_policy_epoch(pd, subject)  # every cached card and ETag of this profile is stale
     elif a == "unhide_profile":
-        await d[HIDDEN].delete_one({"_id": subject})
+        await d[HIDDEN].delete_one({"_id": subject, "legal": None})  # T20 P3a-1: a legal hide is never lifted here
         await profiles.bump_policy_epoch(pd, subject)
+    elif a == "preserve":  # T20 P3a-1: the hold above, and the subject's safety records are marked preserved
+        for coll in (CASES, DECISIONS, REPORTS):
+            await d[coll].update_many({"subject": subject, "preserved_by": None},
+                                      {"$set": {"preserved_by": D["legal_case"]}})
+    if legal:
+        await _mark(d, did, "fresh_denied_at")
+        await _mark(d, did, "downstream_done_at")  # cache epoch, revoke and record marking are all in
     return rev
 
 
 async def _commit(d, D: dict) -> dict | None:
     """The case compare-and-set, once: None when the lock is not this decision's and it never committed."""
     cid, did = D["case_id"], D["_id"]
-    case = await d[CASES].find_one({"_id": cid}, {"due_at": 1, "acting": 1, "decision_id": 1, "rev": 1, "open": 1})
+    case = await d[CASES].find_one({"_id": cid}, {"due_at": 1, "acting": 1, "decision_id": 1, "rev": 1, "open": 1,
+                                                  "legal": 1})
     if case is None:
         return None
     if case.get("decision_id") == did:
@@ -321,6 +369,8 @@ async def _commit(d, D: dict) -> dict | None:
                          "at": now}}
     if D["action"] in policy.CLOSING:
         sets.update(open=False, state="closed", closed_at=now, claim=None)
+    if D.get("basis") == "legal":  # T20 P3a-1: the instruction now stands as applied, until `legal release`
+        sets["legal"] = {**case["legal"], "state": "applied", "applied_at": now, "decision": did}  # under the lock
     if D["action"] == "escalate":
         lane = D["lane"]
         sets.update(severity=lane, due_at=min(providers_utc(case["due_at"]), now + policy.TABLE[
@@ -367,6 +417,10 @@ async def _abort(d, D: dict, reason: str) -> None:
     Profile actions abort only when their own write is not in, so there is nothing of theirs to undo."""
     from modules.profile import store as profiles  # noqa: PLC0415
     subject, did = D["subject"], D["_id"]
+    if D.get("basis") == "legal":  # T20 P3a-1: undo this intent's own legal marks (never another's)
+        from modules.platform_storage import disposition, uploads  # noqa: PLC0415
+        await d[HIDDEN].update_one({"_id": subject, "legal.decision": did}, {"$unset": {"legal": ""}})
+        await disposition.release(uploads.db(), legal_hold_id(D["legal_case"]), "system", "legal intent aborted")
     if D["action"] == "hide_profile":
         if (await d[HIDDEN].delete_one({"_id": subject, "decision": did})).deleted_count:
             await profiles.bump_policy_epoch(profiles.db(), subject)
@@ -479,7 +533,7 @@ def main(argv=None) -> int:
     ap.add_argument("--reconcile", action="store_true")
     ap.add_argument("--older-than", type=float, default=CLAIM_TTL.total_seconds())
     ap.add_argument("--appeal", action="store_true")  # T20 P2a2-2: --case is an appeal case, --body a decision
-    ap.add_argument("--crash-at", choices=sorted(set(CRASH_POINTS) | {"unlocked"}))
+    ap.add_argument("--crash-at", choices=sorted(set(CRASH_POINTS) | {"unlocked", "legal_hold"}))
     a = ap.parse_args(argv)
     if not TEST_DB.match(a.db) or os.environ.get("DB_NAME") != a.db:
         print("refused: the actions CLI runs only on a test database (DB_NAME must be it)")

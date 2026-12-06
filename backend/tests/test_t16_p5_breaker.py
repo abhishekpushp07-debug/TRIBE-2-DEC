@@ -263,7 +263,8 @@ ALLOWED = {"platform_events/ops.py": "the CLI-only reconcile alarm (P3), never o
            "safety/staff.py": "the case read's staff-bound avatar read grant (reads.issue): metadata only, no provider call",
            # T19 P3a-2: the restore check reads T16 holds (disposition.holds_for): metadata only, no provider call
            "safety/actions.py": "the unhide check's T16 hold lookup (disposition.holds_for) and, T20 P1, the case_evidence retain hold and its release (disposition.retain, release): metadata only",
-           "safety/appeal_decisions.py": "T20 P2a2-2, a reversal's legal-hold check on the evidence asset (disposition.held): metadata only"}
+           "safety/appeal_decisions.py": "T20 P2a2-2, a reversal's legal-hold check on the evidence asset (disposition.held): metadata only",
+           "safety/legal.py": "T20 P3a-1, `legal release` lifts the instruction's T16 legal hold (disposition.release): metadata only"}
 
 
 def test_nothing_outside_storage_imports_storage():
