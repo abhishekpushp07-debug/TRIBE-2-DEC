@@ -1192,6 +1192,22 @@ export const strings = {
     "en": "No notes",
     "hi": "कोई नोट नहीं"
   },
+  "safety.console.noteCount": {
+    "en": "{n} with notes",
+    "hi": "{n} में नोट"
+  },
+  "safety.console.showNotes": {
+    "en": "Show reporter notes",
+    "hi": "रिपोर्ट करने वालों के नोट दिखाएँ"
+  },
+  "safety.console.hideNotes": {
+    "en": "Hide notes",
+    "hi": "नोट छिपाएँ"
+  },
+  "safety.console.notesFailed": {
+    "en": "Could not show the notes. Try again",
+    "hi": "नोट नहीं दिख सके। फिर कोशिश करें"
+  },
   "safety.console.subject": {
     "en": "Reported profile",
     "hi": "रिपोर्ट की गई प्रोफ़ाइल"
@@ -1323,10 +1339,299 @@ export const strings = {
   "safety.console.release": {
     "en": "Release case",
     "hi": "केस छोड़ें"
+  },
+  "safety.legal.instruction.restrict": {
+    "en": "Legal instruction: restrict the profile",
+    "hi": "क़ानूनी निर्देश: प्रोफ़ाइल प्रतिबंधित करें"
+  },
+  "safety.legal.instruction.remove_avatar": {
+    "en": "Legal instruction: remove the photo",
+    "hi": "क़ानूनी निर्देश: फ़ोटो हटाएँ"
+  },
+  "safety.legal.instruction.preserve": {
+    "en": "Legal instruction: preserve records",
+    "hi": "क़ानूनी निर्देश: रिकॉर्ड सुरक्षित रखें"
+  },
+  "safety.legal.authority.court": {
+    "en": "From a court",
+    "hi": "अदालत से"
+  },
+  "safety.legal.authority.government": {
+    "en": "From a government authority",
+    "hi": "सरकारी प्राधिकरण से"
+  },
+  "safety.legal.state.received": {
+    "en": "Not yet applied",
+    "hi": "अभी लागू नहीं"
+  },
+  "safety.legal.state.applied": {
+    "en": "Applied",
+    "hi": "लागू किया गया"
+  },
+  "safety.legal.state.released": {
+    "en": "Released",
+    "hi": "हटाया गया"
+  },
+  "safety.legal.received": {
+    "en": "Received {time}",
+    "hi": "प्राप्त {time}"
+  },
+  "safety.legal.due": {
+    "en": "Due {time}",
+    "hi": "समय सीमा {time}"
+  },
+  "safety.legal.banner50": {
+    "en": "Half of this case's time has passed",
+    "hi": "इस केस का आधा समय बीत गया"
+  },
+  "safety.legal.banner80": {
+    "en": "80% of this case's time has passed. Act now",
+    "hi": "इस केस का 80% समय बीत गया। अभी कार्रवाई करें"
+  },
+  "safety.legal.queuesBanner": {
+    "en": "An L or S0 case is past 80% of its time",
+    "hi": "एक L या S0 केस अपने समय के 80% से आगे है"
+  },
+  "safety.legal.showReference": {
+    "en": "Show the legal reference",
+    "hi": "क़ानूनी संदर्भ दिखाएँ"
+  },
+  "safety.console.action.preserve": {
+    "en": "Preserve records",
+    "hi": "रिकॉर्ड सुरक्षित रखें"
+  },
+  "safety.console.lane.A": {
+    "en": "Appeals",
+    "hi": "अपील"
+  },
+  "safety.notices.title": {
+    "en": "Account notices",
+    "hi": "खाते की सूचनाएँ"
+  },
+  "safety.notices.intro": {
+    "en": "Decisions our safety team made about your profile. You can appeal each one within 14 days",
+    "hi": "हमारी सुरक्षा टीम ने आपकी प्रोफ़ाइल पर जो फ़ैसले लिए। हर फ़ैसले पर 14 दिन के अंदर अपील कर सकते हैं"
+  },
+  "safety.notices.failed": {
+    "en": "Couldn't load your notices",
+    "hi": "आपकी सूचनाएँ लोड नहीं हो सकीं"
+  },
+  "safety.notices.empty": {
+    "en": "No notices. Nothing has been decided about your account",
+    "hi": "कोई सूचना नहीं। आपके खाते पर कोई फ़ैसला नहीं लिया गया"
+  },
+  "safety.notices.more": {
+    "en": "Show more",
+    "hi": "और दिखाएँ"
+  },
+  "safety.notices.action.hide_profile": {
+    "en": "Your profile was hidden",
+    "hi": "आपकी प्रोफ़ाइल छिपाई गई"
+  },
+  "safety.notices.action.clear_fields": {
+    "en": "Some profile details were cleared",
+    "hi": "प्रोफ़ाइल की कुछ जानकारी हटाई गई"
+  },
+  "safety.notices.action.remove_avatar": {
+    "en": "Your photo was removed",
+    "hi": "आपकी फ़ोटो हटाई गई"
+  },
+  "safety.notices.reason": {
+    "en": "Reason: {reason}",
+    "hi": "कारण: {reason}"
+  },
+  "safety.notices.date": {
+    "en": "Decided on {date}",
+    "hi": "फ़ैसले की तारीख़: {date}"
+  },
+  "safety.notices.appealBy": {
+    "en": "Appeal by {date} IST ({d}d {h}h left)",
+    "hi": "{date} IST तक अपील करें ({d} दिन {h} घंटे बाकी)"
+  },
+  "safety.notices.windowClosed": {
+    "en": "The appeal window has closed",
+    "hi": "अपील का समय खत्म हो गया"
+  },
+  "safety.notices.appeal": {
+    "en": "Appeal",
+    "hi": "अपील करें"
+  },
+  "safety.notices.statement": {
+    "en": "Tell us why this decision should change (optional)",
+    "hi": "बताएँ कि यह फ़ैसला क्यों बदलना चाहिए (वैकल्पिक)"
+  },
+  "safety.notices.statementPlaceholder": {
+    "en": "Your statement",
+    "hi": "आपका बयान"
+  },
+  "safety.notices.submit": {
+    "en": "Send appeal",
+    "hi": "अपील भेजें"
+  },
+  "safety.notices.retrySubmit": {
+    "en": "Try sending again",
+    "hi": "फिर से भेजें"
+  },
+  "safety.notices.status.submitted": {
+    "en": "Submitted",
+    "hi": "जमा की गई"
+  },
+  "safety.notices.status.in_review": {
+    "en": "In review",
+    "hi": "समीक्षा में"
+  },
+  "safety.notices.status.upheld": {
+    "en": "Upheld",
+    "hi": "फ़ैसला बरकरार"
+  },
+  "safety.notices.status.reversed": {
+    "en": "Reversed",
+    "hi": "फ़ैसला पलटा गया"
+  },
+  "safety.notices.err.closed": {
+    "en": "The 14-day appeal window has closed, so this decision can no longer be appealed",
+    "hi": "14 दिन का अपील समय खत्म हो गया, इसलिए इस फ़ैसले पर अब अपील नहीं हो सकती"
+  },
+  "safety.notices.err.retry": {
+    "en": "We couldn't confirm your appeal. Try again, it won't be sent twice",
+    "hi": "आपकी अपील की पुष्टि नहीं हो सकी। फिर से कोशिश करें, यह दो बार नहीं भेजी जाएगी"
+  },
+  "safety.notices.err.invalid": {
+    "en": "Check your statement: up to 1,000 characters, no hidden characters",
+    "hi": "अपना बयान जाँचें: 1,000 अक्षर तक, कोई छिपे अक्षर नहीं"
+  },
+  "safety.notices.err.gone": {
+    "en": "This notice is no longer available",
+    "hi": "यह सूचना अब उपलब्ध नहीं है"
+  },
+  "safety.notices.err.failed": {
+    "en": "Something went wrong. Try again",
+    "hi": "कुछ गड़बड़ हो गई। फिर से कोशिश करें"
+  },
+  "safety.notices.inline": {
+    "en": "A safety decision was made about your profile. You can see it and appeal",
+    "hi": "आपकी प्रोफ़ाइल पर एक सुरक्षा फ़ैसला लिया गया। आप इसे देख सकते हैं और अपील कर सकते हैं"
+  },
+  "safety.notices.open": {
+    "en": "View notices",
+    "hi": "सूचनाएँ देखें"
+  },
+  "safety.appeal.title": {
+    "en": "Appeal",
+    "hi": "अपील"
+  },
+  "safety.appeal.leadOnly": {
+    "en": "Escalated: only a lead can decide this appeal",
+    "hi": "आगे बढ़ाया गया: इस अपील पर केवल लीड फ़ैसला कर सकता है"
+  },
+  "safety.appeal.original": {
+    "en": "Original decision",
+    "hi": "मूल फ़ैसला"
+  },
+  "safety.appeal.snapshot": {
+    "en": "Evidence at the time",
+    "hi": "उस समय का सबूत"
+  },
+  "safety.appeal.hadPhoto": {
+    "en": "A profile photo was part of the evidence",
+    "hi": "प्रोफ़ाइल फ़ोटो सबूत का हिस्सा थी"
+  },
+  "safety.appeal.changed": {
+    "en": "The member has changed their profile since. Reversing a clear only records it",
+    "hi": "सदस्य ने तब से अपनी प्रोफ़ाइल बदली है। हटाई गई जानकारी का फ़ैसला पलटने पर बस दर्ज होगा"
+  },
+  "safety.appeal.statement": {
+    "en": "Appellant's statement",
+    "hi": "अपील करने वाले का बयान"
+  },
+  "safety.appeal.noStatement": {
+    "en": "No statement given",
+    "hi": "कोई बयान नहीं दिया गया"
+  },
+  "safety.appeal.decision": {
+    "en": "Decision",
+    "hi": "फ़ैसला"
+  },
+  "safety.appeal.decision.uphold": {
+    "en": "Uphold",
+    "hi": "बरकरार रखें"
+  },
+  "safety.appeal.decision.reverse": {
+    "en": "Reverse",
+    "hi": "पलटें"
+  },
+  "safety.appeal.confirmTitle": {
+    "en": "Confirm this appeal decision",
+    "hi": "इस अपील फ़ैसले की पुष्टि करें"
+  },
+  "safety.appeal.err.restricted": {
+    "en": "This can't be reversed: a legal hold or instruction applies. It has been sent to a lead",
+    "hi": "इसे पलटा नहीं जा सकता: कानूनी रोक या निर्देश लागू है। इसे लीड को भेज दिया गया है"
   }
 };
 
 export const requiredHindi = [
+  "safety.legal.instruction.restrict",
+  "safety.legal.instruction.remove_avatar",
+  "safety.legal.instruction.preserve",
+  "safety.legal.authority.court",
+  "safety.legal.authority.government",
+  "safety.legal.state.received",
+  "safety.legal.state.applied",
+  "safety.legal.state.released",
+  "safety.legal.received",
+  "safety.legal.due",
+  "safety.legal.banner50",
+  "safety.legal.banner80",
+  "safety.legal.queuesBanner",
+  "safety.legal.showReference",
+  "safety.console.action.preserve",
+  "safety.console.lane.A",
+  "safety.notices.title",
+  "safety.notices.intro",
+  "safety.notices.failed",
+  "safety.notices.empty",
+  "safety.notices.more",
+  "safety.notices.action.hide_profile",
+  "safety.notices.action.clear_fields",
+  "safety.notices.action.remove_avatar",
+  "safety.notices.reason",
+  "safety.notices.date",
+  "safety.notices.appealBy",
+  "safety.notices.windowClosed",
+  "safety.notices.appeal",
+  "safety.notices.statement",
+  "safety.notices.statementPlaceholder",
+  "safety.notices.submit",
+  "safety.notices.retrySubmit",
+  "safety.notices.status.submitted",
+  "safety.notices.status.in_review",
+  "safety.notices.status.upheld",
+  "safety.notices.status.reversed",
+  "safety.notices.err.closed",
+  "safety.notices.err.retry",
+  "safety.notices.err.invalid",
+  "safety.notices.err.gone",
+  "safety.notices.err.failed",
+  "safety.notices.inline",
+  "safety.notices.open",
+  "safety.appeal.title",
+  "safety.appeal.leadOnly",
+  "safety.appeal.original",
+  "safety.appeal.snapshot",
+  "safety.appeal.hadPhoto",
+  "safety.appeal.changed",
+  "safety.appeal.statement",
+  "safety.appeal.noStatement",
+  "safety.appeal.decision",
+  "safety.appeal.decision.uphold",
+  "safety.appeal.decision.reverse",
+  "safety.appeal.confirmTitle",
+  "safety.appeal.err.restricted",
+  "safety.console.noteCount",
+  "safety.console.showNotes",
+  "safety.console.hideNotes",
+  "safety.console.notesFailed",
   "safety.console.title",
   "safety.console.role.lead",
   "safety.console.role.moderator",

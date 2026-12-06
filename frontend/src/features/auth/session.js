@@ -61,8 +61,9 @@ function refresh() {
 }
 
 export async function authed(path, opts = {}) {
-  // T11 REQ-17: the replay after a refresh is the same user action, so it carries the same Idempotency-Key
-  const idempotencyKey = opts.method && opts.method !== "GET" ? newIdempotencyKey() : undefined;
+  // T11 REQ-17: the replay after a refresh is the same user action, so it carries the same Idempotency-Key.
+  // T20 P2b: a caller that retries one user action across taps (an appeal after a timeout) passes its own key.
+  const idempotencyKey = opts.method && opts.method !== "GET" ? (opts.idempotencyKey ?? newIdempotencyKey()) : undefined;
   let r = await call(path, { ...opts, csrf, idempotencyKey });
   if (!r.ok && r.problem.status === 401 && (await refresh())) r = await call(path, { ...opts, csrf, idempotencyKey });
   return r;

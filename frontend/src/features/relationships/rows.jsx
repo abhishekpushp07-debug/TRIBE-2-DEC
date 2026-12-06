@@ -10,6 +10,7 @@ const ROWS = [
   { flag: "relationships.blocks", label: "relationships.blockedAccounts", to: "/blocked-accounts", testId: "profile-blocked-row" },
   { flag: "relationships.mutes", label: "relationships.mutedAccounts", to: "/muted-accounts", testId: "profile-muted-row" },
   { flag: null, label: "safety.mine.title", to: "/my-reports", testId: "profile-my-reports-row" }, // T19 P1b
+  { flag: null, label: "safety.notices.title", to: "/account-notices", testId: "profile-account-notices-row" }, // T20 P2b
   { flag: "identity.erasure", label: "account.delete", to: "/delete-account", testId: "profile-delete-account-row" },
 ];
 
