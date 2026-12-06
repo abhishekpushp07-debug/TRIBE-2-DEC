@@ -2,7 +2,7 @@
 // plain Node. The server decides everything: the lanes, the reason codes, the actions for the role, the clearable
 // fields and the escalate lanes all come from its answers (D-79). Nothing here mirrors a policy list.
 export type StaffMe = { role: string; lanes: string[]; scope: string };
-export type Queue = { open: number; oldest_age_s: number | null; due_within_1h: number; past_due: number };
+export type Queue = { open: number; oldest_age_s: number | null; due_within_1h: number; past_due: number; escalated_p50?: number; escalated_p80?: number };
 export type Queues = { queues: Record<string, Queue> };
 export type Claim = { case_id: string; severity: string; due_at: string; rev: number; claim: { fence: number; until: string } };
 export type Vocab = { reason_codes: string[]; actions: string[]; clearable_fields: string[]; escalate_lanes: string[] };
@@ -13,6 +13,7 @@ export type CaseRead = {
   note_count?: number; // T20 P1 (REQ-161): the case read gives the count; the text needs the audited evidence read
   claim: { fence: number; until: string };
   subject: { fields: Record<string, unknown>; profile_rev: number }; vocab: Vocab;
+  due_at_ist?: string | null; legal?: import("./legal-logic").LegalCase | null; // T20 P3b
 };
 export type ActionChoice = { action: string; reason: string | null; lane: string | null; fields: string[]; note: string };
 

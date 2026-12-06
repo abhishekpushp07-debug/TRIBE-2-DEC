@@ -13,6 +13,7 @@ import { useAuth } from "@/src/features/auth/session";
 import { t, tMaybe } from "@/src/i18n";
 
 import { caseRoute } from "./appeal-logic";
+import { queuesBanner } from "./legal-logic";
 import { claimNext, consoleKeys, queues } from "./console-api";
 import { age, queueRows } from "./console-logic";
 
@@ -68,6 +69,9 @@ export function QueuesScreen() {
   return (
     <Page testID="moderation" title={t("safety.console.title")} refresh={{ refreshing: q.isRefetching, onRefresh: () => q.refetch() }}>
       {shown ? <Text testID="moderation-notice" accessibilityRole="alert" style={[type.uiStrong, { color: c.textPrimary }]}>{shown}</Text> : null}
+      {queuesBanner(q.data?.queues) ? (
+        <Text testID="moderation-deadline-banner" accessibilityRole="alert" style={[type.uiStrong, { color: c.danger }]}>{t("safety.legal.queuesBanner")}</Text>
+      ) : null}
       {q.isLoading ? <ActivityIndicator testID="moderation-loading" color={c.accent} /> : null}
       {q.isError ? (
         <View style={{ gap: space.s }}>
