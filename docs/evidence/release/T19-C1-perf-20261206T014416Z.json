@@ -1,0 +1,47 @@
+{
+ "profile": "perf",
+ "required": 3,
+ "passed": 0,
+ "refused_at_pass": 1,
+ "pause_kinds": [
+  "relay",
+  "security_notice",
+  "replay",
+  "security_state",
+  "storage_sweeper",
+  "erasure",
+  "safety_triage",
+  "safety_actions"
+ ],
+ "results": [
+  {
+   "pass": 1,
+   "load_per_cpu": 0.053,
+   "exit": 1,
+   "summary": "2 failed, 2 passed, 10 warnings in 121.67s (0:02:01)",
+   "tests": [
+    {
+     "test": "e1_tests/test_tscheck_t14_jrn20_poison_isolation.py::test_poison_entity_does_not_block_healthy_surge",
+     "outcome": "passed",
+     "seconds": 7.9
+    },
+    {
+     "test": "tests/test_t14_p1_replay.py::test_q5_q8_jrn17_replay_of_10000_keeps_sign_in_p95_and_live_lag",
+     "outcome": "passed",
+     "seconds": 14.68
+    },
+    {
+     "test": "tests/test_t14_p2_dlq.py::test_jrn20_q3_q8_poison_entity_does_not_hold_up_2000_healthy_events",
+     "outcome": "failure",
+     "seconds": 70.92
+    },
+    {
+     "test": "tests/test_t15_p5_projection.py::test_q3_notice_lag_must_holds_beside_the_projection_consumer",
+     "outcome": "failure",
+     "seconds": 105.03
+    }
+   ],
+   "junit": "sha256:531cc97361d733aedad1b2e32c5a502726d45340099c78c10099de67a31e59de"
+  }
+ ]
+}
