@@ -80,7 +80,7 @@ def test_jrn105_lead_hides_cards_404_receipts_reviewed_log_event_and_restore_ref
         await triage(d)
         before = await c.get(CARD.format(bh), headers=v)
         cl = (await c.post(f"{S}/claims", headers=m)).json()["claim"]
-        mod_hide = await act(c, m, cl["case_id"], "hide_profile", cl["rev"], await prev_of(bid))
+        mod_unhide = await act(c, m, cl["case_id"], "unhide_profile", cl["rev"], await prev_of(bid))  # T20 H1: lead-only
         await c.delete(f"{S}/claims/{cl['case_id']}", headers=m)
         cl = (await c.post(f"{S}/claims", headers=lead)).json()["claim"]
         caplog.clear()
@@ -98,9 +98,9 @@ def test_jrn105_lead_hides_cards_404_receipts_reviewed_log_event_and_restore_ref
         still = await d[cases.CASES].find_one({"_id": cid2})
         await triage(d)  # the relay moves the action event to the outbox
         events = [e async for e in d.events_outbox.find({"type": "moderation.action_applied"})]
-        return (rid, rh, before, mod_hide, hide, replay, hidden, unknown, own, mine, unhide, still, events, cl)
-    rid, rh, before, mod_hide, hide, replay, hidden, unknown, own, mine, unhide, still, events, cl = run(go)
-    assert before.status_code == 200 and mod_hide.status_code == 403 and mod_hide.json()["code"] == "action_not_allowed"
+        return (rid, rh, before, mod_unhide, hide, replay, hidden, unknown, own, mine, unhide, still, events, cl)
+    rid, rh, before, mod_unhide, hide, replay, hidden, unknown, own, mine, unhide, still, events, cl = run(go)
+    assert before.status_code == 200 and mod_unhide.status_code == 403 and mod_unhide.json()["code"] == "action_not_allowed"
     assert hide.status_code == 200 and hide.json()["state"] == "closed" and replay.json() == hide.json()
     assert hidden.status_code == 404 and hidden.json() == {**unknown.json(), "instance": hidden.json()["instance"]}
     assert own.status_code == 200 and mine[0]["state"] == "reviewed"

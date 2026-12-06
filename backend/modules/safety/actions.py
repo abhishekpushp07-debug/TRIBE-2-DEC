@@ -6,7 +6,7 @@
   at once; a T16 hold keeps the ciphertext.
 - `clear_fields`: headline or pronouns cleared, or `display_name` reset to "Tribe member", in one
   `profile.store.commit` (a `profile_rev` bump).
-- `hide_profile` / `unhide_profile` (lead only): the `moderation_hidden` lifecycle fact (`safety_hidden`, read by
+- `hide_profile` (moderator or lead; T20 H1) / `unhide_profile` (lead only): the `moderation_hidden` lifecycle fact (`safety_hidden`, read by
   the policy providers). Every non-owner viewer then gets the canonical unavailable 404.
 - `escalate`: moves the case to lane L or S0 (stricter clock if earlier) and keeps it open.
 

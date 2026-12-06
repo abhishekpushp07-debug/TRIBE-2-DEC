@@ -28,7 +28,7 @@ QUEUES = ("L", "S0", "S1", "S2", "S3")  # REQ-136: the queue view's order
 # T19 P3a-2 (REQ-142, REQ-143; D-76): the moderation actions and the fixed reason codes. A staff note (0-500, NFC,
 # no control or hidden characters) lives only in the decision log.
 ACTIONS = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile", "escalate")
-LEAD_ONLY = ("hide_profile", "unhide_profile")
+LEAD_ONLY = ("unhide_profile",)  # T20 H1 (D-86, REQ-157): moderators may hide; restoring stays lead-only
 CLOSING = ("dismiss", "remove_avatar", "clear_fields", "hide_profile", "unhide_profile")  # escalate stays open
 CLEARABLE = {"headline": None, "pronouns": None, "display_name": "Tribe member"}
 ESCALATE_TO = ("L", "S0")

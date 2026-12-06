@@ -64,13 +64,14 @@ test("entry points: More → Report on the card, Report per blocked row, My repo
   assert.match(src("../../relationships/blocked-row.tsx"), /href: "\/my-reports", testID: "profile-my-reports-row"/);
 });
 
-test("every report control has a testID, and the new routes are unchecked until T19-C1", () => {
+test("every report control has a testID, and the T19 routes are in uses since T19-C1 (T20 H1)", () => {
   for (const f of ["../report-sheet.tsx", "../my-reports-screen.tsx"]) {
     for (const b of src(f).match(/<(Button|TribePressable|TextInput)\b[^>]*>/g) ?? []) assert.ok(/testID=/.test(b), `${f}: ${b.slice(0, 60)}`);
   }
   const use = JSON.parse(src("../../../contract/api-use.json"));
-  const un = use.unchecked.map((u) => `${u.method} ${u.path}`);
-  assert.deepEqual(un.slice(0, 2), ["POST /api/v1/reports", "GET /api/v1/reports/mine"]);
-  assert.ok(un.slice(2).every((u) => u.includes(" /api/v1/safety/")));  // T19 P3a-1: the staff routes
-  assert.ok(!use.uses.some((u) => u.path.startsWith("/api/v1/reports")));
+  const used = use.uses.map((u) => `${u.method} ${u.path}`);
+  for (const r of ["POST /api/v1/reports", "GET /api/v1/reports/mine", "GET /api/v1/safety/staff/me", "GET /api/v1/safety/queues",
+    "POST /api/v1/safety/claims", "POST /api/v1/safety/claims/{case_id}/renew", "DELETE /api/v1/safety/claims/{case_id}",
+    "GET /api/v1/safety/cases/{case_id}", "POST /api/v1/safety/cases/{case_id}/actions"]) assert.ok(used.includes(r), r);
+  assert.ok(!use.unchecked.some((u) => used.includes(`${u.method} ${u.path}`)));
 });

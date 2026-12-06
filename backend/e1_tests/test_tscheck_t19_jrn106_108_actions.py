@@ -63,7 +63,7 @@ def test_races_precedence_actions():
         assert c["open"] and c["severity"] == "S0", {k: c.get(k) for k in ("open", "severity")}
         httpx.delete(f"{API}/safety/claims/{j['case_id']}", headers=lead["h"], timeout=30)
         act(lead, j["case_id"], "dismiss", c["rev"], j["subject"]["profile_rev"], reason="no_violation")  # may 404 after release
-        # moderator never gets unhide_profile; lead unhide on closing member -> restricted_by_policy
+        # moderator never gets unhide_profile (T20 H1: hide_profile yes); lead unhide on closing member -> restricted_by_policy
         jm = None
         assert report(rep, b4["handle"], cat="hate").status_code == 201
         c4 = case_for(b4["id"])
@@ -75,7 +75,7 @@ def test_races_precedence_actions():
             if cl:
                 act(mod, cl["case_id"], "dismiss", cl["rev"], 0, reason="no_violation")
         assert jm, "could not claim b4 case"
-        assert "unhide_profile" not in jm["vocab"]["actions"] and "hide_profile" not in jm["vocab"]["actions"], jm["vocab"]
+        assert "unhide_profile" not in jm["vocab"]["actions"] and "hide_profile" in jm["vocab"]["actions"], jm["vocab"]  # T20 H1
         r = act(mod, jm["case_id"], "unhide_profile", jm["rev"], jm["subject"]["profile_rev"], reason="no_violation")
         assert r.status_code in (403, 404, 409, 422), r.text[:200]
         r = act(mod, jm["case_id"], "dismiss", jm["rev"], jm["subject"]["profile_rev"], reason="no_violation")
