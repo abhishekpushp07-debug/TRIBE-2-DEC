@@ -139,7 +139,9 @@ def main(argv=None) -> int:
         return 2
     try:
         from . import perf  # noqa: PLC0415 - T18-R2 (D-67): the perf profile, 3 of 3 on a calm machine, or no cut
-        p = write(build(a.id, a.evidence, perf=perf.gate()), a.out_root)
+        import time as _t  # noqa: PLC0415
+        rec = a.out_root / f"{a.id}-perf-{_t.strftime('%Y%m%dT%H%M%SZ', _t.gmtime())}.json"  # D-81: kept either way
+        p = write(build(a.id, a.evidence, perf=perf.gate(record=rec)), a.out_root)
     except (RuntimeError, FileExistsError) as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2

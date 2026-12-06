@@ -113,12 +113,12 @@ def test_the_cut_runs_the_perf_gate_and_refuses_without_it(monkeypatch, tmp_path
     from modules.platform_release import perf
     monkeypatch.setattr(candidate, "git", lambda *a, **k: "" if a[0] == "status" else git(*a, **k))
 
-    def refuse():
+    def refuse(**_):
         raise perf.Refused("perf: the machine is not calm before pass 1 (load per CPU 0.9 > 0.25)")
     monkeypatch.setattr(perf, "gate", refuse)
     assert candidate.main(["--id", "T18-R2-TEST", "--out-root", str(tmp_path)]) == 2
     assert "not calm" in capsys.readouterr().err and not (tmp_path / "T18-R2-TEST").exists()
-    monkeypatch.setattr(perf, "gate", lambda: {"profile": "perf", "required": 3, "passed": 3, "results": []})
+    monkeypatch.setattr(perf, "gate", lambda **_: {"profile": "perf", "required": 3, "passed": 3, "results": []})
     assert candidate.main(["--id", "T18-R2-TEST", "--out-root", str(tmp_path)]) == 0
     assert json.loads((tmp_path / "T18-R2-TEST" / "manifest.json").read_text())["perf"]["passed"] == 3
 
@@ -172,3 +172,34 @@ def test_t18_r3_the_real_pause_uses_the_t13_lock_and_an_audited_operator(monkeyp
     assert [c[:3] for c in calls] == [("pause", "--kind", "all"), ("resume", "--kind", "all")]
     assert all(c[c.index("--operator") + 1] == "E1-perf-gate" and c[c.index("--reason") + 1] for c in calls)
     assert perf.PAUSE_LOCK == "/tmp/t13_preview_pause.lock"
+
+
+def test_d81_pause_set_is_every_registered_worker_kind_and_per_test_results_are_recorded(tmp_path):
+    """D-81: the gate pauses every kind in `platform_events.leases.KINDS` (so `safety_triage`, `safety_actions` and any
+    future kind are covered) and refuses if one is still running; every pass records per-test results."""
+    from modules.platform_events import leases, ops
+    from modules.platform_release import perf
+
+    assert set(perf.pause_kinds()) == set(leases.KINDS) >= {"safety_triage", "safety_actions"}
+    assert set(ops.KINDS) == set(leases.KINDS)  # `ops pause --kind all` is the same set
+    perf.verify_paused(status=lambda: {k: True for k in leases.KINDS})
+    with pytest.raises(perf.Refused, match="safety_actions"):
+        perf.verify_paused(status=lambda: {k: k != "safety_actions" for k in leases.KINDS})
+    raw = (b'<testsuites><testsuite><testcase classname="tests.test_a" name="test_x" time="1.234"/>'
+           b'<testcase classname="tests.test_b" name="test_y" time="61.9"><failure message="assert 5.4 &lt; 5"/></testcase>'
+           b'</testsuite></testsuites>')
+    assert perf.tests_from_junit(raw) == [{"test": "tests/test_a.py::test_x", "outcome": "passed", "seconds": 1.23},
+                                          {"test": "tests/test_b.py::test_y", "outcome": "failure", "seconds": 61.9}]
+    tests = perf.tests_from_junit(raw)
+    seq = iter([(0, "4 passed", tests[:1], "sha256:" + "a" * 64), (1, "1 failed, 3 passed", tests, "sha256:" + "b" * 64)])
+    rec = tmp_path / "rec.json"
+    with pytest.raises(perf.Refused, match=r"tests/test_b.py::test_y failure 61.9s"):
+        perf.gate(runner=lambda: next(seq), calm_check=lambda: (True, 0.1), paused=_no_pause, record=rec)
+    import json
+    data = json.loads(rec.read_text())
+    assert data["refused_at_pass"] == 2 and data["results"][1]["tests"][1]["outcome"] == "failure"
+    assert data["results"][0]["junit"].startswith("sha256:") and "@" not in rec.read_text()
+    ok = tmp_path / "ok.json"
+    out = perf.gate(runner=lambda: (0, "4 passed", tests[:1], "sha256:" + "c" * 64), calm_check=lambda: (True, 0.1),
+                    paused=_no_pause, record=ok)
+    assert out["passed"] == 3 and json.loads(ok.read_text())["results"][2]["tests"] == tests[:1]

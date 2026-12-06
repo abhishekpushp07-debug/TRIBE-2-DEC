@@ -22,11 +22,14 @@ them here instead:
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import os
 import re
 import subprocess
 import sys
+import tempfile
+import xml.etree.ElementTree as ET
 from contextlib import contextmanager
 from pathlib import Path
 
@@ -49,15 +52,30 @@ def calm() -> tuple[bool, float]:
     return per_cpu <= CALM_LOAD_PER_CPU, per_cpu
 
 
-def run_pass() -> tuple[int, str]:
-    """One perf pass in a fresh process. Returns (exit code, the pytest summary line)."""
-    env = {k: v for k, v in os.environ.items() if k != "TRIBE_PYTEST_SESSION"}  # never nested inside another session
-    try:
-        r = subprocess.run(COMMAND, cwd=BACKEND, env=env, capture_output=True, text=True, timeout=PASS_TIMEOUT_S)
-    except subprocess.TimeoutExpired:
-        return -1, "timed out"
-    lines = [ln for ln in r.stdout.splitlines() if re.search(r"\b(passed|failed|error)", ln)]
-    return r.returncode, (lines[-1].strip() if lines else (r.stdout + r.stderr).strip()[-200:])
+def run_pass() -> tuple[int, str, list[dict], str]:
+    """One perf pass in a fresh process. Returns the exit code, pytest's last summary line, the per-test results
+    (D-81: test id, outcome, seconds; no PII, ids only) and the junit file's hash, labelled `sha256:`."""
+    with tempfile.TemporaryDirectory() as tmp:
+        xml = Path(tmp) / "perf.xml"
+        r = subprocess.run([sys.executable, "-m", "pytest", *COMMAND[3:], f"--junitxml={xml}"], cwd=BACKEND,
+                           capture_output=True, text=True, timeout=PASS_TIMEOUT_S)
+        lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+        summary = lines[-1].strip() if lines else (r.stdout + r.stderr).strip()[-200:]
+        if not xml.exists():
+            return r.returncode, summary, [], ""
+        raw = xml.read_bytes()
+        return r.returncode, summary, tests_from_junit(raw), "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+def tests_from_junit(raw: bytes) -> list[dict]:
+    """Per-test results from a junit file: `{"test": "<file>::<name>", "outcome", "seconds"}`, in run order."""
+    out = []
+    for tc in ET.fromstring(raw).iter("testcase"):
+        outcome = next((t for t in ("failure", "error", "skipped") if tc.find(t) is not None), "passed")
+        path = (tc.get("classname") or "").replace(".", "/")
+        out.append({"test": f"{path}.py::{tc.get('name')}", "outcome": outcome,
+                    "seconds": round(float(tc.get("time") or 0), 2)})
+    return out
 
 
 def _ops(*args: str) -> None:
@@ -67,8 +85,29 @@ def _ops(*args: str) -> None:
         raise Refused(f"perf: `ops {args[0]}` failed: {r.stderr.strip()[-200:]}")
 
 
+def pause_kinds() -> tuple[str, ...]:
+    """D-81: the pause set is every registered worker kind (`platform_events.leases.KINDS`), so a new kind can't be
+    missed; `ops pause --kind all` expands to the same set."""
+    from modules.platform_events import leases  # noqa: PLC0415
+    return tuple(leases.KINDS)
+
+
+def _status_paused() -> dict:
+    r = subprocess.run([sys.executable, "-m", "modules.platform_events.ops", "status"], cwd=BACKEND, capture_output=True,
+                       text=True, timeout=60)
+    return json.loads(r.stdout).get("paused", {}) if r.returncode == 0 else {}
+
+
 def pause_workers() -> None:
     _ops("pause", "--kind", "all", "--operator", OPERATOR, "--reason", "perf gate: preview workers paused for the passes")
+
+
+def verify_paused(status=_status_paused) -> None:
+    """D-81: refuse unless every registered kind reads paused once the pause is in."""
+    st = status()
+    left = sorted(k for k in pause_kinds() if not st.get(k))
+    if left:
+        raise Refused(f"perf: worker kinds still running after the pause: {left}")
 
 
 def resume_workers() -> None:
@@ -90,21 +129,37 @@ def preview_workers_paused(pause=pause_workers, resume=resume_workers, lock_path
         lock.close()
 
 
-def gate(runner=run_pass, calm_check=calm, passes: int = PASSES, paused=preview_workers_paused) -> dict:
+def gate(runner=run_pass, calm_check=calm, passes: int = PASSES, paused=preview_workers_paused,
+         record: Path | None = None, verify=None) -> dict:
     """Run the perf profile `passes` times on a calm machine with preview's workers paused; raise Refused unless
     every pass is green. The workers are resumed however the gate ends."""
     results = []
     with paused():
+        (verify or (verify_paused if paused is preview_workers_paused else (lambda: None)))()
         for n in range(1, passes + 1):
             ok, load = calm_check()
             if not ok:
                 raise Refused(f"perf: the machine is not calm before pass {n} (load per CPU {load} > {CALM_LOAD_PER_CPU})")
-            code, summary = runner()
-            results.append({"pass": n, "load_per_cpu": load, "exit": code, "summary": summary})
+            code, summary, *more = runner()
+            tests, junit = (more + [[], ""])[:2]
+            results.append({"pass": n, "load_per_cpu": load, "exit": code, "summary": summary, "tests": tests,
+                            **({"junit": junit} if junit else {})})
             if code != 0 or "failed" in summary or " passed" not in f" {summary}":
-                raise Refused(f"perf: pass {n} of {passes} is not green ({summary})")
-    return {"profile": "perf", "required": passes, "passed": len(results), "workers_paused": True,
-            "pause_operator": OPERATOR, "results": results}
+                _record(record, {"profile": "perf", "required": passes, "passed": n - 1, "refused_at_pass": n,
+                                 "pause_kinds": list(pause_kinds()), "results": results})
+                raise Refused(f"perf: pass {n} of {passes} is not green ({summary}); per test: "
+                              + "; ".join(f"{t['test']} {t['outcome']} {t['seconds']}s" for t in tests))
+    out = {"profile": "perf", "required": passes, "passed": len(results), "workers_paused": True,
+           "pause_operator": OPERATOR, "pause_kinds": list(pause_kinds()), "results": results}
+    _record(record, out)
+    return out
+
+
+def _record(path: Path | None, data: dict) -> None:
+    """D-81: the refusal or success record, beside the manifest (per-test results, hashes labelled)."""
+    if path is not None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(data, indent=1) + "\n")
 
 
 def main() -> int:
