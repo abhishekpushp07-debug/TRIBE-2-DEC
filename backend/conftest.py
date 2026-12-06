@@ -52,6 +52,9 @@ def pytest_configure(config):
                     "-p no:cacheprovider  (see TESTING.md)", returncode=4)
     os.environ[OWNER] = str(os.getpid())  # inherited by the xdist workers and any nested run
     _session["fh"] = fh
+    from tests.harness import account_guard  # T21 P0 (D-99): the session-end account guard
+    _session["ledger"] = Path(tempfile.gettempdir()) / f"tribe_account_ledger_{os.getpid()}"
+    account_guard.start(_session["ledger"])  # snapshot + ledger env, inherited by the workers
 
 
 def pytest_collection_modifyitems(config, items):
@@ -67,6 +70,14 @@ def pytest_collection_modifyitems(config, items):
 
 
 def pytest_unconfigure(config):
+    led = _session.pop("ledger", None)
+    if led is not None:  # T21 P0 (D-99): sweep what this session created and left; one audited count
+        import json  # noqa: PLC0415
+
+        from tests.harness import account_guard  # noqa: PLC0415
+        out = account_guard.finish(led)
+        (Path(tempfile.gettempdir()) / "tribe_last_session_sweep.json").write_text(json.dumps(out) + "\n")
+        print(f"\naccount guard (D-99): {json.dumps(out)}")
     fh = _session.pop("fh", None)
     if fh is not None:
         fh.close()

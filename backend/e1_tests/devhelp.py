@@ -42,6 +42,43 @@ def make_account(label, devices):
             i = await sessions.issue(d, acc, dev)
             out.append((i.session_id, i.access_token))
         return acc.id, out
+    r = run(f)
+    _record([r[0]])
+    return r
+
+
+def _record(ids):
+    """T21 P0 (D-99): every account a shared helper creates goes on the session ledger (swept at session end)."""
+    from tests.harness import account_guard  # noqa: PLC0415
+    account_guard.record(ids)
+
+
+def purge_test_accounts(ids, *, operator, reason, action="test_hygiene:purge", dry_run=False):
+    """T21 P0 (D-99): the audited purge. Only accounts whose address matches `account_guard.TEST_ADDRESS` (the known
+    test sinks) are disposed, by their own IDs: T16 disposition of their assets and the profile record (as
+    `_dispose_synthetic`), then sessions, identities and the account. One `identity_audit` row with the counts."""
+    from datetime import UTC, datetime  # noqa: PLC0415
+
+    from modules.identity.accounts import ulid  # noqa: PLC0415
+    from tests.harness.account_guard import TEST_ADDRESS, is_test_address  # noqa: PLC0415
+
+    async def f(d):
+        ids_ = list(dict.fromkeys(ids))
+        accs = {a["_id"]: a async for a in d.identity_accounts.find({"_id": {"$in": ids_}}, {"email": 1})}
+        match = [i for i in ids_ if i in accs and is_test_address(accs[i].get("email"))]
+        out = {"candidates": len(ids_), "present": len(accs), "matched": len(match),
+               "kept_not_test": len(accs) - len(match), "deleted": 0, "dry_run": dry_run}
+        if not dry_run:
+            await _settled(d, match)
+            for account_id in match:
+                await _dispose_synthetic(d, account_id)
+                await d.identity_sessions.delete_many({"account_id": account_id})
+                await d.identity_identities.delete_many({"account_id": account_id})
+                out["deleted"] += (await d.identity_accounts.delete_one({"_id": account_id})).deleted_count
+        await d.identity_audit.insert_one({"_id": f"aud_{ulid()}", "account_id": None, "action": action,
+                                           "operator": operator, "reason": reason, "dry_run": dry_run,
+                                           "rule": TEST_ADDRESS.pattern, "counts": out, "at": datetime.now(UTC)})
+        return out
     return run(f)
 
 
@@ -145,4 +182,6 @@ def make_accounts(label, n, device="ios"):
             s = await sessions.issue(d, acc, device)
             out.append((acc.id, [(s.session_id, s.access_token)]))
         return out
-    return run(f)
+    r = run(f)
+    _record([a for a, _ in r])
+    return r
