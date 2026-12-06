@@ -1,0 +1,26 @@
+{
+  "iteration": 58,
+  "phase": "19w",
+  "target": "React web app at preview root, desktop 1440x900",
+  "passed": 4,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "No backend lane this iteration. The scope note says the backend is unchanged, was verified in iteration 57, and backend pytest should not run. Probes ran over HTTP and their results are recorded in the evidence."},
+    {"type": "note", "severity": "low", "detail": "Rerunning the checks needs the world set up again first: `cd /app/backend && python e1_tests/t19w_cli.py setup`, then `report R C` before w19-moderator-hide-happy-path. Each check refreshes its own cookies. Afterwards run `python e1_tests/t19w_cli.py cleanup`."},
+    {"type": "note", "severity": "low", "detail": "Measured: a page load took over 30s once (the dev server was slow). The goto timeout was raised to 90s. This was not an app fault."},
+    {"type": "note", "severity": "low", "detail": "Console errors were 401s before the cookies were injected, 404s from staff/me for non-staff members and from staff routes after revoke, and the expected 409/422/429. All of them follow from the flows. Inferred: none are faults."}
+  ],
+  "retest_needed": false,
+  "cleanup": "Measured: the staff list is empty, all safety_* collections are at 0, and the 6 synthetic tscheck accounts are deleted. Temporary cookie files were removed. No workers were paused. Accounts were signed in with devhelp sessions, so no email codes were used.",
+  "checks": [
+    {"criterion": "JRN-19w-1 web Report and My reports", "name": "w19-report-and-my-reports", "lane": "browser", "status": "passed",
+     "evidence": "Measured: /u/<B> More -> Report shows 9 categories. The counter read 16/500 after typing a note. Submit showed 'Thanks. We got your report' and 'Reference XXXXXXXX'. The report from a Blocked accounts row also showed thanks. Profile -> My reports showed both receipts as 'Received' with a dated year, and no subject or outcome text. In Hindi the sheet and thanks were in Devanagari and no line ended in '.' or '।'."},
+    {"criterion": "JRN-19w-2 web report refusals", "name": "w19-report-refusals-keep-form", "lane": "browser", "status": "passed",
+     "evidence": "Measured: report_self came from the real server (POST /api/v1/reports 422 code=report_self, with the handle rewritten to the reporter's own). The page showed \"You can't report yourself\". A mocked 429 report_limit showed \"You've sent a lot of reports. Try again later\". After both, 'spam' was still checked and the note was kept."},
+    {"criterion": "JRN-19w-3 web moderator console happy path", "name": "w19-moderator-hide-happy-path", "lane": "browser", "status": "passed",
+     "evidence": "Measured: the non-staff Profile has no profile-moderation-row. The lead sees lanes L/S0/S1/S2/S3, each with an open count and oldest age (S2: '1 open, Oldest: 18s'). Claim next opened /moderation-case?case_id=. The countdown ticked from 'Due in 1d 11:59:41' to '...:40'. The action and reason chips exactly equal the server's vocab. hide_profile + reason + confirm returned to the queues. The reporter's My reports shows 'Reviewed'."},
+    {"criterion": "JRN-19w-4 web console errors", "name": "w19-console-conflict-lost-empty", "lane": "browser", "status": "passed",
+     "evidence": "Measured: after the subject edited their profile (PATCH 200) during the case, confirm gave a 409. The page showed 'The member changed their profile. Check it again before you act', with hide_profile, spam and the note all kept. After the grant was revoked mid-case, it went to /moderation?lost=1 with 'This case is no longer yours'. After a regrant and settling the queue, Claim next showed 'Nothing waiting in your queues'. The first two attempts failed on test setup: a stale cookie file, then a dev server load timeout. Neither was an app fault."}
+  ]
+}

@@ -661,6 +661,127 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     3. **Fix the dominant stage** with a product-sound change. Keep idle zero writes, the D-50 pool shares, at-most-once receipts, and the pause, replay and DLQ semantics. The change goes in its own commit, with tests and measured gain.
     4. **Then attempt 3** under the unchanged gate rules.
   - **If no sound fix exists:** stop and report the stage numbers.
+- **D-85** · Decided 2026-12-06 by E3 · **PERF-1 accepted; T19-C1 Released on preview (`152d85c`).**
+  - **The fix:** in `a961509` the events worker uses PyMongo's native `AsyncMongoClient` instead of Motor's thread-pool hand-off. Everything else keeps using Motor, and the pool size is unchanged.
+    - **Root cause (measured):** the worker was CPU-bound, at about 1.3 cores, around roughly 19 Mongo commands per event.
+    - **Result:** Q-3 p95 went from 4.5–6.5 s to 1.6–2.2 s across 6 runs. The perf gate passed 3/3 on attempt 3, its only try.
+  - **Unchanged:** the Musts, the tests, idle behaviour, the D-50 shares and the receipt semantics.
+  - **Direction (inferred):** Motor is deprecated upstream in favour of PyMongo Async. Moving the request clients is a separate, later pocket, done only with measured evidence.
+  - **Q-10's Plan miss** stays an open item for production capacity planning.
+  - **Next:** the 19w web mirror, then Tribe 20. T19 routes move into mobile `uses` in Tribe 20's H1.
+- **D-86** · Decided 2026-12-06 by E3 · **19w accepted. Tribe 20 choices.**
+  - **19w accepted:** `3ad3ac9` and `c9cc688`. Iteration 58 passed 4/4 with 0 bugs. Accepted: the query-string case URL, the Reload button, the delayed release on leaving, and More always shown on `/u/:handle`.
+  - **T20 pockets:** H1 → H2 → P1 → P2a → P2b → P3a → P3b, then the T20-C1 cut, then 20w.
+  - **H1:** moderators may `hide_profile`, because restrictive actions must be fast inside the 2 h clock. `unhide_profile` stays lead-only. This corrects a lead-only restriction added in P3a-R2 that was not in the spec.
+  - **H2:** the schema CLI gets `recover` for a migration stuck at `running` with an expired lease (D-77 gap).
+  - **Evidence:**
+    - Purpose codes are `review`, `appeal_review` and `legal`.
+    - The case read gives the note count only; note text needs an audited evidence read.
+    - Restrictive decisions keep a snapshot. The avatar revision gets a T16 `case_evidence` hold until the appeal window closes + 30 days.
+    - Campus and tribe scope are proven by fixtures until Tribe 23.
+  - **Appeals:**
+    - Only the subject may appeal. The window is 14 days by server time, and the appeal clock is lane `A` at 7 days.
+    - The original decider, and anyone who acted on the case, is excluded from the appeal.
+    - Reversals:
+      - `hide_profile` → unhide, under precedence;
+      - `clear_fields` → restore only if the profile is unchanged;
+      - `remove_avatar` → recorded only, because a revoked revision is never revived.
+    - In-app notices only. A notice email is deferred, recorded here, and not built.
+    - Reporters' appeals are deferred.
+  - **Legal:**
+    - Intake only by the ops CLI, by a lead with the `legal` capability, with the verification method and verifier recorded.
+    - Instructions are `restrict`, `preserve` (T16 holds) and `remove_avatar`.
+    - Data disclosure to authorities is out of scope; it is a people and legal process (Tribe 97).
+    - The watcher has its own lease and escalates at 50% and 80% of the clock.
+    - UTC is stored; IST is shown.
+    - A legal restriction can only be lifted by a recorded `legal release`.
+- **D-87** · Decided 2026-12-06 by E3 · **Accepting T20 H1 (`5ccb65d`), H2 (`63879fa`) and P1 (`00b15ed`), with P1-R1.**
+  - **Accepted:**
+    - H2 `recover` → `paused`, then an explicit `resume`. An explicit operator step is safer than an automatic restart.
+    - `notes: []` is kept for T19 clients.
+    - The snapshot records the asset ID plus the profile rev, because ready assets are immutable (inferred). A test must pin that immutability.
+  - **Ruling 1, rejected as built:** an evidence hold must not block reads.
+    - **Fix (P1-R1):** add a T16 hold kind `retain` that blocks only disposition and shredding. Reads still follow normal policy.
+      - It is exposed through a T16 public function, under the shared-contract rule.
+      - An older build that meets an unknown kind must treat it as the existing blocking legal hold, which fails safe.
+    - **`case_evidence` uses `retain`.** Revert the workarounds:
+      - the owner can see their own photo while hidden;
+      - unhide no longer releases evidence holds;
+      - the unhide check no longer needs an exception for them.
+    - Legal holds keep their current blocking behaviour.
+  - **Ruling 3, rejected as built:** the hold ID must be deterministic from the decision ID, an idempotent upsert, so a crash cannot leave a duplicate.
+  - **Cleanup:** dispose (crypto-shred) the leftover asset records of deleted synthetic test accounts, about 786, through the T16 disposition public function, audited and only for accounts the test helpers created. The shared test cleanup must dispose them from now on.
+- **D-88** · Decided 2026-12-06 by E3 · **Accepting T20 P1-R1 (`fb89c21`).**
+  - **What's accepted:** the `retain` hold kind with a fail-safe proven against T19-C1 code, the deterministic `hold_ev_<decision_id>`, and 30 leftover assets crypto-shredded.
+  - **Accepted deviations:**
+    - **Synthetic rule:** "owner account gone and no deletion record". Real erasure keeps its record.
+    - **Abandoned records:** the 756 kept have no keys or bytes.
+  - **Small follow-up in P2a:** the test cleanup also removes profile records of deleted synthetic owners. The 15 orphans are removed by the same rule, and audited.
+- **D-89** · Decided 2026-12-06 by E3 · **The P2a split and its rulings.**
+  - **Accepted:** `ff78f0d`, the cleanup part. 17 orphan profiles were erased and then removed.
+  - **Ruling 1:** remove the other 475 orphan profiles of deleted synthetic owners by the same audited rule. The 26 with a real deletion record stay.
+  - **Ruling 2:** for a new Idempotency-Key, check the window first, so `409 appeal_window_closed` wins. A retry with the same key returns the stored appeal (JRN-119 holds). REQ-169's "existing appeal is returned" applies only while the window is open.
+  - **Design:** an appeal case is a case document with `kind: appeal` in lane `A`. A migration narrows the unique one-open-case-per-subject index to `kind: report` (build the new index, then drop the old one, recorded in the ledger). Lane `A` joins the queues, the claim order (after S0 and L, by `due_at`) and the grant lanes.
+  - **Split:**
+    - **P2a2-1:** notices, appeal submission, lane `A` and the index migration, with Q-4 and Q-8.
+    - **P2a2-2:** independent review, the decision and reversals, with Q-5 and the crash proofs.
+- **D-90** · Decided 2026-12-06 by E3 · **Accepting T20 P2a2-1 (`0aebd0c`).**
+  - **Accepted:**
+    - no appeal event, because there is no consumer;
+    - the window is half-open, `[decision, decision+14d)`, by server time;
+    - `excluded_staff` covers the decider plus anyone who decided, read or claimed the case;
+    - "In review" starts at the first claim;
+    - a locked original case answers `409 case_changed`;
+    - a missing key answers 428;
+    - the schema runner gets a "replaces" option, with migrations safety.0009 to 0012.
+  - **Carried into P2a2-2:**
+    - the next full suite run must be green, because the 3 test-list fixes have only had targeted reruns;
+    - fix the new files' ruff findings first.
+- **D-91** · Decided 2026-12-06 by E3 · **Accepting T20 P2a2-2 (`39f22df`).**
+  - **Evidence (measured):** the suite ran green, 992 passed and 6 skipped. Q-5 was 0 of 200. Crash proofs showed 0 violations.
+  - **Accepted:**
+    - A decision counts as legal when there is a legal hold, a `legal` reason or lane L. In those cases a reversal is refused and the appeal becomes lead-only.
+    - A reversal undoes only its own hide.
+    - `clear_fields` stores the values it cleared, and older decisions fall back to the snapshot.
+    - Appeal decisions emit no event.
+  - **Next:** P2b, on Expo.
+- **D-92** · Decided 2026-12-06 by E3 · **Accepting T20 P2b (`f285ad2`). Splitting P3a.**
+  - **Accepted:**
+    - the optional caller Idempotency-Key in `auth/session.ts`, which is additive;
+    - "Appeal by" shows the last whole minute in IST;
+    - after a decision the screen goes to the queues;
+    - the inline notice re-checks when Profile is opened.
+  - **Split of P3a:**
+    - **P3a-1:** legal intake, lane L clocks, restricted legal evidence, legal instructions and `legal release`.
+    - **P3a-2:** the deadline watcher, with lease failover and 50% and 80% escalation, plus the drill.
+- **D-93** · Decided 2026-12-06 by E3 · **Accepting T20 P3a-1 (`2854b59`), with carries.**
+  - **Accepted:**
+    - **Blocking legal hold from intake:** every legal instruction places a blocking T16 legal hold on all of the subject's assets, and the restriction stands from intake. That keeps it fail-safe under a T19-C1 rollback. The cost: the owner's own assets are unreadable until release (interpreted as acceptable under a court or government instruction).
+    - **Operator and verifier:** both must be live legal leads.
+    - **Release:** it does not unhide by itself.
+    - **IST:** built by the server.
+    - **Events:** no new ones.
+  - **Carried to Tribe 22 (CS-143):** the erasure reconcile of safety records must honour `preserved_by`. It is not enforced yet, because erasure does not touch safety records today.
+  - **Carried to P3a-2:**
+    - The full suite must be green. If `test_t16_p5_breaker` recovery flakes again, find the root cause. Never loosen it.
+    - Add 20 crash rounds for the legal `remove_avatar` variant.
+- **D-94** · Decided 2026-12-06 by E3 · **Accepting T20 P3a-2 (`bd9a7dc`).**
+  - **Evidence (measured):** Q-6 escalations were 40 of 40, with the worst at 21.7 s against the 60 s limit, after a real SIGKILL failover and with 0 duplicates. The timezone matrix had 0 mismatches. The legal `remove_avatar` variant had 0 crash violations. Suite run 2 was green, 1001 passed.
+  - **Accepted:** the watcher holds and renews its lease while escalations are outstanding. That costs one write every 15 s and is what makes failover work. Idle still means zero writes.
+  - **Watch item:** the T16 breaker recovery flake has no root cause yet (guessed: provider timeout under load). If it fails again, it gets its own diagnosis pocket.
+- **D-95** · Decided 2026-12-06 by E3 · **T20 verified; the T20-C1 cut follows.**
+  - **Verification:** iteration 59 passed 8/8 with 0 bugs. It covered backend and Expo, JRN-113 to JRN-126. P3b was committed as `7fdf5ff`.
+  - **Accepted from P3b:**
+    - the case-screen 50% and 80% banners are computed from the server's times;
+    - the reference is read when tapped and held in memory only;
+    - the non-legal view is the 404 handling.
+  - **Cut procedure:** the same as T19-C1 (D-80, D-85).
+    - Commit the tester's new e1 checks first; mark them `preview_quiet` if they share live queues.
+    - The full suite must be green.
+    - The perf gate must pass 3/3 on the only candidate, with workers paused, including the new `safety_deadlines` kind.
+    - N-1 is T19-C1.
+    - No deploy and no production flags.
+  - **After the cut:** the 20w web mirror. Tribe 20 routes move into mobile `uses` in Tribe 21's H1.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
