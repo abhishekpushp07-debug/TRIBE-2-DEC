@@ -1,0 +1,124 @@
+{
+ "jrn120": {
+  "pass": true
+ },
+ "jrn121": {
+  "before_edit": {
+   "effect": "restored",
+   "headline": "Original headline",
+   "rev_step": 1
+  },
+  "after_edit": {
+   "effect": "recorded",
+   "headline": "B's own new headline",
+   "rev_step": 0
+  },
+  "avatar": {
+   "effect": "recorded",
+   "avatar": null,
+   "rev_step": 0,
+   "asset_state": "revoked"
+  }
+ },
+ "q5": {
+  "attempts": 200,
+  "by_kind": {
+   "claim": 40,
+   "read": 40,
+   "evidence": 40,
+   "decide": 40,
+   "renew": 40
+  },
+  "succeeded": 0,
+  "not_canonical_404": 0,
+  "appeal_still_open": true,
+  "access_rows_on_appeal": 0,
+  "appeal_decisions": 0,
+  "hidden_still": true
+ },
+ "q7_legal": {
+  "hold_moderator": {
+   "status": 409,
+   "code": "restricted_by_policy",
+   "open": true,
+   "lead_only": true,
+   "claim": null,
+   "hidden": true
+  },
+  "hold_lead_reverse": "restricted_by_policy",
+  "instruction_lead_reverse": {
+   "status": 409,
+   "code": "restricted_by_policy",
+   "hidden": true
+  },
+  "legal_restrictions_lifted": 0
+ },
+ "kills": {
+  "kills_per_point": {
+   "prepared": 20,
+   "locked": 20,
+   "effect": 20,
+   "committed": 20,
+   "unlocked": 20
+  },
+  "outcomes": {
+   "aborted": 20,
+   "applied": 80
+  },
+  "closed_without_applied": 0,
+  "violations": 0,
+  "prepared_left": 0
+ },
+ "sigkill": {
+  "prepared": {
+   "plan": "restore",
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "aborted": 1
+   },
+   "final": "aborted",
+   "bad": []
+  },
+  "locked": {
+   "plan": "unhide",
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "effect": {
+   "plan": "restore",
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "committed": {
+   "plan": "unhide",
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  },
+  "unlocked": {
+   "plan": "restore",
+   "rc": -9,
+   "state_after_kill": "prepared",
+   "reconciled": {
+    "completed": 1
+   },
+   "final": "applied",
+   "bad": []
+  }
+ }
+}

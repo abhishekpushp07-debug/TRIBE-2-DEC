@@ -205,7 +205,9 @@ async def apply(d, staff: dict, case_id: str, body: dict, key: str | None = None
               "reason_code": code, "note": note, "staff": staff["_id"], "subject": subject, "key_hash": kh,
               "profile_rev_before": before, "at": now,
               **({"lane": body["lane"]} if action == "escalate" else {}),
-              **({"fields": sorted(body["fields"])} if action == "clear_fields" else {}),
+              **({"fields": sorted(body["fields"]),  # T20 P2a2-2: the stored values it clears, for a reversal
+                  "cleared": {f: profiles._fields(prof)[f]["value"] for f in body["fields"]} if prof else {}}
+                 if action == "clear_fields" else {}),
               **({"asset_id": _avatar_asset(prof)} if action == "remove_avatar" else {}),
               **({"was_hidden": await d[HIDDEN].find_one({"_id": subject}, {"_id": 1}) is not None}
                  if action == "unhide_profile" else {}),
@@ -388,6 +390,9 @@ async def _abort(d, D: dict, reason: str) -> None:
 async def _complete(d, D: dict, hooks) -> dict:
     """One `prepared` intent to its end: settled when committed, finished when still locked and valid, else aborted."""
     from modules.profile import store as profiles  # noqa: PLC0415
+    if D.get("kind") == "appeal":  # T20 P2a2-2: an appeal decision, the same reconciler
+        from . import appeal_decisions  # noqa: PLC0415
+        return await appeal_decisions.complete(d, D, hooks)
     case = await d[CASES].find_one({"_id": D["case_id"]}, {"acting": 1, "decision_id": 1, "rev": 1, "open": 1})
     if case is not None and case.get("decision_id") == D["_id"]:  # the effect came before the commit
         doc = await profiles.get(profiles.db(), D["subject"])
@@ -473,7 +478,8 @@ def main(argv=None) -> int:
     ap.add_argument("--key")
     ap.add_argument("--reconcile", action="store_true")
     ap.add_argument("--older-than", type=float, default=CLAIM_TTL.total_seconds())
-    ap.add_argument("--crash-at", choices=CRASH_POINTS)
+    ap.add_argument("--appeal", action="store_true")  # T20 P2a2-2: --case is an appeal case, --body a decision
+    ap.add_argument("--crash-at", choices=sorted(set(CRASH_POINTS) | {"unlocked"}))
     a = ap.parse_args(argv)
     if not TEST_DB.match(a.db) or os.environ.get("DB_NAME") != a.db:
         print("refused: the actions CLI runs only on a test database (DB_NAME must be it)")
@@ -487,6 +493,10 @@ def main(argv=None) -> int:
             if a.reconcile:
                 print(await reconcile_once(d, "actions-cli", older_than=timedelta(seconds=a.older_than),
                                            hooks=hooks))
+            elif a.appeal:
+                from . import appeal_decisions  # noqa: PLC0415
+                print(await appeal_decisions.decide(d, {"_id": a.staff, "role": a.role, "scope": "platform"}, a.case,
+                                                    json.loads(a.body), a.key, hooks))
             else:
                 print(await apply(d, {"_id": a.staff, "role": a.role, "scope": "platform"}, a.case, json.loads(a.body), a.key, hooks))
         finally:

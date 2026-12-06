@@ -50,5 +50,14 @@ def staff_vocab(role: str) -> dict:
             "clearable_fields": list(CLEARABLE), "escalate_lanes": list(ESCALATE_TO)}
 
 
+# T20 P2a2-2 (REQ-171): an appeal reviewer upholds or reverses; the reason codes are the same fixed list.
+APPEAL_DECISIONS = ("uphold", "reverse")
+
+
+def appeal_vocab() -> dict:
+    """What the appeal case page may offer, from this one source."""
+    return {"decisions": list(APPEAL_DECISIONS), "reason_codes": list(REASON_CODES)}
+
+
 REASON_CODES = ("no_violation", "harassment", "hate", "sexual_content", "child_safety", "self_harm", "violence",
                 "impersonation", "spam", "privacy", "legal", "needs_senior_review", "other")

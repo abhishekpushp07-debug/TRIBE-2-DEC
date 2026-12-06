@@ -13,7 +13,8 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo.errors import DuplicateKeyError
 
 from modules.identity import routes as identity_routes
-from modules.identity.tests.support import ENV, H, app as id_app
+from modules.identity.tests.support import ENV, H
+from modules.identity.tests.support import app as id_app
 from modules.platform_api import budgets
 from modules.platform_api.budgets import BudgetMiddleware
 from modules.platform_api.idempotency import IdempotencyMiddleware
@@ -21,12 +22,35 @@ from modules.platform_api.problems import validation_problem
 from modules.platform_flags.guard import problem_404
 from modules.platform_schema import ledger, runner
 from modules.platform_schema.registry import discover
-from modules.profile import routes as profile_routes
-from modules.safety import actions, appeal_routes, appeals, cases, policy, routes as reports_routes, staff, staff_routes
 from modules.platform_storage import routes as storage_routes
+from modules.profile import routes as profile_routes
+from modules.safety import (
+    actions,
+    appeal_routes,
+    appeals,
+    cases,
+    policy,
+    staff,
+    staff_routes,
+)
+from modules.safety import routes as reports_routes
 from tests.test_t19_p1a_reports import _post
-from tests.test_t19_p3a1_staff import (S, bl, bulk, de, ident, make_staff, member, prof, rd, st, stor,  # noqa: F401
-                                       triage, av, _bytes)
+from tests.test_t19_p3a1_staff import (  # noqa: F401
+    S,
+    _bytes,
+    av,
+    bl,
+    bulk,
+    de,
+    ident,
+    make_staff,
+    member,
+    prof,
+    rd,
+    st,
+    stor,
+    triage,
+)
 from tests.test_t19_p3a2_actions import act, prev_of, world
 
 MEASURE = Path("/app/docs/evidence/tribe/phase-020/P2a2-1/measure.json")
@@ -73,8 +97,8 @@ def _scan(bodies: list[str], needles: list[str]) -> list[str]:
 
 
 # ---------------------------------------------------------------- JRN-118 · JRN-119 · Q-8, through the real flow
-def test_jrn118_notice_then_jrn119_appeal_races_and_window_close(st, monkeypatch):
-    db, sink, fake = st
+def test_jrn118_notice_then_jrn119_appeal_races_and_window_close(st, monkeypatch):  # noqa: F811 - the shared `st` fixture
+    _db, sink, _fake = st
 
     async def go(c):
         d = identity_routes.db()
@@ -204,8 +228,8 @@ def _miss(fails, kind, step, bad):
     return int(bool(bad))
 
 
-def test_q4_200_rounds_zero_extra_appeals_zero_wrong_window_decisions(st, monkeypatch):
-    db, sink, fake = st
+def test_q4_200_rounds_zero_extra_appeals_zero_wrong_window_decisions(st, monkeypatch):  # noqa: F811 - the shared `st` fixture
+    _db, sink, _fake = st
 
     async def go(c):
         d = identity_routes.db()
@@ -246,12 +270,12 @@ def test_q4_200_rounds_zero_extra_appeals_zero_wrong_window_decisions(st, monkey
             wrong += _miss(fails, kind, 6, any(r.status_code != 200 or r.json().get("appeal_id") != aid for r in over))
             ends = appeals.window_ends(at)
             if kind == 1:  # exactly at the close: closed for a new key; one microsecond before: still open
-                monkeypatch.setattr(appeals, "clock", lambda: ends - timedelta(microseconds=1))
+                monkeypatch.setattr(appeals, "clock", lambda e=ends: e - timedelta(microseconds=1))
                 r = await appeal(c, b, did, key=_k("q4"))
                 wrong += _miss(fails, kind, 7, not (r.status_code == 200 and r.json()["appeal_id"] == aid))
-                monkeypatch.setattr(appeals, "clock", lambda: ends)
+                monkeypatch.setattr(appeals, "clock", lambda e=ends: e)
             else:
-                monkeypatch.setattr(appeals, "clock", lambda: ends + timedelta(seconds=1 + i))
+                monkeypatch.setattr(appeals, "clock", lambda e=ends, s=1 + i: e + timedelta(seconds=s))
             replay = await appeal(c, b, did, f"round {i}", key=k1)
             await d["api_idempotency"].delete_many({})  # past the 24 h T11 record: the key kept on the appeal answers
             kept = await appeal(c, b, did, f"round {i}", key=k1)
@@ -281,8 +305,8 @@ def test_q4_200_rounds_zero_extra_appeals_zero_wrong_window_decisions(st, monkey
 
 
 # ---------------------------------------------------------------- notices: only restrictive applied, the cursor
-def test_notices_list_only_applied_restrictive_decisions_with_a_cursor(st):
-    db, sink, fake = st
+def test_notices_list_only_applied_restrictive_decisions_with_a_cursor(st):  # noqa: F811 - the shared `st` fixture
+    _db, sink, _fake = st
 
     async def go(c):
         d = identity_routes.db()

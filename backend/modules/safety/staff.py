@@ -122,7 +122,8 @@ async def claim_next(d, staff: dict) -> dict | None:
     for sev in [s for s in policy.SEVERITY_ORDER if s in staff["lanes"]]:
         c = await d[CASES].find_one_and_update(
             {"open": True, "severity": sev, "$or": [{"claim": None}, {"claim.until": {"$lte": now}}],
-             "excluded_staff": {"$ne": staff["_id"]}, **scoped},  # T20 P2a2-1: an appeal's original actors never get it
+             "excluded_staff": {"$ne": staff["_id"]}, **scoped,
+             **({} if staff.get("role") == "lead" else {"lead_only": {"$ne": True}})},  # T20 P2a2-1: an appeal's original actors never get it
             [{"$set": {"claim_seq": {"$add": [{"$ifNull": ["$claim_seq", 0]}, 1]},
                        "first_claimed_at": {"$ifNull": ["$first_claimed_at", now]}}},  # an appeal's In review date
              {"$set": {"claim": {"by": staff["_id"], "fence": "$claim_seq", "until": now + CLAIM_TTL, "at": now}}}],
@@ -138,7 +139,8 @@ def _mine(staff_id: str, now: datetime) -> dict:
 
 async def renew(d, staff_id: str, case_id: str) -> dict | None:
     now = clock()
-    c = await d[CASES].find_one_and_update({"_id": case_id, "open": True, **_mine(staff_id, now)},
+    c = await d[CASES].find_one_and_update({"_id": case_id, "open": True, **_mine(staff_id, now),
+                                            "excluded_staff": {"$ne": staff_id}},  # T20 P2a2-2 (REQ-170)
                                            {"$set": {"claim.until": now + CLAIM_TTL}},
                                            projection={"links": 0, "reporters": 0}, return_document=ReturnDocument.AFTER)
     return _claim_view(c) if c else None

@@ -520,7 +520,7 @@
    ]
   }
  ],
- "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1. T19 P3a-1: the staff routes (the console comes in P3b). T20 H1: the 9 T19 operations moved into `uses` once T19-C1 became the Released N-1. New T20 routes go here and move into `uses` after T20-C1. T20 P2a2-1: notices and appeals (the Expo screens come in P2b).",
+ "unchecked_note": "Routes the app calls that the N-1 Released contract does not have yet. T19 H1: the 10 Tribe 18 operations (blocks, mutes, account deletion) moved into `uses` once T18-C1 became the Released N-1. New T19 routes go here and move into `uses` after T19-C1. T19 P3a-1: the staff routes (the console comes in P3b). T20 H1: the 9 T19 operations moved into `uses` once T19-C1 became the Released N-1. New T20 routes go here and move into `uses` after T20-C1. T20 P2a2-1: notices and appeals (the Expo screens come in P2b). T20 P2a2-2: the appeal case read and decision (the console comes in P2b).",
  "unchecked": [
   {
    "method": "POST",
@@ -566,6 +566,42 @@
     "submitted_at",
     "in_review_at",
     "decided_at"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/api/v1/safety/appeals/{case_id}",
+   "sends": [
+    "param:path.case_id"
+   ],
+   "requires": [
+    "case_id",
+    "rev",
+    "statement",
+    "original",
+    "evidence",
+    "subject",
+    "vocab",
+    "claim"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/api/v1/safety/appeals/{case_id}/decisions",
+   "sends": [
+    "param:path.case_id",
+    "decision",
+    "reason_code",
+    "expected_rev"
+   ],
+   "requires": [
+    "case_id",
+    "rev",
+    "state",
+    "decision",
+    "outcome",
+    "effect",
+    "decision_id"
    ]
   }
  ]

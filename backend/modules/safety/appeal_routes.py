@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 from datetime import datetime
+from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
 from fastapi.encoders import jsonable_encoder
@@ -18,8 +19,8 @@ from pydantic import BaseModel, Field
 
 from modules.identity.actor import Actor, IdentityRoute, require_actor
 from modules.identity.routes import NO_STORE, _actor_scope, db
-from modules.platform_api import idempotency
 from modules.platform_api import cursor as codec
+from modules.platform_api import idempotency
 from modules.platform_flags.guard import problem_404
 
 from . import appeals
@@ -61,8 +62,8 @@ def _problem(status: int, code: str) -> JSONResponse:
 
 
 @router.get("/notices/mine", response_model=Notices)
-async def notices_mine(cursor: str | None = None, limit: int = Query(20, ge=1, le=PAGE_MAX),
-                       actor: Actor = Depends(require_actor)):
+async def notices_mine(actor: Annotated[Actor, Depends(require_actor)], cursor: str | None = None,
+                       limit: Annotated[int, Query(ge=1, le=PAGE_MAX)] = 20):
     try:
         after = codec.open_cursor(cursor, ROUTE, actor.account_id, {}) if cursor else None
     except codec.InvalidCursor:
@@ -76,7 +77,7 @@ async def notices_mine(cursor: str | None = None, limit: int = Query(20, ge=1, l
 
 
 @router.post("/appeals", status_code=201, response_model=AppealStatus)
-async def appeal(body: AppealIn, request: Request, actor: Actor = Depends(require_actor)):
+async def appeal(body: AppealIn, request: Request, actor: Annotated[Actor, Depends(require_actor)]):
     received_at = appeals.clock()  # the server's receipt time decides the window (REQ-168)
     key = request.headers.get("Idempotency-Key")
     if not key:

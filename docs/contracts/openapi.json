@@ -126,6 +126,205 @@
     "title": "ActionOut",
     "type": "object"
    },
+   "AppealCase": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "claim": {
+      "$ref": "#/components/schemas/ClaimHold"
+     },
+     "due_at": {
+      "format": "date-time",
+      "title": "Due At",
+      "type": "string"
+     },
+     "evidence": {
+      "$ref": "#/components/schemas/AppealEvidence"
+     },
+     "kind": {
+      "title": "Kind",
+      "type": "string"
+     },
+     "lead_only": {
+      "title": "Lead Only",
+      "type": "boolean"
+     },
+     "original": {
+      "$ref": "#/components/schemas/AppealOriginal"
+     },
+     "received_at": {
+      "format": "date-time",
+      "title": "Received At",
+      "type": "string"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     },
+     "statement": {
+      "title": "Statement",
+      "type": "string"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/AppealSubject"
+     },
+     "vocab": {
+      "$ref": "#/components/schemas/AppealVocab"
+     }
+    },
+    "required": [
+     "case_id",
+     "kind",
+     "state",
+     "rev",
+     "due_at",
+     "received_at",
+     "lead_only",
+     "claim",
+     "statement",
+     "original",
+     "evidence",
+     "subject",
+     "vocab"
+    ],
+    "title": "AppealCase",
+    "type": "object"
+   },
+   "AppealDecisionIn": {
+    "properties": {
+     "decision": {
+      "title": "Decision",
+      "type": "string"
+     },
+     "expected_rev": {
+      "title": "Expected Rev",
+      "type": "integer"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision",
+     "reason_code",
+     "expected_rev"
+    ],
+    "title": "AppealDecisionIn",
+    "type": "object"
+   },
+   "AppealDecisionOut": {
+    "properties": {
+     "case_id": {
+      "title": "Case Id",
+      "type": "string"
+     },
+     "decision": {
+      "title": "Decision",
+      "type": "string"
+     },
+     "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+     },
+     "effect": {
+      "title": "Effect",
+      "type": "string"
+     },
+     "outcome": {
+      "title": "Outcome",
+      "type": "string"
+     },
+     "rev": {
+      "title": "Rev",
+      "type": "integer"
+     },
+     "state": {
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "case_id",
+     "rev",
+     "state",
+     "decision",
+     "outcome",
+     "effect",
+     "decision_id"
+    ],
+    "title": "AppealDecisionOut",
+    "type": "object"
+   },
+   "AppealEvidence": {
+    "properties": {
+     "at": {
+      "anyOf": [
+       {
+        "format": "date-time",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "At"
+     },
+     "avatar": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Avatar"
+     },
+     "fields": {
+      "additionalProperties": true,
+      "title": "Fields",
+      "type": "object"
+     },
+     "reason_code": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason Code"
+     }
+    },
+    "required": [
+     "fields",
+     "avatar",
+     "reason_code",
+     "at"
+    ],
+    "title": "AppealEvidence",
+    "type": "object"
+   },
    "AppealIn": {
     "properties": {
      "decision_id": {
@@ -145,6 +344,43 @@
      "decision_id"
     ],
     "title": "AppealIn",
+    "type": "object"
+   },
+   "AppealOriginal": {
+    "properties": {
+     "action": {
+      "title": "Action",
+      "type": "string"
+     },
+     "decided_at": {
+      "format": "date-time",
+      "title": "Decided At",
+      "type": "string"
+     },
+     "decision_id": {
+      "title": "Decision Id",
+      "type": "string"
+     },
+     "fields": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Fields",
+      "type": "array"
+     },
+     "reason_code": {
+      "title": "Reason Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "decision_id",
+     "action",
+     "reason_code",
+     "decided_at",
+     "fields"
+    ],
+    "title": "AppealOriginal",
     "type": "object"
    },
    "AppealStatus": {
@@ -195,6 +431,48 @@
      "decided_at"
     ],
     "title": "AppealStatus",
+    "type": "object"
+   },
+   "AppealSubject": {
+    "properties": {
+     "changed_since_decision": {
+      "title": "Changed Since Decision",
+      "type": "boolean"
+     },
+     "profile_rev": {
+      "title": "Profile Rev",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "profile_rev",
+     "changed_since_decision"
+    ],
+    "title": "AppealSubject",
+    "type": "object"
+   },
+   "AppealVocab": {
+    "properties": {
+     "decisions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Decisions",
+      "type": "array"
+     },
+     "reason_codes": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Reason Codes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "decisions",
+     "reason_codes"
+    ],
+    "title": "AppealVocab",
     "type": "object"
    },
    "AvatarIn": {
@@ -3555,6 +3833,102 @@
     "summary": "Appeal",
     "tags": [
      "safety"
+    ]
+   }
+  },
+  "/api/v1/safety/appeals/{case_id}": {
+   "get": {
+    "description": "T20 P2a2-2 (REQ-170, REQ-175 data): the appeal case for its admitted claimant; the canonical 404 else.",
+    "operationId": "read_appeal_api_v1_safety_appeals__case_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppealCase"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Read Appeal",
+    "tags": [
+     "safety-staff"
+    ]
+   }
+  },
+  "/api/v1/safety/appeals/{case_id}/decisions": {
+   "post": {
+    "description": "T20 P2a2-2 (REQ-171, REQ-172): uphold or reverse, once, under a T11 Idempotency-Key.",
+    "operationId": "decide_appeal_api_v1_safety_appeals__case_id__decisions_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "case_id",
+      "required": true,
+      "schema": {
+       "title": "Case Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AppealDecisionIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/AppealDecisionOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/problem+json": {
+        "schema": {
+         "$ref": "#/components/schemas/Problem"
+        }
+       }
+      },
+      "description": "Validation error (RFC 9457)"
+     }
+    },
+    "summary": "Decide Appeal",
+    "tags": [
+     "safety-staff"
     ]
    }
   },

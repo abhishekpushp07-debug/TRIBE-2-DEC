@@ -28,7 +28,7 @@ from modules.platform_api import idempotency
 from modules.platform_api import budgets
 from modules.platform_flags.guard import FlagOff, flag_gate, problem_404, require_flag
 
-from . import actions, cases, staff
+from . import actions, appeal_decisions, cases, staff
 
 KEY = "safety.console"
 
@@ -236,7 +236,91 @@ async def act(case_id: str, body: ActionIn, request: Request):
                             status_code=e.status, headers=NO_STORE, media_type="application/problem+json")
 
 
+class AppealOriginal(BaseModel):
+    decision_id: str
+    action: str
+    reason_code: str
+    decided_at: datetime
+    fields: list[str]
+
+
+class AppealEvidence(BaseModel):
+    fields: dict
+    avatar: dict | None
+    reason_code: str | None
+    at: datetime | None
+
+
+class AppealSubject(BaseModel):
+    profile_rev: int
+    changed_since_decision: bool  # a reversed clear_fields then only records
+
+
+class AppealVocab(BaseModel):
+    decisions: list[str]
+    reason_codes: list[str]
+
+
+class AppealCase(BaseModel):
+    case_id: str
+    kind: str
+    state: str
+    rev: int
+    due_at: datetime
+    received_at: datetime
+    lead_only: bool
+    claim: ClaimHold
+    statement: str
+    original: AppealOriginal
+    evidence: AppealEvidence
+    subject: AppealSubject
+    vocab: AppealVocab
+
+
+class AppealDecisionIn(BaseModel):
+    decision: str  # uphold | reverse
+    reason_code: str
+    note: str | None = None
+    expected_rev: int
+
+
+class AppealDecisionOut(BaseModel):
+    case_id: str
+    rev: int
+    state: str
+    decision: str
+    outcome: str  # upheld | reversed
+    effect: str  # unhidden | restored | recorded | none
+    decision_id: str
+
+
+@router.get("/appeals/{case_id}", response_model=AppealCase)
+async def read_appeal(case_id: str, request: Request):
+    """T20 P2a2-2 (REQ-170, REQ-175 data): the appeal case for its admitted claimant; the canonical 404 else."""
+    c = await appeal_decisions.read_appeal(db(), request.state.staff, case_id)
+    return _404(request) if c is None else _ok(c)
+
+
+@router.post("/appeals/{case_id}/decisions", response_model=AppealDecisionOut)
+async def decide_appeal(case_id: str, body: AppealDecisionIn, request: Request):
+    """T20 P2a2-2 (REQ-171, REQ-172): uphold or reverse, once, under a T11 Idempotency-Key."""
+    if not request.headers.get("Idempotency-Key"):
+        return JSONResponse({"type": "about:blank", "title": "idempotency_key_required", "status": 428,
+                             "code": "idempotency_key_required"},
+                            status_code=428, headers=NO_STORE, media_type="application/problem+json")
+    try:
+        return _ok(await appeal_decisions.decide(db(), request.state.staff, case_id, body.model_dump(),
+                                                 request.headers.get("Idempotency-Key")))
+    except actions.Refused as e:
+        if e.status == 404:
+            return _404(request)
+        return JSONResponse({"type": "about:blank", "title": e.code, "status": e.status, "code": e.code},
+                            status_code=e.status, headers=NO_STORE, media_type="application/problem+json")
+
+
 actions.install()
+idempotency.register("safety.appeal_decision", "POST", f"{router.prefix}/appeals/{{case_id}}/decisions", _actor_scope,
+                     db, gate=_key_gate)
 idempotency.register("safety.action", "POST", f"{router.prefix}/cases/{{case_id}}/actions", _actor_scope, db,
                      gate=_key_gate)  # claims stay key-free
 budgets.register(router.prefix, "safety")

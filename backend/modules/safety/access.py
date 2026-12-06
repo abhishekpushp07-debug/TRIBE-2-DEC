@@ -8,6 +8,9 @@ every refusal becomes the canonical 404, so a caller who knows a stable case ID 
 - **role:** `moderator` or `lead`; the `legal` capability is a grant field (`capabilities: ["legal"]`), lead only.
 - **purpose:** `review` (a report case), `appeal_review` (an appeal case, Tribe 20 P2) or `legal` (the capability).
 - **assignment:** the caller's live claim on the open case.
+- **independence (T20 P2a2-2):** a staff ID in the case's `excluded_staff` (an appeal's original decider and
+  everyone who decided, read or claimed the original case) is refused for every purpose; a `lead_only` case
+  (an appeal escalated by a refused reversal) admits leads only.
 - **scope:** `platform`, `campus:<id>` or `tribe:<id>`, matched against the case's `locality` (`{campus, tribe}`).
   Only `platform` is granted through the ops command line until campuses exist (Tribe 23); the other two are proven
   by fixtures (D-86).
@@ -46,6 +49,10 @@ def in_scope(scope, locality: dict | None) -> bool:
 def decide(staff: dict | None, case: dict | None, purpose: str, now: datetime) -> bool:
     if not staff or not case or staff.get("role") not in ROLES or purpose not in PURPOSES:
         return False
+    if staff.get("_id") in (case.get("excluded_staff") or []):
+        return False  # T20 P2a2-2 (REQ-170): an appeal is never for the original decider or anyone who acted on it
+    if case.get("lead_only") and staff["role"] != "lead":
+        return False  # an appeal escalated to a lead (REQ-172)
     if purpose == "legal":
         if staff["role"] != "lead" or "legal" not in (staff.get("capabilities") or []):
             return False

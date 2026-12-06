@@ -28,13 +28,14 @@ Q-4, Q-8; D-89).
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from pymongo.errors import DuplicateKeyError
 
 from . import policy
 from .cases import CASES
-from .store import Refused as NoteRefused, clean_note
+from .store import Refused as NoteRefused
+from .store import clean_note
 
 DECISIONS, ACCESS = "safety_decisions", "safety_access"
 NOTICE_FIELDS = {"_id": 1, "action": 1, "reason_code": 1, "at": 1}
@@ -49,11 +50,11 @@ class Refused(Exception):
 
 
 def clock() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _utc(t: datetime) -> datetime:
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    return t if t.tzinfo else t.replace(tzinfo=UTC)
 
 
 def appeal_id(decision_id: str) -> str:
