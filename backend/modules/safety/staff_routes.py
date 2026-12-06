@@ -75,6 +75,8 @@ class Queue(BaseModel):
     oldest_age_s: int | None
     due_within_1h: int
     past_due: int
+    escalated_p50: int = 0  # T20 P3a-2 (REQ-178): open cases past 50% of their clock (the console banner)
+    escalated_p80: int = 0
 
 
 class Queues(BaseModel):

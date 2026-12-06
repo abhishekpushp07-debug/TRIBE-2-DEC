@@ -36,6 +36,7 @@ TRIAGE_KEY = "safety.triage"  # T19 P2 (CS-134): the safety_triage consumer and 
 YIELD_EVERY_S = 0.25  # T15 P5: how often a projection pass checks for waiting notices
 INTERVAL_S, FLAG_EVERY_S, LEASE_TTL_S, ERROR_PAUSE_S, PAUSE_EVERY_S, ALARM_EVERY_S = 0.5, 5.0, 10.0, 2.0, 0.5, 30.0
 RECONCILE_EVERY_S = 30.0  # T19 P3a-R1: the moderation-action reconciler (prepared intents older than the claim TTL)
+DEADLINES_EVERY_S = 15.0  # T20 P3a-2: the deadline watcher (safety.deadlines.EVERY_S)
 ERASURE_EVERY_S = 30.0  # T18 P3b-2: the erase runner's cadence (erasure is due days ahead; a pass is a few reads)
 log = logging.getLogger("platform_events")
 
@@ -219,6 +220,16 @@ async def run_forever() -> None:
             log.info("safety actions reconciled: %s", r)
         return False
 
+    async def deadline_step() -> bool:
+        """T20 P3a-2 (REQ-178): the L/S0 deadline watcher, every DEADLINES_EVERY_S, with the triage gating;
+        `ops pause safety_deadlines` stops it. Idle (nothing outstanding), it only reads: no lease, no write."""
+        if not state["on"] or not state["triage"] or time.monotonic() - state.get("watched", 0.0) < DEADLINES_EVERY_S:
+            return False
+        state["watched"] = time.monotonic()
+        from modules.safety import deadlines  # noqa: PLC0415 - safety owns the watcher
+        await deadlines.watch_once(d, holder)
+        return False
+
     async def loop(step) -> None:
         while True:
             try:
@@ -231,6 +242,6 @@ async def run_forever() -> None:
                 await asyncio.sleep(ERROR_PAUSE_S)
     try:
         await asyncio.gather(loop(relay_step), loop(consumer_step), loop(projection_step), loop(triage_step),
-                             loop(erasure_step), loop(reconcile_step))
+                             loop(erasure_step), loop(reconcile_step), loop(deadline_step))
     finally:
         await client.close()

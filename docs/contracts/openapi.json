@@ -1814,6 +1814,16 @@
       "title": "Due Within 1H",
       "type": "integer"
      },
+     "escalated_p50": {
+      "default": 0,
+      "title": "Escalated P50",
+      "type": "integer"
+     },
+     "escalated_p80": {
+      "default": 0,
+      "title": "Escalated P80",
+      "type": "integer"
+     },
      "oldest_age_s": {
       "anyOf": [
        {

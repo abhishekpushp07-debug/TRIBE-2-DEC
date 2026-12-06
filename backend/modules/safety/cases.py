@@ -149,15 +149,19 @@ async def queues(d, now: datetime | None = None) -> dict:
     count past due. IDs and counts only. The service function behind `ops safety queues` and, from P3a, the staff
     queue API."""
     now = now or clock()
-    out = {q: {"open": 0, "oldest_age_s": None, "due_within_1h": 0, "past_due": 0} for q in policy.QUEUES}
+    out = {q: {"open": 0, "oldest_age_s": None, "due_within_1h": 0, "past_due": 0, "escalated_p50": 0,
+               "escalated_p80": 0} for q in policy.QUEUES}  # T20 P3a-2: open cases the watcher escalated
     pipeline = [{"$match": {"open": True, "severity": {"$in": list(policy.QUEUES)}}},
                 {"$group": {"_id": "$severity", "open": {"$sum": 1},
                             "oldest": {"$min": {"$ifNull": ["$first_received_at", "$created_at"]}},  # D-74
                             "soon": {"$sum": {"$cond": [{"$and": [{"$gt": ["$due_at", now]},
                                                                   {"$lte": ["$due_at", now + timedelta(hours=1)]}]},
                                                         1, 0]}},
-                            "past": {"$sum": {"$cond": [{"$lte": ["$due_at", now]}, 1, 0]}}}}]
+                            "past": {"$sum": {"$cond": [{"$lte": ["$due_at", now]}, 1, 0]}},
+                            "p50": {"$sum": {"$cond": [{"$ifNull": ["$escalations.p50", False]}, 1, 0]}},
+                            "p80": {"$sum": {"$cond": [{"$ifNull": ["$escalations.p80", False]}, 1, 0]}}}}]
     async for g in d[CASES].aggregate(pipeline):
         out[g["_id"]] = {"open": g["open"], "oldest_age_s": int((now - _utc(g["oldest"])).total_seconds()),
-                         "due_within_1h": g["soon"], "past_due": g["past"]}
+                         "due_within_1h": g["soon"], "past_due": g["past"], "escalated_p50": g["p50"],
+                         "escalated_p80": g["p80"]}
     return out

@@ -296,6 +296,10 @@ async def _alarms(db) -> dict:
         st = await storage_status(client[db.name])
         out["storage_reconcile_oldest_s"] = st["oldest_unreconciled_past_deadline_s"]
         out["storage_reconcile_overdue"] = st["alarm"]["reconcile_overdue"]  # > 1 h past its deadline
+        from modules.safety.cases import CASES  # noqa: PLC0415  T20 P3a-2: the deadline watcher's escalations
+        sdb = client[db.name][CASES]
+        out["safety_deadlines_escalated"] = {m: await sdb.count_documents({"open": True, f"escalations.{m}": {"$ne": None}})
+                                             for m in ("p50", "p80")}
         return out
     finally:
         client.close()
