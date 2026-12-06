@@ -84,12 +84,23 @@ async def _settled(d, ids, timeout=30.0):
 
 async def _dispose_synthetic(d, account_id):
     """T20 P1-R1 (D-87): a synthetic account's assets go through T16 disposition (crypto-shred) before the account
-    record does, after its safety `case_evidence` retain holds are removed. Only ever called for tscheck accounts."""
+    record does, after its safety `case_evidence` retain holds are removed; T20 P2a (D-88): then its profile record.
+    Only ever called for tscheck accounts."""
     from modules.platform_storage import disposition  # noqa: PLC0415
     aids = [a["_id"] async for a in d.storage_assets.find({"owner": account_id}, {"_id": 1})]
     await d.storage_holds.delete_many({"target": {"$in": aids}, "kind": "retain", "reason": "case_evidence",
                                        "operator": {"$regex": "^safety:"}})
-    return await disposition.erase_owner(d, account_id)
+    out = await disposition.erase_owner(d, account_id)
+    await _remove_synthetic_profile(d, account_id)
+    return out
+
+
+async def _remove_synthetic_profile(d, account_id):
+    """T20 P2a (D-88): a synthetic owner's profile record goes too. First the public T18 erase (handle retired for
+    good, every field value gone, one IDs-only `profile.changed`), then the tombstone itself is removed."""
+    from modules.profile import store as profiles  # noqa: PLC0415
+    await profiles.erase(d, account_id)
+    return (await d[profiles.PROFILES].delete_one({"_id": account_id, "state": "erased"})).deleted_count
 
 def delete_account(account_id):
     """Remove only the synthetic account this suite created (by its own id) and its sessions/identities."""
