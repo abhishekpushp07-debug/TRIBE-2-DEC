@@ -5,11 +5,13 @@ import subprocess
 
 import httpx
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from dotenv import dotenv_values
 
 from conftest import API
+from modules.platform_config.origins import origin_of
 
-ALLOWED = ["https://tribe-campus-1--8mnnzfpi.preview.emergentagent.com",
-           "https://mytribe-app--7gr1cjom.expo.preview.emergentagent.com"]
+ALLOWED = [origin_of(dotenv_values("/app/frontend/.env")["REACT_APP_BACKEND_URL"]),  # from the env (D-103)
+           origin_of(dotenv_values("/app/mobile/.env")["EXPO_PACKAGER_PROXY_URL"])]
 DENIED = ["https://evil.example", "https://tribe-campus--4ho1yjy0.expo.preview.emergentagent.com"]
 PATHS = ["/release", "/flags", "/auth/me", "/auth/signout"]
 

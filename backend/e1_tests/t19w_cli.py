@@ -4,15 +4,17 @@ import json
 import sys
 import time
 import uuid
+from urllib.parse import urlsplit
 
 sys.path.insert(0, "/app/backend/e1_tests")
 import httpx  # noqa: E402
 
 import devhelp  # noqa: E402
+from dotenv import dotenv_values
 import t19_world as w  # noqa: E402
 from modules.identity import accounts, sessions  # noqa: E402
 
-HOST = "mytribe-app--7gr1cjom.preview.emergentagent.com"
+HOST = urlsplit(dotenv_values("/app/frontend/.env")["REACT_APP_BACKEND_URL"]).hostname  # from the env (D-103)
 F = "/tmp/t19w.json"
 
 

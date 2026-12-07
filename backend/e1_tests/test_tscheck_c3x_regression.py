@@ -1,5 +1,8 @@
 """JRN-13/15: nothing else changed."""
 import httpx
+from dotenv import dotenv_values
+
+from modules.platform_config.origins import origin_of
 
 B = "http://localhost:8001"
 H = {"x-tribe-app-version": "1.0.0"}
@@ -19,7 +22,7 @@ def test_core_routes_and_digest():
 
 def test_cors():
     c = httpx.Client(base_url=B, timeout=20)
-    for o in ["https://mytribe-app--7gr1cjom.expo.preview.emergentagent.com", "https://tribe-campus-1--8mnnzfpi.preview.emergentagent.com"]:
+    for o in [origin_of(dotenv_values("/app/mobile/.env")["EXPO_PACKAGER_PROXY_URL"]), origin_of(dotenv_values("/app/frontend/.env")["REACT_APP_BACKEND_URL"])]:  # from the env (D-103)
         r = c.options("/api/v1/release", headers={"Origin": o, "Access-Control-Request-Method": "GET"})
         assert r.headers.get("access-control-allow-origin") == o and r.headers.get("access-control-allow-credentials") == "true", dict(r.headers)
     r = c.options("/api/v1/release", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
@@ -36,7 +39,7 @@ def test_identity_on_shapes():
 
 def test_export_preview():
     c = httpx.Client(timeout=30, follow_redirects=False)
-    r = c.get("https://tribe-campus-1--8mnnzfpi.preview.emergentagent.com/api/v1/export")
+    r = c.get(f"{origin_of(dotenv_values('/app/frontend/.env')['REACT_APP_BACKEND_URL'])}/api/v1/export")
     assert r.status_code in (301, 302, 307, 308) and r.headers["location"].endswith("/api/v1/export/"), (r.status_code, dict(r.headers))
-    r2 = c.get("https://tribe-campus-1--8mnnzfpi.preview.emergentagent.com/api/v1/export/")
+    r2 = c.get(f"{origin_of(dotenv_values('/app/frontend/.env')['REACT_APP_BACKEND_URL'])}/api/v1/export/")
     assert r2.status_code == 200 and "download" in r2.text.lower(), r2.text[:200]

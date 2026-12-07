@@ -1,7 +1,10 @@
 """T12-R1: real cross-origin responses expose Retry-After, Idempotent-Replayed, Deprecation, Sunset; foreign origin no ACAO."""
 import httpx
+from dotenv import dotenv_values
 
-EXPO = "https://mytribe-app--7gr1cjom.expo.preview.emergentagent.com"
+from modules.platform_config.origins import origin_of
+
+EXPO = origin_of(dotenv_values("/app/mobile/.env")["EXPO_PACKAGER_PROXY_URL"])  # from the env (D-103)
 WANT = {"retry-after", "idempotent-replayed", "deprecation", "sunset"}
 
 
