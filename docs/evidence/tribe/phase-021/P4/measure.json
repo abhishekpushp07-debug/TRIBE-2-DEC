@@ -1,0 +1,19 @@
+{
+ "req198_case_read": {
+  "before": 0,
+  "listed": 1,
+  "keys": [
+   "capabilities",
+   "restriction_id",
+   "until"
+  ],
+  "moderator_sees": 1,
+  "no_live_claim": [
+   404,
+   true
+  ],
+  "not_staff": 404,
+  "lift": 200,
+  "after_lift": 0
+ }
+}

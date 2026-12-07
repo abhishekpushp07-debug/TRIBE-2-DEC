@@ -146,6 +146,12 @@ class LegalInstruction(BaseModel):  # T20 P3a-1 (REQ-180): purpose `legal` evide
     state: str
 
 
+class ActiveRestriction(BaseModel):  # T21 P4a (REQ-198): IDs, capabilities and until only
+    restriction_id: str
+    capabilities: list[str]
+    until: datetime
+
+
 class Case(BaseModel):
     case_id: str
     state: str
@@ -164,6 +170,7 @@ class Case(BaseModel):
     vocab: Vocab
     due_at_ist: str | None = None  # T20 P3a-1 (REQ-181): display only; every clock is UTC
     legal: LegalCase | None = None
+    restrictions: list[ActiveRestriction] = []  # T21 P4a (REQ-198): the subject's active ones, for the lead's Lift
 
 
 @router.get("/staff/me", response_model=StaffMe)

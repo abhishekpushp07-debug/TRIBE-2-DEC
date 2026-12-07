@@ -151,6 +151,33 @@
     "title": "ActionOut",
     "type": "object"
    },
+   "ActiveRestriction": {
+    "properties": {
+     "capabilities": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Capabilities",
+      "type": "array"
+     },
+     "restriction_id": {
+      "title": "Restriction Id",
+      "type": "string"
+     },
+     "until": {
+      "format": "date-time",
+      "title": "Until",
+      "type": "string"
+     }
+    },
+    "required": [
+     "restriction_id",
+     "capabilities",
+     "until"
+    ],
+    "title": "ActiveRestriction",
+    "type": "object"
+   },
    "AppealCase": {
     "properties": {
      "case_id": {
@@ -732,6 +759,14 @@
      "report_count": {
       "title": "Report Count",
       "type": "integer"
+     },
+     "restrictions": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/ActiveRestriction"
+      },
+      "title": "Restrictions",
+      "type": "array"
      },
      "rev": {
       "title": "Rev",

@@ -112,6 +112,14 @@ async def lift(restriction_id: str, by: str, reason: str, now: datetime | None =
     return r
 
 
+async def active(account: str, now: datetime | None = None) -> list[dict]:
+    """T21 P4a (REQ-198): the account's active restrictions for the staff console (IDs, capabilities, until only;
+    never the staff, the reason or the case), soonest end first. The caller has already passed `access.decide`."""
+    return [{"restriction_id": r["_id"], "capabilities": r["capabilities"], "until": _utc(r["until"])}
+            async for r in db()[RESTRICTIONS].find(_active(account, now or clock()), {"capabilities": 1, "until": 1})
+            .sort([("until", 1), ("_id", 1)])]
+
+
 async def view(restriction_id: str, now: datetime | None = None) -> dict | None:
     """What a notice shows: capabilities, until, and the state (`active`, `ended` or `lifted`)."""
     r = await db()[RESTRICTIONS].find_one({"_id": restriction_id})
