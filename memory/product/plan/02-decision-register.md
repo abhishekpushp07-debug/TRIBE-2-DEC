@@ -1082,6 +1082,31 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
       - fixed IST season dates;
       - on a tie, whoever reached the total first ranks higher.
   - **P4c state:** green but uncommitted (backend 1046 passed, mobile 109/109). The live recheck and `hi-dark-05` retake remain. See `/app/HANDOVER-T21-P4c.md`.
+- **D-118** · Owner draft 2026-12-07 (before the PDF), recorded by E3 · **"Opportunity platform for college students."**
+  - **Recorded in full** in `plan/tribe/16-mission-phase1-audit.md` §8. New elements:
+    - Reddit-like conversations;
+    - a two-minute shop for digital **and physical** goods (Qikink print-on-demand and Shiprocket proposed; Play allows third-party payment for physical goods, measured);
+    - **every user, student or not, gets a random Tribe at joining**, which changes D-112 point 6;
+    - League "Drives" bazaar, where "money will not win, hard work will win".
+  - **Open:** C1 (D-117 against "money will not win"), C2 (the selling gate against the two-minute shop), C3 (Channel and Administration in Phase 1?), C4 (the "Drive" name), C5 (the non-student role). Asked of the owner.
+  - Nothing is built until the PDF arrives (D-116).
+- **D-119** · Owner answers 2026-12-07 · **The Phase 1 shape** (`plan/tribe/17-phase1-blueprint.md`).
+  1. **Two leaderboards:**
+     - Top Supported: maximum settled credits (D-117);
+     - Top Talent: effort and reach, with no money input.
+     - League owners see both.
+  2. **"Without a professional account, nobody can post anything; they can just date or consume and comment."** A Professional needs proper verification (a college ID or similar).
+  3. **Phase 1:** a simple but **complete College Channel.** The owner is the **permanent chief of administration of all colleges.** Per-college administrations and voting come later.
+  4. **"Drive"** names only an item in the League bazaar.
+  5. **Non-students:** watch, follow, buy and support only. Creating, selling and leaderboards are for students only.
+  6. The owner says: keep thinking deeply. More PDFs are coming. **Do not build.**
+  - **E3 rulings (delegation):**
+    - Tribe at joining, balanced across the platform;
+    - Professional = verified student + college ID and live-selfie review by the Chief Administration within 7 days;
+    - Top Talent components with dampening, a per-category normaliser, and owner-approved weights;
+    - credits for digital, INR through Razorpay for physical;
+    - Lemmy-style thread ranking.
+  - **Open (to ask with the PDFs):** teachers, the activation fee, confessions, clubs, who may date, the scope of non-student comments, the final 30 categories (blueprint §10).
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

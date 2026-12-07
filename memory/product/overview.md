@@ -1,6 +1,7 @@
 # Requirements: Tribe (with linked AItools)
 
 > **Status (2026-12-07):**
+> - **⚠ The Phase 1 mission was restated by the owner (D-116 to D-119).** The current canonical picture is `plan/tribe/17-phase1-blueprint.md`. Where this overview differs, the blueprint wins. **Work is stopped until the owner's PDFs arrive.** This overview will be rewritten once they do.
 > - Tribe 1–20 completed (latest preview release T20-C1). Tribe 21 in progress. Resume point: `HANDOFF.md`.
 > - **Roadmap v2** (owner direction, D-111 to D-115) re-plans Tribe 22 onward around the central features:
 >   - design: `plan/tribe/14-central-features.md`

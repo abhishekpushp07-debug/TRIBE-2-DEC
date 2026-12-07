@@ -45,7 +45,7 @@
   - mobile `tsc` errors in `src/theme.ts` (Tribe 4)
   - 19 Expo packages behind the SDK (Tribe 6, own pocket)
 
-**Next action on resume (2026-12-07): ALL WORK STOPPED BY THE OWNER (D-116).** Do not build. Wait for the owner's PDF, then write the final Phase 1 roadmap from `plan/tribe/16-mission-phase1-audit.md`. Tribe 21 resumes only after that (P4c state: see the builder's handback or `HANDOVER-T21-P4c.md`).
+**Next action on resume (2026-12-07): ALL WORK STOPPED BY THE OWNER (D-116).** Do not build. Wait for the owner's PDFs. The current Phase 1 picture is `plan/tribe/17-phase1-blueprint.md` (D-119); it wins over `14-…`, `15-…` and `16-…`. After the PDFs: ask the §10 open points, write the final Phase 1 roadmap, then resume Tribe 21 (P4c state: `/app/HANDOVER-T21-P4c.md`).
 **Earlier (superseded):** the after-fork checks are done (D-103). Finish Tribe 21: R0 → R1 → P3 → P4 → independent test → T21-C1 → 21w. Then TH1 test hygiene (D-104), then Tribe 22. The owner is never paused for a question (D-104).
 **Earlier note:** the T20-C1 cut, then 20w, then Tribe 21 onward. Lettered inserts per D-96: 27A Design System v2, 38A rivalry, 57A–57D Stories, Reels, long video and Chat III, and 62A First APK. The owner's first look is M-APK1 at 62A. (Earlier note: Tribe 19 pocket by pocket per D-72.) Production deploy only when the owner asks (D-38). **Deep audit:** pending, read-only, and starts only when the owner says so. Method: `plan/05-lean-context.md` → "Deep audit method".
 

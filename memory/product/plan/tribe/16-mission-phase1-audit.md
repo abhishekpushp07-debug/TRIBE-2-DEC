@@ -196,3 +196,42 @@
 ## 7. Waiting for
 - The owner's next PDF.
 - Then E3 writes the final Phase 1 roadmap, which replaces the post-T22 order in `15-roadmap-v2.md`, and records it as a D-entry. No feature code starts before then.
+
+## 8. Revision 2: the owner's draft before the PDF (2026-12-07, D-118)
+**Owner's tagline:** "Opportunity platform for college students. For one year showcase your talent, and then a Tribe owner might buy you for their Indian Tribe League."
+
+### 8.1 What the draft adds or changes (E3's reading)
+| # | Draft says | Effect on the model |
+|---|---|---|
+| 1 | "We will not ask which college he is from, what his father does, or how much money he has. We will only look at what he can do" | Equal opportunity is the core value. Discovery must surface new talent (see 8.3, C1) |
+| 2 | One app instead of ten: Instagram (photos, reels), YouTube (long video), shorts, vertical dramas, own course, live classes, a paid community (ClassPlus or fan-membership style), and **Reddit-like conversations** | The Work model holds. **Conversation becomes Reddit-style:** communities, threads, nested replies, up and down votes, Hot/New/Top sorts. Reference: Lemmy's ranking, where the first 10 votes weigh like the next 100 (measured, web), which helps newcomers |
+| 3 | "One profile, one name, one audience" | One profile and one follower base across every format (already in the Work model) |
+| 4 | **"Open your own shop from your phone in two minutes":** photo, price, description. Notes, PYQ analysis, designs, a **t-shirt idea, a handmade product** | A new **Product** format with two kinds: **digital** (a file delivered through a purchase-bound grant) and **physical** (seller-shipped through Shiprocket, or **print-on-demand through the Qikink API**, so a t-shirt idea needs no stock). Measured, web. Google Play allows third-party payment (Razorpay) for **physical** goods. Digital goods follow the Play Billing rules (§3) |
+| 5 | Supporters take a monthly membership, watch paid posts, join paid live classes | Already covered: memberships, credits-unlock, live classes |
+| 6 | **"When any user joins, whether he is a college student or not, he will be given a random Tribe"** | **Changed:** non-students may join (18+). Tribe assignment moves to **account creation**, balanced across the whole platform (uniformly random among the least-filled), and stays permanent. Earlier it was "students only, balanced inside a college" (D-112) |
+| 7 | Later, a Tribe becomes a team and family: members support each other, push each other's videos forward, learn together | Later Tribe features: Tribe feed, Tribe boosts, mentoring. Kept in memory, not Phase 1 |
+| 8 | **The League:** a bazaar where **"Drives"** are sold (a Drive = your work, product, course, video, idea). Tribes push their Drives; the best Drive rises; **the Tribe that works hardest wins. "Money will not win, hard work will win"** | A later League stage. **"Drive" may be the user-facing name of a Work** (8.3, C4). League standings are effort-based |
+| 9 | "Darbhanga and Delhi, equal opportunity" | Low-end Android first, and Hindi first-class (already rules). Plus discovery that gives every college a fair share of the stage |
+
+### 8.2 Physical selling adds (inferred)
+- Seller address privacy, shipping labels, delivery tracking, returns and RTO, and optionally COD (Qikink supports COD with no RTO fee; measured).
+- The seller-details disclosure required by the Consumer Protection E-Commerce Rules, and goods GST (CA sheet).
+- **Prohibited goods** list: weapons, drugs, counterfeits, adult items, and so on.
+
+### 8.3 Contradictions and open questions (asked of the owner, D-118)
+- **C1, money and hard work.** D-117 says "maximum credits wins; the rich may spend and win". The draft says "money will not win, hard work will win" and "we will not ask how much money he has".
+  - **E3 recommends two boards:**
+    - **Top Supported:** maximum credits, exactly D-117;
+    - **Top Talent:** effort and reach, meaning views and completion, unique supporters, followers gained, Reddit-style votes, learner ratings, and consistency.
+  - League owners see both, and League standings use effort.
+- **C2, who may sell, and the two-minute shop.**
+  - Earlier: "permission only from the college administration" plus an activation fee.
+  - Draft: "two minutes, no big setup", and non-students join too.
+  - **E3 recommends:**
+    - free posting for everyone at once;
+    - selling needs a one-time **Professional** activation (college administration approval for students, plus the fee);
+    - after that, every listing takes two minutes.
+- **C3, College Channel and the 12-member Administration** are not mentioned in the draft. Still Phase 1?
+- **C4, "Drive":** the name of every creation everywhere, or only for items entered in the League bazaar?
+- **C5, non-students:** consume and buy only, or create and sell too? Can they appear on leaderboards?
+
