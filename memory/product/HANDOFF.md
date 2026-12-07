@@ -13,6 +13,22 @@
 
 ---
 
+## ⚠ STATE ON 2026-12-07: READ THIS BEFORE ANYTHING ELSE (overrides §4 and §7 where they differ)
+1. **The owner STOPPED all build work (D-116).** Do not build and do not dispatch a builder until the owner's PDFs have been read and the final Phase 1 roadmap is approved.
+2. **The mission was restated (D-111 to D-119):**
+   - an **opportunity platform for college students**;
+   - one app for photos, reels and shorts, long video, vertical drama series, articles, Reddit-like conversations, courses, live classes, paid communities and memberships, and a two-minute shop (digital and physical);
+   - credits, and two 1-year leaderboards (Top Supported, Top Talent);
+   - a random Hero Tribe (21) for every user at joining;
+   - later, the Indian Tribe League.
+   - **Read first:** `plan/tribe/17-phase1-blueprint.md`, the canonical Phase 1 picture. Then `16-mission-phase1-audit.md` (audit and size of change), then `14-central-features.md` (deep logic; older where they differ).
+3. **The owner's PDFs:** saved under `memory/product/sources/owner-pdfs/` when uploaded. Read them slowly and in full, and compare them against the blueprint. Then ask the open points in blueprint §10 (`ask_human`, Hinglish). Then write the final Phase 1 roadmap.
+4. **Tribe 21 is paused at P4c.** It is green but uncommitted: backend 1046 passed, mobile 109/109, contract check `[]`. What remains (the live JRN-135 recheck and the `hi-dark-05` retake) is listed in `/app/HANDOVER-T21-P4c.md`. Resume it only after the owner approves the roadmap. Commit the `memory/product/**` docs first (docs-only).
+5. **Preview is clean** (measured, 2026-12-07): 2 real accounts (never touch), 0 test accounts, DLQ 0, breaker closed.
+6. **Model:** the owner wants building done with **Claude Opus 5.5**. It can only be chosen at fork time (support).
+
+---
+
 ## 0. For the owner: forking safely (simple steps)
 1. **Wait for E3's message "ab fork safe hai".**
    - A builder may be in the middle of a pocket.
