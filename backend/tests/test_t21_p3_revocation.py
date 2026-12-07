@@ -16,11 +16,13 @@ from pathlib import Path
 
 import pytest
 
+from modules import trust
 from modules.identity import routes as identity_routes
 from modules.platform_api import budgets
 from modules.platform_events import leases, ops as ev_ops, producer, relay, replay
 from modules.platform_events import revocation_fanout as rf
 from modules.profile import store as pstore
+from modules.relationships import store as rstore
 from modules.trust import revocations
 from tests.test_t16_p2_reads import grant
 from tests.test_t18_p1_blocks import CARD, MEDIA, member
@@ -200,7 +202,8 @@ def test_jrn134_narrow_with_cached_card_and_grant_denied_at_once_stall_alarm_onc
         media_before = await c.get(MEDIA.format(bav), headers={**a, "x-read-grant": g})
         ev_ops.set_paused(db, ["revocation_fanout"], False, "tests", "jrn134 resume")
         resumed = await fan(d)
-        cleared = [await rf.watch_lag(d) for _ in range(3)]
+        # the same simulated clock as the stall: the episode ends after it began (the D-103 timestamp check)
+        cleared = [await rf.watch_lag(d, now=t0 + timedelta(minutes=m)) for m in (7, 7.5, 8)]
         again = await fan(d)
         media_after = await c.get(MEDIA.format(bav), headers={**a, "x-read-grant": g})
         fresh = await grant(c, a, bav)  # positive control: the photo is still A's to see, through a new grant
@@ -216,7 +219,7 @@ def test_jrn134_narrow_with_cached_card_and_grant_denied_at_once_stall_alarm_onc
                     fresh=fresh.status_code, c3=("display_name" in c3.json().get("fields", {})),
                     mine=mine, after=after, rows=db[LEDGER].count_documents({}),
                     row=db[LEDGER].find_one({}, {"applied": 1, "lag_ms": 1}),
-                    alarm=db.events_control.find_one({"_id": rf.ALARM}, {"_id": 0}))
+                    alarm=db.events_control.find_one({"_id": rf.ALARM}, {"_id": 0}), t0=t0)
 
     o = run(go)
     assert o["c0"] == (200, True) and o["patch"] == 200
@@ -227,6 +230,8 @@ def test_jrn134_narrow_with_cached_card_and_grant_denied_at_once_stall_alarm_onc
     assert o["resumed"].get("applied") == 1 and o["again"] == {} and o["rows"] == 1
     assert o["cleared"] == ["cleared", None, None]
     assert o["alarm"]["fired"] == 1 and o["alarm"]["cleared"] == 1 and o["alarm"]["active"] is False
+    offsets = {k: (o["alarm"][k] - o["t0"]).total_seconds() for k in ("since", "cleared_at")}
+    assert offsets == {"since": 330.0, "cleared_at": 420.0}, offsets  # fired at 5.5 min, cleared at 7 min
     assert o["media_after"] == 404 and o["fresh"] == 201 and o["c3"] is False  # the grant ended; policy unchanged
     assert o["mine"]["audience"] == "owner" and o["mine"]["value"] == "Bilal"
     assert o["after"]["open"] == 0 and o["after"]["sample"] == 1 and o["after"]["applied_p95_s"] is not None
@@ -235,7 +240,9 @@ def test_jrn134_narrow_with_cached_card_and_grant_denied_at_once_stall_alarm_onc
                      "revocation lag alarm cleared: consumer revocation_fanout"], lines  # scrubbed: no IDs
     _measure("jrn134", {k: o[k] for k in ("c0", "c1", "c2", "stalled", "watched", "media_before", "media_after",
                                           "fresh", "cleared", "alarm", "during", "after")} |
-             {"alarm_lines": lines, "threshold_s": rf.LAG_ALARM_S, "clock": "simulated 6 min stall"})
+             {"alarm_lines": lines, "threshold_s": rf.LAG_ALARM_S, "alarm_offsets_from_ledger_at_s": offsets,
+              "clock": "simulated: since and cleared_at are ledger at + 330 s and + 420 s on the test's clock, not "
+                       "wall time; the real-clock 6 min stall is Q-4_live"})
 
 
 # ---------------------------------------------------------------- Q-3: 200 races, cold / warm / stale grant / ETag
@@ -450,6 +457,129 @@ def test_q6_kill_at_every_point_20_times_and_a_real_sigkill_per_point_zero_dupli
     assert same  # the replay changed no applied mark and no lag
     _measure("Q-6", {"kills_per_point": kills, "sigkill_returncodes": sig, "invariants": inv,
                      "replay_of_all_receipts_changed_marks": not same, "duplicates": 0, "must": 0})
+
+
+# ---------------------------------------------------------------- Q-6 on the relay: an entry that rode in the write
+RELAY_POINTS = ("claimed", "materialized", "copied_one", "copied", "cleared")
+_RELAY_KILL = """
+import os, signal, sys
+from modules.platform_events import relay
+from modules.trust import revocations
+relay.OPTIONAL_ON.add("revocation_fanout")  # the worker with the flag on
+point, real = sys.argv[1], revocations.materialize
+if point == "materialized":  # right after the ledger row is written, before the event is copied
+    async def _killed(*a, **kw):
+        await real(*a, **kw)
+        os.kill(os.getpid(), signal.SIGKILL)
+    revocations.materialize = _killed
+    sys.exit(relay.main(sys.argv[2:]))
+sys.exit(relay.main([*sys.argv[2:], "--crash-at", point]))
+"""
+
+
+def test_q6_relay_kill_at_every_point_20_times_and_a_real_sigkill_per_point_zero_duplicates(rv, monkeypatch):
+    """A block's entry rides in the pair's own write (`also`), so the relay writes its ledger row (`materialize`)
+    before it copies the event. A kill at each relay point, then a restarted relay and the consumer: one row, one
+    event and one applied mark per entry, nothing twice."""
+    db = rv[0]
+    arm = {"point": None}
+    real_materialize = revocations.materialize
+
+    async def materialize(*a, **kw):
+        await real_materialize(*a, **kw)
+        if arm["point"] == "materialized":
+            raise Killed("materialized")
+    monkeypatch.setattr(revocations, "materialize", materialize)
+
+    async def go(_c):
+        d = identity_routes.db()
+        kills, sig, n = {}, {}, 0
+        for point in RELAY_POINTS:
+            kills[point] = 0
+            for i in range(20):
+                assert await rstore.block(d, f"acc_t21p3ra_{point}_{i}", f"acc_t21p3rb_{point}_{i}")
+                n += 1
+
+                def boom(point=point):
+                    raise Killed(point)
+                fence = await relay.acquire(d, "t21p3k", 5)
+                arm["point"] = point
+                try:
+                    await relay.relay_once(d, fence, limit=5000, hooks={point: boom})
+                except Killed:
+                    kills[point] += 1
+                finally:
+                    arm["point"] = None
+                    await relay.release(d, "t21p3k", fence)
+                await relay_all(d)  # the restarted relay
+        for point in RELAY_POINTS:
+            assert await rstore.block(d, f"acc_t21p3ra_sig_{point}", f"acc_t21p3rb_sig_{point}")
+            n += 1
+            p = subprocess.run([sys.executable, "-c", _RELAY_KILL, point, "--db", db.name, "--holder", "t21p3k",
+                                "--ttl", "1.5"], cwd=BACKEND, capture_output=True, text=True, timeout=120,
+                               env=dict(os.environ), check=False)
+            sig[point] = p.returncode
+            await asyncio.sleep(1.8)  # the killed relay's lease runs out
+            await relay_all(d)
+        fanned = await fan(d)
+        return kills, sig, n, fanned
+
+    kills, sig, n, fanned = run(go)
+    rows = list(db[LEDGER].find({"cause": "block"}, {"event_id": 1, "applied": 1}))
+    evs = list(db.events_outbox.find({"type": "trust.revoked"}, {"entity_id": 1}))
+    per = Counter(e["entity_id"] for e in evs)
+    inv = {"n": n, "ledger_rows": len(rows), "events": len(evs), "entries_with_2plus_events": sum(v > 1 for v in per.values()),
+           "rows_event_id_matches": sum(r["event_id"] in {e["_id"] for e in evs} for r in rows),
+           "applied": sum(bool(r.get("applied", {}).get("revocation_fanout")) for r in rows),
+           "receipts_applied": db.events_receipts.count_documents({"consumer": "revocation_fanout", "status": "applied"}),
+           "block_events": db.events_outbox.count_documents({"source": "relationships_blocks"}),
+           "pending_left": db.relationships_blocks.count_documents({"pending_events.0": {"$exists": True}}),
+           "open": db.events_outbox.count_documents({"todo": "revocation_fanout"}),
+           "dlq": db.events_dlq.count_documents({})}
+    assert all(v == 20 for v in kills.values()), kills
+    assert all(v == -9 for v in sig.values()), sig
+    assert inv == {"n": n, "ledger_rows": n, "events": n, "entries_with_2plus_events": 0, "rows_event_id_matches": n,
+                   "applied": n, "receipts_applied": n, "block_events": 2 * n, "pending_left": 0, "open": 0,
+                   "dlq": 0}, inv
+    assert fanned.get("applied") == n
+    _measure("Q-6_relay", {"kills_per_point": kills, "sigkill_returncodes": sig, "invariants": inv, "duplicates": 0,
+                           "must": 0})
+
+
+# ---------------------------------------------------------------- Q-5 with the P3 ledger entry in the same write
+def test_q5_gate_cost_with_the_revocation_entry_riding_in_the_write(rv):
+    """REQ-196 adds a ledger entry to a narrowing write; the gate (trust.entitlement, trust.check included) must
+    still add under 20 ms p95. 200 warm audience PATCHes, every other one a narrowing."""
+    db, sink, _fake = rv
+
+    async def go(c):
+        u, uid, _, _ = await member(c, sink, "t21p3q5@example.com", "Una")
+        world(uid)
+        assert (await _aud(c, u, "headline", "campus")).status_code == 200
+        walls, rev = {"narrow": [], "widen": []}, await _rev(c, u)
+        trust.meter(True)
+        for i in range(200):
+            budgets.reset()
+            kind, audience = ("narrow", "owner") if i % 2 == 0 else ("widen", "campus")
+            t = time.perf_counter()
+            r = await c.patch(ME, headers=u, json={"expected_rev": rev, "fields": {"headline": {"audience": audience}}})
+            walls[kind].append((time.perf_counter() - t) * 1000)
+            assert r.status_code == 200, r.text
+            rev = r.json()["profile_rev"]
+        ms = sorted(x * 1000 for x in trust.E_TIMINGS)
+        trust.meter(False)
+        await relay_all(identity_routes.db())  # the entries ride in the writes; the relay writes their ledger rows
+        return ms, walls
+
+    ms, walls = run(go)
+    p95 = round(ms[int(len(ms) * 0.95) - 1], 3)
+    narrowed = db[LEDGER].count_documents({"cause": "audience_narrowed"})
+    wall = {k: {"p50_ms": round(statistics.median(v), 3), "p95_ms": round(sorted(v)[int(len(v) * 0.95) - 1], 3)}
+            for k, v in walls.items()}
+    assert len(ms) == 200 and p95 < 20 and narrowed == 100, (len(ms), p95, narrowed)
+    _measure("Q-5", {"writes": len(ms), "narrowing_writes": narrowed, "gate_p95_ms": p95,
+                     "gate_median_ms": round(statistics.median(ms), 3), "whole_patch_in_process": wall,
+                     "must": "gate under 20 ms p95", "meter": "warm, in-process ASGI, the test database"})
 
 
 # ---------------------------------------------------------------- pause, scoped pause, DLQ, replay, flag, idle

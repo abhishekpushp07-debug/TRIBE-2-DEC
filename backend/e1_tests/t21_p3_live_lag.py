@@ -3,7 +3,8 @@
 Part A: 50 synthetic revocation entries (fixture subject IDs, no account, no asset), lag from ledger `at` to applied
 by the running worker. Part B: `ops pause --kind revocation_fanout`, one entry, a real 6-minute stall with the real
 5-minute threshold, then resume; the alarm must fire once and clear once. Every row it wrote is deleted at the end
-(ledger rows, their outbox rows and receipts, the drill's alarm row). Prints one JSON line: IDs never, counts only.
+(ledger rows, their outbox rows and receipts, the drill's alarm row). Prints one JSON line: IDs never, counts only,
+and merges it into the P3 evidence (`measure.json`, key `Q-4_live`) with its verdict. The clock is real (wall time).
 """
 import asyncio
 import json
@@ -23,6 +24,7 @@ from modules.platform_events import ops as ev_ops, revocation_fanout as rf  # no
 from modules.trust import revocations  # noqa: E402
 
 OP, WHY = "E1-T21-P3", "T21 P3 live Q-4 drill: lag and a 6 min stall"
+MEASURE = Path(__file__).resolve().parents[2] / "docs/evidence/tribe/phase-021/P3/measure.json"
 
 
 async def main(stall_s: float):
@@ -65,7 +67,9 @@ async def main(stall_s: float):
             if time.monotonic() - t1 > 60:
                 raise SystemExit("part B: not applied or not cleared in 60 s after resume")
             await asyncio.sleep(1)
-        out["B"] = {"stall_s": stall_s, "timeline": timeline, "fired_after_s": next(
+        alarm, at = db.events_control.find_one({"_id": rf.ALARM}) or {}, db[rf.LEDGER].find_one({"_id": rid})["at"]
+        offsets = {k: round((alarm[k] - at).total_seconds(), 1) for k in ("since", "cleared_at") if alarm.get(k)}
+        out["B"] = {"stall_s": stall_s, "alarm_offsets_from_ledger_at_s": offsets, "timeline": timeline, "fired_after_s": next(
             (x[0] for x in timeline if x[3]), None), "after_resume": s, "resume_to_applied_and_cleared_s":
             round(time.monotonic() - t1, 1), "applied_once": db[rf.LEDGER].count_documents({"_id": rid}) == 1}
     finally:
@@ -79,6 +83,16 @@ async def main(stall_s: float):
             "alarm_row": db.events_control.delete_many({"_id": rf.ALARM}).deleted_count}
         client.close()
         sync.close()
+    if "B" in out:
+        b = out["B"]
+        out["verdict"] = {"p95_under_10s": out["A"]["p95_s"] < 10, "fired_once": b["after_resume"]["alarm"]["fired"] == 1,
+                          "cleared_once": b["after_resume"]["alarm"]["cleared"] == 1, "applied_once": b["applied_once"],
+                          "since_before_cleared": b["alarm_offsets_from_ledger_at_s"].get("since", 1e9)
+                          < b["alarm_offsets_from_ledger_at_s"].get("cleared_at", -1)}
+        data = json.loads(MEASURE.read_text()) if MEASURE.exists() else {}
+        data["Q-4_live"] = {**out, "clock": "real (wall time): the preview backend's own worker, a real stall",
+                            "must": "p95 under 10 s; the alarm fires once and clears once"}
+        MEASURE.write_text(json.dumps(data, indent=1, default=str) + "\n")
     print(json.dumps(out, default=str))
 
 

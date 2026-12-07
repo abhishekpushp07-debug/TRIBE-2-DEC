@@ -40,11 +40,28 @@ def test_races_precedence_actions():
         r = act(lead, j["case_id"], "clear_fields", j["rev"], prev, fields=["display_name"])
         assert r.status_code == 409 and "subject_changed" in r.text, r.text[:200]
         assert _prof(b1)["fields"]["display_name"]["value"] == "tscheck edited"
-        # small live race: 3 concurrent dismisses at the same rev -> at most one applies
+        # small live race: 3 concurrent dismisses at the same rev -> at most one applies. D-107: a racer that runs after
+        # the winner closed the case gets the designed T20 P1 live-access 404 (the canonical no-oracle 404, D-33)
+        import secrets  # D-107: the race block only
         with cf.ThreadPoolExecutor(3) as ex:
             rs = list(ex.map(lambda _: act(lead, j["case_id"], "dismiss", j["rev"], prev + 1, reason="no_violation"), range(3)))
         codes = [x.status_code for x in rs]
-        assert codes.count(200) <= 1 and all(cd in (200, 409) for cd in codes), codes
+        assert codes.count(200) <= 1 and all(cd in (200, 404, 409) for cd in codes), codes
+        assert 404 not in codes or codes.count(200) == 1, codes  # a 404 only once one racer has won
+        unknown = act(lead, "case_01" + secrets.token_hex(12).upper(), "dismiss", j["rev"], prev + 1, reason="no_violation")
+        assert unknown.status_code == 404, unknown.text[:200]
+        rid = ("request_id", "instance")
+        for x in (x for x in rs if x.status_code == 404):  # byte-identical to an unknown case's 404 (bar a request id)
+            if any(k in x.json() for k in rid) or any(k in unknown.json() for k in rid):
+                assert {k: v for k, v in x.json().items() if k not in rid} == \
+                    {k: v for k, v in unknown.json().items() if k not in rid}, "a racer's 404 is not the unknown-case 404"
+            else:
+                assert x.content == unknown.content, "a racer's 404 is not the unknown-case 404"
+        states = [r["state"] for r in mdb().safety_decisions.find({"case_id": j["case_id"]}, {"state": 1})]
+        print("JRN-106 race decision rows:", len(states), "applied:", states.count("applied"))
+        # one decision is logged (a loser that passed the rev check leaves only an `aborted` intent, actions.apply)
+        assert states.count("applied") == 1 == codes.count(200) and set(states) <= {"applied", "aborted"}, codes
+        assert _prof(b1)["profile_rev"] == prev + 1  # the winner is a dismiss: the profile rev does not move
         # dismiss with no profile change
         if codes.count(200) == 0:
             pass

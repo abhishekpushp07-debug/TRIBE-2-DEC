@@ -130,10 +130,12 @@ async def _drain_revocations(d, ids, timeout=15.0):
     loop = asyncio.get_running_loop()
     end, rids = loop.time() + timeout, []
     while True:
-        rids = [r["_id"] async for r in d.trust_revocations.find({"subjects": {"$in": list(ids)}}, {"_id": 1})]
+        rows = [r async for r in d.trust_revocations.find({"subjects": {"$in": list(ids)}}, {"pending_events": 1})]
+        rids = [r["_id"] for r in rows]
+        unpublished = sum(bool(r.get("pending_events")) for r in rows)  # D-105: the relay may hold it right now
         owed = await d.events_outbox.count_documents({"type": "trust.revoked", "entity_id": {"$in": rids},
                                                      "todo": {"$exists": True}}) if rids else 0
-        if owed == 0 or loop.time() > end:
+        if (owed == 0 and unpublished == 0) or loop.time() > end:
             break
         await asyncio.sleep(0.25)
     if not rids:
