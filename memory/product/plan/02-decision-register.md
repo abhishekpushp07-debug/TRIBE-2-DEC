@@ -957,6 +957,25 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - `restrict_account` exists (P1);
     - a refused write gives `403 restricted {capability, until}` (`trust.refusal`);
     - a lead lifts through `POST /api/v1/safety/restrictions/{id}/lift`.
+- **D-109** · Decided 2026-12-07 by E3 · **Accepting T21 P4a (`ed65a3d`) and P4b (`76864c0`) with three fixes in P4c.**
+  - **Verified by E3:**
+    - P4a touches 6 files: `safety/staff*.py`, `trust/__init__.py`, one new test, the openapi contract and P4 evidence.
+    - P4b touches 24 files, all in mobile features, i18n, the api-use manifest and P4 evidence. `frontend/` is untouched.
+    - E3 viewed 3 of the 9 screenshots.
+  - **Accepted:** staff holding a live claim on the case, moderators included, see the subject's active restrictions (ID, capabilities, until).
+    - Reason: they need to know, to avoid stacking restrictions. It is data-minimal, and only leads can lift, enforced by the server.
+  - **Fix 1, the Hindi notice grammar (seen in `hi-dark-05`):** "प्रोफ़ाइल बदलना पर … तक प्रतिबंध है" is ungrammatical.
+    - The `hi` body becomes `"{capability} {date} IST तक बंद है"`.
+    - This reads correctly with every nominative capability label, for example "प्रोफ़ाइल बदलना 14 दिस॰ 2026, 2:41 pm IST तक बंद है".
+  - **Fix 2, the reasons for `restrict_account` (seen in `en-light-01`):** the picker offers the flat `REASON_CODES`, including `no_violation`, `needs_senior_review` and `legal`.
+    - A restriction "for no violation" is self-contradictory. `needs_senior_review` belongs to escalate. `legal` belongs to the legal channel.
+    - `restrict_account` is new in T21 and unreleased, so narrowing it breaks no released contract.
+    - **Ruling:**
+      - The server keeps one canonical per-action reason map in `safety/policy.py`. For a non-legal case, `restrict_account` excludes those three. A legal case keeps whatever its instruction mapping needs.
+      - The server refuses others with `422 reason_not_for_action`.
+      - The vocab the console reads carries the per-action list as an additive field. The client never filters it on its own.
+    - **Other actions are unchanged.** Whether their reasons should be narrowed is recorded for the audit Tribes, not changed now.
+  - **Fix 3, the Lift row lingering:** after a server-confirmed 200, the row leaves the panel at once, and the reload follows. It is never removed optimistically before the 200.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
