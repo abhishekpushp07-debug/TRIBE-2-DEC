@@ -125,6 +125,7 @@ class Vocab(BaseModel):
     escalate_lanes: list[str]
     restrict_capabilities: list[str] = []  # T21 P1 (REQ-190): additive
     restrict_durations: list[str] = []
+    action_reasons: dict[str, list[str]] = {}  # T21 P4c (D-109): additive, the reasons each action allows
 
 
 class LegalCase(BaseModel):  # T20 P3a-1 (REQ-176, REQ-181): no reference here (it is legal evidence)

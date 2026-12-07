@@ -982,6 +982,96 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **A false claim, self-reported:** P4b `76864c0` was reported as "mobile tests pass", but it shipped with 2 failing mobile tests. The run came before the last `api-use.json` edit. P4c fixes both (109/109).
     - **Rule from now on:** every handback quotes the **final** test summary line, from a run made after the last change, for each surface touched (backend, mobile). A claim without that line counts as unverified.
   - **Legal mapping (from the code):** no legal instruction maps to `restrict_account`, and a legal case already refuses it with `422 action_not_instructed`. The legal path is unchanged.
+- **D-111** · Owner direction 2026-12-07, recorded by E3 · **The central features.**
+  - **Owner's words:**
+    - "Only Fans … a student, teacher, or anyone from any college should be allowed to take classes, live classes, and video classes, give notes, give out their skills, showcase their skills, personality, identity, and ability … a mixture of biz, fans, OnlyFans, ClassPlus, YouTube, and Instagram"
+    - "I want students to earn money … yoga, dance, one-on-one consultation, calling, video calling, art, shorts, anything"
+    - "Checks should be very limited because they are 18 years old and above"
+    - "permission will come only from the college administration"
+    - "every college … 12 members of administration … tenure of 4 years maximum … Don't call it page. Call it college channel … confessions, PYQ, events, everything"
+    - "12 Paramvir Chakra winners will be the names of our tribes … number of tribes equal to the number of winners"
+    - "I will be BCCI, and tribes will be my IPL teams … Indian Tribe League … later"
+    - "Firstly: college, college channels, college administration, college opportunities, showcasing of talent, running the channels, online classes, online personality"
+    - "Use your own logic … Think first, plan deeper"
+  - **Owner answers:**
+    1. Only that college's verified students vote and stand.
+    2. One India-wide activation price, paid to Tribe.
+    3. Learners pay Professionals: yes, later.
+    4. The platform is strictly 18+.
+    5. The app stays **Tribe**. "Thrive" was a typo. The league is the **Indian Tribe League**.
+  - **Lesson:** read the owner's typos and speech-to-text through context, and never ask about an obvious misspelling.
+- **D-112** · Decided 2026-12-07 by E3 (delegation, D-41) · **Design rulings for the central features** (full logic: `plan/tribe/14-central-features.md`).
+  1. **"Only fans" is non-adult.** Sexually explicit content stays prohibited: IT Act 67/67A, payment-provider rules, and the law at the floor.
+  2. **The Steward seat** is the "1 replaceable" seat: appointed and replaceable by the company, holding Compliance. The 11 are elected and replaced only by vote.
+  3. **Elections:**
+     - SNTV;
+     - an eligibility snapshot (verified ≥ 14 days);
+     - a sealed secret ballot with no choice receipt;
+     - validity floor max(25, 5%);
+     - a recorded random tie draw;
+     - a 48 h challenge window to the independent reviewer;
+     - recall at a 10% petition (at least 20);
+     - 4 years at most per person, cumulative;
+     - bootstrap with interim members and the first election at ≥ 100 verified students and 60 days.
+  4. **The administration's hard limits** (no unmasking, no DMs, ballots or KYC, no money for approvals, no removing members), a transparency log, and appeals to the platform's independent reviewer.
+  5. **Professional accounts:**
+     - members of any kind may apply;
+     - approve first, then pay;
+     - a 7-day decision or automatic escalation to the panel;
+     - conflict-of-interest refusal;
+     - status survives graduation and transfer;
+     - revocation only for cause, with appeal.
+  6. **Tribe identity:** balanced-random among the least-filled Tribes in the college, students only, permanent, never bought, chosen or switched. A new award adds a Tribe through two-person review, and no one is moved.
+  7. **League default roster:** own-Tribe members, the open alternative decided at League kickoff.
+  8. **Buyers:** verified members first, public 18+ learners later (owner decision).
+  9. **Owner-set values,** never guessed (placeholders in preview): the activation fee and period, and the commission.
+- **D-113** · Decided 2026-12-07 by E3 · **Architecture verdict: no rewrite, no return to Tribe 1.**
+  - Measured from the code:
+    - `policy/lattice.py` is an inclusive chain;
+    - the Tribe comes from the person in `policy/providers.py`;
+    - `trust` has a capability registry and an entitlement gate;
+    - `safety` has live access and independent appeals.
+  - The new model fits.
+  - **Additive changes only:**
+    - one shared-contract Tribe (T26): authority module, policy Chapter level and typed scopes, trust keys and the Professional grant, safety case scope, money type;
+    - **a forward hook in T22:** retention classes for money, governance and ballots;
+    - the 18+ gate at T23.
+  - Plan items retired, never built: exactly 12 Tribes, college → Tribe mapping, college moves, Tribe-level file resources, college Pages.
+- **D-114** · Decided 2026-12-07 by E3 · **Earlier decisions amended or superseded by D-111.**
+  - **D-06:** neutral names become 21 hero-named Tribes, with the count following the official recipient list. The display form is decided at T25. Production requires legal review: the Emblems and Names Act 1950 Schedule item 10 protects the medal's name and image (measured, web).
+  - **D-07:** the lattice is amended additively at T26 (Chapter level, typed scopes), never reordered.
+  - **D-08:** confessions stay behind a closed flag, pre-moderated by the college administration. Sealed authorship and the identity bridge stay platform-only.
+  - **D-10:** a general strict 18+ gate from T23. Dating-lane assurance stays at its phase.
+  - **D-23:** opportunities move to T39 (college) and T60 (organisations).
+  - **D-25 reversed:** monetization is in scope. The price pipeline comes at T63 with a preview-only TEST provider (MOCKED). Razorpay comes only at T69, with the owner's approval for a paid provider and live money.
+  - **D-96:** First APK 62A → 50A; 57A/57B → 58A/58B; 57C → T66; 57D → T70; 38A → League T74.
+  - **The adult dating lane (D-09) is kept** at T83–85, behind a closed flag.
+- **D-115** · Decided 2026-12-07 by E3 · **Roadmap v2 adopted** (`plan/tribe/15-roadmap-v2.md`).
+  - Order: T21 → TH1 → T22 → Campus foundation (23–27, 27A) → College Self-Rule (28–50, 50A) → Showcase (51–61) → Earn (62–71) → Indian Tribe League (72–76) → Play, tools, adult lane, freeze (77–85) → audits (86–115) → one deploy on the owner's word.
+  - Measured: 141 of 141 old Tribe 22+ cards are accounted for. 3 are retired (CS-014, 016, 017).
+  - Feature IDs are immutable. Retired features are marked, and new ones run F-53 to F-75 (`overview.md`).
+  - **Planning only.** No code for these features starts before their phase docs, written right before kickoff.
+- **D-116** · Owner direction 2026-12-07, recorded by E3 · **Work stopped. The Phase 1 mission is restated. Waiting for the owner's PDF.**
+  - **Owner's words:** "Stop the work and talk … do not build till then … audit the work done and what exactly our mission is for phase 1. How big are the changes needed in the architecture, database, and everything?" and "Tribe bas abhi students ko do; tribe league … sab baad me".
+  - **Mission, Phase 1** (`plan/tribe/16-mission-phase1-audit.md`):
+    - **Creators:** any format (photo, short, long video, article, series with episodes, class, conversation, membership), free or paid.
+    - **Consumers:** their own college plus the colleges they follow.
+    - **Credits:** bought and gifted, counted on a 1-year leaderboard by field, which becomes the League's scouting pool.
+    - **Taxonomy:** 15 fields, 30 categories, up to 5 per Work.
+  - **Proposals awaiting the owner:**
+    - the Work model;
+    - Claps plus Tribe Score, so the leaderboard resists pay-to-win;
+    - credits as a closed loop (Online Gaming Act 2025 / RBI);
+    - a provider-agnostic payment seam, because **Google Play Billing is required for in-app digital goods** (India alternative billing at a 4% lower fee; measured, web);
+    - revisiting D-16 for legal-floor screening (IT Rules amendment 2026-02-10).
+  - **Audit (measured):**
+    - backend about 24.8k lines (about 19.9k platform, about 4.9k product);
+    - Expo SDK 58 / RN 0.88 (current);
+    - **no creator feature built yet;**
+    - media delivery today is backend-proxied whole-file bytes, so a CDN and provider path is needed for video and feed photos.
+  - **Verdict:** additive, with no rewrite. About 4 large new subsystems (media, Works, economy, payments) and about 4 medium shared-contract changes.
+  - **Supersedes:** the post-T22 order in D-115 is on hold. `14-central-features.md` stays valid where it agrees with `16-…`.
+  - **Builder:** asked to stop at a safe point. The P4c commit goes in only if it is green; otherwise a handover file is written.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

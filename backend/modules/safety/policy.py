@@ -67,14 +67,16 @@ def staff_vocab(role: str, legal: dict | None = None) -> dict:
     (`LEGAL_INSTRUCTIONS`), only while the instruction is `received`, and no escalation. Same shape (additive)."""
     if legal is not None:
         a = LEGAL_INSTRUCTIONS.get(legal.get("instruction"))
-        return {"reason_codes": list(REASON_CODES),
-                "actions": [a] if a and legal.get("state") == "received" else [],
-                "clearable_fields": [], "escalate_lanes": [], "restrict_capabilities": [], "restrict_durations": []}
+        acts = [a] if a and legal.get("state") == "received" else []
+        return {"reason_codes": list(REASON_CODES), "actions": acts,
+                "clearable_fields": [], "escalate_lanes": [], "restrict_capabilities": [], "restrict_durations": [],
+                "action_reasons": {x: list(REASON_CODES) for x in acts}}
     from modules import trust  # noqa: PLC0415 - T21 P1: the registry owns the capability keys and durations
-    return {"reason_codes": list(REASON_CODES),
-            "actions": [a for a in ACTIONS if role == "lead" or a not in LEAD_ONLY],
+    acts = [a for a in ACTIONS if role == "lead" or a not in LEAD_ONLY]
+    return {"reason_codes": list(REASON_CODES), "actions": acts,
             "clearable_fields": list(CLEARABLE), "escalate_lanes": list(ESCALATE_TO),
-            "restrict_capabilities": list(trust.RESTRICTABLE), "restrict_durations": list(trust.DURATIONS)}
+            "restrict_capabilities": list(trust.RESTRICTABLE), "restrict_durations": list(trust.DURATIONS),
+            "action_reasons": {x: reasons_for(x) for x in acts}}  # T21 P4c (D-109): additive, per action
 
 
 # T20 P2a2-2 (REQ-171): an appeal reviewer upholds or reverses; the reason codes are the same fixed list.
@@ -88,3 +90,12 @@ def appeal_vocab() -> dict:
 
 REASON_CODES = ("no_violation", "harassment", "hate", "sexual_content", "child_safety", "self_harm", "violence",
                 "impersonation", "spam", "privacy", "legal", "needs_senior_review", "other")
+# T21 P4c (D-109): the one per-action reason map. Restricting an account for "no violation", "needs senior review"
+# or "legal" contradicts itself (a legal instruction never maps to `restrict_account`: `LEGAL_INSTRUCTIONS`), so those
+# are not reasons for it; every other action keeps the full list (narrowing them is an audit item).
+NOT_REASONS_FOR = {"restrict_account": ("no_violation", "needs_senior_review", "legal")}
+
+
+def reasons_for(action: str) -> list[str]:
+    """The reason codes this action allows on a non-legal case, in `REASON_CODES` order."""
+    return [r for r in REASON_CODES if r not in NOT_REASONS_FOR.get(action, ())]

@@ -108,3 +108,48 @@ test("the notice is on every blocked write screen, links to Account notices, and
   assert.ok(src("../restriction-banner.tsx").includes('"/account-notices"'));
   assert.ok(!src("../report-sheet.tsx").includes("Restriction"), "no notice on the report sheet");
 });
+
+// T21 P4c (D-109)
+import { reasonsFor } from "../console-logic.ts";
+import { goneAfter, rowsShown } from "../restriction-logic.ts";
+
+test("P4c: the HI notice reads right with all 4 capability labels, no final ।", () => {
+  const body = strings["safety.restricted.body"].hi;
+  const date = untilShown("2026-12-14T09:11:06.209Z", "hi-IN");
+  const out = ["profile.edit", "profile.avatar", "safety.appeal", "relationships.block_mute"].map((k) =>
+    body.replace("{capability}", strings[`safety.capability.${k}`].hi).replace("{date}", date));
+  assert.deepEqual(out, [
+    `प्रोफ़ाइल बदलना ${date} IST तक बंद है`,
+    `प्रोफ़ाइल फ़ोटो बदलना ${date} IST तक बंद है`,
+    `अपील करना ${date} IST तक बंद है`,
+    `ब्लॉक और म्यूट करना ${date} IST तक बंद है`,
+  ]);
+  for (const s of out) assert.ok(!/[।.]\s*$/.test(s) && !s.includes(" पर "), s);
+});
+
+test("P4c: reason chips come from the server's per-action list as sent", () => {
+  const v = { reason_codes: ["no_violation", "harassment", "legal"], actions: ["dismiss", "restrict_account"], clearable_fields: [],
+    escalate_lanes: [], action_reasons: { dismiss: ["no_violation", "harassment", "legal"], restrict_account: ["harassment"] } };
+  assert.deepEqual(reasonsFor(v, "restrict_account"), ["harassment"]);
+  assert.deepEqual(reasonsFor(v, "dismiss"), ["no_violation", "harassment", "legal"]);
+  assert.equal(reasonsFor(v, "restrict_account"), v.action_reasons.restrict_account, "the same list, not a client copy");
+  const kept = keepChoice({ action: "restrict_account", reason: "no_violation", lane: null, fields: [], note: "", capabilities: [], duration: null }, v);
+  assert.equal(kept.reason, null, "a reason the action no longer allows is dropped");
+  const screen = src("../case-screen.tsx");
+  assert.ok(screen.includes("reasonsFor(v, choice.action).map("), "the action picker renders the per-action list");
+  assert.ok(!/reasonsFor\([^)]*\)\.filter\(/.test(screen) && !screen.includes("NOT_REASONS"), "no client-side filtering");
+});
+
+test("P4c: a lifted row leaves at once after the 200, never before; 409/404 keep it for the reload", () => {
+  const rows = [{ restriction_id: "a", capabilities: ["profile.edit"], until: "2026-12-14T09:11:06Z" },
+    { restriction_id: "b", capabilities: ["safety.appeal"], until: "2026-12-14T09:11:06Z" }];
+  assert.deepEqual(rowsShown(rows, []).map((r) => r.restriction_id), ["a", "b"], "before any answer: all rows");
+  const done = goneAfter([], "a", liftOutcome(true, 200));
+  assert.deepEqual(rowsShown(rows, done).map((r) => r.restriction_id), ["b"]);
+  for (const st of [409, 404, 422, 500]) {
+    assert.deepEqual(goneAfter([], "a", liftOutcome(false, st)), [], String(st));
+  }
+  const screen = src("../case-screen.tsx");
+  const i = screen.indexOf("await liftRestriction("), j = screen.indexOf("goneAfter(g, r.restriction_id, o)");
+  assert.ok(i > 0 && j > i, "the row is removed only after the lift answer");
+});

@@ -51,6 +51,10 @@ export type LiftOutcome =
   | { kind: "failed"; key: "safety.console.err.invalid" | "safety.console.err.failed" };
 
 /** The lift answer: 409 (no longer active) and 404 (gone) reload the case with their own message. */
+/** T21 P4c (D-109): the rows the lead still sees: a row lifted with a 200 leaves at once, before the reload lands. */
+export const rowsShown = (rows: ActiveRestriction[], gone: string[]) => rows.filter((r) => !gone.includes(r.restriction_id));
+export const goneAfter = (gone: string[], id: string, o: LiftOutcome) => (o.kind === "done" ? [...gone, id] : gone);
+
 export function liftOutcome(ok: boolean, status: number): LiftOutcome {
   if (ok) return { kind: "done" };
   if (status === 409) return { kind: "refresh", key: "safety.console.err.lift_not_active" };

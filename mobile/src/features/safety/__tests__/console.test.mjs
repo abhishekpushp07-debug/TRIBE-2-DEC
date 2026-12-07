@@ -85,7 +85,7 @@ test("no mirrored policy: the app never lists reason codes, actions, lanes or cl
   for (const code of ["needs_senior_review", "sexual_content", "\"no_violation\"", "\"unhide_profile\"", "[\"L\", \"S0\"]"]) {
     assert.ok(!logic.includes(code), code);
   }
-  assert.ok(src("../case-screen.tsx").includes("v.reason_codes.map") && src("../case-screen.tsx").includes("v.actions.map"));
+  assert.ok(src("../case-screen.tsx").includes("reasonsFor(v, choice.action).map") && src("../case-screen.tsx").includes("v.actions.map")) // T21 P4c (D-109): the per-action reasons, from the server;
 });
 
 test("copy: English and Hindi for every console key, no final full stop or danda, all required in Hindi", () => {

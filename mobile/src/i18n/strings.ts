@@ -427,7 +427,7 @@ export const strings = {
   "safety.console.err.lift_not_active": { en: "This restriction has already ended. The case has been reloaded", hi: "यह प्रतिबंध पहले ही ख़त्म हो चुका है। केस फिर से लोड किया गया" }, // T21 P4b
   "safety.console.err.lift_gone": { en: "This restriction is no longer available. The case has been reloaded", hi: "यह प्रतिबंध अब उपलब्ध नहीं है। केस फिर से लोड किया गया" }, // T21 P4b
   "safety.restricted.title": { en: "You can't do this right now", hi: "आप अभी यह नहीं कर सकते" }, // T21 P4b
-  "safety.restricted.body": { en: "{capability} is restricted until {date} IST", hi: "{capability} पर {date} IST तक प्रतिबंध है" }, // T21 P4b
+  "safety.restricted.body": { en: "{capability} is restricted until {date} IST", hi: "{capability} {date} IST तक बंद है" }, // T21 P4b; P4c (D-109) HI grammar
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;

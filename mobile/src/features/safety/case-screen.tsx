@@ -19,10 +19,10 @@ import { TribePressable } from "@/src/shell/pressable";
 
 import { act, caseAvatarBytes, consoleKeys, liftRestriction, readCase, release, renew } from "./console-api";
 import { LegalPanel } from "./legal-panel";
-import { type ActionChoice, actionOutcome, type CaseRead, countdown, keepChoice, noteCount, ready, renewDelay, subjectView } from "./console-logic";
+import { type ActionChoice, actionOutcome, type CaseRead, countdown, keepChoice, noteCount, ready, reasonsFor, renewDelay, subjectView } from "./console-logic";
 import { useStaff } from "./moderation-row";
 import { ReporterNotes } from "./reporter-notes";
-import { type ActiveRestriction, canLift, liftOutcome, restrictChoices, untilShown } from "./restriction-logic";
+import { type ActiveRestriction, canLift, goneAfter, liftOutcome, restrictChoices, rowsShown, untilShown } from "./restriction-logic";
 import { NOTE_MAX, noteLength } from "./logic";
 import { NOTICE_LOCALE } from "./notices-screen";
 
@@ -231,7 +231,7 @@ function Actions({ data, choice, setChoice, err, msg, onNext }: {
   const c = useColors();
   const v = data.vocab;
   const n = noteLength(choice?.note ?? "");
-  const pick = (action: string) => setChoice({ action, reason: choice?.reason ?? null, lane: null, fields: [], note: choice?.note ?? "", capabilities: [], duration: null });
+  const pick = (action: string) => setChoice({ action, reason: choice?.reason && reasonsFor(v, action).includes(choice.reason) ? choice.reason : null, lane: null, fields: [], note: choice?.note ?? "", capabilities: [], duration: null });
   const rc = restrictChoices(v);
   return (
     <View testID="moderation-case-actions" style={[styles.card, { backgroundColor: c.surface, borderColor: c.hairline }]}>
@@ -287,7 +287,7 @@ function Actions({ data, choice, setChoice, err, msg, onNext }: {
         <>
           <Text style={[type.meta, { color: c.textMuted }]}>{t("safety.console.reason")}</Text>
           <View testID="moderation-reason-picker" style={styles.wrap}>
-            {v.reason_codes.map((r) => (
+            {reasonsFor(v, choice.action).map((r) => (
               <Chip key={r} testID={`moderation-reason-${r}`} label={tMaybe(`safety.console.reasonCode.${r}`, r)} on={choice.reason === r}
                 onPress={() => setChoice({ ...choice, reason: r })} />
             ))}
@@ -338,7 +338,8 @@ function Restrictions({ data, onChanged }: { data: CaseRead; onChanged: () => vo
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const rows = data.restrictions ?? [];
+  const [gone, setGone] = useState<string[]>([]); // T21 P4c (D-109): lifted (200) rows leave at once
+  const rows = rowsShown(data.restrictions ?? [], gone);
   if (!canLift(role) || !rows.length) return msg ? <Text testID="moderation-lift-message" style={[type.uiStrong, { color: c.accent }]}>{msg}</Text> : null;
   async function lift(r: ActiveRestriction) {
     if (!reason) return;
@@ -348,6 +349,7 @@ function Restrictions({ data, onChanged }: { data: CaseRead; onChanged: () => vo
     setBusy(false);
     const o = liftOutcome(res.ok, res.ok ? 200 : res.problem.status);
     if (o.kind === "failed") return setErr(t(o.key));
+    setGone((g) => goneAfter(g, r.restriction_id, o)); // only after the 200; 409/404 keep the row until the reload
     setOpen(null);
     setReason(null);
     setMsg(t(o.kind === "done" ? "safety.console.lifted" : o.key));

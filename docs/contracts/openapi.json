@@ -2565,6 +2565,17 @@
    "Vocab": {
     "description": "T19 P3a-R2 (D-79): the console's choices, from `safety/policy.py` (actions filtered by the caller's role).",
     "properties": {
+     "action_reasons": {
+      "additionalProperties": {
+       "items": {
+        "type": "string"
+       },
+       "type": "array"
+      },
+      "default": {},
+      "title": "Action Reasons",
+      "type": "object"
+     },
      "actions": {
       "items": {
        "type": "string"

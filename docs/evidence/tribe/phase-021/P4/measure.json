@@ -66,5 +66,50 @@
  "mobile_unit": {
   "restrictions.test.mjs": "pass",
   "all_feature_tests_failed": 0
+ },
+ "p4c_reasons": {
+  "refused": {
+   "no_violation": [
+    422,
+    "reason_not_for_action",
+    "application/problem+json"
+   ],
+   "needs_senior_review": [
+    422,
+    "reason_not_for_action",
+    "application/problem+json"
+   ],
+   "legal": [
+    422,
+    "reason_not_for_action",
+    "application/problem+json"
+   ]
+  },
+  "rows_before": [
+   0,
+   0
+  ],
+  "rows_after_refusals": [
+   0,
+   0
+  ],
+  "allowed": 200,
+  "rows_after_allowed": [
+   1,
+   0
+  ],
+  "dismiss_no_violation": 200,
+  "restrict_reasons": [
+   "harassment",
+   "hate",
+   "sexual_content",
+   "child_safety",
+   "self_harm",
+   "violence",
+   "impersonation",
+   "spam",
+   "privacy",
+   "other"
+  ]
  }
 }

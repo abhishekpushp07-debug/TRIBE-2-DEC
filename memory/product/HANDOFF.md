@@ -189,7 +189,8 @@ Docs: `phase21/requirement.md` and `journeys.md`. Order: H1 → H2 → P0 → P1
 | `preserved_by` is not enforced against deletion | Tribe 22 | Open |
 | 229 storage residue objects with no keys (the provider has no delete) | Accepted (D-99, D-56) | Closed as accepted |
 
-### 7.3 The roadmap after Tribe 22 (each phase gets its docs right before kickoff)
+### 7.3 The roadmap after Tribe 22
+> **Superseded 2026-12-07 by roadmap v2 (D-115):** `plan/tribe/15-roadmap-v2.md` (order) and `plan/tribe/14-central-features.md` (design: College Channel, College Administration and elections, Hero Tribes ×21, Professionals and earning, Indian Tribe League). Read those first. The list below is kept for history only.
 - **Stage 3 · Colleges and Tribes:**
   - **23–24** campus verification and membership.
   - **25–26** exactly 12 Tribes, mapping, exceptions, rosters.

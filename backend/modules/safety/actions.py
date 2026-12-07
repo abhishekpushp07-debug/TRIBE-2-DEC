@@ -95,6 +95,8 @@ def _validate(staff: dict, body: dict) -> tuple[str, str, str]:
         raise Refused(422, "action_unknown")
     if code not in policy.REASON_CODES:
         raise Refused(422, "reason_unknown")
+    if code not in policy.reasons_for(action):  # T21 P4c (D-109): before any read or write, nothing changes
+        raise Refused(422, "reason_not_for_action")
     if action in policy.LEAD_ONLY and staff["role"] != "lead":
         raise Refused(403, "action_not_allowed")
     if action == "clear_fields" and not (body.get("fields") and set(body["fields"]) <= set(policy.CLEARABLE)):

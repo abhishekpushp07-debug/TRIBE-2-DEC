@@ -8,7 +8,11 @@ export type Claim = { case_id: string; severity: string; due_at: string; rev: nu
 export type Vocab = {
   reason_codes: string[]; actions: string[]; clearable_fields: string[]; escalate_lanes: string[];
   restrict_capabilities?: string[]; restrict_durations?: string[]; // T21 P1 (REQ-190), additive
+  action_reasons?: Record<string, string[]>; // T21 P4c (D-109): the reasons each action allows, from the server
 };
+
+/** The reason chips for an action: the server's per-action list as sent (older servers: the full list). */
+export const reasonsFor = (v: Vocab, action: string) => v.action_reasons?.[action] ?? v.reason_codes;
 export type CaseRead = {
   case_id: string; state: string; severity: string; due_at: string; rev: number; report_count: number;
   categories: Record<string, number>; dues: { category: string; received_at: string; due_at: string }[];
@@ -73,7 +77,7 @@ export function keepChoice(prev: ActionChoice | null, vocab: Vocab | undefined):
   if (!prev || !vocab || !vocab.actions.includes(prev.action)) return null;
   return {
     ...prev,
-    reason: prev.reason && vocab.reason_codes.includes(prev.reason) ? prev.reason : null,
+    reason: prev.reason && reasonsFor(vocab, prev.action).includes(prev.reason) ? prev.reason : null,
     lane: prev.lane && vocab.escalate_lanes.includes(prev.lane) ? prev.lane : null,
     fields: prev.fields.filter((f) => vocab.clearable_fields.includes(f)),
     ...(prev.capabilities !== undefined || prev.duration !== undefined ? { // T21 P4b: a restrict choice only

@@ -43,6 +43,7 @@ def test_case_read_profile_rev_applies_vocab_role_filtered_and_identity_free(st)
     assert "unhide_profile" in as_lead["vocab"]["actions"]
     assert "unhide_profile" not in as_mod["vocab"]["actions"] and "hide_profile" in as_mod["vocab"]["actions"]
     assert set(as_mod["vocab"]) == {"reason_codes", "actions", "clearable_fields", "escalate_lanes",
-                                    "restrict_capabilities", "restrict_durations"}  # T21 P1: additive
+                                    "restrict_capabilities", "restrict_durations",  # T21 P1: additive
+                                    "action_reasons"}  # T21 P4c (D-109): additive
     blob = json.dumps([as_mod["vocab"], as_lead["vocab"]])
     assert not any(x and x in blob for x in ids)  # no account or handle, so no reporter identity
