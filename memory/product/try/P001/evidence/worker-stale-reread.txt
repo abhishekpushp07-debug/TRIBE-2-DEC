@@ -1,0 +1,4 @@
+A claimed 1
+B reclaimed 1
+A re-read: state=leased leased_by=B -> skip
+completions for job 1 = 0

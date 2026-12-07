@@ -1,0 +1,10 @@
+legacy pids before: 452 501 541 159 
+p001-api: available
+p001-api: added process group
+p001-api RUNNING
+{"ok":true,"db":true,"uptime_ms":2975} 200
+kill -9 the spike, autorestart:
+p001-api RUNNING
+{"ok":true,"db":true,"uptime_ms":1929} 200
+legacy pids after: 452 501 541 159 
+legacy untouched (same pids)

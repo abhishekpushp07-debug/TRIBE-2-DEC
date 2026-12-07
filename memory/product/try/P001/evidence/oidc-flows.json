@@ -1,0 +1,1 @@
+{"happy":{"token":200,"replay":400,"sub":"test-user-1","nonce_ok":true,"alg_verified":true},"wrong_verifier":{"token":400},"plain_method":{"authorize":400},"nonce_from_another_flow":{"token":200,"sub":"test-user-1","nonce_ok":false,"alg_verified":true}}

@@ -1,0 +1,5 @@
+start: legacy
+switch (copy the shim over server.py; --reload picks it up): 686 ms -> nest
+rollback (restore legacy server.py): 678 ms -> legacy
+switch again: 722 ms
+rollback again: 700 ms

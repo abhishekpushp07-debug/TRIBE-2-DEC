@@ -13,7 +13,30 @@
 
 ---
 
+## ⚠⚠ NEWEST STATE, 2026-12-07 EVENING: OVERRIDES EVERYTHING BELOW
+- **Read `try/README.md` first, then `try/STATUS.md`.** The owner's verbatim golden rules are there, and they must travel into every memory and every fork.
+- **Plan change (D-122 to D-130):**
+  - focus on **four features**: the shared engine, Classes, Micro-drama and Fan club, with Part G safety underneath;
+  - the source is the four TRY books in `sources/books/`;
+  - **Android app first**; no web for now; iOS later;
+  - **100 phases**, each with at least A–Z pockets (`try/ROADMAP-100.md`, `try/phases/`).
+- **Architecture verdict (D-124):**
+  - the books' architecture is world-class and is adopted unchanged;
+  - our legacy FastAPI + MongoDB code is the wrong foundation for it, so the engine is **built from zero** (NestJS + worker + PostgreSQL + Expo) in this repo;
+  - the legacy app is frozen and restorable (`try/ARCHITECTURE-VERDICT.md`).
+- **The owner said: do not stop, do not ask.**
+  - Questions go to `try/VISIT-LIST.md`, each with a default.
+  - The older blocks below ("do not build", "STOPPED") are **superseded**.
+- Tribe 21 P4c and Tribes 1–21 are **frozen as legacy reference** (tag `legacy/tribe-21-final`, created in P001). Do not resume them.
+- **P001 is done by the builder (2026-12-07) and awaits E3's independent check.**
+  - The tag `legacy/tribe-21-final` = `93f0056` exists. Restore with `git checkout legacy/tribe-21-final -- backend frontend mobile`.
+  - Evidence: `try/P001/findings.md`, `legacy.md`, `switch-over-adr.md` and `evidence/`.
+  - Decisions D-131 to D-142; visit items V-17 to V-21.
+  - Proven scripts: `/app/scripts/pg-bootstrap.sh`, `legacy-counts.py`, `legacy-probe.sh`, `secret-scan.sh`.
+  - **After any pod restart, run `sudo bash /app/scripts/pg-bootstrap.sh` before using PostgreSQL**: apt packages and `/etc` do not survive a restart, but `/app/.pgdata` does.
+
 ## ⚠ STATE ON 2026-12-07: READ THIS BEFORE ANYTHING ELSE (overrides §4 and §7 where they differ)
+0. **Read `DIAMOND-RULES.md` FIRST** (the owner's Diamond rules, D-120). They override everything, this file and `golden-rules.md` included. They fix the stack as Next.js + React Native + NestJS + one worker + PostgreSQL, while today's code is FastAPI + MongoDB. **That stack decision is open with the owner (D-120). Do not build anything until it is decided.**
 1. **The owner STOPPED all build work (D-116).** Do not build and do not dispatch a builder until the owner's PDFs have been read and the final Phase 1 roadmap is approved.
 2. **The mission was restated (D-111 to D-119):**
    - an **opportunity platform for college students**;

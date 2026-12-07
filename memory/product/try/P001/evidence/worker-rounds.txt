@@ -1,0 +1,12 @@
+round 1 (291 ms): {"worker":"A","done":49,"skipped":0} {"worker":"B","done":51,"skipped":0}
+completions=100 distinct=100 duplicates=0
+left_not_done=0
+attempts>1=0
+round 2 (296 ms): {"worker":"A","done":51,"skipped":0} {"worker":"B","done":49,"skipped":0}
+completions=100 distinct=100 duplicates=0
+left_not_done=0
+attempts>1=0
+round 3 (283 ms): {"worker":"A","done":50,"skipped":0} {"worker":"B","done":50,"skipped":0}
+completions=100 distinct=100 duplicates=0
+left_not_done=0
+attempts>1=0

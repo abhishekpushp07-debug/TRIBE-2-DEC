@@ -1,0 +1,1770 @@
+{
+ "units": [
+  {
+   "id": "S01",
+   "title": "One studio across three products",
+   "thesis": "Separate a person, a studio and a sale",
+   "start": 41,
+   "end": 45,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "S02",
+   "title": "Collections and editions",
+   "thesis": "Type the relationship rather than copying the file",
+   "start": 46,
+   "end": 50,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "S03",
+   "title": "The offer is a promise",
+   "thesis": "Model the commercial promise in four layers",
+   "start": 51,
+   "end": 55,
+   "repo": "GITHUB / React Native IAP COMMIT / b6cc7cb84e"
+  },
+  {
+   "id": "S04",
+   "title": "Independent rights to the same work",
+   "thesis": "A right carries a source and an action",
+   "start": 56,
+   "end": 60,
+   "repo": "GITHUB / OpenFGA COMMIT / d6e52d4f6b"
+  },
+  {
+   "id": "S05",
+   "title": "A purchase library that survives a device change",
+   "thesis": "Compose the library from independent facts",
+   "start": 61,
+   "end": 65,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "S06",
+   "title": "When permission changes during playback",
+   "thesis": "One authoritative restriction and a record of propagation",
+   "start": 66,
+   "end": 70,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "S07",
+   "title": "Open one product at a time",
+   "thesis": "Separate deployment from commercial activation",
+   "start": 71,
+   "end": 75,
+   "repo": "GITHUB / Playwright COMMIT / 2cfa0bc677"
+  },
+  {
+   "id": "S08",
+   "title": "The assistant who only needs one lesson",
+   "thesis": "Represent assignments as scoped grants",
+   "start": 76,
+   "end": 80,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "S09",
+   "title": "Reuse a moment without leaking the source",
+   "thesis": "Make the cross-reference an editorial object",
+   "start": 81,
+   "end": 85,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "S10",
+   "title": "A creator dashboard that earns trust",
+   "thesis": "Separate operational queues from analytics",
+   "start": 86,
+   "end": 90,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "S11",
+   "title": "Proof that the next launch leaves the last one intact",
+   "thesis": "Prove compatibility before exposing a feature",
+   "start": 91,
+   "end": 95,
+   "repo": "GITHUB / Playwright COMMIT / 2cfa0bc677"
+  },
+  {
+   "id": "S12",
+   "title": "A guest’s first minute",
+   "thesis": "Keep the public exercise disposable",
+   "start": 96,
+   "end": 100,
+   "repo": "GITHUB / Next.js COMMIT / e13cbf8c92"
+  },
+  {
+   "id": "S13",
+   "title": "Sign-in and account recovery",
+   "thesis": "Bind durable identity to issuer and subject",
+   "start": 101,
+   "end": 105,
+   "repo": "GITHUB / Keycloak COMMIT / 98dd3e0567"
+  },
+  {
+   "id": "S14",
+   "title": "Adult eligibility and appeal",
+   "thesis": "Give unknown age an explicit outcome",
+   "start": 106,
+   "end": 110,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "S15",
+   "title": "Creator names and handles",
+   "thesis": "Compare handles without flattening names",
+   "start": 111,
+   "end": 115,
+   "repo": "GITHUB / Unicode ICU COMMIT / 503a4bfe7f"
+  },
+  {
+   "id": "S16",
+   "title": "Creator mode and seller status",
+   "thesis": "Treat new sales and old promises separately",
+   "start": 116,
+   "end": 120,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "S17",
+   "title": "The public profile boundary",
+   "thesis": "Build a member introduction from permitted items",
+   "start": 121,
+   "end": 125,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "S18",
+   "title": "Navigation and return paths",
+   "thesis": "Resolve destinations after the account is known",
+   "start": 126,
+   "end": 130,
+   "repo": "GITHUB / React Navigation COMMIT / 23a01b09c1"
+  },
+  {
+   "id": "S19",
+   "title": "Search for a creator or title",
+   "thesis": "Preserve the original script in every index",
+   "start": 131,
+   "end": 135,
+   "repo": "GITHUB / OpenSearch COMMIT / f59d51ad34"
+  },
+  {
+   "id": "S20",
+   "title": "Private saves and collections",
+   "thesis": "Promote selected references through a clean boundary",
+   "start": 136,
+   "end": 140,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "S21",
+   "title": "Reminders and quiet hours",
+   "thesis": "Expire notifications at the point of usefulness",
+   "start": 141,
+   "end": 145,
+   "repo": "GITHUB / Firebase Admin Node SDK COMMIT / 698de1d4a7"
+  },
+  {
+   "id": "S22",
+   "title": "Accessible interfaces and languages",
+   "thesis": "Give translation its own revision and fallback",
+   "start": 146,
+   "end": 150,
+   "repo": "GITHUB / i18next COMMIT / 973f3bbd58"
+  },
+  {
+   "id": "S23",
+   "title": "Weak data and offline use",
+   "thesis": "Queue drafts without queueing authority",
+   "start": 151,
+   "end": 155,
+   "repo": "GITHUB / Expo SQLite COMMIT / 63ec9811af"
+  },
+  {
+   "id": "S24",
+   "title": "Account takeover and recovery",
+   "thesis": "Bind a passkey ceremony to one teaching grant",
+   "start": 156,
+   "end": 160,
+   "repo": "GITHUB / SimpleWebAuthn COMMIT / 01d1a640d5"
+  },
+  {
+   "id": "S25",
+   "title": "Device and session controls",
+   "thesis": "Make a screen a grant holder, never a full user",
+   "start": 161,
+   "end": 165,
+   "repo": "GITHUB / Keycloak COMMIT / 98dd3e0567"
+  },
+  {
+   "id": "V01",
+   "title": "Picture quality by purpose",
+   "thesis": "Keep semantic checks beside picture metrics",
+   "start": 166,
+   "end": 170,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "V02",
+   "title": "Playback on a limited data budget",
+   "thesis": "Compute an honest pre-play byte estimate",
+   "start": 171,
+   "end": 175,
+   "repo": "GITHUB / AndroidX Media3 COMMIT / 8c6678b657"
+  },
+  {
+   "id": "V03",
+   "title": "The stage and the audience",
+   "thesis": "Split delivery without splitting ownership",
+   "start": 176,
+   "end": 180,
+   "repo": "GITHUB / LiveKit COMMIT / 6beb5f2954"
+  },
+  {
+   "id": "V04",
+   "title": "Audio continuity and trustworthy live cues",
+   "thesis": "Classify live messages by their consequence",
+   "start": 181,
+   "end": 185,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "V05",
+   "title": "Recording choices and replay lineage",
+   "thesis": "Restrict capture at the source",
+   "start": 186,
+   "end": 190,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "V06",
+   "title": "What a preview can accidentally reveal",
+   "thesis": "Enforce physical sample boundaries",
+   "start": 191,
+   "end": 195,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "V07",
+   "title": "When captions change the meaning",
+   "thesis": "Receive a correction without rewriting history",
+   "start": 196,
+   "end": 200,
+   "repo": "GITHUB / whisper.cpp COMMIT / 86c4890696"
+  },
+  {
+   "id": "V08",
+   "title": "From finished upload to dependable release",
+   "thesis": "Use a dependency graph for readiness",
+   "start": 201,
+   "end": 205,
+   "repo": "GITHUB / tusd COMMIT / cced88dac1"
+  },
+  {
+   "id": "V09",
+   "title": "Choose a video supplier you can leave",
+   "thesis": "Set a provider-independent storage boundary",
+   "start": 206,
+   "end": 210,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "V10",
+   "title": "Capacity comes in several currencies",
+   "thesis": "Express capacity as a resource vector",
+   "start": 211,
+   "end": 215,
+   "repo": "GITHUB / MediaMTX COMMIT / 9e762b9ca1"
+  },
+  {
+   "id": "V11",
+   "title": "Recover a live promise after interruption",
+   "thesis": "Separate observed state from what was owed",
+   "start": 216,
+   "end": 220,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "V12",
+   "title": "A playback scorecard the founder can trust",
+   "thesis": "Establish a denominator before attaching a player",
+   "start": 221,
+   "end": 225,
+   "repo": "GITHUB / Playwright COMMIT / 2cfa0bc677"
+  },
+  {
+   "id": "V13",
+   "title": "Creation menu and drafts",
+   "thesis": "Treat a shot request as a replaceable reference",
+   "start": 226,
+   "end": 230,
+   "repo": "GITHUB / OpenTimelineIO COMMIT / 802d79bf2d"
+  },
+  {
+   "id": "V14",
+   "title": "Camera and recording permissions",
+   "thesis": "Separate the rehearsal clock from recorded time",
+   "start": 231,
+   "end": 235,
+   "repo": "GITHUB / Expo Camera COMMIT / 63ec9811af"
+  },
+  {
+   "id": "V15",
+   "title": "Resumable media uploads",
+   "thesis": "Reserve separate resources for proxy and master",
+   "start": 236,
+   "end": 240,
+   "repo": "GITHUB / tusd COMMIT / cced88dac1"
+  },
+  {
+   "id": "V16",
+   "title": "Reels and short videos",
+   "thesis": "Render a response against a rational beat map",
+   "start": 241,
+   "end": 245,
+   "repo": "GITHUB / AndroidX Media3 COMMIT / 8c6678b657"
+  },
+  {
+   "id": "V17",
+   "title": "Long vertical and horizontal video",
+   "thesis": "Use detail video only where a still cannot work",
+   "start": 246,
+   "end": 250,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "V18",
+   "title": "Media inspection and quarantine",
+   "thesis": "Separate deadline eligibility from media trust",
+   "start": 251,
+   "end": 255,
+   "repo": "GITHUB / ClamAV COMMIT / cad7b18a3e"
+  },
+  {
+   "id": "V19",
+   "title": "Video conversion and packaging",
+   "thesis": "Make editorial checks survive managed encoding",
+   "start": 256,
+   "end": 260,
+   "repo": "GITHUB / FFmpeg and ffprobe COMMIT / 417c46396b"
+  },
+  {
+   "id": "V20",
+   "title": "Adaptive playback and orientation",
+   "thesis": "Account for bytes before attaching the web player",
+   "start": 261,
+   "end": 265,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "V21",
+   "title": "Captions and transcripts",
+   "thesis": "Make transcription a replaceable draft source",
+   "start": 266,
+   "end": 270,
+   "repo": "GITHUB / whisper.cpp COMMIT / 86c4890696"
+  },
+  {
+   "id": "V22",
+   "title": "Covers and discovery previews",
+   "thesis": "Prevent cover experiments from changing the product",
+   "start": 271,
+   "end": 275,
+   "repo": "GITHUB / Sharp COMMIT / c9234b9b5c"
+  },
+  {
+   "id": "V23",
+   "title": "Music permission and attribution",
+   "thesis": "Resolve the cue as a set of scoped approvals",
+   "start": 276,
+   "end": 280,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "V24",
+   "title": "Scheduling and publishing",
+   "thesis": "Separate episode release and lesson clocks",
+   "start": 281,
+   "end": 285,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "V25",
+   "title": "Corrections, editions and deletion",
+   "thesis": "Propagate a restriction without losing the edit",
+   "start": 286,
+   "end": 290,
+   "repo": "GITHUB / Temporal COMMIT / c973d3f23e"
+  },
+  {
+   "id": "L01",
+   "title": "A teaching business with one front door",
+   "thesis": "Split the public page from private continuation",
+   "start": 291,
+   "end": 295,
+   "repo": "GITHUB / Next.js COMMIT / e13cbf8c92"
+  },
+  {
+   "id": "L02",
+   "title": "Selling a lesson, a pack or a place",
+   "thesis": "Model a sale as a frozen set of benefits",
+   "start": 296,
+   "end": 300,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L03",
+   "title": "A vertical lesson that leads to practice",
+   "thesis": "Keep a practice graph outside the player",
+   "start": 301,
+   "end": 305,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "L04",
+   "title": "A syllabus that survives a batch change",
+   "thesis": "Track coverage separately from enrolment progress",
+   "start": 306,
+   "end": 310,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L05",
+   "title": "Teaching assistants with a narrow job",
+   "thesis": "Model delegated work as an expiring grant",
+   "start": 311,
+   "end": 315,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "L06",
+   "title": "Course discounts with a fixed budget",
+   "thesis": "Encode the seller’s maximum concession",
+   "start": 316,
+   "end": 320,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L07",
+   "title": "A sample lesson with a voluntary return",
+   "thesis": "Give an anonymous sample a separate surface",
+   "start": 321,
+   "end": 325,
+   "repo": "GITHUB / Next.js COMMIT / e13cbf8c92"
+  },
+  {
+   "id": "L08",
+   "title": "A course receipt that leads back to learning",
+   "thesis": "Reconcile a captured charge to a usable enrolment",
+   "start": 326,
+   "end": 330,
+   "repo": "GITHUB / Apple server library COMMIT / e9768009e9"
+  },
+  {
+   "id": "L09",
+   "title": "Question banks teachers can safely reuse",
+   "thesis": "Import an untrusted worksheet into quarantine",
+   "start": 331,
+   "end": 335,
+   "repo": "GITHUB / Moodle Workshop COMMIT / 5e56379302"
+  },
+  {
+   "id": "L10",
+   "title": "The paper blueprint and a fair test series",
+   "thesis": "Compute supply before choosing a paper",
+   "start": 336,
+   "end": 340,
+   "repo": "GITHUB / Moodle Workshop COMMIT / 5e56379302"
+  },
+  {
+   "id": "L11",
+   "title": "A timed paper on an unreliable connection",
+   "thesis": "Start once using authoritative time",
+   "start": 341,
+   "end": 345,
+   "repo": "GITHUB / Expo SQLite COMMIT / 63ec9811af"
+  },
+  {
+   "id": "L12",
+   "title": "Marking, challenges and a defensible regrade",
+   "thesis": "Grade an immutable submission under one rule",
+   "start": 346,
+   "end": 350,
+   "repo": "GITHUB / Moodle Workshop COMMIT / 5e56379302"
+  },
+  {
+   "id": "L13",
+   "title": "Solution releases and an answerable doubt queue",
+   "thesis": "Compute disclosure by exposure group",
+   "start": 351,
+   "end": 355,
+   "repo": "GITHUB / Moodle Workshop COMMIT / 5e56379302"
+  },
+  {
+   "id": "L14",
+   "title": "Progress reports that change the next lesson",
+   "thesis": "Keep recommendation evidence traceable",
+   "start": 356,
+   "end": 360,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L15",
+   "title": "The instructor’s daily operating desk",
+   "thesis": "Build the desk from authoritative obligations",
+   "start": 361,
+   "end": 365,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L16",
+   "title": "An instructor’s economics before the first sale",
+   "thesis": "Keep the worksheet outside financial records",
+   "start": 366,
+   "end": 370,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L17",
+   "title": "Discover what learners want taught",
+   "thesis": "Search for a teachable step before embedding text",
+   "start": 371,
+   "end": 375,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L18",
+   "title": "Instructor pages and teaching evidence",
+   "thesis": "Keep the demonstration comparable and current",
+   "start": 376,
+   "end": 380,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L19",
+   "title": "Proposing and publishing a class",
+   "thesis": "Compile a listing from a rehearsed exercise",
+   "start": 381,
+   "end": 385,
+   "repo": "GITHUB / Open edX Studio COMMIT / d3f8e73282"
+  },
+  {
+   "id": "L20",
+   "title": "Curriculum and mobile micro-lessons",
+   "thesis": "Map meaning across differently edited timelines",
+   "start": 386,
+   "end": 390,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "L21",
+   "title": "Batches and timetables",
+   "thesis": "Make a timetable vote less powerful than a booking",
+   "start": 391,
+   "end": 395,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L22",
+   "title": "Seat inventory and fair waitlists",
+   "thesis": "One lock protects both versions of the queue",
+   "start": 396,
+   "end": 400,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L23",
+   "title": "Free and paid enrolment",
+   "thesis": "Attach a grant to a unit of instructor work",
+   "start": 401,
+   "end": 405,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L24",
+   "title": "Reminders and calendar export",
+   "thesis": "Keep calendar copies harmless after a change",
+   "start": 406,
+   "end": 410,
+   "repo": "GITHUB / ical.js COMMIT / e6b2e61930"
+  },
+  {
+   "id": "L25",
+   "title": "Classroom equipment checks",
+   "thesis": "Use two tests for two different promises",
+   "start": 411,
+   "end": 415,
+   "repo": "GITHUB / LiveKit JS COMMIT / cb0e3c8fa5"
+  },
+  {
+   "id": "L26",
+   "title": "Small interactive classrooms",
+   "thesis": "Make the exercise survive changing room providers",
+   "start": 416,
+   "end": 420,
+   "repo": "GITHUB / LiveKit COMMIT / 6beb5f2954"
+  },
+  {
+   "id": "L27",
+   "title": "Large broadcasts and the live stage",
+   "thesis": "Qualify a separate programme feed before inviting fans",
+   "start": 421,
+   "end": 425,
+   "repo": "GITHUB / MediaMTX COMMIT / 9e762b9ca1"
+  },
+  {
+   "id": "L28",
+   "title": "Questions and hand-raising",
+   "thesis": "Track a shared answer without silencing exceptions",
+   "start": 426,
+   "end": 430,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L29",
+   "title": "Screen sharing and a teaching board",
+   "thesis": "Avoid a shared document until students need one",
+   "start": 431,
+   "end": 435,
+   "repo": "GITHUB / Excalidraw COMMIT / b368c3bb37"
+  },
+  {
+   "id": "L30",
+   "title": "Live classroom moderation",
+   "thesis": "Revoke media without treating a ban as a refund",
+   "start": 436,
+   "end": 440,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "L31",
+   "title": "Weak connections and rejoining",
+   "thesis": "Separate restored bandwidth from restored context",
+   "start": 441,
+   "end": 445,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "L32",
+   "title": "Recording choices and consent",
+   "thesis": "Prove capture isolation with deliberately marked media",
+   "start": 446,
+   "end": 450,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "L33",
+   "title": "Class replay and mobile chapters",
+   "thesis": "Keep a solution outside an optional practice preview",
+   "start": 451,
+   "end": 455,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "L34",
+   "title": "Teaching resources and downloads",
+   "thesis": "Validate the dependency tree before download",
+   "start": 456,
+   "end": 460,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L35",
+   "title": "Assignments and private submissions",
+   "thesis": "A time range alone does not protect the original",
+   "start": 461,
+   "end": 465,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L36",
+   "title": "Peer feedback and practice quizzes",
+   "thesis": "Keep the second problem out of the first response",
+   "start": 466,
+   "end": 470,
+   "repo": "GITHUB / Moodle Workshop COMMIT / 5e56379302"
+  },
+  {
+   "id": "L37",
+   "title": "Attendance and course completion",
+   "thesis": "Allow a teaching claim to be corrected after export",
+   "start": 471,
+   "end": 475,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L38",
+   "title": "Structured group office hours",
+   "thesis": "Use a busy interval without importing a diary",
+   "start": 476,
+   "end": 480,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "L39",
+   "title": "Cancellations and make-up classes",
+   "thesis": "Resume service without reopening the original sale",
+   "start": 481,
+   "end": 485,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "L40",
+   "title": "Class reviews and learning outcomes",
+   "thesis": "Report uncertainty instead of manufacturing outcomes",
+   "start": 486,
+   "end": 490,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "R01",
+   "title": "A beginning worth staying for",
+   "thesis": "Give the opening its own editorial record",
+   "start": 491,
+   "end": 495,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "R02",
+   "title": "Direct the frame for both orientations",
+   "thesis": "Distinguish composition from editorial identity",
+   "start": 496,
+   "end": 500,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R03",
+   "title": "Captions that keep a secret",
+   "thesis": "Bind speaker identity to the narrative clock",
+   "start": 501,
+   "end": 505,
+   "repo": "GITHUB / whisper.cpp COMMIT / 86c4890696"
+  },
+  {
+   "id": "R04",
+   "title": "Continuity across tiny episodes",
+   "thesis": "Link an editorial claim to rendered evidence",
+   "start": 506,
+   "end": 510,
+   "repo": "GITHUB / OpenTimelineIO COMMIT / 802d79bf2d"
+  },
+  {
+   "id": "R05",
+   "title": "A writers’ room that can finish a draft",
+   "thesis": "A small room can begin with versioned documents",
+   "start": 511,
+   "end": 515,
+   "repo": "GITHUB / Yjs COMMIT / 15b0a622be"
+  },
+  {
+   "id": "R06",
+   "title": "Permission follows each use",
+   "thesis": "Resolve rights at the granularity of a use",
+   "start": 516,
+   "end": 520,
+   "repo": "GITHUB / c2pa-rs COMMIT / f2d94bd6c2"
+  },
+  {
+   "id": "R07",
+   "title": "Mastering for the weakest acceptable picture",
+   "thesis": "Make a clue a measurable delivery requirement",
+   "start": 521,
+   "end": 525,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R08",
+   "title": "Catch up without losing your place",
+   "thesis": "Resolve story order and purchase rights independently",
+   "start": 526,
+   "end": 530,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "R09",
+   "title": "The opening pair as a complete invitation",
+   "thesis": "Make free availability an explicit release rule",
+   "start": 531,
+   "end": 535,
+   "repo": "GITHUB / Next.js COMMIT / e13cbf8c92"
+  },
+  {
+   "id": "R10",
+   "title": "Translate the clue as well as the dialogue",
+   "thesis": "Give translation a chain of source revisions",
+   "start": 536,
+   "end": 540,
+   "repo": "GITHUB / i18next COMMIT / 973f3bbd58"
+  },
+  {
+   "id": "R11",
+   "title": "Alternate cuts and optional chapters",
+   "thesis": "Represent a creative variant without rewriting history",
+   "start": 541,
+   "end": 545,
+   "repo": "GITHUB / OpenTimelineIO COMMIT / 802d79bf2d"
+  },
+  {
+   "id": "R12",
+   "title": "A trailer with its own boundary",
+   "thesis": "Inspect the encoded boundary beyond normal playback",
+   "start": 546,
+   "end": 550,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R13",
+   "title": "An honest release calendar",
+   "thesis": "Use a publication state separate from a schedule",
+   "start": 551,
+   "end": 555,
+   "repo": "GITHUB / ical.js COMMIT / e6b2e61930"
+  },
+  {
+   "id": "R14",
+   "title": "The cheaper route through a finished season",
+   "thesis": "Price exact sets in integer minor units",
+   "start": 556,
+   "end": 560,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "R15",
+   "title": "A live chapter with a controlled stage",
+   "thesis": "Draw a hard line between stage and audience",
+   "start": 561,
+   "end": 565,
+   "repo": "GITHUB / LiveKit COMMIT / 6beb5f2954"
+  },
+  {
+   "id": "R16",
+   "title": "When the performance disappears mid-line",
+   "thesis": "Triangulate a failure before changing the programme",
+   "start": 566,
+   "end": 570,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "R17",
+   "title": "Keep the reveal out of the interface",
+   "thesis": "Give commercial metadata a separate approval path",
+   "start": 571,
+   "end": 575,
+   "repo": "GITHUB / Sharp COMMIT / c9234b9b5c"
+  },
+  {
+   "id": "R18",
+   "title": "Earn the decision to make another season",
+   "thesis": "Define the decision before instrumenting the player",
+   "start": 576,
+   "end": 580,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "R19",
+   "title": "Creating a drama series",
+   "thesis": "Confine collaborative editing to a single scene",
+   "start": 581,
+   "end": 585,
+   "repo": "GITHUB / Yjs COMMIT / 15b0a622be"
+  },
+  {
+   "id": "R20",
+   "title": "Seasons, episodes and bonus material",
+   "thesis": "Reject a branch that secretly becomes compulsory",
+   "start": 586,
+   "end": 590,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "R21",
+   "title": "Continue watching and next episode",
+   "thesis": "Compute a safe recap from watched intervals",
+   "start": 591,
+   "end": 595,
+   "repo": "GITHUB / hls.js COMMIT / a9d2f9e7fa"
+  },
+  {
+   "id": "R22",
+   "title": "Release calendars and spoiler controls",
+   "thesis": "Keep personal chapter choices outside calendar data",
+   "start": 596,
+   "end": 600,
+   "repo": "GITHUB / ical.js COMMIT / e6b2e61930"
+  },
+  {
+   "id": "R23",
+   "title": "Episode samples and paid boundaries",
+   "thesis": "A sample needs its own distribution contract",
+   "start": 601,
+   "end": 605,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R24",
+   "title": "One-time sales and season passes",
+   "thesis": "Pin the companion edition to a delivery manifest",
+   "start": 606,
+   "end": 610,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "R25",
+   "title": "The 8:17 / The announcement",
+   "thesis": "Serve a neutral cover before identity resolution",
+   "start": 611,
+   "end": 615,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R26",
+   "title": "The 8:17 / A message in chalk",
+   "thesis": "Accept out-of-order entry without false history",
+   "start": 616,
+   "end": 620,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R27",
+   "title": "The 8:17 / The second stamp",
+   "thesis": "Recover a purchase after a lost callback",
+   "start": 621,
+   "end": 625,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R28",
+   "title": "The 8:17 / Wrong stop",
+   "thesis": "Keep announcements independent of private titles",
+   "start": 626,
+   "end": 630,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R29",
+   "title": "The 8:17 / Listeners wanted",
+   "thesis": "Isolate purpose when recording a permission",
+   "start": 631,
+   "end": 635,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "R30",
+   "title": "The 8:17 / Return to sender",
+   "thesis": "Distinguish a showing from its media source",
+   "start": 636,
+   "end": 640,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "M01",
+   "title": "A first month worth joining",
+   "thesis": "Give the club one stable identity",
+   "start": 641,
+   "end": 645,
+   "repo": "GITHUB / Ghost COMMIT / dcf7e4f6fe"
+  },
+  {
+   "id": "M02",
+   "title": "One post with several doors",
+   "thesis": "Model the boundary at block level",
+   "start": 646,
+   "end": 650,
+   "repo": "GITHUB / OpenFGA COMMIT / d6e52d4f6b"
+  },
+  {
+   "id": "M03",
+   "title": "A sample that earns a one-time sale",
+   "thesis": "Link the sample to a deliverable revision",
+   "start": 651,
+   "end": 655,
+   "repo": "GITHUB / FFmpeg COMMIT / 417c46396b"
+  },
+  {
+   "id": "M04",
+   "title": "The archive behind a membership",
+   "thesis": "Construct a shelf without copying the catalog",
+   "start": 656,
+   "end": 660,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "M05",
+   "title": "A drop that lands when promised",
+   "thesis": "Schedule absolute instants and preserve intent",
+   "start": 661,
+   "end": 665,
+   "repo": "GITHUB / ical.js COMMIT / e6b2e61930"
+  },
+  {
+   "id": "M06",
+   "title": "An original serial inside the fan club",
+   "thesis": "Attach club coverage to the existing episode identity",
+   "start": 666,
+   "end": 670,
+   "repo": "GITHUB / Yjs COMMIT / 15b0a622be"
+  },
+  {
+   "id": "M07",
+   "title": "A live performance sold two ways",
+   "thesis": "Separate eligibility from transport",
+   "start": 671,
+   "end": 675,
+   "repo": "GITHUB / LiveKit COMMIT / 6beb5f2954"
+  },
+  {
+   "id": "M08",
+   "title": "The line between audience and stage",
+   "thesis": "Promote a listener under a distinct grant",
+   "start": 676,
+   "end": 680,
+   "repo": "GITHUB / LiveKit Node SDKs COMMIT / e2a591213d"
+  },
+  {
+   "id": "M09",
+   "title": "From a live show to a finished film",
+   "thesis": "Keep raw capture separate from a sale",
+   "start": 681,
+   "end": 685,
+   "repo": "GITHUB / OpenTimelineIO COMMIT / 802d79bf2d"
+  },
+  {
+   "id": "M10",
+   "title": "Two creators and one accountable seller",
+   "thesis": "Define a single accountable seller per offer",
+   "start": 686,
+   "end": 690,
+   "repo": "GITHUB / Formance Ledger COMMIT / 83d7953e3f"
+  },
+  {
+   "id": "M11",
+   "title": "A bundle should explain its overlap",
+   "thesis": "Compare equivalent rights on the server",
+   "start": 691,
+   "end": 695,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "M12",
+   "title": "A first-month offer with a visible second bill",
+   "thesis": "Treat the offer as a provider-qualified object",
+   "start": 696,
+   "end": 700,
+   "repo": "GITHUB / Apple server library COMMIT / e9768009e9"
+  },
+  {
+   "id": "M13",
+   "title": "The last month of membership",
+   "thesis": "Separate end-of-term intent from effective use",
+   "start": 701,
+   "end": 705,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "M14",
+   "title": "When a creator misses a promise",
+   "thesis": "Create obligations from accepted terms",
+   "start": 706,
+   "end": 710,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "M15",
+   "title": "Protect the creator and the quiet buyer",
+   "thesis": "Preserve a scoped report and its chain of custody",
+   "start": 711,
+   "end": 715,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "M16",
+   "title": "What forty members really pay for",
+   "thesis": "Separate a planning model from financial facts",
+   "start": 716,
+   "end": 720,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "M17",
+   "title": "Measure a useful second month",
+   "thesis": "Instrument a return without constructing a dossier",
+   "start": 721,
+   "end": 725,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "M18",
+   "title": "A graceful ending for the club",
+   "thesis": "Retire a seller through a staged transition",
+   "start": 726,
+   "end": 730,
+   "repo": "GITHUB / Cashfree PG Node SDK COMMIT / 815a64d1ac"
+  },
+  {
+   "id": "M19",
+   "title": "Creator memberships and tiers",
+   "thesis": "Test two independent creator memberships",
+   "start": 731,
+   "end": 735,
+   "repo": "GITHUB / Apple server library COMMIT / e9768009e9"
+  },
+  {
+   "id": "M20",
+   "title": "Renewal, pause and cancellation",
+   "thesis": "Derive access from coverage and payment state",
+   "start": 736,
+   "end": 740,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "M21",
+   "title": "Members-only creator channels",
+   "thesis": "Keep audience votes independent of subscriptions",
+   "start": 741,
+   "end": 745,
+   "repo": "GITHUB / Ghost COMMIT / dcf7e4f6fe"
+  },
+  {
+   "id": "M22",
+   "title": "Photographs and carousels",
+   "thesis": "Move an annotation through an exact crop",
+   "start": 746,
+   "end": 750,
+   "repo": "GITHUB / Sharp COMMIT / c9234b9b5c"
+  },
+  {
+   "id": "M23",
+   "title": "Articles and illustrated essays",
+   "thesis": "Represent the second account as a separate work",
+   "start": 751,
+   "end": 755,
+   "repo": "GITHUB / Tiptap COMMIT / 40cb083320"
+  },
+  {
+   "id": "M24",
+   "title": "Audio editions for a fan club",
+   "thesis": "Budget memory before showing a waveform",
+   "start": 756,
+   "end": 760,
+   "repo": "GITHUB / WaveSurfer.js COMMIT / 696609448e"
+  },
+  {
+   "id": "M25",
+   "title": "Creator studio and audience insight",
+   "thesis": "Build a cohort report with a real observation window",
+   "start": 761,
+   "end": 765,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "T01",
+   "title": "Who sells the first course?",
+   "thesis": "Model a commercial role rather than a profile flag",
+   "start": 766,
+   "end": 770,
+   "repo": "GITHUB / Razorpay Node COMMIT / b9e8527225"
+  },
+  {
+   "id": "T02",
+   "title": "A channel decision for every offer",
+   "thesis": "Classify an immutable offer snapshot",
+   "start": 771,
+   "end": 775,
+   "repo": "GITHUB / Apple server library COMMIT / e9768009e9"
+  },
+  {
+   "id": "T03",
+   "title": "When the smallest sale costs too much",
+   "thesis": "Model course labour with integer inputs",
+   "start": 776,
+   "end": 780,
+   "repo": "GITHUB / node-postgres COMMIT / 2a5850fb0d"
+  },
+  {
+   "id": "T04",
+   "title": "Documents and accounting before the first rupee",
+   "thesis": "Keep payment receipts and fiscal evidence distinct",
+   "start": 781,
+   "end": 785,
+   "repo": "GITHUB / Cashfree PG Node SDK COMMIT / 815a64d1ac"
+  },
+  {
+   "id": "T05",
+   "title": "The month in which money actually arrives",
+   "thesis": "Give each financial calendar its own key",
+   "start": 786,
+   "end": 790,
+   "repo": "GITHUB / Razorpay Node COMMIT / b9e8527225"
+  },
+  {
+   "id": "T06",
+   "title": "One owner across several payment channels",
+   "thesis": "Bind external proof to one accountable subject",
+   "start": 791,
+   "end": 795,
+   "repo": "GITHUB / Apple server library COMMIT / e9768009e9"
+  },
+  {
+   "id": "T07",
+   "title": "Club access while renewal is uncertain",
+   "thesis": "Persist permission and collection independently",
+   "start": 796,
+   "end": 800,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "T08",
+   "title": "When a bank dispute meets a pending refund",
+   "thesis": "Serialize overlapping remedy decisions",
+   "start": 801,
+   "end": 805,
+   "repo": "GITHUB / TigerBeetle COMMIT / b5958419b0"
+  },
+  {
+   "id": "T09",
+   "title": "Changing where a creator gets paid",
+   "thesis": "Build a separate capability for the destination",
+   "start": 806,
+   "end": 810,
+   "repo": "GITHUB / Razorpay Node COMMIT / b9e8527225"
+  },
+  {
+   "id": "T10",
+   "title": "Proving one paid product can stop safely",
+   "thesis": "Build a release perimeter with an explicit owner",
+   "start": 811,
+   "end": 815,
+   "repo": "GITHUB / Playwright COMMIT / 2cfa0bc677"
+  },
+  {
+   "id": "T11",
+   "title": "Permission to earn",
+   "thesis": "Invalidate seller approval inside the sale",
+   "start": 816,
+   "end": 820,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "T12",
+   "title": "Price catalogue and quotes",
+   "thesis": "Compute comparisons from rights, not titles",
+   "start": 821,
+   "end": 825,
+   "repo": "GITHUB / React Native IAP COMMIT / b6cc7cb84e"
+  },
+  {
+   "id": "T13",
+   "title": "Checkout by channel",
+   "thesis": "Bind billing choice to programme evidence",
+   "start": 826,
+   "end": 830,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "T14",
+   "title": "Receipts and restoring purchases",
+   "thesis": "Walk every Apple history page without stealing access",
+   "start": 831,
+   "end": 835,
+   "repo": "GITHUB / Apple server library COMMIT / e9768009e9"
+  },
+  {
+   "id": "T15",
+   "title": "Access grants and locked media",
+   "thesis": "Split the private notebook from media access",
+   "start": 836,
+   "end": 840,
+   "repo": "GITHUB / OpenFGA COMMIT / d6e52d4f6b"
+  },
+  {
+   "id": "T16",
+   "title": "Creator money and payables",
+   "thesis": "Allocate paise under a separate seller contract",
+   "start": 841,
+   "end": 845,
+   "repo": "GITHUB / Formance Ledger COMMIT / 83d7953e3f"
+  },
+  {
+   "id": "T17",
+   "title": "Payout holds and disbursement",
+   "thesis": "Qualify one split provider with a recovery drill",
+   "start": 846,
+   "end": 850,
+   "repo": "GITHUB / Razorpay Node COMMIT / b9e8527225"
+  },
+  {
+   "id": "T18",
+   "title": "Refunds and affected rights",
+   "thesis": "Translate a voided purchase into affected rights",
+   "start": 851,
+   "end": 855,
+   "repo": "GITHUB / Google APIs Node client COMMIT / 38002c567a"
+  },
+  {
+   "id": "T19",
+   "title": "Disputes and chargebacks",
+   "thesis": "Reserve a claim without losing the unspent remainder",
+   "start": 856,
+   "end": 860,
+   "repo": "GITHUB / TigerBeetle COMMIT / b5958419b0"
+  },
+  {
+   "id": "T20",
+   "title": "Payment reconciliation",
+   "thesis": "Reconcile the records that equal totals conceal",
+   "start": 861,
+   "end": 865,
+   "repo": "GITHUB / Cashfree PG Node SDK COMMIT / 815a64d1ac"
+  },
+  {
+   "id": "T21",
+   "title": "Creator statements and fees",
+   "thesis": "Reconstruct a statement before estimating hourly yield",
+   "start": 866,
+   "end": 870,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "T22",
+   "title": "Financial support and corrections",
+   "thesis": "Keep help-desk authority below financial authority",
+   "start": 871,
+   "end": 875,
+   "repo": "GITHUB / Zammad COMMIT / 013ac59b26"
+  },
+  {
+   "id": "T23",
+   "title": "Community rules in practice",
+   "thesis": "Compile an audience matrix without impersonation",
+   "start": 876,
+   "end": 880,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "T24",
+   "title": "Reporting and evidence",
+   "thesis": "Make the help link intentionally uninformative",
+   "start": 881,
+   "end": 885,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "T25",
+   "title": "Urgent escalation and response",
+   "thesis": "Separate paging from a claimant’s safe channel",
+   "start": 886,
+   "end": 890,
+   "repo": "GITHUB / Alertmanager COMMIT / d5451a627e"
+  },
+  {
+   "id": "T26",
+   "title": "Creator notices and appeals",
+   "thesis": "Reschedule a premiere without exposing the case",
+   "start": 891,
+   "end": 895,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "T27",
+   "title": "Copyright and takedowns",
+   "thesis": "Bind clearance to the final audible mix",
+   "start": 896,
+   "end": 900,
+   "repo": "GITHUB / PostgreSQL COMMIT / 3c777324f9"
+  },
+  {
+   "id": "T28",
+   "title": "Impersonation and synthetic media",
+   "thesis": "Verify provenance separately from performer scope",
+   "start": 901,
+   "end": 905,
+   "repo": "GITHUB / c2pa-rs COMMIT / f2d94bd6c2"
+  },
+  {
+   "id": "T29",
+   "title": "Minors and exploitation response",
+   "thesis": "Keep safeguarding intake available under failure",
+   "start": 906,
+   "end": 910,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "T30",
+   "title": "Privacy choices and consent",
+   "thesis": "Bind a purpose decision to a concrete artefact",
+   "start": 911,
+   "end": 915,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "T31",
+   "title": "Deletion, retention and legal holds",
+   "thesis": "Erase resolvable links across a backup restore",
+   "start": 916,
+   "end": 920,
+   "repo": "GITHUB / pgBackRest COMMIT / ae5a1413ed"
+  },
+  {
+   "id": "T32",
+   "title": "Administrator and reviewer access",
+   "thesis": "Resolve reviewer conflicts before materialising data",
+   "start": 921,
+   "end": 925,
+   "repo": "GITHUB / Open Policy Agent COMMIT / d31df6784a"
+  },
+  {
+   "id": "T33",
+   "title": "Audit history and accountability",
+   "thesis": "Reconcile database activity with purpose receipts",
+   "start": 926,
+   "end": 930,
+   "repo": "GITHUB / pgAudit COMMIT / 62e7f81548"
+  },
+  {
+   "id": "T34",
+   "title": "Backup and recovery",
+   "thesis": "Reconcile the release manifest before the object store",
+   "start": 931,
+   "end": 935,
+   "repo": "GITHUB / pgBackRest COMMIT / ae5a1413ed"
+  },
+  {
+   "id": "T35",
+   "title": "Release and regression checks",
+   "thesis": "Translate a student veto into a release assertion",
+   "start": 936,
+   "end": 940,
+   "repo": "GITHUB / Playwright COMMIT / 2cfa0bc677"
+  }
+ ],
+ "steps": [
+  {
+   "step": 1,
+   "week": 1,
+   "theme": "ACCESS BOUNDARIES",
+   "title": "A link worth opening",
+   "goal": "Return the smallest authorized public representation",
+   "page": 941,
+   "ref": ""
+  },
+  {
+   "step": 2,
+   "week": 1,
+   "theme": "ACCESS BOUNDARIES",
+   "title": "One adult account",
+   "goal": "Bind eligible applicants to a verified issuer subject",
+   "page": 942,
+   "ref": "S24 / Account takeover and recovery"
+  },
+  {
+   "step": 3,
+   "week": 1,
+   "theme": "ACCESS BOUNDARIES",
+   "title": "A clean handover on one phone",
+   "goal": "Fence every callback with an account and session epoch",
+   "page": 943,
+   "ref": "V15 / Resumable media uploads"
+  },
+  {
+   "step": 4,
+   "week": 1,
+   "theme": "ACCESS BOUNDARIES",
+   "title": "A database isolation rehearsal",
+   "goal": "Inspect row policies through the actual application pool",
+   "page": 944,
+   "ref": "T32 / Administrator and reviewer access"
+  },
+  {
+   "step": 5,
+   "week": 1,
+   "theme": "ACCESS BOUNDARIES",
+   "title": "A creator page with limited help",
+   "goal": "Resolve one scoped studio assignment at a time",
+   "page": 945,
+   "ref": "S16 / Creator mode and seller status"
+  },
+  {
+   "step": 6,
+   "week": 2,
+   "theme": "CATALOGUE AND RELEASES",
+   "title": "Independent product controls",
+   "goal": "Enforce product decisions at the final reversible step",
+   "page": 946,
+   "ref": "T35 / Release and regression checks"
+  },
+  {
+   "step": 7,
+   "week": 2,
+   "theme": "CATALOGUE AND RELEASES",
+   "title": "One catalogue and three sequences",
+   "goal": "Pin each placement to an immutable edition",
+   "page": 947,
+   "ref": "V13 / Creation menu and drafts"
+  },
+  {
+   "step": 8,
+   "week": 2,
+   "theme": "CATALOGUE AND RELEASES",
+   "title": "One interruption-safe upload",
+   "goal": "Reserve once and send bytes directly to the private edge",
+   "page": 948,
+   "ref": "V08 / From finished upload to dependable release"
+  },
+  {
+   "step": 9,
+   "week": 2,
+   "theme": "CATALOGUE AND RELEASES",
+   "title": "Quarantine before processing",
+   "goal": "Reject stale workers before activation and deletion",
+   "page": 949,
+   "ref": "V23 / Music permission and attribution"
+  },
+  {
+   "step": 10,
+   "week": 2,
+   "theme": "CATALOGUE AND RELEASES",
+   "title": "One approved free release",
+   "goal": "Serialize release and withdrawal against the same work",
+   "page": 950,
+   "ref": "V06 / What a preview can accidentally reveal"
+  },
+  {
+   "step": 11,
+   "week": 3,
+   "theme": "A USEFUL LESSON",
+   "title": "Playback with a short permission window",
+   "goal": "Bind edge delivery to a current playback session",
+   "page": 951,
+   "ref": "T15 / Access grants and locked media"
+  },
+  {
+   "step": 12,
+   "week": 3,
+   "theme": "A USEFUL LESSON",
+   "title": "An accessible lesson across devices",
+   "goal": "Give one active writer authority over resume position",
+   "page": 952,
+   "ref": "S22 / Accessible interfaces and languages"
+  },
+  {
+   "step": 13,
+   "week": 3,
+   "theme": "A USEFUL LESSON",
+   "title": "The instructor’s first course",
+   "goal": "Bind course publication to one exact lesson",
+   "page": 953,
+   "ref": "L20 / Curriculum and mobile micro-lessons"
+  },
+  {
+   "step": 14,
+   "week": 3,
+   "theme": "A USEFUL LESSON",
+   "title": "The first six-seat batch",
+   "goal": "Make the schedule revision authoritative Scope for approval",
+   "page": 954,
+   "ref": "L04 / A syllabus that survives a batch change"
+  },
+  {
+   "step": 15,
+   "week": 3,
+   "theme": "A USEFUL LESSON",
+   "title": "Free enrolment and fair release",
+   "goal": "Serialize the last free admission Scope for approval",
+   "page": 955,
+   "ref": "L19 / Proposing and publishing a class"
+  },
+  {
+   "step": 16,
+   "week": 4,
+   "theme": "DELIVER THE LEARNING PROMISE",
+   "title": "Equipment and protected room entry",
+   "goal": "Issue a room-scoped listening credential Scope for approval",
+   "page": 956,
+   "ref": "V03 / The stage and the audience"
+  },
+  {
+   "step": 17,
+   "week": 4,
+   "theme": "DELIVER THE LEARNING PROMISE",
+   "title": "The missed teaching turn",
+   "goal": "Reconcile the teaching queue under reconnect",
+   "page": 957,
+   "ref": "L31 / Weak connections and rejoining"
+  },
+  {
+   "step": 18,
+   "week": 4,
+   "theme": "DELIVER THE LEARNING PROMISE",
+   "title": "Recording choices and protected replay",
+   "goal": "Bind replay access to approved source intervals",
+   "page": 958,
+   "ref": "V05 / Recording choices and replay lineage"
+  },
+  {
+   "step": 19,
+   "week": 4,
+   "theme": "DELIVER THE LEARNING PROMISE",
+   "title": "Private practice and a second attempt",
+   "goal": "Link private assessment to immutable attempts",
+   "page": 959,
+   "ref": "L37 / Attendance and course completion"
+  },
+  {
+   "step": 20,
+   "week": 4,
+   "theme": "DELIVER THE LEARNING PROMISE",
+   "title": "Protected support and urgent review",
+   "goal": "Prove case ownership and a private evidence path",
+   "page": 960,
+   "ref": "T25 / Urgent escalation and response"
+  },
+  {
+   "step": 21,
+   "week": 5,
+   "theme": "EARN THE RIGHT TO CHARGE",
+   "title": "Teacher approval to sell",
+   "goal": "Keep seller decisions specific to their channel",
+   "page": 961,
+   "ref": "T02 / A channel decision for every offer"
+  },
+  {
+   "step": 22,
+   "week": 5,
+   "theme": "EARN THE RIGHT TO CHARGE",
+   "title": "The ₹99 workshop quote",
+   "goal": "Price an immutable promise in integer paise",
+   "page": 962,
+   "ref": "L02 / Selling a lesson, a pack or a place"
+  },
+  {
+   "step": 23,
+   "week": 5,
+   "theme": "EARN THE RIGHT TO CHARGE",
+   "title": "The last paid seat",
+   "goal": "Serialize expiry, promotion and late success",
+   "page": 963,
+   "ref": "L23 / Free and paid enrolment"
+  },
+  {
+   "step": 24,
+   "week": 5,
+   "theme": "EARN THE RIGHT TO CHARGE",
+   "title": "One sandbox checkout",
+   "goal": "Recover one checkout across two devices Scope for approval",
+   "page": 964,
+   "ref": "L08 / A course receipt that leads back to learning"
+  },
+  {
+   "step": 25,
+   "week": 5,
+   "theme": "EARN THE RIGHT TO CHARGE",
+   "title": "Signed payment evidence",
+   "goal": "Authenticate delivery before deriving payment state",
+   "page": 965,
+   "ref": "T06 / One owner across several payment channels"
+  },
+  {
+   "step": 26,
+   "week": 6,
+   "theme": "MAKE MONEY AND ACCESS AGREE",
+   "title": "Balanced journal and course access",
+   "goal": "Commit balanced entries and source-bound access once",
+   "page": 966,
+   "ref": "S04 / Independent rights to the same work"
+  },
+  {
+   "step": 27,
+   "week": 6,
+   "theme": "MAKE MONEY AND ACCESS AGREE",
+   "title": "Your purchase on another device",
+   "goal": "Bind restoration to both purchase and account",
+   "page": 967,
+   "ref": "L08 / A course receipt that leads back to learning"
+  },
+  {
+   "step": 28,
+   "week": 6,
+   "theme": "MAKE MONEY AND ACCESS AGREE",
+   "title": "Class remedies and partial returns",
+   "goal": "Reverse the affected allocation without erasing history",
+   "page": 968,
+   "ref": "T08 / When a bank dispute meets a pending ref…"
+  },
+  {
+   "step": 29,
+   "week": 6,
+   "theme": "MAKE MONEY AND ACCESS AGREE",
+   "title": "Settlement and seller readiness",
+   "goal": "Reconcile three sources before preparing a payout",
+   "page": 969,
+   "ref": "T05 / The month in which money actually arrives"
+  },
+  {
+   "step": 30,
+   "week": 6,
+   "theme": "MAKE MONEY AND ACCESS AGREE",
+   "title": "Recovery before the first paid class",
+   "goal": "Rehearse isolated recovery against independent evidence",
+   "page": 970,
+   "ref": "S11 / Proof that the next launch leaves the last…"
+  },
+  {
+   "step": 31,
+   "week": 7,
+   "theme": "CONTROLLED OPENING",
+   "title": "The first free cohort",
+   "goal": "Measure delivery with a bounded free-cohort report",
+   "page": 971,
+   "ref": "L39 / Cancellations and make-up classes"
+  },
+  {
+   "step": 32,
+   "week": 7,
+   "theme": "CONTROLLED OPENING",
+   "title": "One authorised transaction or a sandbox stop",
+   "goal": "Prove a one-use launch gate with a disabled live adapter",
+   "page": 972,
+   "ref": "T04 / Documents and accounting before the firs…"
+  },
+  {
+   "step": 33,
+   "week": 7,
+   "theme": "CONTROLLED OPENING",
+   "title": "Two free chapters of The 8:17",
+   "goal": "Expose only two reviewed cuts through a discovery flag",
+   "page": 973,
+   "ref": "R09 / The opening pair as a complete invitation"
+  },
+  {
+   "step": 34,
+   "week": 8,
+   "theme": "MEASURE BEFORE EXPANDING",
+   "title": "From the bus bell to a free lesson",
+   "goal": "Link two authorised releases without transferring rights",
+   "page": 974,
+   "ref": "S09 / Reuse a moment without leaking the source"
+  },
+  {
+   "step": 35,
+   "week": 8,
+   "theme": "MEASURE BEFORE EXPANDING",
+   "title": "An offline decision on drama pricing",
+   "goal": "Produce a paper pricing matrix with zero live operations",
+   "page": 975,
+   "ref": "R20 / Seasons, episodes and bonus material"
+  },
+  {
+   "step": 36,
+   "week": 8,
+   "theme": "MEASURE BEFORE EXPANDING",
+   "title": "Independent fan memberships",
+   "goal": "Test independent agreement lifetimes with paper fixtures",
+   "page": 976,
+   "ref": "M02 / One post with several doors"
+  }
+ ]
+}

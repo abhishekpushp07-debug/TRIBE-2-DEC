@@ -1,5 +1,16 @@
 # Golden rules (from the user; they override every skill)
 
+> **NEWEST, READ FIRST (owner, 2026-12-07 evening): open `try/README.md` before anything else.** It holds the owner's verbatim golden rules:
+> - always be sensitive to what you are building or have built;
+> - very small, perfect pockets;
+> - never rush;
+> - never stop work in the guise of a question;
+> - ask the owner at the next visit, and keep every question in `try/VISIT-LIST.md`.
+>
+> It also holds the focus on four features (the engine, Classes, Micro-drama, Fan club; Android first), the 100-phase plan with at least A–Z pockets per phase, and the order of authority. **These rules must be copied into every memory and every fork.**
+
+> **Read `DIAMOND-RULES.md` first (owner, 2026-12-07).** The owner's Diamond rules rank above these golden rules. Where the two conflict, the Diamond rules win (D-120).
+
 1. **Small, perfect pockets.** Work in small, self-contained pieces. Editing one pocket must never affect or disturb another.
 2. **Don't rush. Give your best.** Quality over speed, every time.
 3. **Be very sensitive to what is already built.** Never break, rewrite or "clean up" working parts outside the current pocket.

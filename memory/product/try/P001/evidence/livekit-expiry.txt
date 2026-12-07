@@ -1,0 +1,5 @@
+{"ttl_s":-10,"exp_minus_now_s":-10,"validate":200}
+{"ttl_s":-50,"exp_minus_now_s":-50,"validate":200}
+{"ttl_s":-70,"exp_minus_now_s":-70,"validate":401}
+{"ttl_s":-130,"exp_minus_now_s":-130,"validate":401}
+{"ttl_s":-600,"exp_minus_now_s":-600,"validate":401}

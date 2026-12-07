@@ -1,0 +1,8 @@
+# the app's api.ts, run by node 24 (type stripping), against the side port in the pod
+{"status":200,"body":{"ok":true,"db":true,"uptime_ms":198870}}
+{"status":200,"body":{"ok":true,"db":true,"uptime_ms":182087}}
+# the same call through the preview URL reaches legacy FastAPI, not NestJS (no switch yet)
+preview 404 {"type":"about:blank","title":"Not Found","status":404,"instance":"/api/health"}
+# is a side port reachable from outside through the preview host? (8002 on the same host)
+https://<preview-host>:8002/health -> 000
+https://<preview-host>:8002 -> no answer (curl rc=28)

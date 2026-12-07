@@ -1,0 +1,49 @@
+# P001 Journeys: Preview proof and a safe freeze (POC)
+
+JRN ids for the focused build start at 1001 (legacy used up to JRN-136).
+
+- **JRN-1001**
+  - steps: open the preview link in a browser before, during and after P001.
+  - expected: the legacy app loads every time. `GET /api/openapi.json` returns 200.
+- **JRN-1002**
+  - steps: list git tags.
+  - expected: `legacy/tribe-21-final` exists and points at the commit recorded in `try/P001/legacy.md`.
+- **JRN-1003**
+  - steps: compare the legacy app folders with the tagged commit.
+  - expected: `git diff legacy/tribe-21-final -- backend frontend mobile` is empty at the end of P001.
+- **JRN-1004**
+  - steps: run the recorded read-only Mongo count script before and after.
+  - expected: 2 real accounts and 26 tombstones both times. Zero changed documents.
+- **JRN-1005**
+  - steps: run the PostgreSQL bootstrap script twice, restart the service, read the spike row.
+  - expected: both bootstrap runs exit 0. The row is returned after the restart.
+- **JRN-1006**
+  - steps: start two worker spikes against 100 queued jobs.
+  - expected: 100 completions, 0 duplicates, 0 left.
+- **JRN-1007**
+  - steps: upload a 60-second clip in parts, kill the connection mid-way 5 times at random offsets, resume each time.
+  - expected: the final digest equals the source digest in 5 of 5 runs. API request bodies stay under 64 KB.
+- **JRN-1008**
+  - steps: package the clip with FFmpeg.
+  - expected: one master manifest, 2 rendition playlists and their segments. The median of 3 runs is recorded.
+- **JRN-1009**
+  - steps: request the manifest and one segment with a valid token.
+  - expected: 200 with bytes.
+- **JRN-1010**
+  - steps: request the same paths with an expired token, a foreign subject's token and no token, 20 times each.
+  - expected: 0 protected bytes on all 60 requests.
+- **JRN-1011**
+  - steps: build the fresh Expo spike app for Android.
+  - expected: the export succeeds. Bundle size recorded. `/app/mobile` untouched.
+- **JRN-1012**
+  - steps: read `try/P001/findings.md`.
+  - expected:
+    - every numeric claim is labelled measured, inferred or guessed;
+    - each measured claim has its command transcript;
+    - every outside-account need is listed in `VISIT-LIST.md` with a default.
+- **JRN-1013**
+  - steps: read the switch-over ADR.
+  - expected: it names the method, the order, the verification and a rehearsed rollback for moving `/api` and the Expo preview to the new stack.
+- **JRN-1014**
+  - steps: search the repository for the spike code and secrets.
+  - expected: no spike application code remains. The secret scan finds 0 hits.

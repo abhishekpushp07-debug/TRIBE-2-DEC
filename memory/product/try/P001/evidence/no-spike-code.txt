@@ -1,0 +1,12 @@
+# JRN-1014: no spike application code remains
+ls: cannot access 'spikes': No such file or directory
+ls: cannot access 'apps': No such file or directory
+ls: cannot access 'packages': No such file or directory
+files mentioning 'P001 spike' outside memory/: 0
+untracked or modified outside memory/ and scripts/:
+  none
+supervisor conf files: supervisord.conf
+supervisord_code_server.conf
+supervisord_mcp.conf
+supervisord_nginx_proxy.conf
+webhook-crond.conf

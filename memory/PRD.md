@@ -1,5 +1,14 @@
 # Tribe — PRD (brief)
 
+> **NEWEST (2026-12-07 evening): read `/app/memory/product/try/README.md` first.**
+> - The plan has changed to four features: the shared engine, Classes, Micro-drama and Fan club.
+> - The source is the owner's TRY books.
+> - It is Android first.
+> - It is built from zero on NestJS + worker + PostgreSQL + Expo.
+> - The 100-phase plan is in `try/ROADMAP-100.md`.
+>
+> The owner's golden rules (never stop for questions, tiny perfect pockets, never rush, ask at the visit) must travel into every memory and every fork. The text below describes the legacy Tribe 1–21 app, now frozen as reference.
+
 ## Original problem
 Tribe is a verified college social network: an Expo mobile app first (`/app/mobile`), a FastAPI backend (`/app/backend`), and a React web port later. A 100-phase plan is in `/app/memory/product/`. The golden rules apply: small isolated pockets, evidence before "done", and one commit per pocket.
 

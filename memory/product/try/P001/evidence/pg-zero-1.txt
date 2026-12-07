@@ -1,0 +1,13 @@
+pg-bootstrap: installing postgresql-15 (apt)
+debconf: delaying package configuration, since apt-utils is not installed
+pg-bootstrap: fixing data dir owner to the current postgres uid
+pg-bootstrap: initdb (first run)
+pg-bootstrap: starting
+pg-bootstrap: ready on 127.0.0.1:5434
+pg-bootstrap: creating role tribe_dev (password written to /app/spikes/p001/pgzero.env)
+pg-bootstrap: creating database tribe_dev
+pg-bootstrap: ok
+
+real	0m7.993s
+user	0m3.484s
+sys	0m1.742s

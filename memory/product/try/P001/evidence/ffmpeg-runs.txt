@@ -1,0 +1,5 @@
+run 1 rc=0 wall_s=13.10
+run 2 rc=0 wall_s=13.08
+run 3 rc=0 wall_s=13.10
+median_wall_s=13.10 children_cpu_s=153.3 children_maxrss_mb=937
+cpu quota (cgroup cpu.max): 400000 100000 | nproc visible: 16

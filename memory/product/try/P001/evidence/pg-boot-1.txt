@@ -1,0 +1,12 @@
+pg-bootstrap: binaries present (postgres (PostgreSQL) 15.20 (Debian 15.20-0+deb12u1))
+pg-bootstrap: fixing data dir owner to the current postgres uid
+pg-bootstrap: initdb (first run)
+pg-bootstrap: starting
+pg-bootstrap: ready on 127.0.0.1:5432
+pg-bootstrap: creating role tribe_dev (password written to /app/.pgdata-app.env)
+pg-bootstrap: creating database tribe_dev
+pg-bootstrap: ok
+
+real	0m0.937s
+user	0m0.255s
+sys	0m0.246s

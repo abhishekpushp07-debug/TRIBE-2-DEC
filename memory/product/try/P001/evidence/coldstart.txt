@@ -1,0 +1,15 @@
+upload-edge run 1 first_answer_ms=59 rss_mb=56
+upload-edge run 2 first_answer_ms=57 rss_mb=56
+upload-edge run 3 first_answer_ms=58 rss_mb=56
+play-edge run 1 first_answer_ms=58 rss_mb=56
+play-edge run 2 first_answer_ms=57 rss_mb=56
+play-edge run 3 first_answer_ms=59 rss_mb=56
+oidc-double run 1 first_answer_ms=78 rss_mb=65
+oidc-double run 2 first_answer_ms=80 rss_mb=65
+oidc-double run 3 first_answer_ms=79 rss_mb=65
+postgres postmaster rss_mb=25 (all backends: 68 MB)
+nest under supervisor rss_mb=73
+livekit rss_mb=70
+worker cold run (no jobs left) total_ms=236
+worker cold run (no jobs left) total_ms=58
+worker cold run (no jobs left) total_ms=53

@@ -1,0 +1,6 @@
+# simulate pod loss: kill -9 postmaster, purge packages, delete postgres user
+0
+ls: cannot access '/usr/lib/postgresql/15/bin/postgres': No such file or directory
+id: ‘postgres’: no such user
+total 136
+-rw------- 1 103 106     3 Dec  7 21:32 PG_VERSION

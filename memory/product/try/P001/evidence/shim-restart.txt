@@ -1,0 +1,6 @@
+# simulated pod restart for rung 2: stop PostgreSQL, kill the shim and its NestJS child, start only the shim (as supervisor would)
+pg-bootstrap: stopped
+8006 before: 000
+shim start -> /api/health 200 via shim: 950 ms (includes pg start and nest start)
+shim: pg-bootstrap rc 0
+shim: upstream up True

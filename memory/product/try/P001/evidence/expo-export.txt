@@ -1,0 +1,5 @@
+› android bundles (1):
+_expo/static/js/android/index-a2abfdab50e5552ed2233da222175ffb.js (960KB)
+› Files (1):
+metadata.json (149B)
+Exported: dist-android

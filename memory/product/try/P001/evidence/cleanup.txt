@@ -1,0 +1,25 @@
+# W: stop every spike process and remove the spike supervisor program (2026-12-07T21:53:15Z)
+p001-api: disappeared
+p001-api: stopped
+p001-api: removed process group
+backend RUNNING
+code-server STOPPED
+frontend RUNNING
+mcp-server RUNNING
+mobile RUNNING
+mongodb RUNNING
+nginx-code-proxy RUNNING
+webhook-crond RUNNING
+spike processes left: 0
+listening side ports left:
+  none
+# delete the spike code and scratch media
+971M	/app/spikes
+ls: cannot access '/app/spikes': No such file or directory
+# drop the worker spike schema; keep only the one-row persistence probe p001_spike (JRN-1005)
+NOTICE:  drop cascades to 2 other objects
+DETAIL:  drop cascades to table p001.jobs
+drop cascades to table p001.completions
+tables: public.p001_spike
+1|written before restart
+/dev/nvme0n6    9.8G  3.9G  5.9G  40% /app

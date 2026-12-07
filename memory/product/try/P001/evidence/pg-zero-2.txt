@@ -1,0 +1,9 @@
+pg-bootstrap: binaries present (postgres (PostgreSQL) 15.20 (Debian 15.20-0+deb12u1))
+pg-bootstrap: data dir already initialised (PG_VERSION 15)
+pg-bootstrap: already running
+pg-bootstrap: ready on 127.0.0.1:5434
+pg-bootstrap: ok
+
+real	0m0.097s
+user	0m0.017s
+sys	0m0.043s

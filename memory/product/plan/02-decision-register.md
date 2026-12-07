@@ -1107,6 +1107,132 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - credits for digital, INR through Razorpay for physical;
     - Lemmy-style thread ranking.
   - **Open (to ask with the PDFs):** teachers, the activation fee, confessions, clubs, who may date, the scope of non-student comments, the final 30 categories (blueprint §10).
+- **D-120** · Owner direction 2026-12-07 · **The Diamond rules are adopted and rank first. The stack conflict is surfaced.**
+  - **Recorded verbatim** in `DIAMOND-RULES.md`. Every session and fork reads it first (PASTE-PROMPT step 0, the HANDOFF top block, the golden-rules banner).
+  - **Owner-supplied skills** were copied unedited into `skills/` (indexed): test-driven-development (supplied twice, the copies byte-identical, measured), supabase-postgres-best-practices, vercel-react-best-practices.
+  - **AI UGC Studio** (40 skills, HeyOz) was saved to `sources/ai-ugc-studio/`. Its use for Tribe is pending the owner.
+  - **Conflict 1, the stack.** The rules fix Next.js (TS) web + React Native + **one NestJS API + one worker + PostgreSQL**. The current code (Tribes 1–21) is FastAPI + MongoDB + CRA React + Expo.
+    - **Emergent support (verbatim answer kept in chat):**
+      - Emergent's native stack is FastAPI + React or Next.js + MongoDB;
+      - **NestJS and a separate worker do not deploy on Emergent**;
+      - **there is no managed Postgres:** bring Supabase, Neon or RDS through a secret;
+      - Next.js is supported, with a known `public/` 404 issue in standalone production;
+      - Expo is supported;
+      - code can be written in the pod and deployed elsewhere (Railway, Vercel, AWS).
+    - Preview support for NestJS is unconfirmed.
+  - **Conflict 2, the source of truth.** `TRY_01_Product_V2` and `TRY_02_Engineering_V2` are named as the source of truth, but **they have not been received** (measured: the 5 uploads were 4 `.skill` files and 1 zip).
+  - **Ruling:** nothing is built until the owner decides the stack and supplies the TRY PDFs. The existing Tribes 1–21 code is kept untouched, as reference and spec, until the owner rules.
+- **D-121** · Owner answers 2026-12-07 · **The stack is decided: the full Diamond stack.**
+  1. **NestJS API + one worker (same repo) + PostgreSQL + Next.js (TS) web + Expo React Native.**
+     - **First, a Phase 0 POC** proving it runs in this pod's preview.
+     - **Then** a capability-by-capability rebuild, TDD per the Diamond rules.
+  2. **Postgres on Supabase** (the owner's own account): separate preview and production projects, region **Mumbai (ap-south-1)**.
+  3. **AI UGC Studio = an in-app Creator Studio for students:**
+     - AI help with hooks, scripts and captions;
+     - shot lists;
+     - creator analytics (hook rate, hold rate);
+     - AI-content labels.
+  4. The TRY PDFs come now.
+  - **Hosting finding (measured, web, 2026-12):**
+    - **Railway, Render and Fly.io have no Mumbai region** (the nearest is Singapore), so an API there pays an India–Singapore round trip on every database query.
+    - **Vercel pins functions to Mumbai (`bom1`).**
+  - **Proposed for the D-38 deploy decision (the owner's word, later):**
+    - web on Vercel, functions in `bom1`;
+    - API and worker on **AWS Mumbai (ECS Fargate) or Google Cloud Run Mumbai/Delhi**, co-located with Supabase Mumbai;
+    - media on Cloudflare Stream or Bunny (India points of presence);
+    - mobile through Expo EAS to the Play Store.
+    - Railway is not used for the API.
+  - **Preview:** the POC must show whether NestJS (:8001) and Next.js (:3000) serve on the same preview link here (support could not confirm it). Fallback: Vercel preview deployments, one link per change.
+  - **Tribe 21 P4c and the FastAPI/Mongo code:** frozen as reference. Whether to finish P4c is decided after the PDFs (the new stack may make it moot).
+- **D-122** · Owner direction 2026-12-07 (evening) · **The golden rules are restated: never stop for questions.**
+  - Recorded verbatim in `try/README.md`, which every memory file now points to first, with the knowledge-graph entity "Tribe Golden Rules".
+  - **Rules:**
+    - be sensitive to what is built;
+    - very small, perfect pockets;
+    - never rush;
+    - never stop work in the guise of a question;
+    - ask at the visit.
+  - **Ruling:**
+    - questions go to `try/VISIT-LIST.md`, each with a default, and work continues;
+    - the books' "restate and wait for my OK" is approved by E3 under delegation (golden rule 7). Restatements are kept in the phase folders for the owner to read.
+- **D-123** · Plan change · **Focus on four features:** the shared engine (accounts, creator page, video, paywall and ledger, payouts, live rooms), Classes, Micro-drama and Fan club, with Part G safety underneath.
+  - Source: the four TRY books (ED03 Product and Engineering; V3 Mission and Engineering) in `sources/books/`.
+  - The books park dating, gifts and leaderboards, houses, the 30-skill system, events, campus verification, auditions, internships, DMs and group chats, campus channels and articles (ED03 p998). D-111 to D-119 are superseded where they conflict; their content is kept as parked.
+- **D-124** · Architecture verdict (`try/ARCHITECTURE-VERDICT.md`) · **The books' architecture is adopted unchanged.**
+  - The legacy FastAPI + MongoDB code is the wrong foundation: no RLS, no relational ledger guarantees, a different language from the RN client.
+  - **The engine is built from zero** in this repository: NestJS API + one worker + PostgreSQL + Expo RN.
+  - Legacy Tribes 1–21 are frozen (tag `legacy/tribe-21-final` in P001), restorable, and the 2 real accounts are never touched. P4c is not resumed.
+- **D-125** · Layout:
+  - API `/app/apps/api`, worker `/app/apps/worker`;
+  - packages `/app/packages/*`, migrations `/app/db/migrations`;
+  - the RN app at `/app/mobile`, because Emergent's Expo preview and Play publishing read that path (the books' `apps/mobile`, a path-only deviation);
+  - Next.js `/app/apps/web` deferred.
+- **D-126** · Owner: "An Android app is needed, nothing else for now, maybe iOS later." Web is deferred; every web screen in the books is built first as an Android screen. Guest links (A01) open the app; a minimal web share page is deferred (V-15).
+- **D-127** · Plan shape (`try/ROADMAP-100.md`, generated by `try/tools/gen_roadmap.py`) · **100 phases**:
+  - 6 foundation phases;
+  - 84 feature phases covering all 111 ED03 features exactly once (27 phases hold two closely linked features, built strictly one after the other);
+  - 9 wave gates;
+  - 1 launch-readiness phase;
+  - 3,302 pockets in all, at least 26 (A–Z) per phase.
+  - Each feature phase carries, verbatim from the books: R1–R5, the nine tests, the endpoints, the tables, the visible failure states and the founder check.
+  - V3 units, steps and weekly reviews are mapped into the matching phases.
+- **D-128** · Order · ED03 p947–955, with three safety moves from V3:
+  - G16 audit comes right after A02;
+  - product switches (V3 Step 06) come in W2, through an audited operator command until the staff console exists;
+  - G03 urgent escalation and G08 minors response move to W5, before any real learner is invited (V3 p960, p010).
+- **D-129** · Reading record · read in full by E3:
+  - ED03 Engineering p001–062 (including the whole A02 packet) and p941–1000;
+  - ED03 Product p001–018 and p055–062;
+  - V3 Engineering p001–040 and p941–1000 (all 36 steps, 8 weekly reviews, 4 guides, 8 decision checks, the session contract);
+  - V3 Mission p001–020;
+  - V3 T15 in full.
+  - All 111 ED03 packets and all 180 V3 units were extracted verbatim to `try/digest/` for per-phase reading. The builder reads every page of its phase's packets before restating (pocket A of each phase).
+- **D-130** · Providers · every outside provider (identity issuer, video, live, payment, Play Billing) is built behind an adapter with a test double first, exactly as the books instruct. Real accounts are owner items (V-05 to V-13); the live money adapter stays disabled.
+- **D-131** · P001 resource budget (evidence: `try/P001/findings.md` §0 and §C):
+  - measured: the pod is aarch64, with a **4-CPU cgroup quota** (16 visible) and an **8 GiB memory limit**. `/app`, `/root` and `/data/db` persist; `/`, `/etc`, `/usr` and `/tmp` do not.
+  - budgets: PostgreSQL data ≤ 1 GB, engine `node_modules` ≤ 700 MB, Expo app ≤ 600 MB, media scratch ≤ 500 MB (deleted at the end of each phase), `/app` free ≥ 3.5 GB.
+  - heavy jobs (FFmpeg, full suites) run one at a time in preview.
+- **D-132** · PostgreSQL in preview:
+  - **15.20** from bookworm apt, with its data in `/app/.pgdata` (git-ignored), 127.0.0.1 only, scram-sha-256, unix socket inside the data dir;
+  - `/app/scripts/pg-bootstrap.sh` is the only way it starts. It is idempotent and proven from zero twice and after a simulated pod loss;
+  - the dev role's password is generated at bootstrap into `/app/.pgdata-app.env` (mode 600, git-ignored) and never printed;
+  - 16 or Supabase is a visit item (V-20, V-06).
+- **D-133** · Runtimes confirmed in the pod (measured):
+  - NestJS 11.2 on Node 24 with `pg` 8.23: `/health` 200; cold start 252–254 ms; RSS ≈ 73–89 MB;
+  - the request body limit is 64 KB at the API.
+- **D-134** · Worker claim pattern (measured: 2 workers × 100 jobs × 3 rounds, 0 duplicates, 0 left):
+  - claim = `update … where id = (select … for update skip locked limit 1)`, which also reclaims expired leases;
+  - act = one transaction: re-read `for update`, check the lease holder, then the effect and done;
+  - a stale lease is refused at the re-read.
+- **D-135** · Preview routing (ADR `try/P001/switch-over-adr.md`):
+  - P002 uses **rung 2**: `/app/backend/server.py` becomes a reverse-proxy shim and process host for NestJS and the worker. It is started by the platform's own `backend` program, so it survives restarts;
+  - rollback = restore that one file from `legacy/tribe-21-final` (rehearsed, 678–700 ms with `--reload`);
+  - rung 1 (supervisor) does not survive a pod restart; rung 3 (external) is production (V-05);
+  - P006 replaces `/app/mobile` in place, with a rehearsed rollback.
+- **D-136** · Live rooms:
+  - `livekit-server` v1.13.11 (arm64) runs in the pod in dev mode;
+  - the Node SDK mints room-scoped, subscribe-only, short-lived tokens;
+  - measured: LiveKit **accepts tokens up to about 60 s past `exp`**, so revoking access must also remove or downgrade the participant through the server API, never rely on expiry alone;
+  - devices cannot reach the in-pod server (V-17).
+- **D-137** · Media origin:
+  - **Emergent Object Storage is not the private origin.** Re-measured: no delete, no signed URLs, no range, no multipart;
+  - development uses a self-run upload edge (tus-style, offset from the server; 5 of 5 resumes matched) and a token-checked playback edge (500 refused requests, 0 protected bytes), both outside the API, behind the media adapter;
+  - the production origin is V-08 or V-18 (Tigris keys).
+- **D-138** · Packaging:
+  - FFmpeg 5.1.9 makes AES-128 HLS with 2 renditions (1080x1920 at 5 Mbps and 540x960 at 1.2 Mbps, 4 s segments) in a **median of 13.1 s** for a 60 s clip on the 4-CPU quota;
+  - production keys must be per asset, with unique IVs (the spike used one static key).
+- **D-139** · Playback token rule:
+  - a token is bound to subject, asset and expiry (60 s in the spike);
+  - it is checked on the master playlist, every variant, every segment and the key path;
+  - a refusal sends zero body bytes;
+  - the subject binding in production is the device session.
+- **D-140** · Expo:
+  - the new app uses Expo SDK **~58.1.1** (React Native 0.88.1, React 19.3), the same SDK as `/app/mobile`;
+  - in-pod checks use `expo export --platform android --no-bytecode`, because `hermesc` is x86-64 only and the pod is arm64 (measured); bytecode is compiled at the EAS build (V-19);
+  - the spike bundle was 960,126 B (240,908 B gzipped).
+- **D-141** · Identity: the local issuer double is ES256 with ephemeral keys, PKCE **S256 only** (plain refused), one-time 60 s codes and a nonce in the `id_token` (measured: a replay gives 400, a wrong verifier gives 400). The real issuer is V-07.
+- **D-142** · Payments: a scripted **TestConnector** double behind the provider interface (createIntent, verifyWebhook, fetchStatus, refund; per-run HMAC webhooks; raw evidence stored before projection). Razorpay test mode and Play Billing license testing are visit items (V-10, V-12, V-21); no live keys.
+
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

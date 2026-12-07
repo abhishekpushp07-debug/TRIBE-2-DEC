@@ -1,0 +1,2 @@
+direct nest :8002 p50_ms,p95_ms = (0.32, 0.48)
+via shim :8005 p50_ms,p95_ms = (42.98, 43.07)

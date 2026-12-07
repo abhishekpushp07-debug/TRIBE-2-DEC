@@ -1,214 +1,212 @@
-# Requirements: Tribe (with linked AItools)
+# Requirements: Tribe (focused edition: one engine, three products)
 
-> **Status (2026-12-07):**
-> - **⚠ The Phase 1 mission was restated by the owner (D-116 to D-119).** The current canonical picture is `plan/tribe/17-phase1-blueprint.md`. Where this overview differs, the blueprint wins. **Work is stopped until the owner's PDFs arrive.** This overview will be rewritten once they do.
-> - Tribe 1–20 completed (latest preview release T20-C1). Tribe 21 in progress. Resume point: `HANDOFF.md`.
-> - **Roadmap v2** (owner direction, D-111 to D-115) re-plans Tribe 22 onward around the central features:
->   - design: `plan/tribe/14-central-features.md`
->   - order: `plan/tribe/15-roadmap-v2.md`
-> - **Sources:** four owner-supplied books (`plan/README.md` §4), plus the owner's direction of 2026-12-07, which wins where the two differ. Owner choices: `plan/02-decision-register.md`.
+> - **Source of truth:** the owner's four TRY books (`sources/books/`).
+> - **Rules:** `try/README.md`, the owner's golden rules, verbatim.
+> - The legacy requirements are in `overview-legacy-2026-12-07.md` (frozen).
 
 ## Core Value
-Tribe is India's verified, **18+, college-first platform for getting ready for professional life**.
-- **Every college runs itself.** It has its own **College Channel**: announcements, academics and PYQs, events, clubs, confessions, opportunities, talent. An administration of 12 runs it: 11 seats elected by its verified students, plus 1 Tribe Steward.
-- **Every student has a permanent Tribe identity.** It is one of **21 Tribes named after India's Param Vir Chakra heroes**, assigned at random and balanced inside each college.
-- **Students build an online personality and earn.** They showcase talent, find opportunities, and, once their college administration approves them as **Professionals**, earn by teaching and performing: classes, live classes, video courses, 1:1 consults and calls, fan memberships, digital products and shorts.
-- **One platform for all of it:** Instagram + YouTube + ClassPlus + fan memberships + "biz", all college-verified.
-- **Later:** the **Indian Tribe League**, where the 21 Tribes become franchises that owners buy. Owners scout talent and compete in seasons.
+One Android app where Indian student creators earn in three ways on one shared engine. Each sale is a promise the system proves.
+1. **Classes:** a recorded course or a live batch. A learner gets exactly what was promised.
+2. **Micro-drama:** vertical series in episodes of about 90 seconds. The first episodes are free; the rest open with a season pass or a single unlock.
+3. **Fan club:** monthly memberships, paid single videos and members' live.
 
-**How it stays safe:** freedom by default, law at the floor (`14-central-features.md` §1).
+**Lines that never move:**
+- adults 18+ only;
+- no adult or explicit content;
+- no paid private chat and no DMs;
+- no payment outside the app.
 
-Built **mobile first (Expo)**, then the web (React) on the same backend. **AItools** is a separate project, reached through a link.
+**What counts as progress (ED03 p005):**
+- a learner finishes a course they paid for;
+- a viewer finishes a season;
+- a member stays a second month;
+- a creator's statement matches their bank transfer.
 
 ## Personas & Roles
-| Persona / role | What they need |
-|---|---|
-| Guest / prospect | A college's public face (public showcases, events, Professionals). No members' space |
-| Under-18 visitor | A kind refusal. No account and no data kept. Can return at 18 |
-| Pending member | Verification progress and safe features only |
-| Verified student | Members' space of their College Channel, Tribe identity, showcase, opportunities, voting and standing for administration, applying to be a Professional |
-| Verified teacher / staff | Members' space, applying to be a Professional. No vote, cannot stand |
-| Alumni | Keeps their Tribe identity, showcase and Professional status. No vote |
-| Fresher without campus email | An alternate proof route with human review |
-| College Administration member (11 elected) | Runs portfolios in the College Channel. Bound by hard limits, a transparency log and appeals |
-| Tribe Steward (1 per college) | The company-appointed, replaceable seat. Compliance, bootstrapping, the interim panel |
-| Club lead / section moderator | Delegated, scoped and expiring powers inside the channel |
-| Professional | Storefront and offerings: digital products, memberships, video courses, live classes, 1:1 sessions. Earnings and payouts |
-| Learner / fan / buyer | Discover, buy, attend, join memberships. Verified members first; public 18+ learners later (owner decision) |
-| Organisation ("biz") | A verified company, startup or NGO. Posts opportunities across colleges, hires talent |
-| Franchise owner (League, later) | Owns a Tribe franchise: scouting, rosters, seasons |
-| Trust & Safety staff (platform) | The legal floor: S0, S1, L, appeals, legal holds. Never delegated |
-| Platform operator | College registry, Steward appointments, add-a-Tribe, price registry (two-person rule where sensitive) |
-| Opted-in verified adult (dating lane) | Closed, separate lane (D-09) |
-| Founder / owner | Decisions, approvals, prices, budgets, release scope |
-| Support / review engineer | Reproduce, audit and hand over from the evidence alone |
+- **Guest:** opens a shared link and sees only an approved cover and summary (A01).
+- **Learner / viewer / member (adult, 18+):** one account, one private Library and receipts.
+- **Creator:** one creator page across all three products; creator mode, age and permission to earn are three separate decisions.
+- **Studio delegate (teaching assistant or editor):** a scoped, expiring assignment; never sees payouts (V3 S08).
+- **Staff reviewer / finance / support:** reads only through an assigned case; every read is audited (G15, G16).
+- **Owner (founder):** runs the founder checks on two phones and decides the gates.
 
 ## Features
-- IDs are immutable (golden rule 8).
-- A feature that no longer exists is marked **Retired**, with its replacement named.
-- The order follows roadmap v2.
+Every ED03 feature (111) is in scope, delivered in the phase shown. The V3 units and steps are folded into the matching phases (`try/ROADMAP-100.md`).
 
 | ID | Feature | Persona | Phase |
 |---|---|---|---|
-| F-1 | Baseline, evidence harness, synthetic fixtures, decision ledger | Owner | Tribe 1–2 |
-| F-2 | Runtime and provider capability proof | Owner | Tribe 3 |
-| F-3 | Original design system + fixed five tabs | All | Tribe 4 |
-| F-4 | Server-side feature flags, release registry, kill switches | Owner | Tribe 5 |
-| F-5 | Release pipeline: freeze, candidate, canary, rollback | Owner | Tribe 6 |
-| F-6 | Narrow provider seams + AItools link (flag off) | Owner | Tribe 7 |
-| F-7 | Accounts, sessions, recovery, compromised-identity containment | Student | Tribe 8–9 |
-| F-8 | Schema evolution, API protocol | Engineer | Tribe 10–12 |
-| F-9 | Outbox, durable workers, data contracts | Engineer | Tribe 13–15 |
-| F-10 | Private object storage with scoped grants | Student | Tribe 16 |
-| F-11 | Audience policy, profiles, avatar, block, mute, erase | Student | Tribe 17–18 |
-| F-12 | Reports, severity queues, actions, appeals, legal path | Moderator | Tribe 19–20 |
-| F-13 | Abuse restrictions, revocation, data download, scoped erasure (+ retention-class hook) | Student | Tribe 21–22 |
-| F-14 | College registry, email verification, alternate proof, **membership kinds** (student, teacher, staff, alumni) and lifecycle | Student, operator | Tribe 23–24 |
-| F-56 | **Strict 18+ gate at onboarding** (DOB; under-18 refused, no child data kept) | Everyone | Tribe 23 |
-| F-15 | ~~Exactly 12 Tribes, college mapping~~ **Retired** → F-53 | — | — |
-| F-53 | **Hero Tribes:** 21 Tribes after the Param Vir Chakra recipients; balanced-random permanent identity; chapters; tribute; add-a-Tribe when a new award is made | Student, operator | Tribe 25 |
-| F-55 | **Shared contracts v2:** authority (scoped grants and terms), policy scopes (chapter, channel, section, purchase entitlement), trust keys, safety scope, money type | Engineer | Tribe 26 |
-| F-16 | Campus Pilot wave exit | Owner | Tribe 27 |
-| F-46 | Design System v2 "lucid UI" | All | Tribe 27A |
-| F-17 | Create: drafts, explicit audience, **attribution** (person, channel, club, Professional), publish, edit, permalink, delete | Student | Tribe 28–29 |
-| F-21 | ~~College/club Pages~~ **Retired** → F-54 (and clubs in F-22) | — | — |
-| F-54 | **College Channel:** one per college, auto-created; public face and members' space; section registry; announcements; follow | Student, administration | Tribe 30 |
-| F-58 | **College Administration:** 11 elected + 1 Steward; interim founding panel; portfolios; motions; delegation; transparency log; hard limits | Administration, Steward | Tribe 31 |
-| F-59 | **Elections:** eligibility snapshot, nominations, SNTV secret ballot, tally, challenge, certification, recall, vacancies, 4-year cap | Verified student | Tribe 32 |
-| F-60 | **Channel moderation:** scoped queues, platform-only S0/S1/L, channel-scoped restrictions, appeals to an independent reviewer | Administration, staff | Tribe 33 |
-| F-23 | ~~Tribe file submissions~~ **Retired** → F-57 | — | — |
-| F-57 | **Academics:** PYQs, notes, question materials (intake, scan, approve, version, withdraw) | Student, administration | Tribe 34 |
-| F-22 | Clubs (as sub-channels) and events: capacity RSVP, waitlist, attendance | Club lead, student | Tribe 35–36 |
-| F-30 | Confessions: text-only, pseudonymous, **pre-moderated by the administration**; authorship sealed and platform-only | Student, administration | Tribe 37–38 |
-| F-38 | **College opportunities:** administration-posted, apply, status (moved from Tribe 65) | Student | Tribe 39 |
-| F-18 | Home feed, channel-aware | Student | Tribe 40–41 |
-| F-20 | Comments, informational votes, counters | Student | Tribe 42–43 |
-| F-19 | Safe caching, tracing, health views | Engineer | Tribe 44 |
-| F-24 | Search and directories (skills-aware) | Student | Tribe 45–46 |
-| F-25 | Inbox, preferences, content-neutral push | Student | Tribe 47–48 |
-| F-26 | Privacy-safe measurement and experiments | Owner | Tribe 49 |
-| F-27 | ~~Marketplace of Ideas wave exit~~ **Retired** → F-61 | — | — |
-| F-61 | College Self-Rule wave exit | Owner | Tribe 50 |
-| F-52 | **First APK** (moved from 62A): the owner's first real-device look | Owner | Tribe 50A |
-| F-28 | Follow graph, fans, requests | Student | Tribe 51–52 |
-| F-29 | Chat with explicit eligibility, ordered delivery, receipts, reports | Student | Tribe 53–54 |
-| F-32 | Photo posts with safe derivatives | Student | Tribe 55–56 |
-| F-33 | Short video (D-12) | Student | Tribe 57–58 |
-| F-48 | Stories | Student | Tribe 58A |
-| F-49 | Reels / shorts | Student | Tribe 58B |
-| F-62 | **Showcase and online personality:** skills, projects, achievements, talent board, public link | Student | Tribe 59 |
-| F-63 | **Organisations and opportunities II ("biz"):** verified organisations, cross-college listings, apply with a showcase snapshot, anti-scam | Organisation, student | Tribe 60 |
-| F-31 | ~~Voices wave exit~~ **Retired** → F-64 | — | — |
-| F-36 | ~~Media and Play wave exit~~ **Retired** → F-64 | — | — |
-| F-64 | Showcase wave exit | Owner | Tribe 61 |
-| F-65 | **Professional accounts:** apply → administration decision (7 days, auto-escalation, conflict of interest) → India-wide activation fee to Tribe → active; revoke, appeal, transfer | Member, administration | Tribe 62 |
-| F-66 | **Money core (price pipeline):** price registry, orders, journal ledger, provider seam with a **preview-only TEST provider (MOCKED)**; production flag closed | Owner, engineer | Tribe 63 |
-| F-67 | Storefront and digital products (purchase-bound grants) | Professional, buyer | Tribe 64 |
-| F-68 | Memberships ("fans"): tiers, exclusive content, members-only chat. Never explicit | Professional, fan | Tribe 65 |
-| F-50 | Video courses, long video, channels, playlists | Professional, learner | Tribe 66 |
-| F-34 | Live classes (was organizer live events), D-13 | Professional, learner | Tribe 67 |
-| F-69 | **1:1 sessions:** booking, chat, audio and video calls, call safety, release on completion | Professional, buyer | Tribe 68 |
-| F-70 | **Earnings and payouts:** wallet, holds, KYC, payouts, TDS/TCS records, disputes; **Razorpay** (owner approval) | Professional, owner | Tribe 69 |
-| F-51 | Chat III: media, voice notes, sharing, story replies, message requests | Student | Tribe 70 |
-| F-71 | Earn wave exit | Owner | Tribe 71 |
-| F-72 | **Indian Tribe League:** 21 franchises, franchise-owner accounts, charter, console | Franchise owner | Tribe 72 |
-| F-73 | League scouting and rosters (from opt-in showcases) | Franchise owner, student | Tribe 73 |
-| F-47 | Rivalry, now **League seasons, competitions, standings, leaderboards**, prizes and sponsorship | Student, franchise owner | Tribe 74 |
-| F-74 | League fans and pride pages | Student | Tribe 75 |
-| F-75 | League wave exit | Owner | Tribe 76 |
-| F-35 | One no-stakes asynchronous campus game | Student | Tribe 77–78 |
-| F-37 | Google Drive pick/import, link, disconnect | Student | Tribe 79–80 |
-| F-39 | Low-data shell, drafts, accessibility, crash recovery | Student | Tribe 81 |
-| F-40 | Personal Tools wave exit + AItools link on | Student | Tribe 82 |
-| F-41 | 18+ dating lane (closed flag) | Opted-in adult | Tribe 83–84 |
-| F-42 | Adult lane design proof + build freeze | Owner | Tribe 85 |
-| F-43 | 30 audit-only phases | Owner | Tribe 86–115 |
-| F-44 | Web app (React) mirroring each mobile phase | All | After each mobile phase |
-| F-45 | AItools A–Z | Student (via link) | Separate project |
+| F-A02 | Sign-up and account recovery: Start and finish a sign-in through the approved issuer with PKCE. | Everyone (guest, learner, viewer, member, creator) | P007 |
+| F-G16 | Audit history and accountability: Read a private history of permitted changes to a resource they control. | Everyone, plus staff reviewers | P008 |
+| F-A03 | Age and pilot eligibility: Read their own coarse eligibility status and allowed next steps. | Everyone (guest, learner, viewer, member, creator) | P009 |
+| F-A04 | Profile identity and handles: Claim and rename one handle with a conditional update. | Everyone (guest, learner, viewer, member, creator) | P010 |
+| F-A06 | Public profile and privacy controls: Set an audience for each configurable profile field. | Everyone (guest, learner, viewer, member, creator) | P010 |
+| F-A05 | Switching on professional mode: Turn the creator workspace on or off for their own account. | Everyone (guest, learner, viewer, member, creator) | P011 |
+| F-B01 | Creation menu and drafts: Create a private draft with a first revision from a shot list or blank. | Creator (teacher, series maker, club creator) | P012 |
+| F-B04 | Resumable media uploads: Reserve one upload for a draft and send bytes in resumable chunks. | Creator (teacher, series maker, club creator) | P013 |
+| F-B05 | Reels and short videos: Create a short from an authorised source revision with a start, end and crop. | Creator (teacher, series maker, club creator) | P014 |
+| F-B07 | Media inspection and quarantine: Read a safe inspection status for their own upload. | Creator (teacher, series maker, club creator) | P015 |
+| F-B08 | Video conversion and packaging: See the preparation state of their own video and its checks. | Creator (teacher, series maker, club creator) | P016 |
+| F-B09 | Adaptive playback and orientation: Open one playback session for one edition they are allowed to watch. | Creator (teacher, series maker, club creator) | P017 |
+| F-G14 | Device and session controls: List their own devices and sessions with coarse labels and a nickname. | Everyone, plus staff reviewers | P018 |
+| F-C01 | Permission to earn: Read their own earning decision for a channel: can draft, can sell, next step. | Buyer and creator (money) | P020 |
+| F-C02 | Price catalogue and quotes: Request a quote for an offer on their channel. | Buyer and creator (money) | P020 |
+| F-C04 | Checkout by channel: Create one pending order from an open quote. | Buyer and creator (money) | P021 |
+| F-C06 | Access grants and locked media: Request a short playback lease for an item they hold a right to. | Buyer and creator (money) | P022 |
+| F-C05 | Receipts and restoring purchases: Read their own receipts with amount, date and item. | Buyer and creator (money) | P023 |
+| F-C08 | Creator money and payables: Read payables by month with gross, deductions, pool and own share. | Buyer and creator (money) | P024 |
+| F-C12 | Payment reconciliation: Run a scoped reconciliation for one provider, environment, merchant and currency interval. | Buyer and creator (money) | P025 |
+| F-B13 | Scheduling and publishing: Schedule one release intent for an exact work revision and time. | Creator (teacher, series maker, club creator) | P026 |
+| F-A01 | Guest discovery: Resolve a share token to a public preview as an anonymous visitor. | Everyone (guest, learner, viewer, member, creator) | P027 |
+| F-B11 | Covers and discovery previews: Request a private cover candidate from a frame and crop for each placement. | Creator (teacher, series maker, club creator) | P027 |
+| F-G23 | Release and regression checks: A reviewer files a finding against a journey with a reproduction reference. | Everyone, plus staff reviewers | P028 |
+| F-G09 | Blocking across surfaces: Block one account from any surface using a reference bound to their own session. | Everyone, plus staff reviewers | P030 |
+| F-G10 | Privacy choices and consent: Read the current decision and notice version for each optional purpose. | Everyone, plus staff reviewers | P030 |
+| F-D03 | Proposing and publishing a class: Save a class draft with versioned terms. | Teacher and learner | P031 |
+| F-D02 | Instructor profiles and evidence: Compare two approved explanations of one problem version in a stable order. | Teacher and learner | P032 |
+| F-D18 | Teaching resources and downloads: Read the file list with sizes and a total before downloading. | Teacher and learner | P032 |
+| F-D04 | Curriculum and mobile micro-lessons: Read the outline of their enrolled class at one fixed curriculum version. | Teacher and learner | P033 |
+| F-D07 | Free and paid enrolment: Create one enrolment for a class or batch from a seat hold or a current offer. | Teacher and learner | P034 |
+| F-B06 | Long vertical and horizontal video: Save a chapter map and close-up windows for their own video revision. | Creator (teacher, series maker, club creator) | P035 |
+| F-B10 | Captions and transcripts: Create a caption track for a video in a chosen language. | Creator (teacher, series maker, club creator) | P035 |
+| F-A07 | Home navigation and return paths: Resume the saved lesson question or episode from one strip above the tabs. | Everyone (guest, learner, viewer, member, creator) | P036 |
+| F-A10 | Notifications and quiet hours: Set topic switches and quiet hours with an expected revision. | Everyone (guest, learner, viewer, member, creator) | P036 |
+| F-D05 | Batches and timetables: Preview a bounded weekly timetable without reserving anything. | Teacher and learner | P038 |
+| F-D06 | Seat inventory and fair waitlists: Hold one seat per batch for a bounded time without a charge. | Teacher and learner | P039 |
+| F-D08 | Reminders and calendar export: Choose packing and join reminders for each enrolled session. | Teacher and learner | P040 |
+| F-D09 | Classroom equipment checks: Run a local task sample with no network media connection. | Teacher and learner | P040 |
+| F-D10 | Small interactive classrooms: Enter the live room of a session they are enrolled in, as a listener. | Teacher and learner | P041 |
+| F-D12 | Questions and hand-raising: Queue one private question per intent for the teaching team of a live session. | Teacher and learner | P042 |
+| F-D13 | Screen sharing and a teaching board: Freeze a copy of the shared board and draw privately on it. | Teacher and learner | P042 |
+| F-D14 | Live classroom moderation: Pause their own participation and keep a booked review owed to them. | Teacher and learner | P043 |
+| F-D15 | Weak connections and rejoining: Resume a class visit after a drop and see what changed in words. | Teacher and learner | P043 |
+| F-D16 | Recording choices and consent: Record their own choice to include or exclude voice, camera or screen. | Teacher and learner | P044 |
+| F-D17 | Class replay and mobile chapters: Read a replay's chapters and play the approved edition they hold access to. | Teacher and learner | P044 |
+| F-D21 | Attendance and course completion: Read progress against the rules fixed at enrolment. | Teacher and learner | P045 |
+| F-C09 | Payout holds and disbursement: Read their own payouts, their states and masked destination from any device. | Buyer and creator (money) | P047 |
+| F-C10 | Refunds and affected rights: Open one refund case for chosen order lines of their own order. | Buyer and creator (money) | P048 |
+| F-C11 | Disputes and chargebacks: See their own disputes with deadline, stage and held amount. | Buyer and creator (money) | P049 |
+| F-C15 | Financial support and corrections: Open one case for a purchase in their own order history. | Buyer and creator (money) | P049 |
+| F-C13 | Creator statements and fees: Read their own issued statement revisions for a month in INR. | Buyer and creator (money) | P050 |
+| F-C14 | Spending limits and voluntary pauses: Set, read and change their own monthly limit in INR. | Buyer and creator (money) | P050 |
+| F-D23 | Cancellations and make-up classes: Read their own remedy and what the cancellation left unfulfilled. | Teacher and learner | P051 |
+| F-G15 | Administrator and reviewer access: Read only the narrowed view of a case they are assigned, within an active grant. | Everyone, plus staff reviewers | P052 |
+| F-G01 | Community rules in practice: Read the active rules edition and any past edition by locale. | Everyone, plus staff reviewers | P053 |
+| F-G17 | Help centre and support tickets: Open one private ticket and read its status and public replies. | Everyone, plus staff reviewers | P053 |
+| F-G02 | Reporting and evidence: Save a report against a precise target and revision. | Everyone, plus staff reviewers | P054 |
+| F-G04 | Multilingual review and moderation: Declare languages, update language and quoted ranges on their own report. | Everyone, plus staff reviewers | P055 |
+| F-G05 | Creator notices and appeals: Read notices about their own work with rule, edition and deadline. | Everyone, plus staff reviewers | P055 |
+| F-G03 | Urgent escalation and response: Mark their own report urgent and choose private updates. | Everyone, plus staff reviewers | P056 |
+| F-G08 | Minors and exploitation response: Send a text-only concern with no login or age check. | Everyone, plus staff reviewers | P056 |
+| F-E01 | Creating a drama series: Create a private series from a title, a language and a premise. | Viewer and series creator | P058 |
+| F-E02 | Seasons, episodes and bonus material: Create seasons and add main, bonus, trailer or recap episodes to them. | Viewer and series creator | P058 |
+| F-B12 | Music permission and attribution: Declare a music use on a work revision for a named surface. | Creator (teacher, series maker, club creator) | P059 |
+| F-E08 | Series review before release: Submit a series or an episode and see each check result and the written reasons. | Viewer and series creator | P059 |
+| F-C03 | One-time sales and season passes: Buy a fixed pass or one-time bundle from a confirmed quote. | Buyer and creator (money) | P060 |
+| F-E05 | Episode samples and paid boundaries: Read which episodes of a season are free and which are paid. | Viewer and series creator | P061 |
+| F-E03 | Continue watching and next episode: Resume an unfinished episode from the last accepted checkpoint. | Viewer and series creator | P062 |
+| F-E07 | The vertical episode player: Play an episode full-screen, swipe to the next one, and resume from the saved second. | Viewer and series creator | P062 |
+| F-E04 | Release calendars and spoiler controls: Read upcoming releases with a safe label for a series. | Viewer and series creator | P063 |
+| F-E06 | The series page and trailer: Open a public series page, signed in or as a guest, through the app or a share link. | Viewer and series creator | P063 |
+| F-E09 | The house series as the free hook: See the next scheduled house episode and its release time on Home. | Viewer and series creator | P064 |
+| F-E10 | From an episode to a class: Link their own episode to their own class, with an optional timestamp. | Viewer and series creator | P064 |
+| F-E11 | Series insight: completion and unlocks: Read daily starts, per-episode completion and drop-off for their own series. | Viewer and series creator | P065 |
+| F-D11 | Large broadcasts and the live stage: Start a passive viewing session for a live broadcast they hold a grant for. | Teacher and learner | P067 |
+| F-F01 | Creator memberships and tiers: Create a club and add tiers priced in ₹ per month. | Fan and club creator | P068 |
+| F-F09 | Fan club content rules and review: Submit a club for review with a category and sample works. | Fan and club creator | P068 |
+| F-C07 | Renewal, pause and cancellation: Read renewal state, access end and management route for their plan. | Buyer and creator (money) | P069 |
+| F-F03 | The fan club page and joining: Read a public club page by handle or share link without an account. | Fan and club creator | P070 |
+| F-B03 | Photographs and carousels: Create a photo set and add frames that point to owned media assets. | Creator (teacher, series maker, club creator) | P071 |
+| F-F04 | Members-only posts and videos: Create a club post with text, photos or video and an audience of teaser, members or | Fan and club creator | P071 |
+| F-F05 | Paid single videos: Buy one published video once at its current price and watch it in full. | Fan and club creator | P072 |
+| F-F06 | Members' live: See scheduled lives on the club calendar and join by membership or a one-time | Fan and club creator | P073 |
+| F-F07 | The benefits calendar: Set a promise as repeating items with due times. | Fan and club creator | P073 |
+| F-F02 | Members-only creator channels: Create, hide and archive a channel in their own club. | Fan and club creator | P074 |
+| F-F08 | Comments and creator broadcasts: Write and delete their own comments on content they can open. | Fan and club creator | P074 |
+| F-F10 | Fan club insight: joins, churn and: Read daily numbers for their own club over any date range. | Fan and club creator | P075 |
+| F-G06 | Copyright and takedowns: Send a takedown without an account and get a receipt. | Everyone, plus staff reviewers | P077 |
+| F-G07 | Impersonation and synthetic media: Declare synthetic edits against a specific cut revision. | Everyone, plus staff reviewers | P078 |
+| F-G24 | Targeted harassment and ragging: File a harassment case against a batch, room or comment scope. | Everyone, plus staff reviewers | P079 |
+| F-G11 | Access, export and correction: Request a scoped export of their own categories in JSON or CSV. | Everyone, plus staff reviewers | P080 |
+| F-G12 | Deletion, retention and legal holds: Read an itemised deletion preview before confirming. | Everyone, plus staff reviewers | P080 |
+| F-G13 | Account takeover response: Report a suspected takeover and freeze sensitive actions on their own account. | Everyone, plus staff reviewers | P081 |
+| F-G18 | Measuring outcomes: Staff read mature cohort outcomes for a purpose they hold. | Everyone, plus staff reviewers | P082 |
+| F-G19 | Experiments and emergency controls: Read the layout they are assigned, stable across sessions and devices. | Everyone, plus staff reviewers | P083 |
+| F-G20 | High-traffic release readiness: Staff queue a practice run against an isolated fixture and read its verdict. | Everyone, plus staff reviewers | P084 |
+| F-G21 | Incident communication and service: Read the current verified status note with no account. | Everyone, plus staff reviewers | P085 |
+| F-G22 | Backup and recovery: Staff read backup coverage for the database, media, keys and config. | Everyone, plus staff reviewers | P085 |
+| F-A08 | Search across creators, classes and: Search creators, classes and series by original text and reviewed spelling variants. | Everyone (guest, learner, viewer, member, creator) | P087 |
+| F-A09 | Private saves and collections: Save one reference to a visible creator, class, series or work. | Everyone (guest, learner, viewer, member, creator) | P088 |
+| F-A11 | Accessibility and interface language: Store app language, caption languages, autoplay and reduced motion as separate | Everyone (guest, learner, viewer, member, creator) | P089 |
+| F-A12 | Limited data and offline use: Request one offline download after seeing its exact size in bytes. | Everyone (guest, learner, viewer, member, creator) | P090 |
+| F-B02 | Camera and recording permissions: Record or pick a clip and keep it private on their own device. | Creator (teacher, series maker, club creator) | P091 |
+| F-B14 | Corrections, editions and deletion: Hide a work they have removal authority over. | Creator (teacher, series maker, club creator) | P092 |
+| F-B15 | Creator studio and audience insight: Read daily views, plays and unlocks for a work they own or co-manage. | Creator (teacher, series maker, club creator) | P093 |
+| F-D01 | Ask a peer to teach: Post an anonymous step request with one obstacle and a topic. | Teacher and learner | P094 |
+| F-D19 | Assignments and private submissions: Freeze an uploaded draft as a numbered attempt and receive a receipt. | Teacher and learner | P095 |
+| F-D20 | Peer feedback and practice quizzes: Submit a first answer and receive one stable follow-up question. | Teacher and learner | P096 |
+| F-D22 | Office hours and short mentoring: Book one published slot for a named outcome. | Teacher and learner | P097 |
+| F-D24 | Class reviews and learning outcomes: Answer the delayed question and add a private improvement note. | Teacher and learner | P098 |
 
 ## Phases
-- **Tribe 21** (current) → abuse controls and revocation → F-13 · `phase21/requirement.md`, `phase21/journeys.md`
-- **TH1, Tribe 22** → test hygiene; privacy rights + retention hook → F-13
-- **Tribe 23–27, 27A** → campus foundation, 18+, Hero Tribes, shared contracts v2, Campus Pilot exit, Design System v2 → F-14, F-56, F-53, F-55, F-16, F-46
-- **Tribe 28–50, 50A** → content core, College Channel, Administration, Elections, moderation, Academics, events and clubs, confessions, opportunities, feed, comments, cache, search, notifications, experiments, wave exit, First APK → F-17, F-54, F-58–F-61, F-57, F-22, F-30, F-38, F-18, F-20, F-19, F-24–F-26, F-52
-- **Tribe 51–61, 58A, 58B** → social graph, chat, photos, short video, stories, reels, showcase, organisations, wave exit → F-28, F-29, F-32, F-33, F-48, F-49, F-62–F-64
-- **Tribe 62–71** → Professionals, money core, storefront, memberships, video courses, live classes, 1:1 sessions, earnings and payouts, Chat III, wave exit → F-65–F-71, F-50, F-34, F-51
-- **Tribe 72–76** → Indian Tribe League → F-72–F-75, F-47
-- **Tribe 77–85** → game, Drive, resilience, tools exit, closed adult lane, freeze → F-35, F-37, F-39–F-42
-- **Tribe 86–115** → audits → F-43
-- **Web port** → F-44, after each mobile phase. **AItools** → F-45
-- **Detail:**
-  - order and cards: `plan/tribe/15-roadmap-v2.md`;
-  - design: `plan/tribe/14-central-features.md`;
-  - older roadmaps (`10-…`, `12-…`) remain the source of card text.
+- **P001 · Preview proof and a safe freeze (POC)**
+  - Proves NestJS, the worker, PostgreSQL, the new Expo Android app, the media edge, FFmpeg and token-checked playback in this pod without disturbing anything built.
+  - Freezes the legacy app.
+  - Spec: `try/P001/requirement.md`, `try/P001/journeys.md`.
+- **P002–P006:** the foundation spines (monorepo and contracts, database, commands and jobs, test and evidence, the Android shell).
+- **P007–P099:** feature phases and wave gates W1–W9, exactly as in `try/ROADMAP-100.md`.
+  - Each later phase gets its own `try/P0NN/requirement.md` and `journeys.md` just before kickoff.
+- **P100:** launch readiness, an Android release candidate and the owner's go/no-go.
 
 ## UI/UX Rules
-- **Navigation:**
-  - Exactly five bottom buttons in a fixed order. Create is a sheet.
-  - Title bar: search, inbox, avatar.
-  - The tab set is re-examined at 27A for the College Channel (the owner sees it at 50A).
-- **Naming:**
-  - A college's home is always a **College Channel**, never a "page".
-  - Seats are "College Administration". The company seat is "Tribe Steward".
-- **Respect:**
-  - Tribe names and tribute follow official sources.
-  - No medal image. The award's name appears only in factual tribute text, pending legal review.
-- **Original design:** no copying another app. Design review ≥ 16/20 per screen. Design System v2 at 27A.
-- **Audience clarity:**
-  - Every item shows its source (person, channel, club, Professional) and its audience.
-  - The default audience is the safest.
-- **Elections:** candidates appear in random order per viewer, with an equal statement for each. No promoted candidates.
-- **Money:**
-  - Prices in ₹, with taxes shown before payment. Refund, no-show and reschedule rules shown before payment.
-  - No dark patterns (E-Commerce Rules 2026 amendment).
-- **Honesty:**
-  - No fake peers or activity. Seeded content is labelled.
-  - Hidden results are never hinted at.
-  - **MOCKED** payment states are labelled in preview.
-- **Inclusive:** English + Hindi for core actions. Hinglish supported. WCAG 2.2 AA.
-- **Light:** low-end Android first. Lazy media, no autoplay audio by default.
-- **Private notifications:** content-neutral push.
+- **Android first**: React Native (Expo).
+  - Web (Next.js) is deferred (D-126).
+  - iOS later, from the same code.
+- **Every screen has five designed states:** loading, empty, ready, failed and access_changed, using the exact words printed on the Product book's Screens pages. Nothing fails silently.
+- **Language:** English and Hindi, with fallback hi-IN to hi to en.
+- **Accessibility:** TalkBack labels, 48dp targets, font scaling.
+- **Lightness:**
+  - parallel fetches, never waterfalls;
+  - heavy modules (player, editor, live room, charts) load on demand;
+  - virtualised lists.
+- **Sign-out and account switch** clear drafts, pending uploads, caches, signed links and push tokens. A second account on the same phone sees nothing of the first.
+- **Prices:**
+  - always state the total, the term, what is included and the remedy before payment;
+  - the unlock wall shows the price and the cheapest route.
 
 ## Integrations
-| Need | Choice (status) |
-|---|---|
-| Database | D-01: Emergent MongoDB, single-document atomic writes plus an embedded outbox. Ballots, tallies and the journal ledger are all single-document |
-| Sign-in | D-02: email one-time code (JWT) + Emergent-managed Google, linked to one account |
-| College email verification | Emergent-managed email (Resend) |
-| Push | Emergent-managed push |
-| File storage | Emergent Object Storage, private by default |
-| Payments | **Razorpay, later** (the owner's company account). Until then a **preview-only TEST provider (MOCKED)** behind the T7 seam, with production closed (owner: "Razorpay abhi mat lagana"). Connected only at Tribe 69, with the owner's approval |
-| Video | D-12: owner account (**Open**, needed at Tribe 57) |
-| Live and 1:1 calls (RTC) | D-13: owner account (**Open**, needed at Tribe 67–68) |
-| KYC and payouts | Through Razorpay at Tribe 69 (owner's account) |
-| Google Drive | D-14 (**Open**, Tribe 79) |
-| Age | Strict 18+ self-declared DOB at onboarding (Tribe 23). Stronger proof at payout KYC. The dating lane keeps D-10 |
-| AI moderation help | D-16: off |
+| Need | Choice now | Owner item |
+|---|---|---|
+| Database | PostgreSQL (local in the pod for dev and tests) | Supabase Mumbai preview and prod projects (V-06) |
+| API and worker hosting | Preview pod | Production near Mumbai (V-05) |
+| Identity | A local OIDC issuer double (PKCE, nonce); adapter for Supabase Auth, Google OIDC or Keycloak | V-07 |
+| Media | A private resumable edge, FFmpeg HLS, token-checked delivery; adapter for Mux or Cloudflare Stream | V-08 |
+| Live rooms | LiveKit (dev server or double) behind one adapter | V-09 |
+| Payments | Sandbox and test doubles only; the live adapter is disabled; Play Billing for in-app digital goods later | V-10 |
+| Push notifications | Expo notifications (dev) | — |
+| Android build | Emergent Publish to Play Store (EAS: AAB and APK) | Play Developer account and package name (V-12) |
 
 ## Edge Cases
-- **Full list:** `plan/tribe/14-central-features.md` §9. Each phase turns its part into journeys.
-- **Verification:** a similarly named college, no campus email, a parent university sharing a domain, a 17-year-old fresher (refused kindly).
-- **Membership:** transfer mid-term (Tribe and Professional status stay; seats end), graduation to alumni, expired renewal with read-only grace.
-- **Tribes:** concurrent verifications in one college stay balanced; a new Tribe mid-semester; a hero's name used abusively.
-- **Elections:** a sign-up surge before nominations, a tie at the last seat, a candidate graduating before certification, 0 candidates, turnout below the floor twice, a recall during an election.
-- **Administration:**
-  - self-approval refused;
-  - pocket veto auto-escalated;
-  - an unmasking attempt refused and logged;
-  - a bribe request reported;
-  - all seats vacant at once.
-- **Money:** webhooks early, duplicated or out of order; paid twice; refund after payout; a booking slot raced; IST midnight boundaries.
-- **Revocation:** a block arrives while something is in flight (block wins); content withdrawn after caches went out (timed denial).
-- **Concurrency:** double-tap and offline retry give exactly one; 50 RSVPs for 10 seats give exactly 10.
-- **Failures:** slow networks, low memory, provider outages leave unrelated tabs working.
+These are the books' five ways to break every promise, which every feature must pass:
+- a second account on the same device;
+- a retry with the same Idempotency-Key;
+- a lost connection after the server acted;
+- an expired or revoked permission refused at read time;
+- two actions racing (exactly one wins).
+
+Plus a row-security test with the real app role and a forged claim, and a migration up/down test.
+
+Money-specific cases:
+- a late capture after a seat hold expired opens a remedy and never takes another learner's seat;
+- a refund revokes only the right that its order line created;
+- a dispute holds the payable;
+- payouts come only from reconciled balances.
 
 ## Seed Data
-- **Synthetic only.**
-  - Campuses `CAMPUS_A` and `CAMPUS_B`, plus a similar-name trap.
-  - Synthetic students, teachers and alumni; synthetic elections; placeholder prices labelled as placeholders.
-  - **No real money.**
-- **The 21 Tribes** carry the public historical names of the Param Vir Chakra recipients (official MoD list), with tribute text from official sources.
-  - Allowed in preview.
-  - Before production: legal review and the owner's sign-off (supersedes D-06's neutral names).
-- No real students, IDs, documents, confession text, ballots or chats.
-- Real campuses and real content are explicit owner scope, with approval at the audit stage.
+- Synthetic only, for tests and preview (ED03 p041). The standard fixture:
+  - one creator;
+  - one buyer;
+  - a second buyer on the same device;
+  - one expired session;
+  - one staff reviewer.
+- Synthetic test clips for video and drama (the house series *The 8:17* uses placeholder cuts until real episodes exist, V-16).
+- No real people, no real money.

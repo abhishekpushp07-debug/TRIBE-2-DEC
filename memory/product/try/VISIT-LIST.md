@@ -1,0 +1,29 @@
+# Visit list: questions for the owner's next visit (work never waits for these)
+
+> **Golden rule:** "In the guise of asking me a question, do not stop your work. Ask me when I come back for a visit."
+>
+> Each item has the **default E3 is using now**. The owner can change it in one line. Items marked ⛔ need the owner's own account, money or legal sign-off. They are prepared as ready-to-sign sheets and block only the phase that truly needs them (no earlier than P100, unless stated).
+
+| # | Question | Default being used now | Needed by |
+|---|---|---|---|
+| V-01 | App name: **Tribe** (your earlier decision) or **TRY** (the books' name)? | **Tribe** in the app, with TRY as the books' code name | P006 (branding); changeable later |
+| V-02 | The four features: the shared engine + Classes + Micro-drama + Fan club. Correct? | Yes (D-123) | — |
+| V-03 | Parked by the books: dating, gifts/leaderboards, houses (Hero Tribes), the 30-skill system, events, campus/college verification, DMs, articles. OK to keep them parked until all three products pass their gates? | Parked, not deleted (ED03 p998) | — |
+| V-04 | The preview link will show the **new Android app** from P006. The old Tribe 1–21 app stays restorable (tag `legacy/tribe-21-final`), and the 2 real accounts are untouched. OK? | Yes | P002/P006 |
+| V-05 ⛔ | Production hosting for the NestJS API and worker (outside Emergent): AWS Mumbai (ap-south-1) or Google Cloud Mumbai? | Preview only until you decide; recommended **AWS Mumbai**, close to Supabase Mumbai | P100 |
+| V-06 ⛔ | Supabase: create two projects (preview and production) in **Mumbai** and enter the keys in the secure form. | Local PostgreSQL in the pod for development and tests | P100 (earlier if you want preview on Supabase) |
+| V-07 ⛔ | Sign-in provider for real users: **Supabase Auth** (phone OTP and Google), Google OIDC directly, or self-run Keycloak (the books' first choice)? | A local test issuer double (exactly as ED03 A02's Emergent task says), with the adapter ready for any of the three | P100 |
+| V-08 ⛔ | Video service: **Mux** or **Cloudflare Stream** (the books ask for a bake-off), or our own FFmpeg pipeline? | A self-run private edge plus FFmpeg in the pod for development, with a provider adapter interface | Before W6 (drama scale) for the bake-off |
+| V-09 ⛔ | Live rooms: **LiveKit Cloud** (account needed) or self-hosted LiveKit? | The dev LiveKit server in the pod if P001 proves it, else a test double | P041 (D10) |
+| V-10 ⛔ | Payments: Google Play requires **Play Billing** for digital goods bought inside an Android app. Razorpay can serve web or alternative billing later. You said no Razorpay for now. | Sandbox and test doubles only. The live adapter stays disabled (ED03/V3 rule) | P100 |
+| V-11 | Fee table: the platform fee %, the Professional (creator mode) fee if any, and the payout schedule. | Kept in `fee_schedules` data, with the books' illustrative split (never in code) | P024 (C08) uses test values |
+| V-12 ⛔ | Google Play Developer account and **package name** (it can never change after the first build), for example `in.tribe.app`. | Not built yet; no release build before P100 | P100 |
+| V-13 ⛔ | Legal: grievance officer, privacy policy, terms, refund policy, creator terms (lawyer and accountant). | Drafts prepared in P100 for your lawyer | P100 |
+| V-14 | AI Creator Studio (from the AI UGC Studio material): the books do not include it in the three products. Park it until the gates pass? | Parked (ED03 p998 rule: no number, no build) | — |
+| V-15 | Web (Next.js) is deferred because you said Android only. A minimal public share page is needed so that guest links (A01) open for people without the app. Build it after W9? | Deep links open in the app; the web page is deferred | After P100 |
+| V-16 | The house series "The 8:17" (V3 R25–R30) needs real episodes (TRY produces the first series itself). Who makes them? | Synthetic test clips in development | W6 gate |
+| V-17 ⛔ | P001 measured that `livekit-server` v1.13.11 runs in the pod and accepts room-scoped, subscribe-only tokens. But phones cannot reach it: media uses UDP 7882 and TCP 7881, and the preview exposes only `/api`, `/` and the Expo host. For live-room tests on real devices: a **LiveKit Cloud** sandbox project (API key and secret through the secure form)? | The in-pod dev server for server-side tests (tokens, rooms, webhooks); device tests wait for this | P041 (D10) |
+| V-18 ⛔ | The secret inventory already names `TIGRIS_BUCKET` and `TIGRIS_ENDPOINT`, but the Tigris access keys are empty. Tigris (S3-compatible: presigned URLs, multipart, delete) could be the private media origin. Emergent Object Storage cannot be: it has no delete, no signed URLs, no range and no multipart (re-measured in P001). Add the Tigris keys, or choose Mux or Cloudflare Stream (V-08)? | The self-run edge with disk storage in the pod, behind the media adapter | Before W6 |
+| V-19 | Hermes bytecode cannot be compiled in this arm64 pod: `hermesc` ships only for x86-64 (measured). Release builds are compiled by Emergent's build machines when you press Publish. OK that in-pod checks use `expo export --no-bytecode`? | Yes. In-pod checks are JS-bundle only; the bytecode build is checked on the first EAS build | P006 |
+| V-20 | PostgreSQL **15.20** (Debian bookworm's own) is installed. 16 needs the PGDG apt repository. Keep 15 for preview? (Supabase uses 15 or 17; we match the production major version when V-06 is decided.) | 15 | P002 |
+| V-21 | The current Android package name is `com.emergent.tribecampus.iqrp7l` (from `/app/mobile/app.json`, measured). It can never change after the first Play upload (V-12). Keep it, or choose your own (for example `in.tribe.app`) **before the first build**? | Keep the current one until you decide; no store build before P100 | P006 / P100 |

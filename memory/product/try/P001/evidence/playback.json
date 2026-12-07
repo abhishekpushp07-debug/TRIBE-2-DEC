@@ -1,0 +1,59 @@
+{
+ "valid": {
+  "api_ttl_s": 60,
+  "master": [
+   200,
+   470
+  ],
+  "variant": [
+   200,
+   2536
+  ],
+  "segment": [
+   200,
+   623984
+  ],
+  "key": [
+   200,
+   16
+  ],
+  "segment_and_key_urls_carry_token": true
+ },
+ "rejected": {
+  "expired": {
+   "requests": 100,
+   "protected_bytes": 0,
+   "codes": {
+    "403": 100
+   }
+  },
+  "another_subject": {
+   "requests": 100,
+   "protected_bytes": 0,
+   "codes": {
+    "403": 100
+   }
+  },
+  "missing": {
+   "requests": 100,
+   "protected_bytes": 0,
+   "codes": {
+    "401": 100
+   }
+  },
+  "other_asset_token": {
+   "requests": 100,
+   "protected_bytes": 0,
+   "codes": {
+    "403": 100
+   }
+  },
+  "forged_signature": {
+   "requests": 100,
+   "protected_bytes": 0,
+   "codes": {
+    "403": 100
+   }
+  }
+ }
+}

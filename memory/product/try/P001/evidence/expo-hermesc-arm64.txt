@@ -1,0 +1,1 @@
+ ERROR  Error: /app/spikes/p001/expo-spike/node_modules/hermes-compiler/hermesc/linux64-bin/hermesc -emit-binary -out <tmp> <tmp> -O exited with non-zero code: 2

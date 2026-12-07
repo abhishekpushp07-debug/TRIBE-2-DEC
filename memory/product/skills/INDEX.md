@@ -18,6 +18,13 @@ Built Dec 2026 from 38 user-shared sources + 7 stronger finds (about 1,100 upstr
 | Any third-party model, texture, sprite, animation, sound or music (app, game or test fixture) | `free-assets/SKILL.md` (+ `../research/free-game-assets-2026-12.md`) | 120 |
 | Picking a UI library, component, animation, chart, toast or test tool; the "advisor" second-opinion method | `ui-libraries/SKILL.md` | 50 |
 | How the team applies all this | `../lean-context/team-rules.md` | 31 |
+| **Any feature or bug fix: tests first** (owner's Diamond rule 2) | `test-driven-development/SKILL.md` + `writing-good-tests.md` | 331 + 199 |
+| **Anything in PostgreSQL:** schema, migrations, RLS and its tests, indexes, pooling, queues, slow queries (Diamond rule 3) | `supabase-postgres-best-practices/SKILL.md` + `references/*.md` (35 rules) | 65 + refs |
+| **Next.js / React web performance:** waterfalls, bundles, server fetching, re-renders (Diamond rule 4) | `vercel-react-best-practices/SKILL.md` (70 rules; full text in `AGENTS.md`) | 149 + rules |
+
+> **Owner-supplied 2026-12-07 (D-120), copied verbatim, unedited:** `test-driven-development`, `supabase-postgres-best-practices` (Supabase, MIT, v1.1.1) and `vercel-react-best-practices` (Vercel, MIT, v1.0.0). The owner uploaded the TDD skill twice; the two copies were byte-identical (measured, `cmp`). They serve `../DIAMOND-RULES.md`, which overrides any older skill here where the two differ.
+>
+> **Also supplied:** `../sources/ai-ugc-studio/`, the 40-skill "AI UGC Studio by HeyOz" pipeline (casting → writers' room → set → edit bay → sound → QA → launch → lab). Its purpose for Tribe is pending the owner's answer (D-120).
 
 ## Source catalog (verdict for every repo reviewed)
 **Distilled into the skills above**

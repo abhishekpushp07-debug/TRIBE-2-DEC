@@ -99,3 +99,8 @@ credentials.json
 
 # T15 P2: operator report exports (never committed; evidence holds hashes and counts only)
 backend/exports/
+
+# P001: local PostgreSQL data and its generated dev credentials; spike scratch
+/.pgdata/
+/.pgdata-app.env
+/spikes/

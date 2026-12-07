@@ -1,0 +1,8 @@
+create A: 201
+create with B token for A id: 401
+PATCH no token: 401
+PATCH wrong offset 5 (server has 0): 409
+PATCH offset 0: 204
+PATCH replay offset 0 again: 409
+PATCH past length: 0
+past-length PATCH check: upload length=10 stored=5 (stat -c %s)

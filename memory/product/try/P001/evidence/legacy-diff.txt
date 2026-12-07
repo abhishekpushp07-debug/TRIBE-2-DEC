@@ -1,0 +1,2 @@
+git diff legacy/tribe-21-final -- backend frontend mobile:
+(end; empty above means byte-identical)
