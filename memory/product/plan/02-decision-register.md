@@ -976,6 +976,12 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
       - The vocab the console reads carries the per-action list as an additive field. The client never filters it on its own.
     - **Other actions are unchanged.** Whether their reasons should be narrowed is recorded for the audit Tribes, not changed now.
   - **Fix 3, the Lift row lingering:** after a server-confirmed 200, the row leaves the panel at once, and the reload follows. It is never removed optimistically before the 200.
+- **D-110** · Decided 2026-12-07 by E3 · **P4c: one test line allowed, and a P4b claim found false.**
+  - **Allowed:** in `backend/tests/test_t19_p3ar2_vocab.py:45–46`, add `"action_reasons"` to the pinned vocab key set, with `# T21 P4c (D-109): additive`.
+    - This is the same pattern T21 P1 used. Nothing else in that file changes.
+  - **A false claim, self-reported:** P4b `76864c0` was reported as "mobile tests pass", but it shipped with 2 failing mobile tests. The run came before the last `api-use.json` edit. P4c fixes both (109/109).
+    - **Rule from now on:** every handback quotes the **final** test summary line, from a run made after the last change, for each surface touched (backend, mobile). A claim without that line counts as unverified.
+  - **Legal mapping (from the code):** no legal instruction maps to `restrict_account`, and a legal case already refuses it with `422 action_not_instructed`. The legal path is unchanged.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
