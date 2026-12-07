@@ -24,6 +24,9 @@ export const readCase = (id: string) => authed<CaseRead>(`${S}/cases/${id}`);
 /** T20 P1 (REQ-162, REQ-165): the audited evidence read, purpose `review`. Never cached: not a query, no key. */
 export const readEvidence = (id: string) =>
   authed<Evidence>(`${S}/cases/${id}/evidence`, { method: "POST", body: { purpose: "review" } });
+/** T21 P1 (REQ-190): a lead lifts an active restriction, with a reason code (one Idempotency-Key per tap). */
+export const liftRestriction = (restrictionId: string, reasonCode: string) =>
+  authed<{ restriction_id: string; state: string }>(`${S}/restrictions/${restrictionId}/lift`, { method: "POST", body: { reason_code: reasonCode } });
 export const act = (c: CaseRead, ch: ActionChoice) =>
   authed<{ case_id: string; state: string; action: string }>(`${S}/cases/${c.case_id}/actions`, { method: "POST", body: actionBody(c, ch) });
 

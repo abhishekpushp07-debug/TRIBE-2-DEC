@@ -10,6 +10,8 @@ import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
 import { hairlineWidth, radius, space, type, useColors } from "@/src/design";
 import { Group, Page } from "@/src/features/auth/manage";
 import { Button, ErrorText } from "@/src/features/auth/screens";
+import { RestrictionNotice } from "@/src/features/safety/restriction-notice";
+import { type Refusal, refusalFrom } from "@/src/features/safety/restriction-logic";
 import { useAuth } from "@/src/features/auth/session";
 import { AvatarImage } from "@/src/features/profile/avatar-image";
 import { ReportSheet } from "@/src/features/safety/report-sheet";
@@ -37,6 +39,7 @@ export function MemberCardScreen() {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null); // T21 P4b (REQ-199): block and mute only
   const q = useQuery({ queryKey: keys.card(account, handle), queryFn: async () => {
     const r = await getCard(handle);
     const s = cardState(r);
@@ -49,7 +52,10 @@ export function MemberCardScreen() {
     setErr(null);
     const r = await block(handle);
     setBusy(false);
-    if (!r.ok) return setErr(t(blockMessageKey("block", r.problem.status)));
+    if (!r.ok) {
+      const rf = refusalFrom(r.problem as never);
+      return rf ? setRefusal(rf) : setErr(t(blockMessageKey("block", r.problem.status)));
+    }
     setConfirming(false);
     setMenu(false);
     setNote(t("relationships.blocked"));
@@ -61,7 +67,10 @@ export function MemberCardScreen() {
     setErr(null);
     const r = await mute(handle, d);
     setBusy(false);
-    if (!r.ok) return setErr(t(r.problem.status === 404 ? "relationships.unavailable" : "relationships.muteFailed"));
+    if (!r.ok) {
+      const rf = refusalFrom(r.problem as never);
+      return rf ? setRefusal(rf) : setErr(t(r.problem.status === 404 ? "relationships.unavailable" : "relationships.muteFailed"));
+    }
     setMuteSheet(false);
     setMenu(false);
     setMutedNow(true);
@@ -119,6 +128,7 @@ export function MemberCardScreen() {
           <Button testID="member-card-block-confirm-no" label={t("relationships.confirm.no")} onPress={() => setConfirming(false)} />
         </View>
       ) : null}
+      <RestrictionNotice capability="relationships.block_mute" refusal={refusal} testID="member-card-restricted" />
       <ErrorText testID="member-card-block-error" text={err} />
       {note ? <Text testID="member-card-blocked-note" style={[type.meta, { color: c.accent }]}>{note}</Text> : null}
       {q.isLoading ? <ActivityIndicator testID="member-card-loading" color={c.accent} /> : null}

@@ -15,5 +15,56 @@
   "not_staff": 404,
   "lift": 200,
   "after_lift": 0
+ },
+ "jrn135_live_preview": {
+  "restrict_via_console_ui": {
+   "confirm_text": "Restrict account \u00b7 Editing the profile, 7 days",
+   "restrictions": 1,
+   "restrict_decisions": 1
+  },
+  "member_notice_before_attempt": true,
+  "member_write_answer": [
+   403,
+   "restricted",
+   "profile.edit"
+  ],
+  "until_stored_utc": "2026-12-14T09:11:06.209Z",
+  "until_shown_ist": "14 Dec 2026, 2:41 pm IST",
+  "draft_kept": true,
+  "lead_lift_via_ui": {
+   "lifted": true,
+   "lift_decisions": 1,
+   "panel_after_reload": 0
+  },
+  "member_after_lift": {
+   "notice": 0,
+   "save": "Saved"
+  },
+  "accounts_created": 5,
+  "accounts_deleted": 5
+ },
+ "preview_after": {
+  "accounts_total": 2,
+  "real_ids_unchanged": true,
+  "accounts_test_address": 0,
+  "erasure_tombstones": 26,
+  "staff_rows": 0,
+  "cases_total": 0,
+  "restrictions_total": 0,
+  "dlq_open": 0,
+  "trust_revocations": 0,
+  "workers_paused": 0,
+  "breaker": "closed (no row)",
+  "diff_vs_post_P3_baseline": {}
+ },
+ "suite_after_p4a": {
+  "passed": 1044,
+  "skipped": 7,
+  "failed": 0,
+  "exit": 0
+ },
+ "mobile_unit": {
+  "restrictions.test.mjs": "pass",
+  "all_feature_tests_failed": 0
  }
 }

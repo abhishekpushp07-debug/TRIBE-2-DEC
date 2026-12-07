@@ -409,12 +409,32 @@ export const strings = {
   "safety.appeal.decision.reverse": { en: "Reverse", hi: "पलटें" }, // T20 P2b
   "safety.appeal.confirmTitle": { en: "Confirm this appeal decision", hi: "इस अपील फ़ैसले की पुष्टि करें" }, // T20 P2b
   "safety.appeal.err.restricted": { en: "This can't be reversed: a legal hold or instruction applies. It has been sent to a lead", hi: "इसे पलटा नहीं जा सकता: कानूनी रोक या निर्देश लागू है। इसे लीड को भेज दिया गया है" }, // T20 P2b
+  "safety.console.action.restrict_account": { en: "Restrict account", hi: "खाता प्रतिबंधित करें" }, // T21 P4b
+  "safety.console.capsPick": { en: "What to restrict", hi: "क्या प्रतिबंधित करना है" }, // T21 P4b
+  "safety.console.durationPick": { en: "For how long", hi: "कितने समय के लिए" }, // T21 P4b
+  "safety.console.duration.24h": { en: "24 hours", hi: "24 घंटे" }, // T21 P4b
+  "safety.console.duration.7d": { en: "7 days", hi: "7 दिन" }, // T21 P4b
+  "safety.console.duration.30d": { en: "30 days", hi: "30 दिन" }, // T21 P4b
+  "safety.capability.profile.edit": { en: "Editing the profile", hi: "प्रोफ़ाइल बदलना" }, // T21 P4b
+  "safety.capability.profile.avatar": { en: "Changing the profile photo", hi: "प्रोफ़ाइल फ़ोटो बदलना" }, // T21 P4b
+  "safety.capability.safety.appeal": { en: "Appealing", hi: "अपील करना" }, // T21 P4b
+  "safety.capability.relationships.block_mute": { en: "Blocking and muting", hi: "ब्लॉक और म्यूट करना" }, // T21 P4b
+  "safety.console.restrictions": { en: "Active restrictions", hi: "सक्रिय प्रतिबंध" }, // T21 P4b
+  "safety.console.restrictionUntil": { en: "{caps} · until {date} IST", hi: "{caps} · {date} IST तक" }, // T21 P4b
+  "safety.console.lift": { en: "Lift restriction", hi: "प्रतिबंध हटाएँ" }, // T21 P4b
+  "safety.console.liftReason": { en: "Reason to lift", hi: "हटाने का कारण" }, // T21 P4b
+  "safety.console.lifted": { en: "Restriction lifted", hi: "प्रतिबंध हटा दिया गया" }, // T21 P4b
+  "safety.console.err.lift_not_active": { en: "This restriction has already ended. The case has been reloaded", hi: "यह प्रतिबंध पहले ही ख़त्म हो चुका है। केस फिर से लोड किया गया" }, // T21 P4b
+  "safety.console.err.lift_gone": { en: "This restriction is no longer available. The case has been reloaded", hi: "यह प्रतिबंध अब उपलब्ध नहीं है। केस फिर से लोड किया गया" }, // T21 P4b
+  "safety.restricted.title": { en: "You can't do this right now", hi: "आप अभी यह नहीं कर सकते" }, // T21 P4b
+  "safety.restricted.body": { en: "{capability} is restricted until {date} IST", hi: "{capability} पर {date} IST तक प्रतिबंध है" }, // T21 P4b
 } as const satisfies Record<string, Entry>;
 
 export type StringKey = keyof typeof strings;
 
 /** Keys that must have Hindi values (D-21: the five tabs and core actions). */
 export const requiredHindi: StringKey[] = [
+  "safety.console.action.restrict_account", "safety.console.capsPick", "safety.console.durationPick", "safety.console.duration.24h", "safety.console.duration.7d", "safety.console.duration.30d", "safety.capability.profile.edit", "safety.capability.profile.avatar", "safety.capability.safety.appeal", "safety.capability.relationships.block_mute", "safety.console.restrictions", "safety.console.restrictionUntil", "safety.console.lift", "safety.console.liftReason", "safety.console.lifted", "safety.console.err.lift_not_active", "safety.console.err.lift_gone", "safety.restricted.title", "safety.restricted.body",
   "safety.legal.instruction.restrict", "safety.legal.instruction.remove_avatar", "safety.legal.instruction.preserve", "safety.legal.authority.court", "safety.legal.authority.government", "safety.legal.state.received", "safety.legal.state.applied", "safety.legal.state.released", "safety.legal.received", "safety.legal.due", "safety.legal.banner50", "safety.legal.banner80", "safety.legal.queuesBanner", "safety.legal.showReference", "safety.console.action.preserve",
   "safety.console.lane.A", "safety.notices.title", "safety.notices.intro", "safety.notices.failed", "safety.notices.empty", "safety.notices.more", "safety.notices.action.hide_profile", "safety.notices.action.clear_fields", "safety.notices.action.remove_avatar", "safety.notices.reason", "safety.notices.date", "safety.notices.appealBy", "safety.notices.windowClosed", "safety.notices.appeal", "safety.notices.statement", "safety.notices.statementPlaceholder", "safety.notices.submit", "safety.notices.retrySubmit", "safety.notices.status.submitted", "safety.notices.status.in_review", "safety.notices.status.upheld", "safety.notices.status.reversed", "safety.notices.err.closed", "safety.notices.err.retry", "safety.notices.err.invalid", "safety.notices.err.gone", "safety.notices.err.failed", "safety.notices.inline", "safety.notices.open", "safety.appeal.title", "safety.appeal.leadOnly", "safety.appeal.original", "safety.appeal.snapshot", "safety.appeal.hadPhoto", "safety.appeal.changed", "safety.appeal.statement", "safety.appeal.noStatement", "safety.appeal.decision", "safety.appeal.decision.uphold", "safety.appeal.decision.reverse", "safety.appeal.confirmTitle", "safety.appeal.err.restricted",
   "safety.console.noteCount", "safety.console.showNotes", "safety.console.hideNotes", "safety.console.notesFailed",

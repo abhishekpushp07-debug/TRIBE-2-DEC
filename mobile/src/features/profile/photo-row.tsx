@@ -8,6 +8,8 @@ import { Linking, StyleSheet, Text, View } from "react-native";
 import { space, type, useColors } from "@/src/design";
 import { Button, ErrorText } from "@/src/features/auth/screens";
 import { t, type StringKey } from "@/src/i18n";
+import { RestrictionNotice } from "@/src/features/safety/restriction-notice";
+import { type Refusal, refusalFrom } from "@/src/features/safety/restriction-logic";
 
 import { removeAvatar, uploadAvatar } from "./api";
 import { AvatarImage } from "./avatar-image";
@@ -21,6 +23,7 @@ export function PhotoRow({ server, onUpdated }: { server: Profile; onUpdated: (p
   const [perm, setPerm] = useState<Perm>("unknown");
   const [err, setErr] = useState<StringKey | null>(null);
   const [note, setNote] = useState<StringKey | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null); // T21 P4b (REQ-199)
   const current = avatarId(server.fields.avatar?.value);
   const busy = step === "uploading" || step === "checking";
 
@@ -39,6 +42,8 @@ export function PhotoRow({ server, onUpdated }: { server: Profile; onUpdated: (p
       return onUpdated(r.data);
     }
     setStep("failed");
+    const rf = refusalFrom(r.problem as never);
+    if (rf) return setRefusal(rf); // the current photo stays; the notice says why
     setErr(photoMessageKey(r.problem as never));
   };
 
@@ -66,11 +71,14 @@ export function PhotoRow({ server, onUpdated }: { server: Profile; onUpdated: (p
       setNote("profile.photo.removed");
       return onUpdated(r.data);
     }
+    const rf = refusalFrom(r.problem as never);
+    if (rf) return setRefusal(rf);
     setErr(photoMessageKey(r.problem as never));
   };
 
   return (
     <View testID="profile-photo-row" accessibilityLabel={t("profile.photo")} style={styles.row}>
+      <RestrictionNotice capability="profile.avatar" refusal={refusal} testID="profile-photo-restricted" />
       <View style={styles.head}>
         <AvatarImage testID="profile-photo-image" assetId={current} size={72}
           initial={typeof server.fields.display_name?.value === "string" ? server.fields.display_name.value : ""} />

@@ -15,6 +15,8 @@ import { language, t, tMaybe } from "@/src/i18n";
 
 import { listNotices, noticeKeys, submitAppeal } from "./appeal-api";
 import { appealBy, appealResult, type AppealResult, istDate, mergeNotices, nextKey, type Notice, noticeView, STATEMENT_MAX, statementLength } from "./appeal-logic";
+import { RestrictionBanner } from "./restriction-banner";
+import { activeFor, noticeFor, type Refusal, refusalFrom } from "./restriction-logic";
 
 export const NOTICE_LOCALE = language === "hi" ? "hi-IN" : "en-IN";
 
@@ -95,6 +97,10 @@ function AppealForm({ n }: { n: Notice }) {
   const [busy, setBusy] = useState(false);
   const [key, setKey] = useState<string | null>(null);
   const [last, setLast] = useState<AppealResult | null>(null);
+  const [refusal, setRefusal] = useState<Refusal | null>(null); // T21 P4b (REQ-199): safety.appeal
+  const pages = useNotices().data?.pages; // before the attempt: my active appeal restriction, if any
+  const [now] = useState(() => Date.now());
+  const notice = noticeFor(refusal, activeFor(mergeNotices((pages ?? []).map((x) => x.notices)) as never, "safety.appeal", now));
   const len = statementLength(text);
   const id = n.decision_id;
   if (!open) {
@@ -107,6 +113,8 @@ function AppealForm({ n }: { n: Notice }) {
     setBusy(true);
     const r = await submitAppeal(id, text, k);
     setBusy(false);
+    const rf = r.ok ? null : refusalFrom(r.problem as never);
+    if (rf) return setRefusal(rf); // no appeal was sent: the notice says why
     const res = appealResult(r.ok, r.ok ? 201 : r.problem.status, r.ok ? undefined : r.problem.code);
     setLast(res);
     if (res.kind === "done" || res.kind === "closed") await qc.invalidateQueries({ queryKey: noticeKeys.mine(account) });
@@ -114,6 +122,7 @@ function AppealForm({ n }: { n: Notice }) {
   const msg = last && last.kind !== "done" ? t(last.key) : null;
   return (
     <View testID={`notice-appeal-form-${id}`} style={{ gap: space.xs }}>
+      <RestrictionBanner notice={notice} testID={`notice-appeal-restricted-${id}`} />
       <Text style={[type.meta, { color: c.textMuted }]}>{t("safety.notices.statement")}</Text>
       <TextInput testID={`notice-appeal-input-${id}`} value={text} onChangeText={setText} multiline maxLength={STATEMENT_MAX + 100}
         accessibilityLabel={t("safety.notices.statement")} placeholder={t("safety.notices.statementPlaceholder")}

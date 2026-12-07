@@ -17,11 +17,14 @@ import { dataUri } from "@/src/features/profile/logic";
 import { t, tMaybe } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
-import { act, caseAvatarBytes, consoleKeys, readCase, release, renew } from "./console-api";
+import { act, caseAvatarBytes, consoleKeys, liftRestriction, readCase, release, renew } from "./console-api";
 import { LegalPanel } from "./legal-panel";
 import { type ActionChoice, actionOutcome, type CaseRead, countdown, keepChoice, noteCount, ready, renewDelay, subjectView } from "./console-logic";
+import { useStaff } from "./moderation-row";
 import { ReporterNotes } from "./reporter-notes";
+import { type ActiveRestriction, canLift, liftOutcome, restrictChoices, untilShown } from "./restriction-logic";
 import { NOTE_MAX, noteLength } from "./logic";
+import { NOTICE_LOCALE } from "./notices-screen";
 
 const LOST = { pathname: "/moderation", params: { lost: "1" } } as never;
 
@@ -121,6 +124,7 @@ export function CaseScreen() {
           <LegalPanel data={data} />
           <Facts data={data} />
           <Subject data={data} account={account} />
+          <Restrictions data={data} onChanged={() => q.refetch()} />
           {confirming && choice ? (
             <Confirm choice={choice} busy={busy} err={err} onConfirm={onConfirm} onBack={() => setConfirming(false)} />
           ) : (
@@ -227,7 +231,8 @@ function Actions({ data, choice, setChoice, err, msg, onNext }: {
   const c = useColors();
   const v = data.vocab;
   const n = noteLength(choice?.note ?? "");
-  const pick = (action: string) => setChoice({ action, reason: choice?.reason ?? null, lane: null, fields: [], note: choice?.note ?? "" });
+  const pick = (action: string) => setChoice({ action, reason: choice?.reason ?? null, lane: null, fields: [], note: choice?.note ?? "", capabilities: [], duration: null });
+  const rc = restrictChoices(v);
   return (
     <View testID="moderation-case-actions" style={[styles.card, { backgroundColor: c.surface, borderColor: c.hairline }]}>
       <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t("safety.console.actions")}</Text>
@@ -258,6 +263,26 @@ function Actions({ data, choice, setChoice, err, msg, onNext }: {
           </View>
         </>
       ) : null}
+      {choice?.action === "restrict_account" ? (
+        <>
+          <Text style={[type.meta, { color: c.textMuted }]}>{t("safety.console.capsPick")}</Text>
+          <View testID="moderation-restrict-capabilities" style={styles.wrap}>
+            {rc.capabilities.map((k) => {
+              const caps = choice.capabilities ?? [];
+              const on = caps.includes(k);
+              return <Chip key={k} testID={`moderation-capability-${k}`} label={tMaybe(`safety.capability.${k}`, k)} on={on}
+                onPress={() => setChoice({ ...choice, capabilities: on ? caps.filter((x) => x !== k) : [...caps, k] })} />;
+            })}
+          </View>
+          <Text style={[type.meta, { color: c.textMuted }]}>{t("safety.console.durationPick")}</Text>
+          <View testID="moderation-restrict-durations" style={styles.wrap}>
+            {rc.durations.map((d) => (
+              <Chip key={d} testID={`moderation-duration-${d}`} label={tMaybe(`safety.console.duration.${d}`, d)} on={choice.duration === d}
+                onPress={() => setChoice({ ...choice, duration: d })} />
+            ))}
+          </View>
+        </>
+      ) : null}
       {choice ? (
         <>
           <Text style={[type.meta, { color: c.textMuted }]}>{t("safety.console.reason")}</Text>
@@ -285,7 +310,9 @@ function Confirm({ choice, busy, err, onConfirm, onBack }: {
   choice: ActionChoice; busy: boolean; err: string | null; onConfirm: () => void; onBack: () => void;
 }) {
   const c = useColors();
-  const detail = [choice.lane, ...choice.fields.map((f) => tMaybe(`profile.field.${f}`, f))].filter(Boolean).join(", ");
+  const detail = [choice.lane, ...choice.fields.map((f) => tMaybe(`profile.field.${f}`, f)),
+    ...(choice.capabilities ?? []).map((k) => tMaybe(`safety.capability.${k}`, k)),
+    choice.duration ? tMaybe(`safety.console.duration.${choice.duration}`, choice.duration) : null].filter(Boolean).join(", ");
   return (
     <View testID="moderation-confirm" accessibilityRole="alert" style={[styles.card, { backgroundColor: c.surface, borderColor: c.accent }]}>
       <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t("safety.console.confirmTitle")}</Text>
@@ -298,6 +325,62 @@ function Confirm({ choice, busy, err, onConfirm, onBack }: {
       <ErrorText testID="moderation-confirm-error" text={err} />
       <Button testID="moderation-confirm-button" label={t("safety.console.confirm")} primary busy={busy} onPress={onConfirm} />
       <Button testID="moderation-confirm-back-button" label={t("safety.console.back")} onPress={onBack} />
+    </View>
+  );
+}
+
+/** T21 P4b (REQ-198): a lead sees the subject's active restrictions and lifts one with a reason. Moderators see none. */
+function Restrictions({ data, onChanged }: { data: CaseRead; onChanged: () => void }) {
+  const c = useColors();
+  const role = useStaff().data?.role;
+  const [open, setOpen] = useState<string | null>(null);
+  const [reason, setReason] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const rows = data.restrictions ?? [];
+  if (!canLift(role) || !rows.length) return msg ? <Text testID="moderation-lift-message" style={[type.uiStrong, { color: c.accent }]}>{msg}</Text> : null;
+  async function lift(r: ActiveRestriction) {
+    if (!reason) return;
+    setBusy(true);
+    setErr(null);
+    const res = await liftRestriction(r.restriction_id, reason);
+    setBusy(false);
+    const o = liftOutcome(res.ok, res.ok ? 200 : res.problem.status);
+    if (o.kind === "failed") return setErr(t(o.key));
+    setOpen(null);
+    setReason(null);
+    setMsg(t(o.kind === "done" ? "safety.console.lifted" : o.key));
+    onChanged();
+  }
+  return (
+    <View testID="moderation-restrictions" style={[styles.card, { backgroundColor: c.surface, borderColor: c.hairline }]}>
+      <Text style={[type.uiStrong, { color: c.textPrimary }]}>{t("safety.console.restrictions")}</Text>
+      {rows.map((r) => (
+        <View key={r.restriction_id} testID={`moderation-restriction-${r.restriction_id}`} style={{ gap: space.xs }}>
+          <Text testID={`moderation-restriction-text-${r.restriction_id}`} style={[type.ui, { color: c.textPrimary }]}>
+            {t("safety.console.restrictionUntil").replace("{caps}", r.capabilities.map((k) => tMaybe(`safety.capability.${k}`, k)).join(", "))
+              .replace("{date}", untilShown(r.until, NOTICE_LOCALE))}
+          </Text>
+          {open === r.restriction_id ? (
+            <>
+              <Text style={[type.meta, { color: c.textMuted }]}>{t("safety.console.liftReason")}</Text>
+              <View testID="moderation-lift-reasons" style={styles.wrap}>
+                {data.vocab.reason_codes.map((code) => (
+                  <Chip key={code} testID={`moderation-lift-reason-${code}`} label={tMaybe(`safety.console.reasonCode.${code}`, code)}
+                    on={reason === code} onPress={() => setReason(code)} />
+                ))}
+              </View>
+              <ErrorText testID="moderation-lift-error" text={err} />
+              <Button testID="moderation-lift-confirm-button" label={t("safety.console.lift")} primary busy={busy} disabled={!reason} onPress={() => lift(r)} />
+              <Button testID="moderation-lift-cancel-button" label={t("safety.console.back")} onPress={() => { setOpen(null); setReason(null); }} />
+            </>
+          ) : (
+            <Button testID={`moderation-lift-button-${r.restriction_id}`} label={t("safety.console.lift")} onPress={() => { setMsg(null); setOpen(r.restriction_id); }} />
+          )}
+        </View>
+      ))}
+      {msg ? <Text testID="moderation-lift-message" style={[type.uiStrong, { color: c.accent }]}>{msg}</Text> : null}
     </View>
   );
 }

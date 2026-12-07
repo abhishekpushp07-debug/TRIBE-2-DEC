@@ -10,6 +10,8 @@ import { hairlineWidth, radius, space, type, useColors } from "@/src/design";
 import { Group, Page } from "@/src/features/auth/manage";
 import { Button, ErrorText } from "@/src/features/auth/screens";
 import { useAuth } from "@/src/features/auth/session";
+import { RestrictionNotice } from "@/src/features/safety/restriction-notice";
+import { type Refusal, refusalFrom } from "@/src/features/safety/restriction-logic";
 import { t, type StringKey } from "@/src/i18n";
 import { TribePressable } from "@/src/shell/pressable";
 
@@ -41,6 +43,7 @@ export function EditProfileScreen() {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ key: StringKey; field?: FieldName } | null>(null);
   const [saved, setSaved] = useState(false);
+  const [refusal, setRefusal] = useState<Refusal | null>(null); // T21 P4b (REQ-199): a 403 restricted answer
 
   if (me.isError) {
     return (
@@ -84,6 +87,8 @@ export function EditProfileScreen() {
       setAssented(new Set());
       return setSaved(true);
     }
+    const rf = refusalFrom(r.problem as never);
+    if (rf) return setRefusal(rf); // nothing was saved: the notice says why, the draft stays
     const m = messageKey(r.problem as never);
     if ((r.problem as { code?: string }).code === "profile_conflict") return setS(onConflict(s));
     setMsg(m);
@@ -99,6 +104,7 @@ export function EditProfileScreen() {
 
   return (
     <Page testID="profile-edit" title={t("profile.edit")}>
+      <RestrictionNotice capability="profile.edit" refusal={refusal} testID="profile-edit-restricted" />
       {s.reloaded ? <Text testID="profile-reloaded-note" style={[type.meta, { color: c.textMuted }]}>{t("profile.reloaded")}</Text> : null}
       {FIELDS.map((f) => (
         <Group key={f}>

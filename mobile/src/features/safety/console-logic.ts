@@ -5,7 +5,10 @@ export type StaffMe = { role: string; lanes: string[]; scope: string };
 export type Queue = { open: number; oldest_age_s: number | null; due_within_1h: number; past_due: number; escalated_p50?: number; escalated_p80?: number };
 export type Queues = { queues: Record<string, Queue> };
 export type Claim = { case_id: string; severity: string; due_at: string; rev: number; claim: { fence: number; until: string } };
-export type Vocab = { reason_codes: string[]; actions: string[]; clearable_fields: string[]; escalate_lanes: string[] };
+export type Vocab = {
+  reason_codes: string[]; actions: string[]; clearable_fields: string[]; escalate_lanes: string[];
+  restrict_capabilities?: string[]; restrict_durations?: string[]; // T21 P1 (REQ-190), additive
+};
 export type CaseRead = {
   case_id: string; state: string; severity: string; due_at: string; rev: number; report_count: number;
   categories: Record<string, number>; dues: { category: string; received_at: string; due_at: string }[];
@@ -14,8 +17,12 @@ export type CaseRead = {
   claim: { fence: number; until: string };
   subject: { fields: Record<string, unknown>; profile_rev: number }; vocab: Vocab;
   due_at_ist?: string | null; legal?: import("./legal-logic").LegalCase | null; // T20 P3b
+  restrictions?: import("./restriction-logic").ActiveRestriction[]; // T21 P4a (REQ-198): the subject's active ones
 };
-export type ActionChoice = { action: string; reason: string | null; lane: string | null; fields: string[]; note: string };
+export type ActionChoice = {
+  action: string; reason: string | null; lane: string | null; fields: string[]; note: string;
+  capabilities?: string[]; duration?: string | null; // T21 P4b (REQ-198): restrict_account only
+};
 
 /** One queue row, in the server's lane order. `age` is `{n, unit}` (or null when the lane is empty). */
 export function queueRows(q: Queues | undefined) {
@@ -69,6 +76,10 @@ export function keepChoice(prev: ActionChoice | null, vocab: Vocab | undefined):
     reason: prev.reason && vocab.reason_codes.includes(prev.reason) ? prev.reason : null,
     lane: prev.lane && vocab.escalate_lanes.includes(prev.lane) ? prev.lane : null,
     fields: prev.fields.filter((f) => vocab.clearable_fields.includes(f)),
+    ...(prev.capabilities !== undefined || prev.duration !== undefined ? { // T21 P4b: a restrict choice only
+      capabilities: (prev.capabilities ?? []).filter((x) => (vocab.restrict_capabilities ?? []).includes(x)),
+      duration: prev.duration && (vocab.restrict_durations ?? []).includes(prev.duration) ? prev.duration : null,
+    } : {}),
   };
 }
 
@@ -77,6 +88,7 @@ export function ready(ch: ActionChoice | null, noteLen: number, noteMax: number)
   if (!ch || !ch.reason || noteLen > noteMax) return false;
   if (ch.action === "escalate" && !ch.lane) return false;
   if (ch.action === "clear_fields" && !ch.fields.length) return false;
+  if (ch.action === "restrict_account" && (!ch.capabilities?.length || !ch.duration)) return false;
   return true;
 }
 
@@ -87,6 +99,7 @@ export function actionBody(c: CaseRead, ch: ActionChoice) {
     ...(ch.note.trim() ? { note: ch.note } : {}),
     ...(ch.action === "escalate" ? { lane: ch.lane } : {}),
     ...(ch.action === "clear_fields" ? { fields: ch.fields } : {}),
+    ...(ch.action === "restrict_account" ? { capabilities: ch.capabilities ?? [], duration: ch.duration } : {}),
   };
 }
 
