@@ -21,6 +21,7 @@ from modules.identity import security  # noqa: E402
 from modules.identity.tests.support import H, app, ident  # noqa: E402,F401
 from modules.integrations import client as integ_client  # noqa: E402
 from modules.platform_events import consumer, dlq, leases, ops, relay, replay, restrictions, tasks, worker  # noqa: E402
+from modules.platform_evidence.history import HISTORY_BASE
 from tests.test_t13_p2_consumer import Fake, arun, make, move_and_consume  # noqa: E402
 from tests.test_t14_p1_replay import NOW, _p95, _sign_in_calls, cli, inspect, missed, plan  # noqa: E402
 from tests.test_t14_p2_dlq import pass_until_quiet, poison, spawn_worker  # noqa: E402
@@ -223,7 +224,7 @@ def test_jrn26_drain_finishes_claimed_work_takes_nothing_new_then_drained(ident,
 # ---- JRN-27, REQ-31: a release rollback (an older build reading the state) reopens nothing
 
 
-def _older_build(name, rev="73cf6b2"):
+def _older_build(name, rev=HISTORY_BASE):  # D-105: T13-C1 (73cf6b2) is history only
     """The T13-C1 module source, loaded as a sibling module: an older build that knows nothing of restrictions,
     dead letters or scoped pauses."""
     src = subprocess.run(["git", "show", f"{rev}:backend/modules/platform_events/{name}.py"], cwd=BACKEND,

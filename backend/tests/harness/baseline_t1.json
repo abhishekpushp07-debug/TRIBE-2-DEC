@@ -1,0 +1,242 @@
+{
+ "about": "The Tribe 1 baseline of the harness (D-106). The route table cites route-matrix.md \u00a72. The schema shapes of the baseline operations were frozen from the HISTORY_BASE server (ed5dda7, with the documented 422 problem patch). They are equal to Tribe 1 because api.baseline_schema_unchanged passed on every pre-fork run, last at P2 (1025 passed, D-101): inferred from measured runs.",
+ "routes": [
+  {
+   "method": "GET",
+   "path": "/api/",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:20 (\u00a72, observed)"
+  },
+  {
+   "method": "POST",
+   "path": "/api/status",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:21 (\u00a72, observed)"
+  },
+  {
+   "method": "GET",
+   "path": "/api/status",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:22 (\u00a72, observed)"
+  },
+  {
+   "method": "GET",
+   "path": "/openapi.json",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:23 (\u00a72, observed)"
+  },
+  {
+   "method": "GET",
+   "path": "/docs",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:24 (\u00a72, observed)"
+  },
+  {
+   "method": "GET",
+   "path": "/docs/oauth2-redirect",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:25 (\u00a72, observed)"
+  },
+  {
+   "method": "GET",
+   "path": "/redoc",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:26 (\u00a72, observed)"
+  },
+  {
+   "method": "HEAD",
+   "path": "/openapi.json",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:23: the implicit HEAD Starlette adds to that GET route; every pre-fork harness run recorded 11 baseline route/method pairs (docs/evidence runs)"
+  },
+  {
+   "method": "HEAD",
+   "path": "/docs",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:24: the implicit HEAD Starlette adds to that GET route; every pre-fork harness run recorded 11 baseline route/method pairs (docs/evidence runs)"
+  },
+  {
+   "method": "HEAD",
+   "path": "/docs/oauth2-redirect",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:25: the implicit HEAD Starlette adds to that GET route; every pre-fork harness run recorded 11 baseline route/method pairs (docs/evidence runs)"
+  },
+  {
+   "method": "HEAD",
+   "path": "/redoc",
+   "source": "docs/evidence/tribe/phase-001/route-matrix.md:26: the implicit HEAD Starlette adds to that GET route; every pre-fork harness run recorded 11 baseline route/method pairs (docs/evidence runs)"
+  }
+ ],
+ "schema": {
+  "paths": {
+   "/api/": {
+    "get": {
+     "summary": "Root",
+     "operationId": "root_api__get",
+     "responses": {
+      "200": {
+       "description": "Successful Response",
+       "content": {
+        "application/json": {
+         "schema": {}
+        }
+       }
+      }
+     }
+    }
+   },
+   "/api/status": {
+    "post": {
+     "summary": "Create Status Check",
+     "operationId": "create_status_check_api_status_post",
+     "requestBody": {
+      "required": true,
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StatusCheckCreate"
+        }
+       }
+      }
+     },
+     "responses": {
+      "200": {
+       "description": "Successful Response",
+       "content": {
+        "application/json": {
+         "schema": {
+          "$ref": "#/components/schemas/StatusCheck"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Validation error (RFC 9457)",
+       "content": {
+        "application/problem+json": {
+         "schema": {
+          "$ref": "#/components/schemas/Problem"
+         }
+        }
+       }
+      }
+     }
+    },
+    "get": {
+     "summary": "Get Status Checks",
+     "operationId": "get_status_checks_api_status_get",
+     "parameters": [
+      {
+       "name": "limit",
+       "in": "query",
+       "required": false,
+       "schema": {
+        "type": "integer",
+        "maximum": 100,
+        "minimum": 1,
+        "default": 20,
+        "title": "Limit"
+       }
+      }
+     ],
+     "responses": {
+      "200": {
+       "description": "Successful Response",
+       "content": {
+        "application/json": {
+         "schema": {
+          "type": "array",
+          "items": {
+           "$ref": "#/components/schemas/StatusCheck"
+          },
+          "title": "Response Get Status Checks Api Status Get"
+         }
+        }
+       }
+      },
+      "422": {
+       "description": "Validation error (RFC 9457)",
+       "content": {
+        "application/problem+json": {
+         "schema": {
+          "$ref": "#/components/schemas/Problem"
+         }
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "components": {
+   "schemas": {
+    "Problem": {
+     "title": "Problem",
+     "type": "object",
+     "required": [
+      "type",
+      "title",
+      "status"
+     ],
+     "properties": {
+      "type": {
+       "type": "string"
+      },
+      "title": {
+       "type": "string"
+      },
+      "status": {
+       "type": "integer"
+      },
+      "code": {
+       "type": "string"
+      },
+      "errors": {
+       "type": "array",
+       "items": {
+        "type": "object",
+        "required": [
+         "field",
+         "reason"
+        ],
+        "properties": {
+         "field": {
+          "type": "string"
+         },
+         "reason": {
+          "type": "string"
+         }
+        }
+       }
+      }
+     }
+    },
+    "StatusCheck": {
+     "properties": {
+      "id": {
+       "type": "string",
+       "title": "Id"
+      },
+      "client_name": {
+       "type": "string",
+       "title": "Client Name"
+      },
+      "timestamp": {
+       "type": "string",
+       "format": "date-time",
+       "title": "Timestamp"
+      }
+     },
+     "type": "object",
+     "required": [
+      "client_name"
+     ],
+     "title": "StatusCheck"
+    },
+    "StatusCheckCreate": {
+     "properties": {
+      "client_name": {
+       "type": "string",
+       "title": "Client Name"
+      }
+     },
+     "type": "object",
+     "required": [
+      "client_name"
+     ],
+     "title": "StatusCheckCreate"
+    }
+   }
+  }
+ }
+}

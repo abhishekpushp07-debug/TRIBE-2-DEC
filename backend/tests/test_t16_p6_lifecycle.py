@@ -10,6 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from modules.platform_events import restrictions
+from modules.platform_evidence.history import HISTORY_BASE
 from modules.platform_storage import crypto, disposition, reconcile
 from tests.test_t16_p1_uploads import KB, _measure, bulk, ident, jpeg, run, signed_in, stor  # noqa: F401
 from tests.test_t16_p2_reads import A, grant, rd, uploaded  # noqa: F401
@@ -182,7 +183,7 @@ def test_rollback_to_the_p5_build_neither_reads_a_disposed_asset_nor_disposes_a_
     assert db.storage_assets.find_one({"_id": gone[0]})["state"] == "disposed"
     db.storage_assets.update_one({"_id": kept[0]}, {"$set": {"state": "ready"}})  # held and readable-looking
     old = tmp_path / "p5"
-    subprocess.run(f"git -C /app archive 015138e backend | tar -x -C {old.parent} && mv {old.parent}/backend {old}",
+    subprocess.run(f"git -C /app archive {HISTORY_BASE} backend | tar -x -C {old.parent} && mv {old.parent}/backend {old}",
                    shell=True, check=True)
     script = (
         "import asyncio,json,os\n"
@@ -200,4 +201,4 @@ def test_rollback_to_the_p5_build_neither_reads_a_disposed_asset_nor_disposes_a_
     r = subprocess.run([sys.executable, "-c", script], cwd=old, env=env, capture_output=True, text=True, timeout=60)
     out = json.loads(r.stdout.strip().splitlines()[-1])
     assert out == {"disposed_readable": False, "held_state": "ready", "held_has_key": True}, (out, r.stderr[-500:])
-    _measure("rollback", {"build": "015138e (P5)", **out})
+    _measure("rollback", {"build": f"{HISTORY_BASE[:7]} (D-105 history base; P5 015138e is history only)", **out})

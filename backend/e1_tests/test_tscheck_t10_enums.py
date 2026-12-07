@@ -9,6 +9,7 @@ import pytest
 
 import devhelp as dh
 from modules.identity.email_otp import digest
+from modules.platform_evidence.history import HISTORY_BASE
 from modules.platform_schema import enums
 
 LOG = "/var/log/supervisor/backend.err.log"
@@ -101,13 +102,13 @@ def test_writers_refuse_unknown(name, value):
 
 
 def test_openapi_additive_vs_t9c1():
-    old = subprocess.run(["git", "-C", "/app", "show", "1dd00be:backend/server.py"], capture_output=True, text=True)
+    old = subprocess.run(["git", "-C", "/app", "show", f"{HISTORY_BASE}:backend/server.py"], capture_output=True, text=True)
     assert old.returncode == 0
     now = httpx.get("http://localhost:8001/api/openapi.json").json()
     # reconstruct T9-C1 openapi from a worktree
     wt = "/tmp/tscheck_t9c1_wt"
     subprocess.run(["git", "-C", "/app", "worktree", "remove", "--force", wt], capture_output=True)
-    subprocess.run(["git", "-C", "/app", "worktree", "add", "--detach", wt, "1dd00be"], check=True, capture_output=True)
+    subprocess.run(["git", "-C", "/app", "worktree", "add", "--detach", wt, HISTORY_BASE], check=True, capture_output=True)
     try:
         code = ("import sys,json;sys.path.insert(0,'.');from dotenv import load_dotenv;load_dotenv('/app/backend/.env');"
                 "import server;print(json.dumps(server.app.openapi()))")

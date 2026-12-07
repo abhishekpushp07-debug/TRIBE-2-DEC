@@ -19,6 +19,7 @@ from modules.identity.tests.support import ident  # noqa: E402,F401
 from modules.platform_contracts import adapters, exports, gate, projection, registry, versions  # noqa: E402
 from modules.platform_contracts.registry import REGISTRY  # noqa: E402
 from modules.platform_events import consumer, relay, restrictions, security_state  # noqa: E402
+from modules.platform_evidence.history import HISTORY_BASE
 from tests.test_t13_p2_consumer import Fake, arun, make, move_and_consume  # noqa: E402
 from tests.test_t14_p1_replay import inspect, plan  # noqa: E402
 from tests.test_t15_p3_adapters import FIXTURES, old_rows  # noqa: E402
@@ -227,7 +228,7 @@ def test_gate_removed_without_retirement(monkeypatch, tmp_path):
 # ---- JRN-47 (rollback): an older build's code against the data after a retirement reopens nothing
 
 
-OLD_BUILD = "ea8df37"  # T15 P4: before the projection and before P6
+OLD_BUILD = HISTORY_BASE  # D-105: T15 P4 (ea8df37) is history only
 OLD_RUN = """
 import asyncio, json, os, sys
 sys.path.insert(0, '.')

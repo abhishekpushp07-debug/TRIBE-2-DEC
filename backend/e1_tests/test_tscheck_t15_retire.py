@@ -10,6 +10,8 @@ from pathlib import Path
 
 import t15c
 
+from modules.platform_evidence.history import HISTORY_BASE
+
 T = t15c.T
 
 
@@ -141,7 +143,7 @@ def test_rollback_to_ea8df37_reopens_nothing_widens_nothing(monkeypatch, tmp_pat
         assert rec_a and all(r["reason"] == "restricted" for r in rec_a), rec_a
         old = tmp_path / "old"
         old.mkdir()
-        tar = subprocess.run(f"git -C /app archive ea8df37 backend/modules | tar -x -C {old}", shell=True,
+        tar = subprocess.run(f"git -C /app archive {HISTORY_BASE} backend/modules | tar -x -C {old}", shell=True,
                              capture_output=True, text=True)
         assert tar.returncode == 0, tar.stderr
         env = {**os.environ, "DB_NAME": dbn, "IDENTITY_DB_NAME": dbn}

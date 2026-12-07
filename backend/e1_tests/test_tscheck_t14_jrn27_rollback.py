@@ -10,7 +10,9 @@ import time
 import t14c
 from t13 import CWD, PY
 
-OLD = "73cf6b2"
+from modules.platform_evidence.history import HISTORY_BASE
+
+OLD = HISTORY_BASE  # D-105: the T13-C1 build 73cf6b2 is history only
 OLD_RUN = r"""
 import asyncio, json, sys
 sys.path.insert(0, '.')

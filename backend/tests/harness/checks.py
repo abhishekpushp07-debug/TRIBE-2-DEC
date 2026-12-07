@@ -25,10 +25,11 @@ from pymongo.errors import DuplicateKeyError
 
 from core import BACKEND, REPO, Check, ExpectedDenial, MissingAccess
 from modules.platform_evidence import fixtures as fx
+from modules.platform_evidence.history import HISTORY_BASE
 from modules.platform_evidence import hygiene
 from modules.platform_probe.harness_checks import PROBE_CHECKS, PROBE_FINAL_CHECKS  # Tribe 3 probes (decision 0004)
 
-BASELINE_COMMIT = "e1070db4033e022421c53b749b2ec36c1aa49338"  # Tribe 1 baseline
+BASELINE_COMMIT = HISTORY_BASE  # D-105: the Tribe 1 baseline e1070db is history only after the fork
 HARNESS_DB_PREFIX = "tribe_harness_"
 _HARNESS_DB_RE = re.compile(r"tribe_harness_[a-z0-9_]{1,48}")
 SYSTEM_DBS = {"admin", "config", "local"}
@@ -36,6 +37,9 @@ SYSTEM_DBS = {"admin", "config", "local"}
 from added_routes import ADDED_ROUTES, declared_pairs, duplicates  # noqa: E402
 
 HIDDEN_PATHS = {a.path for a in ADDED_ROUTES if not a.in_schema}
+# D-106: the Tribe 1 baseline is a committed snapshot (routes cite route-matrix.md §2; schema shapes frozen at
+# HISTORY_BASE), not a git read: e1070db is history only after the fork.
+BASELINE_T1 = Path(__file__).with_name("baseline_t1.json")
 SCHEMA_PATHS = {a.path for a in ADDED_ROUTES if a.in_schema}
 WRITE = ("synthetic-write",)
 
@@ -167,15 +171,25 @@ def _route_table(mod) -> set[tuple[str, str]]:
             for m in sorted(getattr(r, "methods", None) or ({"WS"} if "WebSocket" in type(r).__name__ else ()))}
 
 
+def baseline_t1() -> dict:
+    return json.loads(BASELINE_T1.read_text())
+
+
+def _baseline_pairs() -> set:
+    return {(r["path"], r["method"]) for r in baseline_t1()["routes"]}
+
+
 async def api_baseline_route_table_preserved(ctx):
-    base, cur = _route_table(ctx.baseline), _route_table(ctx.current)
+    base, cur = _baseline_pairs(), _route_table(ctx.current)
     missing = base - cur
     assert not missing, f"baseline routes missing: {sorted(missing)}"
     assert not duplicates(), f"routes declared more than once in added_routes.py: {duplicates()}"
     added, declared = cur - base, declared_pairs()
-    undeclared, absent = sorted(added - declared), sorted(declared - added)
+    undeclared, absent = sorted(added - declared), sorted(declared - cur)
     assert not undeclared, f"undeclared routes (add them to added_routes.py): {undeclared}"
     assert not absent, f"declared routes missing from the app: {absent}"
+    in_base = sorted(declared & base)  # D-106: the second half of the old `declared - added`, kept as its own check
+    assert not in_base, f"declared routes already in the baseline: {in_base}"
     return f"{len(base)} baseline route/method pairs kept; {len(ADDED_ROUTES)} added routes, each declared once"
 
 
@@ -186,10 +200,9 @@ def _canon(obj) -> str:
 async def api_baseline_schema_unchanged(ctx):
     """Baseline paths and baseline component schemas are byte-identical; extra schema paths are exactly the
     routes declared in_schema=True in added_routes.py."""
-    import copy  # noqa: PLC0415
-    from modules.platform_api.problems import patch_openapi  # noqa: PLC0415
-    # Tribe 12 REQ-9: the one documented change to baseline paths is the 422 schema (now the RFC 9457 problem)
-    base, cur = patch_openapi(copy.deepcopy(ctx.baseline.app.openapi())), ctx.current.app.openapi()
+    # Tribe 12 REQ-9: the one documented change to baseline paths is the 422 schema (now the RFC 9457 problem); the
+    # D-106 snapshot holds the shapes with that change already applied
+    base, cur = baseline_t1()["schema"], ctx.current.app.openapi()
     changed = [p for p, item in base["paths"].items() if _canon(cur["paths"].get(p)) != _canon(item)]
     assert not changed, f"baseline schema paths changed: {changed}"
     bcomp, ccomp = base.get("components", {}).get("schemas", {}), cur.get("components", {}).get("schemas", {})

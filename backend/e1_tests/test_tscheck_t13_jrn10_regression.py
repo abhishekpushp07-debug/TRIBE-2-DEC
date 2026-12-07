@@ -7,6 +7,8 @@ import subprocess
 import httpx
 import pytest
 
+from modules.platform_evidence.history import HISTORY_BASE
+
 import t13
 
 API = "http://localhost:8001/api"
@@ -113,7 +115,7 @@ def _resolve(spec, node, depth=0):
 
 
 def test_identity_shapes_equal_t12_c1():
-    old = json.loads(subprocess.run(["git", "show", "43fabda:docs/contracts/openapi.json"], cwd="/app",
+    old = json.loads(subprocess.run(["git", "show", f"{HISTORY_BASE}:docs/contracts/openapi.json"], cwd="/app",
                                     capture_output=True, text=True, check=True).stdout)
     new = _served()
     paths = [p for p in old["paths"] if any(k in p for k in IDENT)]

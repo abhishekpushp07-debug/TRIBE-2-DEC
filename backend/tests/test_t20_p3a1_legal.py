@@ -12,6 +12,7 @@ from pathlib import Path
 from modules.identity import routes as identity_routes
 from modules.platform_api import budgets
 from modules.platform_events.relay import subscribers
+from modules.platform_evidence.history import HISTORY_BASE
 from modules.platform_storage import reads, uploads
 from modules.profile import store as profiles
 from modules.safety import actions, cases, legal, policy, staff
@@ -133,7 +134,7 @@ def test_jrn123_intake_is_lane_l_due_in_3h_ist_shown_member_and_non_legal_refuse
 def _t19c1_restricted():
     """T19-C1's own `_restricted` (the released code a rollback would run), loaded from git and reading today's
     state."""
-    src = subprocess.run(["git", "show", "152d85c:backend/modules/safety/actions.py"], cwd=BACKEND, capture_output=True,
+    src = subprocess.run(["git", "show", f"{HISTORY_BASE}:backend/modules/safety/actions.py"], cwd=BACKEND, capture_output=True,
                          text=True, check=True).stdout
     path = Path("/tmp/t19c1_safety_actions.py")
     path.write_text(src)

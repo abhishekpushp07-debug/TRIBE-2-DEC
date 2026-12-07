@@ -18,6 +18,8 @@ import tempfile
 from functools import lru_cache
 from pathlib import Path
 
+from modules.platform_evidence import history
+
 REPO = Path(__file__).resolve().parents[3]
 DEFAULT_ROOTS = (REPO / "docs" / "evidence", REPO / "docs" / "decisions")
 ENV_FILES = (REPO / "backend" / ".env", REPO / "mobile" / ".env", REPO / "frontend" / ".env")
@@ -74,8 +76,8 @@ def _long_tokens(line: str):
         mixed = "/" not in s and re.search(r"\d", s) and re.search(r"[A-Z]", s) and re.search(r"[a-z]", s)
         if not (hexy or mixed):
             continue
-        if re.fullmatch(r"[0-9a-f]{40}", s) and _is_commit(s):
-            continue  # a commit of this repository
+        if re.fullmatch(r"[0-9a-f]{40}", s) and (_is_commit(s) or s in history.PRE_FORK_COMMITS):
+            continue  # a commit of this repository, or a listed pre-fork commit (D-105)
         if re.fullmatch(r"[0-9a-f]{64}", s) and ("sha256" in line.lower() or _MANIFEST_ROW.fullmatch(line)):
             continue  # a recorded SHA-256 digest (labelled line, or a MANIFEST row: `path` | lines | bytes | `digest`)
         yield m
@@ -147,6 +149,7 @@ def _plants() -> list[tuple[str, str]]:
         ("id_number", "idn 2345 6789" + " 0123"),
         ("bearer_token", "auth Bearer abcdef0123" + "456789xyz"),
         ("long_token", "tok Q7xK2pL9mN4vB8cR" + "1tY6wE3zA5sD0fG2hJ4k"),
+        ("long_token", "commit 0123456789abcdef" + "0123456789abcdef01234567"),  # D-105: not a listed pre-fork ID
         ("env_value:FAKE_ENV", "env plantedenv" + "value987"),
     ]
 
@@ -159,7 +162,8 @@ def self_test() -> dict:
     with tempfile.TemporaryDirectory(prefix="tribe_hygiene_") as d:
         planted, clean = Path(d) / "planted.md", Path(d) / "clean.md"
         planted.write_text("\n".join(line for _, line in plants) + "\n")
-        clean.write_text("# clean\ncommit and digest lines are fine\nsha256 " + "0" * 64 + "\nTRIBE_01 CAMPUS_A\n")
+        clean.write_text("# clean\ncommit and digest lines are fine\nsha256 " + "0" * 64 + "\nTRIBE_01 CAMPUS_A\n"
+                         + "pre-fork commit " + min(history.PRE_FORK_COMMITS) + "\n")  # D-105: a listed ID is clean
         res = scan([planted], envs=envs)
         clean_res = scan([clean], envs=envs)
     found = {(h["line"], h["kind"]) for h in res["hits"]}

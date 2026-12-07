@@ -6,6 +6,8 @@ import subprocess
 
 import httpx
 
+from modules.platform_evidence.history import HISTORY_BASE
+
 from test_tscheck_t13_jrn10_regression import DIGEST, IDENT
 
 API = "http://localhost:8001/api"
@@ -21,7 +23,7 @@ def _ops(spec):
 
 def test_identity_shapes_equal_t13_c1_and_digest():
     served = httpx.get(f"{API}/openapi.json", timeout=20).json()
-    old = json.loads(subprocess.run(["git", "show", "73cf6b2:docs/contracts/openapi.json"], cwd="/app",
+    old = json.loads(subprocess.run(["git", "show", f"{HISTORY_BASE}:docs/contracts/openapi.json"], cwd="/app",
                                     capture_output=True, text=True, check=True).stdout)
     assert _ops(served) and _ops(served) == _ops(old), sorted(set(_ops(served)) ^ set(_ops(old)))
     refs = {k: v for k, v in served.get("components", {}).get("schemas", {}).items()}
