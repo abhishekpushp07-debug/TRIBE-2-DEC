@@ -857,6 +857,34 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     1. The owner forks only after E3 says the builder is between pockets.
     2. The product docs and `e1_test_reports/iteration_60.json` get one docs-only housekeeping commit after P3.
     3. In the new chat, run the HANDOFF §3 checks before any build work. These cover the pod slug, git history, the working tree, the mongod file limit, secret names, the preview key-file fingerprints and the data baseline.
+- **D-103** · Decided 2026-12-07 by E3 · **Recovery after the second fork.**
+  - **Measured by E3 (HANDOFF §3, read-only):**
+    - Git history collapsed from 186 commits to 1, `ed5dda7 post fork init`. The working tree is clean, so the uncommitted P3 files are now inside that commit.
+    - All P3 files are present: `trust/revocations.py` (100 lines), `platform_events/revocation_fanout.py` (333), `tests/test_t21_p3_revocation.py` (516), `e1_tests/t21_p3_live_lag.py` (86), and `docs/evidence/tribe/phase-021/P3/measure.json` (last written 17:27 UTC, before the 18:31 fork).
+    - The services are RUNNING, and the mongod open-files limit is 64000. `/api/openapi.json` returns 200. `/api/v1/release` reports commit `ed5dda7` with manifest T20-C1.
+    - Both preview key files match (91 bytes, `6548f5e28198`; 93 bytes, `df8b8bfae300`). The secret names match HANDOFF §3 #7.
+    - The env slug is `tribe-campus-1--8mnnzfpi`, so Expo is now `https://tribe-campus-1--8mnnzfpi.expo.preview.emergentagent.com` (200).
+  - **Found:**
+    1. P3 was never accepted. E3 has no full-suite run after its last change.
+    2. Both D-101 carries are still open. The P3 test file has no test that uses the real deletion flow.
+    3. In the evidence, alarm `since` (17:32:49) is later than `cleared_at` (17:27:19). This is unexplained. It may be the simulated clock, and it must be proven or fixed.
+    4. Five e1_tests files hard-code the old slug `mytribe-app--7gr1cjom`. Three of them, `test_tscheck_*`, are collected by the default suite.
+    5. The owner does not know whether "Save to GitHub" ran before the fork. The old commit IDs (`e2825c8` and earlier) are history only.
+  - **Rulings:**
+    1. The old commit IDs stay as references in the docs. T21-C1 is cut from the new HEAD, as in D-32.
+    2. A fresh `mobile_dev` runs the recovery as three separate commits:
+       - **R0 docs-only:** `memory/product/**` and `e1_test_reports/`;
+       - **R1 slug hygiene:** only the 5 e1_tests files. Each preview origin is derived from the environment, never hard-coded;
+       - **P3 completion:** both D-101 carries, the timestamp proof, then a full suite and the commit.
+    3. If any P3 part cannot be made correct, it is reverted under a new D-entry, never patched around.
+    4. The owner is asked, without blocking, to run "Save to GitHub" on their next visit, so the new history has an off-pod backup.
+- **D-104** · Owner direction 2026-12-07, decided by E3 · **Order after Tribe 21, and how updates work.**
+  - **Owner's words:** "never, ever stop, not even in the guise of asking me a question … Take all the decisions yourself … Something is to be asked when I visit, then ask."
+  - **Order:** P3 → P4 → independent test (JRN-128–136, 2 calls) → T21-C1 cut → 21w and its web test → **TH1, the test-hygiene pocket** → Tribe 22.
+    - TH1 means every live check deletes what it creates (measured: about 57 per run today, target 0 before the session-end guard runs).
+    - TH1 also investigates the `test_t16_p5_breaker.py` flake. Its bounds are never relaxed.
+  - **Updates:** a short update to the owner when each Tribe completes. Work never pauses for one.
+  - **Questions:** only human-only items (D-38 deploy, paid provider, real data, store submission, legal or policy). They are queued and asked when the owner visits. Other pockets keep moving meanwhile.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

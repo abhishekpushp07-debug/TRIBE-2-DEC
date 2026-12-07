@@ -30,7 +30,7 @@
 | Web mirror 19w | **Completed.** `3ad3ac9`, `c9cc688`. Iteration 58: 4/4 | `phase19w/`, D-86 |
 | Tribe 20 · Reporting and review II | **Completed; T20-C1 Released (preview) at `85d7569`.** Source `225a813`, candidate `73d63b8`. Perf 3/3 on its first run. Suite 1007 passed. Manifest deviation disclosed (D-97). Iteration 59: 8/8 | `phase20/`, `docs/evidence/release/T20-C1/`, D-86–D-97 |
 | Web mirror 20w | **Completed.** `abe8f21`, `0b5b41f`. Iteration 60: 5/5 | `phase20w/`, D-98 |
-| Tribe 21 · Abuse controls and revocation | **In progress.** H1 `fa24914`, H2 `b3e1e85`, P0 `3f9b0cd`, P1 `b472457` and P2 `e2825c8` are accepted (D-99–D-101). P3 is in flight. Then P4 → independent test → T21-C1 cut → 21w | `phase21/`, `docs/evidence/tribe/phase-021/`, D-98–D-101 |
+| Tribe 21 · Abuse controls and revocation | **In progress.** H1 `fa24914`, H2 `b3e1e85`, P0 `3f9b0cd`, P1 `b472457` and P2 `e2825c8` are accepted (D-99–D-101). These IDs are pre-fork history; the new base is `ed5dda7` (D-103). **Recovery (D-103):** R0 docs commit → R1 slug hygiene → P3 completion and acceptance. Then P4 → independent test → T21-C1 cut → 21w → TH1 test hygiene (D-104) | `phase21/`, `docs/evidence/tribe/phase-021/`, D-98–D-104 |
 | Tribe 4–100 | Planned | `plan/tribe/10-…`, `plan/tribe/11-…` |
 | AItools A–Z | Planned (separate project, D-18). 96 file tools + **Founder tools tab: 520 BF cards + 18 presets (D-37)** | `plan/aitools/`, `23-founder-tools.md` |
 
@@ -45,7 +45,7 @@
   - mobile `tsc` errors in `src/theme.ts` (Tribe 4)
   - 19 Expo packages behind the SDK (Tribe 6, own pocket)
 
-**Next action on resume (2026-12-06):** follow `../HANDOFF.md` §3 (after-fork checks), then §7.1: finish Tribe 21 (P3 → P4 → independent test → T21-C1 → 21w), then Tribe 22.
+**Next action on resume (2026-12-07):** the after-fork checks are done (D-103). Finish Tribe 21: R0 → R1 → P3 → P4 → independent test → T21-C1 → 21w. Then TH1 test hygiene (D-104), then Tribe 22. The owner is never paused for a question (D-104).
 **Earlier note:** the T20-C1 cut, then 20w, then Tribe 21 onward. Lettered inserts per D-96: 27A Design System v2, 38A rivalry, 57A–57D Stories, Reels, long video and Chat III, and 62A First APK. The owner's first look is M-APK1 at 62A. (Earlier note: Tribe 19 pocket by pocket per D-72.) Production deploy only when the owner asks (D-38). **Deep audit:** pending, read-only, and starts only when the owner says so. Method: `plan/05-lean-context.md` → "Deep audit method".
 
 **Older note (kept for history):** Tribe 13 (Outbox and durable delivery I). Deploy only at the very end (D-38): the latest Released candidate. Earlier note: the owner deploys **T9-C1**. It supersedes T8-C4 and includes it. Then E3 runs the production checks in `../HANDOFF.md` §3 step 3, using `--id T9-C1`, plus the human checks (real Google, a real inbox code, pasting the code). Then Tribes 8 and 9 close and Tribe 10 starts. Founder tools are planned in `plan/aitools/23-founder-tools.md` (D-37).
