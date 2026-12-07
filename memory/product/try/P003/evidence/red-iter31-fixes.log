@@ -1,0 +1,76 @@
+✖ R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed (107.565478ms)
+✖ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (142.850669ms)
+✖ N lint: a partial or invalid index does not count as covering a foreign key (107.030901ms)
+✖ L lint: a policy that is simply true for everyone is refused (110.62118ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 722.990331
+
+✖ failing tests:
+
+test at apps/api/dist/test/isolation.test.js:156:22
+✖ R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed (107.565478ms)
+  NetworkInTransaction: mail called inside an open database transaction
+      at outbound (/app/apps/api/dist/src/db.js:88:31)
+      at Timeout._onTimeout (/app/apps/api/dist/test/isolation.test.js:158:125)
+      at listOnTimeout (node:internal/timers:635:17)
+      at process.processTimers (node:internal/timers:571:7)
+
+test at db/test/spine.test.mjs:65:1
+✖ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (142.850669ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:69:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:111:1
+✖ N lint: a partial or invalid index does not count as covering a foreign key (107.030901ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:114:29)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:116:1
+✖ L lint: a policy that is simply true for everyone is refused (110.62118ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:119:29)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

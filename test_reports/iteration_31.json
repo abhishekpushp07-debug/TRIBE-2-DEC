@@ -1,0 +1,58 @@
+{
+  "summary": "P003 database spine: I ran all 13 journeys (JRN-1201..1213) in the pod on my own, plus the slow-query report and the clone bench. Every journey passed. I also wrote my own checks that do not use the API adapter: isolation, forged actor, expired epoch, WITH CHECK, append-only, app_user privilege probes, the outbound guard and the NOT VALID helper. I found 0 critical issues and 7 minor ones (hardening and accuracy).",
+  "journey_results": {
+    "JRN-1201": "PASS. app_user, app_worker, owner_migrator, app_guest and app_staff all have rolsuper=f and rolbypassrls=f; app_guest and app_staff cannot log in. Every relation and the app/platform schemas in tribe_dev and in a clone are owned by owner_migrator; 0 functions are owned by app_* roles. pg_stat_activity shows app_user/tribe-api and app_worker/tribe-worker on tribe_dev.",
+    "JRN-1202": "PASS. Refused with 'missing rollback file 0003_x.down.sql ... nothing was run', exit 1; the empty DB stays at 0 tables and only the public schema. An orphan .down.sql is also refused. app_user and app_worker are refused with 'migrations run only as owner_migrator'. A migration that fails partway is atomic (no half table, no ledger row).",
+    "JRN-1203": "PASS. rehearse.mjs gives ok true and non_empty_diffs 0; seeded notes [2,2] before and after; down-all = S0 and up-again = S1. make migrations gives {rehearsal_ok:true, non_empty_diffs:0}.",
+    "JRN-1204": "PASS. Editing 0002_spine.sql in the copy gives 'checksum changed for applied migration 0002_spine.sql (or its .down.sql)', exit 1. Editing a .down.sql is also refused, on down. Re-running up is idempotent.",
+    "JRN-1205": "PASS. isolation.test.js 9/9: alternations 1000, foreign_rows 0, context_free_rows 0, backend_pids [one pid]. My own check (raw pg as app_user, one connection, A/B alternating with commit/rollback/exception, set_config(...,true) inside BEGIN): foreign 0, own 5000, context-free 0, try.actor_id empty after every transaction, a single pid. Garbage and uppercase uuids parse to null, so 0 rows.",
+    "JRN-1206": "PASS. A forged uuid reads 0 rows from notes, accounts and events. Update and delete return rowCount 0 for an existing id, a missing id and a statement with no WHERE alike. Inserts are refused with 42501. After the epoch moves 1 to 2, binding epoch 1 reads 0 rows, updates 0 and the insert is refused; epoch 2 sees 5 rows.",
+    "JRN-1207": "PASS. As B: inserting a note owned by A, moving its own note to owner A, inserting an event for A and inserting an account for another id are all refused with 42501 (new row violates row-level security policy). A's count is unchanged.",
+    "JRN-1208": "PASS. Lint on a fresh clone is ok and lists _spine_probe.accounts/events/notes as enabled, forced, with 1 policy each. A planted table with RLS enabled but not forced fails with '_spine_probe.no_force_probe: row security not forced', exit 1. Lint also names a policy with no WITH CHECK, a table with no policy and a table without RLS.",
+    "JRN-1209": "PASS, through lint on a planted clone. An unindexed FK fails with '_spine_probe.fk_probe.account_id: foreign key fk_probe_account_id_fkey has no index', exit 1, and passes once the index is added. A composite FK with its index only as a non-prefix is also flagged. make verify itself was not demonstrated failing: it lints a fresh template clone built from the real db/migrations, which I must not edit. make dblint runs the same `node db/lint.mjs db` code path.",
+    "JRN-1210": "PASS. As app_user with context bound, UPDATE, DELETE and TRUNCATE on _spine_probe.events all give 42501 permission denied; INSERT works.",
+    "JRN-1211": "PASS. isolation test R passes. My probe of dist/src/db.js: outbound() throws NetworkInTransaction in withActor, in withoutActor, after an awaited query and inside a setTimeout during the transaction; outside a transaction it runs. Hand-made context and malformed sessions are refused with ContextRefused. Code review: withActor/run binds with set_config(...,true) after BEGIN and destroys a connection that cannot roll back.",
+    "JRN-1212": "PASS. restore-smoke gives rows 3/337/4 in both source and restore, restored_lint_ok true, isolation 9/9 with foreign_rows 0 on the restored DB, and 'restore-smoke: OK'.",
+    "JRN-1213": "PASS. Health returns 200 {ok:true,db:true} with an x-correlation-id header. contract:check gives []. Legacy counts: real_accounts 2, tombstones 26, digest 6e3b993a38c88c80. The legacy git diff touches only backend/server.py. make verify: 48/48 and 'verify: OK' (29 s). Health is 200 within 1 s after `supervisorctl restart backend` and again after `kill -9` of the api pid (new pid came up).",
+    "extras": "slow-query-report shows extension true. bench 20 gives median 30 ms (min 28, max 33)."
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "db/migrate.mjs", "issue": "Out-of-order migrations are applied silently. Adding 0001_late_insert.sql after 0002 was applied ran it with no error. Duplicate version prefixes (two 0001_*) are allowed."},
+      {"endpoint": "db/migrate.mjs", "issue": "A migration that is in the ledger but whose file was deleted is skipped silently (verifyLedger `if (!m) continue`). status exits 0 with applied listing a version that is no longer available."},
+      {"endpoint": "db/lint.mjs FK-index rule", "issue": "A partial index (even `where false`) counts as covering the FK. Invalid indexes (indisvalid=false, e.g. a failed CREATE INDEX CONCURRENTLY) are not excluded. Suggest requiring indpred is null and indisvalid."},
+      {"endpoint": "db/lint.mjs policy inventory", "issue": "Policy bodies are not checked: a `using (true) with check (true)` policy, or a policy granted to PUBLIC, passes the lint."},
+      {"endpoint": "apps/api/src/db.ts outbound()", "issue": "False positive: an outbound call scheduled inside withActor but run after COMMIT (fire-and-forget setTimeout) still throws NetworkInTransaction, because the ALS store is never set to open:false after commit or rollback. Safe direction, but it would block deferred post-commit sends. Fix: set store.open=false in run()'s finally."},
+      {"endpoint": "scripts/slow-query-report.sh", "issue": "pg_stat_statements is not filtered by dbid, so the report labelled database 'tribe_dev' shows statements from every DB (test clones' DROP DATABASE and app_user probe calls dominate). Add `where dbid=(select oid from pg_database where datname=current_database())`. $N is not validated as an integer."},
+      {"endpoint": "db/sql-helpers.mjs addForeignKeyNotValid", "issue": "`ref` (and `check` in addCheckNotValid) is put into the SQL unchecked. For example ref 'x(id); drop table ...; --' is accepted. Low risk because it is only used to write migrations, but it is inconsistent with the identifier guard on the other arguments."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/p003_migrate_journeys.sh",
+    "/app/backend/tests/p003_isolation_independent.mjs",
+    "/app/backend/tests/p003_outbound_probe.mjs",
+    "/app/backend/tests/p003_notvalid_probe.mjs"
+  ],
+  "action_items": [
+    "(minor) migrate.mjs: refuse an unapplied version that sorts below the highest applied version, refuse duplicate NNNN prefixes, and warn or refuse when the ledger holds a version with no file.",
+    "(minor) lint FK-index rule: ignore partial and invalid indexes.",
+    "(minor) Consider a policy-body lint (no USING(true)/WITH CHECK(true), no PUBLIC policy roles).",
+    "(minor) db.ts run(): mark the ALS store closed after commit or rollback.",
+    "(minor) slow-query-report.sh: filter by current dbid.",
+    "(minor) sql-helpers: validate `ref` with the same identifier regex plus a column list.",
+    "Design note correction: the epoch bump fails whenever the UPDATE reads the row (a WHERE clause OR a column reference such as `session_epoch = session_epoch + 1`, with no WHERE). Only a constant SET with no WHERE works. Covered by the planned P004 trusted function.",
+    "Test fixture note: a forged actor can INSERT its own _spine_probe.accounts row (WITH CHECK is only id = actor_id). Acceptable for the TEST-ONLY set; the real accounts table in P004 must not let app_user insert itself."
+  ],
+  "critical_code_review_comments": [
+    "With FORCE RLS and no policy for owner_migrator, the migrator sees 0 rows in protected tables (verified). Future data backfills in migrations will silently touch nothing unless a migrator policy or a trusted function is added.",
+    "The outbound guard covers only transactions opened by withActor/withoutActor. A raw c.query('begin') on a pool client is not guarded."
+  ],
+  "updated_files": ["/app/backend/tests/p003_migrate_journeys.sh", "/app/backend/tests/p003_isolation_independent.mjs", "/app/backend/tests/p003_outbound_probe.mjs", "/app/backend/tests/p003_notvalid_probe.mjs"],
+  "success_rate": {"backend": "100% (13/13 journeys + extras pass; 7 minor hardening findings)", "frontend": "N/A (backend only)"},
+  "seed_data_creation": "None in tribe_dev. All writes were made in disposable t_* clones or empty DBs, and I dropped each by name. pg_database now holds only postgres, template0/1, tribe_dev and tribe_template.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Use p003_isolation_independent.mjs <clone> and p003_outbound_probe.mjs <clone> for independent RLS checks; p003_migrate_journeys.sh plants chains in tmp copies with MIGRATE_DIRS. The clone bench is about 30 ms. CREATE DATABASE ... TEMPLATE fails if another session is connected to tribe_template, so run clone-heavy scripts one after another. Real db/migrations and db/test-migrations were not modified."
+}

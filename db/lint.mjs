@@ -1,0 +1,116 @@
+// P003 database lints (REQ-1201, 1213, 1214, 1215; Q pocket). Part of `make verify`.
+//   node db/lint.mjs db [name]          catalog lints on database `name` (default: a fresh clone of the template)
+//   node db/lint.mjs lock-order <files>  the one lock order (db/LOCK-ORDER.md)
+// Prints JSON; exits 1 and names every object that breaks a rule.
+import { readFileSync, readdirSync } from "node:fs";
+import { basename, join } from "node:path";
+import pg from "pg";
+import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
+
+// Relations that hold no personal data and are reached only by the platform (queue, heartbeats, migration ledger).
+const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
+const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff"];
+const SNAKE = /^_?[a-z][a-z0-9_]*$/;
+const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
+
+/** `-- lint:allow <rule> <schema.table.column>` comments in the migration files. */
+function allowances() {
+  const out = new Set();
+  for (const d of ["migrations", "test-migrations"]) for (const f of readdirSync(join(import.meta.dirname, d)))
+    for (const m of readFileSync(join(import.meta.dirname, d, f), "utf8").matchAll(/--\s*lint:allow\s+([\w-]+)\s+([\w.]+)/g)) out.add(`${m[1]} ${m[2]}`);
+  return out;
+}
+
+export async function lintDb(url) {
+  const c = new pg.Client({ connectionString: url }); await c.connect();
+  const problems = []; const allow = allowances();
+  try {
+    const roles = (await c.query("select rolname, rolsuper, rolbypassrls, rolcanlogin from pg_roles where rolname = any($1) order by 1", [ROLES])).rows;
+    for (const r of ROLES) if (!roles.some((x) => x.rolname === r)) problems.push(`role ${r}: missing`);
+    for (const r of roles) {
+      if (r.rolsuper) problems.push(`role ${r.rolname}: is superuser`);
+      if (r.rolbypassrls) problems.push(`role ${r.rolname}: has BYPASSRLS`);
+      if (["app_guest", "app_staff"].includes(r.rolname) && r.rolcanlogin) problems.push(`role ${r.rolname}: reserved but can log in`);
+    }
+    for (const o of (await c.query(`select n.nspname||'.'||c.relname rel, pg_get_userbyid(c.relowner) owner from pg_class c join pg_namespace n on n.oid=c.relnamespace where ${USER_SCHEMAS} and pg_get_userbyid(c.relowner) like 'app\\_%'`)).rows)
+      problems.push(`${o.rel}: owned by runtime role ${o.owner}`);
+
+    const tables = (await c.query(`select c.oid, n.nspname||'.'||c.relname rel, c.relrowsecurity enabled, c.relforcerowsecurity forced,
+        (select count(*)::int from pg_policy p where p.polrelid=c.oid) policies,
+        (select count(*)::int from pg_policy p where p.polrelid=c.oid and p.polcmd in ('*','a','w') and p.polwithcheck is null) writes_without_check
+      from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p') and ${USER_SCHEMAS} order by 2`)).rows;
+    const inventory = tables.filter((t) => !NOT_PROTECTED.has(t.rel)).map(({ oid: _oid, rel, ...t }) => ({ relation: rel, ...t }));
+    for (const t of inventory) {
+      if (!t.enabled) problems.push(`${t.relation}: row security not enabled`);
+      if (!t.forced) problems.push(`${t.relation}: row security not forced`);
+      if (!t.policies) problems.push(`${t.relation}: no policy`);
+      if (t.writes_without_check) problems.push(`${t.relation}: a write policy has no WITH CHECK`);
+    }
+
+    for (const w of (await c.query(`select n.nspname||'.'||c.relname rel, p.polname from pg_policy p join pg_class c on c.oid=p.polrelid join pg_namespace n on n.oid=c.relnamespace
+        where pg_get_expr(p.polqual, p.polrelid) = 'true' or pg_get_expr(p.polwithcheck, p.polrelid) = 'true'`)).rows)
+      if (!NOT_PROTECTED.has(w.rel)) problems.push(`${w.rel}: policy ${w.polname} is always true (it grants every row)`);
+
+    const names = (await c.query(`select 'schema' k, nspname n from pg_namespace n where ${USER_SCHEMAS} and nspname <> 'public'
+      union all select case c.relkind when 'i' then 'index' else 'relation' end, n.nspname||'.'||c.relname from pg_class c join pg_namespace n on n.oid=c.relnamespace where ${USER_SCHEMAS} and c.relkind in ('r','p','v','m','i','S')
+      union all select 'constraint', n.nspname||'.'||co.conname from pg_constraint co join pg_namespace n on n.oid=co.connamespace where ${USER_SCHEMAS}`)).rows;
+    for (const x of names) if (!x.n.split(".").every((p) => SNAKE.test(p))) problems.push(`${x.k} ${x.n}: not snake_case`);
+
+    const cols = (await c.query(`select n.nspname||'.'||c.relname rel, a.attname col, format_type(a.atttypid, a.atttypmod) type,
+        exists (select 1 from pg_constraint k where k.conrelid=c.oid and k.contype='c' and a.attnum = any(k.conkey)) has_check
+      from pg_attribute a join pg_class c on c.oid=a.attrelid join pg_namespace n on n.oid=c.relnamespace
+      where c.relkind in ('r','p') and a.attnum > 0 and not a.attisdropped and ${USER_SCHEMAS} order by 1, a.attnum`)).rows;
+    const tableCols = new Map(); for (const x of cols) { if (!tableCols.has(x.rel)) tableCols.set(x.rel, new Map()); tableCols.get(x.rel).set(x.col, x.type); }
+    for (const x of cols) {
+      const at = `${x.rel}.${x.col}`;
+      if (!SNAKE.test(x.col)) problems.push(`column ${at}: not snake_case`);
+      if (x.col === "id" && x.type !== "uuid" && !allow.has(`id-type ${at}`)) problems.push(`${at}: ids are uuid (is ${x.type})`);
+      if (x.type.startsWith("timestamp without")) problems.push(`${at}: times are timestamptz (is ${x.type})`);
+      else if (/_at$/.test(x.col) && x.type !== "timestamp with time zone") problems.push(`${at}: *_at columns are timestamptz (is ${x.type})`);
+      if (/_paise$/.test(x.col)) {
+        if (x.type !== "bigint") problems.push(`${at}: money is bigint paise (is ${x.type})`);
+        if (tableCols.get(x.rel).get("currency") !== "text") problems.push(`${at}: a paise column needs a text currency column on ${x.rel}`);
+      }
+      if (x.type === "money" || (/(amount|price|total|fee|balance)/.test(x.col) && /^(numeric|real|double)/.test(x.type))) problems.push(`${at}: money is bigint paise plus currency (is ${x.type})`);
+      if (["state", "status"].includes(x.col) && (x.type !== "text" || !x.has_check)) problems.push(`${at}: a state is text with a CHECK list (is ${x.type}${x.has_check ? "" : ", no CHECK"})`);
+    }
+
+    const fks = (await c.query(`select n.nspname||'.'||c.relname rel, co.conname, co.conkey,
+        (select string_agg(a.attname, ',' order by a.attnum) from pg_attribute a where a.attrelid=c.oid and a.attnum = any(co.conkey)) cols,
+        exists (select 1 from pg_index i where i.indrelid=c.oid and i.indisvalid and i.indpred is null and (i.indkey::int2[])[0:cardinality(co.conkey)-1] @> co.conkey and (i.indkey::int2[])[0:cardinality(co.conkey)-1] <@ co.conkey) indexed
+      from pg_constraint co join pg_class c on c.oid=co.conrelid join pg_namespace n on n.oid=c.relnamespace where co.contype='f' and ${USER_SCHEMAS}`)).rows;
+    for (const f of fks) if (!f.indexed) problems.push(`${f.rel}.${f.cols}: foreign key ${f.conname} has no index`);
+    return { ok: problems.length === 0, database: (await c.query("select current_database() d")).rows[0].d, roles, inventory, foreign_keys: fks.length, problems };
+  } finally { await c.end(); }
+}
+
+const RANK = [[/^class(es)?$/, "class"], [/^batch(es)?$/, "batch"], [/^enrol?ments?$|^enrollments?$/, "enrolment"], [/^orders?$/, "order"]];
+export function lintLockOrder(files) {
+  const problems = [];
+  for (const f of files) {
+    const s = readFileSync(f, "utf8"); const hits = [];
+    for (const m of s.matchAll(/lock\s+table\s+(?:only\s+)?([\w.]+)/gi)) hits.push([m.index, m[1]]);
+    for (const m of s.matchAll(/from\s+([\w.]+)[^;]*?\bfor\s+(?:no\s+key\s+)?update\b/gi)) hits.push([m.index, m[1]]);
+    hits.sort((a, b) => a[0] - b[0]);
+    let best = -1, bestName = "";
+    for (const [, t] of hits) {
+      const i = RANK.findIndex(([re]) => re.test(t.split(".").pop().toLowerCase())); if (i < 0) continue;
+      if (i < best) problems.push(`${basename(f)}: takes ${RANK[i][1]} after ${bestName} (order is class, batch, enrolment, order)`);
+      else { best = i; bestName = RANK[i][1]; }
+    }
+  }
+  return { ok: problems.length === 0, files: files.length, problems };
+}
+
+const [cmd, ...rest] = process.argv.slice(2);
+if (import.meta.filename === process.argv[1]) {
+  let out;
+  if (cmd === "lock-order") out = lintLockOrder(rest);
+  else if (cmd === "db") {
+    let name = rest[0], drop = async () => {};
+    if (!name) { await ensureTemplate(); const d = await cloneDb("lint"); name = d.name; drop = d.drop; }
+    try { out = await lintDb(urls(name).migrator); } finally { await drop(); }
+  } else { console.error("usage: node db/lint.mjs db [name] | lock-order <files>"); process.exit(2); }
+  console.log(JSON.stringify(out));
+  process.exit(out.ok ? 0 : 1);
+}

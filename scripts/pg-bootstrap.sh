@@ -22,7 +22,6 @@ PGDATA=${PGDATA:-/app/.pgdata}
 PGPORT=${PGPORT:-5432}
 PGSOCK=$PGDATA/run
 PGAPP_ENV=${PGAPP_ENV:-/app/.pgdata-app.env}
-APP_ROLE=${APP_ROLE:-tribe_dev}
 APP_DB=${APP_DB:-tribe_dev}
 log() { echo "pg-bootstrap: $*"; }
 as_pg() { runuser -u postgres -- "$@"; }
@@ -71,9 +70,16 @@ password_encryption = scram-sha-256
 shared_buffers = 128MB
 max_connections = 50
 logging_collector = off
+shared_preload_libraries = 'pg_stat_statements'
+pg_stat_statements.track = all
 EOF
 else
   log "data dir already initialised (PG_VERSION $(cat "$PGDATA/PG_VERSION"))"
+fi
+if ! grep -q "^shared_preload_libraries = 'pg_stat_statements'" "$PGDATA/postgresql.conf"; then
+  log "enabling pg_stat_statements (P003 S)"
+  printf "shared_preload_libraries = 'pg_stat_statements'\npg_stat_statements.track = all\n" >> "$PGDATA/postgresql.conf"
+  as_pg "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1 && as_pg "$PGBIN/pg_ctl" -D "$PGDATA" -m fast -w restart -l "$PGDATA/server.log" >/dev/null
 fi
 as_pg mkdir -p "$PGSOCK"
 
@@ -94,18 +100,55 @@ done
 log "ready on 127.0.0.1:$PGPORT"
 
 # 6. dev role and database once
-psql_pg() { as_pg "$PGBIN/psql" -h "$PGSOCK" -p "$PGPORT" -U postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
-if [ "$(psql_pg -c "select 1 from pg_roles where rolname='$APP_ROLE'")" != "1" ]; then
-  log "creating role $APP_ROLE (password written to $PGAPP_ENV)"
-  PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 28)
-  psql_pg -c "create role $APP_ROLE login password '$PW' nosuperuser nocreaterole nocreatedb"
-  umask 077
-  printf 'DATABASE_URL=postgresql://%s:%s@127.0.0.1:%s/%s\n' "$APP_ROLE" "$PW" "$PGPORT" "$APP_DB" >"$PGAPP_ENV"
-  unset PW
-fi
+psql_pg() { PGOPTIONS="-c client_min_messages=warning" as_pg "$PGBIN/psql" -h "$PGSOCK" -p "$PGPORT" -U postgres -v ON_ERROR_STOP=1 -qAt "$@"; }
+# P003 roles (REQ-1201/1202). None is superuser or BYPASSRLS. owner_migrator owns the schema objects and runs DDL;
+# app_user (API) and app_worker (worker) only get grants; app_guest and app_staff are reserved (no login yet).
+# Passwords are generated here and written only to $PGAPP_ENV (0600, gitignored). Missing lines are regenerated.
+role() { # name login? extra
+  if [ "$(psql_pg -c "select 1 from pg_roles where rolname='$1'")" != "1" ]; then
+    log "creating role $1"; psql_pg -c "create role $1 $2 nosuperuser nobypassrls nocreaterole nocreatedb $3"
+  fi
+  psql_pg -c "alter role $1 $2 nosuperuser nobypassrls nocreaterole nocreatedb $3"
+}
+# owner_migrator inherits only the implicit pg_database_owner (CREATE in public) and pg_read_all_stats (S).
+role owner_migrator login inherit
+role app_user login noinherit
+role app_worker login noinherit
+role app_guest nologin noinherit
+role app_staff nologin noinherit
+psql_pg -c "alter role app_user set statement_timeout = '5s'" -c "alter role app_user set idle_in_transaction_session_timeout = '10s'"
+psql_pg -c "alter role app_worker set statement_timeout = '30s'" -c "alter role app_worker set idle_in_transaction_session_timeout = '30s'"
+psql_pg -c "alter role owner_migrator set lock_timeout = '5s'"
 if [ "$(psql_pg -c "select 1 from pg_database where datname='$APP_DB'")" != "1" ]; then
   log "creating database $APP_DB"
-  psql_pg -c "create database $APP_DB owner $APP_ROLE"
+  psql_pg -c "create database $APP_DB owner owner_migrator"
 fi
-[ -f "$PGAPP_ENV" ] || { log "role exists but $PGAPP_ENV is missing; reset the role password by hand"; exit 3; }
+psql_pg -c "alter database $APP_DB owner to owner_migrator"
+# P002's single dev role is retired: its objects move to owner_migrator (idempotent).
+for legacy_role in tribe_dev; do
+  if [ "$(psql_pg -c "select 1 from pg_roles where rolname='$legacy_role'")" = "1" ]; then
+    for d in $(psql_pg -c "select datname from pg_database where datallowconn and datname not in ('template1','postgres')"); do
+      psql_pg -d "$d" -c "reassign owned by $legacy_role to owner_migrator" -c "drop owned by $legacy_role"
+    done
+    [ "$(psql_pg -c "select 1 from pg_database where datname='tribe_test'")" = "1" ] && psql_pg -c "drop database tribe_test with (force)"
+    psql_pg -c "drop role $legacy_role" && log "retired role $legacy_role"
+  fi
+done
+psql_pg -d "$APP_DB" -c "create extension if not exists pg_stat_statements"
+psql_pg -d "$APP_DB" -c "grant pg_read_all_stats to owner_migrator"
+want="PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL"
+have=$( [ -f "$PGAPP_ENV" ] && cut -d= -f1 "$PGAPP_ENV" | tr '\n' ' ' || true)
+missing=0; for k in $want; do case " $have " in *" $k "*) ;; *) missing=1;; esac; done
+if [ $missing = 1 ]; then
+  log "writing role credentials to $PGAPP_ENV"
+  umask 077; tmp=$(mktemp)
+  grep -E '^PG_TEST_' "$PGAPP_ENV" 2>/dev/null > "$tmp" || true
+  for pair in owner_migrator:PG_MIGRATOR_URL app_user:PG_APP_USER_URL app_worker:PG_APP_WORKER_URL; do
+    r=${pair%%:*}; k=${pair##*:}
+    PW=$(head -c 24 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 28)
+    psql_pg -c "alter role $r password '$PW'"
+    printf '%s=postgresql://%s:%s@127.0.0.1:%s/%s\n' "$k" "$r" "$PW" "$PGPORT" "$APP_DB" >> "$tmp"
+  done
+  unset PW; mv "$tmp" "$PGAPP_ENV"; chmod 600 "$PGAPP_ENV"
+fi
 log "ok"

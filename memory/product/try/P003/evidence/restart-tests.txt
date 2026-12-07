@@ -1,0 +1,12 @@
+## P002 restart tests re-run under P003 roles 2026-12-07T23:45:52Z
+command 2113 ms; trial 1 supervisorctl restart backend: 200 after 16 ms
+command 2064 ms; trial 2 supervisorctl restart backend: 200 after 15 ms
+command 2071 ms; trial 3 supervisorctl restart backend: 200 after 16 ms
+trial 1 kill -9 NestJS child: 200 after 1305 ms
+trial 2 kill -9 NestJS child: 200 after 1942 ms
+trial 3 kill -9 NestJS child: 200 after 2155 ms
+trial 1 PostgreSQL stopped (health right after: 503): 200 after 1733 ms
+trial 2 PostgreSQL stopped (health right after: 503): 200 after 1304 ms
+trial 3 PostgreSQL stopped (health right after: 503): 200 after 1304 ms
+children: api=1 worker=1
+API connects as: tribe-api=app_user, tribe-worker=app_worker

@@ -1,0 +1,16 @@
+## P002 behaviour after P003 2026-12-07T23:46:41Z
+preview health: {"ok":true,"db":true} x-correlation-id: 72e2ed83-a3c5-4121-a529-2cdbf5cf8081
+unknown route: 404 application/problem+json; charset=utf-8
+openapi: {"openapi":"3.1.0","
+contract check: []
+{"collections_nonempty": 45, "identities": 2, "profile_records_total": 26, "real_accounts": 2, "real_docs_sha256": "6e3b993a38c88c80", "tombstones": 26}
+ backend/server.py | 394 ++++++++++++++++++++++++++----------------------------
+ 1 file changed, 192 insertions(+), 202 deletions(-)
+at 2026-12-07T23:46:43Z
+preview /api/openapi.json 200 1439
+preview / (CRA via ingress) 200 82216
+expo preview / 200 2383
+local :8001 /api/openapi.json 200 1439
+local :3000 / 200 81102
+local :3001 / 200 1269
+expo preview web bundle 200 8656016

@@ -1,0 +1,24 @@
+## cutover 2026-12-07T23:39:33Z
+pg-bootstrap: binaries present (postgres (PostgreSQL) 15.20 (Debian 15.20-0+deb12u1))
+pg-bootstrap: data dir already initialised (PG_VERSION 15)
+pg-bootstrap: enabling pg_stat_statements (P003 S)
+pg-bootstrap: already running
+pg-bootstrap: ready on 127.0.0.1:5432
+pg-bootstrap: creating role owner_migrator
+pg-bootstrap: creating role app_user
+pg-bootstrap: creating role app_worker
+pg-bootstrap: creating role app_guest
+pg-bootstrap: creating role app_staff
+pg-bootstrap: retired role tribe_dev
+pg-bootstrap: writing role credentials to /app/.pgdata-app.env
+pg-bootstrap: ok
+migrate up refused: permission denied for schema public
+migrate status refused: permission denied for schema public
+health: {"ok":true,"db":true}
+children: api=1 worker=0
+## cutover fix: owner_migrator INHERIT (PG15 public schema belongs to pg_database_owner)
+pg-bootstrap: ready on 127.0.0.1:5432
+pg-bootstrap: ok
+{"ran":["0002_spine"],"adopted":["0001_platform_jobs"]}
+health: {"ok":true,"db":true}
+children: api=1 worker=1

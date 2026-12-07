@@ -1,58 +1,109 @@
-// P002: the migration runner. `up` applies pending migrations in order (idempotent), `down` rolls back the last one,
-// `status` lists them, `check` proves up → down (all) → up on the target database and fails on any mismatch.
-// Every run holds a PostgreSQL advisory lock, so two runners never interleave.
+// P003 C (REQ-1202/1203/1205): the migration runner. Runs as owner_migrator only.
+// Files are numbered pairs `NNNN_name.sql` + `NNNN_name.down.sql`. The production chain is db/migrations; the TEST-ONLY
+// set db/test-migrations (9xxx) is added only with --with-test. The ledger public.schema_migrations records a sha256 of
+// each applied pair. Every run holds an advisory lock, so two runners never interleave.
+//   node db/migrate.mjs up [--with-test]
+//   node db/migrate.mjs down [n] [--with-test]
+//   node db/migrate.mjs status [--with-test]
+import { createHash } from "node:crypto";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
-const DIR = join(import.meta.dirname, "migrations");
+
+const args = process.argv.slice(2);
+const withTest = args.includes("--with-test");
+const cmd = args.find((a) => !a.startsWith("--")) ?? "status";
+const n = Number(args.filter((a) => !a.startsWith("--"))[1] ?? 1);
+// MIGRATE_DIRS (colon-separated) replaces the default folders; tests use it to run planted chains.
+const DIRS = process.env.MIGRATE_DIRS ? process.env.MIGRATE_DIRS.split(":")
+  : [join(import.meta.dirname, "migrations"), ...(withTest ? [join(import.meta.dirname, "test-migrations")] : [])];
 const url = process.env.DATABASE_URL;
 if (!url) { console.error("migrate: DATABASE_URL is required (value not printed)"); process.exit(2); }
-const versions = () => readdirSync(DIR).filter((f) => f.endsWith(".up.sql")).map((f) => f.replace(".up.sql", "")).sort();
+
+/** Every migration with its files and checksum, in version order. Throws, naming the file, when the chain is unsafe. */
+export function chain(dirs = DIRS) {
+  const out = [];
+  for (const dir of dirs) {
+    const files = new Set(readdirSync(dir));
+    for (const f of [...files].sort()) {
+      if (!f.endsWith(".sql")) continue;
+      if (!/^\d{4}_[a-z0-9_]+(\.down)?\.sql$/.test(f)) throw new Error(`bad migration file name ${f} (want NNNN_snake_name.sql and NNNN_snake_name.down.sql)`);
+      if (f.endsWith(".down.sql")) { if (!files.has(f.replace(".down.sql", ".sql"))) throw new Error(`rollback file ${f} has no migration`); continue; }
+      const v = f.slice(0, -4);
+      if (!files.has(`${v}.down.sql`)) throw new Error(`missing rollback file ${v}.down.sql (every migration needs its pair; nothing was run)`);
+      const up = readFileSync(join(dir, f), "utf8");
+      const down = readFileSync(join(dir, `${v}.down.sql`), "utf8");
+      out.push({ v, up, down, checksum: createHash("sha256").update(up).update("\0").update(down).digest("hex") });
+    }
+  }
+  const nums = new Map();
+  for (const m of out) { const k = m.v.slice(0, 4); if (nums.has(k)) throw new Error(`duplicate migration number ${k} (${nums.get(k)} and ${m.v})`); nums.set(k, m.v); }
+  return out;
+}
+/** Every version that has files in either folder (so a test-set ledger row is never mistaken for a deleted file). */
+function known() {
+  const dirs = process.env.MIGRATE_DIRS ? DIRS : [join(import.meta.dirname, "migrations"), join(import.meta.dirname, "test-migrations")];
+  return new Set(dirs.flatMap((d) => readdirSync(d)).filter((f) => f.endsWith(".sql") && !f.endsWith(".down.sql")).map((f) => f.slice(0, -4)));
+}
+
 async function withDb(fn) {
-  const c = new pg.Client({ connectionString: url });
+  const c = new pg.Client({ connectionString: url, application_name: "tribe-migrate" });
   await c.connect();
   try {
+    const who = (await c.query("select current_user u")).rows[0].u;
+    if (who !== "owner_migrator") throw new Error(`refusing: migrations run only as owner_migrator (connected as ${who})`);
     await c.query("select pg_advisory_lock(727001)");
-    await c.query("create table if not exists public.schema_migrations (version text primary key, applied_at timestamptz not null default now())");
+    await c.query("create table if not exists public.schema_migrations (version text primary key, checksum text, applied_at timestamptz not null default now())");
+    await c.query("alter table public.schema_migrations add column if not exists checksum text");
     return await fn(c);
   } finally { await c.query("select pg_advisory_unlock(727001)").catch(() => {}); await c.end(); }
 }
-const applied = async (c) => (await c.query("select version from public.schema_migrations order by version")).rows.map((r) => r.version);
-async function up(c) {
-  const done = new Set(await applied(c)); const ran = [];
-  for (const v of versions()) {
-    if (done.has(v)) continue;
-    await c.query("begin");
-    try { await c.query(readFileSync(join(DIR, `${v}.up.sql`), "utf8")); await c.query("insert into public.schema_migrations(version) values ($1)", [v]); await c.query("commit"); ran.push(v); }
-    catch (e) { await c.query("rollback"); throw e; }
+const ledger = async (c) => (await c.query("select version, checksum from public.schema_migrations order by version")).rows;
+
+async function verifyLedger(c, all) {
+  const byV = new Map(all.map((m) => [m.v, m]));
+  const adopted = []; const files = known();
+  const rows = await ledger(c);
+  for (const row of rows) {
+    const m = byV.get(row.version);
+    if (!m) { if (!files.has(row.version)) throw new Error(`applied migration ${row.version} has no file (a migration that ran is never deleted)`); continue; }
+    if (row.checksum === null) { await c.query("update public.schema_migrations set checksum=$2 where version=$1", [row.version, m.checksum]); adopted.push(row.version); continue; }
+    if (row.checksum !== m.checksum) throw new Error(`checksum changed for applied migration ${row.version}.sql (or its .down.sql); an applied migration is never edited, add a new one`);
+  }
+  const newest = rows.map((r) => r.version).filter((v) => byV.has(v)).at(-1);
+  for (const m of all) if (newest && m.v < newest && !rows.some((r) => r.version === m.v))
+    throw new Error(`pending migration ${m.v} is older than the applied ${newest}; renumber it after the newest`);
+  return adopted;
+}
+async function tx(c, sql, after) { await c.query("begin"); try { await c.query(sql); await after(); await c.query("commit"); } catch (e) { await c.query("rollback"); throw e; } }
+async function up(c, all) {
+  const done = new Set((await ledger(c)).map((r) => r.version)); const ran = [];
+  for (const m of all) {
+    if (done.has(m.v)) continue;
+    await tx(c, m.up, () => c.query("insert into public.schema_migrations(version, checksum) values ($1, $2)", [m.v, m.checksum]));
+    ran.push(m.v);
   }
   return ran;
 }
-async function down(c) {
-  const last = (await applied(c)).at(-1); if (!last) return null;
-  await c.query("begin");
-  try { await c.query(readFileSync(join(DIR, `${last}.down.sql`), "utf8")); await c.query("delete from public.schema_migrations where version=$1", [last]); await c.query("commit"); return last; }
-  catch (e) { await c.query("rollback"); throw e; }
+async function down(c, all, count) {
+  const byV = new Map(all.map((m) => [m.v, m])); const rolled = [];
+  for (let i = 0; i < count; i++) {
+    const last = (await ledger(c)).filter((r) => byV.has(r.version)).at(-1);
+    if (!last) break;
+    await tx(c, byV.get(last.version).down, () => c.query("delete from public.schema_migrations where version=$1", [last.version]));
+    rolled.push(last.version);
+  }
+  return rolled;
 }
-const tables = async (c) => (await c.query("select table_schema||'.'||table_name t from information_schema.tables where table_schema='platform' order by 1")).rows.map((r) => r.t);
-const cmd = process.argv[2] ?? "status";
+
 try {
+  const all = chain();
   const out = await withDb(async (c) => {
-    if (cmd === "up") return { ran: await up(c) };
-    if (cmd === "down") return { rolled_back: await down(c) };
-    if (cmd === "status") return { available: versions(), applied: await applied(c) };
-    if (cmd === "check") {
-      const steps = [];
-      steps.push({ step: "up", ran: await up(c), tables: await tables(c) });
-      steps.push({ step: "up again (idempotent)", ran: await up(c) });
-      while (await down(c)); steps.push({ step: "down all", applied: await applied(c), tables: await tables(c) });
-      steps.push({ step: "up", ran: await up(c), tables: await tables(c) });
-      const ok = steps[1].ran.length === 0 && steps[2].tables.length === 0 && steps[2].applied.length === 0 &&
-        JSON.stringify(steps[0].tables) === JSON.stringify(steps[3].tables) && steps[3].ran.length === versions().length;
-      return { ok, steps };
-    }
+    const adopted = await verifyLedger(c, all);
+    if (cmd === "up") return { ran: await up(c, all), adopted };
+    if (cmd === "down") return { rolled_back: await down(c, all, n), adopted };
+    if (cmd === "status") return { available: all.map((m) => m.v), applied: (await ledger(c)).map((r) => r.version), adopted };
     throw new Error(`unknown command ${cmd}`);
   });
   console.log(JSON.stringify(out));
-  if (cmd === "check" && !out.ok) process.exit(1);
-} catch (e) { console.error(`migrate ${cmd} failed: ${e.message}`); process.exit(1); }
+} catch (e) { console.error(`migrate ${cmd} refused: ${e.message}`); process.exit(1); }

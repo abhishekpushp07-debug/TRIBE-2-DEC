@@ -1,0 +1,19 @@
+
+added 237 packages in 2s
+{"template":"tribe_template","hash":"7c8654f57cf49370","rebuilt":false}
+{"rehearsal_ok":true,"non_empty_diffs":0}
+{"db_lint_ok":true,"protected":3,"problems":[]}
+✔ contract check: a planted operation in openapi.json is named and fails (101.772413ms)
+✔ contract check: a hand-edited client fails (103.493813ms)
+✔ validators: a good probe body passes (2.387542ms)
+✔ validators: a bad body lists field paths and codes, never the values (0.918895ms)
+ℹ tests 52
+ℹ suites 0
+ℹ pass 52
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 25678.959457
+[]
+verify: OK

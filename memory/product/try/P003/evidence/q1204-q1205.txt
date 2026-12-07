@@ -1,0 +1,5 @@
+# Q-1205 2026-12-07T23:45:33Z
+{"concurrency":1,"requests_each":1000,"bare_p50_ms":0.085,"bare_p95_ms":0.114,"bound_p50_ms":0.364,"bound_p95_ms":0.448,"added_p95_ms":0.334}
+{"concurrency":50,"requests_each":1000,"bare_p50_ms":2.808,"bare_p95_ms":4.885,"bound_p50_ms":3.625,"bound_p95_ms":5.78,"added_p95_ms":0.895}
+# Q-1204 2026-12-07T23:45:34Z: ms to provide a disposable migrated database (CREATE DATABASE … TEMPLATE + grants), 20 runs
+{"runs":20,"median_ms":29,"min_ms":28,"max_ms":33}

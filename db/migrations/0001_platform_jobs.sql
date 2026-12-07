@@ -20,3 +20,4 @@ create table platform.worker_heartbeats (
   seen_at   timestamptz not null default now(),
   state     text not null check (state in ('running', 'draining', 'stopped'))
 );
+-- lint:allow id-type platform.jobs.id (bigserial keeps queue order; not personal data)

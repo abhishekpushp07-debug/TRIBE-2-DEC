@@ -1,0 +1,19 @@
+## bootstrap from zero on a scratch data dir (PGDATA=/tmp/pgz, port 5499) 2026-12-07T23:46:28Z
+pg-bootstrap: fixing data dir owner to the current postgres uid
+pg-bootstrap: initdb (first run)
+pg-bootstrap: starting
+pg-bootstrap: ready on 127.0.0.1:5499
+pg-bootstrap: creating role owner_migrator
+pg-bootstrap: creating role app_user
+pg-bootstrap: creating role app_worker
+pg-bootstrap: creating role app_guest
+pg-bootstrap: creating role app_staff
+pg-bootstrap: creating database tribe_dev
+pg-bootstrap: writing role credentials to /tmp/pgz.env
+pg-bootstrap: ok
+first run 2412 ms
+second run (idempotent) 392 ms rc=0
+env keys: PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL 
+{"ran":["0001_platform_jobs","0002_spine"],"adopted":[]}
+app_user|f|f
+pg-bootstrap: stopped

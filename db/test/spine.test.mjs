@@ -1,0 +1,176 @@
+// P003 spine tests: roles (B), runner (C), rehearsal (D), lints (L/M/N/Q), append-only (O), NOT VALID → VALIDATE (P),
+// pg_stat_statements (S), disposable databases (U). Each test that needs a database clones one and drops it.
+import { test, after } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { cpSync, mkdtempSync, writeFileSync, appendFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import pg from "pg";
+import { cloneDb, emptyDb, ensureTemplate, env, urls } from "../testdb.mjs";
+import { addCheckNotValid } from "../sql-helpers.mjs";
+
+const DB = join(import.meta.dirname, "..");
+const dbs = [];
+after(async () => { for (const d of dbs) await d.drop(); });
+await ensureTemplate();
+async function clone(tag) { const d = await cloneDb(tag); dbs.push(d); return d; }
+async function q(url, sql, params = []) { const c = new pg.Client({ connectionString: url }); await c.connect(); try { return await c.query(sql, params); } finally { await c.end(); } }
+const run = (cmd, args, extra = {}) => spawnSync(process.execPath, [join(DB, cmd), ...args], { encoding: "utf8", env: { ...process.env, ...extra } });
+function plantedChain(edit) {
+  const dir = mkdtempSync(join(tmpdir(), "chain-"));
+  cpSync(join(DB, "migrations"), join(dir, "m"), { recursive: true }); cpSync(join(DB, "test-migrations"), join(dir, "t"), { recursive: true });
+  edit(dir); return { dirs: `${join(dir, "m")}:${join(dir, "t")}`, dir };
+}
+
+test("B roles: none superuser or BYPASSRLS; guest and staff cannot log in; runtime roles own no table; API and worker URLs use their roles", async () => {
+  const d = await clone("roles");
+  const r = (await q(d.urls.migrator, "select rolname, rolsuper, rolbypassrls, rolcanlogin from pg_roles where rolname in ('owner_migrator','app_user','app_worker','app_guest','app_staff') order by 1")).rows;
+  assert.equal(r.length, 5);
+  for (const x of r) { assert.equal(x.rolsuper, false, x.rolname); assert.equal(x.rolbypassrls, false, x.rolname); }
+  assert.deepEqual(r.filter((x) => !x.rolcanlogin).map((x) => x.rolname), ["app_guest", "app_staff"]);
+  const owned = (await q(d.urls.migrator, "select n.nspname||'.'||c.relname t, pg_get_userbyid(c.relowner) o from pg_class c join pg_namespace n on n.oid=c.relnamespace where c.relkind in ('r','p','v','m','S') and pg_get_userbyid(c.relowner) like 'app\\_%'")).rows;
+  assert.deepEqual(owned, [], "runtime roles own nothing");
+  const e = env();
+  assert.match(e.PG_APP_USER_URL, /^postgresql:\/\/app_user:/); assert.match(e.PG_APP_WORKER_URL, /^postgresql:\/\/app_worker:/); assert.match(e.PG_MIGRATOR_URL, /^postgresql:\/\/owner_migrator:/);
+});
+
+test("C runner: a migration without its rollback file is refused before anything runs, naming the file", async () => {
+  const d = await emptyDb("c1"); dbs.push(d);
+  const p = plantedChain((dir) => writeFileSync(join(dir, "m", "0003_no_way_back.sql"), "create table app.x (id uuid primary key);"));
+  const r = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: p.dirs });
+  rmSync(p.dir, { recursive: true });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /missing rollback file 0003_no_way_back\.down\.sql/);
+  assert.equal((await q(d.urls.migrator, "select to_regclass('public.schema_migrations') t")).rows[0].t === null || (await q(d.urls.migrator, "select count(*)::int n from public.schema_migrations")).rows[0].n === 0, true, "nothing applied");
+});
+
+test("C runner: an applied migration whose file changed is refused, naming the file", async () => {
+  const d = await emptyDb("c2"); dbs.push(d);
+  const p = plantedChain(() => {});
+  assert.equal(run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: p.dirs }).status, 0);
+  appendFileSync(join(p.dir, "m", "0002_spine.sql"), "\n-- edited after it was applied\n");
+  const r = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: p.dirs });
+  rmSync(p.dir, { recursive: true });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /checksum changed.*0002_spine\.sql/);
+});
+
+test("C runner: only owner_migrator may migrate", async () => {
+  const d = await emptyDb("c3"); dbs.push(d);
+  const r = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.app_user });
+  assert.equal(r.status, 1); assert.match(r.stderr, /only as owner_migrator/);
+});
+
+test("C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused", async () => {
+  const d = await emptyDb("c4"); dbs.push(d);
+  const dup = plantedChain((dir) => { writeFileSync(join(dir, "m", "0002_twin.sql"), "select 1;"); writeFileSync(join(dir, "m", "0002_twin.down.sql"), "select 1;"); });
+  const r1 = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: dup.dirs }); rmSync(dup.dir, { recursive: true });
+  assert.equal(r1.status, 1); assert.match(r1.stderr, /duplicate migration number 0002/);
+  const p = plantedChain(() => {});
+  assert.equal(run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` }).status, 0);
+  writeFileSync(join(p.dir, "m", "0000_late.sql"), "select 1;"); writeFileSync(join(p.dir, "m", "0000_late.down.sql"), "select 1;");
+  const r2 = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
+  assert.equal(r2.status, 1); assert.match(r2.stderr, /0000_late.*older than the applied 0002_spine/);
+  rmSync(join(p.dir, "m", "0000_late.sql")); rmSync(join(p.dir, "m", "0000_late.down.sql")); rmSync(join(p.dir, "m", "0002_spine.sql")); rmSync(join(p.dir, "m", "0002_spine.down.sql"));
+  const r3 = run("migrate.mjs", ["status"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
+  rmSync(p.dir, { recursive: true });
+  assert.equal(r3.status, 1); assert.match(r3.stderr, /applied migration 0002_spine has no file/);
+});
+
+test("D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows", () => {
+  const r = run("rehearse.mjs", []);
+  const out = JSON.parse(r.stdout);
+  assert.equal(r.status, 0, r.stdout); assert.equal(out.non_empty_diffs, 0); assert.equal(out.steps[1].seeded_intact, true);
+});
+
+test("D rehearsal: a rollback that forgets an object fails with the diff", () => {
+  const p = plantedChain((dir) => writeFileSync(join(dir, "t", "9002_spine_probe_events.down.sql"), "select 1;"));
+  const r = run("rehearse.mjs", [], { MIGRATE_DIRS: p.dirs }); rmSync(p.dir, { recursive: true });
+  assert.equal(r.status, 1); assert.match(r.stdout, /events/);
+});
+
+const lint = (d, extra = []) => { const r = run("lint.mjs", ["db", d.name, ...extra]); return { status: r.status, out: r.stdout + r.stderr }; };
+test("L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced", async () => {
+  const d = await clone("lint");
+  const r = lint(d); assert.equal(r.status, 0, r.out);
+  const out = JSON.parse(r.out);
+  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.events", "_spine_probe.notes"]);
+  assert.ok(out.inventory.every((x) => x.enabled && x.forced && x.policies > 0));
+});
+test("L lint: a protected table without FORCE fails and is named", async () => {
+  const d = await clone("lintf");
+  await q(d.urls.migrator, "create table app.unforced (id uuid primary key, created_at timestamptz not null default now()); alter table app.unforced enable row level security; create policy p on app.unforced using (false);");
+  const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.unforced.*not forced/);
+});
+test("N lint: a foreign key without an index fails and names the column", async () => {
+  const d = await clone("lintn");
+  await q(d.urls.migrator, "create table app.links (id uuid primary key, note_id uuid not null references _spine_probe.notes(id)); alter table app.links enable row level security; alter table app.links force row level security; create policy p on app.links using (false);");
+  const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.links\.note_id.*no index/);
+});
+test("N lint: a partial or invalid index does not count as covering a foreign key", async () => {
+  const d = await clone("lintp");
+  await q(d.urls.migrator, "create table app.links2 (id uuid primary key, note_id uuid not null references _spine_probe.notes(id)); create index links2_partial_idx on app.links2 (note_id) where false; alter table app.links2 enable row level security; alter table app.links2 force row level security; create policy p on app.links2 using (false) with check (false);");
+  const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.links2\.note_id.*no index/);
+});
+test("L lint: a policy that is simply true for everyone is refused", async () => {
+  const d = await clone("lintt");
+  await q(d.urls.migrator, "create table app.open_probe (id uuid primary key); alter table app.open_probe enable row level security; alter table app.open_probe force row level security; create policy wide on app.open_probe for all to app_user using (true) with check (true);");
+  const r = lint(d); assert.equal(r.status, 1); assert.match(r.out, /app\.open_probe.*policy wide.*always true/);
+});
+test("M lint: wrong types and names fail and are named", async () => {
+  const d = await clone("lintm");
+  await q(d.urls.migrator, `create table app."BadName" (id integer primary key, made_at timestamp, total_paise integer, state varchar(9)); alter table app."BadName" enable row level security; alter table app."BadName" force row level security; create policy p on app."BadName" using (false);`);
+  const r = lint(d); assert.equal(r.status, 1);
+  for (const re of [/BadName.*snake_case/, /BadName\.id.*uuid/, /BadName\.made_at.*timestamptz/, /BadName\.total_paise.*bigint/, /BadName\.total_paise.*currency/, /BadName\.state.*text with a CHECK/]) assert.match(r.out, re);
+});
+test("Q lint: a file that locks a later table before an earlier one fails", () => {
+  const dir = mkdtempSync(join(tmpdir(), "lock-"));
+  writeFileSync(join(dir, "good.sql"), "begin; lock table app.classes in share mode; select * from app.batches where id=$1 for update; select 1 from app.orders where id=$2 for update; commit;");
+  writeFileSync(join(dir, "bad.sql"), "begin; select * from app.enrolments where id=$1 for update; lock table app.batches; commit;");
+  const good = run("lint.mjs", ["lock-order", join(dir, "good.sql")]); const bad = run("lint.mjs", ["lock-order", join(dir, "bad.sql")]);
+  rmSync(dir, { recursive: true });
+  assert.equal(good.status, 0, good.stdout + good.stderr); assert.equal(bad.status, 1); assert.match(bad.stdout + bad.stderr, /bad\.sql.*batch after enrolment/);
+});
+
+test("O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant", async () => {
+  const d = await clone("append");
+  const id = "11111111-1111-4111-8111-111111111111";
+  const c = new pg.Client({ connectionString: d.urls.app_user }); await c.connect();
+  await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [id]);
+  await c.query("insert into _spine_probe.accounts(id) values ($1)", [id]); await c.query("insert into _spine_probe.events(owner_id, kind) values ($1, 'created')", [id]); await c.query("commit");
+  for (const sql of ["update _spine_probe.events set kind='paid'", "delete from _spine_probe.events"]) {
+    await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [id]);
+    await assert.rejects(c.query(sql), /permission denied/); await c.query("rollback");
+  }
+  await c.end();
+  await q(d.urls.migrator, "create table app.receipts_probe (id uuid primary key); grant select, insert, update, delete on app.receipts_probe to app_user; select app.make_append_only('app.receipts_probe');");
+  const g = (await q(d.urls.migrator, "select string_agg(privilege_type, ',' order by privilege_type) p from information_schema.role_table_grants where table_schema='app' and table_name='receipts_probe' and grantee='app_user'")).rows[0].p;
+  assert.equal(g, "INSERT,SELECT");
+});
+
+test("P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed", async () => {
+  const d = await clone("notvalid");
+  await q(d.urls.migrator, "create table app.big_probe (id uuid primary key default gen_random_uuid(), qty integer not null); insert into app.big_probe(qty) values (5), (-1);");
+  const [add, validate] = addCheckNotValid("app.big_probe", "big_probe_qty_nonneg", "qty >= 0");
+  assert.match(add, /not valid/i); assert.match(validate, /validate constraint big_probe_qty_nonneg/i);
+  await q(d.urls.migrator, add);
+  await assert.rejects(q(d.urls.migrator, "insert into app.big_probe(qty) values (-2)"), /violates check constraint/);
+  await assert.rejects(q(d.urls.migrator, validate), /violated by some row/);
+  await q(d.urls.migrator, "update app.big_probe set qty = 0 where qty < 0"); await q(d.urls.migrator, validate);
+  assert.equal((await q(d.urls.migrator, "select convalidated v from pg_constraint where conname='big_probe_qty_nonneg'")).rows[0].v, true);
+});
+
+test("S pg_stat_statements is on and the slow-query report prints the top statements", () => {
+  const out = execFileSync("bash", [join(DB, "..", "scripts", "slow-query-report.sh"), "5"], { encoding: "utf8" });
+  const r = JSON.parse(out);
+  assert.equal(r.extension, true); assert.ok(Array.isArray(r.slowest) && r.slowest.length > 0);
+});
+
+test("U a disposable migrated database is provided well under 1.5 s and is dropped afterwards", async () => {
+  const t = performance.now(); const d = await cloneDb("speed"); const ms = performance.now() - t;
+  assert.ok(ms < 1500, `${Math.round(ms)} ms`);
+  assert.equal((await q(d.urls.migrator, "select count(*)::int n from public.schema_migrations")).rows[0].n, 4);
+  await d.drop();
+  assert.equal((await q(urls("postgres").provisioner, "select count(*)::int n from pg_database where datname=$1", [d.name])).rows[0].n, 0);
+});

@@ -1,0 +1,133 @@
+// P003 H–K, F, R, T (REQ-1206..1212, 1218; Q-1201): row isolation through the real adapter on a pool of ONE connection,
+// as app_user, on a disposable clone. ISOLATION_DB=<name> runs it against an existing database (restore smoke, V).
+import { test, before, after } from "node:test";
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { Pool, type PoolClient } from "pg";
+import { ContextRefused, NetworkInTransaction, explainAnalyze, outbound, resolveContext, withActor, withoutActor } from "../src/db";
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const testdb = require("../../../../db/testdb.mjs");
+let pool: Pool; let drop: () => Promise<void> = async () => {};
+const A = randomUUID(), B = randomUUID();
+const ctxA = () => resolveContext({ actorId: A, sessionEpoch: 1 });
+const ctxB = () => resolveContext({ actorId: B, sessionEpoch: 1 });
+const notes = async (c: PoolClient) => (await c.query("select id, owner_id from _spine_probe.notes")).rows as { id: string; owner_id: string }[];
+let noteB = "";
+
+before(async () => {
+  let name = process.env.ISOLATION_DB;
+  if (!name) { await testdb.ensureTemplate(); const d = await testdb.cloneDb("iso"); name = d.name; drop = d.drop; }
+  pool = new Pool({ connectionString: testdb.urls(name).app_user, max: 1 });
+  // Seeding binds the context by hand (not through the adapter under test), so the tests below fail on the adapter alone.
+  const c = await pool.connect();
+  for (const id of [A, B]) {
+    await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch','1',true)", [id]);
+    await c.query("insert into _spine_probe.accounts(id) values ($1)", [id]);
+    const r = await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'private') returning id", [id]);
+    if (id === B) noteB = r.rows[0].id;
+    await c.query("commit");
+  }
+  c.release();
+});
+after(async () => { await pool.end(); await drop(); });
+
+test("H pool of one: 1000 alternations of A and B over commit, rollback and exception never show a foreign row; context-free sees 0", async () => {
+  let foreign = 0, own = 0, contextFree = 0; const pids = new Set<number>(); let mine = 0;
+  for (let i = 0; i < 1000; i++) {
+    const [me, ctx] = i % 2 ? [B, ctxB] : [A, ctxA];
+    const mode = ["commit", "rollback", "exception"][i % 3];
+    try {
+      await withActor(pool, ctx(), async (c) => {
+        pids.add((await c.query("select pg_backend_pid() p")).rows[0].p);
+        const rows = await notes(c);
+        foreign += rows.filter((r) => r.owner_id !== me).length; own += rows.length; if (rows.length) mine++;
+        await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'x')", [me]);
+        if (mode === "rollback") throw Object.assign(new Error("planned rollback"), { planned: true });
+        if (mode === "exception") await c.query("select 1/0");
+      });
+    } catch (e) { if (!(e as { planned?: boolean }).planned && !/division by zero/.test(String(e))) throw e; }
+    if (i % 10 === 9) await withoutActor(pool, async (c) => { contextFree += (await notes(c)).length + (await c.query("select 1 from _spine_probe.accounts")).rowCount!; });
+  }
+  console.log(JSON.stringify({ evidence: "H", alternations: 1000, foreign_rows: foreign, own_rows_seen: own, context_free_rows: contextFree, backend_pids: [...pids] }));
+  assert.equal(mine, 1000, "every request saw its own rows (positive control)");
+  assert.equal(foreign, 0); assert.equal(contextFree, 0); assert.equal(pids.size, 1, "one connection reused throughout");
+});
+
+test("E context is transaction-local: after COMMIT the same connection carries no actor", async () => {
+  await withActor(pool, ctxA(), async (c) => assert.ok((await notes(c)).length > 0));
+  await withoutActor(pool, async (c) => {
+    const r = (await c.query("select coalesce(current_setting('try.actor_id', true), '') a, coalesce(current_setting('try.session_epoch', true), '') e")).rows[0];
+    assert.deepEqual(r, { a: "", e: "" });
+  });
+});
+
+test("I forged actor: zero rows, failed writes, and no hint whether the target row exists", async () => {
+  await withActor(pool, ctxB(), async (c) => assert.ok((await notes(c)).some((r) => r.id === noteB), "positive control"));
+  const forged = resolveContext({ actorId: randomUUID(), sessionEpoch: 1 });
+  await withActor(pool, forged, async (c) => {
+    assert.equal((await notes(c)).length, 0);
+    const real = await c.query("update _spine_probe.notes set body='x' where id=$1", [noteB]);
+    const fake = await c.query("update _spine_probe.notes set body='x' where id=$1", [randomUUID()]);
+    assert.equal(real.rowCount, 0); assert.equal(fake.rowCount, 0, "same answer for an existing and a missing row");
+    assert.equal((await c.query("delete from _spine_probe.notes where id=$1", [noteB])).rowCount, 0);
+  });
+  await assert.rejects(withActor(pool, forged, (c) => c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'x')", [forged.actorId])), /row-level security/);
+});
+
+test("J expired session epoch: once the account's epoch moves on, the old epoch reads nothing", async () => {
+  const C = randomUUID();
+  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 1 }), async (c) => { await c.query("insert into _spine_probe.accounts(id) values ($1)", [C]); await c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'c')", [C]); });
+  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 1 }), async (c) => { assert.equal((await notes(c)).length, 1, "positive control"); // No WHERE on purpose: with a WHERE, PostgreSQL also checks the NEW row against the SELECT policy, and the new epoch
+    // no longer matches the bound one. In P004 the epoch moves through a trusted server-side function instead.
+    await c.query("update _spine_probe.accounts set session_epoch = 2"); });
+  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 1 }), async (c) => { assert.equal((await notes(c)).length, 0); assert.equal((await c.query("select 1 from _spine_probe.accounts")).rowCount, 0); });
+  await withActor(pool, resolveContext({ actorId: C, sessionEpoch: 2 }), async (c) => assert.equal((await notes(c)).length, 1));
+});
+
+test("K WITH CHECK: inserting or moving a row to another owner is refused", async () => {
+  await withActor(pool, ctxA(), async (c) => assert.ok((await notes(c)).length > 0, "positive control"));
+  await assert.rejects(withActor(pool, ctxA(), (c) => c.query("insert into _spine_probe.notes(owner_id, body) values ($1, 'for B')", [B])), /row-level security/);
+  await assert.rejects(withActor(pool, ctxA(), (c) => c.query("update _spine_probe.notes set owner_id=$1 where owner_id=$2", [B, A])), /row-level security/);
+  await withActor(pool, ctxB(), async (c) => assert.ok((await notes(c)).every((r) => r.owner_id === B)));
+});
+
+test("G malformed or empty context bound below the adapter still denies (zero rows, not an error)", async () => {
+  const c = await pool.connect();
+  try {
+    for (const [a, e] of [["", ""], ["not-a-uuid", "1"], [A.toUpperCase() + "x", "1"], [A, "abc"], [A, "0"], [A, "-1"]]) {
+      await c.query("begin"); await c.query("select set_config('try.actor_id',$1,true), set_config('try.session_epoch',$2,true)", [a, e]);
+      assert.equal((await notes(c)).length, 0, `${a}/${e}`); await c.query("rollback");
+    }
+  } finally { c.release(); }
+});
+
+test("F only server-validated values bind identity: arbitrary strings and hand-made objects are refused before any SQL", async () => {
+  let connects = 0; const spy = { connect: async () => { connects++; return pool.connect(); } } as unknown as Pool;
+  for (const bad of ["' or 1=1 --", A, { actorId: "x", sessionEpoch: 1 }, { actorId: A, sessionEpoch: 0 }, { actorId: A, sessionEpoch: "1" }, { actorId: A, sessionEpoch: 1, extra: 1 }, null])
+    assert.throws(() => resolveContext(bad), ContextRefused, JSON.stringify(bad));
+  await assert.rejects(withActor(spy, { actorId: A, sessionEpoch: 1 }, async () => 1), ContextRefused);
+  assert.equal(connects, 0, "no connection was taken");
+});
+
+test("R no network inside a transaction: an outbound adapter called in withActor throws; after commit it runs", async () => {
+  let called = 0; const send = () => outbound("sms", async () => { called++; return "sent"; });
+  await assert.rejects(withActor(pool, ctxA(), async () => send()), NetworkInTransaction);
+  assert.equal(called, 0);
+  assert.equal(await send(), "sent");
+});
+
+test("T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers", async () => {
+  await withActor(pool, ctxA(), async (c) => {
+    const plan = await explainAnalyze(c, "select id from _spine_probe.notes where owner_id = $1", [A]);
+    const text = JSON.stringify(plan);
+    console.log(JSON.stringify({ evidence: "T", plan }));
+    assert.match(text, /InitPlan/); assert.match(text, /Shared Hit Blocks/); assert.match(text, /Actual Rows/);
+  });
+});
+
+test("R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed", async () => {
+  let later: Promise<string> | undefined;
+  await withActor(pool, ctxA(), async () => { later = new Promise((ok) => setTimeout(() => ok(outbound("mail", async () => "sent")), 50)).then((p) => p as Promise<string>); });
+  assert.equal(await later, "sent");
+});

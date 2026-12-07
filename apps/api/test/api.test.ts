@@ -1,5 +1,5 @@
 // P002 E–O (REQ-1102..1118): black-box tests against the real built API process.
-import { test, after } from "node:test";
+import { test, after, before } from "node:test";
 import assert from "node:assert/strict";
 import { PLANTED, plantedValues } from "@tribe/fixtures";
 import { startApi, type Api } from "./harness";
@@ -7,7 +7,12 @@ import { startApi, type Api } from "./harness";
 const body = async (r: Response): Promise<any> => r.json();
 
 const started: Api[] = [];
-after(async () => { for (const a of started) await a.stop(); });
+// P003 U: a disposable clone per test file; the API connects as app_user.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const testdb = require("../../../../db/testdb.mjs");
+let dropDb: () => Promise<void> = async () => {};
+before(async () => { await testdb.ensureTemplate(); const d = await testdb.cloneDb("api"); dropDb = d.drop; process.env.DATABASE_URL = d.urls.app_user; });
+after(async () => { for (const a of started) await a.stop(); await dropDb(); });
 async function api(env: Record<string, string | undefined> = {}) { const a = await startApi(env); started.push(a); return a; }
 const isProblem = (r: Response, b: Record<string, unknown>, status: number, code: string) => {
   assert.equal(r.status, status);

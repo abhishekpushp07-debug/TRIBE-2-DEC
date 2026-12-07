@@ -35,11 +35,13 @@ def _note(msg: str) -> None:  # shim events only (never request data)
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}\n")
 
 
-def _env() -> dict:
+ROLE_URL = {"api": "PG_APP_USER_URL", "worker": "PG_APP_WORKER_URL", "migrate": "PG_MIGRATOR_URL"}  # P003 roles
+
+
+def _env(who: str) -> dict:
     env = dict(os.environ)
-    for line in (ROOT / ".pgdata-app.env").read_text().splitlines():
-        if line.startswith("DATABASE_URL="):
-            env["DATABASE_URL"] = line.split("=", 1)[1]
+    pairs = dict(line.split("=", 1) for line in (ROOT / ".pgdata-app.env").read_text().splitlines() if "=" in line)
+    env["DATABASE_URL"] = pairs[ROLE_URL[who]]
     env.update({"PORT": "8002", "HOST": "127.0.0.1", "API_ENABLE_TEST_PROBE": "1", "NODE_ENV": "preview"})
     return env
 
@@ -63,7 +65,7 @@ def _spawn(name: str) -> None:
     logf = RUN / f"{name}.log"
     if logf.exists() and logf.stat().st_size > 20 * 1024 * 1024:
         logf.write_text("")
-    p = subprocess.Popen(["node", str(ROOT / "apps" / name / "dist" / "src" / "main.js")], cwd=ROOT, env=_env(),
+    p = subprocess.Popen(["node", str(ROOT / "apps" / name / "dist" / "src" / "main.js")], cwd=ROOT, env=_env(name),
                          stdout=open(logf, "a"), stderr=subprocess.STDOUT, start_new_session=True)
     (RUN / f"{name}.pid").write_text(str(p.pid))
     _note(f"spawned {name} pid={p.pid}")
@@ -114,7 +116,7 @@ async def boot() -> None:
     await asyncio.to_thread(_run, ["bash", str(ROOT / "scripts" / "pg-bootstrap.sh")])
     if not (ROOT / "apps" / "api" / "dist" / "src" / "main.js").exists():
         await asyncio.to_thread(_run, ["npm", "run", "-s", "build"], cwd=ROOT)
-    await asyncio.to_thread(_run, ["node", str(ROOT / "db" / "migrate.mjs"), "up"], env=_env())
+    await asyncio.to_thread(_run, ["node", str(ROOT / "db" / "migrate.mjs"), "up"], env=_env("migrate"))
     await _ensure()
     for _ in range(150):
         if await _api_answers():

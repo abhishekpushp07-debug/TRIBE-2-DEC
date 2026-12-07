@@ -1,0 +1,5 @@
+# preview database tribe_dev lint before cleanup
+{"ok":false,"database":"tribe_dev","roles":[{"rolname":"app_guest","rolsuper":false,"rolbypassrls":false,"rolcanlogin":false},{"rolname":"app_staff","rolsuper":false,"rolbypassrls":false,"rolcanlogin":false},{"rolname":"app_user","rolsuper":false,"rolbypassrls":false,"rolcanlogin":true},{"rolname":"
+1
+# dropped the P001 persistence-probe table public.p001_spike; lint after:
+{"ok":true,"database":"tribe_dev","inventory":[],"problems":[]}

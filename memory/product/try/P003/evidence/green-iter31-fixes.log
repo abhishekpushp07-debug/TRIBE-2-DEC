@@ -1,0 +1,12 @@
+✔ R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed (104.802598ms)
+✔ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (272.414383ms)
+✔ N lint: a partial or invalid index does not count as covering a foreign key (106.449454ms)
+✔ L lint: a policy that is simply true for everyone is refused (103.868551ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 845.912344

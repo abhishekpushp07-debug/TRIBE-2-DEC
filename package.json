@@ -9,7 +9,7 @@
     "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts",
     "typecheck": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
     "lint": "eslint --max-warnings 0 apps/api/src apps/api/test apps/worker/src apps/worker/test packages/validators/src packages/policy/src packages/fixtures/src packages/contracts/src packages/contracts/scripts db",
-    "test": "node --test --test-concurrency=1 --test-timeout=30000 apps/api/dist/test/*.test.js apps/worker/dist/test/*.test.js packages/validators/dist/*.test.js packages/contracts/scripts/check.test.mjs",
+    "test": "node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js apps/worker/dist/test/*.test.js packages/validators/dist/*.test.js packages/contracts/scripts/check.test.mjs db/test/*.test.mjs",
     "contract:gen": "node packages/contracts/scripts/gen.mjs",
     "contract:check": "node packages/contracts/scripts/check.mjs",
     "migrate": "node db/migrate.mjs"

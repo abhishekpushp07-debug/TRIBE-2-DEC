@@ -1,0 +1,10 @@
+{"source":"t_bk_cf014625","restored":"t_restore_0352c13b","dump_bytes":29040,"dump_ms":52,"restore_ms":121,"rows_accounts_notes_ledger_source":"3/337/4","rows_restored":"3/337/4"}
+{"restored_lint_ok":true,"inventory":[{"relation":"_spine_probe.accounts","enabled":true,"forced":true,"policies":1,"writes_without_check":0},{"relation":"_spine_probe.events","enabled":true,"forced":true,"policies":1,"writes_without_check":0},{"relation":"_spine_probe.notes","enabled":true,"forced":true,"policies":1,"writes_without_check":0}]}
+{"evidence":"H","alternations":1000,"foreign_rows":0,"own_rows_seen":84333,"context_free_rows":0,"backend_pids":[44124]}
+ℹ pass 9
+ℹ fail 0
+restore-smoke: OK
+
+real	0m3.052s
+user	0m1.212s
+sys	0m0.398s

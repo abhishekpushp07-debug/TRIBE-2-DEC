@@ -4,10 +4,16 @@ import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { join } from "node:path";
 import { Pool } from "pg";
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 2 });
+// P003 U: a disposable clone per test file; the worker and this file connect as app_worker.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
+const testdb = require("../../../../db/testdb.mjs");
+let pool: Pool; let dropDb: () => Promise<void> = async () => {};
 const MAIN = join(__dirname, "..", "src", "main.js");
-before(async () => { await pool.query("delete from platform.jobs"); await pool.query("delete from platform.worker_heartbeats"); });
-after(async () => { await pool.end(); });
+before(async () => {
+  await testdb.ensureTemplate(); const d = await testdb.cloneDb("worker"); dropDb = d.drop;
+  process.env.DATABASE_URL = d.urls.app_worker; pool = new Pool({ connectionString: d.urls.app_worker, max: 2 });
+});
+after(async () => { await pool.end(); await dropDb(); });
 function startWorker(id: string, env: Record<string, string> = {}) {
   const p = spawn(process.execPath, [MAIN], { env: { ...process.env, WORKER_ID: id, WORKER_POLL_MS: "50", WORKER_HEARTBEAT_MS: "100", ...env }, stdio: ["ignore", "pipe", "pipe"] });
   const logs: string[] = []; p.stdout.on("data", (b) => logs.push(b.toString())); p.stderr.on("data", (b) => logs.push(b.toString()));

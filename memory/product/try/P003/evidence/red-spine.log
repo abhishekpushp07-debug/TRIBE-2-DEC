@@ -1,0 +1,215 @@
+✔ B roles: none superuser or BYPASSRLS; guest and staff cannot log in; runtime roles own no table; API and worker URLs use their roles (52.485703ms)
+✖ C runner: a migration without its rollback file is refused before anything runs, naming the file (85.070523ms)
+✖ C runner: an applied migration whose file changed is refused, naming the file (196.176916ms)
+✔ C runner: only owner_migrator may migrate (91.747519ms)
+✔ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (949.846206ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (453.975417ms)
+✖ L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced (53.329705ms)
+✖ L lint: a protected table without FORCE fails and is named (67.311879ms)
+✖ N lint: a foreign key without an index fails and names the column (66.500293ms)
+✖ M lint: wrong types and names fail and are named (69.470517ms)
+✖ Q lint: a file that locks a later table before an earlier one fails (46.409242ms)
+✔ O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant (60.973078ms)
+✖ P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed (41.85743ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (4.245179ms)
+✔ U a disposable migrated database is provided well under 1.5 s and is dropped afterwards (300.381041ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 5
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2849.789545
+
+✖ failing tests:
+
+test at db/test/spine.test.mjs:38:1
+✖ C runner: a migration without its rollback file is refused before anything runs, naming the file (85.070523ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /missing rollback file 0003_no_way_back\.down\.sql/. Input:
+  
+  "migrate up refused: ENOENT: no such file or directory, open '/tmp/chain-S8qcnf/m/0003_no_way_back.down.sql'\n"
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:44:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "migrate up refused: ENOENT: no such file or directory, open '/tmp/chain-S8qcnf/m/0003_no_way_back.down.sql'\n",
+    expected: /missing rollback file 0003_no_way_back\.down\.sql/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:48:1
+✖ C runner: an applied migration whose file changed is refused, naming the file (196.176916ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:55:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:71:1
+✖ D rehearsal: a rollback that forgets an object fails with the diff (453.975417ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /events/. Input:
+  
+  '{\n' +
+    ' "ok": false,\n' +
+    ' "non_empty_diffs": 0,\n' +
+    ' "steps": [\n' +
+    '  {\n' +
+    '   "step": "up all"\n' +
+    '  },\n' +
+    '  {\n' +
+    '   "error": "Command failed: /usr/bin/node /app/db/migrate.mjs up --with-test"\n' +
+    '  }\n' +
+    ' ]\n' +
+    '}\n'
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:74:37)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{\n "ok": false,\n "non_empty_diffs": 0,\n "steps": [\n  {\n   "step": "up all"\n  },\n  {\n   "error": "Command failed: /usr/bin/node /app/db/migrate.mjs up --with-test"\n  }\n ]\n}\n',
+    expected: /events/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:78:1
+✖ L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced (53.329705ms)
+  TypeError: Cannot read properties of undefined (reading 'map')
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:82:34)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at db/test/spine.test.mjs:85:1
+✖ L lint: a protected table without FORCE fails and is named (67.311879ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:88:29)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:90:1
+✖ N lint: a foreign key without an index fails and names the column (66.500293ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:93:29)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:95:1
+✖ M lint: wrong types and names fail and are named (69.470517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:98:29)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:101:1
+✖ Q lint: a file that locks a later table before an earlier one fails (46.409242ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:107:67)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:126:1
+✖ P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed (41.85743ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type undefined (undefined)
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:130:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: /not valid/i,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at db/test/spine.test.mjs:138:1
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (4.245179ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  false !== true
+  
+      at TestContext.<anonymous> (file:///app/db/test/spine.test.mjs:141:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

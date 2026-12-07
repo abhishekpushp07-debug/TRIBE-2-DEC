@@ -1,0 +1,41 @@
+# P003 Journeys: Database spine
+
+- **JRN-1201**
+  - steps: query `pg_roles` and the table owners.
+  - expected: `app_user` and `app_worker` are not superuser and have no BYPASSRLS. They own no protected table.
+- **JRN-1202**
+  - steps: run the migration chain with one rollback file removed.
+  - expected: the run refuses and names the file.
+- **JRN-1203**
+  - steps: run up, down and up on a seeded copy.
+  - expected: an empty schema diff. Seeded rows intact.
+- **JRN-1204**
+  - steps: edit an applied migration and run the chain.
+  - expected: a checksum refusal that names the file.
+- **JRN-1205**
+  - steps: alternate accounts A and B on a pool of one, 1000 times, with commit, rollback and exception mixed in.
+  - expected: 0 foreign rows. Context-free requests see 0 rows.
+- **JRN-1206**
+  - steps: bind a forged actor; bind an expired session epoch.
+  - expected: 0 rows, failed writes, and no hint that the row exists.
+- **JRN-1207**
+  - steps: insert a row owned by another actor.
+  - expected: refused by WITH CHECK.
+- **JRN-1208**
+  - steps: run the policy inventory, then add a probe table without FORCE.
+  - expected: the clean run passes. The probe table makes the check fail and is named.
+- **JRN-1209**
+  - steps: add an FK without an index and run `make verify`.
+  - expected: it fails and names the column.
+- **JRN-1210**
+  - steps: run UPDATE and DELETE on an append-only probe table as `app_user`.
+  - expected: both refused.
+- **JRN-1211**
+  - steps: call an outbound adapter inside an open transaction.
+  - expected: the guard throws.
+- **JRN-1212**
+  - steps: dump, restore into a spare database, run the isolation suite there.
+  - expected: it passes with 0 foreign rows.
+- **JRN-1213**
+  - steps: re-run the P002 checks (health, contract, legacy counts, legacy diff).
+  - expected: all unchanged.

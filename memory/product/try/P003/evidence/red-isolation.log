@@ -1,0 +1,181 @@
+✖ H pool of one: 1000 alternations of A and B over commit, rollback and exception never show a foreign row; context-free sees 0 (60.880312ms)
+✖ E context is transaction-local: after COMMIT the same connection carries no actor (4.701233ms)
+✖ I forged actor: zero rows, failed writes, and no hint whether the target row exists (1.241039ms)
+✖ J expired session epoch: once the account's epoch moves on, the old epoch reads nothing (1.168867ms)
+✖ K WITH CHECK: inserting or moving a row to another owner is refused (1.251048ms)
+✔ G malformed or empty context bound below the adapter still denies (zero rows, not an error) (4.12785ms)
+✖ F only server-validated values bind identity: arbitrary strings and hand-made objects are refused before any SQL (0.486701ms)
+✖ R no network inside a transaction: an outbound adapter called in withActor throws; after commit it runs (1.048855ms)
+{"evidence":"T","plan":{"Plan":{"Node Type":"Result","Parallel Aware":false,"Async Capable":false,"Startup Cost":4.7,"Total Cost":11.8,"Plan Rows":2,"Plan Width":16,"One-Time Filter":"($0 = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)","Plans":[{"Node Type":"Result","Parent Relationship":"InitPlan","Subplan Name":"InitPlan 1 (returns $0)","Parallel Aware":false,"Async Capable":false,"Startup Cost":0,"Total Cost":0.26,"Plan Rows":1,"Plan Width":16},{"Node Type":"Result","Parent Relationship":"InitPlan","Subplan Name":"InitPlan 2 (returns $1)","Parallel Aware":false,"Async Capable":false,"Startup Cost":0,"Total Cost":0.26,"Plan Rows":1,"Plan Width":1},{"Node Type":"Bitmap Heap Scan","Parent Relationship":"Outer","Parallel Aware":false,"Async Capable":false,"Relation Name":"notes","Alias":"notes","Startup Cost":4.7,"Total Cost":11.8,"Plan Rows":2,"Plan Width":16,"Recheck Cond":"(owner_id = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)","Filter":"$1","Plans":[{"Node Type":"Bitmap Index Scan","Parent Relationship":"Outer","Parallel Aware":false,"Async Capable":false,"Index Name":"notes_owner_id_idx","Startup Cost":0,"Total Cost":4.17,"Plan Rows":3,"Plan Width":0,"Index Cond":"(owner_id = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)"}]}]}}}
+✖ T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers (1.508089ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 1
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.945712
+
+✖ failing tests:
+
+test at apps/api/dist/test/isolation.test.js:45:22
+✖ H pool of one: 1000 alternations of A and B over commit, rollback and exception never show a foreign row; context-free sees 0 (60.880312ms)
+  error: new row violates row-level security policy for table "notes"
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async /app/apps/api/dist/test/isolation.test.js:60:17
+      at async withActor (/app/apps/api/dist/src/db.js:36:19)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:53:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    length: 128,
+    severity: 'ERROR',
+    code: '42501',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'execMain.c',
+    line: '2220',
+    routine: 'ExecWithCheckOptions'
+  }
+
+test at apps/api/dist/test/isolation.test.js:80:22
+✖ E context is transaction-local: after COMMIT the same connection carries no actor (4.701233ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    ok((await notes(c)).length > 0)
+  
+      at /app/apps/api/dist/test/isolation.test.js:81:75
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async withActor (/app/apps/api/dist/src/db.js:36:19)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:81:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/isolation.test.js:87:22
+✖ I forged actor: zero rows, failed writes, and no hint whether the target row exists (1.241039ms)
+  AssertionError [ERR_ASSERTION]: positive control
+      at /app/apps/api/dist/test/isolation.test.js:88:75
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async withActor (/app/apps/api/dist/src/db.js:36:19)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:88:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/isolation.test.js:100:22
+✖ J expired session epoch: once the account's epoch moves on, the old epoch reads nothing (1.168867ms)
+  error: new row violates row-level security policy for table "accounts"
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async /app/apps/api/dist/test/isolation.test.js:102:111
+      at async withActor (/app/apps/api/dist/src/db.js:36:19)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:102:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 131,
+    severity: 'ERROR',
+    code: '42501',
+    detail: undefined,
+    hint: undefined,
+    position: undefined,
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'execMain.c',
+    line: '2220',
+    routine: 'ExecWithCheckOptions'
+  }
+
+test at apps/api/dist/test/isolation.test.js:107:22
+✖ K WITH CHECK: inserting or moving a row to another owner is refused (1.251048ms)
+  AssertionError [ERR_ASSERTION]: positive control
+      at /app/apps/api/dist/test/isolation.test.js:108:75
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async withActor (/app/apps/api/dist/src/db.js:36:19)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:108:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/isolation.test.js:127:22
+✖ F only server-validated values bind identity: arbitrary strings and hand-made objects are refused before any SQL (0.486701ms)
+  AssertionError [ERR_ASSERTION]: Missing expected exception (ContextRefused): "' or 1=1 --"
+      at TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:131:26)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/isolation.test.js:135:22
+✖ R no network inside a transaction: an outbound adapter called in withActor throws; after commit it runs (1.048855ms)
+  AssertionError [ERR_ASSERTION]: Missing expected rejection (NetworkInTransaction).
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:138:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/isolation.test.js:142:22
+✖ T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers (1.508089ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /Shared Hit Blocks/. Input:
+  
+  `{"Plan":{"Node Type":"Result","Parallel Aware":false,"Async Capable":false,"Startup Cost":4.7,"Total Cost":11.8,"Plan Rows":2,"Plan Width":16,"One-Time Filter":"($0 = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)","Plans":[{"Node Type":"Result","Parent Relationship":"InitPlan","Subplan Name":"InitPlan 1 (returns $0)","Parallel Aware":false,"Async Capable":false,"Startup Cost":0,"Total Cost":0.26,"Plan Rows":1,"Plan Width":16},{"Node Type":"Result","Parent Relationship":"InitPlan","Subplan Name":"InitPlan 2 (returns $1)","Parallel Aware":false,"Async Capable":false,"Startup Cost":0,"Total Cost":0.26,"Plan Rows":1,"Plan Width":1},{"Node Type":"Bitmap Heap Scan","Parent Relationship":"Outer","Parallel Aware":false,"Async Capable":false,"Relation Name":"notes","Alias":"notes","Startup Cost":4.7,"Total Cost":11.8,"Plan Rows":2,"Plan Width":16,"Recheck Cond":"(owner_id = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)","Filter":"$1","Plans":[{"Node Type":"Bitmap Index Scan","Parent Relationship":"Outer","Parallel Aware":false,"Async Capable":false,"Index Name":"notes_owner_id_idx","Startup Cost":0,"Total Cost":4.17,"Plan Rows":3,"Plan Width":0,"Index Cond":"(owner_id = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)"}]}]}}`
+  
+      at /app/apps/api/dist/test/isolation.test.js:148:26
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async withActor (/app/apps/api/dist/src/db.js:36:19)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/isolation.test.js:143:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: `{"Plan":{"Node Type":"Result","Parallel Aware":false,"Async Capable":false,"Startup Cost":4.7,"Total Cost":11.8,"Plan Rows":2,"Plan Width":16,"One-Time Filter":"($0 = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)","Plans":[{"Node Type":"Result","Parent Relationship":"InitPlan","Subplan Name":"InitPlan 1 (returns $0)","Parallel Aware":false,"Async Capable":false,"Startup Cost":0,"Total Cost":0.26,"Plan Rows":1,"Plan Width":16},{"Node Type":"Result","Parent Relationship":"InitPlan","Subplan Name":"InitPlan 2 (returns $1)","Parallel Aware":false,"Async Capable":false,"Startup Cost":0,"Total Cost":0.26,"Plan Rows":1,"Plan Width":1},{"Node Type":"Bitmap Heap Scan","Parent Relationship":"Outer","Parallel Aware":false,"Async Capable":false,"Relation Name":"notes","Alias":"notes","Startup Cost":4.7,"Total Cost":11.8,"Plan Rows":2,"Plan Width":16,"Recheck Cond":"(owner_id = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)","Filter":"$1","Plans":[{"Node Type":"Bitmap Index Scan","Parent Relationship":"Outer","Parallel Aware":false,"Async Capable":false,"Index Name":"notes_owner_id_idx","Startup Cost":0,"Total Cost":4.17,"Plan Rows":3,"Plan Width":0,"Index Cond":"(owner_id = 'ceacb046-dfed-4f8b-9254-266516c8df72'::uuid)"}]}]}}`,
+    expected: /Shared Hit Blocks/,
+    operator: 'match',
+    diff: 'simple'
+  }
