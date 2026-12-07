@@ -76,18 +76,19 @@
 | 14 | Tech and business | Coding and tech | Startups and business |
 | 15 | Lifestyle | Fashion, beauty, modelling | Food and travel |
 
-### 2.3 Credits, made fair (owner's idea, strengthened)
-- **The risk if the leaderboard simply counts bought credits:** rich friends, self-gifting rings and fake accounts win, and League owners get a **false signal** (inferred). That would break the mission.
-- **Proposed: two signals and one score.**
-  - **Credits (paid):** bought in small packs and gifted to a Work. They become the creator's **earnings**.
-  - **Claps (free):** every verified student gets a few each day. They cannot be bought or cashed, but they count toward the score, so non-paying students have a voice too.
-  - **Tribe Score**, per category, per season (1 year):
-    - every gifter's contribution has diminishing returns, so 100 people giving 10 beats 1 person giving 1000;
-    - unique supporters count;
-    - supporters from **other colleges** weigh more, which proves reach beyond friends;
-    - verified-learner ratings count for classes;
-    - self-gifting and linked-account rings are removed.
-  - **The leaderboard ranks by Tribe Score. Earnings follow credits.**
+### 2.3 Credits and the leaderboard (owner's rule, D-117)
+- **Owner's rule:** "jo ameer hai kharche kare aur jeete, koi dikkat nahi. Rule simple hai: maximum credit, yaani category mein upar."
+  - The leaderboard ranks by **total credits received**, per category, per season of 1 year. There are no weights and no diminishing returns.
+  - The earlier proposal (Claps and a weighted Tribe Score) is **withdrawn**.
+  - Ordinary likes may still exist as engagement, but they never count toward rank.
+- **What counts:** every credit spent on a creator's Works, both **gifts and paid unlocks** (episodes, courses, single Works). Both are paid support (inferred).
+- **A Work in several categories (proposed, the simplest honest form):** its credits are **split equally** across its 1–5 categories.
+  - Tagging 5 categories cannot multiply a creator's credits, so each category board stays true.
+- **Integrity rules that do not change the owner's rule:**
+  - Only **settled** credits count. A refunded or charged-back payment removes its credits from the board.
+  - Each season has fixed IST start and end dates.
+  - On a tie, whoever reached the total first ranks higher.
+- **Earnings follow credits,** paid as the creator's share.
 - **Legal shape (measured, web; a legal opinion is required before live money):**
   - Credits are a **closed loop**: buyers never cash out, and credits never move person-to-person as a tradable asset. A gift becomes creator **earnings**, paid as a platform service payout.
   - This keeps clear of the Online Gaming Act 2025 / Rules 2026 test for an "online money game" (redeemable or transferable stakes), and outside RBI PPI rules (in-app currency is excluded under the 2026 draft).
@@ -180,7 +181,7 @@
 ## 6. Owner decisions this mission raises (sheets at their phase, never faked)
 1. The final **15 fields and 30 categories** list (§2.2 is the proposal).
 2. **Credit pack prices,** the creator share, and the Professional activation fee and period.
-3. Whether **Claps and Tribe Score** replace raw credit ranking (§2.3; E3 recommends yes).
+3. ~~Whether Claps and Tribe Score replace raw credit ranking~~ **Decided by the owner (D-117):** rank by maximum credits.
 4. Whether credits received **before** Professional activation become pending earnings (§2.5).
 5. **Providers:**
    - video (D-12): Cloudflare Stream, Bunny or Mux;

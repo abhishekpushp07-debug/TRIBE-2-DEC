@@ -1072,6 +1072,16 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **Verdict:** additive, with no rewrite. About 4 large new subsystems (media, Works, economy, payments) and about 4 medium shared-contract changes.
   - **Supersedes:** the post-T22 order in D-115 is on hold. `14-central-features.md` stays valid where it agrees with `16-…`.
   - **Builder:** asked to stop at a safe point. The P4c commit goes in only if it is green; otherwise a handover file is written.
+- **D-117** · Owner direction 2026-12-07 · **Leaderboard rule: maximum credits wins.**
+  - **Owner's words:** "jo ameer hai kharche kre aur jeetein koi dikkat nahi. Rule simple hai maximum credit yani category me upar."
+  - **Ruling:**
+    - Rank = total settled credits received (gifts plus paid unlocks), per category, per 1-year season. Claps and the weighted Tribe Score are withdrawn.
+    - **E3 additions under delegation, which do not alter the rule:**
+      - a multi-category Work splits its credits equally across its 1–5 categories;
+      - refunds and chargebacks remove their credits;
+      - fixed IST season dates;
+      - on a tie, whoever reached the total first ranks higher.
+  - **P4c state:** green but uncommitted (backend 1046 passed, mobile 109/109). The live recheck and `hi-dark-05` retake remain. See `/app/HANDOVER-T21-P4c.md`.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
