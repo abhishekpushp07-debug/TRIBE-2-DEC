@@ -885,6 +885,78 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
     - TH1 also investigates the `test_t16_p5_breaker.py` flake. Its bounds are never relaxed.
   - **Updates:** a short update to the owner when each Tribe completes. Work never pauses for one.
   - **Questions:** only human-only items (D-38 deploy, paid provider, real data, store submission, legal or policy). They are queued and asked when the owner visits. Other pockets keep moving meanwhile.
+- **D-105** · Decided 2026-12-07 by E3 · **Rulings on the P3 stop: the cleanup race, history-collapse failures, and baseline surprises.**
+  - **Verified by E3:**
+    - R0 `63a8fe2` touches only `memory/product/plan/*` (2 files). R1 `a1f87e6` touches only the 5 e1_tests files.
+    - P3 is uncommitted: 4 files.
+    - Old commit IDs are read by 13 test files plus `tests/harness/checks.py` (`BASELINE_COMMIT` `e1070db`).
+    - `_drain_revocations` waits only for outbox rows that are still owed. It does not wait for events the relay has not yet published.
+  - **Ruling 1, P3 race:** P3 may edit only `_drain_revocations` in `backend/e1_tests/devhelp.py`.
+    - It also waits, bounded, while any subject still carries `pending_events`, or while any outbox row for the subject is not yet published.
+    - Add a test that reproduces the 07:03 race and shows the DLQ stays at 0.
+    - `devhelp.delete_account` not purging trust rows goes to TH1.
+  - **Ruling 2, new pocket R2 (history re-baseline, as in D-32):** the old commits cannot be fetched (there is no remote).
+    - Every test and harness check that reads an old commit reads **one canonical constant**, `HISTORY_BASE = ed5dda7`, defined once (golden rule 8).
+    - Per test, the handback states whether the guard is still meaningful from now on, or vacuous until the next pocket.
+    - Pre-fork commit IDs found in the docs go into one canonical list. The evidence-hygiene scan accepts an ID from that list as a known historical reference. It never accepts any other long token. A test proves that an unknown long token still fails.
+    - **Never skip, delete or weaken an assertion** to turn the suite green.
+  - **Ruling 3, order:** devhelp fix → R2 → **one full suite, 0 failed** → commit P3, then commit R2 (separate path sets).
+    - That one run is P3's full-suite coverage.
+    - If the storage 503 comes back, report it with its time. Do not retry until green.
+  - **Ruling 4, read-only findings (report only, change nothing):**
+    - The 4 open cases (HANDOFF said 0): IDs, created_at, and whether each subject is synthetic.
+    - The second real Google account `acc_01M963…` (created 2026-12-06 16:41): **real data, never touch it.**
+    - The ledger record `profile.0001_index_profiles_pending_events` versus the registered `profile.0001_index_records_pending_events`: where it came from.
+    - The orphan `trust.revoked` outbox row: prove it can never reach the DLQ, or retire it through the audited ops path.
+    - The hung first suite: if it recurs, name the test.
+- **D-106** · Decided 2026-12-07 by E3 · **Rulings on the R2 blockers.**
+  - **Correction (the builder's own):** there are 0 cases and 0 staff rows, measured. "4 open cases, 5 staff" in the first handback was a misread of truncated output.
+  - **Ruling 1, harness baseline. Option (a): a recorded snapshot, with no weakening.**
+    - Tribe 1's route table **is recorded**: `docs/evidence/tribe/phase-001/route-matrix.md` §2, 7 routes, observed.
+    - The harness compares against one committed snapshot, `tests/harness/baseline_t1.json`. Every route in it cites its source line.
+    - **Schema shapes of the baseline operations:** they are frozen from the `HISTORY_BASE` server. This is sound because `api.baseline_schema_unchanged` passed on every pre-fork run, the last being the P2 full suite with 1025 passed (D-101). The shapes therefore equalled Tribe 1 when the fork happened (inferred from measured runs). The snapshot labels this provenance.
+    - **All halves stay:**
+      - every route added since the baseline is declared;
+      - every declared route exists;
+      - no declared route is already in the baseline;
+      - the baseline schema is unchanged.
+    - New planted-failure tests prove each one still fails: an undeclared route, a declared route that is missing, a declared route that is already in the baseline, and a changed baseline schema.
+    - The harness normal run must exit 0, and the break control must exit 2.
+  - **Ruling 2, `test_fail_safe_the_t19_c1_build_treats_a_retain_hold_as_legal`:** retired as history.
+    - Its premise needs the pre-fork T19-C1 build. Its P1r1 evidence stays.
+    - The guard continues in the current build through `test_retain_blocks_disposition_not_reads_legal_and_unknown_kinds_block_both` (`test_t20_p1r1_retain.py:28–40`, unknown kind → 404). E3 verified that test exists.
+    - It is marked skip with the reason "D-106: needs the pre-fork T19-C1 build; history lost at the fork; the guard continues in test_retain_blocks_…", so it stays visible and traceable. It is not deleted. No invented "old reader" is written.
+  - **Carried:**
+    - The empty `profiles` collection and its index, with ledger record `profile.0001_index_profiles_pending_events` (inferred: T17 P1 renamed the collection). Any drop goes through a registered contraction in the Tribe 22 data work, never by hand.
+    - The 7 vacuous rollback guards (t14, t15, t16, t20) become meaningful again when their modules next change. TH1 lists them.
+- **D-107** · Decided 2026-12-07 by E3 · **`test_races_precedence_actions`: align the test with the contract, and tighten it.**
+  - **Measured:** the full suite gave 1 failed, 1042 passed, 7 skipped (every skip reason was accounted for). The failing race of 3 dismisses returned `[200, 404, 409]`.
+  - **Read by E3:** `safety/actions.apply` decides live access first (T20 P1), and a case that is closed or no longer claimed gives the canonical `404 not_found` before the rev check. That is the D-33 no-oracle rule, and it is documented in the module docstring (line 16).
+    - The test is from T19 (iteration 57), which predates T20 P1. The safety property, at most one apply, held.
+  - **Ruling:** the accepted codes become {200, 404, 409}. The guard gets stronger:
+    1. at most one 200;
+    2. every 404 is byte-identical to the canonical 404 for an unknown case ID;
+    3. a 404 appears only when a 200 won the race;
+    4. the case has exactly one decision row afterwards;
+    5. the profile rev moved exactly as the winning action implies.
+  - This aligns the test with T20 P1 plus D-33. It does not weaken the safety property. After the edit, run one more full suite: 0 failed, or stop.
+- **D-108** · Decided 2026-12-07 by E3 · **Accepting T21 P3 (`0d45346`) and R2 (`bd1aa7d`), verified by E3.**
+  - **Verified:**
+    - P3 touches 7 files and R2 touches 16, all inside the D-105, D-106 and D-107 paths. `frontend/` and `mobile/` are untouched since `ed5dda7`.
+    - The `sha256:0de5ee72…` of `measure.json` equals the line in `summary.md`.
+    - Q-3 is 0 of 200, read from the file.
+    - `/api/v1/release` serves `bd1aa7d`. `routes_digest` is unchanged (`sha256:cecd41c6…`), so P3 added no routes.
+  - **Reported by the builder and accepted:**
+    - the full suite gave 1043 passed and 7 skipped, every skip with a reason; exit 0;
+    - `contract check` gives `[]`;
+    - harness exits 0, and the break control exits 2;
+    - preview is clean, the same as Step 0.
+  - **Accepted reading of D-107 item 4:** exactly one `applied` decision row, with `aborted` rows from lock-losing racers allowed, and exactly one 200. This is the precise form of "one decision".
+  - **Both D-101 carries are closed.**
+  - **Next:** P4 (Expo). Backend facts:
+    - `restrict_account` exists (P1);
+    - a refused write gives `403 restricted {capability, until}` (`trust.refusal`);
+    - a lead lifts through `POST /api/v1/safety/restrictions/{id}/lift`.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
