@@ -1,0 +1,10 @@
+✔ J redaction: a bare phone number (no +) in a path segment is not logged (493.481872ms)
+✔ G body: a non-JSON body on a JSON route is 415 UNSUPPORTED_MEDIA_TYPE problem+json (262.880989ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1620.292773

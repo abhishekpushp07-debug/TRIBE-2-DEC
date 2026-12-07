@@ -1,0 +1,50 @@
+{
+  "summary": "P002 retest #3 after the shim was rewritten to plain ASGI + aiohttp (backend/infra only, through the preview URL). All journeys JRN-1101 to JRN-1112 PASS, and so do the extra proxy checks (bodies, headers, HEAD, gzip, query and percent-encoding, streaming and concurrency, keep-alive race). There are no critical issues and 3 minor ones. At the end the preview is on NestJS: cmp shows shim and backend/server.py IDENTICAL, there is 1 api and 1 worker, and health returns 200.",
+  "journey_results": {
+    "JRN-1101": "PASS - 3/3 returned 200 {ok:true,db:true}, a UUID x-correlation-id and cache-control 'no-store, no-cache, must-revalidate'. A client-sent x-correlation-id is passed through.",
+    "JRN-1102": "PASS - openapi 3.1.0, 1439 bytes, and content-length matches the body. npm run -s contract:check printed [].",
+    "JRN-1103": "PASS - 404 application/problem+json NOT_FOUND with a correlationId.",
+    "JRN-1104": "PASS - 400 VALIDATION_FAILED with paths handle/age/email only. The planted values were not echoed (0 hits). text/plain gives 415 UNSUPPORTED_MEDIA_TYPE.",
+    "JRN-1105": "PASS - 70 KB gives 413 from NestJS (limit_bytes 65536). 2 MB fixed-length and 2 MB chunked, through the preview and locally, give 413 problem+json from the shim. A 70 KB chunked body reaches NestJS and gets 413 there. A small chunked body is forwarded correctly (400 validation). Local GET / and /apix give 404 problem+json.",
+    "headers": "PASS (shim) - local :8001 preflight from evil.example.com gives 403 CORS_REFUSED problem+json. HEAD /api/health gives 200 with content-length 21. content-length matches the body for health, openapi and 404. ?note=hello gives 200, and an encoded query (%2B%26%3D, +) gives 200. gzip from the edge decodes to valid JSON; the shim leaves the upstream body uncompressed. NOTE: through the preview URL the platform edge answers every OPTIONS with 204 and adds 'access-control-allow-origin: *' to all responses. api.log shows that NestJS received the preflight and returned 403, but the edge replaces it. This is platform behaviour, not a shim regression.",
+    "JRN-1106": "PASS - after 65 s idle, one client sent 330 sequential GETs on one keep-alive connection in 26.5 s: 300 returned 200 and the first 429 was request #301 (problem+json RATE_LIMITED, retry-after 34). Spoofed X-Forwarded-For (single value and a chain) and X-Real-IP all still got 429, while the in-pod client got 200. An earlier run with no idle wait got 0x429 because of the fixed-window boundary (see minor issues).",
+    "JRN-1107": "PASS - right after the stop, preview returned 503 DB_UNAVAILABLE problem+json (retry-after 5) and recovered to 200 after 900 ms with no manual start (polling every 250 ms). The api and worker pids did not change and there was 1 of each.",
+    "JRN-1108": "PASS - after a backend restart preview returned 200 within 253 ms, with 1 api and 1 worker. During the kill -9 window preview returned 503 application/problem+json UPSTREAM_UNAVAILABLE with retry-after 2 (server: cloudflare, no HTML) and correlationId equal to the header; a local POST got the same. It was 200 again after 1010 ms with a new api pid, and there was 1 api and 1 worker.",
+    "JRN-1109": "PASS - rollback-legacy took 867 ms (restarted=0). legacy-probe was all 200, with preview openapi 58572 bytes. switch-to-engine took 805 ms; after 5 s preview health returned NestJS 200 and openapi 1439 bytes.",
+    "JRN-1110": "PASS - real_accounts 2, tombstones 26, digest 6e3b993a38c88c80. git diff --stat touches only backend/server.py.",
+    "JRN-1111": "PASS - tag i29t<epoch>: planted email, phone and sig in queries and paths (health, nope, a 2 MB 413, HEAD, a non-/api path on :8001, a probe POST). 0 hits in backend.out.log, backend.err.log, api.log, shim.log and worker.log. backend.out/err.log gained +0 lines.",
+    "JRN-1112": "PASS - make verify rc 0, 23/23 tests pass, contract [], 'verify: OK'."
+  },
+  "extra_checks": {
+    "latency": "200 sequential local health requests through the shim: p50 1.2 ms, p95 1.5 ms",
+    "concurrency_streaming": "100 parallel /api/_probe/slow?ms=500 all returned 200. slow?ms=3000 streamed fine.",
+    "keepalive_race": "aiohttp keepalive_timeout is 30 s and Node's keepAliveTimeout is 5 s. Idle gaps of 4.9 to 12 s (15 single requests, then 14 bursts of 20 parallel) gave 0 spurious 503s out of 295."
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "all proxied responses (shim)", "issue": "The Date header appears twice: uvicorn adds 'date' and 'server: uvicorn', and the upstream 'Date' is also passed through. RFC 9110 allows a single Date. Fix: drop b'date' (and optionally b'server') from upstream raw_headers in _proxy, or filter them on the way out."},
+      {"endpoint": "api.log (apps/api log redactor)", "issue": "The /\\d{10,15}/ -> [number] mask also corrupts correlationIds whose last group has 10 or more digits in a row (seen: '0f36a77a-4a7c-4155-8865-[number]d6'). This breaks correlating log lines with x-correlation-id. Exclude the correlationId field from redaction or add word boundaries."},
+      {"endpoint": "rate limit (http.ts)", "issue": "The window is fixed (reset = first hit + 60 s), so a client can make up to about 2x RATE_LIMIT_PER_MIN across a window boundary. Observed: 330 requests in 29 s, all 200, when the run straddled a reset. This is by design, but note it, or switch to a sliding window if strict 300/min is required."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/tests/p002_iter29_proxy.sh", "/app/tests/p002_iter29_ratelimit.sh", "/app/tests/p002_iter29_pg_stop.sh", "/app/tests/p002_iter29_restart.sh", "/app/tests/p002_iter29_redaction.sh", "/app/tests/p002_iter29_keepalive.sh", "/app/tests/p002_iter29_keepalive_burst.sh", "/tmp/verify29.log"],
+  "action_items": [
+    "Optional: filter the upstream Date (and Server) headers in the shim so responses do not carry two Date headers.",
+    "Optional: keep correlationId out of the [number] redaction in apps/api log.ts."
+  ],
+  "critical_code_review_comments": [
+    "shim _proxy: if the upstream fails mid-stream (after http.response.start has been sent), the except branch calls _problem, which sends a second http.response.start. uvicorn raises a RuntimeError and the client sees a truncated response. Track a 'started' flag and only close the stream in that case.",
+    "shim _proxy buffers the whole request body (up to 1 MB) before forwarding. That is fine for a 64 KB API, but it is not streaming upload.",
+    "shim: client-sent X-Forwarded-For is forwarded as-is and NestJS uses trust proxy 'loopback'. Spoofing is blocked only because the platform ingress appends the real client as the rightmost entry. A direct in-pod caller with no XFF gets scope.client. This is correct for this topology; document the assumption.",
+    "shim: the upstream sock_read is 30 s, so any future long-poll or SSE route over 30 s idle would be cut and become 503 UPSTREAM_UNAVAILABLE.",
+    "shim: aiohttp is not listed in backend/requirements.txt (which must not be edited). It is installed in the venv now, but a fresh environment would need it present, so verify that the deploy path installs it."
+  ],
+  "updated_files": ["/app/tests/p002_iter29_proxy.sh", "/app/tests/p002_iter29_ratelimit.sh", "/app/tests/p002_iter29_pg_stop.sh", "/app/tests/p002_iter29_restart.sh", "/app/tests/p002_iter29_redaction.sh", "/app/tests/p002_iter29_keepalive.sh", "/app/tests/p002_iter29_keepalive_burst.sh"],
+  "success_rate": {"backend": "100% (12/12 journeys plus extra proxy checks; 3 minor non-blocking findings)", "frontend": "N/A (not requested)"},
+  "seed_data_creation": "none; legacy counts unchanged",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The rate limit is a fixed 60 s window. Wait more than 60 s idle before JRN-1106, or the run can straddle a reset and get no 429. Use curl -K with a config file to send many sequential requests on one keep-alive connection; a separate curl per request runs only about 2 req/s through the edge. The raw-socket sniffer (tests/p002_sniff_xff.py) needs CAP_NET_RAW, which the pod lacks; use GET :8002/api/_probe/stats (rate_keys) instead. The preview edge answers OPTIONS itself (204, ACAO *); test CORS refusal on 127.0.0.1:8001."
+}

@@ -1,205 +1,193 @@
+"""Tribe preview shim (P002 Q, ADR P001-V decision (a)). Copied over /app/backend/server.py by
+scripts/switch-to-engine.sh; the platform's `backend` program (uvicorn server:app --port 8001 --reload) runs it.
+
+On start it runs the PostgreSQL bootstrap and the migrations (up only, idempotent), then starts the NestJS API
+(:8002) and the worker as detached children, but only if they are not already running (a --reload restart must
+not duplicate them). A background task supervises them with exponential backoff, and every /api/* request is
+streamed to NestJS unchanged. Plain ASGI + aiohttp (not FastAPI + httpx): P002 V measured the proxy hop's cost. Rollback: scripts/rollback-legacy.sh restores the legacy server.py from the tag."""
 import asyncio
-from contextlib import suppress
-from fastapi import FastAPI, APIRouter, Query
-from fastapi.openapi.docs import get_swagger_ui_html
-from fastapi.responses import JSONResponse
-from dotenv import load_dotenv
-from starlette.middleware.cors import CORSMiddleware
-from motor.motor_asyncio import AsyncIOMotorClient
-from pymongo import ASCENDING, DESCENDING, IndexModel
-import os
 import logging
-from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
 import uuid
-from datetime import datetime, timezone
-import boto3
+import os
+import subprocess
+import time
+from pathlib import Path
 
-ROOT_DIR = Path(__file__).parent
-load_dotenv(ROOT_DIR / '.env')
+import json
 
-# MongoDB connection
-mongo_url = os.environ['MONGO_URL']
-client = AsyncIOMotorClient(mongo_url)
-db = client[os.environ['DB_NAME']]
+import aiohttp
 
-# One entry per collection: every field a route filters, sorts or dedupes on. Add the index in the same edit as the query.
-INDEXES: dict[str, list[IndexModel]] = {
-    "status_checks": [
-        IndexModel([("id", ASCENDING)], name="id", unique=True),
-        IndexModel([("timestamp", DESCENDING)], name="timestamp_desc"),
-    ],
-}
-
-
-async def ensure_indexes() -> None:
-    for collection, models in INDEXES.items():
-        for model in models:  # one at a time so a bad spec skips only itself
-            try:
-                await db[collection].create_indexes([model])
-            except Exception as exc:  # never block boot on an index; the log line names what to fix
-                logging.getLogger(__name__).error("ensure_indexes(%s.%s): %s", collection, model.document["name"], exc)
-
-# Tigris S3-compatible client
-s3_client = boto3.client(
-    's3',
-    endpoint_url=os.environ.get('TIGRIS_ENDPOINT', 'http://localhost:8085'),
-    aws_access_key_id=os.environ.get('TIGRIS_ACCESS_KEY_ID', ''),
-    aws_secret_access_key=os.environ.get('TIGRIS_SECRET_ACCESS_KEY', ''),
-    region_name='auto',
-)
-TIGRIS_BUCKET = os.environ.get('TIGRIS_BUCKET', 'default-bucket')
-
-# Create the main app without a prefix. No slash redirect (T8-C3x, REQ-35): a 307 to the slash variant would
-# reveal a hidden route; the export page owns its own preview-only redirect (decision 0003, REQ-36).
-app = FastAPI(redirect_slashes=False)
-
-# Create a router with the /api prefix
-api_router = APIRouter(prefix="/api")
+ROOT = Path("/app")
+RUN = ROOT / ".run"
+UP = "http://127.0.0.1:8002"
+HOP = {b"connection", b"keep-alive", b"transfer-encoding", b"te", b"trailer", b"upgrade", b"proxy-authorization", b"host"}
+MAX_BODY = 1_048_576  # the API's own ceiling is 64 KB; media never goes through the API
+# uvicorn's access log would write full paths and queries (personal data, signed links) to the supervisor log.
+logging.getLogger("uvicorn.access").disabled = True
+session: "aiohttp.ClientSession | None" = None
+backoff = {"api": 1.0, "worker": 1.0}
+next_try = {"api": 0.0, "worker": 0.0, "pg": 0.0}
 
 
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")
-
-    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
-
-class StatusCheckCreate(BaseModel):
-    client_name: str
+def _note(msg: str) -> None:  # shim events only (never request data)
+    RUN.mkdir(exist_ok=True)
+    with open(RUN / "shim.log", "a") as f:
+        f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}\n")
 
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+def _env() -> dict:
+    env = dict(os.environ)
+    for line in (ROOT / ".pgdata-app.env").read_text().splitlines():
+        if line.startswith("DATABASE_URL="):
+            env["DATABASE_URL"] = line.split("=", 1)[1]
+    env.update({"PORT": "8002", "HOST": "127.0.0.1", "API_ENABLE_TEST_PROBE": "1", "NODE_ENV": "preview"})
+    return env
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
 
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+def _run(cmd: list, **kw) -> int:
+    r = subprocess.run(cmd, capture_output=True, text=True, **kw)
+    _note(f"{' '.join(cmd[:3])} rc={r.returncode}")
+    return r.returncode
 
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks(limit: int = Query(20, ge=1, le=100)):
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).sort("timestamp", -1).limit(limit).to_list(limit)
+def _alive(name: str) -> bool:
+    try:
+        pid = int((RUN / f"{name}.pid").read_text())
+        return Path(f"/proc/{pid}/cmdline").read_bytes().find(f"apps/{name}/dist".encode()) >= 0
+    except (OSError, ValueError):
+        return False
 
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
 
-    return status_checks
+def _spawn(name: str) -> None:
+    RUN.mkdir(exist_ok=True)
+    logf = RUN / f"{name}.log"
+    if logf.exists() and logf.stat().st_size > 20 * 1024 * 1024:
+        logf.write_text("")
+    p = subprocess.Popen(["node", str(ROOT / "apps" / name / "dist" / "src" / "main.js")], cwd=ROOT, env=_env(),
+                         stdout=open(logf, "a"), stderr=subprocess.STDOUT, start_new_session=True)
+    (RUN / f"{name}.pid").write_text(str(p.pid))
+    _note(f"spawned {name} pid={p.pid}")
 
-# Include the router in the main app
-app.include_router(api_router)
-from modules.platform_export.router import router as export_router; app.include_router(export_router, include_in_schema=False)  # noqa: E402,E702  U-01, docs/decisions/0003
-from modules.platform_probe.routes import router as probe_router; app.include_router(probe_router, include_in_schema=False)  # noqa: E402,E702  Tribe 3 P3, docs/decisions/0004
-from modules.platform_flags.routes import router as flags_router; app.include_router(flags_router)  # noqa: E402,E702  Tribe 5 P2, docs/decisions/0007
-from modules.platform_release.routes import router as release_router; app.include_router(release_router)  # noqa: E402,E702  Tribe 6 P2, docs/decisions/0008
-from modules.integrations.routes import router as integrations_router; app.include_router(integrations_router)  # noqa: E402,E702  Tribe 7 P2, docs/decisions/0009
-from modules.identity.routes import router as identity_router; app.include_router(identity_router)  # noqa: E402,E702  Tribe 8 P2, docs/decisions/0010
-from modules.platform_storage.routes import router as storage_router; app.include_router(storage_router)  # noqa: E402,E702  Tribe 16 P1, D-56
-from modules.profile.routes import router as profile_router; app.include_router(profile_router)  # noqa: E402,E702  Tribe 17 P1, D-59
-from modules.profile.routes import cards as cards_router; app.include_router(cards_router)  # noqa: E402,E702  Tribe 17 P2
-from modules.relationships.routes import router as blocks_router; app.include_router(blocks_router)  # noqa: E402,E702  Tribe 18 P1, D-63
-from modules.relationships.mute_routes import router as mutes_router; app.include_router(mutes_router)  # noqa: E402,E702  Tribe 18 P2, D-64
-from modules.identity.deletion_routes import router as deletion_router; app.include_router(deletion_router)  # noqa: E402,E702  Tribe 18 P3a, D-65
-from modules.safety.routes import router as reports_router; app.include_router(reports_router)  # noqa: E402,E702  Tribe 19 P1, D-72
-from modules.safety.staff_routes import router as safety_staff_router; app.include_router(safety_staff_router)  # noqa: E402,E702  Tribe 19 P3a-1, CS-135
-from modules.safety.appeal_routes import router as appeals_router; app.include_router(appeals_router)  # noqa: E402,E702  Tribe 20 P2a2-1, CS-137
 
-# OpenAPI under /api (ingress routes only /api/* here). Additive: root /openapi.json and /docs stay. See docs/decisions/0002.
-@app.get("/api/openapi.json", include_in_schema=False)
-async def api_openapi():
-    return JSONResponse(app.openapi())
+async def _api_answers() -> int:
+    try:
+        async with session.get(UP + "/api/health", headers={"x-forwarded-for": "127.0.0.2"}, timeout=aiohttp.ClientTimeout(total=3)) as r:
+            return r.status
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        return 0
 
-@app.get("/api/docs", include_in_schema=False)
-async def api_docs():
-    return get_swagger_ui_html(openapi_url="/api/openapi.json", title=app.title)
 
-from fastapi.exception_handlers import http_exception_handler  # noqa: E402
-from starlette.exceptions import HTTPException as StarletteHTTPException  # noqa: E402
-from modules.platform_flags.guard import problem_404  # noqa: E402
+async def _ensure() -> None:
+    now = time.monotonic()
+    code = await _api_answers()
+    if code == 503 and now >= next_try["pg"]:  # NestJS is up but PostgreSQL is not: bootstrap again
+        next_try["pg"] = now + 3
+        await asyncio.to_thread(_run, ["bash", str(ROOT / "scripts" / "pg-bootstrap.sh")])
+    if code == 0 and now >= next_try["api"] and not _alive("api"):
+        _spawn("api")
+        next_try["api"] = now + backoff["api"]
+        backoff["api"] = min(backoff["api"] * 2, 30.0)
+    elif code:
+        backoff["api"] = 1.0
+    if not _alive("worker") and now >= next_try["worker"]:
+        _spawn("worker")
+        next_try["worker"] = now + backoff["worker"]
+        backoff["worker"] = min(backoff["worker"] * 2, 30.0)
+    elif _alive("worker"):
+        backoff["worker"] = 1.0
 
-async def api_not_here(request, exc):
-    """T8-C2 (REQ-31-34, D-33): under /api an unknown path, a wrong method (405) or a plain 404 is the one canonical
-    404 a flag-off route gives, so hidden routes can't be told from missing ones. Every other status: FastAPI's default."""
-    path = request.url.path
-    if exc.status_code in (404, 405) and (path == "/api" or path.startswith("/api/")):
-        return problem_404(path)
-    if path == "/api" or path.startswith("/api/"):  # Tribe 12 REQ-9: every other /api error is a problem too
-        return http_problem(exc.status_code, exc.detail, getattr(exc, "headers", None))
-    return await http_exception_handler(request, exc)
 
-app.add_exception_handler(StarletteHTTPException, api_not_here)
-from fastapi.exceptions import RequestValidationError  # noqa: E402
-from modules.platform_api.problems import http_problem, patch_openapi, validation_problem  # noqa: E402
-app.add_exception_handler(RequestValidationError, validation_problem)  # Tribe 12 REQ-9: 422 is RFC 9457 + errors
-_base_openapi = app.openapi
-app.openapi = lambda: patch_openapi(_base_openapi())  # the documented 422 is the problem actually served
+async def _supervise() -> None:
+    while True:
+        await asyncio.sleep(2)
+        try:
+            await _ensure()
+        except Exception as e:  # never let supervision die
+            _note(f"supervise error {type(e).__name__}")
 
-from modules.platform_api.idempotency import IdempotencyMiddleware  # noqa: E402  Tribe 11 CS-157 (REQ-1-5)
-app.add_middleware(IdempotencyMiddleware)  # added before CORS, so it runs inside it: preflights and CORS headers are unchanged
-from modules.platform_api.budgets import BudgetMiddleware  # noqa: E402  Tribe 11 CS-159 (REQ-12-15)
-app.add_middleware(BudgetMiddleware)  # outside idempotency (a shed request claims no key), inside CORS
-from modules.platform_config.origins import allowed_origins  # noqa: E402  REQ-29: the one canonical allowlist
-app.add_middleware(
-    CORSMiddleware,
-    allow_credentials=True,
-    allow_origins=list(allowed_origins()),  # never "*" with credentials (docs/decisions/0010, REQ-29)
-    allow_methods=["*"],
-    allow_headers=["*"],
-    # T12-R1: let cross-origin web clients read the protocol headers (Tribe 11 retry and replay, Tribe 12 builds)
-    expose_headers=["Retry-After", "Idempotent-Replayed", "Deprecation", "Sunset"],
-)
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-logger = logging.getLogger(__name__)
-# T17-R1: the Mongo drivers echo whole commands, values included, at DEBUG (pymongo.command, .connection,
-# .serverSelection, motor). Pin them to INFO or above whatever the root level is, in every environment.
-DRIVER_LOGGERS = ("pymongo", "motor")
-for _name in DRIVER_LOGGERS:
-    logging.getLogger(_name).setLevel(max(logging.INFO, logging.getLogger().getEffectiveLevel()))
+async def boot() -> None:
+    global session
+    _note("shim start")
+    session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=200, keepalive_timeout=30),
+                                    timeout=aiohttp.ClientTimeout(total=None, sock_connect=2, sock_read=30), auto_decompress=False)
+    await asyncio.to_thread(_run, ["bash", str(ROOT / "scripts" / "pg-bootstrap.sh")])
+    if not (ROOT / "apps" / "api" / "dist" / "src" / "main.js").exists():
+        await asyncio.to_thread(_run, ["npm", "run", "-s", "build"], cwd=ROOT)
+    await asyncio.to_thread(_run, ["node", str(ROOT / "db" / "migrate.mjs"), "up"], env=_env())
+    await _ensure()
+    for _ in range(150):
+        if await _api_answers():
+            break
+        await asyncio.sleep(0.2)
+    asyncio.get_running_loop().create_task(_supervise())
 
-@app.on_event("startup")
-async def start_index_build():
-    app.state.index_task = asyncio.create_task(ensure_indexes())  # background: a big index build must not block boot
 
-from modules.platform_schema.startup import start as start_schema_runner  # noqa: E402  Tribe 10 REQ-23
+async def _problem(send, status: int, code: str, title: str, extra: list | None = None) -> None:
+    cid = str(uuid.uuid4())  # 503, not 502, when NestJS is down: the edge proxy replaces 502 bodies with its own HTML page
+    body = json.dumps({"type": f"https://tribe.invalid/problems/{code.lower().replace('_', '-')}", "title": title, "status": status,
+                       "code": code, "correlationId": cid}).encode()
+    await send({"type": "http.response.start", "status": status, "headers": [
+        (b"content-type", b"application/problem+json"), (b"content-length", str(len(body)).encode()), (b"x-correlation-id", cid.encode()),
+        (b"cache-control", b"no-store"), *(extra or [])]})
+    await send({"type": "http.response.body", "body": body})
 
-@app.on_event("startup")
-async def schema_runner():  # the one Tribe 10 hook: runs only when platform.schema_runner is on, under a lease
-    app.state.schema_task = asyncio.create_task(start_schema_runner())
 
-from modules.platform_events.worker import run_forever as run_events_relay  # noqa: E402  Tribe 13 CS-163
+async def _proxy(scope, receive, send) -> None:
+    if not (scope["path"] == "/api" or scope["path"].startswith("/api/")):
+        return await _problem(send, 404, "NOT_FOUND", "There is nothing at this address")
+    chunks, size, more = [], 0, True
+    while more:
+        m = await receive()
+        if m["type"] == "http.disconnect":
+            return
+        chunks.append(m.get("body", b""))
+        size += len(chunks[-1])
+        more = m.get("more_body", False)
+        if size > MAX_BODY:
+            return await _problem(send, 413, "BODY_TOO_LARGE", "The request body is too large")
+    headers, chain = [], []
+    for k, v in scope["headers"]:
+        if k == b"x-forwarded-for":
+            chain += [x.strip() for x in v.decode("latin-1").split(",") if x.strip()]
+        elif k not in HOP and k != b"content-length":
+            headers.append((k.decode("latin-1"), v.decode("latin-1")))
+    if scope.get("client") and not chain:  # direct (in-pod) call; behind the ingress its X-Forwarded-For already names the client
+        chain.append(scope["client"][0])
+    if chain:
+        headers.append(("x-forwarded-for", ", ".join(chain)))
+    if not any(k.lower() == "x-forwarded-proto" for k, _ in headers):
+        headers.append(("x-forwarded-proto", scope.get("scheme", "http")))
+    url = UP + scope["raw_path"].decode("latin-1") + ("?" + scope["query_string"].decode("latin-1") if scope["query_string"] else "")
+    started = False
+    try:
+        async with session.request(scope["method"], url, headers=headers, data=b"".join(chunks) if size else None,
+                                   allow_redirects=False, skip_auto_headers=("User-Agent", "Accept", "Accept-Encoding", "Content-Type")) as r:
+            out = [(k, v) for k, v in r.raw_headers if k.lower() not in HOP and k.lower() not in (b"date", b"server")]  # uvicorn adds its own
+            await send({"type": "http.response.start", "status": r.status, "headers": out})
+            started = True
+            async for part in r.content.iter_any():
+                await send({"type": "http.response.body", "body": part, "more_body": True})
+            await send({"type": "http.response.body", "body": b""})
+    except (aiohttp.ClientError, asyncio.TimeoutError, OSError):
+        if started:  # NestJS failed mid-response: the status line is already sent, so end the body (the client sees it short)
+            _note("upstream failed mid-response")
+            await send({"type": "http.response.body", "body": b""})
+            return
+        await _problem(send, 503, "UPSTREAM_UNAVAILABLE", "The API is restarting", [(b"retry-after", b"2")])
 
-@app.on_event("startup")
-async def events_relay():  # the one Tribe 13 hook: idles unless platform.events_workers is on, under a lease
-    app.state.events_task = asyncio.create_task(run_events_relay())
 
-from modules.platform_storage.reconcile import run_forever as run_storage_sweeper  # noqa: E402  Tribe 16 P3
-
-@app.on_event("startup")
-async def storage_sweeper():  # idles (reads only) unless platform.storage_uploads is on and there is work, under a lease
-    app.state.storage_sweeper_task = asyncio.create_task(run_storage_sweeper())
-
-@app.on_event("shutdown")
-async def shutdown_db_client():
-    app.state.index_task.cancel()  # stop a build still running before its client closes
-    with suppress(asyncio.CancelledError):
-        await app.state.index_task
-    client.close()
+async def app(scope, receive, send) -> None:
+    if scope["type"] == "http":
+        return await _proxy(scope, receive, send)
+    if scope["type"] == "lifespan":
+        while True:
+            m = await receive()
+            if m["type"] == "lifespan.startup":
+                await boot()
+                await send({"type": "lifespan.startup.complete"})
+            elif m["type"] == "lifespan.shutdown":
+                if session:
+                    await session.close()
+                await send({"type": "lifespan.shutdown.complete"})
+                return

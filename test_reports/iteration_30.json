@@ -1,0 +1,25 @@
+{
+  "summary": "P002 retest #4: a targeted check of the fixes for iteration 29's minor findings (backend/infra only). All 15 checks in tests/p002_iter30_fixes.sh pass, and make verify gives 24/24 and 'verify: OK'. At the end the preview is still on NestJS: shim and backend/server.py are IDENTICAL, there is 1 api and 1 worker, and health returns 200.",
+  "results": {
+    "correlation_id_redaction": "PASS - the client id 11111111-2222-4333-8444-123456789012 is echoed in the response header. api.log has request lines with exactly that correlationId (route /api/health, status 200). 15/15 generated ids match their log lines. All-digit ids 00000000-0000-4000-8000-000000000000 and 12345678-1234-4123-8123-999999999999 are also kept intact. The built dist/src/log.js contains the UUID guard.",
+    "redaction": "PASS - the planted bare phone 919811155566 in a path and query and an email in a query were sent through the preview and through :8001. There are 0 hits in api.log, backend.*.log, shim.log and worker.log. The route is logged as /api/nope/[number]/i30t[number].",
+    "date_header": "PASS - exactly 1 Date header and 1 Server header on :8001 /api/health and on the 404, and 1 Date header via the preview.",
+    "shim": "PASS - health 200 and unknown route 404 problem+json NOT_FOUND. After kill -9 of the api pid, the response is 503 application/problem+json UPSTREAM_UNAVAILABLE with retry-after 2. Health was 200 again after 1033 ms with a new pid. Then there was 1 api and 1 worker.",
+    "make_verify": "PASS - rc 0, 24/24 tests pass, contract [], 'verify: OK'."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/tests/p002_iter30_fixes.sh", "/tmp/verify30.log"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "log.ts: the UUID placeholder uses private-use characters \\uE000/\\uE001. If a client sends those characters literally next to digits, the restore step could swap in a kept UUID or an empty string. This is harmless for privacy (only UUIDs are restored) and only cosmetic.",
+    "log.ts: the [number] mask also hides non-personal 10+ digit values, such as epoch-like tags in paths. This is acceptable and is the conservative choice.",
+    "The fixed-window rate limit noted in iteration 29 is unchanged. It is by design and was not retested."
+  ],
+  "updated_files": ["/app/tests/p002_iter30_fixes.sh"],
+  "success_rate": {"backend": "100% (15/15 targeted checks + make verify 24/24)", "frontend": "N/A (not requested)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run bash /app/tests/p002_iter30_fixes.sh for a fast regression of the cid redaction, the Date header and kill -9 recovery. Test tags that contain 10 or more digits are logged as [number], so grep for the redacted form."
+}

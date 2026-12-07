@@ -1,0 +1,46 @@
+✖ X API: PostgreSQL dropping its connections does not crash it; health recovers (923.96409ms)
+✖ X worker: PostgreSQL dropping its connections does not crash it (668.872287ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 969.748947
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:171:22
+✖ X API: PostgreSQL dropping its connections does not crash it; health recovers (923.96409ms)
+  AssertionError [ERR_ASSERTION]: API still running
+  
+  1 !== null
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:179:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/worker.test.js:60:22
+✖ X worker: PostgreSQL dropping its connections does not crash it (668.872287ms)
+  AssertionError [ERR_ASSERTION]: worker still running
+  
+  1 !== null
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:65:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

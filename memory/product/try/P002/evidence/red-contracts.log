@@ -1,0 +1,72 @@
+✖ contract check: clean prints [] and exits 0 (101.302928ms)
+✖ contract check: a planted operation in openapi.json is named and fails (1.508071ms)
+✖ contract check: a hand-edited client fails (0.546812ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.022602
+
+✖ failing tests:
+
+test at packages/contracts/scripts/check.test.mjs:11:1
+✖ contract check: clean prints [] and exits 0 (101.302928ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '["in code, not in openapi.json: GET /api/health getHealth","in code, not in openapi.json: GET /api/openapi.json getOpenApi","client.gen.ts is not generated from openapi.json; run npm run contract:gen"]'
+  - '[]'
+  
+      at TestContext.<anonymous> (file:///app/packages/contracts/scripts/check.test.mjs:11:89)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '["in code, not in openapi.json: GET /api/health getHealth","in code, not in openapi.json: GET /api/openapi.json getOpenApi","client.gen.ts is not generated from openapi.json; run npm run contract:gen"]',
+    expected: '[]',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at packages/contracts/scripts/check.test.mjs:12:1
+✖ contract check: a planted operation in openapi.json is named and fails (1.508071ms)
+  Error: ENOENT: no such file or directory, lstat '/app/packages/contracts/openapi.json'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3219:3)
+      at copy (file:///app/packages/contracts/scripts/check.test.mjs:10:74)
+      at TestContext.<anonymous> (file:///app/packages/contracts/scripts/check.test.mjs:13:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/app/packages/contracts/openapi.json'
+  }
+
+test at packages/contracts/scripts/check.test.mjs:18:1
+✖ contract check: a hand-edited client fails (0.546812ms)
+  Error: ENOENT: no such file or directory, lstat '/app/packages/contracts/openapi.json'
+      at cpSyncFn (node:internal/fs/cp/cp-sync:56:13)
+      at cpSync (node:fs:3219:3)
+      at copy (file:///app/packages/contracts/scripts/check.test.mjs:10:74)
+      at TestContext.<anonymous> (file:///app/packages/contracts/scripts/check.test.mjs:19:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'lstat',
+    path: '/app/packages/contracts/openapi.json'
+  }

@@ -1,0 +1,4 @@
+{ "name": "@tribe/api", "version": "0.0.0", "private": true, "main": "dist/src/main.js",
+  "dependencies": { "@nestjs/common": "11.2.12", "@nestjs/core": "11.2.12", "@nestjs/platform-express": "11.2.12",
+    "reflect-metadata": "0.2.2", "rxjs": "7.8.2", "pg": "8.23.1", "@tribe/validators": "0.0.0", "@tribe/policy": "0.0.0" },
+  "devDependencies": { "@tribe/fixtures": "0.0.0" } }

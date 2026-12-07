@@ -1,0 +1,10 @@
+✔ X API: PostgreSQL dropping its connections does not crash it; health recovers (930.001299ms)
+✔ X worker: PostgreSQL dropping its connections does not crash it (778.531685ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1385.786595

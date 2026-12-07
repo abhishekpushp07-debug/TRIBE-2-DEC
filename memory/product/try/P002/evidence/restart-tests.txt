@@ -1,0 +1,36 @@
+## restart tests 2026-12-07T22:21:54Z
+supervisorctl restart backend: 200 after 16 ms
+api children: 1 worker: 1
+kill -9 NestJS child: 200 after 1274 ms
+api children: 1
+worker respawned: 1
+pg stopped: {"type":"https://tribe.invalid/problems/upstream-unavailable","title":"The API is restarting","status":502,"code":"UPSTREAM_UNAVAILABLE","correlationId":""} 502
+PostgreSQL stopped (shim re-bootstraps): 200 after 2651 ms
+## restart tests, run 2 after the pg idle-error fix 2026-12-07T22:23:06Z
+supervisorctl restart backend returned after 1972 ms
+after backend restart: 200 after 17 ms
+children: api=1 worker=1
+kill -9 NestJS child: 200 after 1274 ms
+worker after kill -9: 1 running
+pg stopped -> 503 (503 expected while down)
+PostgreSQL stopped (shim re-bootstraps): 200 after 709 ms
+API pid unchanged across PG stop: yes
+duplicates: api=1 worker=1
+
+## Q-1102: 3 trials each, ASGI+aiohttp shim 2026-12-07T23:06:53Z. Timer starts when the command is issued.
+trial 1 supervisorctl restart backend (command itself took 1846 ms; total = command + wait): 200 after 15 ms
+trial 2 supervisorctl restart backend (command itself took 1805 ms; total = command + wait): 200 after 15 ms
+trial 3 supervisorctl restart backend (command itself took 1803 ms; total = command + wait): 200 after 14 ms
+trial 1 kill -9 NestJS child: 200 after 1218 ms
+trial 2 kill -9 NestJS child: 200 after 2027 ms
+trial 3 kill -9 NestJS child: 200 after 2027 ms
+trial 1 PostgreSQL stopped (health was 503 right after stop): 200 after 1664 ms
+trial 2 PostgreSQL stopped (health was 503 right after stop): 200 after 10117 ms
+trial 3 PostgreSQL stopped (health was 503 right after stop): NOT 200 in 20 s
+children: api=1 worker=1
+
+## PostgreSQL trials rerun 2026-12-07T23:09:05Z: trial 3 above was a measurement artefact (the 50 ms poll loop itself hit the 300/min rate limit: 429, see shim.log); bootstrap retry throttle cut from 10 s to 3 s; poll every 200 ms
+trial 1 PostgreSQL stopped (health was 503 right after stop): 200 after 660 ms
+trial 2 PostgreSQL stopped (health was 503 right after stop): 200 after 1084 ms
+trial 3 PostgreSQL stopped (health was 503 right after stop): 200 after 1086 ms
+children: api=1 worker=1

@@ -1,0 +1,43 @@
+{
+  "summary": "P001 spike verification (shell only, read-only except pg-bootstrap). Items 1-10 all PASS. Spot-checked findings.md against evidence/: the 5 requested numbers match. A few secondary numbers in findings.md have no evidence file or don't match one (details in minor issues). No legacy writes, no restarts. Legacy PIDs are still 452 501 541 159.",
+  "results_per_item": {
+    "1_tag": "PASS: legacy/tribe-21-final resolves to 93f0056cf52c4bba76e68f53d9ee2093d22cbd7e, which matches legacy.md",
+    "2_legacy_code_identical": "PASS: git diff --stat and git status --short for backend frontend mobile are both empty",
+    "3_legacy_preview": "PASS: all 7 legacy-probe lines are 200, with the same sizes as probe-before. Public /api/openapi.json is 200",
+    "4_legacy_counts": "PASS: real_accounts 2, tombstones 26, real_docs_sha256 6e3b993a38c88c80, identical to counts-before.json",
+    "5_pg_bootstrap": "PASS: run 1 and run 2 exit 0 with 'pg-bootstrap: ok'. The select returns '1|written before restart'. After stop then start (rc 0), the row is still there. PG listens on 127.0.0.1:5432 only. .pgdata-app.env is mode 600 and git-ignored, and its contents were not printed",
+    "6_spike_deleted": "PASS: /app/spikes, /app/apps and /app/packages are absent. conf.d holds exactly the 5 platform files. No listeners on 8002-8009, 8031 or 7880-7882",
+    "7_secret_scan": "PASS: 'total hits: 0', exit 0",
+    "8_disk": "PASS: 5.9G free on /app (minimum is 3.5G)",
+    "9_docs": "PASS with minor notes: findings.md, legacy.md, switch-over-adr.md and 42 evidence files exist. Spot checks match: playback protected_bytes 0 in all 5 cases (100 requests each), upload matched 5/5, worker duplicates=0 in 3 rounds, ffmpeg median_wall_s=13.10, api-boot first_200_ms 254/252/252/254/252. Also matched: shim-restart 950 ms, rehearse 686/678/722/700 ms, coldstart values, livekit expiry, oidc, objstore, pg-boot-3 0.36 s, pg-zero 7.99/0.10 s, .pgdata 47M, /root/.npm 642M",
+    "10_registers": "PASS: VISIT-LIST.md has V-17 to V-21, and 02-decision-register.md has D-131 to D-142"
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "findings.md H.2 latency", "issue": "Says 'direct NestJS p50 0.36 ms', but evidence/shim-latency.txt shows p50 0.32 ms (p95 0.48)."},
+      {"endpoint": "findings.md H.2 latency", "issue": "No evidence file for 'shim without --reload p50 1.0 ms' or 'legacy :8001 p50 41-42 ms'. shim-latency.txt has only 2 lines (direct and via the shim). The ~40 ms --reload explanation in the ADR rests on these unevidenced numbers."},
+      {"endpoint": "findings.md M", "issue": "The edge counter {\"refused\":500,\"refused_bytes\":0} is not in playback.json (the totals add up to it, though). 'ffmpeg decoded 8 s through the edge (rc 0)' has no evidence; playback-ffprobe.txt only lists the streams."},
+      {"endpoint": "findings.md I", "issue": "expo-export.txt shows only '960KB'. There is no evidence for 960,126 B, gzip 240,908 B, dist 980,755 B, 6.6 s cold / 1.2 s warm, or the 'file'/'ls hermesc' output showing the x86-64 binary (expo-hermesc-arm64.txt has only the error line)."},
+      {"endpoint": "findings.md L / K", "issue": "No evidence file for: FFmpeg 5.1.9 and its 10.6 s install, 15 segments per rendition, rendition byte sizes 38,647,176 / 10,298,472 / 48,923,468, clip sha256 435aed240625157c and duration=60.000000, and '5 runs took 2.6 s'."},
+      {"endpoint": "findings.md D / O / C", "issue": "No evidence for: PG apt install 12.7 s, livekit v1.13.11 and 73 ms first answer (coldstart.txt has only rss 70), and the node_modules 61 MB / Expo 390 MB / media peak 405 MB budgets. These are the commands quoted inline, but their output was not saved."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": [],
+  "action_items": [
+    "Fix findings.md H.2: direct NestJS p50 should read 0.32 ms (as in shim-latency.txt), or re-measure.",
+    "For Q-1008 honesty: save evidence for the unevidenced numbers listed in minor issues, or label them 'measured, output not saved' / 'inferred'. Main ones: shim no-reload 1.0 ms, legacy p50 41-42 ms, expo bundle byte counts, ffmpeg segment/byte counts, clip sha, edge counter, livekit version and first-answer time, budget sizes."
+  ],
+  "critical_code_review_comments": [
+    "legacy-counts.py is read-only (find, count_documents, estimated_document_count only), as claimed.",
+    "secret-scan.sh drops matches under ./backend, ./frontend and ./mobile from the pattern checks, so legacy code is not scanned for private-key, JWT, PG-URL or AWS patterns (the literal-value checks do cover it). This is acceptable for a frozen legacy, but worth stating in findings.",
+    "pg-bootstrap.sh uses set -euo pipefail, listen_addresses 127.0.0.1 and scram-sha-256. It is idempotent: verified 3 runs plus stop/start here."
+  ],
+  "updated_files": ["/app/test_reports/iteration_25.json"],
+  "success_rate": {"backend": "100% (10/10 items pass; 6 minor doc-evidence gaps)", "frontend": "not tested (out of scope)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "P001 is a docs/scripts-only spike. Do not run the legacy pytest suite and do not write to Mongo. PostgreSQL is left running on 127.0.0.1:5432 after the bootstrap tests (it was already running before)."
+}

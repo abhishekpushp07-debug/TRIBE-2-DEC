@@ -1,0 +1,302 @@
+✖ E health: 200 {ok, db:true} with a correlation id and no-store (240.055575ms)
+✖ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (212.517093ms)
+✖ F openapi: 3.1, one operation per endpoint and method, equal to the routes the server really serves (210.320833ms)
+✖ G errors: an unknown route is a 404 problem (209.585656ms)
+✖ H validation: 400 VALIDATION_FAILED with field paths and no echoed values; the probe is off without the flag (215.69191ms)
+✖ O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem (213.976595ms)
+✖ N rate limit: the 11th request in a minute from one IP is a 429 problem with Retry-After; keys stay bounded (231.040974ms)
+✖ O CORS: the allowlisted origin is echoed (never *); another origin gets no CORS grant and its preflight is refused (208.306789ms)
+✖ J redaction: planted secrets never reach a log line; every request log line has a correlation id (422.915608ms)
+✖ K config: a missing required key stops the boot and names the key, without printing any value (15000.661264ms)
+✖ M graceful shutdown: in-flight finishes, new requests get 503 SHUTTING_DOWN with Retry-After, exit 0 (655.782098ms)
+✖ L worker: heartbeats while running (5025.184371ms)
+✖ L worker: SIGTERM during a short job lets it finish (done, exit 0) (5023.483706ms)
+✖ L worker: SIGTERM during a job longer than the grace releases it (queued again, no lease, exit 0) (5011.150874ms)
+
+Interrupted while running:
+
+⚠ apps/worker/dist/test/worker.test.js (apps/worker/dist/test/worker.test.js:1:1)
+
+Interrupted while running:
+
+⚠ apps/worker/dist/test/worker.test.js (apps/worker/dist/test/worker.test.js:1:1)
+✖ apps/worker/dist/test/worker.test.js (232058.744808ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 0
+ℹ fail 13
+ℹ cancelled 2
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 249978.897679
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:26:22
+✖ E health: 200 {ok, db:true} with a correlation id and no-store (240.055575ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:29:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:34:22
+✖ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (212.517093ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 503
+  
+      at isProblem (/app/apps/api/dist/test/api.test.js:18:22)
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:37:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:39:22
+✖ F openapi: 3.1, one operation per endpoint and method, equal to the routes the server really serves (210.320833ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:42:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:56:22
+✖ G errors: an unknown route is a 404 problem (209.585656ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^application\/problem\+json/. Input:
+  
+  'application/json; charset=utf-8'
+  
+      at isProblem (/app/apps/api/dist/test/api.test.js:19:22)
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:59:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'application/json; charset=utf-8',
+    expected: /^application\/problem\+json/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:61:22
+✖ H validation: 400 VALIDATION_FAILED with field paths and no echoed values; the probe is off without the flag (215.69191ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 400
+  
+      at isProblem (/app/apps/api/dist/test/api.test.js:18:22)
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:65:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 400,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:73:22
+✖ O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem (213.976595ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 413
+  
+      at isProblem (/app/apps/api/dist/test/api.test.js:18:22)
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:77:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 413,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:81:22
+✖ N rate limit: the 11th request in a minute from one IP is a 429 problem with Retry-After; keys stay bounded (231.040974ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   404,
+  +   404,
+  +   404,
+  +   404,
+  +   404,
+  +   404,
+  +   404,
+  +   404,
+  +   404,
+  +   404
+  -   200,
+  -   200,
+  -   200,
+  -   200,
+  -   200,
+  -   200,
+  -   200,
+  -   200,
+  -   200,
+  -   200
+    ]
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:86:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      404, 404, 404, 404,
+      404, 404, 404, 404,
+      404, 404
+    ],
+    expected: [
+      200, 200, 200, 200,
+      200, 200, 200, 200,
+      200, 200
+    ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:96:22
+✖ O CORS: the allowlisted origin is echoed (never *); another origin gets no CORS grant and its preflight is refused (208.306789ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + null
+  - 'https://allowed.example.invalid'
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:99:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'https://allowed.example.invalid',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:105:22
+✖ J redaction: planted secrets never reach a log line; every request log line has a correlation id (422.915608ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    ok(reqLines.length >= 4 && reqLines.every((l) => /"correlationId":"[0-9a-f-]{36}"/.test(l)))
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:115:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:117:22
+✖ K config: a missing required key stops the boot and names the key, without printing any value (15000.661264ms)
+  'test timed out after 15000ms'
+
+test at apps/api/dist/test/api.test.js:126:22
+✖ M graceful shutdown: in-flight finishes, new requests get 503 SHUTTING_DOWN with Retry-After, exit 0 (655.782098ms)
+  [TypeError: fetch failed] {
+    [cause]: Error: connect ECONNREFUSED 127.0.0.1:32789
+        at TCPConnectWrap.afterConnect [as oncomplete] (node:net:1864:16) {
+      errno: -111,
+      code: 'ECONNREFUSED',
+      syscall: 'connect',
+      address: '127.0.0.1',
+      port: 32789
+    }
+  }
+
+test at apps/worker/dist/test/worker.test.js:29:22
+✖ L worker: heartbeats while running (5025.184371ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    ok(await until(async () => (await pool.query("select 1 from platform.worker_heartbeats where worker_id='w-hb' and state='running'")).rowCount === 1))
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:31:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/worker.test.js:40:22
+✖ L worker: SIGTERM during a short job lets it finish (done, exit 0) (5023.483706ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    ok(await until(async () => (await job(id)).state === "leased"))
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:43:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/worker.test.js:48:22
+✖ L worker: SIGTERM during a job longer than the grace releases it (queued again, no lease, exit 0) (5011.150874ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    ok(await until(async () => (await job(id)).state === "leased"))
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:51:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/worker.test.js:1:1
+✖ apps/worker/dist/test/worker.test.js (232058.744808ms)
+  'Promise resolution is still pending but the event loop has already resolved'

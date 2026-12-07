@@ -1,0 +1,11 @@
+✔ contract check: clean prints [] and exits 0 (95.647808ms)
+✔ contract check: a planted operation in openapi.json is named and fails (98.788501ms)
+✔ contract check: a hand-edited client fails (99.222119ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 338.279252

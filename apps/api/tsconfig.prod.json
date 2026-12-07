@@ -1,0 +1,2 @@
+{ "extends": "./tsconfig.json", "compilerOptions": { "outDir": "dist-prod", "composite": false, "declaration": false, "tsBuildInfoFile": null },
+  "include": ["src"], "exclude": ["src/testing/**", "test"] }

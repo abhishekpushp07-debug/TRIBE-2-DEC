@@ -1,0 +1,9 @@
+# side-port shim :8031 (2026-12-07)
+2026-12-07T22:20:49Z shim start
+2026-12-07T22:20:49Z bash /app/scripts/pg-bootstrap.sh rc=0
+2026-12-07T22:20:49Z node /app/db/migrate.mjs up rc=0
+2026-12-07T22:20:49Z spawned api pid=21838
+2026-12-07T22:20:49Z spawned worker pid=21839
+2026-12-07T22:21:10Z shim start
+2026-12-07T22:21:10Z bash /app/scripts/pg-bootstrap.sh rc=0
+2026-12-07T22:21:10Z node /app/db/migrate.mjs up rc=0

@@ -1,0 +1,25 @@
+# Q-1101 / V speed baseline 2026-12-07T22:42:20Z. Batches of 250 at 50 concurrent, 62 s apart (rate limit 300/min per client).
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":124,"p95_ms":447,"p99_ms":507,"max_ms":588}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":127,"p95_ms":396,"p99_ms":458,"max_ms":629}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":126,"p95_ms":357,"p99_ms":399,"max_ms":1248}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":124,"p95_ms":327,"p99_ms":372,"max_ms":498}
+{"url":"{host}/api/openapi.json","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":102,"p95_ms":373,"p99_ms":388,"max_ms":414}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":78,"p95_ms":154,"p99_ms":212,"max_ms":252}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":13,"p95_ms":32,"p99_ms":34,"max_ms":44}
+done
+
+# run 2 2026-12-07T22:55:28Z, after the shim moved to plain ASGI + aiohttp (run 1 above used FastAPI + httpx)
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":126,"p95_ms":310,"p99_ms":362,"max_ms":560}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":124,"p95_ms":337,"p99_ms":389,"max_ms":442}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":122,"p95_ms":332,"p99_ms":380,"max_ms":407}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"status":{"200":250},"ok_samples":250,"p50_ms":122,"p95_ms":348,"p99_ms":373,"max_ms":403}
+
+# run 3 2026-12-07T23:00:40Z: same shim as run 2; each batch first opens its 50 connections with 50 unmeasured requests (warm), then measures 250
+{"url":"{host}/api/openapi.json","requests":250,"concurrency":50,"warm":0,"status":{"200":250},"ok_samples":250,"p50_ms":91,"p95_ms":329,"p99_ms":339,"max_ms":374}
+done
+{"url":"{host}/api/health","requests":250,"concurrency":50,"warm":50,"status":{"200":250},"ok_samples":250,"p50_ms":117,"p95_ms":155,"p99_ms":232,"max_ms":339}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"warm":50,"status":{"200":250},"ok_samples":250,"p50_ms":117,"p95_ms":148,"p99_ms":199,"max_ms":244}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"warm":50,"status":{"200":250},"ok_samples":250,"p50_ms":116,"p95_ms":151,"p99_ms":302,"max_ms":398}
+{"url":"{host}/api/health","requests":250,"concurrency":50,"warm":50,"status":{"200":250},"ok_samples":250,"p50_ms":116,"p95_ms":142,"p99_ms":158,"max_ms":192}
+{"url":"{host}/api/openapi.json","requests":250,"concurrency":50,"warm":50,"status":{"200":250},"ok_samples":250,"p50_ms":82,"p95_ms":101,"p99_ms":107,"max_ms":310}
+done

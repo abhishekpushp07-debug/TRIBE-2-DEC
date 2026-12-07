@@ -1,0 +1,36 @@
+{
+  "summary": "Re-test of iteration_25 item 9 only (Q-1008 evidence for numbers in findings.md). Read-only. I walked every section of findings.md against all 43 evidence files and the new session-transcripts.md. All 6 gaps from iteration 25 are closed, with matching values: H.2 0.32 / 1.01 / 41.07 / 42.0; M counter and decode rc=0; I 960126 / 240908 / 980755 / 6.555 s / 1.158 s plus the file and ls output; L 5.1.9 / 10.642 s / 15+15 segments / sizes; K 46149625 / sha / duration / 2.614 s; D 12.718 s; O v1.13.11 / 17559890 / 53346464 / 73 ms / 47388 KB; C 61M / 390M / 405M; REQ-1022 scope. Cross-checks hold: du dist-android = 960126 + 149 + 5x4096 = 980755 exactly; the spikes subdirs add up to 972M against 971M; the livekit dir (68M) matches tgz + binary; the BANDWIDTH values match 5 Mbps / 1.2 Mbps plus audio, times 1.1. Result: 1 internal inconsistency, 1 wrong citation, and 7 minor unbacked numbers remain (listed below). So the count is not 0.",
+  "item_9_result": "PASS WITH REMAINING GAPS. All gaps from iteration 25 are fixed. Remaining: 1 inconsistency (L), 1 wrong citation (H.2), and 7 minor unbacked numbers (F, H.2, K, Q, O).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "findings.md L + session-transcripts.md §L", "issue": "INCONSISTENT TRANSCRIPT. In the same block, du -sb gives v1080p 38647176 and v540p 10298472, which sum to 48945648. But du -sb of the parent private/hls-run3 is 48923468, which is 22180 bytes LESS than its two subdirectories. That cannot happen with du -sb, because the parent also holds master.m3u8 and the directory entries. findings.md L presents 48,923,468 as the 'total' of the two renditions. This puts the 'verbatim' claim for this block in doubt. Either one value was mistyped or the outputs come from different runs."},
+      {"endpoint": "findings.md H.2 line 101", "issue": "Wrong citation. 'legacy :8001 ... p50 41–42 ms (evidence/shim-latency.txt)': shim-latency.txt has only the direct and shim lines. The 41.07 / 42.0 values are in session-transcripts.md §H.2."},
+      {"endpoint": "findings.md H.2 line 98", "issue": "'0.42, 0.36 and 0.32 ms in three runs': only 0.32 has output (shim-latency.txt). 0.42 and 0.36 appear only in a prose 'Note' in session-transcripts.md, not as command output. The isolation block shows 'nest child 8006 direct (0.3, 200)', which is a different value."},
+      {"endpoint": "findings.md F", "issue": "The versions NestJS 11.2.12 and pg 8.23.1 have no transcript. The only related text is the comment 'Nest 11' in session-transcripts §C."},
+      {"endpoint": "findings.md H.2 line 91", "issue": "'a 60-line shim' (line count) has no evidence, and the code is deleted. Label it as guessed or remove it."},
+      {"endpoint": "findings.md K", "issue": "The '15-minute HMAC upload token' and 'dir mode 700' have no evidence. upload-resume.json and upload-negative.txt show neither the TTL nor a stat of the directory mode."},
+      {"endpoint": "findings.md Q", "issue": "'ES256 keys' and 'one-time codes with a 60 s life' have no evidence. oidc-flows.json has only alg_verified:true, with no alg name and no TTL."},
+      {"endpoint": "findings.md O", "issue": "'TCP 7881' is not in the LiveKit log excerpt (it is cut after rtc.portUDP 7882). Minor."},
+      {"endpoint": "session-transcripts.md §K", "issue": "The '$ ls -l source.mp4' output is the single field '46149625', which is not ls -l format. It has been edited, not copied verbatim. The value agrees with upload-resume.json source_bytes, so the number is backed, but the 'verbatim' label is not accurate."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/iteration_26.json"],
+  "action_items": [
+    "Fix the §L hls-run3 sizes: the parent du -sb (48923468) is smaller than the sum of its subdirectories (48945648). Correct the mistyped value, or label the figures inferred. Then fix 'in total' in findings.md L.",
+    "Fix the H.2 line 101 citation: shim-latency.txt → session-transcripts.md §H.2.",
+    "Label the following as 'inferred' or 'guessed', or as 'config of the deleted spike, not measured': H.2 0.42 / 0.36; F NestJS 11.2.12 / pg 8.23.1; H.2 '60-line'; K '15-minute' token and 'mode 700'; Q 'ES256' and '60 s' code life; O 'TCP 7881'.",
+    "Optional: change 'verbatim' to 'verbatim, some lines trimmed' where outputs were shortened (ls -l source.mp4)."
+  ],
+  "critical_code_review_comments": [
+    "All the transcripts were added after deletion, from the builder's session, so the independent check can only test them for internal consistency. All blocks except §L pass that test.",
+    "Section 0 and §S give their commands and outputs inline (allowed under Q-1008). I re-checked §S read-only: app.json has package and bundleIdentifier com.emergent.tribecampus.iqrp7l, slug and scheme 'mobile', and there is no eas.json."
+  ],
+  "updated_files": ["/app/test_reports/iteration_26.json"],
+  "success_rate": {"backend": "iteration 25 gaps closed: 6/6. Remaining: 1 inconsistency, 1 wrong citation, 7 minor unbacked or trimmed items", "frontend": "not tested (out of scope)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Read-only document check. No scripts were run, no services were restarted, and /app/backend, /app/frontend and /app/mobile were not touched (app.json was only read)."
+}

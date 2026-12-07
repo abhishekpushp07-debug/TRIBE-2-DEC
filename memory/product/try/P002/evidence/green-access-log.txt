@@ -1,0 +1,4 @@
+# GREEN: after disabling uvicorn.access in the shim (new planted values sent through the preview)
+meera.planted2@example.com: backend.out.log=0 backend.err.log=0 api.log=0 shim.log=0
+919812345678: backend.out.log=0 backend.err.log=0 api.log=0 shim.log=0
+plantedmediatoken77: backend.out.log=0 backend.err.log=0 api.log=0 shim.log=0

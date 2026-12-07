@@ -1,0 +1,10 @@
+## switch 1 2026-12-07T22:21:35Z
+switch: NestJS serving /api on :8001 after 1251 ms
+## rollback rehearsal 2026-12-07T22:21:43Z
+rollback: legacy FastAPI on :8001 after 992 ms (restarted=0)
+preview openapi bytes: 58572
+(empty diff line above = identical to tag)
+## switch 2 2026-12-07T22:21:44Z
+switch: NestJS serving /api on :8001 after 1397 ms
+preview health: {"ok":true,"db":true}
+ 1 file changed, 133 insertions(+), 198 deletions(-)

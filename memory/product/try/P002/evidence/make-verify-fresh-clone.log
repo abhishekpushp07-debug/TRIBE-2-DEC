@@ -1,0 +1,22 @@
+
+added 237 packages in 2s
+test-db: tribe_test ready
+{"ok":true,"steps":[{"step":"up","ran":[],"tables":["platform.jobs","platform.worker_heartbeats"]},{"step":"up again (idempotent)","ran":[]},{"step":"down all","applied":[],"tables":[]},{"step":"up","ran":["0001_platform_jobs"],"tables":["platform.jobs","platform.worker_heartbeats"]}]}
+✔ contract check: a planted operation in openapi.json is named and fails (100.567652ms)
+✔ contract check: a hand-edited client fails (101.741282ms)
+✔ validators: a good probe body passes (2.288707ms)
+✔ validators: a bad body lists field paths and codes, never the values (0.903725ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20077.80342
+[]
+verify: OK
+
+real	0m24.839s
+user	0m12.853s
+sys	0m3.110s

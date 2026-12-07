@@ -1,0 +1,27 @@
+✔ E health: 200 {ok, db:true} with a correlation id and no-store (304.636543ms)
+✔ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (266.213309ms)
+✔ F openapi: 3.1, one operation per endpoint and method, equal to the routes the server really serves (263.132194ms)
+✔ G errors: an unknown route is a 404 problem (260.337377ms)
+✔ H validation: 400 VALIDATION_FAILED with field paths and no echoed values; the probe is off without the flag (527.40832ms)
+✔ O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem (268.18792ms)
+✔ N rate limit: the 11th request in a minute from one IP is a 429 problem with Retry-After; keys stay bounded (4325.287161ms)
+✔ O CORS: the allowlisted origin is echoed (never *); another origin gets no CORS grant and its preflight is refused (276.69283ms)
+✔ J redaction: planted secrets never reach a log line; every request log line has a correlation id (482.746193ms)
+✔ K config: a missing required key stops the boot and names the key, without printing any value (188.456938ms)
+✔ M graceful shutdown: in-flight finishes, new requests get 503 SHUTTING_DOWN with Retry-After, exit 0 (2068.40019ms)
+✔ L worker: heartbeats while running (521.560872ms)
+✔ L worker: SIGTERM during a short job lets it finish (done, exit 0) (459.181033ms)
+✔ L worker: SIGTERM during a job longer than the grace releases it (queued again, no lease, exit 0) (364.610542ms)
+✔ contract check: clean prints [] and exits 0 (96.089969ms)
+✔ contract check: a planted operation in openapi.json is named and fails (99.281256ms)
+✔ contract check: a hand-edited client fails (98.621793ms)
+✔ validators: a good probe body passes (2.315042ms)
+✔ validators: a bad body lists field paths and codes, never the values (0.893869ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15188.93068

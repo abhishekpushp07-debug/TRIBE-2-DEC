@@ -1,0 +1,25 @@
+✖ J redaction: correlation ids survive redaction, so a log line matches its x-correlation-id header (505.978407ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 960.426208
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:163:22
+✖ J redaction: correlation ids survive redaction, so a log line matches its x-correlation-id header (505.978407ms)
+  AssertionError [ERR_ASSERTION]: log line carries 11111111-2222-4333-8444-123456789012
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:172:26)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

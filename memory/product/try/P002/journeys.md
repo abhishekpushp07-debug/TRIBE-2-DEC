@@ -1,0 +1,43 @@
+# P002 Journeys: Monorepo, contracts and errors
+
+- **JRN-1101**
+  - steps: `GET {preview}/api/health`, 3 samples after the switch.
+  - expected: 200 `{ok:true, db:true}` with an `x-correlation-id` header, served by NestJS.
+- **JRN-1102**
+  - steps: `GET {preview}/api/openapi.json`.
+  - expected: OpenAPI 3.1. The health operation is present. `contract check` gives `[]`.
+- **JRN-1103**
+  - steps: `GET {preview}/api/does-not-exist`.
+  - expected: 404 `application/problem+json` with type, title, status, code and correlationId.
+- **JRN-1104**
+  - steps: send an invalid body to the validation probe route used by the tests (test-only module, absent from the production build).
+  - expected: 400 `VALIDATION_FAILED` with field paths. The submitted values are not echoed.
+- **JRN-1105**
+  - steps: POST a body over 64 KB to a non-upload route.
+  - expected: 413 problem+json.
+- **JRN-1106**
+  - steps: exceed the rate limit from one client.
+  - expected: 429 problem+json with Retry-After.
+- **JRN-1107**
+  - steps: stop PostgreSQL, call `/api/health`, then start it again.
+  - expected: 503 `DB_UNAVAILABLE` while stopped. 200 within 30 s after the start.
+- **JRN-1108**
+  - steps: `sudo supervisorctl restart backend`; kill the NestJS child.
+  - expected: `/api/health` is 200 again within 30 s in both cases.
+- **JRN-1109**
+  - steps: run the rollback command, check the legacy probe, then switch back.
+  - expected:
+    - legacy probe all 200 and openapi 58,572 bytes during the rollback;
+    - NestJS health 200 after the switch back;
+    - both times recorded.
+- **JRN-1110**
+  - steps: check the legacy counts and the git diff after the phase.
+  - expected:
+    - 2 real accounts and 26 tombstones, with the same digest;
+    - the diff against the legacy tag touches only `backend/server.py`.
+- **JRN-1111**
+  - steps: run the redaction test with planted token, email, phone and media-link values, then scan the logs.
+  - expected: 0 planted values found.
+- **JRN-1112**
+  - steps: run `make verify` on a fresh clone in the pod.
+  - expected: all green, no warnings.

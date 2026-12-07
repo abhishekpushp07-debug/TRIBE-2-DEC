@@ -104,3 +104,5 @@ backend/exports/
 /.pgdata/
 /.pgdata-app.env
 /spikes/
+/apps/api/dist-prod/
+/.run/

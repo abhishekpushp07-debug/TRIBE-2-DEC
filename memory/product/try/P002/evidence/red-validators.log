@@ -1,0 +1,69 @@
+✖ validators: a good probe body passes (1.772935ms)
+✖ validators: a bad body lists field paths and codes, never the values (0.286697ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84.745079
+
+✖ failing tests:
+
+test at packages/validators/dist/validators.test.js:9:22
+✖ validators: a good probe body passes (1.772935ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   issues: [],
+  +   ok: false
+  -   ok: true,
+  -   value: {
+  -     age: 21,
+  -     email: 'a@b.in',
+  -     handle: 'asha_1'
+  -   }
+    }
+  
+      at TestContext.<anonymous> (/app/packages/validators/dist/validators.test.js:10:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { ok: false, issues: [] },
+    expected: { ok: true, value: { handle: 'asha_1', age: 21, email: 'a@b.in' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at packages/validators/dist/validators.test.js:12:22
+✖ validators: a bad body lists field paths and codes, never the values (0.286697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '(root)',
+  -   'age',
+  -   'email',
+  -   'handle'
+  - ]
+  
+      at TestContext.<anonymous> (/app/packages/validators/dist/validators.test.js:17:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '(root)', 'age', 'email', 'handle' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

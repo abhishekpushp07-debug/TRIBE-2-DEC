@@ -1,0 +1,32 @@
+{
+  "summary": "P002 retest after iteration 27 (backend/infra only, through the preview URL). All 5 fixes PASS and the quick regression pass (JRN-1101/1103/1105/1110) PASS. Preview is left on NestJS: cmp shim vs backend/server.py IDENTICAL, api=1, worker=1, health 200.",
+  "fix_results": {
+    "FIX1_access_log": "PASS - sent new planted values with a unique tag (email new.planted3.<tag>@example.com, phone 919811122233, sig plantedmediatoken99<tag>) in queries and paths on /api/health, /api/nope/..., and POST /api/_probe/validate. 0 hits in backend.out.log, backend.err.log, .run/api.log, .run/shim.log and .run/worker.log. backend.out/err.log gained +0 lines after 4 more preview/local requests, so uvicorn.access is silent. The old pre-fix lines remain, as expected.",
+    "FIX2_upstream_503": "PASS (run twice) - kill -9 api, then the immediate preview /api/health returned HTTP 503, content-type application/problem+json (server: cloudflare, so the body is not rewritten), code UPSTREAM_UNAVAILABLE, retry-after 2, and a UUID correlationId equal to the x-correlation-id header. It was 200 again 1.67 s later; there was 1 api child afterwards (new pid) and the worker was unchanged.",
+    "FIX3_test_db_scope": "PASS - both tests now filter on datname=current_database(). make verify: rc 0, 23/23 tests, contract [] and 'verify: OK'. Zero new worker.log lines (no 57P01/db_idle_error), no new api.log errors, and the live api and worker pids are unchanged.",
+    "FIX4_bare_phone_path": "PASS - GET /api/nope/919811122233 is logged as route '/api/nope/[number]' and /api/nope/<email>/<phone> as '/api/[email]/[number]'. The number is not in api.log.",
+    "FIX5_415": "PASS - text/plain 'hi' gives 415 problem+json UNSUPPORTED_MEDIA_TYPE, and form-urlencoded also gives 415. A bad body sent as application/json gives 400 VALIDATION_FAILED (paths handle, age, email); application/merge-patch+json is accepted as JSON (400 validation)."
+  },
+  "regression_results": {
+    "JRN-1101": "PASS - 3/3 returned 200 {ok:true,db:true} with an x-correlation-id UUID and cache-control containing no-store",
+    "JRN-1103": "PASS - 404 application/problem+json NOT_FOUND with correlationId",
+    "JRN-1105": "PASS - a body of about 70 KB returned 413 BODY_TOO_LARGE limit_bytes 65536",
+    "JRN-1110": "PASS - real_accounts 2, tombstones 26, real_docs_sha256 6e3b993a38c88c80; git diff --stat legacy/tribe-21-final -- backend frontend mobile touches only backend/server.py"
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/tests/p002_iter28_retest.sh", "/app/tests/p002_iter28_upstream503.sh", "/tmp/verify28.log"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "log.ts /\\d{10,15}/ -> [number] has no word boundaries, so any long numeric id or epoch-ms segment in a route will also be masked. This is acceptable for privacy, but note it for debugging.",
+    "http.ts JSON content-type regex ends in \\b, so 'application/json-seq' or 'application/jsonp' would be treated as JSON. Minor; tighten to (?:;|$) if this matters.",
+    "Disabling uvicorn.access also removes shim-level request visibility; NestJS api.log (redacted) is now the only request log, which is intended.",
+    "shim _ensure(first=...) parameter is still unused (cosmetic)."
+  ],
+  "updated_files": ["/app/tests/p002_iter28_retest.sh", "/app/tests/p002_iter28_upstream503.sh"],
+  "success_rate": {"backend": "100% (5/5 fixes, 4/4 regressions)", "frontend": "N/A (not requested)"},
+  "seed_data_creation": "none; legacy counts unchanged",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Preview is on NestJS via the shim. bc is not installed in the pod; use python for timing. grep -c prints 0 and exits 1 when there are no hits (the extra '0' lines in p002_iter28_retest.sh output are cosmetic). Rate-limit and rollback journeys were not repeated this iteration."
+}

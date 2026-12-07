@@ -1,0 +1,53 @@
+✖ J redaction: a bare phone number (no +) in a path segment is not logged (544.464438ms)
+✖ G body: a non-JSON body on a JSON route is 415 UNSUPPORTED_MEDIA_TYPE problem+json (265.738176ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1676.091232
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:150:22
+✖ J redaction: a bare phone number (no +) in a path segment is not logged (544.464438ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '919876543210',
+  +   '9876543210'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:155:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '919876543210', '9876543210' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/api.test.js:157:22
+✖ G body: a non-JSON body on a JSON route is 415 UNSUPPORTED_MEDIA_TYPE problem+json (265.738176ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  400 !== 415
+  
+      at isProblem (/app/apps/api/dist/test/api.test.js:51:22)
+      at TestContext.<anonymous> (/app/apps/api/dist/test/api.test.js:161:5)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 400,
+    expected: 415,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

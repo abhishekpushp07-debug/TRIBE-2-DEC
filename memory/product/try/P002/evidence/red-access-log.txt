@@ -1,0 +1,4 @@
+# RED: uvicorn access log in backend.out.log (found by tester iteration 27)
+priya.planted@example.com: 2
+919876543210: 2
+plantedmediatoken42: 2

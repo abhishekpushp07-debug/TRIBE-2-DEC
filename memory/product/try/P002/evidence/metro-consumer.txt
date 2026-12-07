@@ -1,0 +1,9 @@
+⠋ Locating project files.⠙ Locating project files.⠹ Locating project files.⠸ Locating project files.⠼ Locating project files.⠴ Locating project files.✔ Downloaded and extracted project files.
+bundle_bytes=1518419
+validators_marker_in_bundle=1
+zod_in_bundle=2
+metro-consumer-check: OK
+
+real	0m19.444s
+user	0m20.882s
+sys	0m4.739s
