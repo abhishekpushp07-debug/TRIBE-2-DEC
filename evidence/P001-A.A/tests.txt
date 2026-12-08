@@ -1,5 +1,5 @@
 $ node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs
-# recorded 2026-12-08 14:40 IST at 839bc28 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
+# recorded 2026-12-08 14:40 IST at 839bc28 by scripts/progress.py record; lines starting with "Picked up " (the JVM's start-up banner) are left out, nothing else (NOTES.md)
 ✔ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (409.695636ms)
 ✔ R1 an unknown flag or --json with --md exits 2 with a usage line (235.409641ms)
 ✔ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file (300.404821ms)

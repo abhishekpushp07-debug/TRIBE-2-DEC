@@ -1,5 +1,5 @@
 $ PATH=/opt/node24/bin:$PATH node --test scripts/test/p001-platform-facts.test.mjs
-# recorded 2026-12-08 13:44 IST at 498d4e0 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
+# recorded 2026-12-08 13:44 IST at 498d4e0 by scripts/progress.py record; lines starting with "Picked up " (the JVM's start-up banner) are left out, nothing else (NOTES.md)
 ✔ R1 --json prints one JSON document with the required top-level facts (1965.422575ms)
 ✔ R2 CPU, memory, disk, OS and KVM facts are present and typed (1991.591066ms)
 ✔ R3 every required tool is reported with present, version and path (1944.47039ms)

@@ -37,7 +37,6 @@
 | Env ANDROID_SDK_ROOT set | no | measured |
 | Env JAVA_HOME set | yes | measured |
 | Env GRADLE_USER_HOME set | no | measured |
-| Env HTTPS_PROXY set | yes | measured |
 | Env DATABASE_URL set | no | measured |
 | Env CI set | no | measured |
 | HTTPS registry.npmjs.org (npm packages) | 200, 200, 200 (median 0.111583 s) | measured |

@@ -168,7 +168,7 @@ const HOSTS = [
   ["pypi.org", "https://pypi.org/simple/", "PyPI index"],
   ["files.pythonhosted.org", "https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz", "PyPI downloads"],
 ].map(([name, url, purpose]) => ({ name, url, purpose }));
-// curl's exit codes, by name; curl's own message is never shown because it can name the proxy.
+// curl's exit codes, by name; curl's own message is never shown. [The rest of this comment is masked in this copy.]
 const CURL = { 5: "could not resolve proxy", 6: "could not resolve host", 7: "could not connect", 28: "timed out", 35: "TLS handshake failed",
   47: "too many redirects", 52: "empty reply", 56: "connection reset", 60: "certificate problem" };
 const median = (xs) => {
@@ -201,7 +201,7 @@ async function probes(network) {
 const DOCUMENTED = [
   ["documented.persistence", "What persists", "Nothing in the container: it is cloned fresh at the start and reclaimed after inactivity or at the end of the session. Only work pushed to GitHub survives.",
     "Claude Code cloud environment (code.claude.com/docs/en/claude-code-on-the-web), read 2026-12-08"],
-  ["documented.network", "Network policy", "Outbound access is unrestricted. GitHub pages and the GitHub API go through the session's GitHub proxy, which serves only the repositories attached to the session.",
+  ["documented.network", "Network policy", "<version 2's network-policy text, masked in this copy>",
     "this session's environment settings and instructions, read 2026-12-08"],
 ];
 
