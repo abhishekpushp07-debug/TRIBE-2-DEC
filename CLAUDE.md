@@ -198,9 +198,29 @@ An emulator is used only for automated regression checks in CI, never for compar
 - The books describe behaviour, screens and contracts, which carry over unchanged. Where a book names React Native, read it as the native Android app.
 
 **Supporting services:**
-- **Database:** managed PostgreSQL with row-level security.
-- **Media:** bytes go from the phone straight to private storage. Transcoding produces adaptive streams. Playback uses short-lived signed links. Media never passes through the API.
-- **Live rooms:** a provider behind one adapter.
+- **Hosting (decided 8 Dec 2026):** DigitalOcean App Platform in the Bangalore region. The API, the worker and the database are all described in one file, `.do/app.yaml`, so the owner never configures a server by hand.
+  - Add a "Deploy to DigitalOcean" button to the README.
+  - The owner's whole job: sign up with Google, add a payment method, click the button, click Create.
+  - The database connection string is wired into the API and the worker by the app spec. Nothing is copied by hand, and no key ever goes into the repository.
+  - Before the owner clicks, write the expected monthly cost in `OWNER-ACTIONS.md`.
+  - Until a live preview is needed, all work runs on a disposable PostgreSQL inside the session, with no account.
+  - If a measured benchmark shows a better host, record the evidence and the move in the decision register.
+- **Database:** managed PostgreSQL with row-level security (DigitalOcean Managed PostgreSQL, Bangalore, the same region as the API).
+- **Rule for choosing suppliers (owner's wish, 8 Dec 2026):** use the world's best existing service instead of building our own.
+  - Prefer open source when its quality is equal or better.
+  - Keep every supplier behind one adapter, so it can be swapped without touching features.
+- **Video (upload, conversion, playback):** run a bake-off between Mux and Cloudflare Stream, as set G plans, in the first video pocket.
+  - Test on Indian networks (the weak-4G profile included) and on the budget phone.
+  - Measure time to first frame, stalls, the cost per 1,000 minutes, and upload resume.
+  - The winner is recorded with its numbers.
+- **Video technology on our side:**
+  - Bytes go from the phone straight to the supplier with direct, resumable uploads. Media never passes through the API.
+  - Playback uses HLS with short-lived signed links.
+  - The Android player is Media3, which is open source.
+- **Live rooms (live classes and members' live):** LiveKit.
+  - It is open source (Apache 2.0), and LiveKit Cloud has India regions.
+  - Start on LiveKit Cloud in the India region. The same code can later run on our own LiveKit server.
+  - Use the LiveKit Android SDK with Kotlin.
 - **Payments:** Razorpay, plus Google Play billing wherever Play policy requires it. Check the current Play policy before payment work starts.
 
 **The old Emergent code** (FastAPI and MongoDB in `tribe-2-dec`): reference only. Carry over its lessons (guide Part 4), not its code.
@@ -258,6 +278,10 @@ This is the Spec Kit flow, in this order:
 
 ### Security
 - No secrets in code, logs, commits or chat.
+- **Where keys live.**
+  - Supplier keys (LiveKit, Mux or Cloudflare, Razorpay) are declared by name in `.do/app.yaml` as `type: SECRET`, with no value. The owner pastes the value once in the DigitalOcean app settings, which store it encrypted.
+  - For work inside a Claude Code session, keys go in that environment's settings, never in a file.
+  - `OWNER-ACTIONS.md` gives the owner the exact steps: which site, which button, which key name, and where to paste it.
 - Before every release, run ship-safety-check: a secret scan of the files and the git history, Semgrep, and a review by a second model.
 
 ---
@@ -323,6 +347,63 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 - Benchmark changes, if any.
 - Every claim labelled measured, inferred or guessed. Anything guessed is not done.
 - The next pocket.
+
+**Progress in percent, every 3 hours (owner's rule, 8 Dec 2026).**
+
+- **What 100% means.** Every pocket of all 200 phases:
+  - the build pockets of P001-A to P100-A, counted from `memory/product/TRIBE-BUILD-GUIDE/phases/`;
+  - 4 prove pockets for each B phase: benchmark run, design gate, independent review, device regression.
+
+  The total is counted by the script, never typed. The guide says about 3,328 build pockets, so the total is about 3,728 and one pocket is about 0.03%.
+- **Ledger.** `plan/progress.csv` has one row per pocket: `id, phase, title, status, commit, evidence`.
+  - Status is one of `todo`, `doing`, `done`, `blocked`.
+  - A converge step that adds pockets also adds rows. The percent can then go down. Say so when it happens.
+- **Script.** `scripts/progress.py` computes the percent to two decimals (for example `1.02%`) from the ledger and the checks below. **The percent is only ever the script's output, pasted unchanged.** Never estimate it, round it up, or type it by hand.
+- **When to report.**
+  - While a session is working, run the script and post an update at least every 3 hours of work. Check the clock with `date` between pockets.
+  - Post one at the end of every session.
+  - Keep the latest update at the top of `PROGRESS.md`, with its date and time in IST.
+- **Update format** (Hinglish, at most 6 lines):
+  ```
+  PROGRESS 1.02%  (38 / 3,728 pockets)   scripts/progress.py at 14:00 IST
+  Pichhle 3 ghante: +0.27% (10 pockets): <names>
+  Abhi chal raha: <phase and pocket>
+  Atka hua: <blockers, or "kuch nahi">
+  Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+  Agla: <next pocket>
+  ```
+
+**Anti-hallucination checks (a pocket counts as done only if all pass).**
+1. **The commit is real.** The commit hash in the ledger exists (`git cat-file -e <hash>`) and touches the pocket's own folders.
+2. **The evidence is saved, not described.**
+   - `evidence/<pocket>/tests.txt` holds the real test command and its unedited output, showing a pass and exit code 0.
+   - A pocket that changes a screen also has its screenshots in `previews/<pocket>/`.
+3. **The tests match the spec.** Every test named in `specs/<pocket>/spec.md` exists in the test files (checked with grep), and none is skipped or disabled.
+4. **Random re-check.** On every progress update, the script picks 3 random `done` pockets and runs their tests again. A failure moves that pocket back to `doing` and is reported.
+5. **Independent recount.** At every B phase, a reviewer that did not write the code:
+   - re-runs the full suite from a clean checkout;
+   - recomputes the percent.
+
+   Any difference is reported to the owner.
+6. **No invented facts.**
+   - Every library version, API behaviour, price or policy is checked at its source, and the link goes into the decision register.
+   - If something cannot be checked, write "not verified" and treat it as not done.
+   - "I don't know yet" is an acceptable answer. A confident guess is not.
+
+**Owner preview.** The owner is not an engineer. He judges the work by seeing it, so every report gives him something to look at.
+
+- **Screens, after every pocket that changes one:**
+  - Render every changed screen as images without an emulator (Compose screenshot tests with Roborazzi or Paparazzi): dark and light, Hindi and English, phone sizes small and large.
+  - Commit them under `previews/<pocket>/` and link them in the report.
+- **A phone app, after every phase:**
+  - A GitHub Actions workflow builds a debug APK and attaches it to a GitHub pre-release named after the phase (for example `P003-A`).
+  - The debug build has a **demo mode** that runs on built-in sample data, so the owner can open every finished screen before any server is online.
+  - Once the server is live, the same APK can switch to it.
+- **One page to look at:** keep `PREVIEW.md` at the repository root, with:
+  - the latest APK link, and how to install it in 3 steps (download, allow install, open);
+  - links to the newest screenshots;
+  - what is new since the last preview, in plain Hinglish.
+- **The web part, once it exists:** a preview link per branch.
 
 **After every B phase:** a gate sheet in `gates/<phase>.md` with every metric, the rival numbers, pass or fail, and the open gaps with their plans.
 
