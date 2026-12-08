@@ -12,14 +12,14 @@ The next session starts by checking the real repository against this note (CLAUD
   - step 6 (create the plan files): done;
   - step 8 (P001-A): four pockets built, none done yet. Each independent review is in `reports/P001-A.md` and on the task list:
     - `P001-A.A` (platform facts): version 3, rebuilt test-first after the second review failed (49 findings), is merged (4f70533; 21 of 21 tests, 79 of 79 planted defects caught). Its third independent review is next.
-    - `P001-A.I` (Android build path): review failed (no cold or warm build times, build-tools 36 downloaded by the build, tests that depend on the machine's SDK, the install path untested). Version 2 on local branch `rework-I2`.
+    - `P001-A.I` (Android build path) version 2 is merged (00d38d1): the installer pins and checks the Android CLI too, installs build-tools 36.0.0 (what AGP 9.5.3 uses) and keeps everything in the SDK folder; 19 unit tests on fixture SDKs (no network), 55 of 55 planted defects caught; cold and warm build times, dependency verification on. Its second independent review is next.
     - `P001-A.PROG` (progress script): review of version 2 failed (the re-check reads only the exit code; coded node warnings, skips and comment-only test names slip through). Version 3 on local branch `rework-PROG3`.
     - `P001-A.B` (repository map and baseline): built, 43 of 43 planted defects caught; independent review running.
   - The three rework branches live in git worktrees under the session scratch folder and are NOT pushed (only `tribe` is pushed). If this session ends before they merge, redo them from the review findings in the task list.
 - **Phase:** P001-A (Build), pocket A.
 
 ## The exact next pocket
-1. `P001-A.A`: its third independent review; then `python3 scripts/progress.py mark P001-A.A done`. Merge `rework-I2` and `rework-PROG3` into `tribe` after reading each diff; record each `tests.txt` at a clean commit with `scripts/progress.py record`; a fresh independent review of each; then `python3 scripts/progress.py mark <id> done`.
+1. `P001-A.A`: its third independent review; then `python3 scripts/progress.py mark P001-A.A done`. `P001-A.I`: its second independent review; then mark it done. Merge `rework-PROG3` into `tribe` after reading its diff; record each `tests.txt` at a clean commit with `scripts/progress.py record`; a fresh independent review of each; then `python3 scripts/progress.py mark <id> done`.
    - Record test evidence with an explicit `--test-reporter=spec`: Node 22 prints TAP when its output is not a terminal.
    - For pocket `P001-A.C`: `scripts/cpu-quota.mjs` (the first build's quota labeller) reads only cgroup v2 files and exits 1 on this cgroup v1 container.
 2. `P001-A.B`: act on its review, then mark it done.

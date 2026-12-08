@@ -1,16 +1,30 @@
-$ PATH=/opt/node24/bin:$PATH node --test scripts/test/p001-android-sdk.test.mjs
-# recorded 2026-12-08 13:44 IST at 498d4e0 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
-✔ R3 --check passes on the installed SDK and names nothing missing (23.107223ms)
-✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (12.424787ms)
-✔ R2 a second install run is a no-op that exits 0 (6.138086ms)
-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (26.355798ms)
-✔ R4 output carries no secret-looking value (5.955144ms)
-ℹ tests 5
+$ PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs
+# recorded 2026-12-08 17:53 IST at 00d38d1 by scripts/progress.py record; lines starting with "Picked up " (the JVM's start-up banner) are left out, nothing else (NOTES.md)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (38.464845ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (64.352749ms)
+✔ R1 a failed download exits 4 and says so (32.991632ms)
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK (95.865766ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (14.146041ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it stops and says so (5.083968ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (21.671719ms)
+✔ R3 --check passes on a complete SDK and writes nothing (17.577107ms)
+✔ R3 --check on an empty SDK names exactly the five items and creates nothing (14.473772ms)
+✔ R3 --check names each missing or wrong item on its own (136.587366ms)
+✔ R3 the checksums and URLs pinned in the script are Google's published values (0.546247ms)
+✔ R4 the install path's output holds no secret value and no Picked up line (66.555987ms)
+✔ R7 every CLI call carries --no-metrics (40.344346ms)
+✔ R7 the CLI runs with HOME and ANDROID_USER_HOME inside the SDK and the caller's HOME is not written (40.913081ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (35.579694ms)
+✔ R8 a CLI that fails makes the install exit 5 and say so (39.819844ms)
+✔ R9 any argument other than none or --check prints usage and exits 2, writing nothing (26.417093ms)
+✔ R10 two installs racing into one SDK both exit 0, the CLI runs once and the layout is right (2111.746941ms)
+✔ R11 a cmdline-tools/latest that is not 24.0 is refused with exit 6 and left as it was (30.806851ms)
+ℹ tests 19
 ℹ suites 0
-ℹ pass 5
+ℹ pass 19
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 156.294924
+ℹ duration_ms 2912.865504
 exit code: 0
