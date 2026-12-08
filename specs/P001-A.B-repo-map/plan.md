@@ -7,7 +7,7 @@ No tables, no endpoints, no screens. One script, one map, their tests and one ba
 | File | Change |
 |---|---|
 | `scripts/verify-steps.mjs` | New (R4). Reads the `verify:` prerequisites from the Makefile and the `test:` scripts from `package.json`, runs each on its own, writes one log per step plus `verify-steps.json` and `verify-steps.md`. |
-| `scripts/test/p001-verify-steps.test.mjs` | New. Four tests, each against a throwaway git checkout with a small Makefile, `package.json` and two node test files (one reported with spec, one with TAP). |
+| `scripts/test/p001-verify-steps.test.mjs` | New. Four tests, each against a throwaway git checkout with a small Makefile, `package.json` and node test files (reported with spec and with TAP, and one whose nested test prints diagnostics that must not be counted). |
 | `plan/repo-map.md` | New (R1 to R3). One row per top-level path, the six template questions, the lightness list. Built from the first-build audit (`plan/maps/guide/first-build-audit.md`), every row checked again against the files. |
 | `scripts/test/p001-repo-map.test.mjs` | New. Three tests against the real map and the files git tracks. |
 | `evidence/redlogs/P001-A.B.{json,log}` | The red run of the script's tests, recorded by `scripts/redlog.mjs` before the script exists. |

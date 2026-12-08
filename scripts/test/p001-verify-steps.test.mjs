@@ -24,6 +24,11 @@ const FAILING = [
   'test("b fail", () => { assert.equal(1, 2); });',
   'test("b todo", (t) => { t.todo("fixture"); });',
 ].join("\n");
+// A nested test's diagnostics are printed indented ("  ℹ tests 99" in spec, "    # tests 99" in TAP): never counted.
+const DIAGNOSTICS = [
+  'import { test } from "node:test";',
+  'test("c outer", async (t) => { await t.test("c inner", (t2) => { t2.diagnostic("tests 99"); t2.diagnostic("pass 99"); }); });',
+].join("\n");
 
 function git(dir, ...args) {
   const r = spawnSync("git", args, { cwd: dir, encoding: "utf8" });
@@ -97,7 +102,8 @@ test("R4 test layers run one by one, and node test counts are summed from the sp
     "test:tap": "node --test --test-reporter=tap b.test.mjs",
     "test:both": "node --test --test-reporter=spec a.test.mjs; node --test --test-reporter=tap b.test.mjs",
     lint: "exit 7",
-  }, { "a.test.mjs": PASSING, "b.test.mjs": FAILING });
+    "test:diagnostics": "node --test --test-reporter=spec c.test.mjs && node --test --test-reporter=tap c.test.mjs",
+  }, { "a.test.mjs": PASSING, "b.test.mjs": FAILING, "c.test.mjs": DIAGNOSTICS });
   const out = outDir();
   const r = run("--dir", dir, "--out", out);
   assert.equal(r.status, 1, r.stderr);
@@ -107,11 +113,14 @@ test("R4 test layers run one by one, and node test counts are summed from the sp
     ["test:spec", "npm run -s test:spec", "passed", "02-test-spec.log"],
     ["test:tap", "npm run -s test:tap", "failed", "03-test-tap.log"],
     ["test:both", "npm run -s test:both", "failed", "04-test-both.log"],
+    ["test:diagnostics", "npm run -s test:diagnostics", "passed", "05-test-diagnostics.log"],
   ]);
   assert.equal(step(rep, "build").tests, null);
   assert.deepEqual(step(rep, "test:spec").tests, { tests: 3, pass: 2, fail: 0, skipped: 1, todo: 0, cancelled: 0 });
   assert.deepEqual(step(rep, "test:tap").tests, { tests: 3, pass: 1, fail: 1, skipped: 0, todo: 1, cancelled: 0 });
   assert.deepEqual(step(rep, "test:both").tests, { tests: 6, pass: 3, fail: 1, skipped: 1, todo: 1, cancelled: 0 });
+  assert.match(readFileSync(join(out, "05-test-diagnostics.log"), "utf8"), /^ +ℹ tests 99$/m);
+  assert.deepEqual(step(rep, "test:diagnostics").tests, { tests: 4, pass: 4, fail: 0, skipped: 0, todo: 0, cancelled: 0 });
   assert.match(readFileSync(join(out, "03-test-tap.log"), "utf8"), /^# fail 1$/m);
   const md = readFileSync(join(out, "verify-steps.md"), "utf8");
   assert.match(md, /^\| 04 \| test:both \| `npm run -s test:both` \| failed \| 1 \| [\d.]+ \| 6 tests: 3 pass, 1 fail, 1 skipped, 1 todo, 0 cancelled \| `04-test-both\.log` \|$/m);

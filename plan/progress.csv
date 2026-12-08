@@ -1,6 +1,6 @@
 id,phase,title,status,commit,evidence
 P001-A.A,P001-A,Read and re-measure the platform facts,doing,,
-P001-A.B,P001-A,Map the Emergent template,todo,,
+P001-A.B,P001-A,Map the Emergent template,doing,,
 P001-A.C,P001-A,Resource budget,todo,,
 P001-A.D,P001-A,PostgreSQL install spike,todo,,
 P001-A.E,P001-A,PostgreSQL survives a restart,todo,,

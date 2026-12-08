@@ -7,6 +7,6 @@
 - [x] T005 [US1] Write `plan/repo-map.md` from the first-build audit, checking every row against the files; T003 green.
 - [x] T006 [US1] Baseline (R5): one run in a clean worktree of dc64176, Node 24, `testdb` skipped with its reason (`evidence/P001-A.B/baseline/`). It found three failures in this project's own test files (lint, suite, secrets scan); their fixes go with the reviews of P001-A.PROG and P001-A.A.
 - [x] T007 [US1] Simplify pass (D15, D16): `evidence/P001-A.B/simplify.txt`.
-- [ ] T008 [US1] Planted defects against the script and the map tests: `evidence/P001-A.B/mutations.txt`.
+- [x] T008 [US1] Planted defects against the script and the map tests: `evidence/P001-A.B/mutations.txt`. The first run caught 42 of 43: nested-test diagnostics had no fixture; one was added (R4, second test), and the final run catches 43 of 43.
 - [ ] T009 [US1] Converge: `tests.txt` (spec reporter), the harness layer before and after, the gate, the report section, commit.
 - [ ] T010 [US1] Independent review, then `mark P001-A.B done`.
