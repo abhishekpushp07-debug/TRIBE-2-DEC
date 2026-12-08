@@ -1,25 +1,24 @@
-# P001-A.A · Plan (version 3)
+# P001-A.A · Plan (version 4)
 
-No tables, no endpoints, no screens. One read-only script, its tests, its evidence, and the records it corrects.
+No tables, no endpoints, no screens. One read-only shell script, its test, the committed raw output and a table written by hand.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `scripts/p001/platform-facts.mjs` | Version 3: `// @ts-check` with JSDoc types; row values as one union keyed by kind (`plain`, `memory`, `disk`, `limit`, `tool`, `probe`), rendered by one exhaustive switch; limits named by file base name and level; the CPU count from `Cpus_allowed_list`; a cgroup walk that ends, skips malformed lines and decodes `mountinfo`'s escapes; tools as data rows with a version source of one of five kinds; the Docker daemon by socket or `dockerd`; Chromium in Playwright's default folder; versions matched on standard output only; curl with `-q` first and curl's documented exit-code meanings; deadline labels; the deadline read from the `FACTS_HOSTS` file; no documented network row; strict `--from`; `--json` removed. |
-| `scripts/test/p001-platform-facts.test.mjs` | Version 3: 21 tests (spec section "Tests"), `// @ts-check`, one temporary root removed in `after()`. |
-| `evidence/redlogs/P001-A.A.r3.{json,log}` | Red: the `FACTS_HOSTS` file format (decision 13), against version 2. |
-| `evidence/redlogs/P001-A.A.r4.{json,log}` | Red: every other new or changed test, against version 2 with the new seam. |
-| `evidence/redlogs/P001-A.A.r5.{json,log}` | Red: the cgroup outside its mount, against version 3 written without that guard. |
-| `evidence/redlogs/P001-A.A.r6.{json,log}` | Red: three behaviours the planted defects showed untested (`--from` without `--md` or with `--no-network`; `mountinfo` escapes; an absent tool in the Part 4 table), against version 3 with their code removed. |
-| `evidence/P001-A.A/` | `facts.json` (one run with network) and `facts.md` (rendered from it); `maven-probe.sh` with `curl -q` and its new output; `simplify.txt` with `simplify-before-v2.mjs` (version 2 as committed); `lint.txt` (ESLint and tsc commands and output); `mutations.py` and `mutations.txt`; `suite-before-harness.log` and `suite-after-harness.log`. |
-| `<scratch>/scratchpad/rework-A3/proposals.md` (not committed) | Decision-register entries (D-157, D-158, D-159 corrected; D-NEW-1 for the test seams; D-NEW-2 for the lint thresholds), the report section, and HANDOFF and NOTES lines, for the orchestrator to merge. |
+| `scripts/p001/platform-facts.sh` | New, about 40 lines of bash (R1 to R10). One helper, `show`: print `$ <command>`, run it under `timeout -s KILL 20` with standard error dropped, add `(exit <code>)` on failure. |
+| `scripts/p001/platform-facts.mjs` | Deleted (467 code lines, D-169); `git show 68c4767:scripts/p001/platform-facts.mjs` brings it back. |
+| `scripts/test/p001-platform-facts.test.mjs` | Rewritten: the 9 tests of the spec, `// @ts-check`, one temporary root. |
+| `evidence/redlogs/P001-A.A.r7.{json,log}` | Red: all 9 tests, recorded while the script does not exist. |
+| `evidence/P001-A.A/facts.txt` | One real run with network; line 1 is the command and the commit. |
+| `evidence/P001-A.A/facts.md` | By hand: GUIDE Part 4's platform facts, this machine's value beside each, citing `facts.txt` lines, or "not measured". |
+| `evidence/P001-A.A/review.md` | The third review's 39 findings, one row each, typed (D-172). |
+| `evidence/P001-A.A/` (D-170) | Deleted: `version-1/`, `simplify-before-v2.mjs`, `facts.json`, `maven-probe.sh`; `maven-probe.txt` names the commit and path of the tool that made it. Replaced: `simplify.txt`, `mutations.py`, `mutations.txt`, `lint.txt`, `suite-before-harness.log`, `suite-after-harness.log`. `tests.txt` is recorded after the merge. |
+| `<scratch>/rework-A4/proposals.md` (not committed) | Register entries, the report line and HANDOFF lines for the orchestrator to merge. |
 
 ## Design choices (simplest that meets the spec)
 
-- One file, no classes. A tool is a data row: name, how to find it, and how to read its version (`run`, `client`, `text`, `names` or `package`), with one switch over that kind.
-- **Test seams (proposed D-NEW-1):** exactly two environment variables, each with one user (the test file):
-  - `FACTS_PROC` (default `/proc`): `self/mountinfo`, `self/cgroup` and `self/status` are read under it, so a fixture can give the facts this machine cannot show (a CPU quota, a cgroup v2 tree, an affinity list).
-  - `FACTS_HOSTS`: a JSON file `{"deadlineSeconds": n, "hosts": [{"name", "url", "purpose"}]}` that replaces the host list and the 120-second deadline, so probes run against a local server in seconds. Version 2's third variable, `FACTS_DEADLINE_SECONDS`, is removed.
-- Version files: the JDK `release` file (java, javac), the jar names in `lib/` (`gradle-launcher-<v>.jar`, `maven-core-<v>.jar`), the tool's own `package.json` (npm, yarn, pnpm), `build.txt` (kotlinc), `source.properties` (Android command-line tools, platform-tools). Every other tool was traced with strace and writes nothing when asked for its version.
-- Disk size is statfs blocks times bsize. Node does not expose frsize; the code says so, and the test compares the size with `df`.
+- Bash: every fact is a command's output, so the script is the list of commands. No parser, no renderer, no JSON, no seams (D-169 supersedes D-164): the tests control the script only through PATH, HOME, CURL_HOME and TMPDIR.
+- `timeout -s KILL 20` runs each command in its own process group and kills the group: a tool that ignores SIGTERM, or leaves a child holding standard output, cannot hang the run (R9).
+- Cgroups (R7): the limits are read from the process's own cgroup up to the mount point. On this machine the memory limit is set three levels below the mount point, whose file says "no limit"; reading the mount point alone would report no memory limit. The path is used to open the folder and never printed; a path the mount does not contain (a mount root other than `/`, or `..`) leaves only the mount point's value.
+- npm, yarn and pnpm: `node -p` reads `package.json` and checks its `name` (R5); they are never run.
