@@ -5,7 +5,7 @@ Versions 1 to 3: T001 to T042, `git show 68c4767:specs/P001-A.A/tasks.md`. T042,
 Version 4 (every code change starts from a failing test, recorded with `scripts/redlog.mjs`):
 - [x] T043 [US1] Spec, plan and tasks version 4: `specs/P001-A.A/spec.md`, `plan.md`, `tasks.md`.
 - [x] T044 [US1] Tests: the 9 tests of the spec in `scripts/test/p001-platform-facts.test.mjs`; red log `evidence/redlogs/P001-A.A.r7.{json,log}`, recorded while `scripts/p001/platform-facts.sh` does not exist.
-- [ ] T045 [US1] Script: `scripts/p001/platform-facts.sh`, the smallest code that passes; delete `scripts/p001/platform-facts.mjs`.
+- [x] T045 [US1] Script: `scripts/p001/platform-facts.sh`, the smallest code that passes; delete `scripts/p001/platform-facts.mjs`.
 - [ ] T046 [US1] Simplify pass: `evidence/P001-A.A/simplify.txt`.
 - [ ] T047 [US1] Lint and type check: `evidence/P001-A.A/lint.txt` (shellcheck on the script; tsc and ESLint on the test file; mypy and ruff on `mutations.py`).
 - [ ] T048 [US1] Planted defects: `evidence/P001-A.A/mutations.py`, `evidence/P001-A.A/mutations.txt`.
