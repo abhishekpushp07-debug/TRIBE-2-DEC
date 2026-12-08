@@ -1,0 +1,200 @@
+✖ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (6.235925ms)
+✖ R2 every section is present, and --no-network prints the network command without running it (3.087517ms)
+✖ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (3.789277ms)
+✖ R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file (3.228478ms)
+✖ R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used (3.233731ms)
+✖ R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were (2.686749ms)
+✖ R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears (2.836022ms)
+✖ R8 environment rows say set or not set, and a variable set to an empty value is set (2.648099ms)
+✖ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (3.013493ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.489231
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:32:1
+✖ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (6.235925ms)
+  AssertionError [ERR_ASSERTION]: ["--json"]
+  + actual - expected
+  
+    [
+  +   127,
+  -   2,
+      '',
+  +   'bash: scripts/p001/platform-facts.sh: No such file or directory\n'
+  -   'usage: bash scripts/p001/platform-facts.sh [--no-network]\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:35:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 127, '', 'bash: scripts/p001/platform-facts.sh: No such file or directory\n' ],
+    expected: [ 2, '', 'usage: bash scripts/p001/platform-facts.sh [--no-network]\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:39:1
+✖ R2 every section is present, and --no-network prints the network command without running it (3.087517ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - [
+  -   '## machine',
+  -   '## cgroup',
+  -   '## tools',
+  -   '## environment',
+  -   '## network'
+  - ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:41:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: [ '## machine', '## cgroup', '## tools', '## environment', '## network' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:46:1
+✖ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (3.789277ms)
+  AssertionError [ERR_ASSERTION]: the tool that writes its environment to standard error did not run
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:51:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:55:1
+✖ R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file (3.228478ms)
+  AssertionError [ERR_ASSERTION]: java is not located
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:62:33)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:67:1
+✖ R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used (3.233731ms)
+  AssertionError [ERR_ASSERTION]: npm's or pnpm's version is not read from its package.json
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:72:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:77:1
+✖ R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were (2.686749ms)
+  AssertionError [ERR_ASSERTION]: curl's version was not read
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:81:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:86:1
+✖ R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears (2.836022ms)
+  AssertionError [ERR_ASSERTION]: the memory limit is not printed from the process's own cgroup up
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:92:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:99:1
+✖ R8 environment rows say set or not set, and a variable set to an empty value is set (2.648099ms)
+  AssertionError [ERR_ASSERTION]: no row "CI: set"
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:101:91)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:104:1
+✖ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (3.013493ms)
+  AssertionError [ERR_ASSERTION]: the hung git was not killed
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4/scripts/test/p001-platform-facts.test.mjs:108:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /^\$ command -v git && git --version\n.+\n\(exit 137\)$/m,
+    operator: 'match',
+    diff: 'simple'
+  }

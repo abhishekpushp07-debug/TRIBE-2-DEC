@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.A.r7",
+ "recorded_at": "2026-12-08T14:02:27.644Z",
+ "head": "68c47679955bfa5063cd8097f39fc49fa551ea24",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-platform-facts.test.mjs",
+  " M specs/P001-A.A/plan.md",
+  " M specs/P001-A.A/spec.md",
+  " M specs/P001-A.A/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/platform-facts.sh",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.A.r7.log"
+}
