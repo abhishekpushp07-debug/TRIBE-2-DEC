@@ -1,4 +1,27 @@
-{ "phase": "P005", "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
-  "production": ["apps/api/src/", "apps/worker/src/", "packages/policy/src/", "packages/validators/src/", "packages/contracts/src/", "packages/fixtures/src/", "db/migrations/", "db/migrate.mjs", "db/lint.mjs", "db/testdb.mjs", "db/rehearse.mjs", "scripts/"],
-  "exempt": ["scripts/gate.mjs", "scripts/redlog.mjs"],
-  "ledger": "memory/product/try/P005/evidence/redlogs" }
+{
+ "phase": "P006",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "production": [
+  "apps/api/src/",
+  "apps/worker/src/",
+  "db/lint.mjs",
+  "db/migrate.mjs",
+  "db/migrations/",
+  "db/rehearse.mjs",
+  "db/testdb.mjs",
+  "mobile/app.json",
+  "mobile/app/",
+  "mobile/package.json",
+  "mobile/src/",
+  "packages/contracts/src/",
+  "packages/fixtures/src/",
+  "packages/policy/src/",
+  "packages/validators/src/",
+  "scripts/"
+ ],
+ "exempt": [
+  "scripts/gate.mjs",
+  "scripts/redlog.mjs"
+ ],
+ "ledger": "memory/product/try/P006/evidence/redlogs"
+}
