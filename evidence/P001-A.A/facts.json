@@ -1,347 +1,1003 @@
 {
-  "measuredAt": "2026-12-08T07:36:11.839Z",
-  "cpu": {
-    "arch": "x64",
-    "uname": "x86_64",
-    "logical": 4,
-    "nproc": 4,
-    "model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
-    "quota": null,
-    "quotaCpus": null
-  },
-  "memory": {
-    "limitBytes": null,
-    "limitRaw": null,
-    "totalBytes": 16868749312,
-    "freeBytes": 16396034048
-  },
-  "disk": [
+  "command": "node scripts/p001/platform-facts.mjs",
+  "node": "v22.23.5",
+  "measuredAt": "2026-12-08T09:11:19.816Z",
+  "platform": "Claude Code cloud session",
+  "facts": [
     {
-      "path": "/",
-      "totalBytes": 270553174016,
-      "freeBytes": 63815397376
+      "id": "cpu.arch",
+      "kind": "machine",
+      "fact": "CPU architecture",
+      "value": "x86_64",
+      "label": "measured",
+      "source": "os.machine()"
     },
     {
-      "path": "/home/user",
-      "totalBytes": 270553174016,
-      "freeBytes": 63815397376
+      "id": "cpu.logical",
+      "kind": "machine",
+      "fact": "Logical CPUs online",
+      "value": 4,
+      "label": "measured",
+      "source": "os.cpus()"
     },
     {
-      "path": "/tmp",
-      "totalBytes": 270553174016,
-      "freeBytes": 63815397376
+      "id": "cpu.available",
+      "kind": "machine",
+      "fact": "CPUs this process can use (nproc)",
+      "value": 4,
+      "label": "measured",
+      "source": "os.availableParallelism()"
+    },
+    {
+      "id": "cpu.model",
+      "kind": "machine",
+      "fact": "CPU model",
+      "value": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+      "label": "measured",
+      "source": "os.cpus()"
+    },
+    {
+      "id": "memory.total",
+      "kind": "machine",
+      "fact": "Memory in the machine",
+      "value": 16868749312,
+      "label": "measured",
+      "source": "os.totalmem()"
+    },
+    {
+      "id": "os.name",
+      "kind": "machine",
+      "fact": "Operating system",
+      "value": "Ubuntu 24.04.5 LTS",
+      "label": "measured",
+      "source": "/etc/os-release"
+    },
+    {
+      "id": "os.kernel",
+      "kind": "machine",
+      "fact": "Kernel",
+      "value": "6.18.44-fc-v1362",
+      "label": "measured",
+      "source": "os.release()"
+    },
+    {
+      "id": "kvm",
+      "kind": "machine",
+      "fact": "/dev/kvm (Android emulator acceleration)",
+      "value": "absent",
+      "label": "measured",
+      "source": "/dev/kvm"
+    },
+    {
+      "id": "disk./",
+      "kind": "machine",
+      "fact": "Disk /",
+      "value": {
+        "totalBytes": 270553174016,
+        "freeBytes": 59712335872
+      },
+      "label": "measured",
+      "source": "statfs"
+    },
+    {
+      "id": "disk./home/user",
+      "kind": "machine",
+      "fact": "Disk /home/user",
+      "value": {
+        "totalBytes": 270553174016,
+        "freeBytes": 59712335872
+      },
+      "label": "measured",
+      "source": "statfs"
+    },
+    {
+      "id": "disk./tmp",
+      "kind": "machine",
+      "fact": "Disk /tmp",
+      "value": {
+        "totalBytes": 270553174016,
+        "freeBytes": 59712335872
+      },
+      "label": "measured",
+      "source": "statfs"
+    },
+    {
+      "id": "cgroup.version",
+      "kind": "machine",
+      "fact": "cgroup version",
+      "value": "hybrid",
+      "label": "measured",
+      "source": "/proc/self/mountinfo and /proc/self/cgroup"
+    },
+    {
+      "id": "cgroup.memory",
+      "kind": "limit",
+      "fact": "Memory limit (cgroup)",
+      "value": {
+        "bytes": 14338433024,
+        "noLimit": false,
+        "file": "/sys/fs/cgroup/memory/process_api/01a25485-13a2-761d-8dc1-603269666848/claude-code-bash/memory.limit_in_bytes"
+      },
+      "label": "measured",
+      "source": "/proc/self/mountinfo and /proc/self/cgroup"
+    },
+    {
+      "id": "cgroup.cpu",
+      "kind": "limit",
+      "fact": "CPU quota (cgroup)",
+      "value": {
+        "cpus": null,
+        "noLimit": true,
+        "file": "/sys/fs/cgroup/cpu/cpu.cfs_quota_us"
+      },
+      "label": "measured",
+      "source": "/proc/self/mountinfo and /proc/self/cgroup"
+    },
+    {
+      "id": "tool.node",
+      "kind": "tool",
+      "fact": "node",
+      "value": {
+        "present": true,
+        "path": "/opt/node22/bin/node",
+        "runs": true,
+        "version": "22.23.5"
+      },
+      "label": "measured",
+      "source": "ran /opt/node22/bin/node --version"
+    },
+    {
+      "id": "tool.node24",
+      "kind": "tool",
+      "fact": "node24",
+      "value": {
+        "present": true,
+        "path": "/opt/node24/bin/node",
+        "runs": true,
+        "version": "24.22.3"
+      },
+      "label": "measured",
+      "source": "ran /opt/node24/bin/node --version"
+    },
+    {
+      "id": "tool.npm",
+      "kind": "tool",
+      "fact": "npm",
+      "value": {
+        "present": true,
+        "path": "/opt/node22/bin/npm",
+        "runs": null,
+        "version": "10.9.9"
+      },
+      "label": "measured",
+      "source": "read /opt/node22/lib/node_modules/npm/package.json (not run: it writes when started)"
+    },
+    {
+      "id": "tool.yarn",
+      "kind": "tool",
+      "fact": "yarn",
+      "value": {
+        "present": true,
+        "path": "/opt/node22/bin/yarn",
+        "runs": null,
+        "version": "1.22.22"
+      },
+      "label": "measured",
+      "source": "read /opt/node-tools/node_modules/yarn/package.json (not run: it writes when started)"
+    },
+    {
+      "id": "tool.pnpm",
+      "kind": "tool",
+      "fact": "pnpm",
+      "value": {
+        "present": true,
+        "path": "/opt/node22/bin/pnpm",
+        "runs": null,
+        "version": "10.28.0"
+      },
+      "label": "measured",
+      "source": "read /opt/node-tools/node_modules/pnpm/package.json (not run: it writes when started)"
+    },
+    {
+      "id": "tool.java",
+      "kind": "tool",
+      "fact": "java",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/java",
+        "runs": null,
+        "version": "21.0.13.1"
+      },
+      "label": "measured",
+      "source": "read /usr/lib/jvm/java-21-openjdk-amd64/release (not run: it writes when started)"
+    },
+    {
+      "id": "tool.javac",
+      "kind": "tool",
+      "fact": "javac",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/javac",
+        "runs": null,
+        "version": "21.0.13.1"
+      },
+      "label": "measured",
+      "source": "read /usr/lib/jvm/java-21-openjdk-amd64/release (not run: it writes when started)"
+    },
+    {
+      "id": "tool.gradle",
+      "kind": "tool",
+      "fact": "gradle",
+      "value": {
+        "present": true,
+        "path": "/opt/gradle/bin/gradle",
+        "runs": null,
+        "version": "8.14.3"
+      },
+      "label": "measured",
+      "source": "read /opt/gradle-8.14.3/lib (not run: it writes when started)"
+    },
+    {
+      "id": "tool.maven",
+      "kind": "tool",
+      "fact": "maven",
+      "value": {
+        "present": true,
+        "path": "/opt/maven/bin/mvn",
+        "runs": null,
+        "version": "3.9.11"
+      },
+      "label": "measured",
+      "source": "read /opt/apache-maven-3.9.11/lib (not run: it writes when started)"
+    },
+    {
+      "id": "tool.kotlinc",
+      "kind": "tool",
+      "fact": "kotlinc",
+      "value": {
+        "present": false,
+        "runs": null,
+        "version": null,
+        "path": null
+      },
+      "label": "measured",
+      "source": "not found"
+    },
+    {
+      "id": "tool.android-cmdline-tools",
+      "kind": "tool",
+      "fact": "android-cmdline-tools",
+      "value": {
+        "present": true,
+        "path": "/root/android-sdk/cmdline-tools/latest/bin/sdkmanager",
+        "runs": null,
+        "version": "24.0"
+      },
+      "label": "measured",
+      "source": "read /root/android-sdk/cmdline-tools/latest/source.properties (not run: it writes when started)"
+    },
+    {
+      "id": "tool.android-platform-tools",
+      "kind": "tool",
+      "fact": "android-platform-tools",
+      "value": {
+        "present": true,
+        "path": "/root/android-sdk/platform-tools/adb",
+        "runs": null,
+        "version": "37.0.3"
+      },
+      "label": "measured",
+      "source": "read /root/android-sdk/platform-tools/source.properties (not run: it writes when started)"
+    },
+    {
+      "id": "tool.psql",
+      "kind": "tool",
+      "fact": "psql",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/psql",
+        "runs": true,
+        "version": "16.15"
+      },
+      "label": "measured",
+      "source": "ran /usr/bin/psql --version"
+    },
+    {
+      "id": "tool.postgres",
+      "kind": "tool",
+      "fact": "postgres",
+      "value": {
+        "present": true,
+        "path": "/usr/lib/postgresql/16/bin/postgres",
+        "runs": true,
+        "version": "16.15"
+      },
+      "label": "measured",
+      "source": "ran /usr/lib/postgresql/16/bin/postgres --version"
+    },
+    {
+      "id": "tool.ffmpeg",
+      "kind": "tool",
+      "fact": "ffmpeg",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/ffmpeg",
+        "runs": true,
+        "version": "6.1.1"
+      },
+      "label": "measured",
+      "source": "ran /usr/bin/ffmpeg -version"
+    },
+    {
+      "id": "tool.python3",
+      "kind": "tool",
+      "fact": "python3",
+      "value": {
+        "present": true,
+        "path": "/usr/local/bin/python3",
+        "runs": true,
+        "version": "3.13.18"
+      },
+      "label": "measured",
+      "source": "ran /usr/local/bin/python3 --version"
+    },
+    {
+      "id": "tool.curl",
+      "kind": "tool",
+      "fact": "curl",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/curl",
+        "runs": true,
+        "version": "8.5.0"
+      },
+      "label": "measured",
+      "source": "ran /usr/bin/curl --version"
+    },
+    {
+      "id": "tool.docker",
+      "kind": "tool",
+      "fact": "docker",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/docker",
+        "runs": true,
+        "version": "29.9.3"
+      },
+      "label": "measured",
+      "source": "ran /usr/bin/docker --version"
+    },
+    {
+      "id": "tool.docker-daemon",
+      "kind": "tool",
+      "fact": "docker-daemon",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/docker",
+        "runs": false,
+        "version": null,
+        "note": "exit code 1"
+      },
+      "label": "measured",
+      "source": "ran /usr/bin/docker version --format {{.Server.Version}}"
+    },
+    {
+      "id": "tool.chromium",
+      "kind": "tool",
+      "fact": "chromium",
+      "value": {
+        "present": true,
+        "path": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome",
+        "runs": true,
+        "version": "158.0.8127.88"
+      },
+      "label": "measured",
+      "source": "ran /opt/pw-browsers/chromium-1243/chrome-linux64/chrome --version"
+    },
+    {
+      "id": "tool.git",
+      "kind": "tool",
+      "fact": "git",
+      "value": {
+        "present": true,
+        "path": "/usr/bin/git",
+        "runs": true,
+        "version": "2.43.0"
+      },
+      "label": "measured",
+      "source": "ran /usr/bin/git --version"
+    },
+    {
+      "id": "tool.gh",
+      "kind": "tool",
+      "fact": "gh",
+      "value": {
+        "present": true,
+        "path": "/usr/local/bin/gh",
+        "runs": true,
+        "version": "2.89.0"
+      },
+      "label": "measured",
+      "source": "ran /usr/local/bin/gh --version"
+    },
+    {
+      "id": "env.ANDROID_HOME",
+      "kind": "env",
+      "fact": "ANDROID_HOME is set",
+      "value": false,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "env.JAVA_HOME",
+      "kind": "env",
+      "fact": "JAVA_HOME is set",
+      "value": true,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "env.GRADLE_USER_HOME",
+      "kind": "env",
+      "fact": "GRADLE_USER_HOME is set",
+      "value": false,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "env.HTTPS_PROXY",
+      "kind": "env",
+      "fact": "HTTPS_PROXY is set",
+      "value": true,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "env.DATABASE_URL",
+      "kind": "env",
+      "fact": "DATABASE_URL is set",
+      "value": false,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "env.CI",
+      "kind": "env",
+      "fact": "CI is set",
+      "value": false,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "env.CLAUDE_CODE_REMOTE",
+      "kind": "env",
+      "fact": "CLAUDE_CODE_REMOTE is set",
+      "value": true,
+      "label": "measured",
+      "source": "the environment (whether set; values are never read into the output)"
+    },
+    {
+      "id": "probe.registry.npmjs.org",
+      "kind": "probe",
+      "fact": "HTTPS registry.npmjs.org: npm packages",
+      "value": {
+        "url": "https://registry.npmjs.org/-/ping",
+        "attempts": [
+          {
+            "status": 200,
+            "seconds": 0.132423,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.109029,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.118739,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.118739
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.repo.maven.apache.org",
+      "kind": "probe",
+      "fact": "HTTPS repo.maven.apache.org: Maven Central",
+      "value": {
+        "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.257386,
+            "error": null
+          },
+          {
+            "status": 429,
+            "seconds": 0.274926,
+            "error": null
+          },
+          {
+            "status": 429,
+            "seconds": 0.074542,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.257386
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.maven-central.storage-download.googleapis.com",
+      "kind": "probe",
+      "fact": "HTTPS maven-central.storage-download.googleapis.com: Google's mirror of Maven Central (D-158)",
+      "value": {
+        "url": "https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.067936,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.108317,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.095931,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.095931
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.maven.google.com",
+      "kind": "probe",
+      "fact": "HTTPS maven.google.com: Google Maven (AndroidX, Android Gradle Plugin)",
+      "value": {
+        "url": "https://maven.google.com/androidx/core/core/maven-metadata.xml",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.160522,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.13672,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.126774,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.13672
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.dl.google.com",
+      "kind": "probe",
+      "fact": "HTTPS dl.google.com: Android SDK repository",
+      "value": {
+        "url": "https://dl.google.com/android/repository/repository2-3.xml",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.097982,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.095379,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.093813,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.095379
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.services.gradle.org",
+      "kind": "probe",
+      "fact": "HTTPS services.gradle.org: Gradle distribution download",
+      "value": {
+        "url": "https://services.gradle.org/distributions/gradle-9.9.3-bin.zip",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.321115,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.191506,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.330232,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.321115
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.plugins.gradle.org",
+      "kind": "probe",
+      "fact": "HTTPS plugins.gradle.org: Gradle plugin portal",
+      "value": {
+        "url": "https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.096777,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.100035,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.106598,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.100035
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.github.com",
+      "kind": "probe",
+      "fact": "HTTPS github.com: repository web pages, not needed by builds",
+      "value": {
+        "url": "https://github.com/abhishekpushp07-debug/tribe-2-dec",
+        "attempts": [
+          {
+            "status": 200,
+            "seconds": 0.521038,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.426405,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.435224,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.435224
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.github.com/releases",
+      "kind": "probe",
+      "fact": "HTTPS github.com/releases: GitHub release downloads",
+      "value": {
+        "url": "https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.289227,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.120254,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.119354,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.120254
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.api.github.com",
+      "kind": "probe",
+      "fact": "HTTPS api.github.com: GitHub API",
+      "value": {
+        "url": "https://api.github.com/",
+        "attempts": [
+          {
+            "status": 200,
+            "seconds": 0.036035,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.03359,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.061841,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.036035
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.registry-1.docker.io",
+      "kind": "probe",
+      "fact": "HTTPS registry-1.docker.io: Docker Hub registry (401 means it answered)",
+      "value": {
+        "url": "https://registry-1.docker.io/v2/",
+        "attempts": [
+          {
+            "status": 401,
+            "seconds": 0.114532,
+            "error": null
+          },
+          {
+            "status": 401,
+            "seconds": 0.115618,
+            "error": null
+          },
+          {
+            "status": 401,
+            "seconds": 0.113835,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.114532
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.auth.docker.io",
+      "kind": "probe",
+      "fact": "HTTPS auth.docker.io: Docker Hub tokens",
+      "value": {
+        "url": "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull",
+        "attempts": [
+          {
+            "status": 200,
+            "seconds": 0.11192,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.091179,
+            "error": null
+          },
+          {
+            "status": 200,
+            "seconds": 0.107529,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.107529
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.archive.ubuntu.com",
+      "kind": "probe",
+      "fact": "HTTPS archive.ubuntu.com: Ubuntu packages",
+      "value": {
+        "url": "https://archive.ubuntu.com/ubuntu/dists/noble/Release",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.340391,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.446534,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.43268,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.43268
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.pypi.org",
+      "kind": "probe",
+      "fact": "HTTPS pypi.org: PyPI index",
+      "value": {
+        "url": "https://pypi.org/simple/",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.077061,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.040059,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.060407,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.060407
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "probe.files.pythonhosted.org",
+      "kind": "probe",
+      "fact": "HTTPS files.pythonhosted.org: PyPI downloads",
+      "value": {
+        "url": "https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz",
+        "attempts": [
+          {
+            "status": 206,
+            "seconds": 0.077834,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.090096,
+            "error": null
+          },
+          {
+            "status": 206,
+            "seconds": 0.052383,
+            "error": null
+          }
+        ],
+        "answered": 3,
+        "medianSeconds": 0.077834
+      },
+      "label": "measured",
+      "source": "curl, 3 attempts, first byte only, redirects followed"
+    },
+    {
+      "id": "documented.persistence",
+      "kind": "documented",
+      "fact": "What persists",
+      "value": "Nothing in the container: it is cloned fresh at the start and reclaimed after inactivity or at the end of the session. Only work pushed to GitHub survives.",
+      "label": "documented",
+      "source": "Claude Code cloud environment (code.claude.com/docs/en/claude-code-on-the-web), read 2026-12-08"
+    },
+    {
+      "id": "documented.network",
+      "kind": "documented",
+      "fact": "Network policy",
+      "value": "Outbound access is unrestricted. GitHub pages and the GitHub API go through the session's GitHub proxy, which serves only the repositories attached to the session.",
+      "label": "documented",
+      "source": "this session's environment settings and instructions, read 2026-12-08"
     }
   ],
-  "os": {
-    "prettyName": "Ubuntu 24.04.5 LTS",
-    "kernel": "6.18.44-fc-v1362",
-    "platform": "linux",
-    "uptimeSeconds": 1035
-  },
-  "kvm": false,
-  "tools": {
-    "node": {
-      "present": true,
-      "version": "22.23.5",
-      "path": "/opt/node22/bin/node"
+  "part4": [
+    {
+      "fact": "CPU architecture",
+      "line": 440,
+      "guide": "aarch64 (arm64)",
+      "here": "x86_64",
+      "same": "no"
     },
-    "node24": {
-      "present": true,
-      "version": "24.22.3",
-      "path": "/opt/node24/bin/node"
+    {
+      "fact": "CPUs shown by nproc",
+      "line": 440,
+      "guide": "shows 16 CPUs",
+      "here": "4",
+      "same": "no"
     },
-    "npm": {
-      "present": true,
-      "version": "10.9.9",
-      "path": "/opt/node22/bin/npm"
+    {
+      "fact": "cgroup version",
+      "line": 440,
+      "guide": "`/sys/fs/cgroup/cpu.max` = `400000 100000`",
+      "here": "hybrid",
+      "same": "no"
     },
-    "yarn": {
-      "present": true,
-      "version": "1.22.22",
-      "path": "/opt/node22/bin/yarn"
+    {
+      "fact": "CPU quota",
+      "line": 440,
+      "guide": "cgroup quota is 4 CPUs",
+      "here": "no limit",
+      "same": "no"
     },
-    "pnpm": {
-      "present": true,
-      "version": "10.28.0",
-      "path": "/opt/node22/bin/pnpm"
+    {
+      "fact": "Memory limit",
+      "line": 441,
+      "guide": "an 8 GiB limit",
+      "here": "13.35 GiB",
+      "same": "no"
     },
-    "java": {
-      "present": true,
-      "version": "21.0.13.1",
-      "path": "/usr/bin/java"
+    {
+      "fact": "What persists",
+      "line": 442,
+      "guide": "only `/app`, `/root` and `/data/db`",
+      "here": "nothing in the container; only work pushed to GitHub (documented)",
+      "same": "no"
     },
-    "javac": {
-      "present": true,
-      "version": "21.0.13.1",
-      "path": "/usr/bin/javac"
+    {
+      "fact": "Disk",
+      "line": 443,
+      "guide": "about 9.8 GB in total",
+      "here": "270.6 GB in total (/)",
+      "same": "no"
     },
-    "gradle": {
-      "present": true,
-      "version": "8.14.3",
-      "path": "/opt/gradle/bin/gradle"
+    {
+      "fact": "PostgreSQL",
+      "line": 446,
+      "guide": "PostgreSQL 15 from the Debian bookworm apt repository",
+      "here": "16.15",
+      "same": "no"
     },
-    "maven": {
-      "present": true,
-      "version": "3.9.11",
-      "path": "/opt/maven/bin/mvn"
+    {
+      "fact": "/dev/kvm",
+      "line": 480,
+      "guide": "no `/dev/kvm`",
+      "here": "absent",
+      "same": "yes"
     },
-    "kotlinc": {
-      "present": false,
-      "version": null,
-      "path": null
-    },
-    "sdkmanager": {
-      "present": false,
-      "version": null,
-      "path": null
-    },
-    "adb": {
-      "present": false,
-      "version": null,
-      "path": null
-    },
-    "psql": {
-      "present": true,
-      "version": "16.15",
-      "path": "/usr/bin/psql"
-    },
-    "postgres": {
-      "present": true,
-      "version": "16.15",
-      "path": "/usr/lib/postgresql/16/bin/postgres"
-    },
-    "ffmpeg": {
-      "present": true,
-      "version": "6.1.1-3ubuntu5",
-      "path": "/usr/bin/ffmpeg"
-    },
-    "python3": {
-      "present": true,
-      "version": "3.13.18",
-      "path": "/usr/local/bin/python3"
-    },
-    "docker": {
-      "present": true,
-      "version": "29.9.3",
-      "path": "/usr/bin/docker"
-    },
-    "dockerDaemon": {
-      "present": false,
-      "version": null,
-      "path": "/usr/bin/docker",
-      "note": "daemon not reachable"
-    },
-    "chromium": {
-      "present": true,
-      "version": "158.0.8127.88",
-      "path": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
-    },
-    "git": {
-      "present": true,
-      "version": "2.43.0",
-      "path": "/usr/bin/git"
-    },
-    "gh": {
-      "present": true,
-      "version": "2.89.0",
-      "path": "/usr/local/bin/gh"
+    {
+      "fact": "FFmpeg",
+      "line": 488,
+      "guide": "FFmpeg 5.1.9",
+      "here": "6.1.1",
+      "same": "no"
     }
-  },
-  "env": {
-    "ANDROID_HOME": false,
-    "ANDROID_SDK_ROOT": false,
-    "JAVA_HOME": true,
-    "GRADLE_USER_HOME": false,
-    "HTTPS_PROXY": true,
-    "DATABASE_URL": false,
-    "CI": false
-  },
-  "network": [
-    {
-      "host": "registry.npmjs.org",
-      "url": "https://registry.npmjs.org/-/ping",
-      "purpose": "npm packages",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.110076,
-      "error": null
-    },
-    {
-      "host": "repo.maven.apache.org",
-      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml",
-      "purpose": "Maven Central",
-      "skipped": false,
-      "status": 429,
-      "statuses": [
-        429,
-        429,
-        429
-      ],
-      "seconds": 0.274212,
-      "error": null
-    },
-    {
-      "host": "maven-central.storage-download.googleapis.com",
-      "url": "https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml",
-      "purpose": "Google's mirror of Maven Central",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.069083,
-      "error": null
-    },
-    {
-      "host": "maven.google.com",
-      "url": "https://maven.google.com/web/index.html",
-      "purpose": "Google Maven (AndroidX, AGP)",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.042938,
-      "error": null
-    },
-    {
-      "host": "dl.google.com",
-      "url": "https://dl.google.com/android/repository/repository2-1.xml",
-      "purpose": "Android SDK repository",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.103685,
-      "error": null
-    },
-    {
-      "host": "services.gradle.org",
-      "url": "https://services.gradle.org/distributions/",
-      "purpose": "Gradle wrapper distributions",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.167404,
-      "error": null
-    },
-    {
-      "host": "plugins.gradle.org",
-      "url": "https://plugins.gradle.org/m2/",
-      "purpose": "Gradle plugin portal",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.086138,
-      "error": null
-    },
-    {
-      "host": "github.com",
-      "url": "https://github.com/abhishekpushp07-debug/tribe-2-dec",
-      "purpose": "GitHub, this session's repository",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.394902,
-      "error": null
-    },
-    {
-      "host": "github.com/third-party",
-      "url": "https://github.com/JetBrains/kotlin",
-      "purpose": "GitHub, a repository not attached to this session",
-      "skipped": false,
-      "status": 403,
-      "statuses": [
-        403,
-        403,
-        403
-      ],
-      "seconds": 0.066056,
-      "error": null
-    },
-    {
-      "host": "api.github.com",
-      "url": "https://api.github.com/",
-      "purpose": "GitHub API",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.042904,
-      "error": null
-    },
-    {
-      "host": "registry-1.docker.io",
-      "url": "https://registry-1.docker.io/v2/",
-      "purpose": "Docker Hub (401 means reachable)",
-      "skipped": false,
-      "status": 401,
-      "statuses": [
-        401,
-        401,
-        401
-      ],
-      "seconds": 0.212009,
-      "error": null
-    },
-    {
-      "host": "archive.ubuntu.com",
-      "url": "http://archive.ubuntu.com/ubuntu/dists/noble/Release",
-      "purpose": "Ubuntu packages (apt uses http)",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.242765,
-      "error": null
-    },
-    {
-      "host": "pypi.org",
-      "url": "https://pypi.org/simple/",
-      "purpose": "PyPI",
-      "skipped": false,
-      "status": 200,
-      "statuses": [
-        200,
-        200,
-        200
-      ],
-      "seconds": 0.45074,
-      "error": null
-    }
-  ],
-  "documented": {
-    "persistence": "The container is ephemeral; only work pushed to GitHub survives the session (Claude Code cloud documentation).",
-    "networkPolicy": "Environment network access: unrestricted (environment settings, read 2026-12-08)."
-  }
+  ]
 }

@@ -16,12 +16,13 @@ const NO_PROXY = Object.fromEntries(["HTTPS_PROXY", "HTTP_PROXY", "https_proxy",
 const temp = (name) => mkdtempSync(join(tmpdir(), `facts-${name}-`));
 
 // Runs the script (optionally under another command, such as strace). An env value of undefined removes that variable.
+// A run that hangs is stopped after 60 s and fails its test.
 function run(args, env = {}, { command = process.execPath, prefix = [] } = {}) {
   const e = { ...process.env, ...env };
   delete e.NODE_TEST_CONTEXT;
   for (const [k, v] of Object.entries(env)) if (v === undefined) delete e[k];
   return new Promise((resolve) => {
-    const child = spawn(command, [...prefix, SCRIPT, ...args], { env: e });
+    const child = spawn(command, [...prefix, SCRIPT, ...args], { env: e, timeout: 60000 });
     let stdout = "", stderr = "";
     child.stdout.on("data", (d) => (stdout += d));
     child.stderr.on("data", (d) => (stderr += d));
@@ -175,7 +176,11 @@ test("R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limi
 test("R2 no cgroup files: the limits are not measured, never no limit", async () => {
   const none = procFixture({ mounts: [], cgroup: ["0::/"], files: {} });
   const empty = procFixture({ mounts: [{ at: "cg2", type: "cgroup2" }], cgroup: ["0::/"], files: {} });
-  const cases = [["none", none.proc], ["v2", empty.proc], [null, join(temp("noproc"), "proc")]];
+  // The process's cgroup lies outside the mount's root, so that mount cannot show its files (added after the
+  // code, when a planted defect survived: evidence/P001-A.A/mutations.txt). Files outside the mount must not be read.
+  const outside = procFixture({ mounts: [{ at: "cg2", type: "cgroup2", root: "/kubepods" }], cgroup: ["0::/elsewhere/ctr"],
+    files: { "elsewhere/ctr/memory.max": "1073741824", "elsewhere/ctr/cpu.max": "100000 100000" } });
+  const cases = [["none", none.proc], ["v2", empty.proc], ["v2", outside.proc], [null, join(temp("noproc"), "proc")]];
   for (const [version, proc] of cases) {
     const f = await facts(["--no-network"], { FACTS_PROC: proc });
     assert.equal(row(f, "cgroup.version").value, version, `version for ${version}`);

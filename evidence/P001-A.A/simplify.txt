@@ -1,0 +1,25 @@
+P001-A.A simplify pass (CLAUDE.md D15 and D16), 2026-12-08.
+Measured with:
+  code lines:  grep -v -E '^\s*$|^\s*//' scripts/p001/platform-facts.mjs | wc -l
+  complexity:  npx -y eslint@9.39.5 --no-config-lookup --rule '{"complexity":["warn",0]}' -f json scripts/p001/platform-facts.mjs
+               (cyclomatic complexity of every function; the table shows the largest and the sum)
+
+                                   code lines   functions   max complexity   total complexity
+  version 1 (review failed)               153          30                6                 80
+  version 2, first green run              257         127               19                251
+  version 2, after this pass              252         127               17                244
+
+Kept:
+- node:util parseArgs instead of a hand-written flag loop. It is strict: an unknown flag, a missing value or a stray word is refused.
+- One Markdown formatter for both cgroup limits; "cgroup version" became a plain fact.
+- path.relative for the cgroup walk: one containment check instead of three.
+- Two lookups with one real user each were removed: the older Playwright folder layout (chrome-linux) and ANDROID_SDK_ROOT.
+
+Tried and not kept:
+- A display string stored in each row. facts.md would then not be rendered from the saved values, which R1 needs.
+- A generic JSON-to-table renderer. facts.md would show raw bytes and nested JSON, which is harder for a person to read.
+- Moving the host list into a data file. That moves lines; it does not remove them.
+
+Why not 2 to 4 times fewer lines: version 2 does more than version 1, as the review required (cgroup v1, v2 and hybrid
+walks; 22 tools, 9 of them read from files so that nothing is written; named curl errors and a deadline; labels; the
+GUIDE Part 4 table). Each part is held by a test that a planted defect breaks: 21 of 21 caught (mutations.txt).

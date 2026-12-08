@@ -37,28 +37,29 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Undo:** delete `plan/maps/`; nothing else depends on it.
 
 ## D-157 · The build platform is a Claude Code cloud container (P001-A.A facts)
-- **Status:** decided, 2026-12-08.
-- **Evidence (measured, `evidence/P001-A.A/facts.md`):** x86_64; 4 logical CPUs; no cgroup `cpu.max` or `memory.max` file (no quota visible); 15.71 GiB RAM; Ubuntu 24.04.5 LTS; kernel 6.18.44 (Firecracker); no `/dev/kvm`; Node 22.23.5 by default and Node 24.22.3 at `/opt/node24`; Java 21.0.13.1; Gradle 8.14.3; Maven 3.9.11; PostgreSQL 16.15 client and server binaries; FFmpeg 6.1.1; Python 3.13.18; Docker client 29.9.3 with no reachable daemon; Chromium 158; no Android SDK; no Kotlin compiler outside Gradle.
-- **Evidence (documented):** the container is ephemeral; only work pushed to GitHub survives the session.
+- **Status:** decided, 2026-12-08; evidence corrected the same day after the independent review of P001-A.A (version 1 read only cgroup v2 files and missed the memory limit).
+- **Evidence (measured, `evidence/P001-A.A/facts.md`, rendered from `facts.json`, one run at 2026-12-08T09:11Z):** x86_64; 4 CPUs online and usable (`nproc` 4); **cgroup hybrid**: memory and CPU are cgroup v1 controllers, the cgroup2 mount holds no limit files; **memory limit 13.35 GiB** (`memory.limit_in_bytes` of the process's own memory cgroup); **no CPU quota** (`cpu.cfs_quota_us` is -1); 15.71 GiB of RAM in the machine; disk 270.6 GB in total for `/`; Ubuntu 24.04.5 LTS; kernel 6.18.44; no `/dev/kvm`; Node 22.23.5 by default and 24.22.3 at `/opt/node24`; Java 21.0.13.1; Gradle 8.14.3; Maven 3.9.11; PostgreSQL 16.15 client and server; FFmpeg 6.1.1; Python 3.13.18; curl 8.5.0; Docker client 29.9.3 with no daemon answering; Chromium 158.0.8127.88; git 2.43.0; gh 2.89.0; no Kotlin compiler outside Gradle. The Android command-line tools 24.0 and platform-tools 37.0.3 are present only because `scripts/p001/android-sdk.sh` installed them (P001-A.I).
+- **Evidence (documented):** the container is ephemeral; only work pushed to GitHub survives the session. Outbound network access is unrestricted (environment settings, read 2026-12-08).
 - **Consequences (inferred):**
   1. No Android emulator here (no KVM). Instrumented UI tests and emulator Macrobenchmark runs go to GitHub Actions runners, labelled `emulator`. Rival comparisons need real phones (CLAUDE.md section 2).
-  2. The engine's PostgreSQL runs from the installed 16.15 binaries; nothing is installed with apt at session start.
-  3. Node 24 is used for the engine by putting `/opt/node24/bin` first on `PATH` (the root `package.json` requires Node 24).
-  4. Every machine-specific setup must live in a re-runnable script in the repository, because the container does not persist.
-- **Undo:** re-run `node scripts/p001/platform-facts.mjs --md` on any new platform; the newer measurement wins.
+  2. The memory budget for a build (Gradle and Kotlin daemons, tests, PostgreSQL) is the 13.35 GiB limit, not the 15.71 GiB of RAM. Performance numbers name "4 CPUs, no quota".
+  3. The engine's PostgreSQL runs from the installed 16.15 binaries; nothing is installed with apt at session start.
+  4. Node 24 is used for the engine by putting `/opt/node24/bin` first on `PATH` (the root `package.json` requires Node 24).
+  5. Every machine-specific setup must live in a re-runnable script in the repository, because the container does not persist.
+- **Undo:** re-run `node scripts/p001/platform-facts.mjs > facts.json` and `--md --from facts.json` on any new platform; the newer measurement wins.
 
 ## D-158 · Maven Central through Google's mirror, with checksum verification
 - **Status:** planned; applies from the first Gradle build (pocket P001-A.I).
-- **Evidence (measured, `evidence/P001-A.A/maven-probe.txt`, 2026-12-08T07:39Z):** 20 sequential GETs each. `repo.maven.apache.org` answered HTTP 429 (Cloudflare rate limit) 12 times and 200 only 8 times; Google's mirror `maven-central.storage-download.googleapis.com` answered 200 all 20 times. In `evidence/P001-A.A/facts.md`, Google Maven (`maven.google.com`, `dl.google.com`) and both Gradle portals answered 200 on every attempt.
+- **Evidence (measured):** `evidence/P001-A.A/maven-probe.txt` (2026-12-08T09:11Z, command in `maven-probe.sh`): 20 sequential GETs of the same file each. `repo.maven.apache.org` answered 200 only 3 times and HTTP 429 (rate limited) 17 times; Google's mirror `maven-central.storage-download.googleapis.com` answered 200 all 20 times. The first probe that day (version 1, command not saved) gave 8 and 12. In `facts.md`, Maven Central answered 206, 429, 429; Google Maven, the Android SDK repository and both Gradle hosts answered on every attempt.
 - **Options:** (a) `mavenCentral()` only; (b) Google's Maven Central mirror first, `mavenCentral()` as fallback; (c) a self-hosted proxy.
 - **Choice:** (b), with Gradle dependency verification (SHA-256 in `gradle/verification-metadata.xml`), so a mirror can never substitute a different artifact.
 - **Reason:** intermittent 429s would make builds flaky; the mirror is byte-identical to Maven Central and verification guards it.
 - **Undo:** delete the mirror line from `settings.gradle.kts`.
 
 ## D-159 · Tools published only on GitHub releases
-- **Status:** decided, 2026-12-08.
-- **Evidence (measured):** `https://github.com/JetBrains/kotlin` returns 403 from the session's GitHub proxy ("GitHub access to this repository is not enabled for this session"); this session's own repository returns 200.
-- **Choice:** prefer tools distributed through package registries (npm, Maven, Google Maven, PyPI, the Ubuntu archive). When a tool exists only as a GitHub release asset (for example a server binary), attach that public repository read-only with `add_repo`, read its install script first (CLAUDE.md D1), and record it here.
+- **Status:** decided, 2026-12-08; corrected the same day after the independent review of P001-A.A.
+- **Evidence (measured):** release downloads answer: `github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip` gave 206 on 3 of 3 attempts (`evidence/P001-A.A/facts.md`). What the session's GitHub proxy refuses is a repository's web pages and API when the repository is not attached to the session: `https://github.com/JetBrains/kotlin` returned 403 (version 1 probe, 8 Dec). Version 1 of this decision took that page for the downloads; it was wrong.
+- **Choice:** prefer tools distributed through package registries (npm, Maven, Google Maven, PyPI, the Ubuntu archive). A tool published only as a GitHub release asset is downloaded by URL and checked against its published checksum. A public repository is attached read-only with `add_repo` only when its source or install script must be read (CLAUDE.md D1), and that is recorded here.
 - **Undo:** not applicable.
 
 ## D-160 · Order of CLAUDE.md section 10 steps

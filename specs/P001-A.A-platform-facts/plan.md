@@ -10,7 +10,7 @@ No tables, no endpoints, no screens. One read-only script, its tests, its eviden
 | `scripts/test/p001-platform-facts.test.mjs` | Rewrite: 14 tests (spec section "Tests"), with fixture `/proc` trees, fake tools, a local HTTP server, canary values and a write trace. |
 | `gate.config.json` | Adopt the first build's tests-first gate for P001-A (D-163): phase, base commit, ledger `evidence/redlogs`. |
 | `evidence/redlogs/P001-A.A.r2.{json,log}` | The red run against version 1, recorded by `scripts/redlog.mjs`. |
-| `evidence/P001-A.A/` | `tests.txt` (green), `facts.json` (one run), `facts.md` (rendered from it), `maven-probe.txt` (with its command), `simplify.txt` (lines and complexity before and after), suite logs. |
+| `evidence/P001-A.A/` | `tests.txt` (green), `facts.json` (one run), `facts.md` (rendered from it), `maven-probe.sh` and `maven-probe.txt` (the command and its output), `simplify.txt` (lines and complexity before and after), `mutations.py` and `mutations.txt` (planted defects), suite logs before and after; version 1's evidence moves to `version-1/`. |
 | `plan/02-decision-register.md` | Correct D-157 (13.35 GiB limit, cgroup v1), D-158 (the probe command), D-159 (release assets are reachable); add D-163 (the gate). |
 | `plan/conflicts.md` | C-004: every Part 4 difference, with the memory limit compared as a limit. |
 | `reports/P001-A.md` | Pocket report, including the true order of the version 1 network-probe red run. |

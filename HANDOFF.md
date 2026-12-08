@@ -10,11 +10,12 @@ The next session starts by checking the real repository against this note (CLAUD
   - step 4 (move the old Emergent folders to `legacy/emergent-v1/`): pending as pocket `P001-A.S4`, after the inherited suite baseline (D-160);
   - step 5 (read): replaced by the owner's "read everything deeply" (D-156); reader agents write maps to `plan/maps/`;
   - step 6 (create the plan files): done;
-  - step 8 (P001-A): pocket `P001-A.A` (platform facts) built and tested; its independent review is running.
+  - step 8 (P001-A): pocket `P001-A.A` (platform facts) rebuilt test-first as version 2 after its first review failed; its second review is next.
 - **Phase:** P001-A (Build), pocket A.
 
 ## The exact next pocket
-1. Finish `P001-A.A`: apply the independent review's real findings, write its report in `reports/P001-A.md`.
+1. Finish `P001-A.A`: the independent review of version 2, then `python3 scripts/progress.py mark P001-A.A done`.
+   - Found by its first review, for pocket `P001-A.C`: `scripts/cpu-quota.mjs` (the first build's quota labeller) reads only cgroup v2 files and exits 1 on this cgroup v1 container.
 2. `P001-A.B`: map the repository (active engine, legacy, Emergent glue) and baseline every layer of the inherited suite.
 3. `P001-A.S4`: move `backend/`, `frontend/`, `mobile/`, `test_reports/` to `legacy/emergent-v1/` with complete before and after runs.
 

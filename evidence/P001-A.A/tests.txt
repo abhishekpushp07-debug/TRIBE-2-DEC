@@ -1,18 +1,25 @@
-$ PATH=/opt/node24/bin:$PATH node --test scripts/test/p001-platform-facts.test.mjs
-# recorded 2026-12-08 13:44 IST at 498d4e0 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
-✔ R1 --json prints one JSON document with the required top-level facts (1965.422575ms)
-✔ R2 CPU, memory, disk, OS and KVM facts are present and typed (1991.591066ms)
-✔ R3 every required tool is reported with present, version and path (1944.47039ms)
-✔ R4 every required host is listed; --no-network marks the probes skipped (1829.895974ms)
-✔ R5 no environment value, token or key is printed; env reports only whether names are set (5057.379583ms)
-✔ R6 --md prints a Markdown table, and two runs give the same shape (4633.931047ms)
-✔ R7 every fact row in the Markdown output carries a measured or documented label (2124.400956ms)
-ℹ tests 7
+$ node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs
+# recorded 2026-12-08 14:40 IST at 839bc28 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
+✔ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (409.695636ms)
+✔ R1 an unknown flag or --json with --md exits 2 with a usage line (235.409641ms)
+✔ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file (300.404821ms)
+✔ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (263.839033ms)
+✔ R2 no cgroup files: the limits are not measured, never no limit (650.424177ms)
+✔ R2 machine facts match an independent read of the same machine (174.678128ms)
+✔ R3 a tool that fails or prints no version has a null version and never shows its output (282.707925ms)
+✔ R3 every required tool is reported, and a present tool has a real path (297.391729ms)
+✔ R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline (3180.787305ms)
+✔ R4 a missing curl marks every probe as not run (256.232015ms)
+✔ R5 canary values in the environment never appear in the output, even when tools and the proxy fail (352.876023ms)
+✔ R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty (630.403364ms)
+✔ R7 every row is labelled measured, documented or not measured, and documented facts need their platform (484.212655ms)
+✔ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (353.287116ms)
+ℹ tests 14
 ℹ suites 0
-ℹ pass 7
+ℹ pass 14
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 19622.98875
+ℹ duration_ms 7954.271236
 exit code: 0

@@ -1,0 +1,707 @@
+$ PATH=/opt/node24/bin:$PATH node --test scripts/test/*.test.mjs   # cwd: repository root at 839bc28 (version 1 with the new tests); v24.22.3
+✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (138.064688ms)
+✔ Q rehearsal report: up, down, up with row counts per table, as markdown (54.950607ms)
+✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (77.781842ms)
+✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (129.505941ms)
+✔ J test doubles only for paid providers: every double is marked, and the report lists them (84.530991ms)
+✔ L evidence pack: the six files for a feature, refusing a green log with failures (308.843302ms)
+✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (289.759653ms)
+✔ R founder check keeps the two columns apart: what to do, and what you should see (33.804186ms)
+✔ M a red log that is only an import error is rejected (330.172816ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (350.760099ms)
+✔ B the gate passes when the covered file is created after its red log (439.610724ms)
+✔ B the gate fails and names a covered file that was written before its red log (448.598707ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (265.554642ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (555.110761ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (228.5797ms)
+✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (387.110551ms)
+✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (482.815617ms)
+✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (452.59623ms)
+✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (46.637353ms)
+✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (45.583537ms)
+fatal: Not a valid object name legacy/tribe-21-final
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.489343ms)
+✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (15.904798ms)
+✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.655182ms)
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.262252ms)
+✔ R3 --check passes on the installed SDK and names nothing missing (7.189738ms)
+✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (7.438077ms)
+✔ R2 a second install run is a no-op that exits 0 (4.526931ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (23.935004ms)
+✔ R4 output carries no secret-looking value (7.425796ms)
+✖ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (2045.568355ms)
+✖ R1 an unknown flag or --json with --md exits 2 with a usage line (10471.297869ms)
+✖ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file (1823.292839ms)
+✖ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (1988.97748ms)
+✖ R2 no cgroup files: the limits are not measured, never no limit (1875.631034ms)
+✖ R2 machine facts match an independent read of the same machine (2268.106238ms)
+✖ R3 a tool that fails or prints no version has a null version and never shows its output (1004.543735ms)
+✖ R3 every required tool is reported, and a present tool has a real path (1637.004387ms)
+✖ R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline (12218.322272ms)
+✖ R4 a missing curl marks every probe as not run (114.281648ms)
+✖ R5 canary values in the environment never appear in the output, even when tools and the proxy fail (1322.693279ms)
+✖ R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty (17097.186624ms)
+✖ R7 every row is labelled measured, documented or not measured, and documented facts need their platform (3472.642854ms)
+✖ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (1675.173183ms)
+✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (310.876226ms)
+✔ R2 the percent has two decimals and is never rounded up (1004.697163ms)
+✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (231.841697ms)
+✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (722.763339ms)
+✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (1198.482645ms)
+✔ R5 check 2: a pocket that changes a screen needs images in previews (566.7639ms)
+✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (1071.772194ms)
+✔ R7 mark refuses done unless checks 1 to 3 pass (595.215019ms)
+✔ R8 update re-runs done pockets and moves a failing one back to doing (1783.485762ms)
+✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (1298.378961ms)
+✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (321.408602ms)
+✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (1.949974ms)
+node:fs:483
+    return binding.readFileUtf8(path, stringToFlags(options.flag));
+                   ^
+
+Error: ENOENT: no such file or directory, open '/tmp/claude-0/s/395911118669/scratchpad/wt-839/mobile/.env'
+    at readFileSync (node:fs:483:20)
+    at file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p007-issuer.test.mjs:9:32
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/tmp/claude-0/s/395911118669/scratchpad/wt-839/mobile/.env'
+}
+
+Node.js v24.22.3
+✖ scripts/test/p007-issuer.test.mjs (66.992345ms)
+✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1160.738179ms)
+✔ N suite-check: a skipped, todo or .only test fails verify (70.167346ms)
+✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (50.565321ms)
+✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (81.978704ms)
+✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (54.719501ms)
+✔ O strikes: the third failure of the same point writes one visit item (117.735529ms)
+✔ CPU quota: reads the cgroup quota and labels a throughput number with it (41.164342ms)
+✔ N suite-check names every failing test and counts warnings as failures (75.516582ms)
+✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.815101ms)
+✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.26481ms)
+✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (202.388292ms)
+✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (65.53275ms)
+✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (116.045148ms)
+✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (47.596434ms)
+✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (74.224435ms)
+✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (76.039186ms)
+✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (104.545636ms)
+✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (47.995164ms)
+✔ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (36898.507894ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 55
+ℹ fail 20
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59436.126341
+
+✖ failing tests:
+
+test at scripts/test/mobile-lint.test.mjs:12:1
+✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (46.637353ms)
+  AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/auth.ts: session material outside the secure store\"]}\n"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/mobile-lint.test.mjs:13:31)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mobile-switch.test.mjs:10:1
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.489343ms)
+  Error: Command failed: git ls-tree -r legacy/tribe-21-final mobile
+  fatal: Not a valid object name legacy/tribe-21-final
+  
+      at genericNodeError (node:internal/errors:986:15)
+      at wrappedFn (node:internal/errors:540:14)
+      at checkExecSyncError (node:child_process:943:11)
+      at execFileSync (node:child_process:979:15)
+      at git (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/mobile-switch.test.mjs:8:23)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/mobile-switch.test.mjs:11:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    status: 128,
+    signal: null,
+    output: [ null, '', 'fatal: Not a valid object name legacy/tribe-21-final\n' ],
+    pid: 19688,
+    stdout: '',
+    stderr: 'fatal: Not a valid object name legacy/tribe-21-final\n'
+  }
+
+test at scripts/test/mobile-switch.test.mjs:37:1
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.262252ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '@react-native-community/netinfo',
+  +   'expo-crypto',
+      'i18next',
+      'react-i18next'
+    ]
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/mobile-switch.test.mjs:40:77)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '@react-native-community/netinfo', 'expo-crypto', 'i18next', 'react-i18next' ],
+    expected: [ '@react-native-community/netinfo', 'i18next', 'react-i18next' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:101:1
+✖ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (2045.568355ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'node scripts/p001/platform-facts.mjs --no-network'
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:103:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'node scripts/p001/platform-facts.mjs --no-network',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:120:1
+✖ R1 an unknown flag or --json with --md exits 2 with a usage line (10471.297869ms)
+  AssertionError [ERR_ASSERTION]: exit code for --bogus
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:123:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:129:1
+✖ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file (1823.292839ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at row (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:41:13)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:141:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:156:1
+✖ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (1988.97748ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at row (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:41:13)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:163:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:175:1
+✖ R2 no cgroup files: the limits are not measured, never no limit (1875.631034ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at row (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:41:13)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:181:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:191:1
+✖ R2 machine facts match an independent read of the same machine (2268.106238ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at row (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:41:13)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:194:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:211:1
+✖ R3 a tool that fails or prints no version has a null version and never shows its output (1004.543735ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at row (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:41:13)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:222:15)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:234:1
+✖ R3 every required tool is reported, and a present tool has a real path (1637.004387ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:239:17)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:261:1
+✖ R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline (12218.322272ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at row (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:41:13)
+      at probe (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:277:27)
+      at field (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:278:32)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:279:20)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:302:1
+✖ R4 a missing curl marks every probe as not run (114.281648ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:304:18)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:319:1
+✖ R5 canary values in the environment never appear in the output, even when tools and the proxy fail (1322.693279ms)
+  AssertionError [ERR_ASSERTION]: JSON output contains CANARY
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:330:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:340:1
+✖ R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty (17097.186624ms)
+  AssertionError [ERR_ASSERTION]: files were written
+  + actual - expected
+  
+  + [
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7f3e5213.seSQVY',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7f3e5213',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/761ecb55.3o37ex',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/761ecb55',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6950b49c.jH8Jw5',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6950b49c',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f4b790ee.JmHMnp',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f4b790ee',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/676f7ab9.5Klivm',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/676f7ab9',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/24d74d73.TFSjiC',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/24d74d73',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13172aa0.i3Vl3G',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13172aa0',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/157c7b7a.G8dcPu',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/157c7b7a',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bd860b1b.BGLBzv',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bd860b1b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9571620a.WDMT3U',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9571620a',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bbeefd9b.p0V259',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bbeefd9b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/939eb835.yfyjdf',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/939eb835',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9eece79.FTi4RS',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9eece79',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/366a9707.rphq6s',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/366a9707',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00871438.G89cLd',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00871438',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/149c9838.QI8mnX',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/149c9838',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/634ca929.vXmNvT',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/634ca929',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/0238a87d.D1k1uk',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/0238a87d',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3e970352.XrECcc',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3e970352',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a6ef47a7.IWhGWO',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a6ef47a7',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13dbfec7.fDHCHI',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13dbfec7',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/566776bb.QY9id4',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/566776bb',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/b7b9e367.NCJws6',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/b7b9e367',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3414abf2.JZbnUq',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3414abf2',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9ee14e9.Q2euVE',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9ee14e9',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/49cefdc0.UWBduK',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/49cefdc0',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/901cf271.tYmZy6',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/901cf271',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/ecd4f324.DYXtmF',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/ecd4f324',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f22fc480.JSju1Z',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f22fc480',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3b0b9916.IVbbs5',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3b0b9916',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a0315302.u7edww',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a0315302',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6b6c4065.Ziz5UD',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6b6c4065',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/161cd958.aZhash',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/161cd958',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9b1048fb.fJnWFt',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9b1048fb',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9111476b.30Rewi',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9111476b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/223aa90b.0fdPlX',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/223aa90b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/969be5e2.nSt4OM',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/969be5e2',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9cf1695.b9HtZb',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9cf1695',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/4a3f3f48.wCCIUk',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/4a3f3f48',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f05426b1.J41KPU',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f05426b1',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6d5f20bb.8L3eCy',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6d5f20bb',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/885ef5dc.w21cAU',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/885ef5dc',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3beeeecf.54Q9Ta',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3beeeecf',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f95948f6.NgYvCV',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f95948f6',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/94afdafd.VxedIg',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/94afdafd',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7ce06772.Cg74RG',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7ce06772',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f297f957.Sh7rny',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f297f957',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/33b31a51.4dEPzR',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/33b31a51',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00ec837b.71WkQI',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00ec837b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/59823b6a.UbakXi',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/59823b6a',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/d9aa364b.1NIatj',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/d9aa364b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/dd643a07.Q1wRta',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/dd643a07',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/b3fc692f.Es9xRV',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/b3fc692f',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f39aa341.7BRgKv',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f39aa341',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/81bb2651.5QoeKv',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/81bb2651',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/135fc7d7.MAs5XE',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/135fc7d7',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/28a73a96.zE0MBG',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/28a73a96',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/64c30158.Hix5er',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/64c30158',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/21a6db98.LeaQWR',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/21a6db98',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/551dd2af.RaJLnk',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/551dd2af',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/4ecb4321.3ygvTH',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/4ecb4321',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bcdc465f.52yfPz',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bcdc465f',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/d183c475.tacsgk',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/d183c475',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/2f077647.Da1vBj',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/2f077647',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/1a566750.ozPrMa',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/1a566750',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bee829d5.BAHRzl',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bee829d5',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bbc51f51.1ZmiJM',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bbc51f51',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/15ccbb35.HRHYB9',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/15ccbb35',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/85ac0318.ZUHp83',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/85ac0318',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/093d833d.EGPyjE',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/093d833d',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/v8-compile-cache-0',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/v8-compile-cache-0/13.6.233.17-node.63',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/v8-compile-cache-0/13.6.233.17-node.63/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.LOCK',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/v8-compile-cache-0/13.6.233.17-node.63/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.BLOB',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/v8-compile-cache-0/13.6.233.17-node.63/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.MAP',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a038cd8b.goS3PS',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a038cd8b',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/92051789.WIDgQR',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/92051789',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7c2d5c5d.6BJ5d6',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7c2d5c5d',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f1d3b913.BSVzIv',
+  +   '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f1d3b913',
+  +   '/proc/self/coredump_filter',
+  +   '24677',
+  +   '/tmp/hsperfdata_root/24677',
+  +   '24695',
+  +   '/tmp/hsperfdata_root/24695',
+  +   '24716',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64/libnative-platform.so.lock',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64/libnative-platform.so',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/jansi',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/jansi/1.18',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/jansi/1.18/linux64',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/jansi/1.18/linux64/libjansi.so',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5/libnative-platform-curses.so.lock',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5/libnative-platform-curses.so',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6/libnative-platform-curses.so.lock',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6/libnative-platform-curses.so',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/notifications',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/notifications/8.14.3',
+  +   '/tmp/facts-r6-raZCzt/gradle_user_home/notifications/8.14.3/release-features.rendered',
+  +   '/tmp/hsperfdata_root/24716',
+  +   '24768',
+  +   '/tmp/hsperfdata_root/24768',
+  +   '24750',
+  +   '/tmp/jansi-2.4.2-96a10dc00daa451c-libjansi.so.lck',
+  +   '/tmp/jansi-2.4.2-96a10dc00daa451c-libjansi.so',
+  +   '/tmp/hsperfdata_root/24750'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:355:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache',                                         '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7f3e5213.seSQVY', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7f3e5213',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/761ecb55.3o37ex', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/761ecb55',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6950b49c.jH8Jw5', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6950b49c',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f4b790ee.JmHMnp', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f4b790ee',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/676f7ab9.5Klivm', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/676f7ab9',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/24d74d73.TFSjiC', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/24d74d73',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13172aa0.i3Vl3G', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13172aa0',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/157c7b7a.G8dcPu', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/157c7b7a',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bd860b1b.BGLBzv', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bd860b1b',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9571620a.WDMT3U', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9571620a',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bbeefd9b.p0V259', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/bbeefd9b',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/939eb835.yfyjdf', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/939eb835',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9eece79.FTi4RS', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9eece79',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/366a9707.rphq6s', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/366a9707',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00871438.G89cLd', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00871438',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/149c9838.QI8mnX', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/149c9838',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/634ca929.vXmNvT', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/634ca929',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/0238a87d.D1k1uk', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/0238a87d',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3e970352.XrECcc', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3e970352',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a6ef47a7.IWhGWO', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a6ef47a7',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13dbfec7.fDHCHI', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/13dbfec7',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/566776bb.QY9id4', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/566776bb',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/b7b9e367.NCJws6', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/b7b9e367',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3414abf2.JZbnUq', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3414abf2',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9ee14e9.Q2euVE', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9ee14e9',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/49cefdc0.UWBduK', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/49cefdc0',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/901cf271.tYmZy6', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/901cf271',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/ecd4f324.DYXtmF', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/ecd4f324',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f22fc480.JSju1Z', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f22fc480',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3b0b9916.IVbbs5', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3b0b9916',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a0315302.u7edww', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/a0315302',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6b6c4065.Ziz5UD', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6b6c4065',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/161cd958.aZhash', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/161cd958',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9b1048fb.fJnWFt', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9b1048fb',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9111476b.30Rewi', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/9111476b',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/223aa90b.0fdPlX', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/223aa90b',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/969be5e2.nSt4OM', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/969be5e2',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9cf1695.b9HtZb', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/e9cf1695',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/4a3f3f48.wCCIUk', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/4a3f3f48',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f05426b1.J41KPU', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f05426b1',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6d5f20bb.8L3eCy', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/6d5f20bb',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/885ef5dc.w21cAU', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/885ef5dc',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3beeeecf.54Q9Ta', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/3beeeecf',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f95948f6.NgYvCV', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f95948f6',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/94afdafd.VxedIg', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/94afdafd',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7ce06772.Cg74RG', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/7ce06772',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f297f957.Sh7rny', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/f297f957',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/33b31a51.4dEPzR', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/33b31a51',
+      '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00ec837b.71WkQI', '/tmp/facts-r6-raZCzt/tmpdir/node-compile-cache/v24.22.3-x64-964aae3f-0/00ec837b',
+      ... 86 more items
+    ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:359:1
+✖ R7 every row is labelled measured, documented or not measured, and documented facts need their platform (3472.642854ms)
+  AssertionError [ERR_ASSERTION]: the output has no list of facts
+      at rowsOf (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:37:10)
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:363:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:383:1
+✖ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (1675.173183ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'CPU architecture',
+  -   'CPUs shown by nproc',
+  -   'cgroup version',
+  -   'CPU quota',
+  -   'Memory limit',
+  -   'What persists',
+  -   'Disk',
+  -   'PostgreSQL',
+  -   '/dev/kvm',
+  -   'FFmpeg'
+  - ]
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p001-platform-facts.test.mjs:386:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'CPU architecture', 'CPUs shown by nproc', 'cgroup version', 'CPU quota', 'Memory limit', 'What persists', 'Disk', 'PostgreSQL', '/dev/kvm', 'FFmpeg' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p007-contract.test.mjs:16:1
+✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (1.949974ms)
+  AssertionError [ERR_ASSERTION]: post /api/v1/auth/start is in the contract
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/p007-contract.test.mjs:19:69)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p007-issuer.test.mjs:1:1
+✖ scripts/test/p007-issuer.test.mjs (66.992345ms)
+  'test failed'
+
+test at scripts/test/planted.test.mjs:7:1
+✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1160.738179ms)
+  AssertionError [ERR_ASSERTION]: "{\"evidence\":\"Q-1401\",\"planted\":8,\"not_caught\":2,\"rows\":[{\"fault\":\"overlap missing\",\"caught\":false,\"by\":\"assertOverlap (packages/fixtures)\"},{\"fault\":\"import-error red log\",\"caught\":true,\"by\":\"scripts/redlog.mjs\"},{\"fault\":\"skipped test\",\"caught\":true,\"by\":\"scripts/suite-check.mjs\"},{\"fault\":\"unlabelled number\",\"caught\":true,\"by\":\"scripts/numbers-lint.mjs\"},{\"fault\":\"planted secret\",\"caught\":true,\""
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///tmp/claude-0/s/395911118669/scratchpad/wt-839/scripts/test/planted.test.mjs:10:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit code: 1

@@ -1,0 +1,30 @@
+P001-A.A planted-defect check, 2026-12-08 (version 2, after the simplify pass).
+Command: python3 evidence/P001-A.A/mutations.py evidence/P001-A.A/mutations.txt
+Each line is one change to scripts/p001/platform-facts.mjs. The whole test file then runs
+(node --test scripts/test/p001-platform-facts.test.mjs), and the change is undone before the next one.
+CAUGHT means at least one test failed; the tests that failed are named after the arrow.
+The first run on the simplified script caught 20 of 21: "a path outside the mount's root is read anyway" survived.
+The R2 "not measured" test then got a case for it (added after the code; disclosed in reports/P001-A.md),
+and a 60-second limit per run, because without the guard the script never ends. This is the repeated run:
+
+CAUGHT  pass 13 fail 1  cgroup: the process's own level instead of the smallest  <- R2 cgroup v1: the smallest memory limit up the tree and the 
+CAUGHT  pass 13 fail 1  cgroup: 2^62 and above read as a real limit  <- R2 cgroup v1: the smallest memory limit up the tree and the 
+CAUGHT  pass 13 fail 1  cgroup: no readable file reported as no limit  <- R2 no cgroup files: the limits are not measured, never no li
+CAUGHT  pass 2 fail 12  cgroup: the mount's root is not taken off the path  <- R1 JSON by default, Markdown with --md, both from one run wi; R2 cgroup v2: memory.max and cpu.max up the tree, with max m; R2 no cgroup files: the li
+CAUGHT  pass 13 fail 1  cgroup: a path outside the mount's root is read anyway  <- R2 no cgroup files: the limits are not measured, never no li
+CAUGHT  pass 13 fail 1  cgroup: hybrid reported as v1  <- R2 cgroup v1: the smallest memory limit up the tree and the 
+CAUGHT  pass 13 fail 1  tool: raw first line shown when no version matches  <- R3 a tool that fails or prints no version has a null version
+CAUGHT  pass 13 fail 1  tool: java is run instead of read from its release file  <- R6 a full run writes nothing: no file is created or changed,
+CAUGHT  pass 13 fail 1  tool: npm is run instead of read from its package.json  <- R6 a full run writes nothing: no file is created or changed,
+CAUGHT  pass 13 fail 1  tool: realpath reported instead of the PATH entry  <- R3 every required tool is reported, and a present tool has a
+CAUGHT  pass 12 fail 2  probe: curl's own message shown on failure  <- R4 probes record three statuses, answered attempts, a median; R5 canary values in the environment never appear in the outp
+CAUGHT  pass 13 fail 1  probe: median takes the upper middle value  <- R4 probes record three statuses, answered attempts, a median
+CAUGHT  pass 13 fail 1  probe: no deadline per attempt  <- R4 probes record three statuses, answered attempts, a median
+CAUGHT  pass 13 fail 1  probe: scheme always HTTPS  <- R4 probes record three statuses, answered attempts, a median
+CAUGHT  pass 13 fail 1  probe: run even without curl  <- R4 a missing curl marks every probe as not run
+CAUGHT  pass 13 fail 1  env: the value is shown instead of whether it is set  <- R5 canary values in the environment never appear in the outp
+CAUGHT  pass 12 fail 2  documented: shown on every platform  <- R7 every row is labelled measured, documented or not measure; R7 the Part 4 table lists every GUIDE Part 4 fact with its l
+CAUGHT  pass 13 fail 1  part4: the line number is off by one  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its l
+CAUGHT  pass 13 fail 1  part4: memory compared as RAM, not as the limit  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its l
+CAUGHT  pass 13 fail 1  flags: unknown flags ignored  <- R1 an unknown flag or --json with --md exits 2 with a usage 
+CAUGHT  pass 12 fail 2  flags: --from measures again instead of rendering the saved run  <- R1 JSON by default, Markdown with --md, both from one run wi; R4 probes record three statuses, answered attempts, a median
