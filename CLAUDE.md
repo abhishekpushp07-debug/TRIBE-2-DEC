@@ -198,7 +198,14 @@ An emulator is used only for automated regression checks in CI, never for compar
 - The books describe behaviour, screens and contracts, which carry over unchanged. Where a book names React Native, read it as the native Android app.
 
 **Supporting services:**
-- **Database:** managed PostgreSQL with row-level security.
+- **Hosting (decided 8 Dec 2026):** DigitalOcean App Platform in the Bangalore region. The API, the worker and the database are all described in one file, `.do/app.yaml`, so the owner never configures a server by hand.
+  - Add a "Deploy to DigitalOcean" button to the README.
+  - The owner's whole job: sign up with Google, add a payment method, click the button, click Create.
+  - The database connection string is wired into the API and the worker by the app spec. Nothing is copied by hand, and no key ever goes into the repository.
+  - Before the owner clicks, write the expected monthly cost in `OWNER-ACTIONS.md`.
+  - Until a live preview is needed, all work runs on a disposable PostgreSQL inside the session, with no account.
+  - If a measured benchmark shows a better host, record the evidence and the move in the decision register.
+- **Database:** managed PostgreSQL with row-level security (DigitalOcean Managed PostgreSQL, Bangalore, the same region as the API).
 - **Media:** bytes go from the phone straight to private storage. Transcoding produces adaptive streams. Playback uses short-lived signed links. Media never passes through the API.
 - **Live rooms:** a provider behind one adapter.
 - **Payments:** Razorpay, plus Google Play billing wherever Play policy requires it. Check the current Play policy before payment work starts.
