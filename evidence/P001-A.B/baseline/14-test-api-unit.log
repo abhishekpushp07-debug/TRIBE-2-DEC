@@ -1,0 +1,16 @@
+✔ contract check: clean prints [] and exits 0 (112.970381ms)
+✔ contract check: a planted operation in openapi.json is named and fails (155.752182ms)
+✔ contract check: a hand-edited client fails (103.812375ms)
+✔ D barrier: n callers are released together, and assertOverlap fails when the intervals did not overlap (9.396808ms)
+✔ C standard fixtures are synthetic: reserved domains and fake phone ranges only, money in paise, times IST-labelled (0.847583ms)
+✔ C/D are exported from the package entry, so suites import them from @tribe/fixtures (2.560909ms)
+✔ C the ED03 p041 set: one creator, one buyer, a second buyer on the same device, one expired session, one staff reviewer (0.312718ms)
+✔ F grant, consent and staff access used after expiry or revocation are refused (clock- and revoke-based helpers) (0.885114ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 436.9889

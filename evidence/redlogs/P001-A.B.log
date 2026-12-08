@@ -1,0 +1,88 @@
+✖ R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds (93.560221ms)
+✖ R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP (74.923991ms)
+✖ R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted (132.504385ms)
+✖ R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line (595.56309ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 993.584365
+
+✖ failing tests:
+
+test at scripts/test/p001-verify-steps.test.mjs:53:1
+✖ R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds (93.560221ms)
+  AssertionError [ERR_ASSERTION]: scripts/verify-steps.mjs must exist
+      at run (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:49:10)
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:65:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-verify-steps.test.mjs:90:1
+✖ R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP (74.923991ms)
+  AssertionError [ERR_ASSERTION]: scripts/verify-steps.mjs must exist
+      at run (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:49:10)
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:99:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-verify-steps.test.mjs:117:1
+✖ R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted (132.504385ms)
+  AssertionError [ERR_ASSERTION]: scripts/verify-steps.mjs must exist
+      at run (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:49:10)
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:129:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-verify-steps.test.mjs:157:1
+✖ R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line (595.56309ms)
+  AssertionError [ERR_ASSERTION]: scripts/verify-steps.mjs must exist
+      at run (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:49:10)
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-verify-steps.test.mjs:177:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

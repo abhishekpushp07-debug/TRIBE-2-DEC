@@ -1,0 +1,2 @@
+mobile/src/core/i18n.ts(2,21): error TS2307: Cannot find module 'i18next' or its corresponding type declarations.
+make: *** [Makefile:11: build] Error 2

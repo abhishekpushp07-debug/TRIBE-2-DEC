@@ -1,0 +1,14 @@
+# Why 'make -s install' failed in the baseline (its Makefile line hides yarn's output). Rerun by hand in the same worktree, 2026-12-08T09:57:40Z:
+$ cd mobile && yarn install --frozen-lockfile --prefer-offline --non-interactive
+yarn install v1.22.22
+$ ./scripts/cmd-guard.js --preinstall
+[1/4] Resolving packages...
+warning Resolution field "@eslint/plugin-kit@0.3.4" is incompatible with requested version "@eslint/plugin-kit@^0.2.8"
+warning Resolution field "@eslint/plugin-kit@0.3.4" is incompatible with requested version "@eslint/plugin-kit@^0.4.1"
+error Your lockfile needs to be updated, but yarn was run with `--frozen-lockfile`.
+info Visit https://yarnpkg.com/en/docs/cli/install for documentation about this command.
+exit 1
+$ grep -c expo-crypto mobile/yarn.lock
+0
+$ grep -n expo-crypto mobile/package.json
+24:    "expo-crypto": "~58.0.9",

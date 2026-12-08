@@ -1,0 +1,59 @@
+✔ R begin: PKCE S256 (the challenge is the SHA-256 of the stored verifier), the pending attempt is kept for its state (8.778482ms)
+✔ R begin failure: ISSUER_UNAVAILABLE or no network is 'start_failed' (We could not start sign in), nothing is pending (3.119823ms)
+✔ L complete: the callback sends the stored verifier; a retry after a lost response reuses the same Idempotency-Key (5.487199ms)
+✔ I complete refusals: an unknown or replayed state is 'expired' (This sign in took too long); a denial and a minor are their own reasons (3.965952ms)
+✔ W shared phone: the session lives in memory only, so reopening the app finds no account (1.833706ms)
+✔ M expired: restore with a revoked session clears it; any authed call answering SESSION_EXPIRED fires onExpired once (2.88953ms)
+✔ M sign out all devices: revoke sends the bearer and an Idempotency-Key; sign-out ends the server session and forgets the token (1.718767ms)
+✔ S words: every hard moment maps to an i18n key that exists in en and hi (1.547115ms)
+{"evidence":"Q-1501 late responses","trials":200,"accepted_after_switch":0,"released_before_switch":102}
+✔ I session: every callback is tagged (account, generation) and dropped when stale (2.984596ms)
+✔ J/K partitions: cache, drafts and queue are keyed by account and generation, persisted with a version, private fields never persisted (8.027051ms)
+✔ M switch and sign-out run cancel → clear → revalidate → render, in that order, and clear A's cache, drafts, queue and signed links (1.96381ms)
+✔ N late response: 200 randomized switch timings, 0 accepted by the reducer or the persisted cache (Q-1501) (23.693808ms)
+✔ L notifications resolve against the current account only; another account's opens a neutral screen (1.588548ms)
+✔ C deep links carry route ids only and resolve after the account is known (1.484333ms)
+✖ F i18n: hi-IN falls back to hi then en; a missing key shows English, never the key name (2.525603ms)
+✔ O RFC 9457 problems map to failed-state copy keys; unknown codes and network errors get the generic copy (0.759556ms)
+✔ P offline: on reconnect only the same authorised intent resumes (same account and generation) (0.991102ms)
+✔ H the stored session decides the start: first run uses the fixture account A, a sign-out stays signed out after a reload (0.650916ms)
+✔ auth inputs refuse unknown members and accept only S256 (4.869523ms)
+{"evidence":"Q-1403","trials":200,"stale_accepted":0,"fresh_accepted":200}
+{"evidence":"Q-1403 second-account","trials":200,"released_before_switch_accepted":109,"stale_in_reducer":0,"stale_in_cache":0,"fresh_accepted":200}
+✔ G late responses: 200 randomized switch timings, 0 stale responses accepted, fresh ones still accepted (6.194368ms)
+✔ G second account on one device: a mutation queued as A, released after the switch to B, is rejected by the reducer and the persisted cache (3.046126ms)
+✔ validators: a good probe body passes (3.183959ms)
+✔ validators: a bad body lists field paths and codes, never the values (1.139828ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 299.328017
+
+✖ failing tests:
+
+test at mobile/src/core/dist/core/core.test.js:133:22
+✖ F i18n: hi-IN falls back to hi then en; a missing key shows English, never the key name (2.525603ms)
+  AssertionError [ERR_ASSERTION]: createI18n is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/mobile/src/core/dist/core/core.test.js:135:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

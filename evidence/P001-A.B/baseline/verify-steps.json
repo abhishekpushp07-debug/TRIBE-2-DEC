@@ -1,0 +1,222 @@
+{
+  "checkout": "/tmp/claude-0/s/395911118669/scratchpad/b-baseline",
+  "commit": "dc64176502e75e50b2a187ba83b969a6d0623381",
+  "clean": true,
+  "node": "v24.22.3",
+  "timeout_seconds": 900,
+  "steps": [
+    {
+      "step": "install",
+      "command": "make -s install",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 5.74,
+      "log": "01-install.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "build",
+      "command": "make -s build",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 5.4,
+      "log": "02-build.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "lint",
+      "command": "make -s lint",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 3.05,
+      "log": "03-lint.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "gate",
+      "command": "make -s gate",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 0.13,
+      "log": "04-gate.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "testdb",
+      "command": "make -s testdb",
+      "status": "not run",
+      "reason": "needs root: sudo, apt-get install postgresql-15 and /app paths (scripts/pg-bootstrap.sh); PostgreSQL comes in P001-A.D",
+      "exit_code": null,
+      "seconds": null,
+      "log": null,
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "migrations",
+      "command": "make -s migrations",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 0.1,
+      "log": "06-migrations.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "dblint",
+      "command": "make -s dblint",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 0.1,
+      "log": "07-dblint.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "test",
+      "command": "make -s test",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 19.5,
+      "log": "08-test.log",
+      "picked_up_lines": 0,
+      "tests": {
+        "tests": 76,
+        "pass": 71,
+        "fail": 5,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "step": "suite",
+      "command": "make -s suite",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 0.04,
+      "log": "09-suite.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "numbers",
+      "command": "make -s numbers",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 0.05,
+      "log": "10-numbers.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "scans",
+      "command": "make -s scans",
+      "status": "failed",
+      "exit_code": 2,
+      "seconds": 0.67,
+      "log": "11-scans.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "contract",
+      "command": "make -s contract",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 0.27,
+      "log": "12-contract.log",
+      "picked_up_lines": 0,
+      "tests": null
+    },
+    {
+      "step": "test:harness",
+      "command": "npm run -s test:harness",
+      "status": "failed",
+      "exit_code": 1,
+      "seconds": 16.75,
+      "log": "13-test-harness.log",
+      "picked_up_lines": 0,
+      "tests": {
+        "tests": 76,
+        "pass": 71,
+        "fail": 5,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "step": "test:api-unit",
+      "command": "npm run -s test:api-unit",
+      "status": "passed",
+      "exit_code": 0,
+      "seconds": 0.6,
+      "log": "14-test-api-unit.log",
+      "picked_up_lines": 0,
+      "tests": {
+        "tests": 8,
+        "pass": 8,
+        "fail": 0,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "step": "test:mobile-unit",
+      "command": "npm run -s test:mobile-unit",
+      "status": "failed",
+      "exit_code": 1,
+      "seconds": 0.46,
+      "log": "15-test-mobile-unit.log",
+      "picked_up_lines": 0,
+      "tests": {
+        "tests": 23,
+        "pass": 22,
+        "fail": 1,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "step": "test:worker",
+      "command": "npm run -s test:worker",
+      "status": "failed",
+      "exit_code": 1,
+      "seconds": 0.48,
+      "log": "16-test-worker.log",
+      "picked_up_lines": 0,
+      "tests": {
+        "tests": 26,
+        "pass": 0,
+        "fail": 26,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      }
+    },
+    {
+      "step": "test:api-integration",
+      "command": "npm run -s test:api-integration",
+      "status": "failed",
+      "exit_code": 1,
+      "seconds": 0.79,
+      "log": "17-test-api-integration.log",
+      "picked_up_lines": 0,
+      "tests": {
+        "tests": 57,
+        "pass": 0,
+        "fail": 57,
+        "skipped": 0,
+        "todo": 0,
+        "cancelled": 0
+      }
+    }
+  ]
+}

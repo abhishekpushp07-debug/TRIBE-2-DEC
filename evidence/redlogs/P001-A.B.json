@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.B",
+ "recorded_at": "2026-12-08T09:52:31.865Z",
+ "head": "dc64176502e75e50b2a187ba83b969a6d0623381",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? plan/maps/",
+  "?? scripts/test/p001-repo-map.test.mjs",
+  "?? scripts/test/p001-verify-steps.test.mjs",
+  "?? specs/P001-A.B-repo-map/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-verify-steps.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/verify-steps.mjs",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.B.log"
+}

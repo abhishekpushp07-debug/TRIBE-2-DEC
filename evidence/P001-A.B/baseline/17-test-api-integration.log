@@ -1,0 +1,1132 @@
+✖ E health: 200 {ok, db:true} with a correlation id and no-store (0.712127ms)
+✖ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (0.067677ms)
+✖ F openapi: 3.1, one operation per endpoint and method, equal to the routes the server really serves (0.042028ms)
+✖ G errors: an unknown route is a 404 problem (0.137821ms)
+✖ H validation: 400 VALIDATION_FAILED with field paths and no echoed values; the probe is off without the flag (0.125968ms)
+✖ O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem (0.142306ms)
+✖ N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded (0.038191ms)
+✖ O CORS: the allowlisted origin is echoed (never *); another origin gets no CORS grant and its preflight is refused (0.048231ms)
+✖ J redaction: planted secrets never reach a log line; every request log line has a correlation id (0.067685ms)
+✖ J redaction: a bare phone number (no +) in a path segment is not logged (0.077365ms)
+✖ G body: a non-JSON body on a JSON route is 415 UNSUPPORTED_MEDIA_TYPE problem+json (0.065477ms)
+✖ J redaction: correlation ids survive redaction, so a log line matches its x-correlation-id header (0.028373ms)
+✖ K config: a missing required key stops the boot and names the key, without printing any value (0.029875ms)
+✖ M graceful shutdown: in-flight finishes, new requests get 503 SHUTTING_DOWN with Retry-After, exit 0 (0.022715ms)
+✖ X API: PostgreSQL dropping its connections does not crash it; health recovers (0.024618ms)
+✖ H rule: two subjects that share one email are two accounts; the second has no drafts (0.671291ms)
+✖ I rule: a replayed callback state is 400 STATE_CONSUMED and an unregistered return route is 400 CLIENT_NOT_REGISTERED; no new rows (0.061698ms)
+✖ J second account: after sign-out, account B reads none of A's drafts, even by direct id (0.101257ms)
+✖ K retry: auth/start repeated with one Idempotency-Key returns the same transaction (one row) (0.118501ms)
+✖ L lost connection: the callback retried with the same key returns the same session (one account, one session) (0.078633ms)
+✖ M expired: after Sign out all devices, the other device's next permission call is 401 SESSION_EXPIRED; the caller keeps going (0.040992ms)
+✖ N race: two callbacks arriving together for a new subject create exactly one account and one account.created (0.040597ms)
+✖ O adversarial: a forged adult verdict, a forged token, a replayed consumed transaction and a stale success after a newer denial grant nothing (0.042177ms)
+✖ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (0.060379ms)
+✖ issuer down: auth/start is 503 ISSUER_UNAVAILABLE and opens no attempt (0.089413ms)
+✖ rate limit keys on the session's account: two tokens of one account share one budget (D-146, V-33) (0.037663ms)
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js (0.442887ms)
+✖ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (0.774637ms)
+✖ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (0.069095ms)
+✖ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (0.03932ms)
+✖ F keys are scoped by actor: B reusing A's key runs B's own command and never sees A's outcome (0.122213ms)
+✖ I a failure after the effect and the outbox write rolls back both (0.079877ms)
+✖ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (0.041078ms)
+✖ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (0.065014ms)
+✖ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (0.044257ms)
+✖ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (0.061182ms)
+✖ W limiter: a request refused by one limit uses no slot of the other; health is not limited (0.070792ms)
+✖ W webhook: a signed event with a bad id is 400 (not retryable); a repeated mismatch adds one review row only (0.035415ms)
+✖ W an expired idempotency key is free again (library, TestClock) (0.114242ms)
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js (0.219448ms)
+✖ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (0.556468ms)
+✖ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (0.053691ms)
+✖ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (0.045436ms)
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/faults.test.js (0.159086ms)
+✖ H pool of one: 1000 alternations of A and B over commit, rollback and exception never show a foreign row; context-free sees 0 (0.682071ms)
+✖ E context is transaction-local: after COMMIT the same connection carries no actor (0.065098ms)
+✖ I forged actor: zero rows, failed writes, and no hint whether the target row exists (0.044339ms)
+✖ J expired session epoch: once the account's epoch moves on, the old epoch reads nothing (0.079144ms)
+✖ K WITH CHECK: inserting or moving a row to another owner is refused (0.099509ms)
+✖ G malformed or empty context bound below the adapter still denies (zero rows, not an error) (0.048264ms)
+✖ F only server-validated values bind identity: arbitrary strings and hand-made objects are refused before any SQL (0.06117ms)
+✖ R no network inside a transaction: an outbound adapter called in withActor throws; after commit it runs (0.041761ms)
+✖ T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers (0.07871ms)
+✖ R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed (0.071015ms)
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js (0.268717ms)
+node:internal/test_runner/harness:124
+      throw err;
+      ^
+
+Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+    at readFileSync (node:fs:483:20)
+    at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+    at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+    at ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+    at file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/test/accounts.test.mjs:12:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/app/.pgdata-app.env'
+}
+
+Node.js v24.22.3
+✖ db/test/accounts.test.mjs (65.917593ms)
+node:internal/test_runner/harness:124
+      throw err;
+      ^
+
+Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+    at readFileSync (node:fs:483:20)
+    at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+    at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+    at ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+    at file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/test/spine.test.mjs:16:7
+    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+    at async node:internal/modules/esm/loader:647:26
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/app/.pgdata-app.env'
+}
+
+Node.js v24.22.3
+✖ db/test/spine.test.mjs (71.542048ms)
+ℹ tests 57
+ℹ suites 0
+ℹ pass 0
+ℹ fail 57
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 624.287161
+
+✖ failing tests:
+
+test at apps/api/dist/test/api.test.js:64:22
+✖ E health: 200 {ok, db:true} with a correlation id and no-store (0.712127ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:72:22
+✖ E health: 503 DB_UNAVAILABLE when PostgreSQL is unreachable (0.067677ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:77:22
+✖ F openapi: 3.1, one operation per endpoint and method, equal to the routes the server really serves (0.042028ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:94:22
+✖ G errors: an unknown route is a 404 problem (0.137821ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:99:22
+✖ H validation: 400 VALIDATION_FAILED with field paths and no echoed values; the probe is off without the flag (0.125968ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:111:22
+✖ O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem (0.142306ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:119:22
+✖ N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded (0.038191ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:134:22
+✖ O CORS: the allowlisted origin is echoed (never *); another origin gets no CORS grant and its preflight is refused (0.048231ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:143:22
+✖ J redaction: planted secrets never reach a log line; every request log line has a correlation id (0.067685ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:155:22
+✖ J redaction: a bare phone number (no +) in a path segment is not logged (0.077365ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:162:22
+✖ G body: a non-JSON body on a JSON route is 415 UNSUPPORTED_MEDIA_TYPE problem+json (0.065477ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:168:22
+✖ J redaction: correlation ids survive redaction, so a log line matches its x-correlation-id header (0.028373ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:179:22
+✖ K config: a missing required key stops the boot and names the key, without printing any value (0.029875ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:188:22
+✖ M graceful shutdown: in-flight finishes, new requests get 503 SHUTTING_DOWN with Retry-After, exit 0 (0.022715ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/api.test.js:200:22
+✖ X API: PostgreSQL dropping its connections does not crash it; health recovers (0.024618ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/api.test.js:51:52)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:89:22
+✖ H rule: two subjects that share one email are two accounts; the second has no drafts (0.671291ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:106:22
+✖ I rule: a replayed callback state is 400 STATE_CONSUMED and an unregistered return route is 400 CLIENT_NOT_REGISTERED; no new rows (0.061698ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:123:22
+✖ J second account: after sign-out, account B reads none of A's drafts, even by direct id (0.101257ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:134:22
+✖ K retry: auth/start repeated with one Idempotency-Key returns the same transaction (one row) (0.118501ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:142:22
+✖ L lost connection: the callback retried with the same key returns the same session (one account, one session) (0.078633ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:155:22
+✖ M expired: after Sign out all devices, the other device's next permission call is 401 SESSION_EXPIRED; the caller keeps going (0.040992ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:168:22
+✖ N race: two callbacks arriving together for a new subject create exactly one account and one account.created (0.040597ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:184:22
+✖ O adversarial: a forged adult verdict, a forged token, a replayed consumed transaction and a stale success after a newer denial grant nothing (0.042177ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:220:22
+✖ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (0.060379ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:236:22
+✖ issuer down: auth/start is 503 ISSUER_UNAVAILABLE and opens no attempt (0.089413ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:245:22
+✖ rate limit keys on the session's account: two tokens of one account share one budget (D-146, V-33) (0.037663ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:41:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/auth.test.js:52:23
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js (0.442887ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'stop')
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/auth.test.js:52:46)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.runHook (node:internal/test_runner/test:1289:20)
+      at after (node:internal/test_runner/test:1342:20)
+      at Test.run (node:internal/test_runner/test:1428:13)
+
+test at apps/api/dist/test/commands.test.js:80:22
+✖ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (0.774637ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:98:22
+✖ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (0.069095ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:107:22
+✖ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (0.03932ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:119:22
+✖ F keys are scoped by actor: B reusing A's key runs B's own command and never sees A's outcome (0.122213ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:131:22
+✖ I a failure after the effect and the outbox write rolls back both (0.079877ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:137:22
+✖ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (0.041078ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:153:22
+✖ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (0.065014ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:168:22
+✖ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (0.044257ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:179:22
+✖ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (0.061182ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:203:22
+✖ W limiter: a request refused by one limit uses no slot of the other; health is not limited (0.070792ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:211:22
+✖ W webhook: a signed event with a bad id is 400 (not retryable); a repeated mismatch adds one review row only (0.035415ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:220:22
+✖ W an expired idempotency key is free again (library, TestClock) (0.114242ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:55:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/commands.test.js:62:23
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js (0.219448ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'stop')
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/commands.test.js:62:46)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.runHook (node:internal/test_runner/test:1289:20)
+      at after (node:internal/test_runner/test:1342:20)
+      at Test.run (node:internal/test_runner/test:1428:13)
+
+test at apps/api/dist/test/faults.test.js:49:22
+✖ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (0.556468ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/faults.test.js:25:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/faults.test.js:62:22
+✖ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (0.053691ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/faults.test.js:25:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/faults.test.js:80:22
+✖ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (0.045436ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/faults.test.js:25:18)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/faults.test.js:32:23
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/faults.test.js (0.159086ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'stop')
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/faults.test.js:32:46)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.runHook (node:internal/test_runner/test:1289:20)
+      at after (node:internal/test_runner/test:1342:20)
+      at Test.run (node:internal/test_runner/test:1428:13)
+
+test at apps/api/dist/test/isolation.test.js:45:22
+✖ H pool of one: 1000 alternations of A and B over commit, rollback and exception never show a foreign row; context-free sees 0 (0.682071ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:80:22
+✖ E context is transaction-local: after COMMIT the same connection carries no actor (0.065098ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:87:22
+✖ I forged actor: zero rows, failed writes, and no hint whether the target row exists (0.044339ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:100:22
+✖ J expired session epoch: once the account's epoch moves on, the old epoch reads nothing (0.079144ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:111:22
+✖ K WITH CHECK: inserting or moving a row to another owner is refused (0.099509ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:117:22
+✖ G malformed or empty context bound below the adapter still denies (zero rows, not an error) (0.048264ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:131:22
+✖ F only server-validated values bind identity: arbitrary strings and hand-made objects are refused before any SQL (0.06117ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:139:22
+✖ R no network inside a transaction: an outbound adapter called in withActor throws; after commit it runs (0.041761ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:146:22
+✖ T EXPLAIN (ANALYZE, BUFFERS) under app_user: the policy sub-selects run once (InitPlan), the plan reads buffers (0.07871ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:156:22
+✖ R the guard ends with the transaction: a call scheduled inside but run after COMMIT is allowed (0.071015ms)
+  Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
+      at readFileSync (node:fs:483:20)
+      at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
+      at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
+      at Module.ensureTemplate (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:46:21)
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:25:22)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.createHook (node:internal/test_runner/test:1117:33) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'open',
+    path: '/app/.pgdata-app.env'
+  }
+
+test at apps/api/dist/test/isolation.test.js:44:23
+✖ /tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js (0.268717ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'end')
+      at TestContext.<anonymous> (/tmp/claude-0/s/395911118669/scratchpad/b-baseline/apps/api/dist/test/isolation.test.js:44:49)
+      at TestHook.runInAsyncScope (node:async_hooks:227:14)
+      at TestHook.run (node:internal/test_runner/test:1402:25)
+      at TestHook.run (node:internal/test_runner/test:1757:18)
+      at TestHook.run (node:internal/util:581:20)
+      at Test.runHook (node:internal/test_runner/test:1289:20)
+      at after (node:internal/test_runner/test:1342:20)
+      at Test.run (node:internal/test_runner/test:1428:13)
+
+test at db/test/accounts.test.mjs:1:1
+✖ db/test/accounts.test.mjs (65.917593ms)
+  'test failed'
+
+test at db/test/spine.test.mjs:1:1
+✖ db/test/spine.test.mjs (71.542048ms)
+  'test failed'

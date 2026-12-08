@@ -1,0 +1,3 @@
+selftest: planted 3, found 3
+total hits: 1
+make: *** [Makefile:40: scans] Error 1

@@ -1,0 +1,17 @@
+✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (66.690525ms)
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (12.897681ms)
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (5.764362ms)
+✖ scripts/test/p007-issuer.test.mjs (48.819819ms)
+✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (422.901425ms)
+ℹ tests 76
+ℹ pass 71
+ℹ fail 5
+ℹ skipped 0
+ℹ todo 0
+✖ failing tests:
+✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (66.690525ms)
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (12.897681ms)
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (5.764362ms)
+✖ scripts/test/p007-issuer.test.mjs (48.819819ms)
+✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (422.901425ms)
+make: *** [Makefile:25: test] Error 1
