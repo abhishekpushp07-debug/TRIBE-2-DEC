@@ -1,8 +1,8 @@
 P001-A.A version 3: lint and type-check evidence (CLAUDE.md D15 and D16), 2026-12-08.
-Run in the worktree on the files of the commit that adds this file (scripts/p001/platform-facts.mjs blob 0dbfa04 and
-scripts/test/p001-platform-facts.test.mjs), with Node 24 (PATH=/opt/node24/bin:$PATH) and the repo's node_modules:
-ESLint 9.39.5, typescript-eslint 8.75.0, TypeScript 5.9.3. Absolute paths inside the worktree (in ESLint's output and
-in the two temporary configs) are shown relative to the repository. Each command is followed by its whole output and its exit code.
+Run in the worktree on scripts/p001/platform-facts.mjs (blob c41684f) and scripts/test/p001-platform-facts.test.mjs
+(blob b9a9150), with Node 24 (PATH=/opt/node24/bin:$PATH) and the repo's node_modules: ESLint 9.39.5,
+typescript-eslint 8.75.0, TypeScript 5.9.3. Absolute paths inside the worktree (in ESLint's output and in the two
+temporary configs) are shown relative to the repository. Each command is followed by its whole output and its exit code.
 
 Proposed register entry D-NEW-2 (rework-A3 proposals) records the thresholds of step 2; eslint.config.mjs is a shared
 file this pocket does not edit, so the thresholds are given on the command line.
@@ -61,50 +61,50 @@ scripts/p001/platform-facts.mjs
    73:105  warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
    78:1    warning  Function 'machine' has a complexity of 4. Maximum allowed is 1          complexity
    80:23   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  107:42   warning  Arrow function has a complexity of 9. Maximum allowed is 1              complexity
-  116:27   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  118:1    warning  Function 'versionOf' has a complexity of 5. Maximum allowed is 1        complexity
-  127:1    warning  Function 'ownCgroup' has a complexity of 8. Maximum allowed is 1        complexity
-  128:29   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  129:34   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  138:1    warning  Function 'levels' has a complexity of 5. Maximum allowed is 1           complexity
-  149:1    warning  Function 'memoryAt' has a complexity of 6. Maximum allowed is 1         complexity
-  159:1    warning  Function 'cpuAt' has a complexity of 9. Maximum allowed is 1            complexity
-  171:1    warning  Function 'limit' has a complexity of 4. Maximum allowed is 1            complexity
-  176:29   warning  Arrow function has a complexity of 8. Maximum allowed is 1              complexity
-  184:1    warning  Function 'cgroups' has a complexity of 5. Maximum allowed is 1          complexity
-  212:31   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  234:26   warning  Method 'find' has a complexity of 2. Maximum allowed is 1               complexity
-  251:30   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  255:1    warning  Async function 'ran' has a complexity of 2. Maximum allowed is 1        complexity
-  260:1    warning  Function 'packageVersion' has a complexity of 4. Maximum allowed is 1   complexity
-  264:1    warning  Async function 'toolValue' has a complexity of 8. Maximum allowed is 1  complexity
-  277:61   warning  Async arrow function has a complexity of 5. Maximum allowed is 1        complexity
-  288:31   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  306:45   warning  Arrow function has a complexity of 4. Maximum allowed is 1              complexity
-  314:1    warning  Function 'median' has a complexity of 6. Maximum allowed is 1           complexity
-  322:1    warning  Async function 'attempt' has a complexity of 7. Maximum allowed is 1    complexity
-  331:1    warning  Async function 'probe' has a complexity of 3. Maximum allowed is 1      complexity
-  336:41   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  340:1    warning  Async function 'probes' has a complexity of 6. Maximum allowed is 1     complexity
-  364:1    warning  Function 'limitText' has a complexity of 5. Maximum allowed is 1        complexity
-  372:17   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  376:29   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  378:30   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
-  380:1    warning  Function 'toolHere' has a complexity of 3. Maximum allowed is 1         complexity
-  388:1    warning  Function 'part4' has a complexity of 7. Maximum allowed is 1            complexity
-  392:22   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
-  394:24   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
-  396:23   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
-  415:26   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  415:64   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
-  420:1    warning  Async function 'measure' has a complexity of 3. Maximum allowed is 1    complexity
-  428:1    warning  Function 'toolText' has a complexity of 8. Maximum allowed is 1         complexity
-  438:1    warning  Function 'attemptText' has a complexity of 4. Maximum allowed is 1      complexity
-  446:23   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
-  448:1    warning  Function 'show' has a complexity of 9. Maximum allowed is 1             complexity
-  467:89   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
-  476:1    warning  Function 'saved' has a complexity of 6. Maximum allowed is 1            complexity
+  107:42   warning  Arrow function has a complexity of 8. Maximum allowed is 1              complexity
+  117:27   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  119:1    warning  Function 'versionOf' has a complexity of 5. Maximum allowed is 1        complexity
+  128:1    warning  Function 'ownCgroup' has a complexity of 8. Maximum allowed is 1        complexity
+  129:29   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  130:34   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  140:1    warning  Function 'levels' has a complexity of 4. Maximum allowed is 1           complexity
+  151:1    warning  Function 'memoryAt' has a complexity of 6. Maximum allowed is 1         complexity
+  161:1    warning  Function 'cpuAt' has a complexity of 9. Maximum allowed is 1            complexity
+  173:1    warning  Function 'limit' has a complexity of 4. Maximum allowed is 1            complexity
+  178:29   warning  Arrow function has a complexity of 8. Maximum allowed is 1              complexity
+  186:1    warning  Function 'cgroups' has a complexity of 5. Maximum allowed is 1          complexity
+  214:31   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  236:26   warning  Method 'find' has a complexity of 2. Maximum allowed is 1               complexity
+  253:30   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  257:1    warning  Async function 'ran' has a complexity of 2. Maximum allowed is 1        complexity
+  262:1    warning  Function 'packageVersion' has a complexity of 4. Maximum allowed is 1   complexity
+  266:1    warning  Async function 'toolValue' has a complexity of 8. Maximum allowed is 1  complexity
+  279:61   warning  Async arrow function has a complexity of 5. Maximum allowed is 1        complexity
+  290:31   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  308:45   warning  Arrow function has a complexity of 4. Maximum allowed is 1              complexity
+  316:1    warning  Function 'median' has a complexity of 6. Maximum allowed is 1           complexity
+  324:1    warning  Async function 'attempt' has a complexity of 7. Maximum allowed is 1    complexity
+  333:1    warning  Async function 'probe' has a complexity of 3. Maximum allowed is 1      complexity
+  338:41   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  342:1    warning  Async function 'probes' has a complexity of 6. Maximum allowed is 1     complexity
+  366:1    warning  Function 'limitText' has a complexity of 5. Maximum allowed is 1        complexity
+  374:17   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  378:29   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  380:30   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
+  382:1    warning  Function 'toolHere' has a complexity of 3. Maximum allowed is 1         complexity
+  390:1    warning  Function 'part4' has a complexity of 7. Maximum allowed is 1            complexity
+  394:22   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
+  396:24   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
+  398:23   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
+  417:26   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  417:64   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
+  422:1    warning  Async function 'measure' has a complexity of 3. Maximum allowed is 1    complexity
+  430:1    warning  Function 'toolText' has a complexity of 8. Maximum allowed is 1         complexity
+  440:1    warning  Function 'attemptText' has a complexity of 4. Maximum allowed is 1      complexity
+  448:23   warning  Arrow function has a complexity of 3. Maximum allowed is 1              complexity
+  450:1    warning  Function 'show' has a complexity of 9. Maximum allowed is 1             complexity
+  469:89   warning  Arrow function has a complexity of 2. Maximum allowed is 1              complexity
+  478:1    warning  Function 'saved' has a complexity of 6. Maximum allowed is 1            complexity
 
 ✖ 56 problems (0 errors, 56 warnings)
 
@@ -116,20 +116,20 @@ exit 0
 
 == 7. The same two checks on a copy of the script whose show() lacks its "probe" case (copy removed afterwards)
 $ diff scripts/p001/platform-facts.mjs .missing-case.mjs
-455d454
+457d456
 <     case "probe": return probeText(r.value);
 exit 1
 
 $ npx eslint --no-config-lookup --config .exhaustive.eslint.config.mjs .missing-case.mjs
 
 .missing-case.mjs
-  449:11  error  Switch is not exhaustive. Cases not matched: "probe"  @typescript-eslint/switch-exhaustiveness-check
+  451:11  error  Switch is not exhaustive. Cases not matched: "probe"  @typescript-eslint/switch-exhaustiveness-check
 
 ✖ 1 problem (1 error, 0 warnings)
 
 exit 1
 
 $ npx tsc --noEmit --allowJs --checkJs --strict --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node .missing-case.mjs
-.missing-case.mjs(447,98): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
+.missing-case.mjs(449,98): error TS2366: Function lacks ending return statement and return type does not include 'undefined'.
 exit 2
 

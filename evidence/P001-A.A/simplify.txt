@@ -2,9 +2,11 @@ P001-A.A simplify pass, version 3 (CLAUDE.md D15 and D16), 2026-12-08. Replaces 
 
 Files
   before:    evidence/P001-A.A/simplify-before-v2.mjs, version 2 of the script as committed (83d19c7 and 75c1b25, blob c5169fe).
-             One line differs from the commit: the GitHub page probe's URL, whose owner part (a person's account name)
-             is written <owner>. Code lines and complexity are the same as the commit's.
-  after:     scripts/p001/platform-facts.mjs, blob 0dbfa04 (version 3, first green at 46f3ffb; nothing changed after it).
+             Three lines differ from the commit, masked because the repository is public: the GitHub page probe's URL,
+             whose owner part (a person's account name) is written <owner>; version 2's network-policy text; and the end
+             of a comment that named the proxy. Code lines and complexity are the same as the commit's.
+  after:     scripts/p001/platform-facts.mjs, blob c41684f: version 3's first green blob (0dbfa04 at 46f3ffb) with three
+             unreachable conditions removed (below).
   version 1: git show 12ae820:scripts/p001/platform-facts.mjs (the review of version 1 failed).
 
 Measured with (inside the worktree: ESLint ignores files outside its base path, so older versions were measured as
@@ -21,17 +23,19 @@ The script, scripts/p001/platform-facts.mjs
                                        code lines   JSDoc lines   functions   largest   total   above 1: count, sum
   version 1 (12ae820)                         153             0          30         6      80          21, 71
   version 2 as committed (c5169fe)            252             0         127        17     244          38, 155
-  version 3 (0dbfa04, after)                  331           136         118         9     286          56, 224
+  version 3, first green (0dbfa04)            331           136         118         9     286          56, 224
+  version 3, after (c41684f)                  331           137         118         9     284          56, 222
 
 The test file, scripts/test/p001-platform-facts.test.mjs
   version 1 (12ae820)                          67             0          13         5      25           7, 19
   version 2 (75c1b25)                         399             0          65         9     132          22, 89
   version 3, first green (46f3ffb)            682            98         127         9     270          61, 204
-  version 3, typed (this commit)              708           108         131        10     291          68, 228
+  version 3, typed (a8e3d96)                  708           108         131        10     291          68, 228
+  version 3, after (b9a9150)                  716           110         132        10     294          68, 230
 
 The largest functions in version 3 (npx eslint --rule '{"complexity":["warn",1]}' scripts/p001/platform-facts.mjs):
-show 9 (one case per row kind), cpuAt 9, the mountinfo line parser in mountsOf 9, toolText 8, toolValue 8, ownCgroup 8,
-the per-level step in limit 8, part4 7. The whole list (56 functions) is step 5 of lint.txt.
+show 9 (one case per row kind), cpuAt 9, toolText 8, toolValue 8, ownCgroup 8, the mountinfo line parser in mountsOf 8,
+the per-level step in limit 8, attempt 7, part4 7. The whole list (56 functions) is step 5 of lint.txt.
 
 Corrections to the version 2 text
 - Its row "version 2, first green run: 257 lines, 127 functions, 19 and 251" is withdrawn: that file was never saved, so
@@ -53,6 +57,15 @@ Cuts from version 2 to version 3 (each one the review named)
 - The third test seam, FACTS_DEADLINE_SECONDS, is gone: the deadline is a field of the FACTS_HOSTS file.
 - probes() (complexity 12 in version 2) is split into attempt, probe and probes.
 
+Removed after the first green run: three conditions no input can reach, found while writing the planted defects
+(a defect that removes one of them cannot be caught, because nothing changes)
+- The cgroup walk's stop at /: the mount point is resolved and a cgroup outside the mount's root is refused, so the walk
+  always meets the mount point first.
+- The check for an empty --from value: an empty path cannot be read, so the saved-run check refuses it anyway.
+- Two of the four mountinfo field checks: a line with a mount point has a root before it, and a line with options has a
+  source before them.
+Total complexity 286 to 284; code lines unchanged (one JSDoc line more, explaining the walk).
+
 Tried after the first green run and not kept (each measured as a copy of 0dbfa04)
                                               code lines   functions   largest   total   why not kept
   A. plainHere takes a predicate                    331         122         9     290   4 more functions, total +4
@@ -70,10 +83,12 @@ Tried after the first green run and not kept (each measured as a copy of 0dbfa04
 
 Why the script did not get 2 to 4 times smaller
 Version 3 meets requirements that version 2 did not, as the review required: limits named by file base name and level;
-the nproc row from Cpus_allowed_list; a cgroup walk that ends and skips malformed lines; deadline labels; "present,
+the nproc row from Cpus_allowed_list; a cgroup walk that ends, skips malformed lines and decodes mountinfo's escapes;
+deadline labels; "present,
 version unknown" in the Part 4 table; the Docker daemon by its socket or dockerd; Chromium in Playwright's default
-folder; versions from standard output only; curl -q and curl's documented exit meanings; a strict --from. Its 136 JSDoc
+folder; versions from standard output only; curl -q and curl's documented exit meanings; a strict --from. Its 137 JSDoc
 lines are D16's types and are not counted as code. Every function is at most 10 (largest 9) and nested at most 3 deep
-(lint.txt). The test file grew from 399 to 708 code lines with 7 new tests and stricter checks; the last 26 lines came
-from typing the parsed output with the script's own types in place of `any` (each helper asserts a row's kind before
-using its value). Each requirement is held by a test that a planted defect breaks (mutations.txt).
+(lint.txt). The test file grew from 399 to 716 code lines with 7 new tests and stricter checks: 26 lines came from typing
+the parsed output with the script's own types in place of `any` (each helper asserts a row's kind before using its
+value), and 8 from the three cases the planted defects showed missing (red log r6). Each requirement is held by a test
+that a planted defect breaks (mutations.txt).
