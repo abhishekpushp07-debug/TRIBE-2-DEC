@@ -206,8 +206,21 @@ An emulator is used only for automated regression checks in CI, never for compar
   - Until a live preview is needed, all work runs on a disposable PostgreSQL inside the session, with no account.
   - If a measured benchmark shows a better host, record the evidence and the move in the decision register.
 - **Database:** managed PostgreSQL with row-level security (DigitalOcean Managed PostgreSQL, Bangalore, the same region as the API).
-- **Media:** bytes go from the phone straight to private storage. Transcoding produces adaptive streams. Playback uses short-lived signed links. Media never passes through the API.
-- **Live rooms:** a provider behind one adapter.
+- **Rule for choosing suppliers (owner's wish, 8 Dec 2026):** use the world's best existing service instead of building our own.
+  - Prefer open source when its quality is equal or better.
+  - Keep every supplier behind one adapter, so it can be swapped without touching features.
+- **Video (upload, conversion, playback):** run a bake-off between Mux and Cloudflare Stream, as set G plans, in the first video pocket.
+  - Test on Indian networks (the weak-4G profile included) and on the budget phone.
+  - Measure time to first frame, stalls, the cost per 1,000 minutes, and upload resume.
+  - The winner is recorded with its numbers.
+- **Video technology on our side:**
+  - Bytes go from the phone straight to the supplier with direct, resumable uploads. Media never passes through the API.
+  - Playback uses HLS with short-lived signed links.
+  - The Android player is Media3, which is open source.
+- **Live rooms (live classes and members' live):** LiveKit.
+  - It is open source (Apache 2.0), and LiveKit Cloud has India regions.
+  - Start on LiveKit Cloud in the India region. The same code can later run on our own LiveKit server.
+  - Use the LiveKit Android SDK with Kotlin.
 - **Payments:** Razorpay, plus Google Play billing wherever Play policy requires it. Check the current Play policy before payment work starts.
 
 **The old Emergent code** (FastAPI and MongoDB in `tribe-2-dec`): reference only. Carry over its lessons (guide Part 4), not its code.
@@ -265,6 +278,10 @@ This is the Spec Kit flow, in this order:
 
 ### Security
 - No secrets in code, logs, commits or chat.
+- **Where keys live.**
+  - Supplier keys (LiveKit, Mux or Cloudflare, Razorpay) are declared by name in `.do/app.yaml` as `type: SECRET`, with no value. The owner pastes the value once in the DigitalOcean app settings, which store it encrypted.
+  - For work inside a Claude Code session, keys go in that environment's settings, never in a file.
+  - `OWNER-ACTIONS.md` gives the owner the exact steps: which site, which button, which key name, and where to paste it.
 - Before every release, run ship-safety-check: a secret scan of the files and the git history, Semgrep, and a review by a second model.
 
 ---
