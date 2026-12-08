@@ -1,0 +1,116 @@
+$ cd <scratch>/rework-I2/build/release && time ./gradlew --console=plain --no-build-cache :androidApp:assembleRelease
+  (env: HOME=<scratch>/rework-I2/build/home-release ANDROID_USER_HOME=<scratch>/rework-I2/build/home-release/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-release ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-release; started 2026-12-08T11:27:31Z)
+Downloading https://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :androidApp:preReleaseBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :androidApp:mergeReleaseJniLibFolders
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :shared:prepareAndroidMainArtProfile
+> Task :shared:writeAndroidMainAarMetadata
+> Task :shared:prepareLintJarForPublish
+> Task :shared:checkAndroidMainAarMetadata
+> Task :androidApp:checkReleaseDuplicateClasses
+> Task :shared:processAndroidMainManifest
+> Task :androidApp:generateReleaseResources
+> Task :androidApp:mergeReleaseNativeLibs
+> Task :androidApp:packageReleaseResources
+> Task :androidApp:processReleaseNavigationResources
+
+> Task :androidApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:extractReleaseNativeSymbolTables
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :androidApp:parseReleaseLocalResources
+> Task :androidApp:javaPreCompileRelease
+> Task :androidApp:generateReleaseRFile
+> Task :androidApp:mergeReleaseArtProfile
+> Task :androidApp:checkReleaseAarMetadata
+> Task :androidApp:mapReleaseSourceSetPaths
+> Task :androidApp:compileReleaseNavigationResources
+> Task :androidApp:createReleaseCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksRelease
+> Task :androidApp:extractProguardFiles
+> Task :androidApp:mergeReleaseStartupProfile
+> Task :androidApp:generateReleaseAssets UP-TO-DATE
+> Task :androidApp:mergeReleaseResources
+> Task :androidApp:mergeReleaseAssets
+> Task :androidApp:compressReleaseAssets
+> Task :androidApp:extractReleaseVersionControlInfo
+> Task :androidApp:collectReleaseDependencies
+> Task :androidApp:sdkReleaseDependencyData
+> Task :androidApp:validateSigningRelease
+> Task :androidApp:writeReleaseAppMetadata
+> Task :androidApp:writeReleaseSigningConfigVersions
+> Task :shared:compileAndroidMain
+> Task :shared:extractAndroidMainAnnotations
+> Task :shared:mergeAndroidMainGeneratedProguardFiles
+> Task :shared:exportAndroidMainConsumerProguardFiles
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:createFullJarAndroidMain
+> Task :shared:mergeAndroidMainJavaResource
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :androidApp:processReleaseMainManifest
+> Task :androidApp:processReleaseManifest
+> Task :androidApp:processReleaseManifestForPackage
+> Task :androidApp:processReleaseResources
+> Task :androidApp:compileReleaseKotlin
+> Task :androidApp:compileReleaseJavaWithJavac NO-SOURCE
+> Task :androidApp:mergeReleaseGeneratedProguardFiles
+> Task :androidApp:compressReleaseJavaRes
+> Task :androidApp:mergeReleaseJavaResource
+> Task :androidApp:expandReleaseArtProfileWildcards
+> Task :androidApp:produceReleaseComposeMapping
+> Task :androidApp:generateReleaseLintVitalReportModel
+> Task :androidApp:reportReleaseComposeMappingErrors
+> Task :androidApp:lintVitalAnalyzeRelease
+> Task :androidApp:lintVitalReportRelease
+> Task :androidApp:lintVitalRelease
+> Task :androidApp:minifyReleaseWithR8
+> Task :androidApp:mergeReleaseComposeMapping
+> Task :androidApp:convertShrunkResourcesToBinaryRelease
+> Task :androidApp:optimizeReleaseResources
+> Task :androidApp:compileReleaseArtProfile
+> Task :androidApp:packageRelease
+> Task :androidApp:createReleaseApkListingFileRedirect
+> Task :androidApp:assembleRelease
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/release/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 31s
+70 actionable tasks: 70 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 152.300 s, user 4.982 s, sys 0.916 s
+exit 0
+

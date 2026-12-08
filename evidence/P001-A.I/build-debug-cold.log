@@ -1,0 +1,92 @@
+$ cd <scratch>/rework-I2/build/debug && time ./gradlew --console=plain --no-build-cache :androidApp:assembleDebug
+  (env: HOME=<scratch>/rework-I2/build/home-debug ANDROID_USER_HOME=<scratch>/rework-I2/build/home-debug/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-debug ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-debug; started 2026-12-08T11:24:47Z)
+Downloading https://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :androidApp:generateDebugResources
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:packageDebugResources
+> Task :androidApp:processDebugNavigationResources
+> Task :shared:writeAndroidMainAarMetadata
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :androidApp:javaPreCompileDebug
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :shared:processAndroidMainManifest
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:mergeDebugAssets
+> Task :androidApp:compressDebugAssets
+> Task :androidApp:generateDebugRFile
+> Task :androidApp:generateDebugGlobalSynthetics
+> Task :androidApp:desugarDebugFileDependencies
+> Task :androidApp:checkDebugDuplicateClasses
+> Task :androidApp:checkDebugAarMetadata
+> Task :shared:compileAndroidMain
+> Task :shared:compressAndroidMainJavaRes
+> Task :androidApp:mergeExtDexDebug
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:compileDebugNavigationResources
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :androidApp:processDebugManifestForPackage
+> Task :androidApp:mergeDebugJniLibFolders
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:mergeDebugNativeLibs
+
+> Task :androidApp:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:processDebugResources
+> Task :androidApp:validateSigningDebug
+> Task :androidApp:writeDebugAppMetadata
+> Task :androidApp:writeDebugSigningConfigVersions
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:compressDebugJavaRes
+> Task :androidApp:mergeDebugJavaResource
+> Task :androidApp:dexBuilderDebug
+> Task :androidApp:mergeProjectDexDebug
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect
+> Task :androidApp:assembleDebug
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/debug/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 2m 8s
+46 actionable tasks: 46 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 128.593 s, user 5.322 s, sys 0.812 s
+exit 0
+

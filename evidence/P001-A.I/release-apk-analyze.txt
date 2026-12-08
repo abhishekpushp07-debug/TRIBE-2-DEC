@@ -1,0 +1,101 @@
+# P001-A.I version 2: analysis of the R8 release APK, 2026-12-08T11:32:26Z. Same <release.apk>, tools and environment as apk-sizes.txt.
+
+$ apkanalyzer apk summary <release.apk>
+dev.tribe.spike	1	0.0.1-spike
+
+$ apkanalyzer manifest application-id <release.apk>
+dev.tribe.spike
+
+$ apkanalyzer manifest min-sdk <release.apk>
+26
+
+$ apkanalyzer manifest target-sdk <release.apk>
+37
+
+$ apkanalyzer manifest permissions <release.apk>
+android.permission.INTERNET
+dev.tribe.spike.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+android.permission.ACCESS_NETWORK_STATE
+android.permission.WAKE_LOCK
+
+$ apkanalyzer dex references <release.apk>
+classes.dex	14658
+
+$ unzip -p <release.apk> classes.dex | grep -a -o '~~R8{[^}]*}'   # the compiler marker R8 writes into the dex
+~~R8{"backend":"dex","compilation-mode":"release","has-checksums":false,"min-api":26,"min-api-major":26,"min-api-minor":0,"pg-map-id":"78ec35b8a3f8e8c20ef9fc4e278666c7c9387d8141c860bd547019471e2e040b","r8-mode":"full","version":"9.5.29"}
+
+$ unzip -l <release.apk> 'lib/*'   # native libraries, packed unstripped (no NDK; see build-release-cold.log)
+Archive:  <release.apk>
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+     9952  1981-01-01 01:01   lib/arm64-v8a/libandroidx.graphics.path.so
+     7224  1981-01-01 01:01   lib/armeabi-v7a/libandroidx.graphics.path.so
+     8312  1981-01-01 01:01   lib/x86/libandroidx.graphics.path.so
+    10104  1981-01-01 01:01   lib/x86_64/libandroidx.graphics.path.so
+---------                     -------
+    35592                     4 files
+
+$ env -i PATH=/usr/bin:/bin HOME=<tmp> ANDROID_USER_HOME=<tmp>/.android LANG=C.UTF-8 unshare -n <sdk>/cmdline-tools/latest/bin/android --no-metrics analyze <release.apk>
+Unpacking embedded installation...
+
+Terms of Service and License Agreement for the Android Software Development Kit
+
+https://developer.android.com/studio/terms
+
+Google collects usage data for the Android CLI, such as commands, sub-commands, and flags used. This data does not include custom parameters or identifiable information. This information helps improve the tool and is collected in accordance with Google's Privacy Policy.
+
+https://policies.google.com/privacy
+
+Disable Android CLI metrics collection by using the --no-metrics flag.
+
+Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+Downloading optimization pack...  [...................................................................................] 
+error: analyzing <release.apk>: Failed to load optimization pack (Failed to connect to https://dl.google.com/android/cli/1.1.17123800/linux_x86_64/optimization_pack.zip: java.net.ConnectException). Please check your internet connection.
+Dec 08, 2026 11:32:33 AM java.util.prefs.FileSystemPreferences setupUserRoot
+INFO: Created user preferences directory.
+exit 1
+
+# The same command with network (the environment's proxy settings), HOME, user.home and ANDROID_USER_HOME in a scratch folder <tmp2>
+# that held a copy of the pinned CLI; at first use it downloads a 60.1 MB optimization pack from the CLI's versioned URL.
+$ env HOME=<tmp2> ANDROID_USER_HOME=<tmp2>/.android JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Duser.home=<tmp2>" <sdk>/cmdline-tools/latest/bin/android --no-metrics analyze <release.apk>
+exit 0
+-- stdout
+Basic info:
+ - Package Name: dev.tribe.spike
+ - Version Name: 0.0.1-spike
+ - Version Code: 1
+
+Permissions info:
+ - Declared Permissions (4):
+    * android.permission.ACCESS_NETWORK_STATE
+    * android.permission.INTERNET
+    * android.permission.WAKE_LOCK
+    * dev.tribe.spike.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+
+Optimization info:
+ - AGP Version: 9.5.3
+ - Uncompressed Dex Size: 2233872 bytes (2.13 MB)
+ - Dex Marker Metadata: R8 Enabled=true, D8 Enabled=false, Full Mode=true
+ - Dex Heuristic Obfuscation: 98.73%
+-- stderr
+Unpacking embedded installation...
+
+Terms of Service and License Agreement for the Android Software Development Kit
+
+https://developer.android.com/studio/terms
+
+Google collects usage data for the Android CLI, such as commands, sub-commands, and flags used. This data does not include custom parameters or identifiable information. This information helps improve the tool and is collected in accordance with Google's Privacy Policy.
+
+https://policies.google.com/privacy
+
+Disable Android CLI metrics collection by using the --no-metrics flag.
+
+Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+Downloading optimization pack...  [#############################################] 100% (  60.1 MB/  60.1 MB) ETA: ----- 
+Dec 08, 2026 11:32:53 AM java.util.prefs.FileSystemPreferences setupUserRoot
+INFO: Created user preferences directory.
+$ ls -A <tmp2>/.android/cli   # no analytics folder
+bundles
+last_update_check
+packs
+tos_displayed

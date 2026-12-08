@@ -1,0 +1,72 @@
+# P001-A.I version 2: build times of the spike, measured on 8 Dec 2026 (11:19 to 11:35 UTC) in this container: 4 CPUs,
+# 15 GB RAM, JDK 21.0.13.1, Gradle 9.9.3 through the wrapper of evidence/P001-A.I/spike-project (as of commit b0e8224 plus
+# gradle/verification-metadata.xml, which this run generated), against the SDK that install-1.log installed from zero
+# (<scratch>/rework-I2/v2/sdk). Dependency verification was on in every build below except the one that generated it.
+# Each command ran through <scratch>/rework-I2/bin/gradle-run.sh, which sets, per phase (meta, debug, release):
+#   HOME=<scratch>/rework-I2/build/home-<phase>  ANDROID_USER_HOME=<that home>/.android  GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-<phase>
+#   ANDROID_HOME=<scratch>/rework-I2/v2/sdk  JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Duser.home=<that home>"  (ANDROID_SDK_ROOT unset)
+# and times it with bash's time builtin, TIMEFORMAT='time: real %3R s, user %3U s, sys %3S s' (/usr/bin/time is not
+# installed). "real" is the wall clock; user and sys count only the gradlew client, the work runs in the daemon.
+# One build at a time; other sessions shared the machine, so the numbers carry their load.
+
+Definitions (spec R6, decision 6 of the rework):
+  cold  a fresh copy of evidence/P001-A.I/spike-project (no build output), a fresh GRADLE_USER_HOME (the Gradle 9.9.3
+        distribution and every dependency downloaded, and checked against verification-metadata.xml), --no-build-cache,
+        a new Gradle daemon and a new Kotlin daemon.
+  warm  right after the cold run, ./gradlew --console=plain clean, then the same command again: the daemon, the
+        dependency caches and the JIT are warm, the project is clean and --no-build-cache keeps the build cache out.
+
+build                                         label           wall clock (real)  Gradle's own    tasks                          log
+:androidApp:assembleDebug                     cold            128.593 s          2m 8s           46 executed                    build-debug-cold.log
+:androidApp:assembleDebug                     warm            8.057 s            7s              46 executed                    build-debug-warm.log
+:androidApp:assembleDebug --offline           warm, offline   6.979 s            6s              46 executed                    build-debug-offline.log
+:androidApp:assembleRelease                   cold            152.300 s          2m 31s          70 executed                    build-release-cold.log
+:androidApp:assembleRelease                   warm            54.822 s           54s             64 executed, 6 up-to-date      build-release-warm.log
+:baselineprofile:assemble :macrobenchmark:assemble
+                                              warm caches     41.218 s           41s             99 executed                    build-test-modules.log
+all four targets, --write-verification-metadata sha256
+                                              cold            246.469 s          4m 5s           206 executed                   build-verification-metadata.log
+
+Exact commands (each log starts with its command and environment; clean runs, 1.2 to 1.4 s, are in the warm and offline logs):
+  cold debug     cd <scratch>/rework-I2/build/debug && time ./gradlew --console=plain --no-build-cache :androidApp:assembleDebug
+  warm debug     ./gradlew --console=plain clean; time ./gradlew --console=plain --no-build-cache :androidApp:assembleDebug
+  offline debug  ./gradlew --console=plain clean; time ./gradlew --console=plain --offline --no-build-cache :androidApp:assembleDebug
+  cold release   cd <scratch>/rework-I2/build/release && time ./gradlew --console=plain --no-build-cache :androidApp:assembleRelease
+  warm release   ./gradlew --console=plain clean; time ./gradlew --console=plain --no-build-cache :androidApp:assembleRelease
+  test modules   time ./gradlew --console=plain --no-build-cache :baselineprofile:assemble :macrobenchmark:assemble
+  metadata       cd <scratch>/rework-I2/build/meta && time ./gradlew --console=plain --no-build-cache --write-verification-metadata sha256 \
+                   :androidApp:assembleDebug :androidApp:assembleRelease :baselineprofile:assemble :macrobenchmark:assemble
+  After each phase: ./gradlew --stop (same GRADLE_USER_HOME); no Gradle or Kotlin daemon of this folder was left running.
+  To rebuild: copy evidence/P001-A.I/spike-project to a scratch folder, set ANDROID_HOME to an SDK from scripts/p001/android-sdk.sh, run the commands.
+
+The build installs no SDK package (spec R5), measured:
+  $ grep -c -i -E 'Installing Android SDK|Checking the license|License for package' evidence/P001-A.I/build-*.log
+  0 in each of the 8 logs (version 1's cold build had "Installing Android SDK Build-Tools 36", version-1/build-debug-cold.log:29).
+  $ find <sdk> -printf '%P\t%y\t%s\t%T@\n' | sort     # path, type, size, mtime
+  Before the first build: 15011 entries. After all builds and the APK analysis: one more, .knownPackages (16 bytes,
+  mtime 11:32:31Z), and the SDK folder's own mtime. It was written by apkanalyzer during apk-sizes.txt (11:32:22 to
+  11:32:33Z), not by Gradle (the last build started 11:31:09Z): after rm <sdk>/.knownPackages, one
+  "apkanalyzer manifest min-sdk <release.apk>" wrote it again. Removed again (paths and sizes then equal to the listing
+  before the first build), then clean and an offline debug build (build-sdk-unchanged.log, BUILD SUCCESSFUL in 19s,
+  46 executed): the listing before and after is identical, mtimes included.
+Nothing outside scratch was written by the builds, measured:
+  $ touch <scratch>/rework-I2/build/marker   # before the first build
+  $ find /root/.android /root/.gradle /root/.kotlin /root/.m2 /root/.java /root/.local/share/kotlin /root/android-sdk -newer <marker> | wc -l
+  0 after all builds. Java takes user.home from the password database, not from $HOME (measured: HOME=<tmp> java
+  -XshowSettings:properties -version prints user.home = /root), so AGP's ~/.android goes to /root unless ANDROID_USER_HOME
+  or user.home is set: version 1's builds wrote /root/.android/analytics.settings (07:48) and /root/.android/debug.keystore
+  (07:51, 8 Dec 2026). Version 2's builds set both.
+
+Problems met, each labelled:
+  1. (measured) Every build prints "w: Unused Kotlin Source Sets: The Kotlin source set commonTest was configured but not
+     added to any Kotlin compilation." (build-debug-cold.log). (inferred) With the com.android.kotlin.multiplatform.library
+     plugin, tests in shared/src/commonTest would not compile or run until host tests are switched on for the Android
+     target: P006 must do that for shared/ (CLAUDE.md section 3).
+  2. (measured) "Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so"
+     (the app; libbenchmarkNative.so and libtracing_perfetto.so in the test modules). No NDK is installed, so the release
+     APK carries 4 unstripped copies, 35,592 bytes uncompressed (release-apk-analyze.txt). P006 decides whether to pin
+     an NDK for stripping.
+  3. (measured) AGP 9.5.3 builds with build-tools 36.0.0 by default (agp-build-tools.txt); version 1 pinned 37.0.0 and its
+     first build downloaded 36.0.0 by itself. Version 2 pins 36.0.0, and no build downloads an SDK package.
+  4. (measured) Gradle suggests the configuration cache ("Consider enabling configuration cache"); the spike leaves it
+     off, so the warm times above are without it.

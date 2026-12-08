@@ -1,0 +1,102 @@
+$ cd <scratch>/rework-I2/build/debug && time ./gradlew --console=plain clean
+  (env: HOME=<scratch>/rework-I2/build/home-debug ANDROID_USER_HOME=<scratch>/rework-I2/build/home-debug/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-debug ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-debug; started 2026-12-08T11:27:16Z)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :macrobenchmark:clean UP-TO-DATE
+> Task :baselineprofile:clean UP-TO-DATE
+> Task :shared:cleanSwiftImportFingerprintArtifacts
+> Task :shared:clean
+> Task :androidApp:clean
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/debug/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1s
+5 actionable tasks: 3 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 1.163 s, user 1.167 s, sys 0.111 s
+exit 0
+
+$ cd <scratch>/rework-I2/build/debug && time ./gradlew --console=plain --offline --no-build-cache :androidApp:assembleDebug
+  (env: HOME=<scratch>/rework-I2/build/home-debug ANDROID_USER_HOME=<scratch>/rework-I2/build/home-debug/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-debug ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-debug; started 2026-12-08T11:27:17Z)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :androidApp:generateDebugResources
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:packageDebugResources
+> Task :shared:writeAndroidMainAarMetadata
+> Task :shared:processAndroidMainManifest
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :androidApp:processDebugNavigationResources
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :androidApp:javaPreCompileDebug
+> Task :androidApp:parseDebugLocalResources
+> Task :androidApp:mergeDebugAssets
+> Task :androidApp:compressDebugAssets
+> Task :androidApp:generateDebugRFile
+> Task :shared:compileAndroidMain
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :androidApp:generateDebugGlobalSynthetics
+> Task :androidApp:desugarDebugFileDependencies
+> Task :androidApp:checkDebugDuplicateClasses
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:compileDebugNavigationResources
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :androidApp:processDebugManifestForPackage
+> Task :androidApp:mergeDebugJniLibFolders
+> Task :androidApp:mergeDebugResources
+> Task :androidApp:mergeDebugNativeLibs
+
+> Task :androidApp:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:validateSigningDebug
+> Task :androidApp:writeDebugAppMetadata
+> Task :androidApp:writeDebugSigningConfigVersions
+> Task :androidApp:processDebugResources
+> Task :androidApp:compileDebugKotlin
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:compressDebugJavaRes
+> Task :androidApp:mergeDebugJavaResource
+> Task :androidApp:dexBuilderDebug
+> Task :androidApp:mergeProjectDexDebug
+> Task :androidApp:mergeExtDexDebug
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect
+> Task :androidApp:assembleDebug
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/debug/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 6s
+46 actionable tasks: 46 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 6.979 s, user 1.241 s, sys 0.182 s
+exit 0
+

@@ -1,0 +1,126 @@
+$ cd <scratch>/rework-I2/build/release && time ./gradlew --console=plain clean
+  (env: HOME=<scratch>/rework-I2/build/home-release ANDROID_USER_HOME=<scratch>/rework-I2/build/home-release/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-release ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-release; started 2026-12-08T11:30:07Z)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :baselineprofile:clean UP-TO-DATE
+> Task :macrobenchmark:clean UP-TO-DATE
+> Task :shared:cleanSwiftImportFingerprintArtifacts
+> Task :shared:clean
+> Task :androidApp:clean
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/release/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 1s
+5 actionable tasks: 3 executed, 2 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 1.335 s, user 0.948 s, sys 0.059 s
+exit 0
+
+$ cd <scratch>/rework-I2/build/release && time ./gradlew --console=plain --no-build-cache :androidApp:assembleRelease
+  (env: HOME=<scratch>/rework-I2/build/home-release ANDROID_USER_HOME=<scratch>/rework-I2/build/home-release/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-release ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-release; started 2026-12-08T11:30:09Z)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :androidApp:preReleaseBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :androidApp:mergeReleaseJniLibFolders
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :shared:prepareAndroidMainArtProfile UP-TO-DATE
+> Task :shared:writeAndroidMainAarMetadata
+> Task :androidApp:checkReleaseDuplicateClasses
+> Task :shared:prepareLintJarForPublish UP-TO-DATE
+> Task :androidApp:mergeReleaseNativeLibs
+> Task :shared:processAndroidMainManifest
+> Task :androidApp:generateReleaseResources
+> Task :shared:checkAndroidMainAarMetadata
+
+> Task :androidApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:packageReleaseResources
+> Task :androidApp:extractReleaseNativeSymbolTables
+> Task :shared:extractAndroidMainAnnotations
+> Task :androidApp:processReleaseNavigationResources
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :androidApp:javaPreCompileRelease
+> Task :androidApp:parseReleaseLocalResources
+> Task :androidApp:mergeReleaseArtProfile
+> Task :androidApp:checkReleaseAarMetadata
+> Task :androidApp:mapReleaseSourceSetPaths
+> Task :androidApp:generateReleaseRFile
+> Task :androidApp:compileReleaseNavigationResources
+> Task :shared:compileAndroidMain
+> Task :shared:mergeAndroidMainGeneratedProguardFiles UP-TO-DATE
+> Task :shared:exportAndroidMainConsumerProguardFiles UP-TO-DATE
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :shared:compressAndroidMainJavaRes
+> Task :shared:createFullJarAndroidMain
+> Task :shared:mergeAndroidMainJavaResource
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :androidApp:createReleaseCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksRelease
+> Task :androidApp:mergeReleaseResources
+> Task :androidApp:processReleaseMainManifest
+> Task :androidApp:processReleaseManifest
+> Task :androidApp:extractProguardFiles
+> Task :androidApp:mergeReleaseStartupProfile UP-TO-DATE
+> Task :androidApp:generateReleaseAssets UP-TO-DATE
+> Task :androidApp:mergeReleaseAssets
+> Task :androidApp:compressReleaseAssets
+> Task :androidApp:extractReleaseVersionControlInfo
+> Task :androidApp:collectReleaseDependencies
+> Task :androidApp:sdkReleaseDependencyData
+> Task :androidApp:validateSigningRelease
+> Task :androidApp:writeReleaseAppMetadata
+> Task :androidApp:writeReleaseSigningConfigVersions
+> Task :androidApp:processReleaseManifestForPackage
+> Task :androidApp:processReleaseResources
+> Task :androidApp:compileReleaseKotlin
+> Task :androidApp:compileReleaseJavaWithJavac NO-SOURCE
+> Task :androidApp:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :androidApp:compressReleaseJavaRes
+> Task :androidApp:mergeReleaseJavaResource
+> Task :androidApp:generateReleaseLintVitalReportModel
+> Task :androidApp:expandReleaseArtProfileWildcards
+> Task :androidApp:produceReleaseComposeMapping
+> Task :androidApp:reportReleaseComposeMappingErrors
+> Task :androidApp:lintVitalAnalyzeRelease
+> Task :androidApp:lintVitalReportRelease
+> Task :androidApp:lintVitalRelease
+> Task :androidApp:minifyReleaseWithR8
+> Task :androidApp:mergeReleaseComposeMapping
+> Task :androidApp:convertShrunkResourcesToBinaryRelease
+> Task :androidApp:optimizeReleaseResources
+> Task :androidApp:compileReleaseArtProfile
+> Task :androidApp:packageRelease
+> Task :androidApp:createReleaseApkListingFileRedirect
+> Task :androidApp:assembleRelease
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/release/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 54s
+70 actionable tasks: 64 executed, 6 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 54.822 s, user 1.327 s, sys 0.270 s
+exit 0
+

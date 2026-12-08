@@ -22,8 +22,8 @@ Version 2 (8 Dec 2026), after the review:
 - [x] T020 [US1] Planted defects, every one caught: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt`.
 - [x] T021 [US1] AGP 9.5.3's default build-tools, read from its jar: `evidence/P001-A.I/agp-build-tools.txt`.
 - [x] T022 [US1] From-zero install of version 2 (timed), the no-op run, `--check`, the installed revisions and the CLI versions: `evidence/P001-A.I/install-1.log`, `evidence/P001-A.I/install-2.log`, `evidence/P001-A.I/sdk-installed.txt`, `evidence/P001-A.I/cli-versions.txt` (the `android` and `sdkmanager` runs offline, in a clean environment and a temporary HOME).
-- [ ] T023 [US1] The spike as a buildable tree with its sources, wrapper and dependency verification: `evidence/P001-A.I/spike-project/` (with `evidence/P001-A.I/spike-project/gradle/verification-metadata.xml`).
-- [ ] T024 [US1] Builds against the fresh SDK: cold and warm debug and release, offline, test modules; times, sizes and analysis with their commands: `evidence/P001-A.I/build-times.txt`, `evidence/P001-A.I/build-*.log`, `evidence/P001-A.I/apk-sizes.txt`, `evidence/P001-A.I/release-apk-analyze.txt`.
+- [x] T023 [US1] The spike as a buildable tree with its sources, wrapper and dependency verification: `evidence/P001-A.I/spike-project/` (with `evidence/P001-A.I/spike-project/gradle/verification-metadata.xml`).
+- [x] T024 [US1] Builds against the fresh SDK: cold and warm debug and release, offline, test modules; times, sizes and analysis with their commands: `evidence/P001-A.I/build-times.txt`, `evidence/P001-A.I/build-*.log`, `evidence/P001-A.I/apk-sizes.txt`, `evidence/P001-A.I/release-apk-analyze.txt`.
 - [ ] T025 [US1] Versions at source, read from the script and the catalogue: `evidence/P001-A.I/version-sources.sh`, `evidence/P001-A.I/sdk-manifest.py`, `evidence/P001-A.I/version-sources.txt`.
 - [x] T026 [US1] Version 1's replaced logs moved, scratch paths written as `<scratch>`: `evidence/P001-A.I/version-1/`.
 - [ ] T027 [US1] Harness layer at the final commit: `evidence/P001-A.I/suite-after-harness.log`.
