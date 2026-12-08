@@ -15,7 +15,7 @@ ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69652"
 CLI_VERSION="1.1.17123800"   # what their bin/android runs; left to itself it would fetch the newest, unchecked
 CLI_URL="https://dl.google.com/android/cli/$CLI_VERSION/linux_x86_64/android-cli"
 CLI_SHA256="1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93f"
-# platform-tools: the newest at install time (Google lists only one). build-tools 36.0.0: what AGP 9.5.3 uses.
+# platform-tools: not pinned; the CLI installs the one Google's stable channel lists. build-tools 36.0.0: AGP 9.5.3's.
 PACKAGES=("platform-tools" "platforms;android-37.2" "build-tools;36.0.0")
 TOOLS="$SDK/cmdline-tools/latest"
 CLI_HOME="$SDK/.android"   # HOME and ANDROID_USER_HOME of the CLI: its binary, runtime and the JVM's files stay here
