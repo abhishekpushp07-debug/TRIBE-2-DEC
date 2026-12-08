@@ -4,19 +4,19 @@
 - `tribe-2-dec`, branch `tribe`, public by the owner's choice (OA-01). Only `tribe` is pushed; local branches die with the session.
 - Simplicity audit (owner's rules 15 and 16): D-165 to D-190, conflicts C-007 to C-017, CLAUDE.md changed (`evidence/simplicity-audit/REPORT.md`, section 4).
 - P001-A, no pocket done yet. Harness layer: 101 tests, 7 failures, all inherited.
-  - `P001-A.A` platform facts: version 3 merged (4f70533), third review running; version 4 prints raw output (D-169).
-  - `P001-A.I` Android build: version 2 merged (00d38d1); second review failed (1 lens of 4, 37 findings); triage them by type (D-172).
-  - `P001-A.PROG`: version 4 next (D-165 to D-167). Version 3 was stopped (local branch `rework-PROG3`).
+  - `P001-A.A` platform facts: version 3's third review failed (`curl --version` read a curl config file); version 4, raw output (D-169), is being built on local branch `rework-A4`.
+  - `P001-A.I` Android build: version 2's second review failed (1 lens of 4, 37 findings, typed by D-172); version 3 is being built on local branch `rework-I3`.
+  - `P001-A.PROG`: version 4 (D-165 to D-167) is being built on local branch `rework-PROG4`. Version 3 was stopped (local branch `rework-PROG3`).
   - `P001-A.B`: version 3 next (D-168, D-178). Version 2 was stopped (local branch `rework-B2`).
   - New or pulled forward: `P001-A.LINT` (D-176), one defect runner (D-173), one scanner (D-175), gate trims (D-174).
   - `P001-A.S4` (old Emergent folders to `legacy/`): re-planned after B version 3.
 
 ## The exact next pocket
-1. `P001-A.PROG` version 4, test-first. 2. Typed triage of the A and I reviews, then A version 4 and I's fixes.
+1. Merge `P001-A.PROG` version 4, A version 4 and I version 3 after reading each diff; re-record their evidence with progress.py version 4; an independent review of each (findings typed, D-172). 2. The sign-in register entry (OA-07).
 3. `P001-A.LINT` (with the lint research of task 12), then B version 3, then S4.
 
 ## Owner actions waiting
-- Questions OA-07 (Google-only sign-in) and OA-08 (hosting steps). Phones OA-02 and OA-03 (every device number waits on them). Also OA-01 and OA-04 to OA-06. See `OWNER-ACTIONS.md`.
+- OA-07 answered (8 Dec): sign-in is a mobile number and a PIN, with forgot PIN; OTP by SMS before launch, its pipeline built now (D-185 superseded; the new entry is being written and checked). OA-08: the owner decides later. Phones OA-02 and OA-03 (every device number waits on them). Also OA-01 and OA-04 to OA-06. See `OWNER-ACTIONS.md`.
 
 ## How to work here
 - Node 24: `PATH=/opt/node24/bin:$PATH` (the default is 22); pass `--test-reporter=spec`. Push: `git -c push.negotiate=true push origin tribe`.

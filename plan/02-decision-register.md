@@ -513,7 +513,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Undo:** restore the packages from git.
 
 ## D-185 · Sign-in with a Google ID token (planned; the owner first)
-- **Status:** planned, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). It waits for the owner (OA-07) and for the restatement that CLAUDE.md:286 requires. P007 (A02) carries it, and it answers P001-A.Q.
+- **Status:** superseded, 2026-12-08, by the owner's answer to OA-07: sign-in is a mobile number and a PIN, with forgot PIN, and OTP by SMS before launch, not Google (OWNER-ACTIONS.md, OA-07). The entry that replaces it follows this audit's batch. Was: planned by the simplicity audit, for P007 (A02), answering P001-A.Q.
 - **Evidence (measured):**
   - auth.ts is 459 formatted lines with 83 branches, and the issuer double is 213 lines with 57.
   - auth_transactions (0005:32), auth_tx_open (0005:139) and auth_tx_consume (0005:153).

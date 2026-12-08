@@ -12,8 +12,8 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 | OA-04 | Choose the final Android package name | before the first Play Store upload | open |
 | OA-05 | Create the outside accounts, when their phase arrives | P013 onward | not yet needed |
 | OA-06 | Legal texts: terms, privacy, refunds, community rules | before any public release | not yet needed |
-| OA-07 | Question: sign-in only with Google on Android? (D-185) | P007 (sign-in) | open: please answer yes or no |
-| OA-08 | Question: ready-to-sign hosting steps instead of the Deploy button? (D-190) | before the first deploy | open: please answer yes or no |
+| OA-07 | Question: sign-in only with Google on Android? (D-185) | P007 (sign-in) | answered 2026-12-08: no; mobile number plus PIN, forgot PIN, OTP before launch (see the sheet) |
+| OA-08 | Question: ready-to-sign hosting steps instead of the Deploy button? (D-190) | before the first deploy | open: the owner will decide later (2026-12-08) |
 
 ---
 
@@ -60,7 +60,8 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **What the build can do:** prepare clearly marked drafts from the books for your lawyer to review.
 - **If no answer:** no public release.
 
-## OA-07 · Sign-in: only "Sign in with Google" on Android? (question)
+## OA-07 · Sign-in: only "Sign in with Google" on Android? (answered)
+- **The owner's answer, verbatim (8 Dec 2026):** "Login bas mobile number pin banao forget pin. Otp launch se phle lagayenge pipeline bna lena". In English: sign-in is only a mobile number and a PIN that the user sets, with a forgot-PIN flow; OTP by SMS goes live before launch, and its pipeline is built now. This replaces D-185 (Google sign-in); the new register entry records the design.
 - **The question:** may Tribe's sign-in be only "Sign in with Google" on Android?
 - **What changes:** people without a Google account cannot join. The 18+ check moves to the separate age step (A03), because a Google sign-in does not carry the age.
 - **Why we ask:** a self-run sign-in service (the books' Keycloak) is about 3 times more code and one more service to run; Google's sign-in is the best existing service (CLAUDE.md section 3, D-185).
@@ -69,6 +70,7 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Hinglish mein:** Kya Tribe mein sirf "Google se sign in" rakhein (Android par)? Jinke paas Google account nahi, woh join nahi kar payenge, aur 18+ ki jaanch alag age step mein hogi. Haan kaho, to sign-in wale step par aapko Google mein ek free sign-in client banana hoga (steps hum likh denge).
 
 ## OA-08 · Hosting: ready-to-sign steps instead of the "Deploy" button? (question)
+- **The owner's answer so far, verbatim (8 Dec 2026):** "Baad me dekhte" (we will see later). It stays open until the first deploy.
 - **The question:** may we replace the "Deploy to DigitalOcean" button with short ready-to-sign steps in this file?
 - **Why:** DigitalOcean's Deploy button can create only a test database ("Dev Databases"), not the paid managed database in Bangalore that we planned (DigitalOcean documentation, "add-deploy-do-button", read 8 Dec 2026; D-190).
 - **What changes for you:** instead of "click the button, click Create", you follow about five numbered steps here: sign up with Google, add a payment method, create the managed database, create the app from the repository's file `.do/app.yaml`, and paste the supplier keys. Every step will say exactly what to click.
