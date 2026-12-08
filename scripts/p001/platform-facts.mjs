@@ -106,8 +106,9 @@ function mountsOf(text) {
   const unescape = (s) => s.replace(/\\(\d{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8)));
   return text.split("\n").flatMap((line) => {
     const [left = "", right = ""] = line.split(" - ");
-    const [, , , root, at] = left.split(" "), [type, source, options] = right.split(" ");
-    if (root === undefined || at === undefined || source === undefined || options === undefined) return [];
+    // A line with a mount point has a root before it; a line with options has a source before them.
+    const [, , , root = "", at] = left.split(" "), [type, , options] = right.split(" ");
+    if (at === undefined || options === undefined) return [];
     return type === "cgroup" || type === "cgroup2" ? [{ type, root: unescape(root), at: resolve(unescape(at)), controllers: options.split(",") }] : [];
   });
 }
@@ -132,7 +133,8 @@ function ownCgroup(mounts, own, controller) {
 }
 /**
  * The folders that can hold a controller's limit: the process's own cgroup (level 0), then each parent up to the mount
- * point, or up to / if the mount point is never met. None when ownCgroup finds no cgroup.
+ * point. The walk always meets the mount point: it is resolved (no trailing slash), and ownCgroup refuses a cgroup
+ * outside the mount's root. None when ownCgroup finds no cgroup.
  * @param {Mount[]} mounts @param {Own[]} own @param {"memory" | "cpu"} controller
  */
 function levels(mounts, own, controller) {
@@ -142,7 +144,7 @@ function levels(mounts, own, controller) {
   if (!cg) return { v1: false, dirs };
   for (let d = join(cg.m.at, cg.inside); ; d = dirname(d)) {
     dirs.push(d);
-    if (d === cg.m.at || d === dirname(d)) return { v1: cg.m.type === "cgroup", dirs };
+    if (d === cg.m.at) return { v1: cg.m.type === "cgroup", dirs };
   }
 }
 /** A memory limit file: bytes; null for no limit (max, or 2^62 or more); undefined when it cannot be read. @param {string} file */
@@ -488,7 +490,7 @@ if (opts.from === undefined) {
   const f = await measure(args, !opts["no-network"]);
   process.stdout.write(opts.md ? markdown(f) : `${JSON.stringify(f, null, 2)}\n`);
 } else {
-  const run = opts.md && !opts["no-network"] && opts.from !== "" ? saved(opts.from) : null;
+  const run = opts.md && !opts["no-network"] ? saved(opts.from) : null;
   if (!run) usage();
   process.stdout.write(markdown(run));
 }
