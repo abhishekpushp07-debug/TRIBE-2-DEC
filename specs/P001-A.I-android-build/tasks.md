@@ -9,7 +9,7 @@ Version 1, built in commit 12ae820 (this file was written in its review round):
 Review round of version 1 (8 Dec 2026):
 - [x] T010 [US1] Anti-hallucination check 6: every version against its source (`evidence/P001-A.I/version-sources.sh`, `evidence/P001-A.I/sdk-manifest.py`, `evidence/P001-A.I/version-1/version-sources.txt`); links added to D-161 and D-162 in `plan/02-decision-register.md`.
 - [x] T011 [US1] Simplify pass (D15, D16): `evidence/P001-A.I/version-1/simplify.txt`; shellcheck clean.
-- [x] T012 [US1] Independent review of version 1: failed (49 findings); answered by version 2 below.
+- [x] T012 [US1] Independent review of version 1 (`scripts/p001/android-sdk.sh`, `scripts/test/p001-android-sdk.test.mjs` and `evidence/P001-A.I/` at commit 75c1b25): failed (49 findings); answered by version 2 below, every requirement in `specs/P001-A.I-android-build/spec.md`.
 
 Version 2 (8 Dec 2026), after the review:
 - [x] T013 [US1] Harness layer at the starting commit 75c1b25: `evidence/P001-A.I/suite-before-harness.log`.
@@ -33,4 +33,5 @@ Version 2 (8 Dec 2026), after the review:
 - [x] T032 [US1] The undo of D-161, measured: command-line tools 20.0, 21.0 and 22.0 ship the Java sdkmanager, 23.0 and 24.0 a wrapper that runs the Android CLI without `--no-metrics`: `evidence/P001-A.I/sdkmanager-versions.txt`.
 - [x] T033 [US1] "Pinned" no longer covers platform-tools in the tests: the list `ITEMS` and the test `R3 --check on an empty SDK names exactly the five items and creates nothing` in `scripts/test/p001-android-sdk.test.mjs`, and its name in `specs/P001-A.I-android-build/spec.md` (a rename; the assertions are unchanged).
 - [x] T034 [US1] Every count of the report section computed by a saved command: `evidence/P001-A.I/counts.sh`, `evidence/P001-A.I/counts.txt`.
+- [x] T035 [US1] The CLI's behaviour that the spec and the decisions rely on, measured: it does not update itself, it exits 0 for a package that does not exist, and what it unpacks into its home: `evidence/P001-A.I/cli-behaviour.txt` (cited by R8 and the assumptions in `specs/P001-A.I-android-build/spec.md`).
 - [ ] T029 [US1] Independent review of version 2; then `python3 scripts/progress.py record` and `mark P001-A.I done` (the orchestrator, after merging).
