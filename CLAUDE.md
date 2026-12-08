@@ -49,6 +49,11 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 > 12. Do not rush.
 > 13. Never ever stop working. Till completion. I trust you and authorise you to take all the decisions. All the decisions with deep logic and perfect. If you need something from me and cant work in that pocket work in next. But dont stop. Wait for me to visit then ask but dont stop. Take all the decisions with your deep logic and perfection. Dont rush. Give your best.
 > 14. Android Kotlin pr banao, na bane toh uske parameters ko benchmark banao saath mein. YouTube ke sabhi parameter ko benchmark karo aur Instagram ke sabhi parameter ko benchmark karo. Apna app sabhi benchmark pr unse better hona chahiye. Give your best.
+>
+> Added by the owner, 8 Dec 2026:
+>
+> 15. simplicity first: minimum code, any overengineering shows at a glance
+> 16. question every single big picture abstraction, and ruthlessly cut the number of branches and LOC by 2-4x. have extreme simplicity, strictly typed code, discriminated unions, and look up ai linting rules
 
 ### 1.2 How each rule is enforced
 
@@ -102,6 +107,38 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 - Never add a cross-platform runtime to the Android app: no React Native, no Flutter, no WebView screens.
 - Both book sets describe a React Native or Expo phone client. Read that as the native Kotlin app: keep their behaviour, screens, contracts and tests, and never their React Native or Expo code.
 - Use Baseline Profiles and Startup Profiles from the first release, and measure every hot path with Macrobenchmark.
+
+**D15, D16. Simplicity first.**
+- **Every abstraction must earn its place.** An interface, base class, layer, module, generic, wrapper, factory or config option needs either two real users today or a measured reason in the decision register (for example, the supplier adapters, so a supplier can be swapped). Otherwise, inline it.
+- **Simplify pass** (pocket step 6): once the tests pass, cut branches and lines, aiming for 2 to 4 times fewer.
+  - Record before and after numbers in the evidence report: lines of code, and cyclomatic complexity (detekt for Kotlin, ESLint `complexity` for TypeScript).
+  - A cut smaller than 2 times needs one line saying what was tried.
+- **Simplicity never removes protection.** Tests, safety and money checks (row security, idempotency, append-only records), accessibility and the designed loading, empty and failure states stay. The stricter rule wins.
+- **Strict types.**
+  - Kotlin: warnings are errors. No `!!`, no `Any` in a public signature, no unchecked cast.
+  - TypeScript: `strict`, `noUncheckedIndexedAccess` and `exactOptionalPropertyTypes` are on. No `any`, no `as` cast (except `as const`), no non-null `!`.
+- **Discriminated unions for every state with variants.** This covers screen state (loading, empty, failed, ready), upload, payment, access and API results.
+  - Kotlin: a `sealed interface`, matched by an exhaustive `when` with no `else`.
+  - TypeScript: a union with a literal `kind` field, matched by a `switch` checked with `@typescript-eslint/switch-exhaustiveness-check`.
+  - OpenAPI contracts: `oneOf` with a `discriminator`, so the generated clients get the same union.
+  - Database: a status column is limited to the union's values by an enum or a check constraint.
+  - Never use flag pairs that can contradict each other, such as `isLoading` with `error`.
+- **Lint is the law** (AI linting rules, researched 8 Dec 2026).
+  - Lint runs at pre-commit and in CI, and a lint failure blocks the merge.
+  - Every custom rule's message says how to fix the problem, so an agent can correct itself.
+  - Candidate tools, each chosen under D1 with evidence:
+    - Kotlin: detekt with the complexity rules on, compose-rules (`mrmans0n/compose-rules`), Android Lint with warnings as errors, and ktlint for format.
+    - TypeScript: typescript-eslint `strict-type-checked` and `switch-exhaustiveness-check`; ESLint `complexity` and `max-depth`; knip for unused files, exports and dependencies.
+  - Agent-specific rules to enforce:
+    - no `as unknown as` cast chains;
+    - no `any` or `unknown` return types;
+    - no default exports;
+    - no import across pocket boundaries except through `packages/contracts` (Gradle module dependencies on Android);
+    - no cyclic dependencies;
+    - no `eval`.
+  - Set thresholds stricter than each tool's defaults, and record the numbers in the decision register.
+  - Disabling a rule inline needs a one-line reason and a register entry.
+- **Question the big picture too.** The next B phase includes a simplicity audit of every large abstraction, in this file and in the code: the Kotlin Multiplatform `shared/` module, the supplier adapters, the separate worker, the outbox, the generated clients and the monorepo packages. Each one gets keep or cut, with the reason, in the decision register.
 
 ---
 
@@ -251,9 +288,9 @@ This is the Spec Kit flow, in this order:
 3. **Tasks.** Write the tasks, one line each: `- [ ] T001 [P] [US1] action with the exact file path`.
 4. **Failing tests first.** Run them and show them failing.
 5. **Smallest code that passes.** Run the tests and show them passing.
-6. **Clean up**, with the tests still green.
+6. **Simplify pass (D15, D16)**, with the tests still green: cut branches and lines, aiming for 2 to 4 times fewer, and record the numbers before and after.
 7. **Converge.** Compare the code with the spec and the plan. For anything missing, append a new task and repeat from step 4.
-8. **Independent review.** A separate reviewer (a subagent, or a second model, that did not write the code) reads the diff against the spec and tries to break it.
+8. **Independent review.** A separate reviewer (a subagent, or a second model, that did not write the code) reads the diff against the spec and tries to break it. The reviewer also names any abstraction, branch or line that could go.
 9. **Evidence report** (section 9).
 
 **Every promise gets tests that try to break it:**
