@@ -21,7 +21,8 @@ TOOLS="$SDK/cmdline-tools/latest"
 CLI_HOME="$SDK/.android"   # HOME and ANDROID_USER_HOME of the CLI: its binary, runtime and the JVM's files stay here
 
 say() { echo "android-sdk: $*"; }
-missing() {   # one line per item that is not installed
+missing() {   # one line per item that is not installed; a package counts when its package.xml names it
+  # (platforms;android-37.2 in platforms/android-37.2/package.xml)
   grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties" || echo "cmdline-tools;latest"
   [ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d' ' -f1)" = "$CLI_SHA256" ] || echo "android-cli;$CLI_VERSION"
   for p in "${PACKAGES[@]}"; do grep -qsF "path=\"$p\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done
@@ -34,17 +35,16 @@ fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refus
 }
 
 case "$#:${1:-}" in 0:|1:--check) ;; *) echo "usage: bash scripts/p001/android-sdk.sh [--check]" >&2; exit 2 ;; esac
-todo="$(missing)"
 if [ "${1:-}" = --check ]; then
-  [ -z "$todo" ] && { say "complete ($SDK)"; exit 0; }
+  todo="$(missing)"
+  [ -n "$todo" ] || { say "complete ($SDK)"; exit 0; }
   say "missing in $SDK: ${todo//$'\n'/ }"; exit 1
 fi
-[ -z "$todo" ] && { say "already installed ($SDK)"; exit 0; }
 
 mkdir -p "$SDK"
-exec 9> "$SDK/.install.lock"; flock 9   # a second install waits here, then finds the work done
+exec 9< "$SDK"; flock 9   # lock the SDK folder itself, which writes nothing: a second install waits, then finds it done
 todo="$(missing)"
-[ -z "$todo" ] && { say "already installed ($SDK)"; exit 0; }
+[ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }
 work="$(mktemp -d "$SDK/.download.XXXXXX")"; trap 'rm -rf "$work"' EXIT
 if [[ "$todo" == *"cmdline-tools;latest"* ]]; then
   [ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }
