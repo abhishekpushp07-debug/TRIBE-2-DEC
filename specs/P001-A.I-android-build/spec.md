@@ -43,7 +43,7 @@ Test file: `scripts/test/p001-android-sdk.test.mjs`. It builds its own fixture S
 - `R1 with neither HOME nor ANDROID_HOME set it stops and says so`
 - `R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing`
 - `R3 --check passes on a complete SDK and writes nothing`
-- `R3 --check on an empty SDK names exactly the pinned list and creates nothing`
+- `R3 --check on an empty SDK names exactly the five items and creates nothing`
 - `R3 --check names each missing or wrong item on its own`
 - `R3 the checksums and URLs pinned in the script are Google's published values`
 - `R4 the install path's output holds no secret value and no Picked up line`

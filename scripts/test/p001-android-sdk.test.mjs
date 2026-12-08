@@ -11,8 +11,9 @@ import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const SCRIPT = join(import.meta.dirname, "..", "p001", "android-sdk.sh");
-const PINNED = ["cmdline-tools;latest", "android-cli;1.1.17123800", "platform-tools", "platforms;android-37.2", "build-tools;36.0.0"];
-const PACKAGES = PINNED.slice(2);
+/** What --check requires, in its order: the tools and the CLI (both pinned), then the packages (platform-tools unpinned). */
+const ITEMS = ["cmdline-tools;latest", "android-cli;1.1.17123800", "platform-tools", "platforms;android-37.2", "build-tools;36.0.0"];
+const PACKAGES = ITEMS.slice(2);
 const CLI_BYTES = "fixture android-cli\n";
 const FAKE_TOKEN = ["gh", "p_", "Fake0123456789fake0123456789FAKE0123"].join("");  // assembled, so no token sits in the source
 /** A canary for every secret-bearing variable; the proxies point at .invalid hosts, so nothing reaches the network. */
@@ -79,11 +80,11 @@ function stub(/** @type {Fixture} */ fx, /** @type {StubOptions} */ { mode = "in
 /** Writes an installed SDK into the fixture, leaving out the items named in `leave`. */
 function installed(/** @type {Fixture} */ fx, /** @type {{ leave?: string[] } & StubOptions} */ options = {}) {
   const leave = options.leave ?? [];
-  if (!leave.includes(PINNED[0])) {
+  if (!leave.includes(ITEMS[0])) {
     put(join(fx.sdk, "cmdline-tools", "latest", "bin", "android"), stub(fx, options), 0o755);
     put(join(fx.sdk, "cmdline-tools", "latest", "source.properties"), "Pkg.Revision=24.0\nPkg.Path=cmdline-tools;24.0\n");
   }
-  if (!leave.includes(PINNED[1])) put(join(fx.sdk, ".android", "bin", "android-cli"), CLI_BYTES, 0o755);
+  if (!leave.includes(ITEMS[1])) put(join(fx.sdk, ".android", "bin", "android-cli"), CLI_BYTES, 0o755);
   for (const p of PACKAGES) if (!leave.includes(p)) put(join(fx.sdk, ...p.split(";"), "package.xml"), `<localPackage path="${p}"/>\n`);
 }
 
@@ -196,7 +197,7 @@ test("R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk", (t) => {
   const fx = fixture(t);
   const r = run(SCRIPT, ["--check"], fx, { ANDROID_HOME: undefined });
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.equal(r.stdout, `android-sdk: missing in ${join(fx.home, "android-sdk")}: ${PINNED.join(" ")}\n`);
+  assert.equal(r.stdout, `android-sdk: missing in ${join(fx.home, "android-sdk")}: ${ITEMS.join(" ")}\n`);
   assert.deepEqual(paths(fx.home), []);
 });
 
@@ -233,21 +234,21 @@ test("R3 --check passes on a complete SDK and writes nothing", (t) => {
   assert.deepEqual(tree(fx.sdk), before);
 });
 
-test("R3 --check on an empty SDK names exactly the pinned list and creates nothing", (t) => {
+test("R3 --check on an empty SDK names exactly the five items and creates nothing", (t) => {
   const fx = fixture(t);
   const r = run(SCRIPT, ["--check"], fx);
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.equal(r.stdout, `android-sdk: missing in ${fx.sdk}: ${PINNED.join(" ")}\n`);
+  assert.equal(r.stdout, `android-sdk: missing in ${fx.sdk}: ${ITEMS.join(" ")}\n`);
   assert.equal(existsSync(fx.sdk), false);
 });
 
 test("R3 --check names each missing or wrong item on its own", (t) => {
   /** @type {[string, (fx: Fixture) => void][]} */
   const cases = [
-    [PINNED[0], (fx) => rmSync(join(fx.sdk, "cmdline-tools", "latest"), { recursive: true })],
-    [PINNED[0], (fx) => put(join(fx.sdk, "cmdline-tools", "latest", "source.properties"), "Pkg.Revision=16.0\n")],
-    [PINNED[1], (fx) => rmSync(join(fx.sdk, ".android", "bin", "android-cli"))],
-    [PINNED[1], (fx) => put(join(fx.sdk, ".android", "bin", "android-cli"), "a different android-cli\n", 0o755)],
+    [ITEMS[0], (fx) => rmSync(join(fx.sdk, "cmdline-tools", "latest"), { recursive: true })],
+    [ITEMS[0], (fx) => put(join(fx.sdk, "cmdline-tools", "latest", "source.properties"), "Pkg.Revision=16.0\n")],
+    [ITEMS[1], (fx) => rmSync(join(fx.sdk, ".android", "bin", "android-cli"))],
+    [ITEMS[1], (fx) => put(join(fx.sdk, ".android", "bin", "android-cli"), "a different android-cli\n", 0o755)],
     ...PACKAGES.map((p) => /** @type {[string, (fx: Fixture) => void]} */ ([p, (fx) => rmSync(join(fx.sdk, ...p.split(";")), { recursive: true })])),
     [PACKAGES[2], (fx) => put(join(fx.sdk, "build-tools", "36.0.0", "package.xml"), "")],
     [PACKAGES[1], (fx) => put(join(fx.sdk, "platforms", "android-37.2", "package.xml"), '<localPackage path="platforms;android-37.0"/>\n')],

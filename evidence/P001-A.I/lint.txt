@@ -1,4 +1,4 @@
-# P001-A.I version 2: lint and type checks, at commit 68daa11, 2026-12-08T11:53:42Z, run from the
+# P001-A.I version 2: lint and type checks, at commit 833fdf6, 2026-12-08T11:56:35Z, run from the
 # repository root. Tools: shellcheck 0.11.0, Node v24.22.3, ESLint v9.39.5 with the
 # repository's eslint.config.mjs, TypeScript 5.9.3, ruff 0.17.6.
 
@@ -49,20 +49,20 @@ scripts/test/p001-android-sdk.integration.mjs
   41:48  warning  Arrow function has a complexity of 2. Maximum allowed is 1  complexity
 
 scripts/test/p001-android-sdk.test.mjs
-   43:1   warning  Function 'put' has a complexity of 2. Maximum allowed is 1        complexity
-   57:1   warning  Function 'stub' has a complexity of 4. Maximum allowed is 1       complexity
-   80:1   warning  Function 'installed' has a complexity of 7. Maximum allowed is 1  complexity
-   91:1   warning  Function 'copy' has a complexity of 2. Maximum allowed is 1       complexity
-  101:1   warning  Function 'fromZero' has a complexity of 3. Maximum allowed is 1   complexity
-  113:1   warning  Function 'env' has a complexity of 5. Maximum allowed is 1        complexity
-  122:65  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
-  137:1   warning  Function 'calls' has a complexity of 2. Maximum allowed is 1      complexity
-  139:80  warning  Arrow function has a complexity of 4. Maximum allowed is 1        complexity
-  146:1   warning  Function 'tree' has a complexity of 2. Maximum allowed is 1       complexity
-  152:43  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
-  244:68  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
-  267:46  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
-  326:98  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+   44:1   warning  Function 'put' has a complexity of 2. Maximum allowed is 1        complexity
+   58:1   warning  Function 'stub' has a complexity of 4. Maximum allowed is 1       complexity
+   81:1   warning  Function 'installed' has a complexity of 7. Maximum allowed is 1  complexity
+   92:1   warning  Function 'copy' has a complexity of 2. Maximum allowed is 1       complexity
+  102:1   warning  Function 'fromZero' has a complexity of 3. Maximum allowed is 1   complexity
+  114:1   warning  Function 'env' has a complexity of 5. Maximum allowed is 1        complexity
+  123:65  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  138:1   warning  Function 'calls' has a complexity of 2. Maximum allowed is 1      complexity
+  140:80  warning  Arrow function has a complexity of 4. Maximum allowed is 1        complexity
+  147:1   warning  Function 'tree' has a complexity of 2. Maximum allowed is 1       complexity
+  153:43  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  245:68  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  268:46  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  327:98  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
 
 ✖ 16 problems (0 errors, 16 warnings)
 
