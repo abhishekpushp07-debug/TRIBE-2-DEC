@@ -165,7 +165,7 @@ An emulator is used only for automated regression checks in CI, never for compar
 
 ## 3. Platform and stack (fixed)
 
-**Builder.** Claude Code with Claude Opus 5.5, working on a **private** GitHub repository.
+**Builder.** Claude Code with Claude Opus 5.5, working on the GitHub repository `tribe-2-dec`, branch `tribe`.
 - Every session starts by printing which model is running.
 - If it is not Opus 5.5, say so in the first line and ask the owner to switch.
 
