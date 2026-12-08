@@ -1,6 +1,6 @@
 {
- "phase": "P006",
- "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "phase": "P007",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
  "production": [
   "apps/api/src/",
   "apps/worker/src/",
@@ -23,5 +23,5 @@
   "scripts/gate.mjs",
   "scripts/redlog.mjs"
  ],
- "ledger": "memory/product/try/P006/evidence/redlogs"
+ "ledger": "memory/product/try/P007/evidence/redlogs"
 }
