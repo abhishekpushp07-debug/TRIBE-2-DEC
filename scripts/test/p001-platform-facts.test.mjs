@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.A version 3: the platform facts script, tested against specs/P001-A.A-platform-facts/spec.md (R1 to R7).
+// P001-A.A version 3: the platform facts script, tested against specs/P001-A.A/spec.md (R1 to R7).
 // Failure messages never print the script's output: a failing run could hold a leaked value.
 // Parsed script output carries the script's own JSDoc types; the helpers below assert each row's kind before using its value.
 import { test, before, after } from "node:test";

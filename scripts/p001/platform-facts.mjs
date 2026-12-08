@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
-// P001-A.A version 3: the build platform's facts, measured without writing anything (specs/P001-A.A-platform-facts/spec.md).
+// P001-A.A version 3: the build platform's facts, measured without writing anything (specs/P001-A.A/spec.md).
 // Usage: node scripts/p001/platform-facts.mjs [--md] [--no-network] | --md --from <facts.json>
 // Two test seams (proposed D-NEW-1), each used only by scripts/test/p001-platform-facts.test.mjs: FACTS_PROC, a folder
 // read in place of /proc, and FACTS_HOSTS, a JSON file {"deadlineSeconds": n, "hosts": [{"name", "url", "purpose"}]}.
