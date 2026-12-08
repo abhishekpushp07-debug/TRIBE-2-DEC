@@ -22,8 +22,9 @@ Compiled by E3 on 2026-12-07 from the owner's four TRY books and the first build
 - Part 5: decisions in force
 - Part 6: the owner's visit list (open items, each with a default)
 - Part 7: how every phase is run
-- Part 8: the 100-phase roadmap
-- Part 9: every phase, with every pocket
+- Part 8: Galaxy Glass, the lucid UI design bible (all of the owner's UI references, the 36 interactions, the Muse UI Lab 36, the Sky palette, the 10 directions, the recipe)
+- Part 9: the 100-phase roadmap
+- Part 10: every phase, with every pocket
 - Appendix: the sources map, and what the first build already proved
 
 
@@ -832,7 +833,254 @@ Handback: pockets with evidence, Q numbers, decisions, git log and status. Do no
 ```
 
 
-# Part 8: The 100-phase roadmap
+# Part 8: Galaxy Glass, the lucid UI design bible (complete)
+
+> **Owner's words (2026-12-07), verbatim:**
+> - "Tribe teal me kyu rkhe ho transparent lucid UI rkho na shuru se. UI elements diye hue hai na?"
+> - "Our platform has to be better than Instagram and YouTube in all senses … all the elements of frontend … Must be ultra lightning speed, ultra fast, ultra capable … The look should be amazing, and the look must be as beautiful as our galaxy."
+>
+> **Status:** this file **supersedes** `DESIGN.md` (paper, ink, ink-green #0E6E5C), the tribe-design rules "no purple, no gradients, no glow", and the ui-libraries verdicts "Magic UI / Glow border / Marquee / Bounce: not for Tribe" (D-150).
+>
+> **These old rules stay:**
+> - the contrast floors;
+> - reduced motion;
+> - platform navigation patterns;
+> - five screen states;
+> - Hindi parity;
+> - exact numbers over adjectives.
+>
+> Every screen in every phase is built **only** from the tokens and primitives defined here.
+
+## 1. The owner's references (all of them; images in `ui-references/`)
+
+| # | File | What it is | How Tribe uses it |
+|---|---|---|---|
+| 1 | `01-liquid-glass-artifact.webp` | 10 full-screen phone themes on translucent "liquid glass" over rich backgrounds: **Unreel, Astra, Marea, Petal, Encore, Mirage, Somni, Pantry, Cutout, Pace**. One pill primary button ("Dive in"), large soft type, playful stickers. Workflow: give references, ask for 10 designs, build them, choose one | The **10-direction workflow** of P006 §2, seeded by these 10 names (§3) |
+| 2 | `02-uiux-studio-36-interactions.webp` | 36 micro-interactions | All 36 are mapped to Tribe surfaces (§5) |
+| 3 | `03-dark-mcp-dashboard.webp` | A near-black canvas, one hot orange accent, monospaced uppercase labels, bordered panels, dense readouts | **Staff and operator console** look (§7) |
+| 4 | `04-sky-altitude-palette.webp` | The Sky altitude palette: 4 bands × 4 hex values | The colour foundation of the galaxy (§4) |
+| 5 | `05-dark-data-dashboard.webp` | A deep navy canvas, cyan and green neon charts, radar, sparklines, event feed, particle field | **Creator insight** screens (§7) |
+| 6 | `06-17-free-ui-tools-and-muse-ui-lab-36.webp` | 17 free GitHub UI tools, and the Muse UI Lab grid of 36 live components | The tool stack (§8) and the component kit (§6) |
+| 7 | `07-advisor-method-not-ui.webp` | Claude Code's `/advisor` method (not UI) | The review method in the operating guide (an independent reviewer at plan, at a repeated error, and at done) |
+
+## 2. The look in one paragraph
+- **The canvas:** Tribe is a night sky you can touch. Every screen rests on a **living galaxy**: a deep-space gradient with a slow nebula drift and a faint starfield (Skia).
+- **The surfaces:** content floats on **lucid glass** that is transparent, frosted, softly lit at the top edge, with a 1 px light border. Glass carries the chrome: the tab bar, headers, sheets, cards and the player controls.
+- **The content:** videos, covers and faces are the brightest things on screen.
+- **Colour:** cool Sky blues for the interactive elements; warm Sunrise tones for human moments (a like, a celebration, a live badge).
+- **Motion:** like weightless orbit, with springs, never bounces, and under 300 ms.
+- **Type:** large, soft and confident, in English and Devanagari alike.
+- **The signature only Tribe has:** **Orbit.** A creator's page shows their classes, series and club as three softly orbiting glass planets around their avatar.
+
+## 3. The 10 directions (P006 §2D–2F), seeded by the owner's Liquid Glass themes
+All 10 are rendered on the same 5 screens (Home, Sign-in, Class page, Drama player, Club page), in dark and light, English and Hindi. Each is scored on:
+- beauty;
+- WCAG AA on glass over the worst-case galaxy region;
+- fps cost;
+- bundle cost;
+- Hindi typography;
+- distinctness.
+
+| Seed | Tribe direction | Galaxy character |
+|---|---|---|
+| **Astra** | *Astra Tribe* (the favourite to beat) | Deep indigo space, a cyan-blue nebula, crisp stars |
+| Marea | *Tidal Nebula* | Ocean-blue nebula, slow wave drift |
+| Mirage | *Dune Aurora* | A warm Sunrise horizon under violet space |
+| Somni | *Night Calm* | Near-black, very low motion, best for battery |
+| Encore | *Stage Light* | Spotlight cones for the live and drama moments |
+| Unreel | *Film Grain* | Cinematic grain, suited to micro-drama |
+| Petal | *Bloom* | Soft pink-lilac nebula (Sunrise and Cloud Line) |
+| Pantry | *Warm Studio* | Cozy warm glass, suited to classes |
+| Cutout | *Sticker Galaxy* | Playful stickers on glass, for campus moments |
+| Pace | *Velocity* | Streaked stars, an energetic feel |
+
+The highest score wins and is recorded (D-150). **The owner may override at a visit (V-52).**
+
+## 4. Colour: Sky altitude palette → galaxy tokens
+**The owner's palette (exact hex values):**
+
+| Band | Colours |
+|---|---|
+| Sunrise (0 m) | #FEE2CE, #FDD2C7, #FCA3A4, #E78DA5 |
+| Cloud Line (2 km) | #B7E3FB, #ABE0FD, #B7CAFA, #E4C3EA |
+| Cruising (11 km) | #64C5FC, #59BEFD, #489EF4, #3A86EB |
+| Stratosphere (50 km) | #6F96F0, #6280EC, #626ACE, #485487 |
+
+**Galaxy extension:** starting values only. P006 §2G finalises them, and the contrast lint validates every one.
+
+| Token | Value | Role |
+|---|---|---|
+| `space.void` | #05060F | The deepest background |
+| `space.deep` | #0A0D24 | The base gradient stop |
+| `space.nebula` | #1B1F4B | The nebula body |
+| `space.strato` | #485487 → #626ACE | The upper nebula (Stratosphere) |
+| `accent.primary` | #59BEFD (Cruising) | Primary actions, focus, progress |
+| `accent.primaryStrong` | #3A86EB | Pressed and selected |
+| `accent.warm` | #FCA3A4 / #E78DA5 (Sunrise) | Like, celebrate, live |
+| `glass.tint` | #B7CAFA at 8–14 % (Cloud Line) | The glass fill |
+| `glass.border` | #FFFFFF at 18–24 % | The 1 px glass edge |
+| `glass.highlight` | #FFFFFF at 30 % → 0 % | Top-edge light |
+| `text.star` | #F5F7FF | Primary text on space and glass |
+| `text.muted` | #B7C3E8 | Secondary text (contrast-checked) |
+
+**The light theme, "Daylight Sky":**
+- Cloud Line plus Cruising on a pale sky (#F4F8FF);
+- glass is white at 55–70 %;
+- the text is #0A0D24.
+
+**Rules:**
+- Purples, gradients and glow are **allowed** now.
+- At most **2 accent colours per screen**.
+- Never place text directly on the moving galaxy without a glass or scrim.
+- Body text is 4.5:1 or better; large text 3:1 or better, against the worst-case region.
+
+## 5. All 36 micro-interactions (reference 2) and where each lives
+Every one is a Reanimated 4 worklet, under 300 ms, honours reduced motion, and gives tap feedback within 100 ms.
+
+| # | Interaction | Tribe surface (feature) |
+|---|---|---|
+| 1 | Pulse Dots | the "LIVE" badge on live classes and members' live (D10, D11, F06); urgent cases (G03, G08) |
+| 2 | Star Rating | class reviews (D24); peer feedback (D20); instructor rating display (D02) |
+| 3 | Pull Cord | the playful theme toggle in Settings (A11) |
+| 4 | Theme Switch | dark, light and system theme (A11) |
+| 5 | Alignment | caption and transcript layout control in the studio (B10) |
+| 6 | Arc Breath | the "processing your video" state (B07, B08) |
+| 7 | Breath Rings | reconnecting (A12, D15); equipment check (D09); packaging progress (B08) |
+| 8 | Stories | Home rails for new episodes, classes and club drops (A07, E03, E09) |
+| 9 | Segmented | Recorded or Live; Day, Week or Month timetables (D05, D22, F07); captions (B10); calendars (E04) |
+| 10 | Mini Player | keep watching while browsing (A07, B05, B09, D17, E07) |
+| 11 | Tab Bar | the main navigation: Home, Classes, Drama, Club, Library (A07) |
+| 12 | Tilt Card | course covers, series posters, creator cards (A01, A06, B11, D02, E01, E06, E09, F03) |
+| 13 | Upload | resumable upload progress (B03, B04, D18, D19) |
+| 14 | Text Reveal | trailers and hooks (E06, E09); spoiler reveal (E04); guest cover (A01); rules (G01); captions (B10) |
+| 15 | Radar | search "finding" (A08); insight radars (E11, F10, G20) |
+| 16 | Wave Bars | mic level in the live room (D09, D10, F06); music (B12) |
+| 17 | Cover Flow | episodes and chapters (C03, D17, E02); carousels (B03); club posts (F04); covers (B11) |
+| 18 | Magnetic | the primary "Unlock", "Join" and "Enrol" buttons (C02, C03, C04, D07, E05, E10, F03, F05) |
+| 19 | Cart Badge | the "new in your Library" badge after a purchase or restore (C05) |
+| 20 | Swipe Actions | Library rows, drafts, notifications, sessions, comments, moderation (A09, A10, B01, B14, D14, D18, F08, G09, G14, G24) |
+| 21 | Face ID | biometric confirmation (Android BiometricPrompt) before payment, payout and session changes (C04, C09, G13, G14) |
+| 22 | Ring Dots | live presence and viewers (D10, D11, F06) |
+| 23 | Toast | every confirmation (saved, enrolled, receipt, posted), with en and hi copy |
+| 24 | Message | class Q&A (D12), club channels (F02), comments (F08), support (G17), appeals (G05), financial help (C15) |
+| 25 | Breath Orb | "class starts soon" and waiting rooms (D08, D22); benefits drops (F07) |
+| 26 | Quantity | batch seats (D05); seats left (D06) |
+| 27 | Skeleton | every loading state, on glass (all features) |
+| 28 | Plan Picker | club tiers (F01, F03); season pass or single unlock (C03, E05); renewals (C07); creator-mode plan (A05) |
+| 29 | Orbit | **the signature:** the creator constellation (A06, D02, F03) |
+| 30 | Heartbeat | live connection quality (D15) |
+| 31 | Elastic Slider | video scrubber and speed (B05, B06, B09, D17, E07) |
+| 32 | Morph | play and pause, lock to unlock, plus to create, button states (A02, B01, B06, B09, C06, E05, E07, E10, F05) |
+| 33 | Bulge Volume | player volume (B06, B09) |
+| 34 | Like | episodes, club posts and Q&A upvotes, with a count (B05, E07, F04, F08, D12) |
+| 35 | Step Track | sign-up, creator mode, checkout, payout, refund, dispute, report, appeal, publishing (A02, A03, A05, B13, C01, C04, C09–C11, D03, D19, E01, F01, G02, G05, G06, G11–G13, G24) |
+| 36 | Notch Slider | price setting in steps (C02, D03, F01); spending limits (C14) |
+
+## 6. The Muse UI Lab 36 (reference 6) and where each lives
+- **Design-system page** (preview-only, P006 §2W): A11y Check, Type Pairing, Icon Grid, Color Tokens, Button States, Focus Ring, Utility Classes (web later), Cross-Browser (web later).
+- **App components:**
+  - Confirm Dialog: destructive or irreversible actions;
+  - Switch: privacy, quiet hours, controls;
+  - Value Slider: limits and timetables;
+  - Avatar Stack: members, attendees;
+  - Tab Rail: Library, Studio sections;
+  - Pagination: onboarding only;
+  - Glow Border: an unlocked item, a selected cover, a certificate, the focus ring on the galaxy (sparingly);
+  - Count Up: earnings, seats left, completion;
+  - Layout Swap: grid or list, and the board versus the speaker (D13);
+  - Alert Badge: notifications, channels, alerts;
+  - Toast Stack: queued confirmations;
+  - Drag to Sort: curriculum, episodes, saves;
+  - Checkout Steps: C04, D07, F05;
+  - Smart Tooltip: first-run hints, spoilers;
+  - Kanban Move: the staff case queue (G02, G04);
+  - Dropdown: filters;
+  - Quick Search: A08, G17;
+  - Checklist: creator readiness, equipment, review;
+  - Swipe Deck: next episode, quizzes, club posts;
+  - Progress Ring: uploads, completion, exports;
+  - Accordion: receipts, statements, rules, FAQs;
+  - Marquee: the live ticker and incident banner only (G21, D11);
+  - Spring Card: poster press;
+  - Click-through: the first-run tour (A07).
+- **Charts** (creator insight and staff): Bar Chart, Line Chart, Donut Chart, using `victory-native` (Skia).
+- **Bounce Loader:** celebrations only (course completion), never as a loading state.
+
+## 7. The two dashboard looks
+- **Creator insight (reference 5):**
+  - deep navy glass panels on the galaxy;
+  - cyan and green data ink;
+  - sparklines, radar, an event feed;
+  - a faint particle field.
+  - Used by: B15, C08, C13, D21, E11, F10.
+- **Staff and operator console (reference 3):**
+  - near-black, one hot accent;
+  - monospaced uppercase labels;
+  - bordered panels, dense readouts;
+  - no galaxy motion (a calm, work surface).
+  - Used by: C12, D14 (moderator panel), E08, F09, G03, G04, G08, G15, G16, G18–G20, G22, G23.
+
+## 8. The engineering recipe (Android-first, world-best 2026)
+
+| Need | Choice | Rule |
+|---|---|---|
+| Glass blur | `expo-blur` BlurView | On Android 12+ use `experimentalBlurMethod="dimezisBlurViewSdk31Plus"` with `blurReductionFactor={4}`, over **cropped regions only** (headers, tab bar, sheets, cards). Never blur the full screen. Below SDK 31 or on low RAM, use a tinted, non-blurred glass |
+| Galaxy | `@shopify/react-native-skia` | A nebula and starfield shader with a slow drift, capped at 30 fps for the backdrop. It pauses when the screen is hidden or the app is in the background. Reduced motion or a low tier gets a static pre-rendered image |
+| Motion | Reanimated 4 (worklets on the UI thread) + Moti | Springs (damping 18–22), under 300 ms, never on the JS thread |
+| Gestures | react-native-gesture-handler | Swipe actions, sheets, scrubbers |
+| Lists | FlashList v2 | Virtualised; glass headers stay static while the content scrolls |
+| Images | expo-image | Memory and disk cache, blurhash placeholders |
+| Video | expo-video (HLS) | One active player, with the next one preloaded (Instagram and YouTube pattern) |
+| Icons | lucide-react-native | One outline set, a 22 px base, one stroke rule |
+| Charts | victory-native (Skia) | Insight and staff only |
+| Toasts | sonner-native | One API; en and hi copy from i18n |
+| Carousels | react-native-reanimated-carousel | Cover Flow and galleries |
+| Haptics | expo-haptics | A map per interaction (selection, success, warning) |
+| Biometric | expo-local-authentication | The Face ID interaction (Android BiometricPrompt) |
+| Fonts | A display face (OFL licence) + Noto Sans + Noto Sans Devanagari | Hindi line height 1.5× or more; no faux bold |
+
+**Device tiers:** decided once at start-up from RAM, SDK level and refresh rate.
+- **Full:** live galaxy plus blur.
+- **Lite:** static galaxy plus blur on the headers only.
+- **Static:** a static image plus tinted glass.
+
+**Budgets** on a ₹10–15k Android:
+- 60 fps scroll;
+- tap feedback under 100 ms;
+- animations under 300 ms;
+- a cold start within the P006 budget;
+- the design layer adds 350 KB or less to the bundle (measured).
+
+## 9. Where glass is allowed and where it is not
+- **Glass:** the tab bar, headers, bottom sheets, cards, the player chrome, the unlock wall, toasts, chips.
+- **Solid (for trust and legibility):**
+  - payment confirmation and receipts, which use a solid glass with 92 % or more opacity;
+  - legal text, statements and staff consoles;
+  - error states that carry money facts.
+- **The video frame** always sits full-bleed and above the galaxy, never under glass.
+
+## 10. Anti-patterns (each one fails the design review)
+- full-screen live blur;
+- text on the moving galaxy without a scrim;
+- more than 2 accents on a screen;
+- glow on every element (glow is only for live, unlocked, selected and focus);
+- bounce as a loading state;
+- motion that ignores reduced motion;
+- a raw hex value in a screen (tokens only);
+- a Hindi string that is clipped;
+- glass on a payment number.
+
+## 11. How the phases use this
+- **P006 §2** builds the whole system: the 10 directions, the tokens, the primitives, the interactions, the tiers, the lints and the design page.
+- **Every feature phase's pockets R and S** build screens **only** from these primitives, plus the elements mapped to that feature in §5–§7. The phase header lists them.
+- **Every gate** runs a design sweep:
+  - design-review score;
+  - the contrast lint;
+  - the fps and tap budgets;
+  - en and hi screenshots in dark and light, across the full, lite and static tiers.
+
+
+# Part 9: The 100-phase roadmap
 
 > - **Source:** the four TRY books (`../sources/books/`).
 >   - ED03 supplies the 111 features and their 8-week order.
@@ -956,7 +1204,7 @@ Handback: pockets with evidence, Q numbers, decisions, git log and status. Do no
 - **3328 pockets** in all.
 
 
-# Part 9: Every phase, with every pocket
+# Part 10: Every phase, with every pocket
 
 ## P001 · Preview proof and a safe freeze (POC)
 
@@ -1335,7 +1583,7 @@ Build the Expo React Native **Android-first** app shell with privacy built in (a
 - **1Z.** **Close.** Commit and STATUS.
 
 ## Section 2 · Galaxy Glass design language (D-150)
-- **2A.** **Restate and read the owner's references:**
+- **2A.** **Restate and read `GALAXY-GLASS.md` in full (the design bible) plus the owner's references:**
   - Liquid Glass and its 10-direction workflow;
   - the 36 micro-interactions;
   - the Sky altitude palette;
@@ -1457,6 +1705,7 @@ Deliver A02 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `accounts sessions recovery_requests`
 - **Emits:** `account.created session.revoked recovery.opened`
 - **Build after:** Nothing. This feature can start as soon as its week begins.
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Morph, Toast, Focus Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule creates two accounts for two subjects that share one accounts_for_issuer equals 2, second email address account has no drafts
   2. Rule rejects a replayed callback state and an unregistered 400 STATE_CONSUMED and 400 return route CLIENT_NOT_REGISTERED, no new rows
@@ -1540,8 +1789,10 @@ expires.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Morph, Toast, Focus Ring.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p060, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -1617,6 +1868,7 @@ Deliver G16 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `audit_log staff_access_grants`
 - **Emits:** `audit.recorded audit.question_opened`
 - **Build after:** A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Accordion (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule writes no audit_log row when the class time change zero audit_log rows and class time transaction rolls back unchanged
   2. Rule refuses update and delete on audit_log for the app permission denied and row count role unchanged
@@ -1700,8 +1952,10 @@ the window Open it again. no entries.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Accordion.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p880, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -1777,6 +2031,7 @@ Deliver A03 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `age_decisions`
 - **Emits:** `age_decision.recorded age_decision.expired`
 - **Build after:** A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule flips status to expired at valid_until and blocks a review_required at 12:00:00.000, no restricted commit one millisecond later commit
   2. Rule treats a policy reply with HTTP 200 and no result field action blocked, no inferred adult as a refusal decision
@@ -1860,8 +2115,10 @@ stay off. for staff.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p068, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -1937,6 +2194,7 @@ Deliver A04 and then A06 exactly as the books specify. Each feature is built and
 - **Touches:** `profiles handles`
 - **Emits:** `handle.claimed handle.review_needed`
 - **Build after:** A02 Sign-up and account recovery A03 Age and pilot eligibility
+- **Lucid UI (Galaxy Glass) elements for this feature:** Avatar Stack, Toast, Focus Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule queues a lookalike of an existing handle for review 422 HANDLE_INVALID, no handles without claiming it row for the candidate
   2. Rule keeps the old handle active when a claim fails on a 409 and the previous handle still stale expectedProfileRevision active
@@ -2020,8 +2278,10 @@ now. temporary unique suffix.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Avatar Stack, Toast, Focus Ring.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p076, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -2065,6 +2325,7 @@ now. temporary unique suffix.
 - **Touches:** `privacy_settings profiles`
 - **Emits:** `privacy.changed`
 - **Build after:** A04 Profile identity and handles A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Orbit (signature), Tilt Card, Switch (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule returns exactly display, handle and public work keys key set equals the public allowlist to a signed-out visitor
   2. Rule hides a newly added profile field from every field absent from public and audience until an approved setting exists signed-in responses
@@ -2148,8 +2409,10 @@ removed field on read.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Orbit (signature), Tilt Card, Switch.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p092, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -2226,6 +2489,7 @@ Deliver A05 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `creator_modes offers`
 - **Emits:** `creator_mode.changed creator_mode.paused`
 - **Build after:** A03 Age and pilot eligibility A04 Profile identity and handles
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Checklist, Plan Picker, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a client-sent readiness or fee field on PUT 400 FIELD_NOT_WRITABLE and no /v1/me/professional row change
   2. Rule lets an enrolled learner open a recording while the 200, grant still honored creator's new bookings are paused
@@ -2309,8 +2573,10 @@ fails not notified yet. outbox_events.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Checklist, Plan Picker, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p084, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -2386,6 +2652,7 @@ Deliver B01 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `drafts idempotency_keys`
 - **Emits:** `draft.created draft.revised`
 - **Build after:** A02 Sign-up and account recovery A05 Switching on professional mo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Morph (+ to menu), Swipe Actions, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a shot list with two shots named reaction 422 INVALID_SHOT_LIST and no drafts row
   2. Rule rejects a stale If-Match save and keeps the head 412 STALE_REVISION, head_revision revision unchanged still 9
@@ -2469,8 +2736,10 @@ readable editing. after the user accepts.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Morph (+ to menu), Swipe Actions, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p150, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -2546,6 +2815,7 @@ Deliver B04 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `upload_sessions upload_parts media_assets`
 - **Emits:** `upload.completed upload.cancelled`
 - **Build after:** B01 Creation menu and drafts A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Upload, Progress Ring, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses to change a preview upload's purpose to 422 PURPOSE_LOCKED and purpose master stays preview
   2. Rule rejects a 640 MB reservation when the draft limit is 413 TOO_LARGE and no quota lower reserved
@@ -2631,8 +2901,10 @@ paused untouched.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Upload, Progress Ring, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p174, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -2709,6 +2981,7 @@ Deliver B05 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `works editions`
 - **Emits:** `edition.render_requested edition.ready`
 - **Build after:** B04 Resumable media uploads
+- **Lucid UI (Galaxy Glass) elements for this feature:** Like, Mini Player, Elastic Slider (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a cut with endUs before startUs 422 INVALID_CUT and no editions row
   2. Rule rejects a 100 second cut above the pilot maximum 422 INVALID_CUT and no render queued
@@ -2792,8 +3065,10 @@ before publish
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Like, Mini Player, Elastic Slider.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p182, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -2869,6 +3144,7 @@ Deliver B07 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `media_inspections media_assets`
 - **Emits:** `inspection.cleared inspection.rejected`
 - **Build after:** B04 Resumable media uploads A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Arc Breath, Alert Badge (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps arrived_at unchanged when the scanner arrived_at equals first completion times out twice and recovers instant, result clean after recovery
   2. Rule refuses a clean callback for an object whose digest 409 DIGEST_MISMATCH and asset differs from the job stays held
@@ -2951,8 +3227,10 @@ again results for the old digest.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Arc Breath, Alert Badge.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p198, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -3028,6 +3306,7 @@ Deliver B08 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `transcode_jobs renditions`
 - **Emits:** `transcode.candidate_ready package.activated`
 - **Build after:** B07 Media inspection and quaran B04 Resumable media uploads B05 Reels and short videos
+- **Lucid UI (Galaxy Glass) elements for this feature:** Arc Breath, Breath Rings, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule holds back a rendition whose start_pts differ from check_state failed and active package the intended cadence unchanged
   2. Rule fails a marked moment when the low-data copy lacks 422 CHECKS_FAILED and set not the economy evidence activated
@@ -3113,8 +3392,10 @@ checks fail old package active.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Arc Breath, Breath Rings, Progress Ring.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p206, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -3190,6 +3471,7 @@ Deliver B09 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `playback_sessions grants`
 - **Emits:** `playback.session_opened playback.session_revoked`
 - **Build after:** B08 Video conversion and packagi B05 Reels and short videos
+- **Lucid UI (Galaxy Glass) elements for this feature:** Morph, Elastic Slider, Bulge Volume, Mini Player (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a session when the viewer has no current 403 GRANT_NOT_ACTIVE and no grant on a paid edition playback_sessions row
   2. Rule opens zero video requests for ten swiped tiles until video request count is 0, then 1 asset the viewer taps play after tap
@@ -3274,8 +3556,10 @@ player path class.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Morph, Elastic Slider, Bulge Volume, Mini Player.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p214, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -3351,6 +3635,7 @@ Deliver G14 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `devices sessions`
 - **Emits:** `session.revoked devices.revoked_others`
 - **Build after:** A02 Sign-up and account recovery B09 Adaptive playback and orien
+- **Lucid UI (Galaxy Glass) elements for this feature:** Swipe Actions, Face ID, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a new playback authorisation for a session 403 SESSION_REVOKED and no that was ended playback_sessions row
   2. Rule keeps the caller's other sessions alive when one only the target session revoked, session is ended others active
@@ -3434,8 +3719,10 @@ caller session.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Swipe Actions, Face ID, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p864, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -3505,7 +3792,12 @@ A02 Sign-up and account recovery, G16 Audit history and accountability, A03 Age 
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -3570,6 +3862,7 @@ Deliver C01 and then C02 exactly as the books specify. Each feature is built and
 - **Touches:** `earning_permissions payout_accounts creator_modes`
 - **Emits:** `earning_permission.changed payout_account.verified`
 - **Build after:** A02 Sign-up and account recovery A03 Age and pilot eligibility A05 Switching on professional mo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Checklist (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule denies sell when a payout account exists but no canSell false and next is earning_permissions row is approved resume_partner_review
   2. Rule returns 422 CHANNEL_NOT_CONFIGURED for a no row written and no policy guessed channel with no earning policy
@@ -3654,8 +3947,10 @@ confirmed current student. and opens a review case.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Checklist.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p272, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -3699,6 +3994,7 @@ confirmed current student. and opens a review case.
 - **Touches:** `offers offer_revisions quotes`
 - **Emits:** `offer.revised quote.created`
 - **Build after:** C01 Permission to earn A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Notch Slider, Plan Picker, Magnetic (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule ignores a device-sent amount and quotes the active quote amount_paise equals the offer revision price revision amount, 201
   2. Rule withholds the cheapest badge when the cheaper no cheapest flag, both options listed option lacks a required language track with differences
@@ -3782,8 +4078,10 @@ compare this many options. partial list with a note.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Notch Slider, Plan Picker, Magnetic.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p280, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -3859,6 +4157,7 @@ Deliver C04 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `checkout_intents orders payment_events`
 - **Emits:** `order.paid order.exception_opened`
 - **Build after:** C01 Permission to earn C02 Price catalogue and quotes
+- **Lucid UI (Galaxy Glass) elements for this feature:** Checkout Steps, Face ID (biometric), Magnetic, Toast; solid glass at 92% or more for money (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses checkout with 422 NO_BILLING_ROUTE for an no intent or orders rows created item with no approved route on the channel
   2. Rule rechecks quote expiry under lock and returns 410 zero new orders rows QUOTE_EXPIRED without creating an order
@@ -3945,8 +4244,10 @@ change now. policy revision and creates no order.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Checkout Steps, Face ID (biometric), Magnetic, Toast; solid glass at 92% or more for money.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p296, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4022,6 +4323,7 @@ Deliver C06 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `grants grant_events`
 - **Emits:** `grant.issued grant.revoked`
 - **Build after:** C04 Checkout by channel A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Morph (lock→play), Glow Border (unlocked), Skeleton (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps playback working from the purchase grant lease issued with source order_line after the membership grant expires
   2. Rule clips lease expiry to the earliest grant valid_until expiresInSec is 30 when 30 seconds of access remain
@@ -4108,8 +4410,10 @@ backfill contact you. keeps proven grants.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Morph (lock→play), Glow Border (unlocked), Skeleton.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p312, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4185,6 +4489,7 @@ Deliver C05 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `receipts restore_requests grants`
 - **Emits:** `restore.completed receipt.conflict_found`
 - **Build after:** C04 Checkout by channel C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Cart Badge, Accordion, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule restores three history pages once each when page four unique receipts, cursor at last two is interrupted and resumed committed revision
   2. Rule sends a changed signed identity for a known disposition conflict and zero new transaction to restricted review grants
@@ -4268,8 +4573,10 @@ date purchases and try again. leaves existing receipts unchanged.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Cart Badge, Accordion, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p304, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4345,6 +4652,7 @@ Deliver C08 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `ledger_accounts ledger_entries payables`
 - **Emits:** `payable.posted payable.reversed`
 - **Build after:** C01 Permission to earn C04 Checkout by channel
+- **Lucid UI (Galaxy Glass) elements for this feature:** creator-insight look, Count Up, Line Chart (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule splits a 10001 paise sale with 2000 paise deductions shares plus deductions equal 10001, into 3200 and 4801 paise remainder to the named lead
   2. Rule holds a sale for review when the contract names no 422 NO_REMAINDER_DESTINATION remainder destination and no ledger entries
@@ -4428,8 +4736,10 @@ was accepted sales only.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: creator-insight look, Count Up, Line Chart.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p328, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4505,6 +4815,7 @@ Deliver C12 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `recon_runs recon_items`
 - **Emits:** `recon_run.completed recon_item.discrepancy_found`
 - **Build after:** C04 Checkout by channel C08 Creator money and payables
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Bar Chart (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule reports exactly three exceptions for the fixture with internal_only, external_only and web:12, app:orphan and app:12 amounts 12000 vs value_mismatch, three rows 11999
   2. Rule matches a zero-value fully reversed capture as (0,0) app:11 status matched with amount and not as missing 0 on both sides
@@ -4589,8 +4900,10 @@ valid purchase checking a payment record. separate finance investigation.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Bar Chart.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p360, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4666,6 +4979,7 @@ Deliver B13 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `publications outbox_events`
 - **Emits:** `publication.released publication.held`
 - **Build after:** B05 Reels and short videos C06 Access grants and locked med B07 Media inspection and quaran
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Checkout Steps, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a release time that has already passed by 422 TIME_PASSED and no server clock publications row
   2. Rule holds a due release when the rights check fails at state held, work stays hidden, no dispatch publication.released event
@@ -4751,8 +5065,10 @@ time. nothing.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Checkout Steps, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p246, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4828,6 +5144,7 @@ Deliver B11 and then A01 exactly as the books specify. Each feature is built and
 - **Touches:** `covers works`
 - **Emits:** `cover.approved cover.withdrawn`
 - **Build after:** B05 Reels and short videos B08 Video conversion and packagi B04 Resumable media uploads
+- **Lucid UI (Galaxy Glass) elements for this feature:** Tilt Card, Cover Flow, Glow Border (selected) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a crop whose width pushes it outside the unit 422 CROP_INVALID and no covers rectangle row
   2. Rule keeps one approved cover per placement when a first becomes superseded, one second candidate is approved approved row remains
@@ -4911,8 +5228,10 @@ still holds it and refuses the old one.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Tilt Card, Cover Flow, Glow Border (selected).
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p230, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -4956,6 +5275,7 @@ still holds it and refuses the old one.
 - **Touches:** `share_links publications`
 - **Emits:** `share_link.created share_link.revoked`
 - **Build after:** B13 Scheduling and publishing B11 Covers and discovery previe
+- **Lucid UI (Galaxy Glass) elements for this feature:** Tilt Card, Text Reveal, Skeleton, glass cover sheet (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule returns only allowlisted fields in the public link keys equal kind, targetId, response for an episode publicRevision, previewMode, previewRef
   2. Rule returns the same generic 404 for a revoked token identical body, no poster, title or and an unknown token redirect
@@ -5039,8 +5359,10 @@ restriction never serves earlier fields.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Tilt Card, Text Reveal, Skeleton, glass cover sheet.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p052, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -5118,6 +5440,7 @@ Deliver G23 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `release_checks audit_log`
 - **Emits:** `release_check.blocking release_check.retested`
 - **Build after:** G16 Audit history and accountabili
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Checklist (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule sets state blocking when a volunteer reports a paid journey held and other journeys on lesson title in the public preview the build stay releasable
   2. Rule returns 422 WAIVER_NOT_ALLOWED when a release state stays blocking and audit_log owner waives a payment finding records the attempt
@@ -5201,8 +5524,10 @@ release yet. a pass.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Checklist.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p936, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -5272,7 +5597,12 @@ C01 Permission to earn, C02 Price catalogue and quotes, C04 Checkout by channel,
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -5337,6 +5667,7 @@ Deliver G10 and then G09 exactly as the books specify. Each feature is built and
 - **Touches:** `consents outbox_events`
 - **Emits:** `consent.granted consent.withdrawn`
 - **Build after:** A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Switch, Accordion, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule treats an account with no consents row as no for no suggestion job created class_suggestions
   2. Rule keeps receipts and security alerts flowing after both still delivered, offer sends stop offer_messages is withdrawn
@@ -5420,8 +5751,10 @@ send already started its way cannot be recalled. later sends.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Switch, Accordion, Confirm Dialog.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p832, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -5465,6 +5798,7 @@ send already started its way cannot be recalled. later sends.
 - **Touches:** `blocks comments`
 - **Emits:** `block.created block.lifted`
 - **Build after:** A02 Sign-up and account recovery A04 Profile identity and handles
+- **Lucid UI (Galaxy Glass) elements for this feature:** Swipe Actions, Confirm Dialog, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a comment from account B on account A's 403 CONTACT_NOT_ALLOWED, zero reel after A's block commits new comments rows
   2. Rule drops a queued mention alert when the sender acts worker sends nothing, zero under a different role after the block notifications rows
@@ -5548,8 +5882,10 @@ role cannot be resolved stopped. block active.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Swipe Actions, Confirm Dialog, Toast.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p824, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -5625,6 +5961,7 @@ Deliver D03 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `classes class_revisions offers`
 - **Emits:** `class_revision.published class_draft.needs_review`
 - **Build after:** A05 Switching on professional mo C01 Permission to earn C02 Price catalogue and quotes
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Checklist, Notch Slider (price) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule marks rehearsal needs_review when equipment rehearsal_state needs_review on the changes after a completed rehearsal new draft version
   2. Rule refuses a hybrid publish with no scheduled class 422 NEEDS_SESSION and no session published row
@@ -5708,8 +6045,10 @@ minute. re-reads current rows.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Checklist, Notch Slider (price).
 - **S.** **Android screen 2 and the hard-moment copy** (Product p410, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -5785,6 +6124,7 @@ Deliver D02 and then D18 exactly as the books specify. Each feature is built and
 - **Touches:** `instructor_profiles instructor_evidence works`
 - **Emits:** `instructor_evidence.linked instructor_evidence.withdrawn`
 - **Build after:** A04 Profile identity and handles B05 Reels and short videos C01 Permission to earn
+- **Lucid UI (Galaxy Glass) elements for this feature:** Orbit, Tilt Card, Star Rating (display) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a comparison whose two samples use no comparison returned and both different problem versions profiles stay readable
   2. Rule omits evidence from public profile reads once GET /v1/instructors/{id} lists no review_state is withdrawn withdrawn evidence
@@ -5868,8 +6208,10 @@ failed grant.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Orbit, Tilt Card, Star Rating (display).
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p402, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -5913,6 +6255,7 @@ failed grant.
 - **Touches:** `class_resources grants media_assets`
 - **Emits:** `resource.version_approved resource.version_withdrawn`
 - **Build after:** D03 Proposing and publishing a c B04 Resumable media uploads B07 Media inspection and quaran
+- **Lucid UI (Galaxy Glass) elements for this feature:** Upload, Progress Ring, Swipe Actions (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects an upload of an executable file type on POST 422 TYPE_NOT_ALLOWED and no /v1/classes/{id}/resources class_resources row
   2. Rule excludes instructor-only notes and paid solution files pack size equals the sum of from the pack total learner-visible approved files only
@@ -5997,8 +6340,10 @@ resource.version_withdrawn once.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Upload, Progress Ring, Swipe Actions.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p530, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6074,6 +6419,7 @@ Deliver D04 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `lessons enrolments media_assets`
 - **Emits:** `lesson.outline_changed`
 - **Build after:** D03 Proposing and publishing a c B09 Adaptive playback and orien
+- **Lucid UI (Galaxy Glass) elements for this feature:** Drag to Sort, Accordion, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps completion pending after a bookmark write response completion is pending and no completion row exists
   2. Rule falls back to the first cut when an entry point lies step returns cut one only outside the asset length
@@ -6157,8 +6503,10 @@ phone newest accepted cursor.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Drag to Sort, Accordion, Progress Ring.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p418, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6234,6 +6582,7 @@ Deliver D07 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `enrolments grants`
 - **Emits:** `enrolment.confirmed enrolment.remedy_needed`
 - **Build after:** C04 Checkout by channel C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Magnetic, Checkout Steps, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule confirms a free enrolment without creating an state confirmed, zero rows in order orders
   2. Rule rejects a client-sent paid flag on a paid class 422 and no enrolment row
@@ -6320,8 +6669,10 @@ checkout confirm. payment.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Magnetic, Checkout Steps, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p442, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6397,6 +6748,7 @@ Deliver B10 and then B06 exactly as the books specify. Each feature is built and
 - **Touches:** `caption_tracks editions`
 - **Emits:** `caption_track.approved caption_track.voided`
 - **Build after:** B05 Reels and short videos B08 Video conversion and packagi A04 Profile identity and handles
+- **Lucid UI (Galaxy Glass) elements for this feature:** Text Reveal, Alignment, Segmented (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a cue whose end time is not after its start 422 CUE_INVALID and track_revision time unchanged
   2. Rule keeps the live track unchanged after a pending cue viewer read still returns the old cue save until approval text
@@ -6480,8 +6832,10 @@ export video. the owner.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Text Reveal, Alignment, Segmented.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p222, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6525,6 +6879,7 @@ export video. the owner.
 - **Touches:** `video_details works`
 - **Emits:** `video.chapters_replaced video.detail_window_saved`
 - **Build after:** B05 Reels and short videos B08 Video conversion and packagi C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Elastic Slider, Bulge Volume, Morph (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule accepts a chapter starting at 480000000 chapter active at 480.000, not at microseconds only from exactly 480 seconds 479.999
   2. Rule rejects two chapters with the same chapterId 422 INVALID_CHAPTERS and revision unchanged
@@ -6608,8 +6963,10 @@ video timings for review.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Elastic Slider, Bulge Volume, Morph.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p190, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6685,6 +7042,7 @@ Deliver A07 and then A10 exactly as the books specify. Each feature is built and
 - **Touches:** `home_layouts`
 - **Emits:** `home_anchor.saved home_anchor.cleared`
 - **Build after:** A01 Guest discovery A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Tab Bar, Stories, Mini Player, Skeleton, Layout Swap, Click-through tour (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule ignores buy=true and confirm=1 parameters on a 200 view_only and zero new rows in lesson link orders and enrolments
   2. Rule rejects //untrusted.example/join and 400 INVALID_ROUTE for both and /%2e%2e/private as foreign or traversal paths nothing stored
@@ -6768,8 +7126,10 @@ signed-out account ignores rows with a mismatched owner.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Tab Bar, Stories, Mini Player, Skeleton, Layout Swap, Click-through tour.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p100, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6813,6 +7173,7 @@ signed-out account ignores rows with a mismatched owner.
 - **Touches:** `notifications notification_prefs push_tokens`
 - **Emits:** `notification.created notification.suppressed`
 - **Build after:** A02 Sign-up and account recovery A07 Home navigation and return
+- **Lucid UI (Galaxy Glass) elements for this feature:** Alert Badge, Swipe Actions, Switch, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule computes android ttl 45000 and apns-expiration both values match; send after the 1800000045 from one deadline with a fake clock deadline is suppressed
   2. Rule suppresses a seat_opened alert queued at 22:30 IST state suppressed; inbox row still that closes at 07:58 shows current status
@@ -6896,8 +7257,10 @@ provider sends until a new one binds.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Alert Badge, Swipe Actions, Switch, Toast.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p124, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -6967,7 +7330,12 @@ G10 Privacy choices and consent, G09 Blocking across surfaces, D03 Proposing and
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -7032,6 +7400,7 @@ Deliver D05 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `batches class_sessions`
 - **Emits:** `batch.confirmed class_session.moved`
 - **Build after:** D03 Proposing and publishing a c A05 Switching on professional mo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Segmented (Day/Week/Month), Quantity (seats), Value Slider (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule treats a session ending at 19:00 and one starting at both reservations commit 19:00 as non-overlapping
   2. Rule stores a 17:45 Asia/Kolkata start as the correct UTC starts_at is 12:15 UTC and instant original_local_start is kept
@@ -7117,8 +7486,10 @@ enforced preview and voting open.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Segmented (Day/Week/Month), Quantity (seats), Value Slider.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p426, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -7194,6 +7565,7 @@ Deliver D06 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `seat_holds waitlist_entries batches`
 - **Emits:** `seat_hold.expired waitlist.offer_issued seat.released`
 - **Build after:** D05 Batches and timetables C02 Price catalogue and quotes
+- **Lucid UI (Galaxy Glass) elements for this feature:** Quantity, Count Up (seats left), Pulse Dots (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule offers a freed seat after the cutoff only to opted-in second student gets the offer, first volunteers in joined order keeps ordinary place
   2. Rule refuses standby on a paid batch 422 STANDBY_NOT_ALLOWED and no order events
@@ -7280,8 +7652,10 @@ place is safe. holds finish.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Quantity, Count Up (seats left), Pulse Dots.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p434, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -7357,6 +7731,7 @@ Deliver D08 and then D09 exactly as the books specify. Each feature is built and
 - **Touches:** `reminders enrolments class_sessions`
 - **Emits:** `reminder.planned reminder.superseded`
 - **Build after:** D05 Batches and timetables D07 Free and paid enrolment A10 Notifications and quiet hours
+- **Lucid UI (Galaxy Glass) elements for this feature:** Breath Orb, Switch, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule serializes the calendar file with escaped punctuation parsed SUMMARY is TRY class, no and the private title TRY class teacher name in any folded line
   2. Rule refuses a newline injected into a checklist item request refused and the file holds no before it reaches the calendar file injected line
@@ -7440,8 +7815,10 @@ send for the calendar URL.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Breath Orb, Switch, Toast.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p450, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -7485,6 +7862,7 @@ send for the calendar URL.
 - **Touches:** `equipment_checks consents`
 - **Emits:** `equipment_check.reported`
 - **Build after:** D05 Batches and timetables G10 Privacy choices and consent
+- **Lucid UI (Galaxy Glass) elements for this feature:** Wave Bars (mic), Checklist, Breath Rings (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a report that carries a device label or raw 422 REPORT_INVALID and no audio field equipment_checks row
   2. Rule withholds the alternative-choice count when fewer 403 GROUP_TOO_SMALL and no learners than the minimum group answered counts returned
@@ -7568,8 +7946,10 @@ safe.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Wave Bars (mic), Checklist, Breath Rings.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p458, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -7645,6 +8025,7 @@ Deliver D10 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `rooms room_participants enrolments`
 - **Emits:** `room.opened room.turn_ended room.closed`
 - **Build after:** D05 Batches and timetables D07 Free and paid enrolment C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Pulse Dots, Ring Dots, Wave Bars, glass room controls (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Issues a subscribe-only lease to an enrolled learner publish, data publish and admin are at room entry all false in the lease.
   2. Rule Refuses room entry for a paid learner whose 404 NOT_FOUND and no enrolment is not active room_participants row created.
@@ -7729,8 +8110,10 @@ during entry again. credentials only for the current generation.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Pulse Dots, Ring Dots, Wave Bars, glass room controls.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p466, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -7806,6 +8189,7 @@ Deliver D12 and then D13 exactly as the books specify. Each feature is built and
 - **Touches:** `room_questions hand_raises blocks`
 - **Emits:** `question.queued question.withdrawn answer.accepted`
 - **Build after:** D05 Batches and timetables D07 Free and paid enrolment G09 Blocking across surfaces
+- **Lucid UI (Galaxy Glass) elements for this feature:** Message, Like (upvote), Alert Badge (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Rejects question text that reuses intent q-local-4 with 409 INTENT_REUSED and the first different wording row unchanged.
   2. Rule Excludes a withdrawn question and a blocked answer.accepted targets only q1 and responder pair from a group answer the group shows no withdrawn wording.
@@ -7889,8 +8273,10 @@ for now. Your draft is saved. no row.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Message, Like (upvote), Alert Badge.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p482, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -7934,6 +8320,7 @@ for now. Your draft is saved. no row.
 - **Touches:** `room_shares rooms room_participants`
 - **Emits:** `board.turn_offered overlay.shared`
 - **Build after:** D10 Small interactive classrooms D05 Batches and timetables D07 Free and paid enrolment
+- **Lucid UI (Galaxy Glass) elements for this feature:** Layout Swap (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Maps screen point 180,400 to normalized 0.5,0.5 and viewport 360 by 800 with offset 280 18,40 to outside content matches the expected mapping.
   2. Rule Rejects marks with negative, outside or non-numeric 422 MARK_OUT_OF_BOUNDS and no coordinates overlay row written.
@@ -8017,8 +8404,10 @@ checkpoint REFRESH_BOARD on late actions.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Layout Swap.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p490, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -8094,6 +8483,7 @@ Deliver D14 and then D15 exactly as the books specify. Each feature is built and
 - **Touches:** `room_moderation_actions room_participants enrolments`
 - **Emits:** `moderation.enforcing moderation.service_owed moderation.confirmed`
 - **Build after:** D10 Small interactive classrooms D07 Free and paid enrolment
+- **Lucid UI (Galaxy Glass) elements for this feature:** Swipe Actions, Confirm Dialog, staff-console moderator panel (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Keeps the removal pending when permission update state enforcing, never confirmed, succeeds but the removal call times out and a reconcile job queued.
   2. Rule Emits moderation.service_owed and leaves the enrolment unchanged, no refund, booked review open after removal review still owed.
@@ -8177,8 +8567,10 @@ server private. when the phone reconnects.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Swipe Actions, Confirm Dialog, staff-console moderator panel.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p498, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -8222,6 +8614,7 @@ server private. when the phone reconnects.
 - **Touches:** `rejoin_tickets room_participants enrolments`
 - **Emits:** `room.rejoined rejoin.expired`
 - **Build after:** D10 Small interactive classrooms D07 Free and paid enrolment
+- **Lucid UI (Galaxy Glass) elements for this feature:** Heartbeat (connection), Breath Rings, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Restores listener role after resume even when the role listener and no publish permission learner held a speaker lease before the drop in the response.
   2. Rule Withholds the answer from the recovery card of an card text omits the answer and says to assessed step ask a quiet question.
@@ -8305,8 +8698,10 @@ away Read the new step. the earlier draft untouched.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Heartbeat (connection), Breath Rings, Toast.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p506, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -8382,6 +8777,7 @@ Deliver D16 and then D17 exactly as the books specify. Each feature is built and
 - **Touches:** `recordings recording_consents class_sessions`
 - **Emits:** `recording.consent_withdrawn recording.quarantined recording.approved`
 - **Build after:** D10 Small interactive classrooms D05 Batches and timetables G10 Privacy choices and consent
+- **Lucid UI (Galaxy Glass) elements for this feature:** Confirm Dialog, Pulse Dots (REC) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Writes the capture intent with allowed_track_ids intent row exists first and the before calling the provider provider call carries only those tracks.
   2. Rule Rejects a host-submitted decision for another 422 UNSUPPORTED_SOURCE and no participant with 422 recording_consents row written.
@@ -8467,8 +8863,10 @@ withdrawal withdrawal still counts. the exclusion first.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Confirm Dialog, Pulse Dots (REC).
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p514, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -8512,6 +8910,7 @@ withdrawal withdrawal still counts. the exclusion first.
 - **Touches:** `replays replay_chapters grants`
 - **Emits:** `replay.published replay.withdrawn`
 - **Build after:** D16 Recording choices and conse C06 Access grants and locked med B09 Adaptive playback and orien
+- **Lucid UI (Galaxy Glass) elements for this feature:** Elastic Slider, Cover Flow (chapters), Mini Player (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Returns no red-marker solution file, caption or practice response contains only the thumbnail through the practice route blue question marker assets.
   2. Rule Rejects chapter rows whose end_ms passes 422 and no replay_chapters row duration_ms or whose order is not increasing written.
@@ -8595,8 +8994,10 @@ load Watch the chapter normally. full replay playback unchanged.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Elastic Slider, Cover Flow (chapters), Mini Player.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p522, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -8672,6 +9073,7 @@ Deliver D21 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `attendance completions enrolments`
 - **Emits:** `completion.evaluated completion.share_revoked`
 - **Build after:** D07 Free and paid enrolment D10 Small interactive classrooms
+- **Lucid UI (Galaxy Glass) elements for this feature:** Progress Ring, Count Up, Glow Border (certificate), Bounce (celebration only) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule merges device intervals [0,25) and [15,35) in one observed_minutes 35 and project still session into 35 minutes listed under remaining
   2. Rule ignores a join event with no end event until no attendance minutes added for reconciliation that participant session
@@ -8757,8 +9159,10 @@ confirmed decision is confirmed.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Progress Ring, Count Up, Glow Border (certificate), Bounce (celebration only).
 - **S.** **Android screen 2 and the hard-moment copy** (Product p554, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -8828,7 +9232,12 @@ D05 Batches and timetables, D06 Seat inventory and fair waitlists, D08 Reminders
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -8893,6 +9302,7 @@ Deliver C09 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `payout_holds payout_batches payouts`
 - **Emits:** `payout_batch.queued payout.dispatched payout.parked`
 - **Build after:** C01 Permission to earn C08 Creator money and payables
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Face ID, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses batch approval when approved_by equals 403 NOT_APPROVER and batch stays prepared_by draft
   2. Rule keeps payout dispatched, not paid, after the provider state dispatched until C12 evidence accepts the request arrives
@@ -8978,8 +9388,10 @@ uncertain update you within two days. resubmission for that route.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Face ID, Progress Ring.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p336, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9055,6 +9467,7 @@ Deliver C10 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `refunds grants`
 - **Emits:** `refund_case.opened refund.confirmed refund.review_needed`
 - **Build after:** C04 Checkout by channel C05 Receipts and restoring purch C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Confirm Dialog, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule leaves grants active when a refund case is opened grant state unchanged and no for a cancelled class line money moved
   2. Rule removes only the grant of the refunded line when a recording grant and membership refund is confirmed stay active
@@ -9140,8 +9553,10 @@ local limit other purchases are safe. and emits refund.review_needed.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Confirm Dialog, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p344, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9217,6 +9632,7 @@ Deliver C11 and then C15 exactly as the books specify. Each feature is built and
 - **Touches:** `disputes payables`
 - **Emits:** `dispute.opened dispute.loss_confirmed dispute.won`
 - **Build after:** C04 Checkout by channel C08 Creator money and payables C09 Payout holds and disburseme
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Accordion (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule moves 3,000 paise to lost and keeps 7,000 held with held 7000, lost 3000, available 0 zero available on a partial loss
   2. Rule refuses a payout of 1 paise while 7,000 paise remains insufficient_available and no payout held on the disputed claim row
@@ -9302,8 +9718,10 @@ after review evidence again. nothing to the provider.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Accordion.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p352, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9347,6 +9765,7 @@ after review evidence again. nothing to the provider.
 - **Touches:** `finance_cases ledger_corrections`
 - **Emits:** `finance_case.opened finance_case.repaired ledger_correction.approved`
 - **Build after:** C04 Checkout by channel C06 Access grants and locked med C08 Creator money and payables
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Message (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule leaves grants unchanged when a ticket comment ticket updated only, no grants row, says Payment confirmed. Grant class A now no journal write
   2. Rule returns PAYMENT_EVIDENCE_MISSING on recheck 409 and no grant created when only a screenshot exists
@@ -9430,8 +9849,10 @@ account your account. purchase and reads no evidence.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Message.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p384, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9507,6 +9928,7 @@ Deliver C13 and then C14 exactly as the books specify. Each feature is built and
 - **Touches:** `statements fee_schedules offers`
 - **Emits:** `statement.issued statement.revised`
 - **Build after:** C08 Creator money and payables C12 Payment reconciliation
+- **Lucid UI (Galaxy Glass) elements for this feature:** Accordion, Donut Chart, Count Up (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule balances 50,000 + 170,000 - 10,000 - 140,000 to a closing 70000 equals held 20000 plus closing of 70,000 paise equal to held plus available available 50000
   2. Rule returns estimatedHourlyPaise 30000 for 180 minutes 30000 then null, no error on 90,000 paise and null for 0 minutes
@@ -9590,8 +10012,10 @@ browser changes no financial line.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Accordion, Donut Chart, Count Up.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p368, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9635,6 +10059,7 @@ browser changes no financial line.
 - **Touches:** `spending_limits checkout_intents`
 - **Emits:** `spending_limit.changed spending_reservation.released`
 - **Build after:** C04 Checkout by channel
+- **Lucid UI (Galaxy Glass) elements for this feature:** Notch Slider, Value Slider, Switch, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a 4,900 paise start with 28,000 of a 30,000 409 CAP_EXCEEDED and no cap committed reservation
   2. Rule refuses a 100 paise start through a deep link once 409 PURCHASES_PAUSED and purchases are paused reserved unchanged
@@ -9718,8 +10143,10 @@ once device. Review them. the first change.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Notch Slider, Value Slider, Switch, Progress Ring.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p376, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9795,6 +10222,7 @@ Deliver D23 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `class_cancellations makeup_offers enrolments`
 - **Emits:** `remedy.opened remedy.refund_requested remedy.transfer_reserved`
 - **Build after:** D05 Batches and timetables D07 Free and paid enrolment C10 Refunds and affected rights
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Confirm Dialog, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule opens remedies only for learners whose individual two reviewed learners get no open review was not delivered row and four get open rows
   2. Rule rejects a replacement choice while a refund request 409 CASE_CHANGED and is pending places_taken unchanged
@@ -9880,8 +10308,10 @@ person will contact you. suppresses a second automatic refund.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Confirm Dialog, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p570, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -9957,6 +10387,7 @@ Deliver G15 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `staff_roles staff_access_grants review_assignments`
 - **Emits:** `staff_grant.created case.reassigned`
 - **Build after:** A02 Sign-up and account recovery G16 Audit history and accountabili
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Switch (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule denies a case read when the policy result is 403 ACCESS_NOT_ACTIVE and no undefined case fields returned
   2. Rule rejects a staff access grant approved by the grantee 403 SELF_APPROVAL_REFUSED and no staff_access_grants row
@@ -10040,8 +10471,10 @@ reviewer. data.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Switch.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p872, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10117,6 +10550,7 @@ Deliver G01 and then G17 exactly as the books specify. Each feature is built and
 - **Touches:** `rules_versions consents`
 - **Emits:** `rules.edition_activated rules.accepted`
 - **Build after:** A02 Sign-up and account recovery G10 Privacy choices and consent
+- **Lucid UI (Galaxy Glass) elements for this feature:** Accordion, Text Reveal (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects acceptance when the digest differs from the 422 DIGEST_MISMATCH and no published edition digest consents row
   2. Rule keeps old edition text and digest unchanged after a old row retired, body_ref and digest newer edition becomes active identical
@@ -10200,8 +10634,10 @@ edition language yet. counts a missing-locale error.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Accordion, Text Reveal.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p760, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10245,6 +10681,7 @@ edition language yet. counts a missing-locale error.
 - **Touches:** `support_tickets help_articles grants`
 - **Emits:** `ticket.opened ticket.outcome_recorded`
 - **Build after:** A02 Sign-up and account recovery C05 Receipts and restoring purch C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Quick Search, Message, Accordion (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule records outcome unknown when staff close a ticket outcome unknown, learner sees Not without an access result confirmed, never access_restored
   2. Rule returns 422 CLASS_NOT_LINKED when the class is no check row, no grant read for that unrelated to the purchased item class
@@ -10328,8 +10765,10 @@ revision and links the English version.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Quick Search, Message, Accordion.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p888, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10405,6 +10844,7 @@ Deliver G02 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `reports report_evidence staff_access_grants`
 - **Emits:** `report.received report.evidence_added`
 - **Build after:** A02 Sign-up and account recovery G01 Community rules in practice G15 Administrator and reviewer
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Confirm Dialog, Toast, Kanban Move (staff) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule issues no receipt when the reports insert fails 503 INTAKE_UNAVAILABLE and zero reports rows
   2. Rule stores a pasted external link as plain text and never no outbound request; note_text fetches it unchanged
@@ -10490,8 +10930,10 @@ viewing report is saved. without exposing removed media.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Confirm Dialog, Toast, Kanban Move (staff).
 - **S.** **Android screen 2 and the hard-moment copy** (Product p768, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10567,6 +11009,7 @@ Deliver G04 and then G05 exactly as the books specify. Each feature is built and
 - **Touches:** `review_queues review_assignments reports`
 - **Emits:** `review.language_added review.reader_accepted`
 - **Build after:** G02 Reporting and evidence G15 Administrator and reviewer
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Segmented, Kanban Move (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps source text, received_at and urgent due_at all three unchanged; context_revision when the update language changes to English increments
   2. Rule refuses a second reader who is already the first 409 ALREADY_ASSIGNED and no new reader on the same queue row
@@ -10650,8 +11093,10 @@ steps continue. deadline running.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Segmented, Kanban Move.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p784, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10695,6 +11140,7 @@ steps continue. deadline running.
 - **Touches:** `notices appeals works`
 - **Emits:** `notice.issued appeal.opened appeal.decided`
 - **Build after:** G01 Community rules in practice G04 Multilingual review and mode G15 Administrator and reviewer
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Message, Accordion (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps the work unavailable after an overturn while works hold_state unchanged; notice another hold on the same work is active names the remaining hold
   2. Rule refuses a final decision from the reviewer who made 403 SAME_REVIEWER; appeal stays the original decision in_review
@@ -10780,8 +11226,10 @@ mid-review reviewer. another cleared reviewer.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Message, Accordion.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p792, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10857,6 +11305,7 @@ Deliver G03 and then G08 exactly as the books specify. Each feature is built and
 - **Touches:** `escalations reports staff_access_grants`
 - **Emits:** `escalation.opened escalation.overdue escalation.claimed`
 - **Build after:** G02 Reporting and evidence G15 Administrator and reviewer A10 Notifications and quiet hours
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Pulse Dots (urgent) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule sends zero account updates for a report whose no notifications rows for the reporter contact_mode is private_code
   2. Rule keeps the accepted owner when a delayed pager owner unchanged and due_at not acknowledgement arrives after the claim restarted
@@ -10940,8 +11389,10 @@ Refresh the queue. the first owner.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Pulse Dots (urgent).
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p776, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -10985,6 +11436,7 @@ Refresh the queue. the first owner.
 - **Touches:** `child_safety_cases staff_access_grants`
 - **Emits:** `childsafety.received childsafety.external_report_due`
 - **Build after:** A03 Age and pilot eligibility G03 Urgent escalation and respon G15 Administrator and reviewer
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Pulse Dots (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule accepts a text-only concern with no login, no age 202 and a receipt after commit decision and no page link
   2. Rule rejects a request body that carries any attachment 422 ATTACHMENT_NOT_ALLOWED field and zero rows
@@ -11068,8 +11520,10 @@ longer available. the link.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Pulse Dots.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p816, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -11139,7 +11593,12 @@ C09 Payout holds and disbursement, C10 Refunds and affected rights, C11 Disputes
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -11204,6 +11663,7 @@ Deliver E01 and then E02 exactly as the books specify. Each feature is built and
 - **Touches:** `series creator_modes`
 - **Emits:** `series.created series.metadata_changed`
 - **Build after:** A02 Sign-up and account recovery A05 Switching on professional mo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Tilt Card (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a series with no title and writes no row 422 SERIES_FIELDS_MISSING, zero new rows in series
   2. Rule creates a separate series when another account uses two rows, different owners, neither the same title can read the other's premise
@@ -11287,8 +11747,10 @@ creation again. the failure.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Tilt Card.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p588, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -11332,6 +11794,7 @@ creation again. the failure.
 - **Touches:** `seasons episodes works`
 - **Emits:** `season.order_replaced episode.added`
 - **Build after:** E01 Creating a drama series B05 Reels and short videos
+- **Lucid UI (Galaxy Glass) elements for this feature:** Cover Flow, Drag to Sort, Accordion (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a reorder that makes the studio bonus the 422 BONUS_REQUIRED, only step before main episode 3 order_version unchanged
   2. Rule keeps the single-unlock grant on episode 3 and none grant on episode 3 still resolves, on episode 4 after moving the bonus episode 4 stays locked, next main is 3
@@ -11415,8 +11878,10 @@ changed. previous order_version.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Cover Flow, Drag to Sort, Accordion.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p596, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -11492,6 +11957,7 @@ Deliver B12 and then E08 exactly as the books specify. Each feature is built and
 - **Touches:** `music_claims works`
 - **Emits:** `music_claim.approved music_claim.expired`
 - **Build after:** B05 Reels and short videos B08 Video conversion and packagi B13 Scheduling and publishing
+- **Lucid UI (Galaxy Glass) elements for this feature:** Wave Bars, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a paid_episode request that has only a credit claim stays open with line and a licence link composition_scope missing, release blocked
   2. Rule blocks approval when the required-parts inventory is status not approved and release gate empty fails closed
@@ -11575,8 +12041,10 @@ it again. missing.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Wave Bars, Confirm Dialog.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p238, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -11620,6 +12088,7 @@ it again. missing.
 - **Touches:** `series_submissions series_review_checks episodes`
 - **Emits:** `submission.created submission.decided submission.overdue`
 - **Build after:** E02 Seasons, episodes and bonus B10 Captions and transcripts B12 Music permission and attribu
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Checklist (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses scheduling of an episode revision that has no 409 NOT_APPROVED and no approved submission publication row
   2. Rule rejects a send-back with no written reason 422 REASONS_REQUIRED and state unchanged
@@ -11705,8 +12174,10 @@ while deciding a retry with the same key.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Checklist.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p644, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -11782,6 +12253,7 @@ Deliver C03 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `bundles bundle_items offer_revisions`
 - **Emits:** `bundle.published bundle_slot.bound`
 - **Build after:** C02 Price catalogue and quotes C06 Access grants and locked med E02 Seasons, episodes and bonus
+- **Lucid UI (Galaxy Glass) elements for this feature:** Plan Picker, Magnetic, Cover Flow (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps four bought episodes reachable by stable id access returns owned for the same after a bonus episode is inserted four episode ids
   2. Rule reports episode five as not owned for a buyer of the state not_owned and canPlay false episodes one to four bundle
@@ -11865,8 +12337,10 @@ sale still in your pass. version, not the current order.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Plan Picker, Magnetic, Cover Flow.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p288, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -11942,6 +12416,7 @@ Deliver E05 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `unlock_rules offers bundles`
 - **Emits:** `unlock_rule.activated unlock_rule.changed`
 - **Build after:** E02 Seasons, episodes and bonus C03 One-time sales and season pa C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Morph (lock), Plan Picker, Magnetic, glass unlock wall (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule recommends singles at 5700 paise over the pass at route singles, total 5700 paise, 5900 when episode 3 is owned missing episodes 4 to 6
   2. Rule rejects a boundary placed on a bonus episode 422 BOUNDARY_INVALID and no unlock_rules row changed
@@ -12026,8 +12501,10 @@ and never offers a repeat purchase blindly.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Morph (lock), Plan Picker, Magnetic, glass unlock wall.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p620, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12103,6 +12580,7 @@ Deliver E03 and then E07 exactly as the books specify. Each feature is built and
 - **Touches:** `watch_progress privacy_settings grants`
 - **Emits:** `progress.history_cleared episode.completed`
 - **Build after:** E02 Seasons, episodes and bonus C06 Access grants and locked med A06 Public profile and privacy co
+- **Lucid UI (Galaxy Glass) elements for this feature:** Stories rail, Mini Player, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a checkpoint at minute nineteen from the 409 STALE_WRITER, position_ms stays older device after takeover at minute eleven at 660000
   2. Rule refuses a checkpoint for a session opened before 409 HISTORY_CLEARED and no watch history was cleared watch_progress row recreated
@@ -12186,8 +12664,10 @@ session is open HISTORY_CLEARED and writes no row.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Stories rail, Mini Player, Progress Ring.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p604, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12231,6 +12711,7 @@ session is open HISTORY_CLEARED and writes no row.
 - **Touches:** `player_events grants watch_progress`
 - **Emits:** `player.session_started player.batch_stored`
 - **Build after:** E03 Continue watching and next e E05 Episode samples and paid bo C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Like, Elastic Slider, Morph, Swipe Deck (next episode), Mini Player (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule returns wall data and no media field for a locked 403 GRANT_NOT_ACTIVE, no url key episode without a grant
   2. Rule issues a signed URL for a free episode to a guest 200 with url expiring within minutes
@@ -12314,8 +12795,10 @@ interrupted. same key.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Like, Elastic Slider, Morph, Swipe Deck (next episode), Mini Player.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p636, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12392,6 +12875,7 @@ Deliver E06 and then E04 exactly as the books specify. Each feature is built and
 - **Touches:** `series_trailers series unlock_rules`
 - **Emits:** `series_trailer.activated series_page.viewed`
 - **Build after:** E01 Creating a drama series E05 Episode samples and paid bo A01 Guest discovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Tilt Card, Spring Card, Text Reveal, Glow Border (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a trailer of 41 seconds with TRAILER_LENGTH 422 and no active row
   2. Rule omits playback URLs for locked episodes in the page no url field on episodes 4 to 8 response
@@ -12475,8 +12959,10 @@ page is open issuing URLs.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Tilt Card, Spring Card, Text Reveal, Glow Border.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p628, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12520,6 +13006,7 @@ page is open issuing URLs.
 - **Touches:** `episode_releases reminders`
 - **Emits:** `release.scheduled release.moved reminder.due`
 - **Build after:** E02 Seasons, episodes and bonus B13 Scheduling and publishing D08 Reminders and calendar expo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Segmented, Smart Tooltip, Text Reveal (spoiler) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule builds a calendar file with one VEVENT holding only raw bytes contain no playback token, safe_title, start, uid and sequence hidden title or attendee id
   2. Rule keeps calendar_uid and raises calendar_sequence same uid, sequence 2, from 1 to 2 when a release moves 30 minutes source_generation raised
@@ -12605,8 +13092,10 @@ Use a reminder instead. reminder available.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Segmented, Smart Tooltip, Text Reveal (spoiler).
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p612, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12681,6 +13170,7 @@ Deliver E09 and then E10 exactly as the books specify. Each feature is built and
 - **Touches:** `programming_slots episodes`
 - **Emits:** `programming_slot.went_live programming_slot.withdrawn`
 - **Build after:** E01 Creating a drama series E02 Seasons, episodes and bonus A07 Home navigation and return
+- **Lucid UI (Galaxy Glass) elements for this feature:** Stories, Text Reveal, Tilt Card (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a slot whose episode has no next step set 422 NEXT_STEP_REQUIRED and no row
   2. Rule keeps a slot planned when its episode fails the safety state stays planned and Home shows check at release time no card
@@ -12764,8 +13254,10 @@ removed instead. for staff review.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Stories, Text Reveal, Tilt Card.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p652, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12808,6 +13300,7 @@ removed instead. for staff review.
 - **Touches:** `episode_class_links classes enrolments`
 - **Emits:** `episode_class_link.activated episode_class_link.removed`
 - **Build after:** E02 Seasons, episodes and bonus D03 Proposing and publishing a c D07 Free and paid enrolment
+- **Lucid UI (Galaxy Glass) elements for this feature:** Morph (CTA), Magnetic (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps a link to another teacher's class pending and state pending_approval, card hides its card until approval endpoint returns 404
   2. Rule returns no card while an episode is playing and only card endpoint 404 before ended, 200 after the ended signal after
@@ -12891,8 +13384,10 @@ down card. without blocking playback.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Morph (CTA), Magnetic.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p660, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -12967,6 +13462,7 @@ Deliver E11 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `series_daily_stats player_events ledger_entries`
 - **Emits:** `series_stats.day_built series_stats.mismatch_found`
 - **Build after:** E07 The vertical episode player E05 Episode samples and paid bo C08 Creator money and payables
+- **Lucid UI (Galaxy Glass) elements for this feature:** creator-insight look, Line/Donut charts, Radar (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule returns null with a suppressed flag for any count null counts and null rates, no raw under 5 number leaks
   2. Rule matches money per series and day to the sum of difference is exactly zero paise ledger_entries
@@ -13051,8 +13547,10 @@ two days. replaces rows in one transaction.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: creator-insight look, Line/Donut charts, Radar.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p668, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -13122,7 +13620,12 @@ E01 Creating a drama series, E02 Seasons, episodes and bonus material, B12 Music
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -13187,6 +13690,7 @@ Deliver D11 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `live_stages grants class_sessions`
 - **Emits:** `broadcast.generation_changed broadcast.ended`
 - **Build after:** D05 Batches and timetables C06 Access grants and locked med B09 Adaptive playback and orien
+- **Lucid UI (Galaxy Glass) elements for this feature:** Pulse Dots, Ring Dots, Marquee (live ticker) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule Leaves the GREENROOM marker out of every zero private markers found in all rendition, preview image and alternate audio track packaged outputs.
   2. Rule Refuses any stage or publish permission from a playback only, and a publish viewing session exchange returns 403.
@@ -13270,8 +13774,10 @@ ready will remind you. issues no manifest path.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Pulse Dots, Ring Dots, Marquee (live ticker).
 - **S.** **Android screen 2 and the hard-moment copy** (Product p474, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -13347,6 +13853,7 @@ Deliver F01 and then F09 exactly as the books specify. Each feature is built and
 - **Touches:** `clubs club_tiers offers`
 - **Emits:** `club.created club_tier.published`
 - **Build after:** C01 Permission to earn C02 Price catalogue and quotes A05 Switching on professional mo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Plan Picker, Notch Slider (price), Step Track (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a second club that reuses another club's 409 STORE_GROUP_SHARED and no store_group_ref clubs row written
   2. Rule creates a superseding tier row when benefits change new row with supersedes_tier_id set, and keeps the old tier readable to members old row unchanged
@@ -13430,8 +13937,10 @@ Reload. the first revision.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Plan Picker, Notch Slider (price), Step Track.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p678, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -13475,6 +13984,7 @@ Reload. the first revision.
 - **Touches:** `club_reviews content_flags club_posts`
 - **Emits:** `club.approved club.strike_applied club.closed`
 - **Build after:** A03 Age and pilot eligibility C01 Permission to earn G04 Multilingual review and mode
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Checklist, Kanban Move (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a paid post from a club with no approved 403 CLUB_NOT_APPROVED and no review row in club_posts.
   2. Rule applies strikes in order: remove post, pause club, Three upheld flags give three steps; close club and hold payouts none skipped.
@@ -13560,8 +14070,10 @@ publish cannot open it for now. at the front.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Checklist, Kanban Move.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p742, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -13637,6 +14149,7 @@ Deliver C07 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `subscriptions subscription_periods`
 - **Emits:** `subscription.coverage_changed subscription.renewal_changed`
 - **Build after:** C04 Checkout by channel C06 Access grants and locked med F01 Creator memberships and tie
+- **Lucid UI (Galaxy Glass) elements for this feature:** Plan Picker, Switch, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule saves a reminder without calling the provider adapter calls zero and renewal_state adapter or changing renewal_state unchanged
   2. Rule shows access until period end after a provider cancel canView true before ends_at and and blocks one second after false after
@@ -13722,8 +14235,10 @@ Access continues for now. sends one notice.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Plan Picker, Switch, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p320, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -13799,6 +14314,7 @@ Deliver F03 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `memberships club_tiers subscriptions`
 - **Emits:** `membership.joined membership.cancelled`
 - **Build after:** F01 Creator memberships and tie C04 Checkout by channel C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Orbit, Magnetic, Plan Picker, Tilt Card (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses join for an account without a confirmed 18+ 403 AGE_NOT_CONFIRMED, no row, decision no checkout
   2. Rule keeps access_until unchanged when a member state cancelling, grant still active cancels mid-month
@@ -13882,8 +14398,10 @@ checkout and confirm. payment.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Orbit, Magnetic, Plan Picker, Tilt Card.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p694, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -13959,6 +14477,7 @@ Deliver B03 and then F04 exactly as the books specify. Each feature is built and
 - **Touches:** `photo_sets photo_items`
 - **Emits:** `photo_set.order_changed photo_set.marker_flagged`
 - **Build after:** B01 Creation menu and drafts B04 Resumable media uploads A05 Switching on professional mo
+- **Lucid UI (Galaxy Glass) elements for this feature:** Cover Flow, Swipe Deck, Upload (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects an order list that repeats frame f1 and omits 422 INVALID_ORDER and revision f2 unchanged
   2. Rule flags a marker clipped by the crop and keeps caption state needs_review, caption still and credit stored
@@ -14042,8 +14561,10 @@ screen
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Cover Flow, Swipe Deck, Upload.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p166, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14088,6 +14609,7 @@ screen
 - **Touches:** `club_posts post_media grants`
 - **Emits:** `club_post.published club_post.removed`
 - **Build after:** F01 Creator memberships and tie B04 Resumable media uploads B13 Scheduling and publishing
+- **Lucid UI (Galaxy Glass) elements for this feature:** Like, Cover Flow, Swipe Deck (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule omits media ids from list items the caller has no only title and blur cover in the JSON grant for
   2. Rule requires a tier id when audience is tier 422 TIER_REQUIRED, no row
@@ -14171,8 +14693,10 @@ again soon. public URL.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Like, Cover Flow, Swipe Deck.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p702, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14248,6 +14772,7 @@ Deliver F05 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `paid_videos offers grants`
 - **Emits:** `paid_video.purchased paid_video.unpublished`
 - **Build after:** B05 Reels and short videos B06 Long vertical and horizontal v C04 Checkout by channel
+- **Lucid UI (Galaxy Glass) elements for this feature:** Morph (lock), Magnetic, Checkout Steps (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a preview longer than 20 seconds when 422 PREVIEW_LENGTH, no row putting a video on sale
   2. Rule applies the tier discount only when the buyer holds ₹79 for the member, ₹99 for others an active grant for that tier
@@ -14331,8 +14856,10 @@ soon.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Morph (lock), Magnetic, Checkout Steps.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p710, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14408,6 +14935,7 @@ Deliver F07 and then F06 exactly as the books specify. Each feature is built and
 - **Touches:** `club_calendar_items clubs memberships`
 - **Emits:** `calendar.item_missed calendar.cancel_offered calendar.promise_changed`
 - **Build after:** F01 Creator memberships and tie F04 Members-only posts and vide C07 Renewal, pause and cancellati
+- **Lucid UI (Galaxy Glass) elements for this feature:** Segmented, Breath Orb, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule counts an item as delivered only when its linked post Draft post leaves item coming; is published published post sets delivered.
   2. Rule offers cancel only after the second miss in one One miss: no offer. Two misses: one calendar month offer, one event.
@@ -14492,8 +15020,10 @@ month is unchanged. the current items.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Segmented, Breath Orb, Toast.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p726, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14538,6 +15068,7 @@ month is unchanged. the current items.
 - **Touches:** `live_events live_tickets grants`
 - **Emits:** `live_event.started live_event.stopped live_ticket.purchased`
 - **Build after:** F07 The benefits calendar D11 Large broadcasts and the live C03 One-time sales and season pa
+- **Lucid UI (Galaxy Glass) elements for this feature:** Pulse Dots, Ring Dots, Wave Bars (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule issues no entry token to a non-member without a 403 GRANT_NOT_ACTIVE valid ticket
   2. Rule keeps a ticket for one event from opening another 403 GRANT_NOT_ACTIVE for the live by the same creator other event
@@ -14623,8 +15154,10 @@ ended safe. Ask for a refund. live_ticket.purchased.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Pulse Dots, Ring Dots, Wave Bars.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p718, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14700,6 +15233,7 @@ Deliver F08 and then F02 exactly as the books specify. Each feature is built and
 - **Touches:** `comments creator_broadcasts memberships`
 - **Emits:** `comment.posted broadcast.sent`
 - **Build after:** F03 The fan club page and joining G09 Blocking across surfaces G02 Reporting and evidence
+- **Lucid UI (Galaxy Glass) elements for this feature:** Message, Like, Swipe Actions (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a broadcast with two links or more than 500 422 and no row in characters creator_broadcasts.
   2. Rule rejects the sixth comment from one account inside a 429 RATE_LIMITED and five rows minute stored.
@@ -14784,8 +15318,10 @@ it a little later. and never sends twice to one member.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Message, Like, Swipe Actions.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p734, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14829,6 +15365,7 @@ it a little later. and never sends twice to one member.
 - **Touches:** `club_channels channel_members grants`
 - **Emits:** `channel.opened channel_member.joined channel_member.ended`
 - **Build after:** F01 Creator memberships and tie C06 Access grants and locked med A02 Sign-up and account recovery
+- **Lucid UI (Galaxy Glass) elements for this feature:** Message, Alert Badge (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule returns 404 for a hidden channel to a member and 404 NOT_FOUND, body has no channel shows no name or posts name
   2. Rule refuses a member on the lower tier with 403 403 TIER_REQUIRED and no TIER_REQUIRED for a channel with min_tier_id set channel_members row created
@@ -14912,8 +15449,10 @@ Nothing changed. event.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Message, Alert Badge.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p686, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -14989,6 +15528,7 @@ Deliver F10 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `club_daily_stats memberships ledger_entries`
 - **Emits:** `club_stats.built club_stats.mismatch_found`
 - **Build after:** F03 The fan club page and joining C08 Creator money and payables C13 Creator statements and fees
+- **Lucid UI (Galaxy Glass) elements for this feature:** creator-insight look, Line Chart, Radar, Count Up (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule computes churn as cancels over active members at 5 cancels on 100 members gives 5.0 the start of the day percent.
   2. Rule splits earnings into memberships, single videos and Three amounts that add to the day's live tickets from ledger lines total.
@@ -15073,8 +15613,10 @@ again shortly. retries with the same key.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: creator-insight look, Line Chart, Radar, Count Up.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p750, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -15144,7 +15686,12 @@ D11 Large broadcasts and the live stage, F01 Creator memberships and tiers, F09 
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -15209,6 +15756,7 @@ Deliver G06 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `takedown_requests counter_notices music_claims`
 - **Emits:** `takedown.received takedown.restriction_recorded`
 - **Build after:** B12 Music permission and attribu B13 Scheduling and publishing C10 Refunds and affected rights
+- **Lucid UI (Galaxy Glass) elements for this feature:** Step Track, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule restricts three paid episode renditions under grant trailer plays; three renditions blocked G1 and leaves the promo trailer under G2 live
   2. Rule leaves a class with a same-titled track but a different class stays published and sellable asset id unchanged
@@ -15292,8 +15840,10 @@ unknown source rights lead.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Step Track, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p800, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -15369,6 +15919,7 @@ Deliver G07 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `synthetic_labels impersonation_claims media_inspections`
 - **Emits:** `synthetic.declared impersonation.claimed`
 - **Build after:** B07 Media inspection and quaran B13 Scheduling and publishing G02 Reporting and evidence
+- **Lucid UI (Galaxy Glass) elements for this feature:** Alert Badge, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses release of a dub when performer_scope_ref 422 BAD_AUTHORITY; review_state covers only the original recording stays examining
   2. Rule keeps review_state label_required when no approval and no release provenance_state is verified but performer_scope_ref is missing
@@ -15452,8 +16003,10 @@ deleted saved. retained evidence.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Alert Badge, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p808, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -15529,6 +16082,7 @@ Deliver G24 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `harassment_cases enrolments blocks`
 - **Emits:** `harassment.case_opened session.official_change_dispatched`
 - **Build after:** D05 Batches and timetables D07 Free and paid enrolment G09 Blocking across surfaces
+- **Lucid UI (Galaxy Glass) elements for this feature:** Confirm Dialog, Step Track, Swipe Actions (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule delivers an official room change to a learner who left one dispatch row per eligible the thread quietly enrolment, same content for all
   2. Rule rejects an official change carrying an extra dm field 422 FIELD_NOT_ALLOWED and zero before any outbox write outbox_events rows
@@ -15613,8 +16167,10 @@ shown. membership checks.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Confirm Dialog, Step Track, Swipe Actions.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p944, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -15690,6 +16246,7 @@ Deliver G11 and then G12 exactly as the books specify. Each feature is built and
 - **Touches:** `data_requests idempotency_keys sessions`
 - **Emits:** `data_request.created data_request.ready`
 - **Build after:** A02 Sign-up and account recovery G10 Privacy choices and consent C05 Receipts and restoring purch
+- **Lucid UI (Galaxy Glass) elements for this feature:** Progress Ring, Step Track, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule excludes another creator's private draft from a archive contains only the requester's shared-project export own records
   2. Rule routes a correction of a receipt amount to a finance receipts row unchanged, case without editing the receipt finance_cases row opened
@@ -15773,8 +16330,10 @@ at download again soon. until expiry.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Progress Ring, Step Track, Toast.
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p840, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -15818,6 +16377,7 @@ at download again soon. until expiry.
 - **Touches:** `deletion_requests legal_holds`
 - **Emits:** `removal.accepted removal.link_detached hold.created`
 - **Build after:** A02 Sign-up and account recovery G15 Administrator and reviewer G16 Audit history and accountabili
+- **Lucid UI (Galaxy Glass) elements for this feature:** Confirm Dialog, Step Track, Count Up (days left) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps a deleted profile link unresolvable after a link returns 404 and search returns backup restore and journal replay no handle
   2. Rule keeps held evidence private while other removal held rows unread by app roles, other tasks continue to completed tasks completed
@@ -15901,8 +16461,10 @@ deleted link frontier is reached.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Confirm Dialog, Step Track, Count Up (days left).
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p848, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -15978,6 +16540,7 @@ Deliver G13 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `takeover_cases sessions`
 - **Emits:** `takeover.reported takeover.recovered`
 - **Build after:** A02 Sign-up and account recovery C09 Payout holds and disburseme G14 Device and session controls
+- **Lucid UI (Galaxy Glass) elements for this feature:** Face ID, Step Track, Alert Badge (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a payout destination change while the 403 ACTION_RESTRICTED and takeover case is restricted payout_accounts unchanged
   2. Rule flags scheduled classes of a frozen account for class sessions flagged once and protected reschedule learners notified once
@@ -16061,8 +16624,10 @@ finish freeze stays on. any restriction.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Face ID, Step Track, Alert Badge.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p856, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -16138,6 +16703,7 @@ Deliver G18 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `metric_events metric_daily`
 - **Emits:** `metric.revision_published`
 - **Build after:** C08 Creator money and payables D21 Attendance and course comp E11 Series insight: completion and
+- **Lucid UI (Galaxy Glass) elements for this feature:** creator-insight and staff looks, Line/Bar charts (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule counts one person once when class, series and club 18 class, 9 series, 4 club facts with 5 outcomes overlap overlaps give 26 distinct
   2. Rule keeps a learner in the silent group when only an silent count includes that learner, automatic receipt exists kept count unchanged
@@ -16221,8 +16787,10 @@ suppresses the field.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: creator-insight and staff looks, Line/Bar charts.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p896, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -16298,6 +16866,7 @@ Deliver G19 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `feature_flags experiments metric_events`
 - **Emits:** `feature.disabled experiment.invalidated`
 - **Build after:** A07 Home navigation and return G15 Administrator and reviewer G16 Audit history and accountabili
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Switch, Confirm Dialog (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule returns safe_default and a fallback reason when the layout standard, no new arm stored, flag service times out fallback recorded
   2. Rule rejects disabling a flag of class kill_switch tied to 422 NOT_PRESENTATION_FLAG and prices or grants as a layout control revision unchanged
@@ -16382,8 +16951,10 @@ Restored use needs fresh approval.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Switch, Confirm Dialog.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p904, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -16459,6 +17030,7 @@ Deliver G20 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `load_test_runs room_questions`
 - **Emits:** `loadtest.finished question.received`
 - **Build after:** D11 Large broadcasts and the live D12 Questions and hand-raising C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Radar, Line Chart (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule sets verdict fail when dropped_iterations is 1 even verdict fail and the run row is kept though p95_ms improved
   2. Rule sets verdict fail when distinct_receipts is 1,799 for verdict fail with attempted 3,600 1,800 seats shown
@@ -16542,8 +17114,10 @@ run support endpoint probe result.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Radar, Line Chart.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p912, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -16619,6 +17193,7 @@ Deliver G21 and then G22 exactly as the books specify. Each feature is built and
 - **Touches:** `incidents status_updates`
 - **Emits:** `incident.declared status.published`
 - **Build after:** G15 Administrator and reviewer G16 Audit history and accountabili
+- **Lucid UI (Galaxy Glass) elements for this feature:** Toast, Alert Badge, Marquee (status banner) (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule ignores revision 5 partial when revision 6 interrupted client keeps revision 6, state was already applied interrupted
   2. Rule returns unknown with no recovery text when impact_type unknown and no pay next_update_at has passed prompt shown
@@ -16702,8 +17277,10 @@ update time date. editor with category only.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Toast, Alert Badge, Marquee (status banner).
 - **1S.** **Android screen 2 and the hard-moment copy** (Product p920, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **1T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **1U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **1V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -16747,6 +17324,7 @@ update time date. editor with category only.
 - **Touches:** `backup_runs restore_drills publications`
 - **Emits:** `recovery.drill_queued recovery.release_closed`
 - **Build after:** C06 Access grants and locked med G15 Administrator and reviewer G16 Audit history and accountabili
+- **Lucid UI (Galaxy Glass) elements for this feature:** staff-console look, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule marks a release closed when video is version 8 and state closed, no public play grant captions are version 7 issued
   2. Rule keeps a release closed when an episode was work_removals row wins, state closed removed after the backup time after restore
@@ -16830,8 +17408,10 @@ are allowed. and writes no drill.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: staff-console look, Progress Ring.
 - **2S.** **Android screen 2 and the hard-moment copy** (Product p928, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **2T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **2U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **2V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -16901,7 +17481,12 @@ G06 Copyright and takedowns, G07 Impersonation and synthetic media, G24 Targeted
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).
@@ -16966,6 +17551,7 @@ Deliver A08 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `search_documents`
 - **Emits:** `search_document.upserted search_document.tombstoned`
 - **Build after:** A04 Profile identity and handles B13 Scheduling and publishing
+- **Lucid UI (Galaxy Glass) elements for this feature:** Quick Search, Radar, Skeleton (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule ranks an exact handle awaaz above alias and trigram first item is the exact-handle creator matches in every lens
   2. Rule serves a two-character prefix from the bounded path query plan shows no trigram scan; 20 with at most 20 candidates or fewer candidates
@@ -17049,8 +17635,10 @@ withdrawal row through the outbox.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Quick Search, Radar, Skeleton.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p108, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -17126,6 +17714,7 @@ Deliver A09 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `saves collections`
 - **Emits:** `save.created save.removed`
 - **Build after:** A02 Sign-up and account recovery A08 Search across creators, classe
+- **Lucid UI (Galaxy Glass) elements for this feature:** Like→save, Swipe Actions, Drag to Sort, Tab Rail, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule saves a paid class without creating any order, seat zero new rows in orders, seat_holds hold or grant and grants
   2. Rule deleting a collection keeps its saves and clears their saves remain with null collection_id; collection_id deleted_at set
@@ -17210,8 +17799,10 @@ save to continue. changes nothing.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Like→save, Swipe Actions, Drag to Sort, Tab Rail, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p116, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -17288,6 +17879,7 @@ Deliver A11 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `ui_prefs caption_tracks grants`
 - **Emits:** `ui_prefs.changed`
 - **Build after:** A02 Sign-up and account recovery B10 Captions and transcripts C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Theme Switch, Pull Cord, A11y Check, Type Pairing, Focus Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule falls back from hi-IN to hi to en for a missing control shows English text; no blank message key label
   2. Rule rejects a Hindi caption track reviewed on edition cut7 track absent from the list; original once edition cut8 is live captions returned
@@ -17371,8 +17963,10 @@ through the outbox.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Theme Switch, Pull Cord, A11y Check, Type Pairing, Focus Ring.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p132, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -17448,6 +18042,7 @@ Deliver A12 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `offline_items drafts`
 - **Emits:** `offline_item.ready offline_item.expired`
 - **Build after:** A02 Sign-up and account recovery B04 Resumable media uploads B01 Creation menu and drafts
+- **Lucid UI (Galaxy Glass) elements for this feature:** Skeleton, Breath Rings, Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a queued order creation sent through offline 422 sync ACTION_NOT_ALLOWED_OFFLINE and zero rows in orders
   2. Rule returns exact size_bytes for transcript, three sizes match stored worked_example and video before any download media_assets sizes
@@ -17531,8 +18126,10 @@ before sending. both versions for the owner.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Skeleton, Breath Rings, Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p140, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -17608,6 +18205,7 @@ Deliver B02 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `capture_checks media_assets`
 - **Emits:** `capture.take_attached capture.session_recovered`
 - **Build after:** B01 Creation menu and drafts B04 Resumable media uploads B07 Media inspection and quaran
+- **Lucid UI (Galaxy Glass) elements for this feature:** Confirm Dialog, Smart Tooltip (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a silent attachment when inspection shows 422 AUDIO_PRESENT and no one audio stream attachment row
   2. Rule treats audio_present unknown on old takes as 409 TAKE_NOT_READY until inspected unproven and refuses silent attach
@@ -17691,8 +18289,10 @@ shortly. nothing.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Confirm Dialog, Smart Tooltip.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p158, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -17768,6 +18368,7 @@ Deliver B14 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `work_removals edition_corrections`
 - **Emits:** `work.hidden work.edition_replaced`
 - **Build after:** B05 Reels and short videos B13 Scheduling and publishing C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Confirm Dialog, Swipe Actions (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule keeps orders, receipts and ledger_entries unchanged row counts identical, receipts still after a hide and full cleanup readable by the buyer
   2. Rule refuses a hide from a collaborator who can edit but 403 NO_REMOVAL_AUTHORITY and lacks removal authority no work_removals row
@@ -17851,8 +18452,10 @@ verified keeps the live pointer.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Confirm Dialog, Swipe Actions.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p254, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -17928,6 +18531,7 @@ Deliver B15 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `studio_daily_stats metric_events`
 - **Emits:** `studio_stats.rebuilt studio_stats.export_ready`
 - **Build after:** B13 Scheduling and publishing G18 Measuring outcomes B09 Adaptive playback and orien
+- **Lucid UI (Galaxy Glass) elements for this feature:** creator-insight dashboard look, Line/Bar/Donut charts, Count Up (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule suppresses a daily cell of 4 viewers and the total that response shows Under 10, no would reveal it difference reveals 4
   2. Rule rejects a 200-day range and an unknown metric on 422 REPORT_NOT_ALLOWED for both insights
@@ -18011,8 +18615,10 @@ access ended numbers. writes no file.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: creator-insight dashboard look, Line/Bar/Donut charts, Count Up.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p262, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -18088,6 +18694,7 @@ Deliver D01 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `teach_requests search_documents`
 - **Emits:** `teach_request.created teach_request.withdrawn`
 - **Build after:** A02 Sign-up and account recovery A08 Search across creators, classe B01 Creation menu and drafts
+- **Lucid UI (Galaxy Glass) elements for this feature:** Quick Search, Like (vote), Toast (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects an obstacle outside the three allowed choices 422 BRIEF_INVALID and no teach_requests row
   2. Rule removes a withdrawn request from search and GET /v1/teach-requests omits it and suggestions even when a stale cached list still holds no private text leaks it
@@ -18171,8 +18778,10 @@ backing the count unchanged.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Quick Search, Like (vote), Toast.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p394, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -18248,6 +18857,7 @@ Deliver D19 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `assignments submissions media_assets`
 - **Emits:** `submission.received excerpt.ready`
 - **Build after:** D07 Free and paid enrolment B04 Resumable media uploads B07 Media inspection and quaran
+- **Lucid UI (Galaxy Glass) elements for this feature:** Upload, Step Track, Checklist (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses a new attempt after cutoff_at when the 422 and no submissions row intent was never accepted
   2. Rule builds a derivative with no frame or word outside the outside markers list is empty and one chosen 13 seconds audio stream remains
@@ -18333,8 +18943,10 @@ clears.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Upload, Step Track, Checklist.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p538, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -18410,6 +19022,7 @@ Deliver D20 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `quizzes quiz_attempts peer_feedback`
 - **Emits:** `quiz.attempt_scored peer_feedback.submitted`
 - **Build after:** D07 Free and paid enrolment D19 Assignments and private sub G09 Blocking across surfaces
+- **Lucid UI (Galaxy Glass) elements for this feature:** Star Rating, Swipe Deck, Progress Ring (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule refuses the follow-up route before the first answer is 409 ANSWER_FIRST and no follow-up stored row
   2. Rule keeps scoring_key out of every learner response and no response body contains prefetch payload scoring_key or an answer key
@@ -18494,8 +19107,10 @@ release result. a reason and keeps the old row.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Star Rating, Swipe Deck, Progress Ring.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p546, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -18571,6 +19186,7 @@ Deliver D22 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `office_hour_slots mentoring_bookings offer_revisions`
 - **Emits:** `appointment.reserved appointment.mentor_absent`
 - **Build after:** D05 Batches and timetables C02 Price catalogue and quotes C06 Access grants and locked med
+- **Lucid UI (Galaxy Glass) elements for this feature:** Segmented, Breath Orb, Pulse Dots (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule rejects a booking made closer to the start than the 422 LIMIT_EXCEEDED and no slot's lead time mentoring_bookings row
   2. Rule keeps a slot unpublished with calendar_state slot is not listed until the mentor unknown when the free-busy lookup returns confirms notFound
@@ -18655,8 +19271,10 @@ charged. and returns 409 SLOT_TAKEN to the other.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Segmented, Breath Orb, Pulse Dots.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p562, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -18732,6 +19350,7 @@ Deliver D24 exactly as the books specify. Each feature is built and proven on it
 - **Touches:** `class_reviews enrolments`
 - **Emits:** `class_review.submitted class_review.withdrawn`
 - **Build after:** D07 Free and paid enrolment D21 Attendance and course comp G04 Multilingual review and mode
+- **Lucid UI (Galaxy Glass) elements for this feature:** Star Rating, Bar Chart (`GALAXY-GLASS.md` §5–§7)
 - **The nine tests first (verbatim):**
   1. Rule stores a private improvement note without creating only a private_improvement row a public review row exists and nothing appears publicly
   2. Rule withholds the summary when fewer learners replied response gives counts withheld and than the small-group threshold no review text
@@ -18815,8 +19434,10 @@ Open it to edit. nothing.
   - Five states: loading, empty, ready, failed and access_changed.
   - Use the exact words printed on the page, in English and Hindi.
   - Parallel fetches; heavy modules lazy-loaded.
+  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: Star Rating, Bar Chart.
 - **S.** **Android screen 2 and the hard-moment copy** (Product p578, 'Exact words for the hard moments').
   - TalkBack labels and focus order are checked.
+  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.
 - **T.** **Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.
 - **U.** **Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.
 - **V.** **Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.
@@ -18886,7 +19507,12 @@ A08 Search across creators, classes and, A09 Private saves and collections, A11 
 - **M.** **Lost-connection sweep** across every money, order and upload action of the wave.
 - **N.** **Race sweep:** every race test re-run 50 times; zero flakes (measured).
 - **O.** **Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.
-- **P.** **Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.
+- **P.** **Accessibility and Galaxy Glass design sweep:**
+  - TalkBack, focus, font scale;
+  - the design-review score;
+  - the contrast lint on glass;
+  - fps and tap budgets;
+  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).
 - **Q.** **Copy sweep:** the exact English and Hindi words for every state and hard moment.
 - **R.** **Failure-state gallery** complete: every visible failure state has a screenshot.
 - **S.** **Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).

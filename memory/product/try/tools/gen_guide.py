@@ -63,7 +63,7 @@ shell[0] = ("**Restate and approve.** Locate the folder the Expo preview serves 
 shell[18] = "**Expo preview** serves the new app. The template app and its unused dependencies are removed (lightness); measure the size before and after."
 shell[3] = "**Design tokens:** a temporary minimal set. Section 2 (Galaxy Glass) replaces it in one place. A Hindi-safe font stack."
 GLASS = [
- "**Restate and read the owner's references:**\n"
+ "**Restate and read `GALAXY-GLASS.md` in full (the design bible) plus the owner's references:**\n"
  "  - Liquid Glass and its 10-direction workflow;\n"
  "  - the 36 micro-interactions;\n"
  "  - the Sky altitude palette;\n"

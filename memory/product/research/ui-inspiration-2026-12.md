@@ -55,6 +55,14 @@ The posted caption calls it "one of the best colour palettes you'll ever see". I
 - **What it shows:** a deep navy canvas, cyan and green neon data viz, a radar chart, sparklines, an event feed and a particle field.
 - **Take for Tribe:** creator and organiser insights (event RSVP analytics, Tribe growth) and the ops dashboards. It is not for the core feed.
 
+## 6. 17 free UI tools and Muse UI Lab 36 (`06-17-free-ui-tools-and-muse-ui-lab-36.webp`)
+- These are mapped in `skills/ui-libraries` and `try/GALAXY-GLASS.md` §6 and §8.
+
+## 7. Advisor method (`07-advisor-method-not-ui.webp`)
+- Not UI. It is the review method in `skills/ui-libraries` §3.
+
+> **Now (D-150):** these references feed `try/GALAXY-GLASS.md`, the complete lucid-UI design bible. The "Take for Tribe" mappings above that point to parked features (events, confessions, chat, tribes) are superseded by GALAXY-GLASS §5.
+
 ## UI-phase intake checklist (when the UI phase starts)
 1. Score every current screen with the `design-review` skill. That gives the baseline.
 2. Produce about 10 directions, using this file plus the `tribe-design`, `ui-libraries` and `free-assets` skills. Each direction uses real Tribe screens (Home feed, a Tribe, an Event, a Profile, Chat) in light and dark, English and Hindi.

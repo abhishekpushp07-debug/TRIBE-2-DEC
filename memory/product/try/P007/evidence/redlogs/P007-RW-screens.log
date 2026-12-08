@@ -1,0 +1,142 @@
+✖ JRN-1601 the app opens signed out; Tara signs in and creates a draft that shows under her account (61122.798427ms)
+✖ JRN-1602 phone B: a new subject using Tara's email gets a separate, empty account and the Find my work words (60712.125602ms)
+✖ JRN-1606 phone B starts Find my work for Tara's account: the status is 'proof needed' and nothing is opened (60384.236442ms)
+✖ JRN-1603 phone B: shared-phone sign-in, then closing and reopening the app shows the sign-in screen, no account open (30631.448903ms)
+✖ JRN-1604 phone A taps Sign out all devices; phone C (also Tara) gets SESSION_EXPIRED on its next request and goes to sign-in; Tara's draft stays (60653.989417ms)
+✖ JRN-1605 a used sign-in state replayed shows 'This sign in took too long'; 400 STATE_CONSUMED; no new rows (60881.730181ms)
+✔ JRN-1607 auth/start with an unregistered return route is 400 CLIENT_NOT_REGISTERED (261.028859ms)
+✖ JRN-1608 with the issuer double stopped, Sign in shows 'We could not start sign in' and opens nothing (61257.944559ms)
+✔ JRN-1609 two simultaneous callbacks for a new subject create exactly one account (612.634207ms)
+✖ JRN-1610 Hindi on the sign-in and recovery screens: every state has Hindi words, no raw keys (60832.638076ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 2
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 457841.503112
+
+✖ failing tests:
+
+test at scripts/test/e2e/auth.e2e.mjs:44:1
+✖ JRN-1601 the app opens signed out; Tara signs in and creates a draft that shows under her account (61122.798427ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Sign in or sign up
+      at Object.see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:45:39)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:50:1
+✖ JRN-1602 phone B: a new subject using Tara's email gets a separate, empty account and the Find my work words (60712.125602ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Sign in or sign up
+      at see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async Object.signIn (file:///app/scripts/test/e2e/auth.e2e.mjs:31:27)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:51:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:56:1
+✖ JRN-1606 phone B starts Find my work for Tara's account: the status is 'proof needed' and nothing is opened (60384.236442ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Find my work
+      at Object.see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:57:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:61:1
+✖ JRN-1603 phone B: shared-phone sign-in, then closing and reopening the app shows the sign-in screen, no account open (30631.448903ms)
+  AssertionError [ERR_ASSERTION]: no control settings-sign-out
+      at Object.click (file:///app/scripts/test/e2e/auth.e2e.mjs:26:133)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:62:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:69:1
+✖ JRN-1604 phone A taps Sign out all devices; phone C (also Tara) gets SESSION_EXPIRED on its next request and goes to sign-in; Tara's draft stays (60653.989417ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Sign in or sign up
+      at see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async Object.signIn (file:///app/scripts/test/e2e/auth.e2e.mjs:31:27)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:70:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:76:1
+✖ JRN-1605 a used sign-in state replayed shows 'This sign in took too long'; 400 STATE_CONSUMED; no new rows (60881.730181ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: This sign in took too long. Please start again.
+      at Object.see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:77:101)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:88:1
+✖ JRN-1608 with the issuer double stopped, Sign in shows 'We could not start sign in' and opens nothing (61257.944559ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Sign in or sign up
+      at Object.see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:92:54)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }
+
+test at scripts/test/e2e/auth.e2e.mjs:110:1
+✖ JRN-1610 Hindi on the sign-in and recovery screens: every state has Hindi words, no raw keys (60832.638076ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: मेरा काम खोजें
+      at Object.see (file:///app/scripts/test/e2e/auth.e2e.mjs:25:160)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/auth.e2e.mjs:112:28)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

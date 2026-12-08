@@ -93,6 +93,7 @@ Each of these comes back only with a number showing how much it helps one of the
 | `P001/requirement.md`, `P001/journeys.md` | The formal spec of the phase being built now (each later phase gets its pair just before kickoff) |
 | `digest/ED03-index.json`, `digest/features/<ID>.md` | The 111 ED03 features: Brief, Reference, Tests first, Emergent task and Product Brief, Screens and Founder check, verbatim |
 | `digest/V3-index.json`, `digest/v3-units/<ID>.md`, `digest/v3-steps/STEPnn.md` | The 180 V3 units (both books, 5 pages each) and the 36 V3 build steps, verbatim |
+| `GALAXY-GLASS.md` | **The lucid UI design bible (D-150, D-153):** every owner UI reference, the 36 interactions, the Muse 36, the Sky palette, the 10 directions, the recipe. Every screen follows it |
 | `VISIT-LIST.md` | Questions for the owner's next visit, each with the default being used meanwhile |
 | `STATUS.md` | Where the build is now: phase, pocket, evidence |
 

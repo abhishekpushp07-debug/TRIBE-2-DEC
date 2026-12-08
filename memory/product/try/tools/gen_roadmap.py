@@ -55,6 +55,50 @@ STEPMAP = {
  "G23": [32], "E09": [33], "E05": [33, 35], "E10": [34], "C03": [35], "F01": [36], "C07": [36], "G19": [6],
  "G15": [4], "G16": [4],
 }
+
+# Lucid UI (Galaxy Glass) elements per feature: GALAXY-GLASS.md sections 5-7 (D-150)
+UI_MAP = {
+ "A01": "Tilt Card, Text Reveal, Skeleton, glass cover sheet", "A02": "Step Track, Morph, Toast, Focus Ring", "A03": "Step Track, Confirm Dialog",
+ "A04": "Avatar Stack, Toast, Focus Ring", "A05": "Step Track, Checklist, Plan Picker, Confirm Dialog", "A06": "Orbit (signature), Tilt Card, Switch",
+ "A07": "Tab Bar, Stories, Mini Player, Skeleton, Layout Swap, Click-through tour", "A08": "Quick Search, Radar, Skeleton", "A09": "Like→save, Swipe Actions, Drag to Sort, Tab Rail, Toast",
+ "A10": "Alert Badge, Swipe Actions, Switch, Toast", "A11": "Theme Switch, Pull Cord, A11y Check, Type Pairing, Focus Ring", "A12": "Skeleton, Breath Rings, Toast",
+ "B01": "Morph (+ to menu), Swipe Actions, Toast", "B02": "Confirm Dialog, Smart Tooltip", "B03": "Cover Flow, Swipe Deck, Upload",
+ "B04": "Upload, Progress Ring, Toast", "B05": "Like, Mini Player, Elastic Slider", "B06": "Elastic Slider, Bulge Volume, Morph",
+ "B07": "Arc Breath, Alert Badge", "B08": "Arc Breath, Breath Rings, Progress Ring", "B09": "Morph, Elastic Slider, Bulge Volume, Mini Player",
+ "B10": "Text Reveal, Alignment, Segmented", "B11": "Tilt Card, Cover Flow, Glow Border (selected)", "B12": "Wave Bars, Confirm Dialog",
+ "B13": "Step Track, Checkout Steps, Toast", "B14": "Confirm Dialog, Swipe Actions", "B15": "creator-insight dashboard look, Line/Bar/Donut charts, Count Up",
+ "C01": "Step Track, Checklist", "C02": "Notch Slider, Plan Picker, Magnetic", "C03": "Plan Picker, Magnetic, Cover Flow",
+ "C04": "Checkout Steps, Face ID (biometric), Magnetic, Toast; solid glass at 92% or more for money", "C05": "Cart Badge, Accordion, Toast", "C06": "Morph (lock→play), Glow Border (unlocked), Skeleton",
+ "C07": "Plan Picker, Switch, Confirm Dialog", "C08": "creator-insight look, Count Up, Line Chart", "C09": "Step Track, Face ID, Progress Ring",
+ "C10": "Step Track, Confirm Dialog, Toast", "C11": "Step Track, Accordion", "C12": "staff-console look, Bar Chart",
+ "C13": "Accordion, Donut Chart, Count Up", "C14": "Notch Slider, Value Slider, Switch, Progress Ring", "C15": "Step Track, Message",
+ "D01": "Quick Search, Like (vote), Toast", "D02": "Orbit, Tilt Card, Star Rating (display)", "D03": "Step Track, Checklist, Notch Slider (price)",
+ "D04": "Drag to Sort, Accordion, Progress Ring", "D05": "Segmented (Day/Week/Month), Quantity (seats), Value Slider", "D06": "Quantity, Count Up (seats left), Pulse Dots",
+ "D07": "Magnetic, Checkout Steps, Toast", "D08": "Breath Orb, Switch, Toast", "D09": "Wave Bars (mic), Checklist, Breath Rings",
+ "D10": "Pulse Dots, Ring Dots, Wave Bars, glass room controls", "D11": "Pulse Dots, Ring Dots, Marquee (live ticker)", "D12": "Message, Like (upvote), Alert Badge",
+ "D13": "Layout Swap", "D14": "Swipe Actions, Confirm Dialog, staff-console moderator panel", "D15": "Heartbeat (connection), Breath Rings, Toast",
+ "D16": "Confirm Dialog, Pulse Dots (REC)", "D17": "Elastic Slider, Cover Flow (chapters), Mini Player", "D18": "Upload, Progress Ring, Swipe Actions",
+ "D19": "Upload, Step Track, Checklist", "D20": "Star Rating, Swipe Deck, Progress Ring", "D21": "Progress Ring, Count Up, Glow Border (certificate), Bounce (celebration only)",
+ "D22": "Segmented, Breath Orb, Pulse Dots", "D23": "Step Track, Confirm Dialog, Toast", "D24": "Star Rating, Bar Chart",
+ "E01": "Step Track, Tilt Card", "E02": "Cover Flow, Drag to Sort, Accordion", "E03": "Stories rail, Mini Player, Progress Ring",
+ "E04": "Segmented, Smart Tooltip, Text Reveal (spoiler)", "E05": "Morph (lock), Plan Picker, Magnetic, glass unlock wall", "E06": "Tilt Card, Spring Card, Text Reveal, Glow Border",
+ "E07": "Like, Elastic Slider, Morph, Swipe Deck (next episode), Mini Player", "E08": "staff-console look, Checklist", "E09": "Stories, Text Reveal, Tilt Card",
+ "E10": "Morph (CTA), Magnetic", "E11": "creator-insight look, Line/Donut charts, Radar",
+ "F01": "Plan Picker, Notch Slider (price), Step Track", "F02": "Message, Alert Badge", "F03": "Orbit, Magnetic, Plan Picker, Tilt Card",
+ "F04": "Like, Cover Flow, Swipe Deck", "F05": "Morph (lock), Magnetic, Checkout Steps", "F06": "Pulse Dots, Ring Dots, Wave Bars",
+ "F07": "Segmented, Breath Orb, Toast", "F08": "Message, Like, Swipe Actions", "F09": "staff-console look, Checklist, Kanban Move",
+ "F10": "creator-insight look, Line Chart, Radar, Count Up",
+ "G01": "Accordion, Text Reveal", "G02": "Step Track, Confirm Dialog, Toast, Kanban Move (staff)", "G03": "staff-console look, Pulse Dots (urgent)",
+ "G04": "staff-console look, Segmented, Kanban Move", "G05": "Step Track, Message, Accordion", "G06": "Step Track, Confirm Dialog",
+ "G07": "Alert Badge, Confirm Dialog", "G08": "staff-console look, Pulse Dots", "G09": "Swipe Actions, Confirm Dialog, Toast",
+ "G10": "Switch, Accordion, Confirm Dialog", "G11": "Progress Ring, Step Track, Toast", "G12": "Confirm Dialog, Step Track, Count Up (days left)",
+ "G13": "Face ID, Step Track, Alert Badge", "G14": "Swipe Actions, Face ID, Confirm Dialog", "G15": "staff-console look, Switch",
+ "G16": "staff-console look, Accordion", "G17": "Quick Search, Message, Accordion", "G18": "creator-insight and staff looks, Line/Bar charts",
+ "G19": "staff-console look, Switch, Confirm Dialog", "G20": "staff-console look, Radar, Line Chart", "G21": "Toast, Alert Badge, Marquee (status banner)",
+ "G22": "staff-console look, Progress Ring", "G23": "staff-console look, Checklist", "G24": "Confirm Dialog, Step Track, Swipe Actions",
+}
+assert len(UI_MAP) == 111
+
 LIFECYCLE = {}  # owner feature -> (table.col, page)
 for n in range(956, 976):
     L = clean(E[n]); m = re.search(r"OWNER ([A-G]\d\d)", L[0])
@@ -145,9 +189,12 @@ def feature_pockets(fid, prefix=""):
     add("R", f"**Android screen 1** (Product p{s+5:03d}).\n"
              "  - Five states: loading, empty, ready, failed and access_changed.\n"
              "  - Use the exact words printed on the page, in English and Hindi.\n"
-             "  - Parallel fetches; heavy modules lazy-loaded.")
+             "  - Parallel fetches; heavy modules lazy-loaded.\n"
+             "  - Built **only from Galaxy Glass tokens and primitives** (`GALAXY-GLASS.md`), using this feature's lucid UI elements: "
+             f"{UI_MAP.get(fid, '')}.")
     add("S", f"**Android screen 2 and the hard-moment copy** (Product p{s+5:03d}, 'Exact words for the hard moments').\n"
-             "  - TalkBack labels and focus order are checked.")
+             "  - TalkBack labels and focus order are checked.\n"
+             "  - Pass the Galaxy Glass checks: contrast lint on glass, tier fallbacks (full, lite, static), reduced motion, tap under 100 ms, animations under 300 ms.")
     add("T", "**Failure state #1** (verbatim block below). Show it on Android, capture a screenshot and assert the system behaviour.")
     add("U", "**Failure state #2.** Show it on Android, capture a screenshot and assert the system behaviour.")
     add("V", "**Failure state #3.** Show it on Android, capture a screenshot and assert the system behaviour.")
@@ -189,6 +236,7 @@ def feature_header(fid):
             f"- **Touches:** `{f['touches']}`\n"
             f"- **Emits:** `{f['emits']}`\n"
             f"- **Build after:** {f['build_after']}\n"
+            f"- **Lucid UI (Galaxy Glass) elements for this feature:** {UI_MAP.get(fid, '')} (`GALAXY-GLASS.md` §5–§7)\n"
             f"- **The nine tests first (verbatim):**\n{tests}\n"
             f"- **Visible failure states (verbatim, Engineering p{s+6:03d}):**\n```\n{fs}\n```\n"
             f"- **Founder check, two phones (Product p{s+6:03d}):**\n{fc}\n")
@@ -445,7 +493,7 @@ GATE_GENERIC = [
  "**Lost-connection sweep** across every money, order and upload action of the wave.",
  "**Race sweep:** every race test re-run 50 times; zero flakes (measured).",
  "**Performance:** `pg_stat_statements` top queries reviewed with EXPLAIN; p95 per endpoint; first-screen bundle size.",
- "**Accessibility sweep** (TalkBack, focus, contrast, font scale) on the wave's screens.",
+ "**Accessibility and Galaxy Glass design sweep:**\n  - TalkBack, focus, font scale;\n  - the design-review score;\n  - the contrast lint on glass;\n  - fps and tap budgets;\n  - en/hi screenshots in dark and light, across the full, lite and static tiers (`GALAXY-GLASS.md` §11).",
  "**Copy sweep:** the exact English and Hindi words for every state and hard moment.",
  "**Failure-state gallery** complete: every visible failure state has a screenshot.",
  "**Security sweep:** log redaction, secrets scan, signed-link TTLs, API body sizes (no media bytes).",

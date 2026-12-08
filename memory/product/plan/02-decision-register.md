@@ -1306,6 +1306,18 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   2. E3's independent e2e_tester runs after **every** feature phase, not only at gates.
   3. Every phase dispatch names the design and skill files to read.
   4. A deviation from tests-first means the pocket is redone.
+- **D-153** · `try/GALAXY-GLASS.md` is the complete lucid-UI design bible, written after the owner asked "is all the lucid UI in?".
+  - It holds every owner UI reference:
+    - the 10 Liquid Glass themes as direction seeds;
+    - all 36 micro-interactions, each mapped;
+    - all 36 Muse UI Lab components, each mapped;
+    - the 16 Sky altitude hex values and the galaxy tokens;
+    - both dashboard looks;
+    - the 17-tool stack and the Android-first recipe.
+  - Two screenshots that had never been saved were found and saved: the 17 tools plus Muse 36, and the advisor method.
+  - Every one of the 111 feature phases now lists its own Galaxy Glass elements, and its screen pockets must use only Galaxy Glass primitives.
+  - The gates run a design sweep.
+  - Banners marking DESIGN.md, tribe-design and ui-libraries as superseded in part have been added.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

@@ -1,0 +1,119 @@
+✖ R begin: PKCE S256 (the challenge is the SHA-256 of the stored verifier), the pending attempt is kept for its state (1.585517ms)
+✖ R begin failure: ISSUER_UNAVAILABLE or no network is 'start_failed' (We could not start sign in), nothing is pending (0.475053ms)
+✖ L complete: the callback sends the stored verifier; a retry after a lost response reuses the same Idempotency-Key (0.316868ms)
+✖ I complete refusals: an unknown or replayed state is 'expired' (This sign in took too long); a denial and a minor are their own reasons (0.24269ms)
+✖ W shared phone: the session lives in memory only, so reopening the app finds no account (0.21618ms)
+✖ M expired: restore with a revoked session clears it; any authed call answering SESSION_EXPIRED fires onExpired once (0.293516ms)
+✖ M sign out all devices: revoke sends the bearer and an Idempotency-Key; sign-out ends the server session and forgets the token (0.246541ms)
+✖ S words: every hard moment maps to an i18n key that exists in en and hi (0.266644ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 0
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.822795
+
+✖ failing tests:
+
+test at mobile/src/core/dist/core/auth.test.js:35:22
+✖ R begin: PKCE S256 (the challenge is the SHA-256 of the stored verifier), the pending attempt is kept for its state (1.585517ms)
+  AssertionError [ERR_ASSERTION]: createAuth is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:37:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at mobile/src/core/dist/core/auth.test.js:52:22
+✖ R begin failure: ISSUER_UNAVAILABLE or no network is 'start_failed' (We could not start sign in), nothing is pending (0.475053ms)
+  TypeError: createAuth is not a function
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:56:21)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at mobile/src/core/dist/core/auth.test.js:62:22
+✖ L complete: the callback sends the stored verifier; a retry after a lost response reuses the same Idempotency-Key (0.316868ms)
+  TypeError: createAuth is not a function
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:68:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at mobile/src/core/dist/core/auth.test.js:85:22
+✖ I complete refusals: an unknown or replayed state is 'expired' (This sign in took too long); a denial and a minor are their own reasons (0.24269ms)
+  TypeError: createAuth is not a function
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:87:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at mobile/src/core/dist/core/auth.test.js:100:22
+✖ W shared phone: the session lives in memory only, so reopening the app finds no account (0.21618ms)
+  TypeError: createAuth is not a function
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:103:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at mobile/src/core/dist/core/auth.test.js:112:22
+✖ M expired: restore with a revoked session clears it; any authed call answering SESSION_EXPIRED fires onExpired once (0.293516ms)
+  TypeError: createAuth is not a function
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:116:18)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at mobile/src/core/dist/core/auth.test.js:131:22
+✖ M sign out all devices: revoke sends the bearer and an Idempotency-Key; sign-out ends the server session and forgets the token (0.246541ms)
+  TypeError: createAuth is not a function
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:135:15)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at mobile/src/core/dist/core/auth.test.js:147:22
+✖ S words: every hard moment maps to an i18n key that exists in en and hi (0.266644ms)
+  AssertionError [ERR_ASSERTION]: MOMENT_KEYS is exported
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/auth.test.js:149:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:960:18)
+      at Test.postRun (node:internal/test_runner/test:1522:19)
+      at Test.run (node:internal/test_runner/test:1447:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,5 +1,8 @@
 # Tribe design direction (written 2026-12-03 by E3 under owner delegation)
 
+> **SUPERSEDED IN PART (owner, 2026-12-07; D-150):** the visual direction is now **Galaxy Glass** (transparent, lucid glass over a living galaxy). See `try/GALAXY-GLASS.md`, which overrides any rule here on colour, purple, gradients, glow, Magic UI, Glow Border, Marquee or Bounce, and the paper/ink/teal look. The contrast floors, reduced motion, platform patterns, five states and Hindi parity in this file still apply.
+
+
 - **Product:** A verified campus network. Students do useful things on their own campus first, then meet 12 permanent Tribes across colleges.
 - **Character:** warm, candid, grounded.
 - **World:** Indian campus material:

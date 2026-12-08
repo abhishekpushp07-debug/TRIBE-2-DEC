@@ -33,8 +33,9 @@ Compiled by E3 on 2026-12-07 from the owner's four TRY books and the first build
 - Part 5: decisions in force
 - Part 6: the owner's visit list (open items, each with a default)
 - Part 7: how every phase is run
-- Part 8: the 100-phase roadmap
-- Part 9: every phase, with every pocket
+- Part 8: Galaxy Glass, the lucid UI design bible (all of the owner's UI references, the 36 interactions, the Muse UI Lab 36, the Sky palette, the 10 directions, the recipe)
+- Part 9: the 100-phase roadmap
+- Part 10: every phase, with every pocket
 - Appendix: the sources map, and what the first build already proved
 """)
 parts.append("# Part 1: The owner's golden rules (verbatim) and the Diamond rules\n"+golden+"\n\n"+rd(f"{MEM}/DIAMOND-RULES.md"))
@@ -44,8 +45,9 @@ parts.append(rd(f"{OUT}/parts/04-platform-playbook.md"))
 parts.append("# Part 5: Decisions in force (D-122 to D-152, from the first build)\n> These were decided under the owner's delegation. The owner may override any of them. In a new project, decisions about legacy, the shim or `/app/mobile` apply in spirit: re-measure first.\n\n"+dec)
 parts.append("# Part 6: The owner's visit list\n"+rd(f"{TRY}/VISIT-LIST.md").split("\n",1)[1])
 parts.append(rd(f"{OUT}/parts/07-operating-method.md"))
-parts.append("# Part 8: The 100-phase roadmap\n"+roadmap.split("\n",1)[1])
-body=["# Part 9: Every phase, with every pocket\n"]
+parts.append("# Part 8: Galaxy Glass, the lucid UI design bible (complete)\n"+rd(f"{TRY}/GALAXY-GLASS.md").split("\n",1)[1])
+parts.append("# Part 9: The 100-phase roadmap\n"+roadmap.split("\n",1)[1])
+body=["# Part 10: Every phase, with every pocket\n"]
 for p in phases: body.append(rd(p).replace("# P","## P",1)+"\n---\n")
 parts.append("\n".join(body))
 parts.append("""# Appendix A: The sources map
@@ -81,7 +83,7 @@ open(f"{OUT}/START-HERE.md","w").write("""# START HERE: build Tribe from zero (p
 Build my app "Tribe" from zero, in this new project, by following my build guide exactly.
 The guide is in my GitHub repo at memory/product/TRIBE-BUILD-GUIDE/. The zip TRIBE-BUILD-GUIDE.zip has everything: the books, digests, skills, UI references and proven scripts.
 1) Pull or copy the folder TRIBE-BUILD-GUIDE into this project as /app/memory/product/TRIBE-BUILD-GUIDE/ and unzip TRIBE-BUILD-GUIDE.zip there.
-2) Read GUIDE.md Parts 1–7 completely before anything else. Part 1 holds my golden rules, verbatim. Highlights:
+2) Read GUIDE.md Parts 1–8 completely before anything else (Part 8 is the Galaxy Glass lucid UI design bible: every screen must follow it). Part 1 holds my golden rules, verbatim. Highlights:
    - be sensitive to what is built;
    - very small, perfect pockets;
    - never rush;
@@ -89,7 +91,7 @@ The guide is in my GitHub repo at memory/product/TRIBE-BUILD-GUIDE/. The zip TRI
    - ask me only when I visit, and keep the questions in VISIT-LIST.md with a default.
    Copy these rules into every memory file you write, so that every fork reads them first.
 3) Build Android first (Expo React Native) on NestJS + one worker + PostgreSQL, exactly as the books say.
-   Do the 100 phases in order (Part 8). In each phase, do every pocket A–Z in order (Part 9), tests first.
+   Do the 100 phases in order (Part 9). In each phase, do every pocket A–Z in order (Part 10), tests first.
 4) Before each phase, write its requirement.md and journeys.md. Dispatch the builder with the template in Part 7.5. Verify the claims yourself. Run an independent e2e tester after every feature phase and at every gate.
 5) No production deploy until I say so. Money in sandbox only. Talk to me in simple Hinglish. Never say done without command output.
 Start with P001 (re-measure the platform facts in Part 4).
@@ -107,7 +109,8 @@ Start with P001 (re-measure the platform facts in Part 4).
 B="/tmp/tribe-guide-bundle/TRIBE-BUILD-GUIDE"
 if os.path.isdir("/tmp/tribe-guide-bundle"): shutil.rmtree("/tmp/tribe-guide-bundle")
 os.makedirs(B)
-for f in ["GUIDE.md","START-HERE.md","ROADMAP-100.md"]: shutil.copy(f"{OUT}/{f}",B)
+shutil.copy(f"{TRY}/GALAXY-GLASS.md",f"{OUT}/GALAXY-GLASS.md")
+for f in ["GUIDE.md","START-HERE.md","ROADMAP-100.md","GALAXY-GLASS.md"]: shutil.copy(f"{OUT}/{f}",B)
 shutil.copytree(f"{OUT}/phases",f"{B}/phases")
 os.makedirs(f"{B}/books")
 for src,dst in [("product","ED03_PRODUCT"),("engineering","ED03_ENGINEERING"),("try01_v3","V3_TRY01_MISSION"),("try02_v3","V3_TRY02_ENGINEERING")]:
@@ -117,6 +120,7 @@ shutil.copytree(f"{TRY}/digest",f"{B}/digest")
 shutil.copytree(f"{MEM}/skills",f"{B}/skills")
 os.makedirs(f"{B}/ui-references")
 shutil.copy(f"{MEM}/research/ui-inspiration-2026-12.md",f"{B}/ui-references/")
+for extra in ["DESIGN.md"]: shutil.copy(f"{MEM}/{extra}",f"{B}/ui-references/DESIGN-superseded.md")
 for im in glob.glob(f"{MEM}/research/sources/ui-inspiration-2026-12/*"): shutil.copy(im,f"{B}/ui-references/")
 os.makedirs(f"{B}/reference-glue")
 for s in ["pg-bootstrap.sh","gate.mjs","redlog.mjs","secret-scan.sh","scan-logs.mjs","numbers-lint.mjs","suite-check.mjs","strikes.mjs","evidence-pack.mjs","founder-check.mjs","contract-diff.mjs","restore-smoke.sh","slow-query-report.sh","cpu-quota.mjs","planted.mjs","rehearsal-report.mjs"]:

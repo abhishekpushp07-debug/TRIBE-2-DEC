@@ -3,6 +3,8 @@ name: ui-libraries
 description: Use when choosing or reviewing a UI library, component, animation, chart, toast, command menu, carousel, drag-and-drop, design-system generator or UI test tool for Tribe web, Tribe Expo or AItools. Also covers the "advisor" second-opinion method.
 ---
 
+> **SUPERSEDED IN PART (owner, 2026-12-07; D-150):** the visual direction is now **Galaxy Glass** (transparent, lucid glass over a living galaxy). See `try/GALAXY-GLASS.md`, which overrides any rule here on colour, purple, gradients, glow, Magic UI, Glow Border, Marquee or Bounce, and the paper/ink/teal look. The contrast floors, reduced motion, platform patterns, five states and Hindi parity in this file still apply.
+
 # UI libraries for Tribe (from the owner's list of 17 GitHub repos, 2026-12-03)
 
 - **Status:** a stack fact (measured) plus research (inferred).

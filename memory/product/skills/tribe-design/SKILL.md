@@ -3,6 +3,8 @@ name: tribe-design
 description: Use when building or changing any Tribe screen, component, copy or motion (Expo mobile or React web). Native-feeling, tactile, human-made social UI with exact numbers; bans the AI-generated look.
 ---
 
+> **SUPERSEDED IN PART (owner, 2026-12-07; D-150):** the visual direction is now **Galaxy Glass** (transparent, lucid glass over a living galaxy). See `try/GALAXY-GLASS.md`, which overrides any rule here on colour, purple, gradients, glow, Magic UI, Glow Border, Marquee or Bounce, and the paper/ink/teal look. The contrast floors, reduced motion, platform patterns, five states and Hindi parity in this file still apply.
+
 # Tribe design: native, tactile, human-made
 
 Distilled (Dec 2026) from impeccable (Operate mode, craft floor, ios.md, android.md), tactile-design, emilkowalski
