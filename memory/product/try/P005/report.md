@@ -13,10 +13,11 @@ P006 has not started. Labels: [measured] means run here; [inferred] means derive
 
 **Tests first.**
 - The gate was built first, its own red log recorded by hand (`redlogs/P005-B-manual.log`, written before `gate.mjs` and `redlog.mjs` existed).
-- Every later pocket used `scripts/redlog.mjs record` before touching its production files. The ledger holds 37 red logs [measured].
+- Every later pocket used `scripts/redlog.mjs record` before touching its production files. The ledger holds 38 red logs [measured].
 - The gate caught one breach of my own: I edited `packages/fixtures/src/index.ts` with no red log (`evidence/gate-caught-own-breach.json`). I reverted the edit, recorded `P005-CD-index` and redid it.
 - The red-log checker also rejected five of my own red logs, because the child process's stack trace leaked into the assertion message. I fixed the tests (output now goes on one line) and recorded them again.
 - The tester's fixes after iterations 33 and 34 each got a red log first (`P005-T2`, `U2`, `L2`, `R2`, `B4`, `SWEEP3`, `X2`, `SWEEP4`).
+- A fresh-clone `make verify` found that `secret-scan.sh` always scanned `/app`, not the clone it ran in (`clone-verify-red-secret-scan-path.log`). Fixed test-first (`P005-U3`). The fresh clone then passed in 84 seconds [measured] (`clone-verify-green.log`).
 
 | Pocket | Status | Evidence |
 |---|---|---|
