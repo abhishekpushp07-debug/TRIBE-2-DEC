@@ -338,7 +338,7 @@ This is the Spec Kit flow (lean preset), in this order. A spec unit is one guide
 
 ## 6. Galaxy Glass design
 
-The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 Muse components and 16 exact colours.
+The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 Muse components, 16 exact colours, and the liquid glass controls of its §2A (D-193).
 
 **Choosing the direction.**
 - Build all 10 directions as real screens (feed, player, class page, club page, paywall).

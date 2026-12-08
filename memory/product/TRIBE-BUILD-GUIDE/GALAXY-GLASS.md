@@ -16,7 +16,7 @@
 >
 > Every screen in every phase is built **only** from the tokens and primitives defined here.
 
-## 1. The owner's references (all of them; images in `ui-references/`)
+## 1. The owner's references (all of them; images 1 to 7 in `memory/product/research/sources/ui-inspiration-2026-12/`)
 
 | # | File | What it is | How Tribe uses it |
 |---|---|---|---|
@@ -27,6 +27,10 @@
 | 5 | `05-dark-data-dashboard.webp` | A deep navy canvas, cyan and green neon charts, radar, sparklines, event feed, particle field | **Creator insight** screens (§7) |
 | 6 | `06-17-free-ui-tools-and-muse-ui-lab-36.webp` | 17 free GitHub UI tools, and the Muse UI Lab grid of 36 live components | The tool stack (§8) and the component kit (§6) |
 | 7 | `07-advisor-method-not-ui.webp` | Claude Code's `/advisor` method (not UI) | The review method in the operating guide (an independent reviewer at plan, at a repeated error, and at done) |
+| 8 | LiquidGlass, `https://liquidglass.onemorethink.dev` (open source, React and WebGL2, version 3.2): 4 screenshots from the owner (8 Dec 2026); then all 21 components viewed in light and dark, at rest and pressed | 21 glass controls, each with one physical behaviour (lens, swell, droplet, stretch, pour, unfold, rise, lean-in, wave) and its own "use it for / not for" rules. One renderer for all the glass, which stops when nothing moves; a plain look without WebGL2 or with reduced motion, never a blank box | The behaviour and the restraint of every Galaxy Glass control (§2A, D-193). Ideas only: no code, shader or asset is copied |
+| 9 | A short video the owner shared (3 screenshots, 8 Dec 2026) | The same kind of controls: a switch knob that lands with a small spring overshoot, a tab indicator that stretches like liquid as it slides, a slider thumb that grows into a glass lens while held, "Continue →" that becomes "Done ✓" | §2A |
+
+Rows 8 and 9 keep no image files: the screenshots show other people's posts and photos.
 
 ## 2. The look in one paragraph
 - **The canvas:** Tribe is a night sky you can touch. Every screen rests on a **living galaxy**: a deep-space gradient with a slow nebula drift and a faint starfield (Skia).
@@ -36,6 +40,57 @@
 - **Motion:** like weightless orbit, with springs, never bounces, and under 300 ms.
 - **Type:** large, soft and confident, in English and Devanagari alike.
 - **The signature only Tribe has:** **Orbit.** A creator's page shows their classes, series and club as three softly orbiting glass planets around their avatar.
+
+## 2A. Liquid glass controls (D-193)
+> **Owner's words (2026-12-08), verbatim:** "Glassy design elements aur bi diya hua hai. Sabko ache se dekhna . Fir decide krna lucid aesthetic UI kaisa ho. Appeling hona chiye aankhon ko sophisticated lage. Beautiful pretty"
+
+**In one line:** the galaxy stays at the back, the content stays brightest, and every control in front is a piece of liquid glass with one physical behaviour, used sparingly (references 8 and 9).
+
+**Three layers, back to front:**
+1. **The galaxy** (§2): dim and slow; it is what the glass bends.
+2. **The content:** videos, covers, faces and big numbers, on the galaxy or on a solid surface; never under moving glass.
+3. **The controls:** floating liquid glass: the tab bar, header buttons, tabs, switches, sliders, the main action, menus and sheets.
+
+**The material** (starting values, tuned and measured in P006; tokens from §4):
+- the fill is `glass.tint`, frosted by a 24 dp live blur on the Full tier;
+- the rim is 1 dp of `glass.border`, lit along the top by `glass.highlight`;
+- one soft shadow: black at 35 %, 8 dp down, 32 dp blur;
+- shapes: controls are full pills; cards and sheets have 24 dp corners; menus and popovers 16 dp;
+- the lens magnifies what lies under it 1.2 times, with a 1 dp coloured fringe at its edge.
+
+**One behaviour per control:**
+
+| Behaviour | What the eye sees | Controls | Where in Tribe |
+|---|---|---|---|
+| Lens | The selection is a clear lens that magnifies what it passes | Tab bar, tabs, switch, slider, checkbox, slide to confirm | The bottom tab bar, feed and profile tabs, insight ranges (Day, Week, Month), settings, the player's scrubber and volume, slide to pay or unlock (the amount stays on the solid card above, §9) |
+| Swell | The glass grows under the finger; related buttons swell as one body | Button, button group | The main action of a screen; the actions under a post (like, comment, share, save) |
+| Droplet | A small part pinches off as a droplet and melts back in | Action button, the clear button of a field, search | Follow → Following ✓, Join → Joined ✓, Publish → Published ✓; the phone number and PIN fields of sign-in (OA-07); one search over people, classes, series and clubs |
+| Grow out and back | A list or a panel grows out of its own button and goes back the same way | Select, menu, dropdown menu, popover | The language picker (English, हिन्दी), a post's ⋯ menu, report, a reminder time |
+| Rise | A frosted pane rises over the dimmed page and keeps the focus | Dialog | Only a task the page must wait for: delete, rename, a choice that needs a sentence |
+| Lean-in | The page leans towards where a toast appears, and a ripple runs out | Toast | Saved, posted, payment received, a message from someone |
+| Pill to card | A pill grows into a card while the others make room | Accordion | Club rules, questions and answers, a class syllabus |
+| Wheel | A reel of dates and times turns | Date reel | Schedule a live class, post later, book a class |
+| Wave | A wave of colour turns the whole page | Sweep | Signed in; a paid class or series unlocked; onboarding finished. In Sunrise colours |
+| Frost | A card blurs and tints what lies behind it; its rim bends it | Card | The mini-player, a club summary, creator insight tiles; only over the galaxy or cover art |
+| Flow | One short word flows through a small lens | Badge | LIVE, NEW |
+
+**Restraint (each one fails the design review, with §10):**
+- one droplet action, one moving badge and one open list per screen;
+- glass only where something lies behind it to bend; long text, forms and money facts sit on solid surfaces (§9);
+- the wave only at its three moments; a toast only for news, never for every tap;
+- one renderer draws all the glass of a screen and stops when nothing moves;
+- a lens shows only while its control is held or moving, and counts as one of the 2 live blur layers of CLAUDE.md section 6;
+- on the Static tier and with reduced motion every control keeps a plain look (tint, rim and shadow): never a blank box;
+- motion: springs under 300 ms; a lens or a knob may land with one overshoot of at most 4 % of its travel; a second swing is a bounce (§2, C-018).
+
+**Android build** (Compose; C-003 replaces §8's React Native rows):
+- the lens: an AGSL shader through `RenderEffect`, Android 13 and later, Full tier only;
+- the frost: a `RenderEffect` blur, Android 12 and later, over cropped regions only;
+- older phones and the Static tier: tint, rim and shadow over a pre-rendered blurred galaxy;
+- keyboard, focus and TalkBack come from the standard Compose components; the glass only draws them;
+- candidate libraries, adopted only after a D1 check (licence, upkeep, size, 60 fps on the budget phone): `io.github.kyant0:backdrop` (Compose blur and liquid glass) and Haze by Chris Banes (Compose blur).
+
+**The 10 directions of §3 stay.** They now differ in galaxy, colour and type, share these controls, and are still scored on real phones (CLAUDE.md section 6).
 
 ## 3. The 10 directions (P006 §2D–2F), seeded by the owner's Liquid Glass themes
 All 10 are rendered on the same 5 screens (Home, Sign-in, Class page, Drama player, Club page), in dark and light, English and Hindi. Each is scored on:

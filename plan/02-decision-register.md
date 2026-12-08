@@ -657,3 +657,18 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/conflicts.md`, turn every `plan/maps` citation into a book page or guide line, then delete `plan/maps/` from the tree (history keeps it).
 - **Reason:** reading again would spend the owner's usage twice, and 39 citations would point at nothing; the books themselves are already public in this repository.
 - **Undo:** `git rm -r plan/maps` (D-178's choice).
+
+## D-193 · The lucid look: galaxy at the back, content brightest, liquid glass controls
+- **Status:** decided, 2026-12-08, by the orchestrator at the owner's request during the pause: "Glassy design elements aur bi diya hua hai. Sabko ache se dekhna . Fir decide krna lucid aesthetic UI kaisa ho. Appeling hona chiye aankhon ko sophisticated lage. Beautiful pretty". P006 builds it; everything else stays paused.
+- **Evidence (looked at, 8 Dec 2026):**
+  - the owner's 7 screenshots: 4 of the LiquidGlass site and 3 of a short video of the same kind of controls (GALAXY-GLASS §1, rows 8 and 9);
+  - all 21 LiquidGlass components (version 3.2) in light and dark at rest (42 captures), and 17 of them pressed or held (29 frames; the Sweep demo did not start in the headless browser);
+  - each component's "use it for / not for" list, and the kit's three build rules: one renderer for all the glass, which stops when nothing moves; a plain look without WebGL2 or with reduced motion, never a blank box; keyboard, focus and ARIA from a separate behaviour layer;
+  - the captures stay out of the repository: they show the site's sponsor photos and other people's posts.
+- **Options:**
+  - (a) keep GALAXY-GLASS as written: glass on all the chrome, the controls' behaviour unspecified;
+  - (b) copy the kit's look: white glass on light grey; it drops the galaxy of Diamond Rule 6;
+  - (c) the galaxy at the back, the content brightest, and every control a piece of liquid glass with one behaviour, used with the kit's restraint.
+- **Choice:** (c), written as GALAXY-GLASS §2A. It refines §2's "never bounces": a lens or a knob may land with one overshoot of at most 4 % of its travel (C-018).
+- **Reason:** Rule 6 asks for lucid, glassy, glossy and galaxy; the owner asks for appealing, sophisticated and beautiful. The kit looks sophisticated because of restraint: plain content, one accent, and glass only on the control that matters, each with one physical behaviour. The same restraint keeps the glass budget of CLAUDE.md section 6 (at most 2 live layers, 60 fps on the budget phone). The 10 directions of §3 are still built and scored on real phones; they now differ in galaxy, colour and type, and share these controls.
+- **Undo:** revert the commit; §2A, rows 8 and 9 of §1, and C-018 go.
