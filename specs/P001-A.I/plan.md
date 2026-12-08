@@ -1,26 +1,26 @@
-# P001-A.I · Plan (version 2)
+# P001-A.I · Plan (version 3)
 
-No tables, no endpoints, no screens. One installer script, its tests, a throwaway spike project and the findings. Version 1 was built in commit 12ae820 (this plan was added in its review round); version 2 answers the independent review of 8 Dec 2026.
+No tables, no endpoints, no screens. One installer script, its tests, a throwaway spike project and the findings. Version 1 was built in commit 12ae820, version 2 merged in 00d38d1; version 3 answers the second independent review (of 387e979) and applies decision D-170 to the evidence.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `scripts/p001/android-sdk.sh` | Version 2: pins and checks the command-line tools (SHA-1) and the Android CLI (SHA-256), installs `platform-tools`, `platforms;android-37.2` and `build-tools;36.0.0` with the CLI (`--no-metrics`, HOME and ANDROID_USER_HOME inside the SDK), filters the JVM's banners, locks the SDK folder, refuses foreign folders, checks the result; `--check` names exactly what is missing; anything else prints usage. |
-| `scripts/test/p001-android-sdk.test.mjs` | Version 2: 19 tests against fixture SDK folders with a stub CLI, no network (spec section "Tests"). |
-| `scripts/test/p001-android-sdk.integration.mjs` | New: the opt-in real install from zero (`ANDROID_SDK_INTEGRATION=1`). |
-| `evidence/redlogs/P001-A.I.r2.{json,log}`, `evidence/redlogs/P001-A.I.r2-int.{json,log}` | Red runs of the two test files against version 1, recorded before the script changed. |
-| `evidence/redlogs/P001-A.I.r3.{json,log}`, `evidence/redlogs/P001-A.I.r4.{json,log}` | Red runs of the unit tests for the two later behaviour changes (the lock on the SDK folder; the CLI's output to stderr), each recorded before the script changed. |
-| `evidence/P001-A.I/` | Install logs (from zero, timed; the no-op run), CLI versions, AGP's build-tools default from its jar, build logs and times (cold and warm, debug and release, offline, test modules), APK sizes and analysis with their commands, `version-sources.sh` with `catalog-versions.py` and `sdk-manifest.py` (they read the script, the catalogue and the wrapper properties; no copies) and their output, `platform-tools-channel.txt` (which platform-tools the CLI installs, and why it is not pinned), `sdkmanager-versions.txt` (the undo of D-161, measured), `cli-behaviour.txt` (what the CLI does in the cases the installer relies on), `counts.sh` and `counts.txt` (every count the report quotes), `unit-green-isolated.log` (the unit tests with no network, no HOME and no SDK visible), the integration test's green run, `simplify.txt` with the pre-simplify script and the lint output, `mutations.py` and `mutations.txt`, the harness before and after. Version 1's replaced logs move to `version-1/`. |
-| `evidence/P001-A.I/spike-project/` | The whole spike as a buildable tree: build files, the six source files, the Gradle wrapper and `gradle/verification-metadata.xml`. |
-| `plan/02-decision-register.md` | D-158 status for the spike, D-161 and D-162 with options, reasons and undo (text proposed to the orchestrator, who merges the shared files). |
+| `scripts/p001/android-sdk.sh` | Version 3: no `--check` and no options (usage first, then the HOME check); curl with `-q` and `-s` without `-S`, and its own exit-4 line with the URL and curl's exit code; the CLI with XDG_CACHE_HOME, XDG_CONFIG_HOME and XDG_DATA_HOME inside the SDK, its stdout to stderr and its stderr dropped (the `Picked up` filter goes); exit 5 as soon as the CLI exits non-zero. |
+| `scripts/test/p001-android-sdk.test.mjs` | Version 3: 15 tests (spec section "Tests"); the `--check` tests and the test that compared the pins with a copy of them go. |
+| `scripts/test/p001-android-sdk.canaries.mjs` | New: the one list of secret-bearing variables with their canary values, imported by both test files. |
+| `scripts/test/p001-android-sdk.integration.mjs` | Version 3: the caller's HOME holds the XDG folders, a two-line canary in JAVA_TOOL_OPTIONS, every line of every value checked, no `--check`. |
+| `evidence/redlogs/P001-A.I.r5.{json,log}` | The red run of the version 3 unit tests against version 2, recorded before the script changed. |
+| `evidence/P001-A.I/` | Outputs only (D-170). Deleted: `version-1/`, `android-sdk.pre-simplify.sh`, `simplify.txt` (D-177: its numbers go into the report line; the measurements are in `lint.txt`) and the one-off tools `counts.sh`, `shmetrics.sh`, `version-sources.sh`, `catalog-versions.py`, `sdk-manifest.py` (each output names the commit and path of its tool; `git show` brings it back). Changed: `build-times.txt` (what was checked outside scratch, the Kotlin daemon logs in /tmp as a problem met, the SDK listings' SHA-256 and their comparison, the tree's commit 4be918d), `apk-sizes.txt` (the download size changes with the debug signing key), `release-apk-analyze.txt` (no proxy wording), `version-sources.txt` and `counts.txt` (the commit and paths of their tools). New runs: `lint.txt`, `mutations.py` and `mutations.txt`, `unit-green-isolated.log`, `integration-green.log`, the harness before and after. New: `review.md` (the 37 findings, typed). |
+| `evidence/P001-A.I/spike-project/` | Unchanged; pocket W deletes it (D-170, D-180). |
 
 ## Design choices (simplest that meets the spec)
 
 - A shell script, because it runs before any Node or Gradle project exists on a fresh machine. It needs `curl`, `unzip`, `flock` and coreutils; no Java (the CLI brings its own runtime).
 - The SDK lives outside the repository (`$ANDROID_HOME`, default `~/android-sdk`), so no binary is committed. Everything the install writes, the CLI's own files included, stays inside that one folder, so deleting it undoes the install.
 - Every download the script makes itself is pinned and checked before use: the archive against Google's manifest, the CLI against Google's published SHA-256. The CLI is placed where the launcher looks for it, so the launcher never fetches its unpinned `latest`, which it does not check (`cli-behaviour.txt`, part 4). The packages are fetched by the CLI: the platform and build-tools by version; platform-tools is not pinned, because the CLI installs only the one version Google's stable channel lists (`evidence/P001-A.I/platform-tools-channel.txt`).
-- One `missing` function is the single definition of "installed": `--check`, the no-op check under the lock and the check after the install all use it.
-- The lock is `flock` on the SDK folder itself, not a lock file: a run that waits for it, or finds nothing to do, writes nothing (simplify pass, test-first: `evidence/redlogs/P001-A.I.r3.json`).
-- The tests need no network and no SDK: a stub CLI and fixture SDK folders. The real download is an opt-in integration test.
-- The spike is built only in copies under a scratch folder; the copies are deleted at the end of P001 (pocket W).
+- One `missing` function is the single definition of "installed" (R3): the no-op check under the lock and the check after the CLI use it. `--check` is gone (D-170).
+- Nothing that can carry a secret reaches the output: curl prints nothing (`-s` without `-S`, no config file with `-q`) and the script names the URL and curl's exit code itself; the CLI's stderr, where its JVM echoes the option variables, is dropped as a whole, so no filter has to know their shape.
+- The lock is `flock` on the SDK folder itself, not a lock file: a run that waits for it, or finds nothing to do, writes nothing.
+- The tests need no network and no SDK: a stub CLI, fixture SDK folders, a local HTTP server and canary values for every secret-bearing variable. The real download is an opt-in integration test.
+- The spike was built only in copies under a scratch folder.
