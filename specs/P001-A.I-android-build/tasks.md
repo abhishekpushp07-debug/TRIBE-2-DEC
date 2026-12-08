@@ -1,12 +1,31 @@
 # P001-A.I · Tasks
 
-Built in commit 12ae820 (this file was written in the review round):
-- [x] T001 [US1] Write `scripts/test/p001-android-sdk.test.mjs` (R1–R4) and run it red: 5 of 5 fail before the SDK is installed (`red.log`).
-- [x] T002 [US1] Write `scripts/p001/android-sdk.sh`; install from zero, run again as a no-op; tests green (`green.log`, `install-1.log`, `install-2.log`).
-- [x] T003 [US1] Spike project (R5): debug and R8 release APKs, `baselineprofile` and `macrobenchmark` modules; build logs, APK size and analysis (R6).
-- [x] T004 [US1] D-161 and D-162 in the decision register.
+Version 1, built in commit 12ae820 (this file was written in its review round):
+- [x] T001 [US1] Write `scripts/test/p001-android-sdk.test.mjs` (R1–R4) and run it red: 5 of 5 fail before the SDK is installed (`evidence/P001-A.I/version-1/red.log`). Disclosed in version 2: that log came from an earlier draft of the test file; the R1 exit-code assertion was added after the red run.
+- [x] T002 [US1] Write `scripts/p001/android-sdk.sh`; install from zero, run again as a no-op; tests green (`evidence/P001-A.I/version-1/green.log`, `install-1.log`, `install-2.log`; `install-1.log` came from an earlier pin, `platforms;android-37.0`).
+- [x] T003 [US1] Spike project (R5): debug and R8 release APKs, `baselineprofile` and `macrobenchmark` modules, in `<scratch>/android-spike`; build files in `evidence/P001-A.I/spike-project/`; build logs, APK size and analysis (R6) in `evidence/P001-A.I/version-1/`.
+- [x] T004 [US1] D-161 and D-162 in `plan/02-decision-register.md`.
 
-Review round (8 Dec 2026):
-- [x] T010 [US1] Anti-hallucination check 6: every version against its source (`version-sources.sh`, `sdk-manifest.py`, `version-sources.txt`: 18 of 18 equal the newest stable version listed); links added to D-161 and D-162.
-- [x] T011 [US1] Simplify pass (D15, D16): `simplify.txt`; shellcheck clean.
-- [ ] T012 [US1] Independent review, then `mark P001-A.I done`.
+Review round of version 1 (8 Dec 2026):
+- [x] T010 [US1] Anti-hallucination check 6: every version against its source (`evidence/P001-A.I/version-sources.sh`, `evidence/P001-A.I/sdk-manifest.py`, `evidence/P001-A.I/version-1/version-sources.txt`); links added to D-161 and D-162 in `plan/02-decision-register.md`.
+- [x] T011 [US1] Simplify pass (D15, D16): `evidence/P001-A.I/version-1/simplify.txt`; shellcheck clean.
+- [x] T012 [US1] Independent review of version 1: failed (49 findings); answered by version 2 below.
+
+Version 2 (8 Dec 2026), after the review:
+- [x] T013 [US1] Harness layer at the starting commit 75c1b25: `evidence/P001-A.I/suite-before-harness.log`.
+- [x] T014 [US1] Spec, plan and tasks version 2: `specs/P001-A.I-android-build/spec.md`, `specs/P001-A.I-android-build/plan.md`, `specs/P001-A.I-android-build/tasks.md`.
+- [x] T015 [US1] Unit tests on fixture SDK folders with a stub CLI, no network: `scripts/test/p001-android-sdk.test.mjs`.
+- [x] T016 [US1] Opt-in integration test (real download from zero): `scripts/test/p001-android-sdk.integration.mjs`.
+- [x] T017 [US1] Red runs against version 1, before the script changes: `evidence/redlogs/P001-A.I.r2.json`, `evidence/redlogs/P001-A.I.r2.log`, `evidence/redlogs/P001-A.I.r2-int.json`, `evidence/redlogs/P001-A.I.r2-int.log`.
+- [ ] T018 [US1] Script version 2: `scripts/p001/android-sdk.sh`; unit tests green; integration test green (`evidence/P001-A.I/integration-green.log`).
+- [ ] T019 [US1] Simplify pass with lint and strict type checks: `evidence/P001-A.I/simplify.txt`, `evidence/P001-A.I/android-sdk.pre-simplify.sh`, `evidence/P001-A.I/lint.txt`.
+- [ ] T020 [US1] Planted defects, every one caught: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt`.
+- [ ] T021 [US1] AGP 9.5.3's default build-tools, read from its jar: `evidence/P001-A.I/agp-build-tools.txt`.
+- [ ] T022 [US1] From-zero install of version 2 (timed), the no-op run, `--check`, the installed revisions and the CLI versions: `evidence/P001-A.I/install-1.log`, `evidence/P001-A.I/install-2.log`, `evidence/P001-A.I/sdk-installed.txt`, `evidence/P001-A.I/cli-versions.txt`.
+- [ ] T023 [US1] The spike as a buildable tree with its sources, wrapper and dependency verification: `evidence/P001-A.I/spike-project/` (with `evidence/P001-A.I/spike-project/gradle/verification-metadata.xml`).
+- [ ] T024 [US1] Builds against the fresh SDK: cold and warm debug and release, offline, test modules; times, sizes and analysis with their commands: `evidence/P001-A.I/build-times.txt`, `evidence/P001-A.I/build-*.log`, `evidence/P001-A.I/apk-sizes.txt`, `evidence/P001-A.I/release-apk-analyze.txt`.
+- [ ] T025 [US1] Versions at source, read from the script and the catalogue: `evidence/P001-A.I/version-sources.sh`, `evidence/P001-A.I/sdk-manifest.py`, `evidence/P001-A.I/version-sources.txt`.
+- [ ] T026 [US1] Version 1's replaced logs moved, scratch paths written as `<scratch>`: `evidence/P001-A.I/version-1/`.
+- [ ] T027 [US1] Harness layer at the final commit: `evidence/P001-A.I/suite-after-harness.log`.
+- [ ] T028 [US1] Decision-register text (D-158, D-161, D-162) and the report section, proposed to the orchestrator, who merges `plan/02-decision-register.md` and `reports/P001-A.md`.
+- [ ] T029 [US1] Independent review of version 2; then `python3 scripts/progress.py record` and `mark P001-A.I done` (the orchestrator, after merging).

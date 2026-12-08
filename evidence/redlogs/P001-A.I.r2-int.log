@@ -1,0 +1,38 @@
+✖ I1 from zero on Google's servers: installed and checked, a no-op second run, nothing outside the SDK, no metrics (9141.667787ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9205.277207
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.integration.mjs:18:3
+✖ I1 from zero on Google's servers: installed and checked, a no-op second run, nothing outside the SDK, no metrics (9141.667787ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip',
+  +   'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;37.0.0',
+  -   'android-sdk: downloading android-cli',
+  -   'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0',
+      'android-sdk: installed (<scratch>/rework-I2/tmp/p001-sdk-integration-MJzcYK/sdk)',
+      ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I2/scripts/test/p001-android-sdk.integration.mjs:29:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip', 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;37.0.0', 'android-sdk: installed (<scratch>/rework-I2/tmp/p001-sdk-integration-MJzcYK/sdk)', '' ],
+    expected: [ 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip', 'android-sdk: downloading android-cli', 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0', 'android-sdk: installed (<scratch>/rework-I2/tmp/p001-sdk-integration-MJzcYK/sdk)', '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
