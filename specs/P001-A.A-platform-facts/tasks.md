@@ -33,7 +33,7 @@ Version 3, from the second review (every code change starts from a failing test,
 - [x] T030 [US1] R4: `curl -q` first; curl's documented exit-code meanings and "other error"; probes skipped by the deadline labelled not measured (`scripts/p001/platform-facts.mjs`).
 - [x] T031 [US1] R5 and R7: env rows say only whether a variable is set; no documented network row; the persistence row cites the public documentation; Part 4 from the typed values, with "present, version unknown" (`scripts/p001/platform-facts.mjs`).
 - [x] T032 [US1] D15 and D16: `// @ts-check` and JSDoc types, the value union with one exhaustive switch, one GiB formatter and one limit formatter (`scripts/p001/platform-facts.mjs`, `scripts/test/p001-platform-facts.test.mjs`).
-- [ ] T033 [US1] The guard for a cgroup outside its mount, test-first: version 3 written without it, red log `evidence/redlogs/P001-A.A.r5.{json,log}`, then the guard (`scripts/p001/platform-facts.mjs`).
+- [x] T033 [US1] The guard for a cgroup outside its mount, test-first: version 3 written without it, red log `evidence/redlogs/P001-A.A.r5.{json,log}`, then the guard (`scripts/p001/platform-facts.mjs`).
 - [ ] T034 [US1] Simplify pass: `evidence/P001-A.A/simplify.txt`, with `simplify-before-v2.mjs` (version 2 as committed) and `simplify-v3-first-green.mjs`; version 2's numbers corrected.
 - [ ] T035 [US1] Lint and type check: `evidence/P001-A.A/lint.txt` (ESLint with complexity 10 and max-depth 3; `tsc --strict --checkJs`).
 - [ ] T036 [US1] Planted defects: `evidence/P001-A.A/mutations.py` extended (every old defect, every reviewed survivor, one or more per new or changed requirement); `evidence/P001-A.A/mutations.txt`.

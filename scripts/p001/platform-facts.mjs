@@ -120,20 +120,29 @@ function versionOf(mounts) {
   return v1 && v2 ? "hybrid" : v1 ? "v1" : v2 ? "v2" : "none";
 }
 /**
+ * The controller's mount, and the process's own cgroup as a path under the mount's root. Null when either is unknown, or
+ * when the cgroup lies outside the mount's root, where the mount cannot show its files.
+ * @param {Mount[]} mounts @param {Own[]} own @param {"memory" | "cpu"} controller
+ */
+function ownCgroup(mounts, own, controller) {
+  const m = mounts.find((x) => x.type === "cgroup" && x.controllers.includes(controller)) ?? mounts.find((x) => x.type === "cgroup2");
+  const path = m && own.find((p) => (m.type === "cgroup" ? p.controllers.includes(controller) : p.controllers.join(",") === ""))?.path;
+  const inside = m && path !== undefined ? relative(m.root, path) : "..";
+  return m && inside.split("/")[0] !== ".." ? { m, inside } : null;
+}
+/**
  * The folders that can hold a controller's limit: the process's own cgroup (level 0), then each parent up to the mount
- * point, or up to / if the mount point is never met. None when the controller's mount or the process's cgroup is unknown.
+ * point, or up to / if the mount point is never met. None when ownCgroup finds no cgroup.
  * @param {Mount[]} mounts @param {Own[]} own @param {"memory" | "cpu"} controller
  */
 function levels(mounts, own, controller) {
-  const m = mounts.find((x) => x.type === "cgroup" && x.controllers.includes(controller)) ?? mounts.find((x) => x.type === "cgroup2");
-  const v1 = m?.type === "cgroup";
-  const path = own.find((p) => (v1 ? p.controllers.includes(controller) : p.controllers.join(",") === ""))?.path;
+  const cg = ownCgroup(mounts, own, controller);
   /** @type {string[]} */
   const dirs = [];
-  if (!m || path === undefined) return { v1, dirs };
-  for (let d = join(m.at, relative(m.root, path)); ; d = dirname(d)) {
+  if (!cg) return { v1: false, dirs };
+  for (let d = join(cg.m.at, cg.inside); ; d = dirname(d)) {
     dirs.push(d);
-    if (d === m.at || d === dirname(d)) return { v1, dirs };
+    if (d === cg.m.at || d === dirname(d)) return { v1: cg.m.type === "cgroup", dirs };
   }
 }
 /** A memory limit file: bytes; null for no limit (max, or 2^62 or more); undefined when it cannot be read. @param {string} file */
