@@ -1,5 +1,5 @@
 $ node --test --test-reporter=spec scripts/test/p001-verify-steps.test.mjs scripts/test/p001-repo-map.test.mjs
-# recorded 2026-12-08 15:44 IST at d93ed33 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
+# recorded 2026-12-08 15:44 IST at d93ed33 by scripts/progress.py record; lines starting with "Picked up " (the JVM's start-up banner) are left out, nothing else (NOTES.md)
 ✔ R1 the map has exactly one row per top-level path git tracks, each with a kind, a fate and evidence (7.237008ms)
 ✔ R2 the map answers the six template questions, each with a citation or a reason (3.37399ms)
 ✔ R3 every lightness item names its replacement and the pocket that proves it (3.550615ms)

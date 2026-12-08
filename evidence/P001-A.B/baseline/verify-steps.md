@@ -1,6 +1,6 @@
 # `make verify`, step by step
 
-Checkout /tmp/claude-0/s/395911118669/scratchpad/b-baseline at commit dc64176502e75e50b2a187ba83b969a6d0623381; working tree clean before the first step: yes.
+Checkout <scratch>/scratchpad/b-baseline at commit dc64176502e75e50b2a187ba83b969a6d0623381; working tree clean before the first step: yes.
 Node v24.22.3. Each step is stopped after 900 s.
 
 | # | Step | Command | Result | Exit | Seconds | Tests | Log |

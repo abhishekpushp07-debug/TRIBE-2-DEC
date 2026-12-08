@@ -4,10 +4,10 @@ node:fs:483
 
 Error: ENOENT: no such file or directory, open '/app/.pgdata-app.env'
     at readFileSync (node:fs:483:20)
-    at env (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:16:19)
-    at admin (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:27:72)
-    at emptyDb (file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/testdb.mjs:39:9)
-    at file:///tmp/claude-0/s/395911118669/scratchpad/b-baseline/db/rehearse.mjs:26:18
+    at env (file://<scratch>/scratchpad/b-baseline/db/testdb.mjs:16:19)
+    at admin (file://<scratch>/scratchpad/b-baseline/db/testdb.mjs:27:72)
+    at emptyDb (file://<scratch>/scratchpad/b-baseline/db/testdb.mjs:39:9)
+    at file://<scratch>/scratchpad/b-baseline/db/rehearse.mjs:26:18
     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
     at async node:internal/modules/esm/loader:647:26
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {

@@ -1,5 +1,5 @@
 {
-  "checkout": "/tmp/claude-0/s/395911118669/scratchpad/b-baseline",
+  "checkout": "<scratch>/scratchpad/b-baseline",
   "commit": "dc64176502e75e50b2a187ba83b969a6d0623381",
   "clean": true,
   "node": "v24.22.3",

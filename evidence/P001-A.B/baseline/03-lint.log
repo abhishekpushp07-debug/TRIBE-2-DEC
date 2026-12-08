@@ -1,5 +1,5 @@
 
-/tmp/claude-0/s/395911118669/scratchpad/b-baseline/scripts/test/p001-progress.test.mjs
+<scratch>/scratchpad/b-baseline/scripts/test/p001-progress.test.mjs
    92:41  error  Spaces are hard to count. Use {2}  no-regex-spaces
    95:41  error  Spaces are hard to count. Use {2}  no-regex-spaces
   100:23  error  Spaces are hard to count. Use {2}  no-regex-spaces
