@@ -1,25 +1,79 @@
-P001-A.A simplify pass (CLAUDE.md D15 and D16), 2026-12-08.
-Measured with:
-  code lines:  grep -v -E '^\s*$|^\s*//' scripts/p001/platform-facts.mjs | wc -l
-  complexity:  npx -y eslint@9.39.5 --no-config-lookup --rule '{"complexity":["warn",0]}' -f json scripts/p001/platform-facts.mjs
-               (cyclomatic complexity of every function; the table shows the largest and the sum)
+P001-A.A simplify pass, version 3 (CLAUDE.md D15 and D16), 2026-12-08. Replaces the version 2 text (git show 83d19c7:evidence/P001-A.A/simplify.txt).
 
-                                   code lines   functions   max complexity   total complexity
-  version 1 (review failed)               153          30                6                 80
-  version 2, first green run              257         127               19                251
-  version 2, after this pass              252         127               17                244
+Files
+  before:    evidence/P001-A.A/simplify-before-v2.mjs, version 2 of the script as committed (83d19c7 and 75c1b25, blob c5169fe).
+             One line differs from the commit: the GitHub page probe's URL, whose owner part (a person's account name)
+             is written <owner>. Code lines and complexity are the same as the commit's.
+  after:     scripts/p001/platform-facts.mjs, blob 0dbfa04 (version 3, first green at 46f3ffb; nothing changed after it).
+  version 1: git show 12ae820:scripts/p001/platform-facts.mjs (the review of version 1 failed).
 
-Kept:
-- node:util parseArgs instead of a hand-written flag loop. It is strict: an unknown flag, a missing value or a stray word is refused.
-- One Markdown formatter for both cgroup limits; "cgroup version" became a plain fact.
-- path.relative for the cgroup walk: one containment check instead of three.
-- Two lookups with one real user each were removed: the older Playwright folder layout (chrome-linux) and ANDROID_SDK_ROOT.
+Measured with (inside the worktree: ESLint ignores files outside its base path, so older versions were measured as
+temporary copies there and removed afterwards):
+  code lines:   lines that are not blank, not // comments and not JSDoc comment lines
+                grep -v -E '^\s*$|^\s*//' <file> | grep -v -E '^\s*/\*\*|^\s*\*' | wc -l
+  JSDoc lines:  grep -E '^\s*/\*\*|^\s*\*' <file> | wc -l   (D16's types; versions 1 and 2 have none)
+  functions, largest and total complexity, every function counted:
+                npx eslint --no-config-lookup --rule '{"complexity":["warn",0]}' -f json <file>
+  per-function complexity, the task's command (the repo's config plus the rule; it reports every function above 1):
+                npx eslint --rule '{"complexity":["warn",1]}' <file>
 
-Tried and not kept:
-- A display string stored in each row. facts.md would then not be rendered from the saved values, which R1 needs.
-- A generic JSON-to-table renderer. facts.md would show raw bytes and nested JSON, which is harder for a person to read.
-- Moving the host list into a data file. That moves lines; it does not remove them.
+The script, scripts/p001/platform-facts.mjs
+                                       code lines   JSDoc lines   functions   largest   total   above 1: count, sum
+  version 1 (12ae820)                         153             0          30         6      80          21, 71
+  version 2 as committed (c5169fe)            252             0         127        17     244          38, 155
+  version 3 (0dbfa04, after)                  331           136         118         9     286          56, 224
 
-Why not 2 to 4 times fewer lines: version 2 does more than version 1, as the review required (cgroup v1, v2 and hybrid
-walks; 22 tools, 9 of them read from files so that nothing is written; named curl errors and a deadline; labels; the
-GUIDE Part 4 table). Each part is held by a test that a planted defect breaks: 21 of 21 caught (mutations.txt).
+The test file, scripts/test/p001-platform-facts.test.mjs
+  version 1 (12ae820)                          67             0          13         5      25           7, 19
+  version 2 (75c1b25)                         399             0          65         9     132          22, 89
+  version 3, first green (46f3ffb)            682            98         127         9     270          61, 204
+  version 3, typed (this commit)              708           108         131        10     291          68, 228
+
+The largest functions in version 3 (npx eslint --rule '{"complexity":["warn",1]}' scripts/p001/platform-facts.mjs):
+show 9 (one case per row kind), cpuAt 9, the mountinfo line parser in mountsOf 9, toolText 8, toolValue 8, ownCgroup 8,
+the per-level step in limit 8, part4 7. The whole list (56 functions) is step 5 of lint.txt.
+
+Corrections to the version 2 text
+- Its row "version 2, first green run: 257 lines, 127 functions, 19 and 251" is withdrawn: that file was never saved, so
+  the numbers cannot be checked (review of version 2, lens reproduce, finding 11). The "before" file is now saved.
+- "22 tools, 9 of them read from files" was wrong: version 2 read 10 from files and ran 12. Version 3 reads 10 from
+  their installed files (java, javac, npm, yarn, pnpm, gradle, maven, kotlinc, the Android command-line tools and
+  platform-tools), runs 11 with --version or -version, and asks the docker client about the daemon (1).
+
+Cuts from version 2 to version 3 (each one the review named)
+- show() switches on the row's kind only. Disk and memory rows have kinds of their own; no row id is inspected.
+  Largest complexity in the file: 17 (show) to 9.
+- One GiB formatter (gib) and one limit formatter (limitText), used by both tables; version 2 had two of each.
+- Tools are data rows with a reader of one of five kinds (run, client, text, names, package) and one switch
+  (toolValue). This replaces the curried readers ran, fromFile, match and pkg, the helper up(p, n), and content(),
+  which both read files and listed folders (now read() and names()).
+- --json is gone: JSON is the default, and the flag did nothing.
+- number(), which returned strings, is gone: rows hold typed values and only the Markdown renderer formats them.
+- Part 4's "same" is computed from the typed facts, not by re-parsing display strings.
+- The third test seam, FACTS_DEADLINE_SECONDS, is gone: the deadline is a field of the FACTS_HOSTS file.
+- probes() (complexity 12 in version 2) is split into attempt, probe and probes.
+
+Tried after the first green run and not kept (each measured as a copy of 0dbfa04)
+                                              code lines   functions   largest   total   why not kept
+  A. plainHere takes a predicate                    331         122         9     290   4 more functions, total +4
+  B. the cgroup version from a lookup table         332         118         9     283   one more line, and a key
+                                                                                         such as "true false" hides
+                                                                                         what each case means
+  C. toolText rendered inside show()                332         117        16     285   show() above the D16 limit
+                                                                                         of 10
+  D. packageVersion() and real() inlined            333         117        12     286   toolValue() above the D16
+                                                                                         limit of 10
+  E. the docker client looked up only for           331         118         9     287   saves 21 PATH lookups and
+     the daemon's row                                                                    adds a branch; no line fewer
+                                                                                         unless two declarations
+                                                                                         share a line
+
+Why the script did not get 2 to 4 times smaller
+Version 3 meets requirements that version 2 did not, as the review required: limits named by file base name and level;
+the nproc row from Cpus_allowed_list; a cgroup walk that ends and skips malformed lines; deadline labels; "present,
+version unknown" in the Part 4 table; the Docker daemon by its socket or dockerd; Chromium in Playwright's default
+folder; versions from standard output only; curl -q and curl's documented exit meanings; a strict --from. Its 136 JSDoc
+lines are D16's types and are not counted as code. Every function is at most 10 (largest 9) and nested at most 3 deep
+(lint.txt). The test file grew from 399 to 708 code lines with 7 new tests and stricter checks; the last 26 lines came
+from typing the parsed output with the script's own types in place of `any` (each helper asserts a row's kind before
+using its value). Each requirement is held by a test that a planted defect breaks (mutations.txt).

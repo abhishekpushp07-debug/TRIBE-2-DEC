@@ -1,7 +1,7 @@
 // @ts-check
 // P001-A.A version 3: the platform facts script, tested against specs/P001-A.A-platform-facts/spec.md (R1 to R7).
 // Failure messages never print the script's output: a failing run could hold a leaked value.
-// Parsed script output is typed `any`: it is JSON, checked field by field by the assertions.
+// Parsed script output carries the script's own JSDoc types; the helpers below assert each row's kind before using its value.
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, execFileSync } from "node:child_process";
@@ -23,6 +23,12 @@ const TMP = realpathSync(mkdtempSync(join(tmpdir(), "facts-")));
 const temp = (name) => mkdtempSync(join(TMP, `${name}-`));
 
 /** @typedef {Record<string, string | undefined>} Env */
+/** @typedef {import("../p001/platform-facts.mjs").Run} Run */
+/** @typedef {import("../p001/platform-facts.mjs").Row} Row */
+/** @typedef {import("../p001/platform-facts.mjs").Limit} Limit */
+/** @typedef {import("../p001/platform-facts.mjs").Tool} Tool */
+/** @typedef {import("../p001/platform-facts.mjs").Probe} Probe */
+/** @typedef {import("../p001/platform-facts.mjs").Part4} Part4 */
 /**
  * Runs the script (optionally under another command, such as strace). An env value of undefined removes that variable.
  * A run that hangs is stopped after 60 s and fails its test.
@@ -44,25 +50,55 @@ function run(args, env = {}, { command = process.execPath, prefix = [] } = {}) {
     child.on("close", (code) => resolve({ code, stdout, stderr }));
   });
 }
+/** @param {string} stdout @returns {Run} */
+const parse = (stdout) => JSON.parse(stdout);
 /** @param {string[]} [args] @param {Env} [env] */
 async function facts(args = ["--no-network"], env = {}) {
   const r = await run(args, env);
   assert.equal(r.code, 0, `exit code ${r.code} for ${args.join(" ")}`);
-  return JSON.parse(r.stdout);
+  return parse(r.stdout);
 }
-/** @param {any} f @returns {any[]} */
+/** @param {Run} f @returns {Row[]} */
 function rowsOf(f) {
   assert.ok(Array.isArray(f.facts), "the output has no list of facts");
   return f.facts;
 }
-/** @param {any} f @param {string} id */
+/** @param {Run} f @param {string} id @returns {Row} */
 function row(f, id) {
   const r = rowsOf(f).find((x) => x.id === id);
   assert.ok(r, `no row ${id}`);
   return r;
 }
-/** @param {any} f @param {string} name */
-const tool = (f, name) => row(f, `tool.${name}`).value;
+/** @param {Run} f @param {string} name @returns {Tool} */
+function tool(f, name) {
+  const r = row(f, `tool.${name}`);
+  assert.ok(r.kind === "tool", `tool.${name} is not a tool row`);
+  return r.value;
+}
+/** @param {Run} f @param {string} id @returns {Limit} */
+function limitOf(f, id) {
+  const r = row(f, id);
+  assert.ok(r.kind === "limit", `${id} is not a limit row`);
+  return r.value;
+}
+/** @param {Run} f @param {string} id */
+function plainOf(f, id) {
+  const r = row(f, id);
+  assert.ok(r.kind === "plain", `${id} is not a plain row`);
+  return r.value;
+}
+/** @param {Run} f @param {string} path */
+function diskOf(f, path) {
+  const r = row(f, `disk.${path}`);
+  assert.ok(r.kind === "disk", `disk.${path} is not a disk row`);
+  return r.value;
+}
+/** The probe of a host whose attempts ran. @param {Run} f @param {string} name @returns {Extract<Probe, { kind: "ran" }>} */
+function ran(f, name) {
+  const r = row(f, `probe.${name}`);
+  assert.ok(r.kind === "probe" && r.value.kind === "ran", `probe.${name} did not run`);
+  return r.value;
+}
 /**
  * The FACTS_HOSTS test seam: one JSON file with the deadline for all probes and the hosts to probe.
  * @param {{ name: string, url: string, purpose: string }[]} list
@@ -116,17 +152,17 @@ function installRoot(path, name) {
   for (let d = dirname(realpathSync(path)); d !== dirname(d); d = dirname(d)) if (existsSync(join(d, name))) return d;
   return null;
 }
-/** A version read from a file of the tool's install. @param {string | null} path @param {string} file @param {RegExp} re */
+/** A version read from a file of the tool's install. @param {string | null | undefined} path @param {string} file @param {RegExp} re */
 function fileVersion(path, file, re) {
   const at = path && installRoot(path, file);
   return at ? readFileSync(join(at, file), "utf8").match(re)?.[1] ?? null : null;
 }
-/** A version read from the jar names in the lib folder of the tool's install. @param {string | null} path @param {RegExp} re */
+/** A version read from the jar names in the lib folder of the tool's install. @param {string | null | undefined} path @param {RegExp} re */
 function jarVersion(path, re) {
   const at = path && installRoot(path, "lib");
   return at ? readdirSync(join(at, "lib")).join("\n").match(re)?.[1] ?? null : null;
 }
-/** The version in the tool's own package.json, found by walking up from its real path. @param {string | null} path @param {string} name */
+/** The version in the tool's own package.json, found by walking up from its real path. @param {string | null | undefined} path @param {string} name */
 function packageVersion(path, name) {
   for (let d = path ? dirname(realpathSync(path)) : "/"; d !== dirname(d); d = dirname(d)) {
     const p = join(d, "package.json");
@@ -158,7 +194,7 @@ function limitFile(controller, { file, level }) {
   for (let i = 0; i < level; i++) dir = dirname(dir);
   return join(dir, file);
 }
-/** A limit as the spec writes it: the amount, then its file and level. @param {any} l */
+/** A limit as the spec writes it: the amount, then its file and level. @param {Exclude<Limit, { kind: "not measured" }>} l */
 const limitText = (l) => `${l.kind === "no limit" ? "no limit" : l.unit === "bytes" ? `${(l.amount / 2 ** 30).toFixed(2)} GiB` : `${l.amount} CPUs`} (${l.file}, level ${l.level})`;
 
 // A local web server for the probes: /ok answers 200, /teapot 418, /flaky drops its second request,
@@ -305,7 +341,7 @@ test("R2 a cgroup outside its mount's root is not measured, and no file outside 
   assert.equal(row(f, "cgroup.version").value, "v2");
   for (const id of ["cgroup.memory", "cgroup.cpu"]) {
     assert.equal(row(f, id).label, "not measured", `${id}: a file outside the mount was read`);
-    assert.ok(!["limit", "no limit"].includes(row(f, id).value.kind), `${id} must not claim a limit or no limit`);
+    assert.ok(!["limit", "no limit"].includes(limitOf(f, id).kind), `${id} must not claim a limit or no limit`);
   }
 });
 
@@ -317,7 +353,7 @@ test("R2 the cgroup walk ends with a trailing-slash mount point and skips malfor
     "memory.max": "536870912", "cg2/memory.max": "max", "cg2/a/memory.max": "1073741824", "cg2/a/cpu.max": "200000 100000" } });
   const s = await run(["--no-network"], { ...small, FACTS_PROC: slash.proc });
   assert.equal(s.code, 0, `the run with a trailing-slash mount point did not end normally (exit code ${s.code})`);
-  const f = JSON.parse(s.stdout);
+  const f = parse(s.stdout);
   assert.deepEqual(row(f, "cgroup.memory").value, { kind: "limit", amount: 1073741824, unit: "bytes", file: "memory.max", level: 0 }, "the walk left the mount");
   assert.deepEqual(row(f, "cgroup.cpu").value, { kind: "limit", amount: 2, unit: "CPUs", file: "cpu.max", level: 0 });
   // Malformed lines: a line without fields, a short line, a cgroup2 line with nothing after its type, cgroup lines with too few fields.
@@ -325,7 +361,7 @@ test("R2 the cgroup walk ends with a trailing-slash mount point and skips malfor
     junk: ["garbage", "31 25 0:41 /", "32 25 0:42 / /nowhere rw - cgroup2"], files: { "cg2/a/memory.max": "1073741824" } });
   const j = await run(["--no-network"], { ...small, FACTS_PROC: junk.proc });
   assert.equal(j.code, 0, `the run with malformed lines did not end normally (exit code ${j.code})`);
-  const g = JSON.parse(j.stdout);
+  const g = parse(j.stdout);
   assert.equal(row(g, "cgroup.version").value, "v2");
   assert.deepEqual(row(g, "cgroup.memory").value, { kind: "limit", amount: 1073741824, unit: "bytes", file: "memory.max", level: 0 });
 });
@@ -342,7 +378,7 @@ test("R2 no cgroup path or identifier appears: a limit names its file by base na
     assert.ok(!(out ?? "").includes(id), `the ${name} output names the cgroup identifier`);
     assert.ok(!(out ?? "").includes(fixture.dir), `the ${name} output names the cgroup folder`);
   }
-  const f = JSON.parse(json.stdout);
+  const f = parse(json.stdout);
   assert.deepEqual(row(f, "cgroup.memory").value, { kind: "limit", amount: 1073741824, unit: "bytes", file: "memory.max", level: 1 });
   assert.deepEqual(row(f, "cgroup.cpu").value, { kind: "limit", amount: 1, unit: "CPUs", file: "cpu.max", level: 0 });
 });
@@ -372,13 +408,13 @@ function nproc() {
 }
 /**
  * A limit row against the file it names, found independently: the file exists, and a memory limit is the number in it.
- * @param {string} id @param {string} controller @param {any} l
+ * @param {string} id @param {string} controller @param {Limit} l
  */
 function checkLimitFile(id, controller, l) {
-  if (l.kind !== "limit" && l.kind !== "no limit") return;
+  if (l.kind === "not measured") return;
   const file = limitFile(controller, l);
   assert.ok(existsSync(file), `${id}: no ${l.file} at level ${l.level}`);
-  if (l.unit === "bytes") assert.equal(Number(readFileSync(file, "utf8")), l.amount, `${id}: the named file holds another number`);
+  if (l.kind === "limit" && l.unit === "bytes") assert.equal(Number(readFileSync(file, "utf8")), l.amount, `${id}: the named file holds another number`);
 }
 
 test("R2 machine facts match an independent read of the same machine", async () => {
@@ -392,10 +428,10 @@ test("R2 machine facts match an independent read of the same machine", async () 
   assert.equal(row(f, "kvm").value, existsSync("/dev/kvm") ? "present" : "absent");
   for (const path of ["/", "/home/user", "/tmp"]) {
     const size = Number(sh("df", ["-B1", "--output=size", path]).split("\n")[1]);
-    assert.equal(row(f, `disk.${path}`).value.totalBytes, size, `disk ${path}`);
+    assert.equal(diskOf(f, path)?.totalBytes, size, `disk ${path}`);
   }
-  checkLimitFile("cgroup.memory", "memory", row(f, "cgroup.memory").value);
-  checkLimitFile("cgroup.cpu", "cpu", row(f, "cgroup.cpu").value);
+  checkLimitFile("cgroup.memory", "memory", limitOf(f, "cgroup.memory"));
+  checkLimitFile("cgroup.cpu", "cpu", limitOf(f, "cgroup.cpu"));
 });
 
 test("R3 a tool that fails or prints no version on standard output has a null version and never shows its output", async () => {
@@ -467,22 +503,21 @@ function expectedVersions(paths) {
     chromium: ran("chromium", ["--version"], /(\S+)\s*$/), git: ran("git", ["--version"], v("git version ")), gh: ran("gh", ["--version"], v("gh version ")),
   };
 }
-/** A tool row's kind fits its path. @param {any} r */
-function checkKind(r) {
-  const t = r.value;
-  if (t.path === null) return assert.deepEqual(t, { kind: "absent", path: null, version: null }, r.id);
-  assert.ok(["runs", "fails", "read", "not run"].includes(t.kind), `${r.id} kind ${t.kind}`);
-  return assert.ok(t.path.startsWith("/") && existsSync(t.path), `${r.id} path`);
+/** A tool's kind fits its path. @param {string} id @param {Tool} t */
+function checkKind(id, t) {
+  if (t.path === null) return assert.deepEqual(t, { kind: "absent", path: null, version: null }, id);
+  assert.ok(["runs", "fails", "read", "not run"].includes(t.kind), `${id} kind ${t.kind}`);
+  return assert.ok(t.path.startsWith("/") && existsSync(t.path), `${id} path`);
 }
 
 test("R3 every required tool is reported, and every present tool's path and version equal an independent read", async () => {
   const paths = expectedPaths();
   const f = await facts(["--no-network"]);
-  const tools = rowsOf(f).filter((r) => r.kind === "tool");
+  const tools = rowsOf(f).flatMap((r) => (r.kind === "tool" ? [r] : []));
   assert.deepEqual(tools.map((r) => r.id).sort(), Object.keys(paths).map((n) => `tool.${n}`).sort());
   for (const [name, path] of Object.entries(paths)) assert.equal(tool(f, name).path, path, `${name} path`);
   for (const [name, version] of Object.entries(expectedVersions(paths))) assert.equal(tool(f, name).version, version, `${name} version`);
-  for (const r of tools) checkKind(r);
+  for (const r of tools) checkKind(r.id, r.value);
 });
 
 test("R3 the Docker daemon is found by its socket or dockerd, and is asked only through the client", async () => {
@@ -544,11 +579,11 @@ test("R4 probes record three statuses, answered attempts, a median time and curl
   ]);
   const r = await run([], { ...NO_PROXY, FACTS_HOSTS: hosts });
   assert.equal(r.code, 0);
-  const f = JSON.parse(r.stdout);
+  const f = parse(r.stdout);
   /** @param {string} name */
-  const probe = (name) => row(f, `probe.${name}`).value;
+  const probe = (name) => ran(f, name);
   /** @param {string} name */
-  const errors = (name) => probe(name).attempts.map((/** @type {any} */ a) => a.error ?? null);
+  const errors = (name) => probe(name).attempts.map((a) => (a.kind === "failed" ? a.error : null));
   // curl's manual (curl 8.5.0, `curl --manual`, EXIT CODES): 6, 7, 52 and 56 by their meaning; 1 is not in the table.
   assert.deepEqual(errors("refused"), Array(3).fill("curl 7: failed to connect to host"));
   assert.deepEqual(errors("tls"), Array(3).fill("curl 7: failed to connect to host"));
@@ -557,14 +592,15 @@ test("R4 probes record three statuses, answered attempts, a median time and curl
   assert.deepEqual(errors("protocol"), Array(3).fill("curl 1: other error"));
   assert.deepEqual(errors("flaky"), [null, "curl 52: the server did not reply anything", null]);
   /** @param {string} name */
-  const statuses = (name) => probe(name).attempts.map((/** @type {any} */ a) => (a.kind === "answered" ? a.status : null));
+  const statuses = (name) => probe(name).attempts.map((a) => (a.kind === "answered" ? a.status : null));
   assert.deepEqual(statuses("ok"), [200, 200, 200]);
   assert.deepEqual(statuses("teapot"), [418, 418, 418]);
   assert.equal(probe("teapot").answered, 3);
-  const okSeconds = probe("ok").attempts.map((/** @type {any} */ a) => a.seconds).sort((/** @type {number} */ x, /** @type {number} */ y) => x - y);
+  const okSeconds = probe("ok").attempts.flatMap((a) => (a.kind === "answered" ? [a.seconds] : [])).sort((x, y) => x - y);
   assert.equal(probe("ok").medianSeconds, okSeconds[1]);
   const [s1, s2, s3] = probe("flaky").attempts;
-  assert.deepEqual([s1.kind, s2, s3.kind], ["answered", { kind: "failed", error: "curl 52: the server did not reply anything" }, "answered"]);
+  assert.deepEqual(s2, { kind: "failed", error: "curl 52: the server did not reply anything" });
+  assert.ok(s1?.kind === "answered" && s3?.kind === "answered", "the first and third flaky attempts were not answered");
   assert.equal(probe("flaky").answered, 2);
   assert.equal(probe("flaky").medianSeconds, (s1.seconds + s3.seconds) / 2);
   assert.deepEqual([probe("refused").answered, probe("refused").medianSeconds], [0, null]);
@@ -593,15 +629,14 @@ test("R4 all probes together stop at the deadline: after a hanging first host, e
   const r = await run([], { ...NO_PROXY, FACTS_HOSTS: hosts, PATH: `${bin}:${process.env.PATH}` });
   const took = (Date.now() - t0) / 1000;
   assert.equal(r.code, 0);
-  const f = JSON.parse(r.stdout);
+  const f = parse(r.stdout);
   for (const name of ["ok", "teapot"]) {
     const p = row(f, `probe.${name}`);
     assert.deepEqual([p.label, p.value], ["not measured", { kind: "not run", url: `${base}/${name}?t=deadline`, note: "not run: deadline" }], name);
   }
   assert.deepEqual([hits.get("/ok?t=deadline"), hits.get("/teapot?t=deadline")], [undefined, undefined], "a host after the deadline was sent a request");
-  const hang = row(f, "probe.hang");
-  assert.equal(hang.label, "measured", "an attempt ran, so the hanging host is measured");
-  assert.deepEqual(hang.value.attempts, [{ kind: "failed", error: "curl 28: operation timeout" }, { kind: "skipped", note: "not run: deadline" }, { kind: "skipped", note: "not run: deadline" }]);
+  assert.equal(row(f, "probe.hang").label, "measured", "an attempt ran, so the hanging host is measured");
+  assert.deepEqual(ran(f, "hang").attempts, [{ kind: "failed", error: "curl 28: operation timeout" }, { kind: "skipped", note: "not run: deadline" }, { kind: "skipped", note: "not run: deadline" }]);
   // One probe call ran, with -q first (no curl config file) and a time limit inside the deadline.
   const calls = readFileSync(log, "utf8").trim().split("\n").map((l) => [...l.matchAll(/\[([^\]]*)\]/g)].map((m) => m[1] ?? "")).filter((a) => a[0] !== "--version");
   assert.equal(calls.length, 1, "curl ran after the deadline");
@@ -623,9 +658,9 @@ test("R4 a missing curl marks every probe as not run", async () => {
   assert.deepEqual(tool(f, "curl"), { kind: "absent", path: null, version: null });
   assert.equal(hits.get("/ok?t=nocurl"), undefined, "a request was sent without curl");
   const off = await facts(["--no-network"]);
-  const offProbes = rowsOf(off).filter((r) => r.kind === "probe");
+  const offProbes = rowsOf(off).flatMap((r) => (r.kind === "probe" ? [r] : []));
   assert.ok(offProbes.length >= 15, "the default host list is too short");
-  for (const p of offProbes) assert.deepEqual([p.label, p.value.kind, p.value.note], ["not measured", "not run", "not run: --no-network"], p.id);
+  for (const p of offProbes) assert.deepEqual([p.label, p.value], ["not measured", { kind: "not run", url: p.value.url, note: "not run: --no-network" }], p.id);
 });
 
 test("R5 secret-bearing values from the environment never appear in any output, even when tools print them, and env rows say only whether a variable is set", async () => {
@@ -658,12 +693,12 @@ test("R5 secret-bearing values from the environment never appear in any output, 
   const f = await facts([], env);
   for (const r of rowsOf(f).filter((x) => x.id.startsWith("env."))) {
     assert.equal(r.source, "the environment (whether the variable is set)", `${r.id} source`);
-    assert.ok(["set", "not set"].includes(r.value), `${r.id} value`);
+    assert.ok(r.kind === "plain" && (r.value === "set" || r.value === "not set"), `${r.id} value`);
   }
   assert.equal(row(f, "env.DATABASE_URL").value, "set");
   assert.deepEqual(tool(f, "chromium"), { kind: "runs", path: chrome, version: null }, "the browser that prints the proxy did not run");
   assert.equal(tool(f, "gh").kind, "runs");
-  assert.deepEqual(row(f, "probe.via-proxy").value.attempts.map((/** @type {any} */ a) => a.error), Array(3).fill("curl 7: failed to connect to host"));
+  assert.deepEqual(ran(f, "via-proxy").attempts.map((a) => (a.kind === "failed" ? a.error : null)), Array(3).fill("curl 7: failed to connect to host"));
 });
 
 /**
@@ -726,9 +761,9 @@ test("R6 a full run changes nothing: no file is created, changed or removed, too
   assert.equal(r.code, 0, `exit code ${r.code}`);
   assert.equal(existsSync(curlTrace), false, "curl read a config file and wrote its trace");
   assert.deepEqual(readdirSync(fake.markers), [], "a tool that writes when started was run");
-  const f = JSON.parse(r.stdout);
+  const f = parse(r.stdout);
   for (const [id, want] of Object.entries(fake.expected)) assert.deepEqual(tool(f, id), want, `${id}: the version is not from its file`);
-  assert.deepEqual(row(f, "probe.ok").value.attempts.map((/** @type {any} */ a) => a.status), [200, 200, 200], "the probe did not run");
+  assert.deepEqual(ran(f, "ok").attempts.map((a) => (a.kind === "answered" ? a.status : null)), [200, 200, 200], "the probe did not run");
   const written = readdirSync(traces).flatMap((t) => readFileSync(join(traces, t), "utf8").split("\n"))
     .filter((l) => /^[a-z_0-9]+\(/.test(l) && (!l.startsWith("open") || /O_WRONLY|O_RDWR|O_CREAT|O_TRUNC|O_APPEND/.test(l)))
     .map((l) => (l.match(/"((?:[^"\\]|\\.)*)"/) ?? l.match(/<([^>]*)>/))?.[1] ?? l)
@@ -766,55 +801,57 @@ test("R7 every row is labelled measured, documented or not measured, and the doc
 
 /**
  * The Part 4 table as the spec defines it, computed from the same run's own rows: [this platform, same?] per fact.
- * @param {any} f
+ * @param {Run} f
  * @returns {Record<string, [string, string]>}
  */
 function expectedPart4(f) {
   /** @param {string} id */
-  const v = (id) => row(f, id).value;
+  const v = (id) => plainOf(f, id);
   /** @param {boolean} b */
   const yes = (b) => (b ? "yes" : "no");
   /** @type {[string, string]} */
   const NM = ["not measured", "not measured"];
-  /** @param {any} l @param {number} guide @returns {[string, string]} */
+  /** @param {Limit} l @param {number} guide @returns {[string, string]} */
   const limit = (l, guide) => (l.kind === "not measured" ? NM : [limitText(l), yes(l.kind === "limit" && l.amount === guide)]);
-  /** @param {any} t @param {(v: string) => boolean} guide @returns {[string, string]} */
+  /** @param {Tool} t @param {(v: string) => boolean} guide @returns {[string, string]} */
   const version = (t, guide) => (t.kind === "absent" ? ["absent", "no"] : t.version === null ? ["present, version unknown", "not measured"] : [t.version, yes(guide(t.version))]);
   /** @param {string | number | null} here @param {boolean} same @returns {[string, string]} */
   const plain = (here, same) => (here === null ? NM : [String(here), yes(same)]);
-  const disk = v("disk./");
+  const disk = diskOf(f, "/");
   return {
     "CPU architecture": plain(v("cpu.arch"), v("cpu.arch") === "aarch64"),
     "CPUs shown by nproc": plain(v("cpu.available"), v("cpu.available") === 16),
     "cgroup version": plain(v("cgroup.version"), v("cgroup.version") === "v2"),
-    "CPU quota": limit(v("cgroup.cpu"), 4),
-    "Memory limit": limit(v("cgroup.memory"), 8 * 2 ** 30),
+    "CPU quota": limit(limitOf(f, "cgroup.cpu"), 4),
+    "Memory limit": limit(limitOf(f, "cgroup.memory"), 8 * 2 ** 30),
     "Disk": disk === null ? NM : [`${(disk.totalBytes / 1e9).toFixed(1)} GB in total (/)`, yes((disk.totalBytes / 1e9).toFixed(1) === "9.8")],
-    "PostgreSQL": version(v("tool.postgres"), (x) => x.split(".")[0] === "15"),
+    "PostgreSQL": version(tool(f, "postgres"), (x) => x.split(".")[0] === "15"),
     "/dev/kvm": plain(v("kvm"), v("kvm") === "absent"),
-    "FFmpeg": version(v("tool.ffmpeg"), (x) => x === "5.1.9"),
+    "FFmpeg": version(tool(f, "ffmpeg"), (x) => x === "5.1.9"),
   };
 }
 
 /**
  * One run's Part 4 table against the spec: every fact in order, the value and comparison computed from the run's own rows,
  * and each fact's line in GUIDE.md inside Part 4, saying the guide's words.
- * @param {string} name @param {any} f @param {string[]} order
+ * @param {string} name @param {Run} f @param {string[]} order
  */
 function checkPart4(name, f, order) {
-  assert.deepEqual((f.part4 ?? []).map((/** @type {any} */ p) => p.fact), order, name);
-  /** @type {Record<string, any>} */
-  const by = Object.fromEntries(f.part4.map((/** @type {any} */ p) => [p.fact, p]));
-  for (const [fact, [value, same]] of Object.entries(expectedPart4(f))) assert.deepEqual([by[fact].here, by[fact].same], [value, same], `${name}: ${fact}`);
+  assert.deepEqual((f.part4 ?? []).map((p) => p.fact), order, name);
+  const by = byFact(f);
+  for (const [fact, [value, same]] of Object.entries(expectedPart4(f))) assert.deepEqual([by[fact]?.here, by[fact]?.same], [value, same], `${name}: ${fact}`);
   const guide = readFileSync(GUIDE, "utf8").split("\n");
   const first = guide.findIndex((l) => l.startsWith("# Part 4")) + 1;
   const last = guide.findIndex((l) => l.startsWith("# Part 5")) + 1;
   for (const p of f.part4) {
-    assert.ok(p.line > first && p.line < last, `${p.fact}: line ${p.line} is outside Part 4`);
-    assert.ok(p.guide.length > 3 && String(guide[p.line - 1]).includes(p.guide), `${p.fact}: line ${p.line} does not say "${p.guide}"`);
+    const line = p.line ?? 0;
+    assert.ok(line > first && line < last, `${p.fact}: line ${p.line} is outside Part 4`);
+    assert.ok(p.guide.length > 3 && String(guide[line - 1]).includes(p.guide), `${p.fact}: line ${p.line} does not say "${p.guide}"`);
   }
-  assert.equal(by["What persists"].same, "no", `${name}: what persists`);
+  assert.equal(by["What persists"]?.same, "no", `${name}: what persists`);
 }
+/** @param {Run} f @returns {Record<string, Part4>} */
+const byFact = (f) => Object.fromEntries((f.part4 ?? []).map((p) => [p.fact, p]));
 
 test("R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match", async () => {
   const PART4 = ["CPU architecture", "CPUs shown by nproc", "cgroup version", "CPU quota", "Memory limit", "What persists", "Disk", "PostgreSQL", "/dev/kvm", "FFmpeg"];
@@ -824,14 +861,13 @@ test("R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this plat
     files: { "cg2/pod/memory.max": String(8 * 2 ** 30), "cg2/pod/cpu.max": "400000 100000" } });
   const f = await facts(["--no-network"], { CLAUDE_CODE_REMOTE: "true", FACTS_PROC: pod.proc, PATH: `${fakeTools({ ffmpeg: "exit 0" })}:${process.env.PATH}` });
   const here = await facts(["--no-network"], { CLAUDE_CODE_REMOTE: "true" });
-  /** @type {Record<string, any>} */
-  const pod4 = Object.fromEntries((f.part4 ?? []).map((/** @type {any} */ p) => [p.fact, p]));
+  const pod4 = byFact(f);
   assert.deepEqual([pod4.FFmpeg?.here, pod4.FFmpeg?.same], ["present, version unknown", "not measured"], "a present FFmpeg with no version");
   assert.deepEqual(["CPUs shown by nproc", "cgroup version", "CPU quota", "Memory limit"].map((k) => pod4[k]?.same), ["yes", "yes", "yes", "yes"], "the guide's own pod");
   checkPart4("the guide's pod", f, PART4);
   checkPart4("this machine", here, PART4);
   const off = await facts(["--no-network"], { CLAUDE_CODE_REMOTE: undefined });
-  assert.equal(off.part4.find((/** @type {any} */ p) => p.fact === "What persists").same, "not measured");
+  assert.equal(byFact(off)["What persists"]?.same, "not measured");
   const saved = join(temp("part4"), "facts.json");
   writeFileSync(saved, JSON.stringify(f));
   const md = (await run(["--md", "--from", saved])).stdout.split("\n");

@@ -11,7 +11,7 @@ No tables, no endpoints, no screens. One read-only script, its tests, its eviden
 | `evidence/redlogs/P001-A.A.r3.{json,log}` | Red: the `FACTS_HOSTS` file format (decision 13), against version 2. |
 | `evidence/redlogs/P001-A.A.r4.{json,log}` | Red: every other new or changed test, against version 2 with the new seam. |
 | `evidence/redlogs/P001-A.A.r5.{json,log}` | Red: the cgroup outside its mount, against version 3 written without that guard. |
-| `evidence/P001-A.A/` | `facts.json` (one run with network) and `facts.md` (rendered from it); `maven-probe.sh` with `curl -q` and its new output; `simplify.txt` with `simplify-before-v2.mjs` (version 2 as committed) and `simplify-v3-first-green.mjs`; `lint.txt` (ESLint and tsc commands and output); `mutations.py` and `mutations.txt`; `suite-before-harness.log` and `suite-after-harness.log`. |
+| `evidence/P001-A.A/` | `facts.json` (one run with network) and `facts.md` (rendered from it); `maven-probe.sh` with `curl -q` and its new output; `simplify.txt` with `simplify-before-v2.mjs` (version 2 as committed); `lint.txt` (ESLint and tsc commands and output); `mutations.py` and `mutations.txt`; `suite-before-harness.log` and `suite-after-harness.log`. |
 | `<scratch>/rework-A3/proposals.md` (not committed) | Decision-register entries (D-157, D-158, D-159 corrected; D-NEW-1 for the test seams; D-NEW-2 for the lint thresholds), the report section, and HANDOFF and NOTES lines, for the orchestrator to merge. |
 
 ## Design choices (simplest that meets the spec)
