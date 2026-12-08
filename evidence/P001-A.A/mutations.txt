@@ -1,30 +1,102 @@
-P001-A.A planted-defect check, 2026-12-08 (version 2, after the simplify pass).
-Command: python3 evidence/P001-A.A/mutations.py evidence/P001-A.A/mutations.txt
-Each line is one change to scripts/p001/platform-facts.mjs. The whole test file then runs
-(node --test scripts/test/p001-platform-facts.test.mjs), and the change is undone before the next one.
-CAUGHT means at least one test failed; the tests that failed are named after the arrow.
-The first run on the simplified script caught 20 of 21: "a path outside the mount's root is read anyway" survived.
-The R2 "not measured" test then got a case for it (added after the code; disclosed in reports/P001-A.md),
-and a 60-second limit per run, because without the guard the script never ends. This is the repeated run:
+P001-A.A planted-defect check, version 3, 2026-12-08.
+Command: python3 evidence/P001-A.A/mutations.py evidence/P001-A.A/mutations.txt (this header and the last line added afterwards)
+Run at a719dd7 (script blob c41684f, test file blob b9a9150) in a throwaway git worktree of branch rework-A3 under
+<scratch>/rework-A3, removed afterwards. PATH=/opt/node24/bin:$PATH (Node v24.22.3); HOME and TMPDIR pointed at empty
+folders under <scratch>/rework-A3 and ANDROID_HOME unset, so a defect that runs a tool or writes a file changes nothing
+outside the scratch folder. Afterwards that HOME was empty, and that TMPDIR held only Node's compile cache and the file
+written by the defect "R6: a cache file written in the temporary folder".
+Each line is one defect: one or more text replacements in scripts/p001/platform-facts.mjs, listed in mutations.py. The
+whole test file then runs (node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs, 21 tests), and
+the script is restored before the next defect. CAUGHT means at least one test failed; the failing tests are named after
+the arrow, each name cut at 70 characters. [R..] is the requirement the defect breaks.
+"v2:" lines are version 2's 21 defects, rewritten for version 3's code. "survivor:" lines are the 7 defects that the
+review of version 2 showed surviving (the cpu.max period is the cgroup v2 form of the first). The rest are new: at least
+one for every new or changed requirement.
+The first run, at 93f5fae with 77 defects, caught 74. Three survived: "R1: --from without --md accepted", "R2: mountinfo
+escapes not decoded" and "R7: part4: an absent tool counted as the same". No test held these behaviours, so their code
+was removed (026b96a), tests were written and shown red (evidence/redlogs/P001-A.A.r6), and the code was put back
+(7e6c4f2, the same blob as before). Two defects were then added, "R1: --no-network accepted with --from" and "R2:
+mountinfo escapes not decoded in the root"; the first escape defect is now named "... in the mount point". This is
+the second run:
 
-CAUGHT  pass 13 fail 1  cgroup: the process's own level instead of the smallest  <- R2 cgroup v1: the smallest memory limit up the tree and the 
-CAUGHT  pass 13 fail 1  cgroup: 2^62 and above read as a real limit  <- R2 cgroup v1: the smallest memory limit up the tree and the 
-CAUGHT  pass 13 fail 1  cgroup: no readable file reported as no limit  <- R2 no cgroup files: the limits are not measured, never no li
-CAUGHT  pass 2 fail 12  cgroup: the mount's root is not taken off the path  <- R1 JSON by default, Markdown with --md, both from one run wi; R2 cgroup v2: memory.max and cpu.max up the tree, with max m; R2 no cgroup files: the li
-CAUGHT  pass 13 fail 1  cgroup: a path outside the mount's root is read anyway  <- R2 no cgroup files: the limits are not measured, never no li
-CAUGHT  pass 13 fail 1  cgroup: hybrid reported as v1  <- R2 cgroup v1: the smallest memory limit up the tree and the 
-CAUGHT  pass 13 fail 1  tool: raw first line shown when no version matches  <- R3 a tool that fails or prints no version has a null version
-CAUGHT  pass 13 fail 1  tool: java is run instead of read from its release file  <- R6 a full run writes nothing: no file is created or changed,
-CAUGHT  pass 13 fail 1  tool: npm is run instead of read from its package.json  <- R6 a full run writes nothing: no file is created or changed,
-CAUGHT  pass 13 fail 1  tool: realpath reported instead of the PATH entry  <- R3 every required tool is reported, and a present tool has a
-CAUGHT  pass 12 fail 2  probe: curl's own message shown on failure  <- R4 probes record three statuses, answered attempts, a median; R5 canary values in the environment never appear in the outp
-CAUGHT  pass 13 fail 1  probe: median takes the upper middle value  <- R4 probes record three statuses, answered attempts, a median
-CAUGHT  pass 13 fail 1  probe: no deadline per attempt  <- R4 probes record three statuses, answered attempts, a median
-CAUGHT  pass 13 fail 1  probe: scheme always HTTPS  <- R4 probes record three statuses, answered attempts, a median
-CAUGHT  pass 13 fail 1  probe: run even without curl  <- R4 a missing curl marks every probe as not run
-CAUGHT  pass 13 fail 1  env: the value is shown instead of whether it is set  <- R5 canary values in the environment never appear in the outp
-CAUGHT  pass 12 fail 2  documented: shown on every platform  <- R7 every row is labelled measured, documented or not measure; R7 the Part 4 table lists every GUIDE Part 4 fact with its l
-CAUGHT  pass 13 fail 1  part4: the line number is off by one  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its l
-CAUGHT  pass 13 fail 1  part4: memory compared as RAM, not as the limit  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its l
-CAUGHT  pass 13 fail 1  flags: unknown flags ignored  <- R1 an unknown flag or --json with --md exits 2 with a usage 
-CAUGHT  pass 12 fail 2  flags: --from measures again instead of rendering the saved run  <- R1 JSON by default, Markdown with --md, both from one run wi; R4 probes record three statuses, answered attempts, a median
+CAUGHT  pass 20 fail 1  [R2] v2: cgroup: the process's own level instead of the smallest  <- R2 cgroup v1: the smallest memory limit up the tree and the CPU quota 
+CAUGHT  pass 20 fail 1  [R2] v2: cgroup: 2^62 and above read as a real limit  <- R2 cgroup v1: the smallest memory limit up the tree and the CPU quota 
+CAUGHT  pass 19 fail 2  [R2] v2: cgroup: no readable file reported as no limit  <- R2 no cgroup files: the limits are not measured, never no limit; R2 a cgroup outside its mount's root is not measured, and no file outs
+CAUGHT  pass 5 fail 16  [R2] v2: cgroup: the mount's root is not taken off the path  <- R1 JSON by default, Markdown with --md, both from one run with --from,; R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no ; R2 no cgroup files: the limits are not measured, never no limit; R2 the cgroup walk ends with a trailing-slash mount point, skips malfo; R2 machine facts match an independent read of the same machine; R3 a tool that fails or prints no version on standard output has a nul; R3 every required tool is reported, and every present tool's path and ; R3 the Docker daemon is found by its socket or dockerd, and is asked o; R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's; R4 probes record three statuses, answered attempts, a median time and ; R4 all probes together stop at the deadline: after a hanging first hos; R4 a missing curl marks every probe as not run; R5 secret-bearing values from the environment never appear in any outp; R6 a full run changes nothing: no file is created, changed or removed,; R7 every row is labelled measured, documented or not measured, and the; R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R2] v2: cgroup: a path outside the mount's root is read anyway  <- R2 a cgroup outside its mount's root is not measured, and no file outs
+CAUGHT  pass 20 fail 1  [R2] v2: cgroup: hybrid reported as v1  <- R2 cgroup v1: the smallest memory limit up the tree and the CPU quota 
+CAUGHT  pass 17 fail 4  [R3] v2: tool: raw first line shown when no version matches  <- R3 a tool that fails or prints no version on standard output has a nul; R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's; R5 secret-bearing values from the environment never appear in any outp; R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 18 fail 3  [R6] v2: tool: java is run instead of read from its release file  <- R3 a tool that fails or prints no version on standard output has a nul; R3 every required tool is reported, and every present tool's path and ; R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 19 fail 2  [R6] v2: tool: npm is run instead of read from its package.json  <- R3 a tool that fails or prints no version on standard output has a nul; R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 19 fail 2  [R3] v2: tool: realpath reported instead of the PATH entry  <- R3 every required tool is reported, and every present tool's path and ; R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 18 fail 3  [R4, R5] v2: probe: curl's own message shown on failure  <- R4 probes record three statuses, answered attempts, a median time and ; R4 all probes together stop at the deadline: after a hanging first hos; R5 secret-bearing values from the environment never appear in any outp
+CAUGHT  pass 20 fail 1  [R4] v2: probe: median takes the upper middle value  <- R4 probes record three statuses, answered attempts, a median time and 
+CAUGHT  pass 20 fail 1  [R4] v2: probe: no deadline per attempt  <- R4 all probes together stop at the deadline: after a hanging first hos
+CAUGHT  pass 19 fail 2  [R4] v2: probe: scheme always HTTPS  <- R4 probes record three statuses, answered attempts, a median time and ; R4 all probes together stop at the deadline: after a hanging first hos
+CAUGHT  pass 20 fail 1  [R4] v2: probe: run even without curl  <- R4 a missing curl marks every probe as not run
+CAUGHT  pass 20 fail 1  [R5] v2: env: the value is shown instead of whether it is set  <- R5 secret-bearing values from the environment never appear in any outp
+CAUGHT  pass 19 fail 2  [R7] v2: documented: shown on every platform  <- R7 every row is labelled measured, documented or not measured, and the; R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] v2: part4: the line number is off by one  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] v2: part4: memory compared as RAM, not as the limit  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R1] v2: flags: unknown flags ignored  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 18 fail 3  [R1] v2: flags: --from measures again instead of rendering the saved run  <- R1 JSON by default, Markdown with --md, both from one run with --from,; R4 probes record three statuses, answered attempts, a median time and ; R4 all probes together stop at the deadline: after a hanging first hos
+CAUGHT  pass 20 fail 1  [R2] survivor: cgroup v1: the CPU period fixed at 100000  <- R2 cgroup v1: the smallest memory limit up the tree and the CPU quota 
+CAUGHT  pass 20 fail 1  [R2] survivor: cgroup v2: the cpu.max period fixed at 100000  <- R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no 
+CAUGHT  pass 20 fail 1  [R4] survivor: probe: the deadline counted per host  <- R4 all probes together stop at the deadline: after a hanging first hos
+CAUGHT  pass 19 fail 2  [R3, R6] survivor: tool: npm's package.json read one folder too shallow  <- R3 every required tool is reported, and every present tool's path and ; R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 19 fail 2  [R3, R6] survivor: tool: Gradle's lib folder read one folder too shallow  <- R3 every required tool is reported, and every present tool's path and ; R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R7] survivor: part4: the CPU quota always the same  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] survivor: part4: the CPU quota value replaced by 4 CPUs  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] survivor: part4: the disk always the same  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R1] R1: --json accepted  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 20 fail 1  [R1] R1: a stray word accepted  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 20 fail 1  [R1] R1: an empty --from measures  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 20 fail 1  [R1] R1: --from without --md accepted  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 20 fail 1  [R1] R1: --no-network accepted with --from  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 20 fail 1  [R1] R1: a saved file that is not a run accepted  <- R1 an unknown flag, --json, an empty --from or a saved file that is no
+CAUGHT  pass 20 fail 1  [R2] R2 machine: the CPU architecture from os.arch()  <- R2 machine facts match an independent read of the same machine
+CAUGHT  pass 20 fail 1  [R2] R2 machine: the kernel from os.version()  <- R2 machine facts match an independent read of the same machine
+CAUGHT  pass 20 fail 1  [R2] R2 machine: free memory reported as the machine's memory  <- R2 machine facts match an independent read of the same machine
+CAUGHT  pass 20 fail 1  [R2] R2 machine: the free space reported as the disk size  <- R2 machine facts match an independent read of the same machine
+CAUGHT  pass 20 fail 1  [R2] R2 machine: the logical CPU count off by one  <- R2 machine facts match an independent read of the same machine
+CAUGHT  pass 19 fail 2  [R2] R2: the nproc row from os.availableParallelism(), which applies the CPU quota  <- R2 the nproc row counts the CPUs in the affinity list, not the CPU quo; R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 18 fail 3  [R2] R2: the affinity list's ranges counted as single CPUs  <- R2 the nproc row counts the CPUs in the affinity list, not the CPU quo; R2 machine facts match an independent read of the same machine; R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 15 fail 6  [R2] R2: a limit names its file by its full path  <- R2 cgroup v1: the smallest memory limit up the tree and the CPU quota ; R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no ; R2 the cgroup walk ends with a trailing-slash mount point, skips malfo; R2 no cgroup path or identifier appears: a limit names its file by bas; R2 the nproc row counts the CPUs in the affinity list, not the CPU quo; R2 machine facts match an independent read of the same machine
+CAUGHT  pass 15 fail 6  [R2] R2: a limit's level counted from the mount instead of the process's cgroup  <- R2 cgroup v1: the smallest memory limit up the tree and the CPU quota ; R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no ; R2 the cgroup walk ends with a trailing-slash mount point, skips malfo; R2 no cgroup path or identifier appears: a limit names its file by bas; R2 the nproc row counts the CPUs in the affinity list, not the CPU quo; R2 machine facts match an independent read of the same machine
+CAUGHT  pass 20 fail 1  [R2] R2: the mount point not resolved, so a trailing slash is never met  <- R2 the cgroup walk ends with a trailing-slash mount point, skips malfo
+CAUGHT  pass 20 fail 1  [R2] R2: the mount point not resolved: with a trailing slash the walk never ends  <- R2 the cgroup walk ends with a trailing-slash mount point, skips malfo
+CAUGHT  pass 20 fail 1  [R2] R2: a malformed mountinfo line not skipped  <- R2 the cgroup walk ends with a trailing-slash mount point, skips malfo
+CAUGHT  pass 20 fail 1  [R2] R2: a malformed cgroup line not skipped  <- R2 the cgroup walk ends with a trailing-slash mount point, skips malfo
+CAUGHT  pass 20 fail 1  [R2] R2: mountinfo escapes not decoded in the mount point  <- R2 the cgroup walk ends with a trailing-slash mount point, skips malfo
+CAUGHT  pass 20 fail 1  [R2] R2: mountinfo escapes not decoded in the root  <- R2 the cgroup walk ends with a trailing-slash mount point, skips malfo
+CAUGHT  pass 20 fail 1  [R3] R3: a tool's standard error read with its standard output  <- R3 a tool that fails or prints no version on standard output has a nul
+CAUGHT  pass 20 fail 1  [R3] R3: a failing tool reported as running  <- R3 a tool that fails or prints no version on standard output has a nul
+CAUGHT  pass 20 fail 1  [R3, R5] R3: Chromium's version pattern not anchored  <- R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's
+CAUGHT  pass 20 fail 1  [R3] R3: Chromium's default folder not searched  <- R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's
+CAUGHT  pass 18 fail 3  [R3] R3: PLAYWRIGHT_BROWSERS_PATH ignored  <- R3 every required tool is reported, and every present tool's path and ; R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's; R5 secret-bearing values from the environment never appear in any outp
+CAUGHT  pass 20 fail 1  [R3] R3: the oldest browser folder chosen  <- R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's
+CAUGHT  pass 19 fail 2  [R3] R3: the Docker daemon present when only the client exists  <- R3 every required tool is reported, and every present tool's path and ; R3 the Docker daemon is found by its socket or dockerd, and is asked o
+CAUGHT  pass 19 fail 2  [R3] R3: dockerd run for the daemon's version  <- R3 every required tool is reported, and every present tool's path and ; R3 the Docker daemon is found by its socket or dockerd, and is asked o
+CAUGHT  pass 20 fail 1  [R3, R6] R3: ANDROID_HOME ignored  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R6] R6: the Kotlin compiler run for its version  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R6] R6: sdkmanager run for its version  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R6] R6: adb run for its version  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 19 fail 2  [R4, R6] R6: curl reads its config file (-q removed)  <- R4 all probes together stop at the deadline: after a hanging first hos; R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R6] R6: a file's times changed during the run  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R6] R6: a file's mode changed during the run  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R6] R6: a cache file written in the temporary folder  <- R6 a full run changes nothing: no file is created, changed or removed,
+CAUGHT  pass 20 fail 1  [R4] R4: curl exit 56 named connection reset  <- R4 probes record three statuses, answered attempts, a median time and 
+CAUGHT  pass 20 fail 1  [R4] R4: an exit code outside the table gets no name  <- R4 probes record three statuses, answered attempts, a median time and 
+CAUGHT  pass 20 fail 1  [R4, R7] R4: a probe whose attempts the deadline all skipped stays measured  <- R4 all probes together stop at the deadline: after a hanging first hos
+CAUGHT  pass 20 fail 1  [R4] R4: an attempt runs past the deadline  <- R4 all probes together stop at the deadline: after a hanging first hos
+CAUGHT  pass 20 fail 1  [R4] R4: the attempts not counted when answered  <- R4 probes record three statuses, answered attempts, a median time and 
+CAUGHT  pass 20 fail 1  [R7] R7: a row with no value labelled measured  <- R2 the nproc row counts the CPUs in the affinity list, not the CPU quo
+CAUGHT  pass 20 fail 1  [R7] R7: the network policy back as a documented row  <- R7 every row is labelled measured, documented or not measured, and the
+CAUGHT  pass 20 fail 1  [R7] R7: the documented fact cites no public link  <- R7 every row is labelled measured, documented or not measured, and the
+CAUGHT  pass 20 fail 1  [R7] R7: the documented fact has no read date  <- R7 every row is labelled measured, documented or not measured, and the
+CAUGHT  pass 20 fail 1  [R7] R7: part4: a present tool with no version shown as absent  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] R7: part4: the nproc row from the logical CPUs  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] R7: part4: what persists the same as the guide  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+CAUGHT  pass 20 fail 1  [R7] R7: part4: an absent tool counted as the same  <- R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this 
+
+79 of 79 caught
