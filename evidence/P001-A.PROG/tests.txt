@@ -1,0 +1,22 @@
+$ PATH=/opt/node24/bin:$PATH node --test scripts/test/p001-progress.test.mjs
+# recorded 2026-12-08 13:44 IST at 498d4e0 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
+✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (321.453468ms)
+✔ R2 the percent has two decimals and is never rounded up (1021.966846ms)
+✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (225.252275ms)
+✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (618.111741ms)
+✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (981.510714ms)
+✔ R5 check 2: a pocket that changes a screen needs images in previews (486.83803ms)
+✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (931.57367ms)
+✔ R7 mark refuses done unless checks 1 to 3 pass (464.545226ms)
+✔ R8 update re-runs done pockets and moves a failing one back to doing (1233.516714ms)
+✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (1182.484855ms)
+✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (305.941155ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7847.160397
+exit code: 0

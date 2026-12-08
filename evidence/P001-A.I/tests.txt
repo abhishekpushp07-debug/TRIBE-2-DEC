@@ -1,0 +1,16 @@
+$ PATH=/opt/node24/bin:$PATH node --test scripts/test/p001-android-sdk.test.mjs
+# recorded 2026-12-08 13:44 IST at 498d4e0 by scripts/progress.py record; lines starting with "Picked up " (the JVM's proxy banner) are left out, nothing else (NOTES.md)
+✔ R3 --check passes on the installed SDK and names nothing missing (23.107223ms)
+✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (12.424787ms)
+✔ R2 a second install run is a no-op that exits 0 (6.138086ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (26.355798ms)
+✔ R4 output carries no secret-looking value (5.955144ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 156.294924
+exit code: 0

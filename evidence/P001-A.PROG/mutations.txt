@@ -1,0 +1,12 @@
+# P001-A.PROG mutation check: each line breaks scripts/progress.py one way and runs the test that must catch it (fail 1 = caught).
+round the percent instead of flooring it -> ℹ pass 0 ℹ fail 1 
+accept a commit from another branch -> ℹ pass 0 ℹ fail 1 
+accept a commit that touches other folders -> ℹ pass 0 ℹ fail 1 
+let a ledger lose rows -> ℹ pass 0 ℹ fail 1 
+ignore skipped tests in test files -> ℹ pass 0 ℹ fail 1 
+ignore a missing screenshot -> ℹ pass 0 ℹ fail 1 
+mark done without checks -> ℹ pass 0 ℹ fail 1 
+never act on a failed re-check -> ℹ pass 0 ℹ fail 1 
+keep JVM Picked up lines -> ℹ pass 0 ℹ fail 1 
+skip the secret scan -> ℹ pass 0 ℹ fail 1 
+restored -> ℹ pass 11 ℹ fail 0 

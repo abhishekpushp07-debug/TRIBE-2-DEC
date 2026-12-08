@@ -1,6 +1,7 @@
 # P001-A.I · Android build path: native Kotlin builds in this container
 
 Phase P001-A (Build), pocket I. The guide's pocket I is an Expo export spike; under CLAUDE.md D14 (native Kotlin, Jetpack Compose, Media3) it becomes a native Android build spike (conflict C-002).
+Changes a screen: no
 
 ## Restatement
 Before any app phase, prove that this cloud container can build a native Android app of the shape CLAUDE.md section 3 fixes: a Kotlin Multiplatform project with a `shared` module (common Kotlin) and an `androidApp` module (Jetpack Compose UI, Media3 video), plus the `baselineprofile` and `macrobenchmark` modules. Record the exact versions, the build time and the APK size. The spike project lives in a scratch folder and is deleted at the end of P001 (pocket W); only the proven SDK installer and the findings stay.
@@ -19,6 +20,16 @@ Before any app phase, prove that this cloud container can build a native Android
 - Running the app (no emulator here: no `/dev/kvm`) and benchmarks (P006-B onward, on real phones).
 - The real app shell, its design system and tests (P006).
 - The final package name (owner action OA-04): the spike uses `dev.tribe.spike`.
+
+## Tests
+
+Test file: `scripts/test/p001-android-sdk.test.mjs`. Requirements R5 and R6 (the spike build and its findings) are proven by the build logs in `evidence/P001-A.I/`, not by unit tests.
+
+- `R1 a download whose SHA-1 does not match is refused before anything is unpacked`
+- `R2 a second install run is a no-op that exits 0`
+- `R3 --check passes on the installed SDK and names nothing missing`
+- `R3 --check fails on an empty SDK folder, names what is missing, and installs nothing`
+- `R4 output carries no secret-looking value`
 
 ## Success
 - `node --test scripts/test/p001-android-sdk.test.mjs` is red before the SDK is installed and green after.

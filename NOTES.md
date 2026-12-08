@@ -11,3 +11,4 @@
 - **Platform facts:** `node scripts/p001/platform-facts.mjs --md` (add `--no-network` to skip probes).
 - **Android SDK:** a fresh machine runs `bash scripts/p001/android-sdk.sh` first (installs into `~/android-sdk`, about 11 s); `scripts/test/p001-android-sdk.test.mjs` expects it installed (D-161).
 - **Evidence hygiene (public repository):** before a commit, delete lines that start with `Picked up ` from saved logs. The JVM prints them; they show this machine's proxy settings, never a result. Nothing else in a log is edited. Then scan the staged files for keys, tokens, emails and phone numbers.
+- **Progress (owner's rule):** `python3 scripts/progress.py status` prints the percent. A pocket's flow: `record <id> -- "<test command>"` saves `evidence/<id>/tests.txt`; commit; `mark <id> done` (refused unless checks 1 to 3 pass); every 3 hours of work and at session end: `update --now "..." --blocked "..." --next "..."`, then paste its 6 lines unchanged.

@@ -1,6 +1,7 @@
 # P001-A.A · Re-measure the platform facts
 
 Phase P001-A (Build), pocket A. Guide source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md` pocket A, and GUIDE Part 4.
+Changes a screen: no
 
 ## Restatement
 
@@ -26,6 +27,18 @@ This pocket measures the real build platform again, with the command behind ever
 
 - Installing PostgreSQL, the Android SDK or anything else (pockets P001-A.D and P001-A.I).
 - Proving persistence across a container restart: a session cannot restart its own container, so persistence is recorded from the platform documentation and labelled `documented`.
+
+## Tests
+
+Test file: `scripts/test/p001-platform-facts.test.mjs`.
+
+- `R1 --json prints one JSON document with the required top-level facts`
+- `R2 CPU, memory, disk, OS and KVM facts are present and typed`
+- `R3 every required tool is reported with present, version and path`
+- `R4 every required host is listed; --no-network marks the probes skipped`
+- `R5 no environment value, token or key is printed; env reports only whether names are set`
+- `R6 --md prints a Markdown table, and two runs give the same shape`
+- `R7 every fact row in the Markdown output carries a measured or documented label`
 
 ## How success is measured
 
