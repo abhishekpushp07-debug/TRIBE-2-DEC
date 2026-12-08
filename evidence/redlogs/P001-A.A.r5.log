@@ -1,0 +1,31 @@
+✖ R2 a cgroup outside its mount's root is not measured, and no file outside the mount is read (202.950715ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 310.541589
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:299:1
+✖ R2 a cgroup outside its mount's root is not measured, and no file outside the mount is read (202.950715ms)
+  AssertionError [ERR_ASSERTION]: cgroup.memory: a file outside the mount was read
+  + actual - expected
+  
+  + 'measured'
+  - 'not measured'
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:307:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'measured',
+    expected: 'not measured',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
