@@ -1,0 +1,99 @@
+✖ E tables: forced row security on all four, CHECK states, unique (issuer, subject), FK filter indexes, token stored only as a hash (75.462888ms)
+✔ E grants: app_user cannot read token or state hashes, cannot write accounts or sessions directly; auth_admin cannot log in (69.401477ms)
+✔ F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged (90.583553ms)
+✔ F session lookup: a valid token resolves to its account and generation; an unknown, expired or revoked one resolves to nothing (76.73048ms)
+✔ F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted (103.546872ms)
+✔ F sign-in attempt: opened once per (client, Idempotency-Key); its state is consumed exactly once even when raced; expired is refused (108.24464ms)
+✔ G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows (111.585035ms)
+✖ O verdicts: a new account needs a current adult verdict; a stale success after a newer denial grants nothing (40.152602ms)
+✖ G draft probes: an account reads and writes only its own probe rows (65.335634ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1812.979686
+
+✖ failing tests:
+
+test at db/test/accounts.test.mjs:36:1
+✖ E tables: forced row security on all four, CHECK states, unique (issuer, subject), FK filter indexes, token stored only as a hash (75.462888ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'app.auth_transactions',
+  -   'app.draft_probes',
+      'app.recovery_requests',
+      'app.sessions'
+    ]
+  
+      at TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:49:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'app.auth_transactions', 'app.recovery_requests', 'app.sessions' ],
+    expected: [ 'app.auth_transactions', 'app.draft_probes', 'app.recovery_requests', 'app.sessions' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/accounts.test.mjs:133:1
+✖ O verdicts: a new account needs a current adult verdict; a stale success after a newer denial grants nothing (40.152602ms)
+  error: function app.sign_in(unknown, unknown, unknown, unknown, boolean, integer, unknown, unknown, unknown) does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async q (file:///app/db/test/accounts.test.mjs:14:127)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:137:17)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 285,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }
+
+test at db/test/accounts.test.mjs:145:1
+✖ G draft probes: an account reads and writes only its own probe rows (65.335634ms)
+  error: relation "app.draft_probes" does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async asActor (file:///app/db/test/accounts.test.mjs:20:15)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:149:3)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 115,
+    severity: 'ERROR',
+    code: '42P01',
+    detail: undefined,
+    hint: undefined,
+    position: '13',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_relation.c',
+    line: '1371',
+    routine: 'parserOpenTable'
+  }

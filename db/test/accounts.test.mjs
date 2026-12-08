@@ -46,7 +46,7 @@ test("E tables: forced row security on all four, CHECK states, unique (issuer, s
   const has = (t, re) => assert.ok(checks.some((r) => r.t === t && re.test(r.c)), `${t} check ${re}`);
   has("app.recovery_requests", /'open'.*'proof_needed'.*'approved'.*'rejected'.*'expired'/); has("app.accounts", /'active'.*'locked'.*'closed'/); has("app.sessions", /length\(token_hash\) = 32/);
   const fk = (await q(d.urls.migrator, "select conrelid::regclass::text t from pg_constraint where contype='f' and connamespace='app'::regnamespace and confrelid='app.accounts'::regclass order by 1")).rows.map((r) => r.t);
-  assert.deepEqual(fk, ["app.auth_transactions", "app.recovery_requests", "app.sessions"]);
+  assert.deepEqual(fk, ["app.auth_transactions", "app.draft_probes", "app.recovery_requests", "app.sessions"]);
 });
 
 test("E grants: app_user cannot read token or state hashes, cannot write accounts or sessions directly; auth_admin cannot log in", async () => {
@@ -128,4 +128,26 @@ test("G row security: an account sees only its own account, sessions and recover
   assert.deepEqual(await seen(B.account_id, 1), { accounts: [B.account_id], sessions: [B.account_id], recovery: [] });
   assert.deepEqual(await seen(A.account_id, 7), { accounts: [], sessions: [], recovery: [] });
   assert.equal(await outbox(d, "recovery.opened"), 1);
+});
+
+test("O verdicts: a new account needs a current adult verdict; a stale success after a newer denial grants nothing", async () => {
+  const d = await clone("acct_verdict");
+  const at = (s) => new Date(Date.UTC(2026, 11, 1, 10, 0, s));
+  const call = (verdict, when) => q(d.urls.app_user, "select * from app.sign_in($1,$2,null,$3,false,3600,null,$4,$5)", ["https://issuer.test", "sub-v", h(tok()), verdict, when]).then((r) => r.rows[0]);
+  assert.equal((await call("minor", at(20))).outcome, "not_eligible");
+  const stale = await call("adult", at(10));
+  assert.equal(stale.outcome, "not_eligible"); assert.equal(stale.session_id, null);
+  assert.equal((await asAuth(d, "select count(*)::int n from app.accounts")).rows[0].n, 0);
+  const fresh = await call("adult", at(30)); assert.equal(fresh.outcome, "created");
+  assert.equal((await call("pending", at(40))).outcome, "signed_in", "an existing account is not re-gated");
+});
+
+test("G draft probes: an account reads and writes only its own probe rows", async () => {
+  const d = await clone("acct_probe");
+  const A = await signIn(d.urls.app_user, "https://issuer.test", "sub-pa", null, tok());
+  const B = await signIn(d.urls.app_user, "https://issuer.test", "sub-pb", null, tok());
+  await asActor(d.urls.app_user, A.account_id, 1, (c) => c.query("insert into app.draft_probes(account_id, title) values ($1, 'Tara draft')", [A.account_id]));
+  await assert.rejects(asActor(d.urls.app_user, B.account_id, 1, (c) => c.query("insert into app.draft_probes(account_id, title) values ($1, 'x')", [A.account_id])), /row-level security/);
+  const titles = (actor) => asActor(d.urls.app_user, actor, 1, async (c) => (await c.query("select title from app.draft_probes")).rows.map((r) => r.title));
+  assert.deepEqual(await titles(A.account_id), ["Tara draft"]); assert.deepEqual(await titles(B.account_id), []);
 });

@@ -1,0 +1,32 @@
+{
+ "pocket": "P007-O-verdicts",
+ "recorded_at": "2026-12-08T03:03:24.197Z",
+ "head": "56a6fcb14a24475c76f6cd8703d579030b934f66",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M db/test/accounts.test.mjs",
+  " M db/test/spine.test.mjs",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json"
+ ],
+ "command": "node --test --test-concurrency=1 db/test/accounts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0005_accounts.sql",
+   "at_base": null,
+   "at_record": "307f837811eb8aaa42ccb4e1027325704bfdab46"
+  },
+  {
+   "path": "db/migrations/0005_accounts.down.sql",
+   "at_base": null,
+   "at_record": "3903f3eedbb94b09651487610c26017eae455abf"
+  }
+ ],
+ "log": "P007-O-verdicts.log"
+}

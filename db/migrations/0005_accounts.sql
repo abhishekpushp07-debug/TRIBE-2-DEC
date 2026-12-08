@@ -65,10 +65,32 @@ create index recovery_requests_account_idx on app.recovery_requests (account_id,
 create index recovery_requests_state_idx on app.recovery_requests (state, expires_at);
 create unique index recovery_requests_one_open on app.recovery_requests (account_id) where state in ('open', 'proof_needed');
 
+-- The latest age verdict per (issuer, subject), from the issuer's signed token (V3 Step 02). A verdict older than the one
+-- held never replaces it, so a stale success cannot undo a newer denial. Only the sign-in function reads or writes it.
+create table app.eligibility_verdicts (
+  issuer     text not null,
+  subject    text not null,
+  verdict    text not null check (verdict in ('adult', 'minor', 'pending')),
+  verdict_at timestamptz not null,
+  primary key (issuer, subject)
+);
+
+-- Declared deviation (P007 requirement): drafts arrive in B01 (P012); until then an account-owned probe row proves the
+-- partition and row-security rules that drafts will follow.
+create table app.draft_probes (
+  id         uuid primary key default gen_random_uuid(),
+  account_id uuid not null references app.accounts (id) on delete cascade,
+  title      text not null check (length(title) between 1 and 120),
+  created_at timestamptz not null default now()
+);
+create index draft_probes_account_idx on app.draft_probes (account_id, created_at);
+
 alter table app.accounts enable row level security;          alter table app.accounts force row level security;
 alter table app.sessions enable row level security;          alter table app.sessions force row level security;
 alter table app.auth_transactions enable row level security; alter table app.auth_transactions force row level security;
 alter table app.recovery_requests enable row level security; alter table app.recovery_requests force row level security;
+alter table app.eligibility_verdicts enable row level security; alter table app.eligibility_verdicts force row level security;
+alter table app.draft_probes enable row level security;      alter table app.draft_probes force row level security;
 
 -- app_user: an account sees only itself, its own sessions (never the hash) and its own recovery requests, with a current epoch.
 create policy accounts_self on app.accounts for select to app_user using (id = (select app.actor_id()) and (select app.epoch_ok()));
@@ -76,10 +98,13 @@ create policy sessions_self on app.sessions for select to app_user using (accoun
 create policy recovery_self_read on app.recovery_requests for select to app_user
   using (account_id = (select app.actor_id()) and (select app.epoch_ok()));
 create policy recovery_self_open on app.recovery_requests for insert to app_user
-  with check (account_id = (select app.actor_id()) and (select app.epoch_ok()) and state = 'open');
+  with check (account_id = (select app.actor_id()) and (select app.epoch_ok()) and state in ('open', 'proof_needed'));
+create policy draft_probes_self on app.draft_probes for all to app_user
+  using (account_id = (select app.actor_id()) and (select app.epoch_ok())) with check (account_id = (select app.actor_id()) and (select app.epoch_ok()));
 grant select (id, status, session_generation, created_at) on app.accounts to app_user;
 grant select (id, account_id, generation, device_label, shared, expires_at, revoked_at, created_at) on app.sessions to app_user;
-grant select, insert (account_id, email, note) on app.recovery_requests to app_user;
+grant select, insert (account_id, email, note, state, reason_code) on app.recovery_requests to app_user;
+grant select, insert (account_id, title) on app.draft_probes to app_user;
 
 create function app.recovery_opened() returns trigger language plpgsql set search_path = '' as $$
 begin
@@ -98,13 +123,14 @@ grant usage on schema app to auth_admin;
 grant execute on function app.auth_op() to auth_admin;
 create policy accounts_auth on app.accounts for all to auth_admin using ((select app.auth_op()) is not null) with check ((select app.auth_op()) is not null);
 create policy sessions_auth on app.sessions for all to auth_admin using ((select app.auth_op()) is not null) with check ((select app.auth_op()) is not null);
+create policy eligibility_auth on app.eligibility_verdicts for all to auth_admin using ((select app.auth_op()) is not null) with check ((select app.auth_op()) is not null);
 create policy auth_tx_auth on app.auth_transactions for all to auth_admin using ((select app.auth_op()) is not null) with check ((select app.auth_op()) is not null);
 create policy session_epochs_auth_read on app.session_epochs for select to auth_admin using ((select app.auth_op()) is not null);
 create policy session_epochs_auth_first on app.session_epochs for insert to auth_admin with check (epoch = 1 and (select app.auth_op()) = 'sign_in');
 create policy outbox_auth_write on app.outbox_events for insert to auth_admin
   with check (topic in ('account.created', 'session.revoked') and actor_id is not null and (select app.auth_op()) is not null);
 create policy outbox_auth_read on app.outbox_events for select to auth_admin using (topic in ('account.created', 'session.revoked') and (select app.auth_op()) is not null);
-grant select, insert, update on app.accounts, app.sessions, app.auth_transactions to auth_admin;
+grant select, insert, update on app.accounts, app.sessions, app.auth_transactions, app.eligibility_verdicts to auth_admin;
 grant select, insert on app.session_epochs to auth_admin;
 grant insert, select (op_key) on app.outbox_events to auth_admin;
 grant execute on function app.actor_id(), app.session_epoch(), app.epoch_ok(), app.logout_everywhere(uuid) to auth_admin;
@@ -143,31 +169,47 @@ end $$;
 
 -- Sign in: the account is created once per (issuer, subject) even when callbacks race; a token hash seen before returns
 -- its own session (a lost response retried). account.created is emitted only by the call that created the account.
-create function app.sign_in(p_issuer text, p_subject text, p_email text, p_token_hash bytea, p_shared boolean, p_ttl_seconds integer, p_tx uuid default null)
-returns table (account_id uuid, session_id uuid, generation bigint, created boolean, expires_at timestamptz)
+-- A new account needs the current verdict to be 'adult'; the verdict is recorded first and kept even when refused.
+create function app.sign_in(p_issuer text, p_subject text, p_email text, p_token_hash bytea, p_shared boolean, p_ttl_seconds integer,
+  p_tx uuid default null, p_verdict text default 'adult', p_verdict_at timestamptz default now())
+returns table (account_id uuid, session_id uuid, generation bigint, created boolean, expires_at timestamptz, outcome text)
 language plpgsql security definer set search_path = '' as $$
-declare v_id uuid; v_created boolean := false; v_gen bigint; v_status text; s app.sessions;
+declare v_id uuid; v_created boolean := false; v_gen bigint; v_status text; v_verdict text; s app.sessions;
 begin
   perform set_config('try.auth_op', 'sign_in', true);
   select * into s from app.sessions x where x.token_hash = p_token_hash;
-  if s.id is not null then perform set_config('try.auth_op', '', true); return query select s.account_id, s.id, s.generation, false, s.expires_at; return; end if;
-  insert into app.accounts (issuer, subject, email) values (p_issuer, p_subject, p_email)
-    on conflict on constraint accounts_issuer_subject_key do nothing returning id into v_id;
-  if v_id is not null then
-    v_created := true;
-    insert into app.session_epochs (actor_id, epoch) values (v_id, 1);
-    insert into app.outbox_events (topic, payload, op_key, actor_id, subject_id)
-      values ('account.created', jsonb_build_object('account_id', v_id, 'issuer', p_issuer), 'account.created:' || v_id, v_id, v_id);
-  else
-    select a.id into v_id from app.accounts a where a.issuer = p_issuer and a.subject = p_subject;
+  if s.id is not null then
+    perform set_config('try.auth_op', '', true); return query select s.account_id, s.id, s.generation, false, s.expires_at, 'replayed'; return;
+  end if;
+  insert into app.eligibility_verdicts as e (issuer, subject, verdict, verdict_at) values (p_issuer, p_subject, p_verdict, p_verdict_at)
+    on conflict (issuer, subject) do update set verdict = excluded.verdict, verdict_at = excluded.verdict_at where excluded.verdict_at > e.verdict_at;
+  select a.id into v_id from app.accounts a where a.issuer = p_issuer and a.subject = p_subject;
+  if v_id is null then
+    select e.verdict into v_verdict from app.eligibility_verdicts e where e.issuer = p_issuer and e.subject = p_subject;
+    if v_verdict is distinct from 'adult' or p_verdict <> 'adult' then
+      perform set_config('try.auth_op', '', true); return query select null::uuid, null::uuid, null::bigint, false, null::timestamptz, 'not_eligible'; return;
+    end if;
+    insert into app.accounts (issuer, subject, email) values (p_issuer, p_subject, p_email)
+      on conflict on constraint accounts_issuer_subject_key do nothing returning id into v_id;
+    if v_id is not null then
+      v_created := true;
+      insert into app.session_epochs (actor_id, epoch) values (v_id, 1);
+      insert into app.outbox_events (topic, payload, op_key, actor_id, subject_id)
+        values ('account.created', jsonb_build_object('account_id', v_id, 'issuer', p_issuer), 'account.created:' || v_id, v_id, v_id);
+    else
+      select a.id into v_id from app.accounts a where a.issuer = p_issuer and a.subject = p_subject;
+    end if;
   end if;
   select a.status into v_status from app.accounts a where a.id = v_id;
-  if v_status <> 'active' then raise exception 'sign_in refused: account is %', v_status using errcode = '42501'; end if;
+  if v_status <> 'active' then
+    perform set_config('try.auth_op', '', true); return query select null::uuid, null::uuid, null::bigint, false, null::timestamptz, 'account_' || v_status; return;
+  end if;
   select e.epoch into v_gen from app.session_epochs e where e.actor_id = v_id;
   insert into app.sessions (account_id, generation, token_hash, shared, expires_at)
     values (v_id, v_gen, p_token_hash, p_shared, now() + make_interval(secs => p_ttl_seconds)) returning * into s;
   if p_tx is not null then update app.auth_transactions t set account_id = v_id where t.id = p_tx; end if;
-  perform set_config('try.auth_op', '', true); return query select v_id, s.id, s.generation, v_created, s.expires_at;
+  perform set_config('try.auth_op', '', true);
+  return query select v_id, s.id, s.generation, v_created, s.expires_at, case when v_created then 'created' else 'signed_in' end;
 end $$;
 
 -- Resolve a bearer token before any actor is bound: live, unexpired, not revoked, and its generation is the current epoch.
@@ -218,7 +260,7 @@ end $$;
 grant create on schema app to auth_admin;  -- ALTER … OWNER needs it at that moment only
 do $$ declare f text; begin
   foreach f in array array['app.auth_tx_open(text,text,bytea,bytea,text,text,integer)', 'app.auth_tx_consume(bytea,text)',
-    'app.sign_in(text,text,text,bytea,boolean,integer,uuid)', 'app.session_actor(bytea)', 'app.revoke_other_sessions(uuid)', 'app.end_session(uuid)'] loop
+    'app.sign_in(text,text,text,bytea,boolean,integer,uuid,text,timestamptz)', 'app.session_actor(bytea)', 'app.revoke_other_sessions(uuid)', 'app.end_session(uuid)'] loop
     execute format('revoke all on function %s from public', f);
     execute format('alter function %s owner to auth_admin', f);
     execute format('grant execute on function %s to app_user', f);

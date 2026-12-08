@@ -1,7 +1,7 @@
 drop function app.end_session(uuid);
 drop function app.revoke_other_sessions(uuid);
 drop function app.session_actor(bytea);
-drop function app.sign_in(text, text, text, bytea, boolean, integer, uuid);
+drop function app.sign_in(text, text, text, bytea, boolean, integer, uuid, text, timestamptz);
 drop function app.auth_tx_consume(bytea, text);
 drop function app.auth_tx_open(text, text, bytea, bytea, text, text, integer);
 revoke execute on function app.actor_id(), app.session_epoch(), app.epoch_ok(), app.logout_everywhere(uuid) from auth_admin;
@@ -13,6 +13,8 @@ drop policy session_epochs_auth_first on app.session_epochs;
 drop policy session_epochs_auth_read on app.session_epochs;
 drop trigger recovery_requests_opened on app.recovery_requests;
 drop function app.recovery_opened();
+drop table app.draft_probes;
+drop table app.eligibility_verdicts;
 drop table app.recovery_requests;
 drop table app.auth_transactions;
 drop table app.sessions;
