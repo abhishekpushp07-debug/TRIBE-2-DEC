@@ -1,0 +1,106 @@
+# P001-A.I version 2: lint and type checks, at commit 68daa11, 2026-12-08T11:53:42Z, run from the
+# repository root. Tools: shellcheck 0.11.0, Node v24.22.3, ESLint v9.39.5 with the
+# repository's eslint.config.mjs, TypeScript 5.9.3, ruff 0.17.6.
+
+## Shell: shellcheck, default checks (must be clean)
+$ shellcheck scripts/p001/android-sdk.sh evidence/P001-A.I/version-sources.sh evidence/P001-A.I/shmetrics.sh
+exit 0
+
+## Shell: shellcheck -o all (every optional check too), findings counted by code
+$ shellcheck -o all -f gcc scripts/p001/android-sdk.sh | grep -o 'SC[0-9]*' | sort | uniq -c
+     46 SC2250
+      7 SC2292
+      3 SC2312
+exit 1
+
+$ shellcheck -o all -f gcc evidence/P001-A.I/version-sources.sh | grep -o 'SC[0-9]*' | sort | uniq -c
+     10 SC2250
+      1 SC2312
+exit 1
+
+$ shellcheck -o all -f gcc evidence/P001-A.I/shmetrics.sh | grep -o 'SC[0-9]*' | sort | uniq -c
+      1 SC2312
+exit 1
+
+$ shellcheck -o all -f gcc scripts/p001/android-sdk.sh | grep -v -e SC2250 -e SC2292
+scripts/p001/android-sdk.sh:27:8: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+scripts/p001/android-sdk.sh:27:60: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+scripts/p001/android-sdk.sh:63:7: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+exit 1
+
+## Shell: code lines and complexity per function (evidence/P001-A.I/shmetrics.sh), limit 10
+$ bash evidence/P001-A.I/shmetrics.sh scripts/p001/android-sdk.sh
+code lines: 50
+  (top level)  complexity 10
+  fetch        complexity 3
+  missing      complexity 5
+  say          complexity 1
+exit 0
+
+## JavaScript: ESLint with the limits (complexity at most 10, nesting depth at most 3)
+$ npx eslint --rule '{"complexity":["error",10],"max-depth":["error",3]}' scripts/test/p001-android-sdk.test.mjs scripts/test/p001-android-sdk.integration.mjs
+exit 0
+
+## JavaScript: complexity per function (every function above 1 is listed)
+$ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-android-sdk.test.mjs scripts/test/p001-android-sdk.integration.mjs
+
+scripts/test/p001-android-sdk.integration.mjs
+  33:48  warning  Arrow function has a complexity of 4. Maximum allowed is 1  complexity
+  41:48  warning  Arrow function has a complexity of 2. Maximum allowed is 1  complexity
+
+scripts/test/p001-android-sdk.test.mjs
+   43:1   warning  Function 'put' has a complexity of 2. Maximum allowed is 1        complexity
+   57:1   warning  Function 'stub' has a complexity of 4. Maximum allowed is 1       complexity
+   80:1   warning  Function 'installed' has a complexity of 7. Maximum allowed is 1  complexity
+   91:1   warning  Function 'copy' has a complexity of 2. Maximum allowed is 1       complexity
+  101:1   warning  Function 'fromZero' has a complexity of 3. Maximum allowed is 1   complexity
+  113:1   warning  Function 'env' has a complexity of 5. Maximum allowed is 1        complexity
+  122:65  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  137:1   warning  Function 'calls' has a complexity of 2. Maximum allowed is 1      complexity
+  139:80  warning  Arrow function has a complexity of 4. Maximum allowed is 1        complexity
+  146:1   warning  Function 'tree' has a complexity of 2. Maximum allowed is 1       complexity
+  152:43  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  244:68  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  267:46  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  326:98  warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+
+✖ 16 problems (0 errors, 16 warnings)
+
+exit 0
+
+## JavaScript: strict types (both files start with // @ts-check and carry JSDoc types)
+$ npx tsc --noEmit --allowJs --checkJs --strict --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-android-sdk.test.mjs
+exit 0
+
+$ npx tsc --noEmit --allowJs --checkJs --strict --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-android-sdk.integration.mjs
+exit 0
+
+## Python: ruff with type hints (ANN), errors, warnings and complexity at most 10
+$ ruff check --isolated --select E,F,W,ANN,C901 --line-length 120 --config 'lint.mccabe.max-complexity=10' evidence/P001-A.I/catalog-versions.py evidence/P001-A.I/sdk-manifest.py evidence/P001-A.I/mutations.py
+All checks passed!
+exit 0
+
+## Python: complexity per function (every function above 1 is listed)
+$ ruff check --isolated --select C901 --config 'lint.mccabe.max-complexity=1' --output-format concise evidence/P001-A.I/catalog-versions.py evidence/P001-A.I/sdk-manifest.py evidence/P001-A.I/mutations.py
+evidence/P001-A.I/catalog-versions.py:18:5: C901 `get` is too complex (3 > 1)
+evidence/P001-A.I/catalog-versions.py:28:5: C901 `newest_stable` is too complex (3 > 1)
+evidence/P001-A.I/catalog-versions.py:49:5: C901 `catalog_rows` is too complex (4 > 1)
+evidence/P001-A.I/mutations.py:120:5: C901 `plant` is too complex (2 > 1)
+evidence/P001-A.I/sdk-manifest.py:25:5: C901 `pin` is too complex (2 > 1)
+evidence/P001-A.I/sdk-manifest.py:45:5: C901 `stable` is too complex (4 > 1)
+evidence/P001-A.I/sdk-manifest.py:63:5: C901 `agp_default_build_tools` is too complex (2 > 1)
+evidence/P001-A.I/sdk-manifest.py:94:5: C901 `package_row` is too complex (4 > 1)
+evidence/P001-A.I/sdk-manifest.py:120:5: C901 `main` is too complex (2 > 1)
+Found 9 errors.
+exit 1
+
+## Notes
+- shellcheck's default set is clean. The optional checks (-o all) find only: SC2250 (braces around every variable) and
+  SC2292 ([[ ]] instead of [ ]), both style options that the default set leaves out; and SC2312, a return value masked
+  in a command substitution or pipeline, which is deliberate at each place: android-sdk.sh line 27 compares the CLI's
+  SHA-256 with the pin, and a missing file must give an empty sum (so the CLI counts as missing), not stop the script;
+  line 63 filters the JVM's banners with grep, which exits 1 when it passes no line, and that must not fail the install
+  (the check after it decides); version-sources.sh and shmetrics.sh use command substitutions for a date and a count.
+- Every function in every file is within the limits (complexity at most 10, nesting depth at most 3). The highest are
+  the shell script's top level (10), the test helper `installed` (7) and the Python functions `catalog_rows`, `stable`
+  and `package_row` (4).
