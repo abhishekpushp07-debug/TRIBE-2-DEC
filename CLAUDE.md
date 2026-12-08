@@ -331,6 +331,48 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 - Every claim labelled measured, inferred or guessed. Anything guessed is not done.
 - The next pocket.
 
+**Progress in percent, every 3 hours (owner's rule, 8 Dec 2026).**
+
+- **What 100% means.** Every pocket of all 200 phases:
+  - the build pockets of P001-A to P100-A, counted from `memory/product/TRIBE-BUILD-GUIDE/phases/`;
+  - 4 prove pockets for each B phase: benchmark run, design gate, independent review, device regression.
+
+  The total is counted by the script, never typed. The guide says about 3,328 build pockets, so the total is about 3,728 and one pocket is about 0.03%.
+- **Ledger.** `plan/progress.csv` has one row per pocket: `id, phase, title, status, commit, evidence`.
+  - Status is one of `todo`, `doing`, `done`, `blocked`.
+  - A converge step that adds pockets also adds rows. The percent can then go down. Say so when it happens.
+- **Script.** `scripts/progress.py` computes the percent to two decimals (for example `1.02%`) from the ledger and the checks below. **The percent is only ever the script's output, pasted unchanged.** Never estimate it, round it up, or type it by hand.
+- **When to report.**
+  - While a session is working, run the script and post an update at least every 3 hours of work. Check the clock with `date` between pockets.
+  - Post one at the end of every session.
+  - Keep the latest update at the top of `PROGRESS.md`, with its date and time in IST.
+- **Update format** (Hinglish, at most 6 lines):
+  ```
+  PROGRESS 1.02%  (38 / 3,728 pockets)   scripts/progress.py at 14:00 IST
+  Pichhle 3 ghante: +0.27% (10 pockets): <names>
+  Abhi chal raha: <phase and pocket>
+  Atka hua: <blockers, or "kuch nahi">
+  Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+  Agla: <next pocket>
+  ```
+
+**Anti-hallucination checks (a pocket counts as done only if all pass).**
+1. **The commit is real.** The commit hash in the ledger exists (`git cat-file -e <hash>`) and touches the pocket's own folders.
+2. **The evidence is saved, not described.**
+   - `evidence/<pocket>/tests.txt` holds the real test command and its unedited output, showing a pass and exit code 0.
+   - A pocket that changes a screen also has its screenshots in `previews/<pocket>/`.
+3. **The tests match the spec.** Every test named in `specs/<pocket>/spec.md` exists in the test files (checked with grep), and none is skipped or disabled.
+4. **Random re-check.** On every progress update, the script picks 3 random `done` pockets and runs their tests again. A failure moves that pocket back to `doing` and is reported.
+5. **Independent recount.** At every B phase, a reviewer that did not write the code:
+   - re-runs the full suite from a clean checkout;
+   - recomputes the percent.
+
+   Any difference is reported to the owner.
+6. **No invented facts.**
+   - Every library version, API behaviour, price or policy is checked at its source, and the link goes into the decision register.
+   - If something cannot be checked, write "not verified" and treat it as not done.
+   - "I don't know yet" is an acceptable answer. A confident guess is not.
+
 **Owner preview.** The owner is not an engineer. He judges the work by seeing it, so every report gives him something to look at.
 
 - **Screens, after every pocket that changes one:**
