@@ -10,7 +10,7 @@ export default function Home() {
   const { t } = useTranslation(); const { ready, online, colors } = useApp(); const conn = useHealth(online);
   return (
     <Screen>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: space.sm }}>
         <Txt v="display" role="header" testID="brand-wordmark" color={colors.accent}>{t("home.title")}</Txt>
         <StatusPill status={conn} />
       </View>

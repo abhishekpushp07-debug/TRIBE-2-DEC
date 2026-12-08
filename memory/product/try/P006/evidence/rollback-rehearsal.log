@@ -1,0 +1,3 @@
+mobile-switch: rollback serving after 4899 ms
+{"ok":true,"feature":"P006","state":"rollback-legacy-home","expect":"Nothing from your campus yet","profile":"android-touch","viewport":{"width":390,"height":844},"screenshot":"memory/product/try/P006/evidence/ui/P006/screens/rollback-legacy-home.png"}
+rollback: legacy screen visible after 23907 ms

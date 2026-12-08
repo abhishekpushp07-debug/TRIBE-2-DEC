@@ -1,4 +1,5 @@
 // P006 journeys in the Android-profile browser (Expo web, Chromium, 390×844, touch). Not part of `make verify`
+/* global document, localStorage, sessionStorage -- browser code inside page.evaluate */
 // (it needs a running Expo server):  MOBILE_URL=http://127.0.0.1:3002 SHOTS=<dir> node --test scripts/test/e2e/mobile.e2e.mjs
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
@@ -71,4 +72,19 @@ test("JRN-1508 at 200% font scale nothing is clipped, every control is labelled 
     const bad = await page.$$eval('[role="button"]', (els) => els.map((e) => ({ l: e.getAttribute("aria-label"), w: e.getBoundingClientRect().width, h: e.getBoundingClientRect().height, clip: e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1 })).filter((x) => !x.l || x.w < 48 || x.h < 48 || x.clip));
     assert.deepEqual(bad, [], p); await shot(`fontscale-200-${p.replace(/\W/g, "") || "home"}`);
   }
+});
+
+test("G focus order follows the reading order (Tab walks controls top to bottom)", async () => {
+  await go("/settings"); await see("Language"); const ys = [];
+  for (let i = 0; i < 8; i++) { await page.keyboard.press("Tab"); const y = await page.evaluate(() => { const e = document.activeElement; return e && e.getAttribute("role") === "button" ? Math.round(e.getBoundingClientRect().top) : null; }); if (y !== null) ys.push(y); }
+  assert.ok(ys.length >= 5, `focused ${ys.length} controls`); assert.deepEqual(ys, [...ys].sort((a, b) => a - b), `focus moved upward: ${ys.join(",")}`);
+});
+
+test("V second-account sweep: after A → B, the device storage holds nothing of A and no private draft text", async () => {
+  await go("/demo"); await tid("demo-account-a").click(); await see("Current: Account A"); await tid("draft-add").click(); await see("Drafts: 1");
+  const before = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+  assert.match(before, /acct-a/, "A's draft partition was persisted"); assert.doesNotMatch(before, /draft text stays on the phone/, "the draft text itself is private: never in plain storage");
+  await tid("demo-account-b").click(); await see("Current: Account B"); await page.waitForTimeout(500);
+  const after = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
+  assert.doesNotMatch(after, /acct-a/, "nothing keyed to A remains"); assert.equal(await page.evaluate(() => sessionStorage.getItem("tribe.session.account")), "acct-b");
 });

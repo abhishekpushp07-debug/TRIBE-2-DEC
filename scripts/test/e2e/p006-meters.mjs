@@ -1,4 +1,5 @@
 // P006 Q-1502 / Q-1503 meters (measurement harness, not part of make verify).
+/* global document -- browser code inside page.evaluate */
 //   node scripts/test/e2e/p006-meters.mjs <web export dir> <android export dir>
 // Q-1502: the production web export served locally, Chromium Android profile, Lighthouse "Slow 4G" throttle
 // (1.6 Mbps down, 750 kbps up, 150 ms RTT), fresh context each run, ms from navigation start until the Home text shows.
@@ -27,6 +28,16 @@ for (const [name, [lat, down, up]] of Object.entries(PROFILES)) { const runs = [
   }
   results[name] = { runs_ms: runs, median_ms: [...runs].sort((x, y) => x - y)[2] };
 }
+// R: a low-end profile: CPU 4× slower, 4G, cold start; startup time, JS heap after start, and page errors (crash-free).
+const low = []; let errors = 0, heap = 0;
+for (let i = 0; i < 5; i++) {
+  const ctx = await b.newContext({ viewport: { width: 360, height: 740 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage(); page.on("pageerror", () => errors++); const cdp = await ctx.newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 4 }); await cdp.send("Network.enable"); await cdp.send("Network.emulateNetworkConditions", { offline: false, latency: 60, downloadThroughput: (9 * 1024 * 1024) / 8, uploadThroughput: (1.5 * 1024 * 1024) / 8 });
+  await page.goto(url, { waitUntil: "commit" }); await page.waitForFunction(() => document.body.innerText.includes("Learn and make, together."), null, { timeout: 60_000, polling: 50 });
+  low.push(Math.round(await page.evaluate(() => performance.now()))); heap = Math.max(heap, await page.evaluate(() => (performance.memory?.usedJSHeapSize ?? 0))); await ctx.close();
+}
+results["low-end (CPU 4× slower, 4G)"] = { runs_ms: low, median_ms: [...low].sort((x, y) => x - y)[2], max_js_heap_mib: +(heap / 1048576).toFixed(1), page_errors: errors };
 await b.close(); srv.close();
 const js = (d) => readdirSync(d, { recursive: true }).filter((f) => String(f).endsWith(".js")).reduce((n, f) => n + statSync(join(d, String(f))).size, 0);
 console.log(JSON.stringify({ evidence: "Q-1502", served: "production web export, gzip", results, web_js_bytes: js(web), cpu_quota: cpuQuota().label }));
