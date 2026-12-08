@@ -60,7 +60,7 @@ File `scripts/test/p001-android-sdk.integration.mjs` holds one test, "I1 from ze
 `ANDROID_SDK_INTEGRATION=1 node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs`. It is not part of `tests.txt` or the harness layer, because it needs the network and about 800 MB.
 
 ## Success
-- The unit tests are red against version 1 (`evidence/redlogs/P001-A.I.r2.log`) and green against version 2, with no network and no SDK on the machine.
+- The unit tests are red against version 1 (`evidence/redlogs/P001-A.I.r2.log`) and green against version 2, with no network and no SDK on the machine (`evidence/P001-A.I/unit-green-isolated.log`: a new network namespace, HOME and ANDROID_HOME unset, `/root` hidden behind an empty tmpfs; 19 of 19).
 - The integration test is red against version 1 (`evidence/redlogs/P001-A.I.r2-int.log`) and green against version 2 (`evidence/P001-A.I/integration-green.log`).
 - Both APKs exist; the install and build logs, the build times, the APK sizes and the commands that produced them are in `evidence/P001-A.I/`.
 
