@@ -1,0 +1,97 @@
+{
+ "pocket": "P007-RW-screens",
+ "recorded_at": "2026-12-08T03:27:13.698Z",
+ "head": "f69a6283e031fdf58d16b3b95a83189b0cac4024",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M mobile/yarn.lock",
+  "?? memory/product/try/P007/evidence/redlogs/P007-RW-core.log",
+  "?? memory/product/try/tools/gen_guide.py"
+ ],
+ "command": "node --test --test-timeout=200000 scripts/test/e2e/auth.e2e.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "mobile/app/sign-in.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/auth/callback.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/recovery.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/settings.tsx",
+   "at_base": "79701520119a877f53d6cd4b5a2a80121ba62220",
+   "at_record": "79701520119a877f53d6cd4b5a2a80121ba62220"
+  },
+  {
+   "path": "mobile/app/index.tsx",
+   "at_base": "8b75a21f6d734ee27fb0b2fe255a38933b88e04b",
+   "at_record": "8b75a21f6d734ee27fb0b2fe255a38933b88e04b"
+  },
+  {
+   "path": "mobile/app/demo.tsx",
+   "at_base": "91f30a06cf0788e724157ec1ca1185958900136d",
+   "at_record": "91f30a06cf0788e724157ec1ca1185958900136d"
+  },
+  {
+   "path": "mobile/app/_layout.tsx",
+   "at_base": "cee47b48d4e8cf6c5dafde0b19919091d9958128",
+   "at_record": "cee47b48d4e8cf6c5dafde0b19919091d9958128"
+  },
+  {
+   "path": "mobile/src/app-state.tsx",
+   "at_base": "b8cc4bf208fbd0c5808d8840baf21f396cf0bee1",
+   "at_record": "b8cc4bf208fbd0c5808d8840baf21f396cf0bee1"
+  },
+  {
+   "path": "mobile/src/ui/kit.tsx",
+   "at_base": "65a07009403eb7d484844849778e95bf5e2283f6",
+   "at_record": "65a07009403eb7d484844849778e95bf5e2283f6"
+  },
+  {
+   "path": "mobile/src/ui/theme.ts",
+   "at_base": "ba130ed1812ef887fab5257a562b6766b1a6bff3",
+   "at_record": "ba130ed1812ef887fab5257a562b6766b1a6bff3"
+  },
+  {
+   "path": "mobile/src/platform/crypto.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/api/health.ts",
+   "at_base": "055719acef9fc26d66f37815270a04b17fb1e98f",
+   "at_record": "055719acef9fc26d66f37815270a04b17fb1e98f"
+  },
+  {
+   "path": "apps/issuer/src/main.ts",
+   "at_base": null,
+   "at_record": "f36258610c98859f3787c5789e53ea185ae35bbd"
+  },
+  {
+   "path": "apps/shim/server.py",
+   "at_base": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d",
+   "at_record": "c1d98f27cd0434aa57bbda22aafed7cc9695154f"
+  },
+  {
+   "path": "backend/server.py",
+   "at_base": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d",
+   "at_record": "c1d98f27cd0434aa57bbda22aafed7cc9695154f"
+  },
+  {
+   "path": "scripts/test/e2e/mobile.e2e.mjs",
+   "at_base": "cdc8541975ece554d1acac172d2f3c0b8b2fc1b6",
+   "at_record": "cdc8541975ece554d1acac172d2f3c0b8b2fc1b6"
+  }
+ ],
+ "log": "P007-RW-screens.log"
+}
