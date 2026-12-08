@@ -157,6 +157,50 @@
     "title": "Your access changed",
     "body": "Something about your account changed, so we refreshed this screen."
    }
+  },
+  "signin": {
+   "loading": {
+    "title": "Taking you to sign in.",
+    "body": "This takes a moment."
+   },
+   "empty": {
+    "title": "No sign-in options yet.",
+    "body": "Try again shortly."
+   },
+   "ready": {
+    "title": "Sign in or sign up",
+    "body": "One sign-in keeps your drafts and classes together."
+   },
+   "failed": {
+    "title": "We could not start sign in.",
+    "body": "Check your connection and try again."
+   },
+   "access_changed": {
+    "title": "You were signed out",
+    "body": "Sign in again to continue."
+   }
+  },
+  "recovery": {
+   "loading": {
+    "title": "Checking your recovery request.",
+    "body": "This takes a moment."
+   },
+   "empty": {
+    "title": "No recovery request yet.",
+    "body": "Start one below if you lost access to an earlier account."
+   },
+   "ready": {
+    "title": "Request status",
+    "body": "We will update this as your request moves."
+   },
+   "failed": {
+    "title": "We could not check this request.",
+    "body": "Please try again in a minute."
+   },
+   "access_changed": {
+    "title": "Your access changed",
+    "body": "Sign in again to see your request."
+   }
   }
  },
  "notFound": {
@@ -167,5 +211,63 @@
  "badLink": {
   "title": "This link cannot be opened",
   "body": "It is not a Tribe link, or it is broken."
+ },
+ "auth": {
+  "brand": "Tribe",
+  "title": "Sign in or sign up",
+  "continue": "Continue with provider",
+  "sharedToggle": "Using a shared phone?",
+  "sharedOn": "Shared phone: on",
+  "findWork": "Find my work",
+  "terms": "Terms",
+  "termsBody": "By continuing you agree to Tribe's terms. Registered access in this pilot begins at eighteen.",
+  "nameLabel": "Your name at the provider (preview only)",
+  "done": "You are signed in.",
+  "goHome": "Continue",
+  "moment": {
+   "expired": "This sign in took too long. Please start again.",
+   "separate": "We did not join these accounts. Use Find my work to recover the old one.",
+   "shared": "Using a shared phone? You will be signed out when you close the app.",
+   "revoked": "Every other device is signed out. Your drafts and classes are safe.",
+   "startFailed": "We could not start sign in. Check your connection and try again.",
+   "denied": "Sign in was cancelled. You can start again when you are ready.",
+   "notEligible": "Registered access in this pilot begins at eighteen. You can return when eligible.",
+   "failed": "We could not finish sign in. Please try again in a minute.",
+   "sessionEnded": "You were signed out on this device. Sign in again to continue."
+  }
+ },
+ "recovery": {
+  "title": "Find my work",
+  "steps": "Recovery steps",
+  "stepsBody": "Tell us the email of the account you used before. We check it with you before anything is moved.",
+  "route": "Your recovery route",
+  "emailLabel": "Email of the earlier account",
+  "start": "Start recovery",
+  "status": "Request status",
+  "help": "Get help",
+  "helpBody": "Write to the Tribe team from Settings if you are stuck.",
+  "invalidEmail": "Enter an email address, like name@college.in.",
+  "alreadyOpen": "A request is already open. Its status is below.",
+  "signInFirst": "Sign in first, then use Find my work to recover the old account.",
+  "state": {
+   "open": "Open",
+   "proof_needed": "Proof needed",
+   "approved": "Recovered. Your work is back.",
+   "rejected": "We could not confirm this request.",
+   "expired": "This request expired."
+  }
+ },
+ "drafts": {
+  "title": "Your drafts",
+  "create": "Create a draft",
+  "sample": "My first draft",
+  "none": "No drafts yet."
+ },
+ "settingsAuth": {
+  "signedInAs": "Signed in as {{id}}",
+  "shared": "Shared phone session",
+  "revokeAll": "Sign out all devices",
+  "signOut": "Sign out",
+  "recovery": "Find my work"
  }
 }

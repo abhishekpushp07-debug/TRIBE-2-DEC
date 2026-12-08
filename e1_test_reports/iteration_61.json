@@ -1,0 +1,23 @@
+{
+  "phase": "W0-foundation (P002-P006), independent E3 check",
+  "passed": 9,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "JRN-1505: when you switch back to account A, A's draft count reads 0, so the design does not keep drafts per account across a switch. The criterion allows this ('only if the design keeps drafts per account'). The owner should confirm this is the intended design."},
+    {"type": "note", "severity": "low", "detail": "The 200% check used CSS zoom plus a 200% root font size. It was judged by script and by screenshot: controls reflow and wrap, and the state chips row scrolls sideways (cut off at the edge on purpose, not clipped). Real Android font scaling and TalkBack stay on the owner's phone checklist (spec deviation)."},
+    {"type": "note", "severity": "low", "detail": "The first run of p006-five-states-en-hi failed because of the test's selector, not the app: the Home screen stays mounted in the stack and also renders state-view-empty. The selector now looks only at visible elements and the check passed on rerun. Not an app bug."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "API spine: health, OpenAPI 3.1, RFC 9457 errors, 413", "name": "test_tscheck_p006_api_spine.py", "lane": "backend", "status": "passed", "evidence": "4 passed: GET /api/health 200 {ok:true,db:true} with x-correlation-id and cache-control no-store; /api/openapi.json openapi 3.1.x; GET /api/does-not-exist 404 application/problem+json with type/title/status/code/correlationId; POST 70KB -> 413 problem+json. Ingress preview /api/health -> 200."},
+    {"criterion": "Tribe Android shell loads on the Expo preview (JRN-1501)", "name": "p006-shell-home-connected", "lane": "browser", "status": "passed", "evidence": "390x844: brand-wordmark visible, connection-status shows 'Connected'; body: Tribe / Connected / Learn and make, together. No legacy sign-in or moderator screens."},
+    {"criterion": "Hindi and English switch with no raw keys (JRN-1502)", "name": "p006-hindi-english-no-raw-keys", "lane": "browser", "status": "passed", "evidence": "Settings lang-hi: Settings, Home and Demo show Devanagari, 0 English lines, 0 dotted keys; lang-en restores English with no Devanagari left."},
+    {"criterion": "Five designed states in both languages (JRN-1503)", "name": "p006-five-states-en-hi", "lane": "browser", "status": "passed", "evidence": "EN: Loading/Nothing to show yet/Here is everything/This could not load (Try again)/Your access changed; HI: लोड हो रहा है/अभी दिखाने को कुछ नहीं/यह रहा सब कुछ/यह लोड नहीं हो सका (फिर से कोशिश करें)/आपकी पहुँच बदल गई है. Each has a distinct title and body; retry goes back to ready."},
+    {"criterion": "Offline handling (JRN-1504)", "name": "p006-offline-banner-recovers", "lane": "browser", "status": "passed", "evidence": "context.setOffline(true) -> offline-banner visible; back online -> banner gone and 'Connected' with no reload."},
+    {"criterion": "Second account sees nothing of the first (JRN-1505)", "name": "p006-second-account-isolation", "lane": "browser", "status": "passed", "evidence": "A: drafts n -> n+1; started a slow request, switched to B: 'Drafts: 0', no demo-result after waiting past 1.5s+2.5s (late A response never reached B). Back to A: drafts 0 (design does not keep them; see note)."},
+    {"criterion": "Accessibility basics (JRN-1508)", "name": "p006-a11y-names-targets-zoom", "lane": "browser", "status": "passed", "evidence": "home 2, settings 9, demo 10 interactive controls: all named and all >=48px high; at 200% zoom no clipped control text (screenshot reviewed)."},
+    {"criterion": "Legacy data and code are safe", "name": "legacy-safety-pod-commands", "lane": "backend", "status": "passed", "evidence": "git diff legacy/tribe-21-final -- frontend: empty; git archive tag:mobile vs /app/legacy/mobile diff -rq: identical; scripts/legacy-counts.py: real_accounts 2, tombstones 26 (read-only)."},
+    {"criterion": "Ingress path real users hit", "name": "curl-preview-ingress-health", "lane": "backend", "status": "passed", "evidence": "GET https://tribe-campus-1--8mnnzfpi.preview.emergentagent.com/api/health -> 200"}
+  ]
+}

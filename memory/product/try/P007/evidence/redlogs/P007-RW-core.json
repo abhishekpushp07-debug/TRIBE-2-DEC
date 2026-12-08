@@ -1,0 +1,52 @@
+{
+ "pocket": "P007-RW-core",
+ "recorded_at": "2026-12-08T03:16:27.218Z",
+ "head": "914f680e3273a3429bd493f5fc4a33c823478dc6",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M memory/product/try/VISIT-LIST.md",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json",
+  "?? mobile/src/core/auth.test.ts"
+ ],
+ "command": "bash -c npx tsc -b mobile/tsconfig.core.json && node --test mobile/src/core/dist/core/auth.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "mobile/src/core/auth.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/fixtures.ts",
+   "at_base": "5bcc3c7be289e65c89f844420ce2b9cf84f30419",
+   "at_record": "5bcc3c7be289e65c89f844420ce2b9cf84f30419"
+  },
+  {
+   "path": "mobile/src/i18n/en.json",
+   "at_base": "30a00765406541363196fa405a37ac148465581c",
+   "at_record": "30a00765406541363196fa405a37ac148465581c"
+  },
+  {
+   "path": "mobile/src/i18n/hi.json",
+   "at_base": "4dff1b2ece20e5469cc7b24018f154be7be2943c",
+   "at_record": "4dff1b2ece20e5469cc7b24018f154be7be2943c"
+  },
+  {
+   "path": "mobile/package.json",
+   "at_base": "2d48f6e31eb3dc28be201fc0bf6e61b2105f6cab",
+   "at_record": "2d48f6e31eb3dc28be201fc0bf6e61b2105f6cab"
+  },
+  {
+   "path": "mobile/src/platform/crypto.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P007-RW-core.log"
+}

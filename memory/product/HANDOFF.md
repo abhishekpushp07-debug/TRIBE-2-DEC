@@ -14,6 +14,13 @@
 ---
 
 ## ⚠⚠ NEWEST STATE, 2026-12-07 EVENING: OVERRIDES EVERYTHING BELOW
+- **PAUSED by the owner** ("stop work, I will save to GitHub; first making the app light is necessary").
+  - **The next session's order:**
+    1. Confirm the GitHub save.
+    2. Run the legacy slimming (D-151).
+    3. Resume P007 at pocket R (the mobile sign-in files are uncommitted work in progress; see `try/STATUS.md`).
+    4. P006G Galaxy Glass (D-150).
+  - The builder (mobile_dev) was cancelled cleanly. Its last commit is `914f680`. Preview `/api` and Expo both answer 200.
 - **Read `try/README.md` first, then `try/STATUS.md`.** The owner's verbatim golden rules are there, and they must travel into every memory and every fork.
 - **Plan change (D-122 to D-130):**
   - focus on **four features**: the shared engine, Classes, Micro-drama and Fan club, with Part G safety underneath;

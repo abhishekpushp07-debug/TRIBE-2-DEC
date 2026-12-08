@@ -1263,6 +1263,49 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **V-41:** accepted, but only through an explicit allowlist of those evidence paths.
   - **V-42:** E3 pastes the verbatim founder-check text from `digest/features/<ID>.md` into each phase spec; the generator's output is advisory.
   - **V-43** and **V-44:** accepted.
+- **D-148** · W0 foundation is closed.
+  - E3's independent e2e (iteration_61) passed 8/8 with no bugs: the API spine, the shell, en/hi, five states, offline, second-account isolation, accessibility, legacy safety.
+  - Rulings on the P006 items:
+    - **V-45:** Q-1502 is judged on the DevTools 4G preset. Lighthouse Slow 4G (2.68 s) is tracked as a Plan target, re-measured at each gate.
+    - **V-46:** accepted.
+    - **V-48:** goes into the owner's visit packet.
+    - **V-49:** the `tribe://` scheme is accepted.
+    - **V-50:** the bundle meets its Must; the Plan target is pursued later.
+  - The Home "campus feed" subtitle is replaced in A07 (P036).
+- **D-149** · P007 (A02):
+  - a local OIDC issuer double (dev and preview only, refused in production builds) behind the issuer adapter until V-07;
+  - book routes `/v1/...` are served as `/api/v1/...`;
+  - drafts in A02's test 3 and founder steps are proven with a probe row, then re-run in B01.
+- **D-150** · Owner, 2026-12-07: "a transparent, lucid UI from the start… as beautiful as our galaxy".
+  - **This supersedes `DESIGN.md`'s paper/ink/ink-green direction and the tribe-design rules "no purple" and "no gradients".** The teal in P006 came from that older E3-written DESIGN.md. E3 also failed to point P006 at the owner's UI references in `research/ui-inspiration-2026-12.md` (the Liquid Glass 10-direction workflow, 36 micro-interactions, the Sky altitude palette). That was E3's miss.
+  - **New phase P006G "Galaxy Glass design language"** runs right after P007 and before any more product screens:
+    - research and apply world-best practice;
+    - 10 candidate directions rendered as real Tribe screens, scored on beauty, WCAG AA contrast on glass, fps and bundle cost, pick one (the owner may override, V-52);
+    - one token system plus glass primitives:
+      - an `expo-blur` backdrop (Android 12+ `dimezisBlurViewSdk31Plus`, blur reduction factor 4, cropped areas only);
+      - a Skia material and galaxy layer (shaders), a static fallback for low-end and reduced-motion devices;
+    - the 36-interaction kit on Reanimated 4 worklets, each under 300 ms;
+    - the re-theme happens in one place.
+  - **Budgets:**
+    - 60 fps scroll and under 100 ms tap feedback on a ₹10–15k Android;
+    - no full-screen live blur.
+- **D-151** · **Legacy slimming** (owner: "unused old code makes the project heavy").
+  - Measured:
+    - `/app/frontend` is 546 MB (legacy CRA web; 544 MB of it node_modules);
+    - `/app/legacy/mobile` is 2.7 MB;
+    - legacy Python in `/app/backend` is about 5.8 MB;
+    - 21 legacy phase-doc folders.
+  - **Plan (P006G pockets, after the owner's recommended Save to GitHub):**
+    - replace `/app/frontend` with a tiny placeholder that the supervisor can still start;
+    - reduce `/app/backend` to the shim and its requirements;
+    - remove `/app/legacy/mobile` (rollback uses `git checkout legacy/tribe-21-final -- mobile`);
+    - move the legacy memory folders to `memory/product/archive/`.
+  - **Everything stays recoverable from the tag** `legacy/tribe-21-final`. MongoDB, with its 2 real accounts, is never touched.
+- **D-152** · **E3 tightens its own checks** (owner: "are we rushing?"):
+  1. E3 reads every pocket-A restatement before approving it.
+  2. E3's independent e2e_tester runs after **every** feature phase, not only at gates.
+  3. Every phase dispatch names the design and skill files to read.
+  4. A deviation from tests-first means the pocket is redone.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:
