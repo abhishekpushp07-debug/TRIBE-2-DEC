@@ -1,0 +1,33 @@
+# MANUAL red log for P005-B/M (the recorder does not exist yet; it is the root of trust)
+recorded_at=2026-12-08T00:34:59.305Z head=2e02d2a034a68d052cab18f3ae63d1e9b72428d6
+uncommitted:
+ M .emergent/cron/webhook-crons
+ M .emergent/stripped_env_names
+ M memory/product/plan/02-decision-register.md
+ M memory/product/try/STATUS.md
+?? memory/product/try/P005/
+?? scripts/test/
+covers: scripts/gate.mjs scripts/redlog.mjs scripts/gate.config.json
+ls: cannot access 'scripts/gate.mjs': No such file or directory
+ls: cannot access 'scripts/redlog.mjs': No such file or directory
+ls: cannot access 'scripts/gate.config.json': No such file or directory
+✖ M a red log that is only an import error is rejected (55.322101ms)
+✖ M an assertion red log is recorded with time, HEAD and the uncommitted files (51.834158ms)
+✖ B the gate passes when the covered file is created after its red log (52.188692ms)
+✖ B the gate fails and names a covered file that was written before its red log (75.461458ms)
+✖ B the gate fails and names a production file changed since the phase base with no red log at all (51.966679ms)
+ℹ tests 5
+ℹ pass 0
+ℹ fail 5
+✖ failing tests:
+✖ M a red log that is only an import error is rejected (55.322101ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /rejected: .*(import|setup)/. Input:
+    actual: "node:internal/modules/cjs/loader:1520\n  throw err;\n  ^\n\nError: Cannot find module '/app/scripts/redlog.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1122:12)\n    at Module._load (node:internal/modules/cjs/loader:1294:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:255:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.19.0\n",
+    expected: /rejected: .*(import|setup)/,
+✖ M an assertion red log is recorded with time, HEAD and the uncommitted files (51.834158ms)
+  AssertionError [ERR_ASSERTION]: node:internal/modules/cjs/loader:1520
+    actual: 1,
+    expected: 0,
+✖ B the gate passes when the covered file is created after its red log (52.188692ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+    actual: 1,

@@ -1,0 +1,14 @@
+✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (81.979503ms)
+✔ Q rehearsal report: up, down, up with row counts per table, as markdown (26.220584ms)
+✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (49.080049ms)
+✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (95.07938ms)
+✔ J test doubles only for paid providers: every double is marked, and the report lists them (52.92945ms)
+✔ L evidence pack: the six files for a feature, refusing a green log with failures (89.270361ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 440.343426

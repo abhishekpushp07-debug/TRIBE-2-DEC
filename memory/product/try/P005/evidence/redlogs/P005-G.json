@@ -1,0 +1,40 @@
+{
+ "pocket": "P005-G",
+ "recorded_at": "2026-12-08T00:38:44.584Z",
+ "head": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M scripts/secret-scan.sh",
+  "?? gate.config.json",
+  "?? memory/product/try/P005/",
+  "?? packages/fixtures/src/spine.test.ts",
+  "?? packages/validators/src/latest.test.ts",
+  "?? scripts/cpu-quota.mjs",
+  "?? scripts/gate.mjs",
+  "?? scripts/numbers-lint.mjs",
+  "?? scripts/redlog.mjs",
+  "?? scripts/scan-logs.mjs",
+  "?? scripts/strikes.mjs",
+  "?? scripts/suite-check.mjs",
+  "?? scripts/test/"
+ ],
+ "command": "node --test packages/validators/dist/latest.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/validators/src/latest.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "bd796e0b2708171f4962f5f26e6b35e66c1b06be",
+   "at_record": "bd796e0b2708171f4962f5f26e6b35e66c1b06be"
+  }
+ ],
+ "log": "P005-G.log"
+}

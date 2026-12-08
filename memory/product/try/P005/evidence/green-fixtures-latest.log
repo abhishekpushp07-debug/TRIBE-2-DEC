@@ -1,0 +1,12 @@
+✔ D barrier: n callers are released together, and assertOverlap fails when the intervals did not overlap (8.569133ms)
+✔ C standard fixtures are synthetic: reserved domains and fake phone ranges only, money in paise, times IST-labelled (0.600323ms)
+{"evidence":"Q-1403","trials":200,"stale_accepted":0,"fresh_accepted":200}
+✔ G late responses: 200 randomized switch timings, 0 stale responses accepted, fresh ones still accepted (2.211284ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 48.91602

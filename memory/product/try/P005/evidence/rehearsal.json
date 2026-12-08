@@ -1,0 +1,73 @@
+{
+ "ok": true,
+ "non_empty_diffs": 0,
+ "steps": [
+  {
+   "step": "up all",
+   "row_counts": {
+    "_spine_probe.accounts": 0,
+    "_spine_probe.effects": 0,
+    "_spine_probe.events": 0,
+    "_spine_probe.notes": 0,
+    "app.audit_log": 0,
+    "app.idempotency_keys": 0,
+    "app.outbox_events": 0,
+    "app.provider_inbox": 0,
+    "app.session_epochs": 0,
+    "platform.jobs": 0,
+    "platform.worker_heartbeats": 0
+   }
+  },
+  {
+   "step": "down 9003_command_probe + up with seeded rows",
+   "schema_diff_lines": 0,
+   "seeded_notes_before": [
+    2,
+    2
+   ],
+   "seeded_notes_after": [
+    2,
+    2
+   ],
+   "seeded_intact": true,
+   "row_counts": {
+    "_spine_probe.accounts": 2,
+    "_spine_probe.effects": 0,
+    "_spine_probe.events": 0,
+    "_spine_probe.notes": 4,
+    "app.audit_log": 0,
+    "app.idempotency_keys": 0,
+    "app.outbox_events": 0,
+    "app.provider_inbox": 0,
+    "app.session_epochs": 0,
+    "platform.jobs": 1,
+    "platform.worker_heartbeats": 0
+   },
+   "diff": []
+  },
+  {
+   "step": "down all",
+   "schema_diff_lines": 0,
+   "row_counts": {},
+   "diff": []
+  },
+  {
+   "step": "up all again",
+   "schema_diff_lines": 0,
+   "row_counts": {
+    "_spine_probe.accounts": 0,
+    "_spine_probe.effects": 0,
+    "_spine_probe.events": 0,
+    "_spine_probe.notes": 0,
+    "app.audit_log": 0,
+    "app.idempotency_keys": 0,
+    "app.outbox_events": 0,
+    "app.provider_inbox": 0,
+    "app.session_epochs": 0,
+    "platform.jobs": 0,
+    "platform.worker_heartbeats": 0
+   },
+   "diff": []
+  }
+ ]
+}

@@ -147,3 +147,53 @@ test("T SIGTERM drain: the job in hand finishes, the rest of the claimed batch i
   assert.deepEqual(states, [{ state: "done", n: 1 }, { state: "queued", n: 4 }]);
   assert.match(wk.out(), /outbox_released/);
 });
+
+test("D-146 expired idempotency keys are swept in audited batches; unexpired keys are untouchable by the worker", async () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const sweep = (require("../src/outbox") as Record<string, unknown>).sweepExpiredKeys as ((o: Outbox, batch: number) => Promise<{ batches: number; rows: number }>) | undefined;
+  assert.equal(typeof sweep, "function", "sweepExpiredKeys is exported");
+  const actor = randomUUID(); const h = "a".repeat(64);
+  await asActor(actor, async (q) => {
+    await q("insert into app.session_epochs (actor_id) values ($1)", [actor]);
+    for (let i = 0; i < 3; i++) await q("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', $2, $3, now() - interval '1 day')", [actor, `old-key-${i}xx`, h]);
+    await q("insert into app.idempotency_keys (actor_id, operation, key, request_hash, expires_at) values ($1, 'probe.note', 'fresh-key-1', $2, now() + interval '1 day')", [actor, h]);
+  });
+  const fresh = await w("delete from app.idempotency_keys where key = 'fresh-key-1' returning id"); assert.equal(fresh.length, 0, "the worker cannot delete a live key");
+  const r = await sweep!(ob("sweeper"), 2); assert.ok(r.rows >= 3 && r.batches >= 2, JSON.stringify(r));
+  const left = await w("select count(*)::int n from app.idempotency_keys where actor_id = $1", [actor]); assert.equal(left[0]!.n, 0, "the worker sees no expired keys of this actor any more");
+  await asActor(actor, async (q) => { assert.equal((await q("select key from app.idempotency_keys")).rows.map((x) => x.key).join(), "fresh-key-1"); });
+  const audit = await w("select count(*)::int n from app.audit_log where action = 'idempotency.sweep'"); assert.ok(Number(audit[0]!.n) >= 2, "one audit row per batch");
+});
+
+// ---- P005 E (REQ-1404): fault injection with the shared fixtures ----
+// eslint-disable-next-line @typescript-eslint/no-require-imports, @typescript-eslint/no-explicit-any
+const faults = ((): any => { try { return require("@tribe/fixtures"); } catch { return {}; } })();
+
+test("E provider timeout: a hanging provider fails the attempt within the remote timeout, no effect; the next attempt after recovery completes once", async () => {
+  assert.equal(typeof faults.hangingServer, "function", "hangingServer is exported from @tribe/fixtures"); assert.equal(typeof faults.providerDouble, "function", "providerDouble is exported");
+  await drainAll(ob("w-clean-e1")); const hang = await faults.hangingServer();
+  const { notes } = await seed(1); const key = `note:${notes[0]}`;
+  const o = new Outbox(wpool, clock, "w-timeout", probeHandlers(hang.url), { ...opts, remoteTimeoutMs: 300 } as typeof opts);
+  const [j] = await o.claim(); const t0 = performance.now(); const r = await o.process(j!); const took = performance.now() - t0;
+  assert.equal(r, "retry"); assert.ok(took < 2000, `gave up after ${Math.round(took)} ms, not the lease`); assert.equal(hang.hits(), 1);
+  const row = (await w("select state, last_error from app.outbox_events where op_key = $1", [key]))[0]!; assert.equal(row.state, "queued"); assert.match(String(row.last_error), /timeout/);
+  assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 0);
+  await hang.close(); const prov = await faults.providerDouble(); clock.advance(60_000);
+  const o2 = new Outbox(wpool, clock, "w-timeout-2", probeHandlers(prov.url), { ...opts, remoteTimeoutMs: 300 } as typeof opts);
+  await drainAll(o2); await prov.close();
+  assert.equal((await w("select state from app.outbox_events where op_key = $1", [key]))[0]!.state, "done");
+  assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 1);
+});
+
+test("E worker killed mid-job (SIGKILL during the remote call): the next worker reconciles after the lease; one remote effect, one consumer effect", async () => {
+  assert.equal(typeof faults.providerDouble, "function", "providerDouble is exported");
+  await drainAll(ob("w-clean-e2")); clock.set(new Date());
+  const prov = await faults.providerDouble({ delayMs: 1500 }); const { notes } = await seed(1); const key = `note:${notes[0]}`;
+  const w1 = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
+  assert.ok(await until(async () => prov.started() === 1, 10_000), "the remote call started"); w1.p.kill("SIGKILL"); assert.equal(await w1.exited, -1);
+  assert.ok(await until(async () => prov.posts() === 1, 5000), "the provider finished its side anyway");
+  const w2 = worker({ PROBE_PROVIDER_URL: prov.url, OUTBOX_LEASE_MS: "800" });
+  assert.ok(await until(async () => (await w("select state from app.outbox_events where op_key = $1", [key]))[0]!.state === "done"));
+  w2.p.kill("SIGTERM"); await w2.exited; await prov.close();
+  assert.equal(prov.started(), 1, "no second remote call: reconciled"); assert.equal((await w("select count(*)::int n from _spine_probe.effects where op_key = $1", [key]))[0]!.n, 1);
+});

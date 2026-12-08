@@ -1,0 +1,29 @@
+✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (29.950663ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88.136593
+
+✖ failing tests:
+
+test at scripts/test/ui.test.mjs:14:1
+✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (29.950663ms)
+  AssertionError [ERR_ASSERTION]: "node:internal/modules/cjs/loader:1520\n  throw err;\n  ^\n\nError: Cannot find module '/app/scripts/ui-runner.mjs'\n    at Module._resolveFilename (node:internal/modules/cjs/loader:1517:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1071:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1095:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/ui.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

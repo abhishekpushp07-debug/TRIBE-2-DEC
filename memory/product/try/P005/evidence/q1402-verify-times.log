@@ -1,0 +1,4 @@
+run=1 exit=0 secs=81.0
+run=2 exit=0 secs=80.6
+run=3 exit=0 secs=80.5
+{"cpu_quota":4,"label":"4-CPU quota (cgroup cpu.max 400000/100000)"}

@@ -1,0 +1,30 @@
+✖ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (24.38848ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 68.077059
+
+✖ failing tests:
+
+test at scripts/test/tools.test.mjs:20:1
+✖ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (24.38848ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /report\.md:2/. Input:
+  
+  ''
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/tools.test.mjs:22:96)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: /report\.md:2/,
+    operator: 'match',
+    diff: 'simple'
+  }

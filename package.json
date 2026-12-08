@@ -3,13 +3,27 @@
   "private": true,
   "version": "0.0.0",
   "description": "Tribe engine monorepo (P002). Legacy apps in backend/, frontend/ and mobile/ are not workspaces.",
-  "workspaces": ["packages/validators", "packages/policy", "packages/fixtures", "packages/contracts", "apps/api", "apps/worker"],
-  "engines": { "node": ">=24 <25" },
+  "workspaces": [
+    "packages/validators",
+    "packages/policy",
+    "packages/fixtures",
+    "packages/contracts",
+    "apps/api",
+    "apps/worker"
+  ],
+  "engines": {
+    "node": ">=24 <25"
+  },
   "scripts": {
     "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts",
     "typecheck": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
-    "lint": "eslint --max-warnings 0 apps/api/src apps/api/test apps/worker/src apps/worker/test packages/validators/src packages/policy/src packages/fixtures/src packages/contracts/src packages/contracts/scripts db",
-    "test": "node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js apps/worker/dist/test/*.test.js packages/validators/dist/*.test.js packages/contracts/scripts/check.test.mjs db/test/*.test.mjs",
+    "lint": "eslint --max-warnings 0 scripts apps/api/src apps/api/test apps/worker/src apps/worker/test packages/validators/src packages/policy/src packages/fixtures/src packages/contracts/src packages/contracts/scripts db",
+    "test": "npm run -s test:harness && npm run -s test:api-unit && npm run -s test:mobile-unit && npm run -s test:worker && npm run -s test:api-integration",
+    "test:harness": "node --test scripts/test/*.test.mjs",
+    "test:api-unit": "node --test packages/fixtures/dist/*.test.js packages/contracts/scripts/check.test.mjs",
+    "test:mobile-unit": "node --test packages/validators/dist/*.test.js",
+    "test:worker": "node --test --test-concurrency=1 --test-timeout=120000 apps/worker/dist/test/*.test.js",
+    "test:api-integration": "node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js db/test/*.test.mjs",
     "contract:gen": "node packages/contracts/scripts/gen.mjs",
     "contract:check": "node packages/contracts/scripts/check.mjs",
     "migrate": "node db/migrate.mjs"
@@ -20,6 +34,7 @@
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
     "eslint": "9.39.5",
+    "playwright": "1.65.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.75.0"
   }

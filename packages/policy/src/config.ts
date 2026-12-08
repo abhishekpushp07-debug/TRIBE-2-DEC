@@ -16,6 +16,9 @@ export const REGISTRY = {
   OUTBOX_POLL_MS: { scope: "worker", default: "100" },
   OUTBOX_BATCH: { scope: "worker", default: "20" },
   OUTBOX_LEASE_MS: { scope: "worker", default: "30000" },
+  OUTBOX_REMOTE_TIMEOUT_MS: { scope: "worker", default: "10000" },
+  OUTBOX_SWEEP_EVERY_MS: { scope: "worker", default: "3600000" },  // D-146: expired idempotency keys, hourly
+  OUTBOX_SWEEP_BATCH: { scope: "worker", default: "500" },
   OUTBOX_MAX_ATTEMPTS: { scope: "worker", default: "5" },
   OUTBOX_BACKOFF_MS: { scope: "worker", default: "500" },
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },

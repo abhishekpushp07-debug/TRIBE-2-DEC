@@ -1,0 +1,12 @@
+✔ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (389.273797ms)
+✔ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (2023.616002ms)
+✔ E provider timeout: a hanging provider fails the attempt within the remote timeout, no effect; the next attempt after recovery completes once (400.653326ms)
+✔ E worker killed mid-job (SIGKILL during the remote call): the next worker reconciles after the lease; one remote effect, one consumer effect (1874.048325ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5276.137202

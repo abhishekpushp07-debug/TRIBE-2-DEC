@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 import { randomUUID } from "node:crypto";
 import pg from "pg";
 import { cloneDb, ensureTemplate } from "../db/testdb.mjs";
+import { cpuQuota } from "./cpu-quota.mjs";
 const req = createRequire(import.meta.url);
 const { runCommand, enqueue, intake, signProbe, verifyProbe } = req("../apps/api/dist/src/commands.js");
 const { resolveContext } = req("../apps/api/dist/src/db.js");
@@ -14,7 +15,9 @@ const { systemClock: clock } = req("@tribe/policy");
 
 await ensureTemplate(); const d = await cloneDb("meters");
 const user = new pg.Pool({ connectionString: d.urls.app_user, max: 20 }); const wp = new pg.Pool({ connectionString: d.urls.app_worker, max: 10 });
-const out = (o) => console.log(JSON.stringify(o));
+// REQ-1420 (V-35): every meter line carries the CPU quota it was measured under.
+const QUOTA = cpuQuota().label;
+const out = (o) => console.log(JSON.stringify({ ...o, cpu_quota: QUOTA }));
 const ob = (id) => new Outbox(wp, clock, id, probeHandlers(""), { leaseMs: 30000, batch: 50, maxAttempts: 5, backoffMs: 500 });
 const w = (sql, p = []) => ob("meter").tx("probe.deliver", async (c) => (await c.query(sql, p)).rows);
 async function actor() {

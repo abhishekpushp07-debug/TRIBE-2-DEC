@@ -1,0 +1,53 @@
+✖ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (300.579502ms)
+✖ F grant, consent and staff access used after expiry or revocation are refused (clock- and revoke-based helpers) (1.490604ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 835.421188
+
+✖ failing tests:
+
+test at apps/api/dist/test/faults.test.js:80:22
+✖ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (300.579502ms)
+  AssertionError [ERR_ASSERTION]: useAfterExpiry is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/faults.test.js:81:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at packages/fixtures/dist/spine.test.js:59:22
+✖ F grant, consent and staff access used after expiry or revocation are refused (clock- and revoke-based helpers) (1.490604ms)
+  AssertionError [ERR_ASSERTION]: useAfterExpiry is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/packages/fixtures/dist/spine.test.js:61:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

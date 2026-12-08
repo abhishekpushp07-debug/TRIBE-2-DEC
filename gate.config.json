@@ -1,0 +1,4 @@
+{ "phase": "P005", "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+  "production": ["apps/api/src/", "apps/worker/src/", "packages/policy/src/", "packages/validators/src/", "packages/contracts/src/", "packages/fixtures/src/", "db/migrations/", "db/migrate.mjs", "db/lint.mjs", "db/testdb.mjs", "db/rehearse.mjs", "scripts/"],
+  "exempt": ["scripts/gate.mjs", "scripts/redlog.mjs"],
+  "ledger": "memory/product/try/P005/evidence/redlogs" }

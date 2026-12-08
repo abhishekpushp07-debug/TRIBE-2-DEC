@@ -1,0 +1,96 @@
+✖ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (300.854168ms)
+✖ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (0.783539ms)
+✖ E provider timeout: a hanging provider fails the attempt within the remote timeout, no effect; the next attempt after recovery completes once (45.791444ms)
+✖ E worker killed mid-job (SIGKILL during the remote call): the next worker reconciles after the lease; one remote effect, one consumer effect (0.687607ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927.901298
+
+✖ failing tests:
+
+test at apps/api/dist/test/faults.test.js:49:22
+✖ E response dropped after the server acted: the client sees a network error; its retry with the same key replays; one effect (300.854168ms)
+  AssertionError [ERR_ASSERTION]: faultProxy is exported from @tribe/fixtures
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/faults.test.js:50:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/faults.test.js:62:22
+✖ E slow network: 400 ms each way still completes once; a client that gives up and retries gets the replay, not a second effect (0.783539ms)
+  AssertionError [ERR_ASSERTION]: faultProxy is exported from @tribe/fixtures
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/faults.test.js:63:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/outbox.test.js:274:22
+✖ E provider timeout: a hanging provider fails the attempt within the remote timeout, no effect; the next attempt after recovery completes once (45.791444ms)
+  AssertionError [ERR_ASSERTION]: hangingServer is exported from @tribe/fixtures
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/outbox.test.js:275:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/outbox.test.js:302:22
+✖ E worker killed mid-job (SIGKILL during the remote call): the next worker reconciles after the lease; one remote effect, one consumer effect (0.687607ms)
+  AssertionError [ERR_ASSERTION]: providerDouble is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/outbox.test.js:303:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,1 @@
+{"gate_ok":false,"phase":"P005","red_logs":9,"production_files_changed":13,"problems":["packages/fixtures/src/index.ts: production file changed since 2e02d2a with no red log"]}

@@ -1,0 +1,27 @@
+✖ C the ED03 p041 set: one creator, one buyer, a second buyer on the same device, one expired session, one staff reviewer (0.92543ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43.799345
+
+✖ failing tests:
+
+test at packages/fixtures/dist/spine.test.js:50:22
+✖ C the ED03 p041 set: one creator, one buyer, a second buyer on the same device, one expired session, one staff reviewer (0.92543ms)
+  AssertionError [ERR_ASSERTION]: all five fixtures exist
+      at TestContext.<anonymous> (/app/packages/fixtures/dist/spine.test.js:52:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

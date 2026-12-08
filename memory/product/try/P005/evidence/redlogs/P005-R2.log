@@ -1,0 +1,43 @@
+✖ R founder check keeps the two columns apart: what to do, and what you should see (27.130759ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.444014
+
+✖ failing tests:
+
+test at scripts/test/evidence.test.mjs:78:1
+✖ R founder check keeps the two columns apart: what to do, and what you should see (27.130759ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^\| # \| Do this \| You should see \| Pass\? \|$/m. Input:
+  
+  '# A01 founder check\n' +
+    '\n' +
+    'Source: Product page p053 (digest/features/A01.md). Two phones: **Phone A** and **Phone B**, each signed in with a synthetic account from the standard fixtures.\n' +
+    '\n' +
+    '| # | Do this, then you should see | Pass? |\n' +
+    '|---|---|---|\n' +
+    '| 1 | On phone A, open a shared public Poster, title, creator and a Sign up to reel link with no account. continue button. No comment box. | [ ] pass |\n' +
+    "| 2 | On phone A, tap Copy link and paste Phone B shows the same preview. The it into phone B's browser. link has no account name in it. | [ ] pass |\n" +
+    '| 3 | On phone B, sign in, open the link, Reloading the link shows This link is no then withdraw the work on the longer available. creator side. | [ ] pass |\n' +
+    '| 4 | Open a link to a paid episode without Only the free trailer and the ₹ price. No signing in. paid video plays. | [ ] pass |\n' +
+    '| 5 | Sign out on phone A and open the The preview looks exactly the same as for same link as a guest. any stranger. | [ ] pass |\n' +
+    '| 6 | Open a made-up link with a wrong The same generic unavailable page ending. appears as for a withdrawn work. | [ ] pass |\n' +
+    '\n' +
+    'If any step fails: do not accept. Send the step number and a screenshot, and ask for a failing test first.\n'
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/evidence.test.mjs:80:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "# A01 founder check\n\nSource: Product page p053 (digest/features/A01.md). Two phones: **Phone A** and **Phone B**, each signed in with a synthetic account from the standard fixtures.\n\n| # | Do this, then you should see | Pass? |\n|---|---|---|\n| 1 | On phone A, open a shared public Poster, title, creator and a Sign up to reel link with no account. continue button. No comment box. | [ ] pass |\n| 2 | On phone A, tap Copy link and paste Phone B shows the same preview. The it into phone B's browser. link has no account name in it. | [ ] pass |\n| 3 | On phone B, sign in, open the link, Reloading the link shows This link is no then withdraw the work on the longer available. creator side. | [ ] pass |\n| 4 | Open a link to a paid episode without Only the free trailer and the ₹ price. No signing in. paid video plays. | [ ] pass |\n| 5 | Sign out on phone A and open the The preview looks exactly the same as for same link as a guest. any stranger. | [ ] pass |\n| 6 | Open a made-up link with a wrong The same generic unavailable page ending. appears as for a withdrawn work. | [ ] pass |\n\nIf any step fails: do not accept. Send the step number and a screenshot, and ask for a failing test first.\n",
+    expected: /^\| # \| Do this \| You should see \| Pass\? \|$/m,
+    operator: 'match',
+    diff: 'simple'
+  }

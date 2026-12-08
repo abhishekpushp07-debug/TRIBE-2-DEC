@@ -1,0 +1,37 @@
+✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (82.417377ms)
+✔ Q rehearsal report: up, down, up with row counts per table, as markdown (23.841291ms)
+✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (50.934939ms)
+✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (97.297929ms)
+✔ J test doubles only for paid providers: every double is marked, and the report lists them (54.535448ms)
+✔ L evidence pack: the six files for a feature, refusing a green log with failures (98.73935ms)
+✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (100.058652ms)
+✔ R founder check keeps the two columns apart: what to do, and what you should see (25.105992ms)
+✔ M a red log that is only an import error is rejected (124.428516ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (146.574844ms)
+✔ B the gate passes when the covered file is created after its red log (178.367368ms)
+✔ B the gate fails and names a covered file that was written before its red log (179.514ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (68.166649ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (308.041336ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (66.675372ms)
+✔ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (477.650429ms)
+✔ N suite-check: a skipped, todo or .only test fails verify (52.334876ms)
+✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (23.929507ms)
+✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (48.807655ms)
+✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (78.689697ms)
+✔ O strikes: the third failure of the same point writes one visit item (75.413583ms)
+✔ CPU quota: reads the cgroup quota and labels a throughput number with it (26.615896ms)
+✔ N suite-check names every failing test and counts warnings as failures (48.509739ms)
+✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.709857ms)
+✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.217676ms)
+✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (128.443266ms)
+✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (52.598073ms)
+✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (144.039417ms)
+✔ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (36339.406631ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 36967.903862

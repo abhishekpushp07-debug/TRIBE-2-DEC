@@ -1,0 +1,10 @@
+✔ F a session used after it was revoked (log out everywhere) is refused, through the shared expiry helper (412.316321ms)
+✔ F grant, consent and staff access used after expiry or revocation are refused (clock- and revoke-based helpers) (1.792786ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 951.251127

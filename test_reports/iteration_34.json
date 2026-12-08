@@ -1,0 +1,40 @@
+{
+  "summary": "Retest of the iteration 33 fixes plus a quick regression pass. All three HIGH fixes and all minor fixes PASS (26/26 checks in test_reports/t34_p005_retest.sh). The regression pass is green. NEW HIGH issue: the Makefile `scans` target runs `bash scripts/secret-scan.sh | tail -n 1` without pipefail, so a real secret-scan hit does not fail make verify. I reproduced it with a planted AKIA key: make scans exited 0 and printed 'total hits: 1', while a direct run exited 1. During this run, make verify also printed 'total hits: 1' (my own test script with a literal xoxb token) and still ended 'verify: OK'. The working tree was restored. The only addition is test_reports/t34_p005_retest.sh, and VISIT-LIST.md md5 is unchanged.",
+  "criteria_results": {
+    "HIGH1_JRN-1406": "PASS. A copy of the committed report.md in /tmp is clean. With one item appended each time, an email, a Bearer token, ghp_..., xoxb-..., sk-... and api_token=... are each flagged (exit 1, right rule name). numbers-lint flags an unlabelled '230 ms' in the copy. The committed report passes numbers-lint and scan-logs, and make verify scans it.",
+    "HIGH2_JRN-1409": "PASS. A mixed green log (one run passes, one has 'ℹ fail 1') is refused and nothing is written. A mixed log with 'skipped 1' and a red log used as green are also refused. A valid pack writes six non-empty files. restore.md lists db/migrations/0004_key_sweep.sql, and scope.md lists the untracked files (0004, packages/fixtures/src/concurrency.ts).",
+    "HIGH3": "PASS. secret-scan.sh no longer uses tee /dev/stderr. `make verify > /tmp/v.log 2>&1` keeps 40 lines with all 5 layer summaries (29/8/4/20/58, 0 fail) and ends 'verify: OK' (exit 0, real 82.0 s [measured]). make-verify-final.log has 38 content lines with every layer.",
+    "minor_gate_src_testing": "PASS. An untracked apps/worker/src/testing/planted.ts makes gate.mjs exit 1 and names the file. After it was deleted, the gate is green again.",
+    "minor_founder_check": "PASS. The header is '| # | Do this | You should see | Pass? |', and all 6 rows have both columns non-empty.",
+    "minor_visit_list": "PASS. V-37..V-44 are present. briefing-1 cites V-37 and gate.mjs cites V-38.",
+    "minor_sweep_keys_batch": "PASS. -1, 0, abc, 2.5 and 10001 (also 1e3, ' 5', 007) each exit 2 with the usage message. This needs DATABASE_URL set to pass config loading; without it, config_missing exits 78 first.",
+    "regression": "PASS. Preview /api/health returns 200 {ok:true,db:true}. Legacy counts: real_accounts 2, tombstones 26. Only backend/server.py differs from legacy/tribe-21-final, with no untracked files there. planted.mjs: not_caught 0 of 7. latest.test.js: stale_accepted 0 in 200 trials, and the second account has 0 stale in the reducer and 0 in the cache."
+  },
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "Makefile `scans` target (line 39): `bash scripts/secret-scan.sh | tail -n 1`", "issue": "The exit status of the pipe is tail's (no pipefail in that recipe line), so secret-scan hits never fail make scans or make verify. Reproduced: a planted /app/zz_planted_secret.txt with an AKIA key gave make scans rc=0 'total hits: 1', while a direct secret-scan.sh run gave rc=1. Fix: `set -o pipefail; bash scripts/secret-scan.sh | tail -n 1` (or drop the tail). Add a red log first, because Makefile changes go through the tests-first discipline.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "apps/worker/src/ops.ts sweep-keys", "issue": "`--batch` given with no value falls back to OUTBOX_SWEEP_BATCH and runs a real sweep instead of exiting 2. Not executed against the preview DB; found by reading the code."},
+      {"endpoint": "memory/product/try/P005/report.md line 24", "issue": "It says make verify runs the layers 'then the gate'. The Makefile runs the gate before testdb and the tests."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/t34_p005_retest.sh", "/tmp/v.log (make verify full log, this run)"],
+  "action_items": [
+    "HIGH: make the Makefile scans step fail on secret-scan hits (pipefail or remove `| tail -n 1`). Add a planted check: a hit must make `make scans` exit non-zero. Consider adding it to planted.mjs, which currently proves only `secret-scan.sh --selftest`, not the make wiring.",
+    "Minor: ops.js sweep-keys should reject a `--batch` given with no value.",
+    "Minor: fix the gate order wording in P005 report.md line 24."
+  ],
+  "critical_code_review_comments": [
+    "The scans recipe hides failures: the planted-secret check in planted.mjs uses --selftest only, so it does not cover the real scan's exit code in make.",
+    "secret-scan.sh check() runs the same grep twice (once to list names, once to count). That works, but the logic is duplicated."
+  ],
+  "updated_files": ["/app/test_reports/t34_p005_retest.sh (new test script)", "/app/test_reports/iteration_34.json"],
+  "success_rate": {"backend": "97% (26/26 retest checks + 5/5 regression checks pass; 1 new HIGH issue found)", "frontend": "N/A (not requested)"},
+  "seed_data_creation": "None. Only throwaway files in /tmp. The planted files in /app (apps/worker/src/testing/planted.ts, zz_planted_secret.txt) were deleted right away. No DB writes and no sweep run.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Run `bash /app/test_reports/t34_p005_retest.sh` (it sources .pgdata-app.env for DATABASE_URL, never prints it). To check the scans fix: plant `printf 'key=AKIA%s\\n' ABCDEFGHIJKLMNOP > /app/zz.txt`, run `make scans`, expect a non-zero exit, then delete the file. git status before this run had 162 entries; 163 after, the extra one being the test script.",
+  "rca_of_issue": "Makefile line 39 pipes secret-scan.sh into `tail -n 1`. Make runs each recipe line in `bash -c` without pipefail (only the `test` target sets it), so the line's exit code is tail's (0). Iteration 33 missed this because the tree had 0 hits."
+}

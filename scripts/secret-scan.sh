@@ -3,13 +3,20 @@
 # never the matched values. Exit 0 = 0 hits.
 #   bash /app/scripts/secret-scan.sh [paths...]     (default: the whole repo, without node_modules or .git)
 set -u
+if [ "${1:-}" = "--selftest" ]; then  # P005 U: prove the scanner finds planted secrets
+  d=$(mktemp -d); printf -- '-----BEGIN RSA PRIVATE KEY-----\nMIIplanted\n' > "$d/k.pem"; printf 'key=AKIA%s\n' ABCDEFGHIJKLMNOP > "$d/aws.txt"
+  printf 'url=postgresql://u:%s@h/db\n' plantedpw99 > "$d/db.txt"
+  n=$(bash "$0" "$d" 2>/dev/null | sed -nE 's/^total hits: ([0-9]+)/\1/p'); rm -rf "$d"
+  echo "selftest: planted 3, found $n"; [ "$n" = 3 ]; exit
+fi
 cd /app
 PATHS=("${@:-.}")
 hits=0
 check() { # label pattern
   local n
   n=$(grep -rIl --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.pgdata --exclude-dir=.emergent \
-        --exclude=.pgdata-app.env --exclude=secret-scan.sh -E -e "$2" "${PATHS[@]}" 2>/dev/null | grep -v -E '^\./(backend|frontend|mobile)/' | tee /dev/stderr | wc -l)
+        --exclude=.pgdata-app.env --exclude=secret-scan.sh -E -e "$2" "${PATHS[@]}" 2>/dev/null | grep -v -E '^\./(backend|frontend|mobile)/' | sed 's/^/  in: /' >&2; grep -rIl --exclude-dir=node_modules --exclude-dir=.git --exclude-dir=.pgdata --exclude-dir=.emergent \
+        --exclude=.pgdata-app.env --exclude=secret-scan.sh -E -e "$2" "${PATHS[@]}" 2>/dev/null | grep -v -E '^\./(backend|frontend|mobile)/' | wc -l)
   echo "$1: $n file(s)"
   hits=$((hits + n))
 }
@@ -22,8 +29,9 @@ lit() { # label value
   echo "$1: $n file(s)"
   hits=$((hits + n))
 }
-PGPW=$(sed -nE 's#^DATABASE_URL=postgresql://[^:]+:([^@]+)@.*#\1#p' /app/.pgdata-app.env 2>/dev/null)
-lit "the dev PostgreSQL password" "$PGPW"
+for k in PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL PG_TEST_PROVISIONER_URL; do  # every role password (P003+)
+  lit "the $k password" "$(sed -nE "s#^$k=postgresql://[^:]+:([^@]+)@.*#\\1#p" /app/.pgdata-app.env 2>/dev/null)"
+done
 lit "EMERGENT_LLM_KEY value" "${EMERGENT_LLM_KEY:-}"
 lit "EMERGENT_EMAIL_KEY value" "${EMERGENT_EMAIL_KEY:-}"
 # the preview host is public, not a secret: reported for information only, never counted
@@ -33,5 +41,6 @@ check "private key block" 'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY'
 check "JWT-shaped token" 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.'
 check "postgres URL with a password" 'postgres(ql)?://[^:/ ]+:[^@/ ]{6,}@'
 check "AWS-style access key" 'AKIA[0-9A-Z]{16}'
+check "provider token" '(gh[pousr]_[A-Za-z0-9]{30,}|xox[abposr]-[A-Za-z0-9-]{10,}|sk[-_](live_|test_)?[A-Za-z0-9]{20,})'
 echo "total hits: $hits"
 [ "$hits" -eq 0 ]

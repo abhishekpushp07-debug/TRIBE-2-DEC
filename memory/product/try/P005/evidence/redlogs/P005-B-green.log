@@ -1,0 +1,13 @@
+✔ M a red log that is only an import error is rejected (126.223872ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (142.728324ms)
+✔ B the gate passes when the covered file is created after its red log (174.598921ms)
+✔ B the gate fails and names a covered file that was written before its red log (176.620212ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (62.727454ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 727.139964

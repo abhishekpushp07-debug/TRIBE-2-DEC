@@ -1,0 +1,38 @@
+
+added 239 packages in 2s
+{"gate_ok":true,"phase":"P005","red_logs":37,"production_files_changed":33,"problems":[]}
+{"template":"tribe_template","hash":"553341f1b3037eca","rebuilt":false}
+{"rehearsal_ok":true,"non_empty_diffs":0}
+{"db_lint_ok":true,"protected":9,"problems":[]}
+ℹ tests 29
+ℹ pass 29
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+ℹ tests 8
+ℹ pass 8
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+ℹ tests 58
+ℹ pass 58
+ℹ fail 0
+ℹ skipped 0
+ℹ todo 0
+{"suite_ok":true,"problems":[]}
+{"numbers_ok":true,"problems":[]}
+{"logs_clean":true,"hits":[],"total":0}
+selftest: planted 3, found 3
+total hits: 0
+[]
+verify: OK

@@ -1,0 +1,38 @@
+# P005 Journeys: Test and evidence spine
+
+- **JRN-1401**
+  - steps: run `make verify`.
+  - expected: every layer runs; clean output; the time is recorded with the 4-CPU quota label.
+- **JRN-1402**
+  - steps: plant a concurrency test whose transactions never overlap.
+  - expected: the harness fails it.
+- **JRN-1403**
+  - steps: plant a production change committed before its pocket's red log.
+  - expected: the tests-first gate fails and names the file.
+- **JRN-1404**
+  - steps: plant a red log that is only an import error.
+  - expected: rejected.
+- **JRN-1405**
+  - steps: plant a skipped test.
+  - expected: `make verify` fails.
+- **JRN-1406**
+  - steps: plant an unlabelled number, an email and a token into a report.
+  - expected: flagged or failed by the lint and the scanners.
+- **JRN-1407**
+  - steps: run the second-account late-response harness 200 times.
+  - expected: 0 accepted.
+- **JRN-1408**
+  - steps: run the Android UI runner on its proof screen.
+  - expected: a named screenshot is produced.
+- **JRN-1409**
+  - steps: generate an evidence pack for a probe feature.
+  - expected: all six files exist and are non-empty.
+- **JRN-1410**
+  - steps: run the expired-key sweep.
+  - expected: only expired keys are removed, in batches, with audit rows; keys still inside their replay window remain.
+- **JRN-1411**
+  - steps: record the same failing point 3 times.
+  - expected: the pocket is marked blocked and a `VISIT-LIST.md` entry is appended.
+- **JRN-1412**
+  - steps: re-run the P002–P004 checks.
+  - expected: unchanged.

@@ -1,0 +1,9 @@
+✔ D-146 ops CLI refuses a batch size that is not a whole number from 1 to 10000 (243.670316ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 332.109168

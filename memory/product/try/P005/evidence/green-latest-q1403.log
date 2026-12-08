@@ -1,0 +1,4 @@
+{"evidence":"Q-1403","trials":200,"stale_accepted":0,"fresh_accepted":200}
+{"evidence":"Q-1403 second-account","trials":200,"released_before_switch_accepted":109,"stale_in_reducer":0,"stale_in_cache":0,"fresh_accepted":200}
+ℹ pass 2
+ℹ fail 0

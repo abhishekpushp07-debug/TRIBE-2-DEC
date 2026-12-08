@@ -1,0 +1,32 @@
+✖ G second account on one device: a mutation queued as A, released after the switch to B, is rejected by the reducer and the persisted cache (1.26293ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46.509177
+
+✖ failing tests:
+
+test at packages/validators/dist/latest.test.js:40:22
+✖ G second account on one device: a mutation queued as A, released after the switch to B, is rejected by the reducer and the persisted cache (1.26293ms)
+  AssertionError [ERR_ASSERTION]: reduceResponse is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/packages/validators/dist/latest.test.js:48:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,54 @@
+{
+  "summary": "P005 run (briefings 1+2, JRN-1401..1412) executed. 10 of 12 criteria pass; 2 fail or partly fail: JRN-1406 (scan-logs never scans .md reports, so an email or token in a report is not flagged) and JRN-1409 (evidence-pack writes six non-empty files and refuses a plain red green log, but it accepts a mixed green log with one failing run, and its scope.md/restore.md leave out untracked files, including the new 0004_key_sweep migration). Besides the criteria: (a) `make verify > file 2>&1` truncates its own log, because secret-scan.sh runs `tee /dev/stderr`. The committed evidence make-verify-run3.log is 3 lines and contains no layer output. (b) A gate loophole: anything under */test/, */testing/ or *.test.* inside a production dir is ignored, and apps/worker/src/testing/probe-handlers.ts (imported by main.ts) changed in P005 with no gate coverage. (c) The founder-check generator merges the 'do this' and 'you should see' columns. Working tree left as found: the planted files were deleted and git status is unchanged at 143 entries. VISIT-LIST.md was not touched (md5 unchanged).",
+  "criteria_results": {
+    "JRN-1401": "PASS. make verify exit 0, 'verify: OK', wall time 80.8 s [measured] twice; cpu-quota.mjs reports 4 CPUs. All 5 layers ran: harness 24, api-unit 8, mobile-unit 4, worker 19, api-integration 58 tests, 0 fail, 0 skip. gate, suite, numbers, scans and contract passed.",
+    "JRN-1402": "PASS. assertOverlap with non-overlapping intervals throws 'no overlap: ...'; planted.mjs shows 7 planted, 0 not caught, including 'overlap missing'.",
+    "JRN-1403": "PASS. Throwaway repo: a file written before its red log makes gate exit 1 with 'src/b.js: changed before its red log'. The right order passes. An uncovered file is named. In /app, an untracked apps/api/src/planted-gate.ts makes make gate fail naming it; deleted, and the gate is green again.",
+    "JRN-1404": "PASS. ESM missing import, SyntaxError, CJS require error, a passing command and a run with no assertion are all 'rejected'.",
+    "JRN-1405": "PASS. test.skip( and { skip: true } in a new apps/api/test file both make make suite fail and name the file (file removed). A runtime t.skip or conditional skip is caught through 'ℹ skipped N'.",
+    "JRN-1406": "FAIL (partial). numbers-lint flags the planted '230 ms' line in a copy of a report. scan-logs.mjs on the .md report copy gives logs_clean:true: no email and no Bearer token found, because files() only accepts .log/.txt/.json/.jsonl. The same content renamed .log is flagged (email, bearer). A raw token (ghp_..., api_token=...) is flagged by neither scan-logs nor secret-scan.sh.",
+    "JRN-1407": "PASS. Two Q-1403 lines: 200 trials, stale_accepted 0, fresh 200; second account: stale_in_reducer 0, stale_in_cache 0, fresh 200.",
+    "JRN-1408": "PASS. Exit 0. /tmp/ui/P005/screens/tester-proof.png is 780x1688 and shows the real Tribe Home empty state. A wrong --expect exits 1.",
+    "JRN-1409": "PARTIAL. The six files are written and non-empty, and a plain failing or skipped green log is refused with nothing written. But a green log with one green run and one failing run is ACCEPTED and the pack is written. scope.md and restore.md only use `git diff base` (tracked files), so untracked P005 files are missing; restore.md says 'none: nothing to roll back' although db/migrations/0004_key_sweep.sql is new. The probe pack in memory/product/try/evidence/P005/restore.md has the same wrong claim.",
+    "JRN-1410": "PASS. The 3 worker D-146 tests pass. Own check on a disposable clone (5 expired and 3 live keys): a direct delete of live keys by the worker affects 0 rows; ops.js sweep-keys --batch 2 returns {batches:3, rows:5}; afterwards expired 0, live 3; 3 audit rows (2, 2, 1). The clone was dropped.",
+    "JRN-1411": "PASS. Strikes 1 and 2 are not blocked, strike 3 is blocked and appends one visit item, and status PX exits 1. A 4th strike appends nothing more. The real VISIT-LIST.md is unchanged.",
+    "JRN-1412": "PASS. Preview /api/health returns 200 {ok:true,db:true}. tests/p002_restart.sh exits 0 (kill -9 api and worker, double restart). Legacy counts: real_accounts 2, tombstones 26. Only backend/server.py differs from legacy/tribe-21-final, with no untracked files under backend/ frontend/ mobile/."
+  },
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "scripts/scan-logs.mjs (make scans)", "issue": "files() keeps only .log/.txt/.json/.jsonl, so the P005+ report.md files passed by the Makefile are silently skipped. An email or Bearer token in a report is never flagged (JRN-1406).", "priority": "HIGH"},
+      {"endpoint": "scripts/secret-scan.sh line 18 (`tee /dev/stderr`)", "issue": "When make verify's output is redirected to a file (`> f 2>&1`), tee opens /dev/stderr with O_TRUNC and erases everything written before. Every captured verify log keeps only the last 3 lines. memory/product/try/P005/evidence/make-verify-run3.log is affected (3 lines, no layer evidence). Fix: use `tee >(cat >&2)` or `tee -a /dev/stderr`, or write names with `>&2` in a while loop. Then regenerate the evidence log.", "priority": "HIGH"},
+      {"endpoint": "scripts/evidence-pack.mjs green check", "issue": "/^ℹ fail 0$/m only needs one zero summary. A log with several runs where one has 'ℹ fail 1' is accepted. It should reject any /^ℹ fail [1-9]/m, sum the counts as suite-check does, and reject '✖ failing tests'.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "scripts/evidence-pack.mjs scope.md/restore.md", "issue": "Only tracked changes are used (git diff base), with no untracked files. The new migration 0004_key_sweep and all new P005 scripts are missing, and restore.md wrongly says nothing to roll back. Add `git ls-files --others --exclude-standard`, then regenerate the probe pack in memory/product/try/evidence/P005."},
+      {"endpoint": "scripts/gate.mjs isProd", "issue": "The regex `(^|/)(test|testing)/|\\.test\\.` exempts any path under a production dir, for example apps/api/src/sub/test/real.ts or apps/api/src/x.test.helper.ts. Both passed the gate in a planted check. apps/worker/src/testing/probe-handlers.ts is production code (imported by main.ts), changed since the base, and has no red log. Restrict the exemption to real test roots (apps/*/test/, *.test.ts) and cover src/testing."},
+      {"endpoint": "Makefile numbers/scans", "issue": "No P005 report.md exists yet, so numbers-lint and scan-logs get no report arguments. numbers-lint passes with nothing to check. Consider failing when the list is empty, or say so in the output."},
+      {"endpoint": "scripts/scan-logs.mjs / secret-scan.sh", "issue": "A raw token without 'Bearer' (ghp_..., api_token=..., sk_live_...) is flagged by neither scanner. Add generic token and key=value rules."},
+      {"endpoint": "scripts/founder-check.mjs", "issue": "The source A01 table is two-column extracted text. The generator puts both columns into one cell with the text interleaved ('tap Copy link and paste Phone B shows the same preview. The it into phone B's browser.'), so the founder steps are unreadable. memory/product/try/P005/evidence/founder-check-A01.md is affected."},
+      {"endpoint": "scripts/strikes.mjs / VISIT-LIST.md", "issue": "The visit list ends at V-36, but briefing-1 cites V-37 (Android runner) and gate.mjs cites V-38. Neither item exists, and the next strike would take the number V-37, colliding with the cited one. Add the V-37 and V-38 items."},
+      {"endpoint": "apps/worker ops.js sweep-keys --batch", "issue": "No input validation. A negative or non-numeric --batch reaches SQL LIMIT and causes a database error (not executed, code review only)."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": ["/app/test_reports/iteration_33.json", "/app/test_reports/t15_p005_sweep_clone.mjs"],
+  "action_items": [
+    "Fix secret-scan.sh `tee /dev/stderr` truncating redirected logs, then regenerate memory/product/try/P005/evidence/make-verify-run3.log with full layer output",
+    "Make scan-logs.mjs scan .md files (the reports) and add raw-token rules; re-check JRN-1406",
+    "Make evidence-pack.mjs reject a green log with any non-zero fail/skip/todo/cancelled summary; include untracked files in scope.md/restore.md; regenerate the probe pack",
+    "Close the gate test/testing path loophole and give apps/worker/src/testing/probe-handlers.ts a red log (or document it as exempt)",
+    "Fix the founder-check column split; add the V-37/V-38 visit items"
+  ],
+  "critical_code_review_comments": [
+    "gate.mjs trusts ledger JSON as written (recorded_at, at_record). This is acceptable per V-38, but a hand-edited entry cannot be detected.",
+    "gate.mjs parses `git status --porcelain` with l.slice(3), so renames ('old -> new') and quoted paths with spaces are taken wrongly.",
+    "redlog.mjs judge: an import error that a test catches itself and then asserts on is accepted as red. This is the pattern latest.test.ts uses (require inside try/catch), which is fine for missing modules but also hides real syntax errors in the module."
+  ],
+  "updated_files": ["/app/test_reports/iteration_33.json", "/app/test_reports/t15_p005_sweep_clone.mjs (new test helper; no production or legacy files modified)"],
+  "success_rate": {"backend": "83% (10/12 criteria pass; JRN-1406 fails, JRN-1409 partial)", "frontend": "100% (ui-runner only)"},
+  "seed_data_creation": "None in /app. Sweep keys were created only in a disposable t_t1sweep_* clone, which was dropped. Planted gate/skip files were deleted. Temp files are under /tmp/t1, /tmp/ev, /tmp/ev2, /tmp/ui and /tmp/s.json.",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Capture make verify through a pipe (| cat > f), not a redirect, until the secret-scan tee bug is fixed. Sweep clone check: source /app/.pgdata-app.env, then sudo -E node test_reports/t15_p005_sweep_clone.mjs. Insert keys as app_user with try.actor_id plus a session_epochs row; the provisioner cannot reach schema app.",
+  "rca_of_issue": "Truncated verify logs: secret-scan.sh check() pipes grep through `tee /dev/stderr`. On Linux, opening /dev/stderr (which is /proc/self/fd/2) reopens the target file with O_TRUNC when fd 2 is a regular file. Reproduce with: make verify > f 2>&1; wc -l f (gives 7). JRN-1406: scan-logs files() has the extension filter /\\.(log|txt|json|jsonl)$/, which drops .md arguments even when they are passed explicitly. JRN-1409: the green check tests for the presence of one 'ℹ fail 0' line instead of the absence of non-zero fail lines."
+}

@@ -1,0 +1,45 @@
+✖ D-146 the running worker sweeps expired keys on its schedule (audited), never a live one (8085.167897ms)
+✖ D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows (51.890735ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8326.87148
+
+✖ failing tests:
+
+test at apps/worker/dist/test/worker.test.js:105:22
+✖ D-146 the running worker sweeps expired keys on its schedule (audited), never a live one (8085.167897ms)
+  AssertionError [ERR_ASSERTION]: expired keys are gone
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:115:22)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/worker.test.js:119:22
+✖ D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows (51.890735ms)
+  AssertionError [ERR_ASSERTION]: usage: ops.js metrics | replay <job id> --by <operator> --reason <why>
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:126:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

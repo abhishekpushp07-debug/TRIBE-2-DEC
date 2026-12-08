@@ -1,0 +1,30 @@
+✖ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (287.039369ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 330.776742
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:48:1
+✖ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (287.039369ms)
+  AssertionError [ERR_ASSERTION]: "{\"gate_ok\":false,\"phase\":\"PX\",\"red_logs\":2,\"production_files_changed\":1,\"problems\":[\"src/new.ts: changed before its red log (PX-2, 2026-12-08T00:45:44.646Z)\"]}\n"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/gate.test.mjs:54:51)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

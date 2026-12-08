@@ -1,0 +1,29 @@
+✖ D-146 ops CLI refuses a batch size that is not a whole number from 1 to 10000 (100.465531ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 189.279793
+
+✖ failing tests:
+
+test at apps/worker/dist/test/worker.test.js:143:22
+✖ D-146 ops CLI refuses a batch size that is not a whole number from 1 to 10000 (100.465531ms)
+  AssertionError [ERR_ASSERTION]: --batch -1: "/app/node_modules/pg/lib/client.js:694\n          Error.captureStackTrace(err)\n                ^\n\nerror: LIMIT must not be negative\n    at /app/node_modules/pg/lib/client.js:694:17\n    at process.proce"
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/worker.test.js:149:26)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

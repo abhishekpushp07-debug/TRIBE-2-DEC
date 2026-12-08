@@ -1,0 +1,14 @@
+✔ N suite-check: a skipped, todo or .only test fails verify (49.855471ms)
+✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (26.170393ms)
+✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (49.621291ms)
+✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (60.954653ms)
+✔ O strikes: the third failure of the same point writes one visit item (76.257116ms)
+✔ CPU quota: reads the cgroup quota and labels a throughput number with it (24.92196ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 333.114811

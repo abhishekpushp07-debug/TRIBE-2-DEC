@@ -1,0 +1,20 @@
+== restart backend
+backend: stopped
+backend: started
+200 after 310 ms {"ok":true,"db":true}
+api: 1 worker: 1
+== kill -9 api
+{"type": "https://tribe.invalid/problems/upstream-unavailable", "title": "The API is restarting", "status": 503, "code": "UPSTREAM_UNAVAILABLE", "correlationId": "a745583d-fa55-40a8-9576-9dfc369be8a5"} 503
+200 after 1902 ms {"ok":true,"db":true}
+old=72852 new=103079 api: 1 worker: 1
+== kill -9 worker
+old=91949 new=103110 worker: 1
+== double restart backend quickly
+backend: stopped
+backend: started
+backend: stopped
+backend: started
+200 after 289 ms {"ok":true,"db":true}
+api: 1 worker: 1
+103079 node /app/apps/api/dist/src/main.js
+103110 node /app/apps/worker/dist/src/main.js

@@ -1,0 +1,51 @@
+{
+ "pocket": "P005-SWEEP",
+ "recorded_at": "2026-12-08T00:40:52.124Z",
+ "head": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M apps/worker/test/outbox.test.ts",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M packages/fixtures/src/index.ts",
+  " M packages/validators/src/index.ts",
+  " M scripts/secret-scan.sh",
+  "?? gate.config.json",
+  "?? memory/product/try/P005/",
+  "?? packages/fixtures/src/concurrency.ts",
+  "?? packages/fixtures/src/spine.test.ts",
+  "?? packages/fixtures/src/standard.ts",
+  "?? packages/validators/src/latest.test.ts",
+  "?? packages/validators/src/latest.ts",
+  "?? scripts/cpu-quota.mjs",
+  "?? scripts/gate.mjs",
+  "?? scripts/numbers-lint.mjs",
+  "?? scripts/redlog.mjs",
+  "?? scripts/scan-logs.mjs",
+  "?? scripts/strikes.mjs",
+  "?? scripts/suite-check.mjs",
+  "?? scripts/test/"
+ ],
+ "command": "node --test --test-name-pattern=D-146 apps/worker/dist/test/outbox.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/outbox.ts",
+   "at_base": "73432fcdbe3330e967640dbf4bd3b548910e499a",
+   "at_record": "73432fcdbe3330e967640dbf4bd3b548910e499a"
+  },
+  {
+   "path": "db/migrations/0004_key_sweep.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0004_key_sweep.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P005-SWEEP.log"
+}

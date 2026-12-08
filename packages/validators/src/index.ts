@@ -19,3 +19,4 @@ export function validate<T>(schema: z.ZodType<T>, data: unknown): Result<T> {
 }
 
 export const VALIDATORS_MARKER = "tribe-validators-v1";
+export * from "./latest";

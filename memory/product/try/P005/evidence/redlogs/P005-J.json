@@ -1,0 +1,54 @@
+{
+ "pocket": "P005-J",
+ "recorded_at": "2026-12-08T00:43:38.511Z",
+ "head": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M apps/worker/src/outbox.ts",
+  " M apps/worker/test/outbox.test.ts",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M packages/fixtures/src/index.ts",
+  " M packages/validators/src/index.ts",
+  " M scripts/secret-scan.sh",
+  "?? db/migrations/0004_key_sweep.down.sql",
+  "?? db/migrations/0004_key_sweep.sql",
+  "?? gate.config.json",
+  "?? memory/product/try/P005/",
+  "?? packages/fixtures/src/concurrency.ts",
+  "?? packages/fixtures/src/spine.test.ts",
+  "?? packages/fixtures/src/standard.ts",
+  "?? packages/validators/src/latest.test.ts",
+  "?? packages/validators/src/latest.ts",
+  "?? scripts/cpu-quota.mjs",
+  "?? scripts/gate.mjs",
+  "?? scripts/numbers-lint.mjs",
+  "?? scripts/redlog.mjs",
+  "?? scripts/scan-logs.mjs",
+  "?? scripts/strikes.mjs",
+  "?? scripts/suite-check.mjs",
+  "?? scripts/test/"
+ ],
+ "command": "node --test --test-name-pattern=^J test scripts/test/evidence.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/doubles.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/commands.ts",
+   "at_base": "53dfc71043c27810ba9697f715e767e38d53fa5f",
+   "at_record": "53dfc71043c27810ba9697f715e767e38d53fa5f"
+  },
+  {
+   "path": "apps/worker/src/testing/probe-handlers.ts",
+   "at_base": "182c3e87ce86fd0994d6a3cb40afb8acc4bbe8e8",
+   "at_record": "182c3e87ce86fd0994d6a3cb40afb8acc4bbe8e8"
+  }
+ ],
+ "log": "P005-J.log"
+}

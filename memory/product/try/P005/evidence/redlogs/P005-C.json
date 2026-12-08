@@ -1,0 +1,35 @@
+{
+ "pocket": "P005-C",
+ "recorded_at": "2026-12-08T00:38:44.469Z",
+ "head": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M scripts/secret-scan.sh",
+  "?? gate.config.json",
+  "?? memory/product/try/P005/",
+  "?? packages/fixtures/src/spine.test.ts",
+  "?? packages/validators/src/latest.test.ts",
+  "?? scripts/cpu-quota.mjs",
+  "?? scripts/gate.mjs",
+  "?? scripts/numbers-lint.mjs",
+  "?? scripts/redlog.mjs",
+  "?? scripts/scan-logs.mjs",
+  "?? scripts/strikes.mjs",
+  "?? scripts/suite-check.mjs",
+  "?? scripts/test/"
+ ],
+ "command": "node --test --test-name-pattern=^C standard packages/fixtures/dist/spine.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/fixtures/src/standard.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P005-C.log"
+}

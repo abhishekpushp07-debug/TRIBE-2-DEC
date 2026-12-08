@@ -1,0 +1,14 @@
+✔ L worker: heartbeats while running (607.881469ms)
+✔ L worker: SIGTERM during a short job lets it finish (done, exit 0) (460.257615ms)
+✔ L worker: SIGTERM during a job longer than the grace releases it (queued again, no lease, exit 0) (363.674014ms)
+✔ X worker: PostgreSQL dropping its connections does not crash it (860.97708ms)
+✔ D-146 the running worker sweeps expired keys on its schedule (audited), never a live one (171.045784ms)
+✔ D-146 ops CLI: sweep-keys removes expired keys now and reports batches and rows (69.286812ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2620.34056

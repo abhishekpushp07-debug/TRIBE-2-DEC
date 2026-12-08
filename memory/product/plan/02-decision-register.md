@@ -1233,6 +1233,28 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
 - **D-141** · Identity: the local issuer double is ES256 with ephemeral keys, PKCE **S256 only** (plain refused), one-time 60 s codes and a nonce in the `id_token` (measured: a replay gives 400, a wrong verifier gives 400). The real issuer is V-07.
 - **D-142** · Payments: a scripted **TestConnector** double behind the provider interface (createIntent, verifyWebhook, fetchStatus, refund; per-run HMAC webhooks; raw evidence stored before projection). Razorpay test mode and Play Billing license testing are visit items (V-10, V-12, V-21); no live keys.
 
+- **D-143** · E3, under delegation, rules on the P002 technical visit items (the owner may override):
+  - **V-26:** Q-1101 is judged on warm connections. The Android client keeps connections open (HTTP/2 keep-alive). The cold-TLS reading (310–348 ms) is recorded as informational only. Q-1101 passes.
+  - **V-22:** the test probe may stay on in preview, because the production build refuses the flag. Accepted.
+  - **V-23:** hoisting to `/app/node_modules` is accepted. The legacy folders are frozen; P006 replaces `/app/mobile`.
+  - **V-24:** campus networks share one IP. When identity exists (A02), the limit becomes per actor at 300/min, with a per-IP ceiling raised to 1200/min. This is done in P004.
+  - **V-25:** edge timeouts at 16-way concurrency are the preview edge, not our API. The load meters run inside the pod for API numbers, and edge numbers are reported separately.
+  - **V-27:** the edge's CORS override matters only to a browser client, and web is deferred (D-126). The question is re-checked when the web is built.
+  - **V-28:** the limiter moves to a token bucket or sliding window, so there is no 2× burst at a window boundary. This is done in P004.
+- **D-144** · E3, under delegation, rules on the P003 items:
+  - **V-29:** data backfills never run inside migrations. They run as audited worker jobs: a deterministic op key, small batches, re-read before each write, and a policy granted explicitly to `app_worker`. Built in P004.
+  - **V-30:** "log out everywhere" and session-epoch bumps go through one trusted `SECURITY DEFINER` function: fixed `search_path`, it acts only for the bound actor, and an audit row is written. Built in P004 and used by A02.
+  - **V-31:** `test_provisioner` is allowed in preview and test only. P100 adds a production provisioning check that fails if the role exists.
+- **D-145** · **Process deviation in P004:** most of the code was written before its tests, against the books' rule and the owner's.
+  - P004 is accepted only because mutation runs proved every guard's tests turn red on deliberately broken builds (`try/P004/evidence/red-mutations.log`), and the tester passed JRN-1301..1316.
+  - **From P005 on, it is enforced by machine.** P005 builds a tests-first gate: each pocket's red log must carry a timestamp and commit state earlier than the production file it covers, or `make verify` fails.
+  - A repeat breach means the pocket is redone.
+- **D-146** · E3 rules on the P004 items:
+  - **V-32:** an audited sweep of expired idempotency keys is added to P005.
+  - **V-33:** the per-actor header is accepted until real sessions exist (A02, P007). Then the actor comes only from the validated session.
+  - **V-34:** health is exempt from the limiter (accepted).
+  - **V-35:** the CPU count conflicts (P001 said a 4-CPU quota). P005 measures the cgroup quota, and any 4-CPU figure is re-measured with `taskset` or a cgroup limit.
+  - **V-36:** test-only handlers and the webhook secret are allowed in preview only. P100 asserts they are absent from production.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

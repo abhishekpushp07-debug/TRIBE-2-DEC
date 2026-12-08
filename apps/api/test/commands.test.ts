@@ -8,6 +8,7 @@ import { startApi as api, type Api } from "./harness";
 import { signProbe } from "../src/commands";
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const testdb = require("../../../../db/testdb.mjs");
+// TEST-DOUBLE(provider=payments-webhook, paid=yes)
 const SECRET = "test-double-signing-secret-not-a-provider-key";
 let a: Api; let worker: Pool; let drop: () => Promise<void>;
 before(async () => {

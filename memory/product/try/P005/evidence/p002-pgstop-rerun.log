@@ -1,0 +1,16 @@
+pg-bootstrap: stopped
+stop rc=0
+first preview 200
+{"ok":true,"db":true}
+content-type: application/json; charset=utf-8
+x-content-type-options: nosniff
+healed after 418 ms: {"ok":true,"db":true}
+code 200 x1
+api pid before=103079 after=103079; worker before=103110 after=103110
+api children: 1 worker: 1
+2026-12-08T01:11:10Z shim start
+2026-12-08T01:11:10Z bash /app/scripts/pg-bootstrap.sh rc=0
+2026-12-08T01:11:10Z node /app/db/migrate.mjs up rc=0
+2026-12-08T01:11:13Z shim start
+2026-12-08T01:11:13Z bash /app/scripts/pg-bootstrap.sh rc=0
+2026-12-08T01:11:13Z node /app/db/migrate.mjs up rc=0

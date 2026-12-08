@@ -1,7 +1,8 @@
 # P002 (REQ-1123) + P003: one command for typecheck, lint, database lints, unit, isolation, contract and migration checks.
 SHELL := /bin/bash
-.PHONY: verify install build lint testdb migrations dblint test contract restore-smoke
-verify: install build lint testdb migrations dblint test contract
+.PHONY: verify install build lint gate testdb migrations dblint test suite numbers scans contract restore-smoke
+# P005: the tests-first gate runs before any test; the suite check, number labels and scanners after them.
+verify: install build lint gate testdb migrations dblint test suite numbers scans contract
 	@echo "verify: OK"
 install:
 	@npm ci --no-audit --no-fund --loglevel=error
@@ -18,8 +19,24 @@ migrations:
 dblint:
 	@node db/lint.mjs db | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({db_lint_ok:r.ok,protected:r.inventory.length,problems:r.problems}));process.exit(r.ok?0:1)})'
 	@node db/lint.mjs lock-order $$(find apps/*/src db/migrations -name '*.ts' -o -name '*.sql') >/dev/null
+# P005 B: one command per layer; the whole output is kept for the suite check and the log scanner.
 test:
-	@set -o pipefail; npm run -s test 2>&1 | tail -n 12
+	@mkdir -p .run; set -o pipefail; ( npm run -s test:harness && npm run -s test:api-unit && npm run -s test:mobile-unit && npm run -s test:worker && npm run -s test:api-integration ) 2>&1 | tee .run/test-output.log | grep -E "^ℹ (tests|pass|fail|skipped|todo)|^✖" | tail -n 40
+# P005 B/M (REQ-1409, D-145): every production file changed in this phase has an earlier red log.
+gate:
+	@node scripts/gate.mjs check
+# P005 N/V: no failing, skipped, todo or focused tests, no warnings; failing tests by name.
+suite:
+	@node scripts/suite-check.mjs .run/test-output.log apps packages db scripts
+# P005 K: every number with a unit in a report from P005 on is labelled measured, inferred or guessed.
+numbers:
+	@node scripts/numbers-lint.mjs $$(ls memory/product/try/P0*/report.md | awk -F/ '$$4 >= "P005"')
+# P005 J, S, T, U: test doubles policy, tester briefings, log redaction, secrets (plus the scanners' own planted self-tests).
+scans:
+	@node scripts/doubles.mjs > /dev/null
+	@node scripts/briefing-check.mjs memory/product/try/tools/TESTER-BRIEFING.md $$(ls memory/product/try/P0*/briefing-*.md 2>/dev/null) > /dev/null
+	@node scripts/scan-logs.mjs .run memory/product/try/P005/evidence/green-*.log $$(ls memory/product/try/P0*/report.md | awk -F/ '$$4 >= "P005"')
+	@set -o pipefail; bash scripts/secret-scan.sh --selftest && bash scripts/secret-scan.sh 2>/dev/null | tail -n 1
 contract:
 	@npm run -s contract:check
 # P003 V: dump, restore into a spare database, run the isolation suite there.
