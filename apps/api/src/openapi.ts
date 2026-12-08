@@ -17,6 +17,7 @@ function authOperations() {
   const obj = (props: Record<string, unknown>, required = Object.keys(props)) => ({ type: "object", required, additionalProperties: false, properties: props });
   const str = { type: "string" };
   const session = [{ session: [] }];
+  const DRAFT = obj({ id: str, title: str, createdAt: str });
   const recovery = obj({ id: str, state: { type: "string", enum: ["open", "proof_needed", "approved", "rejected", "expired"] }, requestedAt: str, expiresAt: str });
   return [
     { method: "post", path: "/api/v1/auth/start", operationId: "startAuth", summary: "Begin a sign-in attempt (PKCE S256, one-time state and nonce)", parameters: [idem],
@@ -26,7 +27,7 @@ function authOperations() {
     { method: "post", path: "/api/v1/auth/callback", operationId: "authCallback", summary: "Finish a sign-in attempt; creates the account once per (issuer, subject)", parameters: [idem],
       requestBody: { required: true, ...json(obj({ state: str, code: str, codeVerifier: str })) },
       responses: { "200": { description: "A session", ...json(obj({ sessionToken: str, accountId: str, generation: { type: "integer" }, created: { type: "boolean" }, expiresAt: str })) },
-        "400": problemResponse("STATE_CONSUMED or VALIDATION_FAILED"), "401": problemResponse("TOKEN_INVALID"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
+        "400": problemResponse("STATE_CONSUMED or VALIDATION_FAILED"), "401": problemResponse("TOKEN_INVALID"), "403": problemResponse("NOT_ELIGIBLE"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
     { method: "post", path: "/api/v1/me/sessions/revoke", operationId: "revokeSessions", summary: "Sign out every other device of the caller", parameters: [idem], security: session,
       responses: { "200": { description: "Revoked", ...json(obj({ revoked: { type: "integer" }, generation: { type: "integer" } })) },
         "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
@@ -35,11 +36,21 @@ function authOperations() {
         "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
     { method: "post", path: "/api/v1/recovery-requests", operationId: "openRecoveryRequest", summary: "Find my work: ask to recover an earlier account", parameters: [idem], security: session,
       requestBody: { required: true, ...json(obj({ email: str, note: str }, ["email"])) },
-      responses: { "200": { description: "The request", ...json(recovery) }, "401": problemResponse("SESSION_EXPIRED"),
-        "409": problemResponse("REQUEST_OPEN"), "429": problemResponse("RATE_LIMITED") } },
+      responses: { "202": { description: "Accepted, neutrally: the same answer whatever the email matches", ...json(recovery) }, "400": problemResponse("VALIDATION_FAILED"),
+        "401": problemResponse("SESSION_EXPIRED"), "409": problemResponse("REQUEST_OPEN"), "429": problemResponse("RATE_LIMITED") } },
     { method: "get", path: "/api/v1/recovery-requests/{id}", operationId: "getRecoveryRequest", summary: "The status of a Find my work request", security: session,
       parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
       responses: { "200": { description: "The request", ...json(recovery) }, "401": problemResponse("SESSION_EXPIRED"), "404": problemResponse("NOT_FOUND"), "429": problemResponse("RATE_LIMITED") } },
+    { method: "post", path: "/api/v1/me/session/end", operationId: "endSession", summary: "Sign out this device", parameters: [idem], security: session,
+      responses: { "200": { description: "Ended", ...json(obj({ ended: { type: "boolean" } })) }, "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
+    { method: "get", path: "/api/v1/me/draft-probes", operationId: "listDraftProbes", summary: "Declared deviation: account-owned probe rows standing in for B01 drafts", security: session,
+      responses: { "200": { description: "Mine", ...json(obj({ items: { type: "array", items: DRAFT } })) }, "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
+    { method: "post", path: "/api/v1/me/draft-probes", operationId: "createDraftProbe", summary: "Create a probe row", parameters: [idem], security: session,
+      requestBody: { required: true, ...json(obj({ title: str })) },
+      responses: { "201": { description: "Created", ...json(DRAFT) }, "400": problemResponse("VALIDATION_FAILED"), "401": problemResponse("SESSION_EXPIRED"), "429": problemResponse("RATE_LIMITED") } },
+    { method: "get", path: "/api/v1/me/draft-probes/{id}", operationId: "getDraftProbe", summary: "One of my probe rows", security: session,
+      parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+      responses: { "200": { description: "Mine", ...json(DRAFT) }, "401": problemResponse("SESSION_EXPIRED"), "404": problemResponse("NOT_FOUND"), "429": problemResponse("RATE_LIMITED") } },
   ] as const;
 }
 export function buildOpenApi(): Record<string, unknown> {

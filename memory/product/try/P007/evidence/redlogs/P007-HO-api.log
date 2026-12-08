@@ -1,0 +1,134 @@
+✖ H rule: two subjects that share one email are two accounts; the second has no drafts (5430.519408ms)
+✖ I rule: a replayed callback state is 400 STATE_CONSUMED and an unregistered return route is 400 CLIENT_NOT_REGISTERED; no new rows (3.698411ms)
+✖ J second account: after sign-out, account B reads none of A's drafts, even by direct id (2.321776ms)
+✖ K retry: auth/start repeated with one Idempotency-Key returns the same transaction (one row) (6.408243ms)
+✖ L lost connection: the callback retried with the same key returns the same session (one account, one session) (3.060348ms)
+✖ M expired: after Sign out all devices, the other device's next permission call is 401 SESSION_EXPIRED; the caller keeps going (2.753741ms)
+✖ N race: two callbacks arriving together for a new subject create exactly one account and one account.created (5.260376ms)
+✖ O adversarial: a forged adult verdict, a forged token, a replayed consumed transaction and a stale success after a newer denial grant nothing (3.466ms)
+✖ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (2.796603ms)
+✖ issuer down: auth/start is 503 ISSUER_UNAVAILABLE and opens no attempt (203.3848ms)
+✖ rate limit keys on the session's account: two tokens of one account share one budget (D-146, V-33) (1.655662ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 0
+ℹ fail 11
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6172.817127
+
+✖ failing tests:
+
+test at apps/api/dist/test/auth.test.js:89:22
+✖ H rule: two subjects that share one email are two accounts; the second has no drafts (5430.519408ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at signIn (/app/apps/api/dist/test/auth.test.js:84:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:90:17)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3)
+
+test at apps/api/dist/test/auth.test.js:104:22
+✖ I rule: a replayed callback state is 400 STATE_CONSUMED and an unregistered return route is 400 CLIENT_NOT_REGISTERED; no new rows (3.698411ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:106:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:121:22
+✖ J second account: after sign-out, account B reads none of A's drafts, even by direct id (2.321776ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at signIn (/app/apps/api/dist/test/auth.test.js:84:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:122:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:132:22
+✖ K retry: auth/start repeated with one Idempotency-Key returns the same transaction (one row) (6.408243ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:136:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/auth.test.js:140:22
+✖ L lost connection: the callback retried with the same key returns the same session (one account, one session) (3.060348ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:142:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:153:22
+✖ M expired: after Sign out all devices, the other device's next permission call is 401 SESSION_EXPIRED; the caller keeps going (2.753741ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at signIn (/app/apps/api/dist/test/auth.test.js:84:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:154:20)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:166:22
+✖ N race: two callbacks arriving together for a new subject create exactly one account and one account.created (5.260376ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:170:40)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:182:22
+✖ O adversarial: a forged adult verdict, a forged token, a replayed consumed transaction and a stale success after a newer denial grant nothing (3.466ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:185:38)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:218:22
+✖ recovery: Find my work opens one request in 'proof needed' (neutral 202), shows its status, and a second open is 409 REQUEST_OPEN (2.796603ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at signIn (/app/apps/api/dist/test/auth.test.js:84:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:219:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)
+
+test at apps/api/dist/test/auth.test.js:234:22
+✖ issuer down: auth/start is 503 ISSUER_UNAVAILABLE and opens no attempt (203.3848ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 503
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:238:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 503,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/auth.test.js:243:22
+✖ rate limit keys on the session's account: two tokens of one account share one budget (D-146, V-33) (1.655662ms)
+  TypeError: Cannot read properties of null (reading 'authorizeUrl')
+      at signIn (/app/apps/api/dist/test/auth.test.js:84:52)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (/app/apps/api/dist/test/auth.test.js:244:17)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7)

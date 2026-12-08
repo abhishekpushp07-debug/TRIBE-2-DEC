@@ -24,7 +24,7 @@ export function genClient(doc) {
   for (const [name, s] of Object.entries(doc.components?.schemas ?? {})) lines.push(`export type ${name} = ${tsType(s)};`);
   const ops = [];
   for (const [path, item] of Object.entries(doc.paths)) for (const [method, op] of Object.entries(item)) {
-    const ok = op.responses["200"]?.content?.["application/json"]?.schema;
+    const ok = Object.entries(op.responses).find(([st]) => /^2\d\d$/.test(st))?.[1]?.content?.["application/json"]?.schema;
     lines.push(`export type ${pascal(op.operationId)}Ok = ${tsType(ok)};`);
     const params = [...path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
     if (params.length) ops.push(`  ${op.operationId}: (path: { ${params.map((n) => `${n}: string`).join("; ")} }, init?: RequestInit) => call<${pascal(op.operationId)}Ok>(base, ${JSON.stringify(method.toUpperCase())}, ${JSON.stringify(path)}.replace(/\\{(\\w+)\\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),`);

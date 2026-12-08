@@ -9,6 +9,10 @@ export type RevokeSessionsOk = { revoked: number; generation: number };
 export type GetMeOk = { accountId: string; generation: number; shared: boolean };
 export type OpenRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
 export type GetRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
+export type EndSessionOk = { ended: boolean };
+export type ListDraftProbesOk = { items: { id: string; title: string; createdAt: string }[] };
+export type CreateDraftProbeOk = { id: string; title: string; createdAt: string };
+export type GetDraftProbeOk = { id: string; title: string; createdAt: string };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -16,7 +20,7 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","getOpenApi","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest"] as const;
+export const OPERATION_IDS = ["getHealth","getOpenApi","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest","endSession","listDraftProbes","createDraftProbe","getDraftProbe"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
@@ -27,5 +31,9 @@ export function createClient(base: string) {
   getMe: (init?: RequestInit) => call<GetMeOk>(base, "GET", "/api/v1/me", init),
   openRecoveryRequest: (init?: RequestInit) => call<OpenRecoveryRequestOk>(base, "POST", "/api/v1/recovery-requests", init),
   getRecoveryRequest: (path: { id: string }, init?: RequestInit) => call<GetRecoveryRequestOk>(base, "GET", "/api/v1/recovery-requests/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
+  endSession: (init?: RequestInit) => call<EndSessionOk>(base, "POST", "/api/v1/me/session/end", init),
+  listDraftProbes: (init?: RequestInit) => call<ListDraftProbesOk>(base, "GET", "/api/v1/me/draft-probes", init),
+  createDraftProbe: (init?: RequestInit) => call<CreateDraftProbeOk>(base, "POST", "/api/v1/me/draft-probes", init),
+  getDraftProbe: (path: { id: string }, init?: RequestInit) => call<GetDraftProbeOk>(base, "GET", "/api/v1/me/draft-probes/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

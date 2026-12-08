@@ -1,0 +1,60 @@
+{
+ "pocket": "P007-D149-shim",
+ "recorded_at": "2026-12-08T03:10:28.735Z",
+ "head": "e8fee85f81b78b6b29dc537cf05e678a90f8a310",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M apps/api/src/app.module.ts",
+  " M apps/api/src/http.ts",
+  " M apps/api/src/main.ts",
+  " M apps/api/src/openapi.ts",
+  " M apps/api/test/api.test.ts",
+  " M gate.config.json",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M mobile/src/api/client.gen.ts",
+  " M package.json",
+  " M packages/contracts/openapi.json",
+  " M packages/contracts/scripts/lib.mjs",
+  " M packages/contracts/src/client.gen.ts",
+  " M packages/policy/src/config.ts",
+  " M packages/policy/src/index.ts",
+  " M packages/validators/src/index.ts",
+  "?? apps/api/src/auth.ts",
+  "?? apps/api/src/session.ts",
+  "?? apps/api/test/auth.test.ts",
+  "?? apps/issuer/",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json",
+  "?? memory/product/try/P007/evidence/redlogs/P007-D-validators.json",
+  "?? memory/product/try/P007/evidence/redlogs/P007-D-validators.log",
+  "?? memory/product/try/P007/evidence/redlogs/P007-HO-api.json",
+  "?? memory/product/try/P007/evidence/redlogs/P007-HO-api.log",
+  "?? packages/validators/src/auth.test.ts",
+  "?? packages/validators/src/auth.ts",
+  "?? scripts/test/p007-issuer.test.mjs"
+ ],
+ "command": "node --test scripts/test/p007-issuer.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/shim/server.py",
+   "at_base": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d",
+   "at_record": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d"
+  },
+  {
+   "path": "backend/server.py",
+   "at_base": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d",
+   "at_record": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d"
+  },
+  {
+   "path": "mobile/app.json",
+   "at_base": "f90fd371e978911d0d3c63e4317bb3d67940ba27",
+   "at_record": "f90fd371e978911d0d3c63e4317bb3d67940ba27"
+  }
+ ],
+ "log": "P007-D149-shim.log"
+}

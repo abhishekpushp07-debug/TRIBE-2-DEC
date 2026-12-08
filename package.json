@@ -15,7 +15,7 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts mobile/tsconfig.core.json",
+    "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker apps/issuer packages/contracts mobile/tsconfig.core.json",
     "typecheck": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
     "lint": "eslint --max-warnings 0 scripts apps/api/src apps/api/test apps/worker/src apps/worker/test packages/validators/src packages/policy/src packages/fixtures/src packages/contracts/src packages/contracts/scripts db",
     "test": "npm run -s test:harness && npm run -s test:api-unit && npm run -s test:mobile-unit && npm run -s test:worker && npm run -s test:api-integration",

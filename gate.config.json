@@ -3,6 +3,8 @@
  "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
  "production": [
   "apps/api/src/",
+  "apps/issuer/src/",
+  "apps/shim/",
   "apps/worker/src/",
   "db/lint.mjs",
   "db/migrate.mjs",

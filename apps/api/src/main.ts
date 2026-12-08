@@ -9,6 +9,7 @@ import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
 import { body, correlation, drain, headers, rateLimit, state } from "./http";
 import { log } from "./log";
+import { sessions } from "./session";
 
 async function main(): Promise<void> {
   const cfg = loadConfig("api");
@@ -23,7 +24,7 @@ async function main(): Promise<void> {
   const app = await NestFactory.create<NestExpressApplication>(AppModule.register(extra), { bodyParser: false, logger: false });
   app.set("trust proxy", "loopback");
   app.disable("x-powered-by");
-  app.use(correlation, drain, headers(cfg), rateLimit(cfg), body);
+  app.use(correlation, drain, headers(cfg), sessions(() => db()), rateLimit(cfg), body);  // the limiter keys on the resolved session (P007)
   app.useGlobalFilters(new ProblemFilter());
   if (probe) probe.probeApp.app = app;
   await app.listen(Number(cfg.PORT), cfg.HOST);

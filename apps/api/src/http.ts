@@ -56,7 +56,9 @@ export function rateLimit(cfg: Config, clock: Clock = systemClock): Mw {
   limiters.push(actor, ip);
   return (req, res, next) => {
     if (req.path === "/api/health") return next();  // liveness checks (the shim polls it) are not rate-limited
-    const who = req.headers.authorization ?? req.headers["x-probe-actor"];
+    // P007 (REQ-1620, V-33): the actor is the validated session's account, so every token of one account shares a budget.
+    const s = res.locals.session as { accountId: string } | undefined;
+    const who = s ? `account:${s.accountId}` : req.headers["x-probe-actor"];
     const ik = `ip:${req.ip}`, ak = who ? `actor:${createHash("sha256").update(String(who)).digest("hex").slice(0, 32)}` : null;
     // Check both first, then record both: a request refused by one limit uses no slot of the other.
     const wait = ip.peek(ik) || (ak ? actor.peek(ak) : 0);

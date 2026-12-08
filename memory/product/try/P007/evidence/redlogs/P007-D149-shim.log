@@ -1,0 +1,30 @@
+✖ the preview serves the issuer double's discovery document and a working sign-in start (408.28054ms)
+✔ the issuer double refuses a production build (27.36838ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 496.581668
+
+✖ failing tests:
+
+test at scripts/test/p007-issuer.test.mjs:11:1
+✖ the preview serves the issuer double's discovery document and a working sign-in start (408.28054ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  404 !== 200
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/p007-issuer.test.mjs:13:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 404,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

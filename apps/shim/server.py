@@ -20,13 +20,14 @@ import aiohttp
 ROOT = Path("/app")
 RUN = ROOT / ".run"
 UP = "http://127.0.0.1:8002"
+UP_ISSUER = "http://127.0.0.1:8003"  # D-149: the OIDC issuer double, preview only, under /api/_issuer
 HOP = {b"connection", b"keep-alive", b"transfer-encoding", b"te", b"trailer", b"upgrade", b"proxy-authorization", b"host"}
 MAX_BODY = 1_048_576  # the API's own ceiling is 64 KB; media never goes through the API
 # uvicorn's access log would write full paths and queries (personal data, signed links) to the supervisor log.
 logging.getLogger("uvicorn.access").disabled = True
 session: "aiohttp.ClientSession | None" = None
-backoff = {"api": 1.0, "worker": 1.0}
-next_try = {"api": 0.0, "worker": 0.0, "pg": 0.0}
+backoff = {"api": 1.0, "worker": 1.0, "issuer": 1.0}
+next_try = {"api": 0.0, "worker": 0.0, "issuer": 0.0, "pg": 0.0}
 
 
 def _note(msg: str) -> None:  # shim events only (never request data)
@@ -35,8 +36,8 @@ def _note(msg: str) -> None:  # shim events only (never request data)
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}\n")
 
 
-def _probe_secret() -> str:  # test-double webhook signer for the preview probe; never a provider key
-    f = RUN / "probe-webhook.secret"
+def _probe_secret(name: str = "probe-webhook") -> str:  # preview-only test-double secrets; never a provider key
+    f = RUN / f"{name}.secret"
     if not f.exists():
         RUN.mkdir(exist_ok=True)
         f.write_text(os.urandom(24).hex())
@@ -50,10 +51,32 @@ ROLE_URL = {"api": "PG_APP_USER_URL", "worker": "PG_APP_WORKER_URL", "migrate": 
 def _env(who: str) -> dict:
     env = dict(os.environ)
     pairs = dict(line.split("=", 1) for line in (ROOT / ".pgdata-app.env").read_text().splitlines() if "=" in line)
-    env["DATABASE_URL"] = pairs[ROLE_URL[who]]
+    if who in ROLE_URL:
+        env["DATABASE_URL"] = pairs[ROLE_URL[who]]
     env.update({"PORT": "8002", "HOST": "127.0.0.1", "API_ENABLE_TEST_PROBE": "1", "NODE_ENV": "preview",
                 "OUTBOX_PROBE_HANDLERS": "1", "PROBE_WEBHOOK_SECRET": _probe_secret()})  # preview-only test doubles (P004)
+    env.update(_auth_env())
     return env
+
+
+def _public_urls() -> list:
+    """The preview's public origins, read from the app's .env (never hard-coded)."""
+    out = []
+    for line in (ROOT / "mobile" / ".env").read_text().splitlines():
+        k, _, v = line.partition("=")
+        if k.strip() in ("EXPO_PUBLIC_BACKEND_URL", "EXPO_PACKAGER_PROXY_URL") and v.strip():
+            out.append(v.strip().strip('"').rstrip("/"))
+    return out
+
+
+def _auth_env() -> dict:  # P007 / D-149: sign-in against the local issuer double (preview only)
+    urls = _public_urls()
+    base = urls[0] if urls else "http://127.0.0.1:8001"
+    routes = ["tribe://auth/callback"] + sorted({f"{u}/auth/callback" for u in urls}) + ["http://localhost:3000/auth/callback"]
+    return {"AUTH_SECRET": _probe_secret("auth-derivation"), "ISSUER_SIGNING_SECRET": _probe_secret("issuer-double"),
+            "ISSUER_ID": "https://issuer.tribe.test", "ISSUER_URL": UP_ISSUER + "/api/_issuer", "ISSUER_PUBLIC_URL": base + "/api/_issuer",
+            "ISSUER_PORT": "8003", "AUTH_CLIENTS": json.dumps({"tribe-mobile": routes}),
+            "CORS_ALLOWLIST": ",".join(sorted(set(urls + ["http://localhost:3000", "http://localhost:8081"])))}
 
 
 def _run(cmd: list, **kw) -> int:
@@ -101,12 +124,13 @@ async def _ensure() -> None:
         backoff["api"] = min(backoff["api"] * 2, 30.0)
     elif code:
         backoff["api"] = 1.0
-    if not _alive("worker") and now >= next_try["worker"]:
-        _spawn("worker")
-        next_try["worker"] = now + backoff["worker"]
-        backoff["worker"] = min(backoff["worker"] * 2, 30.0)
-    elif _alive("worker"):
-        backoff["worker"] = 1.0
+    for child in ("worker", "issuer"):
+        if not _alive(child) and now >= next_try[child]:
+            _spawn(child)
+            next_try[child] = now + backoff[child]
+            backoff[child] = min(backoff[child] * 2, 30.0)
+        elif _alive(child):
+            backoff[child] = 1.0
 
 
 async def _supervise() -> None:
@@ -124,7 +148,7 @@ async def boot() -> None:
     session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=200, keepalive_timeout=30),
                                     timeout=aiohttp.ClientTimeout(total=None, sock_connect=2, sock_read=30), auto_decompress=False)
     await asyncio.to_thread(_run, ["bash", str(ROOT / "scripts" / "pg-bootstrap.sh")])
-    if not (ROOT / "apps" / "api" / "dist" / "src" / "main.js").exists():
+    if not all((ROOT / "apps" / n / "dist" / "src" / "main.js").exists() for n in ("api", "worker", "issuer")):
         await asyncio.to_thread(_run, ["npm", "run", "-s", "build"], cwd=ROOT)
     await asyncio.to_thread(_run, ["node", str(ROOT / "db" / "migrate.mjs"), "up"], env=_env("migrate"))
     await _ensure()
@@ -170,7 +194,8 @@ async def _proxy(scope, receive, send) -> None:
         headers.append(("x-forwarded-for", ", ".join(chain)))
     if not any(k.lower() == "x-forwarded-proto" for k, _ in headers):
         headers.append(("x-forwarded-proto", scope.get("scheme", "http")))
-    url = UP + scope["raw_path"].decode("latin-1") + ("?" + scope["query_string"].decode("latin-1") if scope["query_string"] else "")
+    up = UP_ISSUER if scope["path"].startswith("/api/_issuer/") else UP
+    url = up + scope["raw_path"].decode("latin-1") + ("?" + scope["query_string"].decode("latin-1") if scope["query_string"] else "")
     started = False
     try:
         async with session.request(scope["method"], url, headers=headers, data=b"".join(chunks) if size else None,

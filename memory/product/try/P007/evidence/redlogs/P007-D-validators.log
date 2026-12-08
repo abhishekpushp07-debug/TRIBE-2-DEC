@@ -1,0 +1,27 @@
+✖ auth inputs refuse unknown members and accept only S256 (0.836917ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 82.529323
+
+✖ failing tests:
+
+test at packages/validators/dist/auth.test.js:44:22
+✖ auth inputs refuse unknown members and accept only S256 (0.836917ms)
+  AssertionError [ERR_ASSERTION]: the A02 validators exist
+      at TestContext.<anonymous> (/app/packages/validators/dist/auth.test.js:46:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

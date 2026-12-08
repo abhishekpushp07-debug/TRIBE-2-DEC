@@ -1,0 +1,39 @@
+{
+ "pocket": "P007-D-validators",
+ "recorded_at": "2026-12-08T03:06:45.046Z",
+ "head": "e8fee85f81b78b6b29dc537cf05e678a90f8a310",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M gate.config.json",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M package.json",
+  " M packages/policy/src/config.ts",
+  " M packages/policy/src/index.ts",
+  "?? apps/api/test/auth.test.ts",
+  "?? apps/issuer/",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json",
+  "?? memory/product/try/P007/evidence/redlogs/P007-HO-api.json",
+  "?? memory/product/try/P007/evidence/redlogs/P007-HO-api.log",
+  "?? packages/validators/src/auth.test.ts"
+ ],
+ "command": "bash -c npx tsc -b packages/validators && node --test packages/validators/dist/auth.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "packages/validators/src/auth.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "packages/validators/src/index.ts",
+   "at_base": "a41cdf1ebff0259c80feba5d7882275d5874e789",
+   "at_record": "a41cdf1ebff0259c80feba5d7882275d5874e789"
+  }
+ ],
+ "log": "P007-D-validators.log"
+}

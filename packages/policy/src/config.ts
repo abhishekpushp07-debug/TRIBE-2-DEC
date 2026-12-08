@@ -24,6 +24,16 @@ export const REGISTRY = {
   PROBE_PROVIDER_URL: { scope: "worker", default: "" },
   WORKER_CRASH_AFTER_REMOTE: { scope: "worker", default: "0" },
   API_ENABLE_TEST_PROBE: { scope: "api", default: "0" },
+  // P007 / A02: one OIDC issuer (D-149: a local double in dev and preview). Empty values switch sign-in off (503).
+  AUTH_SECRET: { scope: "api", default: "", secret: true },            // derives state, nonce and session tokens
+  AUTH_CLIENTS: { scope: "api", default: "{}" },                        // {"client-id": ["tribe://…", "https://…/auth/callback"]}
+  ISSUER_URL: { scope: "api", default: "" },                            // server-to-server (token endpoint)
+  ISSUER_PUBLIC_URL: { scope: "api", default: "" },                     // what the browser opens
+  ISSUER_ID: { scope: "api", default: "" },                             // the expected `iss`
+  ISSUER_SIGNING_SECRET: { scope: "api", default: "", secret: true },  // HS256 key shared with the issuer double only
+  SESSION_TTL_S: { scope: "api", default: "2592000" },
+  SHARED_SESSION_TTL_S: { scope: "api", default: "43200" },
+  AUTH_TX_TTL_S: { scope: "api", default: "600" },
   SHUTDOWN_GRACE_MS: { scope: "both", default: "10000" },
   WORKER_ID: { scope: "worker", default: "" },
   WORKER_POLL_MS: { scope: "worker", default: "500" },

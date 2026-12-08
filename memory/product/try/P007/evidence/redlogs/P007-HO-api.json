@@ -1,0 +1,72 @@
+{
+ "pocket": "P007-HO-api",
+ "recorded_at": "2026-12-08T03:05:37.751Z",
+ "head": "e8fee85f81b78b6b29dc537cf05e678a90f8a310",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M gate.config.json",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  "?? apps/api/test/auth.test.ts",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json"
+ ],
+ "command": "node --test --test-concurrency=1 apps/api/dist/test/auth.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/session.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/http.ts",
+   "at_base": "5395ad9aa13838c403b1e02c4bb12abbc2553a05",
+   "at_record": "5395ad9aa13838c403b1e02c4bb12abbc2553a05"
+  },
+  {
+   "path": "apps/api/src/main.ts",
+   "at_base": "47a32e674eb8b04d8f666da61ca43d4ac689cd35",
+   "at_record": "47a32e674eb8b04d8f666da61ca43d4ac689cd35"
+  },
+  {
+   "path": "apps/api/src/app.module.ts",
+   "at_base": "8904eff066c27e8ee34864fc44b2b66e397f4d32",
+   "at_record": "8904eff066c27e8ee34864fc44b2b66e397f4d32"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "7b4a43af1be5ef9f9bb529f063f4ee8e51ca5623",
+   "at_record": "629064368b3df52bc143e5534347bca39f1989a6"
+  },
+  {
+   "path": "packages/policy/src/index.ts",
+   "at_base": "5e4e6d05530a4fcb39b99941350ee95301a40213",
+   "at_record": "5e4e6d05530a4fcb39b99941350ee95301a40213"
+  },
+  {
+   "path": "packages/policy/src/config.ts",
+   "at_base": "272a0990cc9f239f05e4435449940603bd56952e",
+   "at_record": "272a0990cc9f239f05e4435449940603bd56952e"
+  },
+  {
+   "path": "apps/issuer/src/main.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/shim/server.py",
+   "at_base": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d",
+   "at_record": "b0f418f6c04b0a20e2c13b54d9f6ce81052e055d"
+  }
+ ],
+ "log": "P007-HO-api.log"
+}

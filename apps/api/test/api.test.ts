@@ -50,7 +50,7 @@ test("F openapi: 3.1, one operation per endpoint and method, equal to the routes
   assert.equal(new Set(ops).size, ops.length);
   const ids = ops.length; assert.equal(new Set(Object.values(doc.paths as Record<string, Record<string, { operationId: string }>>).flatMap((i) => Object.values(i).map((o) => o.operationId))).size, ids);
   const served = await body(await fetch(`${a.url}/api/_probe/routes`));
-  assert.deepEqual([...ops].sort(), [...(served.routes as string[])].filter((x) => !x.includes("/_probe/")).sort());
+  assert.deepEqual([...ops].map((o) => o.replace(/\{(\w+)\}/g, ":$1")).sort(), [...(served.routes as string[])].filter((x) => !x.includes("/_probe/")).sort());
 });
 
 test("G errors: an unknown route is a 404 problem", async () => {
