@@ -10,7 +10,8 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 root="$(cd "$here/../.." && pwd)"
 MANIFEST=https://dl.google.com/android/repository/repository2-3.xml
-echo "# checked $(date -u +%Y-%m-%dT%H:%M:%SZ); stable = digits and dots only (no alpha, beta, rc, dev, eap or milestone)"
+echo "# checked $(date -u +%Y-%m-%dT%H:%M:%SZ). Stable: in Maven, digits and dots only (no alpha, beta, rc, dev, eap or"
+echo "# milestone); in the SDK manifest, on its stable channel with no preview and no codename (sdk-manifest.py)."
 echo "kind | item | used | at source | same? | source"
 rows="$(python3 "$here/catalog-versions.py" "$here/spike-project"
   curl -fsSL --max-time 60 "$MANIFEST" |
