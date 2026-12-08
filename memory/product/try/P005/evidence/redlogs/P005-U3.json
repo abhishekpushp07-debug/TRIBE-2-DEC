@@ -1,0 +1,22 @@
+{
+ "pocket": "P005-U3",
+ "recorded_at": "2026-12-08T01:35:41.450Z",
+ "head": "68ab95ad4cc717b9a1ba951079118329a380f47a",
+ "base": "2e02d2a034a68d052cab18f3ae63d1e9b72428d6",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M scripts/test/tools.test.mjs",
+  "?? memory/product/try/P005/evidence/clone-verify-red-secret-scan-path.log"
+ ],
+ "command": "node --test --test-name-pattern=lives in scripts/test/tools.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/secret-scan.sh",
+   "at_base": "a2067a5321fb95cdd30ac8166a9e0a5556168881",
+   "at_record": "e5ff63324cc661bb5220bbbdac9480dbcf260948"
+  }
+ ],
+ "log": "P005-U3.log"
+}

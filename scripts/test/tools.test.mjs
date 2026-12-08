@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, readFileSync, openSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, openSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const S = join(import.meta.dirname, "..");
@@ -83,4 +83,11 @@ test("U secret-scan catches raw provider tokens, and never truncates the log it 
   const c = tmp(); writeFileSync(join(c, "ok.txt"), "nothing here\n"); const out = join(tmp(), "verify.log");
   spawnSync("bash", ["-c", `echo BEFORE-THE-SCAN; bash ${join(S, "secret-scan.sh")} ${c}; echo AFTER-THE-SCAN`], { encoding: "utf8", stdio: ["ignore", require_fd(out), require_fd(out)] });
   const log = readFileSync(out, "utf8"); assert.match(log, /BEFORE-THE-SCAN/, "the earlier output survives"); assert.match(log, /AFTER-THE-SCAN/);
+});
+
+test("U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path", () => {
+  const d = tmp(); mkdirSync(join(d, "scripts")); writeFileSync(join(d, "scripts", "secret-scan.sh"), readFileSync(join(S, "secret-scan.sh")));
+  writeFileSync(join(d, "leak.txt"), `KEY=AKIA${"ZXCVBNMASDFGHJKL"}\n`);
+  const r = spawnSync("bash", [join(d, "scripts", "secret-scan.sh")], { cwd: tmpdir(), encoding: "utf8" });
+  assert.notEqual(r.status, 0, JSON.stringify(r.stdout.slice(-300))); assert.match(r.stdout, /AWS-style access key: 1 file/);
 });

@@ -1,0 +1,27 @@
+✖ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (1726.55278ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1774.243221
+
+✖ failing tests:
+
+test at scripts/test/tools.test.mjs:88:1
+✖ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (1726.55278ms)
+  AssertionError [ERR_ASSERTION]: "M_KEY value: 0 file(s)\nEMERGENT_EMAIL_KEY value: (not set)\ninfo, preview host mentioned in: 66 file(s) (not a secret; not counted)\nprivate key block: 0 file(s)\nJWT-shaped token: 0 file(s)\npostgres URL with a password: 0 file(s)\nAWS-style access key: 0 file(s)\nprovider token: 0 file(s)\ntotal hits: 0\n"
+      at TestContext.<anonymous> (file:///app/scripts/test/tools.test.mjs:92:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }

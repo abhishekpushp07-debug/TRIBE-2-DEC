@@ -9,7 +9,7 @@ if [ "${1:-}" = "--selftest" ]; then  # P005 U: prove the scanner finds planted 
   n=$(bash "$0" "$d" 2>/dev/null | sed -nE 's/^total hits: ([0-9]+)/\1/p'); rm -rf "$d"
   echo "selftest: planted 3, found $n"; [ "$n" = 3 ]; exit
 fi
-cd /app
+cd "$(dirname "$0")/.."  # the repository this script lives in (the pod checkout or a fresh clone)
 PATHS=("${@:-.}")
 hits=0
 check() { # label pattern
