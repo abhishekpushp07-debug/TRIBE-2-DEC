@@ -1,0 +1,42 @@
+{
+ "pocket": "P007-H-separate",
+ "recorded_at": "2026-12-08T03:15:07.524Z",
+ "head": "2c77ec5f6b2199dd5e863f3019b4cf964d771e76",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M apps/api/test/auth.test.ts",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M memory/product/try/VISIT-LIST.md",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json"
+ ],
+ "command": "node --test --test-concurrency=1 --test-name-pattern=H rule apps/api/dist/test/auth.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0007_email_hint.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0007_email_hint.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/api/src/auth.ts",
+   "at_base": null,
+   "at_record": "a5c1905d749620659f1c05be0d3825e7f99f5922"
+  },
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "7b4a43af1be5ef9f9bb529f063f4ee8e51ca5623",
+   "at_record": "48702e36902134c76d95ca4ced74575b89e275e7"
+  }
+ ],
+ "log": "P007-H-separate.log"
+}

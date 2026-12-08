@@ -262,7 +262,8 @@
                     "accountId",
                     "generation",
                     "created",
-                    "expiresAt"
+                    "expiresAt",
+                    "separateFromExisting"
                   ],
                   "additionalProperties": false,
                   "properties": {
@@ -280,6 +281,9 @@
                     },
                     "expiresAt": {
                       "type": "string"
+                    },
+                    "separateFromExisting": {
+                      "type": "boolean"
                     }
                   }
                 }

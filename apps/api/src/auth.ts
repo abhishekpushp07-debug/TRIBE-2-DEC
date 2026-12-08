@@ -71,7 +71,7 @@ export class AuthController {
       const s = await lookup(db(), token);
       if (!s) return sendProblem(res, "STATE_CONSUMED");
       const row = (await db().query("select expires_at from app.session_actor($1)", [tokenHash(token)])).rows[0];
-      return void res.status(200).json(sessionBody(token, { account_id: s.accountId, generation: s.generation, created: false, expires_at: row.expires_at }));
+      return void res.status(200).json({ ...sessionBody(token, { account_id: s.accountId, generation: s.generation, created: false, expires_at: row.expires_at }), separateFromExisting: false });
     }
     if (tx.outcome !== "consumed") { log("auth_refused", { reason: tx.outcome }); return sendProblem(res, "STATE_CONSUMED"); }
     if (b64(createHash("sha256").update(codeVerifier).digest()) !== tx.code_challenge) return sendProblem(res, "TOKEN_INVALID");
@@ -89,7 +89,9 @@ export class AuthController {
     if (r.outcome === "not_eligible") return sendProblem(res, "NOT_ELIGIBLE");
     if (!r.session_id) return sendProblem(res, "FORBIDDEN");
     log("signed_in", { created: r.created, shared });
-    res.status(200).json(sessionBody(token, r));
+    // Only the call that created the account asks; it is a yes/no about the caller's own email (Product p060).
+    const separate = r.created ? Boolean((await db().query("select app.email_seen_elsewhere($1) v", [r.account_id])).rows[0].v) : false;
+    res.status(200).json({ ...sessionBody(token, r), separateFromExisting: separate });
   }
 }
 

@@ -26,7 +26,7 @@ function authOperations() {
         "400": problemResponse("CLIENT_NOT_REGISTERED or VALIDATION_FAILED"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
     { method: "post", path: "/api/v1/auth/callback", operationId: "authCallback", summary: "Finish a sign-in attempt; creates the account once per (issuer, subject)", parameters: [idem],
       requestBody: { required: true, ...json(obj({ state: str, code: str, codeVerifier: str })) },
-      responses: { "200": { description: "A session", ...json(obj({ sessionToken: str, accountId: str, generation: { type: "integer" }, created: { type: "boolean" }, expiresAt: str })) },
+      responses: { "200": { description: "A session", ...json(obj({ sessionToken: str, accountId: str, generation: { type: "integer" }, created: { type: "boolean" }, expiresAt: str, separateFromExisting: { type: "boolean" } })) },
         "400": problemResponse("STATE_CONSUMED or VALIDATION_FAILED"), "401": problemResponse("TOKEN_INVALID"), "403": problemResponse("NOT_ELIGIBLE"), "429": problemResponse("RATE_LIMITED"), "503": problemResponse("ISSUER_UNAVAILABLE") } },
     { method: "post", path: "/api/v1/me/sessions/revoke", operationId: "revokeSessions", summary: "Sign out every other device of the caller", parameters: [idem], security: session,
       responses: { "200": { description: "Revoked", ...json(obj({ revoked: { type: "integer" }, generation: { type: "integer" } })) },

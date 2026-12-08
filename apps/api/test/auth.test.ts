@@ -64,6 +64,8 @@ test("H rule: two subjects that share one email are two accounts; the second has
   const probe = await post("/api/v1/me/draft-probes", { title: "Tara's first draft" }, { ...bearer(one.body.sessionToken), ...idem() }); assert.equal(probe.status, 201);
   const two = await signIn({ name: "Tara", subject: "tara-second-subject", email: "tara@campus.test" });
   assert.equal(two.r.status, 200); assert.equal(two.body.created, true); assert.notEqual(two.body.accountId, one.body.accountId);
+  assert.equal((one.body as { separateFromExisting?: boolean }).separateFromExisting, false);
+  assert.equal((two.body as { separateFromExisting?: boolean }).separateFromExisting, true, "the app can say: we did not join these accounts");
   const n = await asWorker<{ n: string }>("select count(*) n from app.outbox_events where topic='account.created' and payload->>'issuer' = $1", [ISSUER_ID]);
   assert.ok(Number(n[0]!.n) >= 2);
   const drafts = await (await fetch(`${a.url}/api/v1/me/draft-probes`, { headers: bearer(two.body.sessionToken) })).json() as { items: unknown[] };
