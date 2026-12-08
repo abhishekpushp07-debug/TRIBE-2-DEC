@@ -1,0 +1,2030 @@
+diff --git a/evidence/P001-A.I/agp-build-tools.txt b/evidence/P001-A.I/agp-build-tools.txt
+index 1107422..842c4a7 100644
+--- a/evidence/P001-A.I/agp-build-tools.txt
++++ b/evidence/P001-A.I/agp-build-tools.txt
+@@ -42,4 +42,5 @@ public class com.android.builder.core.ToolsRevisionUtils {
+ Reading: MIN_BUILD_TOOLS_REV = Revision.parseRevision("36.0.0") and DEFAULT_BUILD_TOOLS_REVISION = MIN_BUILD_TOOLS_REV, so a module
+ without buildToolsVersion builds with build-tools 36.0.0 (measured). MAX_RECOMMENDED_COMPILE_SDK_VERSION is AndroidVersion(37, 2).
+ Version 1 installed build-tools;37.0.0, which the build never used; AGP then downloaded 36.0.0 itself during the cold build
+-(version-1/build-debug-cold.log, lines 25-31). Version 2 pins build-tools;36.0.0.
++(version-1/build-debug-cold.log, lines 25-31; that folder left by decision D-170: git show 68c4767:<path>). Version 2 pins
++build-tools;36.0.0.
+diff --git a/evidence/P001-A.I/android-sdk.pre-simplify.sh b/evidence/P001-A.I/android-sdk.pre-simplify.sh
+deleted file mode 100755
+index d458601..0000000
+--- a/evidence/P001-A.I/android-sdk.pre-simplify.sh
++++ /dev/null
+@@ -1,65 +0,0 @@
+-#!/usr/bin/env bash
+-# P001-A.I: install the Android SDK for native builds on a fresh Linux machine (decision D-161). Idempotent; every
+-# download is checked against a pinned checksum before it is used; everything it writes stays inside the SDK folder.
+-#   bash scripts/p001/android-sdk.sh          install what is missing into $ANDROID_HOME (default $HOME/android-sdk)
+-#   bash scripts/p001/android-sdk.sh --check  exit 0 if everything is installed, else 1 naming what is missing
+-# Other exits: 2 usage, 3 checksum mismatch, 4 download failed, 5 the CLI did not install a package, 6 a folder this
+-# script did not install is in the way. Pins read on 2026-12-08 from https://dl.google.com/android/repository/repository2-3.xml
+-# and https://dl.google.com/android/cli/<version>/linux_x86_64/android-cli.sha256.
+-set -euo pipefail
+-
+-SDK="${ANDROID_HOME:-${HOME:?set HOME or ANDROID_HOME}/android-sdk}"
+-ZIP_NAME="commandlinetools-linux-17093898_latest.zip"   # command-line tools 24.0
+-ZIP_URL="https://dl.google.com/android/repository/$ZIP_NAME"
+-ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69652"
+-CLI_VERSION="1.1.17123800"   # what their bin/android runs; left to itself it would fetch the newest, unchecked
+-CLI_URL="https://dl.google.com/android/cli/$CLI_VERSION/linux_x86_64/android-cli"
+-CLI_SHA256="1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93f"
+-# platform-tools: the newest at install time (Google lists only one). build-tools 36.0.0: what AGP 9.5.3 uses.
+-PACKAGES=("platform-tools" "platforms;android-37.2" "build-tools;36.0.0")
+-TOOLS="$SDK/cmdline-tools/latest"
+-CLI_HOME="$SDK/.android"   # HOME and ANDROID_USER_HOME of the CLI: its binary, runtime and the JVM's files stay here
+-
+-say() { echo "android-sdk: $*"; }
+-missing() {   # one line per item that is not installed
+-  grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties" || echo "cmdline-tools;latest"
+-  [ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d' ' -f1)" = "$CLI_SHA256" ] || echo "android-cli;$CLI_VERSION"
+-  for p in "${PACKAGES[@]}"; do grep -qsF "path=\"$p\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done
+-}
+-fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refuse a mismatch before the file is used
+-  say "downloading $4"
+-  curl -fsSL --retry 3 -o "$work/$4" "$1" || { say "download failed: $1"; exit 4; }
+-  local got; got="$("$2sum" "$work/$4" | cut -d' ' -f1)"
+-  [ "$got" = "$3" ] || { say "checksum mismatch for $4 (expected $3, got $got); refused"; exit 3; }
+-}
+-
+-case "$#:${1:-}" in 0:|1:--check) ;; *) echo "usage: bash scripts/p001/android-sdk.sh [--check]" >&2; exit 2 ;; esac
+-todo="$(missing)"
+-if [ "${1:-}" = --check ]; then
+-  [ -z "$todo" ] && { say "complete ($SDK)"; exit 0; }
+-  say "missing in $SDK: ${todo//$'\n'/ }"; exit 1
+-fi
+-[ -z "$todo" ] && { say "already installed ($SDK)"; exit 0; }
+-
+-mkdir -p "$SDK"
+-exec 9> "$SDK/.install.lock"; flock 9   # a second install waits here, then finds the work done
+-todo="$(missing)"
+-[ -z "$todo" ] && { say "already installed ($SDK)"; exit 0; }
+-work="$(mktemp -d "$SDK/.download.XXXXXX")"; trap 'rm -rf "$work"' EXIT
+-if [[ "$todo" == *"cmdline-tools;latest"* ]]; then
+-  [ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }
+-  fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"
+-  unzip -q "$work/$ZIP_NAME" -d "$work"
+-  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"
+-fi
+-if [[ "$todo" == *"android-cli;"* ]]; then
+-  fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli
+-  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"
+-fi
+-# The JVM announces JAVA_TOOL_OPTIONS (proxy settings), _JAVA_OPTIONS and JDK_JAVA_OPTIONS on stderr: drop those lines.
+-say "installing: ${PACKAGES[*]}"
+-HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" "$TOOLS/bin/android" --no-metrics --sdk="$SDK" sdk install "${PACKAGES[@]}" \
+-  > /dev/null 2> >(grep -v -E '^(NOTE: )?Picked up ' >&2) || say "the Android CLI failed (exit $?)"
+-todo="$(missing)"
+-[ -z "$todo" ] || { say "install did not produce: ${todo//$'\n'/ }"; exit 5; }
+-say "installed ($SDK)"
+diff --git a/evidence/P001-A.I/apk-sizes.txt b/evidence/P001-A.I/apk-sizes.txt
+index 42672e5..ea2523f 100644
+--- a/evidence/P001-A.I/apk-sizes.txt
++++ b/evidence/P001-A.I/apk-sizes.txt
+@@ -2,6 +2,9 @@
+ # (build-debug-cold.log, rebuilt by build-debug-warm.log and build-debug-offline.log, the same size each time);
+ # <release.apk> = <scratch>/rework-I2/build/release/androidApp/build/outputs/apk/release/androidApp-release.apk (build-release-warm.log).
+ # apkanalyzer is command-line tools 24.0's, run as: env -i PATH=/usr/bin:/bin HOME=<home> LANG=C.UTF-8 JAVA_OPTS=-Duser.home=<home> unshare -n.
++# The download sizes depend on the debug signing key, which each new build home creates: the second review rebuilt
++# the committed tree and got the same file sizes and zip entries but download sizes a few bytes apart (15,372,936
++# debug, 1,230,196 release; the bytes differ only in the APK signing block). Read them as about 15.37 MB and 1.23 MB.
+ 
+ $ stat -c %s bytes  %n <debug.apk> <release.apk>
+ 15927477 bytes  <debug.apk>
+diff --git a/evidence/P001-A.I/build-times.txt b/evidence/P001-A.I/build-times.txt
+index 426183d..17e2812 100644
+--- a/evidence/P001-A.I/build-times.txt
++++ b/evidence/P001-A.I/build-times.txt
+@@ -1,7 +1,8 @@
+ # P001-A.I version 2: build times of the spike, measured on 8 Dec 2026 (11:19 to 11:35 UTC) in this container: 4 CPUs,
+-# 15 GB RAM, JDK 21.0.13.1, Gradle 9.9.3 through the wrapper of evidence/P001-A.I/spike-project (as of commit b0e8224 plus
+-# gradle/verification-metadata.xml, which this run generated), against the SDK that install-1.log installed from zero
+-# (<scratch>/rework-I2/v2/sdk). Dependency verification was on in every build below except the one that generated it.
++# 15 GB RAM, JDK 21.0.13.1, Gradle 9.9.3 through the wrapper of evidence/P001-A.I/spike-project (its 18 files as
++# committed in 4be918d; gradle/verification-metadata.xml was generated by the metadata build below), against the SDK
++# that install-1.log installed from zero (<scratch>/rework-I2/v2/sdk). Dependency verification was on in every build
++# below except the one that generated it.
+ # Each command ran through <scratch>/rework-I2/bin/gradle-run.sh, which sets, per phase (meta, debug, release):
+ #   HOME=<scratch>/rework-I2/build/home-<phase>  ANDROID_USER_HOME=<that home>/.android  GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-<phase>
+ #   ANDROID_HOME=<scratch>/rework-I2/v2/sdk  JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Duser.home=<that home>"  (ANDROID_SDK_ROOT unset)
+@@ -41,7 +42,8 @@ Exact commands (each log starts with its command and environment; clean runs, 1.
+ 
+ The build installs no SDK package (spec R5), measured:
+   $ grep -c -i -E 'Installing Android SDK|Checking the license|License for package' evidence/P001-A.I/build-*.log
+-  0 in each of the 8 logs (version 1's cold build had "Installing Android SDK Build-Tools 36", version-1/build-debug-cold.log:29).
++  0 in each of the 8 logs (version 1's cold build had "Installing Android SDK Build-Tools 36": line 29 of
++  version-1/build-debug-cold.log, deleted by decision D-170, `git show 68c4767:evidence/P001-A.I/version-1/build-debug-cold.log`).
+   $ find <sdk> -printf '%P\t%y\t%s\t%T@\n' | sort     # path, type, size, mtime
+   Before the first build: 15011 entries. After all builds and the APK analysis: one more, .knownPackages (16 bytes,
+   mtime 11:32:31Z), and the SDK folder's own mtime. It was written by apkanalyzer during apk-sizes.txt (11:32:22 to
+@@ -49,13 +51,21 @@ The build installs no SDK package (spec R5), measured:
+   "apkanalyzer manifest min-sdk <release.apk>" wrote it again. Removed again (paths and sizes then equal to the listing
+   before the first build), then clean and an offline debug build (build-sdk-unchanged.log, BUILD SUCCESSFUL in 19s,
+   46 executed): the listing before and after is identical, mtimes included.
+-Nothing outside scratch was written by the builds, measured:
++  The listings stay in version 2's scratch folder <scratch>/rework-I2/build/; their SHA-256, computed again by version 3:
++    501f909b86771aaabef53402a569358358e998a84579e265adc9e673d644bb5d  sdk-before.tsv    15011 lines, before the first build
++    a2ae76b82aa87943d2772acc981e9b99b9b1ddbeaa6965b8afe52c23e3c24c63  sdk-after.tsv     15012 lines, after the builds and the analysis
++    8d0401564d3812e2227eb713849a0be99dd248ebbfcd785bdc66e2629f101d64  sdk-diff.txt      their diff: the folder's mtime and .knownPackages
++    84b66036b57c32cf2047f4251a15fe730b85e18330c97035cfcaa8cfae760d6f  sdk-before-2.tsv  15011 lines, after rm <sdk>/.knownPackages
++    84b66036b57c32cf2047f4251a15fe730b85e18330c97035cfcaa8cfae760d6f  sdk-after-2.tsv   15011 lines, after the offline build
++  $ cmp sdk-before-2.tsv sdk-after-2.tsv; echo $?
++  0
++What the builds wrote outside scratch, measured in 7 folders only (version 3 narrows version 2's "nothing outside scratch"):
+   $ touch <scratch>/rework-I2/build/marker   # before the first build
+   $ find /root/.android /root/.gradle /root/.kotlin /root/.m2 /root/.java /root/.local/share/kotlin /root/android-sdk -newer <marker> | wc -l
+-  0 after all builds. Java takes user.home from the password database, not from $HOME (measured: HOME=<tmp> java
+-  -XshowSettings:properties -version prints user.home = /root), so AGP's ~/.android goes to /root unless ANDROID_USER_HOME
+-  or user.home is set: version 1's builds wrote /root/.android/analytics.settings (07:48) and /root/.android/debug.keystore
+-  (07:51, 8 Dec 2026). Version 2's builds set both.
++  0 after all builds. /tmp was not checked, and the builds wrote there (problem 5). Java takes user.home from the
++  password database, not from $HOME (measured: HOME=<tmp> java -XshowSettings:properties -version prints user.home =
++  /root), so AGP's ~/.android goes to /root unless ANDROID_USER_HOME or user.home is set: version 1's builds wrote
++  /root/.android/analytics.settings (07:48) and /root/.android/debug.keystore (07:51, 8 Dec 2026). Version 2's builds set both.
+ 
+ Problems met, each labelled:
+   1. (measured) Every build prints "w: Unused Kotlin Source Sets: The Kotlin source set commonTest was configured but not
+@@ -70,3 +80,8 @@ Problems met, each labelled:
+      first build downloaded 36.0.0 by itself. Version 2 pins 36.0.0, and no build downloads an SDK package.
+   4. (measured) Gradle suggests the configuration cache ("Consider enabling configuration cache"); the spike leaves it
+      off, so the warm times above are without it.
++  5. (measured by the second review) The builds wrote 4 Kotlin compiler daemon logs into /tmp
++     (/tmp/kotlin-daemon.2026-12-08.*.log, 11:21 to 11:33 UTC): the daemon logs to java.io.tmpdir, which is /tmp unless
++     -Djava.io.tmpdir is set (TMPDIR does not change it). Each log holds the JVM's options, which can carry a secret
++     (spec R4). The orchestrator deleted the 4 logs. Builds from now on add -Djava.io.tmpdir=<scratch tmp> next to
++     -Duser.home, and a check of what a build wrote includes /tmp. Version 3 did not rebuild: no build input changed.
+diff --git a/evidence/P001-A.I/catalog-versions.py b/evidence/P001-A.I/catalog-versions.py
+deleted file mode 100644
+index 795a253..0000000
+--- a/evidence/P001-A.I/catalog-versions.py
++++ /dev/null
+@@ -1,78 +0,0 @@
+-# P001-A.I, anti-hallucination check 6, part 1 (called by version-sources.sh): the spike's libraries, plugins and
+-# Gradle, read from the spike's gradle/libs.versions.toml and gradle/wrapper/gradle-wrapper.properties (no copies here),
+-# each against what its own source lists today. Prints "kind | item | used | at source | same? | source" rows.
+-#   python3 evidence/P001-A.I/catalog-versions.py evidence/P001-A.I/spike-project
+-import json
+-import re
+-import subprocess
+-import sys
+-import tomllib
+-from pathlib import Path
+-
+-GOOGLE = "https://dl.google.com/dl/android/maven2"
+-# Maven Central, read through Google's mirror (D-158)
+-CENTRAL = "https://maven-central.storage-download.googleapis.com/maven2"
+-GRADLE_CURRENT = "https://services.gradle.org/versions/current"
+-
+-
+-def get(url: str) -> str | None:
+-    """The body of a URL, or None when the server answers 4xx (not there); any other failure stops the run."""
+-    r = subprocess.run(["curl", "-fsSL", "--max-time", "60", url], capture_output=True, text=True, check=False)
+-    if r.returncode == 22:
+-        return None
+-    if r.returncode:
+-        sys.exit(f"curl exit {r.returncode} for {url}")
+-    return r.stdout
+-
+-
+-def newest_stable(group: str, name: str) -> tuple[str, str]:
+-    """The newest version of digits and dots only that Google Maven, or else the Central mirror, lists; and its URL."""
+-    for repo in (GOOGLE, CENTRAL):
+-        url = f"{repo}/{group.replace('.', '/')}/{name}/maven-metadata.xml"
+-        body = get(url)
+-        if body is not None:
+-            stable = [v for v in re.findall(r"<version>([^<]+)</version>", body) if re.fullmatch(r"\d+(\.\d+)*", v)]
+-            return max(stable, key=lambda v: tuple(map(int, v.split("."))), default="none listed"), url
+-    return "not found", f"{GOOGLE} or {CENTRAL}"
+-
+-
+-def row(kind: str, item: str, used: str, found: tuple[str, str]) -> None:
+-    print(f"{kind} | {item} | {used} | {found[0]} | {'yes' if used == found[0] else 'no'} | {found[1]}")
+-
+-
+-def used(entry: dict, versions: dict[str, str]) -> str:
+-    """The version a catalogue entry asks for: version.ref = "<name>" or version = "<x>"."""
+-    version = entry["version"]
+-    return versions[version["ref"]] if isinstance(version, dict) else version
+-
+-
+-def catalog_rows(catalog: dict) -> None:
+-    versions: dict[str, str] = catalog["versions"]
+-    for lib in catalog["libraries"].values():
+-        coordinates = f"{lib['group']}:{lib['name']}"
+-        if "version" not in lib:
+-            print(f"# {coordinates}: no version in the catalogue (set by the BOM it is used with)")
+-            continue
+-        row("library", coordinates, used(lib, versions), newest_stable(lib["group"], lib["name"]))
+-    for plugin in catalog["plugins"].values():  # a plugin is published as the marker artifact <id>:<id>.gradle.plugin
+-        marker = newest_stable(plugin["id"], f"{plugin['id']}.gradle.plugin")
+-        row("plugin", plugin["id"], used(plugin, versions), marker)
+-
+-
+-def gradle_rows(properties: str) -> None:
+-    props = dict(line.split("=", 1) for line in properties.splitlines() if "=" in line and not line.startswith("#"))
+-    dist = props["distributionUrl"].replace("\\:", ":")
+-    version = re.fullmatch(r".*/gradle-([\d.]+)-bin\.zip", dist)
+-    current = json.loads(get(GRADLE_CURRENT) or "{}").get("version", "not found")
+-    row("gradle", "distribution version", version.group(1) if version else dist, (current, GRADLE_CURRENT))
+-    published = (get(f"{dist}.sha256") or "not found").strip()
+-    row("gradle", "distribution SHA-256", props["distributionSha256Sum"], (published, f"{dist}.sha256"))
+-
+-
+-def main(spike: Path) -> None:
+-    catalog_rows(tomllib.loads((spike / "gradle/libs.versions.toml").read_text(encoding="utf-8")))
+-    gradle_rows((spike / "gradle/wrapper/gradle-wrapper.properties").read_text(encoding="utf-8"))
+-
+-
+-if __name__ == "__main__":
+-    main(Path(sys.argv[1]))
+diff --git a/evidence/P001-A.I/counts.sh b/evidence/P001-A.I/counts.sh
+deleted file mode 100644
+index d6914a3..0000000
+--- a/evidence/P001-A.I/counts.sh
++++ /dev/null
+@@ -1,48 +0,0 @@
+-#!/usr/bin/env bash
+-# P001-A.I version 2: every count the report section quotes, each computed here from a committed file.
+-#   bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt
+-set -euo pipefail
+-cd "$(dirname "$0")/../.."
+-E=evidence/P001-A.I
+-c() { echo "\$ $1"; { eval "$1" || echo "(exit $?)"; } | awk 1; echo; }   # a command that exits non-zero says so
+-echo "\$ bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt   (commit $(git rev-parse --short HEAD), $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+-echo
+-echo "## Tests: unit tests in the file, test names in the spec, the opt-in integration test"
+-c "grep -c '^test(' scripts/test/p001-android-sdk.test.mjs"
+-c "sed -n '/^## Tests/,/^## Integration/p' specs/P001-A.I-android-build/spec.md | grep -c '^- \`R'"
+-c "grep -c -E '^\\s*test\\(\"' scripts/test/p001-android-sdk.integration.mjs"
+-echo "## Red runs, each recorded before the script changed (pass and fail of the run)"
+-for f in evidence/redlogs/P001-A.I.r*.log; do c "grep -E '^ℹ (tests|pass|fail) ' $f | tr '\n' ' '"; done
+-echo "## Planted defects: caught, survived; the reviewers' survivors; the rest by requirement"
+-c "grep -c '^CAUGHT' $E/mutations.txt; grep -c '^SURVIVED' $E/mutations.txt || true"
+-c "grep -c -E '\((break-it|spec|reproduce) ' $E/mutations.txt"
+-c "grep '^CAUGHT' $E/mutations.txt | grep -v -E '\((break-it|spec|reproduce) ' | grep -o -E '  R[0-9]+ ' | sort -V | uniq -c"
+-echo "## What the installer installs and --check requires: the tools, the CLI, then the packages"
+-c "grep -E '^(ZIP_NAME|CLI_VERSION|PACKAGES)=' scripts/p001/android-sdk.sh"
+-c "grep -o '\"[^\"]*\"' <<< \"\$(grep '^PACKAGES=' scripts/p001/android-sdk.sh)\" | wc -l"
+-echo "## Versions at source (version-sources.txt): rows by kind, and how many equal the source"
+-c "tail -1 $E/version-sources.txt"
+-c "grep -c -E '^(library|plugin|gradle|sdk|agp|cli) \\|' $E/version-sources.txt"
+-echo "## The spike: files kept, dependency verification entries"
+-c "git ls-files $E/spike-project | wc -l"
+-c "grep -c '<component ' $E/spike-project/gradle/verification-metadata.xml"
+-c "grep -c '<sha256 ' $E/spike-project/gradle/verification-metadata.xml"
+-c "grep -o -E '<verify-(metadata|signatures)>[a-z]+' $E/spike-project/gradle/verification-metadata.xml"
+-echo "## Builds: none installed an SDK package (grep exits 1 when no line matches); logs kept"
+-c "grep -c -i -E 'Installing Android SDK|Checking the license|License for package' $E/build-*.log"
+-c "ls $E/build-*.log | wc -l"
+-echo "## Install from zero, the no-op run, --check (times by bash's time builtin)"
+-c "grep -h -E '^time: real|^exit ' $E/install-1.log $E/install-2.log"
+-echo "## APK sizes in bytes (apk-sizes.txt): file size by stat and apkanalyzer, download size by apkanalyzer"
+-c "grep -A2 -E '^\\$ stat ' $E/apk-sizes.txt | tail -2"
+-c "grep -A1 -E '^\\$ apkanalyzer apk download-size' $E/apk-sizes.txt | grep -v -E '^(--)?$'"
+-echo "## Release APK: permissions, dex bytes"
+-c "sed -n '/^\$ apkanalyzer manifest permissions/,/^\$/p' $E/release-apk-analyze.txt | grep -c -v -E '^\\$|^$'"
+-c "grep 'Uncompressed Dex Size' $E/release-apk-analyze.txt"
+-echo "## Harness layer at the start and at the end"
+-c "grep -E '^ℹ (tests|pass|fail) ' $E/suite-before-harness.log | tr '\n' ' '"
+-c "grep -E '^ℹ (tests|pass|fail) ' $E/suite-after-harness.log | tr '\n' ' '"
+-c "diff <(sed -n '/^✖ failing tests:/,\$p' $E/suite-before-harness.log | grep '^✖ [^f]' | sed -E 's/ \\([0-9.]+ms\\)\$//' | sort) <(sed -n '/^✖ failing tests:/,\$p' $E/suite-after-harness.log | grep '^✖ [^f]' | sed -E 's/ \\([0-9.]+ms\\)\$//' | sort) && echo 'the same failing tests'"
+-echo "## Version 1's harness layer (kept in version-1/)"
+-c "grep -E '^ℹ (tests|pass|fail) ' $E/version-1/suite-before-harness.log | tr '\n' ' '"
+-c "grep -E '^ℹ (tests|pass|fail) ' $E/version-1/suite-after-harness.log | tr '\n' ' '"
+diff --git a/evidence/P001-A.I/counts.txt b/evidence/P001-A.I/counts.txt
+index fb7d0b9..a34d33a 100644
+--- a/evidence/P001-A.I/counts.txt
++++ b/evidence/P001-A.I/counts.txt
+@@ -1,4 +1,5 @@
+ $ bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt   (commit c3f557c, 2026-12-08T12:03:27Z)
++# Its tool left evidence/ by decision D-170 and is kept by git: git show c3f557c:evidence/P001-A.I/counts.sh.
+ 
+ ## Tests: unit tests in the file, test names in the spec, the opt-in integration test
+ $ grep -c '^test(' scripts/test/p001-android-sdk.test.mjs
+@@ -124,7 +125,7 @@ $ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/suite-after-harness.log |
+ $ diff <(sed -n '/^✖ failing tests:/,$p' evidence/P001-A.I/suite-before-harness.log | grep '^✖ [^f]' | sed -E 's/ \([0-9.]+ms\)$//' | sort) <(sed -n '/^✖ failing tests:/,$p' evidence/P001-A.I/suite-after-harness.log | grep '^✖ [^f]' | sed -E 's/ \([0-9.]+ms\)$//' | sort) && echo 'the same failing tests'
+ the same failing tests
+ 
+-## Version 1's harness layer (kept in version-1/)
++## Version 1's harness layer (version-1/, deleted by decision D-170 and kept by git: git show 68c4767:<path>)
+ $ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/version-1/suite-before-harness.log | tr '\n' ' '
+ ℹ tests 45 ℹ pass 39 ℹ fail 6 
+ 
+diff --git a/evidence/P001-A.I/mutations.py b/evidence/P001-A.I/mutations.py
+index 8260e31..dcc3ca3 100644
+--- a/evidence/P001-A.I/mutations.py
++++ b/evidence/P001-A.I/mutations.py
+@@ -1,7 +1,9 @@
+ # P001-A.I planted defects: plant one defect at a time in a throwaway checkout (never this working tree), run the
+-# installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails.
++# installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails
++# on an assertion (a crash or a timeout alone does not count).
+ #   git worktree add --detach <dir> <commit>; python3 evidence/P001-A.I/mutations.py <dir> <out.txt>
+-# Version 1 had no planted defects; the reviewers' survivors of 8 Dec 2026 come first, cut for the version 2 script.
++# Version 3: the second review's survivors come first. The pins' values are not planted: the tests run copies of the
++# script whose pins point at fixtures, and a wrong pin fails closed on a real install (exit 3 or 4).
+ import re
+ import subprocess
+ import sys
+@@ -9,59 +11,60 @@ from pathlib import Path
+ 
+ ROOT = Path(sys.argv[1]).resolve()
+ SCRIPT, TEST = "scripts/p001/android-sdk.sh", "scripts/test/p001-android-sdk.test.mjs"
+-TOKEN = "gh" + "p_" + "Planted0123456789planted0123456789"  # assembled here, so no token-shaped text sits in this file
++USAGE = '[ "$#" = 0 ] || { echo "usage: bash scripts/p001/android-sdk.sh" >&2; exit 2; }'
++SDK = 'SDK="${ANDROID_HOME:-${HOME:?set HOME or ANDROID_HOME}/android-sdk}"'
+ PACKAGES = 'PACKAGES=("platform-tools" "platforms;android-37.2" "build-tools;36.0.0")'
+-FILTER = "> >(grep -v -E '^(NOTE: )?Picked up ' >&2) 2>&1"
+-INSTALLING = 'say "installing: ${PACKAGES[*]}"'
+-NOOP = '[ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }'
+-USAGE = 'echo "usage: bash scripts/p001/android-sdk.sh [--check]" >&2; exit 2'
+-CHECK_MISSING = "say \"missing in $SDK: ${todo//$'\\n'/ }\"; exit 1"
+-AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
++CURL = 'curl -q -fsL --retry 3 -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }'
++COMPARE = '[ "$got" = "$3" ] || {'
++MISMATCH = 'refused"; exit 3; }'
+ LOCK = 'exec 9< "$SDK"; flock 9'
++NOOP = '[ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }'
++TOOLS_OK = 'grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties"'
+ FOREIGN = '[ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }'
+-COMPARE = '[ "$got" = "$3" ] || {'
+-CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
+-           '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"')
+ ZIP_GET = ('fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"\n  unzip -q "$work/$ZIP_NAME" -d "$work"\n'
+            '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"')
+-M = [
+-    # The reviewers' survivors of version 1 (findings: spec 4-6 and 13, break-it 1, 7-9 and 14, reproduce 4 and 11).
+-    ("the JVM banner filter removed (break-it M1)", FILTER, "> >(cat >&2) 2>&1"),
+-    ("--no-metrics removed (break-it M2)", '"$TOOLS/bin/android" --no-metrics --sdk', '"$TOOLS/bin/android" --sdk'),
+-    ("--check ignores the packages (break-it M3, spec 4)",
+-     re.compile(r'^  for p in "\$\{PACKAGES\[@\]\}"; do .*\n', re.M), ""),
+-    ("the check after the install removed (break-it M4)", AFTER, ""),
+-    ("JAVA_TOOL_OPTIONS printed on the install path (break-it M5)", INSTALLING,
+-     'say "installing: ${PACKAGES[*]} with ${JAVA_TOOL_OPTIONS:-}"'),
+-    ("a second run installs again (break-it M9, spec 6)", NOOP, '[ -n "$todo" ] || say "already installed ($SDK)"'),
+-    ("the platform pinned to android-37.0 (spec 4)", PACKAGES, PACKAGES.replace("android-37.2", "android-37.0")),
+-    ("the default SDK folder moved (spec 13)", "/android-sdk}\"", "/sdk-elsewhere}\""),
+-    ("a token printed on the install path (reproduce 4)", INSTALLING, f'say "installing: ${{PACKAGES[*]}} {TOKEN}"'),
+-    ("an empty package.xml counts as installed (break-it 9)", 'grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml"',
+-     '[ -f "$SDK/${p//;//}/package.xml" ]'),
+-    ("any executable bin/android counts as the tools (break-it 9)",
+-     'grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties"', '[ -x "$TOOLS/bin/android" ]'),
+-    ("a foreign cmdline-tools/latest deleted and replaced (break-it 8)", FOREIGN, 'rm -rf "$TOOLS"'),
+-    ("no lock (break-it 4)", LOCK, 'exec 9< "$SDK"'),
+-    ("any argument starts an install (spec 14, break-it 7, reproduce 11)", f"0:|1:--check) ;; *) {USAGE} ;;", "*) ;;"),
+-    ("HOME unset gives bash's own message (break-it 14)", "${HOME:?set HOME or ANDROID_HOME}", "${HOME}"),
+-    ("curl's own exit code leaks (break-it 14)", '"$1" || { say "download failed: $1"; exit 4; }', '"$1"'),
+-    # R1 install: pins, checksums, placement.
++CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
++           '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"')
++INSTALLING = 'say "installing: ${PACKAGES[*]}"'
++CALL = '"$TOOLS/bin/android" --no-metrics --sdk="$SDK" sdk install "${PACKAGES[@]}"'
++OUTPUT = '>&2 2>/dev/null || { say "the Android CLI failed (exit $?)"; exit 5; }'
++AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
++M: list[tuple[str, str | re.Pattern[str], str]] = [
++    # The second review's survivors (findings spec 1, 2, 3 and 7; break-it 1, 2, 5, 6, 10 and 12).
++    ("exit 4 prints the proxy and JVM options (spec 1, break-it 6)", 'curl exit $?)"',
++     'curl exit $?) via ${HTTPS_PROXY:-} ${JAVA_TOOL_OPTIONS:-}"'),
++    ("exit 3 prints two tokens (break-it 6)", MISMATCH, 'refused ${GH_TOKEN:-} ${AWS_SECRET_ACCESS_KEY:-}"; exit 3; }'),
++    ("exit 6 prints a token (break-it 6)", 'then run again"', 'then run again ${GITHUB_TOKEN:-}"'),
++    ("exit 5 prints the JVM options (break-it 6)", '(exit $?)"', '(exit $?) ${_JAVA_OPTIONS:-}"'),
++    ("a CLI that exits non-zero passes when it installed everything (spec 2)", OUTPUT,
++     '>&2 2>/dev/null || say "the Android CLI failed (exit $?)"'),
++    ("HOME and ANDROID_HOME unset exit 4 (spec 3)", SDK,
++     '[ -n "${ANDROID_HOME:-}${HOME:-}" ] || { echo "set HOME or ANDROID_HOME" >&2; exit 4; }\n'
++     'SDK="${ANDROID_HOME:-${HOME:-}/android-sdk}"'),
++    ("the HOME check before the usage check (spec 3)", f"{USAGE}\n{SDK}", f"{SDK}\n{USAGE}"),
++    ("--no-metrics after the packages (spec 7)", CALL,
++     '"$TOOLS/bin/android" --sdk="$SDK" sdk install "${PACKAGES[@]}" --no-metrics'),
++    ("the CLI's stderr through version 2's banner filter (break-it 1)", OUTPUT,
++     "> >(grep -v -E '^(NOTE: )?Picked up ' >&2) 2>&1 || { say \"the Android CLI failed (exit $?)\"; exit 5; }"),
++    ("curl prints its own errors, -S (break-it 2)", "curl -q -fsL", "curl -q -fsSL"),
++    ("curl reads the caller's .curlrc, no -q (break-it 2)", "curl -q -fsL", "curl -fsL"),
++    ("a lock that does not wait (break-it 5)", LOCK,
++     'exec 9< "$SDK"; flock -n 9 || { say "already installed ($SDK)"; exit 0; }'),
++    ("the CLI called without --sdk (break-it 10)", CALL,
++     '"$TOOLS/bin/android" --no-metrics sdk install "${PACKAGES[@]}"'),
++    ("curl without -f (break-it 12)", "curl -q -fsL", "curl -q -sL"),
++    ("any Pkg.Revision=2... counts as the tools (break-it 12)", TOOLS_OK,
++     'grep -qs "Pkg.Revision=2" "$TOOLS/source.properties"'),
++    # R1 install: checksums, placement, exits.
+     ("R1 the archive's checksum not checked", COMPARE, '[ "$got" = "$3" ] || [ "$2" = sha1 ] || {'),
+     ("R1 the CLI's checksum not checked", COMPARE, '[ "$got" = "$3" ] || [ "$2" = sha256 ] || {'),
+-    ("R1 the archive's SHA-1 pin changed", 'ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69652"',
+-     'ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69653"'),
+-    ("R1 the CLI's SHA-256 pin changed",
+-     'CLI_SHA256="1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93f"',
+-     'CLI_SHA256="1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93e"'),
+-    ("R1 the CLI fetched from the unpinned latest URL", "/android/cli/$CLI_VERSION/", "/android/cli/latest/"),
+-    ("R1 the CLI version pin changed", 'CLI_VERSION="1.1.17123800"', 'CLI_VERSION="1.0.15498356"'),
+     ("R1 the archive unpacked before its checksum is checked", ZIP_GET,
+-     'curl -fsSL -o "$work/$ZIP_NAME" "$ZIP_URL"; unzip -q "$work/$ZIP_NAME" -d "$work"\n'
++     'curl -q -fsL -o "$work/$ZIP_NAME" "$ZIP_URL"; unzip -q "$work/$ZIP_NAME" -d "$work"\n'
+      '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"\n'
+      '  fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"'),
+     ("R1 the CLI installed before its checksum is checked", CLI_GET,
+-     'curl -fsSL -o "$work/android-cli" "$CLI_URL"; install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"\n'
++     'curl -q -fsL -o "$work/android-cli" "$CLI_URL"\n'
++     '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"\n'
+      '  fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli'),
+     ("R1 a refused download left behind (no trap)", "; trap 'rm -rf \"$work\"' EXIT", ""),
+     ("R1 the CLI installed without the execute bit", "install -D -m 755", "install -D -m 644"),
+@@ -69,55 +72,69 @@ M = [
+      '"$work/android-cli" "$SDK/bin/android-cli"'),
+     ("R1 the tools unpacked into the wrong folder", 'mv "$work/cmdline-tools" "$TOOLS"',
+      'mv "$work/cmdline-tools" "$SDK/cmdline-tools/24.0"'),
+-    ("R1 the mismatch exits 1, like a missing item", "exit 3; }", "exit 1; }"),
+-    # R2 idempotent.
++    ("R1 a checksum mismatch exits 1", MISMATCH, 'refused"; exit 1; }'),
++    ("R1 a failed download exits 3", CURL, CURL.replace("exit 4", "exit 3")),
++    ("R1 a failed download without curl's exit code", " (curl exit $?)", ""),
++    ("R1 the default SDK folder moved", '/android-sdk}"', '/sdk-elsewhere}"'),
++    ("R1 HOME unset with another message", "${HOME:?set HOME or ANDROID_HOME}", "${HOME:?HOME is not set}"),
++    # R2 a no-op second run.
++    ("R2 a second run installs again", NOOP, '[ -n "$todo" ] || say "already installed ($SDK)"'),
+     ("R2 the lock is a file, written by every run", LOCK, 'exec 9> "$SDK/.install.lock"; flock 9'),
+     ("R2 the no-op message changed", 'say "already installed ($SDK)"', 'say "nothing to do ($SDK)"'),
+-    # R3 check.
+-    ("R3 --check names only the first missing item", CHECK_MISSING,
+-     "say \"missing in $SDK: ${todo%%$'\\n'*}\"; exit 1"),
+-    ("R3 --check exits 0 when something is missing", CHECK_MISSING, CHECK_MISSING.replace("exit 1", "exit 0")),
+-    ("R3 --check creates the SDK folder", 'if [ "${1:-}" = --check ]; then',
+-     'mkdir -p "$SDK"\nif [ "${1:-}" = --check ]; then'),
++    # R3 only the pinned items count.
++    ("R3 an empty package.xml counts", 'grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml"',
++     '[ -f "$SDK/${p//;//}/package.xml" ]'),
+     ("R3 any CLI file counts (no SHA-256 check)",
+      '[ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d\' \' -f1)" = "$CLI_SHA256" ]',
+      '[ -f "$CLI_HOME/bin/android-cli" ]'),
++    ("R3 any executable bin/android counts as the tools", TOOLS_OK, '[ -x "$TOOLS/bin/android" ]'),
++    ("R3 the revision matched as part of the line (no -x)", TOOLS_OK,
++     'grep -qs "Pkg.Revision=24.0" "$TOOLS/source.properties"'),
++    ("R3 the packages not checked", re.compile(r'^  for p in "\$\{PACKAGES\[@\]\}"; do .*\n', re.M), ""),
+     ("R3 build-tools pinned to 37.0.0 (version 1's pin)", PACKAGES, PACKAGES.replace("36.0.0", "37.0.0")),
+-    ("R3 platform-tools left out of the pins", PACKAGES, PACKAGES.replace('"platform-tools" ', "")),
+-    # R4 no secret, the CLI's own output shown.
+-    ("R4 the NOTE: banner kept", "'^(NOTE: )?Picked up '", "'^Picked up '"),
+-    ("R4 all the CLI's output dropped", FILTER, "> /dev/null 2> /dev/null"),
+-    ("R4 the CLI's stdout dropped (version 1's behaviour)", FILTER,
+-     "> /dev/null 2> >(grep -v -E '^(NOTE: )?Picked up ' >&2)"),
+-    ("R4 the CLI's output sent to stdout", FILTER, "> >(grep -v -E '^(NOTE: )?Picked up ') 2>&1"),
+-    ("R4 the script's own lines sent to stderr", 'say() { echo "android-sdk: $*"; }',
++    ("R3 platform-tools left out of the packages", PACKAGES, PACKAGES.replace('"platform-tools" ', "")),
++    # R4 no secret, the CLI's own output on stderr.
++    ("R4 the CLI's stderr passed through", OUTPUT, OUTPUT.replace(">&2 2>/dev/null", ">&2")),
++    ("R4 the CLI's stdout dropped (version 1's behaviour)", OUTPUT,
++     OUTPUT.replace(">&2 2>/dev/null", ">/dev/null 2>&1")),
++    ("R4 the CLI's stdout on stdout", OUTPUT, OUTPUT.replace(">&2 2>/dev/null", "2>/dev/null")),
++    ("R4 the script's own lines on stderr", 'say() { echo "android-sdk: $*"; }',
+      'say() { echo "android-sdk: $*" >&2; }'),
+-    # R7 metrics off, files contained.
+-    ("R7 the CLI runs with the caller's HOME", 'HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME"',
+-     'ANDROID_USER_HOME="$CLI_HOME"'),
+-    ("R7 the CLI runs without ANDROID_USER_HOME", 'HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME"', 'HOME="$CLI_HOME"'),
++    ("R4 JAVA_TOOL_OPTIONS printed on the install path", INSTALLING,
++     'say "installing: ${PACKAGES[*]} ${JAVA_TOOL_OPTIONS:-}"'),
++    # R7 metrics off, the CLI's files inside the SDK.
++    ("R7 --no-metrics removed", CALL, CALL.replace(" --no-metrics", "")),
++    ("R7 the CLI runs with the caller's HOME", 'HOME="$CLI_HOME" ANDROID_USER_HOME', "ANDROID_USER_HOME"),
++    ("R7 the CLI runs without ANDROID_USER_HOME", ' ANDROID_USER_HOME="$CLI_HOME"', ""),
++    ("R7 XDG_CACHE_HOME left to the caller", ' XDG_CACHE_HOME="$CLI_HOME/.cache"', ""),
++    ("R7 XDG_CONFIG_HOME left to the caller", ' XDG_CONFIG_HOME="$CLI_HOME/.config"', ""),
++    ("R7 XDG_DATA_HOME left to the caller", 'XDG_DATA_HOME="$CLI_HOME/.local/share" ', ""),
+     ("R7 the CLI's home outside the SDK", 'CLI_HOME="$SDK/.android"', 'CLI_HOME="$HOME/.android"'),
+-    # R8 install checked.
+-    ("R8 a failing CLI not reported", '|| say "the Android CLI failed (exit $?)"', "|| true"),
+-    ("R8 a failing CLI stops the script before the check", ' || say "the Android CLI failed (exit $?)"', ""),
++    # R8 the install checked.
++    ("R8 the check after the install removed", AFTER, ""),
+     ("R8 the check after the install exits 1", AFTER, AFTER.replace("exit 5", "exit 1")),
+     ("R8 the check after the install names only the first item", AFTER,
+-     "[ -z \"$todo\" ] || { say \"install did not produce: ${todo%%$'\\n'*}\"; exit 5; }"),
++     AFTER.replace("${todo//$'\\n'/ }", "${todo%%$'\\n'*}")),
++    ("R8 a failing CLI exits 1", OUTPUT, OUTPUT.replace("exit 5", "exit 1")),
++    ("R8 a failing CLI without its exit code", ' (exit $?)"', '"'),
+     # R9 usage.
+-    ("R9 usage printed on stdout", USAGE, 'echo "usage: bash scripts/p001/android-sdk.sh [--check]"; exit 2'),
+-    ("R9 a second argument accepted", "0:|1:--check)", "0:|[0-9]:--check)"),
++    ("R9 any argument starts an install", f"{USAGE}\n", ""),
++    ("R9 --check accepted", '[ "$#" = 0 ] ||', '[ "$#" = 0 ] || [ "$1" = --check ] ||'),
++    ("R9 usage printed on stdout", USAGE, USAGE.replace(" >&2", "")),
+     ("R9 usage exits 1", USAGE, USAGE.replace("exit 2", "exit 1")),
+     # R10 races.
++    ("R10 no lock", LOCK, 'exec 9< "$SDK"'),
+     ("R10 the missing list worked out before the lock",
+      re.compile(r'^mkdir -p "\$SDK"\n(exec 9< .*)\ntodo="\$\(missing\)"\n', re.M),
+      'todo="$(missing)"\nmkdir -p "$SDK"\n\\1\n'),
+     # R11 foreign folders.
++    ("R11 a foreign folder deleted and replaced", FOREIGN, 'rm -rf "$TOOLS"'),
+     ("R11 a foreign folder moved aside without a word", FOREIGN, '[ ! -e "$TOOLS" ] || mv "$TOOLS" "$TOOLS.old"'),
+     ("R11 the refusal exits 0", FOREIGN, FOREIGN.replace("exit 6", "exit 0")),
+ ]
+ 
+ 
+-def plant(text: str, old: "str | re.Pattern[str]", new: str) -> str:
++def plant(text: str, old: str | re.Pattern[str], new: str) -> str:
+     if isinstance(old, re.Pattern):
+         assert len(old.findall(text)) == 1, f"pattern not found once: {old.pattern}"
+         return old.sub(new, text)
+@@ -125,13 +142,13 @@ def plant(text: str, old: "str | re.Pattern[str]", new: str) -> str:
+     return text.replace(old, new)
+ 
+ 
+-def run() -> tuple[int, int, list[str]]:
++def run() -> tuple[int, int, bool, list[str]]:
+     r = subprocess.run(["node", "--test", "--test-reporter=spec", TEST], cwd=ROOT, capture_output=True, text=True,
+                        timeout=600, check=False)
+     counts = [re.search(rf"^ℹ {k} (\d+)$", r.stdout, re.M) for k in ("pass", "fail")]
+     passed, failed = (int(c.group(1)) if c else -1 for c in counts)
+     failing = sorted({line[2:].rsplit(" (", 1)[0][:44] for line in r.stdout.splitlines() if line.startswith("✖ R")})
+-    return passed, failed, failing
++    return passed, failed, "ERR_ASSERTION" in r.stdout, failing
+ 
+ 
+ lines = []
+@@ -140,13 +157,13 @@ orig = target.read_text(encoding="utf-8")
+ for name, old, new in M:
+     try:
+         target.write_text(plant(orig, old, new), encoding="utf-8")
+-        passed, failed, failing = run()
++        passed, failed, asserted, failing = run()
+     finally:
+         target.write_text(orig, encoding="utf-8")
+-    verdict = "CAUGHT  " if failed > 0 else "SURVIVED"
++    verdict = "CAUGHT  " if failed > 0 and asserted else "SURVIVED"
+     lines.append(f"{verdict} pass {passed} fail {failed}  {name}  <- {'; '.join(failing)}")
+     print(lines[-1], flush=True)
+-passed, failed, _ = run()
++passed, failed = run()[:2]
+ lines.append(f"restored: {TEST} pass {passed} fail {failed}")
+ caught = sum(line.startswith("CAUGHT") for line in lines)
+ header = (f"# P001-A.I planted defects: {caught} of {len(M)} caught. Each line: one defect planted in {SCRIPT} in a "
+diff --git a/evidence/P001-A.I/release-apk-analyze.txt b/evidence/P001-A.I/release-apk-analyze.txt
+index b5b8930..f2bc7d5 100644
+--- a/evidence/P001-A.I/release-apk-analyze.txt
++++ b/evidence/P001-A.I/release-apk-analyze.txt
+@@ -55,7 +55,7 @@ Dec 08, 2026 11:32:33 AM java.util.prefs.FileSystemPreferences setupUserRoot
+ INFO: Created user preferences directory.
+ exit 1
+ 
+-# The same command with network (the environment's proxy settings), HOME, user.home and ANDROID_USER_HOME in a scratch folder <tmp2>
++# The same command with network, HOME, user.home and ANDROID_USER_HOME in a scratch folder <tmp2>
+ # that held a copy of the pinned CLI; at first use it downloads a 60.1 MB optimization pack from the CLI's versioned URL.
+ $ env HOME=<tmp2> ANDROID_USER_HOME=<tmp2>/.android JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Duser.home=<tmp2>" <sdk>/cmdline-tools/latest/bin/android --no-metrics analyze <release.apk>
+ exit 0
+diff --git a/evidence/P001-A.I/review.md b/evidence/P001-A.I/review.md
+new file mode 100644
+index 0000000..96a1bd4
+--- /dev/null
++++ b/evidence/P001-A.I/review.md
+@@ -0,0 +1,47 @@
++# P001-A.I version 3: the second review's 37 findings, typed (D-172)
++
++The second independent review read version 2 at 387e979 in four lenses (spec 13 findings, break-it 13, simplicity 8,
++reproduce 3). Each row: the finding, its severity, its type, and what version 3 did: a test (by its name in
++`scripts/test/p001-android-sdk.test.mjs` or `scripts/test/p001-android-sdk.integration.mjs`), a planted defect in
++`mutations.txt`, a changed file, or the reason nothing changed. Types: 25 breaks, 10 cut (1 of them deferred to D-173),
++1 not needed (D15), 1 gone by design.
++
++| Finding | Severity | Type (D-172) | Resolution (test name or reason) |
++|---|---|---|---|
++| spec#1 | major | breaks R4 | Every failure path now runs with the canaries and is checked: `R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner` (exit 4 goes through a canary proxy with a user and a password). Defect "exit 4 prints the proxy and JVM options" caught. |
++| spec#2 | minor | breaks R8 | Fail closed: a CLI that exits non-zero gives exit 5 with its exit code. `R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything`. |
++| spec#3 | minor | breaks R1, R9 | The usage check runs before the HOME check. `R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so` (asserts exit 1); `R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset`. Defects "HOME and ANDROID_HOME unset exit 4" and "the HOME check before the usage check" caught. |
++| spec#4 | minor | breaks check 6 | `build-times.txt` names the 7 folders that were checked and records the Kotlin daemon logs in /tmp (java.io.tmpdir) as problem 5; builds from now on set -Djava.io.tmpdir inside scratch. The orchestrator deleted the 4 logs; no rebuild (no build input changed). |
++| spec#5 | minor | breaks D16 | No type-assertion cast; `tsc --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes` is clean on the three test files, and `lint.txt` shows the exact commands. |
++| spec#6 | minor | breaks check 2 | `build-times.txt` holds the SHA-256 of the SDK listings before and after (5 files in version 2's scratch folder), the `cmp` command and its result (0, identical); the listings themselves are not committed. |
++| spec#7 | nit | breaks R7 | The test asserts the CLI's exact argument list: `R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written`. Defect "--no-metrics after the packages" caught. |
++| spec#8 | nit | cut | The integration test's name says only what it checks: `I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics`. |
++| spec#9 | nit | breaks R7 (spec text) | R7 now reads: nothing outside the SDK folder is written, apart from the JVM's own temporary files, which it removes when it exits; the SDK folder may itself be inside HOME. No code. |
++| spec#10 | nit | cut | The test that compared the pins with a copy of them is deleted; the pins are checked at their source by `version-sources.txt` (its tool: `git show a161025:evidence/P001-A.I/version-sources.sh`). |
++| spec#11 | nit | breaks check 6 | `build-times.txt` cites 4be918d, where the 18-file tree first appears (unchanged since). |
++| spec#12 | nit | cut | Decision D-170: `version-1/`, `android-sdk.pre-simplify.sh`, `simplify.txt`, `counts.sh`, `shmetrics.sh`, `version-sources.sh`, `catalog-versions.py` and `sdk-manifest.py` deleted; the kept outputs name the commit and path of their tools. Before-and-after numbers for the installer and both test files are in `lint.txt` and the report line (D-177). |
++| spec#13 | nit | breaks spec assumptions (spec text) | The spec assumes x86-64 Linux, and the script's header says so. No code. |
++| break#1 | major | breaks R4 | The CLI's stderr, where its JVM echoes the option variables, is dropped as a whole; the `Picked up` filter is gone and the script reports the CLI's exit code itself. Two-line canaries in `R4 on every path …` and in I1. Defect "the CLI's stderr through version 2's banner filter" caught. |
++| break#2 | minor | breaks R4 | Every curl call starts with `-q` and uses `-s` without `-S`; on failure the script prints its own line with the URL and curl's exit code. `R4 on every path …` (a `.curlrc` canary in HOME, the canary proxy) and `R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing`. Defects "-S" and "no -q" caught. |
++| break#3 | minor | breaks R7 | XDG_CACHE_HOME, XDG_CONFIG_HOME and XDG_DATA_HOME point inside the SDK for the CLI: `R7 the CLI runs once with exactly …`; I1 sets the caller's XDG folders inside its HOME and finds the HOME empty. A `-Duser.home` in `_JAVA_OPTIONS` is the caller's explicit choice: a spec assumption, no code. |
++| break#4 | minor | breaks check 6 | As spec#4: the claim names its 7 folders; problem 5 records the /tmp logs; -Djava.io.tmpdir from now on; no rebuild. |
++| break#5 | minor | breaks R10 | `R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once` (the second run prints "already installed" and ends after more than 1 s, with a CLI that takes 2 s). Defect "a lock that does not wait" caught. |
++| break#6 | minor | breaks R4 | As spec#1: every exit (0, 3, 4, 5 and 6) is run with the canaries and checked for any part of them. Defects "exit 3 prints two tokens", "exit 4 prints the proxy and JVM options", "exit 5 prints the JVM options" and "exit 6 prints a token" caught. |
++| break#7 | minor | breaks spec assumptions (spec text) | The spec assumes the unit tests have zip and Node 24. No code. |
++| break#8 | minor | breaks test safety | Values written into the script copy are single-quoted with `'` escaped; every fixture folder's name holds a space, `$(false)` and `'`, so all 15 tests run through it. |
++| break#9 | minor | breaks D16 | As spec#5. |
++| break#10 | nit | breaks test safety | The stub CLI exits 99 unless its second argument is `--sdk=/…`, so it never writes outside the fixture. Defect "the CLI called without --sdk" caught; after the defect run, /platform-tools, /platforms and /build-tools did not exist. |
++| break#11 | nit | breaks test safety | Every run of the script has a 120 s timeout (spawnSync and spawn), and the two async tests carry `{ timeout }`, so a held lock fails a test instead of hanging the suite. |
++| break#12 | nit | breaks R1, R11 | `R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing` (a local server answers 404, so `-f` is pinned); `R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1) is refused with exit 6 and left as it was` (the pin check matches the whole line). Defects "curl without -f", "any Pkg.Revision=2... counts as the tools" and "the revision matched as part of the line" caught. |
++| break#13 | nit | not needed, D15 | A run killed with SIGKILL leaves its `.download.XXXXXX` folder inside the SDK folder only; the next run is unaffected. Written as a spec assumption; no code. |
++| simplicity#1 | minor | breaks D16 | As spec#5. |
++| simplicity#2 | minor | cut | `version-sources.sh`, `catalog-versions.py` and `sdk-manifest.py` deleted (D-170); `version-sources.txt` names their commit a161025 and their paths. |
++| simplicity#3 | minor | cut | `android-sdk.pre-simplify.sh` deleted; it is `git show 0a19040:scripts/p001/android-sdk.sh`. |
++| simplicity#4 | minor | cut, deferred to D-173 | One shared planted-defect runner is decision D-173's work; this pocket keeps its `mutations.py` until then. |
++| simplicity#5 | nit | cut | One canary list, `scripts/test/p001-android-sdk.canaries.mjs`, imported by both test files. |
++| simplicity#6 | nit | cut | As spec#10: the pin-copy test is deleted. |
++| simplicity#7 | nit | cut | `counts.sh` (and its `eval`) deleted; `counts.txt` names `git show c3f557c:evidence/P001-A.I/counts.sh`. |
++| simplicity#8 | nit | cut | `simplify.txt` deleted (D-177: its numbers go into the report line); `shmetrics.sh` deleted and kept by git (68c4767), which `lint.txt` uses. |
++| reproduce#1 | minor | gone by design | The map test was removed in 847e166, the harness has 7 inherited failures (`suite-before-harness.log`, `suite-after-harness.log`), and the report becomes one line per pocket (D-177). |
++| reproduce#2 | minor | breaks D16 | As spec#5. |
++| reproduce#3 | nit | breaks check 6 | `apk-sizes.txt` says the download sizes change by a few bytes with the debug signing key, and gives them as about 15.37 MB and 1.23 MB. |
+diff --git a/evidence/P001-A.I/sdk-manifest.py b/evidence/P001-A.I/sdk-manifest.py
+deleted file mode 100644
+index 1efe87a..0000000
+--- a/evidence/P001-A.I/sdk-manifest.py
++++ /dev/null
+@@ -1,130 +0,0 @@
+-# P001-A.I, anti-hallucination check 6, part 2 (called by version-sources.sh): the SDK and Android CLI pins, read from
+-# scripts/p001/android-sdk.sh (no copies here), against Google's SDK manifest (on stdin), the CLI's published METADATA
+-# and .sha256, and the build-tools that the Android Gradle Plugin version of the spike's catalogue uses by default, read
+-# from AGP's own jar. Stable means: on the channel the manifest names "stable" (channel-0), with no <preview> element in
+-# the revision and no codename. All three count: channel-0 also lists previews (build-tools;38.0.0-rc1, and
+-# platforms;android-38.0-beta1 with a codename), and on 8 Dec 2026 the dev channel listed platform-tools 37.0.4 with no
+-# <preview> element.
+-# Prints "kind | item | used | at source | same? | source" rows.
+-#   curl -fsSL <manifest url> | python3 evidence/P001-A.I/sdk-manifest.py <manifest url> <android-sdk.sh> <catalogue>
+-import os
+-import re
+-import subprocess
+-import sys
+-import tempfile
+-import tomllib
+-import xml.etree.ElementTree as ET
+-from pathlib import Path
+-
+-CLI = "https://dl.google.com/android/cli"
+-BUILDER = "https://dl.google.com/dl/android/maven2/com/android/tools/build/builder"
+-JVM_BANNERS = ("JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS")  # unset for javap, which needs no network
+-Stable = list[tuple[tuple[int, ...], str, ET.Element]]
+-
+-
+-def pin(script: str, pattern: str) -> str:
+-    """The first group of a pattern in android-sdk.sh: the script is the only copy of each pin."""
+-    m = re.search(pattern, script, re.M)
+-    if not m:
+-        sys.exit(f"not found in android-sdk.sh: {pattern}")
+-    return m.group(1)
+-
+-
+-def get(url: str) -> str:
+-    return subprocess.run(["curl", "-fsSL", "--max-time", "120", url], capture_output=True, text=True,
+-                          check=True).stdout
+-
+-
+-def is_stable(pkg: ET.Element, kind: str, channel: str) -> bool:
+-    ref = pkg.find("channelRef")
+-    return (pkg.get("path", "").split(";")[0] == kind and ref is not None and ref.get("ref") == channel
+-            and pkg.find("revision") is not None and pkg.find("revision/preview") is None
+-            and not pkg.findtext("type-details/codename"))
+-
+-
+-def stable(manifest: ET.Element, kind: str) -> Stable:
+-    """(sort key, shown version, package) of the stable packages of one kind, oldest first."""
+-    channel = next((c.get("id", "") for c in manifest.iter("channel") if c.text == "stable"), None)
+-    if channel is None:
+-        sys.exit("the manifest names no stable channel")
+-    rows: Stable = []
+-    for pkg in (p for p in manifest.iter("remotePackage") if is_stable(p, kind, channel)):
+-        if kind == "platforms":  # api-level "37.2" is API level 37, minor level 2; "36x" (android-36-ext19) reads as 36
+-            level = re.match(r"\d+(\.\d+)?", pkg.findtext("type-details/api-level", ""))
+-            key = tuple(map(int, level.group().split("."))) if level else (0,)
+-            rows.append((key, pkg.get("path", "").split(";")[1], pkg))
+-        else:
+-            rev = pkg.find("revision")
+-            key = tuple(int(rev.findtext(k, "0")) for k in ("major", "minor", "micro") if rev.find(k) is not None)
+-            rows.append((key, ".".join(map(str, key)), pkg))
+-    return sorted(rows, key=lambda r: r[0])
+-
+-
+-def agp_default_build_tools(agp: str) -> tuple[str, str]:
+-    """AGP's DEFAULT_BUILD_TOOLS_REVISION, read with javap from builder-<agp>.jar after checking its published SHA-1."""
+-    jar_url = f"{BUILDER}/{agp}/builder-{agp}.jar"
+-    with tempfile.TemporaryDirectory() as tmp:
+-        jar = Path(tmp, "builder.jar")
+-        subprocess.run(["curl", "-fsSL", "--max-time", "300", "-o", str(jar), jar_url], check=True)
+-        got = subprocess.run(["sha1sum", str(jar)], capture_output=True, text=True, check=True).stdout.split()[0]
+-        if got != get(f"{jar_url}.sha1").strip():
+-            sys.exit(f"SHA-1 mismatch for {jar_url}")
+-        env = {k: v for k, v in os.environ.items() if k not in JVM_BANNERS}
+-        javap = ["javap", "-c", "-p", "-classpath", str(jar), "com.android.builder.core.ToolsRevisionUtils"]
+-        out = subprocess.run(javap, capture_output=True, text=True, check=True, env=env).stdout
+-    m = re.search(r"// String ([\d.]+)\n.*parseRevision.*\n.*putstatic.*MIN_BUILD_TOOLS_REV:.*\n"
+-                  r".*getstatic.*MIN_BUILD_TOOLS_REV:.*\n.*putstatic.*DEFAULT_BUILD_TOOLS_REVISION:", out)
+-    return (m.group(1) if m else "not found"), f"{jar_url} (SHA-1 checked; javap ToolsRevisionUtils)"
+-
+-
+-def row(kind: str, item: str, used: str, found: tuple[str, str], same: str = "") -> None:
+-    print(f"{kind} | {item} | {used} | {found[0]} | {same or ('yes' if used == found[0] else 'no')} | {found[1]}")
+-
+-
+-def tools_rows(manifest: ET.Element, src: str, script: str) -> None:
+-    tools = stable(manifest, "cmdline-tools")
+-    newest = tools[-1] if tools else ((0,), "none listed", ET.Element("none"))
+-    row("sdk", "cmdline-tools (newest stable)", pin(script, r"Pkg\.Revision=([\d.]+)"), (newest[1], src))
+-    linux = [a for a in newest[2].iter("archive") if a.findtext("host-os") in (None, "linux")]
+-    archive = " ".join(linux[0].findtext(k, "") for k in ("complete/url", "complete/checksum")) if linux else "none"
+-    zip_name, zip_sha1 = pin(script, r'^ZIP_NAME="([^"]+)"'), pin(script, r'^ZIP_SHA1="([^"]+)"')
+-    row("sdk", "cmdline-tools linux archive and SHA-1", f"{zip_name} {zip_sha1}", (archive, src))
+-
+-
+-def package_row(manifest: ET.Element, src: str, package: str, agp: str) -> None:
+-    kind, _, version = package.partition(";")
+-    listed = [shown for _, shown, _ in stable(manifest, kind)] or ["none listed"]
+-    match kind:
+-        case "platform-tools":
+-            row("sdk", "platform-tools (not pinned: the CLI installs the newest stable)",
+-                "newest stable at install time", (listed[-1], src), same="n/a")
+-        case "platforms":
+-            row("sdk", f"{package} (newest stable platform)", version, (listed[-1], src))
+-        case "build-tools":
+-            row("sdk", f"{package} (listed as stable; the newest is {listed[-1]})", version,
+-                (version if version in listed else "not listed", src))
+-            row("agp", f"build-tools AGP {agp} uses by default", version, agp_default_build_tools(agp))
+-        case _:
+-            sys.exit(f"no rule for package {package}")
+-
+-
+-def cli_rows(script: str) -> None:
+-    version, latest = pin(script, r'^CLI_VERSION="([^"]+)"'), f"{CLI}/latest/linux_x86_64/METADATA"
+-    newest = re.search(r"^version=(.+)$", get(latest), re.M)
+-    row("cli", "Android CLI version (the newest)", version, (newest.group(1) if newest else "not found", latest))
+-    sums = f"{CLI}/{version}/linux_x86_64/android-cli.sha256"
+-    row("cli", "android-cli SHA-256 (Google's published .sha256)", pin(script, r'^CLI_SHA256="([^"]+)"'),
+-        (get(sums).split()[0], sums))
+-
+-
+-def main(src: str, script: str, catalog: dict) -> None:
+-    manifest = ET.fromstring(sys.stdin.read())
+-    tools_rows(manifest, src, script)
+-    for package in re.findall(r'"([^"]+)"', pin(script, r"^PACKAGES=\((.*)\)$")):
+-        package_row(manifest, src, package, catalog["versions"]["agp"])
+-    cli_rows(script)
+-
+-
+-if __name__ == "__main__":
+-    main(sys.argv[1], Path(sys.argv[2]).read_text(encoding="utf-8"),
+-         tomllib.loads(Path(sys.argv[3]).read_text(encoding="utf-8")))
+diff --git a/evidence/P001-A.I/shmetrics.sh b/evidence/P001-A.I/shmetrics.sh
+deleted file mode 100755
+index aee8667..0000000
+--- a/evidence/P001-A.I/shmetrics.sh
++++ /dev/null
+@@ -1,17 +0,0 @@
+-#!/usr/bin/env bash
+-# shmetrics.sh <file.sh>: code lines (not blank, not a comment) and complexity per function, where complexity is 1 plus
+-# the decision points: each `if`, `elif`, `for`, `while`, `&&`, `||` and `case` arm other than `*)`, counted outside
+-# quoted strings and comments. Lines outside any function count as "(top level)".
+-set -euo pipefail
+-echo "code lines: $(grep -c -v -E '^\s*$|^\s*#' "$1")"
+-awk '
+-  /^\s*#/ || /^\s*$/ { next }
+-  /^[a-z_]+\(\) \{/ { fn = $1; sub(/\(\)/, "", fn) }
+-  { line = $0
+-    gsub(/"[^"]*"/, "S", line); gsub(/'"'"'[^'"'"']*'"'"'/, "S", line); sub(/[[:space:]]#[[:space:]].*$/, "", line)
+-    n = gsub(/\|\||&&/, "&", line)
+-    n += gsub(/(^|[;[:space:]])(if|elif|for|while)[[:space:]]/, "&", line)
+-    if (line ~ /(^|[[:space:]])case[[:space:]]/) n += gsub(/[^*]\)[[:space:]]/, "&", line)
+-    key = fn == "" ? "(top level)" : fn; c[key] += n; seen[key] = 1
+-    if ($0 ~ /^\}/ || $0 ~ /^[a-z_]+\(\) \{.*\}[[:space:]]*$/) fn = "" }
+-  END { for (k in seen) printf "  %-12s complexity %d\n", k, c[k] + 1 }' "$1" | sort
+diff --git a/evidence/P001-A.I/simplify.txt b/evidence/P001-A.I/simplify.txt
+deleted file mode 100644
+index 0cfd75e..0000000
+--- a/evidence/P001-A.I/simplify.txt
++++ /dev/null
+@@ -1,64 +0,0 @@
+-# P001-A.I version 2: simplify pass (CLAUDE.md D15, D16), written 2026-12-08T11:54:00Z at commit 68daa11.
+-# Numbers by evidence/P001-A.I/shmetrics.sh: code lines are lines that are neither blank nor a comment; the complexity of
+-# a function is 1 plus each if, elif, for, while, &&, || and case arm other than *), counted outside quoted strings and
+-# comments; lines outside any function count as "(top level)". No common tool measures shell complexity, so the counter
+-# is committed with the numbers. The pre-simplify script is evidence/P001-A.I/android-sdk.pre-simplify.sh (the script of
+-# commit 0a19040, green: 19 of 19 unit tests).
+-
+-## scripts/p001/android-sdk.sh: before the pass, after it, and final
+-$ bash evidence/P001-A.I/shmetrics.sh evidence/P001-A.I/android-sdk.pre-simplify.sh
+-code lines: 51
+-  (top level)  complexity 11
+-  fetch        complexity 3
+-  missing      complexity 5
+-  say          complexity 1
+-
+-$ f=$(mktemp); git show 7ba2cfe:scripts/p001/android-sdk.sh > "$f"; bash evidence/P001-A.I/shmetrics.sh "$f"; rm "$f"
+-code lines: 50
+-  (top level)  complexity 10
+-  fetch        complexity 3
+-  missing      complexity 5
+-  say          complexity 1
+-
+-$ bash evidence/P001-A.I/shmetrics.sh scripts/p001/android-sdk.sh
+-code lines: 50
+-  (top level)  complexity 10
+-  fetch        complexity 3
+-  missing      complexity 5
+-  say          complexity 1
+-
+-$ f=$(mktemp); git show 75c1b25:scripts/p001/android-sdk.sh > "$f"; bash evidence/P001-A.I/shmetrics.sh "$f"; rm "$f"
+-code lines: 38
+-  (top level)  complexity 11
+-  pkg_dir      complexity 1
+-  quiet_jvm    complexity 1
+-  say          complexity 1
+-
+-$ git diff --stat 0a19040 7ba2cfe -- scripts/p001/android-sdk.sh
+- scripts/p001/android-sdk.sh | 12 ++++++------
+- 1 file changed, 6 insertions(+), 6 deletions(-)
+-
+-Before 51 code lines, top level 11; after the pass (7ba2cfe) 50 and 10; final 50 and 10 (b7f7244 sends the CLI's output
+-to stderr instead of /dev/null, red r4, in the same line count; 918f4ce changes a comment). fetch 3, missing 5, say 1
+-throughout. Version 1 (75c1b25), for reference: 38 code lines, top level 11.
+-
+-## What the pass changed (7ba2cfe; its one behaviour change went test-first, red r3 against 0a19040)
+-- The lock is flock on the SDK folder itself instead of <sdk>/.install.lock, so a run that waits for the lock, or finds
+-  nothing to do, writes nothing. With that, the "installed" check before the lock was not needed any more: one check
+-  under the lock instead of two. 51 to 50 code lines; top-level complexity 11 to 10.
+-
+-## Why the cut is less than 2 times, and what was tried
+-Version 2 answers requirements version 1 did not have, and those lines stay: the pinned CLI and its checked download
+-(R1b: 3 pins and a 4-line install block), a checksum-checked fetch with its own exit codes (R1: 6 lines, used twice),
+-the lock (R10: 2), the refusal of a foreign folder (R11: 1), the usage line (R9: 1), and a check after the install
+-that names every missing item (R8: 2 lines, where version 1 had 1).
+-Tried and rejected:
+-A. --check handled inside the case statement: 45 code lines, but one line of 190 characters that is hard to read.
+-B. sha1sum -c and sha256sum -c instead of computing the sum and comparing: 49 lines, but the refusal could no longer
+-   name the sum it got, which the exit-3 message shows (expected and got).
+-C. The file name taken from the URL, so fetch needs 3 arguments: 5 unit tests fail, because they serve the archive as
+-   a fixture file with another name (tools.zip) and require the printed name to be the pinned one.
+-D. One install function for the two download blocks: each block has one caller, so D15 keeps them inline.
+-E. mv -T for the unpacked tools: unreachable, because the foreign-folder check before it already refuses an existing
+-   cmdline-tools/latest.
+-Every function stays at complexity 10 or less (lint.txt), and no if, for or case block is nested inside another.
+diff --git a/evidence/P001-A.I/version-1/build-debug-2.log b/evidence/P001-A.I/version-1/build-debug-2.log
+deleted file mode 100644
+index 39cea87..0000000
+--- a/evidence/P001-A.I/version-1/build-debug-2.log
++++ /dev/null
+@@ -1,24 +0,0 @@
+-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+-Daemon will be stopped at the end of the build 
+-e: file://<scratch>/android-spike/shared/build.gradle.kts:9:9: Unresolved reference 'compileSdkMinor'.
+-
+-FAILURE: Build failed with an exception.
+-
+-* Where:
+-Build file '<scratch>/android-spike/shared/build.gradle.kts' line: 9
+-
+-* What went wrong:
+-Script compilation error:
+-
+-  Line 9:         compileSdkMinor = 2
+-                  ^ Unresolved reference 'compileSdkMinor'.
+-
+-1 error
+-
+-* Try:
+-> Run with --stacktrace option to get the stack trace.
+-> Run with --info or --debug option to get more log output.
+-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+-> Get more help at https://help.gradle.org.
+-
+-BUILD FAILED in 21s
+diff --git a/evidence/P001-A.I/version-1/build-debug-3.log b/evidence/P001-A.I/version-1/build-debug-3.log
+deleted file mode 100644
+index 85770fe..0000000
+--- a/evidence/P001-A.I/version-1/build-debug-3.log
++++ /dev/null
+@@ -1,76 +0,0 @@
+-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+-Daemon will be stopped at the end of the build 
+-
+-> Configure project :shared
+-w: [33m[1m⚠️ Unused Kotlin Source Sets[0m[0m
+-The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+-[32m[1mSolution:[0m[0m
+-[32m[3mYou can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.[0m[0m
+-[36mSee [0m[34mhttps://kotl.in/connecting-source-sets[0m[36m[0m
+-
+-
+-> Task :shared:androidPreBuild UP-TO-DATE
+-> Task :androidApp:preBuild UP-TO-DATE
+-> Task :androidApp:preDebugBuild UP-TO-DATE
+-> Task :shared:preAndroidMainBuild UP-TO-DATE
+-> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+-> Task :androidApp:generateDebugResources UP-TO-DATE
+-> Task :shared:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+-> Task :shared:kmpPartiallyResolvedDependenciesChecker
+-> Task :androidApp:packageDebugResources UP-TO-DATE
+-> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+-> Task :androidApp:processDebugNavigationResources UP-TO-DATE
+-> Task :androidApp:javaPreCompileDebug UP-TO-DATE
+-> Task :androidApp:generateDebugAssets UP-TO-DATE
+-> Task :androidApp:mergeDebugAssets UP-TO-DATE
+-> Task :androidApp:compressDebugAssets UP-TO-DATE
+-> Task :androidApp:parseDebugLocalResources
+-> Task :shared:writeAndroidMainAarMetadata
+-> Task :shared:processAndroidMainManifest UP-TO-DATE
+-> Task :shared:mergeAndroidMainJniLibFolders UP-TO-DATE
+-> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+-> Task :shared:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+-> Task :androidApp:generateDebugGlobalSynthetics
+-> Task :androidApp:generateDebugRFile
+-> Task :androidApp:checkDebugDuplicateClasses UP-TO-DATE
+-> Task :androidApp:desugarDebugFileDependencies UP-TO-DATE
+-> Task :androidApp:mergeExtDexDebug UP-TO-DATE
+-> Task :androidApp:checkDebugAarMetadata
+-> Task :androidApp:mapDebugSourceSetPaths
+-> Task :shared:compileAndroidMain
+-> Task :shared:bundleAndroidMainClassesToCompileJar
+-> Task :shared:compressAndroidMainJavaRes
+-> Task :shared:bundleLibRuntimeToDirAndroidMain
+-> Task :androidApp:compileDebugNavigationResources
+-> Task :androidApp:mergeLibDexDebug
+-> Task :androidApp:createDebugCompatibleScreenManifests
+-> Task :androidApp:extractDeepLinksDebug
+-> Task :androidApp:processDebugMainManifest
+-> Task :androidApp:mergeDebugResources
+-> Task :androidApp:processDebugManifest
+-> Task :androidApp:processDebugManifestForPackage
+-> Task :androidApp:mergeDebugJniLibFolders
+-> Task :androidApp:processDebugResources
+-> Task :androidApp:mergeDebugNativeLibs
+-> Task :androidApp:validateSigningDebug
+-> Task :androidApp:writeDebugAppMetadata
+-
+-> Task :androidApp:stripDebugDebugSymbols
+-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+-
+-> Task :androidApp:writeDebugSigningConfigVersions
+-> Task :androidApp:compileDebugKotlin
+-> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+-> Task :androidApp:compressDebugJavaRes
+-> Task :androidApp:mergeDebugJavaResource
+-> Task :androidApp:dexBuilderDebug
+-> Task :androidApp:mergeProjectDexDebug
+-> Task :androidApp:packageDebug
+-> Task :androidApp:createDebugApkListingFileRedirect
+-> Task :androidApp:assembleDebug
+-
+-[Incubating] Problems report is available at: file://<scratch>/android-spike/build/reports/problems/problems-report.html
+-
+-BUILD SUCCESSFUL in 39s
+-46 actionable tasks: 33 executed, 13 up-to-date
+-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+diff --git a/evidence/P001-A.I/version-1/build-debug-cold.log b/evidence/P001-A.I/version-1/build-debug-cold.log
+deleted file mode 100644
+index d34c693..0000000
+--- a/evidence/P001-A.I/version-1/build-debug-cold.log
++++ /dev/null
+@@ -1,138 +0,0 @@
+-Downloading https://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+-............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+-
+-Welcome to Gradle 9.9.3!
+-
+-Here are the highlights of this release:
+- - Performance improvements for Kotlin DSL compilation
+- - Test filtering for non-method JUnit Platform tests
+- - Wrapper settings preserved on upgrade
+- - Predefined groups in the Problems API
+-
+-For more details see https://docs.gradle.org/9.9.3/release-notes.html
+-
+-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+-Daemon will be stopped at the end of the build 
+-w: file://<scratch>/android-spike/shared/build.gradle.kts:6:5: 'fun KotlinMultiplatformExtension.androidLibrary(configure: Action<DeprecatedKotlinMultiplatformAndroidLibraryTarget>): Unit' is deprecated. The 'androidLibrary' block is deprecated. Please use 'android' instead.
+-
+-> Configure project :shared
+-w: [33m[1m⚠️ Unused Kotlin Source Sets[0m[0m
+-The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+-[32m[1mSolution:[0m[0m
+-[32m[3mYou can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.[0m[0m
+-[36mSee [0m[34mhttps://kotl.in/connecting-source-sets[0m[36m[0m
+-
+-Checking the license for package Android SDK Build-Tools 36 in /root/android-sdk/licenses
+-License for package Android SDK Build-Tools 36 accepted.
+-Preparing "Install Android SDK Build-Tools 36 v.36.0.0".
+-"Install Android SDK Build-Tools 36 v.36.0.0" ready.
+-Installing Android SDK Build-Tools 36 in /root/android-sdk/build-tools/36.0.0
+-"Install Android SDK Build-Tools 36 v.36.0.0" complete.
+-"Install Android SDK Build-Tools 36 v.36.0.0" finished.
+-[=========                              ] 25%                                   
+-> Task :androidApp:preBuild UP-TO-DATE
+-> Task :shared:androidPreBuild UP-TO-DATE
+-> Task :shared:preAndroidMainBuild UP-TO-DATE
+-> Task :androidApp:preDebugBuild UP-TO-DATE
+-> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+-> Task :androidApp:generateDebugResources
+-> Task :shared:generateAndroidMainEmptyResourceFiles
+-> Task :shared:kmpPartiallyResolvedDependenciesChecker
+-> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+-> Task :androidApp:packageDebugResources
+-> Task :androidApp:processDebugNavigationResources
+-> Task :shared:writeAndroidMainAarMetadata
+-> Task :shared:mergeAndroidMainJniLibFolders
+-> Task :androidApp:javaPreCompileDebug
+-> Task :androidApp:generateDebugAssets UP-TO-DATE
+-> Task :androidApp:parseDebugLocalResources
+-> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+-> Task :shared:processAndroidMainManifest
+-> Task :shared:copyAndroidMainJniLibsProjectOnly
+-> Task :androidApp:mergeDebugAssets
+-> Task :androidApp:compressDebugAssets
+-> Task :androidApp:generateDebugRFile
+-> Task :androidApp:generateDebugGlobalSynthetics
+-> Task :androidApp:desugarDebugFileDependencies
+-> Task :androidApp:checkDebugDuplicateClasses
+-> Task :androidApp:checkDebugAarMetadata FAILED
+-> Task :shared:compileAndroidMain
+-> Task :androidApp:mergeExtDexDebug
+-
+-[Incubating] Problems report is available at: file://<scratch>/android-spike/build/reports/problems/problems-report.html
+-
+-FAILURE: Build failed with an exception.
+-
+-* What went wrong:
+-Execution failed for task ':androidApp:checkDebugAarMetadata' (registered by plugin 'com.android.internal.application').
+-> A failure occurred while executing com.android.build.gradle.internal.tasks.CheckAarMetadataWorkAction
+-   > 4 issues were found when checking AAR metadata:
+-     
+-       1.  Dependency 'androidx.compose.animation:animation-android:1.13.1' requires libraries and applications that
+-           depend on it to compile against version 37.1 or later of the
+-           Android APIs.
+-     
+-           :androidApp is currently compiled against android-37.0.
+-     
+-           Recommended action: Update this project to use a newer compileSdk
+-           of at least 37.1, for example 37.2.
+-     
+-           Note that updating a library or application's compileSdk (which
+-           allows newer APIs to be used) can be done separately from updating
+-           targetSdk (which opts the app in to new runtime behavior) and
+-           minSdk (which determines which devices the app can be installed
+-           on).
+-     
+-       2.  Dependency 'androidx.compose.foundation:foundation-layout-android:1.13.1' requires libraries and applications that
+-           depend on it to compile against version 37.1 or later of the
+-           Android APIs.
+-     
+-           :androidApp is currently compiled against android-37.0.
+-     
+-           Recommended action: Update this project to use a newer compileSdk
+-           of at least 37.1, for example 37.2.
+-     
+-           Note that updating a library or application's compileSdk (which
+-           allows newer APIs to be used) can be done separately from updating
+-           targetSdk (which opts the app in to new runtime behavior) and
+-           minSdk (which determines which devices the app can be installed
+-           on).
+-     
+-       3.  Dependency 'androidx.compose.foundation:foundation-android:1.13.1' requires libraries and applications that
+-           depend on it to compile against version 37.1 or later of the
+-           Android APIs.
+-     
+-           :androidApp is currently compiled against android-37.0.
+-     
+-           Recommended action: Update this project to use a newer compileSdk
+-           of at least 37.1, for example 37.2.
+-     
+-           Note that updating a library or application's compileSdk (which
+-           allows newer APIs to be used) can be done separately from updating
+-           targetSdk (which opts the app in to new runtime behavior) and
+-           minSdk (which determines which devices the app can be installed
+-           on).
+-     
+-       4.  Dependency 'androidx.compose.ui:ui-android:1.13.1' requires libraries and applications that
+-           depend on it to compile against version 37.1 or later of the
+-           Android APIs.
+-     
+-           :androidApp is currently compiled against android-37.0.
+-     
+-           Recommended action: Update this project to use a newer compileSdk
+-           of at least 37.1, for example 37.2.
+-     
+-           Note that updating a library or application's compileSdk (which
+-           allows newer APIs to be used) can be done separately from updating
+-           targetSdk (which opts the app in to new runtime behavior) and
+-           minSdk (which determines which devices the app can be installed
+-           on).
+-
+-* Try:
+-> Run with --stacktrace option to get the stack trace.
+-> Run with --info or --debug option to get more log output.
+-> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+-> Get more help at https://help.gradle.org.
+-
+-BUILD FAILED in 2m 5s
+-20 actionable tasks: 20 executed
+diff --git a/evidence/P001-A.I/version-1/build-release-and-test-modules.log b/evidence/P001-A.I/version-1/build-release-and-test-modules.log
+deleted file mode 100644
+index f75255f..0000000
+--- a/evidence/P001-A.I/version-1/build-release-and-test-modules.log
++++ /dev/null
+@@ -1,224 +0,0 @@
+-To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+-Daemon will be stopped at the end of the build 
+-
+-> Configure project :shared
+-w: [33m[1m⚠️ Unused Kotlin Source Sets[0m[0m
+-The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+-[32m[1mSolution:[0m[0m
+-[32m[3mYou can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.[0m[0m
+-[36mSee [0m[34mhttps://kotl.in/connecting-source-sets[0m[36m[0m
+-
+-
+-> Task :baselineprofile:preBuild UP-TO-DATE
+-> Task :macrobenchmark:preBuild UP-TO-DATE
+-> Task :shared:androidPreBuild UP-TO-DATE
+-> Task :androidApp:preBuild UP-TO-DATE
+-> Task :baselineprofile:preBenchmarkReleaseBuild UP-TO-DATE
+-> Task :shared:preAndroidMainBuild UP-TO-DATE
+-> Task :macrobenchmark:preDebugBuild UP-TO-DATE
+-> Task :androidApp:preReleaseBuild UP-TO-DATE
+-> Task :shared:mergeAndroidMainJniLibFolders UP-TO-DATE
+-> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+-> Task :shared:copyAndroidMainJniLibsProjectOnly UP-TO-DATE
+-> Task :shared:kmpPartiallyResolvedDependenciesChecker
+-> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+-> Task :androidApp:mergeReleaseJniLibFolders
+-> Task :shared:compileAndroidMain UP-TO-DATE
+-> Task :shared:mergeAndroidMainGeneratedProguardFiles
+-> Task :shared:exportAndroidMainConsumerProguardFiles
+-> Task :shared:generateAndroidMainEmptyResourceFiles UP-TO-DATE
+-> Task :shared:bundleAndroidMainClassesToCompileJar UP-TO-DATE
+-> Task :shared:prepareAndroidMainArtProfile
+-> Task :shared:writeAndroidMainAarMetadata UP-TO-DATE
+-> Task :shared:processAndroidMainManifest UP-TO-DATE
+-> Task :shared:bundleAndroidMainClassesToRuntimeJar
+-> Task :shared:compressAndroidMainJavaRes UP-TO-DATE
+-> Task :shared:createFullJarAndroidMain
+-> Task :shared:prepareLintJarForPublish
+-> Task :shared:checkAndroidMainAarMetadata
+-> Task :androidApp:mergeReleaseNativeLibs
+-
+-> Task :androidApp:stripReleaseDebugSymbols
+-Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+-
+-> Task :androidApp:extractReleaseNativeSymbolTables
+-> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+-> Task :androidApp:checkReleaseDuplicateClasses
+-> Task :androidApp:generateReleaseResources FROM-CACHE
+-> Task :androidApp:packageReleaseResources
+-> Task :androidApp:processReleaseNavigationResources FROM-CACHE
+-> Task :androidApp:parseReleaseLocalResources FROM-CACHE
+-> Task :androidApp:generateReleaseRFile FROM-CACHE
+-> Task :macrobenchmark:checkTestedAppObfuscationDebug
+-> Task :baselineprofile:checkTestedAppObfuscationBenchmarkRelease
+-> Task :androidApp:javaPreCompileRelease FROM-CACHE
+-> Task :baselineprofile:generateBenchmarkReleaseResources
+-> Task :baselineprofile:packageBenchmarkReleaseResources
+-> Task :androidApp:mergeReleaseArtProfile
+-> Task :androidApp:checkReleaseAarMetadata
+-> Task :androidApp:mapReleaseSourceSetPaths
+-> Task :androidApp:compileReleaseNavigationResources FROM-CACHE
+-> Task :androidApp:mergeReleaseResources
+-> Task :androidApp:createReleaseCompatibleScreenManifests
+-> Task :androidApp:extractDeepLinksRelease FROM-CACHE
+-> Task :androidApp:processReleaseMainManifest
+-> Task :androidApp:processReleaseManifest
+-> Task :androidApp:processReleaseManifestForPackage
+-> Task :baselineprofile:processBenchmarkReleaseNavigationResources
+-> Task :baselineprofile:parseBenchmarkReleaseLocalResources
+-> Task :baselineprofile:generateBenchmarkReleaseRFile
+-> Task :androidApp:extractProguardFiles
+-> Task :androidApp:mergeReleaseStartupProfile
+-> Task :androidApp:generateReleaseAssets UP-TO-DATE
+-> Task :androidApp:mergeReleaseAssets
+-> Task :androidApp:compressReleaseAssets
+-> Task :androidApp:extractReleaseVersionControlInfo
+-> Task :androidApp:collectReleaseDependencies
+-> Task :androidApp:processReleaseResources
+-> Task :androidApp:sdkReleaseDependencyData
+-> Task :shared:extractAndroidMainAnnotations
+-> Task :androidApp:validateSigningRelease
+-> Task :androidApp:writeReleaseAppMetadata
+-> Task :androidApp:writeReleaseSigningConfigVersions
+-> Task :macrobenchmark:generateDebugResources FROM-CACHE
+-> Task :macrobenchmark:packageDebugResources
+-> Task :macrobenchmark:processDebugNavigationResources
+-> Task :macrobenchmark:parseDebugLocalResources FROM-CACHE
+-> Task :shared:mergeAndroidMainJavaResource
+-> Task :macrobenchmark:generateDebugRFile
+-> Task :shared:syncAndroidMainLibJars
+-> Task :shared:bundleAndroidMainLocalLintAar
+-> Task :baselineprofile:javaPreCompileBenchmarkRelease FROM-CACHE
+-> Task :baselineprofile:generateBenchmarkReleaseAssets UP-TO-DATE
+-> Task :baselineprofile:mergeBenchmarkReleaseAssets
+-> Task :baselineprofile:compressBenchmarkReleaseAssets
+-> Task :macrobenchmark:compileDebugKotlin
+-> Task :baselineprofile:compileBenchmarkReleaseKotlin
+-> Task :macrobenchmark:javaPreCompileDebug FROM-CACHE
+-> Task :macrobenchmark:compileDebugJavaWithJavac NO-SOURCE
+-> Task :macrobenchmark:generateDebugAssets UP-TO-DATE
+-> Task :macrobenchmark:mergeDebugAssets
+-> Task :macrobenchmark:compressDebugAssets FROM-CACHE
+-> Task :androidApp:compileReleaseKotlin
+-> Task :androidApp:compileReleaseJavaWithJavac NO-SOURCE
+-> Task :androidApp:mergeReleaseGeneratedProguardFiles
+-> Task :androidApp:compressReleaseJavaRes FROM-CACHE
+-> Task :androidApp:mergeReleaseJavaResource
+-> Task :androidApp:expandReleaseArtProfileWildcards
+-> Task :macrobenchmark:generateDebugGlobalSynthetics
+-> Task :baselineprofile:generateBenchmarkReleaseGlobalSynthetics
+-> Task :baselineprofile:compileBenchmarkReleaseJavaWithJavac NO-SOURCE
+-> Task :macrobenchmark:compressDebugJavaRes
+-> Task :baselineprofile:compressBenchmarkReleaseJavaRes
+-> Task :macrobenchmark:mergeDebugJavaResource
+-> Task :baselineprofile:mergeBenchmarkReleaseJavaResource
+-> Task :baselineprofile:checkBenchmarkReleaseDuplicateClasses
+-> Task :macrobenchmark:checkDebugDuplicateClasses
+-> Task :baselineprofile:desugarBenchmarkReleaseFileDependencies
+-> Task :androidApp:produceReleaseComposeMapping
+-> Task :macrobenchmark:desugarDebugFileDependencies FROM-CACHE
+-> Task :androidApp:generateReleaseLintVitalReportModel
+-> Task :androidApp:reportReleaseComposeMappingErrors
+-> Task :androidApp:minifyReleaseWithR8
+-> Task :baselineprofile:mergeExtDexBenchmarkRelease
+-> Task :macrobenchmark:mergeExtDexDebug
+-> Task :androidApp:lintVitalAnalyzeRelease
+-> Task :androidApp:lintVitalReportRelease
+-> Task :androidApp:lintVitalRelease
+-> Task :baselineprofile:mergeLibDexBenchmarkRelease
+-> Task :baselineprofile:checkBenchmarkReleaseAarMetadata
+-> Task :baselineprofile:mapBenchmarkReleaseSourceSetPaths
+-> Task :baselineprofile:compileBenchmarkReleaseNavigationResources FROM-CACHE
+-> Task :baselineprofile:mergeBenchmarkReleaseResources
+-> Task :baselineprofile:mergeBenchmarkReleaseManifest
+-> Task :baselineprofile:processBenchmarkReleaseManifest
+-> Task :baselineprofile:processBenchmarkReleaseResources
+-> Task :baselineprofile:dexBuilderBenchmarkRelease
+-> Task :baselineprofile:mergeProjectDexBenchmarkRelease
+-> Task :baselineprofile:mergeBenchmarkReleaseJniLibFolders
+-> Task :macrobenchmark:mergeLibDexDebug FROM-CACHE
+-> Task :macrobenchmark:checkDebugAarMetadata
+-> Task :macrobenchmark:mapDebugSourceSetPaths
+-> Task :baselineprofile:validateSigningBenchmarkRelease
+-> Task :macrobenchmark:compileDebugNavigationResources FROM-CACHE
+-> Task :baselineprofile:writeBenchmarkReleaseSigningConfigVersions
+-> Task :baselineprofile:preNonMinifiedReleaseBuild UP-TO-DATE
+-> Task :baselineprofile:mergeBenchmarkReleaseNativeLibs
+-> Task :baselineprofile:checkTestedAppObfuscationNonMinifiedRelease
+-> Task :baselineprofile:generateNonMinifiedReleaseResources FROM-CACHE
+-
+-> Task :baselineprofile:stripBenchmarkReleaseDebugSymbols
+-Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+-
+-> Task :baselineprofile:packageNonMinifiedReleaseResources
+-> Task :macrobenchmark:mergeDebugManifest
+-> Task :baselineprofile:processNonMinifiedReleaseNavigationResources FROM-CACHE
+-> Task :baselineprofile:parseNonMinifiedReleaseLocalResources FROM-CACHE
+-> Task :baselineprofile:generateNonMinifiedReleaseRFile FROM-CACHE
+-> Task :macrobenchmark:mergeDebugResources
+-> Task :macrobenchmark:processDebugManifest
+-> Task :macrobenchmark:processDebugResources
+-> Task :baselineprofile:javaPreCompileNonMinifiedRelease FROM-CACHE
+-> Task :baselineprofile:generateNonMinifiedReleaseAssets UP-TO-DATE
+-> Task :baselineprofile:mergeNonMinifiedReleaseAssets
+-> Task :baselineprofile:compressNonMinifiedReleaseAssets FROM-CACHE
+-> Task :baselineprofile:generateNonMinifiedReleaseGlobalSynthetics FROM-CACHE
+-> Task :baselineprofile:checkNonMinifiedReleaseDuplicateClasses
+-> Task :baselineprofile:packageBenchmarkRelease
+-> Task :baselineprofile:createBenchmarkReleaseApkListingFileRedirect
+-> Task :baselineprofile:assembleBenchmarkRelease
+-> Task :baselineprofile:desugarNonMinifiedReleaseFileDependencies FROM-CACHE
+-> Task :baselineprofile:mergeExtDexNonMinifiedRelease FROM-CACHE
+-> Task :macrobenchmark:dexBuilderDebug
+-> Task :baselineprofile:compileNonMinifiedReleaseKotlin
+-> Task :baselineprofile:mergeLibDexNonMinifiedRelease FROM-CACHE
+-> Task :baselineprofile:compileNonMinifiedReleaseJavaWithJavac NO-SOURCE
+-> Task :macrobenchmark:mergeDebugJniLibFolders
+-> Task :baselineprofile:compressNonMinifiedReleaseJavaRes FROM-CACHE
+-> Task :macrobenchmark:mergeProjectDexDebug
+-> Task :macrobenchmark:validateSigningDebug
+-> Task :baselineprofile:mergeNonMinifiedReleaseJavaResource
+-> Task :baselineprofile:checkNonMinifiedReleaseAarMetadata
+-> Task :macrobenchmark:writeDebugSigningConfigVersions
+-> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
+-> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources FROM-CACHE
+-> Task :macrobenchmark:mergeDebugNativeLibs
+-
+-> Task :macrobenchmark:stripDebugDebugSymbols
+-Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+-
+-> Task :baselineprofile:mergeNonMinifiedReleaseManifest
+-> Task :baselineprofile:processNonMinifiedReleaseManifest
+-> Task :baselineprofile:mergeNonMinifiedReleaseJniLibFolders
+-> Task :baselineprofile:mergeNonMinifiedReleaseResources
+-> Task :baselineprofile:mergeNonMinifiedReleaseNativeLibs
+-
+-> Task :baselineprofile:stripNonMinifiedReleaseDebugSymbols
+-Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+-
+-> Task :baselineprofile:processNonMinifiedReleaseResources
+-> Task :macrobenchmark:packageDebug
+-> Task :baselineprofile:validateSigningNonMinifiedRelease
+-> Task :macrobenchmark:createDebugApkListingFileRedirect
+-> Task :macrobenchmark:assembleDebug
+-> Task :macrobenchmark:assemble
+-> Task :baselineprofile:dexBuilderNonMinifiedRelease
+-> Task :baselineprofile:mergeProjectDexNonMinifiedRelease FROM-CACHE
+-> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
+-> Task :baselineprofile:packageNonMinifiedRelease
+-> Task :baselineprofile:createNonMinifiedReleaseApkListingFileRedirect
+-> Task :baselineprofile:assembleNonMinifiedRelease
+-> Task :baselineprofile:assemble
+-> Task :androidApp:mergeReleaseComposeMapping
+-> Task :androidApp:convertShrunkResourcesToBinaryRelease
+-> Task :androidApp:optimizeReleaseResources
+-> Task :androidApp:compileReleaseArtProfile
+-> Task :androidApp:packageRelease
+-> Task :androidApp:createReleaseApkListingFileRedirect
+-> Task :androidApp:assembleRelease
+-
+-[Incubating] Problems report is available at: file://<scratch>/android-spike/build/reports/problems/problems-report.html
+-
+-BUILD SUCCESSFUL in 2m 2s
+-169 actionable tasks: 131 executed, 30 from cache, 8 up-to-date
+-Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+diff --git a/evidence/P001-A.I/version-1/green.log b/evidence/P001-A.I/version-1/green.log
+deleted file mode 100644
+index 0740c41..0000000
+--- a/evidence/P001-A.I/version-1/green.log
++++ /dev/null
+@@ -1,13 +0,0 @@
+-✔ R3 --check passes on the installed SDK and names nothing missing (10.695525ms)
+-✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (9.036773ms)
+-✔ R2 a second install run is a no-op that exits 0 (4.710551ms)
+-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (20.158733ms)
+-✔ R4 output carries no secret-looking value (4.707689ms)
+-ℹ tests 5
+-ℹ suites 0
+-ℹ pass 5
+-ℹ fail 0
+-ℹ cancelled 0
+-ℹ skipped 0
+-ℹ todo 0
+-ℹ duration_ms 109.300233
+diff --git a/evidence/P001-A.I/version-1/install-1.log b/evidence/P001-A.I/version-1/install-1.log
+deleted file mode 100644
+index 053ebec..0000000
+--- a/evidence/P001-A.I/version-1/install-1.log
++++ /dev/null
+@@ -1,17 +0,0 @@
+-android-sdk: downloading commandlinetools-linux-17093898_latest.zip
+-android-sdk: installing: platform-tools platforms;android-37.0 build-tools;37.0.0
+-Downloading Android CLI...
+-Unpacking embedded installation...
+-
+-Terms of Service and License Agreement for the Android Software Development Kit
+-
+-https://developer.android.com/studio/terms
+-
+-Google collects usage data for the Android CLI, such as commands, sub-commands, and flags used. This data does not include custom parameters or identifiable information. This information helps improve the tool and is collected in accordance with Google's Privacy Policy.
+-
+-https://policies.google.com/privacy
+-
+-Disable Android CLI metrics collection by using the --no-metrics flag.
+-
+-Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+-android-sdk: installed (/root/android-sdk)
+diff --git a/evidence/P001-A.I/version-1/install-2.log b/evidence/P001-A.I/version-1/install-2.log
+deleted file mode 100644
+index 937dfd1..0000000
+--- a/evidence/P001-A.I/version-1/install-2.log
++++ /dev/null
+@@ -1 +0,0 @@
+-android-sdk: already installed (/root/android-sdk)
+diff --git a/evidence/P001-A.I/version-1/install-3-platform-37.2.log b/evidence/P001-A.I/version-1/install-3-platform-37.2.log
+deleted file mode 100644
+index 4f6640f..0000000
+--- a/evidence/P001-A.I/version-1/install-3-platform-37.2.log
++++ /dev/null
+@@ -1,2 +0,0 @@
+-android-sdk: installing: platform-tools platforms;android-37.2 build-tools;37.0.0
+-android-sdk: installed (/root/android-sdk)
+diff --git a/evidence/P001-A.I/version-1/red.log b/evidence/P001-A.I/version-1/red.log
+deleted file mode 100644
+index 493bb2a..0000000
+--- a/evidence/P001-A.I/version-1/red.log
++++ /dev/null
+@@ -1,117 +0,0 @@
+-✖ R3 --check passes on the installed SDK and names nothing missing (9.636475ms)
+-✖ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (6.010474ms)
+-✖ R2 a second install run is a no-op that exits 0 (5.482805ms)
+-✖ R1 a download whose SHA-1 does not match is refused before anything is unpacked (5.704691ms)
+-✖ R4 output carries no secret-looking value (3.829008ms)
+-ℹ tests 5
+-ℹ suites 0
+-ℹ pass 0
+-ℹ fail 5
+-ℹ cancelled 0
+-ℹ skipped 0
+-ℹ todo 0
+-ℹ duration_ms 113.9656
+-
+-✖ failing tests:
+-
+-test at scripts/test/p001-android-sdk.test.mjs:14:1
+-✖ R3 --check passes on the installed SDK and names nothing missing (9.636475ms)
+-  AssertionError [ERR_ASSERTION]: bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory
+-  
+-  
+-  127 !== 0
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:16:10)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 127,
+-    expected: 0,
+-    operator: 'strictEqual',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p001-android-sdk.test.mjs:20:1
+-✖ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (6.010474ms)
+-  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /missing: .*cmdline-tools/. Input:
+-  
+-  'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n'
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:25:12)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+-      at Test.postRun (node:internal/test_runner/test:1542:19)
+-      at Test.run (node:internal/test_runner/test:1467:12)
+-      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+-    generatedMessage: true,
+-    code: 'ERR_ASSERTION',
+-    actual: 'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n',
+-    expected: /missing: .*cmdline-tools/,
+-    operator: 'match',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p001-android-sdk.test.mjs:30:1
+-✖ R2 a second install run is a no-op that exits 0 (5.482805ms)
+-  AssertionError [ERR_ASSERTION]: bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory
+-  
+-  
+-  127 !== 0
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:32:10)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+-      at Test.postRun (node:internal/test_runner/test:1542:19)
+-      at Test.run (node:internal/test_runner/test:1467:12)
+-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 127,
+-    expected: 0,
+-    operator: 'strictEqual',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p001-android-sdk.test.mjs:37:1
+-✖ R1 a download whose SHA-1 does not match is refused before anything is unpacked (5.704691ms)
+-  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /checksum mismatch/. Input:
+-  
+-  'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n'
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:42:12)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+-      at Test.postRun (node:internal/test_runner/test:1542:19)
+-      at Test.run (node:internal/test_runner/test:1467:12)
+-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+-    generatedMessage: true,
+-    code: 'ERR_ASSERTION',
+-    actual: 'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n',
+-    expected: /checksum mismatch/,
+-    operator: 'match',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p001-android-sdk.test.mjs:47:1
+-✖ R4 output carries no secret-looking value (3.829008ms)
+-  AssertionError [ERR_ASSERTION]: the script must have run and reported
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:50:10)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+-      at Test.postRun (node:internal/test_runner/test:1542:19)
+-      at Test.run (node:internal/test_runner/test:1467:12)
+-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n',
+-    expected: /^android-sdk: /m,
+-    operator: 'match',
+-    diff: 'simple'
+-  }
+diff --git a/evidence/P001-A.I/version-1/release-apk-analyze.txt b/evidence/P001-A.I/version-1/release-apk-analyze.txt
+deleted file mode 100644
+index c919b08..0000000
+--- a/evidence/P001-A.I/version-1/release-apk-analyze.txt
++++ /dev/null
+@@ -1,18 +0,0 @@
+-Downloading optimization pack...  [#############################################] 100% (  60.1 MB/  60.1 MB) ETA: ----- 
+-Basic info:
+- - Package Name: dev.tribe.spike
+- - Version Name: 0.0.1-spike
+- - Version Code: 1
+-
+-Permissions info:
+- - Declared Permissions (4):
+-    * android.permission.ACCESS_NETWORK_STATE
+-    * android.permission.INTERNET
+-    * android.permission.WAKE_LOCK
+-    * dev.tribe.spike.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+-
+-Optimization info:
+- - AGP Version: 9.5.3
+- - Uncompressed Dex Size: 2233872 bytes (2.13 MB)
+- - Dex Marker Metadata: R8 Enabled=true, D8 Enabled=false, Full Mode=true
+- - Dex Heuristic Obfuscation: 98.73%
+diff --git a/evidence/P001-A.I/version-1/release-apk-sizes.txt b/evidence/P001-A.I/version-1/release-apk-sizes.txt
+deleted file mode 100644
+index 55c1659..0000000
+--- a/evidence/P001-A.I/version-1/release-apk-sizes.txt
++++ /dev/null
+@@ -1,3 +0,0 @@
+-file-size-bytes: 1384822
+-download-size-bytes: 1230206
+-dex references: classes.dex	14658
+diff --git a/evidence/P001-A.I/version-1/simplify.txt b/evidence/P001-A.I/version-1/simplify.txt
+deleted file mode 100644
+index aa8fcb3..0000000
+--- a/evidence/P001-A.I/version-1/simplify.txt
++++ /dev/null
+@@ -1,9 +0,0 @@
+-P001-A.I simplify pass (D15, D16), 8 Dec 2026.
+-
+-scripts/p001/android-sdk.sh: 54 lines, 38 code lines (grep -v -E '^\s*$|^\s*#' | wc -l). ShellCheck 0.11.0
+-(shellcheck-py in a scratch venv): no findings, for the script and for evidence/P001-A.I/version-sources.sh.
+-
+-Nothing cut. Tried: merging the `--check` "complete" exit with the install path's "already installed" exit saves 3 lines,
+-but the R2 test and the owner-facing message rely on "already installed"; kept. Every other line is one required step
+-(find what is missing, download, verify SHA-1, unpack, install, verify each package).
+-The spike project is throwaway (deleted in P001-A.W), so it gets no simplify pass.
+diff --git a/evidence/P001-A.I/version-1/suite-after-harness.log b/evidence/P001-A.I/version-1/suite-after-harness.log
+deleted file mode 100644
+index 9368582..0000000
+--- a/evidence/P001-A.I/version-1/suite-after-harness.log
++++ /dev/null
+@@ -1,193 +0,0 @@
+-✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (129.404507ms)
+-✔ Q rehearsal report: up, down, up with row counts per table, as markdown (45.854242ms)
+-✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (127.409914ms)
+-✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (160.641129ms)
+-✔ J test doubles only for paid providers: every double is marked, and the report lists them (87.860476ms)
+-✔ L evidence pack: the six files for a feature, refusing a green log with failures (172.731857ms)
+-✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (183.218787ms)
+-✔ R founder check keeps the two columns apart: what to do, and what you should see (45.749268ms)
+-✔ M a red log that is only an import error is rejected (382.880762ms)
+-✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (372.704468ms)
+-✔ B the gate passes when the covered file is created after its red log (415.092826ms)
+-✔ B the gate fails and names a covered file that was written before its red log (485.697325ms)
+-✔ B the gate fails and names a production file changed since the phase base with no red log at all (310.023291ms)
+-✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (749.762644ms)
+-✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (280.656237ms)
+-✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (410.091871ms)
+-✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (440.639079ms)
+-✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (521.113621ms)
+-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (50.994028ms)
+-✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (46.420425ms)
+-fatal: Not a valid object name legacy/tribe-21-final
+-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.440696ms)
+-✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (31.769492ms)
+-✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.869104ms)
+-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (2.69434ms)
+-✔ R3 --check passes on the installed SDK and names nothing missing (16.811136ms)
+-✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (11.117109ms)
+-✔ R2 a second install run is a no-op that exits 0 (7.315972ms)
+-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (23.970164ms)
+-✔ R4 output carries no secret-looking value (5.824369ms)
+-✔ R1 --json prints one JSON document with the required top-level facts (2562.340903ms)
+-✔ R2 CPU, memory, disk, OS and KVM facts are present and typed (2464.40126ms)
+-✔ R3 every required tool is reported with present, version and path (1736.977393ms)
+-✔ R4 every required host is listed; --no-network marks the probes skipped (2046.900287ms)
+-✔ R5 no environment value, token or key is printed; env reports only whether names are set (5412.556857ms)
+-✔ R6 --md prints a Markdown table, and two runs give the same shape (5280.401647ms)
+-✔ R7 every fact row in the Markdown output carries a measured or documented label (1933.616101ms)
+-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (2.82887ms)
+-node:fs:483
+-    return binding.readFileUtf8(path, stringToFlags(options.flag));
+-                   ^
+-
+-Error: ENOENT: no such file or directory, open '/home/user/tribe-2-dec/mobile/.env'
+-    at readFileSync (node:fs:483:20)
+-    at file:///home/user/tribe-2-dec/scripts/test/p007-issuer.test.mjs:9:32
+-    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+-    at async node:internal/modules/esm/loader:647:26
+-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+-  errno: -2,
+-  code: 'ENOENT',
+-  syscall: 'open',
+-  path: '/home/user/tribe-2-dec/mobile/.env'
+-}
+-
+-Node.js v24.22.3
+-✖ scripts/test/p007-issuer.test.mjs (53.677682ms)
+-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1374.926451ms)
+-✔ N suite-check: a skipped, todo or .only test fails verify (98.766671ms)
+-✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (46.912054ms)
+-✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (92.635068ms)
+-✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (76.127287ms)
+-✔ O strikes: the third failure of the same point writes one visit item (141.877508ms)
+-✔ CPU quota: reads the cgroup quota and labels a throughput number with it (52.034962ms)
+-✔ N suite-check names every failing test and counts warnings as failures (86.79494ms)
+-✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.973658ms)
+-✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (1.64556ms)
+-✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (253.546417ms)
+-✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (89.962199ms)
+-✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (131.826552ms)
+-✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (68.10281ms)
+-✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (90.847055ms)
+-✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (86.926709ms)
+-✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (101.088286ms)
+-✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (40.729033ms)
+-✔ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (36995.269266ms)
+-ℹ tests 57
+-ℹ suites 0
+-ℹ pass 51
+-ℹ fail 6
+-ℹ cancelled 0
+-ℹ skipped 0
+-ℹ todo 0
+-ℹ duration_ms 41280.089532
+-
+-✖ failing tests:
+-
+-test at scripts/test/mobile-lint.test.mjs:12:1
+-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (50.994028ms)
+-  AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/auth.ts: session material outside the secure store\"]}\n"
+-  
+-  1 !== 0
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-lint.test.mjs:13:31)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 1,
+-    expected: 0,
+-    operator: 'strictEqual',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/mobile-switch.test.mjs:10:1
+-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.440696ms)
+-  Error: Command failed: git ls-tree -r legacy/tribe-21-final mobile
+-  fatal: Not a valid object name legacy/tribe-21-final
+-  
+-      at genericNodeError (node:internal/errors:986:15)
+-      at wrappedFn (node:internal/errors:540:14)
+-      at checkExecSyncError (node:child_process:943:11)
+-      at execFileSync (node:child_process:979:15)
+-      at git (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:8:23)
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:11:15)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    status: 128,
+-    signal: null,
+-    output: [ null, '', 'fatal: Not a valid object name legacy/tribe-21-final\n' ],
+-    pid: 22744,
+-    stdout: '',
+-    stderr: 'fatal: Not a valid object name legacy/tribe-21-final\n'
+-  }
+-
+-test at scripts/test/mobile-switch.test.mjs:37:1
+-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (2.69434ms)
+-  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+-  + actual - expected
+-  
+-    [
+-      '@react-native-community/netinfo',
+-  +   'expo-crypto',
+-      'i18next',
+-      'react-i18next'
+-    ]
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:40:77)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+-      at Test.postRun (node:internal/test_runner/test:1542:19)
+-      at Test.run (node:internal/test_runner/test:1467:12)
+-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+-    generatedMessage: true,
+-    code: 'ERR_ASSERTION',
+-    actual: [ '@react-native-community/netinfo', 'expo-crypto', 'i18next', 'react-i18next' ],
+-    expected: [ '@react-native-community/netinfo', 'i18next', 'react-i18next' ],
+-    operator: 'deepStrictEqual',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p007-contract.test.mjs:16:1
+-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (2.82887ms)
+-  AssertionError [ERR_ASSERTION]: post /api/v1/auth/start is in the contract
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p007-contract.test.mjs:19:69)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: undefined,
+-    expected: true,
+-    operator: '==',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p007-issuer.test.mjs:1:1
+-✖ scripts/test/p007-issuer.test.mjs (53.677682ms)
+-  'test failed'
+-
+-test at scripts/test/planted.test.mjs:7:1
+-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1374.926451ms)
+-  AssertionError [ERR_ASSERTION]: "{\"evidence\":\"Q-1401\",\"planted\":8,\"not_caught\":2,\"rows\":[{\"fault\":\"overlap missing\",\"caught\":false,\"by\":\"assertOverlap (packages/fixtures)\"},{\"fault\":\"import-error red log\",\"caught\":true,\"by\":\"scripts/redlog.mjs\"},{\"fault\":\"skipped test\",\"caught\":true,\"by\":\"scripts/suite-check.mjs\"},{\"fault\":\"unlabelled number\",\"caught\":true,\"by\":\"scripts/numbers-lint.mjs\"},{\"fault\":\"planted secret\",\"caught\":true,\""
+-  
+-  1 !== 0
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/planted.test.mjs:10:10)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 1,
+-    expected: 0,
+-    operator: 'strictEqual',
+-    diff: 'simple'
+-  }
+diff --git a/evidence/P001-A.I/version-1/suite-before-harness.log b/evidence/P001-A.I/version-1/suite-before-harness.log
+deleted file mode 100644
+index f5ac7b9..0000000
+--- a/evidence/P001-A.I/version-1/suite-before-harness.log
++++ /dev/null
+@@ -1,182 +0,0 @@
+-$ node --test --test-reporter=spec scripts/test/*.test.mjs   (version 1's baseline: the run at commit 2df4046, the parent of 12ae820, restored with git show 12ae820:evidence/P001-A.A/suite-baseline-harness.log; that file was deleted from the tree in 83d19c7)
+-✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (128.962609ms)
+-✔ Q rehearsal report: up, down, up with row counts per table, as markdown (33.652393ms)
+-✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (63.387134ms)
+-✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (135.240203ms)
+-✔ J test doubles only for paid providers: every double is marked, and the report lists them (79.700764ms)
+-✔ L evidence pack: the six files for a feature, refusing a green log with failures (444.834608ms)
+-✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (399.004212ms)
+-✔ R founder check keeps the two columns apart: what to do, and what you should see (33.52295ms)
+-✔ M a red log that is only an import error is rejected (321.964863ms)
+-✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (373.671729ms)
+-✔ B the gate passes when the covered file is created after its red log (400.614515ms)
+-✔ B the gate fails and names a covered file that was written before its red log (421.282786ms)
+-✔ B the gate fails and names a production file changed since the phase base with no red log at all (232.733256ms)
+-✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (597.6487ms)
+-✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (229.962156ms)
+-✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (364.828029ms)
+-✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (387.532259ms)
+-✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (372.157041ms)
+-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (50.793151ms)
+-✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (50.873376ms)
+-fatal: Not a valid object name legacy/tribe-21-final
+-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.005824ms)
+-✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (18.171421ms)
+-✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (1.560581ms)
+-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.540986ms)
+-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (2.488157ms)
+-node:fs:483
+-    return binding.readFileUtf8(path, stringToFlags(options.flag));
+-                   ^
+-
+-Error: ENOENT: no such file or directory, open '/home/user/tribe-2-dec/mobile/.env'
+-    at readFileSync (node:fs:483:20)
+-    at file:///home/user/tribe-2-dec/scripts/test/p007-issuer.test.mjs:9:32
+-    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+-    at async node:internal/modules/esm/loader:647:26
+-    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+-  errno: -2,
+-  code: 'ENOENT',
+-  syscall: 'open',
+-  path: '/home/user/tribe-2-dec/mobile/.env'
+-}
+-
+-Node.js v24.22.3
+-✖ scripts/test/p007-issuer.test.mjs (42.188595ms)
+-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1158.260093ms)
+-✔ N suite-check: a skipped, todo or .only test fails verify (73.442106ms)
+-✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (34.900496ms)
+-✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (67.926ms)
+-✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (86.148625ms)
+-✔ O strikes: the third failure of the same point writes one visit item (107.092427ms)
+-✔ CPU quota: reads the cgroup quota and labels a throughput number with it (39.304801ms)
+-✔ N suite-check names every failing test and counts warnings as failures (66.820237ms)
+-✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.562095ms)
+-✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.196978ms)
+-✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (165.897947ms)
+-✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (83.325562ms)
+-✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (117.455556ms)
+-✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (67.488997ms)
+-✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (101.432726ms)
+-✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (80.211136ms)
+-✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (91.874229ms)
+-✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (38.888904ms)
+-✔ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (37097.826246ms)
+-ℹ tests 45
+-ℹ suites 0
+-ℹ pass 39
+-ℹ fail 6
+-ℹ cancelled 0
+-ℹ skipped 0
+-ℹ todo 0
+-ℹ duration_ms 38764.846857
+-
+-✖ failing tests:
+-
+-test at scripts/test/mobile-lint.test.mjs:12:1
+-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (50.793151ms)
+-  AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/auth.ts: session material outside the secure store\"]}\n"
+-  
+-  1 !== 0
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-lint.test.mjs:13:31)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 1,
+-    expected: 0,
+-    operator: 'strictEqual',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/mobile-switch.test.mjs:10:1
+-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.005824ms)
+-  Error: Command failed: git ls-tree -r legacy/tribe-21-final mobile
+-  fatal: Not a valid object name legacy/tribe-21-final
+-  
+-      at genericNodeError (node:internal/errors:986:15)
+-      at wrappedFn (node:internal/errors:540:14)
+-      at checkExecSyncError (node:child_process:943:11)
+-      at execFileSync (node:child_process:979:15)
+-      at git (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:8:23)
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:11:15)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    status: 128,
+-    signal: null,
+-    output: [ null, '', 'fatal: Not a valid object name legacy/tribe-21-final\n' ],
+-    pid: 1694,
+-    stdout: '',
+-    stderr: 'fatal: Not a valid object name legacy/tribe-21-final\n'
+-  }
+-
+-test at scripts/test/mobile-switch.test.mjs:37:1
+-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.540986ms)
+-  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+-  + actual - expected
+-  
+-    [
+-      '@react-native-community/netinfo',
+-  +   'expo-crypto',
+-      'i18next',
+-      'react-i18next'
+-    ]
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:40:77)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+-      at Test.postRun (node:internal/test_runner/test:1542:19)
+-      at Test.run (node:internal/test_runner/test:1467:12)
+-      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+-    generatedMessage: true,
+-    code: 'ERR_ASSERTION',
+-    actual: [ '@react-native-community/netinfo', 'expo-crypto', 'i18next', 'react-i18next' ],
+-    expected: [ '@react-native-community/netinfo', 'i18next', 'react-i18next' ],
+-    operator: 'deepStrictEqual',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p007-contract.test.mjs:16:1
+-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (2.488157ms)
+-  AssertionError [ERR_ASSERTION]: post /api/v1/auth/start is in the contract
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p007-contract.test.mjs:19:69)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: undefined,
+-    expected: true,
+-    operator: '==',
+-    diff: 'simple'
+-  }
+-
+-test at scripts/test/p007-issuer.test.mjs:1:1
+-✖ scripts/test/p007-issuer.test.mjs (42.188595ms)
+-  'test failed'
+-
+-test at scripts/test/planted.test.mjs:7:1
+-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1158.260093ms)
+-  AssertionError [ERR_ASSERTION]: "{\"evidence\":\"Q-1401\",\"planted\":8,\"not_caught\":2,\"rows\":[{\"fault\":\"overlap missing\",\"caught\":false,\"by\":\"assertOverlap (packages/fixtures)\"},{\"fault\":\"import-error red log\",\"caught\":true,\"by\":\"scripts/redlog.mjs\"},{\"fault\":\"skipped test\",\"caught\":true,\"by\":\"scripts/suite-check.mjs\"},{\"fault\":\"unlabelled number\",\"caught\":true,\"by\":\"scripts/numbers-lint.mjs\"},{\"fault\":\"planted secret\",\"caught\":true,\""
+-  
+-  1 !== 0
+-  
+-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/planted.test.mjs:10:10)
+-      at Test.runInAsyncScope (node:async_hooks:227:14)
+-      at Test.run (node:internal/test_runner/test:1402:25)
+-      at Test.start (node:internal/test_runner/test:1262:17)
+-      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+-    generatedMessage: false,
+-    code: 'ERR_ASSERTION',
+-    actual: 1,
+-    expected: 0,
+-    operator: 'strictEqual',
+-    diff: 'simple'
+-  }
+diff --git a/evidence/P001-A.I/version-1/version-sources.txt b/evidence/P001-A.I/version-1/version-sources.txt
+deleted file mode 100644
+index b428df7..0000000
+--- a/evidence/P001-A.I/version-1/version-sources.txt
++++ /dev/null
+@@ -1,21 +0,0 @@
+-$ bash evidence/P001-A.I/version-sources.sh
+-# checked 2026-12-08T09:35Z; stable = digits and dots only (no alpha, beta, rc, dev, eap or milestone)
+-artifact | used | newest stable listed | same? | source
+-com.android.tools.build:gradle | 9.5.3 | 9.5.3 | yes | https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml
+-org.jetbrains.kotlin:kotlin-gradle-plugin | 2.5.0 | 2.5.0 | yes | https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml
+-androidx.compose:compose-bom | 2026.12.00 | 2026.12.00 | yes | https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/maven-metadata.xml
+-androidx.media3:media3-exoplayer | 1.11.1 | 1.11.1 | yes | https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml
+-androidx.activity:activity-compose | 1.13.0 | 1.13.0 | yes | https://dl.google.com/dl/android/maven2/androidx/activity/activity-compose/maven-metadata.xml
+-androidx.lifecycle:lifecycle-runtime-compose | 2.11.1 | 2.11.1 | yes | https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/maven-metadata.xml
+-org.jetbrains.kotlinx:kotlinx-coroutines-core | 1.11.0 | 1.11.0 | yes | https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/maven-metadata.xml
+-androidx.profileinstaller:profileinstaller | 1.4.1 | 1.4.1 | yes | https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/maven-metadata.xml
+-androidx.benchmark:benchmark-macro-junit4 | 1.5.0 | 1.5.0 | yes | https://dl.google.com/dl/android/maven2/androidx/benchmark/benchmark-macro-junit4/maven-metadata.xml
+-androidx.baselineprofile:androidx.baselineprofile.gradle.plugin | 1.5.0 | 1.5.0 | yes | https://dl.google.com/dl/android/maven2/androidx/baselineprofile/androidx.baselineprofile.gradle.plugin/maven-metadata.xml
+-androidx.test.ext:junit | 1.3.0 | 1.3.0 | yes | https://dl.google.com/dl/android/maven2/androidx/test/ext/junit/maven-metadata.xml
+-androidx.test.uiautomator:uiautomator | 2.4.1 | 2.4.1 | yes | https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/maven-metadata.xml
+-gradle (distribution) | 9.9.3 | 9.9.3 | yes | https://services.gradle.org/versions/current
+-SDK cmdline-tools (newest stable) | 24.0 | 24.0 | yes | https://dl.google.com/android/repository/repository2-3.xml
+-SDK platform-tools (newest stable) | 37.0.3 | 37.0.3 | yes | https://dl.google.com/android/repository/repository2-3.xml
+-SDK build-tools (newest stable) | 37.0.0 | 37.0.0 | yes | https://dl.google.com/android/repository/repository2-3.xml
+-SDK platforms (newest stable) | android-37.2 | android-37.2 | yes | https://dl.google.com/android/repository/repository2-3.xml
+-SDK cmdline-tools linux archive and SHA-1 | commandlinetools-linux-17093898_latest.zip 004febf4fc1c08a429c3a8bb9811ce5b48c69652 | commandlinetools-linux-17093898_latest.zip 004febf4fc1c08a429c3a8bb9811ce5b48c69652 | yes | https://dl.google.com/android/repository/repository2-3.xml
+diff --git a/evidence/P001-A.I/version-sources.sh b/evidence/P001-A.I/version-sources.sh
+deleted file mode 100644
+index 073be31..0000000
+--- a/evidence/P001-A.I/version-sources.sh
++++ /dev/null
+@@ -1,26 +0,0 @@
+-#!/usr/bin/env bash
+-# P001-A.I, anti-hallucination check 6: every version and pin that the spike and the installer use, against what its own
+-# source publishes today. Nothing is copied here: catalog-versions.py reads the spike's gradle/libs.versions.toml and
+-# gradle-wrapper.properties, sdk-manifest.py reads the pins of scripts/p001/android-sdk.sh. Read-only: it fetches public
+-# files and writes only into a temporary folder that it removes.
+-#   bash evidence/P001-A.I/version-sources.sh > evidence/P001-A.I/version-sources.txt
+-# Google Maven serves AndroidX, the Android Gradle Plugin and its plugin markers; Maven Central is read through Google's
+-# mirror (D-158); Gradle's version service gives the current Gradle; Google's SDK manifest lists the SDK packages.
+-set -euo pipefail
+-here="$(cd "$(dirname "$0")" && pwd)"
+-root="$(cd "$here/../.." && pwd)"
+-MANIFEST=https://dl.google.com/android/repository/repository2-3.xml
+-echo "# checked $(date -u +%Y-%m-%dT%H:%M:%SZ). Stable: in Maven, digits and dots only (no alpha, beta, rc, dev, eap or"
+-echo "# milestone); in the SDK manifest, on its stable channel with no preview and no codename (sdk-manifest.py)."
+-echo "kind | item | used | at source | same? | source"
+-rows="$(python3 "$here/catalog-versions.py" "$here/spike-project"
+-  curl -fsSL --max-time 60 "$MANIFEST" |
+-    python3 "$here/sdk-manifest.py" "$MANIFEST" "$root/scripts/p001/android-sdk.sh" "$here/spike-project/gradle/libs.versions.toml")"
+-echo "$rows"
+-# The counts the report quotes, computed from the rows above
+-echo "$rows" | awk -F' [|] ' '/^#/ { skipped++; next }
+-  { rows++; kind[$1]++; same[$5]++ }
+-  END { printf "# %d rows: %d libraries, %d plugins, %d Gradle, %d SDK, %d AGP, %d CLI; same: %d yes, %d no, %d n/a;",
+-          rows, kind["library"], kind["plugin"], kind["gradle"], kind["sdk"], kind["agp"], kind["cli"],
+-          same["yes"], same["no"], same["n/a"]
+-        printf " %d catalogue libraries without a version of their own\n", skipped }'
+diff --git a/evidence/P001-A.I/version-sources.txt b/evidence/P001-A.I/version-sources.txt
+index 15a4a30..c1e1bf6 100644
+--- a/evidence/P001-A.I/version-sources.txt
++++ b/evidence/P001-A.I/version-sources.txt
+@@ -1,4 +1,6 @@
+ $ bash evidence/P001-A.I/version-sources.sh > evidence/P001-A.I/version-sources.txt   (commit a161025; started 2026-12-08T11:51:06Z; real 3.427 s; exit 0)
++# Its tools left evidence/ by decision D-170 and are kept by git: git show a161025:evidence/P001-A.I/version-sources.sh,
++# and the two it calls, catalog-versions.py and sdk-manifest.py, at the same commit and folder.
+ # checked 2026-12-08T11:51:06Z. Stable: in Maven, digits and dots only (no alpha, beta, rc, dev, eap or
+ # milestone); in the SDK manifest, on its stable channel with no preview and no codename (sdk-manifest.py).
+ kind | item | used | at source | same? | source

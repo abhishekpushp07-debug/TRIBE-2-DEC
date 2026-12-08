@@ -1,0 +1,3463 @@
+{
+ "clusters": [
+  {
+   "cluster": "CL-RN-GUIDE",
+   "title": "Guide and maps assume an Expo React Native client",
+   "members": [
+    "K001",
+    "K063",
+    "K198",
+    "K216",
+    "K295",
+    "K316",
+    "K357",
+    "K433",
+    "K508",
+    "K541"
+   ],
+   "keep": true,
+   "why": "The guide names Expo/React Native. D14 fixes native Kotlin, and C-003 says CLAUDE.md wins.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14 (L107); C-003"
+  },
+  {
+   "cluster": "CL-RN-BOOKS-C",
+   "title": "Set C books describe React Native screens and paths",
+   "members": [
+    "K601",
+    "K622",
+    "K652",
+    "K676",
+    "K696",
+    "K726",
+    "K753",
+    "K778",
+    "K828",
+    "K876",
+    "K927"
+   ],
+   "keep": true,
+   "why": "The set C client is React Native. D14 says to read the books as the native Kotlin app.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14; C-003"
+  },
+  {
+   "cluster": "CL-RN-BOOKS-G",
+   "title": "Set G books name React Native/Expo client details",
+   "members": [
+    "K934",
+    "K935",
+    "K936",
+    "K963",
+    "K965",
+    "K984",
+    "K985",
+    "K1009",
+    "K1030",
+    "K1063",
+    "K1078"
+   ],
+   "keep": true,
+   "why": "Set G assumes an RN/Expo client. D14 keeps the behaviour and replaces the runtime with Kotlin.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14"
+  },
+  {
+   "cluster": "CL-RN-LIBS",
+   "title": "Expo SQLite/Camera, i18next, React Navigation need native equivalents",
+   "members": [
+    "K525",
+    "K526",
+    "K527",
+    "K580",
+    "K938",
+    "K1006",
+    "K1007"
+   ],
+   "keep": true,
+   "why": "Sources name JS libraries. D14 requires Kotlin equivalents, each picked with D1 evidence.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14 (pick under D1)"
+  },
+  {
+   "cluster": "CL-OLDSTACK",
+   "title": "Owner's older DIAMOND-RULES fixed Next.js + RN stack vs rule 14",
+   "members": [
+    "K018",
+    "K048"
+   ],
+   "keep": true,
+   "why": "An older owner file fixes React Native. The owner's rule 14 and D14 say Kotlin.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.1 rule 14; 1.2 D14"
+  },
+  {
+   "cluster": "CL-IAP",
+   "title": "React Native IAP library vs native Play Billing",
+   "members": [
+    "K233",
+    "K653",
+    "K1008",
+    "K1029"
+   ],
+   "keep": true,
+   "why": "The books use an RN IAP library. D14 and section 3 mean native Play Billing.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14; section 3 L274"
+  },
+  {
+   "cluster": "CL-WEBVIEW",
+   "title": "Excalidraw, Tiptap or hosted pages inside a WebView",
+   "members": [
+    "K364",
+    "K697",
+    "K839",
+    "K957",
+    "K966",
+    "K986",
+    "K1034"
+   ],
+   "keep": true,
+   "why": "Sources embed web editors or pages in the app. D14 forbids WebView screens.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14 L107"
+  },
+  {
+   "cluster": "CL-GGTECH",
+   "title": "Galaxy Glass built on expo-blur, Skia, Reanimated",
+   "members": [
+    "K016",
+    "K153",
+    "K197",
+    "K199",
+    "K594"
+   ],
+   "keep": true,
+   "why": "The design guide uses an RN graphics stack. D14 requires Compose/RenderEffect equivalents.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14; C-003"
+  },
+  {
+   "cluster": "CL-HLSJS",
+   "title": "hls.js or web player vs Media3",
+   "members": [
+    "K230",
+    "K307",
+    "K365",
+    "K444",
+    "K579",
+    "K698",
+    "K729"
+   ],
+   "keep": true,
+   "why": "Sources name hls.js. Section 3 fixes Media3 as the Android player.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md section 3 L264; D14"
+  },
+  {
+   "cluster": "CL-FACEID",
+   "title": "Face ID wording vs Android biometrics",
+   "members": [
+    "K189",
+    "K232",
+    "K321",
+    "K389"
+   ],
+   "keep": true,
+   "why": "Sources say Face ID. The Android-first native scope means Android biometric prompts.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14; section 10 L474"
+  },
+  {
+   "cluster": "CL-SHARED",
+   "title": "Shared TypeScript logic across Kotlin and TS clients",
+   "members": [
+    "K218",
+    "K937",
+    "K1022",
+    "K1064",
+    "K1103"
+   ],
+   "keep": true,
+   "why": "The books share TS modules with the phone, which a Kotlin client cannot use. Where that logic lives is undecided.",
+   "batch": "stack-client",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-CONTENTLIBS",
+   "title": "Yjs, ical.js, Ghost, IndicTrans2, Moodle picks",
+   "members": [
+    "K372",
+    "K374",
+    "K417",
+    "K422",
+    "K447",
+    "K457",
+    "K529"
+   ],
+   "keep": true,
+   "why": "Sources pick JS/PHP/Python tools. D14 and D15 limit them, and any choice needs D1 evidence.",
+   "batch": "stack-client",
+   "settled_by": "CLAUDE.md 1.2 D14, D15 (choice under D1)"
+  },
+  {
+   "cluster": "CL-BUILDER",
+   "title": "Books and guide name Emergent as the builder",
+   "members": [
+    "K002",
+    "K600",
+    "K623",
+    "K651",
+    "K675",
+    "K695",
+    "K725",
+    "K752",
+    "K777",
+    "K827",
+    "K875",
+    "K964",
+    "K1010",
+    "K1028",
+    "K1077"
+   ],
+   "keep": true,
+   "why": "Sources assume Emergent builds the app. Section 3 makes Claude Code on tribe-2-dec the builder.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md section 3 L210; section 0 L24"
+  },
+  {
+   "cluster": "CL-C002",
+   "title": "Guide P001/P002 proofs on Emergent pod, Expo, EAS",
+   "members": [
+    "K045",
+    "K215",
+    "K217",
+    "K574"
+   ],
+   "keep": true,
+   "why": "The guide proves the Emergent pod stack. C-002 re-aims P001 at the section 3 stack.",
+   "batch": "process-files",
+   "settled_by": "C-002"
+  },
+  {
+   "cluster": "CL-C001",
+   "title": "First-session reading limit vs the owner's 'read everything deeply'",
+   "members": [
+    "K043"
+   ],
+   "keep": true,
+   "why": "Section 10 step 5 limits reading. The owner ordered a deep read, and the owner wins.",
+   "batch": "process-files",
+   "settled_by": "C-001; D-156"
+  },
+  {
+   "cluster": "CL-DIAMOND",
+   "title": "What 'Diamond Rules' means",
+   "members": [
+    "K017"
+   ],
+   "keep": true,
+   "why": "Older files carry another Diamond Rules list. CLAUDE.md section 1 holds the owner's current rules.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md sections 0, 1"
+  },
+  {
+   "cluster": "CL-TRACK",
+   "title": "VISIT-LIST/STATUS/E3 vs BLOCKERS, OWNER-ACTIONS, HANDOFF, progress",
+   "members": [
+    "K007",
+    "K222",
+    "K292",
+    "K358",
+    "K429",
+    "K436",
+    "K503",
+    "K511",
+    "K576",
+    "K879"
+   ],
+   "keep": true,
+   "why": "The guide's tracking files differ from those CLAUDE.md requires, and CLAUDE.md's files win.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md 1.2 D13; sections 8, 9"
+  },
+  {
+   "cluster": "CL-RESTATE",
+   "title": "Owner OK for every restatement vs sensitive pockets only",
+   "members": [
+    "K006",
+    "K087",
+    "K224",
+    "K293",
+    "K430",
+    "K504",
+    "K577",
+    "K677",
+    "K710",
+    "K829",
+    "K878",
+    "K1079"
+   ],
+   "keep": true,
+   "why": "The guide waits for the owner every time. Section 4 step 1 limits this to money, sign-in, permissions and deletion, and keeps working meanwhile.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md section 4 step 1 (L286); D13"
+  },
+  {
+   "cluster": "CL-NEVERSTOP",
+   "title": "Pause, stop or fresh-session rules vs never stop",
+   "members": [
+    "K020",
+    "K060",
+    "K880",
+    "K881",
+    "K882",
+    "K883",
+    "K884",
+    "K1101"
+   ],
+   "keep": true,
+   "why": "Sources pause work or end sessions. D13 never stops while an unblocked pocket exists.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md 1.2 D13"
+  },
+  {
+   "cluster": "CL-FIXLOOP",
+   "title": "Two-round fix loop vs three failures",
+   "members": [
+    "K024",
+    "K236",
+    "K313",
+    "K385",
+    "K592"
+   ],
+   "keep": true,
+   "why": "The guide stops after 2 rounds. D13 parks a pocket after the same check fails 3 times.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md 1.2 D13 L102"
+  },
+  {
+   "cluster": "CL-REVIEW",
+   "title": "e2e_tester vs independent reviewer",
+   "members": [
+    "K023",
+    "K386",
+    "K514",
+    "K593"
+   ],
+   "keep": true,
+   "why": "The guide uses Emergent's tester. Section 4 step 8 requires a separate reviewer who did not write the code.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md section 4 step 8 (L293); section 9"
+  },
+  {
+   "cluster": "CL-EVIDENCE",
+   "title": "Restatement and evidence pack formats",
+   "members": [
+    "K022",
+    "K077",
+    "K221",
+    "K251",
+    "K297",
+    "K439",
+    "K888",
+    "K895",
+    "K1088"
+   ],
+   "keep": true,
+   "why": "Guide and book evidence layouts differ from section 9 files and D-155 names.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md section 9; D-155"
+  },
+  {
+   "cluster": "CL-BRANCHES",
+   "title": "Branch per feature vs branch tribe",
+   "members": [
+    "K894"
+   ],
+   "keep": true,
+   "why": "The books use feature branches. Section 10 puts all work on branch tribe.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md section 10 step 1; D-154"
+  },
+  {
+   "cluster": "CL-SKILLS",
+   "title": "Guide's skill list vs the owner's skills",
+   "members": [
+    "K035",
+    "K252"
+   ],
+   "keep": true,
+   "why": "The guide names other skills. D1 and section 10 put the owner's skills first.",
+   "batch": "process-files",
+   "settled_by": "CLAUDE.md 1.2 D1; section 10 L471"
+  },
+  {
+   "cluster": "CL-PHASES",
+   "title": "100 phases and wave tags vs 200 A/B phases",
+   "members": [
+    "K004",
+    "K442",
+    "K568"
+   ],
+   "keep": true,
+   "why": "The guide has 100 phases. D7 splits each into a Build A and a Prove B phase.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md 1.2 D7; D-155"
+  },
+  {
+   "cluster": "CL-POCKET",
+   "title": "Guide pocket definition vs D8 pocket",
+   "members": [
+    "K005",
+    "K079",
+    "K298",
+    "K359",
+    "K569",
+    "K663"
+   ],
+   "keep": true,
+   "why": "The guide's pocket size and ownership differ from D8: one behaviour, about 300 lines, its own folders.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md 1.2 D8; D-155 (naming)"
+  },
+  {
+   "cluster": "CL-PCOUNT",
+   "title": "Pocket totals 3,302 vs 3,328 vs 3,730",
+   "members": [
+    "K028",
+    "K137",
+    "K572"
+   ],
+   "keep": true,
+   "why": "Sources give different totals. Section 9 says the script counts pockets and nobody types the number.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md section 9 (script count)"
+  },
+  {
+   "cluster": "CL-SCHEDULE",
+   "title": "8-week plan, ED03 weeks, first task vs 200 phases",
+   "members": [
+    "K597",
+    "K634",
+    "K761",
+    "K885",
+    "K886",
+    "K1084"
+   ],
+   "keep": true,
+   "why": "Calendar schedules and first-task picks clash with the no-deadline rule and the phase order.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md 1.2 D2-D4, D7; section 10 step 8"
+  },
+  {
+   "cluster": "CL-LAYOUT",
+   "title": "/app paths vs the monorepo layout",
+   "members": [
+    "K003",
+    "K078",
+    "K223",
+    "K294",
+    "K431",
+    "K505"
+   ],
+   "keep": true,
+   "why": "The guide uses Emergent /app paths. Section 3 fixes the apps/, packages/ and db/ layout.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md section 3 layout; D8"
+  },
+  {
+   "cluster": "CL-SIMPLIFY",
+   "title": "No simplify pass in the guide or books",
+   "members": [
+    "K080",
+    "K362",
+    "K438",
+    "K512",
+    "K887",
+    "K1085"
+   ],
+   "keep": true,
+   "why": "Sources have no simplify step. Section 4 step 6 and D15/D16 require one.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md section 4 step 6; D15, D16"
+  },
+  {
+   "cluster": "CL-STEPDUP",
+   "title": "Same V3 step tests repeated in several phases",
+   "members": [
+    "K317",
+    "K318",
+    "K319",
+    "K320",
+    "K395"
+   ],
+   "keep": true,
+   "why": "One step's tests appear in several phases. D8 needs one owning pocket.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md 1.2 D8"
+  },
+  {
+   "cluster": "CL-FOOTER",
+   "title": "'Done means proven' footer in spike and gate phases",
+   "members": [
+    "K246",
+    "K337",
+    "K550"
+   ],
+   "keep": true,
+   "why": "The footer demands feature proof from phases that build no feature, and no rule decides this.",
+   "batch": "phases-pockets",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-W0GATE",
+   "title": "Wave 0 has no gate",
+   "members": [
+    "K570"
+   ],
+   "keep": true,
+   "why": "The guide gives wave 0 no gate, while D7 implies B phases. Which gate covers W0 is open.",
+   "batch": "phases-pockets",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FINISHLIST",
+   "title": "Finish-list features vs metrics 14-16",
+   "members": [
+    "K611",
+    "K915"
+   ],
+   "keep": true,
+   "why": "The finish list omits the offline, accessibility and Hindi checks that metrics 14-16 require.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md section 2 metrics 14-16"
+  },
+  {
+   "cluster": "CL-DESIGNGATE",
+   "title": "16/20 design review score vs the design gate",
+   "members": [
+    "K021"
+   ],
+   "keep": true,
+   "why": "The guide passes at 16/20. The section 6 gate checks fixed items on all tiers.",
+   "batch": "phases-pockets",
+   "settled_by": "CLAUDE.md section 6 L357"
+  },
+  {
+   "cluster": "CL-C004",
+   "title": "Guide Part 4 machine facts vs measured facts",
+   "members": [
+    "K049",
+    "K050",
+    "K051",
+    "K052",
+    "K053",
+    "K054",
+    "K058",
+    "K089",
+    "K238"
+   ],
+   "keep": true,
+   "why": "The guide lists other CPU, RAM, disk, PostgreSQL and FFmpeg facts, and measurement wins.",
+   "batch": "hosting-database",
+   "settled_by": "C-004; D-157 (D-161, D-162)"
+  },
+  {
+   "cluster": "CL-HOSTING",
+   "title": "Supabase, AWS Mumbai or pod vs DigitalOcean Bangalore",
+   "members": [
+    "K046",
+    "K047",
+    "K074",
+    "K516",
+    "K586"
+   ],
+   "keep": true,
+   "why": "Sources host elsewhere. Section 3 fixes DO App Platform and Managed PostgreSQL in Bangalore.",
+   "batch": "hosting-database",
+   "settled_by": "CLAUDE.md section 3 L238-245"
+  },
+  {
+   "cluster": "CL-PGVER",
+   "title": "PostgreSQL 15 vs 16",
+   "members": [
+    "K031"
+   ],
+   "keep": true,
+   "why": "Sources name PG 15 and the session has 16.15. The target version is undecided.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NODEVER",
+   "title": "Node version",
+   "members": [
+    "K032"
+   ],
+   "keep": true,
+   "why": "Sources name another Node version. D-157 fixes Node 24.",
+   "batch": "hosting-database",
+   "settled_by": "D-157 item 4"
+  },
+  {
+   "cluster": "CL-APIPREFIX",
+   "title": "/api prefix vs /v1 paths",
+   "members": [
+    "K030"
+   ],
+   "keep": true,
+   "why": "The guide and books use different API path prefixes, and the choice is undecided.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-MANAGEDDB",
+   "title": "btree_gist and pgAudit on DO Managed PostgreSQL",
+   "members": [
+    "K693",
+    "K831",
+    "K946",
+    "K1046"
+   ],
+   "keep": true,
+   "why": "The books need these extensions. Support on the section 3 host is unverified.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-PGBACKREST",
+   "title": "pgBackRest/WAL archiving vs managed backups",
+   "members": [
+    "K140",
+    "K458",
+    "K502",
+    "K523",
+    "K782",
+    "K832",
+    "K1045",
+    "K1061"
+   ],
+   "keep": true,
+   "why": "The books run their own backups, while the managed host provides recovery. The drill method is open.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-RESTOREDRILL",
+   "title": "Pod-run device and restore drills",
+   "members": [
+    "K314",
+    "K388"
+   ],
+   "keep": true,
+   "why": "The guide runs its drills on the pod. The section 3 session database and section 8 limits apply instead.",
+   "batch": "hosting-database",
+   "settled_by": "CLAUDE.md section 3 L243; section 8"
+  },
+  {
+   "cluster": "CL-BACKFILL",
+   "title": "Backfills inside migrations vs forced row security",
+   "members": [
+    "K239",
+    "K315",
+    "K384",
+    "K536"
+   ],
+   "keep": true,
+   "why": "A backfill under forced RLS needs a role choice, and guide 4.2 conflicts with the migration tests.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-ROOM",
+   "title": "Room forward-only migrations vs up/down tests",
+   "members": [
+    "K254"
+   ],
+   "keep": true,
+   "why": "Section 4 wants up/down migration tests, but Room migrations on the device only go forward.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DOWNGRADE",
+   "title": "Blocked downgrade vs tested .down.sql",
+   "members": [
+    "K1012"
+   ],
+   "keep": true,
+   "why": "Set G blocks downgrades, while section 3 requires tested rollbacks. Their scope differs and is unresolved.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-OBJSTORE",
+   "title": "No object store named for non-video files",
+   "members": [
+    "K784"
+   ],
+   "keep": true,
+   "why": "The books need object storage, and section 3 names no supplier for it.",
+   "batch": "hosting-database",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-VIDEOSUP",
+   "title": "Video supplier open, Cloudflare or D-12 vs Mux",
+   "members": [
+    "K107",
+    "K587",
+    "K728",
+    "K758",
+    "K897",
+    "K969",
+    "K990",
+    "K992",
+    "K1080"
+   ],
+   "keep": true,
+   "why": "Sources leave the supplier open or pick another. Section 3 fixes Mux, with Cloudflare as backup.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L249-260"
+  },
+  {
+   "cluster": "CL-MUXPLACE",
+   "title": "Where the Mux confirmation test runs",
+   "members": [
+    "K144"
+   ],
+   "keep": true,
+   "why": "Section 3 puts the test in the first video pocket. The phase is unresolved.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L260 (phase open)"
+  },
+  {
+   "cluster": "CL-FFMPEG",
+   "title": "Own FFmpeg, Shaka or encode farm vs Mux",
+   "members": [
+    "K308",
+    "K443",
+    "K494",
+    "K959",
+    "K971",
+    "K991",
+    "K1092",
+    "K1094"
+   ],
+   "keep": true,
+   "why": "Sources encode video themselves, while Mux converts. Any remaining FFmpeg role is open.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L249 (residual role open)"
+  },
+  {
+   "cluster": "CL-LADDER",
+   "title": "Rendition ladder and media format choices",
+   "members": [
+    "K055",
+    "K284",
+    "K632"
+   ],
+   "keep": true,
+   "why": "Sources fix their own ladders. Mux and metrics 5 and 12 decide quality.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3; section 2 metrics 5, 12"
+  },
+  {
+   "cluster": "CL-UPLOAD",
+   "title": "tusd or private upload edge vs direct supplier upload",
+   "members": [
+    "K235",
+    "K626",
+    "K1065",
+    "K1093"
+   ],
+   "keep": true,
+   "why": "Sources run their own upload server. Section 3 sends bytes straight to the supplier.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L262"
+  },
+  {
+   "cluster": "CL-MEDIAAPI",
+   "title": "Media bytes through API gateways",
+   "members": [
+    "K128",
+    "K325",
+    "K328",
+    "K701",
+    "K958"
+   ],
+   "keep": true,
+   "why": "Sources proxy media through the API. Section 3 says media never passes through the API.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L262-263"
+  },
+  {
+   "cluster": "CL-SUPPLIERMAP",
+   "title": "Self-run CDN or processors; suppliers inside feature code",
+   "members": [
+    "K662",
+    "K825",
+    "K833"
+   ],
+   "keep": true,
+   "why": "The books self-host or call suppliers from features. Section 3 wants each supplier behind one adapter.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L246-248"
+  },
+  {
+   "cluster": "CL-PROVENANCE",
+   "title": "Provenance checks need original bytes",
+   "members": [
+    "K495"
+   ],
+   "keep": true,
+   "why": "Provenance needs the originals, but direct upload to Mux keeps the bytes off our servers. Unresolved.",
+   "batch": "video-pipeline",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-IMAGES",
+   "title": "Sharp/libvips image derivatives",
+   "members": [
+    "K454"
+   ],
+   "keep": true,
+   "why": "The books process images on their own servers, and no image supplier is chosen.",
+   "batch": "video-pipeline",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-RECORDINGS",
+   "title": "LiveKit Egress recordings vs Mux",
+   "members": [
+    "K700"
+   ],
+   "keep": true,
+   "why": "The path for live recordings (Egress storage or Mux ingest) is undecided.",
+   "batch": "video-pipeline",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DRM",
+   "title": "No DRM or FLAG_SECURE on paid media",
+   "members": [
+    "K287",
+    "K367",
+    "K445",
+    "K455",
+    "K699",
+    "K757",
+    "K898",
+    "K970",
+    "K997"
+   ],
+   "keep": true,
+   "why": "Sources skip DRM and the secure flag. Section 3 requires both on paid content.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L256, L263, L269"
+  },
+  {
+   "cluster": "CL-PRELOAD",
+   "title": "No or limited preload and autoplay vs Reels-style preloading",
+   "members": [
+    "K231",
+    "K631",
+    "K641",
+    "K1076",
+    "K1097",
+    "K1098"
+   ],
+   "keep": true,
+   "why": "Sources limit preloading. Section 3 preloads neighbours both ways; the data-saver details are open.",
+   "batch": "video-pipeline",
+   "settled_by": "CLAUDE.md section 3 L265-268"
+  },
+  {
+   "cluster": "CL-LIVESUP",
+   "title": "Live provider open, JS SDK or BBB vs LiveKit",
+   "members": [
+    "K040",
+    "K310",
+    "K588",
+    "K952",
+    "K953",
+    "K1067"
+   ],
+   "keep": true,
+   "why": "Sources pick other live stacks. Section 3 fixes LiveKit Cloud India with the Android SDK.",
+   "batch": "live-trackers",
+   "settled_by": "CLAUDE.md section 3 L270-273"
+  },
+  {
+   "cluster": "CL-BROADCAST",
+   "title": "IVS, MediaMTX or Egress for large broadcasts",
+   "members": [
+    "K450",
+    "K501",
+    "K589",
+    "K678",
+    "K954",
+    "K955",
+    "K967",
+    "K993"
+   ],
+   "keep": true,
+   "why": "The large-audience path is undecided. Section 2 lists million-viewer live as not comparable.",
+   "batch": "live-trackers",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-REVOKE",
+   "title": "Instant revocation vs LiveKit grace and link TTL",
+   "members": [
+    "K245",
+    "K289",
+    "K366",
+    "K394",
+    "K478",
+    "K489",
+    "K554"
+   ],
+   "keep": true,
+   "why": "The books demand instant cut-off, but tokens and signed links expire later.",
+   "batch": "live-trackers",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-PERFRECHECK",
+   "title": "Leases, rechecks and timeouts vs speed",
+   "members": [
+    "K326",
+    "K327",
+    "K474",
+    "K476"
+   ],
+   "keep": true,
+   "why": "Per-request rechecks add latency against the benchmark metrics. The balance is undecided.",
+   "batch": "live-trackers",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-LIVESTAFFING",
+   "title": "Live gated on after-hours staffing",
+   "members": [
+    "K1054"
+   ],
+   "keep": true,
+   "why": "A book gates live rooms on staffing, and no rule decides it.",
+   "batch": "live-trackers",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-MUXDATA",
+   "title": "Mux Data SDK vs zero third-party trackers",
+   "members": [
+    "K464",
+    "K531",
+    "K735"
+   ],
+   "keep": true,
+   "why": "Section 3 wants Mux Data, but metric 17 demands zero trackers. CLAUDE.md conflicts with itself.",
+   "batch": "live-trackers",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-TRACKERS",
+   "title": "Third-party scripts and analytics",
+   "members": [
+    "K125",
+    "K633",
+    "K904"
+   ],
+   "keep": true,
+   "why": "Sources add analytics SDKs. Metric 17 requires zero third-party trackers.",
+   "batch": "live-trackers",
+   "settled_by": "CLAUDE.md section 2 metric 17"
+  },
+  {
+   "cluster": "CL-PUSH",
+   "title": "Expo push or FCM vs D14 and metric 17",
+   "members": [
+    "K014",
+    "K344",
+    "K609",
+    "K996",
+    "K1016"
+   ],
+   "keep": true,
+   "why": "Expo push is out under D14. Whether FCM counts as a tracker is open.",
+   "batch": "live-trackers",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-BENCHGATES",
+   "title": "Gates lack rival benchmark, 5% rule, gate sheet, ship-safety",
+   "members": [
+    "K229",
+    "K296",
+    "K312",
+    "K387",
+    "K441",
+    "K513",
+    "K517",
+    "K549",
+    "K901",
+    "K1089"
+   ],
+   "keep": true,
+   "why": "Guide gates omit the Benchmark Law checks and ship-safety. Sections 2 and 5 require them.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 2 Gates; section 5"
+  },
+  {
+   "cluster": "CL-DEVICE",
+   "title": "Expo web, Chromium or two phones vs real phones in 3 tiers",
+   "members": [
+    "K009",
+    "K010",
+    "K026",
+    "K073",
+    "K304",
+    "K361",
+    "K435",
+    "K1052"
+   ],
+   "keep": true,
+   "why": "Sources measure on the web or emulators. Section 2 needs real phones in three tiers.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 2 (Phones; where numbers come from)"
+  },
+  {
+   "cluster": "CL-PERFBARS",
+   "title": "Absolute or missing targets vs beat-the-rivals law",
+   "members": [
+    "K027",
+    "K247",
+    "K324",
+    "K496",
+    "K681",
+    "K731",
+    "K836",
+    "K902",
+    "K1070"
+   ],
+   "keep": true,
+   "why": "Sources set fixed or no targets. Section 2 requires beating both rivals on every metric.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 2; D11"
+  },
+  {
+   "cluster": "CL-RIVALS",
+   "title": "Classplus or OnlyFans as rivals",
+   "members": [
+    "K008"
+   ],
+   "keep": true,
+   "why": "The guide names other rivals. Section 2 fixes YouTube and Instagram.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 2 Rivals"
+  },
+  {
+   "cluster": "CL-LOADTEST",
+   "title": "Load test approval and target load",
+   "members": [
+    "K042",
+    "K539"
+   ],
+   "keep": true,
+   "why": "Sources set their own load-test terms. Metric 18 and the owner's spending rule govern.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 2 metric 18; section 8"
+  },
+  {
+   "cluster": "CL-BUNDLE",
+   "title": "JS bundle size vs APK/AAB size",
+   "members": [
+    "K360",
+    "K510",
+    "K595"
+   ],
+   "keep": true,
+   "why": "Sources budget a JS bundle. Metric 9 measures download and installed size.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 2 metric 9; D14"
+  },
+  {
+   "cluster": "CL-PERFTOOL",
+   "title": "No Baseline Profile or Macrobenchmark",
+   "members": [
+    "K253"
+   ],
+   "keep": true,
+   "why": "Sources lack both. D14 requires them from the first release.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md 1.2 D14; D-162"
+  },
+  {
+   "cluster": "CL-RACE",
+   "title": "Race tests without overlap proof",
+   "members": [
+    "K322",
+    "K393",
+    "K498",
+    "K542"
+   ],
+   "keep": true,
+   "why": "Race tests lack the barrier and recorded transaction IDs that guide Part 4.6 asks for.",
+   "batch": "benchmark-tests",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-BREAKIT",
+   "title": "Gaps in the break-it test list",
+   "members": [
+    "K249",
+    "K323",
+    "K382",
+    "K547"
+   ],
+   "keep": true,
+   "why": "Phase tests miss section 4 cases: second account, retry, lost connection, RLS, migration.",
+   "batch": "benchmark-tests",
+   "settled_by": "CLAUDE.md section 4 L296-303; section 5"
+  },
+  {
+   "cluster": "CL-PAYPROV",
+   "title": "No Razorpay, aggregator left open, or Cashfree",
+   "members": [
+    "K011",
+    "K302",
+    "K658",
+    "K705",
+    "K896",
+    "K968",
+    "K1043",
+    "K1081"
+   ],
+   "keep": true,
+   "why": "Sources leave payments open or pick others. Section 3 fixes Razorpay plus Play billing.",
+   "batch": "payments-money",
+   "settled_by": "CLAUDE.md section 3 L274"
+  },
+  {
+   "cluster": "CL-PAYOUT",
+   "title": "Payout provider: Razorpay Route vs Cashfree",
+   "members": [
+    "K1019",
+    "K1038"
+   ],
+   "keep": true,
+   "why": "The books differ on payouts, and section 3 names only the payment provider.",
+   "batch": "payments-money",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-OFFAPP",
+   "title": "No payment outside the app",
+   "members": [
+    "K910"
+   ],
+   "keep": true,
+   "why": "A book forbids outside payments. How that fits Play policy and web checkout is open.",
+   "batch": "payments-money",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-PLAYPOLICY",
+   "title": "When to check the Play payments policy",
+   "members": [
+    "K234",
+    "K368",
+    "K518",
+    "K907"
+   ],
+   "keep": true,
+   "why": "Sources check late or never. Section 3 checks before payment work, and check 6 verifies it.",
+   "batch": "payments-money",
+   "settled_by": "CLAUDE.md section 3 L274; section 9 check 6"
+  },
+  {
+   "cluster": "CL-PLAYALONE",
+   "title": "ED03 uses Play billing alone",
+   "members": [
+    "K300",
+    "K591"
+   ],
+   "keep": true,
+   "why": "ED03 uses only Play billing, but section 3 says Razorpay plus Play where required. The split is open.",
+   "batch": "payments-money",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-WEBCHECKOUT",
+   "title": "Web checkout and per-channel prices",
+   "members": [
+    "K943",
+    "K1036",
+    "K1099"
+   ],
+   "keep": true,
+   "why": "The books differ on web checkout and channel pricing, and the choice is undecided.",
+   "batch": "payments-money",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-APPLEPAY",
+   "title": "Apple receipts and StoreKit in phase one",
+   "members": [
+    "K301",
+    "K451",
+    "K654",
+    "K755",
+    "K939",
+    "K974"
+   ],
+   "keep": true,
+   "why": "Sources include iOS payments. Section 3 defers iOS.",
+   "batch": "payments-money",
+   "settled_by": "CLAUDE.md section 3 L223, L274"
+  },
+  {
+   "cluster": "CL-REVENUECAT",
+   "title": "RevenueCat",
+   "members": [
+    "K452",
+    "K975",
+    "K1035"
+   ],
+   "keep": true,
+   "why": "The books use RevenueCat. Section 3 does not include it, and it lacks D1 evidence.",
+   "batch": "payments-money",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DOUBLECHARGE",
+   "title": "Second order for the same video",
+   "members": [
+    "K456"
+   ],
+   "keep": true,
+   "why": "A book allows a second purchase. Metric 18 demands zero double charges.",
+   "batch": "payments-money",
+   "settled_by": "CLAUDE.md section 2 metric 18; section 5 L314"
+  },
+  {
+   "cluster": "CL-FLAGSMONEY",
+   "title": "Feature flags around money code",
+   "members": [
+    "K544",
+    "K849"
+   ],
+   "keep": true,
+   "why": "Flags on money paths conflict with the strict money rules. Unresolved.",
+   "batch": "payments-money",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-APPEND",
+   "title": "Mutable money records vs append-only",
+   "members": [
+    "K071",
+    "K376",
+    "K426",
+    "K706",
+    "K890",
+    "K950"
+   ],
+   "keep": true,
+   "why": "Sources update money rows in place. Section 5 makes them append-only.",
+   "batch": "payments-money",
+   "settled_by": "CLAUDE.md section 5 L315"
+  },
+  {
+   "cluster": "CL-IDEM",
+   "title": "Idempotency key scope",
+   "members": [
+    "K070",
+    "K261",
+    "K383",
+    "K414",
+    "K530",
+    "K551",
+    "K977",
+    "K1072"
+   ],
+   "keep": true,
+   "why": "Sources scope keys differently or skip them. Section 5 requires a key on every money, order and upload action.",
+   "batch": "payments-money",
+   "settled_by": "CLAUDE.md section 5 L314"
+  },
+  {
+   "cluster": "CL-RLS",
+   "title": "Row security missing or not forced",
+   "members": [
+    "K624",
+    "K703",
+    "K889",
+    "K945",
+    "K978",
+    "K1071"
+   ],
+   "keep": true,
+   "why": "Sources omit RLS or do not force it. Section 5 forces it.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md section 5 L312"
+  },
+  {
+   "cluster": "CL-INDEX",
+   "title": "Missing filter and sort indexes",
+   "members": [
+    "K072",
+    "K220",
+    "K704",
+    "K762"
+   ],
+   "keep": true,
+   "why": "Schemas lack indexes that section 5 requires.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md section 5 L317"
+  },
+  {
+   "cluster": "CL-UNIONS",
+   "title": "Flags or untagged oneOf vs discriminated unions",
+   "members": [
+    "K067",
+    "K906",
+    "K1086",
+    "K1087"
+   ],
+   "keep": true,
+   "why": "Contracts use flags or untagged variants. D16 requires discriminated unions.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md 1.2 D16"
+  },
+  {
+   "cluster": "CL-GENCLIENT",
+   "title": "Hand-written or code-first API clients",
+   "members": [
+    "K068",
+    "K069",
+    "K391",
+    "K432",
+    "K506"
+   ],
+   "keep": true,
+   "why": "Sources hand-write clients. Section 3 generates them from OpenAPI.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md section 3 L227; D16"
+  },
+  {
+   "cluster": "CL-P018RULES",
+   "title": "Book p018 database rules weaker than section 5",
+   "members": [
+    "K891",
+    "K892",
+    "K914"
+   ],
+   "keep": true,
+   "why": "The book's DB rules omit items section 5 requires, and the stricter rule wins.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md section 5"
+  },
+  {
+   "cluster": "CL-SIGNOUT",
+   "title": "Incomplete purge on sign-out",
+   "members": [
+    "K329",
+    "K379",
+    "K392",
+    "K434",
+    "K509",
+    "K709",
+    "K819",
+    "K893"
+   ],
+   "keep": true,
+   "why": "Sources clear less on sign-out than the list in section 5.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md section 5 L325"
+  },
+  {
+   "cluster": "CL-SMALLCOUNT",
+   "title": "Small-count suppression thresholds",
+   "members": [
+    "K492",
+    "K917",
+    "K961"
+   ],
+   "keep": true,
+   "why": "The books set different thresholds for hiding small counts. Undecided.",
+   "batch": "data-contracts",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G12TASKS",
+   "title": "Deletion task status jsonb vs per-destination rows",
+   "members": [
+    "K783",
+    "K814"
+   ],
+   "keep": true,
+   "why": "The jsonb status is unconstrained. D16 requires a status limited by an enum or check constraint.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md 1.2 D16"
+  },
+  {
+   "cluster": "CL-ERRCODES",
+   "title": "Error codes and staff roles not unified",
+   "members": [
+    "K479",
+    "K490",
+    "K743",
+    "K773",
+    "K868",
+    "K869"
+   ],
+   "keep": true,
+   "why": "The books use different error codes and role names. Undecided.",
+   "batch": "data-contracts",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G-ENUMS",
+   "title": "Set G enum and column name drift",
+   "members": [
+    "K948",
+    "K980",
+    "K981",
+    "K1024",
+    "K1049",
+    "K1050",
+    "K1051"
+   ],
+   "keep": true,
+   "why": "Set G parts name states and columns differently, so one union must be chosen.",
+   "batch": "data-contracts",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-STATES",
+   "title": "Incomplete screen states",
+   "members": [
+    "K038",
+    "K171",
+    "K1100"
+   ],
+   "keep": true,
+   "why": "Sources omit designed states. D16 and section 5 require loading, empty, failed and ready.",
+   "batch": "data-contracts",
+   "settled_by": "CLAUDE.md 1.2 D16 (L120); section 5"
+  },
+  {
+   "cluster": "CL-AGE18",
+   "title": "18+ pilot vs guest and age defaults",
+   "members": [
+    "K082",
+    "K330",
+    "K460",
+    "K730",
+    "K988",
+    "K1069",
+    "K1082"
+   ],
+   "keep": true,
+   "why": "Sources allow guests or younger users. Section 0 makes the pilot 18+; guest browsing is open.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 L15 (guests open)"
+  },
+  {
+   "cluster": "CL-ADULTSAFETY",
+   "title": "Adult content safety rules",
+   "members": [
+    "K288",
+    "K480",
+    "K555"
+   ],
+   "keep": true,
+   "why": "Sources are weaker on adult content, which section 0 bans.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 L15"
+  },
+  {
+   "cluster": "CL-NODM",
+   "title": "DMs parked or inbox vs no direct messages",
+   "members": [
+    "K034",
+    "K175",
+    "K605",
+    "K779",
+    "K931",
+    "K1083"
+   ],
+   "keep": true,
+   "why": "Sources keep DMs or an inbox. Section 0 bans paid private chat and DMs.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 L15"
+  },
+  {
+   "cluster": "CL-PAID1TO1",
+   "title": "Paid one-to-one sessions",
+   "members": [
+    "K532",
+    "K561",
+    "K584",
+    "K655",
+    "K702",
+    "K908",
+    "K1015",
+    "K1031"
+   ],
+   "keep": true,
+   "why": "The books sell 1:1 sessions while section 0 bans paid private chat. Whether 1:1 sessions fall under that ban needs the owner's reading.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 L15 (scope needs owner)"
+  },
+  {
+   "cluster": "CL-PRIVATECHANNELS",
+   "title": "Group chats, peer text, individual messages",
+   "members": [
+    "K556",
+    "K656",
+    "K1014",
+    "K1075"
+   ],
+   "keep": true,
+   "why": "The books add private messaging channels, which the section 0 product line forbids.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 L15"
+  },
+  {
+   "cluster": "CL-BESPOKE",
+   "title": "Paid bespoke orders",
+   "members": [
+    "K756",
+    "K979"
+   ],
+   "keep": true,
+   "why": "The books offer paid custom orders, and no rule decides whether they are allowed.",
+   "batch": "safety-product-lines",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-STUDENT",
+   "title": "currentStudent gate",
+   "members": [
+    "K602",
+    "K657",
+    "K1013",
+    "K1032",
+    "K1040"
+   ],
+   "keep": true,
+   "why": "The book sets differ on student-only gating. Undecided.",
+   "batch": "safety-product-lines",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-CAMPUS",
+   "title": "Campus gating",
+   "members": [
+    "K603"
+   ],
+   "keep": true,
+   "why": "A book limits access by campus, while the pilot is open. Undecided.",
+   "batch": "safety-product-lines",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-V2RESIDUE",
+   "title": "V2 residue inside V3 books",
+   "members": [
+    "K604",
+    "K649",
+    "K673",
+    "K736",
+    "K763",
+    "K809",
+    "K824",
+    "K835",
+    "K873"
+   ],
+   "keep": true,
+   "why": "The V3 books carry V2 terms and rules. Section 0 makes V2 reference only.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 order of truth"
+  },
+  {
+   "cluster": "CL-LEGPRODUCT",
+   "title": "Legacy dating, chat and campus products",
+   "members": [
+    "K104",
+    "K105",
+    "K121",
+    "K200"
+   ],
+   "keep": true,
+   "why": "Legacy features conflict with the three products and the product lines.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0"
+  },
+  {
+   "cluster": "CL-PUBLICINTAKE",
+   "title": "Reports from signed-out people",
+   "members": [
+    "K792",
+    "K804",
+    "K815"
+   ],
+   "keep": true,
+   "why": "The books disagree on accepting reports from signed-out people. Undecided.",
+   "batch": "safety-product-lines",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-BRAND",
+   "title": "TRY vs Tribe naming",
+   "members": [
+    "K311",
+    "K461",
+    "K1023"
+   ],
+   "keep": true,
+   "why": "The books say TRY, while section 0 names the product Tribe.",
+   "batch": "safety-product-lines",
+   "settled_by": "CLAUDE.md section 0 L10"
+  },
+  {
+   "cluster": "CL-OWNERONLY",
+   "title": "Owner-only actions inside build steps",
+   "members": [
+    "K459",
+    "K629",
+    "K781",
+    "K786",
+    "K834",
+    "K899",
+    "K998",
+    "K1073",
+    "K1095"
+   ],
+   "keep": true,
+   "why": "Steps have the agent create accounts, spend money or publish. Section 8 reserves these for the owner.",
+   "batch": "owner-release-scope",
+   "settled_by": "CLAUDE.md section 8"
+  },
+  {
+   "cluster": "CL-LEGALTEXT",
+   "title": "Legal text written by the builder",
+   "members": [
+    "K381",
+    "K462",
+    "K630",
+    "K1018",
+    "K1055"
+   ],
+   "keep": true,
+   "why": "Sources draft final legal text. Section 8 makes it owner-only.",
+   "batch": "owner-release-scope",
+   "settled_by": "CLAUDE.md section 8 L387"
+  },
+  {
+   "cluster": "CL-PKGNAME",
+   "title": "Package name fixed in build steps",
+   "members": [
+    "K083",
+    "K133",
+    "K540"
+   ],
+   "keep": true,
+   "why": "Sources fix a package name. Section 8 reserves that choice for the owner.",
+   "batch": "owner-release-scope",
+   "settled_by": "CLAUDE.md section 8 L386"
+  },
+  {
+   "cluster": "CL-RELEASE",
+   "title": "EAS or Emergent publishing; who releases",
+   "members": [
+    "K015",
+    "K305",
+    "K515",
+    "K578"
+   ],
+   "keep": true,
+   "why": "Sources publish through EAS or Emergent. Sections 3, 5 and 8 set the tool, the checks and the owner sign-off.",
+   "batch": "owner-release-scope",
+   "settled_by": "CLAUDE.md sections 3, 5, 8"
+  },
+  {
+   "cluster": "CL-PREVIEWAPK",
+   "title": "Public pre-release APK vs owner-only publishing",
+   "members": [
+    "K590"
+   ],
+   "keep": true,
+   "why": "Section 9 publishes GitHub pre-releases from a public repo, which clashes with the section 8 public-URL rule.",
+   "batch": "owner-release-scope",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-IOS",
+   "title": "iOS work in phase one",
+   "members": [
+    "K036",
+    "K309",
+    "K606",
+    "K787",
+    "K900",
+    "K995",
+    "K1011",
+    "K1033",
+    "K1053"
+   ],
+   "keep": true,
+   "why": "Sources build iOS now. Sections 3 and 10 defer it.",
+   "batch": "owner-release-scope",
+   "settled_by": "CLAUDE.md section 3 L223; section 10 L474"
+  },
+  {
+   "cluster": "CL-WEB",
+   "title": "Web scope",
+   "members": [
+    "K012",
+    "K127",
+    "K303",
+    "K380",
+    "K448",
+    "K625",
+    "K680",
+    "K727",
+    "K754",
+    "K877",
+    "K941",
+    "K989",
+    "K1068"
+   ],
+   "keep": true,
+   "why": "Sources build a full web app. Section 10 builds web pages only where a browser is required.",
+   "batch": "owner-release-scope",
+   "settled_by": "CLAUDE.md section 10 L474"
+  },
+  {
+   "cluster": "CL-STAFF",
+   "title": "Staff console platform",
+   "members": [
+    "K185",
+    "K260",
+    "K331",
+    "K412",
+    "K449",
+    "K664",
+    "K838"
+   ],
+   "keep": true,
+   "why": "Whether staff tools live on the web or in the app is undecided.",
+   "batch": "owner-release-scope",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-A11Y",
+   "title": "Accessibility targets",
+   "members": [
+    "K039",
+    "K170",
+    "K535",
+    "K608",
+    "K837",
+    "K1017"
+   ],
+   "keep": true,
+   "why": "Sources set lower bars. Metric 15 requires TalkBack, 200% font and WCAG 2.2 AA.",
+   "batch": "language-copy",
+   "settled_by": "CLAUDE.md section 2 metric 15"
+  },
+  {
+   "cluster": "CL-HINDI",
+   "title": "Hindi coverage",
+   "members": [
+    "K255",
+    "K375",
+    "K534",
+    "K552",
+    "K607",
+    "K903",
+    "K1090"
+   ],
+   "keep": true,
+   "why": "Sources allow partial Hindi. Metric 16 requires 100% of strings.",
+   "batch": "language-copy",
+   "settled_by": "CLAUDE.md section 2 metric 16"
+  },
+  {
+   "cluster": "CL-HINUM",
+   "title": "Devanagari vs Latin numerals",
+   "members": [
+    "K190"
+   ],
+   "keep": true,
+   "why": "The sources disagree on which digits Hindi screens use. Undecided.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-COPY",
+   "title": "Legacy copy consistency",
+   "members": [
+    "K114",
+    "K115",
+    "K116",
+    "K120",
+    "K122"
+   ],
+   "keep": true,
+   "why": "Legacy copy rules differ from the guide's. Undecided.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-TOUCH",
+   "title": "44pt vs 48dp touch targets",
+   "members": [
+    "K123"
+   ],
+   "keep": true,
+   "why": "The sources give different minimum touch-target sizes. Undecided.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-WORDING",
+   "title": "Product vs Eng book wording",
+   "members": [
+    "K612",
+    "K645",
+    "K671",
+    "K685",
+    "K771"
+   ],
+   "keep": true,
+   "why": "The same screen copy differs between the Product and Eng books.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NUMBERS",
+   "title": "Illustrative numbers differ",
+   "members": [
+    "K770",
+    "K918",
+    "K928",
+    "K1001",
+    "K1002",
+    "K1062",
+    "K1096"
+   ],
+   "keep": true,
+   "why": "Example prices and limits differ across the books. Undecided.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-CALENDAR",
+   "title": "Calendar titles, links, Google client",
+   "members": [
+    "K558",
+    "K683",
+    "K739",
+    "K951"
+   ],
+   "keep": true,
+   "why": "The books differ on calendar invites and on using a Google client.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-REMINDERS",
+   "title": "Reminder model",
+   "members": [
+    "K740",
+    "K1003"
+   ],
+   "keep": true,
+   "why": "The books define reminders differently.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-MAPPING",
+   "title": "Status-to-label mapping",
+   "members": [
+    "K614",
+    "K638",
+    "K1041"
+   ],
+   "keep": true,
+   "why": "Status names map to different user labels across the books.",
+   "batch": "language-copy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGTRIAL",
+   "title": "Glass trial screens and mocks",
+   "members": [
+    "K149",
+    "K152",
+    "K225",
+    "K575"
+   ],
+   "keep": true,
+   "why": "The guide trials fewer screens or uses mocks. Section 6 builds all 10 directions as real screens.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 6 L344"
+  },
+  {
+   "cluster": "CL-GGSCORE",
+   "title": "Scorecard and 48-hour override",
+   "members": [
+    "K150",
+    "K151",
+    "K228"
+   ],
+   "keep": true,
+   "why": "The guide scores differently. Section 6 fixes the scorecard and the override window.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 6 L345-346"
+  },
+  {
+   "cluster": "CL-GGBUDGET",
+   "title": "Blur budget and step-down",
+   "members": [
+    "K154",
+    "K156",
+    "K157",
+    "K208",
+    "K227",
+    "K446"
+   ],
+   "keep": true,
+   "why": "The guide's blur limits differ. Section 6 sets a hard budget with automatic step-down.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 6 L348-353"
+  },
+  {
+   "cluster": "CL-GGFALLBACK",
+   "title": "Tint vs pre-rendered blur fallback",
+   "members": [
+    "K158",
+    "K226"
+   ],
+   "keep": true,
+   "why": "The guide falls back to a tint. Section 6 uses pre-rendered blur below Android 12.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 6 L349, L352"
+  },
+  {
+   "cluster": "CL-GGTIERS",
+   "title": "Render tiers vs phone tiers",
+   "members": [
+    "K159",
+    "K290",
+    "K363"
+   ],
+   "keep": true,
+   "why": "The guide's render tiers differ from the section 2 phone tiers that the gates use.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 6 L357; section 2"
+  },
+  {
+   "cluster": "CL-GGVIDEOCHROME",
+   "title": "Glass chrome over playing video",
+   "members": [
+    "K155"
+   ],
+   "keep": true,
+   "why": "The guide blurs over video. Section 6 bans it on the budget tier; the other tiers are open.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 6 L351 (partly)"
+  },
+  {
+   "cluster": "CL-GGPLACE",
+   "title": "Placement of phase P006G",
+   "members": [
+    "K029",
+    "K191"
+   ],
+   "keep": true,
+   "why": "Sources place the glass phase differently in the D7 order. Unresolved.",
+   "batch": "design-glass-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGSUPERSEDED",
+   "title": "Old paper/ink visual rules vs Galaxy Glass",
+   "members": [
+    "K118",
+    "K201",
+    "K202",
+    "K203"
+   ],
+   "keep": true,
+   "why": "The old DESIGN.md look and its interaction mapping conflict with Galaxy Glass, which supersedes them.",
+   "batch": "design-glass-1",
+   "settled_by": "Guide D-150; CLAUDE.md section 6 (GALAXY-GLASS.md is the source)"
+  },
+  {
+   "cluster": "CL-GGPALETTE",
+   "title": "Palette values",
+   "members": [
+    "K177",
+    "K179"
+   ],
+   "keep": true,
+   "why": "Colour sets differ between the design sources.",
+   "batch": "design-glass-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGCONTRAST",
+   "title": "Glass text contrast",
+   "members": [
+    "K180",
+    "K181"
+   ],
+   "keep": true,
+   "why": "Some glass text falls below the WCAG 2.2 AA contrast that metric 15 requires.",
+   "batch": "design-glass-1",
+   "settled_by": "CLAUDE.md section 2 metric 15"
+  },
+  {
+   "cluster": "CL-GGBORDER",
+   "title": "Glass border specification",
+   "members": [
+    "K178",
+    "K209"
+   ],
+   "keep": true,
+   "why": "Border widths and opacity differ between sources.",
+   "batch": "design-glass-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGGALAXY",
+   "title": "AGSL galaxy background cost",
+   "members": [
+    "K182",
+    "K183",
+    "K194"
+   ],
+   "keep": true,
+   "why": "The animated galaxy's cost conflicts with 60 fps on the budget phone. Undecided.",
+   "batch": "design-glass-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGMOTIONSWITCH",
+   "title": "Reduced-motion switch",
+   "members": [
+    "K184"
+   ],
+   "keep": true,
+   "why": "Sources differ on an in-app switch vs the system reduced-motion setting.",
+   "batch": "design-glass-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGFONTS",
+   "title": "Fonts",
+   "members": [
+    "K169"
+   ],
+   "keep": true,
+   "why": "Font choices differ between the design sources.",
+   "batch": "design-glass-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GGSIZE",
+   "title": "350 KB design asset budget",
+   "members": [
+    "K195"
+   ],
+   "keep": true,
+   "why": "The design budget conflicts with asset needs and metric 9. Undecided.",
+   "batch": "design-glass-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-SHOTS",
+   "title": "Screenshot tools vs blur and AGSL rendering",
+   "members": [
+    "K196"
+   ],
+   "keep": true,
+   "why": "Roborazzi and Paparazzi may not render blur or AGSL, but section 9 still requires previews.",
+   "batch": "design-glass-2",
+   "settled_by": "CLAUDE.md section 9 L446 (tool fidelity open)"
+  },
+  {
+   "cluster": "CL-GGINTERNAL",
+   "title": "Galaxy Glass internal clashes",
+   "members": [
+    "K176",
+    "K187",
+    "K188",
+    "K207"
+   ],
+   "keep": true,
+   "why": "GALAXY-GLASS.md contradicts itself on details.",
+   "batch": "design-glass-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-SKMOTION",
+   "title": "Skill motion rules vs the guide",
+   "members": [
+    "K161",
+    "K162",
+    "K163",
+    "K164",
+    "K166",
+    "K211"
+   ],
+   "keep": true,
+   "why": "Skill motion rules differ from the guide. The guide (rank 3) outranks skills (rank 5).",
+   "batch": "design-glass-2",
+   "settled_by": "CLAUDE.md section 0 order of truth"
+  },
+  {
+   "cluster": "CL-SKVISUAL",
+   "title": "Skill visual rules vs the guide",
+   "members": [
+    "K165",
+    "K167",
+    "K168",
+    "K173",
+    "K174",
+    "K204"
+   ],
+   "keep": true,
+   "why": "Skill visual rules differ from the guide, which outranks skills.",
+   "batch": "design-glass-2",
+   "settled_by": "CLAUDE.md section 0 order of truth"
+  },
+  {
+   "cluster": "CL-SKPATTERN",
+   "title": "Skill component patterns vs the guide",
+   "members": [
+    "K172",
+    "K186",
+    "K210",
+    "K212"
+   ],
+   "keep": true,
+   "why": "Skill patterns differ from the guide, which outranks skills.",
+   "batch": "design-glass-2",
+   "settled_by": "CLAUDE.md section 0 order of truth"
+  },
+  {
+   "cluster": "CL-DUPCOPIES",
+   "title": "Duplicate copies of guide files",
+   "members": [
+    "K057",
+    "K193",
+    "K598"
+   ],
+   "keep": true,
+   "why": "Two copies of the guide files differ. Sections 0 and 10 name the guide path to use.",
+   "batch": "design-glass-2",
+   "settled_by": "CLAUDE.md section 0 L24; section 10"
+  },
+  {
+   "cluster": "CL-D1EVID",
+   "title": "Tools picked without D1 evidence",
+   "members": [
+    "K219",
+    "K390",
+    "K437",
+    "K610",
+    "K628",
+    "K659",
+    "K708",
+    "K732",
+    "K760",
+    "K1021",
+    "K1091"
+   ],
+   "keep": true,
+   "why": "Sources pick libraries without proof. D1 requires evidence and a register entry.",
+   "batch": "tools-abstractions",
+   "settled_by": "CLAUDE.md 1.2 D1"
+  },
+  {
+   "cluster": "CL-LICENCE",
+   "title": "Copyleft licences",
+   "members": [
+    "K285",
+    "K286",
+    "K306",
+    "K660",
+    "K679",
+    "K960",
+    "K994",
+    "K1074"
+   ],
+   "keep": true,
+   "why": "AGPL/GPL tools must pass D1's commercial-use licence test.",
+   "batch": "tools-abstractions",
+   "settled_by": "CLAUDE.md 1.2 D1"
+  },
+  {
+   "cluster": "CL-WORKFLOW",
+   "title": "Temporal, extra workers or worker over HTTP",
+   "members": [
+    "K409",
+    "K463",
+    "K528",
+    "K627",
+    "K642",
+    "K905",
+    "K932",
+    "K972",
+    "K1047",
+    "K1066"
+   ],
+   "keep": true,
+   "why": "Sources add workflow engines or more workers. Section 3 has one API and one worker.",
+   "batch": "tools-abstractions",
+   "settled_by": "CLAUDE.md section 3 L225-226; D15, D16"
+  },
+  {
+   "cluster": "CL-POLICYENG",
+   "title": "OPA, OpenFGA, Keycloak, WebAuthn",
+   "members": [
+    "K371",
+    "K519",
+    "K780",
+    "K940",
+    "K1020",
+    "K1027"
+   ],
+   "keep": true,
+   "why": "The books add policy and auth engines that need D1/D15 evidence. Undecided.",
+   "batch": "tools-abstractions",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DATASTORES",
+   "title": "Valkey, ClickHouse, OpenSearch, TigerBeetle",
+   "members": [
+    "K369",
+    "K524",
+    "K661",
+    "K947",
+    "K973",
+    "K987",
+    "K1044"
+   ],
+   "keep": true,
+   "why": "The books add data stores beyond PostgreSQL. Section 3 and D15 limit them.",
+   "batch": "tools-abstractions",
+   "settled_by": "CLAUDE.md section 3; D15"
+  },
+  {
+   "cluster": "CL-OPSTOOLS",
+   "title": "Alertmanager, Zammad, k6, Uptime Kuma, OpenFeature",
+   "members": [
+    "K370",
+    "K373",
+    "K413",
+    "K520",
+    "K521",
+    "K522",
+    "K830",
+    "K870",
+    "K1057",
+    "K1060"
+   ],
+   "keep": true,
+   "why": "The books add ops tools. D1, D15 and the paid-service rule govern them.",
+   "batch": "tools-abstractions",
+   "settled_by": "CLAUDE.md 1.2 D1, D15; section 8"
+  },
+  {
+   "cluster": "CL-ABSTRACT",
+   "title": "Overbuilt abstractions",
+   "members": [
+    "K733",
+    "K976",
+    "K983",
+    "K1037",
+    "K1048"
+   ],
+   "keep": true,
+   "why": "The books add layers that have no two real users, and D15/D16 cut them.",
+   "batch": "tools-abstractions",
+   "settled_by": "CLAUDE.md 1.2 D15, D16"
+  },
+  {
+   "cluster": "CL-BOOKSRC",
+   "title": "Stale book paths and page citations in the guide",
+   "members": [
+    "K037",
+    "K243",
+    "K571",
+    "K912"
+   ],
+   "keep": true,
+   "why": "The guide cites books by stale paths or pages. Sections 0 and 10 name the real sources.",
+   "batch": "guide-internal-1",
+   "settled_by": "CLAUDE.md sections 0, 10"
+  },
+  {
+   "cluster": "CL-PATHS",
+   "title": "Guide paths that do not exist",
+   "members": [
+    "K192",
+    "K213",
+    "K291",
+    "K342",
+    "K565"
+   ],
+   "keep": true,
+   "why": "The guide names files that are missing from the repo.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GTEXT",
+   "title": "Cut or interleaved guide text vs the books",
+   "members": [
+    "K256",
+    "K340",
+    "K566",
+    "K582",
+    "K583"
+   ],
+   "keep": true,
+   "why": "PDF extraction garbled the guide's text, so the true wording must come from the books.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-ENDPOINTS",
+   "title": "Truncated or missing endpoints",
+   "members": [
+    "K257",
+    "K258",
+    "K339"
+   ],
+   "keep": true,
+   "why": "Guide endpoint names are truncated or missing compared with the books.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-UNITS30",
+   "title": "30 set G units not assigned",
+   "members": [
+    "K564"
+   ],
+   "keep": true,
+   "why": "The guide leaves 30 units without a phase.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-SETGUNITS",
+   "title": "Set G units mapped to set-C-only features",
+   "members": [
+    "K573"
+   ],
+   "keep": true,
+   "why": "The guide maps set G units onto features that exist only in set C.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DRILL4",
+   "title": "Gate drill 4 empty or mis-split",
+   "members": [
+    "K134",
+    "K499",
+    "K560",
+    "K581"
+   ],
+   "keep": true,
+   "why": "Drill 4 is empty or split wrongly across the gates.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DRILLTOPIC",
+   "title": "Gate drills test other waves",
+   "members": [
+    "K335",
+    "K336",
+    "K419",
+    "K477",
+    "K548",
+    "K596"
+   ],
+   "keep": true,
+   "why": "Gate drills test features that belong to other waves.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-SWITCHES",
+   "title": "Where product switches are built",
+   "members": [
+    "K135",
+    "K278",
+    "K332",
+    "K403",
+    "K500",
+    "K538",
+    "K567",
+    "K916"
+   ],
+   "keep": true,
+   "why": "The guide places the product switches in different phases.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G16HEDGE",
+   "title": "Stale 'once G16 exists' hedges",
+   "members": [
+    "K333",
+    "K378",
+    "K507"
+   ],
+   "keep": true,
+   "why": "The guide hedges on code that does not exist yet. D15 forbids speculative code.",
+   "batch": "guide-internal-1",
+   "settled_by": "CLAUDE.md 1.2 D15"
+  },
+  {
+   "cluster": "CL-GSPINE",
+   "title": "Spine gaps: roles, audit replay, barrier tests",
+   "members": [
+    "K240",
+    "K241",
+    "K242",
+    "K248"
+   ],
+   "keep": true,
+   "why": "Spine items in the guide are out of order, inconsistent or missing.",
+   "batch": "guide-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-TABLEOWN-G",
+   "title": "Table ownership across guide phases",
+   "members": [
+    "K263",
+    "K264",
+    "K265",
+    "K266",
+    "K267",
+    "K268",
+    "K269",
+    "K299",
+    "K377",
+    "K440",
+    "K537"
+   ],
+   "keep": true,
+   "why": "Several phases create or alter the same table. D8 needs a single owning pocket.",
+   "batch": "guide-internal-1",
+   "settled_by": "CLAUDE.md 1.2 D8"
+  },
+  {
+   "cluster": "CL-ORDER1",
+   "title": "Build-order slips P007-P020",
+   "members": [
+    "K270",
+    "K271",
+    "K272",
+    "K273",
+    "K274",
+    "K275",
+    "K276",
+    "K277",
+    "K279"
+   ],
+   "keep": true,
+   "why": "Phases use features or tables that are built later.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-ORDER2",
+   "title": "Build-order slips P021-P040",
+   "members": [
+    "K345",
+    "K346",
+    "K347",
+    "K348",
+    "K349",
+    "K350",
+    "K351",
+    "K352",
+    "K353",
+    "K354",
+    "K355",
+    "K356"
+   ],
+   "keep": true,
+   "why": "Phases use features or tables that are built later.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-ORDER3",
+   "title": "Build-order slips P041-P060",
+   "members": [
+    "K396",
+    "K398",
+    "K401",
+    "K402",
+    "K405",
+    "K406",
+    "K408",
+    "K418",
+    "K420",
+    "K427"
+   ],
+   "keep": true,
+   "why": "Phases use features or tables that are built later.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-ORDER4",
+   "title": "Build-order slips P061-P100",
+   "members": [
+    "K475",
+    "K481",
+    "K488",
+    "K497"
+   ],
+   "keep": true,
+   "why": "Phases use features or tables that are built later.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GINT1",
+   "title": "Guide internal slips P007-P020",
+   "members": [
+    "K259",
+    "K262",
+    "K280",
+    "K281",
+    "K282",
+    "K283"
+   ],
+   "keep": true,
+   "why": "Status codes, step splits and names disagree inside the guide.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GINT2",
+   "title": "Guide internal slips P021-P040",
+   "members": [
+    "K334",
+    "K338",
+    "K341",
+    "K343"
+   ],
+   "keep": true,
+   "why": "Decisions, pockets and limits disagree inside the guide.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GINT3",
+   "title": "Guide internal slips P041-P060",
+   "members": [
+    "K397",
+    "K399",
+    "K400",
+    "K404",
+    "K407",
+    "K410",
+    "K411",
+    "K415",
+    "K416",
+    "K421",
+    "K423",
+    "K424",
+    "K425"
+   ],
+   "keep": true,
+   "why": "Status codes, endpoint names and pocket contents disagree inside the guide.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GINT4a",
+   "title": "Guide internal values P061-P080",
+   "members": [
+    "K465",
+    "K466",
+    "K467",
+    "K468",
+    "K469",
+    "K470",
+    "K471",
+    "K472"
+   ],
+   "keep": true,
+   "why": "Units, lengths, prices and status codes disagree inside the guide.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GINT4b",
+   "title": "Guide internal data-model slips P061-P080",
+   "members": [
+    "K473",
+    "K482",
+    "K484",
+    "K485",
+    "K486",
+    "K487",
+    "K491",
+    "K493"
+   ],
+   "keep": true,
+   "why": "There are two write paths or sources of truth, and table and route names do not match.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-GINT5",
+   "title": "Guide internal slips P081-P100",
+   "members": [
+    "K533",
+    "K543",
+    "K545",
+    "K546",
+    "K553",
+    "K557",
+    "K559"
+   ],
+   "keep": true,
+   "why": "Tests, endpoints and names disagree inside the guide.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-CLUBSROUTE",
+   "title": "Club route by id vs by handle",
+   "members": [
+    "K483",
+    "K774"
+   ],
+   "keep": true,
+   "why": "Sources address clubs by id or by handle. Undecided.",
+   "batch": "guide-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-TABLEOWN-B",
+   "title": "Table ownership across book features",
+   "members": [
+    "K734",
+    "K789",
+    "K850",
+    "K867",
+    "K909"
+   ],
+   "keep": true,
+   "why": "Several book features own the same table. D8 needs a single owner.",
+   "batch": "book-internal-1",
+   "settled_by": "CLAUDE.md 1.2 D8"
+  },
+  {
+   "cluster": "CL-ORDER-BOOKS",
+   "title": "Book build order",
+   "members": [
+    "K871",
+    "K923",
+    "K930"
+   ],
+   "keep": true,
+   "why": "Book features depend on features that are built later.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-DECBOX",
+   "title": "Decision boxes reversed",
+   "members": [
+    "K620",
+    "K690"
+   ],
+   "keep": true,
+   "why": "Book decision boxes contradict the book's own text.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-MIGNUM",
+   "title": "Migration numbering clashes",
+   "members": [
+    "K691",
+    "K723",
+    "K749",
+    "K785",
+    "K872"
+   ],
+   "keep": true,
+   "why": "Migration numbers collide or disagree across the books.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-REFNAMES",
+   "title": "Eng narrative names vs Reference",
+   "members": [
+    "K617",
+    "K646",
+    "K672",
+    "K686",
+    "K717",
+    "K741",
+    "K820",
+    "K822",
+    "K823",
+    "K865"
+   ],
+   "keep": true,
+   "why": "Eng narrative names differ from the Reference tables.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-REFGAPS-AB",
+   "title": "Reference gaps, set C parts A-B",
+   "members": [
+    "K618",
+    "K619",
+    "K636",
+    "K647",
+    "K648"
+   ],
+   "keep": true,
+   "why": "Things the Eng text promises are missing from the Reference.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-REFGAPS-D",
+   "title": "Reference gaps, set C part D",
+   "members": [
+    "K682",
+    "K687",
+    "K711",
+    "K718",
+    "K720"
+   ],
+   "keep": true,
+   "why": "Things the Eng text promises are missing from the Reference.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-REFGAPS-EG",
+   "title": "Reference gaps, set C parts E-G",
+   "members": [
+    "K772",
+    "K821",
+    "K866"
+   ],
+   "keep": true,
+   "why": "Things the Eng text promises are missing from the Reference.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-A-INTERNAL",
+   "title": "Set C part A internal contradictions",
+   "members": [
+    "K613",
+    "K615",
+    "K616"
+   ],
+   "keep": true,
+   "why": "The Product and Eng books of part A disagree on collections and offline downloads.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-B-INTERNAL",
+   "title": "Set C part B internal contradictions",
+   "members": [
+    "K635",
+    "K637",
+    "K639",
+    "K640",
+    "K643",
+    "K644"
+   ],
+   "keep": true,
+   "why": "Work kinds, limits, hide and release rules disagree inside part B.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-C-INTERNAL",
+   "title": "Set C part C internal contradictions",
+   "members": [
+    "K665",
+    "K666",
+    "K667",
+    "K668",
+    "K669",
+    "K670"
+   ],
+   "keep": true,
+   "why": "Quotes, season passes, crew and statement states disagree inside part C.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-D1-INTERNAL",
+   "title": "Set C part D (first half) internal contradictions",
+   "members": [
+    "K684",
+    "K688",
+    "K689",
+    "K692"
+   ],
+   "keep": true,
+   "why": "Seat counting, questions and votes disagree inside part D.",
+   "batch": "book-internal-1",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-D2-INTERNAL",
+   "title": "Set C part D (second half) internal contradictions",
+   "members": [
+    "K707",
+    "K712",
+    "K713",
+    "K714",
+    "K715",
+    "K716",
+    "K719",
+    "K721",
+    "K722",
+    "K724"
+   ],
+   "keep": true,
+   "why": "States, consent, bookings and RLS actors disagree inside part D.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-E-INTERNAL",
+   "title": "Set C part E internal contradictions",
+   "members": [
+    "K737",
+    "K738",
+    "K742",
+    "K744",
+    "K745",
+    "K746",
+    "K747",
+    "K748",
+    "K750",
+    "K751"
+   ],
+   "keep": true,
+   "why": "Free parts, resume, end cards and release times disagree inside part E.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-C-F-INTERNAL",
+   "title": "Set C part F internal contradictions",
+   "members": [
+    "K759",
+    "K764",
+    "K765",
+    "K766",
+    "K767",
+    "K768",
+    "K769",
+    "K775",
+    "K776"
+   ],
+   "keep": true,
+   "why": "Memberships, refunds, tickets and comments disagree inside part F.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G1-A",
+   "title": "Set C part G (first map): reports, intake, legal clocks",
+   "members": [
+    "K790",
+    "K791",
+    "K793",
+    "K794",
+    "K795",
+    "K796",
+    "K797",
+    "K798",
+    "K799",
+    "K800",
+    "K801",
+    "K802"
+   ],
+   "keep": true,
+   "why": "Names, categories, limits and appeal rules disagree inside part G.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G1-B",
+   "title": "Set C part G (first map): performers, blocks, purposes",
+   "members": [
+    "K803",
+    "K805",
+    "K806",
+    "K807",
+    "K808",
+    "K810",
+    "K811",
+    "K812",
+    "K813",
+    "K816",
+    "K817",
+    "K818"
+   ],
+   "keep": true,
+   "why": "Approvals, blocks, purposes and holds disagree inside part G.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G2-A",
+   "title": "Set C part G (second map): sessions, access, tickets",
+   "members": [
+    "K840",
+    "K841",
+    "K842",
+    "K843",
+    "K844",
+    "K845",
+    "K846",
+    "K847",
+    "K848"
+   ],
+   "keep": true,
+   "why": "Sign-out timing, sessions, tickets and outcomes disagree inside part G.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G2-B",
+   "title": "Set C part G (second map): verdicts, restores, reports",
+   "members": [
+    "K851",
+    "K852",
+    "K853",
+    "K854",
+    "K855",
+    "K856",
+    "K857",
+    "K858",
+    "K859",
+    "K860",
+    "K861",
+    "K862",
+    "K863",
+    "K864"
+   ],
+   "keep": true,
+   "why": "Verdict owners, restore checks, waivers and report surfaces disagree inside part G.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FRONTBACK",
+   "title": "Set C front and back matter vs the parts",
+   "members": [
+    "K919",
+    "K920",
+    "K921",
+    "K922",
+    "K924",
+    "K925"
+   ],
+   "keep": true,
+   "why": "Shared lifecycle pages and the index disagree with the parts.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-G-INTERNAL-OTHER",
+   "title": "Set G internal contradictions",
+   "members": [
+    "K962",
+    "K1004",
+    "K1025",
+    "K1039",
+    "K1056"
+   ],
+   "keep": true,
+   "why": "Set G references, offers, handle policy and billing alerts disagree internally.",
+   "batch": "book-internal-2",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-SPECIAL",
+   "title": "C-006 open part: adopt the first build's TypeScript engine after re-verification, or keep it as reference and rebuild P002-P007 test-first",
+   "members": [],
+   "keep": true,
+   "why": "C-006 leaves this open: re-verify and adopt the TS engine, or rebuild P002-P007 test-first.",
+   "batch": "first-build",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FBSTATUS",
+   "title": "Status of the first build's engine",
+   "members": [
+    "K033",
+    "K056",
+    "K076"
+   ],
+   "keep": true,
+   "why": "Sources call the first build finished, reference-only or rebuildable. Only the decided part of C-006 settles this.",
+   "batch": "first-build",
+   "settled_by": "C-006 (decided part; open part is CL-SPECIAL)"
+  },
+  {
+   "cluster": "CL-FBTESTS",
+   "title": "First-build code written before its tests",
+   "members": [
+    "K025",
+    "K061",
+    "K062",
+    "K093"
+   ],
+   "keep": true,
+   "why": "The first build wrote code before its tests. Section 4 and D-163 require tests first.",
+   "batch": "first-build",
+   "settled_by": "CLAUDE.md section 4 L305; D-163"
+  },
+  {
+   "cluster": "CL-GATE",
+   "title": "Tests-first gate for Kotlin and guide phases",
+   "members": [
+    "K100",
+    "K250"
+   ],
+   "keep": true,
+   "why": "Gate scope differs between the first build and the guide. D-163 sets the gate.",
+   "batch": "first-build",
+   "settled_by": "D-163"
+  },
+  {
+   "cluster": "CL-FBSCRIPTS",
+   "title": "Reuse of first-build scripts",
+   "members": [
+    "K237"
+   ],
+   "keep": true,
+   "why": "Old scripts conflict with reference-only status. D-163 decides it in part.",
+   "batch": "first-build",
+   "settled_by": "D-163 (partly)"
+  },
+  {
+   "cluster": "CL-FBPOD",
+   "title": "Pod-bound first-build scripts and verify",
+   "members": [
+    "K075",
+    "K095",
+    "K097"
+   ],
+   "keep": true,
+   "why": "The scripts assume the Emergent pod. Section 3 uses a session database, and D-160 sets the baseline.",
+   "batch": "first-build",
+   "settled_by": "CLAUDE.md section 3 L243; D-160"
+  },
+  {
+   "cluster": "CL-FBRECORDS",
+   "title": "First-build records vs git history",
+   "members": [
+    "K088",
+    "K090",
+    "K094"
+   ],
+   "keep": true,
+   "why": "First-build reports claim things the git history does not show.",
+   "batch": "first-build",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FBPROBES",
+   "title": "Test probes outside tests",
+   "members": [
+    "K084",
+    "K091",
+    "K092"
+   ],
+   "keep": true,
+   "why": "Probe endpoints or scripts live outside the test suites. Undecided.",
+   "batch": "first-build",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FBSECRET",
+   "title": "Secret scan coverage",
+   "members": [
+    "K086"
+   ],
+   "keep": true,
+   "why": "The first build scans less than section 5 requires: files and git history.",
+   "batch": "first-build",
+   "settled_by": "CLAUDE.md section 5"
+  },
+  {
+   "cluster": "CL-FBREHEARSE",
+   "title": "Migration rehearsal without data",
+   "members": [
+    "K098"
+   ],
+   "keep": true,
+   "why": "The rehearsal ran on empty tables. Section 4 requires a copy that has data.",
+   "batch": "first-build",
+   "settled_by": "CLAUDE.md section 4 L303"
+  },
+  {
+   "cluster": "CL-FBPROBLEM",
+   "title": "Error responses vs the contract",
+   "members": [
+    "K099"
+   ],
+   "keep": true,
+   "why": "First-build error bodies differ from the contract's error format.",
+   "batch": "first-build",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FBEPOCH",
+   "title": "Two session-epoch mechanisms",
+   "members": [
+    "K101"
+   ],
+   "keep": true,
+   "why": "Two separate ways to end sessions exist. Undecided.",
+   "batch": "first-build",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-FBQUEUES",
+   "title": "Two job queues in the first build",
+   "members": [
+    "K081"
+   ],
+   "keep": true,
+   "why": "Two queue mechanisms exist. D15 demands one unless two have earned their place.",
+   "batch": "first-build-legacy",
+   "settled_by": "CLAUDE.md 1.2 D15"
+  },
+  {
+   "cluster": "CL-FBTOKENS",
+   "title": "First-build design tokens vs Galaxy Glass",
+   "members": [
+    "K085",
+    "K117"
+   ],
+   "keep": true,
+   "why": "Old tokens differ from GALAXY-GLASS.md, which section 6 names as the source.",
+   "batch": "first-build-legacy",
+   "settled_by": "CLAUDE.md section 6"
+  },
+  {
+   "cluster": "CL-TSSTRICT",
+   "title": "TypeScript strictness, escapes and lint",
+   "members": [
+    "K064",
+    "K065",
+    "K066",
+    "K119"
+   ],
+   "keep": true,
+   "why": "The first build allows casts and loose settings. D15/D16 require strict types and lint.",
+   "batch": "first-build-legacy",
+   "settled_by": "CLAUDE.md 1.2 D15, D16"
+  },
+  {
+   "cluster": "CL-LEGMOVE",
+   "title": "Scope of the legacy move",
+   "members": [
+    "K013",
+    "K109",
+    "K110",
+    "K111",
+    "K112",
+    "K113",
+    "K126"
+   ],
+   "keep": true,
+   "why": "Sources disagree on which folders move to legacy. C-005 and D-160 fix only the order.",
+   "batch": "first-build-legacy",
+   "settled_by": "C-005; D-160 (order only)"
+  },
+  {
+   "cluster": "CL-LEGTAG",
+   "title": "Legacy tag and commit 93f0056",
+   "members": [
+    "K096",
+    "K108"
+   ],
+   "keep": true,
+   "why": "Sources disagree on which commit marks the legacy state. Undecided.",
+   "batch": "first-build-legacy",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-MONGO",
+   "title": "MongoDB and legacy decisions",
+   "members": [
+    "K019",
+    "K103",
+    "K106"
+   ],
+   "keep": true,
+   "why": "The legacy D-01 moved to MongoDB. Section 3 forbids it and fixes PostgreSQL.",
+   "batch": "first-build-legacy",
+   "settled_by": "CLAUDE.md section 3 (L213-216)"
+  },
+  {
+   "cluster": "CL-LEGDATA",
+   "title": "Legacy data migration",
+   "members": [
+    "K453"
+   ],
+   "keep": true,
+   "why": "A source plans to migrate legacy data. Section 3 keeps the old code as reference only.",
+   "batch": "first-build-legacy",
+   "settled_by": "CLAUDE.md section 3 L276"
+  },
+  {
+   "cluster": "CL-NK-MAPMETA",
+   "title": "Map stale claims, ID collisions and meta notes",
+   "members": [
+    "K136",
+    "K138",
+    "K139",
+    "K141",
+    "K142",
+    "K143",
+    "K145",
+    "K146",
+    "K147",
+    "K148",
+    "K214",
+    "K244",
+    "K428",
+    "K599",
+    "K944"
+   ],
+   "keep": false,
+   "why": "These are the maps' own errors or meta notes, already corrected by CRITIC.md. No sources disagree.",
+   "batch": "none",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NK-HIST",
+   "title": "Historical defects in legacy evidence",
+   "members": [
+    "K129",
+    "K130",
+    "K131",
+    "K132"
+   ],
+   "keep": false,
+   "why": "They describe old evidence faults, with no disagreement between sources to decide.",
+   "batch": "none",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NK-PRINT",
+   "title": "Print and numbering defects in the books",
+   "members": [
+    "K621",
+    "K650",
+    "K674",
+    "K694",
+    "K826",
+    "K874",
+    "K911",
+    "K913",
+    "K929"
+   ],
+   "keep": false,
+   "why": "These are typesetting or numbering faults, not disagreements between sources.",
+   "batch": "none",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NK-DIGEST",
+   "title": "Digest fidelity notes",
+   "members": [
+    "K933",
+    "K1102",
+    "K1104"
+   ],
+   "keep": false,
+   "why": "These are notes on how faithful the digests are, not conflicts between sources.",
+   "batch": "none",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NK-LINKS",
+   "title": "Open-link list differences only",
+   "members": [
+    "K982",
+    "K1005",
+    "K1026"
+   ],
+   "keep": false,
+   "why": "Only the link lists differ, and no rule or behaviour conflicts.",
+   "batch": "none",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NK-GUARDS",
+   "title": "Checks the maps found consistent",
+   "members": [
+    "K585",
+    "K942",
+    "K949",
+    "K956",
+    "K999",
+    "K1000"
+   ],
+   "keep": false,
+   "why": "The maps recorded agreement here, not conflict.",
+   "batch": "none",
+   "settled_by": ""
+  },
+  {
+   "cluster": "CL-NK-MISC",
+   "title": "Notes and plans with no conflict",
+   "members": [
+    "K041",
+    "K044",
+    "K059",
+    "K102",
+    "K124",
+    "K160",
+    "K205",
+    "K206",
+    "K562",
+    "K563",
+    "K788",
+    "K926",
+    "K1042",
+    "K1058",
+    "K1059"
+   ],
+   "keep": false,
+   "why": "These are notes or plans with no disagreement between sources.",
+   "batch": "none",
+   "settled_by": ""
+  }
+ ],
+ "batches": [
+  {
+   "batch": "stack-client",
+   "topic": "React Native, Expo and web libraries vs the native Kotlin client (D14)"
+  },
+  {
+   "batch": "process-files",
+   "topic": "Builder, working process, tracking files, reviews and evidence"
+  },
+  {
+   "batch": "phases-pockets",
+   "topic": "Phase and pocket structure, counts, layout, schedule and simplify pass"
+  },
+  {
+   "batch": "hosting-database",
+   "topic": "Machine facts, hosting, PostgreSQL, backups and migrations"
+  },
+  {
+   "batch": "video-pipeline",
+   "topic": "Video supplier, encoding, upload path, DRM and preloading"
+  },
+  {
+   "batch": "live-trackers",
+   "topic": "Live rooms, revocation, trackers and push"
+  },
+  {
+   "batch": "benchmark-tests",
+   "topic": "Benchmark Law, device numbers, performance bars and break-it tests"
+  },
+  {
+   "batch": "payments-money",
+   "topic": "Payment providers, Play policy, money records and idempotency"
+  },
+  {
+   "batch": "data-contracts",
+   "topic": "Row security, indexes, unions, generated clients, sign-out purge and enums"
+  },
+  {
+   "batch": "safety-product-lines",
+   "topic": "18+, no adult content, no paid DMs, product scope and brand"
+  },
+  {
+   "batch": "owner-release-scope",
+   "topic": "Owner-only actions, release, and iOS/web/staff scope"
+  },
+  {
+   "batch": "language-copy",
+   "topic": "Accessibility, Hindi, copy, numbers and calendars"
+  },
+  {
+   "batch": "design-glass-1",
+   "topic": "Galaxy Glass trial, scorecard, blur budget, tiers and palette"
+  },
+  {
+   "batch": "design-glass-2",
+   "topic": "Galaxy Glass details vs skills, and duplicate guide copies"
+  },
+  {
+   "batch": "tools-abstractions",
+   "topic": "D1 evidence, licences, extra services and abstractions"
+  },
+  {
+   "batch": "guide-internal-1",
+   "topic": "Guide-internal paths, text, drills, switches and table ownership"
+  },
+  {
+   "batch": "guide-internal-2",
+   "topic": "Guide-internal build order and phase slips P007-P100"
+  },
+  {
+   "batch": "book-internal-1",
+   "topic": "Book-internal ownership, order, migrations, Reference gaps, set C parts A-D"
+  },
+  {
+   "batch": "book-internal-2",
+   "topic": "Book-internal contradictions in set C parts D-G, front/back matter and set G"
+  },
+  {
+   "batch": "first-build",
+   "topic": "First build (C-006): engine status, tests-first, gate and scripts"
+  },
+  {
+   "batch": "first-build-legacy",
+   "topic": "First-build code quality, and the legacy Emergent move and data"
+  }
+ ]
+}

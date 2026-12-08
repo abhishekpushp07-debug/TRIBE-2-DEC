@@ -1,0 +1,1022 @@
+diff --git a/evidence/redlogs/P001-A.PROG.r6.json b/evidence/redlogs/P001-A.PROG.r6.json
+new file mode 100644
+index 0000000..c874f56
+--- /dev/null
++++ b/evidence/redlogs/P001-A.PROG.r6.json
+@@ -0,0 +1,22 @@
++{
++ "pocket": "P001-A.PROG.r6",
++ "recorded_at": "2026-12-08T14:14:34.804Z",
++ "head": "68c47679955bfa5063cd8097f39fc49fa551ea24",
++ "base": "a627e97db97d3840868825d804c0525fed6945a5",
++ "uncommitted": [
++  " M scripts/test/p001-progress.test.mjs",
++  " M specs/P001-A.PROG/plan.md",
++  " M specs/P001-A.PROG/spec.md",
++  " M specs/P001-A.PROG/tasks.md"
++ ],
++ "command": "node --test --test-reporter=spec --test-name-pattern=^R1  scripts/test/p001-progress.test.mjs",
++ "exit_code": 1,
++ "covers": [
++  {
++   "path": "scripts/progress.py",
++   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
++   "at_record": "6c86278127a675bd9b07d0c7358887d24036be23"
++  }
++ ],
++ "log": "P001-A.PROG.r6.log"
++}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.PROG.r6.log b/evidence/redlogs/P001-A.PROG.r6.log
+new file mode 100644
+index 0000000..ac01202
+--- /dev/null
++++ b/evidence/redlogs/P001-A.PROG.r6.log
+@@ -0,0 +1,32 @@
++✖ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (87.865805ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 160.589495
++
++✖ failing tests:
++
++test at scripts/test/p001-progress.test.mjs:67:34
++✖ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (87.865805ms)
++  AssertionError [ERR_ASSERTION]: progress: plan/progress.csv: the header must be id,phase,title,status,commit,evidence
++  
++  
++  2 !== 0
++  
++      at file://<scratch>/scratchpad/wt-PROG4/scripts/test/p001-progress.test.mjs:102:10
++      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4/scripts/test/p001-progress.test.mjs:76:11)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: false,
++    code: 'ERR_ASSERTION',
++    actual: 2,
++    expected: 0,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
+diff --git a/scripts/test/p001-progress.test.mjs b/scripts/test/p001-progress.test.mjs
+index bb4392f..6aab326 100644
+--- a/scripts/test/p001-progress.test.mjs
++++ b/scripts/test/p001-progress.test.mjs
+@@ -1,324 +1,488 @@
+-// P001-A.PROG: progress in percent from plan/progress.csv, with the owner's anti-hallucination checks (CLAUDE.md).
+-// Every test builds a throwaway git repository with two small guide phases, so checks run against real commits.
++// @ts-check
++// P001-A.PROG version 4: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167).
++// Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
+ import { test } from "node:test";
+ import assert from "node:assert/strict";
+-import { spawnSync } from "node:child_process";
+-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, rmSync } from "node:fs";
++import { spawn, spawnSync } from "node:child_process";
++import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+-import { join, dirname } from "node:path";
++import { dirname, join } from "node:path";
+ 
+-const ROOT = join(import.meta.dirname, "..", "..");
+-const SCRIPT = join(ROOT, "scripts", "progress.py");
++const SCRIPT = join(import.meta.dirname, "..", "progress.py");
+ const AT = "2026-12-08T14:00:00+05:30";
+-// The child must not think it runs inside this test runner (node passes NODE_TEST_CONTEXT down).
+-const childEnv = (extra) => { const e = { ...process.env, PROGRESS_NOW: AT, ...extra }; delete e.NODE_TEST_CONTEXT; return e; };
+-const py = (dir, args, extra = {}) => {
+-  const r = spawnSync("python3", [SCRIPT, "--root", dir, ...args], { encoding: "utf8", env: childEnv(extra), timeout: 300000 });
+-  return { code: r.status, out: (r.stdout || "") + (r.stderr || "") };
++const SKIP = "sk" + "ip"; // built, so that this file holds no skip marker of its own (R7, scripts/suite-check.mjs)
++
++/** The caller's environment without git's, the test runner's and colour variables, so that no child reaches another repository. */
++const baseEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|NODE_TEST_CONTEXT$|FORCE_COLOR$|NO_COLOR$)/.test(k)));
++/** @param {string} dir @param {string[]} args @param {Record<string, string>} [env] */
++const py = (dir, args, env = {}) => {
++  const r = spawnSync("python3", [SCRIPT, "--root", dir, ...args], { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: AT, ...env } });
++  return { code: r.status, out: r.stdout + r.stderr };
+ };
++/** @param {string} dir @param {string[]} args @returns {Promise<{ code: number | null, out: string, end: number }>} */
++const pyAsync = (dir, args) => new Promise((resolve) => {
++  const p = spawn("python3", [SCRIPT, "--root", dir, ...args], { env: { ...baseEnv(), PROGRESS_NOW: AT } });
++  let out = "";
++  p.stdout.on("data", (d) => { out += d; });
++  p.stderr.on("data", (d) => { out += d; });
++  p.on("close", (code) => resolve({ code, out, end: Date.now() }));
++});
++/** @param {string} dir @param {...string} args */
+ const git = (dir, ...args) => {
+-  const r = spawnSync("git", ["-C", dir, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", ...args], { encoding: "utf8" });
++  const r = spawnSync("git", ["-C", dir, "-c", "user.name=fixture", "-c", "user.email=fixture@example.invalid", "-c", "commit.gpgsign=false", ...args],
++    { encoding: "utf8", env: baseEnv() });
+   assert.equal(r.status, 0, r.stderr);
+   return r.stdout.trim();
+ };
++/** @param {string} dir @param {string} path @param {string} text */
+ const put = (dir, path, text) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), text); };
+-const commitAll = (dir, msg) => { git(dir, "add", "-A"); git(dir, "commit", "-q", "--allow-empty", "-m", msg); return git(dir, "rev-parse", "HEAD"); };
+-const ledgerFile = (dir) => join(dir, "plan", "progress.csv");
+-const ledger = (dir) => readFileSync(ledgerFile(dir), "utf8");
+-const row = (dir, id) => ledger(dir).split("\n").find((l) => l.startsWith(id + ","));
+-// Fixture titles hold no comma, so a plain split is enough here.
+-const setRow = (dir, id, status, commit = "", evidence = "") => writeFileSync(ledgerFile(dir), ledger(dir).split("\n")
+-  .map((l) => { if (!l.startsWith(id + ",")) return l; const f = l.split(","); f[3] = status; f[4] = commit; f[5] = evidence; return f.join(","); }).join("\n"));
++/** @param {string} dir @param {string} path */
++const read = (dir, path) => existsSync(join(dir, path)) ? readFileSync(join(dir, path), "utf8") : "";
++/** @param {string} dir */
++const commit = (dir) => { git(dir, "add", "-A"); git(dir, "commit", "-q", "--allow-empty", "-m", "fixture"); return git(dir, "rev-parse", "HEAD"); };
++/** @param {string} dir */
++const ledger = (dir) => read(dir, "plan/progress.csv");
++/** @param {string} dir @param {string} id */
++const row = (dir, id) => ledger(dir).split("\n").find((l) => l.startsWith(id + ",")) ?? "";
++/** @param {string} out */
++const first = (out) => out.split("\n")[0];
++/** The status line. @param {string} pct @param {number} done @param {number} total */
++const line = (pct, done, total, at = "14:00") => `PROGRESS ${pct}%  (${done} / ${total} pockets)   scripts/progress.py at ${at} IST`;
++/** The lines of the newest entry in PROGRESS.md. @param {string} md */
++const top = (md) => (md.split("```text\n")[1] ?? "").split("\n```")[0]?.split("\n") ?? [];
++/** @param {() => boolean} ok */
++const waitFor = async (ok) => { for (let i = 0; i < 1200 && !ok(); i++) await new Promise((r) => setTimeout(r, 50)); };
+ 
+-const P001 = "# P001 · Fixture one\n\n## Goal\nText.\n\n## Pockets\n- **A.** **Read the facts** (Part 4):\n  - a sub-bullet is not a pocket\n"
++const P001 = "# P001 · Fixture one\n\n## Pockets\n- **A.** **Read the facts** (Part 4):\n  - a sub-bullet is not a pocket\n"
+   + "- **B.** **Map the template:**\n- **C.** Resource budget. More words.\n\n## Done means proven\n- **D.** not a pocket\n";
+-const P002 = "# P002 · Fixture two\n\n## Goal\nText.\n\n### C13 · Statements\n\n#### Pockets for C13\n- **1A.** **Read and restate.**\n"
+-  + "- **1B.** **Build or adopt.** Record it.\n\n### C14 · Limits\n\n#### Pockets for C14\n- **2A.** **Read and restate.**\n\n## Done means proven\nNothing.\n";
++const P002 = "# P002 · Fixture two\n\n### C13 · Statements\n- **1A.** **Read and restate.**\n- **1B.** **Build or adopt.** Record it.\n\n"
++  + "### C14 · Limits\n- **2A.** **Converge.** Full suite.\n\n## Done means proven\nNothing.\n";
++const PROVE = ["Benchmark run", "Design gate", "Independent review", "Device regression"];
++/** @param {string} phase @param {string[]} pockets */
++const rows = (phase, pockets) => [...pockets, ...PROVE.map((t, i) => `${phase}-B.${i + 1},${t}`)].map((r) => `${r},todo,`);
++const LEDGER = ["id,title,status,commit", ...rows("P001", ["P001-A.A,Read the facts", "P001-A.B,Map the template", "P001-A.C,Resource budget"]),
++  ...rows("P002", ["P002-A.1A,C13: Read and restate", "P002-A.1B,C13: Build or adopt", "P002-A.2A,C14: Converge"])].join("\n") + "\n";
+ 
+-const fixture = ({ seed = true } = {}) => {
++/** A test in a fresh fixture repository, removed afterwards whatever happens. @param {string} name @param {(dir: string) => void | Promise<void>} body */
++const repoTest = (name, body) => test(name, async () => {
+   const dir = mkdtempSync(join(tmpdir(), "progress-"));
+-  put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P001.md", P001);
+-  put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P002.md", P002);
+-  put(dir, "README.md", "fixture\n");
+-  assert.equal(spawnSync("git", ["init", "-q", "-b", "main", dir]).status, 0);
+-  if (seed) { const r = py(dir, ["seed"]); assert.equal(r.code, 0, r.out); }
+-  commitAll(dir, "fixture");
+-  return dir;
+-};
+-const done = (dir, f) => { try { f(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
++  try {
++    put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P001.md", P001);
++    put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P002.md", P002);
++    put(dir, "plan/progress.csv", LEDGER);
++    put(dir, ".gitignore", "node_modules/\nscratch/\n");
++    git(dir, "init", "-q", "-b", "main");
++    commit(dir);
++    await body(dir);
++  } finally {
++    rmSync(dir, { recursive: true, force: true });
++  }
++});
+ 
+-// A pocket's spec naming its tests, the test file, a recorded run, a commit, then `mark done`.
+-// Node prints its spec reporter or TAP (Node 22 when its output is not a terminal); both must be read correctly.
+-const makeDone = (dir, id, { name = `R1 ${id} works`, call = "test", body = "", extraTests = "", specNames = [name], screen = false, reporter = "spec" } = {}) => {
+-  put(dir, `specs/${id}-fixture/spec.md`, `# ${id}\nChanges a screen: ${screen ? "yes" : "no"}\n\n## Tests\n\n${specNames.map((n) => "- `" + n + "`").join("\n")}\n`);
+-  put(dir, `scripts/test/${id}.test.mjs`, `import { test } from "node:test";\n${call}(${JSON.stringify(name)}, () => {${body}});\n${extraTests}`);
+-  const rec = py(dir, ["record", id, "--", `node --test --test-reporter=${reporter} scripts/test/${id}.test.mjs`]);
+-  const commit = commitAll(dir, id);
+-  const mark = py(dir, ["mark", id, "done"]);
+-  return { rec, commit, mark };
++/** The usual command: the spec reporter for people, the JUnit XML into the pocket's folder. @param {string} id @param {string} [file] */
++const cmd = (id, file = `scripts/test/${id}.test.mjs`) =>
++  `node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/${id}/tests/node.xml ${file}`;
++/**
++ * A code pocket: its spec listing its tests, its test file, a recorded run, one commit.
++ * @param {string} dir @param {string} id @param {{ names?: string[], listed?: string[], head?: string, body?: string }} [o]
++ */
++const pocket = (dir, id, o = {}) => {
++  const names = o.names ?? [`R1 ${id} works`];
++  put(dir, `specs/${id}/spec.md`, `# ${id}\n\n## Tests\n\n${(o.listed ?? names).map((n) => `- \`${n}\``).join("\n")}\n`);
++  put(dir, `scripts/test/${id}.test.mjs`, `import { test } from "node:test";\nimport assert from "node:assert/strict";\n${o.head ?? ""}\n`
++    + names.map((n) => `test(${JSON.stringify(n)}, async () => { ${o.body ?? "assert.ok(true);"} });\n`).join(""));
++  const rec = py(dir, ["record", id, "--", cmd(id)]);
++  return { rec, sha: commit(dir) };
+ };
++/** @param {string} dir @param {string} id @param {Parameters<typeof pocket>[2]} [o] */
++const done = (dir, id, o) => { pocket(dir, id, o); return py(dir, ["mark", id, "done"]); };
+ 
+-test("R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row", () => done(fixture({ seed: false }), (dir) => {
+-  const r = py(dir, ["seed"]);
++repoTest("R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id", (dir) => {
++  let r = py(dir, ["status"]);
+   assert.equal(r.code, 0, r.out);
+-  assert.match(r.out, /added 14\b/);
+-  const lines = ledger(dir).trim().split("\n");
+-  assert.equal(lines[0], "id,phase,title,status,commit,evidence");
+-  assert.deepEqual(lines.slice(1).map((l) => l.split(",")[0]), ["P001-A.A", "P001-A.B", "P001-A.C", "P001-B.1", "P001-B.2", "P001-B.3", "P001-B.4",
+-    "P002-A.1A", "P002-A.1B", "P002-A.2A", "P002-B.1", "P002-B.2", "P002-B.3", "P002-B.4"]);
+-  assert.equal(row(dir, "P001-A.A"), "P001-A.A,P001-A,Read the facts,todo,,");
+-  assert.equal(row(dir, "P001-A.B"), "P001-A.B,P001-A,Map the template,todo,,");
+-  assert.equal(row(dir, "P001-A.C"), "P001-A.C,P001-A,Resource budget,todo,,");
+-  assert.equal(row(dir, "P002-A.1B"), "P002-A.1B,P002-A,C13: Build or adopt,todo,,");
+-  assert.equal(row(dir, "P002-A.2A"), "P002-A.2A,P002-A,C14: Read and restate,todo,,");
+-  assert.equal(row(dir, "P001-B.1"), "P001-B.1,P001-B,Benchmark run,todo,,");
+-  assert.equal(row(dir, "P001-B.4"), "P001-B.4,P001-B,Device regression,todo,,");
+-  setRow(dir, "P001-A.B", "blocked");
+-  const add = py(dir, ["add", "P001-A.S4", "--title", "Move the old folders"]);
+-  assert.equal(add.code, 0, add.out);
+-  const again = py(dir, ["seed"]);
+-  assert.equal(again.code, 0, again.out);
+-  assert.match(again.out, /added 0\b/);
+-  assert.equal(row(dir, "P001-A.B"), "P001-A.B,P001-A,Map the template,blocked,,");
+-  assert.equal(row(dir, "P001-A.S4"), "P001-A.S4,P001-A,Move the old folders,todo,,");
+-  const ids = ledger(dir).trim().split("\n").slice(1).map((l) => l.split(",")[0]);
+-  assert.equal(ids.length, 15);
+-  assert.equal(ids.indexOf("P001-A.S4"), 3, "an added build pocket sits after its phase's guide pockets");
+-  assert.equal(py(dir, ["add", "P001-A.S4", "--title", "again"]).code, 2, "an id is added once");
+-  assert.equal(py(dir, ["add", "P007-A.X", "--title", "no such phase"]).code, 2, "the phase must exist in the guide");
+-}));
++  assert.equal(first(r.out), line("0.00", 0, 14));
++  const { sha } = pocket(dir, "P001-A.A");
++  r = py(dir, ["mark", "P001-A.A", "done"]);
++  assert.equal(r.code, 0, r.out);
++  assert.equal(row(dir, "P001-A.A"), `P001-A.A,Read the facts,done,${sha}`);
++  assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
++  put(dir, "plan/progress.csv", ledger(dir).replace("id,title,status,commit", "id,phase,title,status,commit,evidence"));
++  r = py(dir, ["status"]);
++  assert.equal(r.code, 2, r.out);
++  assert.match(r.out, /id,title,status,commit/);
++});
+ 
+-test("R2 the percent has two decimals and is never rounded up", () => done(fixture(), (dir) => {
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 0\.00%  \(0 \/ 14 pockets\)   scripts\/progress\.py at 14:00 IST$/m);
+-  const a = makeDone(dir, "P001-A.A");
+-  assert.equal(a.mark.code, 0, a.rec.out + a.mark.out);
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 7\.14%  \(1 \/ 14 pockets\)/m);
+-  const b = makeDone(dir, "P001-A.B");
+-  assert.equal(b.mark.code, 0, b.mark.out);
+-  const s = py(dir, ["status"]);
+-  assert.equal(s.code, 0, s.out);
+-  assert.match(s.out, /^PROGRESS 14\.28%  \(2 \/ 14 pockets\)/m, "2/14 is 14.2857…%: shown as 14.28, not 14.29");
++repoTest("R2 a ledger that would shrink the total, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it", (dir) => {
++  const csv = ledger(dir);
++  for (const { text, why } of [{ text: csv + '"P001-A.Z\n",A bent id,todo,\n', why: /bad.*P001-A\.Z/ },
++    { text: csv.replace(/^P002-A\.1B,.*\n/m, ""), why: /missing.*P002-A\.1B/ }, { text: csv.replace(/^P001-B\.2,.*\n/m, ""), why: /missing.*P001-B\.2/ },
++    { text: csv + "P001-A.A,Read the facts again,todo,\n", why: /repeated.*P001-A\.A/ },
++    { text: csv.replace("Resource budget,todo", "Resource budget,finished"), why: /bad.*P001-A\.C/ },
++    { text: csv + "P009-A.X,No such phase,todo,\n", why: /bad.*P009-A\.X/ }, { text: csv + "P001-A.Y,A row,with,five fields\n", why: /id,title,status,commit/ }]) {
++    put(dir, "plan/progress.csv", text);
++    const r = py(dir, ["status"]);
++    assert.equal(r.code, 2, r.out);
++    assert.match(r.out, why);
++  }
++  put(dir, "plan/progress.csv", csv);
++  const r = py(dir, ["add", "P001-A.S4", "--title", "Move the   old folders"]);
++  assert.equal(r.code, 0, r.out);
++  assert.equal(row(dir, "P001-A.S4"), "P001-A.S4,Move the old folders,todo,");
++  assert.equal(first(py(dir, ["status"]).out), line("0.00", 0, 15));
++  for (const id of ["P001-A.S4", "P009-A.X", "P001-A.Z\n", "P001-a.q"]) assert.equal(py(dir, ["add", id, "--title", "x"]).code, 2, JSON.stringify(id));
++  assert.equal(ledger(dir).trim().split("\n").length, 16);
++});
++
++repoTest("R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json", (dir) => {
++  for (const id of ["P001-A.A", "P001-A.B"]) { const m = done(dir, id); assert.equal(m.code, 0, m.out); }
++  put(dir, "plan/progress.csv", ledger(dir).replace("P001-A.C,Resource budget,todo,", "P001-A.C,Resource budget,done,"));
++  const r = py(dir, ["status"]);
++  assert.equal(r.code, 1, r.out);
++  assert.equal(first(r.out), line("14.28", 2, 14), "2/14 is 14.2857…%: shown as 14.28, never 14.29");
++  assert.match(r.out, /^P001-A\.C: check 1/m);
+   const j = JSON.parse(py(dir, ["status", "--json"]).out);
+-  assert.equal(j.percent, "14.28");
+-  assert.equal(j.done, 2);
+-  assert.equal(j.total, 14);
+-}));
++  assert.deepEqual([j.percent, j.done, j.total, Object.keys(j.failing)], ["14.28", 2, 14, ["P001-A.C"]]);
++});
+ 
+-test("R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused", () => done(fixture(), (dir) => {
+-  const csv = ledger(dir);
+-  const line = csv.split("\n").find((l) => l.startsWith("P001-A.A,"));
+-  writeFileSync(ledgerFile(dir), csv.split("\n").filter((l) => !l.startsWith("P002-A.1B,")).join("\n"));
+-  let r = py(dir, ["status"]);
+-  assert.equal(r.code, 2, r.out);
+-  assert.match(r.out, /missing.*P002-A\.1B/);
+-  writeFileSync(ledgerFile(dir), csv.trimEnd() + "\n" + line + "\n");
+-  r = py(dir, ["status"]);
+-  assert.equal(r.code, 2, r.out);
+-  assert.match(r.out, /duplicate.*P001-A\.A/);
+-  writeFileSync(ledgerFile(dir), csv.replace("P001-A.C,P001-A,Resource budget,todo", "P001-A.C,P001-A,Resource budget,finished"));
+-  r = py(dir, ["status"]);
+-  assert.equal(r.code, 2, r.out);
+-  assert.match(r.out, /status.*finished/);
+-}));
++repoTest("R4 the kind is computed: code needs its tests, run its linked output, doc only its commit", (dir) => {
++  // doc: P001-A.C keeps its document in its spec folder; a ledger title of Converge does not make it a run pocket
++  put(dir, "plan/progress.csv", ledger(dir).replace("Resource budget", "Converge"));
++  put(dir, "specs/P001-A.C/budget.md", "# Budget\n");
++  commit(dir);
++  let r = py(dir, ["mark", "P001-A.C", "done"]);
++  assert.equal(r.code, 0, r.out);
++  // run: a prove pocket and a Converge pocket need their output committed and named in the gate sheet or the report
++  for (const { id, sheet } of [{ id: "P001-B.1", sheet: "gates/P001-B.md" }, { id: "P002-A.2A", sheet: "reports/P002-A.md" }]) {
++    put(dir, `evidence/${id}/output.txt`, "raw output\n");
++    commit(dir);
++    r = py(dir, ["mark", id, "done"]);
++    assert.equal(r.code, 1, r.out);
++    assert.match(r.out, /must be committed and named in reports\/P00\d-[AB]\.md or gates\/P00\d-[AB]\.md/);
++    put(dir, sheet, `- ${id}: evidence/${id}/output.txt\n`);
++    commit(dir);
++    r = py(dir, ["mark", id, "done"]);
++    assert.equal(r.code, 0, r.out);
++  }
++  // code: a commit that changed scripts/ with the pocket's evidence, or a red log of the pocket, means it needs its tests
++  put(dir, "evidence/P001-A.B/notes.txt", "notes\n");
++  put(dir, "scripts/tool.mjs", "export {};\n");
++  commit(dir);
++  put(dir, "evidence/redlogs/P002-A.1A.json", "{}\n");
++  commit(dir);
++  put(dir, "specs/P002-A.1A/notes.md", "notes\n");
++  commit(dir);
++  for (const id of ["P001-A.B", "P002-A.1A"]) {
++    r = py(dir, ["mark", id, "done"]);
++    assert.equal(r.code, 1, r.out);
++    assert.ok(r.out.includes(`${id}: check 1: `) && r.out.includes(`evidence/${id}/tests/`), r.out);
++  }
++  assert.equal(first(py(dir, ["status"]).out), line("21.42", 3, 14));
++});
+ 
+-test("R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count", () => done(fixture(), (dir) => {
+-  const ok = makeDone(dir, "P001-A.A");
+-  assert.equal(ok.mark.code, 0, ok.mark.out);
+-  setRow(dir, "P001-A.A", "done", "0123456789abcdef0123456789abcdef01234567", "evidence/P001-A.A/");
+-  let s = py(dir, ["status"]);
+-  assert.equal(s.code, 1, s.out);
+-  assert.match(s.out, /P001-A\.A: check 1/);
+-  assert.match(s.out, /^PROGRESS 0\.00%/m);
+-  put(dir, "README.md", "changed\n");
+-  const other = commitAll(dir, "touches only README");
+-  setRow(dir, "P001-A.A", "done", other, "evidence/P001-A.A/");
+-  s = py(dir, ["status"]);
+-  assert.match(s.out, /P001-A\.A: check 1/);
+-  assert.match(s.out, /^PROGRESS 0\.00%/m);
++repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused", (dir) => {
++  const { sha } = pocket(dir, "P001-A.A");
+   git(dir, "checkout", "-q", "-b", "side");
+-  put(dir, "evidence/P001-A.A/note.txt", "on another branch\n");
+-  const side = commitAll(dir, "side branch");
++  put(dir, "evidence/P001-A.A/tests/extra.txt", "side\n");
++  const side = commit(dir);
+   git(dir, "checkout", "-q", "main");
+-  setRow(dir, "P001-A.A", "done", side, "evidence/P001-A.A/");
+-  s = py(dir, ["status"]);
+-  assert.match(s.out, /P001-A\.A: check 1/, "a commit outside the current branch does not count");
+-  setRow(dir, "P001-A.A", "done", ok.commit, "evidence/P001-A.A/");
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 7\.14%/m);
+-}));
+-
+-test("R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count", () => done(fixture(), (dir) => {
+-  const a = makeDone(dir, "P001-A.A");
+-  assert.equal(a.mark.code, 0, a.mark.out);
+-  const tests = join(dir, "evidence", "P001-A.A", "tests.txt");
+-  const saved = readFileSync(tests, "utf8");
+-  rmSync(tests);
+-  commitAll(dir, "evidence lost");
+-  let s = py(dir, ["status"]);
+-  assert.match(s.out, /P001-A\.A: check 2/);
+-  assert.match(s.out, /^PROGRESS 0\.00%/m);
+-  writeFileSync(tests, saved.replace(/exit code: 0\s*$/, "exit code: 1\n"));
+-  commitAll(dir, "a failing run");
+-  s = py(dir, ["status"]);
+-  assert.match(s.out, /P001-A\.A: check 2/);
+-  writeFileSync(tests, saved);
+-  commitAll(dir, "the passing run again");
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 7\.14%/m);
+-  const b = makeDone(dir, "P001-A.B", { extraTests: "test(\"an extra test that is skipped\", { skip: true }, () => {});\n" });
+-  assert.notEqual(b.mark.code, 0, "mark refuses a run with a skipped test");
+-  setRow(dir, "P001-A.B", "done", b.commit, "evidence/P001-A.B/");
+-  s = py(dir, ["status"]);
+-  assert.match(s.out, /P001-A\.B: check 2.*skipped/);
+-  // the same in TAP: a skipped or a todo test does not count
+-  const c = makeDone(dir, "P001-A.C", { reporter: "tap", extraTests: "test(\"an extra test that is skipped\", { skip: true }, () => {});\n" });
+-  assert.notEqual(c.mark.code, 0, "mark refuses a TAP run with a skipped test");
+-  assert.match(c.mark.out, /check 2.*skipped 1/);
+-  const d = makeDone(dir, "P002-A.1A", { reporter: "tap", extraTests: "test(\"an extra test left to do\", { todo: true }, () => {});\n" });
+-  assert.notEqual(d.mark.code, 0, "mark refuses a TAP run with a todo test");
+-  assert.match(d.mark.out, /check 2.*todo 1/);
+-}));
+-
+-test("R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count", () => done(fixture(), (dir) => {
+-  // a runtime warning, in node's spec reporter and in TAP (where node prints it as "# (node:<pid>) Warning: …")
+-  for (const [id, reporter] of [["P002-A.1B", "spec"], ["P002-A.2A", "tap"]]) {
+-    const w = makeDone(dir, id, { reporter, body: "process.emitWarning('fixture warning');" });
+-    assert.notEqual(w.mark.code, 0, `mark refuses a ${reporter} run that printed a warning`);
+-    assert.match(w.mark.out, /check 2.*warning/, w.mark.out);
++  put(dir, "specs/P001-A.A/notes.md", "notes\n");
++  put(dir, "scripts/test/P001-A.A.helper.mjs", "export {};\n");
++  const off = commit(dir);
++  const csv = ledger(dir);
++  for (const bad of [side, "main", sha.slice(0, 12), off, "0".repeat(40)]) {
++    put(dir, "plan/progress.csv", csv.replace("P001-A.A,Read the facts,todo,", `P001-A.A,Read the facts,done,${bad}`));
++    const r = py(dir, ["status"]);
++    assert.equal(r.code, 1, `${bad}: ${r.out}`);
++    assert.match(r.out, /^P001-A\.A: check 1/m, bad);
++    assert.equal(first(r.out), line("0.00", 0, 14), bad);
+   }
+-  const a = makeDone(dir, "P001-A.A");
+-  assert.equal(a.mark.code, 0, a.mark.out);
+-  const tests = join(dir, "evidence", "P001-A.A", "tests.txt");
+-  const saved = readFileSync(tests, "utf8");
+-  const edited = {
+-    "no passing test": saved.replace(/^ℹ pass \d+$/m, "ℹ pass 0"),
+-    "must start with the command": saved.split("\n").slice(1).join("\n"),
+-    "Picked up": saved.replace(/^ℹ tests/m, "Picked up JAVA_TOOL_OPTIONS: -Dfixture=1\nℹ tests"),
+-  };
+-  for (const [problem, text] of Object.entries(edited)) {
+-    writeFileSync(tests, text);
+-    commitAll(dir, problem);
+-    const s = py(dir, ["status"]);
+-    assert.match(s.out, new RegExp(`P001-A\\.A: check 2: .*${problem}`), s.out);
+-    assert.match(s.out, /^PROGRESS 0\.00%/m);
++  put(dir, "plan/progress.csv", csv.replace("P001-A.A,Read the facts,todo,", `P001-A.A,Read the facts,done,${sha}`));
++  assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
++  commit(dir);
++  git(dir, "clone", "-q", "--depth", "1", `file://${dir}`, join(dir, "scratch/shallow"));
++  const r = py(join(dir, "scratch/shallow"), ["status"]);
++  assert.equal(r.code, 2, r.out);
++  assert.match(r.out, /shallow/);
++});
++
++repoTest("R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not", (dir) => {
++  assert.equal(done(dir, "P001-A.A").code, 0);
++  const xml = "evidence/P001-A.A/tests/node.xml", good = read(dir, xml);
++  /** @param {string} inner */
++  const one = (inner) => `<?xml version="1.0" encoding="utf-8"?>\n<testsuites>\n<testcase name="R1 P001-A.A works">${inner}</testcase>\n</testsuites>\n`;
++  for (const { text, why } of [{ text: one('<failure type="testCodeFailure">AssertionError [ERR_ASSERTION]: 1 !== 2</failure>'), why: /failed on an assertion: `R1 P001-A\.A works`/ },
++    { text: one('<failure type="testCodeFailure">TypeError: x is not a function</failure>'), why: /`R1 P001-A\.A works` failed without an assertion \(testCodeFailure\)/ },
++    { text: one('<failure type="cancelledByParent">test did not finish before its parent and was cancelled</failure>'), why: /without an assertion \(cancelledByParent\)/ },
++    { text: one('<skipped type="skipped" message="true"/>'), why: /`R1 P001-A\.A works` was skipped or left to do/ },
++    { text: one('<skipped type="todo" message="true"/>'), why: /`R1 P001-A\.A works` was skipped or left to do/ },
++    { text: "<testsuites>\n</testsuites>\n", why: /it holds no test case/ }, { text: "ℹ tests 1\nℹ pass 1\n", why: /it is not JUnit XML/ }]) {
++    put(dir, xml, text);
++    commit(dir);
++    const r = py(dir, ["status"]);
++    assert.equal(r.code, 1, r.out);
++    assert.equal(first(r.out), line("0.00", 0, 14));
++    assert.match(r.out, why);
+   }
+-  // evidence counts only when committed: the passing run back on disk, not yet committed, still does not count
+-  writeFileSync(tests, saved);
+-  const s = py(dir, ["status"]);
+-  assert.match(s.out, /P001-A\.A: check 2/, "a run that is not committed does not count");
+-  assert.match(s.out, /^PROGRESS 0\.00%/m);
+-  commitAll(dir, "the passing run, committed");
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 7\.14%/m);
+-}));
++  put(dir, xml, good);
++  commit(dir);
++  assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
++});
+ 
+-test("R5 check 2: a pocket that changes a screen needs images in previews", () => done(fixture(), (dir) => {
+-  const a = makeDone(dir, "P001-A.A", { screen: true });
+-  assert.notEqual(a.mark.code, 0, a.mark.out);
+-  assert.match(a.mark.out, /check 2.*previews/);
+-  put(dir, "previews/P001-A.A/home-dark-hi-small.png", "\x89PNG fixture");
+-  commitAll(dir, "previews");
+-  const again = py(dir, ["mark", "P001-A.A", "done"]);
+-  assert.equal(again.code, 0, again.out);
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 7\.14%/m);
+-}));
++repoTest("R6 check 2: run.txt must hold a whitelisted command, its start time and exit code 0, with its XML committed", (dir) => {
++  assert.equal(done(dir, "P001-A.A").code, 0);
++  const run = "evidence/P001-A.A/tests/run.txt", good = read(dir, run);
++  assert.equal(good, `$ ${cmd("P001-A.A")}\nstarted 2026-12-08 14:00 IST\nexit code: 0\n`);
++  for (const bad of [good.replace(/^\$ .*$/m, "$ true"), good.replace("evidence/P001-A.A/tests/node.xml", "evidence/P001-A.B/tests/node.xml"),
++    good.replace(/^(\$ .*)$/m, "$1\nnode --test scripts/test/P001-A.A.test.mjs"), good.replace(/^started .*\n/m, ""), good.replace("exit code: 0", "exit code: 1")]) {
++    put(dir, run, bad);
++    commit(dir);
++    const r = py(dir, ["status"]);
++    assert.match(r.out, /^P001-A\.A: check 2/m, bad);
++    assert.equal(first(r.out), line("0.00", 0, 14), bad);
++  }
++  put(dir, run, good);
++  git(dir, "rm", "-q", "--cached", "evidence/P001-A.A/tests/node.xml");
++  git(dir, "commit", "-q", "-am", "the XML is gone at HEAD and stays on disk, uncommitted");
++  assert.match(py(dir, ["status"]).out, /^P001-A\.A: check 2: evidence\/P001-A\.A\/tests\/node\.xml is refused: it is missing$/m);
++  commit(dir);
++  assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
++});
+ 
+-test("R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count", () => done(fixture(), (dir) => {
+-  const a = makeDone(dir, "P001-A.A", { specNames: ["R1 P001-A.A works", "R2 a test nobody wrote"] });
+-  assert.notEqual(a.mark.code, 0);
+-  assert.match(a.mark.out, /check 3.*R2 a test nobody wrote/);
+-  const b = makeDone(dir, "P001-A.B", { call: "test.skip" });
+-  assert.notEqual(b.mark.code, 0);
+-  assert.match(b.mark.out, /check 3.*R1 P001-A\.B works.*skipped/);
+-  put(dir, "scripts/test/elsewhere.test.mjs", "import { test } from \"node:test\";\ntest(\"R2 lives in a file the run did not include\", () => {});\n");
+-  const c = makeDone(dir, "P001-A.C", { specNames: ["R1 P001-A.C works", "R2 lives in a file the run did not include"] });
+-  assert.notEqual(c.mark.code, 0);
+-  assert.match(c.mark.out, /check 3.*R2 lives in a file the run did not include.*tests\.txt/);
+-  // in TAP, a test counts only on its own "ok N - <name>" line: a longer name that starts the same does not
+-  const d = makeDone(dir, "P002-A.1A", { reporter: "tap", specNames: ["R1 P002-A.1A works", "R2 short"],
+-    extraTests: "const listed = [\"R2 short\"];\ntest(\"R2 short and longer\", () => {});\n" });
+-  assert.notEqual(d.mark.code, 0, "a spec-named test absent from a TAP run does not count");
+-  assert.match(d.mark.out, /check 3.*R2 short/);
+-  // the same in node's spec reporter: only "✔ <name> (" counts
+-  const f = makeDone(dir, "P002-A.2A", { specNames: ["R1 P002-A.2A works", "R2 short"],
+-    extraTests: "const listed = [\"R2 short\"];\ntest(\"R2 short and longer\", () => {});\n" });
+-  assert.notEqual(f.mark.code, 0, "a spec-named test absent from a spec-reporter run does not count");
+-  assert.match(f.mark.out, /check 3.*R2 short/);
+-  // a spec whose Tests section names no test proves nothing
+-  const e = makeDone(dir, "P002-A.1B", { specNames: [] });
+-  assert.notEqual(e.mark.code, 0);
+-  assert.match(e.mark.out, /check 3.*names no test/);
+-  assert.match(py(dir, ["status"]).out, /^PROGRESS 0\.00%/m);
+-}));
++repoTest("R7 check 3: every listed test is a passed test case by exact name, in committed test files without skip markers", (dir) => {
++  let r = done(dir, "P001-A.A", { names: ["R1 P001-A.A works", "R2 short and longer"], listed: ["R1 P001-A.A works", "R2 short"] });
++  assert.equal(r.code, 1, r.out);
++  assert.match(r.out, /check 3: `R2 short` is not a passed test case/);
++  pocket(dir, "P001-A.B");
++  put(dir, "specs/P001-A.B/spec.md", read(dir, "specs/P001-A.B/spec.md") + "* `R2 nobody wrote this`\n");
++  commit(dir);
++  r = py(dir, ["mark", "P001-A.B", "done"]);
++  assert.equal(r.code, 1, r.out);
++  assert.match(r.out, /check 3: `R2 nobody wrote this` is not a passed test case/);
++  r = done(dir, "P001-A.C", { listed: [] });
++  assert.equal(r.code, 1, r.out);
++  assert.match(r.out, /check 3: specs\/P001-A\.C\/spec\.md names no test/);
++  // a name with XML's special characters counts by its exact text; a later skip marker, or a deleted test file, undoes the pocket
++  r = done(dir, "P002-A.1A", { names: ['R1 escapes <xml> & "quotes"'] });
++  assert.equal(r.code, 0, r.out);
++  const file = "scripts/test/P002-A.1A.test.mjs", good = read(dir, file);
++  for (const edit of [good.replace("async () =>", `{ timeout: 1000, ${SKIP}: true }, async () =>`), good.replace("async () => {", `async (t) => { t.${SKIP}();`)]) {
++    put(dir, file, edit);
++    commit(dir);
++    r = py(dir, ["status"]);
++    assert.match(r.out, /^P002-A\.1A: check 3: scripts\/test\/P002-A\.1A\.test\.mjs holds a skip, todo or only marker$/m, edit);
++    assert.equal(first(r.out), line("0.00", 0, 14));
++  }
++  rmSync(join(dir, file));
++  commit(dir);
++  assert.match(py(dir, ["status"]).out, /^P002-A\.1A: check 3: scripts\/test\/P002-A\.1A\.test\.mjs is not committed$/m);
++});
+ 
+-test("R7 mark refuses done unless checks 1 to 3 pass", () => done(fixture(), (dir) => {
++repoTest("R8 mark sets done only when the checks pass, with the newest proof commit, and other statuses as given", (dir) => {
+   let r = py(dir, ["mark", "P001-A.A", "done"]);
+   assert.equal(r.code, 1, r.out);
+-  assert.match(r.out, /check 3: expected one committed spec/);
+-  assert.match(row(dir, "P001-A.A"), /,todo,/);
+-  const red = makeDone(dir, "P001-A.B", { body: "throw new Error('red');" });
+-  assert.equal(red.mark.code, 1, red.mark.out);
+-  assert.match(red.mark.out, /check 2/);
+-  assert.match(row(dir, "P001-A.B"), /,todo,/);
+-  r = py(dir, ["mark", "P001-A.B", "doing"]);
++  assert.equal(row(dir, "P001-A.A"), "P001-A.A,Read the facts,todo,");
++  const red = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);" });
++  assert.equal(red.rec.code, 1, red.rec.out);
++  r = py(dir, ["mark", "P001-A.A", "done"]);
++  assert.equal(r.code, 1, r.out);
++  assert.match(r.out, /check 2: .*failed on an assertion/);
++  assert.equal(row(dir, "P001-A.A"), "P001-A.A,Read the facts,todo,");
++  const { sha } = pocket(dir, "P001-A.A");
++  put(dir, "README.md", "a later commit, off the proof path\n");
++  commit(dir);
++  r = py(dir, ["mark", "P001-A.A", "done"]);
+   assert.equal(r.code, 0, r.out);
+-  assert.match(row(dir, "P001-A.B"), /,doing,/);
+-  assert.equal(py(dir, ["mark", "P001-A.B", "finished"]).code, 2);
+-}));
++  assert.equal(row(dir, "P001-A.A"), `P001-A.A,Read the facts,done,${sha}`);
++  for (const status of ["doing", "blocked", "todo"]) {
++    r = py(dir, ["mark", "P001-B.1", status]);
++    assert.equal(r.code, 0, r.out);
++    assert.equal(row(dir, "P001-B.1"), `P001-B.1,Benchmark run,${status},`);
++  }
++  assert.equal(py(dir, ["mark", "P001-A.A", "finished"]).code, 2);
++  assert.equal(py(dir, ["mark", "P009-A.Q", "doing"]).code, 2);
++});
+ 
+-test("R8 update re-runs done pockets and moves a failing one back to doing", () => done(fixture(), (dir) => {
+-  for (const id of ["P001-A.A", "P001-A.B", "P001-A.C"]) { const m = makeDone(dir, id); assert.equal(m.mark.code, 0, m.mark.out); }
+-  commitAll(dir, "ledger");
+-  put(dir, "scripts/test/P001-A.B.test.mjs", "import { test } from \"node:test\";\ntest(\"R1 P001-A.B works\", () => { throw new Error(\"regressed\"); });\n");
+-  commitAll(dir, "a later change breaks P001-A.B");
+-  const u = py(dir, ["update", "--now", "P001-A.D", "--blocked", "kuch nahi", "--next", "P001-A.E", "--seed", "7"]);
+-  assert.equal(u.code, 0, u.out);
+-  assert.match(u.out, /Jaanch: 3 random done pockets dobara test kiye: 2\/3 pass.*P001-A\.B/);
+-  assert.match(row(dir, "P001-A.B"), /,doing,/);
++repoTest("R9 record refuses a forged command and runs nothing", (dir) => {
++  const t = "scripts/test/x.test.mjs";
++  put(dir, t, 'import { test } from "node:test";\ntest("R1 x", () => {});\n');
++  commit(dir);
++  for (const forged of ["", `node --test ${t}\nnode --test ${t}`, `node --test ${t} || touch pwned`, `node --test ${t}; touch pwned`,
++    `node --test ${t} | touch pwned`, `node --test ${t} > pwned`, `node --test ${t} & touch pwned`, `$(touch pwned) --test ${t}`,
++    `\`touch pwned\` --test ${t}`, "node -e 1", `node --test --eval 1 ${t}`, `node --test --test-reporter=dot ${t}`,
++    "cd scripts && node --test test/x.test.mjs", `node --test --import ./pwned.mjs ${t}`, `NODE_OPTIONS=--require=./pwned.cjs node --test ${t}`,
++    `PATH=fakebin:$PATH node --test ${t}`, `fakebin/node --test ${t}`, "node --test /tmp/x.test.mjs", "node --test ../x.test.mjs",
++    `node --test --test-reporter=./pwned.mjs ${t}`, `node --test --test-only ${t}`, `node --test --test-name-pattern=R1 ${t}`,
++    `node --test --test-reporter=junit --test-reporter-destination=evidence/P001-A.B/tests/x.xml ${t}`,
++    `node --test --test-reporter=junit --test-reporter-destination=/tmp/x.xml ${t}`, `node --test '${t}`]) {
++    const r = py(dir, ["record", "P001-A.A", "--", forged]);
++    assert.equal(r.code, 2, `${JSON.stringify(forged)}: ${r.out}`);
++  }
++  assert.equal(existsSync(join(dir, "pwned")), false, "nothing ran");
++  assert.equal(existsSync(join(dir, "evidence")), false, "nothing was written");
++  const ok = py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A", t)]);
++  assert.equal(ok.code, 0, ok.out);
++});
++
++repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets", (dir) => {
++  put(dir, "scripts/test/env.test.mjs", 'import { test } from "node:test";\nimport { writeFileSync } from "node:fs";\n'
++    + 'test("R1 env", () => { writeFileSync("scratch/env.json", JSON.stringify(process.env)); });\n');
++  put(dir, "scratch/.keep", "");
++  commit(dir);
++  put(dir, "evidence/P001-A.A/tests/old.xml", "a stale run\n");
++  const command = "PATH=/opt/node24/bin:$PATH " + cmd("P001-A.A", "scripts/test/env.test.mjs");
++  const r = py(dir, ["record", "P001-A.A", "--", command], { FIXTURE_DEPLOY_TOKEN: "x".repeat(16), NODE_OPTIONS: "--no-deprecation", FORCE_COLOR: "1" });
++  assert.equal(r.code, 0, r.out);
++  assert.match(r.out, /✔ R1 env/, "the spec reporter's output is shown");
++  const env = JSON.parse(read(dir, "scratch/env.json") || "{}");
++  assert.deepEqual(Object.keys(env).filter((k) => !["NODE_TEST_CONTEXT", "NODE_TEST_WORKER_ID", "PWD", "SHLVL", "_"].includes(k)).sort(), ["HOME", "PATH"]);
++  assert.notEqual(env.HOME, process.env.HOME);
++  assert.equal(existsSync(env.HOME), false, "the temporary HOME is gone afterwards");
++  assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.A/tests")).sort(), ["node.xml", "run.txt"], "record starts from an empty folder");
++  assert.equal(read(dir, "evidence/P001-A.A/tests/run.txt"), `$ ${command}\nstarted 2026-12-08 14:00 IST\nexit code: 0\n`);
++  assert.match(read(dir, "evidence/P001-A.A/tests/node.xml"), /<testcase name="R1 env"/);
++  // a planted secret in a test's name reaches the XML and the output: nothing is saved, and the value is never printed
++  put(dir, "scripts/test/leak.test.mjs", `import { test } from "node:test";\ntest(${JSON.stringify("R1 api" + "_key=" + "Q".repeat(20))}, () => {});\n`);
++  commit(dir);
++  let bad = py(dir, ["record", "P001-A.B", "--", cmd("P001-A.B", "scripts/test/leak.test.mjs")]);
++  assert.equal(bad.code, 4, bad.out);
++  assert.doesNotMatch(bad.out, /QQQQQQQQ/);
++  assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.B/tests")), [], "nothing is saved");
++  // a scanner that cannot run counts as a hit
++  put(dir, "scratch/bin/node", "#!/bin/sh\nexit 1\n");
++  chmodSync(join(dir, "scratch/bin/node"), 0o755);
++  bad = py(dir, ["record", "P001-A.C", "--", cmd("P001-A.C", "scripts/test/env.test.mjs")], { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH}` });
++  assert.equal(bad.code, 4, bad.out);
++  assert.equal(existsSync(join(dir, "evidence/P001-A.C/tests/run.txt")), false);
++});
++
++repoTest("R9 record kills the whole process group at its timeout", (dir) => {
++  const nap = `29${process.pid % 1000}.5`;
++  put(dir, "scripts/test/slow.test.mjs", 'import { test } from "node:test";\nimport { spawn } from "node:child_process";\n'
++    + `test("R1 waits", () => new Promise(() => { spawn("sleep", ["${nap}"], { stdio: "ignore" }); }));\n`);
++  commit(dir);
++  try {
++    const r = py(dir, ["record", "P001-A.A", "--timeout", "5", "--", cmd("P001-A.A", "scripts/test/slow.test.mjs")]);
++    assert.equal(spawnSync("pgrep", ["-f", `sleep ${nap}`]).status, 1, "no process of the run is left");
++    assert.equal(r.code, 124, r.out);
++    assert.match(read(dir, "evidence/P001-A.A/tests/run.txt"), /\nexit code: 124\n$/);
++  } finally {
++    spawnSync("pkill", ["-f", `sleep ${nap}`]);
++  }
++});
++
++repoTest("R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing", (dir) => {
++  const ids = ["P001-A.A", "P001-A.B", "P001-A.C", "P002-A.1A", "P002-A.1B"];
++  for (const id of ids) { const m = done(dir, id); assert.equal(m.code, 0, m.out); }
++  // P002-A.1B loses its XML at HEAD (check 2); the other four fail at HEAD but pass in the working tree
++  rmSync(join(dir, "evidence/P002-A.1B/tests/node.xml"));
++  const good = ids.map((id) => read(dir, `scripts/test/${id}.test.mjs`));
++  ids.slice(0, 4).forEach((id, i) => put(dir, `scripts/test/${id}.test.mjs`, (good[i] ?? "").replace("assert.ok(true);", "assert.equal(1, 2);")));
++  commit(dir);
++  ids.slice(0, 4).forEach((id, i) => put(dir, `scripts/test/${id}.test.mjs`, good[i] ?? ""));
++  const r = py(dir, ["update", "--now", "x", "--next", "y"]);
++  assert.equal(r.code, 0, r.out);
++  const back = ids.filter((id) => row(dir, id).includes(",doing,"));
++  assert.equal(back.length, 4, ledger(dir));
++  assert.ok(back.includes("P002-A.1B"), ledger(dir));
++  assert.match(r.out, /^Jaanch: 3 random done pockets dobara test kiye: 0\/3 pass · wapas doing: P002-A\.1B, /m);
++  assert.equal(first(r.out), line("7.14", 1, 14));
++});
++
++repoTest("R10 the re-check runs in a fresh worktree of HEAD with node_modules linked, and removes it", (dir) => {
++  put(dir, "node_modules/fixture-dep/index.js", "export const one = 1;\n");
++  put(dir, "scratch/add.mjs", "export const add = (a, b) => a + b;\n");
++  let m = done(dir, "P001-A.A", { head: 'import { one } from "fixture-dep";', body: "assert.equal(one, 1);" });
++  assert.equal(m.code, 0, m.out);
++  m = done(dir, "P001-A.B", { head: 'import { add } from "../../scratch/add.mjs";', body: "assert.equal(add(1, 2), 3);" });
++  assert.equal(m.code, 0, m.out);
++  const r = py(dir, ["update"]);
++  assert.equal(r.code, 0, r.out);
++  assert.match(r.out, /^Jaanch: 2 random done pockets dobara test kiye: 1\/2 pass · wapas doing: P001-A\.B$/m, "scratch/ is not committed");
+   assert.match(row(dir, "P001-A.A"), /,done,/);
+-  assert.match(u.out, /^PROGRESS 14\.28%  \(2 \/ 14 pockets\)/m);
+-}));
++  assert.equal(git(dir, "worktree", "list", "--porcelain").split("\n").filter((l) => l.startsWith("worktree ")).length, 1, "the worktrees are removed");
++});
+ 
+-test("R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total", () => done(fixture(), (dir) => {
+-  const m = makeDone(dir, "P001-A.A");
+-  assert.equal(m.mark.code, 0, m.mark.out);
+-  const statusLine = py(dir, ["status"]).out.split("\n")[0];
+-  const u1 = py(dir, ["update", "--now", "P001-A.B: map", "--blocked", "", "--next", "P001-A.C"]);
+-  assert.equal(u1.code, 0, u1.out);
+-  const block = (md) => md.split("```text\n")[1].split("\n```")[0].split("\n");
+-  const md1 = readFileSync(join(dir, "PROGRESS.md"), "utf8");
+-  const e1 = block(md1);
+-  assert.equal(e1.length, 6, md1);
+-  assert.equal(e1[0], statusLine);
+-  assert.match(e1[0], /at 14:00 IST$/);
+-  assert.match(md1, /^## 2026-12-08 14:00 IST$/m);
+-  assert.equal(e1[2], "Abhi chal raha: P001-A.B: map");
+-  assert.equal(e1[3], "Atka hua: kuch nahi");
+-  assert.match(e1[4], /^Jaanch: /);
+-  assert.equal(e1[5], "Agla: P001-A.C");
++repoTest("R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update", (dir) => {
++  assert.equal(done(dir, "P001-A.A").code, 0);
++  const status = first(py(dir, ["status"]).out);
++  let r = py(dir, ["update", "--now", "P001-A.B: map", "--next", "P001-A.C"]);
++  assert.equal(r.code, 0, r.out);
++  let md = read(dir, "PROGRESS.md");
++  assert.deepEqual(top(md), [status, "Pichhle 3 ghante: yeh pehla update hai", "Abhi chal raha: P001-A.B: map", "Atka hua: kuch nahi",
++    "Jaanch: 1 random done pocket dobara test kiye: 1/1 pass", "Agla: P001-A.C"]);
++  assert.match(md, /^# PROGRESS\n[^]*^## 2026-12-08 14:00 IST$/m);
++  // a pocket added (the total grows), one more done, 3 hours 10 minutes later, after a hand edit removed the intro
+   assert.equal(py(dir, ["add", "P001-A.S4", "--title", "Move the old folders"]).code, 0);
+-  const n = makeDone(dir, "P001-A.B");
+-  assert.equal(n.mark.code, 0, n.mark.out);
+-  const u2 = py(dir, ["update", "--now", "x", "--blocked", "y", "--next", "z"], { PROGRESS_NOW: "2026-12-08T17:10:00+05:30" });
+-  assert.equal(u2.code, 0, u2.out);
+-  const md2 = readFileSync(join(dir, "PROGRESS.md"), "utf8");
+-  const e2 = block(md2);
+-  assert.equal(e2.length, 6, md2);
+-  assert.equal(e2[0], "PROGRESS 13.33%  (2 / 15 pockets)   scripts/progress.py at 17:10 IST");
+-  assert.match(e2[1], /^Pichhle 3 ghante 10 min \(14:00 IST se\): \+6\.19% \(1 pocket\): P001-A\.B/);
+-  assert.match(e2[1], /total badla: 14 → 15/);
+-  assert.ok(md2.indexOf("## 2026-12-08 17:10 IST") < md2.indexOf("## 2026-12-08 14:00 IST"), "the newest entry is first");
+-}));
++  assert.equal(done(dir, "P001-A.B").code, 0);
++  put(dir, "PROGRESS.md", md.slice(md.indexOf("## ")));
++  r = py(dir, ["update", "--blocked", "OA-02"], { PROGRESS_NOW: "2026-12-08T17:10:00+05:30" });
++  assert.equal(r.code, 0, r.out);
++  md = read(dir, "PROGRESS.md");
++  assert.deepEqual(top(md).slice(0, 4), [line("13.33", 2, 15, "17:10"),
++    "Pichhle 3 ghante 10 min (14:00 IST se): +6.19% (1 pocket): P001-A.B · total badla: 14 → 15", "Abhi chal raha: kuch nahi", "Atka hua: OA-02"]);
++  assert.ok(md.startsWith("## 2026-12-08 17:10 IST\n"), "the newest entry is first");
++  assert.equal(md.split("<!-- progress ").length, 2, "only the newest entry keeps its comment");
++  assert.deepEqual(r.out.trim().split("\n").slice(-6), top(md));
++});
+ 
+-test("R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets", () => done(fixture(), (dir) => {
+-  const cmd = "echo first line; echo 'Picked up JAVA_TOOL_OPTIONS: -Dfixture=1' >&2; echo last line; exit 3";
+-  const r = py(dir, ["record", "P001-A.A", "--", cmd]);
+-  assert.equal(r.code, 3, r.out);
+-  const t = readFileSync(join(dir, "evidence", "P001-A.A", "tests.txt"), "utf8").trimEnd().split("\n");
+-  assert.equal(t[0], "$ " + cmd);
+-  assert.match(t[1], /^# recorded 2026-12-08 14:00 IST .*Picked up/);
+-  assert.deepEqual(t.slice(2), ["first line", "last line", "exit code: 3"]);
+-  const planted = "api" + "_key=" + "Q".repeat(20);
+-  const bad = py(dir, ["record", "P001-A.B", "--", `echo ${planted}`]);
+-  assert.equal(bad.code, 4, bad.out);
+-  assert.equal(existsSync(join(dir, "evidence", "P001-A.B", "tests.txt")), false, "nothing is saved");
+-  assert.doesNotMatch(bad.out, /QQQQQQQQQQQQ/, "the refused value is never printed");
+-  assert.equal(py(dir, ["record", "P009-A.Q", "--", "true"]).code, 2, "the pocket must be in the ledger");
+-}));
++repoTest("R11 update refuses a damaged progress comment before writing anything", (dir) => {
++  assert.equal(done(dir, "P001-A.A").code, 0);
++  assert.equal(py(dir, ["update"]).code, 0);
++  rmSync(join(dir, "evidence/P001-A.A/tests/node.xml"));
++  commit(dir);
++  const md = read(dir, "PROGRESS.md"), csv = ledger(dir);
++  for (const damaged of [md.replace('"bp":714', '"bp":"x"'), md.replace(/"at":"[^"]*"/, '"at":"14:00 IST"'), md.replace('"total":14,', '"total":14,,'),
++    md.replace(',"total":14', "")]) {
++    put(dir, "PROGRESS.md", damaged);
++    const r = py(dir, ["update"]);
++    assert.equal(r.code, 2, r.out);
++    assert.match(r.out, /PROGRESS\.md/);
++    assert.equal(ledger(dir), csv, "P001-A.A fails check 2, but stays done");
++    assert.equal(read(dir, "PROGRESS.md"), damaged);
++  }
++});
++
++repoTest("R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode", async (dir) => {
++  chmodSync(join(dir, "plan/progress.csv"), 0o640);
++  const ids = ["P001-A.A", "P001-A.B", "P001-A.C", "P002-A.1A", "P002-A.1B", "P002-A.2A"];
++  const results = await Promise.all(ids.map((id) => pyAsync(dir, ["mark", id, "blocked"])));
++  assert.deepEqual(results.map((r) => r.code), ids.map(() => 0), results.map((r) => r.out).join(""));
++  for (const id of ids) assert.match(row(dir, id), /,blocked,$/);
++  assert.equal(statSync(join(dir, "plan/progress.csv")).mode & 0o777, 0o640);
++  // a linked worktree shares the repository's lock: while another process holds it, mark waits
++  const wt = join(dir, "scratch/wt");
++  git(dir, "worktree", "add", "-q", "--detach", wt, "HEAD");
++  const holder = spawn("python3", ["-c", "import fcntl, sys, time\nf = open(sys.argv[1], 'a')\nfcntl.flock(f, fcntl.LOCK_EX)\nprint('locked', flush=True)\ntime.sleep(4)",
++    join(dir, ".git/progress.lock")]);
++  await new Promise((resolve) => holder.stdout.once("data", resolve));
++  let released = 0;
++  holder.on("exit", () => { released = Date.now(); });
++  const marked = pyAsync(wt, ["mark", "P001-A.A", "doing"]);
++  await new Promise((resolve) => setTimeout(resolve, 1500));
++  assert.equal(read(wt, "plan/progress.csv"), LEDGER, "nothing is written while the lock is held");
++  const r = await marked;
++  assert.equal(r.code, 0, r.out);
++  assert.ok(released > 0 && released <= r.end, "mark finished after the lock was released");
++  assert.match(row(wt, "P001-A.A"), /,doing,$/);
++});
++
++repoTest("R12 a mark made while update re-checks is kept", async (dir) => {
++  const started = join(dir, "scratch/rerun-started");
++  mkdirSync(join(dir, "scratch"));
++  let m = done(dir, "P001-A.A", { head: 'import { writeFileSync } from "node:fs";', body: `writeFileSync(${JSON.stringify(started)}, ""); await new Promise((r) => setTimeout(r, 3000));` });
++  assert.equal(m.code, 0, m.out);
++  m = done(dir, "P001-A.B");
++  assert.equal(m.code, 0, m.out);
++  rmSync(join(dir, "evidence/P001-A.B/tests/node.xml"));
++  commit(dir);
++  rmSync(started);
++  const update = pyAsync(dir, ["update"]);
++  await waitFor(() => existsSync(started));
++  m = py(dir, ["mark", "P001-A.C", "blocked"]);
++  assert.equal(m.code, 0, m.out);
++  const u = await update;
++  assert.equal(u.code, 0, u.out);
++  assert.match(row(dir, "P001-A.C"), /,blocked,$/, "the mark made during the re-check is kept");
++  assert.match(row(dir, "P001-A.B"), /,doing,/);
++  assert.match(row(dir, "P001-A.A"), /,done,/);
++});
+diff --git a/specs/P001-A.PROG/plan.md b/specs/P001-A.PROG/plan.md
+index 42ba43a..545a476 100644
+--- a/specs/P001-A.PROG/plan.md
++++ b/specs/P001-A.PROG/plan.md
+@@ -1,22 +1,23 @@
+-# P001-A.PROG · Plan (version 2)
++# P001-A.PROG · Plan (version 4)
+ 
+-No tables, no endpoints, no screens. One script with a CSV ledger, its tests, its evidence. Version 1 (commit 639c36d) had no plan file; this plan covers both versions.
++No tables, no endpoints, no screens. One typed Python script with a CSV ledger, its node test, its evidence. Versions 1 and 2 are in git (`git show 68c4767:scripts/progress.py`); version 3 stays on its own branch.
+ 
+ ## Files
+ 
+ | File | Change |
+ |---|---|
+-| `scripts/progress.py` | Version 1: `seed`, `add`, `status`, `mark`, `record`, `update` and checks 1 to 4. Version 2: check 2 and check 3 read node's TAP output too, a TAP warning counts, and the simplify pass (one file, fewer and smaller functions). |
+-| `scripts/test/p001-progress.test.mjs` | Version 1: 11 tests, each in a throwaway git repository with two small guide phases. Version 2: TAP cases in R5 and R6 (`makeDone` takes a reporter), a third R5 test (a warning in both reporters, no pass, no command line, a `Picked up` line, an uncommitted run), a spec that names no test (R6), a missing spec (R7). |
+-| `evidence/redlogs/P001-A.PROG.r2.{json,log}`, `P001-A.PROG.r3.{json,log}` | The red runs before the TAP fixes, recorded by `scripts/redlog.mjs`. |
+-| `evidence/P001-A.PROG/` | `tests.txt` (green, spec reporter), `mutations.py` and `mutations.txt` (planted defects), `simplify.txt` (lines and complexity before and after), suite logs before and after. Version 1's `red.log` stays. |
+-| `plan/progress.csv`, `PROGRESS.md` | Written only by the script. |
++| `scripts/progress.py` | Rewritten from `evidence/simplicity-audit/cut-tooling/sketch/progress.py`: commands `add`, `status`, `mark`, `record`, `update`; `seed` goes. Typed for `mypy --strict`. |
++| `scripts/test/p001-progress.test.mjs` | Rewritten: 18 tests (R1 to R12), each in a throwaway git repository with two small guide phases; `// @ts-check`. |
++| `plan/progress.csv` | Six columns to four (`id,title,status,commit`) in the commit whose code reads four; ids, titles, statuses and commits unchanged. |
++| `evidence/redlogs/P001-A.PROG.r6`, `.r7` | Red runs: r6 against version 2, r7 against version 2 reading four columns. |
++| `evidence/P001-A.PROG/` | `ledger-migration.txt`, `lint.txt`, `mutations.py` and `mutations.txt`, `suite-before-harness.log`, `suite-after-harness.log`. Version 2's `tests.txt`, `red.log` and `simplify.txt` go (D-170, D-177); the new `tests/` is recorded from the main checkout after the merge (D-165: `file=` must not hold a scratch path). |
+ 
+ ## Design choices (simplest that meets the spec)
+ 
+-- One Python file with no dependencies beyond the standard library, so it runs wherever `python3` runs.
+-- Files are read at HEAD with one `git cat-file --batch` per run (not one `git show` per file), so `status` stays fast with thousands of done pockets; a file that is not committed reads as missing.
+-- The ledger order is one sort: by phase half (`P001-A`, `P001-B`, …), then by the guide's order, with added pockets after the guide's, in the order they were added.
+-- `add` appends the row and runs the same validation as every other command, so a bad id, a duplicate or an unknown phase is refused by one rule.
+-- `record` scans its output in a temporary folder before anything is written to `evidence/`, so a refused run leaves nothing behind.
+-- A run's format is told by its summary line: `ℹ tests N` (node's spec reporter), `# tests N` (TAP); otherwise Gradle's `BUILD SUCCESSFUL` or pytest's `N passed`.
++- Checks 1 to 3 read a `git worktree add --detach` of HEAD: plain file reads, and only committed files exist there. Each re-check of `update` gets its own fresh worktree.
++- One `git log --full-history --full-diff --name-only HEAD -- evidence specs` gives every commit's files: check 1, the kind and `mark`'s commit all come from it.
++- One judge for Node's JUnit XML, with three verdicts (passed, failed on assertions, refused), as a tagged union matched exhaustively.
++- `record` runs the command with `PATH` and a fresh `HOME` only, in a new session, so the timeout kills the whole process group; the same runner serves the re-check.
++- Ledger writes: `flock` on `progress.lock` in git's common directory, re-read under the lock, `mkstemp` in the same folder, mode copied, `os.replace`.
++- Rows keep the order they are read in; `add` appends. Nothing sorts the ledger.
++- No options without a user: `--root` (tests run on fixtures), `--timeout` (record's timeout test), `--json`, `--now`, `--blocked`, `--next`, `--title`. `mark --commit`, `update --seed` and `update --timeout` go: the newest proof commit is always the right one, and the tests need no fixed random choice.
+diff --git a/specs/P001-A.PROG/spec.md b/specs/P001-A.PROG/spec.md
+index 4148f16..930af80 100644
+--- a/specs/P001-A.PROG/spec.md
++++ b/specs/P001-A.PROG/spec.md
+@@ -1,58 +1,72 @@
+ # P001-A.PROG · Progress in percent, with anti-hallucination checks
+ 
+ Phase P001-A (Build). A pocket added by CLAUDE.md (the owner's progress rule of 8 Dec 2026), not by the guide (D-155).
+-Changes a screen: no
+ 
+-Version 2 (8 Dec 2026): check 2 and check 3 also read node's TAP output (Node 22 prints TAP when its output is not a terminal), a warning in TAP counts, and the script went through the simplify pass. Red logs: `evidence/redlogs/P001-A.PROG.r2` (TAP summary and pass lines) and `P001-A.PROG.r3` (a warning in TAP).
++Version 4 (8 Dec 2026): rewritten from the simplicity audit's sketch (D-165, D-166, D-167, D-171). Test evidence is Node's JUnit XML, the ledger has four columns, each pocket's kind is computed, and `seed` is gone (D16: the ledger exists, and `add` covers a new pocket). Red logs: `evidence/redlogs/P001-A.PROG.r6` (the four-column ledger, against version 2) and `P001-A.PROG.r7` (every other test, against version 2 reading four columns). Version 3 (branch `rework-PROG3`) is replaced, not merged (D-166).
+ 
+ ## Restatement
+ 
+-The owner wants one honest number: how much of the whole build is done, in percent, every 3 hours.
+-The number must come from a script and a ledger, never from memory, and a pocket may count as done only when its proof is real.
+-
+-**A person (the owner, or a reviewer) can:**
+-- read the latest percent, what changed, what is running, what is stuck and what is next, at the top of `PROGRESS.md`;
+-- run one command and get the same percent again;
+-- see, for every pocket claimed done, whether its commit, its saved test run and its named tests are real.
++The owner wants one honest number every 3 hours: how much of the whole build is done, in percent.
++The number comes only from `scripts/progress.py` and the ledger `plan/progress.csv`, never from memory or by hand.
++A pocket counts as done only when its proof is real and committed: the commit exists in this branch's history, and a code pocket's own test run (Node's JUnit XML) passed every test its spec names.
++What a pocket must prove depends on its kind (code, run or document), and the script computes the kind, so nobody can choose an easier one.
++Every update re-runs 3 random done code pockets from a clean checkout; a failure moves the pocket back to `doing`, and the update says so in 6 Hinglish lines at the top of `PROGRESS.md`.
+ 
+ ## Requirements (the system must enforce)
+ 
+-- **R1. The ledger.** `plan/progress.csv` has one row per pocket: `id, phase, title, status, commit, evidence`; status is `todo`, `doing`, `done` or `blocked`. `seed` adds a row for every build pocket in `memory/product/TRIBE-BUILD-GUIDE/phases/` (lines `- **A.**` or `- **1A.**` before "Done means proven") and 4 prove pockets per B phase (benchmark run, design gate, independent review, device regression). It never removes or rewrites a row. `add` adds a pocket that a converge step found.
+-- **R2. The percent.** `floor(done × 10000 / total) / 100`, printed with two decimals: never rounded up. Only pockets that pass checks 1 to 3 count as done.
+-- **R3. The total cannot shrink.** A ledger that lacks a guide or prove pocket, repeats an id, or has an unknown status is refused.
+-- **R4. Check 1, the commit is real.** The ledger's commit exists, is in the current branch's history, and touches the pocket's own folders (`evidence/<id>/`, `specs/<id>-*/` or `previews/<id>/`).
+-- **R5. Check 2, the evidence is saved.** `evidence/<id>/tests.txt`, as committed at HEAD, starts with `$ <command>`, ends with `exit code: 0`, and shows a pass, with no failed, skipped, todo or cancelled test, no runtime warning and no JVM `Picked up` line. Node's spec reporter and its TAP output are both read (in TAP the summary lines and warnings start with `# `); Gradle's `BUILD SUCCESSFUL` and pytest's `N passed` count as a pass. A spec that says `Changes a screen: yes` also needs committed images in `previews/<id>/`.
+-- **R6. Check 3, the tests match the spec.** The spec's `## Tests` section names at least one test. Every test named there exists in a committed test file, is not skipped or disabled, and passed in `tests.txt`: on its own pass line (`✔ <name> (` in the spec reporter, `ok <n> - <name>` with nothing after it in TAP).
+-- **R7. `mark`** refuses to set a pocket to `done` unless checks 1 to 3 pass.
+-- **R8. Check 4, random re-check.** `update` re-runs the saved command of 3 random done pockets. A failure moves that pocket back to `doing` and is reported. A done pocket that fails checks 1 to 3 also moves back to `doing`.
+-- **R9. The update.** `update` writes a 6-line Hinglish entry at the top of `PROGRESS.md` with the date and time in IST. Its first line is exactly the `status` line. It names the pockets done since the last update, and says when the total changed.
+-- **R10. `record`** runs a pocket's test command and saves `tests.txt`: the command, the unedited output and the exit code. The only lines left out are the JVM's `Picked up` lines (they show this machine's proxy settings; NOTES.md), and the file says so. Output with a secret or personal data (per `scripts/scan-logs.mjs`) is refused and nothing is saved.
++- **R1. The ledger.** `plan/progress.csv` has the header `id,title,status,commit` and one row per pocket; the status is `todo`, `doing`, `done` or `blocked`. A pocket's paths come only from its id: its phase is the id's prefix (`P001-A`), its spec is `specs/<id>/spec.md` (the unit is the pocket id today, D-171), its evidence folder `evidence/<id>/`, and its red logs `evidence/redlogs/<id>.*`. No column names a path.
++- **R2. The total cannot shrink.** A ledger with another header, a row with another number of fields, an id that is not exactly `P<nnn>-<A|B>.<label>`, a repeated id, an unknown status, a phase not in the guide, or a missing guide or prove pocket is refused (exit 2). The guide pockets are the lines `- **A.**` or `- **1A.**` before "Done means proven" in `memory/product/TRIBE-BUILD-GUIDE/phases/P<nnn>.md`; every phase has 4 prove pockets, `P<nnn>-B.1` to `P<nnn>-B.4`. `add <id> --title <title>` appends `<id>,<title>,todo,` and refuses what the rules above refuse.
++- **R3. The percent.** `floor(done × 10000 / total) / 100`, with two decimals, never rounded up. A pocket is done when its status is `done` and the checks of its kind pass. `status` prints `PROGRESS <p>%  (<done> / <total> pockets)   scripts/progress.py at <HH:MM> IST`, then the problems of every pocket marked done that fails a check, and exits 1 when there is one. `status --json` gives `percent`, `done`, `total` and `failing`.
++- **R4. The kind is computed, never chosen (D-167).**
++  - code: a commit in HEAD's history that changed `evidence/<id>/` or a red log of the pocket, or the ledger's commit, also changed `apps/`, `packages/`, `db/`, `scripts/` or `evidence/redlogs/` (a red log exists only for production code, D-163). Checks 1, 2 and 3 apply.
++  - run: otherwise, a prove pocket, or a pocket titled Converge, Evidence and close, or Speed and lightness, after an optional feature code (the guide's title for a guide pocket, the ledger's for an added one). Check 1 applies, and `evidence/<id>/` must be committed and named in `reports/<phase>.md` or `gates/<phase>.md`.
++  - doc: anything else. Check 1 applies to its committed document.
++- **R5. Check 1, the commit is real.** The ledger's commit is the full hash of a commit in HEAD's history that changed the proof path of the pocket's kind: `evidence/<id>/tests/` (code), `evidence/<id>/` (run), `specs/<id>/` or `evidence/<id>/` (doc; its document need not be under `evidence/`). One `git log` over `evidence` and `specs` answers this for every pocket. A shallow clone is refused (exit 2).
++- **R6. Check 2, the run is saved, not described.** At HEAD, `evidence/<id>/tests/run.txt` is three lines: `$ <command>`, `started <date> <time> IST`, `exit code: 0`. The command fully matches the whitelist below. Every XML file it names is committed and judged passed. The judge reads only Node's JUnit XML: a test fails only by an assertion (`AssertionError` or `ERR_ASSERTION` in the failure's body); any other failure, a skipped, todo or cancelled test, no test case, or XML that cannot be read refuses the run.
++  Whitelist (D-166, with the XML destination narrowed to the pocket's own folder):
++  `(PATH=/opt/node24/bin:\$PATH )?node --test( --test-reporter=(spec|junit)| --test-reporter-destination=(stdout|evidence/<id>/tests/[\w.-]+\.xml)| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.m?js)+`
++- **R7. Check 3, the tests match the spec.** The `## Tests` section of `specs/<id>/spec.md` names at least one test: every backticked name in its list items. Each is a passed test case, by exact name, in the pocket's own XML. Every test file of the command is committed and holds no skip, todo or only marker (`.skip(`, `.todo(`, `.only(`, or a `skip`, `todo` or `only` option), until the ESLint skip rules run in CI (D-166, D-176).
++- **R8. `mark <id> <status>`** sets `todo`, `doing` or `blocked` as given. It sets `done` only when the checks of the pocket's kind pass, and the ledger's commit is then the newest commit in HEAD's history that changed the kind's proof path. Otherwise it exits 1 and changes nothing.
++- **R9. `record <id> -- <command>`** refuses a command that does not fully match the whitelist (exit 2), before running anything. It empties `evidence/<id>/tests/`, then runs the command through `bash` in the repository, with only `PATH` and a fresh temporary `HOME` in its environment. At the timeout (`--timeout`, 3600 s by default) it kills the whole process group and exits 124. It scans the XML and the printed output with `scripts/scan-logs.mjs`: a hit, or a scanner that cannot run, deletes the XML, saves nothing, prints nothing of the output and exits 4. Otherwise it writes `run.txt` (the exact command, the start time in IST and the exit code), prints the output and exits with the command's exit code.
++- **R10. Check 4, the random re-check.** `update` re-runs the recorded command of 3 random done code pockets that pass checks 1 to 3 (all of them, if fewer), each in its own `git worktree add --detach` of HEAD (with the checkout's `node_modules` linked, when it has one), with the same environment and timeout as `record`, and applies checks 2 and 3 to the re-run. A failure moves the pocket back to `doing` and is reported; so does every pocket marked done that fails a check of its kind. The worktree is always removed.
++- **R11. The update entry.** `update` puts a 6-line Hinglish entry at the top of `PROGRESS.md`, under `## <date> <time> IST`: the `status` line exactly; the change since the last update (time, percent, pockets done since, pockets back to `doing`, a changed total); `Abhi chal raha` (`--now`); `Atka hua` (`--blocked`, `kuch nahi` when empty); the re-check result; `Agla` (`--next`). Only the newest entry keeps the machine comment that the next update compares against. A comment that cannot be read is refused (exit 2) before anything is written.
++- **R12. Two writers never lose a change.** `add`, `mark` and `update` hold an `flock` on `progress.lock` in git's common directory while they re-read the ledger and write it to a unique temporary file, which `os.replace` moves into place with the ledger's mode kept. A `mark` made while `update` re-checks is kept.
+ 
+ ## Out of scope
+ 
+-- Check 5 (the independent recount at every B phase) is done by a reviewer with `status --json` from a clean checkout. It is not automated here.
+-- Deciding which pockets a converge step adds. That is each pocket's own job.
++- Screen goldens: D-167's rule for screen files waits for the first screen pocket (no code here); the "Changes a screen" line is gone.
++- Gradle and pytest XML: they join with the first pocket that runs them (D-165); until then only `node` commands are recorded.
++- The full-suite clause of CLAUDE.md T19 and `scripts/progress.py names <dir>` (D-168): P001-A.B version 3 brings the suite XML.
++- Check 5, the independent recount at every B phase: a reviewer runs `status --json` from a clean clone.
++- Applying CLAUDE.md T18 and T19 (the new ledger and check text): CLAUDE.md is not this pocket's file; the merge of this version applies them.
+ 
+ ## Tests
+ 
+ Test file: `scripts/test/p001-progress.test.mjs`.
+ 
+-- `R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row`
+-- `R2 the percent has two decimals and is never rounded up`
+-- `R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused`
+-- `R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count`
+-- `R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count`
+-- `R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count`
+-- `R5 check 2: a pocket that changes a screen needs images in previews`
+-- `R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count`
+-- `R7 mark refuses done unless checks 1 to 3 pass`
+-- `R8 update re-runs done pockets and moves a failing one back to doing`
+-- `R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total`
+-- `R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets`
++- `R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id`
++- `R2 a ledger that would shrink the total, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it`
++- `R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json`
++- `R4 the kind is computed: code needs its tests, run its linked output, doc only its commit`
++- `R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused`
++- `R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not`
++- `R6 check 2: run.txt must hold a whitelisted command, its start time and exit code 0, with its XML committed`
++- `R7 check 3: every listed test is a passed test case by exact name, in committed test files without skip markers`
++- `R8 mark sets done only when the checks pass, with the newest proof commit, and other statuses as given`
++- `R9 record refuses a forged command and runs nothing`
++- `R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets`
++- `R9 record kills the whole process group at its timeout`
++- `R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing`
++- `R10 the re-check runs in a fresh worktree of HEAD with node_modules linked, and removes it`
++- `R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update`
++- `R11 update refuses a damaged progress comment before writing anything`
++- `R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode`
++- `R12 a mark made while update re-checks is kept`
+ 
+ ## How success is measured
+ 
+-- The tests above are red before `scripts/progress.py` exists, and green after. Version 2's new cases are red first where the script lacked the behaviour (`P001-A.PROG.r2`, `P001-A.PROG.r3`); the cases for behaviour it already had are shown to catch a planted defect (`evidence/P001-A.PROG/mutations.txt`).
+-- The tests pass under Node 22 and Node 24, with the spec reporter and with TAP.
+-- `python3 scripts/progress.py status` on this repository prints the real percent, and `update` writes the first entry in `PROGRESS.md`.
+-- The inherited harness layer keeps the same results (the same 6 failures).
++- Red first: R1 against version 2 (`P001-A.PROG.r6`); every other test against version 2 reading four columns (`P001-A.PROG.r7`), each failing on an assertion of its own requirement or shown to catch a planted defect (`evidence/P001-A.PROG/mutations.txt`).
++- Green under Node 24; `scripts/progress.py` passes `mypy --strict` and ruff `ANN` and `C901`, the test file passes `tsc --strict` and ESLint (`evidence/P001-A.PROG/lint.txt`).
++- Every planted defect is caught, at least one per requirement (`evidence/P001-A.PROG/mutations.txt`).
++- The harness layer keeps its inherited failures, and no new one (`evidence/P001-A.PROG/suite-before-harness.log`, `suite-after-harness.log`).
++- `plan/progress.csv` keeps every id, title, status and commit through the move to four columns (`evidence/P001-A.PROG/ledger-migration.txt`).
+diff --git a/specs/P001-A.PROG/tasks.md b/specs/P001-A.PROG/tasks.md
+index 599647f..b371dd1 100644
+--- a/specs/P001-A.PROG/tasks.md
++++ b/specs/P001-A.PROG/tasks.md
+@@ -11,4 +11,15 @@ Version 2 (Node 22 prints TAP when its output is not a terminal; found while rec
+ - [x] T012 [US1] Planted defects against the simplified script. Planning them showed untested checks: a warning in TAP is missed (red log `P001-A.PROG.r3`, then fixed), and no test covered a warning in the spec reporter, a run with no pass, a missing command line, a `Picked up` line, an uncommitted run, a spec that names no test or a missing spec. Tests added. The first run of 29 planted defects left one survivor (a spec-reporter line that only contains the name); R6 gained that case, and the final run catches 29 of 29 (`mutations.txt`).
+ - [x] T013 [US1] Spec version 2 (R5, R6 and the test list), this plan and these tasks.
+ - [x] T014 [US1] Record `tests.txt` (spec reporter, 12 of 12); harness after: 76 tests, 70 pass, the same 6 failures as at HEAD; commit.
+-- [ ] T015 [US1] Independent review, then `mark P001-A.PROG done`.
++- [x] T015 [US1] Independent review of version 2: failed (58 findings); version 3 was replaced by version 4 (D-166).
++
++Version 4 (D-165, D-166, D-167, D-171; the simplicity audit):
++- [ ] T016 [US1] Spec version 4 (R1 to R12, the tests by exact name), this plan and these tasks: `specs/P001-A.PROG/spec.md`, `plan.md`, `tasks.md`.
++- [ ] T017 [US1] Rewrite `scripts/test/p001-progress.test.mjs` (18 tests); record red log `P001-A.PROG.r6` (R1) against version 2: `evidence/redlogs/P001-A.PROG.r6.json`, `.log`.
++- [ ] T018 [US1] `scripts/progress.py` reads and writes four columns and finds the spec at `specs/<id>/spec.md`; move `plan/progress.csv` to four columns in the same commit; save the check in `evidence/P001-A.PROG/ledger-migration.txt`.
++- [ ] T019 [US1] Record red log `P001-A.PROG.r7` (all 18 tests) against T018: `evidence/redlogs/P001-A.PROG.r7.json`, `.log`.
++- [ ] T020 [US1] Write version 4 of `scripts/progress.py` from the sketch; green.
++- [ ] T021 [US1] Simplify pass: code lines and per-function complexity before and after; `mypy --strict`, ruff `ANN` and `C901`, `tsc --strict`, ESLint: `evidence/P001-A.PROG/lint.txt`.
++- [ ] T022 [US1] Planted defects, at least one per requirement plus the review's survivors: `evidence/P001-A.PROG/mutations.py`, `mutations.txt`.
++- [ ] T023 [US1] Harness before and after: `evidence/P001-A.PROG/suite-before-harness.log`, `suite-after-harness.log`; delete version 2's `tests.txt`, `red.log` and `simplify.txt` (D-170, D-177).
++- [ ] T024 [US1] After the merge, from the main checkout: `record P001-A.PROG`, commit, independent review (D-172), then `mark P001-A.PROG done`.

@@ -1,0 +1,861 @@
+{
+ "angle": "Python and shell: scripts/progress.py (584 lines, 483 code lines, 44 functions, untyped) and scripts/p001/android-sdk.sh (54 lines, 10 decision points). Covered: Ruff 0.17.6 rule families and thresholds stricter than the defaults; mypy 2.4.1 --strict against pyright 1.1.414 strict, plus basedpyright 1.40.2, ty 1.3.0 and pyrefly 1.5.2, on 16 planted union cases and 4 default-arm probes; Literal, TypedDict and dataclass unions matched with assert_never; ShellCheck 0.12.0 and its optional checks; shfmt 3.15.0; file size budgets. Measured on 2026-12-08 against the clean worktree <scratch>/scratchpad/lintlab/wt (0 status lines, nothing committed) and against planted samples in <scratch>/scratchpad/lintlab/pysh. The last full run of every gate is saved in <scratch>/scratchpad/lintlab/pysh/out/final-run.txt.",
+ "rules": [
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "C901 complex-structure, set by [lint.mccabe] max-complexity",
+   "catches": "Functions with many decision points: if/elif ladders, loops with nested conditions, catch-all dispatchers. Ruff adds 1 for each if, elif, for, while and except, and 1 for each match case arm except the wildcard. It does not count and/or: `if a > 1 and a < 5 or a == 9` scores 2.",
+   "default": "max-complexity = 10. C901 is not in Ruff's default rule set and must be selected.",
+   "proposed": "extend-select C90; max-complexity = 6",
+   "why": "progress.py: run_problems (10) and validate (9) fail; every other function passes. One exhaustive match over a 5-variant union plus an assert_never arm scores 6 and passes (probe five.py); a 6-variant match scores 7 and fails (probe match_count.py). A sixth variant must be questioned (D16) or carry a registered suppression; it must never be turned into a dict (see practices). At 7/7/6 (C901/branches/returns) own and planted code give the same findings as at 6/6/5, and 6 variants pass. At 8/8/7 one finding on own code is lost. Ruff does not count boolean operators, so 6 here is not looser than the TS lab's ESLint complexity 10, which does count them. PLR0916 covers the operators.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/complex-structure/",
+    "https://docs.astral.sh/ruff/settings/#lint_mccabe_max-complexity",
+    "cmd in <scratch>/scratchpad/lintlab/pysh: venv/bin/ruff check --config cfg/measure.toml probe/five.py probe/match_count.py -> label: CC 6, branches 6, returns 5; run: CC 7, branches 7, returns 6; ifs: CC 2",
+    "cmd: ruff check --config cfg/ruff-proposed.toml --config 'lint.mccabe.max-complexity = N' (likewise max-branches and max-returns) --select C901,PLR0911,PLR0912 -> findings at 6/6/5, 7/7/6, 8/8/7: progress.py 4/4/3; fat.py 3/3/3; match_count.py 3/0/0; five.py 0/0/0",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0912 too-many-branches, set by [lint.pylint] max-branches",
+   "catches": "Branch-heavy functions. Every match arm counts, the wildcard included (5 cases plus `case _` = 6).",
+   "default": "max-branches = 12; the rule is not in the default set",
+   "proposed": "max-branches = 6",
+   "why": "2x stricter than the default. progress.py: 2 functions fail (9 and 8 branches). A 5-variant match with an assert_never arm counts 6 and passes.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-branches/",
+    "https://docs.astral.sh/ruff/settings/#lint_pylint_max-branches",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt (PLR0912 9 > 6 and 8 > 6 on progress.py)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0911 too-many-return-statements, set by max-returns",
+   "catches": "Early-return ladders and dispatchers with many exits (the planted dispatch function has 9 returns).",
+   "default": "max-returns = 6; the rule is not in the default set",
+   "proposed": "max-returns = 5",
+   "why": "The most returns in any own function is 5 (commit_problems), so nothing fails today. The limit matches the 5-variant match budget of C901 6 and PLR0912 6.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-return-statements/",
+    "cmd: ruff check --config cfg/ruff-proposed.toml probe/match_count.py -> PLR0911 Too many return statements (6 > 5)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0913 too-many-arguments (max-args) and PLR0917 too-many-positional-arguments (max-positional-args)",
+   "catches": "Parameter lists that keep growing options and flags instead of dropping features, and long positional call sites.",
+   "default": "max-args = 5; max-positional-args defaults to max-args; neither rule is in the default set",
+   "proposed": "max-args = 4 (ruff --show-settings prints max_positional_args = 4, so it follows)",
+   "why": "progress.py: recheck and since_line (5 arguments each) fail both rules. Own argument counts: 18 functions have 1, 12 have 2, 5 have 3, 4 have 4 and 2 have 5. The TS lab's max-params 3 would fail 6 own functions.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-arguments/",
+    "https://docs.astral.sh/ruff/rules/too-many-positional-arguments/",
+    "cmd: ruff check --config cfg/ruff-proposed.toml --show-settings -> linter.pylint.max_args = 4, max_positional_args = 4",
+    "cmd: ruff check --config cfg/measure.toml wt/scripts/progress.py (argument distribution)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0915 too-many-statements, set by max-statements",
+   "catches": "Long functions. Statements inside nested blocks count too. Ruff has no lines-per-function rule.",
+   "default": "max-statements = 50; the rule is not in the default set",
+   "proposed": "max-statements = 20",
+   "why": "progress.py: run_problems (23) and the argparse builder (21) fail. Of the 36 own functions, 2 exceed 20, 5 exceed 15 and 10 exceed 10. The TS lab's value of 10 would flag the flat argparse table and push it into a loop over data, which is the kind of over-engineering D16 forbids. 20 together with max-locals 8 keeps functions short.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-statements/",
+    "cmd: ruff check --config cfg/measure.toml wt/scripts/progress.py -> statement counts 1..23 (median 7); >20: 2, >15: 5, >10: 10 of 36"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0914 too-many-locals (preview rule, named in extend-select), set by max-locals",
+   "catches": "Functions that juggle many intermediate variables.",
+   "default": "max-locals = 15; preview, off",
+   "proposed": "max-locals = 8",
+   "why": "progress.py: cmd_update and since_line (10 locals each) fail. The other own functions have 8 locals or fewer. Inherited code has 462 (for planning only).",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-locals/",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt (PLR0914 10 > 8, twice)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0916 too-many-boolean-expressions (preview), set by max-bool-expr",
+   "catches": "if tests with many and/or operands, which C901 does not count. Ruff counts operands only in if tests.",
+   "default": "max-bool-expr = 5; preview, off",
+   "proposed": "max-bool-expr = 3",
+   "why": "The most operands in an own function is 3, so it passes. The planted condition in fat.py fails. The TS lab uses sonarjs expression-complexity 3.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-boolean-expressions/",
+    "cmd: ruff check --config cfg/ruff-proposed.toml --statistics planted/fat.py -> 1 PLR0916"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR1702 too-many-nested-blocks (preview), set by max-nested-blocks",
+   "catches": "Arrow code: an if inside a for inside a try inside a with.",
+   "default": "max-nested-blocks = 5; preview, off",
+   "proposed": "max-nested-blocks = 3",
+   "why": "Same as the TS lab's max-depth 3. The deepest own nesting is 3, so it passes. 103 inherited functions exceed it.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/too-many-nested-blocks/",
+    "<scratch>/scratchpad/lintlab/pysh/out/ruff-inherited-stats-final.txt"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR6301 no-self-use (preview)",
+   "catches": "Methods that never use self: classes used as namespaces, or wrapped around plain functions.",
+   "default": "preview, off; no threshold",
+   "proposed": "on",
+   "why": "The fix removes a class layer rather than adding one. Planted: 1; inherited: 50.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/no-self-use/",
+    "cmd: ruff check --config cfg/ruff-proposed.toml --statistics planted/fat.py -> 1 PLR6301"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR2004 magic-value-comparison",
+   "catches": "Comparisons with unexplained numbers, such as `if n > 8`.",
+   "default": "not in the default set; allow-magic-value-types = [str, bytes]",
+   "proposed": "on. Keep allow-magic-value-types = [str, bytes] so the string tags of Literal unions stay legal. Tests ignore it through per-file-ignores.",
+   "why": "progress.py: 3 findings (values 10, 8 and 3).",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/magic-value-comparison/",
+    "cmd: ruff check --show-settings -> linter.pylint.allow_magic_value_types = [str, bytes]"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "Select \"PL\" (every stable pylint rule) instead of listing the PLR size codes one by one",
+   "catches": "Adds, on top of the size rules: global statements (PLW0603), loop variables reassigned in the body (PLW2901), imports inside functions (PLC0415), and `x == a or x == b` (PLR1714).",
+   "default": "Ruff's default set already holds part of PL (the PLE rules and some PLR/PLW/PLC rules) but none of the size rules",
+   "proposed": "extend-select \"PL\", plus the four preview codes PLR0914, PLR0916, PLR1702 and PLR6301 named one by one",
+   "why": "The config is shorter. Own and planted code give the same totals either way (168 and 48 findings). On inherited code it adds PLC0415 342, PLW2901 12, PLW0603 11 and PLR1714 3. It also turns 249 unused noqa comments into used ones, because inherited code already suppresses PLC0415 251 times.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/global-statement/",
+    "https://docs.astral.sh/ruff/rules/redefined-loop-name/",
+    "https://docs.astral.sh/ruff/rules/import-outside-top-level/",
+    "https://docs.astral.sh/ruff/rules/repeated-equality-comparison/",
+    "cmd: ruff check --config cfg/ruff-proposed.toml --extend-select PL --statistics $(cat inherited-py.txt) -> <scratch>/scratchpad/lintlab/pysh/out/ruff-inherited-stats-plus-PL.txt"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ANN (flake8-annotations), including ANN401 any-type",
+   "catches": "Untyped parameters and returns, where no checker can see a missing union arm, and Any in signatures.",
+   "default": "Not in the default set. The options already default to the strict values: allow-star-arg-any, ignore-fully-untyped, suppress-none-returning, suppress-dummy-args and mypy-init-return are all false.",
+   "proposed": "on, with every option left at its default",
+   "why": "progress.py: 128 findings (ANN001 83, ANN201 43, ANN204 1, ANN002 1). ty does not require annotations (planted case M), so this rule has to come from Ruff.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/any-type/",
+    "https://docs.astral.sh/ruff/rules/missing-type-function-argument/",
+    "cmd: ruff check --show-settings -> linter.flake8_annotations.* = false",
+    "cmd: ruff check --config cfg/ruff-proposed.toml --statistics wt/scripts/progress.py"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TID251 banned-api: [lint.flake8-tidy-imports.banned-api] bans typing.Any and typing.cast, each with a message that states the fix",
+   "catches": "Any in variables and generics (dict[str, Any]), and cast(). No type checker flags cast: planted case L passes mypy, pyright, basedpyright, ty and pyrefly.",
+   "default": "banned-api is empty; TID251 is not in the default set",
+   "proposed": "Ban typing.Any with the message 'Any switches type checking off. Fix: name the real type, or a Literal / dataclass union for the variants.' Ban typing.cast with the message 'cast() hides a type error. Fix: narrow with isinstance or a match on a union, with assert_never in the default arm.'",
+   "why": "The message is the fix the agent reads. Planted: 2 findings.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/banned-api/",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-mypy-proposed.txt",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-pyright-strict.txt"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ERA001 commented-out-code",
+   "catches": "Code kept in comments just in case.",
+   "default": "off",
+   "proposed": "on",
+   "why": "Planted: 2; inherited: 10.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/commented-out-code/"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "FBT001/FBT002/FBT003 boolean trap",
+   "catches": "A boolean mode parameter that splits one function into two behaviours, such as validate(rows, complete=True).",
+   "default": "off",
+   "proposed": "on (the whole FBT family)",
+   "why": "progress.py: FBT002 on validate(complete=True). The fix is two functions or a Literal mode, which also means fewer branches. Planted: FBT001 3, FBT002 1.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/boolean-type-hint-positional-argument/",
+    "https://docs.astral.sh/ruff/rules/boolean-default-value-positional-argument/"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ARG001-ARG005 unused arguments",
+   "catches": "Parameters kept for future use.",
+   "default": "off",
+   "proposed": "on",
+   "why": "progress.py: ARG001 on cmd_seed(args). Planted: 2.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/unused-function-argument/"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "RET, SIM, PIE, C4, FURB, PERF, UP (shorter equivalents, mostly auto-fixable)",
+   "catches": "else after return (RET505), assigning a value only to return it (RET504), if-return-True/False (SIM103), manual list building (PERF401), dict() calls (C408), regex flag aliases (FURB167), old typing syntax (UP006, UP007, UP035, UP045) and TypeAlias in place of `type` (UP040).",
+   "default": "Only some members are in the default set (SIM103, UP007, UP045, UP040 and FURB167 are; RET505, RET504 and PERF401 are not).",
+   "proposed": "extend-select all seven families; target-version py312 so UP rewrites to `type` aliases and X | Y",
+   "why": "Planted: RET505 3, UP006 3, UP035 2, RET504 1, SIM103 1, PERF401 1, UP007 1, UP045 1. progress.py: FURB167 17, C408 1. 9 fixes on fat.py are safe; more need --unsafe-fixes.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/superfluous-else-return/",
+    "https://docs.astral.sh/ruff/rules/unnecessary-assign/",
+    "https://docs.astral.sh/ruff/rules/needless-bool/",
+    "https://docs.astral.sh/ruff/rules/manual-list-comprehension/",
+    "https://docs.astral.sh/ruff/rules/regex-flag-alias/",
+    "https://docs.astral.sh/ruff/rules/non-pep604-annotation-union/",
+    "https://docs.astral.sh/ruff/rules/non-pep695-type-alias/",
+    "cmd: comparison of the default set with probe/empty-cfg/a.codes"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TRY (tryceratops), with TRY003 and TRY300 ignored",
+   "catches": "try/except that only re-raises (TRY203), `raise e` (TRY201), raise inside try (TRY301), raising bare Exception (TRY002). This is the defensive scaffolding AI agents tend to add.",
+   "default": "Only TRY203 is in the default set",
+   "proposed": "extend-select TRY; ignore TRY003, because a class per message adds code, and TRY300, because moving the return into else adds a line and prevents no defect",
+   "why": "progress.py: TRY301 in main. Planted: TRY203, TRY201 and TRY301.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/useless-try-except/",
+    "https://docs.astral.sh/ruff/rules/raise-within-try/",
+    "https://docs.astral.sh/ruff/rules/raise-vanilla-args/",
+    "https://docs.astral.sh/ruff/rules/try-consider-else/"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "BLE001 blind-except and S110 try-except-pass",
+   "catches": "`except Exception: pass`, which swallows failures.",
+   "default": "Both are already in Ruff 0.17.6's default set",
+   "proposed": "Keep them on and never put them in ignore",
+   "why": "Inherited: BLE001 9, S110 6. Planted: 1 each. Under D15, simplicity never removes protection.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/blind-except/",
+    "https://docs.astral.sh/ruff/rules/try-except-pass/"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "S (flake8-bandit), with S603 and S607 ignored",
+   "catches": "shell=True (S602), random used where security matters (S311), and other unsafe calls.",
+   "default": "partly in the default set",
+   "proposed": "extend-select S; ignore S603 and S607, because a literal argv list passed to git or node is what these scripts do; S101 is allowed in test files",
+   "why": "progress.py: S311 (1). Planted: S602 and S311.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/subprocess-without-shell-equals-true/",
+    "https://docs.astral.sh/ruff/rules/start-process-with-partial-path/"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PGH003 blanket-type-ignore, PGH004 blanket-noqa, and RUF100 unused-noqa (RUF100 is a default rule)",
+   "catches": "Suppressions that name no code, and suppressions that no longer suppress anything.",
+   "default": "PGH003 and PGH004 off; RUF100 on",
+   "proposed": "on. Pair them with mypy ignore-without-code and with lint-budget.sh, which also requires a reason and a D-<n> register entry.",
+   "why": "Ruff noqa comments and ShellCheck directives both accept a trailing reason comment, but no rule requires one. Inherited: 388 unused noqa.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/blanket-noqa/",
+    "https://docs.astral.sh/ruff/rules/blanket-type-ignore/",
+    "https://docs.astral.sh/ruff/rules/unused-noqa/",
+    "https://docs.astral.sh/ruff/linter/",
+    "https://www.shellcheck.net/wiki/Directive"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "preview = true, explicit-preview-rules = true, output-prefer-rule-codes = true, with ruff pinned to ==0.17.6",
+   "catches": "Lets the four preview size rules run without turning on every preview rule, and keeps rule codes in the messages.",
+   "default": "Preview is off by default. Turning it on grows the default set from 407 to 452 rules: 46 more stable rules (for example D301, SIM110, FURB110), with S102 dropped (S puts it back). In preview mode Ruff prints rule names unless output-prefer-rule-codes is set.",
+   "proposed": "As in cfg/ruff-proposed.toml: 576 rules enabled in total",
+   "why": "explicit-preview-rules keeps unnamed preview rules off (verified: S404, FURB113 and FURB148 stay off). Since 0.16.0 Ruff enables a larger default set (413 rules; 407 in 0.17.6), so use extend-select; select would replace the defaults.",
+   "sources": [
+    "https://github.com/astral-sh/ruff/releases/tag/0.16.0",
+    "https://simonwillison.net/2026/Jul/25/ruff/",
+    "https://docs.astral.sh/ruff/settings/",
+    "https://docs.astral.sh/ruff/default-rules/",
+    "cmd in <scratch>/scratchpad/lintlab/pysh/probe/empty-cfg: ruff check --config a.toml|b.toml --show-settings -> 407 and 452 enabled rules; comm -> 46 added, S102 removed; with cfg/ruff-proposed.toml -> 576"
+   ]
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "strict = true",
+   "catches": "Untyped defs and calls, bare generics, implicit re-exports and unused ignores. In 2.4.1, strict turns on 13 flags: --disallow-any-generics, --disallow-subclassing-any, --disallow-untyped-calls, --disallow-untyped-defs, --disallow-incomplete-defs, --check-untyped-defs, --disallow-untyped-decorators, --warn-redundant-casts, --warn-unused-ignores, --warn-return-any, --no-implicit-reexport, --strict-equality, --extra-checks.",
+   "default": "off",
+   "proposed": "strict = true; python_version = 3.12",
+   "why": "progress.py: 119 errors (75 no-untyped-call, 44 no-untyped-def); 0.75 s cold, 0.10 s warm.",
+   "sources": [
+    "https://mypy.readthedocs.io/en/stable/config_file.html",
+    "cmd: venv/bin/mypy --help (the --strict line lists the 13 flags)",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt"
+   ]
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "enable_error_code exhaustive-match",
+   "catches": "A match with no default arm that misses a variant (planted C and E, both statement matches). Plain --strict misses both.",
+   "default": "off; not part of --strict",
+   "proposed": "on",
+   "why": "pyright strict and basedpyright also catch C and E. ty misses both; pyrefly catches C only, as a warning.",
+   "sources": [
+    "https://mypy.readthedocs.io/en/stable/error_code_list2.html",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-mypy-strict.txt",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-mypy-proposed.txt"
+   ]
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "warn_unreachable = true and strict_equality_for_none = true",
+   "catches": "The defensive code AI agents add: `if x is None` on a value that cannot be None (planted I), isinstance checks that are always true (J), and a default arm after a complete match (probe R).",
+   "default": "both off; neither is part of --strict",
+   "proposed": "on",
+   "why": "Plain --strict misses I, J and R. Pyright strict misses R.",
+   "sources": [
+    "https://mypy.readthedocs.io/en/stable/config_file.html",
+    "<scratch>/scratchpad/lintlab/pysh/probe/wildcard.py"
+   ]
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "disallow_any_explicit = true (error code explicit-any)",
+   "catches": "Explicit Any anywhere (planted K). Pyright strict does not report it.",
+   "default": "off",
+   "proposed": "on, alongside Ruff ANN401 and TID251",
+   "why": "Only mypy with this setting and basedpyright (reportExplicitAny) caught K.",
+   "sources": [
+    "https://mypy.readthedocs.io/en/stable/config_file.html",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-basedpyright-all.txt"
+   ]
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "enable_error_code redundant-expr, truthy-bool, truthy-iterable, possibly-undefined, ignore-without-code, deprecated, explicit-override, mutable-override, unimported-reveal",
+   "catches": "Conditions that are always true, truthiness tests on objects that are not bool, names that may be unbound, bare `type: ignore`, deprecated APIs, and overrides without @override.",
+   "default": "off",
+   "proposed": "on",
+   "why": "With the full proposed config, planted/unions.py gives 19 errors: exhaustive-match 6, typeddict-item 3, arg-type 3, unreachable 2, return 2, no-untyped-def 1, explicit-any 1, comparison-overlap 1. The clean version, unions_ok.py, gives 0.",
+   "sources": [
+    "https://mypy.readthedocs.io/en/stable/error_code_list2.html",
+    "cmd: venv/bin/mypy --config-file cfg/mypy-proposed.ini planted/unions.py | grep -oE '\\[[a-z-]+\\]$' | sort | uniq -c"
+   ]
+  },
+  {
+   "tool": "Python typing with mypy (discriminated-union idiom)",
+   "rule": "Write each variant as @dataclass(frozen=True, slots=True), name the union with `type T = A | B | C`, and handle it in one match that ends with `case _: assert_never(x)`. Use a Literal union for plain tags.",
+   "catches": "Flag pairs and optional-field soup. A new variant becomes a type error at every match (planted D is caught by every checker). At runtime a missing arm raises AssertionError ('Expected code to be unreachable, but got: ...') instead of silently returning None.",
+   "default": "none",
+   "proposed": "The only way to model states in own Python code",
+   "why": "assert_never was added in Python 3.11. TypeAlias is deprecated since 3.12 in favour of the `type` statement, which UP040 rewrites.",
+   "sources": [
+    "https://docs.python.org/3/library/typing.html#typing.assert_never",
+    "https://mypy.readthedocs.io/en/stable/literal_types.html",
+    "<scratch>/scratchpad/lintlab/pysh/probe/five.py",
+    "<scratch>/scratchpad/lintlab/pysh/planted/unions_ok.py"
+   ]
+  },
+  {
+   "tool": "mypy 2.4.1 (TypedDict unions)",
+   "rule": "For a TypedDict union, match on the tag value (`match r['kind']:`) and never use mapping patterns (`case {'kind': 'ok'}`)",
+   "catches": "mypy does not narrow mapping patterns: correct code (planted G) gets 3 false errors under --strict and 5 under the proposed config, and agents then reach for cast. Matching on the tag does narrow: O passes in every checker, and P (a missing arm) is caught by mypy with the proposed config, pyright, basedpyright and pyrefly.",
+   "default": "none",
+   "proposed": "Use dataclass unions for new code. Use TypedDict with a tag match only for JSON-shaped data.",
+   "why": "Pyright, basedpyright and ty narrow mapping patterns; mypy and pyrefly do not.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/planted/unions.py (cases F, G, O, P)",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-mypy-proposed.txt",
+    "<scratch>/scratchpad/lintlab/pysh/out/tc-pyright-strict.txt"
+   ]
+  },
+  {
+   "tool": "lint-budget.sh (grep)",
+   "rule": "The body of `case _:` must be assert_never(...) or a raise",
+   "catches": "`case _: return 'unknown'`, which hides a missing variant. No checker catches it (probe case T passes mypy, pyright, basedpyright, ty and pyrefly).",
+   "default": "none",
+   "proposed": "Fail the gate with: 'a silent default arm hides new variants. Fix: list every variant and end with case _: assert_never(x) (or raise, for text parsed at a boundary)'",
+   "why": "This is the one union hole the type checkers leave open.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/probe/wildcard.py",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt (probe/wildcard.py:23 and :44 flagged)"
+   ]
+  },
+  {
+   "tool": "Python typing with mypy",
+   "rule": "Parse untrusted text into a Literal with `match text: case 'a' | 'b': return text` and `case _: raise`. Never use cast, and never use `if text in (...)`.",
+   "catches": "cast(), which is banned, and the `in`-tuple check, which mypy does not narrow (it fails in mypy only).",
+   "default": "none",
+   "proposed": "as stated",
+   "why": "The match form passes mypy, pyright, basedpyright, ty and pyrefly.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/probe/parse.py"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "severity (`severity=` in the rc file, or -S)",
+   "catches": "Setting it any higher than style hides every optional check below.",
+   "default": "style (everything is reported)",
+   "proposed": "Keep the default; never set severity=warning",
+   "why": "The optional checks report at info or style level. With -S warning the own script drops from 16 findings to 0.",
+   "sources": [
+    "cmd: shellcheck --rcfile=cfg/sh/.shellcheckrc -S warning -f gcc wt/scripts/p001/android-sdk.sh | wc -l -> 0 (16 without -S)",
+    "https://github.com/koalaman/shellcheck/blob/master/CHANGELOG.md"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=require-double-brackets (SC2292)",
+   "catches": "`[ ... ]` tests mixed with `[[ ... ]]`: two syntaxes for one job, and `[` needs quoting to be safe.",
+   "default": "off (optional check)",
+   "proposed": "on",
+   "why": "Own script: 8 findings, and all 8 carry an automatic fix (shellcheck -f diff). Inherited: 92.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2292",
+    "cmd: shellcheck -i SC2292 -f json1 wt/scripts/p001/android-sdk.sh -> 8 of 8 findings have a fix"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=require-double-equals (SC2338), new in 0.12.0",
+   "catches": "`=` and `==` both used inside [[ ]]; leaves one spelling.",
+   "default": "off (optional check)",
+   "proposed": "on, and pin 0.12.0: version 0.11 silently ignores this unknown check name",
+   "why": "Own: 1; inherited: 32.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2338",
+    "https://github.com/koalaman/shellcheck/releases",
+    "cmd: shellcheck 0.11 with the same rc -> no SC2338 and no error"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=check-set-e-suppressed (SC2310, SC2311)",
+   "catches": "A function called inside if, ||, && (SC2310) or $(...) (SC2311) runs with set -e off, so its failures pass silently.",
+   "default": "off (optional check)",
+   "proposed": "on",
+   "why": "Protection (D15). Own: SC2310 2, SC2311 2.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2310",
+    "https://www.shellcheck.net/wiki/SC2311"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=check-extra-masked-returns (SC2312)",
+   "catches": "`$(cmd)` used inside another command hides cmd's exit status.",
+   "default": "off (optional check)",
+   "proposed": "on",
+   "why": "Decided in this session. Own script as committed: 3 findings. The simplified copy has 1 (the quiet_jvm process substitution), fixed with `|| true` inside the substitution at no extra line; it now passes with exit 0. Inherited: 179, the largest cost, but inherited scripts are outside the gate. D15: the stricter rule wins. Each `|| true` must say which exit code it accepts (review rule).",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2312",
+    "<scratch>/scratchpad/lintlab/pysh/after/android-sdk.sh",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=add-default-case (SC2249)",
+   "catches": "A case statement with no `*)` arm, the shell form of a non-exhaustive match.",
+   "default": "off (optional check)",
+   "proposed": "on; the default arm should fail loudly",
+   "why": "Planted: caught.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2249"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=avoid-negated-conditions (SC2335)",
+   "catches": "`[ ! a = b ]` where `!=` is shorter.",
+   "default": "off (optional check)",
+   "proposed": "on",
+   "why": "Planted: caught.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2335"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=avoid-nullary-conditions (SC2243, SC2244)",
+   "catches": "`[[ $x ]]` where `[[ -n $x ]]` states the intent.",
+   "default": "off (optional check)",
+   "proposed": "on",
+   "why": "Planted: SC2244 caught.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2243",
+    "https://www.shellcheck.net/wiki/SC2244"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "enable=deprecate-which (SC2230), useless-use-of-cat (SC2002), check-unassigned-uppercase (SC2154 for uppercase names)",
+   "catches": "`which` where `command -v` belongs; `cat f | grep` where `grep ... f` is shorter; misspelled uppercase variables.",
+   "default": "off (optional checks)",
+   "proposed": "on",
+   "why": "Each fix shortens the line or catches a typo. Planted: all three caught. Inherited: SC2154 3.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2230",
+    "https://www.shellcheck.net/wiki/SC2002",
+    "https://www.shellcheck.net/wiki/SC2154"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "quote-safe-variables (SC2248) and require-variable-braces (SC2250) stay off",
+   "catches": "Nothing worth catching: they demand quotes and braces on variables that are already safe.",
+   "default": "off (optional checks)",
+   "proposed": "off",
+   "why": "They add characters and prevent no defect.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/SC2248",
+    "https://www.shellcheck.net/wiki/SC2250"
+   ]
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "external-sources=true",
+   "catches": "Variables defined in sourced files get checked instead of skipped.",
+   "default": "false",
+   "proposed": "true",
+   "why": "Without it, a `source` statement is a blind spot.",
+   "sources": [
+    "https://www.shellcheck.net/wiki/Directive"
+   ]
+  },
+  {
+   "tool": "shfmt 3.15.0",
+   "rule": ".editorconfig [*.sh]: indent_style = space, indent_size = 2, simplify = true, binary_next_line = true, case_indent = true, space_redirects = true; run `shfmt -d` with no flags",
+   "catches": "Redundant quotes inside [[ ]], one-line if bodies holding several commands, and inconsistent layout.",
+   "default": "Indents with tabs and does not simplify. shfmt ignores EditorConfig if any formatting flag is passed.",
+   "proposed": "as stated; CI runs `shfmt -d` (no flags)",
+   "why": "The simplified own script grows from 53 to 59 lines once formatted (trailing comments aligned, quotes removed inside [[ ]], multi-command if bodies expanded), so count lines after formatting. The formatted copy passes ShellCheck with the proposed rc.",
+   "sources": [
+    "https://raw.githubusercontent.com/mvdan/sh/v3.15.0/cmd/shfmt/shfmt.1.scd",
+    "https://pkg.go.dev/mvdan.cc/sh/v3/syntax#Simplify",
+    "<scratch>/scratchpad/lintlab/pysh/probe-sh/fmt/android-sdk.sh"
+   ]
+  },
+  {
+   "tool": "lint-budget.sh",
+   "rule": "A shell file is at most 100 lines",
+   "catches": "Shell scripts growing logic that belongs in a structured language.",
+   "default": "none (no linter has this)",
+   "proposed": "Fail with: 'N lines > 100. Fix: move the logic to a Node or Python script; keep shell for running commands.'",
+   "why": "The Google Shell Style Guide says a script over 100 lines should be rewritten in a structured language. Own android-sdk.sh (54 lines) passes; inherited pg-bootstrap.sh (158 lines) fails.",
+   "sources": [
+    "https://google.github.io/styleguide/shellguide.html",
+    "<scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh"
+   ]
+  },
+  {
+   "tool": "lint-budget.sh",
+   "rule": "A Python file is at most 250 code lines (non-blank, non-comment), counted after `ruff format`",
+   "catches": "Modules that keep accumulating features. Ruff has no module-length rule; pylint's C0302 too-many-lines (default 1000) is the only check pylint has that Ruff lacks.",
+   "default": "none in Ruff",
+   "proposed": "Fail with: 'N code lines > 250. Fix: cut branches and features (D16 simplify pass); do not split into more layers.' The value matches the TS lab's max-lines 250.",
+   "why": "progress.py has 483 code lines as committed and 582 after `ruff format` at line length 120, so it needs a cut of 2.3x or more, which is within the owner's 2-4x.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt",
+    "cmd: ruff format --line-length 120 on a copy -> 688 lines, 582 code lines"
+   ]
+  },
+  {
+   "tool": "lint-budget.sh",
+   "rule": "Every suppression ends with a reason and a register entry D-<n>",
+   "catches": "The following, when they carry no D-<n>: `# noqa`, `# type: ignore`, `# mypy:` inline config, `# pyright: ignore|basic|standard`, `# ruff: noqa|ignore|disable|file-ignore`, `# shellcheck disable`.",
+   "default": "none (no linter requires a reason)",
+   "proposed": "Fail with: 'a suppression without a register entry. Fix: remove it, or end the comment with the reason and its D-<number>.' Register IDs use the form D-154.",
+   "why": "Every suppression becomes visible at a glance and is recorded. Verified on a sample: 7 suppression forms are flagged; a line ending in D-12 and a `# pyright: strict` line are not.",
+   "sources": [
+    "https://docs.astral.sh/ruff/linter/",
+    "https://www.shellcheck.net/wiki/Directive",
+    "/home/user/tribe-2-dec/plan/02-decision-register.md (IDs D-154..D-164)",
+    "<scratch>/scratchpad/lintlab/pysh/probe/supp/s.py"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "Ruff",
+   "verdict": "adopt",
+   "version": "0.17.6",
+   "last_release": "2026-11-19 (PyPI)",
+   "licence": "MIT",
+   "health": "Releases are steady: 0.16.0 on 2026-07-23, 0.17.0 on 2026-10-09, 0.17.6 on 2026-11-19. No GitHub security advisories; OSV reports 0 vulnerabilities. OpenAI announced on 2026-03-19 that it is acquiring Astral, and releases have continued since. Wheel sha256 (manylinux x86_64): aa3b08254a732acba246891089a152c47c5733dc36b8ecb76ce8602f8326e5e4.",
+   "why": "One binary covers every size, typing-hygiene and fat-code rule in the rules list. It takes 0.012 s on progress.py and 0.45 s on 497 inherited files (61,109 lines). The proposed config enables 576 rules and catches every planted Python pattern (48 findings on fat.py) except flag pairs.",
+   "alternatives": "pylint 4.1.5 (its only unique check is C0302; 0.95 s), wemake-python-styleguide 1.9.0 (a flake8 stack with mostly line-level noise), complexipy 9.0.0 (cognitive complexity only)"
+  },
+  {
+   "name": "mypy",
+   "verdict": "adopt",
+   "version": "2.4.1",
+   "last_release": "2026-10-28 (PyPI)",
+   "licence": "MIT",
+   "health": "No advisories (GitHub security page, OSV 0). Dependencies: typing_extensions, mypy_extensions, pathspec, librt, ast-serialize. Wheel sha256 (cp313 manylinux): 1fb70621535c22fd4b1a0450d37ed1d6c5eb39656a1cebfb189084c12de54ba7.",
+   "why": "With the proposed config it catches every planted typing defect except cast (Ruff TID251 catches that) and flag pairs (no tool catches those). It installs from PyPI alone, and its output on untyped code is actionable: 119 errors on progress.py against pyright's 572. 0.10 s warm. Its one weakness is that it does not narrow mapping patterns on TypedDict unions, which the tag-match rule works around.",
+   "alternatives": "pyright 1.1.414, basedpyright 1.40.2, ty 1.3.0, pyrefly 1.5.2"
+  },
+  {
+   "name": "pyright",
+   "verdict": "consider",
+   "version": "1.1.414",
+   "last_release": "2026-09-09 (GitHub release; PyPI wrapper 2026-09-10)",
+   "licence": "MIT",
+   "health": "Releases have slowed: 2026 releases on 01-08, 04-16, 05-23, 06-25, 08-12 and two on 09-09. No advisories; OSV 0. Needs Node.",
+   "why": "Strict mode caught A-E, I, J, M and P. It passes correct code G (it narrows mapping patterns) and narrows `in` tuples. It misses explicit Any (K) and a default arm after a complete match (R). On untyped progress.py it reports 572 errors in 1.49 s, mostly the reportUnknown* cascade, which is noisy feedback for an agent. Worth considering as a second opinion if Node is already in CI.",
+   "alternatives": "mypy 2.4.1 (chosen), basedpyright 1.40.2"
+  },
+  {
+   "name": "basedpyright",
+   "verdict": "consider",
+   "version": "1.40.2",
+   "last_release": "2026-10-04 (PyPI; npm package modified 2026-11-10)",
+   "licence": "MIT",
+   "health": "Active fork of pyright; OSV 0.",
+   "why": "Catches explicit Any (reportExplicitAny, reportAny) and the unreachable default arm R. Its 'all' mode gives 612 errors on progress.py, including 17 reportUnusedCallResult findings that would force `_ =` lines, which is fat code. If chosen, use 'recommended', not 'all'.",
+   "alternatives": "mypy 2.4.1, pyright 1.1.414"
+  },
+  {
+   "name": "ty",
+   "verdict": "reject",
+   "version": "1.3.0",
+   "last_release": "2026-12-07 (1.0.0 on 2026-12-01)",
+   "licence": "MIT",
+   "health": "Astral, very new; OSV 0.",
+   "why": "Missed C and E (non-exhaustive statement matches), M (it does not require annotations) and P. Default mode also missed I and J. On progress.py it gives only 2 diagnostics (0.08 s). Look again once it reports these cases.",
+   "alternatives": "mypy, pyright"
+  },
+  {
+   "name": "pyrefly",
+   "verdict": "reject",
+   "version": "1.5.2",
+   "last_release": "2026-12-03",
+   "licence": "MIT",
+   "health": "Meta; OSV 0.",
+   "why": "The strict preset missed E, I and J and raised 1 false error on correct code G. With no config file it falls back to the 'basic' preset and reports 0 errors.",
+   "alternatives": "mypy, pyright"
+  },
+  {
+   "name": "ShellCheck",
+   "verdict": "adopt",
+   "version": "0.12.0",
+   "last_release": "2026-12-02 (CHANGELOG)",
+   "licence": "GPL-3.0 (commercial use allowed; we run it in CI and do not ship it)",
+   "health": "About 1k open issues and 32 open PRs. No published advisories and no SECURITY.md; OSV 0 for the Hackage package. Install the GitHub release asset shellcheck-v0.12.0.linux.x86_64.tar.xz, sha256 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754 (verified), following register D-159 for tools published only on GitHub.",
+   "why": "0.12.0 adds require-double-equals (SC2338), EditorConfig shellcheck.* keys, --extended-analysis=local, --files-from, and SC codes in --list-optional. Version 0.11 silently ignores require-double-equals. With the proposed rc it catches every planted shell pattern (18 findings on fat.sh).",
+   "alternatives": "bashate 2.1.1 (2022, stale), shellcheck-py 0.11.0.1 (wrapper still on 0.11), bashrs 7.6.0 (not tested)"
+  },
+  {
+   "name": "shfmt (through PyPI shfmt-py)",
+   "verdict": "adopt",
+   "version": "shfmt v3.15.0 via shfmt-py 4.3.0",
+   "last_release": "shfmt 2026-12-01T14:16:15Z (Go proxy); shfmt-py 2026-12-08",
+   "licence": "BSD-3-Clause (shfmt); MIT AND BSD-3-Clause (shfmt-py)",
+   "health": "No advisories (GitHub, OSV 0 for mvdan.cc/sh/v3 and shfmt-py). shfmt-py publishes through trusted publishing with PEP 740 attestations. Wheel sha256 (manylinux2014_x86_64): 030c3cb46b7ed3a03245b926d39b1bd481ae47e88596619c60708c0cf4fdcda8. A registry install, as D-159 prefers.",
+   "why": "A formatter built on a real parser. It reads .editorconfig, and its --to-json syntax tree also feeds the shell branch counter.",
+   "alternatives": "beautysh 6.4.3 (not tested), no formatter at all"
+  },
+  {
+   "name": "shellcheck-py",
+   "verdict": "reject",
+   "version": "0.11.0.1",
+   "last_release": "2025-08-09",
+   "licence": "MIT",
+   "why": "Still ships ShellCheck 0.11, which silently drops the require-double-equals check. Use the 0.12.0 release asset instead.",
+   "alternatives": "GitHub release asset with sha256"
+  },
+  {
+   "name": "complexipy",
+   "verdict": "consider",
+   "version": "9.0.0",
+   "last_release": "2026-11-13",
+   "licence": "MIT",
+   "health": "939 GitHub stars; OSV 0.",
+   "why": "Measures cognitive complexity (Campbell). At max 10 it flags validate (16) and run_problems (15), and C901 at 6 already flags both. Add it only if the orchestrator wants one cognitive-complexity number across TS (sonarjs 10), Kotlin (detekt 10) and Python.",
+   "alternatives": "Ruff C901 with PLR1702 (chosen), wemake WPS231"
+  },
+  {
+   "name": "vulture",
+   "verdict": "consider",
+   "version": "2.16",
+   "last_release": "2026-03-25 (more than 6 months ago; commits continue up to 2026-12-06)",
+   "licence": "MIT",
+   "health": "OSV 0. The latest release is older than D1's 6-month window, but the commit history shows activity.",
+   "why": "Finds whole-program dead code (unused functions and classes) that Ruff's F401 and F841 cannot see. 0 findings on progress.py; it flags the planted unused functions. Add it once there is more than one own Python module.",
+   "alternatives": "Ruff F401/F841 (local only)"
+  },
+  {
+   "name": "pylint",
+   "verdict": "reject",
+   "version": "4.1.5",
+   "last_release": "2026-11-29",
+   "licence": "GPL-2.0-or-later",
+   "health": "Advisory GHSA-22qq-2fwx-7p67 (CVE-2026-114608), fixed in 4.0.9.",
+   "why": "Ruff already implements its size rules. Its one unique check, C0302 too-many-lines (584/300 when set), is replaced by the budget script. 0.95 s against Ruff's 0.012 s.",
+   "alternatives": "Ruff"
+  },
+  {
+   "name": "wemake-python-styleguide",
+   "verdict": "reject",
+   "version": "1.9.0",
+   "last_release": "2026-11-18",
+   "licence": "MIT",
+   "health": "OSV 0.",
+   "why": "131 WPS2xx findings on progress.py: 71 WPS221 line complexity, 24 WPS237, 17 WPS210 (locals > 5), WPS202 (41 module members > 7), and WPS231 cognitive complexity 19 and 17. It is a second linter stack (flake8) beside Ruff, and most findings are line-level noise.",
+   "alternatives": "Ruff"
+  },
+  {
+   "name": "ai-slop-detector",
+   "verdict": "reject",
+   "version": "3.22.1",
+   "last_release": "2026-12-07",
+   "licence": "MIT",
+   "health": "69 releases since 2026-01 (heavy churn). Depends on radon (last release 2023) and pydantic.",
+   "why": "8 findings on the planted fat.py, all also found by Ruff except one 'function_clone_cluster'. 1 finding on progress.py (run_problems complexity 11). It adds nothing worth a dependency.",
+   "alternatives": "Ruff with the proposed rules"
+  },
+  {
+   "name": "lizard",
+   "verdict": "reject",
+   "version": "1.26.1",
+   "last_release": "2026-11-16",
+   "licence": "MIT",
+   "why": "Has no shell support (tested), so it cannot count shell branches.",
+   "alternatives": "sh-branches.py (27 lines over shfmt --to-json)"
+  },
+  {
+   "name": "shellmetrics",
+   "verdict": "reject",
+   "version": "none (no releases)",
+   "last_release": "none; 70 commits",
+   "licence": "MIT",
+   "why": "No release to pin.",
+   "alternatives": "sh-branches.py over shfmt --to-json"
+  },
+  {
+   "name": "radon / xenon",
+   "verdict": "reject",
+   "version": "radon 6.0.1 / xenon 0.9.3",
+   "last_release": "2023-03-26 / 2024-10-21",
+   "licence": "MIT",
+   "why": "Stale; Ruff C901 covers the same ground.",
+   "alternatives": "Ruff C901, complexipy"
+  },
+  {
+   "name": "bashate",
+   "verdict": "reject",
+   "version": "2.1.1",
+   "last_release": "2022-10-06",
+   "licence": "Apache-2.0",
+   "why": "Stale; ShellCheck and shfmt cover it.",
+   "alternatives": "ShellCheck, shfmt"
+  },
+  {
+   "name": "beautysh",
+   "verdict": "reject",
+   "version": "6.4.3",
+   "last_release": "2026-03-12",
+   "licence": "MIT",
+   "why": "Not tested. shfmt was chosen because it has a parser-backed syntax tree and reads EditorConfig.",
+   "alternatives": "shfmt"
+  }
+ ],
+ "practices": [
+  {
+   "practice": "Pin exact versions, verify hashes, and assert the versions in CI",
+   "enforce_with": "pip install --require-hashes ruff==0.17.6 mypy==2.4.1 shfmt-py==4.3.0, using the sha256 values in tools. Check the ShellCheck 0.12.0 tarball with sha256sum. Add a CI step that fails unless `shellcheck --version` prints version: 0.12.0, because 0.11 silently ignores require-double-equals.",
+   "sources": [
+    "/home/user/tribe-2-dec/plan/02-decision-register.md (D-159)",
+    "https://pypi.org/project/ruff/",
+    "https://github.com/koalaman/shellcheck/releases/expanded_assets/v0.12.0"
+   ]
+  },
+  {
+   "practice": "Run one gate, in the same order, in pre-commit, in CI and in the agent's hook",
+   "enforce_with": "ruff format --check -> ruff check -> mypy -> shfmt -d (no flags) -> shellcheck (default severity, rc from the repo) -> bash lint-budget.sh <own changed .py/.sh files>. The agent first applies the mechanical fixes: ruff check --fix, and shellcheck -f diff for SC2292 (8 of 8 own findings carry a fix).",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt",
+    "<scratch>/scratchpad/lintlab/pysh/cfg/pyproject/pyproject.toml",
+    "<scratch>/scratchpad/lintlab/pysh/cfg/sh/.shellcheckrc"
+   ]
+  },
+  {
+   "practice": "Every message states the fix",
+   "enforce_with": "TID251 msg strings; lint-budget.sh messages that end in 'Fix: ...'; `ruff rule <code>` and https://docs.astral.sh/ruff/rules/<name>/; https://www.shellcheck.net/wiki/SCxxxx. All 40 rule pages and 14 wiki pages cited here returned HTTP 200 on 2026-12-08.",
+   "sources": [
+    "https://docs.astral.sh/ruff/rules/banned-api/",
+    "https://www.shellcheck.net/wiki/SC2312"
+   ]
+  },
+  {
+   "practice": "Model states as unions, not boolean flags. A pair like is_loading plus error becomes one union with a variant per state.",
+   "enforce_with": "Review rule, backed by mypy exhaustive-match, FBT and the silent-default grep. Flag pairs themselves (planted N) are caught by no tool.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/planted/unions.py (case N)",
+    "<scratch>/scratchpad/lintlab/pysh/planted/unions_ok.py"
+   ]
+  },
+  {
+   "practice": "Never replace a match with a dict of handlers or values to get under C901",
+   "enforce_with": "Review rule. A dispatch dict typed dict[Cmd, int] that misses the 'update' key passes mypy (proposed config), pyright strict, basedpyright 'all' and ty, then raises KeyError 'update' at runtime; Ruff also scores it complexity 1. Use dicts only for data tables that are not keyed by a union.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/probe/dict_dispatch.py",
+    "cmd: mypy / pyright / basedpyright / ty on probe/dict_dispatch.py -> 0 errors each; runtime -> KeyError 'update'"
+   ]
+  },
+  {
+   "practice": "Measure the 2-4x cut on formatted code, before and after",
+   "enforce_with": "Run ruff format first. Then `ruff check --config cfg/measure.toml` (every threshold 0) gives per-function complexity, branches, statements, returns, arguments and locals, and `shfmt --to-json < f | python3 cfg/sh-branches.py` gives shell decision points. Baselines: progress.py as committed has 584 lines and 483 code lines; after ruff format at 120 it has 688 lines and 582 code lines (859 and 753 at 88). It has 44 functions, complexity sum 111 (max 10), branches sum 68 (max 9), statements sum 297 (max 23). android-sdk.sh has 54 lines and 10 decision points. The committed progress.py is denser than the formatter allows (16 lines over 120 characters), so a cut measured on unformatted code can be faked by cramming, and the formatter would undo it.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/cfg/measure.toml",
+    "<scratch>/scratchpad/lintlab/pysh/cfg/sh-branches.py",
+    "cmd: ruff format --line-length 88|100|120 on copies of progress.py -> 859/783/688 lines"
+   ]
+  },
+  {
+   "practice": "Treat each suppression as a register entry",
+   "enforce_with": "Ruff PGH003, PGH004 and RUF100; mypy ignore-without-code; lint-budget.sh requires the form `# noqa: C901  # one arm per variant; D-<n>` or `# shellcheck disable=SC2312 # grep exits 1 when all lines are filtered; D-<n>`. Ruff and ShellCheck both document a trailing reason comment.",
+   "sources": [
+    "https://docs.astral.sh/ruff/linter/",
+    "https://www.shellcheck.net/wiki/Directive",
+    "<scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh"
+   ]
+  },
+  {
+   "practice": "Gate own files only; measure inherited code for planning",
+   "enforce_with": "Ruff extend-exclude lists backend, frontend, mobile, legacy, docs, test_reports, tests, evidence and memory; ShellCheck and the budget run on the list of changed own files. Inherited numbers with the proposed configs: Ruff 11,751 findings on 497 files; ShellCheck 409 findings on 38 scripts (85 at the defaults); pg-bootstrap.sh has 158 lines; shfmt -s -i 2 would reformat 36 of 39 .sh files.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/out/ruff-inherited-stats-final.txt",
+    "<scratch>/scratchpad/lintlab/pysh/out/final-run.txt"
+   ]
+  },
+  {
+   "practice": "Keep shell for running commands",
+   "enforce_with": "At most 100 lines (lint-budget.sh); set -euo pipefail; check-set-e-suppressed and check-extra-masked-returns turned on; every `|| true` carries a comment naming the exit code it accepts (review rule). Logic beyond that moves to Python or Node.",
+   "sources": [
+    "https://google.github.io/styleguide/shellguide.html",
+    "https://www.shellcheck.net/wiki/SC2312"
+   ]
+  },
+  {
+   "practice": "Do not satisfy size limits by over-splitting",
+   "enforce_with": "The per-file budget (250 code lines) and its message ('do not split into more layers'), plus a review rule: a helper with one caller, created only to pass a limit, is fat. No adopted tool measures this; wemake's WPS202 module-member limit was rejected.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh"
+   ]
+  }
+ ],
+ "notes": "Ready-to-use files (all under <scratch>/scratchpad/lintlab/pysh):\n- Ruff and mypy: <scratch>/scratchpad/lintlab/pysh/cfg/pyproject/pyproject.toml. It matches cfg/ruff-proposed.toml and cfg/mypy-proposed.ini.\n- ShellCheck: <scratch>/scratchpad/lintlab/pysh/cfg/sh/.shellcheckrc\n- shfmt: <scratch>/scratchpad/lintlab/pysh/cfg/sh/.editorconfig\n- Budget checks: <scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh (26 lines; passes the proposed ShellCheck rc).\n- Shell branch counter: <scratch>/scratchpad/lintlab/pysh/cfg/sh-branches.py (27 lines; passes the Ruff and mypy gates).\n- Planted samples and probes: planted/fat.py, planted/unions.py, planted/unions_ok.py, planted-sh/fat.sh, and probe/{five,match_count,wildcard,parse,dict_dispatch}.py.\n- Simplified copy of the own shell script: <scratch>/scratchpad/lintlab/pysh/after/android-sdk.sh (passes ShellCheck 0.12.0 with the proposed rc; exit 0).\n\nDecisions made in this last step:\n- check-extra-masked-returns (SC2312) is on. It costs no lines on own code.\n- \"PL\" replaces the six listed stable PLR codes. Own and planted results are unchanged; the inherited total rose from 11,632 to 11,751.\n- The thresholds stay at 6/6/5 (C901/branches/returns). 7/7/6 gives identical findings on own and planted code and lets a 6-variant match pass. Choose 7/7/6 if the owner prefers allowing a sixth variant over registering a suppression.\n\nType-checker matrix. Columns: mypy --strict / mypy proposed / pyright strict / basedpyright / ty default / ty all / pyrefly strict.\n- A, B, D and F are caught by all.\n- C: no / yes / yes / yes / no / no / yes (warning).\n- E: no / yes / yes / yes / no / no / no.\n- G (correct code): false errors from mypy (3 with --strict, 5 with the proposed config) and pyrefly (1); the others report 0.\n- H and O pass everywhere.\n- I and J: no / yes / yes / yes / no / yes / no.\n- K (explicit Any): caught only by mypy proposed and basedpyright.\n- L (cast): caught by no checker; Ruff TID251 catches it.\n- M (no annotations): caught by all but ty.\n- N (flag pair): caught by no tool.\n- P: caught by mypy proposed, pyright, basedpyright and pyrefly.\n- Probe R (default arm after a complete match): flagged by mypy proposed and basedpyright, not by pyright strict.\n- Probe T (silent default arm hiding a missing variant): caught by no checker; the budget grep catches it.\n\nHonest limits:\n- The lint fixes do not shrink android-sdk.sh. After the fixes it has 53 lines and 11 decision points (the extra one is the `|| true`), and 59 lines once formatted. The 2-4x cut has to come from removing features in the D16 simplify pass.\n- progress.py fails the 250-code-line budget (483 code lines as committed, 582 formatted). It also fails 13 size limits across 7 functions and has 128 ANN findings, so it needs a rewrite, not suppressions.\n\nOther notes:\n- line-length is set to 120 (Ruff's default is 88). E501 is not a default rule. Line length only changes how the formatter wraps.\n- Not enabled: PLR0904 too-many-public-methods (preview, default 20); no own class comes near it.\n- Not tested, found in search: bashrs 7.6.0 (crates.io, MIT, updated 2026-12-07, has shell control-flow metrics) and antislop 0.3.0 (docs.rs).\n\nHow the evidence was gathered:\n- The GitHub API returned 403 for this session. Health data came from the GitHub web pages, PyPI JSON, npm, the Go proxy, OSV (api.osv.dev) and crates.io.\n- Nothing was committed or changed in /home/user/tribe-2-dec or in the worktree; git status in <scratch>/scratchpad/lintlab/wt shows 0 lines.\n- No environment values or secrets were printed."
+}

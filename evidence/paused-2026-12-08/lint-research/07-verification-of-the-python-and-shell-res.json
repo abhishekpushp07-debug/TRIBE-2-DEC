@@ -1,0 +1,447 @@
+{
+ "angle": "Verification of the Python and shell research (scripts/progress.py, scripts/p001/android-sdk.sh), done by running the tools on 2026-12-08. Ruff 0.17.6, mypy 2.4.1, pyright 1.1.414, shellcheck-py 0.11.0.1 (ShellCheck 0.11.0) and shfmt-py 4.3.0 (shfmt v3.15.0) were installed with pip into <scratch>/scratchpad/lintlab/verify-py/venv. The wheel sha256 values from pip's --report match the research: ruff aa3b0825…e5e4, mypy 1fb70621…4ba7, shfmt-py 030c3cb4…dcda8. Ruff 0.16.0 was installed in a separate venv to compare default rule sets. Files: the Ruff config is <scratch>/scratchpad/lintlab/verify-py/ruff.toml (576 rules enabled); mypy uses <scratch>/scratchpad/lintlab/verify-py/mypy-strict.ini and <scratch>/scratchpad/lintlab/verify-py/mypy-proposed.ini; pyright uses <scratch>/scratchpad/lintlab/verify-py/cfg/pyright-strict/pyrightconfig.json; ShellCheck uses <scratch>/scratchpad/lintlab/verify-py/cfg/sh/.shellcheckrc. The planted samples I wrote are in <scratch>/scratchpad/lintlab/verify-py/planted (py/, types/, sh/). Each violation carries a `# planted CODE` marker, and <scratch>/scratchpad/lintlab/verify-py/tools/check_markers.py compares the markers with the findings. One command reruns everything: <scratch>/scratchpad/lintlab/verify-py/run-all.sh; its last output is <scratch>/scratchpad/lintlab/verify-py/out/verify-run.txt. Paths quoted in tool output below are relative to <scratch>/scratchpad/lintlab/verify-py. Ruff result: 69 of 69 planted findings fired exactly as planted, with nothing missing and nothing extra. ShellCheck 0.11.0 result: 12 of 13 planted findings fired; SC2338 is missing because it exists only in 0.12.0, which was not run (see problems). Nothing was committed. The worktree's git status has 0 lines, and /home/user/tribe-2-dec was only read.",
+ "verified": [
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "C901 complex-structure ([lint.mccabe] max-complexity)",
+   "exists": true,
+   "threshold": "max-complexity = 6 (the 0.17.6 default is 10: linter.mccabe.max_complexity = 10)",
+   "evidence": "`ruff rule C901 --output-format json` prints complex-structure, preview=false, linter mccabe. It is not in the 407-rule default set. tools/measure.py runs every limit at 0 and reports cc_over 7 and cc_at 6. In the match probe, label5 (5 arms plus `case _: assert_never(x)`) scores 6; label6 (6 arms) scores 7. `if a > 1 and a < 5 or a == 9` scores 2, so and/or are not counted.",
+   "fires_on_planted": "planted/py/size.py:6:5: C901 `cc_over` is too complex (7 > 6); planted/py/match_budget.py:57:5: C901 `label6` is too complex (7 > 6). The twins cc_at (6) and label5 (6) stay silent.",
+   "our_violations": "scripts/progress.py: 2. Line 128: `validate` is too complex (9 > 6). Line 221: `run_problems` is too complex (10 > 6). The complexity sum is 111 over 44 functions. For information: legacy-counts.py 0, tests/p002_sniff_xff.py 0."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0912 too-many-branches (max-branches)",
+   "exists": true,
+   "threshold": "max-branches = 6 (default 12)",
+   "evidence": "Stable, and not in the default set. An `else` counts as a branch. Every match arm counts, the wildcard included: label5 has 6 branches.",
+   "fires_on_planted": "planted/py/size.py:38:5: PLR0912 Too many branches (7 > 6). The planted function has 3 if/else plus 1 if; its complexity is 5, so C901 stays silent. branches_at (6) stays silent. label6 reports 7 > 6.",
+   "our_violations": "progress.py: 2 (validate 8, run_problems 9). The branch sum is 68."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0911 too-many-return-statements (max-returns)",
+   "exists": true,
+   "threshold": "max-returns = 5 (default 6)",
+   "evidence": "Stable, and not in the default set. label5 has 5 returns and passes; label6 has 6 and fails.",
+   "fires_on_planted": "planted/py/size.py:74:5: PLR0911 Too many return statements (6 > 5); planted/py/match_budget.py:57:5: PLR0911 Too many return statements (6 > 5). returns_at (5) stays silent.",
+   "our_violations": "progress.py: 0. The most returns in one function is 5 (commit_problems)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0913 too-many-arguments (max-args)",
+   "exists": true,
+   "threshold": "max-args = 4 (default 5)",
+   "evidence": "Stable. It counts keyword-only parameters too: kwonly_over(a, b, c, d, *, e) fires PLR0913 but not PLR0917. The argument distribution in progress.py is 0 arguments: 3 functions, 1: 18, 2: 12, 3: 5, 4: 4, 5: 2.",
+   "fires_on_planted": "planted/py/size.py:100:5: PLR0913 Too many arguments in function definition (5 > 4); planted/py/size.py:104:5: PLR0913 Too many arguments in function definition (5 > 4). args_at (4) stays silent.",
+   "our_violations": "progress.py: 2 (recheck at line 449, since_line at line 479)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0917 too-many-positional-arguments (max-positional-args)",
+   "exists": true,
+   "threshold": "max-positional-args resolves to 4 because it follows max-args (default 5)",
+   "evidence": "`ruff rule PLR0917` shows preview=false: the rule is stable in 0.17.6 and is enabled through \"PL\". `--show-settings` prints linter.pylint.max_positional_args = 4.",
+   "fires_on_planted": "planted/py/size.py:100:5: PLR0917 Too many positional arguments (5 > 4). kwonly_over (4 positional) stays silent.",
+   "our_violations": "progress.py: 2 (lines 449 and 479)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0915 too-many-statements (max-statements)",
+   "exists": true,
+   "threshold": "max-statements = 20 (default 50)",
+   "evidence": "Measured with the limit at 0: Ruff does not count `return` statements, and a `for` header counts 0 (only its body counts). A body that is only `return x` scores 0. statements_over (21 non-return statements) scores 21.",
+   "fires_on_planted": "planted/py/size.py:112:5: PLR0915 Too many statements (21 > 20). statements_at (20) stays silent.",
+   "our_violations": "progress.py: 2 (run_problems 23 at line 221, parser 21 at line 542). The sum is 297 over 44 functions, median 6. Functions above 20: 2; above 15: 5; above 10: 10."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0914 too-many-locals (preview; max-locals)",
+   "exists": true,
+   "threshold": "max-locals = 8 (default 15). The rule is named in extend-select.",
+   "evidence": "`ruff rule PLR0914` shows preview=true. Parameters are not counted: locals_over has 1 parameter and 9 assigned names and scores 9.",
+   "fires_on_planted": "planted/py/size.py:161:5: PLR0914 Too many local variables (9 > 8). locals_at (8) stays silent.",
+   "our_violations": "progress.py: 2 (since_line at line 479 and cmd_update at line 518, 10 each)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0916 too-many-boolean-expressions (preview; max-bool-expr)",
+   "exists": true,
+   "threshold": "max-bool-expr = 3 (default 5)",
+   "evidence": "preview=true, named explicitly. Operands are counted only in if/elif tests. In probe/boolexpr/b.py, 4 operands in a `return` and in a `while` pass, while 4 operands in an elif give b.py:19:10: PLR0916 Too many Boolean expressions (4 > 3).",
+   "fires_on_planted": "planted/py/size.py:187:8: PLR0916 Too many Boolean expressions (4 > 3). bools_at (3) stays silent.",
+   "our_violations": "progress.py: 0 (the most is 3)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR1702 too-many-nested-blocks (preview; max-nested-blocks)",
+   "exists": true,
+   "threshold": "max-nested-blocks = 3 (default 5)",
+   "evidence": "preview=true, named explicitly. The finding is reported on the outermost block of the nest.",
+   "fires_on_planted": "planted/py/size.py:200:5: PLR1702 Too many nested blocks (4 > 3). nested_at (3) stays silent.",
+   "our_violations": "progress.py: 0 (the deepest nesting is 3)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR6301 no-self-use (preview)",
+   "exists": true,
+   "threshold": "on (no threshold)",
+   "evidence": "preview=true, named explicitly. PLR0904 (preview) stays off.",
+   "fires_on_planted": "planted/py/size.py:218:9: PLR6301 Method `size` could be a function, class method, or static method",
+   "our_violations": "progress.py: 0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR2004 magic-value-comparison",
+   "exists": true,
+   "threshold": "on; allow-magic-value-types = [str, bytes] (the default, shown by --show-settings). per-file-ignores \"**/test_*.py\" = [S101, PLR2004].",
+   "evidence": "`1` is not flagged (match_budget.py:76 flags 5 and 9 but not 1), and string tags are not flagged (`tag == \"ready\"` stays silent). planted/py/test_planted.py is silent; with `--config 'lint.per-file-ignores = {}'` it gives test_planted.py:9:24: PLR2004 ... `42` and test_planted.py:9:5: S101.",
+   "fires_on_planted": "planted/py/size.py:223:12: PLR2004 Magic value used in comparison, consider replacing `8` with a constant variable",
+   "our_violations": "progress.py: 3 (values 10 at line 148, 8 at line 464, 3 at line 473). For information: tests/p002_sniff_xff.py 3."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "\"PL\" family: the extra stable rules PLW0603, PLW2901, PLC0415, PLR1714",
+   "exists": true,
+   "threshold": "extend-select \"PL\"",
+   "evidence": "All are stable. With the six size codes listed one by one instead of \"PL\" (cfg/ruff-noPL.toml), progress.py gives 168 findings either way. On planted code it gives 65 instead of 69; the 4 lost findings are exactly these four rules.",
+   "fires_on_planted": "planted/py/size.py:232:12: PLW0603 Using the global statement to update `COUNTER` is discouraged; size.py:239:9: PLW2901 `for` loop variable `line` overwritten by assignment target; size.py:245:5: PLC0415 `import` should be at the top-level of a file; size.py:251:12: PLR1714 Consider merging multiple comparisons: `x in {\"a\", \"b\"}`.",
+   "our_violations": "progress.py: 0 for all four."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ANN (ANN001, ANN002, ANN003, ANN201, ANN202, ANN204, ANN401)",
+   "exists": true,
+   "threshold": "on, every option at its default: --show-settings prints mypy_init_return, suppress_dummy_args, suppress_none_returning, allow_star_arg_any and ignore_fully_untyped all = false",
+   "evidence": "None of these rules is in the default set.",
+   "fires_on_planted": "planted/py/types_.py:7:13: ANN001 Missing type annotation for function argument `a`; types_.py:7 ANN002 Missing type annotation for `*args`; types_.py:7 ANN003 Missing type annotation for `**kwargs`; types_.py:7 ANN201 Missing return type annotation for public function `untyped`; types_.py:11 ANN202 ...private function `_private`; types_.py:16 ANN204 ...special method `__init__`; types_.py:31:17: ANN401 Dynamically typed expressions (typing.Any) are disallowed in `x`",
+   "our_violations": "progress.py: 128 (ANN001 83, ANN201 43, ANN204 1, ANN002 1)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TID251 banned-api for typing.Any and typing.cast, each message stating the fix",
+   "exists": true,
+   "threshold": "on, with the two msg strings from the research",
+   "evidence": "--show-settings prints both msg strings under linter.flake8_tidy_imports.banned_api. No type checker flags cast (planted case L passes mypy --strict, mypy proposed and pyright strict).",
+   "fires_on_planted": "planted/py/types_.py:4:20: TID251 `typing.Any` is banned: Any switches type checking off. Fix: name the real type, or a Literal / dataclass union for the variants.; types_.py:4:25: TID251 `typing.cast` is banned: cast() hides a type error. Fix: narrow with isinstance or a match on a union, with assert_never in the default arm.",
+   "our_violations": "progress.py: 0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ERA001 commented-out-code",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Not in the default set.",
+   "fires_on_planted": "planted/py/types_.py:37:5: ERA001 Found commented-out code",
+   "our_violations": "progress.py: 0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "FBT001, FBT002, FBT003 boolean trap",
+   "exists": true,
+   "threshold": "on (the whole FBT family)",
+   "evidence": "Not in the default set.",
+   "fires_on_planted": "types_.py:41:13: FBT001 Boolean-typed positional argument in function definition; types_.py:45:24: FBT002 Boolean default positional argument in function definition; types_.py:50:20: FBT003 Boolean positional value in function call",
+   "our_violations": "progress.py: 1, FBT002 at line 128:28 (validate(rows, phases, complete=True))."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ARG001 to ARG005 unused arguments",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Not in the default set.",
+   "fires_on_planted": "types_.py:35:32: ARG001 Unused function argument: `limit`; types_.py:19:20: ARG002 Unused method argument: `step`; types_.py:23:19: ARG003 Unused class method argument: `n`; types_.py:27:14: ARG004 Unused static method argument: `n`; types_.py:57:28: ARG005 Unused lambda argument: `y`",
+   "our_violations": "progress.py: 1, ARG001 at line 352:20 (cmd_seed `args`)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "RET, SIM, PIE, C4, FURB, PERF, UP (shorter equivalents)",
+   "exists": true,
+   "threshold": "extend-select all seven families; target-version = py312",
+   "evidence": "Of the planted rules, C408, FURB167, SIM103, UP006, UP007, UP035, UP040, UP045 and PIE790 are in the 0.17.6 default set; RET504, RET505 and PERF401 are not. 8 planted findings are fixable with --fix; 7 more need --unsafe-fixes.",
+   "fires_on_planted": "shorter.py:22:5: RET505 [*] Unnecessary `else` after `return` statement; shorter.py:28:12: RET504 Unnecessary assignment to `result` before `return` statement; shorter.py:32:5: SIM103 Return the condition directly; shorter.py:41:13: PERF401 Use a list comprehension to create a transformed list; shorter.py:46:12: C408 Unnecessary `dict()` call (rewrite as a literal); shorter.py:52:5: PIE790 [*] Unnecessary `pass` statement; shorter.py:8:27: FURB167 [*] Use of regular expression alias `re.I`; shorter.py:11:15: UP006; shorter.py:15:14: UP007; shorter.py:4:1: UP035; shorter.py:6:1: UP040 Type alias `Count` uses `TypeAlias` annotation instead of the `type` keyword; shorter.py:11:29: UP045",
+   "our_violations": "progress.py: FURB167 17, C408 1 (line 111). The other rules: 0."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TRY family, with TRY003 and TRY300 ignored",
+   "exists": true,
+   "threshold": "extend-select TRY; ignore TRY003, TRY300",
+   "evidence": "Under the full config, tries.py gives none of TRY003 and TRY300. With `--config 'lint.ignore = []'` they fire: tries.py:29:9: TRY300 Consider moving this statement to an `else` block; tries.py:75:15: TRY003 Avoid specifying long messages outside the exception class. TRY003 needs a message with spaces: raise ValueError(\"negative\") stays silent. The 0.17.6 default set already holds TRY002, TRY004, TRY201, TRY203 and TRY401.",
+   "fires_on_planted": "tries.py:13:5: TRY203 Remove exception handler; error is immediately re-raised (reported on the except line); tries.py:22:15: TRY201 Use `raise` without specifying exception name; tries.py:28:13: TRY301 Abstract `raise` to an inner function; tries.py:35:11: TRY002 Create your own exception",
+   "our_violations": "progress.py: 1, TRY301 at line 574:13 (main)."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "BLE001 blind-except and S110 try-except-pass",
+   "exists": true,
+   "threshold": "on; both are in the 0.17.6 default set",
+   "evidence": "S110 fires only on `except Exception` or a bare `except` followed by pass, because flake8-bandit check-typed-exception = false by default. My first plant, `except ValueError: pass`, gave only SIM105.",
+   "fires_on_planted": "tries.py:41:12: BLE001 Do not catch blind exception: `Exception`; tries.py:48:5: S110 `try`-`except`-`pass` detected, consider logging the exception (also tries.py:46:5: SIM105 Use `contextlib.suppress(Exception)`)",
+   "our_violations": "progress.py: 0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "S (flake8-bandit), with S603 and S607 ignored; S101 allowed in test_*.py",
+   "exists": true,
+   "threshold": "extend-select S; ignore S603, S607",
+   "evidence": "With the ignore list cleared, these fire: tries.py:57:27: S607 Starting a process with a partial executable path; tries.py:70:12: S603 `subprocess` call: check for execution of untrusted input. S603 fires on [tool, \"--version\"] but not on the all-literal [\"git\", \"status\"]. Under the full config, neither fires.",
+   "fires_on_planted": "tries.py:53:12: S602 `subprocess` call with `shell=True` identified, security issue; tries.py:61:12: S311 Standard pseudo-random generators are not suitable for cryptographic purposes; tries.py:65:5: S101 Use of `assert` detected",
+   "our_violations": "progress.py: 1, S311 at line 451:11."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PGH003 blanket-type-ignore, PGH004 blanket-noqa, RUF100 unused-noqa",
+   "exists": true,
+   "threshold": "PGH003 and PGH004 selected (both off by default); RUF100 is in the default set",
+   "evidence": "PGH003 needs the `# type: ignore` to end the comment or be followed by `#`. `# type: ignore  some words` is not flagged, but mypy rejects that form anyway (m.py:1: error: Invalid \"type: ignore\" comment [syntax]). Trailing reasons parse in both tools: `return n > 8  # noqa: PLR2004  # the limit is the spec's; D-12` gives All checks passed!, and `# shellcheck disable=SC2312 # ...; D-12` exits 0.",
+   "fires_on_planted": "suppress.py:5:15: PGH004 Use specific rule codes when using `noqa`; suppress.py:6:19: PGH003 Use specific rule codes when ignoring type issues; suppress.py:5:15: RUF100 [*] Unused blanket `noqa` directive; suppress.py:7:17: RUF100 [*] Unused `noqa` directive (unused: `F401`)",
+   "our_violations": "progress.py: 0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "preview = true, explicit-preview-rules = true, output-prefer-rule-codes = true; extend-select rather than select",
+   "exists": true,
+   "threshold": "as in <scratch>/scratchpad/lintlab/verify-py/ruff.toml: 576 rules enabled",
+   "evidence": "--show-settings with an empty config counts 407 default rules in 0.17.6. With preview and explicit-preview-rules it counts 452 (46 stable rules added, S102 dropped). With preview alone it counts 498. Ruff 0.16.0, installed with pip, has a 413-rule default set; 0.17.6 drops DTZ001/005/006/007/011/012/901 and adds F406. The release page https://github.com/astral-sh/ruff/releases/tag/0.16.0 (released 2026-07-23) says 'Ruff now enables a much larger set of rules by default (413, up from 59)'. With output-prefer-rule-codes = false and preview on, Ruff prints names, for example `types_.py:4:20: banned-api: ...`.",
+   "fires_on_planted": "planted/py/preview_gate.py: All checks passed! (S404, FURB113 and FURB148 stay off). With `--config 'lint.explicit-preview-rules = false'`: preview_gate.py:3:8: S404 ...; :12:5: FURB113 ...; :19:17: FURB148 `enumerate` index is unused",
+   "our_violations": "Not a rule. The default-set rules EXE001 (line 1: shebang present, but git mode is 100644), D301 (line 250) and ISC004 (line 432) also fire, once each, and are part of progress.py's 168."
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "strict = true",
+   "exists": true,
+   "threshold": "strict = True, python_version = 3.12",
+   "evidence": "`mypy --help` lists the 13 flags --strict turns on: --disallow-any-generics, --disallow-subclassing-any, --disallow-untyped-calls, --disallow-untyped-defs, --disallow-incomplete-defs, --check-untyped-defs, --disallow-untyped-decorators, --warn-redundant-casts, --warn-unused-ignores, --warn-return-any, --no-implicit-reexport, --strict-equality, --extra-checks. Timing: 0.73 s cold, 0.19 s warm. pyright 1.1.414 strict (pip, same venv) on progress.py prints 572 errors in 1.33 s: reportUnknownArgumentType 149, reportUnknownVariableType 117, reportUnknownMemberType 99, reportUnknownParameterType 95, reportMissingParameterType 84, reportGeneralTypeIssues 10, reportArgumentType 9, reportIndexIssue 6, reportCallIssue 3. The last 28 all come from summarize() returning a dict whose values mix types.",
+   "fires_on_planted": "planted/types/cases.py:84: error: Function is missing a type annotation  [no-untyped-def]. --strict alone catches only cases B, M and G (G is a false positive) of 15 functions.",
+   "our_violations": "progress.py: Found 119 errors in 1 file (75 no-untyped-call, 44 no-untyped-def). The proposed config gives the same 119. For information: legacy-counts.py 2 (import-not-found: dotenv, pymongo); tests/p002_sniff_xff.py 0."
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "enable_error_code exhaustive-match",
+   "exists": true,
+   "threshold": "on (not part of --strict)",
+   "evidence": "tools/tc_matrix.py on planted/types/cases.py: cases C, E and P are missed by --strict and caught by the proposed config. pyright strict catches the same three (reportMatchNotExhaustive).",
+   "fires_on_planted": "cases.py:49: error: Match statement has unhandled case for values of type \"Ready\"  [exhaustive-match]; cases.py:57: ... \"Literal['update']\"  [exhaustive-match]; cases.py:129: ... \"Literal['err']\"  [exhaustive-match]",
+   "our_violations": "progress.py: 0 (it has no match statements)"
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "warn_unreachable = true and strict_equality_for_none = true",
+   "exists": true,
+   "threshold": "both on; neither is part of --strict",
+   "evidence": "Each was confirmed by dropping one option at a time. Without strict_equality_for_none, line 65 comparison-overlap disappears. Without warn_unreachable, the unreachable errors at lines 66, 73 and 143 disappear. pyright strict flags I and J but not R.",
+   "fires_on_planted": "cases.py:65: error: Non-overlapping identity check (left operand type: \"int\", right operand type: \"None\")  [comparison-overlap]; cases.py:66 and :73: error: Statement is unreachable  [unreachable]; cases.py:143 (case R, a default arm after a complete match): error: Statement is unreachable  [unreachable]",
+   "our_violations": "progress.py: 0 beyond the 119"
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "disallow_any_explicit = true (error code explicit-any)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Only mypy with this option catches case K. pyright strict reports nothing for an explicit Any.",
+   "fires_on_planted": "cases.py:76: error: Explicit \"Any\" is not allowed  [explicit-any]",
+   "our_violations": "progress.py: 0"
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "enable_error_code redundant-expr, truthy-bool, truthy-iterable, possibly-undefined, ignore-without-code, deprecated, explicit-override, mutable-override, unimported-reveal",
+   "exists": true,
+   "threshold": "all on",
+   "evidence": "planted/types/codes.py: the proposed config gives 9 errors, one per code. --strict alone gives 'Success: no issues found'.",
+   "fires_on_planted": "codes.py:9: If condition is always true [redundant-expr]; :17: ... could always be true in boolean context [truthy-bool]; :21: \"items\" has type \"Iterable[int]\" which can always be true ... [truthy-iterable]; :27: Name \"y\" may be undefined [possibly-undefined]; :30: \"type: ignore\" comment without error code ... [ignore-without-code]; :38: function codes.old_api is deprecated: use new_api [deprecated]; :49: Covariant override of a mutable attribute ... [mutable-override]; :51: Method \"area\" is not using @override ... [explicit-override]; :55: Name \"reveal_type\" is not defined [unimported-reveal]",
+   "our_violations": "progress.py: 0 beyond the 119"
+  },
+  {
+   "tool": "mypy 2.4.1 / pyright 1.1.414 (union idiom)",
+   "rule": "Dataclass variants, `type T = A | B | C`, one match ending in `case _: assert_never(x)`; TypedDict unions matched on the tag; Literal parsed with match",
+   "exists": true,
+   "threshold": "none (a practice)",
+   "evidence": "ok_screen and ok_typeddict_tag_match pass all three configurations. Case G (mapping patterns on a correct TypedDict union) gets 3 false errors in mypy, both strict and proposed (typeddict-item x2, arg-type), and 0 in pyright. Literal parsing in probe/parse/parse.py: the match form passes; the `if text in (...)` form fails in mypy only (parse.py:18 [return-value]). At runtime, a missed arm raises AssertionError 'Expected code to be unreachable, but got: Ready(...)'. Matrix counts: mypy proposed catches 9 defect cases (B, C, E, I, J, K, M, P, R); pyright strict catches 7 (B, C, E, I, J, M, P); --strict alone catches 2 (B, M). No checker catches L (cast), N (flag pair), T (silent default) or the dict dispatch, which raises KeyError 'update' at runtime.",
+   "fires_on_planted": "cases.py:45: error: Argument 1 to \"assert_never\" has incompatible type \"Ready\"; expected \"Never\"  [arg-type] (all three configurations)",
+   "our_violations": "not applicable"
+  },
+  {
+   "tool": "lint-budget.sh (the research's script <scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh)",
+   "rule": "A silent `case _:` arm fails; a file over 250 Python code lines or 100 shell lines fails; a suppression without D-<n> fails",
+   "exists": true,
+   "threshold": "250 code lines (.py), 100 lines (.sh)",
+   "evidence": "It flags cases R and T and not the assert_never arms. It flags all 3 bare suppressions in suppress.py and passes the D-12 forms. Edge cases in probe/budget/edge.py: a comment line between `case _:` and assert_never gives a false positive (edge.py:20), and a one-line `case _: return \"unknown\"` is reported on the next line (11 instead of 10).",
+   "fires_on_planted": "planted/types/cases.py:143 and :153: a silent default arm hides new variants. Fix: ...; planted/py/suppress.py:5, :6, :7: a suppression without a register entry. Fix: ...",
+   "our_violations": "scripts/progress.py: 483 code lines > 250. It also has 584 lines, 16 of them over 120 characters; `ruff format` at line length 120 gives 688 lines / 582 code lines, at 100 gives 783, at 88 gives 859 / 753. android-sdk.sh: 54 lines, passes. For information: pg-bootstrap.sh has 158 lines and fails."
+  },
+  {
+   "tool": "ShellCheck 0.11.0 (pip shellcheck-py 0.11.0.1)",
+   "rule": "severity: keep the default (style)",
+   "exists": true,
+   "threshold": "no severity= line in the rc",
+   "evidence": "`shellcheck --version` prints version: 0.11.0, license GPL-3. With no rc (--norc), fat.sh gives only SC1091.",
+   "fires_on_planted": "With the proposed rc and -S warning, fat.sh keeps only fat.sh:50:12: warning: BUILD_ID is referenced but not assigned. [SC2154]. check-unassigned-uppercase reports at warning level.",
+   "our_violations": "android-sdk.sh: 13 findings with the proposed rc; 0 with -S warning; 0 with the defaults (exit 0)."
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=require-double-brackets (SC2292)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Listed by --list-optional in 0.11.0 (11 optional checks in all). `-f json1` shows 8 of 8 findings on android-sdk.sh carry a fix.",
+   "fires_on_planted": "fat.sh:13:4: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]",
+   "our_violations": "android-sdk.sh: 8 (lines 22, 23, 25, 26, 31, 33, 39, 53)"
+  },
+  {
+   "tool": "ShellCheck 0.12.0 (not run)",
+   "rule": "enable=require-double-equals (SC2338)",
+   "exists": false,
+   "threshold": "on in the rc",
+   "evidence": "It does not exist in 0.11.0 and is absent from --list-optional. 0.11.0 ignores unknown names silently: `shellcheck --enable=require-double-equals,no-such-check` writes 0 bytes to stderr. The check exists in 0.12.0 according to https://raw.githubusercontent.com/koalaman/shellcheck/master/CHANGELOG.md ('v0.12.0 - 2026-12-02 ... SC2338: Optionally suggest `[[ x == y ]]` over `[[ x = y ]]` (bash `require-double-equals`)') and https://www.shellcheck.net/wiki/SC2338, whose only examples use [[ ]]. The 0.12.0 asset's sha256 matches the research (28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754), but running it was refused by the permission system.",
+   "fires_on_planted": "No: fat.sh:17 `[[ \"$LIB_DIR\" = /tmp ]]` gives nothing with 0.11.0 (MISSING SC2338).",
+   "our_violations": "0 with 0.11.0. The research's '1' could not be checked, and android-sdk.sh contains no [[ ]] test."
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=check-set-e-suppressed (SC2310, SC2311)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "SC2311 never fires once pipefail is set. Tested forms: `set -euo pipefail`, `set -e; set -o pipefail`, `set -eo pipefail`, `set -o errexit -o pipefail` and `set -e -u -o pipefail` all give 0. `set -e` and `set -eu` each give 1. SC2310 fires under every form.",
+   "fires_on_planted": "fat.sh:21:4: note: This function is invoked in an 'if' condition so set -e will be disabled. ... [SC2310]; sete.sh:6:11: note: Bash implicitly disabled set -e for this function invocation because it's inside a command substitution. ... [SC2311] (with set -eu)",
+   "our_violations": "android-sdk.sh: SC2310 2 (lines 23 and 53); SC2311 0 with 0.11.0 (the research reports 2 with 0.12.0; unverified)."
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=check-extra-masked-returns (SC2312)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "The 0.12.0 CHANGELOG says: 'SC2312: `cmd || echo ..` is now considered handling failure'.",
+   "fires_on_planted": "fat.sh:28:17: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312] (also fat.sh:42:9)",
+   "our_violations": "android-sdk.sh: 3 (lines 19, 23, 53). For information: 160 in the 26 other .sh files under scripts/ and tests/."
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=add-default-case (SC2249)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Listed by --list-optional.",
+   "fires_on_planted": "fat.sh:30:1: note: Consider adding a default *) case, even if it just exits with error. [SC2249]",
+   "our_violations": "android-sdk.sh: 0"
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=avoid-negated-conditions (SC2335)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Added in 0.11.0 according to the CHANGELOG.",
+   "fires_on_planted": "fat.sh:34:7: note: Use a -ne b instead of ! a -eq b. [SC2335]",
+   "our_violations": "android-sdk.sh: 0"
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=avoid-nullary-conditions (SC2243, SC2244)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "Listed by --list-optional.",
+   "fires_on_planted": "fat.sh:38:7: note: Prefer explicit -n to check non-empty string ... [SC2244]; fat.sh:42:7: note: Prefer explicit -n to check for output ... [SC2243]",
+   "our_violations": "android-sdk.sh: 0"
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "enable=deprecate-which (SC2230), useless-use-of-cat (SC2002), check-unassigned-uppercase (SC2154)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "All three are listed by --list-optional. SC2002 is off by default since 0.11.0 (CHANGELOG).",
+   "fires_on_planted": "fat.sh:46:1: note: 'which' is non-standard. Use builtin 'command -v' instead. [SC2230]; fat.sh:48:5: note: Useless cat. ... [SC2002]; fat.sh:50:12: warning: BUILD_ID is referenced but not assigned. [SC2154]",
+   "our_violations": "android-sdk.sh: 0 for each"
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "quote-safe-variables (SC2248) and require-variable-braces (SC2250) stay off",
+   "exists": true,
+   "threshold": "off",
+   "evidence": "With the proposed rc, fat.sh has 0 SC2248 or SC2250 findings. With `-o all`, it has 6 SC2250 findings (for example fat.sh:9:17).",
+   "fires_on_planted": "Not enabled, by design; verified silent.",
+   "our_violations": "android-sdk.sh: 0"
+  },
+  {
+   "tool": "ShellCheck 0.11.0",
+   "rule": "external-sources=true",
+   "exists": true,
+   "threshold": "true",
+   "evidence": "Without it (cfg/sh/no-external.shellcheckrc), fat.sh gives fat.sh:6:8: SC1091 Not following: lib.sh was not specified as input, plus a false fat.sh:9:17: warning: LIB_DIR is referenced but not assigned. [SC2154]. With it, neither appears.",
+   "fires_on_planted": "Shown above; it is a setting, not a finding.",
+   "our_violations": "android-sdk.sh sources nothing"
+  },
+  {
+   "tool": "shfmt v3.15.0 (pip shfmt-py 4.3.0)",
+   "rule": ".editorconfig [*.sh]: indent_style = space, indent_size = 2, simplify, binary_next_line, case_indent, space_redirects; run `shfmt -d` with no flags",
+   "exists": true,
+   "threshold": "no flags",
+   "evidence": "With no flags, shfmt applies EditorConfig: 17 lines get two-space indents and none get tabs. With -sr it ignores EditorConfig: 20 lines get tab indents.",
+   "fires_on_planted": "not applicable",
+   "our_violations": "android-sdk.sh: `shfmt -d` exits 1 with 22 changed lines; formatting takes it from 54 to 60 lines. The formatted copy still gives the same 13 ShellCheck findings."
+  }
+ ],
+ "per_file": [
+  {
+   "file": "<scratch>/scratchpad/lintlab/wt/scripts/progress.py",
+   "violations": "Ruff 0.17.6, proposed config: 168 (ANN001 83, ANN201 43, FURB167 17, PLR2004 3, C901 2, PLR0912 2, PLR0913 2, PLR0914 2, PLR0915 2, PLR0917 2, and 1 each of FBT002, D301, ISC004, ANN204, ANN002, TRY301, EXE001, S311, C408, ARG001). 17 are fixable with --fix; 15 more need --unsafe-fixes. 0.016 to 0.018 s. Size: 44 functions, complexity sum 111 / max 10, branches 68 / 9, returns max 5, statements 297 / 23, locals max 10, bool max 3, nesting max 3. mypy 2.4.1 --strict: 119 (75 no-untyped-call, 44 no-untyped-def); the proposed config also gives 119. pyright 1.1.414 strict: 572. Budget: 483 code lines > 250."
+  },
+  {
+   "file": "<scratch>/scratchpad/lintlab/wt/scripts/p001/android-sdk.sh",
+   "violations": "ShellCheck 0.11.0 with the proposed rc: 13 (SC2292 8, SC2312 3, SC2310 2); exit 1. With the defaults: 0. With -S warning: 0. shfmt -d with EditorConfig: 22 changed lines (54 lines become 60). Budget: 54 lines, at most 100, passes. The research's 0.12.0 figure of 16 (adding SC2338 1 and SC2311 2) is not verified."
+  },
+  {
+   "file": "<scratch>/scratchpad/lintlab/wt/scripts/legacy-counts.py (information only)",
+   "violations": "Ruff, proposed config: 0 (All checks passed!). mypy proposed: 2 import-not-found (dotenv, pymongo)."
+  },
+  {
+   "file": "<scratch>/scratchpad/lintlab/wt/tests/p002_sniff_xff.py (information only)",
+   "violations": "Ruff, proposed config: 5 (PLR2004 3, UP041 1, I001 1). mypy --strict: 0. pyright strict on the two information-only .py files together: 30."
+  },
+  {
+   "file": "26 other .sh files in wt/scripts and wt/tests (information only; list in <scratch>/scratchpad/lintlab/verify-py/out/inherited-sh-list.txt)",
+   "violations": "ShellCheck 0.11.0 with the proposed rc: 276 (SC2312 160, SC2292 47, SC2086 29, SC2015 14, SC2310 9, SC2034 9, SC2155 3, SC2164 2, SC2126 1, SC2043 1, SC2012 1). With the defaults: 60. scripts/pg-bootstrap.sh has 158 lines, over the 100-line budget."
+  },
+  {
+   "file": "<scratch>/scratchpad/lintlab/verify-py/planted (my planted samples)",
+   "violations": "Ruff: 69 of 69 planted findings fired exactly as planted, in 8 files with 0 missing and 0 extra. mypy proposed on types/cases.py: 14; on types/codes.py: 9. pyright strict on cases.py: 12. ShellCheck 0.11.0: 12 of 13 planted fired; SC2338 is missing because it needs 0.12.0."
+  }
+ ],
+ "commands": [
+  "python3 -m venv <scratch>/scratchpad/lintlab/verify-py/venv && venv/bin/pip install --report install-report.json ruff==0.17.6 mypy==2.4.1 shellcheck-py==0.11.0.1 shfmt-py==4.3.0 && venv/bin/pip install pyright==1.1.414",
+  "for c in C901 PLR0911 ... PLR0904; do venv/bin/ruff rule $c --output-format json; done  (63 codes -> out/rule-existence.txt)",
+  "venv/bin/ruff check --config probe/defaults/{empty,preview,preview-explicit}.toml --show-settings a.py  (407 / 498 / 452 rules); venv-ruff016/bin/ruff (0.16.0) same -> 413",
+  "venv/bin/ruff check --no-cache --config ruff.toml --output-format json planted/py > out/ruff-planted.json && python3 -I tools/check_markers.py out/ruff-planted.json planted/py/*.py",
+  "venv/bin/ruff check --no-cache --config ruff.toml --config 'lint.explicit-preview-rules = false' | --config 'lint.ignore = []' | --config 'lint.per-file-ignores = {}'  (the negative probes)",
+  "python3 -I tools/measure.py venv/bin/ruff ruff.toml <file.py>  (every size limit at 0, a table per function)",
+  "venv/bin/ruff check --no-cache --config ruff.toml --statistics <scratch>/scratchpad/lintlab/wt/scripts/progress.py",
+  "venv/bin/mypy --config-file mypy-strict.ini|mypy-proposed.ini <scratch>/scratchpad/lintlab/wt/scripts/progress.py",
+  "venv/bin/pyright -p cfg/pyright-strict --outputjson <scratch>/scratchpad/lintlab/wt/scripts/progress.py",
+  "python3 -I tools/tc_matrix.py planted/types/cases.py mypy-strict=out/tc-mypy-strict.txt mypy-proposed=out/tc-mypy-proposed.txt pyright-strict=out/tc-pyright-strict.json",
+  "cd planted/sh && venv/bin/shellcheck --rcfile=cfg/sh/.shellcheckrc -f json1 fat.sh sete.sh | python3 -I tools/sc_to_ruffjson.py . && python3 -I tools/check_markers.py ...",
+  "cd wt/scripts/p001 && venv/bin/shellcheck --rcfile=cfg/sh/.shellcheckrc -f gcc android-sdk.sh; also with --norc, with -S warning, and with -o require-double-brackets -f json1|diff",
+  "venv/bin/shellcheck --enable=require-double-equals,no-such-check -f gcc a.sh 2>stderr.txt  (0 bytes)",
+  "venv/bin/shfmt -d android-sdk.sh (EditorConfig) and venv/bin/shfmt -sr android-sdk.sh (the flag drops EditorConfig)",
+  "bash <scratch>/scratchpad/lintlab/pysh/cfg/lint-budget.sh planted/types/cases.py planted/py/suppress.py probe/supp/s.py wt/scripts/progress.py wt/scripts/p001/android-sdk.sh",
+  "bash <scratch>/scratchpad/lintlab/verify-py/run-all.sh > <scratch>/scratchpad/lintlab/verify-py/out/verify-run.txt  (reruns everything; exit 0)"
+ ],
+ "problems": [
+  "ShellCheck 0.12.0 was not run. Running the downloaded release binary was refused by this session's permission system (auto-mode classifier), and I did not try another way. I checked only the asset's sha256, which matches the research: 28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754. Every claim that needs 0.12.0 is therefore unverified: SC2338 firing, the 16 findings on android-sdk.sh, SC2311 x2, and 18 findings on the research's fat.sh.",
+  "The install route this task named, pip shellcheck-py 0.11.0.1, gives ShellCheck 0.11.0. PyPI uploaded it on 2025-08-09, 16 months ago, so it fails D1's 6-month activity test. It has 11 optional checks and no require-double-equals, and it accepts unknown check names without a message: `--enable=require-double-equals,no-such-check` writes 0 bytes to stderr. The gate needs the 0.12.0 release asset together with a version assertion in CI, as the research says.",
+  "SC2311 never fires in ShellCheck 0.11.0 when pipefail is set (5 forms tested); it fires with `set -e` and `set -eu`. android-sdk.sh uses `set -euo pipefail`, so 0.11.0 gives SC2311 0, not the research's 2. The 0.12.0 CHANGELOG lists no SC2311 change, so recheck this number with 0.12.0.",
+  "The research's 'SC2338 own: 1' is doubtful. android-sdk.sh has no [[ ]] test, and https://www.shellcheck.net/wiki/SC2338 only shows `[[ x = y ]]`. With 0.11.0 the own total is 13 (SC2292 8, SC2312 3, SC2310 2), not 16.",
+  "Dead config: `allowed-confusables = [\"ℹ\", \"✔\", \"✖\"]` has no effect. RUF001, RUF002 and RUF003 are neither in the 0.17.6 default set nor selected, and progress.py gives 168 findings with or without the line. Under D15, delete it.",
+  "Config with no user today: per-file-ignores \"**/test_*.py\". The project has no own test_*.py (its own tests are .test.mjs), and the research's pyproject also excludes tests/. This is speculative config under D15.",
+  "Research error: 'TRY: only TRY203 is in the default set'. The Ruff 0.17.6 default set holds TRY002, TRY004, TRY201, TRY203 and TRY401.",
+  "Research wording: 'turning preview on grows the default set from 407 to 452' is true only together with explicit-preview-rules = true. With `preview = true` alone the set is 498 rules: 92 added, 46 of them preview-only.",
+  "Gap: PLR0916 counts operands only in if/elif tests. A 4-operand condition in a `return` or a `while` passes (probe/boolexpr/b.py), so an agent can pass the rule by moving a long condition out of an if.",
+  "Ruff's PLR0915 does not count `return` statements, and a `for` header counts 0. Its numbers differ from a hand count, though the threshold behaves as configured: 21 > 20 fires and 20 passes.",
+  "S110 fires only on `except Exception` or a bare `except` followed by pass (check-typed-exception = false). `except ValueError: pass` is caught only by SIM105. Separately, S603 in 0.17.6 does not fire on an all-literal argv such as [\"git\", \"status\"]; ignoring it matters only for non-literal argv such as progress.py's [\"git\", \"-C\", str(root), *args].",
+  "The silent-default grep in lint-budget.sh has two faults. It gives a false positive when a comment line sits between `case _:` and `assert_never(x)` (probe/budget/edge.py:20). For a one-line `case _: return \"unknown\"` it reports the next line (line 11 instead of 10); ruff format would split such a line anyway.",
+  "check-unassigned-uppercase (SC2154) reports at warning level, so -S warning does not hide it. The research says the optional checks report at info or style level.",
+  "Research wording: progress.py has 44 functions. The '36 own functions' in the PLR0915 note are the functions with at least one counted statement. The research's 'median 7' applies to those 36; the median over all 44 is 6.",
+  "Ruff ANN overlaps mypy --strict, which already reports no-untyped-def for all 44 untyped functions in progress.py. The research's reason for ANN ('ty does not require annotations, so it has to come from Ruff') no longer holds once mypy is adopted. ANN remains the faster signal, reported per parameter (128 findings).",
+  "Which checker is stronger: mypy with the proposed config catches 9 of the planted defect cases (B, C, E, I, J, K, M, P, R); pyright strict catches 7 and misses K and R. mypy, however, reports 3 false errors on correct TypedDict mapping-pattern code (case G). On untyped progress.py, pyright alone sees 28 real type conflicts caused by summarize() returning a dict whose values mix Head, int and list. mypy reports only no-untyped-def and no-untyped-call there until the function is annotated.",
+  "The warm mypy run took 0.19 s here, against the research's 0.10 s; the cold run took 0.73 s against 0.75 s. Ruff on progress.py took 0.016 to 0.018 s against 0.012 s. The differences depend on the machine.",
+  "For information: /home/user/tribe-2-dec shows an untracked plan/maps/. This run did not create it; it only read CLAUDE.md there."
+ ]
+}

@@ -1,0 +1,1153 @@
+{
+ "angle": "Lint rules and practices for AI coding agents, 2025-2026. Each practice was mapped to an enforceable rule and checked on 2026-12-08. Planted bad/ok samples were run in <scratch>/scratchpad/lintlab/wt (HEAD 502ef28, nothing committed). Configs, samples, outputs and the hook proposal are in <scratch>/scratchpad/lintlab/verify-agent. Versions checked with npm view and --version: ESLint 10.16.0 is current (2026-11-27); the repo has 9.39.5, which npm marks 'This version is no longer supported'. Also: @eslint/js 10.0.1, typescript-eslint 8.75.0 (2026-12-08), TypeScript 5.9.3 (the latest, 7.0.2, is outside typescript-eslint's peer range >=4.8.4 <6.1.0), eslint-plugin-sonarjs 4.2.3 (LGPL-3.0-only), eslint-plugin-llm-core 0.38.0 (peer eslint ^10.11.0), eslint-plugin-slop 0.1.3 (peer eslint ^10.0.0), @eslint-community/eslint-plugin-eslint-comments 4.8.1, knip 6.53.0, jscpd 5.4.3, Ruff 0.17.6 (0.16.9 on PATH), mypy 2.4.1, ShellCheck 0.12.0, detekt-cli 2.0.0-alpha.7, compose-rules 0.6.10, Node v24.22.3. Hook facts come from https://code.claude.com/docs/en/hooks and https://code.claude.com/docs/en/hooks-guide, fetched 2026-12-08; the pages show no last-updated date.",
+ "verified": [
+  {
+   "tool": "ESLint core 10.16.0 (same result on repo 9.39.5)",
+   "rule": "complexity",
+   "exists": true,
+   "threshold": "max 8 (default 20)",
+   "evidence": "ruleinfo.mjs shows the rule in 9.39.5 and 10.16.0. t01-complexity.bad.ts: `complexity Function 'route' has a complexity of 9. Maximum allowed is 8.` t01-complexity.ok.ts is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "9. platform-facts.mjs: cgroups:60 (10), arrow :87 (9), probes:178 (12), part4:209 (10), markdown.show arrow :242 (17). p001-platform-facts.test.mjs: :239 (9), :388 (9). p001-progress.test.mjs: makeDone:52 (10). verify-steps.mjs: plan:23 (11)."
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "max-depth",
+   "exists": true,
+   "threshold": "max 3 (default 4)",
+   "evidence": "t03-depth.bad.ts: `max-depth Blocks are nested too deeply (4). Maximum allowed is 3.` The ok file is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "max-params",
+   "exists": true,
+   "threshold": "max 3 (default 3)",
+   "evidence": "t04-params.bad.ts: `max-params Function 'make' has too many parameters (4). Maximum allowed is 3.` t04-params.ok.ts is clean, and the hook exits 0 on it.",
+   "fires_on_planted": "yes",
+   "our_violations": "3. platform-facts.mjs:25 `Arrow function has too many parameters (7). Maximum allowed is 3.`; platform-facts.mjs:26 (4); p001-progress.test.mjs:30 (5)."
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "max-lines-per-function",
+   "exists": true,
+   "threshold": "max 40 with skipBlankLines and skipComments true (default 50)",
+   "evidence": "t05-fnlen.bad.ts: `max-lines-per-function Function 'long' has too many lines (42). Maximum allowed is 40.` t05-fnlen.ok.ts (67 raw lines, 40 code lines) is clean, so the skip options work.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "max-lines",
+   "exists": true,
+   "threshold": "max 250 with skipBlankLines and skipComments true (default 300)",
+   "evidence": "t06-filelen.bad.ts: `max-lines File has too many lines (251). Maximum allowed is 250.` t06-filelen.ok.ts (338 raw lines, 250 code lines) is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "3. platform-facts.mjs `File has too many lines (252). Maximum allowed is 250.`; p001-platform-facts.test.mjs (399); p001-progress.test.mjs (296)."
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "max-nested-callbacks",
+   "exists": true,
+   "threshold": "max 3 (default 10)",
+   "evidence": "t07-callbacks.bad.ts: `max-nested-callbacks Too many nested callbacks (4). Maximum allowed is 3.` The column is 66 in 10.16.0 and 62 in 9.39.5.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-else-return",
+   "exists": true,
+   "threshold": "{allowElseIf: false} (default allowElseIf true)",
+   "evidence": "t08-elsereturn.bad.ts: `no-else-return Unnecessary 'else' after 'return'.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-lonely-if",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "t09-lonelyif.bad.ts: `no-lonely-if Unexpected if as the only statement in an else block.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-useless-return",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "t10-uselessreturn.bad.ts: `no-useless-return Unnecessary return statement.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-unneeded-ternary",
+   "exists": true,
+   "threshold": "default {defaultAssignment: true}",
+   "evidence": "t11-ternary.bad.ts: `no-unneeded-ternary Unnecessary use of boolean literals in conditional expression.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-useless-catch",
+   "exists": true,
+   "threshold": "on; in @eslint/js recommended in 9 and 10",
+   "evidence": "t13-uselesscatch.bad.ts: `no-useless-catch Unnecessary try/catch wrapper.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "preserve-caught-error",
+   "exists": true,
+   "threshold": "default {requireCatchParameter: false, errorClassNames: []}. It is 'error' in @eslint/js 10.0.1 recommended and absent from 9.39.5 recommended.",
+   "evidence": "t14-cause.bad.ts: `preserve-caught-error There is no `cause` attached to the symptom error being thrown.` The `{ cause }` version is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-empty",
+   "exists": true,
+   "threshold": "recommended",
+   "evidence": "t15-emptycatch.bad.ts (`catch {}`): `no-empty Empty block statement.` It is silent on t15b-commentcatch.bad.ts, a catch that holds only a comment.",
+   "fires_on_planted": "yes on an empty block, no on a comment-only block",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-unreachable",
+   "exists": true,
+   "threshold": "recommended",
+   "evidence": "t44-unreachable.bad.mjs: `no-unreachable Unreachable code.` The hook also exits 2 on it. The same code in t44-unreachable.bad.ts gave 0 findings under strictTypeChecked; .ts files need tsc --allowUnreachableCode false (TS7027).",
+   "fires_on_planted": "yes in .mjs, no in .ts",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-useless-assignment",
+   "exists": true,
+   "threshold": "It is 'error' in @eslint/js 10.0.1 recommended and absent from 9.39.5 recommended.",
+   "evidence": "t45-deadstore.bad.ts: `no-useless-assignment The value assigned to 'total' is not used in subsequent statements.` 9.39.5 words it 'This assigned value is not used…'.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-eval",
+   "exists": true,
+   "threshold": "on (not in recommended)",
+   "evidence": "t46-eval.bad.ts: `no-eval `eval` can be harmful.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-warning-comments",
+   "exists": true,
+   "threshold": "Tested: terms [todo, fixme, xxx, hack, 'rest of the code'] with location 'anywhere'. Default: terms [todo, fixme, xxx] with location 'start'.",
+   "evidence": "t36-todo.bad.ts: `Unexpected 'todo' comment: 'TODO: implement retry'.` and `Unexpected 'hack' comment: 'this is a hack for now'.` t37-artifacts.bad.ts: `Unexpected 'rest of the code' comment…`. The variant eslint.todostart.config.mjs (location 'start', todo-tag off) still flags `// TODO:` but misses a 'hack' in mid-comment.",
+   "fires_on_planted": "yes",
+   "our_violations": "3 with 'anywhere', all false positives: node:test's todo option at p001-progress.test.mjs:171 and p001-verify-steps.test.mjs:12, and the typedef field `todo: number` at compare-steps.mjs:12. 0 with 'start'."
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-restricted-imports (cross-app boundary)",
+   "exists": true,
+   "threshold": "patterns [{regex: '^(\\.\\./)+(api|worker|web)/', message}]",
+   "evidence": "apps/worker/src/t33-crossapp.bad.ts: `no-restricted-imports '../../api/src/payments.js' import is restricted from being used by a pattern. Cross-app import. Fix: …` t33-crossapp.ok.ts, which imports packages/contracts, is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "0. The own files import only node: builtins (JS) and the standard library (progress.py)."
+  },
+  {
+   "tool": "ESLint core 10.16.0 / 9.39.5",
+   "rule": "no-regex-spaces",
+   "exists": true,
+   "threshold": "recommended",
+   "evidence": "Not planted. It fired on own code in the final run.",
+   "fires_on_planted": "not planted",
+   "our_violations": "4: p001-progress.test.mjs:92, :95, :100, :276"
+  },
+  {
+   "tool": "ESLint 10.16.0 / 9.39.5 linterOptions",
+   "rule": "reportUnusedDisableDirectives",
+   "exists": true,
+   "threshold": "'error' (the default is a warning)",
+   "evidence": "t41-disable.bad.ts: `Unused eslint-disable directive (no problems were reported from 'no-console').` With default linterOptions the same message is severity 1 and the exit code is 0. With --max-warnings 0: `ESLint found too many warnings (maximum: 0).` and exit 1. 9.39.5 also reported a block /* eslint-disable */ as unused; 10.16.0 did not.",
+   "fires_on_planted": "yes",
+   "our_violations": "0. A grep of all own files finds no eslint-disable, noqa, @ts-ignore, type: ignore or shellcheck disable."
+  },
+  {
+   "tool": "ESLint 10.16.0 / 9.39.5 linterOptions",
+   "rule": "reportUnusedInlineConfigs",
+   "exists": true,
+   "threshold": "'error' (default off)",
+   "evidence": "t41: `Unused inline config ('max-params' is already configured to 'error' with the same options).` It is not reported with default linterOptions.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint 10.16.0 linterOptions",
+   "rule": "noInlineConfig",
+   "exists": true,
+   "threshold": "true",
+   "evidence": "`'// eslint-disable-next-line max-params -- …' has no effect because you have 'noInlineConfig' setting in your config.` comes at severity 1, the max-params error is still reported, and the exit code is 1.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint 10.16.0 CLI (the flags are also in 9.39.5)",
+   "rule": "bulk suppressions: --suppress-all, --suppress-rule, --suppressions-location, --prune-suppressions, --pass-on-unpruned-suppressions",
+   "exists": true,
+   "threshold": "eslint-suppressions.json",
+   "evidence": "(1) A missing --suppressions-location file exits 2: 'The suppressions file does not exist…'. (2) --suppress-all exits 0 and writes {\"zz-verify-agent/supp/old.ts\":{\"max-params\":{\"count\":1}}}. (3) A rerun exits 0. (4) A second violation: both are reported, exit 1. (5) After the fix, the stale suppression exits 2: 'There are suppressions left that do not occur anymore… use `--pass-on-unpruned-suppressions`.' (6) --prune-suppressions exits 0 and leaves the file as {}.",
+   "fires_on_planted": "yes",
+   "our_violations": "0 (the repo has no suppressions file)"
+  },
+  {
+   "tool": "ESLint 10.16.0 flat config",
+   "rule": "merge semantics of no-restricted-syntax",
+   "exists": true,
+   "threshold": "n/a",
+   "evidence": "eslint.merge.config.mjs: when a second object sets no-restricted-syntax, it replaces the first. t32's default-export ban was lost; only 'Second object: cast.' fired. All selectors therefore go in one array (RESTRICTED_SYNTAX in configs/rules-core.mjs).",
+   "fires_on_planted": "yes (the replacement was shown)",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "TSAsExpression > TSAsExpression (double cast)",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t21-doublecast.bad.ts: `no-restricted-syntax Chained cast (`as unknown as T`). Fix: …`, plus consistent-type-assertions twice. On t21b-jsdoccast.bad.mjs, a JSDoc double cast, no rule reports anything.",
+   "fires_on_planted": "yes in .ts; blind in JSDoc .mjs",
+   "our_violations": "0 by tool. By reading, 5 JSDoc casts of JSON.parse results: compare-steps.mjs:23, :56; p001-legacy-move.test.mjs:48, :79, :83."
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "ExportDefaultDeclaration",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "Fires on t32-default.bad.ts (`Default export. Fix: …`) and also on t50-jsdocblind.bad.mjs.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": ":function > TSTypeAnnotation TSUnknownKeyword (unknown return)",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t31-unknownret.bad.ts: 3 hits (unknown, Promise<unknown>, Record<string, unknown>). In t31-unknownret.ok.ts, a type guard taking `value: unknown` is clean. In t50 .mjs, a `@returns {unknown}` gets 0 hits.",
+   "fires_on_planted": "yes in .ts; blind in JSDoc .mjs",
+   "our_violations": "0 (grep finds no `@returns {unknown}` in own JS)"
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "CatchClause > BlockStatement > ReturnStatement returning null, undefined or nothing",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t16-catchnull.bad.ts: 3 hits (return null, return undefined, a bare return), message 'Catch hides the failure behind a null/undefined return…'. sonarjs/no-ignored-exceptions and llm-core/no-swallowed-errors are silent on the same file.",
+   "fires_on_planted": "yes",
+   "our_violations": "3: platform-facts.mjs:17, :113; p001-platform-facts.test.mjs:74"
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "CatchClause > BlockStatement[body.length=0] (empty or comment-only catch)",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "Fires on t15-emptycatch.bad.ts and t15b-commentcatch.bad.ts. On t15b no other rule fires: no-empty, sonarjs/no-ignored-exceptions and llm-core/no-swallowed-errors are all silent.",
+   "fires_on_planted": "yes",
+   "our_violations": "3: platform-facts.mjs:265, :272; compare-steps.mjs:49. Each is a documented intentional swallow followed by a null check."
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": ":function > Identifier[typeAnnotation.typeAnnotation.type='TSBooleanKeyword'] (boolean flag parameter)",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t34-boolparam.bad.ts: fires at lines 1, 8 and 12. A JSDoc `@param {boolean}` in t50 .mjs gets 0 hits.",
+   "fires_on_planted": "yes in .ts; blind in JSDoc .mjs",
+   "our_violations": "0 by tool. By reading, own JS has no boolean parameter that selects behaviour; makeDone's `screen = false` (p001-progress.test.mjs:52) is fixture data."
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "TSInterfaceBody/TSTypeLiteral having a boolean field and a `| null` or `| undefined` field (flag pair)",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t35-flagpair.bad.ts: fires on both the interface and the type literal ('State mixes a boolean flag with nullable fields…'). t35-flagpair.ok.ts is clean: it uses a discriminated union and `{enabled: boolean; retries: number}`. The selector is blind in t50 .mjs.",
+   "fires_on_planted": "yes in .ts; blind in JSDoc .mjs",
+   "our_violations": "0. No own typedef pairs a boolean with a nullable field. compare-steps.mjs:13-15 already uses a discriminated union, Skipped | Ran."
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "test/it/describe/suite .skip/.only/.todo, { skip | only | todo } option, t.skip()/t.todo()",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t51-skiptests.bad.test.ts: fires on all 6 forms (test.skip, it.only, describe.todo, { skip: true }, { todo: '…' }, t.skip()) with 'Skipped, focused or todo test. Fix: make the test pass now, or delete it and record the gap in BLOCKERS.md.' t51-skiptests.ok.test.ts, which has a string fixture containing `{ skip: true }`, is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "0. The fixture strings in p001-progress.test.mjs that contain skip/todo options are correctly not flagged."
+  },
+  {
+   "tool": "ESLint core no-restricted-syntax (custom selector)",
+   "rule": "ThrowStatement > NewExpression[callee.name='Error'] > Literal[value=/not implemented/i] (stub)",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "Fires on t37-artifacts.bad.ts, together with llm-core/no-llm-artifacts.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/switch-exhaustiveness-check",
+   "exists": true,
+   "threshold": "{allowDefaultCaseForExhaustiveSwitch: false, considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true}. Not in strictTypeChecked; it must be added.",
+   "evidence": "t19-switch.bad.ts: `Switch is not exhaustive. Cases not matched: \"failed\"`, twice; the second switch hides the gap behind a default. t19b-switch.bad.mjs, with a JSDoc union: `Cases not matched: \"err\"`.",
+   "fires_on_planted": "yes, in .ts and in JSDoc .mjs",
+   "our_violations": "0 (grep finds no switch in own JS)"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/consistent-type-assertions",
+   "exists": true,
+   "threshold": "{assertionStyle: 'never'}. Not in strictTypeChecked.",
+   "evidence": "t20-cast.bad.ts: `Do not use any type assertions.` for both `x as T` and `<T>x`; `as const` is not reported. The rule does not see JSDoc casts: t21b gets 0.",
+   "fires_on_planted": "yes in .ts; blind in JSDoc .mjs",
+   "our_violations": "0 by tool; 5 JSDoc casts by reading (see the double-cast entry)"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-non-null-assertion",
+   "exists": true,
+   "threshold": "'error' in strictTypeChecked",
+   "evidence": "t22-nonnull.bad.ts: `Forbidden non-null assertion.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0 (the syntax does not exist in JS)"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-explicit-any",
+   "exists": true,
+   "threshold": "strictTypeChecked and recommended",
+   "evidence": "t23-any.bad.ts: `Unexpected any. Specify a different type.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0 explicit. Implicit any is measured by tsc instead: 172 TS7006."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-condition",
+   "exists": true,
+   "threshold": "'error' in strictTypeChecked",
+   "evidence": "t24-defensive.bad.ts: `Unnecessary conditional, the types have no overlap.`, `…expected left-hand side of `??` operator to be possibly null or undefined.` and `Unnecessary optional chain on a non-nullish value.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-useless-default-assignment",
+   "exists": true,
+   "threshold": "'error' in strictTypeChecked",
+   "evidence": "t25-default.bad.ts: `Default value is useless because the property is not optional.`, twice.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-type-parameters",
+   "exists": true,
+   "threshold": "'error' in strictTypeChecked",
+   "evidence": "t26-typeparam.bad.ts: `Type parameter T is used only once in the function signature.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-type-assertion",
+   "exists": true,
+   "threshold": "strictTypeChecked",
+   "evidence": "t27-needlesscast.bad.ts: `This assertion is unnecessary since it does not change the type of the expression.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-extraneous-class",
+   "exists": true,
+   "threshold": "'error' in strictTypeChecked",
+   "evidence": "t28-staticclass.bad.ts: `Unexpected class with only static properties.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/require-await",
+   "exists": true,
+   "threshold": "strictTypeChecked",
+   "evidence": "t29-await.bad.ts: `Async function 'getValue' has no 'await' expression.`",
+   "fires_on_planted": "yes",
+   "our_violations": "1: platform-facts.mjs:108"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unused-vars",
+   "exists": true,
+   "threshold": "{args: 'all', argsIgnorePattern: '^_', caughtErrors: 'all'}. The repo config sets only argsIgnorePattern '^_'.",
+   "evidence": "t18-unused.bad.ts: `'verbose' is defined but never used. Allowed unused args must match /^_/u.`, `'unused' is assigned a value but never used.` and `'error' is defined but never used.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-floating-promises",
+   "exists": true,
+   "threshold": "allowForKnownSafeCalls [{from: 'package', package: 'node:test', name: ['test','it','describe','suite']}]",
+   "evidence": "t43-floating.bad.ts: `Promises must be awaited…`. t43-floating.ok.test.ts, which calls node:test, is clean with the allowance.",
+   "fires_on_planted": "yes",
+   "our_violations": "0 with the allowance. The research reported 46 without it, and 1,029 + 46 = 1,075, its total."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "no-unsafe-member-access, no-unsafe-assignment, no-unsafe-call, no-unsafe-argument, no-unsafe-return, restrict-template-expressions, restrict-plus-operands, no-confusing-void-expression (all in strictTypeChecked)",
+   "exists": true,
+   "threshold": "strictTypeChecked defaults",
+   "evidence": "Counts from own-eslint10-final.json. Each rule fires on any value typed any.",
+   "fires_on_planted": "not planted separately",
+   "our_violations": "1,029 = 448 + 149 + 108 + 100 + 42 + 140 + 26 + 16. All come from untyped JS (see the tsc --strict --checkJs entry)."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-dynamic-delete; @typescript-eslint/no-unnecessary-template-expression",
+   "exists": true,
+   "threshold": "strictTypeChecked",
+   "evidence": "Both fired on own code in the final run.",
+   "fires_on_planted": "not planted",
+   "our_violations": "no-dynamic-delete 1 (p001-platform-facts.test.mjs); no-unnecessary-template-expression 1 (p001-legacy-move.test.mjs)"
+  },
+  {
+   "tool": "TypeScript 5.9.3 tsc",
+   "rule": "--strict --checkJs with noUncheckedIndexedAccess and exactOptionalPropertyTypes on own JS (configs/tsconfig.own.json)",
+   "exists": true,
+   "threshold": "0 errors",
+   "evidence": "`tsc -p zz-verify-agent/tsconfig.own.json` exits 2 with 284 errors: TS7006 172, TS2345 23, TS18048 20, TS7031 14, TS7005 9, TS2322 9, TS2531 5, TS2339 5, and others. Examples: `platform-facts.mjs(16,18): error TS7006: Parameter 'p' implicitly has an 'any' type.` and `platform-facts.mjs(66,119): error TS18048: 'c' is possibly 'undefined'.`",
+   "fires_on_planted": "n/a (run on own code)",
+   "our_violations": "284: platform-facts.mjs 101, p001-platform-facts.test.mjs 71, verify-steps.mjs 42, p001-progress.test.mjs 42, p001-verify-steps.test.mjs 11, p001-repo-map.test.mjs 8, p001-legacy-move.test.mjs 6, p001-android-sdk.test.mjs 2, compare-steps.mjs 1"
+  },
+  {
+   "tool": "TypeScript 5.9.3 tsc",
+   "rule": "--allowUnreachableCode false",
+   "exists": true,
+   "threshold": "false (by default tsc does not report unreachable code as an error)",
+   "evidence": "With defaults unreach.ts exits 0. With the flag: `unreach.ts(3,3): error TS7027: Unreachable code detected.` and exit 2.",
+   "fires_on_planted": "yes",
+   "our_violations": "not measured separately; no-unreachable found 0 in own .mjs"
+  },
+  {
+   "tool": "TypeScript 5.9.3 tsc / Node v24.22.3",
+   "rule": "--erasableSyntaxOnly",
+   "exists": true,
+   "threshold": "true",
+   "evidence": "erasable.ts gets TS1294 at (1,13) enum, (2,32) parameter property and (3,18) namespace, exit 2. Running erasable.ts with Node gives ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX; strip.ts, which uses only erasable syntax, printed 1.",
+   "fires_on_planted": "yes",
+   "our_violations": "0 (no .ts files in the own set)"
+  },
+  {
+   "tool": "TypeScript 5.9.3 tsc",
+   "rule": "--exactOptionalPropertyTypes",
+   "exists": true,
+   "threshold": "true. The repo's tsconfig.base.json sets it to false.",
+   "evidence": "exactopt.ts: TS2375 and exit 2. It exits 0 with defaults.",
+   "fires_on_planted": "yes",
+   "our_violations": "Included in the 284 above"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/cognitive-complexity",
+   "exists": true,
+   "threshold": "10 (default 15; 'error' in recommended)",
+   "evidence": "t02-cognitive.bad.ts: `sonarjs/cognitive-complexity Refactor this function to reduce its Cognitive Complexity from 11 to the 10 allowed.`",
+   "fires_on_planted": "yes",
+   "our_violations": "4: platform-facts.mjs cgroups:60 (12), probes:178 (22), markdown.show :242 (24); p001-platform-facts.test.mjs :239 (11)"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/prefer-single-boolean-return",
+   "exists": true,
+   "threshold": "'error' in recommended",
+   "evidence": "t12-boolreturn.bad.ts: `Replace this if-then-else flow by a single return statement.` It fires on both the if/else form and the if-return-true/return-false form.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-identical-functions",
+   "exists": true,
+   "threshold": "default 3 lines",
+   "evidence": "t30-identical.bad.ts: `Update this function so that its implementation is not identical to the one on line 1.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0. The one-line `gib` helper duplicated at platform-facts.mjs:214 and :241 is below the threshold."
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-commented-code",
+   "exists": true,
+   "threshold": "off in recommended; must be enabled",
+   "evidence": "t39-commented.bad.ts: fires at lines 2 and 4.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-selector-parameter",
+   "exists": true,
+   "threshold": "'error' in recommended",
+   "evidence": "t34-boolparam.bad.ts: `Provide multiple methods instead of using \"verbose\" to determine which action to take.` It fires only on the if/else form, not on the early-return or ternary forms. It does work in JSDoc .mjs (t50).",
+   "fires_on_planted": "partly (if/else form only)",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-ignored-exceptions",
+   "exists": true,
+   "threshold": "'error' in recommended",
+   "evidence": "0 hits on all four planted catch samples: t15 (`catch {}`), t15b (comment only), t16 (log, then return null/undefined) and t17 (log only).",
+   "fires_on_planted": "no",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-small-switch",
+   "exists": true,
+   "threshold": "'error' in recommended",
+   "evidence": "t19b-switch.bad.mjs, a 1-case switch: `Replace this \"switch\" statement by \"if\" statements…`. t47-smallswitch.ok.ts, an exhaustive 2-variant union switch, is not flagged, so the rule does not conflict with switch-exhaustiveness-check.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/prefer-immediate-return",
+   "exists": true,
+   "threshold": "off in recommended; must be enabled",
+   "evidence": "t48-immediate.bad.ts: `Immediately return this expression instead of assigning it to the temporary variable \"result\".`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/redundant-type-aliases",
+   "exists": true,
+   "threshold": "'error' in recommended",
+   "evidence": "t49-alias.bad.ts: `Remove this redundant type alias and replace its occurrences with \"string\".`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/todo-tag (and fixme-tag)",
+   "exists": true,
+   "threshold": "'error' in recommended",
+   "evidence": "t36-todo.bad.ts: `Complete the task associated to this \"TODO\" comment.`",
+   "fires_on_planted": "yes",
+   "our_violations": "1, a false positive on node:test's todo in p001-verify-steps.test.mjs"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/nested-control-flow, sonarjs/expression-complexity, sonarjs/cyclomatic-complexity",
+   "exists": true,
+   "threshold": "defaults [{maximumNestingLevel: 3}], [{max: 3}], [{threshold: 10}]; all off in recommended",
+   "evidence": "ruleinfo.mjs: present with those defaultOptions. They duplicate core max-depth and complexity.",
+   "fires_on_planted": "not planted",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-empty-function",
+   "exists": false,
+   "evidence": "ruleinfo.mjs: the rule does not exist in 4.2.3. Use no-empty or @typescript-eslint/no-empty-function; the latter is not in strictTypeChecked."
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0 (requires ESLint >=10.11)",
+   "rule": "llm-core/no-swallowed-errors",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "t17-logonly.bad.ts: `llm-core/no-swallowed-errors Catch block only logs the error — it is silently swallowed.` It is silent on t15b (comment only) and t16 (log, then return null).",
+   "fires_on_planted": "partly (log-only catches)",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0",
+   "rule": "llm-core/no-llm-artifacts",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "t37-artifacts.bad.ts: `LLM placeholder detected: '... rest of the code'…` and `Function body is a 'not implemented' stub — write the actual implementation.`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0",
+   "rule": "llm-core/no-redundant-comments",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "t38b-narrate.bad.ts, inside a function body: `This comment only narrates the code: 'Get user name'. Remove it or explain why the code exists.` It is silent on t38-narrate.bad.ts, where 'Increment the counter by one' sits above an export.",
+   "fires_on_planted": "partly (statements inside function bodies only)",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0",
+   "rule": "llm-core/no-commented-out-code",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "t39-commented.bad.ts: fires at lines 2 and 4, the same lines as sonarjs/no-commented-code.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "eslint-plugin-slop 0.1.3 (requires ESLint ^10)",
+   "rule": "slop/no-trivial-functions",
+   "exists": true,
+   "threshold": "minimumReferences 2",
+   "evidence": "t40-trivial.bad.ts: `This top-level trivial function has 1 external references; the configured minimum is 2…`. t40-trivial.ok.ts is clean: it has a wrapper used twice and an exported identity function.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "@eslint-community/eslint-plugin-eslint-comments 4.8.1",
+   "rule": "require-description {ignore: []}; no-unlimited-disable",
+   "exists": true,
+   "threshold": "error",
+   "evidence": "t41-disable.bad.ts: require-description fires 3 times and no-unlimited-disable fires on a block /* eslint-disable */. The described, used disable in t41-disable.ok.ts is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "0 (own files contain no directives)"
+  },
+  {
+   "tool": "knip 6.53.0",
+   "rule": "unused files, dependencies, exports and exported types (defaults)",
+   "exists": true,
+   "threshold": "defaults; exit 1 on any finding",
+   "evidence": "Planted project: 'Unused files (1) src/orphan.ts', 'Unused dependencies (1) left-pad package.json:1:94', 'Unused exports (1) neverImported function src/lib.ts:4:17', 'Unused exported types (1) Options type src/lib.ts:7:13', exit 1. On the whole wt with defaults: 262 inherited unused files, 1 unused devDependency, 26 unused exports, 11 unused exported types.",
+   "fires_on_planted": "yes",
+   "our_violations": "2, both false positives: scripts/p001/platform-facts.mjs and scripts/verify-steps.mjs are reported as unused files but are CLI entry points that package.json does not reference. Own JS exports nothing."
+  },
+  {
+   "tool": "jscpd 5.4.3",
+   "rule": "copy-paste detection",
+   "exists": true,
+   "threshold": "--min-tokens 50 --min-lines 4 --exit-code 1 --reporters ai --no-colors",
+   "evidence": "Planted with defaults: 'Found 2 exact clones with 19(50.00%) duplicated lines in 4 (2 formats) files.' exit 0. Tuned: 'a.ts:1-11 ~ b.ts:1-11 / c.py:1-8 ~ d.py:1-8 / 2 clones · 50.0% duplication', exit 1. Without --no-colors the ai reporter emits ANSI codes even with NO_COLOR=1 or FORCE_COLOR=0.",
+   "fires_on_planted": "yes",
+   "our_violations": "Tuned: 2 clones, 0.5% (p001-progress.test.mjs 150-154 ~ 187-191; p001-verify-steps.test.mjs 71-76 ~ 106-111), exit 1. Defaults: 1 clone (6 lines, 0.25%), exit 0."
+  },
+  {
+   "tool": "shell: wc -l (Ruff has no file-length rule; PLC0302 does not exist)",
+   "rule": "file length over 400 raw lines",
+   "exists": true,
+   "threshold": "400 raw lines",
+   "evidence": "Output: 'too long: scripts/progress.py 584 lines' and 'scripts/test/p001-platform-facts.test.mjs 425 lines'. p18_filelen_bad.py gets no Ruff finding.",
+   "fires_on_planted": "yes for the shell check; no for Ruff",
+   "our_violations": "2: progress.py (584 raw / 483 code lines); p001-platform-facts.test.mjs (425 / 399)"
+  },
+  {
+   "tool": "awk length check (stand-in for prettier printWidth 100 from CLAUDE.md D16, and for Ruff E501)",
+   "rule": "lines longer than 100 characters, which defeat line-based budgets",
+   "exists": true,
+   "threshold": "100 characters",
+   "evidence": "awk 'length > 100' per file. Line cramming makes max-lines, max-lines-per-function and PLR0915 under-count, so budgets need formatted code.",
+   "fires_on_planted": "n/a",
+   "our_violations": "> 100 / > 150 / max: progress.py 84/0/133, verify-steps.mjs 22/0/149, platform-facts.mjs 107/21/214, android-sdk.sh 10/0/121, p001-android-sdk.test 4/1/152, p001-platform-facts.test 77/6/173, p001-progress.test 58/9/174, p001-repo-map.test 16/0/137, p001-verify-steps.test 29/1/180, compare-steps 21/2/172, p001-legacy-move.test 69/13/249"
+  },
+  {
+   "tool": "Ruff 0.17.6 (same in 0.16.9)",
+   "rule": "C901",
+   "exists": true,
+   "threshold": "mccabe max-complexity 8 (default 10)",
+   "evidence": "p01_branches_bad.py: `C901 `route` is too complex (10 > 8)`",
+   "fires_on_planted": "yes",
+   "our_violations": "2: progress.py validate:128 (9 > 8), run_problems:221 (10 > 8)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0912 too-many-branches",
+   "exists": true,
+   "threshold": "max-branches 8 (default 12)",
+   "evidence": "p01: `PLR0912 Too many branches (9 > 8)`",
+   "fires_on_planted": "yes",
+   "our_violations": "1: progress.py:221 (9 > 8)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0911 too-many-return-statements",
+   "exists": true,
+   "threshold": "max-returns 4 (default 6)",
+   "evidence": "p01: `PLR0911 Too many return statements (10 > 4)`",
+   "fires_on_planted": "yes",
+   "our_violations": "1: progress.py:289 (5 > 4)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0913 too-many-arguments; PLR0917 too-many-positional-arguments",
+   "exists": true,
+   "threshold": "max-args 4 (default 5); max-positional-args 3 (default 5)",
+   "evidence": "p02_args_bad.py: `PLR0913 … (5 > 4)` and `PLR0917 Too many positional arguments (5 > 3)`. In p13, a `# noqa: PLR0913` hides PLR0913 but PLR0917 (6 > 3) still fires.",
+   "fires_on_planted": "yes",
+   "our_violations": "PLR0913 2, PLR0917 6 (progress.py)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0915 too-many-statements",
+   "exists": true,
+   "threshold": "max-statements 30 (default 50)",
+   "evidence": "p03_statements_bad.py: `PLR0915 Too many statements (31 > 30)`",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "Ruff 0.17.6 and 0.16.9",
+   "rule": "PLR1702 too-many-nested-blocks (preview only)",
+   "exists": true,
+   "threshold": "max-nested-blocks 3 (default 5). Needs preview = true, explicit-preview-rules = true and an explicit select.",
+   "evidence": "Under the proposed config p04_nested_bad.py gets no PLR1702, only SIM102 twice. Under the add-on config: `too-many-nested-blocks: Too many nested blocks (4 > 3)`. `ruff rule PLR1702` reports preview=true.",
+   "fires_on_planted": "only with preview",
+   "our_violations": "0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TRY203, B904, SIM105, S110, BLE001, TRY400 (error handling)",
+   "exists": true,
+   "threshold": "S110/S112 need [lint.flake8-bandit] check-typed-exception = true (default false)",
+   "evidence": "p05_try_bad.py: `TRY203 Remove exception handler; error is immediately re-raised`, B904, SIM105, `S110 `try`-`except`-`pass` detected`, `BLE001 Do not catch blind exception: `Exception``, `TRY400 Use `logging.exception` instead of `logging.error``. S112 missed `except OSError: continue` until check-typed-exception = true; then it reported `try-except-continue`. p06_catchnone_bad.py (log, then return None) gets nothing.",
+   "fires_on_planted": "yes, except log-then-return-None",
+   "our_violations": "0 (TRY301 1 in progress.py)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ARG001, F841",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "p07_unused_bad.py: ARG001 on `verbose` and F841 on `unused`.",
+   "fires_on_planted": "yes",
+   "our_violations": "ARG001 1: progress.py:352 cmd_seed `args`, kept so the dispatch signatures match. F841 0."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "FBT001, FBT002, FBT003 (boolean flags)",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "p08_fbt_bad.py: FBT001, FBT002 and FBT003 all fire.",
+   "fires_on_planted": "yes",
+   "our_violations": "FBT002 1: progress.py:128 validate(rows, phases, complete=True)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "T201 print",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "p08: T201 fires.",
+   "fires_on_planted": "yes",
+   "our_violations": "14 in progress.py, all CLI output by design. Allow T201 for CLI entry files, or keep output in one function."
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TID251 banned-api (typing.Any; add-on: typing.cast, pytest.mark.skip)",
+   "exists": true,
+   "threshold": "[lint.flake8-tidy-imports.banned-api] with a fix message",
+   "evidence": "p09_any_bad.py: `TID251 `typing.Any` is banned: Any hides the real type. Fix: …`. The add-on config also reports `banned-api: `typing.cast` is banned: …` and, on test_p23_skip_bad.py:4, `banned-api: `pytest.mark.skip` is banned: Skipped test. Fix: …`. The proposed config does not flag typing.cast.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ANN001, ANN201, ANN401 (flake8-annotations)",
+   "exists": true,
+   "threshold": "on. ANN201 is named missing-return-type-public-function in 0.17.6 and missing-return-type-undocumented-public-function in 0.16.9.",
+   "evidence": "p09: ANN401 twice, ANN201, ANN001 twice.",
+   "fires_on_planted": "yes",
+   "our_violations": "128 in progress.py: ANN001 83, ANN201 43, ANN204 1, ANN002 1"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ERA001 commented-out code; FIX001-FIX004",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "p10_era_bad.py: ERA001 twice. p11_fix_bad.py: FIX002, FIX001, FIX003, FIX004, plus ERA001 on the HACK line.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "RET505, RET504, SIM102, SIM103",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "p12_simplify_bad.py: `RET505 [*] Unnecessary `else` after `return` statement`, SIM102, `SIM103 Return the condition `n > 10` directly`, `RET504 Unnecessary assignment to `result` before `return` statement`.",
+   "fires_on_planted": "yes",
+   "our_violations": "0"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "RUF100 unused noqa; PGH004 blanket noqa",
+   "exists": true,
+   "threshold": "on",
+   "evidence": "p13_noqa_bad.py: `PGH004 Use specific rule codes when using `noqa`` and `RUF100 [*] Unused `noqa` directive (unused: `E501`)`.",
+   "fires_on_planted": "yes",
+   "our_violations": "0 (progress.py has no noqa)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR2004 magic-value-comparison (enabled by selecting PL)",
+   "exists": true,
+   "threshold": "on when PL is selected",
+   "evidence": "It fired on p12_simplify_ok.py:8 (`return n > 10`), the simplest correct form, and 8 times as noise on p01.",
+   "fires_on_planted": "yes, including false positives on ok code",
+   "our_violations": "3 in progress.py (noise)"
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "RUF029 unused-async (preview only)",
+   "exists": true,
+   "threshold": "preview + explicit-preview-rules",
+   "evidence": "p16_async_bad.py: nothing under the proposed config; `unused-async` under the add-on config.",
+   "fires_on_planted": "only with preview",
+   "our_violations": "0"
+  },
+  {
+   "tool": "Ruff 0.17.6 and 0.16.9",
+   "rule": "S307 suspicious-eval-usage",
+   "exists": true,
+   "threshold": "stable (preview=false). Not in Ruff's default set and not in the research's extend-select.",
+   "evidence": "`ruff check --isolated --select S307 p24_eval_bad.py`: `S307 Use of possibly insecure function; consider using `ast.literal_eval``, exit 1. With --config ruff.proposed.toml: 'All checks passed!', exit 0.",
+   "fires_on_planted": "only if added",
+   "our_violations": "0 (no eval in progress.py)"
+  },
+  {
+   "tool": "Ruff 0.16.9 and 0.17.6",
+   "rule": "PLW0101, PLC0302",
+   "exists": false,
+   "evidence": "`ruff rule` reports 'invalid value' for both, and the add-on config warns 'Unknown rule selector `PLW0101`'. Ruff has no unreachable-code rule and no file-length rule (p15 and p18 got none)."
+  },
+  {
+   "tool": "mypy 2.4.1",
+   "rule": "--strict plus --warn-unreachable; typing.assert_never for exhaustive match",
+   "exists": true,
+   "threshold": "0 errors",
+   "evidence": "--strict alone passes p19_defensive_bad.py, an `is None` check on a str. With --warn-unreachable: `p19_defensive_bad.py:3: error: Statement is unreachable [unreachable]`. assert_never: `p14_match_missing_bad.py:13: error: Argument 1 to \"assert_never\" has incompatible type \"Literal['failed']\"; expected \"Never\" [arg-type]`. p14_match_ok.py passes. p20_flagpair_bad.py (a flag-pair dataclass) passes.",
+   "fires_on_planted": "yes (p19 needs --warn-unreachable; p20 is not caught)",
+   "our_violations": "progress.py: 119 errors ('Found 119 errors in 1 file'): no-untyped-call 75, no-untyped-def 44"
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "default checks (SC2034 unused variable, SC2317 unreachable command)",
+   "exists": true,
+   "threshold": "all default severities",
+   "evidence": "s01_bad.sh: `SC2034 UNUSED_DIR appears unused`, `SC2317 Command appears to be unreachable` and SC2337; exit 1. s01_ok.sh is clean.",
+   "fires_on_planted": "yes",
+   "our_violations": "android-sdk.sh: 0, exit 0"
+  },
+  {
+   "tool": "ShellCheck 0.12.0",
+   "rule": "--enable=add-default-case,check-extra-masked-returns,check-set-e-suppressed,useless-use-of-cat",
+   "exists": true,
+   "threshold": "optional checks on",
+   "evidence": "s01_bad.sh adds `SC2249 Consider adding a default *) case, even if it just exits with error.`, SC2002 (useless cat), `SC2310 This function is invoked in an && condition so set -e will be disabled.` and SC2312 (masked return). `|| true` itself is not flagged.",
+   "fires_on_planted": "yes",
+   "our_violations": "android-sdk.sh: 7 notes, exit 1. SC2312 at 19:25, 23:39, 53:39; SC2310 at 23 and 53; SC2311 at 23 and 53."
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "CyclomaticComplexMethod; CognitiveComplexMethod; NestedBlockDepth; ReturnCount",
+   "exists": true,
+   "threshold": "CyclomaticComplexMethod 8; CognitiveComplexMethod active, 10; NestedBlockDepth 3; ReturnCount at the default max of 2",
+   "evidence": "Planted.kt: `CyclomaticComplexMethod … (complexity: 10). The maximum allowed complexity for methods is set to '8'`, `NestedBlockDepth Function deep is nested too deeply.`, `ReturnCount Function route has 9 return statements which exceeds the limit of 2.` Planted2.kt: `CognitiveComplexMethod … (complexity: 12). … set to '10'`.",
+   "fires_on_planted": "yes",
+   "our_violations": "n/a (the own files contain no Kotlin)"
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "LongParameterList (ignoreAnnotated ['Composable']); ComplexCondition",
+   "exists": true,
+   "threshold": "functionThreshold 3, constructorThreshold 5; ComplexCondition 3",
+   "evidence": "`LongParameterList The function make(...) has too many parameters. The current maximum allowed parameters are 3.` A @Composable Card with 5 parameters is not reported, so ignoreAnnotated works. ComplexCondition did not fire on an expression-body boolean; it checks only if/while conditions.",
+   "fires_on_planted": "LongParameterList yes; ComplexCondition no on that sample",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "ElseCaseInsteadOfExhaustiveWhen; NotImplementedDeclaration",
+   "exists": true,
+   "threshold": "both active: true",
+   "evidence": "`ElseCaseInsteadOfExhaustiveWhen When expression with sealed class subject should not contain an `else` case.` NotImplementedDeclaration fired on the TODO() stub.",
+   "fires_on_planted": "yes",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "ForbiddenMethodCall (kotlin.io.println); ForbiddenComment ('TODO:'); ForbiddenSuppress (the six limit rules)",
+   "exists": true,
+   "threshold": "configured with reasons",
+   "evidence": "`ForbiddenMethodCall The method `kotlin.io.println` has been forbidden: Debug print. Fix: …`; ForbiddenComment fired with its reason; `ForbiddenSuppress Cannot @Suppress rule \"LongParameterList\" due to the current configuration.`",
+   "fires_on_planted": "yes",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "SwallowedException, TooGenericExceptionCaught, RethrowCaughtException, UnsafeCallOnNullableType, UnusedParameter, FunctionOnlyReturningConstant",
+   "exists": true,
+   "threshold": "defaults",
+   "evidence": "All fired on Planted.kt, e.g. `RethrowCaughtException Do not rethrow a caught exception of the same type.` and UnusedParameter on `verbose`. In total Planted.kt had 27 issues, exit 2.",
+   "fires_on_planted": "yes",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "UnsafeCast as the check for unchecked casts",
+   "exists": true,
+   "threshold": "default (active: true, aliases ['UNCHECKED_CAST'])",
+   "evidence": "It did not flag `raw as String`; it reports only casts that can never succeed. Unchecked casts need the Kotlin compiler's allWarningsAsErrors.",
+   "fires_on_planted": "no",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "detekt-cli 2.0.0-alpha.7",
+   "rule": "ForbiddenAnnotation (could ban @Ignore/@Disabled); ForbiddenImport (feature boundaries); LongMethod 40; LargeClass 300",
+   "exists": true,
+   "threshold": "ForbiddenAnnotation and ForbiddenImport are active: false by default (forbiddenImports []); LongMethod 40 and LargeClass 300 as configured",
+   "evidence": "The default config listing shows these rules and values. No planted sample triggered them.",
+   "fires_on_planted": "not planted",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "compose-rules 0.6.10 (detekt plugin)",
+   "rule": "ModifierMissing; UnnecessaryComposable",
+   "exists": true,
+   "threshold": "defaults",
+   "evidence": "Planted2.kt with --plugins detekt-0.6.10.jar --plugins common-detekt-0.6.10.jar, one flag per jar (a comma-separated list fails with 'path … does not exist'): ModifierMissing fired. UnnecessaryComposable fired 3 times, but on a stand-in Composable annotation, so that result is unreliable.",
+   "fires_on_planted": "yes (ModifierMissing)",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "Claude Code hooks (docs fetched 2026-12-08)",
+   "rule": "PostToolUse command hook on Edit|Write that lints the edited file (proposal, not installed: verify-agent/hook/settings.proposal2.json)",
+   "exists": true,
+   "threshold": "exit 2 shows stderr to Claude; timeout 120 s (default 600 s for command hooks)",
+   "evidence": "Docs (https://code.claude.com/docs/en/hooks): the PostToolUse input carries tool_name, tool_input (file_path, content), tool_response, tool_use_id and duration_ms, plus session_id, transcript_path, cwd, permission_mode and hook_event_name. 'Claude never sees stderr from a hook that exits 0.' The exit-2 table says '`PostToolUse` | No | Shows stderr to Claude; the tool already ran'. JSON alternative: decision 'block' with a reason 'adds the `reason` next to the tool result', or hookSpecificOutput {hookEventName: 'PostToolUse', additionalContext}. Output is capped at 10,000 characters ('no setting or environment variable to raise it'). The hooks guide uses matcher 'Edit|Write' with `jq -r '.tool_input.file_path'`. Proposed command: f=$(jq -r '.tool_input.file_path // empty') || exit 2; cd \"$CLAUDE_PROJECT_DIR\" || exit 2; case \"$f\" in \"$PWD\"/*.ts|\"$PWD\"/*.tsx|\"$PWD\"/*.mts|\"$PWD\"/*.cts|\"$PWD\"/*.js|\"$PWD\"/*.mjs|\"$PWD\"/*.cjs) out=$(npx --no-install eslint --max-warnings 0 --no-warn-ignored \"$f\" 2>&1) ;; \"$PWD\"/*.py) out=$(ruff check --force-exclude --output-format concise --quiet \"$f\" 2>&1) ;; *) exit 0 ;; esac && exit 0; printf '%s\\n' \"$out\" | head -40 >&2; exit 2",
+   "fires_on_planted": "Tested by piping PostToolUse JSON into /bin/sh -c with CLAUDE_PROJECT_DIR=wt. bad.ts: exit 2 in 0.77 s, stderr `1:30  error  'verbose' is defined but never used. Allowed unused args must match /^_/u  @typescript-eslint/no-unused-vars` with 0 ANSI bytes. ok.ts: exit 0 in 0.56 s. bad.py: exit 2 in 0.02 s, `zz-verify-agent/hk/bad.py:1:8: F401 [*] `os` imported but unused`. ok.py and README.md: exit 0. frontend/src/App.js: exit 0 (ignored by the repo config). .ts and .py files outside the project: exit 0. An earlier version with JSON output and jq also hit t44 .mjs: `no-unreachable Unreachable code.`, exit 2.",
+   "our_violations": "n/a (not installed). With the repo's current eslint.config.mjs (js recommended plus tseslint recommended) it gates only those rule sets."
+  },
+  {
+   "tool": "Hook shell (POSIX sh)",
+   "rule": "fail closed: a missing tool or a linter crash must exit 2, not 0",
+   "exists": true,
+   "threshold": "exit 2",
+   "evidence": "First proposal (hook/command.txt, `f=$(jq …)` without `|| exit 2`): with PATH=/nonexistent it exited 0, so its stderr `/bin/sh: 1: jq: not found` stays hidden from Claude. It also exited 2 for a bad .py file outside the project. Second proposal (command2.txt): jq missing exits 2 with `/bin/sh: 1: jq: not found`. An ESLint crash with no config exits 2 and shows 'ESLint couldn't find an eslint.config.* file.' Files outside the project exit 0.",
+   "fires_on_planted": "yes (second proposal)",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "Claude Code hooks (docs only, not tested)",
+   "rule": "Stop hook as a final gate",
+   "exists": true,
+   "threshold": "exit 2",
+   "evidence": "Docs: '| Stop | Yes | Prevents Claude from stopping |'. The input includes stop_hook_active. 'Claude Code applies an 8-consecutive-continuation cap … The count of consecutive continuations resets each time Claude calls a tool. To raise the cap, set `CLAUDE_CODE_STOP_HOOK_BLOCK_CAP`.'",
+   "fires_on_planted": "not tested",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "single-implementation interface, factory, wrapper class or speculative layer",
+   "exists": false,
+   "evidence": "No listed tool flags it. detekt left interface Repo with its single implementation FileRepo (Planted2.kt) unflagged, and typescript-eslint, sonarjs and knip have no such rule. Review question: Does this interface, factory or wrapper have two real users today, or a decision-register entry that names the second?",
+   "fires_on_planted": "no tool fires",
+   "our_violations": "0 by reading. exec (2 users), the ran/fromFile factories (many users) and progress.py class Head (a cached batch git read, 2 users) earn their place. Once-used top-level section functions are structure, not layers."
+  },
+  {
+   "tool": "REVIEW ONLY (partly slop/no-trivial-functions)",
+   "rule": "exported pass-through or identity function",
+   "exists": false,
+   "evidence": "slop/no-trivial-functions catches only top-level trivial functions with fewer than minimumReferences callers; the exported identity function in t40-trivial.ok.ts passes. Ruff is silent on p21_trivial_bad.py. Review question: Would deleting this function and calling the target directly lose anything?",
+   "fires_on_planted": "partly",
+   "our_violations": "0. Own JS exports nothing, and reading found no pass-through wrapper in progress.py."
+  },
+  {
+   "tool": "REVIEW ONLY (partly llm-core/no-redundant-comments)",
+   "rule": "narrating comments",
+   "exists": false,
+   "evidence": "llm-core only checks statements inside function bodies: t38 is silent and t38b fires. Ruff and ShellCheck have no equivalent. Review question: Does this comment say why, or only what the next line does?",
+   "fires_on_planted": "partly",
+   "our_violations": "0 narrating comments. progress.py has 4 section-banner comments (lines 75, 179, 350, 447), a hint that the 584-line file wants splitting."
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "logging volume",
+   "exists": false,
+   "evidence": "No rule bounds log volume. Ruff T201 and detekt ForbiddenMethodCall ban print outright, which CLIs need, and no-console is off in the repo. Review question: Is every log line a result or an error a person acts on?",
+   "fires_on_planted": "n/a",
+   "our_violations": "0 debug logs. Output statements: progress.py 14 print (CLI); process.std*.write in verify-steps.mjs 1, platform-facts.mjs 4, compare-steps.mjs 3; android-sdk.sh 10 say/echo; tests 0."
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "unused options, flags or fields",
+   "exists": false,
+   "evidence": "no-unused-vars, Ruff ARG001 and detekt UnusedParameter see unused parameters, not option fields or CLI flags that no caller sets. Review question: Does every option or field have a caller that sets or reads it?",
+   "fires_on_planted": "n/a",
+   "our_violations": "3. platform-facts.mjs `--json` is read only to reject `--md --json`, and JSON is already the default. p001-progress.test.mjs makeDone option `name` is never passed. progress.py main(argv=None): argv is never passed, because the tests spawn the CLI."
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "tests for impossible cases",
+   "exists": false,
+   "evidence": "No tool. Review question: Can this input actually reach the code, given the types and the CLI?",
+   "fires_on_planted": "n/a",
+   "our_violations": "0 of 46 test cases (5 + 14 + 12 + 3 + 4 + 8 across the 6 own test files). Each names a spec requirement (R1…) and uses real inputs."
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "JSDoc casts in .mjs (/** @type {T} */ (expr))",
+   "exists": false,
+   "evidence": "consistent-type-assertions and the double-cast selector do not see JSDoc casts: t21b gets 0 findings. Review question: Is this @type cast a parse at the boundary, or an unchecked claim about JSON.parse output?",
+   "fires_on_planted": "no tool fires",
+   "our_violations": "5, all wrapping JSON.parse: compare-steps.mjs:23, :56; p001-legacy-move.test.mjs:48, :79, :83"
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "boolean selector parameters, flag pairs and unknown returns in JSDoc-typed .mjs",
+   "exists": false,
+   "evidence": "The TS-syntax selectors give 0 findings on t50-jsdocblind.bad.mjs. Only sonarjs/no-selector-parameter (if/else form) and the default-export selector fire there. Review question: Does any boolean parameter choose behaviour, and does any state type pair a flag with nullable fields instead of a discriminated union?",
+   "fires_on_planted": "no (for these three)",
+   "our_violations": "0 in own JS. p001-legacy-move.test.mjs:117 has a loose FixtureStep typedef (status: string with nullable and optional fields), possibly deliberate for malformed fixtures. In Python, progress.py validate(complete=True) is caught by FBT002."
+  },
+  {
+   "tool": "REVIEW ONLY (no listed tool)",
+   "rule": "no cyclic dependencies (CLAUDE.md D16)",
+   "exists": false,
+   "evidence": "None of ESLint core, typescript-eslint, sonarjs, knip, jscpd, Ruff or detekt as configured checks import cycles. That needs e.g. dependency-cruiser or eslint-plugin-import-x no-cycle, which was not tested. Review question: Does any import chain lead back to the importing module?",
+   "fires_on_planted": "not tested",
+   "our_violations": "0. Own JS imports only node: builtins (node:fs, node:path, node:test, …), and progress.py imports only the standard library."
+  },
+  {
+   "tool": "REVIEW ONLY (Python)",
+   "rule": "static-only class, match without assert_never, NotImplementedError stub, flag-pair dataclass, trivial wrapper",
+   "exists": false,
+   "evidence": "Ruff 0.17.6 reports nothing on p14, p17, p20, p21 or p22. mypy catches p14 only with assert_never. Review question: Does this class hold state, does this match end in assert_never, and is any body a stub?",
+   "fires_on_planted": "no",
+   "our_violations": "progress.py has 2 classes (Refused(Exception) :49 and Head :181), neither static-only. It has 0 match statements, 0 NotImplementedError and 0 async functions."
+  },
+  {
+   "tool": "REVIEW ONLY",
+   "rule": "duplicated helpers below clone thresholds",
+   "exists": false,
+   "evidence": "jscpd (50 tokens / 4 lines) and sonarjs/no-identical-functions (3 lines) miss one-line duplicates. Review question: Is this helper already defined elsewhere in the file or package?",
+   "fires_on_planted": "n/a",
+   "our_violations": "1 pair: platform-facts.mjs `gib` at :214 and :241"
+  },
+  {
+   "tool": "REVIEW ONLY (Kotlin)",
+   "rule": "boolean flag parameter, static-only object, single-implementation interface",
+   "exists": false,
+   "evidence": "detekt 2.0.0-alpha.7 flagged none of them: the boolean flag parameter and `object MathUtils` in Planted.kt, or interface Repo with its single FileRepo in Planted2.kt. Review question: same as the TS entries.",
+   "fires_on_planted": "no",
+   "our_violations": "n/a (no Kotlin in the own files)"
+  },
+  {
+   "tool": "CI check (practice)",
+   "rule": "suppression growth gate",
+   "exists": false,
+   "evidence": "ESLint fails on stale suppressions (exit 2), but `--suppress-all` exits 0 and silently records new violations. No flag stops growth. Review/CI question: Did eslint-suppressions.json gain entries in this change?",
+   "fires_on_planted": "n/a",
+   "our_violations": "0 (no suppressions file)"
+  }
+ ],
+ "per_file": [
+  {
+   "file": "scripts/progress.py",
+   "violations": "Ruff 0.17.6 with the research's ruff-proposed2.toml: 196. ANN001 83, ANN201 43, FURB167 17, E501 16, T201 14 (CLI output), PLR0917 6, PLR2004 3, PLR0913 2, C901 2 (validate:128 9 > 8; run_problems:221 10 > 8), TRY301 1, PLR0912 1 (221: 9 > 8), PLR0911 1 (289: 5 > 4), ISC004 1, FBT002 1 (:128 complete=True), EXE001 1, C408 1, ARG001 1 (:352 args), ANN204 1, ANN002 1. Add-on config: 197 (adds D301; PLR1702, RUF029 and S112 report 0). Ruff defaults: 20 in both 0.17.6 and 0.16.9. mypy 2.4.1 --strict --warn-unreachable: 119 (no-untyped-call 75, no-untyped-def 44). 584 raw / 483 code lines, over the 400-line check. 84 lines over 100 characters, max 133. Review-only: 1 unused option (main(argv=None)) and 4 section banners (75, 179, 350, 447). No eval, cast, Any, noqa or match."
+  },
+  {
+   "file": "scripts/verify-steps.mjs",
+   "violations": "ESLint 10 final config: 103 = 102 type-safety + complexity 1 (plan:23 = 11). tsc --strict --checkJs: 42. knip default reports it as an unused file, a false positive (CLI entry). 116 raw / 103 code lines; 22 lines over 100 characters, max 149. 1 output write. Review-only: 0."
+  },
+  {
+   "file": "scripts/p001/platform-facts.mjs",
+   "violations": "ESLint 10: 280 = 264 type-safety + 16. complexity 5 (cgroups:60 10, arrow :87 9, probes:178 12, part4:209 10, markdown.show arrow :242 17). sonarjs/cognitive-complexity 3 (12, 22, 24). max-params 2 (:25 7 params, :26 4). Catch-returns-null selector 2 (:17, :113). Empty/comment-only catch selector 2 (:265, :272; documented swallows). require-await 1 (:108). max-lines 1 (252 > 250). tsc --strict --checkJs: 101. knip reports an unused file, a false positive (CLI entry). 278 raw / 251 code lines; 107 lines over 100 characters, 21 over 150, max 214. 4 output writes. Review-only: unused option 1 (--json); the one-line gib helper is duplicated (:214, :241)."
+  },
+  {
+   "file": "scripts/p001/android-sdk.sh",
+   "violations": "ShellCheck 0.12.0 defaults: 0, exit 0. With --enable=add-default-case,check-extra-masked-returns,check-set-e-suppressed,useless-use-of-cat: 7 notes (SC2312 at 19:25, 23:39, 53:39; SC2310 at 23 and 53; SC2311 at 23 and 53), exit 1. 54 raw / 38 code lines; 10 lines over 100 characters, max 121. 10 say/echo lines (CLI output). Review-only: 0."
+  },
+  {
+   "file": "scripts/test/p001-android-sdk.test.mjs",
+   "violations": "ESLint 10: 1 (type-safety). tsc --strict --checkJs: 2. 54 raw / 47 code lines; 4 lines over 100 characters, 1 over 150, max 152. 5 test cases. Skip/focus/todo 0, impossible-case tests 0."
+  },
+  {
+   "file": "scripts/test/p001-platform-facts.test.mjs",
+   "violations": "ESLint 10: 425 = 419 type-safety + 6: complexity 2 (:239 9, :388 9), sonarjs/cognitive-complexity 1 (:239 11), catch-returns-null selector 1 (:74), no-dynamic-delete 1, max-lines 1 (399 > 250). tsc --strict --checkJs: 71. 425 raw / 399 code lines, over the 400-raw-line check. 77 lines over 100 characters, 6 over 150, max 173. 14 test cases. Impossible-case tests 0."
+  },
+  {
+   "file": "scripts/test/p001-progress.test.mjs",
+   "violations": "ESLint 10: 79 = 71 type-safety + 8: max-params 1 (:30, 5 params), complexity 1 (makeDone:52 10), no-regex-spaces 4 (:92, :95, :100, :276), no-warning-comments 1 (:171, a false positive on node:test todo), max-lines 1 (296 > 250). tsc --strict --checkJs: 42. jscpd tuned: 1 clone (150-154 ~ 187-191). 324 raw / 296 code lines; 58 lines over 100 characters, 9 over 150, max 174. 12 test cases. Review-only: unused option 1 (makeDone `name` is never passed)."
+  },
+  {
+   "file": "scripts/test/p001-repo-map.test.mjs",
+   "violations": "ESLint 10: 94, all type-safety. tsc --strict --checkJs: 8. 100 raw / 87 code lines; 16 lines over 100 characters, max 137. 3 test cases. Review-only: 0."
+  },
+  {
+   "file": "scripts/test/p001-verify-steps.test.mjs",
+   "violations": "ESLint 10: 60 = 58 type-safety + no-warning-comments 1 (:12) + sonarjs/todo-tag 1, both false positives on node:test todo. tsc --strict --checkJs: 11. jscpd tuned: 1 clone (71-76 ~ 106-111). 196 raw / 176 code lines; 29 lines over 100 characters, 1 over 150, max 180. 4 test cases. Review-only: 0."
+  },
+  {
+   "file": "wt-S4/scripts/p001/compare-steps.mjs (read-only; measured on a cmp-identical copy)",
+   "violations": "ESLint 10: 12 = 10 type-safety + the empty/comment-only catch selector 1 (:49, a documented swallow) + no-warning-comments 1 (:12, a false positive on the typedef field todo: number). tsc --strict --checkJs: 1. 98 raw / 86 code lines; 21 lines over 100 characters, 2 over 150, max 172. 3 output writes. Review-only: 2 JSDoc casts of JSON.parse output (:23, :56). It already models steps as a discriminated union, Skipped | Ran (:13-15)."
+  },
+  {
+   "file": "wt-S4/scripts/test/p001-legacy-move.test.mjs (read-only; measured on a cmp-identical copy)",
+   "violations": "ESLint 10: 11 = 10 type-safety + no-unnecessary-template-expression 1. tsc --strict --checkJs: 6. 186 raw / 160 code lines; 69 lines over 100 characters, 13 over 150, max 249. 8 test cases. Review-only: 3 JSDoc casts of JSON.parse output (:48, :79, :83) and a loose FixtureStep typedef (:117)."
+  }
+ ],
+ "commands": [
+  "V=<scratch>/scratchpad/lintlab/verify-agent; W=<scratch>/scratchpad/lintlab/wt; L=<scratch>/scratchpad/lintlab; export PATH=/opt/node24/bin:$PATH   # Node v24.22.3",
+  "npm view <pkg> version time.modified license peerDependencies deprecated   # for eslint, @eslint/js, typescript-eslint, typescript, eslint-plugin-sonarjs, eslint-plugin-llm-core, eslint-plugin-slop, @eslint-community/eslint-plugin-eslint-comments, knip, jscpd",
+  "cd $V && npm install --save-exact eslint@10.16.0 @eslint/js@10.0.1 typescript-eslint@8.75.0 typescript@5.9.3 eslint-plugin-sonarjs@4.2.3 @eslint-community/eslint-plugin-eslint-comments@4.8.1 eslint-plugin-llm-core@0.38.0 eslint-plugin-slop@0.1.3 knip@6.53.0 jscpd@5.4.3 @types/node@24.19.4",
+  "node $V/tools/ruleinfo.mjs   # rule existence, meta.defaultOptions, and membership in @eslint/js recommended, tseslint strictTypeChecked/recommendedTypeChecked and sonarjs recommended; run against $V/node_modules (ESLint 10.16.0) and $W/node_modules (9.39.5)",
+  "bash $V/tools/run-planted-ts.sh   # from $W: node $V/node_modules/eslint/bin/eslint.js --no-config-lookup -c $V/configs/eslint.verify.config.mjs -f json zz-verify-agent/ts > $V/out/planted-eslint10.json; node $W/node_modules/eslint/bin/eslint.js --no-config-lookup -c zz-verify-agent/eslint9.verify.config.mjs -f json zz-verify-agent/ts > $V/out/planted-eslint9.json",
+  "cd $W && VERIFY_TSCONFIG=$W/zz-verify-agent/tsconfig.own.json node $V/node_modules/eslint/bin/eslint.js --no-config-lookup -c $V/configs/eslint.verify.config.mjs -f json scripts/verify-steps.mjs scripts/p001/platform-facts.mjs scripts/test/p001-*.test.mjs zz-verify-agent/own-s4/scripts > $V/out/own-eslint10-final.json   # 1,065 findings, 0 fatal",
+  "The same runs with -c $V/configs/eslint.todostart.config.mjs, with -c $V/configs/eslint.merge.config.mjs, with VERIFY_NOINLINE=1, with default linterOptions (with and without --max-warnings 0), and on a file outside the base path",
+  "cd $W && node $V/node_modules/eslint/bin/eslint.js [--suppress-all | --prune-suppressions | --suppressions-location <missing file>] zz-verify-agent/supp   # the six-step bulk-suppression sequence",
+  "cd $W && ./node_modules/.bin/tsc --noEmit [--allowUnreachableCode false | --erasableSyntaxOnly | --exactOptionalPropertyTypes] zz-verify-agent/tsc/<file>.ts; node zz-verify-agent/tsc/erasable.ts",
+  "cd $W && ./node_modules/.bin/tsc -p zz-verify-agent/tsconfig.own.json > $V/out/own-tsc-strict-checkjs.txt   # exit 2, 284 errors",
+  "cd $V/planted/knip && $V/node_modules/.bin/knip; cd $W && $V/node_modules/.bin/knip > $V/out/knip-wt-default.txt",
+  "$V/node_modules/.bin/jscpd $V/planted/dup; $V/node_modules/.bin/jscpd --min-tokens 50 --min-lines 4 --exit-code 1 --reporters ai --no-colors <own files> > $V/out/jscpd-nocolors.txt",
+  "$L/agents/ruffenv/bin/ruff check --config $V/configs/ruff.proposed.toml --output-format concise $W/zz-verify-agent/py $W/scripts/progress.py; the same with --config $V/configs/ruff.addon.toml; ruff check --isolated; ruff check --show-settings; ruff rule <CODE> --output-format json for each code in 0.17.6 and in /root/.local/bin/ruff 0.16.9",
+  "ruff check --isolated --no-cache --select S307 $V/planted/py-eval/p24_eval_bad.py   # S307 fires; with --config $V/configs/ruff.proposed.toml the result is 'All checks passed!'",
+  "$L/pysh/venv/bin/mypy --strict [--warn-unreachable] p14_match_missing_bad.py p14_match_ok.py p19_defensive_bad.py p20_flagpair_bad.py; cd $W && mypy --strict --warn-unreachable --no-incremental --cache-dir=/dev/null scripts/progress.py   # Found 119 errors",
+  "$L/pysh/dl-shellcheck-0.12.0/shellcheck-v0.12.0/shellcheck [--enable=add-default-case,check-extra-masked-returns,check-set-e-suppressed,useless-use-of-cat] $V/planted/sh/s01_bad.sh $V/planted/sh/s01_ok.sh $W/scripts/p001/android-sdk.sh",
+  "detekt-cli 2.0.0-alpha.7 ($L/agents/detekt) --config $V/configs/detekt.verify.yml --classpath kotlin-stdlib-2.5.0.jar --jvm-target 21 --input $V/planted/kt/Planted.kt; the run on Planted2.kt adds --plugins $L/kotlin-android/dl/composerules/detekt-0.6.10.jar --plugins $L/kotlin-android/dl/composerules/common-detekt-0.6.10.jar",
+  "printf '{\"hook_event_name\":\"PostToolUse\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"<file>\"}}' | env CLAUDE_PROJECT_DIR=$W /bin/sh -c \"$(cat $V/hook/command2.txt)\"; echo $?   # also run with PATH=/nonexistent, with CLAUDE_PROJECT_DIR=$V/hook/emptyproj, and with files outside the project; command.txt (the first proposal) run the same way for comparison",
+  "jq -n --rawfile c $V/hook/command2.txt '{hooks:{PostToolUse:[{matcher:\"Edit|Write\",hooks:[{type:\"command\",timeout:120,command:($c|rtrimstr(\"\\n\"))}]}]}}' > $V/hook/settings.proposal2.json   # the round trip back to the command is identical",
+  "awk 'length > 100' <file> | wc -l; wc -l <file>; grep -nE '@type \\{|@typedef|= (true|false)[,)]|^(import|from) |\\bswitch \\(' <own files>   # long lines, JSDoc casts, flags, imports, switches",
+  "WebFetch https://code.claude.com/docs/en/hooks and https://code.claude.com/docs/en/hooks-guide (2026-12-08)",
+  "rm -rf $W/zz-verify-agent $W/.ruff_cache; git -C $W status --short --ignored --untracked-files=all   # 0 tracked changes, HEAD 502ef28; only another agent's zz-verify-ts/ and .lintlab-verify-ts.eslint.config.mjs remain, left untouched"
+ ],
+ "problems": [
+  "The research's hook scripts (agents/hook/lint-edited.sh and lint-changed.sh) point at ruff-proposed.toml. That is the select-based config, which drops Ruff's defaults (346 rules, against 407 for Ruff 0.17.6 defaults alone and 519 for the extend-select ruff-proposed2.toml) and which the research itself says not to use.",
+  "A hook written like the research's (`f=$(jq …)` without `|| exit 2`) fails open. With jq missing it exits 0, and Claude never sees stderr when a hook exits 0. It also blocked an edit to a .py file outside the project. The proposal in verify-agent/hook/settings.proposal2.json fixes both, and was tested.",
+  "The research's Ruff config does not enable S307. A planted `eval(expr)` passes with 'All checks passed!', although S307 is stable in 0.16.9 and 0.17.6 and fires when selected. CLAUDE.md D16 says 'no eval', so S307 belongs in extend-select.",
+  "PLR1702 (max-nested-blocks = 3) and RUF029 are preview-only and never fire without preview = true plus explicit-preview-rules. PLW0101 and PLC0302 do not exist ('Unknown rule selector `PLW0101`'), so Ruff has no file-length or unreachable-code rule. Use the wc check for length, and mypy --warn-unreachable for unreachable code.",
+  "S110 and S112 need [lint.flake8-bandit] check-typed-exception = true (the default is false). Without it, S112 missed `except OSError: continue`. Ruff also has no rule for a catch that logs and then returns None (p06).",
+  "Selecting all of PL turns on PLR2004. It fired on the simplest correct code (`return n > 10`, p12_simplify_ok.py:8) and 3 times in progress.py, which pushes agents to add constants. Ignore PLR2004.",
+  "no-warning-comments with location 'anywhere' gave 3 false positives in own code (node:test's todo option, and a `todo: number` field), and sonarjs/todo-tag gave 1. Location 'start' gives 0 but misses a 'hack' in mid-comment.",
+  "Swallowed errors: no-empty, sonarjs/no-ignored-exceptions and llm-core/no-swallowed-errors all miss a comment-only catch. sonarjs/no-ignored-exceptions fired on none of the 4 planted catch samples. The two custom selectors (a catch returning null/undefined, and `CatchClause > BlockStatement[body.length=0]`) are required; they hit 6 places in own code.",
+  "All own JS is JSDoc-typed .mjs, so the TS-syntax selectors (unknown return, boolean parameter, flag pair, double cast) and consistent-type-assertions are blind (t21b and t50 get 0). Own code has 5 unseen JSDoc casts of JSON.parse output.",
+  "CLAUDE.md D16 'strictly typed code' is not met by own code. tsc --strict --checkJs reports 284 errors (172 are TS7006 implicit any), the source of the 1,029 typescript-eslint no-unsafe-* and restrict-* findings. mypy --strict reports 119 on progress.py.",
+  "llm-core/no-redundant-comments checks only statements inside function bodies; it is silent on a narrating comment above an export.",
+  "detekt UnsafeCast does not cover unchecked casts: it did not flag `raw as String`, because it reports only casts that can never succeed. The research's mapping is wrong; unchecked casts need the Kotlin compiler's allWarningsAsErrors. Also: ComplexCondition checks only if/while conditions; --plugins takes one jar per flag (a comma list fails with 'path … does not exist'); detekt flags no boolean flag parameter, static-only object or single-implementation interface.",
+  "knip with defaults reports the own CLI entry points (scripts/p001/platform-facts.mjs, scripts/verify-steps.mjs) as unused files, plus 262 inherited unused files. It needs entry/project/ignore config before it can gate anything.",
+  "Ruff lints an excluded file passed on the command line unless --force-exclude is given. ESLint needs --no-warn-ignored and the repo root as cwd: from another directory it warns 'File ignored because outside of base path', which fails --max-warnings 0.",
+  "jscpd --reporters ai writes ANSI colour codes even with NO_COLOR=1 or FORCE_COLOR=0; add --no-colors.",
+  "ESLint bulk suppressions exit 2 on stale entries, and also exit 2 when the --suppressions-location file is missing. But an agent can still run --suppress-all (exit 0) to hide new violations, so suppression growth needs a CI diff check.",
+  "Unused eslint-disable directives are only warnings by default (exit 0): keep --max-warnings 0 or set reportUnusedDisableDirectives to 'error'. Unused inline configs are not reported unless reportUnusedInlineConfigs is set. ESLint 9.39.5 and 10.16.0 also differ on whether a block /* eslint-disable */ counts as used.",
+  "Flat-config merging: a second object that sets no-restricted-syntax replaces the first one (t32's default-export ban was lost), so all custom selectors must live in one array.",
+  "CLAUDE.md D16 'no cyclic dependencies' has no rule in any of the listed tools. It needs e.g. dependency-cruiser or eslint-plugin-import-x no-cycle (not tested), and the research has no mapping for it.",
+  "mypy --strict alone passes a defensive `is None` check on a str: --warn-unreachable is needed. A non-exhaustive match is caught only when the code ends it with assert_never. A flag-pair dataclass passes mypy and Ruff, so it is review only.",
+  "Version constraints: llm-core 0.38.0 needs eslint ^10.11.0 and slop 0.1.3 needs eslint ^10.0.0, but the repo pins eslint 9.39.5, which npm marks 'This version is no longer supported'. typescript-eslint 8.75.0 accepts TypeScript >=4.8.4 <6.1.0, so the latest TypeScript (7.0.2) cannot be used. eslint-plugin-sonarjs 4.2.3 is LGPL-3.0-only.",
+  "Several expected rules are not in the presets and must be added by hand. Missing from typescript-eslint strictTypeChecked: switch-exhaustiveness-check, consistent-type-assertions, no-unsafe-type-assertion, explicit-module-boundary-types, strict-boolean-expressions. Off in sonarjs recommended: prefer-immediate-return, no-commented-code, nested-control-flow, expression-complexity, cyclomatic-complexity. no-useless-assignment and preserve-caught-error are recommended only in @eslint/js 10, not in the repo's 9.39.5.",
+  "Line-based budgets are defeated by long lines: platform-facts.mjs has 107 lines over 100 characters (max 214), and p001-legacy-move.test.mjs reaches 249. CLAUDE.md D16's rule to measure after prettier at printWidth 100 is needed before max-lines and max-lines-per-function counts mean anything.",
+  "no-unreachable gave 0 findings on the .ts copy of t44 under strictTypeChecked; .ts files need tsc --allowUnreachableCode false (TS7027). The repo's tsconfig.base.json also sets exactOptionalPropertyTypes to false."
+ ]
+}

@@ -1,0 +1,1222 @@
+{
+ "angle": "Lint rules and practices for AI coding agents in 2025-2026. Covers what agent operators recommend (Factory, OpenAI harness engineering, Anthropic Claude Code, Codex, Cursor/Grok Build, Windsurf) and maps each slop pattern to a rule id, or marks it review-only. Also covers how to write lint messages that tell the agent the fix, where enforcement runs (edit hook, Stop hook, pre-commit, lint script, CI), size budgets, and published agent configs with their dates and licences. Every claim about tool behaviour was checked by a lab run on 2026-12-08 with ESLint 10.16.0, typescript-eslint 8.75.0, TypeScript 5.9.3, Node 24.22.3, Ruff 0.17.6, detekt 2.0.0-alpha.7, knip 6.53.0 and jscpd 5.4.3.",
+ "rules": [
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "complexity",
+   "catches": "Functions with too many branches: defensive if-chains, flag and mode switches, special cases added just in case.",
+   "default": "[20]; off (not in @eslint/js recommended)",
+   "proposed": "['error', { max: 8 }]",
+   "why": "The owner wants 2-4x fewer branches; 8 is 2.5x below the default. In our own scripts 9 functions exceed 8 (worst is 17), so the limit forces splits but can be met.",
+   "sources": [
+    "lab Run D: complexity [20]",
+    "lab Run P: slop.ts:183 complexity \"Function 'route' has a complexity of 20. Maximum allowed is 8.\"",
+    "lab Run OWN: complexity x9, e.g. platform-facts.mjs:242 \"Arrow function has a complexity of 17. Maximum allowed is 8.\" and verify-steps.mjs:23 \"Function 'plan' has a complexity of 11.\""
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/cognitive-complexity",
+   "catches": "Nested, interleaved control flow that the cyclomatic count underrates, because nesting adds weight.",
+   "default": "15 (DEFAULT_THRESHOLD in cjs/S3776/rule.js); 'error' in sonarjs recommended",
+   "proposed": "['error', 10]",
+   "why": "Catches the nested-if pyramids agents write. Pair it with max-depth 3.",
+   "sources": [
+    "lab: grep -rln 'DEFAULT_THRESHOLD = 15' <scratch>/scratchpad/lintlab/agents/lab10/node_modules/eslint-plugin-sonarjs/ -> cjs/S3776/rule.js",
+    "lab Run D: sonarjs recommended cognitive-complexity \"error\"",
+    "lab Run P: slop.ts:183 \"Refactor this function to reduce its Cognitive Complexity from 37 to the 10 allowed.\"",
+    "lab Run OWN: 4 findings, e.g. platform-facts.mjs:178 (22) and :242 (24)"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "max-depth",
+   "catches": "Deep nesting of blocks.",
+   "default": "[4]",
+   "proposed": "['error', { max: 3 }]",
+   "why": "eslint-plugin-llm-core uses the same depth of 3 by default.",
+   "sources": [
+    "lab Run D: max-depth [4]",
+    "lab Run P: slop.ts:188 \"Blocks are nested too deeply (4). Maximum allowed is 3.\" and slop.ts:189 \"(5)\"",
+    "<scratch>/scratchpad/lintlab/agents/dl-eslint-plugin-llm-core/package/dist/rules/max-nesting-depth.js:43 defaultOptions: [{ max: 3 }]"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "max-params",
+   "catches": "Long parameter lists and positional boolean or mode arguments.",
+   "default": "[3]",
+   "proposed": "['error', { max: 3 }] (keep the default; beyond 3, take one typed object or a discriminated union)",
+   "why": "llm-core defaults to 2 (constructors 5), which forces options objects everywhere. 3 already flags the 7-parameter arrow function in platform-facts.mjs.",
+   "sources": [
+    "lab Run D: max-params [3]",
+    "lab Run P: slop.ts:183 \"Function 'route' has too many parameters (5). Maximum allowed is 3.\"",
+    "lab Run OWN: platform-facts.mjs:25 \"Arrow function has too many parameters (7). Maximum allowed is 3.\"",
+    "<scratch>/scratchpad/lintlab/agents/dl-eslint-plugin-llm-core/package/dist/rules/max-params.js:53 defaultOptions: [{ max: 2, maxConstructor: 5 }]"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "max-lines-per-function",
+   "catches": "Monolithic functions.",
+   "default": "[50]",
+   "proposed": "['error', { max: 40, skipBlankLines: true, skipComments: true }]",
+   "why": "The skip options mean an agent cannot pass by deleting blank lines or comments. No own non-test function is over 40 code lines today, so the limit holds now and stops growth.",
+   "sources": [
+    "lab Run D: max-lines-per-function [50]",
+    "lab Run P: slop.ts:183 \"Function 'route' has too many lines (50). Maximum allowed is 40.\"",
+    "lab Run OWN: 0 max-lines-per-function findings",
+    "llm-core dist/rules/max-function-length.js:60 defaultOptions: [{ max: 50, skipBlankLines: true, skipTestFiles: true }]"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "max-lines",
+   "catches": "God files that agents keep appending to.",
+   "default": "[300]",
+   "proposed": "['error', { max: 250, skipBlankLines: true, skipComments: true }] for source. For **/*.test.* either use a files override with max 400 or split the tests.",
+   "why": "250 matches llm-core's default. Three own files exceed it today.",
+   "sources": [
+    "lab Run D: max-lines [300]",
+    "lab Run OWN: platform-facts.mjs \"File has too many lines (252). Maximum allowed is 250.\"; p001-platform-facts.test.mjs (399); p001-progress.test.mjs (296)",
+    "llm-core dist/rules/max-file-length.js:50 defaultOptions: [{ max: 250, skipBlankLines: true, skipTestFiles: true }]",
+    "<scratch>/scratchpad/lintlab/agents/dl-eslint-plugin-ai-guardrails/package/README.md:141 max-file-lines 'warn', \"Prevent files from exceeding 300 line(s)\""
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "max-nested-callbacks",
+   "catches": "Callback pyramids.",
+   "default": "[10]",
+   "proposed": "['error', { max: 3 }]",
+   "why": "describe > test > assertion callback is 3 levels. Our own code has 0 findings at 3.",
+   "sources": [
+    "lab Run D: max-nested-callbacks [10]",
+    "lab Run OWN: 0 max-nested-callbacks findings"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "no-else-return, no-lonely-if, no-useless-return, no-unneeded-ternary",
+   "catches": "Needless branches and ceremony: else after return, a lone if inside else, a trailing bare return, and x ? true : false.",
+   "default": "no-else-return [{ allowElseIf: true }]; all four are off (not in recommended)",
+   "proposed": "no-else-return ['error', { allowElseIf: false }]; the other three 'error'",
+   "why": "Each removes a branch or a line without changing behaviour.",
+   "sources": [
+    "lab Run D: no-else-return [{\"allowElseIf\":true}]",
+    "lab Run P: slop.ts:138 no-else-return \"Unnecessary 'else' after 'return'.\""
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/prefer-single-boolean-return",
+   "catches": "if (c) return true; else return false;",
+   "default": "'error' in sonarjs recommended",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run D: sonarjs recommended prefer-single-boolean-return \"error\"",
+    "lab Run P: slop.ts:136 \"Replace this if-then-else flow by a single return statement.\""
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "no-useless-catch",
+   "catches": "try/catch that only rethrows.",
+   "default": "'error' in @eslint/js recommended",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run P: slop.ts:22 \"Unnecessary try/catch wrapper.\""
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "preserve-caught-error",
+   "catches": "A catch that throws a new error and drops the original one as its cause.",
+   "default": "[{ requireCatchParameter: false, errorClassNames: [] }]; in @eslint/js 10.0.1 recommended (64 rules) but not in 9.39.5 recommended (61 rules)",
+   "proposed": "'error' (comes free with the move to ESLint 10)",
+   "sources": [
+    "lab Run D: preserve-caught-error [{\"requireCatchParameter\":false,\"errorClassNames\":[]}] and \"@eslint/js recommended rules: 64 preserve-caught-error: error no-useless-assignment: error\"",
+    "lab Run P: slop.ts:34 \"There is no `cause` attached to the symptom error being thrown.\""
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "no-empty",
+   "catches": "Empty catch blocks that silently drop errors.",
+   "default": "'error' in @eslint/js recommended",
+   "proposed": "'error'",
+   "why": "llm-core/no-empty-catch adds a teaching message, but one of its suggested fixes is `catch { return null; }`, which this project bans. Keep the core rule.",
+   "sources": [
+    "lab Run P: slop.ts:52 \"Empty block statement.\"",
+    "lab Run A: slop.ts:52 llm-core/no-empty-catch, a 479-character multi-line message listing \"After:  catch { return null; }\" among its fixes"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (custom message)",
+   "rule": "no-restricted-syntax selector \"CatchClause > BlockStatement > ReturnStatement[argument.type='Literal'][argument.raw='null'], CatchClause > BlockStatement > ReturnStatement[argument=null], CatchClause > BlockStatement > ReturnStatement > Identifier[name='undefined']\"",
+   "catches": "Log-and-continue: the catch logs the error, then hides the failure behind a null or undefined return. No built-in rule or agent plugin caught this.",
+   "default": "none (custom rule)",
+   "proposed": "['error', { selector: <above>, message: \"Catch hides the failure behind a null/undefined return. Fix: let the error propagate, rethrow with { cause }, or return a discriminated union such as { kind: 'err', reason }.\" }]",
+   "sources": [
+    "lab Run C: slop.ts:44 no-restricted-syntax \"Catch hides the failure behind a null/undefined return. Fix: ...\"",
+    "lab Run P, Run A and Run X on slop.ts: no finding in the catch at slop.ts:39-46"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0",
+   "rule": "llm-core/no-swallowed-errors",
+   "catches": "A catch whose only action is to log.",
+   "proposed": "'error', only if llm-core is adopted",
+   "why": "It misses the log-then-return-null variant, so the custom selector above is still needed.",
+   "sources": [
+    "lab Run X: slop3.ts:6 \"Catch block only logs the error — it is silently swallowed.\"",
+    "lab Run X on slop.ts: no finding at slop.ts:39-46"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unused-vars",
+   "catches": "Unused parameters, unused catch bindings and dead stores.",
+   "default": "rule defaultOptions [{}]",
+   "proposed": "['error', { args: 'all', argsIgnorePattern: '^_', caughtErrors: 'all' }]",
+   "sources": [
+    "lab: typescript-eslint plugin.rules['no-unused-vars'].defaultOptions -> [{}]",
+    "lab Run P: slop.ts:33 \"'error' is defined but never used.\"; slop.ts:66 \"'verbose' is defined but never used. Allowed unused args must match /^_/u.\"; slop.ts:129 \"'unused' is assigned a value but never used.\""
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/switch-exhaustiveness-check",
+   "catches": "A switch over a discriminated union that misses a variant, including when a default case hides the gap.",
+   "default": "[{ allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: false }]; NOT in strictTypeChecked",
+   "proposed": "['error', { allowDefaultCaseForExhaustiveSwitch: false, considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true }]",
+   "why": "D16's discriminated unions only pay off if every switch is exhaustive and a default branch cannot hide a missing case. The rule also works on JSDoc-typed .mjs. @cloudflare/oxlint-config sets the opposite.",
+   "sources": [
+    "lab Run D: ts/switch-exhaustiveness-check [{\"allowDefaultCaseForExhaustiveSwitch\":true,\"considerDefaultExhaustiveForUnions\":false,\"requireDefaultForNonUnion\":false}]; strictTypeChecked: \"absent\"",
+    "lab Run P: slop.ts:72 and slop.ts:84 \"Switch is not exhaustive. Cases not matched: \\\"failed\\\"\" (line 84 has a default branch)",
+    "lab Run P2: jsdoc.mjs:19 \"Switch is not exhaustive. Cases not matched: \\\"err\\\"\"",
+    "<scratch>/scratchpad/lintlab/agents/dl-_cloudflare_oxlint-config/package/index.js:72-77 allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: true"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/consistent-type-assertions",
+   "catches": "Every `x as T` and `<T>x` cast. `as const` stays allowed.",
+   "default": "[{ arrayLiteralTypeAssertions: 'allow', assertionStyle: 'as', objectLiteralTypeAssertions: 'allow' }]; NOT in strictTypeChecked",
+   "proposed": "['error', { assertionStyle: 'never' }]",
+   "why": "This is the CLAUDE.md rule 'no as except as const' as a single rule. It makes @typescript-eslint/no-unsafe-type-assertion (also not in strictTypeChecked) unnecessary.",
+   "sources": [
+    "lab Run D: ts/consistent-type-assertions [{\"arrayLiteralTypeAssertions\":\"allow\",\"assertionStyle\":\"as\",\"objectLiteralTypeAssertions\":\"allow\"}]; strictTypeChecked: \"absent\"",
+    "lab Run P: slop.ts:95 (x2) and slop.ts:179 \"Do not use any type assertions.\"",
+    "lab Run X: slop3.ts:1 `export const MODES = [\"a\", \"b\"] as const;` is not reported"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (custom message)",
+   "rule": "no-restricted-syntax selector 'TSAsExpression > TSAsExpression'",
+   "catches": "Double casts (`as unknown as T`).",
+   "default": "none (custom rule)",
+   "proposed": "message: \"Chained cast (`as unknown as T`). Fix: parse the value at the boundary with a validator that returns T, or correct the source type. Never cast twice.\"",
+   "why": "assertionStyle 'never' already blocks the cast; this entry exists only for the message that names the fix. Neither rule sees JSDoc casts in .mjs files.",
+   "sources": [
+    "lab Run P: slop.ts:95 no-restricted-syntax \"Chained cast (`as unknown as T`). Fix: parse the value at the boundary ...\"",
+    "lab Run P2: jsdoc.mjs:28 `/** @type {Result} */ (/** @type {unknown} */ (raw))` is not reported by any rule"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-non-null-assertion, @typescript-eslint/no-explicit-any",
+   "catches": "Type-system bypasses: `x!` and `any`.",
+   "default": "'error' in strictTypeChecked",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run D: strictTypeChecked no-non-null-assertion \"error\", no-explicit-any \"error\"",
+    "lab Run P: slop.ts:100 \"Forbidden non-null assertion.\"; slop.ts:104 \"Unexpected any. Specify a different type.\" (x2)"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-condition",
+   "catches": "Over-defensive code: null checks the types already rule out, `??` on non-nullable values, `?.` on non-nullish values, conditions that are always truthy or always falsy.",
+   "default": "'error' in strictTypeChecked; options [{ allowConstantLoopConditions: 'never', checkTypePredicates: false, ... }]",
+   "proposed": "'error'",
+   "why": "This is the main rule against AI 'just in case' code. It leaves legitimate optional handling alone.",
+   "sources": [
+    "lab Run P: slop.ts:9 \"Unnecessary conditional, the types have no overlap.\"; slop.ts:17 \"Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined.\"",
+    "lab Run P2: defaults.ts:11 \"Unnecessary optional chain on a non-nullish value.\"; jsdoc.mjs:10 \"Unnecessary conditional, value is always falsy.\"; defaults.ts:7 `items?.length ?? 0` on `readonly string[] | undefined` is not reported"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-useless-default-assignment",
+   "catches": "Default values for properties that can never be undefined.",
+   "default": "'error' in strictTypeChecked",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run D: strictTypeChecked no-useless-default-assignment \"error\"",
+    "lab Run P2: defaults.ts:2 \"Default value is useless because the property is not optional.\" (x2)"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-type-parameters",
+   "catches": "A generic type parameter used only once (speculative generality).",
+   "default": "'error' in strictTypeChecked",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run P: slop.ts:173 \"Type parameter T is used only once in the function signature.\""
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-type-assertion",
+   "catches": "Casts that do not change the type.",
+   "default": "enabled by strictTypeChecked (it fired in Run P without explicit config)",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run P: slop.ts:179 \"This assertion is unnecessary since it does not change the type of the expression.\""
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-extraneous-class",
+   "catches": "Classes with only static members used as namespaces, empty classes and constructor-only classes.",
+   "default": "[{ allowConstructorOnly: false, allowEmpty: false, allowStaticOnly: false, allowWithDecorator: false }]; 'error' in strictTypeChecked",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run D: ts/no-extraneous-class defaults; strictTypeChecked \"error\"",
+    "lab Run P: slop.ts:109 \"Unexpected class with only static properties.\""
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/require-await",
+   "catches": "async functions with no await.",
+   "default": "'error' in strictTypeChecked",
+   "proposed": "'error'",
+   "sources": [
+    "lab Run P: slop.ts:144 \"Async function 'getValue' has no 'await' expression.\""
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-identical-functions",
+   "catches": "Copy-pasted helper functions within one file.",
+   "default": "'error' in sonarjs recommended (functions of 3+ lines)",
+   "proposed": "'error'",
+   "why": "Duplicates across files need jscpd.",
+   "sources": [
+    "lab Run D: sonarjs recommended no-identical-functions \"error\"",
+    "lab Run P: slop.ts:121 \"Update this function so that its implementation is not identical to the one on line 116.\""
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (custom message)",
+   "rule": "no-restricted-syntax selector ':function > TSTypeAnnotation TSUnknownKeyword'",
+   "catches": "Functions that return `unknown` (or Promise<unknown>, Record<string, unknown>) instead of parsing at the boundary.",
+   "default": "none (custom rule)",
+   "proposed": "message: \"Return type exposes `unknown`. Fix: parse the value at the boundary and return the parsed type (a discriminated union if it has variants).\"",
+   "why": "Enforces the CLAUDE.md rule against returning any/unknown. `unknown` parameters (the correct boundary type) are not flagged. llm-core/no-unknown-returns covers similar ground.",
+   "sources": [
+    "lab Run U: unknownret.ts:1 (unknown), :2 (Promise<unknown>), :4 (Record<string, unknown>) with the message; line 3 (`value: unknown` parameter) is not reported",
+    "lab Run A: slop.ts:39 llm-core/no-unknown-returns"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (custom message)",
+   "rule": "no-restricted-syntax selector 'ExportDefaultDeclaration'",
+   "catches": "Default exports.",
+   "default": "none (custom rule)",
+   "proposed": "message: \"Default export. Fix: `export function name()` or `export const name`, and import it by name. Allowed only where the framework requires it (Next.js page.tsx, layout.tsx).\" Put the exception in an `ignores` or `files` override, not in inline disables.",
+   "sources": [
+    "lab Run P2: merge.ts:1:1 no-restricted-syntax \"Default export. Fix: `export function name()` ...\"",
+    "https://factory.com/using-linters-to-direct-agents (Factory bans default exports)"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "no-restricted-imports with patterns: [{ regex: '^(\\.\\./)+(api|worker|web)/', message }]",
+   "catches": "Imports that cross app or pocket boundaries by relative path.",
+   "default": "off",
+   "proposed": "message: \"Cross-app import. Fix: move the shared type or schema into packages/contracts and import it from there; call the other app over its HTTP contract, never its source.\"",
+   "why": "The layering rule from the OpenAI harness post, expressed as a lint. Cycle detection was not tested in this lab.",
+   "sources": [
+    "lab Run B: apps/worker/src/job.ts:1 \"'../../api/src/payments.ts' import is restricted from being used by a pattern. Cross-app import. Fix: move the shared type or schema into packages/contracts ...\"",
+    "https://openai.com/index/harness-engineering/ (layers Types -> Config -> Repo -> Service -> Runtime -> UI, enforced by custom linters and structural tests)"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (custom message)",
+   "rule": "no-restricted-syntax selector \":function > Identifier[typeAnnotation.typeAnnotation.type='TSBooleanKeyword']\"",
+   "catches": "Boolean flag parameters, for example render(status, verbose: boolean).",
+   "default": "none (custom rule)",
+   "proposed": "message: \"Boolean flag parameter. Fix: split into two named functions, or take a literal union such as mode: 'brief' | 'full'.\"",
+   "why": "Pushes code toward literal unions (D16). Ruff's equivalent is FBT001.",
+   "sources": [
+    "lab Run BP: slop.ts:66:40 \"Boolean flag parameter. Fix: ...\"; boolean return types at slop.ts:110 and :135 are not reported"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (custom message, heuristic)",
+   "rule": "no-restricted-syntax: TSInterfaceBody or TSTypeLiteral that has a boolean property and a property of type T | null (or T | undefined)",
+   "catches": "State shapes with flag pairs, for example { isLoading: boolean; error: string | null; data: string[] | null }, where impossible combinations still type-check.",
+   "default": "none (custom rule)",
+   "proposed": "selector = for each N in [TSInterfaceBody, TSTypeLiteral] and K in [TSNullKeyword, TSUndefinedKeyword]: `${N}:has(TSPropertySignature > TSTypeAnnotation > TSBooleanKeyword):has(TSPropertySignature > TSTypeAnnotation > TSUnionType > ${K})`, joined with ', '; message \"State mixes a boolean flag with nullable fields, so impossible combinations type-check. Fix: model it as a discriminated union, e.g. { kind: 'loading' } | { kind: 'error'; message: string } | { kind: 'ready'; data: string[] }.\"",
+   "why": "Puts the CLAUDE.md 'no flag pairs' rule into lint. It is a heuristic, so a legitimate shape needs a config exception with a register entry. The first attempt, written with `:has(> ...)` relative selectors, matched nothing; test every selector against planted samples.",
+   "sources": [
+    "lab Run FL: slop.ts:162:30 and flagpair.ts:3:21 are reported; `{ kind: \"ready\"; data: string[] }` and `{ enabled: boolean; retries: number }` are not"
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "no-warning-comments",
+   "catches": "TODO, FIXME, XXX and HACK placeholders that agents leave behind.",
+   "default": "[{ location: 'start', terms: ['todo', 'fixme', 'xxx'] }]",
+   "proposed": "['error', { terms: ['todo', 'fixme', 'xxx', 'hack'], location: 'anywhere' }]",
+   "why": "sonarjs/todo-tag (in sonarjs recommended) is an alternative; enable only one of the two. Record real gaps in BLOCKERS.md.",
+   "sources": [
+    "lab Run D: no-warning-comments [{\"location\":\"start\",\"terms\":[\"todo\",\"fixme\",\"xxx\"]}]",
+    "lab Run P: slop.ts:154 \"Unexpected 'todo' comment: 'TODO: implement this later'.\"; slop2.ts:20"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0",
+   "rule": "llm-core/no-llm-artifacts",
+   "catches": "LLM placeholders such as '... rest of the code' and 'not implemented' stub bodies.",
+   "proposed": "'error' (consider tier)",
+   "why": "Nothing in core, typescript-eslint or sonarjs catches these. It did not flag the TODO; no-warning-comments covers that.",
+   "sources": [
+    "lab Run P: slop2.ts:21 \"LLM placeholder detected: '... rest of the code'. Replace with actual implementation.\"; slop2.ts:22 \"Function body is a 'not implemented' stub — write the actual implementation.\""
+   ]
+  },
+  {
+   "tool": "eslint-plugin-llm-core 0.38.0",
+   "rule": "llm-core/no-redundant-comments",
+   "catches": "Some comments that narrate the code.",
+   "proposed": "'error' (consider tier); otherwise leave narrating comments to review",
+   "why": "It catches only part of the problem: it flagged one narrating comment and missed another.",
+   "sources": [
+    "lab Run P: slop2.ts:14 \"This comment only narrates the code: 'Get user name'. Remove it or explain why the code exists.\"",
+    "lab Run P: slop.ts:56 \"// Increment the counter by one\" is not reported"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3 / eslint-plugin-llm-core 0.38.0",
+   "rule": "sonarjs/no-commented-code, llm-core/no-commented-out-code",
+   "catches": "Commented-out code.",
+   "default": "sonarjs/no-commented-code is 'off' in sonarjs recommended",
+   "proposed": "sonarjs/no-commented-code 'error'. Add llm-core/no-commented-out-code if llm-core is adopted, because sonarjs missed a multi-line block.",
+   "sources": [
+    "lab Run X: slop3.ts:12 both rules (\"Remove this commented out code.\" and \"This comment appears to contain commented-out code. Remove it.\")",
+    "lab Run P: no sonarjs/no-commented-code finding for the block at slop.ts:148-150 (contains a top-level `return`); lab Run A: slop.ts:148 llm-core/no-commented-out-code"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-slop 0.1.3",
+   "rule": "slop/no-trivial-functions",
+   "catches": "Top-level forwarding or property-access wrappers with few references. Non-exported functions only.",
+   "default": "[{ minimumReferences: 5 }]",
+   "proposed": "['error', { minimumReferences: 2 }]",
+   "why": "Matches the D15 'two real users' rule for abstractions. It skips exported functions and identity functions.",
+   "sources": [
+    "lab Run P: slop2.ts:5 \"This top-level trivial function has 1 external references; the configured minimum is 2. Inline it or give the abstraction a broader role.\"",
+    "<scratch>/scratchpad/lintlab/agents/dl-eslint-plugin-slop/package/dist/index.mjs: defaultOptions [{ minimumReferences: 5 }]; create(): `if (exportedNames.has(candidate.identifier.name) || !isTrivialFunction(candidate.functionNode)) continue;`",
+    "lab Run P: the identity function readStatus at slop.ts:61 is not reported"
+   ]
+  },
+  {
+   "tool": "@eslint-community/eslint-plugin-eslint-comments 4.8.1 + ESLint linterOptions",
+   "rule": "@eslint-community/eslint-comments/require-description, @eslint-community/eslint-comments/no-unlimited-disable, linterOptions.reportUnusedDisableDirectives, linterOptions.reportUnusedInlineConfigs",
+   "catches": "Silent inline disables, blanket disables and stale disables.",
+   "default": "plugin rules off; unused disable directives are reported even without linterOptions (Run C)",
+   "proposed": "require-description ['error', { ignore: [] }], no-unlimited-disable 'error', reportUnusedDisableDirectives 'error', reportUnusedInlineConfigs 'error'",
+   "why": "This is the variant CLAUDE.md asks for: inline disables are allowed only with a reason and a register entry.",
+   "sources": [
+    "lab Run P: slop.ts:158 \"Unexpected undescribed directive comment. Include descriptions to explain why the comment is necessary.\" and \"Unused eslint-disable directive (no problems were reported from 'no-console').\"",
+    "lab Run C (no linterOptions set): slop.ts:158 \"Unused eslint-disable directive ...\""
+   ]
+  },
+  {
+   "tool": "ESLint 10.16.0 (core)",
+   "rule": "linterOptions.noInlineConfig",
+   "catches": "Any attempt by the agent to silence a rule from inside the code.",
+   "default": "false (inline config comments are honoured)",
+   "proposed": "true, the strict variant: every exception becomes a files or ignores override in the config, with a register id",
+   "why": "The disable comment has no effect and the real error still fails the run.",
+   "sources": [
+    "lab Run NI: inline.ts:1 \"'// eslint-disable-next-line max-params -- legacy API' has no effect because you have 'noInlineConfig' setting in your config.\" (severity 1) and inline.ts:2 max-params error, exit 1"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-floating-promises",
+   "catches": "Promises that are neither awaited nor handled.",
+   "default": "'error' in strictTypeChecked",
+   "proposed": "['error', { allowForKnownSafeCalls: [{ from: 'package', package: 'node:test', name: ['test', 'it', 'describe', 'suite'] }] }]",
+   "why": "Without the allowance, every node:test call is a false positive (46 in our own tests).",
+   "sources": [
+    "lab Run F: nodetest.test.mjs:5 \"Promises must be awaited, end with a call to .catch ...\", exit 1; with SAFE=1 (allowForKnownSafeCalls) exit 0",
+    "lab Run OWN: no-floating-promises 46"
+   ]
+  },
+  {
+   "tool": "TypeScript 5.9.3 (tsc --noEmit)",
+   "rule": "compilerOptions.allowUnreachableCode",
+   "catches": "Dead code after return or throw in .ts files.",
+   "default": "unset: unreachable code is not an error (tsc exit 0)",
+   "proposed": "false",
+   "why": "typescript-eslint's eslintRecommended turns off no-unreachable (and no-undef, no-dupe-keys, no-redeclare) for **/*.ts, **/*.tsx, **/*.mts and **/*.cts, so ESLint alone never reports it.",
+   "sources": [
+    "lab Run T: tsc --noEmit unreach.ts -> exit 0; tsc --noEmit --allowUnreachableCode false unreach.ts -> \"unreach.ts(3,3): error TS7027: Unreachable code detected.\" exit 2",
+    "lab Run P2: unreach.ts -> 0 ESLint findings"
+   ]
+  },
+  {
+   "tool": "TypeScript 5.9.3 (tsc --noEmit)",
+   "rule": "compilerOptions.erasableSyntaxOnly",
+   "catches": "enum, namespace and parameter properties: runtime-emitting TypeScript syntax that Node's type stripping rejects.",
+   "default": "false",
+   "proposed": "true",
+   "why": "Keeps tooling scripts runnable as .ts on Node 24 without a build step, and pushes code toward literal unions instead of enums (D16).",
+   "sources": [
+    "lab Run T: tsc --noEmit --erasableSyntaxOnly erasable.ts -> \"erasable.ts(1,13): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.\" (enum) and (2,32) (parameter property), exit 2; node erasable.ts -> ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX; node strip.ts on v24.22.3 prints 1"
+   ]
+  },
+  {
+   "tool": "TypeScript 5.9.3 (tsc --noEmit)",
+   "rule": "compilerOptions.exactOptionalPropertyTypes",
+   "catches": "Code that writes an explicit undefined into optional properties, which hides missing-versus-unset bugs.",
+   "default": "false",
+   "proposed": "true, as CLAUDE.md D16 already requires",
+   "why": "The worktree's tsconfig contradicts CLAUDE.md today.",
+   "sources": [
+    "lab: grep -n exactOptionalPropertyTypes <scratch>/scratchpad/lintlab/wt/tsconfig.base.json -> line 5 \"exactOptionalPropertyTypes\": false (strict and noUncheckedIndexedAccess are true on line 4)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "lint.extend-select (instead of lint.select)",
+   "catches": "Accidentally dropping Ruff's built-in default rule set.",
+   "default": "407 rules enabled by default in 0.17.6 (413 in 0.16.9). Ruff 0.16.0 (2026-07-23) raised the default from 59 to 413.",
+   "proposed": "extend-select = ['F','E','W','B','C90','PL','BLE','S110','S112','TRY','ERA','ARG','FBT','RET','SIM','PIE','T20','G','ANN','FIX','RUF100','PGH004','TID251','EM','UP','PERF']; ignore = ['TRY003','EM101','EM102'] (file <scratch>/scratchpad/lintlab/agents/ruff-proposed2.toml)",
+   "why": "`select` replaces the default set. The earlier draft (ruff-proposed.toml, using select) enabled 346 rules and silently dropped FURB167 and others; extend-select enables 519.",
+   "sources": [
+    "lab Run RS: ruff check --isolated --show-settings -> 413 (0.16.9) and 407 (0.17.6) enabled; --config ruff-proposed.toml -> 346; --config ruff-proposed2.toml -> 519",
+    "lab Run RP on wt scripts/progress.py: select config 176 findings vs extend-select 196 (adds FURB167 17, C408 1, EXE001 1, ISC004 1)",
+    "https://astral.sh/blog/ruff-v0.16.0 (July 23, 2026: \"Ruff now enables 413 rules by default, up from 59 in previous versions.\")",
+    "https://docs.astral.sh/ruff/settings/#lint_select (select replaces the default rule set; extend-select adds to it)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "C901 (lint.mccabe.max-complexity)",
+   "catches": "Branch-heavy functions.",
+   "default": "10; C901 is not in the default rule set",
+   "proposed": "8",
+   "sources": [
+    "lab Run R: slop.py:65 \"C901 `route` is too complex (17 > 8)\"; Run R0 (defaults): \"(17 > 10)\"",
+    "lab Run RP: progress.py:128 validate (9 > 8), progress.py:221 run_problems (10 > 8)",
+    "https://docs.astral.sh/ruff/default-rules/ (no C90, ERA or ARG in the default set)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PLR0912 / PLR0913 / PLR0917 / PLR0911 / PLR0915 / PLR1702 (lint.pylint.max-branches / max-args / max-positional-args / max-returns / max-statements / max-nested-blocks)",
+   "catches": "Too many branches, arguments, positional arguments, returns, statements and nesting levels.",
+   "default": "12 / 5 / same as max-args / 6 / 50 / 5 (PLR1702 is preview-only); none of these are in the default set",
+   "proposed": "8 / 4 / 3 / 4 / 30 / 3",
+   "sources": [
+    "lab Run R: slop.py:65 \"PLR0913 Too many arguments in function definition (6 > 4)\", \"PLR0912 Too many branches (17 > 8)\", \"PLR0917 Too many positional arguments (6 > 3)\"",
+    "lab Run R0 (defaults): \"(6 > 5)\", \"(17 > 12)\", \"(6 > 5)\"",
+    "lab Run RP: progress.py PLR0917 x6, PLR0913 x2, PLR0911 289 (5 > 4), PLR0912 221 (9 > 8)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "TRY203, B904, S110, S112, BLE001, TRY400",
+   "catches": "Useless try/except, raising without `from err`, except-pass and except-continue, catching bare Exception, logging.error inside except.",
+   "default": "S110, S112, BLE001 and TRY203 are in the 0.17.6 default set; TRY400 is not; B904 was not checked (extend-select B covers it)",
+   "proposed": "all enabled",
+   "sources": [
+    "lab Run R: slop.py:13 \"TRY203 Remove exception handler; error is immediately re-raised\"; :21 B904; :27 \"S110 `try`-`except`-`pass` detected\" and BLE001; :35 BLE001; :36 \"TRY400 Use `logging.exception` instead of `logging.error`\"",
+    "lab Run RS: the default list includes try-except-pass (S110), try-except-continue (S112), blind-except (BLE001), useless-try-except (TRY203)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ARG001-ARG005, F841",
+   "catches": "Unused arguments and unused locals.",
+   "default": "ARG is not in the default set",
+   "proposed": "enabled",
+   "sources": [
+    "lab Run R: slop.py:40 \"ARG001 Unused function argument: `verbose`\""
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "FBT001 / FBT002 / FBT003",
+   "catches": "Boolean positional flags.",
+   "proposed": "enabled",
+   "sources": [
+    "lab Run R: slop.py:40 \"FBT001 Boolean-typed positional argument in function definition\"",
+    "lab Run RP: progress.py FBT002 x1"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ANN401 + TID251 (lint.flake8-tidy-imports.banned-api) + ANN001/ANN201",
+   "catches": "Use of typing.Any, and missing annotations. Strict typing for Python scripts.",
+   "proposed": "[lint.flake8-tidy-imports.banned-api] \"typing.Any\".msg = \"Any hides the real type. Fix: name the type, or use a TypedDict / dataclass / Literal union for each variant.\"",
+   "why": "TID251 is the Ruff way to attach a fix message to a ban.",
+   "sources": [
+    "lab Run R: slop.py:5 \"TID251 `typing.Any` is banned: Any hides the real type. Fix: name the type, or use a TypedDict / dataclass / Literal union for each variant.\"; slop.py:52 ANN401 x2",
+    "lab Run RP: progress.py ANN001 83, ANN201 43"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "ERA001",
+   "catches": "Commented-out code.",
+   "default": "not in the default set",
+   "proposed": "enabled",
+   "sources": [
+    "lab Run R: slop.py:61 and :62 \"ERA001 Found commented-out code\""
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "FIX001-FIX004, T201, G004",
+   "catches": "TODO, FIXME, XXX and HACK placeholders, debug prints, and f-strings inside logging calls.",
+   "proposed": "enabled. Allow print in CLI entry points through lint.per-file-ignores entries that carry a register id.",
+   "sources": [
+    "lab Run R: slop.py:57 \"FIX002 Line contains TODO, consider resolving the issue\"; slop.py:41 \"T201 `print` found\"; slop.py:36 \"G004 Logging statement uses f-string\"",
+    "lab Run RP: progress.py T201 x14 (a CLI that prints by design)"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "RET505, SIM102, SIM103",
+   "catches": "else after return, nested ifs that can collapse, and if/return True/return False.",
+   "default": "SIM102 and SIM103 are in the default set; RET505 is not",
+   "proposed": "enabled",
+   "sources": [
+    "lab Run R: slop.py:48 \"RET505 [*] Unnecessary `else` after `return` statement\"; slop.py:68-71 SIM102 x4; slop.py:46 \"SIM103 Return the condition `len(text) > 10` directly\""
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6",
+   "rule": "PGH004 + RUF100, plus the CLI flag --ignore-noqa",
+   "catches": "Blanket noqa, unused noqa, and (with --ignore-noqa) any inline suppression at all.",
+   "proposed": "Enable PGH004 and RUF100. The strict variant runs `ruff check --ignore-noqa` in hooks and CI, so exceptions live only in per-file-ignores.",
+   "sources": [
+    "lab Run R: slop.py:99 \"PGH004 Use specific rule codes when using `noqa`\" and \"RUF100 [*] Unused blanket `noqa` directive\"",
+    "lab Run RN: `def wide(a, b, c, d, e, f):  # noqa: PLR0913` -> \"All checks passed!\" exit 0; with --ignore-noqa -> \"PLR0913 Too many arguments in function definition (6 > 5)\" exit 1"
+   ]
+  },
+  {
+   "tool": "Ruff 0.17.6 (gap)",
+   "rule": "no file-length rule; no exhaustiveness rule",
+   "catches": "Nothing: long modules and non-exhaustive match statements pass Ruff.",
+   "proposed": "File length: the wc size check. Exhaustiveness: typing.assert_never in the fallback branch, checked by a type checker (not run in this lab).",
+   "sources": [
+    "lab: ruff rule PLC0302 -> \"error: invalid value 'PLC0302' for '[RULE]'\"; ruff rule --all (977 rules) has no name matching too-many-lines, module-lines, file-length, exhaust or unreachable (only RUF020 never-union matches 'never')"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>CyclomaticComplexMethod (allowedComplexity), complexity>CognitiveComplexMethod (active, allowedComplexity)",
+   "catches": "Branch-heavy and deeply nested Kotlin functions.",
+   "default": "CyclomaticComplexMethod active, 14; CognitiveComplexMethod inactive, 15",
+   "proposed": "8; active, 10",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/agents/detekt/default-detekt.yml: CyclomaticComplexMethod active: true allowedComplexity: 14; CognitiveComplexMethod active: false allowedComplexity: 15",
+    "lab Run K: Slop.kt:45 \"The function route appears to be too complex based on Cognitive Complexity (complexity: 31). Defined maximum allowed complexity for methods is set to '10'\" and \"... Cyclomatic Complexity (complexity: 21). The maximum allowed complexity for methods is set to '8'\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>LongMethod (allowedLines), complexity>LargeClass (allowedLines), complexity>NestedBlockDepth (allowedDepth)",
+   "catches": "Long functions, god classes and deep nesting.",
+   "default": "60 / 600 / 4",
+   "proposed": "40 / 300 / 3",
+   "why": "detekt 2.0 has no file-lines rule, so use the wc size check for .kt files.",
+   "sources": [
+    "default-detekt.yml: LongMethod allowedLines: 60; LargeClass allowedLines: 600; NestedBlockDepth allowedDepth: 4",
+    "lab Run K: Slop.kt:45 \"Function route is nested too deeply. [NestedBlockDepth]\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>LongParameterList (allowedFunctionParameters, allowedConstructorParameters, ignoreAnnotated)",
+   "catches": "Long parameter lists.",
+   "default": "5 / 6, ignoreDataClasses: true",
+   "proposed": "3 / 5, ignoreAnnotated: ['Composable']",
+   "why": "It only fires in full analysis mode with the classpath set (light mode missed it). The Composable exemption covers Compose UI functions.",
+   "sources": [
+    "default-detekt.yml: allowedFunctionParameters: 5 allowedConstructorParameters: 6 ignoreDataClasses: true",
+    "lab Run K (--analysis-mode full --classpath kotlin-stdlib-2.5.0.jar): Slop.kt:45:10 \"The function route(a: Int, b: Int, c: Int, d: Int, e: Int, mode: String) has too many parameters. The current maximum allowed parameters are 3.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>ComplexCondition (allowedConditions), style>ReturnCount (max)",
+   "catches": "Compound boolean conditions and multi-exit functions.",
+   "default": "3 (active); max 2 (active)",
+   "proposed": "keep the defaults",
+   "sources": [
+    "lab Run K: Slop.kt:61 \"This condition is too complex (5). The defined maximum number of allowed conditions is set to '3'\"; Slop.kt:45 \"Function route has 3 return statements which exceeds the limit of 2.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>ElseCaseInsteadOfExhaustiveWhen",
+   "catches": "An `else` branch in a when over a sealed type, which hides a missing variant. Kotlin's version of switch-exhaustiveness-check.",
+   "default": "active: false",
+   "proposed": "active: true",
+   "why": "Required by D16: sealed interface with exhaustive when and no else.",
+   "sources": [
+    "default-detekt.yml: ElseCaseInsteadOfExhaustiveWhen active: false",
+    "lab Run K: Slop.kt:9 \"When expression with sealed class subject should not contain an `else` case.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "exceptions>SwallowedException, TooGenericExceptionCaught, RethrowCaughtException, EmptyCatchBlock",
+   "catches": "Swallowed, generic, rethrown and empty catches.",
+   "default": "all active",
+   "proposed": "keep active",
+   "sources": [
+    "default-detekt.yml: SwallowedException active: true allowedExceptionNameRegex: '_|(ignore|expected).*'",
+    "lab Run K: Slop.kt:18 \"The caught exception is swallowed. The original exception could be lost.\" and \"The caught exception is too generic...\"; Slop.kt:28 \"Do not rethrow a caught exception of the same type.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>UnsafeCallOnNullableType, potential-bugs>UnsafeCast, UnnecessarySafeCall, UnnecessaryNotNullOperator",
+   "catches": "`!!`, unchecked casts and needless null-safety.",
+   "default": "all active",
+   "proposed": "keep active. A ban on `Any` needs a custom rule or a Konsist test (not checked here).",
+   "sources": [
+    "default-detekt.yml: UnsafeCallOnNullableType active: true; UnsafeCast active: true",
+    "lab Run K: Slop.kt:39 \"Calling !! on a nullable type will throw a NullPointerException at runtime in case the value is null. It should be avoided.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>UnusedParameter, UnusedVariable, UnusedPrivateFunction, UnusedPrivateProperty; style>FunctionOnlyReturningConstant",
+   "catches": "Dead parameters and code, and functions that only return a constant.",
+   "default": "all active (UnusedParameter allowedNames: 'ignored|expected')",
+   "proposed": "keep active",
+   "sources": [
+    "lab Run K: Slop.kt:37 \"Function parameter `verbose` is unused.\"; Slop.kt:32 \"later is returning a constant. Prefer declaring a constant instead.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>ForbiddenMethodCall (methods with reason), style>ForbiddenComment (comments with reason)",
+   "catches": "Debug prints and TODO, FIXME or STOPSHIP placeholders, each reported with its fix.",
+   "default": "ForbiddenMethodCall active: false (its defaults list kotlin.io.print/println and the BigDecimal constructors, with reasons); ForbiddenComment active: true (FIXME:, STOPSHIP:, TODO:)",
+   "proposed": "ForbiddenMethodCall active with kotlin.io.println, reason 'Debug print. Fix: delete it, or log through the app logger with a static message and fields.'; ForbiddenComment 'TODO:' with reason 'Placeholder. Fix: finish the code now, or record the gap in BLOCKERS.md and delete the comment.'",
+   "why": "The reason field is detekt's slot for an agent-readable fix.",
+   "sources": [
+    "lab Run K: Slop.kt:19 \"The method `kotlin.io.println` has been forbidden: Debug print. Fix: delete it, or log through the app logger with a static message and fields.\"; Slop.kt:33 \"Placeholder. Fix: finish the code now, or record the gap in BLOCKERS.md and delete the comment.\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "exceptions>NotImplementedDeclaration",
+   "catches": "TODO(\"...\") and throw NotImplementedError() stubs. Kotlin's version of llm-core/no-llm-artifacts.",
+   "default": "active: false",
+   "proposed": "active: true",
+   "sources": [
+    "default-detekt.yml: NotImplementedDeclaration active: false",
+    "lab Run K2: Stub.kt:3:32 (TODO(\"parse it later\")) and Stub.kt:5:22 (throw NotImplementedError()): \"The NotImplementedDeclaration should only be used when a method stub is necessary...\""
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>ForbiddenSuppress (rules)",
+   "catches": "An agent silencing size or complexity limits with @Suppress.",
+   "default": "active: false, rules: []",
+   "proposed": "active: true, rules: ['LongParameterList','CyclomaticComplexMethod','CognitiveComplexMethod','LongMethod','LargeClass','NestedBlockDepth']",
+   "sources": [
+    "default-detekt.yml: ForbiddenSuppress active: false rules: []",
+    "lab Run K2: Stub.kt:7:1 \"Cannot @Suppress rule \\\"LongParameterList\\\" due to the current configuration. [ForbiddenSuppress]\""
+   ]
+  },
+  {
+   "tool": "knip 6.53.0",
+   "rule": "unused files, exports, exported types and dependencies (default run)",
+   "catches": "Dead files, exports nobody imports, and unused dependencies that agents leave behind.",
+   "default": "all issue types reported; exit 1 when any are found",
+   "proposed": "run in the Stop hook and in CI; no ignore entries without a register id",
+   "sources": [
+    "lab Run KN: \"Unused files (3) src/dup-a.ts src/dup-b.ts src/orphan.ts\"; \"Unused dependencies (1) left-pad\"; \"Unused exports (1) neverImported\"; \"Unused exported types (1) Options\"; exit 1"
+   ]
+  },
+  {
+   "tool": "jscpd 5.4.3",
+   "rule": "--min-tokens 50 --min-lines 4 --exit-code 1 (--reporters ai for agents)",
+   "catches": "Copy-pasted blocks across files and languages. GitClear reports a 4x growth in clones with AI.",
+   "default": "exit code 0 even when clones are found; the default thresholds found 0 clones in the demo project",
+   "proposed": "jscpd --min-tokens 50 --min-lines 4 --exit-code 1 --reporters ai <dirs>",
+   "sources": [
+    "lab Run J (wt scripts/): \"Clones: gate.mjs:4-8 ~ redlog.mjs:6-10; planted.mjs:13-17 ~ test/gate.test.mjs:10-15; test/p001-progress.test.mjs 150-154 ~ 187-191; test/p001-verify-steps.test.mjs 71-76 ~ 106-111 --- 4 clones · 0.6% duplication\"",
+    "lab (LAB/knipproj): jscpd --silent src -> exit 0 with defaults; with --min-tokens 50 --min-lines 4 --exit-code 1 -> exit 1",
+    "https://www.gitclear.com/ai_assistant_code_quality_2025_research"
+   ]
+  },
+  {
+   "tool": "shell (git ls-files | xargs wc -l | awk)",
+   "rule": "file length for languages without a lint rule (.py, .sh, .kt)",
+   "catches": "Oversized modules that Ruff and detekt cannot see.",
+   "default": "none",
+   "proposed": "Raw-line limit of 400 (about 300 code lines). Message: 'too long: <file> <n> lines (limit 400). Fix: split by responsibility; do not just delete blank lines.'",
+   "sources": [
+    "lab Run WC: \"too long: scripts/progress.py 584 lines (limit 400). Fix: split by responsibility; do not just delete blank lines.\" and \"too long: scripts/test/p001-platform-facts.test.mjs 425 lines (limit 400)...\" exit 1"
+   ]
+  },
+  {
+   "tool": "review only (/simplify, /code-review, register check)",
+   "rule": "single-implementation interfaces and speculative layers",
+   "catches": "Abstractions with one user: interface plus single impl, factory with one product, a wrapper layer 'for later'.",
+   "proposed": "D15 'two real users or a register entry', checked in /simplify (its abstraction-level agent) and in review",
+   "why": "No ESLint, typescript-eslint, sonarjs, llm-core, slop or detekt rule flagged the planted single-implementation interface.",
+   "sources": [
+    "lab Run P and Run A: no finding on the planted single-implementation interface in slop.ts; lab Run K: none in Slop.kt",
+    "https://code.claude.com/docs/en/commands (/simplify runs four parallel agents including 'whether the change is at the right level of abstraction')"
+   ]
+  },
+  {
+   "tool": "review only",
+   "rule": "exported pass-through wrappers and identity functions",
+   "catches": "Exported wrappers, and functions that return their own argument.",
+   "proposed": "review; knip removes them only once they become unused",
+   "sources": [
+    "lab Run P: readStatus (identity, slop.ts:61) is not reported; slop/no-trivial-functions skips exported names (dist/index.mjs create())"
+   ]
+  },
+  {
+   "tool": "review only",
+   "rule": "narrating comments, logging volume, unused options-object fields, tests for impossible cases",
+   "catches": "Comments that restate the code, log spam, option fields nobody reads, and tests for cases the types rule out.",
+   "proposed": "Review with a 'skip style' prompt. Do not fix every finding, or the fixes add their own abstraction layers and tests.",
+   "sources": [
+    "lab Run P: slop.ts:56 '// Increment the counter by one' not reported",
+    "https://code.claude.com/docs/en/best-practices (\"If you fix every finding, you end up with extra abstraction layers and tests for cases that can't happen.\")",
+    "https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report (AI PRs ~1.7x more issues; readability issues over 3x)"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "eslint",
+   "version": "10.16.0",
+   "verdict": "adopt",
+   "licence": "MIT",
+   "last_release": "2026-11-27",
+   "health": "The repo pins 9.39.5 (2026-07-10), which npm marks deprecated; ESLint 9.x reached end of life on 2026-08-06. npm audit reports 0 vulnerabilities in the lab install (119 packages). The repo config gives identical results on 9.39.5 and 10.16.0 (Run RE: 4 no-regex-spaces errors) and runs in 1.37 s vs 1.58 s on scripts/.",
+   "alternatives": "oxlint 1.97.0 (MIT, 2026-12-07, 223M downloads/month; type-aware rules need the tsrs backend according to the @cloudflare/oxlint-config README). Biome 2.6.10 (MIT OR Apache-2.0, 2026-12-03; not run here).",
+   "why": "It is the only supported major. Its recommended set adds preserve-caught-error and no-useless-assignment. Bulk suppressions (--suppress-all, --suppress-rule, --prune-suppressions) give a ratchet. llm-core and slop require an ESLint 10 peer. Only the html, json, json-with-metadata and stylish formatters ship, so hooks format -f json output themselves."
+  },
+  {
+   "name": "typescript-eslint",
+   "version": "8.75.0",
+   "verdict": "adopt",
+   "licence": "MIT",
+   "last_release": "2026-12-07",
+   "health": "499.9M downloads per month. Peer dependencies: eslint ^8.57.0 || ^9.0.0 || ^10.0.0 and typescript >=4.8.4 <6.1.0, so TypeScript 7.0.2 (the latest) is unsupported; stay on 5.9.3.",
+   "alternatives": "oxlint plus tsrs (needs a toolchain move); tsc alone (no slop rules).",
+   "why": "strictTypeChecked provides most of the slop rules: no-unnecessary-condition, no-useless-default-assignment, no-unnecessary-type-parameters, no-extraneous-class, require-await and no-floating-promises. They work on JSDoc .mjs with checkJs. switch-exhaustiveness-check and consistent-type-assertions must be added explicitly."
+  },
+  {
+   "name": "eslint-plugin-sonarjs",
+   "version": "4.2.3",
+   "verdict": "adopt",
+   "licence": "LGPL-3.0-only (dev-time only, not shipped)",
+   "last_release": "2026-11-25",
+   "health": "26.2M downloads per month. Unpacked size 4,468,464 bytes; depends on yaml, bytes, scslre, semver, globals, minimatch, aria-query and others.",
+   "alternatives": "core complexity only (no cognitive metric); llm-core max-complexity (cyclomatic, 0.x).",
+   "why": "Use only four rules: cognitive-complexity 10, no-identical-functions, prefer-single-boolean-return and no-commented-code. Each fired on planted slop in Run P or Run X."
+  },
+  {
+   "name": "@eslint-community/eslint-plugin-eslint-comments",
+   "version": "4.8.1",
+   "verdict": "adopt",
+   "licence": "MIT",
+   "last_release": "2026-09-12",
+   "health": "Unpacked size 57,506 bytes; depends on ignore and escape-string-regexp.",
+   "alternatives": "linterOptions.noInlineConfig: true (built in, stricter: disables all inline comments; Run NI); llm-core/no-inline-disable.",
+   "why": "Enforces the CLAUDE.md rule that an inline disable needs a reason (Run P slop.ts:158). Not needed if the noInlineConfig variant is chosen."
+  },
+  {
+   "name": "knip",
+   "version": "6.53.0",
+   "verdict": "adopt",
+   "licence": "ISC",
+   "last_release": "2026-12-06",
+   "health": "137M downloads per month; npm audit reports 0 vulnerabilities in labtools (77 packages).",
+   "alternatives": "@typescript-eslint/no-unused-vars (file-local only); jscpd (finds duplicates, not dead code). No other dead-code tool was benchmarked.",
+   "why": "Removes the dead weight agents leave across files: unused files, exports, exported types and dependencies (Run KN, exit 1)."
+  },
+  {
+   "name": "jscpd",
+   "version": "5.4.3",
+   "verdict": "consider",
+   "licence": "MIT",
+   "last_release": "2026-11-08",
+   "health": "26.8M downloads per month. The run entry point is run-jscpd.js.",
+   "alternatives": "sonarjs/no-identical-functions (same file, whole functions only).",
+   "why": "Finds duplication across files in all three languages. It must be tuned (--min-tokens 50 --min-lines 4) and needs --exit-code 1, otherwise it never fails. It found 4 clones (0.6%) in scripts/."
+  },
+  {
+   "name": "ruff",
+   "version": "0.17.6",
+   "verdict": "adopt",
+   "licence": "MIT",
+   "last_release": "2026-11-19",
+   "health": "0.16.9 is installed locally. Since 0.16.0 (2026-07-23) the default set is 413 rules; it is 407 in 0.17.6. The run takes 0.013-0.026 s per file.",
+   "alternatives": "pylint (much slower; not run); flake8 plugins (fragmented).",
+   "why": "Covers the complexity limits plus the TRY, BLE, S110, ERA, ARG, FBT, ANN, FIX and SIM families, with a custom fix message through TID251. Use extend-select, not select, and --ignore-noqa for the strict variant."
+  },
+  {
+   "name": "detekt (dev.detekt:detekt-cli)",
+   "version": "2.0.0-alpha.7",
+   "verdict": "adopt",
+   "licence": "Apache-2.0",
+   "last_release": "2026-11-29",
+   "health": "Pre-release: pin the exact version. The 1.x line (io.gitlab.arturbosch.detekt 1.23.8) was last updated 2025-02-21, more than 6 months ago. compose-rules 0.5.0 and later pair with the 2.0 alphas. GitHub security advisories were not checked (GitHub API 403). The full-mode run took 6.8 s on one sample file, so it is too slow for a per-edit hook.",
+   "alternatives": "ktlint (formatting only, not run); Android Lint (not run); Konsist or ArchUnit for structure tests (not run).",
+   "why": "The only Kotlin linter here with complexity, exhaustive-when, exception and null-safety rules, and reason fields for fixes (Run K, Run K2). It must run with --analysis-mode full and a classpath, or LongParameterList, ElseCaseInsteadOfExhaustiveWhen, UnsafeCallOnNullableType, ForbiddenMethodCall and UnusedParameter stay silent."
+  },
+  {
+   "name": "eslint-plugin-llm-core",
+   "version": "0.38.0",
+   "verdict": "consider",
+   "licence": "MIT",
+   "last_release": "2026-12-02",
+   "health": "Created 2026-04-01; 58 versions in 8 months; 26,823 downloads per month. GitHub: 14 stars, 35 open issues, 954 commits, no SECURITY policy. Unpacked size 655,929 bytes, 0 dependencies. Peers: eslint ^10.11.0 and @typescript-eslint/utils ^8.72.2. Adding llm-core and slop took 3.94 s vs 3.40 s (best of 3) on 9 own files, and they found 0 issues in our own code.",
+   "alternatives": "Custom no-restricted-syntax selectors; sonarjs/no-commented-code; no-warning-comments.",
+   "why": "Pin it and use only no-llm-artifacts, no-redundant-comments and no-swallowed-errors (plus no-commented-out-code). Its What/Why/How-to-fix messages are a good model, but they run 479-676 characters, and no-empty-catch suggests `catch { return null; }`. Its own size defaults (params 2) are not adopted."
+  },
+  {
+   "name": "eslint-plugin-slop",
+   "version": "0.1.3",
+   "verdict": "consider",
+   "licence": "MIT",
+   "last_release": "2026-09-03",
+   "health": "By antfu. Created 2026-09-02, 5 versions, 174,918 downloads per month. GitHub: 135 stars, 1 open issue, 14 commits, no releases. Peer eslint ^10.0.0; depends on diff ^9.0.0; 45,922 bytes.",
+   "alternatives": "knip (unused exports); review.",
+   "why": "Use only no-trivial-functions with minimumReferences 2, which matches D15. createSlopConfig({ inspection: 'full' }) also enables prose rules such as slop/prefer-jsdoc, which flagged every marker comment in Run A (noise)."
+  },
+  {
+   "name": "eslint-plugin-ai-guard",
+   "version": "1.4.10",
+   "verdict": "reject",
+   "licence": "MIT",
+   "last_release": "2026-12-05",
+   "health": "Created 2026-04-08; 36 versions; 62,311 downloads per month.",
+   "why": "Its scope overlaps core, typescript-eslint and sonarjs rules already adopted, and its release churn adds upgrade cost for no new coverage."
+  },
+  {
+   "name": "eslint-plugin-ai-guardrails",
+   "version": "1.4.0",
+   "verdict": "reject",
+   "licence": "MIT",
+   "last_release": "2026-12-03",
+   "health": "1,335 downloads per month; ESLint 8/9 peers only.",
+   "why": "It duplicates core rules (max-file-lines 300, max-function-lines 50, both at warn level) and does not target ESLint 10."
+  },
+  {
+   "name": "eslint-plugin-deslop",
+   "version": "0.3.6",
+   "verdict": "reject",
+   "licence": "MIT",
+   "last_release": "2026-04-06",
+   "why": "Last release is more than 6 months old, which fails D1."
+  },
+  {
+   "name": "eslint-plugin-no-comment-slop",
+   "version": "0.6.1",
+   "verdict": "reject",
+   "licence": "MIT",
+   "last_release": "2026-11-16",
+   "health": "100,797 downloads per month.",
+   "why": "It polices comment prose style, not simplicity or types."
+  },
+  {
+   "name": "@factory/eslint-plugin",
+   "version": "0.1.0",
+   "verdict": "reject",
+   "licence": "conflicting: package.json says MIT, the LICENSE file is Apache-2.0",
+   "last_release": "2026-02-03",
+   "health": "Only release; 12,749 downloads per month. The README says \"Our recommendation is NOT to simply import this package\" and that it is \"not planned to be actively maintained\". It ships legacy eslintrc configs, which ESLint 10 removed.",
+   "why": "Its no-exported-string-union-types rule says \"Define an enum in enums.ts instead\", which contradicts D16 literal unions and erasableSyntaxOnly. Factory's blog post on the method is useful; this package is not."
+  },
+  {
+   "name": "slop-scan",
+   "version": "0.3.0",
+   "verdict": "reject",
+   "licence": "MIT",
+   "last_release": "2026-04-16",
+   "health": "52,508 downloads per month.",
+   "why": "Last release is more than 6 months old, which fails D1. Its rule ids are still a useful checklist: comments.placeholder-comments, defensive.async-noise, defensive.empty-catch, defensive.error-obscuring, defensive.error-swallowing, structure.barrel-density, structure.directory-fanout-hotspot, structure.duplicate-function-signatures, structure.over-fragmentation, structure.pass-through-wrappers, tests.duplicate-mock-setup."
+  },
+  {
+   "name": "@cloudflare/oxlint-config",
+   "version": "0.2.0",
+   "verdict": "reject",
+   "licence": "Apache-2.0",
+   "last_release": "2026-11-23",
+   "health": "Created 2026-11-20; 887,875 downloads per month. Depends on @nkzw/oxlint-config 4.1.0. Peers: oxlint ^1.94.0, tsrs >=7.1.0-beta.tsrs2, vite-plus >=1.7.0. Ships skills/migrate-oxlint-config/SKILL.md for coding agents.",
+   "alternatives": "The ESLint 10 stack above.",
+   "why": "Use it as a reference, not a dependency: it needs an oxlint, tsrs and vite-plus toolchain move. Its switch-exhaustiveness-check sets allowDefaultCaseForExhaustiveSwitch: true and considerDefaultExhaustiveForUnions: true, which conflicts with D16, and it turns off no-unsafe-* for JS files and tests. Worth copying: all enabled rules are errors, and migration goes one rule per commit."
+  },
+  {
+   "name": "oxlint",
+   "version": "1.97.0",
+   "verdict": "consider",
+   "licence": "MIT",
+   "last_release": "2026-12-07",
+   "health": "223M downloads per month.",
+   "why": "Revisit later as a faster engine. Not run in this lab; type-aware rules need tsrs."
+  },
+  {
+   "name": "@biomejs/biome",
+   "version": "2.6.10",
+   "verdict": "reject",
+   "licence": "MIT OR Apache-2.0",
+   "last_release": "2026-12-03",
+   "why": "Not evaluated in the lab, and nothing calls for replacing ESLint plus typescript-eslint while ESLint 10 covers the rules."
+  },
+  {
+   "name": "dmmulroy/anti-slop",
+   "verdict": "reject",
+   "licence": "MIT",
+   "why": "Its own README says \"Prefer cloudflare/oxlint-config over anti-slop.\""
+  },
+  {
+   "name": "agent-readable (brainfoods-studio)",
+   "verdict": "reject",
+   "licence": "MIT",
+   "health": "1 commit, 1 star.",
+   "why": "No evidence of maintenance or use."
+  },
+  {
+   "name": "eslint-plugin-unslop 0.7.3 / eslint-for-ai 1.0.12 / eslint-plugin-vibe-coder 0.0.5",
+   "verdict": "reject",
+   "last_release": "2026-05-24 / 2026-01-13 / 2025-08-01",
+   "health": "unslop has 152 downloads per month.",
+   "why": "Each last release is more than 6 months old (fails D1), and usage is negligible."
+  },
+  {
+   "name": "compose-rules (detekt ruleset)",
+   "version": "0.6.10",
+   "verdict": "consider",
+   "last_release": "2026-11-30",
+   "why": "Compose-specific checks for the Kotlin app; version 0.5.0 and later pair with detekt 2.0.0-alpha.1 and later. Not run here; licence not checked."
+  },
+  {
+   "name": "Konsist 1.0.0-beta.1 / ArchUnit 1.5.1",
+   "verdict": "consider",
+   "last_release": "2026-11-04 / 2026-09-25",
+   "why": "These provide the 'structural tests' the OpenAI harness post pairs with custom linters (layer rules, 'no Any', single-implementation checks). Not run here; licences not checked."
+  },
+  {
+   "name": "Claude Code hooks (PostToolUse Edit|Write, Stop)",
+   "verdict": "adopt",
+   "why": "Tested: <scratch>/scratchpad/lintlab/agents/hook/lint-edited.sh exits 2 with findings in 1.63 s (TS) or 0.017 s (Python), and <scratch>/scratchpad/lintlab/agents/hook/lint-changed.sh blocks the stop until the changed files are clean. Codex (.codex/hooks.json) and Cursor/Grok Build (.cursor/hooks.json) have equivalents; Windsurf's post_write_code cannot block."
+  },
+  {
+   "name": "Claude Code /simplify and /code-review",
+   "verdict": "adopt",
+   "why": "They are the only check for the review-only patterns: /simplify runs four parallel agents (reuse, simplification, efficiency, abstraction level), and /code-review reviews in a fresh subagent."
+  },
+  {
+   "name": "typescript (tsc --noEmit)",
+   "version": "5.9.3",
+   "verdict": "adopt",
+   "licence": "Apache-2.0",
+   "why": "Needed for allowUnreachableCode false (TS7027), erasableSyntaxOnly (TS1294) and exactOptionalPropertyTypes. TypeScript 7.x is outside typescript-eslint's supported peer range."
+  }
+ ],
+ "practices": [
+  {
+   "practice": "Write every custom lint message as one line: '<what is wrong>. Fix: <the exact change>.' Name the allowed exception if there is one, and never ship a bare 'invalid pattern'. For limit rules, say what does not count as a fix; llm-core's version is 'Reordering or un-nesting the same branches does not lower the count.'",
+   "enforce_with": "ESLint: the `message` field of no-restricted-syntax and no-restricted-imports. Ruff: lint.flake8-tidy-imports.banned-api.'<api>'.msg. detekt: the `reason` field of ForbiddenMethodCall, ForbiddenComment and ForbiddenImport. Built-in rules keep their own text, so the hook appends one fix line per ruleId (complexity: split by responsibility or replace the chain with a lookup table or a switch over a discriminated union; max-params: one typed object; no-unnecessary-condition: delete the check or fix the type at the boundary), or links the rule's docs.url from `-f json-with-metadata` rulesMeta.",
+   "sources": [
+    "https://openai.com/index/harness-engineering/ (\"Because the lints are custom, we write the error messages to inject remediation instructions into agent context.\")",
+    "https://factory.com/using-linters-to-direct-agents (agents self-correct from precise messages and autofixes; each AGENTS.md guideline maps to a RuleID)",
+    "https://dev.to/romanonthego/the-best-agent-prompt-is-a-lint-error-3kim (\"'Invalid pattern' wastes the agent's tokens on diagnosis.\")",
+    "lab Run P, U, B, C, BP: custom messages reach the agent verbatim, e.g. slop.ts:95 \"Chained cast (`as unknown as T`). Fix: ...\"",
+    "lab Run R: slop.py:5 TID251 message; lab Run K: Slop.kt:19 ForbiddenMethodCall reason"
+   ]
+  },
+  {
+   "practice": "Keep what the agent reads short: one line per finding (path:line:col ruleId message), at most 40 lines, with no tables, padding or ANSI codes. Multi-line teaching text belongs in rule docs, not in every hook response.",
+   "enforce_with": "ESLint -f json piped through jq to one line per message (the jq program is in <scratch>/scratchpad/lintlab/agents/hook/lint-changed.sh); Ruff --output-format concise; jscpd --reporters ai; drop '^Picked up ' lines from JVM tools such as detekt, because they echo JVM option environment values into the agent's context. Stay under Claude Code's 10,000-character additionalContext limit.",
+   "sources": [
+    "lab FMT: on the same 34 findings in slop.ts, stylish output is 6,859 bytes over 40 lines; the one-line format is 3,562 bytes over 34 lines",
+    "lab Run A: llm-core messages are 479 (no-empty-catch) and 676 (max-complexity) characters each",
+    "lab Run J: --reporters ai prints 'Clones: ...' then '4 clones · 0.6% duplication'",
+    "lab Run K: detekt output starts with 'Picked up JAVA_TOOL_OPTIONS:' and 'Picked up _JAVA_OPTIONS:' lines (values withheld here)",
+    "https://code.claude.com/docs/en/hooks (additionalContext over 10,000 characters is saved to a file, with a 2,000-character preview)"
+   ]
+  },
+  {
+   "practice": "At edit time, lint only the file the agent just edited and return the findings immediately. Leave slow and cross-file tools out of this hook.",
+   "enforce_with": "A Claude Code PostToolUse hook with matcher 'Edit|Write' running <scratch>/scratchpad/lintlab/agents/hook/lint-edited.sh adapted to the repo: it reads tool_input.file_path with jq, runs ESLint or Ruff on that one file, prints findings to stderr and exits 2. Cost per edit: type-aware ESLint 1.6-2.5 s, Ruff 0.017-0.026 s; detekt (6.8 s) and knip run at Stop instead. The hook does not fire when Bash or an outside process writes a file, so the Stop hook is still needed. Codex: .codex/hooks.json PostToolUse with decision 'block' or exit 2. Cursor/Grok Build: postToolUse returns additional_context (afterFileEdit has no output). Windsurf: post_write_code cannot block.",
+   "sources": [
+    "https://code.claude.com/docs/en/hooks-guide (PostToolUse example reading tool_input.file_path with jq)",
+    "https://code.claude.com/docs/en/hooks (PostToolUse exit 2 sends stderr to Claude after the tool has run)",
+    "lab H1: echo '{\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\".../samples/slop.ts\"}}' | bash .../hook/lint-edited.sh -> exit 2 in 1.63 s; the same for .../pysamples/slop.py -> exit 2 in 0.017 s",
+    "https://learn.chatgpt.com/codex/hooks.md",
+    "https://docs.grok.com/build/agents-window/hooks.md",
+    "https://docs.windsurf.com/windsurf/cascade/hooks"
+   ]
+  },
+  {
+   "practice": "Before the agent may finish, lint every changed and untracked file and run the cross-file checks, and keep it working until they pass.",
+   "enforce_with": "A Claude Code Stop hook running <scratch>/scratchpad/lintlab/agents/hook/lint-changed.sh adapted to the repo. It lists files with git diff --name-only --diff-filter=ACMR HEAD plus git ls-files --others --exclude-standard, runs ESLint and Ruff, and should also run tsc --noEmit, knip, jscpd --exit-code 1, the size check and detekt for .kt files. On findings it exits 2. Claude Code overrides the hook after 8 consecutive blocks with no tool call in between (cap set by CLAUDE_CODE_STOP_HOOK_BLOCK_CAP), so a stuck loop still ends. Cursor's stop hook can return followup_message (loop_limit 5).",
+   "sources": [
+    "https://code.claude.com/docs/en/best-practices (Stop hook `pnpm tsc --noEmit 1>&2 || exit 2`; \"Exit code 2 is what blocks the stop\"; the override after eight blocked stops in a row)",
+    "https://code.claude.com/docs/en/hooks (stop_hook_active; block cap)",
+    "lab H2 in <scratch>/scratchpad/lintlab/agents/stoprepo: an untracked new.ts with 4 parameters -> stderr \"Lint must pass before you finish. Fix each finding (the message says how):\" plus max-params and 3x no-unused-vars, exit 2; after deleting it, exit 0",
+    "https://dev.to/wakita181009/an-llm-broke-my-architecture-in-one-generation-i-made-that-a-build-error-1ae0 (ktlintFormat in PostToolUse, detekt in the Stop hook)"
+   ]
+  },
+  {
+   "practice": "Have one lint entry point. The edit hook, Stop hook, pre-commit, CI and every other agent run the same command, and 'lint green' is the merge gate. CI is the only gate that also covers Bash writes, humans, and agents whose hooks cannot block.",
+   "enforce_with": "The package.json `lint` script (or `make lint`) runs ESLint with --max-warnings 0, tsc --noEmit, Ruff (with --ignore-noqa in the strict variant), detekt in full mode, knip, jscpd --exit-code 1 and the size check. A git pre-commit hook runs it on staged files; CI runs it on the whole repo. Fix the 4 errors that fail the repo's lint today first.",
+   "sources": [
+    "https://factory.com/using-linters-to-direct-agents (rules run on save, at pre-commit, in CI, in PR bots and in the agent loop; 'lint green' is the merge gate)",
+    "https://learn.chatgpt.com/guides/best-practices (a short, accurate AGENTS.md; Codex reviews 100% of PRs)",
+    "https://docs.windsurf.com/windsurf/cascade/hooks (post_write_code cannot block)",
+    "lab Run RE: the repo's own config fails today with exit 1 and 4 no-regex-spaces errors at scripts/test/p001-progress.test.mjs:92, 95, 100 and 276 (\"Spaces are hard to count. Use {2}.\")"
+   ]
+  },
+  {
+   "practice": "Make the gate fail closed: a file the linter skips must never pass silently.",
+   "enforce_with": "Run ESLint from the repo root with config lookup (ESLint 10 looks up the config from each file's directory) and always pass --max-warnings 0. If a hook passes -c, cd to that config's project root first.",
+   "sources": [
+    "lab: cd .../agents/lab10 && node node_modules/eslint/bin/eslint.js --no-config-lookup -c proposed.config.mjs ../samples/slop.ts -> warning 'File ignored because outside of base path', exit 0; adding --max-warnings 0 -> 'ESLint found too many warnings (maximum: 0).' exit 1"
+   ]
+  },
+  {
+   "practice": "Have no warning tier: a rule is either an error or off. Freeze legacy debt with bulk suppressions, which can only shrink, instead of with warnings. Factory's 'start new rules as warnings' cannot work here, because the repo's --max-warnings 0 already makes warnings fail.",
+   "enforce_with": "Run eslint --suppress-all once and commit eslint-suppressions.json, which holds counts per file and per rule. CI runs eslint --prune-suppressions followed by git diff --exit-code on that file and rejects any increase. For Ruff, use per-file-ignores entries that carry register ids. Add rules one per commit, as Cloudflare's migration does.",
+   "sources": [
+    "https://dev.to/romanonthego/the-best-agent-prompt-is-a-lint-error-3kim (\"A warning is a suggestion... An error is a gate.\")",
+    "https://factory.com/using-linters-to-direct-agents (new rules start as warnings and are promoted to errors)",
+    "lab Run S in <scratch>/scratchpad/lintlab/agents/suppress-demo: exit 1 -> --suppress-all exit 0, writing {\"old.mjs\":{\"max-depth\":{\"count\":1},\"max-params\":{\"count\":1}}} -> re-run exit 0 -> after adding a second max-params violation, both are reported, exit 1",
+    "<scratch>/scratchpad/lintlab/agents/dl-_cloudflare_oxlint-config/package/README.md (\"Enabled rules are errors.\"; adopt in one passing commit with failing rules off, then one commit per rule)"
+   ]
+  },
+  {
+   "practice": "Keep exceptions in reviewed config, not in code comments the agent can add.",
+   "enforce_with": "Strict variant: ESLint linterOptions.noInlineConfig: true, `ruff check --ignore-noqa`, and detekt style>ForbiddenSuppress listing the limit rules; every exception is a files or per-file-ignores entry with a register id. CLAUDE.md variant (inline disables allowed with a reason): eslint-comments/require-description, eslint-comments/no-unlimited-disable, reportUnusedDisableDirectives 'error' and reportUnusedInlineConfigs 'error', plus Ruff PGH004 and RUF100.",
+   "sources": [
+    "lab Run NI: \"'// eslint-disable-next-line max-params -- legacy API' has no effect because you have 'noInlineConfig' setting in your config.\" and the max-params error still fires, exit 1",
+    "lab Run RN: a noqa comment hides PLR0913 (exit 0); with --ignore-noqa it is reported (exit 1)",
+    "lab Run K2: Stub.kt:7:1 \"Cannot @Suppress rule \\\"LongParameterList\\\" due to the current configuration.\""
+   ]
+  },
+  {
+   "practice": "Stop the agent from loosening the gate itself: lint configs, thresholds, suppression files, hooks and settings.",
+   "enforce_with": "Claude Code permissions.deny with Edit(/eslint.config.mjs), Edit(/eslint-suppressions.json), Edit(/ruff.toml), Edit on the detekt config, Edit(/.claude/settings.json) and Edit(/.claude/hooks/**). In project settings, '/path' anchors at the project root, and deny rules are evaluated first. Deny rules do not stop a Bash subprocess from writing those files, so CI must also fail any change to them without a register entry, with CODEOWNERS on those paths.",
+   "sources": [
+    "https://code.claude.com/docs/en/permissions (\"Rules are evaluated in order: deny, then ask, then allow.\"; '/path' means \"Path relative to the settings source\"; warning: \"In Bash, some commands can still read or change a denied file ... A subprocess that reads or writes files indirectly\")"
+   ]
+  },
+  {
+   "practice": "Keep every custom no-restricted-syntax selector in a single array in a single config object. A later config object that sets the same rule replaces the earlier options rather than merging with them.",
+   "enforce_with": "Export one shared array of { selector, message } entries and spread it into the rule. Per-folder variations append to that array and never redeclare the rule.",
+   "sources": [
+    "lab Run M: config object 1 bans default exports, config object 2 bans boolean parameters -> merge.ts reports only \"B: boolean param\"; the default-export ban is silently lost. With proposed.config.mjs (one array), the same file reports \"Default export. Fix: ...\""
+   ]
+  },
+  {
+   "practice": "Test the linters themselves. Every rule gets a planted sample: one case it must flag and one it must not, run in CI.",
+   "enforce_with": "A fixtures folder, like the lab's samples, pysamples and ktsamples*, excluded from the normal lint, plus a test that runs each linter on it and compares the rule ids and lines to an expected list.",
+   "sources": [
+    "lab Run FL: the flag-pair selector flags slop.ts:162 and flagpair.ts:3 but not `{ kind: \"ready\"; data: string[] }` or `{ enabled: boolean; retries: number }`; an earlier version of the selector matched nothing",
+    "lab Run P2: the JSDoc double cast at jsdoc.mjs:28 and the dead code in unreach.ts produce 0 findings; only planted samples reveal blind spots like these"
+   ]
+  },
+  {
+   "practice": "Set size and branch budgets stricter than the tool defaults and record them in the register: function at most 40 code lines; file at most 250 code lines (tests, .py, .sh and .kt at most 400 raw lines); cyclomatic complexity at most 8; cognitive complexity at most 10; nesting at most 3; parameters at most 3 (Python: 4 in total, 3 positional); nested callbacks at most 3. Published budgets for comparison: llm-core 250 file / 50 function / complexity 10 / nesting 3 / params 2; eslint-plugin-ai-guardrails 300 / 50 at warn level; ESLint defaults 300 / 50 / 20 / 4 / 3; detekt defaults class 600, method 60, cyclomatic 14, depth 4, params 5 (constructors 6); Ruff defaults complexity 10, branches 12, args 5, statements 50, returns 6. The OpenAI harness post enforces file size limits but publishes no number.",
+   "enforce_with": "ESLint complexity, sonarjs/cognitive-complexity, max-depth, max-params, max-lines-per-function and max-lines (skipBlankLines and skipComments, so deleting whitespace does not help); Ruff C901 and lint.pylint.*; the detekt complexity section; the git ls-files | xargs wc -l check, because Ruff has no file-length rule and detekt has only LargeClass.",
+   "sources": [
+    "llm-core dist/rules/*.js defaultOptions (max-file-length 250, max-function-length 50, max-complexity 10, max-nesting-depth 3, max-params 2 with maxConstructor 5)",
+    "<scratch>/scratchpad/lintlab/agents/dl-eslint-plugin-ai-guardrails/package/README.md:33-34 and :141-142",
+    "lab Run D (ESLint defaults); <scratch>/scratchpad/lintlab/agents/detekt/default-detekt.yml",
+    "https://openai.com/index/harness-engineering/",
+    "lab Run WC: exit 1 on progress.py (584 lines) and p001-platform-facts.test.mjs (425 lines)",
+    "lab Run OWN: 9 complexity, 4 cognitive, 3 max-params and 3 max-lines findings in our own scripts against these budgets"
+   ]
+  },
+  {
+   "practice": "Get strict types first, because type-aware rules can only see what the types say. Move tooling scripts from JSDoc-typed .mjs to .ts, which Node 24 runs directly. Turn on erasableSyntaxOnly, exactOptionalPropertyTypes and allowUnreachableCode: false. Ratchet the existing type backlog instead of switching rules off, as Cloudflare does for JS files.",
+   "enforce_with": "In tsconfig: strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes true (the worktree's tsconfig.base.json has false), erasableSyntaxOnly true, allowUnreachableCode false. Run tsc --noEmit at Stop and in CI. Freeze the current findings with bulk suppressions.",
+   "sources": [
+    "lab Run OWN: 1,104 findings on 9 own .mjs files, 1,075 of them from type-safety rules (no-unsafe-member-access 448, no-unsafe-assignment 149, restrict-template-expressions 140, no-unsafe-call 108, no-unsafe-argument 100, no-floating-promises 46, no-unsafe-return 42, restrict-plus-operands 26, no-confusing-void-expression 16)",
+    "lab Run P2: the JSDoc double cast at jsdoc.mjs:28 is invisible to every rule",
+    "lab Run T: node strip.ts prints 1 on v24.22.3; TS1294 for enum and parameter property; TS7027 only with allowUnreachableCode false",
+    "<scratch>/scratchpad/lintlab/agents/dl-_cloudflare_oxlint-config/package/index.js (turns off no-unsafe-* for **/*.{js,jsx,mjs,cjs} and for tests: the lax alternative)"
+   ]
+  },
+  {
+   "practice": "Keep AGENTS.md and CLAUDE.md short. Move every mechanically checkable rule into lint or a hook, and keep only judgment rules in prose: 'simplicity first: minimum code, any overengineering shows at a glance' and 'question every big-picture abstraction'.",
+   "enforce_with": "CLAUDE.md under 200 lines. AGENTS.md around 100 lines, acting as a map that points to the lint entry point and the register. A prose rule that agents still miss after repeated emphasis becomes a lint rule. Hooks are only for zero-exception rules, and the enforced set stays small.",
+   "sources": [
+    "wc -lc /home/user/tribe-2-dec/CLAUDE.md -> 485 lines, 35,654 bytes, which is over Codex's 32 KiB project_doc_max_bytes default if it were merged into AGENTS.md; AGENTS.md is 9 lines, 574 bytes",
+    "https://code.claude.com/docs/en/best-practices (\"If you keep adding emphasis to a CLAUDE.md line and Claude still misses it, that's a sign the line belongs in a hook.\"; \"a hook is for a rule with zero exceptions\"; \"If you ever find yourself at forty of them, most are probably preferences that Claude could have weighed on its own.\")",
+    "https://openai.com/index/harness-engineering/ (\"A short AGENTS.md (roughly 100 lines)\"; \"give Codex a map, not a 1,000-page instruction manual\")",
+    "https://learn.chatgpt.com/docs/agent-configuration/agents-md (project_doc_max_bytes defaults to 32 KiB)",
+    "https://docs.grok.com/build/agents-window/rules (keep rules under 500 lines; use a linter for style)"
+   ]
+  },
+  {
+   "practice": "Add a rule only for a failure seen at least twice. Map each AGENTS.md or CLAUDE.md guideline to a rule id, or mark it review-only.",
+   "enforce_with": "Each rule gets a register entry: where the failure was seen, the rule id, its message, its threshold and the date. The D15 test ('two real users') applies to rules as well as abstractions.",
+   "sources": [
+    "https://dev.to/romanonthego/the-best-agent-prompt-is-a-lint-error-3kim (each of his rules started as a failure seen twice)",
+    "https://factory.com/using-linters-to-direct-agents (each AGENTS.md guideline maps to a RuleID)",
+    "https://docs.grok.com/build/agents-window/rules (add rules only after repeated mistakes)"
+   ]
+  },
+  {
+   "practice": "Send the patterns no rule catches to a fresh-context review. Tell the reviewer to skip style, and do not fix every finding.",
+   "enforce_with": "Run /simplify after each change (four parallel agents: reuse, simplification, efficiency, abstraction level) and /code-review in a fresh subagent for bugs. The review prompt ends with 'report gaps that affect correctness and skip style'. Review-only items: single-implementation interfaces, exported wrappers, identity functions, narrating comments, logging volume, unused fields in options objects, and tests for impossible cases.",
+   "sources": [
+    "https://code.claude.com/docs/en/commands (/simplify: \"Four review agents run in parallel, covering reuse of existing helpers, simplification, efficiency, and whether the change is at the right level of abstraction.\")",
+    "https://code.claude.com/docs/en/best-practices (\"A reviewer that's asked to find problems will always find something. If you fix every finding, you end up with extra abstraction layers and tests for cases that can't happen.\")"
+   ]
+  },
+  {
+   "practice": "Put Anthropic's four anti-overengineering bullets (Scope, Documentation, Defensive coding, Abstractions) next to the owner's 'simplicity first' line. They describe the same slop the lint rules catch, so prose and gate agree.",
+   "enforce_with": "Text in CLAUDE.md and AGENTS.md, backed by no-unnecessary-condition (defensive coding), slop/no-trivial-functions and the D15 register (abstractions), the size budgets (scope), and llm-core/no-redundant-comments (documentation).",
+   "sources": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices (\"Claude Opus 4.5 and Claude Opus 4.6 have a tendency to overengineer by creating extra files, adding unnecessary abstractions, or building in flexibility that wasn't requested.\"; \"Only validate at system boundaries (user input, external APIs).\"; \"The right amount of complexity is the minimum needed for the current task.\")"
+   ]
+  },
+  {
+   "practice": "Enforce architecture with lint plus structural tests, not prose: the layer order, contract-only imports between apps, and no cycles.",
+   "enforce_with": "ESLint no-restricted-imports patterns with fix messages (tested); Konsist or ArchUnit tests for the Kotlin layers (not run here).",
+   "sources": [
+    "https://openai.com/index/harness-engineering/ (\"These constraints are enforced mechanically via custom linters (Codex-generated, of course!) and structural tests.\"; layers Types -> Config -> Repo -> Service -> Runtime -> UI)",
+    "lab Run B: the cross-app import is flagged with its fix message"
+   ]
+  },
+  {
+   "practice": "Schedule recurring slop cleanup and track whether the numbers move.",
+   "enforce_with": "A weekly pass reporting knip findings, jscpd duplication, suppression counts and functions over budget; none of these may grow.",
+   "sources": [
+    "https://openai.com/index/harness-engineering/ (the team spent every Friday, 20% of its time, cleaning up 'AI slop' before encoding 'golden principles' and recurring cleanup)",
+    "https://www.gitclear.com/ai_assistant_code_quality_2025_research (211M lines from 2020-2024: 4x growth in code clones; copy/pasted lines rose from 8.3% to 12.3%; refactoring fell from 25% to under 10%)",
+    "https://www.coderabbit.ai/blog/state-of-AI-vs-human-code-generation-report (AI PRs average 10.83 issues vs 6.45; error-handling gaps about 2x)"
+   ]
+  }
+ ],
+ "notes": "Lab legend. LAB = <scratch>/scratchpad/lintlab/agents and wt = <scratch>/scratchpad/lintlab/wt. Every ESLint run is `cd LAB/samples && node ../lab10/node_modules/eslint/bin/eslint.js --no-config-lookup -c ../lab10/<config> <files> -f json`, using ESLint 10.16.0, typescript-eslint 8.75.0, TypeScript 5.9.3 and Node v24.22.3, run on 2026-12-08.\n\nESLint runs:\n- P: proposed.config.mjs on slop.ts and slop2.ts. Exit 1, 39 findings, saved as LAB/out-prop.json; a re-run gave identical results.\n- P2: proposed.config.mjs on defaults.ts, jsdoc.mjs, unreach.ts and merge.ts.\n- A: agents.config.mjs (createSlopConfig({inspection:'full'}) plus llm-core recommended), saved as LAB/out-agents10.json.\n- X: extra.config.mjs on slop3.ts and slop.ts.\n- U: unknown.config.mjs on unknownret.ts.\n- B: boundary.config.mjs on apps/worker/src/job.ts.\n- F: fp.config.mjs on nodetest.test.mjs, with and without SAFE=1.\n- C: catchnull.config.mjs.\n- BP: boolparam.config.mjs.\n- FL: flagpair.config.mjs on slop.ts and flagpair.ts.\n- M: merge.config.mjs on merge.ts.\n- NI: noinline.config.mjs on inline.ts.\n- D: `cd LAB/lab10 && node --input-type=module -e ...`, printing builtinRules meta.defaultOptions, the @eslint/js recommended set, typescript-eslint defaultOptions and strictTypeChecked membership, and the sonarjs recommended set.\n- OWN: `cd / && LAB_TSCONFIG=LAB/lab10/tsconfig.own.json node LAB/lab10/node_modules/eslint/bin/eslint.js --no-config-lookup -c LAB/lab10/proposed.config.mjs` on 9 own files: wt scripts/verify-steps.mjs, scripts/p001/platform-facts.mjs and scripts/test/p001-*.test.mjs, plus <scratch>/scratchpad/wt-S4 scripts/p001/compare-steps.mjs and scripts/test/p001-legacy-move.test.mjs. Exit 1, 1,104 findings, 0 fatal.\n- RE: `cd wt && node node_modules/eslint/bin/eslint.js --max-warnings 0 scripts -f json`, run with both 9.39.5 and 10.16.0.\n\nRuff runs:\n- R: `cd LAB/pysamples && ../ruffenv/bin/ruff check --config ../ruff-proposed.toml --no-cache --output-format concise slop.py`. Ruff 0.17.6, 29 errors, exit 1.\n- R0: the same with `--isolated --select C901,PLR0912,PLR0913,PLR0911,PLR0915,PLR0917`, i.e. default thresholds.\n- RS: `ruff check [--isolated|--config X] --show-settings slop.py`, counting linter.rules.enabled.\n- RP: Ruff on wt scripts/progress.py.\n- RN: noqa.py with and without --ignore-noqa.\n\ndetekt runs:\n- K: `cd LAB/detekt && java -jar detekt-cli-2.0.0-alpha.7-all.jar --input ../ktsamples --config proposed-detekt.yml --build-upon-default-config --analysis-mode full --classpath kotlin-stdlib-2.5.0.jar --jvm-target 21`. Exit 2, 16 issues.\n- K2: the same with --input ../ktsamples3 --config stub-detekt.yml. Exit 2, 5 issues.\n\nOther runs:\n- T: tsc and node in LAB/samples.\n- KN: `cd LAB/knipproj && node ../labtools/node_modules/knip/bin/knip.js --no-progress`.\n- J: `cd wt && node LAB/labtools/node_modules/jscpd/run-jscpd.js --min-tokens 50 --min-lines 4 --reporters ai scripts`.\n- S: the LAB/suppress-demo sequence.\n- H1 and H2: hook demos with LAB/hook/lint-edited.sh and LAB/hook/lint-changed.sh.\n- WC: `git ls-files ... | xargs wc -l | awk` in wt.\n- FMT: stylish output vs one-line output on slop.ts.\n\nReady-to-copy artifacts (lab only, nothing applied to the repo):\n- LAB/lab10/proposed.config.mjs: the ESLint gate. Add the catchnull, boolparam and flagpair selectors to its single no-restricted-syntax array.\n- LAB/ruff-proposed2.toml: Ruff with extend-select. Do NOT use LAB/ruff-proposed.toml, whose `select` drops Ruff's 407 default rules.\n- LAB/detekt/proposed-detekt.yml and LAB/detekt/stub-detekt.yml: add NotImplementedDeclaration and ForbiddenSuppress.\n- LAB/hook/lint-edited.sh (PostToolUse) and LAB/hook/lint-changed.sh (Stop).\n\nRepo facts found:\n1. The repo's lint fails today: 4 no-regex-spaces errors in scripts/test/p001-progress.test.mjs at lines 92, 95, 100 and 276.\n2. wt tsconfig.base.json sets exactOptionalPropertyTypes false, which contradicts CLAUDE.md.\n3. Under the proposed config, the own .mjs scripts carry 1,075 type-safety findings plus 29 simplicity findings. Freeze them with bulk suppressions, or convert the scripts to .ts.\n4. The repo config turns no-console off. That is fine for CLI scripts, but app code needs it on.\n5. CLAUDE.md is 485 lines and 35,654 bytes.\n6. jscpd also flagged clones in the tracked files scripts/gate.mjs, redlog.mjs, planted.mjs and test/gate.test.mjs.\n7. git status is clean in wt and wt-S4; nothing was committed.\n\nNot verified:\n- GitHub security advisories for any tool (the gh API returned 403). npm audit reported 0 vulnerabilities in the lab installs.\n- detekt baseline files, cycle detection (import/no-cycle), pyright exhaustiveness, ktlint, Konsist, ArchUnit, compose-rules, Biome, oxlint and agnix were not run.\n- Medium and The New Stack articles were unreadable (403, empty body) and are not used as sources.\n- No agent-specific Ruff or detekt config package turned up in searches. The closest ready-made Python option is Ruff 0.16 and later's 413-rule default; for Kotlin it is Wakita's custom detekt rules, described in his blog post but not packaged."
+}

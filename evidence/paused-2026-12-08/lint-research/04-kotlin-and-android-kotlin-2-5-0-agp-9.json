@@ -1,0 +1,882 @@
+{
+ "angle": "Kotlin and Android (Kotlin 2.5.0, AGP 9.5.3, Jetpack Compose). Machine-enforced rules against fat code, using detekt 2.0 with compose-rules and the detekt ktlint wrapper, Android Lint, Kotlin compiler flags, Konsist architecture tests and the Dependency Analysis Gradle Plugin. Each rule below was measured against planted fat-code samples on 2026-12-08.",
+ "rules": [
+  {
+   "tool": "detekt 2.0.0-alpha.7 (Gradle plugin dev.detekt)",
+   "rule": "Build gate: failOnSeverity, ignoreFailures and baseline in the Gradle DSL; config.validation and config.warningsAsErrors in detekt.yml",
+   "catches": "Three ways findings escape: they are printed but do not block the merge, they are parked in a baseline file, or a typo in detekt.yml silently turns a rule off.",
+   "default": "failOnSeverity = Error. Every finding has severity error, so any finding fails the build. ignoreFailures = false. No baseline. config.validation: true. config.warningsAsErrors: false. (detekt 1.x used build.maxIssues: 0, which 2.0 removed.)",
+   "proposed": "Keep failOnSeverity = Error and ignoreFailures = false. Never set baseline. Set buildUponDefaultConfig = true and config.warningsAsErrors: true. Agent fix: change the code. Never add a baseline, set ignoreFailures, lower failOnSeverity or set active: false to get a green build.",
+   "why": "Measured (Gradle 9.9.3): `gradle --console=plain --continue detekt detektMain` with the default config gave 'Analysis failed with N issues' and BUILD FAILED (dk/run-default.log). With -Pcfg=detekt-final.yml, ':detekt' reported 'Analysis failed with 90 issues', ':detektMain' reported 'Analysis failed with 201 issues', and the build FAILED (dk/run-final.log). The proposed file passed config validation with warningsAsErrors: true. The migration doc says: 'The weight-based build { maxIssues } mechanism is gone.'",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/migration",
+    "https://detekt.dev/docs/next/introduction/configurations",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/proposed/detekt.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>CyclomaticComplexMethod",
+   "catches": "Branch-heavy functions: if/else ladders, flag checks, defensive ?: chains, && and || chains. Each nested scope-function lambda (let, run, also and others) also adds 1.",
+   "default": "active. allowedComplexity: 14 (reports > 14). ignoreSimpleWhenEntries: false. ignoreSingleWhenExpression: false. nestingFunctions: also, apply, forEach, isNotNull, ifNull, let, run, use, with. In 1.23.8 the option was threshold: 15 and it reported >= 15.",
+   "proposed": "allowedComplexity: 7. ignoreSimpleWhenEntries: true, so a `when` whose entries have no block bodies counts as 1 and dispatch over a sealed type is not punished. Agent fix: delete the branches the types already rule out. Replace if/else ladders and flag checks with one exhaustive `when` over a sealed type. Only then split what remains by responsibility.",
+   "why": "Measured with dk -Pcfg=detekt-final.yml: 'The function branchy9 appears to be too complex based on Cyclomatic Complexity (complexity: 9). The maximum allowed complexity for methods is set to '7''. The default config did not report branchy9; it reported only branchy16 (16 > 14). unionWhen, an exhaustive `when` with 3 braceless entries, was not reported. The counting rules come from CyclomaticComplexity.kt at tag v2.0.0-alpha.7.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-metrics/src/main/kotlin/dev/detekt/metrics/CyclomaticComplexity.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/default-2.0.0-alpha.7.yml",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/Thresholds.kt"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>CognitiveComplexMethod",
+   "catches": "Nesting-heavy control flow. A branch costs more for each level it is nested (an if inside a loop inside a `when`).",
+   "default": "inactive. allowedComplexity: 15.",
+   "proposed": "active: true. allowedComplexity: 7. Agent fix: use guard clauses and a single-level `when` instead of nested ifs. Extract an inner block into a named function only if it is reused or names a real concept.",
+   "why": "Measured: 'The function branchy9 appears to be too complex based on Cognitive Complexity (complexity: 8). Defined maximum allowed complexity for methods is set to '7''. The rule is off by default, so the default run reported nothing.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>LongMethod",
+   "catches": "Long functions that do several jobs, including long Compose bodies.",
+   "default": "active. allowedLines: 60. Only code lines count (blank, comment and KDoc lines do not); reports > 60. In 1.23.8 the option was threshold: 60 and it reported >= 60.",
+   "proposed": "allowedLines: 30. Agent fix: delete first (dead branches, duplicated mapping, logging, defensive checks), then extract a named function. Total lloc in the complexity report must not grow.",
+   "why": "Measured: 'The function long35 is too long (35). The maximum length is 30.' The default config reported only long65 ('The maximum length is 60').",
+   "sources": [
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-rules-complexity/src/main/kotlin/dev/detekt/rules/complexity/LongMethod.kt",
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-metrics/src/main/kotlin/dev/detekt/metrics/LinesOfCode.kt",
+    "https://detekt.dev/docs/next/introduction/migration",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>LongParameterList",
+   "catches": "Option creep: boolean and config parameters, N callbacks instead of one event, and constructors that take too many collaborators.",
+   "default": "active. allowedFunctionParameters: 5 and allowedConstructorParameters: 6 (reports >). ignoreDefaultParameters: false. ignoreDataClasses: true. Needs full analysis (RequiresAnalysisApi), so the plain `detekt` task skips it. In 1.23.8 the limits were 6 and 7, reported >=.",
+   "proposed": "allowedFunctionParameters: 4. allowedConstructorParameters: 4. Agent fix: delete parameters that always get the same value. Group the rest into one data class or sealed type. Composables take (state, onEvent: (Event) -> Unit, modifier: Modifier = Modifier), where Event is sealed.",
+   "why": "Measured: five(a..e) gave 'has too many parameters. The current maximum allowed parameters are 4.' The default config reported only six(...). In the default run only detektMain reported LongParameterList; the light `detekt` task did not.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "https://detekt.dev/docs/next/gettingstarted/type-resolution",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>NestedBlockDepth",
+   "catches": "Arrow-shaped code, such as an if inside a for inside a try inside a let.",
+   "default": "active. allowedDepth: 4 (reports depth > 4). In 1.23.8, threshold 4 reported depth >= 4.",
+   "proposed": "allowedDepth: 2. Agent fix: return early (`?: return`, `if (x) return`). Use one `when` instead of nested ifs, and map/filter instead of loops that contain ifs.",
+   "why": "Measured: 'Function depth3 is nested too deeply.' with the proposed config. The default reported only depth5.",
+   "sources": [
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-rules-complexity/src/main/kotlin/dev/detekt/rules/complexity/NestedBlockDepth.kt",
+    "https://raw.githubusercontent.com/detekt/detekt/v1.23.8/detekt-rules-complexity/src/main/kotlin/io/gitlab/arturbosch/detekt/rules/complexity/NestedBlockDepth.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>ComplexCondition",
+   "catches": "Conditions that combine many flags, such as a && b || c && !d.",
+   "default": "active. allowedConditions: 3 (reports > 3).",
+   "proposed": "allowedConditions: 2. Agent fix: replace the flag combination with a sealed state, or give it a name with a val or a function that says what it means.",
+   "why": "Measured: 'This condition is too complex (3). The defined maximum number of allowed conditions is set to '2''. The default reported only the 4-condition sample.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>TooManyFunctions",
+   "catches": "Grab-bag files, god classes and Utils objects.",
+   "default": "active. allowedFunctionsPerFile, allowedFunctionsPerClass, allowedFunctionsPerInterface, allowedFunctionsPerObject and allowedFunctionsPerEnum are each 11. ignoreOverridden: false. ignorePrivate: false. ignoreDeprecated: false. Test sources are excluded.",
+   "proposed": "6 for all five options. ignoreOverridden: true. ignoreAnnotatedFunctions: ['Preview']. Agent fix: delete unused helpers and inline helpers that have one caller first. Split by feature, never into Utils, Helpers or Manager files.",
+   "why": "Measured: \"File 'Planted.kt' with '11' functions detected. The maximum allowed functions per file is set to '6'\" and \"Class 'Seven' with '7' functions detected. The maximum allowed functions per class is set to '6'\". The default config reported neither.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>LargeClass",
+   "catches": "God classes, such as screen ViewModels that grow without limit.",
+   "default": "active. allowedLines: 600.",
+   "proposed": "allowedLines: 200. Agent fix: delete unused members, then split by feature or state, not into layers.",
+   "why": "Not planted: no class in the fixture is longer than 200 lines. The option and its default come from the bundled default-detekt-config.yml, and config validation accepted the value.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/default-2.0.0-alpha.7.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>ComplexInterface",
+   "catches": "Fat interfaces that list more members than any caller needs.",
+   "default": "inactive. allowedDefinitions: 10. includeStaticDeclarations: false. includePrivateDeclarations: false. ignoreOverloaded: false.",
+   "proposed": "active: true. allowedDefinitions: 5. Agent fix: keep only the members callers use. If one class implements the interface, delete the interface (see the Konsist rule below).",
+   "why": "Not planted. Config validation accepted the values.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/default-2.0.0-alpha.7.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "complexity>MethodOverloading",
+   "catches": "Options expressed as overloads instead of default arguments.",
+   "default": "inactive. allowedOverloads: 6.",
+   "proposed": "active: true. allowedOverloads: 2. Agent fix: write one function with default arguments, or one function that takes a sealed parameter type.",
+   "why": "Not planted. Config validation accepted the values.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/complexity",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/default-2.0.0-alpha.7.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>ReturnCount",
+   "catches": "Functions with many exit points, which usually means many branches.",
+   "default": "active. max: 2. excludedFunctions: ['equals']. excludeLabeled: false. excludeReturnFromLambda: true. excludeGuardClauses: false.",
+   "proposed": "Keep the default; it is already strict. Agent fix: return one `when` or `if` expression (an expression body) instead of several returns.",
+   "why": "Measured with both the default and the proposed config: 'Function classify has 3 return statements which exceeds the limit of 2.'",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/default-2.0.0-alpha.7.yml",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>AbstractClassCanBeInterface and style>AbstractClassCanBeConcreteClass (these replace 1.x style>UnnecessaryAbstractClass)",
+   "catches": "Needless base-class layers: an abstract class with no abstract member, or one with no concrete member.",
+   "default": "Both active. AbstractClassCanBeInterface has ignoreSealedClasses: false. Full analysis only. The migration doc says UnnecessaryAbstractClass was 'Split into AbstractClassCanBeConcreteClass and AbstractClassCanBeInterface'.",
+   "proposed": "Keep both active and run full analysis. Agent fix: if the base has no abstract member, make it a plain class, or delete it and inline it into its single subclass. If it has no concrete member, make it an interface, or a sealed interface when the set of subtypes is closed.",
+   "why": "Measured in the default run, reported by detektMain only: 'An abstract class without a concrete member can be refactored to an interface.' and 'An abstract class without an abstract member can be refactored to a concrete class.'",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/migration",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/default-1.23.8.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>OptionalUnit",
+   "catches": "`: Unit` return types and trailing `Unit` expressions.",
+   "default": "inactive.",
+   "proposed": "active: true. Agent fix: delete them.",
+   "why": "Measured: 'The function unitExplicit defines a return type of Unit. This is unnecessary and can safely be removed.' The Kotlin -Wextra diagnostic REDUNDANT_RETURN_UNIT_TYPE also catches the return-type case.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run2-wextra.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>UseDataClass",
+   "catches": "Hand-written value holders, often with hand-written equals, hashCode and toString.",
+   "default": "inactive. allowVars: false.",
+   "proposed": "active: true. Agent fix: make it a `data class` and delete any hand-written equals, hashCode, toString or copy.",
+   "why": "Measured: 'The class Point defines no functionality and only holds data. Consider converting it to a data class.'",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>ExpressionBodySyntax",
+   "catches": "`{ return x }` block bodies that could be `= x`.",
+   "default": "inactive. includeLineWrapping: false.",
+   "proposed": "Turn it on only if the ktlint wrapper is not used. With the wrapper, keep ktlint>FunctionExpressionBody (active by default and autocorrecting) and leave this rule off, so one engine owns the concern. Agent fix: write `fun f() = expr`.",
+   "why": "Measured: 'Functions with exact one statement, the return statement, can be rewritten with ExpressionBodySyntax.' (dk/run-final.log). ktlint>FunctionExpressionBody fired on the same code in dk/run-ktlint3.log.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-ktlint3.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/ktlint-wrapper-2.0.0-alpha.7.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>UnsafeCallOnNullableType",
+   "catches": "`!!`, where a loose nullable type is papered over instead of modelled.",
+   "default": "active. Test sources excluded. Full analysis only.",
+   "proposed": "Keep it, and add it to ForbiddenSuppress. Agent fix: make the value non-null where it is created (see CanBeNonNullable), or handle null once at the boundary with `?: return` or `?: error(\"why\")`. Never use `!!`.",
+   "why": "Measured on Android (AGP 9.5.3): `:app:detekt` (light) did not report `s!!.length` in Bang.kt. `:app:detektDebug` and `:app:detektRelease`, both run by `:app:detektMain`, reported 'Calling !! on a nullable type will throw a NullPointerException at runtime in case the value is null. It should be avoided.' (al/detekt-android.log).",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/potential-bugs",
+    "https://detekt.dev/docs/next/gettingstarted/type-resolution",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/detekt-android.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>UnsafeCast",
+   "catches": "Only casts the compiler proves can never succeed. It does not catch ordinary downcasts or unchecked casts.",
+   "default": "active. aliases: ['UNCHECKED_CAST']. Full analysis only. The rule text is 'Cast operator throws an exception if the cast is not possible.' It reads the compiler's CAST_NEVER_SUCCEEDS diagnostic.",
+   "proposed": "Keep it. Keep 'UNCHECKED_CAST' in ForbiddenSuppress, because through the alias @Suppress(\"UNCHECKED_CAST\") also silences this rule. Do not rely on it to ban unchecked casts: that comes from the Kotlin UNCHECKED_CAST warning under allWarningsAsErrors, plus CastToNullableType, CastNullableToNonNullableType and DontDowncastCollectionTypes. Agent fix: give the value the right type upstream. At a real boundary, use `as?` and handle the failure explicitly.",
+   "why": "The strings in dev/detekt/rules/potentialbugs/UnsafeCast.class reference KaFirDiagnostic$CastNeverSucceeds. dk/run-final.log reports none of the planted `a as String?`, `a as String` or `xs as MutableList<Int>` casts as UnsafeCast. Gap: no built-in rule flags a plain `x as Foo` from Any.",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/potential-bugs",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cls/dev/detekt/rules/potentialbugs/UnsafeCast.class",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>CastToNullableType and potential-bugs>CastNullableToNonNullableType",
+   "catches": "Loose casts: `x as String?`, and casting a nullable value to a non-null type.",
+   "default": "Both inactive. CastNullableToNonNullableType has ignorePlatformTypes: true.",
+   "proposed": "active: true for both, and both go in ForbiddenSuppress. Agent fix: use `as?` and handle null, or fix the declared type so no cast is needed.",
+   "why": "Measured: \"Use the safe cast ('as? String') instead of 'as String?'.\" and \"Use separate `null` assertion and type cast like ('(a ?: error(\"null assertion message\")) as String') instead of 'a as String'.\"",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/potential-bugs",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "standard-library>DontDowncastCollectionTypes",
+   "catches": "Downcasting a read-only collection to a mutable one: `xs as MutableList<Int>`.",
+   "default": "inactive.",
+   "proposed": "active: true. Agent fix: call toMutableList(), or have the owner expose the mutable type.",
+   "why": "Measured: 'Down-casting from type List to MutableList is risky. Use `toMutableList()` instead.'",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>ElseCaseInsteadOfExhaustiveWhen",
+   "catches": "An `else` in a `when` over a sealed type or enum, which hides missing variants and stops the compiler from flagging new ones.",
+   "default": "inactive. ignoredSubjectTypes: []. Full analysis only.",
+   "proposed": "active: true, and add it to ForbiddenSuppress. Agent fix: list every subtype or enum entry and delete the `else`. Then a new variant breaks the build at every place that must handle it.",
+   "why": "Measured: 'When expression with sealed class subject should not contain an `else` case.' (Planted.kt:11) and 'When expression with enum class subject should not contain an `else` case.' (Planted.kt:16). The Kotlin 2.5.0 compiler on its own only warns REDUNDANT_ELSE_IN_WHEN when every variant is listed and an `else` is added as well (kc/run0-defaults.log, Sealed.kt:16). It says nothing when the `else` hides missing variants (titleElseHides).",
+   "sources": [
+    "https://detekt.dev/docs/next/rules/potential-bugs",
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-rules-potential-bugs/src/main/kotlin/dev/detekt/rules/potentialbugs/ElseCaseInsteadOfExhaustiveWhen.kt",
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-rules-potential-bugs/src/test/kotlin/dev/detekt/rules/potentialbugs/ElseCaseInsteadOfExhaustiveWhenSpec.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run0-defaults.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>CanBeNonNullable",
+   "catches": "Needlessly nullable types, which then force defensive null checks.",
+   "default": "inactive.",
+   "proposed": "active: true. Agent fix: drop the `?` and the null checks it forced.",
+   "why": "Measured: 'The nullable parameter 's' can be made non-nullable.'",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "standard-library>NestedScopeFunctions and standard-library>UnnecessaryLet",
+   "catches": "let/run/also/apply/with pyramids, and a `let` that only renames `it`.",
+   "default": "NestedScopeFunctions is inactive (allowedDepth: 1; functions kotlin.apply, kotlin.run, kotlin.with, kotlin.let, kotlin.also). UnnecessaryLet is inactive.",
+   "proposed": "Both active, with allowedDepth: 1. Agent fix: write plain statements or name an intermediate val. Replace `x?.let { f(it) }` with `x?.let(::f)` or an `if`.",
+   "why": "Measured: \"The scope function 'run' is nested too deeply ('2'). The maximum allowed depth is set to '1'.\" and 'let expression can be omitted'.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "exceptions>NotImplementedDeclaration",
+   "catches": "Speculative scaffolding: TODO() stubs written for future features.",
+   "default": "inactive.",
+   "proposed": "active: true. Agent fix: implement it now or delete the stub.",
+   "why": "Measured: 'The NotImplementedDeclaration should only be used when a method stub is necessary...'",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "potential-bugs>LateinitUsage",
+   "catches": "Mutable, half-initialised state that hides a nullable type.",
+   "default": "inactive. Test sources excluded. ignoreOnClassesPattern: ''.",
+   "proposed": "active: true, with excludes ['**/test/**', '**/androidTest/**']. Agent fix: use constructor injection, a `val`, or `by lazy`. A nullable var is not the fix. If Hilt field injection in Activities is used, add ignoreAnnotated: ['Inject'] (not measured).",
+   "why": "Measured: 'Usages of lateinit should be avoided.'",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "style>ForbiddenSuppress",
+   "catches": "An agent silencing a protected rule with @Suppress instead of fixing the code.",
+   "default": "inactive. rules: []. The list is plain rule names matched by exact string, with no per-rule reason.",
+   "proposed": "active: true, with the generated 122-entry list in proposed/detekt.yml. For each protected rule R in rule set S it lists 7 spellings: R, S.R, S:R, detekt:R, detekt.R, detekt:S:R and detekt.S.R. The protected rules are the 10 complexity rules above, UnsafeCallOnNullableType, UnsafeCast, ElseCaseInsteadOfExhaustiveWhen, CastToNullableType, CastNullableToNonNullableType and NestedScopeFunctions. The list also has the rule-set names complexity and potential-bugs as S, detekt:S and detekt.S, plus all, detekt:all, detekt.all and UNCHECKED_CAST. Agent fix: change the code. Suppressing any other rule needs `// why: <reason> (D-NNN)` on the line above, checked by a CI grep.",
+   "why": "Measured: with a list of bare names only, @Suppress(\"detekt:LongParameterList\") got past the rule and really suppressed the finding. With the 122-entry list, all five planted spellings were reported, for example 'Cannot @Suppress rule \"LongParameterList\" due to the current configuration.', and likewise for \"UNCHECKED_CAST\", \"detekt:LongParameterList\", \"complexity\" and \"all\" (dk/run-final.log lines 16-20). The suppression doc lists the accepted spellings.",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/suppressing-rules",
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/detekt-rules-style/src/main/kotlin/dev/detekt/rules/style/ForbiddenSuppress.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/Suppressed.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/proposed/detekt.yml"
+   ]
+  },
+  {
+   "tool": "detekt 2.0.0-alpha.7",
+   "rule": "naming>FunctionNaming with ignoreAnnotated ['Composable'] (compatibility setting)",
+   "catches": "False positives: it reports PascalCase @Composable functions, which would tempt someone to switch the gate off.",
+   "default": "active. Pattern '[a-z][a-zA-Z0-9]*'. No ignoreAnnotated.",
+   "proposed": "ignoreAnnotated: ['Composable'], as in detekt's Compose guide. Agent fix: none needed.",
+   "why": "Measured: in the default run, FunctionNaming reported the planted composables.",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/compose",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log"
+   ]
+  },
+  {
+   "tool": "compose-rules 0.6.10 (io.nlopez.compose.rules:detekt)",
+   "rule": "Compose>ComposableNestingDepth",
+   "catches": "Deep layout trees inside one composable, such as Column > Row > Box > Column > Text.",
+   "default": "inactive. composableNestingDepthThreshold: 3.",
+   "proposed": "active: true, with composableNestingDepthThreshold: 3. Agent fix, from the rule message: 'Extract inner sections into dedicated private @Composable functions to keep the structure readable.'",
+   "why": "Measured: DeepLayout in ui/Feed.kt gave 'This @Composable function nests content emitters more deeply than the configured threshold...'",
+   "sources": [
+    "https://mrmans0n.github.io/compose-rules/latest/rules/",
+    "https://mrmans0n.github.io/compose-rules/latest/detekt/",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/ui/Feed.kt"
+   ]
+  },
+  {
+   "tool": "compose-rules 0.6.10",
+   "rule": "Compose>MultipleEmitters",
+   "catches": "A composable that emits several root nodes. It does two jobs, and the caller cannot place it.",
+   "default": "active.",
+   "proposed": "Keep it. Agent fix: use one root layout, or split it into two composables that the parent calls.",
+   "why": "Measured: 'Composable functions should only be emitting content into the composition from one source at their top level.'",
+   "sources": [
+    "https://mrmans0n.github.io/compose-rules/latest/rules/",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "compose-rules 0.6.10",
+   "rule": "Compose>ViewModelForwarding and Compose>ViewModelInjection",
+   "catches": "ViewModels passed down the composable tree, which makes children stateful and hides coupling.",
+   "default": "Both active. ViewModelForwarding options: allowedStateHolderNames, allowedForwarding, allowedForwardingOfTypes. ViewModelInjection option: viewModelFactories.",
+   "proposed": "Keep both, with no allowlists. Agent fix: only the screen-level composable touches the ViewModel. Children receive plain state and lambdas; the message says 'Consider using state hoisting'.",
+   "why": "Measured: 'Forwarding a ViewModel/Presenter through multiple @Composable functions should be avoided. Consider using state hoisting.'",
+   "sources": [
+    "https://mrmans0n.github.io/compose-rules/latest/rules/",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "compose-rules 0.6.10",
+   "rule": "Compose>StateParam, Compose>MutableStateParam and Compose>MutableParams",
+   "catches": "Composables that are not stateless: State<T>, MutableState<T> or mutable collections passed as parameters.",
+   "default": "All active.",
+   "proposed": "Keep them. Agent fix, from the rule text: 'pass the snapshot state value and provide event callbacks for changes.'",
+   "why": "Not planted. The messages were read from the 0.6.10 classes io/nlopez/compose/rules/StateParameter and MutableStateParameter, for example \"State shouldn't be used as a parameter in a @Composable function, as it encourages components that are not fully stateless.\"",
+   "sources": [
+    "https://mrmans0n.github.io/compose-rules/latest/rules/",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cls-compose-common/io/nlopez/compose/rules/StateParameter.class"
+   ]
+  },
+  {
+   "tool": "compose-rules 0.6.10",
+   "rule": "Compose>UnnecessaryComposable",
+   "catches": "@Composable on functions that neither emit UI nor read composition.",
+   "default": "active. Full analysis only.",
+   "proposed": "Keep it. Agent fix: remove @Composable.",
+   "why": "Measured: notReallyComposable() gave 'This @Composable declaration does not use composition and should not be marked @Composable.' Only detektMain reported it.",
+   "sources": [
+    "https://mrmans0n.github.io/compose-rules/latest/rules/",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "tool": "Android Lint (AGP 9.5.3, lint 32.5.3)",
+   "rule": "lint { warningsAsErrors = true }",
+   "catches": "Every lint warning, including dead-code findings such as ObsoleteSdkInt.",
+   "default": "false. LintImpl.lazyInit leaves it unset; see the DSL docs.",
+   "proposed": "true in every Android module, set through a convention plugin. Agent fix: fix the warning. Never create lint-baseline.xml. Turning an issue id off needs a register entry.",
+   "why": "Measured with `gradle :app:lintDebug`. Default: '0 errors, 2 warnings', BUILD SUCCESSFUL. With -Pwae=true: 'Lint found 2 errors. First failure: ... Error: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]', then 'Lint found errors in the project; aborting build.', BUILD FAILED.",
+   "sources": [
+    "https://developer.android.com/reference/tools/gradle-api/9.0/com/android/build/api/dsl/Lint#warningsAsErrors",
+    "<scratch>/scratchpad/lintlab/kotlin-android/agp/LintImpl.javap.txt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/lint-default.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/lint-wae.log"
+   ]
+  },
+  {
+   "tool": "Android Lint (AGP 9.5.3)",
+   "rule": "lint { abortOnError = true }",
+   "catches": "Lint errors that are printed but do not fail the build.",
+   "default": "true, per the javap of LintImpl.lazyInit and the DSL docs.",
+   "proposed": "Keep true and never set it to false. Agent fix: fix the finding.",
+   "why": "Measured: the -Pwae=true run aborted the build ('Lint found errors in the project; aborting build.').",
+   "sources": [
+    "https://developer.android.com/reference/tools/gradle-api/9.0/com/android/build/api/dsl/Lint#abortOnError",
+    "<scratch>/scratchpad/lintlab/kotlin-android/agp/LintImpl.javap.txt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/lint-wae.log"
+   ]
+  },
+  {
+   "tool": "Android Lint (AGP 9.5.3)",
+   "rule": "lint { checkDependencies = true } (app module)",
+   "catches": "Findings in library or pocket modules, which a lint run on the app alone never sees. Lint then also judges them against the app's minSdk.",
+   "default": "false (DSL docs: 'Default is false').",
+   "proposed": "true in the app module. Agent fix: the same as for the finding.",
+   "why": "Measured: the default run reported 2 warnings, all in app. With -Pcd=true it reported '0 errors, 4 warnings', adding lib/LibCheck.kt 'Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]' and AnnotateVersionCheck.",
+   "sources": [
+    "https://developer.android.com/reference/tools/gradle-api/9.0/com/android/build/api/dsl/Lint#checkDependencies",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/lint-cd.log"
+   ]
+  },
+  {
+   "tool": "Android Lint (AGP 9.5.3)",
+   "rule": "ObsoleteSdkInt (built-in check)",
+   "catches": "Defensive Build.VERSION.SDK_INT checks that minSdk already rules out, which leave dead branches.",
+   "default": "Enabled with severity Warning, so it only fails the build when warningsAsErrors is on.",
+   "proposed": "Keep it, enforced through warningsAsErrors. Agent fix: delete the version check and the unreachable branch.",
+   "why": "Measured: 'AppCheck.kt:5: Warning: Unnecessary; SDK_INT is always >= 26 [ObsoleteSdkInt]' with minSdk 26.",
+   "sources": [
+    "https://googlesamples.github.io/android-custom-lint-rules/checks/ObsoleteSdkInt.md.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/lint-default.log"
+   ]
+  },
+  {
+   "tool": "Kotlin 2.5.0 compiler (KGP compilerOptions)",
+   "rule": "compilerOptions.allWarningsAsErrors (-Werror)",
+   "catches": "Every compiler warning, including UNCHECKED_CAST, RETURN_VALUE_NOT_USED, REDUNDANT_ELSE_IN_WHEN and TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS.",
+   "default": "false.",
+   "proposed": "true in every module, set through a convention plugin. Agent fix: fix the diagnostic the compiler names in brackets.",
+   "why": "Measured in kc with defaults: 3 warnings and BUILD SUCCESSFUL. They were '[UNCHECKED_CAST] Unchecked cast of 'Any' to 'List<String>'.', '[RETURN_VALUE_NOT_USED] Unused return value of 'map'.' and \"[REDUNDANT_ELSE_IN_WHEN] 'when' is exhaustive so 'else' is redundant here.\" With -Pwerror=true the same three became e: lines, followed by 'warnings found and -Werror specified' and BUILD FAILED. The compiler reports nothing at all for `!!`, an inferred Any return type, or an `else` that hides variants. Measured in a JVM module; Android modules with AGP 9 built-in Kotlin use the same compilerOptions DSL (not measured here).",
+   "sources": [
+    "https://kotlinlang.org/docs/gradle-compiler-options.html",
+    "https://kotlinlang.org/docs/compiler-reference.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run0-defaults.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run1-werror.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/build.gradle.kts"
+   ]
+  },
+  {
+   "tool": "Kotlin 2.5.0 compiler",
+   "rule": "compilerOptions.extraWarnings (-Wextra)",
+   "catches": "Redundant code: REDUNDANT_VISIBILITY_MODIFIER (public), REDUNDANT_MODALITY_MODIFIER (final), REDUNDANT_RETURN_UNIT_TYPE, CAN_BE_VAL, UNUSED_VARIABLE, REDUNDANT_SINGLE_EXPRESSION_STRING_TEMPLATE (\"$s\") and UNUSED_ANONYMOUS_PARAMETER.",
+   "default": "false.",
+   "proposed": "true, together with allWarningsAsErrors. Agent fix: delete the redundant token or variable. Rename an unused lambda parameter to _.",
+   "why": "Measured in kc/run2-wextra.log: those 7 diagnostics appeared as errors on Fat.kt. `42.toInt()` was not reported.",
+   "sources": [
+    "https://kotlinlang.org/docs/gradle-compiler-options.html",
+    "https://kotlinlang.org/docs/whatsnew21.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run2-wextra.log"
+   ]
+  },
+  {
+   "tool": "Kotlin 2.5.0 compiler",
+   "rule": "Unused return value checker in full mode: -Xreturn-value-checker=full (Gradle DSL: kotlin { returnValueCheckerMode = ReturnValueCheckerMode.Full }, which needs @OptIn(ExperimentalKotlinGradlePluginApi::class))",
+   "catches": "Calls whose non-Unit result is ignored in project code: dead computations and forgotten results.",
+   "default": "check. That mode reports ignored results only for marked functions, such as the stdlib and annotated APIs. In Kotlin 2.5.0 it is stable and on by default.",
+   "proposed": "full for main source sets. returnValueCheckerModeForTests may stay at Disabled. Agent fix: use the result or delete the call. Annotate a function whose result may be ignored with @IgnorableReturnValue.",
+   "why": "Measured in kc/run3-rvfull.log: full mode added \"[RETURN_VALUE_NOT_USED] Unused return value of 'mine'.\" for a project function. Default mode reported only 'map'. The flag was measured; the Gradle DSL was not.",
+   "sources": [
+    "https://kotlinlang.org/docs/unused-return-value-checker.html",
+    "https://kotlinlang.org/docs/whatsnew25.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run3-rvfull.log"
+   ]
+  },
+  {
+   "tool": "Kotlin 2.5.0 compiler",
+   "rule": "kotlin { explicitApi() } (-Xexplicit-api=strict)",
+   "catches": "Public declarations with inferred types, including an inferred Any, and accidental public API between modules.",
+   "default": "off.",
+   "proposed": "strict in library or pocket modules that other modules depend on. Off in :app, where it would add `public` noise; the Kotlin docs aim it at library authors. Agent fix: make the declaration internal or private, or write its visibility and exact return type.",
+   "why": "Measured in kc/run4-explicit.log: '[NO_EXPLICIT_VISIBILITY_IN_API_MODE] Visibility must be specified in explicit API mode.' and '[NO_EXPLICIT_RETURN_TYPE_IN_API_MODE] Return type must be specified in explicit API mode.', including Casts.kt:7 (inferredAny), then BUILD FAILED. With -Wextra as well, `public` is no longer reported as redundant (run5).",
+   "sources": [
+    "https://kotlinlang.org/docs/whatsnew14.html#explicit-api-mode-for-library-authors",
+    "https://kotlinlang.org/docs/api-guidelines-simplicity.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run4-explicit.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run5-explicit-wextra.log"
+   ]
+  },
+  {
+   "tool": "Kotlin 2.5.0 compiler",
+   "rule": "freeCompilerArgs -Xjsr305=strict",
+   "catches": "Platform-type holes: null passed to Java APIs annotated non-null, and nullable Java results treated as non-null.",
+   "default": "warn. It gave \"[TYPE_MISMATCH_BASED_ON_JAVA_ANNOTATIONS] Java type mismatch: inferred type is 'Nothing?', but 'String' was expected.\" as a warning, and BUILD SUCCESSFUL.",
+   "proposed": "strict. Agent fix: pass a non-null value, and handle a nullable Java result once at the boundary. JSpecify annotations are already strict by default since Kotlin 2.1.0.",
+   "why": "Measured in kc/run7-jsr-strict.log: \"[NULL_FOR_NONNULL_TYPE] Null cannot be a value of a non-null type 'String'.\", BUILD FAILED.",
+   "sources": [
+    "https://kotlinlang.org/docs/java-interop.html",
+    "https://kotlinlang.org/docs/whatsnew21.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run6-jsr-default.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run7-jsr-strict.log"
+   ]
+  },
+  {
+   "tool": "detekt-rules-ktlint-wrapper 2.0.0-alpha.7 (ktlint 1.8.0 rules run inside detekt)",
+   "rule": "The ktlint rule set (99 rules, 83 active, code_style 'intellij_idea', autoCorrect: true), plus ktlint>TrailingCommaOnDeclarationSite",
+   "catches": "Formatting drift, plus some fat syntax: FunctionExpressionBody flags a block body that holds a single return.",
+   "default": "TrailingCommaOnDeclarationSite: active: true.",
+   "proposed": "Add detektPlugins(\"dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7\"). Set `ktlint: TrailingCommaOnDeclarationSite: active: false` for as long as Kotlin 2.5 name-based destructuring may appear. Set DetektExtension.autoCorrect = true for the local and pre-commit run. Agent fix: run the autocorrecting task; never hand-format.",
+   "why": "Measured: with the rule on, Kotlin25.kt (`(val name, val age) = person`) aborted the whole detekt run with 'Sequence contains no element matching the predicate' at TrailingCommaOnDeclarationSiteRule.visitDestructuringDeclaration(TrailingCommaOnDeclarationSiteRule.kt:495) (dk/run-ktlint-st.log). With it off, the run completed ('Analysis failed with 121 issues', with formatting findings including FunctionExpressionBody, dk/run-ktlint3.log). The migration doc maps the 1.x formatting module to detekt-rules-ktlint-wrapper and says the rule set ID changed.",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/migration",
+    "https://raw.githubusercontent.com/detekt/detekt/v2.0.0-alpha.7/gradle/libs.versions.toml",
+    "https://kotlinlang.org/docs/whatsnew25.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-ktlint-st.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-ktlint3.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/cfg/ktlint-wrapper-2.0.0-alpha.7.yml"
+   ]
+  },
+  {
+   "tool": "Konsist 0.18.1 (JUnit 5 test)",
+   "rule": "Public functions neither take nor return Any",
+   "catches": "Loose types: Any or Any? in public signatures.",
+   "default": "Konsist ships no default rules.",
+   "proposed": "Konsist.scopeFromProduction().functions().filter { it.hasPublicOrDefaultModifier }.assertFalse(additionalMessage = \"Replace Any with the real type or a sealed interface.\") { fn -> fn.returnType?.name == \"Any\" || fn.parameters.any { it.type.name == \"Any\" } }. Agent fix: the additionalMessage.",
+   "why": "Measured with `gradle test`: \"Assert 'public functions neither take nor return Any' was violated (4 times).\" for explicitAny, nullableCast, nullableToNonNull and suppressedCast, with the fix message shown. inferredAny was not caught, because Konsist reads syntax only; explicitApi() closes that gap in library modules.",
+   "sources": [
+    "https://docs.konsist.lemonappdev.com/writing-tests/declaration-assert.md",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/test/kotlin/ArchKonsistTest.kt"
+   ]
+  },
+  {
+   "tool": "Konsist 0.18.1",
+   "rule": "Screen state is a sealed interface, never a class named *UiState",
+   "catches": "Flag-bag UI state, such as data class FeedUiState(val isLoading: Boolean, val error: String?, val items: List<String>).",
+   "default": "none.",
+   "proposed": "Konsist.scopeFromProduction().classes().withNameEndingWith(\"UiState\").assertEmpty(additionalMessage = \"Model UiState as a sealed interface: Loading, Empty, Failed, Ready.\"). Agent fix: use `sealed interface FeedUiState { data object Loading; data object Empty; data class Failed(val message: String); data class Ready(val items: List<String>) }` and match it with an exhaustive `when` that has no `else`.",
+   "why": "Measured: \"Assert 'screen state is a sealed interface, never a class of flags' failed.\" on FeedUiState, with the fix message.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/test/kotlin/ArchKonsistTest.kt"
+   ]
+  },
+  {
+   "tool": "Konsist 0.18.1",
+   "rule": "An interface has two production implementations or is sealed",
+   "catches": "Needless layers: an interface with a single Impl, such as FeedRepository and FeedRepositoryImpl.",
+   "default": "none. No detekt rule detects this.",
+   "proposed": "val scope = Konsist.scopeFromProduction(); val parentNames = scope.classes().flatMap { c -> c.parents().map { it.name } } + scope.objects().flatMap { o -> o.parents().map { it.name } }; scope.interfaces().filterNot { it.hasSealedModifier || it.hasFunModifier }.assertTrue(additionalMessage = \"One implementation is a needless layer: delete the interface and use the class, or make it sealed.\") { iface -> parentNames.count { it == iface.name } >= 2 }. Exceptions go in an allowlist inside the test, each with a register ID. Agent fix: the additionalMessage.",
+   "why": "Measured (dk/konsist2.log): \"Assert 'an interface has two production implementations or is sealed' was violated (2 times).\" The violations were FeedRepository and the lab's Compose Modifier stub; the stub is an artefact of putting a library type into production sources. Clock (SystemClock plus object FixedClock) and the sealed Payment passed.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist2.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/Layers.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/test/kotlin/ArchKonsistTest.kt"
+   ]
+  },
+  {
+   "tool": "Konsist 0.18.1",
+   "rule": "A *State class has at most one Boolean property",
+   "catches": "Boolean flag pairs that allow impossible states, such as isPlaying plus isBuffering.",
+   "default": "none.",
+   "proposed": "Konsist.scopeFromProduction().classes().withNameEndingWith(\"State\").assertFalse(additionalMessage = \"Two Boolean flags allow impossible states: replace them with one sealed interface.\") { cls -> cls.properties().count { it.type?.name == \"Boolean\" } >= 2 }. Agent fix: the additionalMessage.",
+   "why": "Measured: \"Assert 'state holders do not carry two Boolean flags' was violated (1 time).\" on PlayerState(isPlaying, isBuffering, title). Konsist counted the constructor properties.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist2.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/Layers.kt"
+   ]
+  },
+  {
+   "tool": "Dependency Analysis Gradle Plugin 3.21.0 (settings plugin com.autonomousapps.build-health)",
+   "rule": "dependencyAnalysis { issues { all { onAny { severity(\"fail\") } } } } with ./gradlew buildHealth",
+   "catches": "Dependency fat: unused dependencies, dependencies declared in the wrong configuration, and dependencies used only transitively.",
+   "default": "severity warn: it only reports ('There were non-fatal dependency violations.').",
+   "proposed": "severity fail, run in a CI job. Agent fix: apply the advice, for example 'Unused dependencies which should be removed: implementation(\"androidx.annotation:annotation:1.9.1\")', or run fixDependencies.",
+   "why": "Measured in al/. Default: non-fatal, with the advice above in build-health-report.txt. With -Pfaildeps=true: 'There were fatal dependency violations.', BUILD FAILED. Caveat: the plugin printed 'only known to work with versions of AGP between 8.10.0 and 9.3.1. You are using 9.5.3. Proceed at your own risk.' While it was applied, the Kotlin daemon threw NoSuchMethodError (KotlinCompilerClient.connectAndLease) and compilation fell back to running without the daemon. The lint runs before the plugin had 0 such errors.",
+   "sources": [
+    "https://github.com/autonomousapps/dependency-analysis-gradle-plugin",
+    "https://github.com/autonomousapps/dependency-analysis-gradle-plugin/wiki/Customizing-plugin-behavior",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/dagp-warn.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/dagp-fail.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/build/reports/dependency-analysis/build-health-report.txt"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "detekt (plugin id dev.detekt; Maven group dev.detekt)",
+   "verdict": "adopt",
+   "version": "2.0.0-alpha.7 (pin it exactly)",
+   "last_release": "2026-11-29 (alpha.7). Earlier alphas: alpha.6 2026-08-04, alpha.5 2026-06-17, alpha.4 2026-06-13, alpha.3 2026-04-24, alpha.2 2026-01-27, alpha.1 2025-10-21, alpha.0 2025-09-04. There is no 2.0 stable yet; Maven metadata on 2026-12-08 lists 2.0.0-alpha.7 as latest.",
+   "licence": "Apache-2.0",
+   "health": "Active: 8 alphas in 15 months. The GitHub security page shows a SECURITY.md and no published advisories (checked 2026-12-08). Per the compatibility page it is built with Kotlin 2.4.21, Analysis API 2.4.10, Gradle 9.9.3 and AGP 9.5.3. Measured working on Kotlin 2.5.0 sources (including name-based destructuring), Gradle 9.9.3, JDK 21.0.13.1 and AGP 9.5.3. Risk: as an alpha, its config can still change; 2.0 already renamed threshold to allowed* and changed the comparison from >= to >.",
+   "why": "It is the only maintained Kotlin engine that covers complexity, size, nullability, casts, exhaustiveness and abstraction layers, and fails the build on any finding. With the proposed config it caught every planted sample that passes the defaults: cyclomatic 9, cognitive 8, a 35-line function, 5 parameters, depth 3, 3 conditions, an 11-function file and a 7-function class. It also caught the type and union problems: an `else` in a `when` over a sealed type or enum, `!!`, nullable casts, collection downcasts, abstract-class layers, explicit Unit, a non-data value class, nested scope functions, TODO() and lateinit. It ships 227 rules. Rules marked RequiresAnalysisApi run only in detektMain or detekt<Variant>, never in the plain `detekt` task.",
+   "alternatives": "detekt 1.23.8: stable, but last released 2025-02-21 and built for Kotlin 2.0.21 (reject). diktat 2.0.0: last released 2023-12-18 (reject). Android Lint custom checks: no complexity metrics, and every rule must be written by hand. ktlint and ktfmt: formatting only. The Allegro blog (2026-03-31) compared detekt, diktat and ktlint and noted that detekt did not support Java 25."
+  },
+  {
+   "name": "detekt 1.x (io.gitlab.arturbosch.detekt)",
+   "verdict": "reject",
+   "version": "1.23.8",
+   "last_release": "2025-02-21 (Maven metadata lastUpdated 20250221121825)",
+   "licence": "Apache-2.0",
+   "health": "No release for 21 months, so it fails D1's six-month activity test. Built for Kotlin 2.0.21, Gradle 8.12.1 and AGP 8.8.1.",
+   "why": "Stale. compose-rules 0.5 and later target only detekt 2.0 alphas (0.6.10's POM depends on dev.detekt:detekt-core:2.0.0-alpha.7). Every rule this brief needs exists in 2.0, under renamed options.",
+   "alternatives": "detekt 2.0.0-alpha.7"
+  },
+  {
+   "name": "detekt-report-complexity (dev.detekt)",
+   "verdict": "adopt",
+   "version": "2.0.0-alpha.7",
+   "last_release": "2026-11-29",
+   "licence": "Apache-2.0",
+   "health": "Released and versioned together with detekt.",
+   "why": "Without it, detekt.md has empty Metrics and Complexity Report sections. With it, detekt.md lists loc, sloc, lloc, cloc, mcc, cognitive complexity and findings per 1,000 lloc: the before and after numbers the Simplify pass must record. Measured: '410 lines of code (loc) ... 263 logical lines of code (lloc) ... 105 cyclomatic complexity (mcc) ... 58 cognitive complexity' (dk/build/reports/detekt/detekt.md).",
+   "alternatives": "Counting with cloc or scc (no cyclomatic or cognitive complexity per Kotlin function); Sonar (needs a server)."
+  },
+  {
+   "name": "compose-rules, detekt flavour (io.nlopez.compose.rules:detekt)",
+   "verdict": "adopt",
+   "version": "0.6.10",
+   "last_release": "2026-11-30 ('fix: support detekt 2.0.0-alpha.7 (#743)'; Maven lastUpdated 20261130124107)",
+   "licence": "Apache-2.0",
+   "health": "Frequent releases. The GitHub security page shows no advisories and no SECURITY.md (checked 2026-12-08). It is tied to detekt 2.0.0-alpha.7: the POM depends on dev.detekt:detekt-core:2.0.0-alpha.7, so upgrade both together.",
+   "why": "45 Compose rules in the same detekt run. These keep composables small and stateless: ComposableNestingDepth (off by default; turn it on at threshold 3), MultipleEmitters, ViewModelForwarding, ViewModelInjection, StateParam, MutableStateParam, MutableParams, ContentEmitterReturningValues, UnnecessaryComposable and ModifierMissing, ModifierReused and ModifierNotUsedAtRoot. The messages carry the fix and a docs link. Measured on planted ui/Feed.kt: ModifierMissing, MultipleEmitters, ViewModelForwarding, ComposableNestingDepth and UnnecessaryComposable fired. 10 of the 45 rules need full analysis. detekt also needs FunctionNaming ignoreAnnotated: ['Composable'].",
+   "alternatives": "Slack compose-lints 1.6.1: an overlapping rule set on Android Lint, a duplicate engine (reject). compose-rules ktlint flavour: ties the Compose rules to the formatter."
+  },
+  {
+   "name": "Slack compose-lints (com.slack.lint.compose:compose-lint-checks)",
+   "verdict": "reject",
+   "version": "1.6.1",
+   "last_release": "2026-10-07",
+   "licence": "Apache-2.0 (per GitHub; the POM has no licence block)",
+   "health": "Active. SECURITY.md present, no advisories. Built against lint 32.4.1 and Kotlin 2.4.20.",
+   "why": "It duplicates compose-rules: the repository carries a 2022 Twitter, Inc. copyright, the same lineage of Compose rules. It runs inside Android Lint, so with compose-rules it would double-report. Keep it only as the fallback if detekt is ever dropped.",
+   "alternatives": "compose-rules 0.6.10 (adopted)."
+  },
+  {
+   "name": "detekt-rules-ktlint-wrapper (dev.detekt), which bundles ktlint 1.8.0 rules",
+   "verdict": "adopt",
+   "version": "2.0.0-alpha.7",
+   "last_release": "2026-11-29",
+   "licence": "Apache-2.0 (wrapper); ktlint is MIT",
+   "health": "Released with detekt. It shades ktlint 1.8.0 (rule engine, standard rules and RuleSetProviderV3: 350 com/pinterest entries) and no ktlint baseline classes (0 jar entries match 'baseline'). Its POM depends only on kotlin-stdlib 2.4.21 and slf4j-api 2.0.20. The ktlint --baseline XXE (GHSA-x7q5-2w27-9h7m, affects 1.8.0 and earlier) is in code this jar does not contain. Known defect: TrailingCommaOnDeclarationSite crashes the whole run on Kotlin 2.5 name-based destructuring.",
+   "why": "Formatting runs in the same engine and report as the fat-code rules (rule set id 'ktlint': 99 rules, 83 active, code_style 'intellij_idea', autoCorrect true). Turn TrailingCommaOnDeclarationSite off until detekt bundles a ktlint that parses Kotlin 2.5 syntax. Measured: the crash with the rule on, and a completed run with it off.",
+   "alternatives": "Standalone ktlint 2.0.0 (consider). ktfmt 0.64 (reject)."
+  },
+  {
+   "name": "ktlint standalone (io.github.ktlint.core:ktlint-cli)",
+   "verdict": "consider",
+   "version": "2.0.0",
+   "last_release": "2026-12-07, one day before this check",
+   "licence": "MIT",
+   "health": "New maintainers: Pinterest no longer maintains it, and it moved to github.com/ktlint/ktlint with a new Maven group. It uses the Analysis API, drops Java 8 and 11, and is built with Kotlin 2.5.0. It fixes GHSA-x7q5-2w27-9h7m (XXE via --baseline; Moderate, CVSS 5.5; affects 1.8.0 and earlier). The Pinterest coordinates end at 1.8.0 (2025-11-14).",
+   "why": "Not run here. Switch to it from the wrapper only if the wrapper's ktlint 1.8.0 keeps failing on Kotlin 2.5 syntax and 2.0.x has had a few patch releases. Never run it alongside the wrapper.",
+   "alternatives": "detekt-rules-ktlint-wrapper (adopted). ktfmt 0.64."
+  },
+  {
+   "name": "ktfmt (com.facebook:ktfmt)",
+   "verdict": "reject",
+   "version": "0.64",
+   "last_release": "2026-06-24 (Maven lastUpdated 20260624015319)",
+   "licence": "Apache-2.0",
+   "health": "Active (released within 6 months). No security review done.",
+   "why": "A pure formatter with no rule config and no fat-code rules. It would be a second formatting engine next to the ktlint rules.",
+   "alternatives": "ktlint rules through detekt (adopted)."
+  },
+  {
+   "name": "diktat (com.saveourtool.diktat)",
+   "verdict": "reject",
+   "version": "2.0.0",
+   "last_release": "2023-12-18",
+   "licence": "MIT",
+   "health": "No release for almost 3 years, so it fails D1's activity test.",
+   "why": "Stale. It overlaps detekt and ktlint.",
+   "alternatives": "detekt 2.0, ktlint"
+  },
+  {
+   "name": "Android Lint (AGP 9.5.3, lint 32.5.3)",
+   "verdict": "adopt",
+   "version": "AGP 9.5.3 (Google Maven also lists 9.6.0-alpha08)",
+   "last_release": "Ships with AGP; current",
+   "licence": "Apache-2.0 (AOSP)",
+   "health": "Part of the Android toolchain. Defaults read from LintImpl.lazyInit with javap: abortOnError true, checkDependencies false, warningsAsErrors unset (false). textReport is deprecated in 9.5.3 ('Lint reports are now always generated').",
+   "why": "It is the only tool that knows Android facts such as minSdk. ObsoleteSdkInt removes dead version branches. Measured: warningsAsErrors turns the 2 default warnings into a failed build, and checkDependencies adds the library module's findings.",
+   "alternatives": "detekt covers the Kotlin source rules; Slack compose-lints is a Lint plugin (rejected)."
+  },
+  {
+   "name": "Kotlin compiler options (KGP compilerOptions)",
+   "verdict": "adopt",
+   "version": "Kotlin 2.5.0",
+   "last_release": "2026-12-02",
+   "licence": "Apache-2.0",
+   "health": "JetBrains; current stable. KGP 2.5.0 supports Gradle 8.14 to 9.8.1 per whatsnew25. The runs here used Gradle 9.9.3 and worked.",
+   "why": "Settings: allWarningsAsErrors, extraWarnings, -Xreturn-value-checker=full and -Xjsr305=strict everywhere; explicitApi() only in library or pocket modules. All measured. These catch unchecked casts, ignored results, a redundant else, redundant modifiers and Unit, unused values, Java nullability holes and inferred public types.",
+   "alternatives": "None; these are compiler settings. detekt covers what the compiler misses (`!!`, an else hiding variants)."
+  },
+  {
+   "name": "Konsist (com.lemonappdev:konsist)",
+   "verdict": "adopt",
+   "version": "0.18.1 (1.0.0-beta.1, an API-freeze candidate, came out 2026-11-04; move once 1.0.0 is final)",
+   "last_release": "2026-10-10 (0.18.1); 2026-11-04 (1.0.0-beta.1)",
+   "licence": "Apache-2.0",
+   "health": "Active. No advisories and no SECURITY.md on GitHub. Depends on kotlin-compiler-embeddable 2.4.21 and parsed Kotlin 2.5 syntax in the measurements. Needs a gradlew file at the project root ('Project directory not found' without it).",
+   "why": "Covers architecture and union rules that detekt cannot express without a custom rule module: no Any in public signatures, no *UiState class, no single-implementation interface, no Boolean flag pairs in *State classes. All 4 were measured, and their failures print the fix through additionalMessage. Limit: it reads syntax only, with no type resolution, so it misses an inferred Any.",
+   "alternatives": "ArchUnit 1.5.1: reads bytecode and is Java-centric, with weaker sealed and data class concepts (reject). A custom detekt rule module: has type resolution but more code. modules-graph-assert: the module graph only."
+  },
+  {
+   "name": "ArchUnit (com.tngtech.archunit)",
+   "verdict": "reject",
+   "version": "1.5.1",
+   "last_release": "2026-09-25",
+   "licence": "Apache-2.0 (the POM also lists BSD)",
+   "health": "Active.",
+   "why": "It checks compiled classes, so it is Java-centric. Konsist covers the Kotlin source rules needed here with less code.",
+   "alternatives": "Konsist (adopted)."
+  },
+  {
+   "name": "Dependency Analysis Gradle Plugin (com.autonomousapps)",
+   "verdict": "consider",
+   "version": "3.21.0",
+   "last_release": "2026-11-27",
+   "licence": "Apache-2.0",
+   "health": "Active, no advisories. It does not support AGP 9.5.3: it warned 'only known to work with versions of AGP between 8.10.0 and 9.3.1'. While applied as a settings plugin, it caused Kotlin daemon NoSuchMethodError fallbacks.",
+   "why": "It did find the planted unused dependency, and with severity fail it broke the build (measured). Adopt it once a release lists AGP 9.5 or later. Until then, run buildHealth only in a separate CI job, so its effect on the Kotlin daemon does not slow every local build.",
+   "alternatives": "nebula.lint 21.4.2 (2026-11-24): its README tells Kotlin build-script users to switch to Groovy (reject). Manual review in Android Studio: not enforceable."
+  },
+  {
+   "name": "modules-graph-assert (com.jraska.module.graph.assertion)",
+   "verdict": "consider",
+   "version": "2.9.1",
+   "last_release": "2026-04-12 (last commit 2026-08-23)",
+   "licence": "Apache-2.0",
+   "health": "Commits within 6 months, but no release in the last 6 months. No advisories.",
+   "why": "Not run here. It is the candidate for 'no import across pocket boundaries': its options are maxHeight, allowed, restricted and configurations, and its task is assertModuleGraph. Gradle project dependencies remain the primary boundary.",
+   "alternatives": "Konsist import checks; DAGP for unused edges."
+  },
+  {
+   "name": "nebula.lint (gradle-lint-plugin)",
+   "verdict": "reject",
+   "version": "21.4.2",
+   "last_release": "2026-11-24",
+   "licence": "Apache-2.0",
+   "health": "Active.",
+   "why": "Its README warns about Kotlin build scripts: 'Please, switch to groovy build script if you want to use linting.' A Kotlin-DSL Android project cannot use it.",
+   "alternatives": "DAGP 3.21.0"
+  }
+ ],
+ "practices": [
+  {
+   "practice": "Gate on full-analysis detekt tasks, never on the plain `detekt` task. JVM modules run detektMain and detektTest. Android modules run detektMain, which runs detekt<Variant> for each build variant. LongParameterList, UnsafeCallOnNullableType, UnsafeCast, ElseCaseInsteadOfExhaustiveWhen, the Cast* rules, AbstractClassCanBe*, CanBeNonNullable, OptionalUnit, UseDataClass, the standard-library rules and UnnecessaryComposable run only there.",
+   "enforce_with": "A build-logic convention plugin adds tasks.named(\"check\") { dependsOn(\"detektMain\") }. The pre-commit hook and the required CI check run `./gradlew check lint`. A CI grep fails any workflow that calls only `detekt`.",
+   "sources": [
+    "https://detekt.dev/docs/next/gettingstarted/type-resolution",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/detekt-android.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log"
+   ]
+  },
+  {
+   "practice": "Zero tolerance and no baselines. Any detekt finding, lint warning or compiler warning blocks the merge. Android Lint's own failure text suggests 'create a baseline to see only new errors'; AGENTS.md must forbid that explicitly.",
+   "enforce_with": "A CI grep over *.gradle.kts, detekt.yml and lint.xml fails on: baseline, ignoreFailures, failOnSeverity, abortOnError = false, warningsAsErrors = false, allWarningsAsErrors.set(false), `active: false` under a protected rule, and any file named detekt-baseline.xml or lint-baseline.xml.",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/migration",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/lint-wae.log"
+   ]
+  },
+  {
+   "practice": "Protected rules cannot be suppressed at all. Any other @Suppress, @file:Suppress, @SuppressLint or tools:ignore needs a one-line reason and a decision-register ID on the line above. ForbiddenSuppress matches exact strings, so every spelling must be listed.",
+   "enforce_with": "detekt style>ForbiddenSuppress with the generated 122-entry list in proposed/detekt.yml. A CI grep checks that every @Suppress(, @file:Suppress(, @SuppressLint( or tools:ignore= has `// why: <reason> (D-NNN)` on the previous line.",
+   "sources": [
+    "https://detekt.dev/docs/next/introduction/suppressing-rules",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/proposed/detekt.yml"
+   ]
+  },
+  {
+   "practice": "Keep a fix-hint table in AGENTS.md mapping each rule ID to a one-line fix (the 'Agent fix' text in the rules above). detekt and Android Lint messages cannot be reworded in config, and ForbiddenSuppress takes only rule names (its option is described as 'Rules whose suppression is forbidden.'), so the table is where the agent learns the fix. Konsist tests carry their fix in additionalMessage.",
+   "enforce_with": "An AGENTS.md section 'Lint is the law' holds the table. A CI script checks that every protected rule ID that is active in detekt.yml has a row in the table.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/cls/dev/detekt/rules/style/ForbiddenSuppress.class",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist.log"
+   ]
+  },
+  {
+   "practice": "Enforce discriminated unions three ways. Screen state is a sealed interface (Loading, Empty, Failed, Ready) matched by an exhaustive `when` with no `else`. Events are one sealed Event type with a single onEvent callback. No Boolean flag pairs.",
+   "enforce_with": "Kotlin allWarningsAsErrors (REDUNDANT_ELSE_IN_WHEN); detekt ElseCaseInsteadOfExhaustiveWhen, which is in ForbiddenSuppress; Konsist tests for 'no class named *UiState' and 'no *State class with two or more Boolean properties'; compose-rules StateParam and MutableStateParam.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/run0-defaults.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist2.log"
+   ]
+  },
+  {
+   "practice": "Every abstraction needs two real users. Delete any interface with one production implementation, abstract class with one subclass, or wrapper that only delegates, unless the decision register records a reason.",
+   "enforce_with": "The Konsist test 'an interface has two production implementations or is sealed' (measured), with an in-test allowlist whose entries each carry a register ID. detekt AbstractClassCanBeInterface, AbstractClassCanBeConcreteClass and ComplexInterface.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/konsist2.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-default.log"
+   ]
+  },
+  {
+   "practice": "Measure the Simplify pass instead of claiming it. Record loc, sloc, lloc, mcc and cognitive complexity before and after. Passing a size rule by splitting code into more functions, files or classes must not raise total lloc or mcc.",
+   "enforce_with": "Add dev.detekt:detekt-report-complexity:2.0.0-alpha.7 to detektPlugins. A CI step reads the Complexity Report in build/reports/detekt/detekt.md and fails when lloc or mcc grows compared with main without a register entry.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/build/reports/detekt/detekt.md",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-metrics.log"
+   ]
+  },
+  {
+   "practice": "Use one engine per concern. Complexity and types: detekt plus the compiler. Compose: compose-rules, not Slack compose-lints as well. Formatting: ktlint rules inside detekt, not ktfmt or standalone ktlint as well. Unused dependencies: DAGP. Architecture: Konsist. Turn off duplicates, for example style>ExpressionBodySyntax when ktlint>FunctionExpressionBody is on.",
+   "enforce_with": "The version catalog lists exactly one tool per concern. The planted-fixture test (next practice) checks that each planted violation produces exactly one finding ID.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-ktlint3.log",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-final.log"
+   ]
+  },
+  {
+   "practice": "Keep a planted-violation fixture: one sample per protected rule, covering a fat function, deep nesting, five parameters, an `else` in a `when`, `!!`, casts, an abstract layer, an Impl interface, a flag pair, a nested composable and Kotlin 2.5 syntax. CI runs the full gate on it and checks that every protected rule ID fires. This catches a rule switched off, a light-mode-only run, or a tool crash.",
+   "enforce_with": "A Gradle test runs detektMain on the fixture module and checks build/reports/detekt/detekt.xml (checkstyle) for each rule ID, the way scripts/summ.py does. The Konsist tests run on the fixture sources.",
+   "sources": [
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/Thresholds.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/src/main/kotlin/lab/Planted.kt",
+    "<scratch>/scratchpad/lintlab/kotlin-android/scripts/summ.py"
+   ]
+  },
+  {
+   "practice": "Pin and verify the lint toolchain. Put exact versions in libs.versions.toml: detekt, detekt-rules-ktlint-wrapper and detekt-report-complexity at 2.0.0-alpha.7, compose-rules at 0.6.10, Konsist at 0.18.1. Upgrade detekt and compose-rules together, because compose-rules' POM pins detekt-core 2.0.0-alpha.7.",
+   "enforce_with": "Gradle dependency verification (gradle/verification-metadata.xml with sha256) and a single Renovate group for detekt and compose-rules. CI fails on verification errors.",
+   "sources": [
+    "https://github.com/mrmans0n/compose-rules/releases",
+    "https://detekt.dev/changelog-2.0.0/"
+   ]
+  },
+  {
+   "practice": "Convention plugins own every gate: compiler flags, detekt config, the lint block and DAGP. No module can loosen them. explicitApi() is applied only in modules that export an API to other modules, never in :app.",
+   "enforce_with": "build-logic convention plugins for app, library and JVM modules. A CI grep checks that module build files contain no compilerOptions, lint { or detekt { blocks.",
+   "sources": [
+    "https://kotlinlang.org/docs/api-guidelines-simplicity.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/kc/build.gradle.kts"
+   ]
+  },
+  {
+   "practice": "Guard against Kotlin 2.5 syntax crashing the gate. Until detekt bundles a ktlint that parses name-based destructuring, keep ktlint>TrailingCommaOnDeclarationSite off, or avoid writing `(val a, val b) = x` and `[val a, val b] = x`.",
+   "enforce_with": "The setting in detekt.yml, plus a Kotlin 2.5 syntax sample in the fixture module so that a tool crash fails CI.",
+   "sources": [
+    "https://kotlinlang.org/docs/whatsnew25.html",
+    "<scratch>/scratchpad/lintlab/kotlin-android/dk/run-ktlint-st.log"
+   ]
+  },
+  {
+   "practice": "Module (pocket) boundaries are Gradle project dependencies. Forbid edges between pockets, and remove unused edges.",
+   "enforce_with": "modules-graph-assert, with restricted and allowed rules and maxHeight (not run here), and DAGP buildHealth in a CI job (measured).",
+   "sources": [
+    "https://github.com/jraska/modules-graph-assert",
+    "<scratch>/scratchpad/lintlab/kotlin-android/al/dagp-fail.log"
+   ]
+  }
+ ],
+ "notes": "Evidence. Every behaviour claim was measured on 2026-12-08 with Gradle 9.9.3, JDK 21.0.13.1, Kotlin 2.5.0 and AGP 9.5.3, in lab projects under <scratch>/scratchpad/lintlab/kotlin-android. In the commands below, G = ~/.gradle/wrapper/dists/gradle-9.9.3-bin/*/gradle-9.9.3/bin/gradle.\n- kc/ (compiler flags): `$G --console=plain --rerun-tasks compileKotlin -Pwerror=true|-Pwextra=true|-Pexplicit=true|-Pxargs=<flag>`, producing kc/run0-defaults.log through run7-jsr-strict.log.\n- dk/ (detekt, compose-rules, ktlint wrapper, Konsist): `$G --console=plain --continue detekt detektMain [-Pcfg=<yml>]`, producing run-default.log, run-proposed*.log, run-final.log and run-ktlint*.log. `$G test` produced konsist.log and konsist2.log.\n- al/ (Android app plus library): `$G :app:lintDebug [-Pwae=true|-Pcd=true]`, `$G --continue :app:detekt :app:detektMain` and `$G buildHealth [-Pfaildeps=true]`.\n\nProposed config. The full file is <scratch>/scratchpad/lintlab/kotlin-android/proposed/detekt.yml, identical to dk/detekt-final.yml. It passed config validation with warningsAsErrors: true. Two edits are needed for the final version:\n- With the ktlint wrapper, add `ktlint: TrailingCommaOnDeclarationSite: active: false` (see dk/detekt-final-notc.yml) and leave style>ExpressionBodySyntax inactive.\n- The file also turns on minor rules not listed above: StringLiteralDuplication, AlsoCouldBeApply, RedundantExplicitType, CollapsibleIfStatements, UnnecessaryInnerClass, UnnecessaryChainedSafeCall and DataClassShouldBeImmutable.\n\nThe defaults came from the default-detekt-config.yml bundled in each jar, saved in cfg/. The full-analysis rule lists come from the RequiresAnalysisApi markers in the class files.\n\nRunning detekt directly. Running the detekt CLI jar with `java -jar detekt-cli-2.0.0-alpha.7-all.jar` was denied three times by the permission classifier. I did not retry. I ran the same engine through its Gradle plugin instead, which was allowed, and inspected the jars read-only.\n\nThresholds across languages, for the orchestrator to reconcile. The TypeScript sibling (lintlab/tsjs/configs) uses complexity 10, max-depth 3, max-lines-per-function 40, max-params 3 and max-statements 10. The Kotlin proposal uses:\n- cyclomatic 7 and cognitive 7;\n- nesting depth 2;\n- LongMethod 30 code lines;\n- 4 function and 4 constructor parameters;\n- 6 functions per file or class;\n- LargeClass 200.\n\nEach Kotlin value is about half the detekt default (14 to 7, 60 to 30, 4 to 2, 11 to 6, 600 to 200), which matches the owner's 2-4x cut. detekt and ESLint count differently, so the same number is not the same strictness. detekt adds 1 for each `?:`, `&&`, `||`, `when` entry (unless ignoreSimpleWhenEntries), catch and scope-function lambda. Pick one rationale and record the numbers in the decision register. A parameter limit of 3 for composables works with the (state, onEvent, modifier) shape; I measured 4.\n\nGaps:\n- No built-in detekt rule flags a plain `x as Foo` downcast from Any. UnsafeCast only covers casts that can never succeed. A custom detekt rule would be needed.\n- Konsist reads syntax only, so an inferred Any return type is caught only by explicitApi() in library modules.\n- detekt messages cannot be reworded, hence the AGENTS.md fix table.\n- LateinitUsage conflicts with Hilt field injection, if Hilt is used. Add ignoreAnnotated: ['Inject'] (not measured).\n- The Kotlin compiler flags were measured in a JVM module, not in an AGP 9 module.\n- DAGP is not certified for AGP 9.5.x.\n- detekt 2.0 is still alpha.\n\nAI linting rules. I searched for Kotlin or Android lint packs aimed at AI coding agents and found no maintained one, only blog posts. The 'AI rules' here are standard rules with stricter thresholds plus fix hints.\n\nD1 summary. Released in the last 6 months: detekt 2.0.0-alpha.7, compose-rules 0.6.10, ktlint 2.0.0, Konsist 0.18.1 and 1.0.0-beta.1, DAGP 3.21.0, compose-lints 1.6.1, ArchUnit 1.5.1, ktfmt 0.64 and Kotlin 2.5.0. No release in the last 6 months: detekt 1.23.8, diktat 2.0.0 and modules-graph-assert (release 2026-04-12; a commit on 2026-08-23). Every adopted tool is Apache-2.0 or MIT.\n\nSecurity, checked on the GitHub security pages:\n- detekt: SECURITY.md present, no advisories.\n- compose-rules: no advisories, no SECURITY.md.\n- compose-lints: SECURITY.md present, no advisories.\n- Konsist: no advisories, no SECURITY.md.\n- DAGP and modules-graph-assert: no advisories.\n- ktlint: GHSA-x7q5-2w27-9h7m, an XXE through --baseline, fixed in 2.0.0. The detekt wrapper does not contain the vulnerable baseline code.\n\nHousekeeping:\n- In this pass I added dk/src/main/kotlin/lab/Layers.kt and two Konsist tests in dk/src/test/kotlin/ArchKonsistTest.kt, all inside my label folder.\n- Nothing was edited in /home/user/tribe-2-dec or the lintlab wt worktree, and nothing was committed.\n- I removed the JVM proxy-setting lines from every log and report under the label folder (a final grep finds 0) and deleted the one heap dump."
+}

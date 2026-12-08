@@ -1,0 +1,553 @@
+{
+ "angle": "Verification by running the tools on the TypeScript/JavaScript lint angle for D15/D16. I wrote one ESLint flat config (128 lines) with every candidate rule at the threshold the research proposed. It ran from wt as <scratch>/scratchpad/lintlab/wt/.lintlab-verify-ts.eslint.config.mjs (now deleted; copy at <scratch>/scratchpad/lintlab/verify-ts/lintlab-verify-ts.eslint.config.mjs). It ran on two engines. (a) The installed wt engine: eslint 9.39.5, @eslint/js 9.39.5, typescript-eslint 8.75.0, typescript 5.9.3. (b) The current engine: eslint 10.16.0 and @eslint/js 10.0.1, installed in verify-ts. The plugins came only from verify-ts/node_modules: sonarjs 4.2.3, unicorn 80.0.0, import-x 4.19.0, boundaries 7.4.5, eslint-comments 4.8.1, globals 17.15.0, plus knip 6.53.0, jscpd 5.4.3 and dependency-cruiser 18.9.0. npm view on 2026-12-08 shows each of these is the current 'latest'; typescript 'latest' is 7.0.2. Type-aware rules ran on .mjs two ways: a strict allowJs+checkJs tsconfig through parserOptions.project for the own files, and projectService with a nearest tsconfig for the planted samples. I wrote 125 planted files and 119 expectations, including negative controls; generator at <scratch>/scratchpad/lintlab/verify-ts/tools/gen_planted.py, copy in verify-ts/planted-copy. Results: ESLint 10.16.0 fired 119 of 119 expected, with 0 false hits on the negative controls. ESLint 9.39.5 with the ESLint-9 fallbacks fired 93 of 119; all 26 misses are unicorn rules, which that run does not load. The own-file numbers match the research exactly (1,037 problems; per-rule counts identical). The wt git status was clean afterwards, HEAD 502ef28.",
+ "verified": [
+  {
+   "tool": "eslint core (9.39.5 installed, 10.16.0 current)",
+   "rule": "complexity",
+   "exists": true,
+   "evidence": "Exists in both versions; meta.defaultOptions [20] in both. Classic vs modified: both variants gave the same 14 hits on own + apps + packages (e.g. platform-facts.mjs:242=17, apps/issuer/src/main.ts:67=27, apps/api/src/auth.ts:63=22). A planted 12-member union switch: classic 'complexity of 13', modified not flagged. This confirms that 'modified' does not punish exhaustive union switches.",
+   "threshold": "[\"error\", { max: 10, variant: \"modified\" }]",
+   "fires_on_planted": "c-complexity.ts:1 complexity :: Function 'grade' has a complexity of 11. Maximum allowed is 10. Controls: a 9-if function (complexity 10) was not flagged, and the 12-case union switch was not flagged.",
+   "our_violations": "Own: 3. scripts/p001/platform-facts.mjs:242 = 17 and :178 = 12; scripts/verify-steps.mjs:23 = 11. Measured over 157 own-code functions: max 17. Own tests: max 10. apps + packages (info): 11."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "max-depth",
+   "exists": true,
+   "evidence": "Exists in 9.39.5 and 10.16.0 (10.16.0 defaultOptions [4]). Measurement run: own code n=53, max 3 (>2: 2, >3: 0). apps+packages non-test code: max 4 at apps/api/src/commands.ts:84.",
+   "threshold": "[\"error\", 3]",
+   "fires_on_planted": "c-max-depth.ts:6 max-depth :: Blocks are nested too deeply (4). Maximum allowed is 3.",
+   "our_violations": "Own: 0. apps + packages: 1 (apps/api/src/commands.ts:84)."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "max-lines-per-function",
+   "exists": true,
+   "evidence": "Exists in both versions (10.16.0 defaultOptions [50]). Own code: max 39 lines (platform-facts.mjs:60). Own tests: max 40. The test override (max 80) left a 60-line planted test unflagged. Formatter sensitivity was not re-measured.",
+   "threshold": "[\"error\", { max: 40, skipBlankLines: true, skipComments: true }]; tests [\"error\", { max: 80, skipBlankLines: true, skipComments: true }]",
+   "fires_on_planted": "c-max-lines-per-function.ts:1 max-lines-per-function :: Function 'table' has too many lines (49). Maximum allowed is 40.",
+   "our_violations": "Own: 0. apps + packages: 1 (apps/api/src/openapi.ts:14, 42 lines)."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "max-lines",
+   "exists": true,
+   "evidence": "Exists in both versions (10.16.0 defaultOptions [300]). platform-facts.mjs has 278 physical lines; with skipBlankLines and skipComments the rule counts 252.",
+   "threshold": "[\"error\", { max: 250, skipBlankLines: true, skipComments: true }]; tests max 500",
+   "fires_on_planted": "c-max-lines.ts:251 max-lines :: File has too many lines (262). Maximum allowed is 250.",
+   "our_violations": "Own: 1. scripts/p001/platform-facts.mjs:277 :: File has too many lines (252). Maximum allowed is 250. It is 2 lines over the limit."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/max-params (core max-params off)",
+   "exists": true,
+   "evidence": "defaultOptions [{countVoidThis:false,max:3}]. Core max-params 10.16.0 default [3]. Own code: n=124, max 7, >2: 4, >3: 2. apps + packages non-test: max 9 (apps/api/src/commands.ts:32), >2: 35, >3: 7.",
+   "threshold": "\"max-params\": \"off\", \"@typescript-eslint/max-params\": [\"error\", { max: 3 }]",
+   "fires_on_planted": "c-max-params.ts:1 @typescript-eslint/max-params :: Function 'make' has too many parameters (5). Maximum allowed is 3. Core max-params did not report (off). A 3-parameter function was not flagged.",
+   "our_violations": "Own: 3. platform-facts.mjs:25 (7 params) and :26 (4); scripts/test/p001-progress.test.mjs:30 (5). apps + packages: 10."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "max-statements",
+   "exists": true,
+   "evidence": "Exists in both versions (10.16.0 default [10]). Own code: n=38, max 20, >8: 7, >10: 4. Own tests: n=81, max 35, >10: 31, so turning it off for tests is justified. apps + packages non-test: max 32 (apps/api/src/auth.ts:63), >10: 16.",
+   "threshold": "[\"error\", 10]; \"off\" for **/*.test.{ts,mjs} and **/test/**",
+   "fires_on_planted": "c-max-statements.ts:1 max-statements :: Function 'noisy' has too many statements (11). Maximum allowed is 10. A 17-statement planted test was not flagged (override off).",
+   "our_violations": "Own: 4. platform-facts.mjs:60 (12) and :178 (20); verify-steps.mjs:23 (16) and :63 (14). apps + packages: 17."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "max-nested-callbacks",
+   "exists": true,
+   "evidence": "Exists in both versions (10.16.0 default [10]). Own code: max 2. Own tests: max 3 (>2: 6). apps + packages: max 2. A planted test file with 4 nested callbacks was not flagged (override 4).",
+   "threshold": "[\"error\", 3]; tests 4",
+   "fires_on_planted": "c-max-nested-callbacks.ts:5 max-nested-callbacks :: Too many nested callbacks (4). Maximum allowed is 3.",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "no-nested-ternary",
+   "exists": true,
+   "evidence": "Exists in both versions; no options. This is the largest simplicity finding in own code.",
+   "threshold": "\"error\"",
+   "fires_on_planted": "c-no-nested-ternary.ts:2 no-nested-ternary :: Do not nest ternary expressions.",
+   "our_violations": "Own: 10. platform-facts.mjs: 9 (:68 three times, :85, :176, :183, :215, :229, :249); verify-steps.mjs:79: 1. apps + packages: 1."
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0 / eslint core",
+   "rule": "unicorn/no-useless-else (ESLint 10); no-else-return {allowElseIf:false} as the ESLint 9 fallback",
+   "exists": true,
+   "evidence": "unicorn/no-useless-else exists in 80.0.0 (on in recommended) and is MISSING from unicorn 65.0.1, which has 177 rule files and peer eslint >=9.38.0. Core no-else-return default [{allowElseIf:true}].",
+   "threshold": "\"unicorn/no-useless-else\": \"error\"; ESLint 9: \"no-else-return\": [\"error\", { allowElseIf: false }]",
+   "fires_on_planted": "ESLint 10: c-no-useless-else.ts:4 unicorn/no-useless-else :: Unexpected `else` after a statement that exits. ESLint 9.39.5 fallback: c-no-useless-else.ts:4 no-else-return :: Unnecessary 'else' after 'return'.",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint core + unicorn 80.0.0 (+ sonarjs 4.2.3 fallback)",
+   "rule": "no-lonely-if + unicorn/no-lonely-if (ESLint 9: sonarjs/no-collapsible-if)",
+   "exists": true,
+   "evidence": "Core no-lonely-if exists in both versions. unicorn/no-lonely-if is in 80.0.0 and also in 65.0.1. sonarjs/no-collapsible-if exists in 4.2.3 (off in recommended).",
+   "threshold": "both \"error\"",
+   "fires_on_planted": "c-no-lonely-if-core.ts:6 no-lonely-if :: Unexpected if as the only statement in an else block. c-unicorn-no-lonely-if.ts:4 unicorn/no-lonely-if :: Unexpected `if` as the only statement in a `if` block without `else`. ESLint 9 run: c-unicorn-no-lonely-if.ts:3 sonarjs/no-collapsible-if :: Merge this if statement with the nested one.",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "no-unneeded-ternary",
+   "exists": true,
+   "evidence": "defaultOptions [{defaultAssignment:true}] in both versions. With defaultAssignment:false the `x ? x : y` form is flagged too.",
+   "threshold": "[\"error\", { defaultAssignment: false }]",
+   "fires_on_planted": "c-no-unneeded-ternary.ts:2 :: Unnecessary use of boolean literals in conditional expression. c-no-unneeded-ternary.ts:5 :: Unnecessary use of conditional expression for default assignment. unicorn/prefer-logical-operator-over-ternary also fires on line 5.",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "no-useless-return, no-useless-catch, no-useless-assignment, no-useless-rename, no-useless-computed-key, no-useless-concat, no-useless-call, arrow-body-style as-needed, object-shorthand",
+   "exists": true,
+   "evidence": "All exist in 9.39.5 and 10.16.0. @eslint/js 10.0.1 recommended has 64 rules on, including no-useless-catch and no-useless-assignment. Defaults: no-useless-rename all false; no-useless-computed-key {enforceForClassMembers:true}; arrow-body-style [\"as-needed\"]; object-shorthand (10.16.0) [\"always\"].",
+   "threshold": "all \"error\"; arrow-body-style [\"error\", \"as-needed\"]",
+   "fires_on_planted": "no-useless-return :: Unnecessary return statement. (also sonarjs/no-redundant-jump :: Remove this \"return\" that does not affect the flow of execution.) | no-useless-catch :: Unnecessary try/catch wrapper. | no-useless-assignment :: The value assigned to 'value' is not used in subsequent statements. | no-useless-rename :: Destructuring assignment x unnecessarily renamed. | no-useless-computed-key :: Unnecessarily computed property [\"mode\"] found. | no-useless-concat :: Unexpected string concatenation of literals. | no-useless-call :: Unnecessary '.call()'. | arrow-body-style :: Unexpected block statement surrounding arrow body; move the returned value immediately after the `=>`. | object-shorthand :: Expected property shorthand.",
+   "our_violations": "Own: no-useless-concat 1 (scripts/test/p001-progress.test.mjs:318); the others 0. apps + packages: no-useless-assignment 2 (apps/worker/test/worker.test.ts:82 and :84)."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "no-eval, no-new-func, no-implicit-coercion",
+   "exists": true,
+   "evidence": "Exist in both versions. no-eval default [{allowIndirect:false}]. no-implicit-coercion default [{allow:[],boolean:true,disallowTemplateShorthand:false,number:true,string:true}]. Confirmed that eval disables unicorn/no-unnecessary-parameters: the same same-value parameter fires without eval and is silent in a copy that calls eval.",
+   "threshold": "\"error\" with defaults",
+   "fires_on_planted": "c-no-eval.ts:2 no-eval :: `eval` can be harmful. | c-no-new-func.ts:1 no-new-func :: The Function constructor is eval. | c-no-implicit-coercion.ts:2 :: Unexpected implicit coercion encountered. Use `Boolean(value)` instead. (also `Number(value)` and `String(n)`, 3 hits)",
+   "our_violations": "Own: 0 for all three. apps + packages: 0."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "no-restricted-syntax (4 D15 bans with Fix: messages)",
+   "exists": true,
+   "evidence": "10.16.0 default []. All four selectors fire. Confirmed limit: `Promise<unknown>` return is NOT flagged (planted c-nrs-promise-unknown-missed.ts). The 10 inherited hits are exactly the locations the research listed: as-unknown-as at apps/api/src/http.ts:71, apps/api/src/testing/probe.module.ts:84, apps/api/test/isolation.test.ts:106 and packages/validators/src/auth.test.ts:5; unknown/any return at apps/api/src/log.ts:25, apps/api/test/faults.test.ts:10, apps/worker/test/outbox.test.ts:170, packages/fixtures/src/spine.test.ts:6 and packages/validators/src/latest.test.ts:5 and :25.",
+   "threshold": "[\"error\", 4 selector objects exactly as the research proposed]",
+   "fires_on_planted": "c-nrs-as-unknown-as.ts:1 :: No `as unknown as` chain. Fix: parse or narrow the value with a type guard so its type is proven, not asserted. | c-nrs-unknown-return.ts:1 and :4 (function and arrow, `unknown` and `any`) :: A function must not return `unknown` or `any`. Fix: ... | c-nrs-loading-flag.ts:1 :: Loading flag next to an error field can contradict itself. Fix: one union ... | c-nrs-abstract.ts:1 :: Abstract base class: an abstraction needs two real users or a decision-register entry (D15). Fix: ...",
+   "our_violations": "Own: 0. apps + packages: 10."
+  },
+  {
+   "tool": "eslint 9.39.5 and 10.16.0 linterOptions",
+   "rule": "reportUnusedDisableDirectives \"error\", reportUnusedInlineConfigs \"error\"",
+   "exists": true,
+   "evidence": "Both work on 9.39.5 and on 10.16.0. These problems have ruleId null, so bulk suppressions cannot freeze them: after --suppress-all, a rerun over the planted folder still exited 1 because of them.",
+   "threshold": "both \"error\"",
+   "fires_on_planted": "c-unused-disable.ts:1 :: Unused eslint-disable directive (no problems were reported from 'no-console'). | c-unused-inline-config.ts:1 :: Unused inline config ('no-eval' is already configured to 'error').",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint core",
+   "rule": "max-len, max-statements-per-line (leave off)",
+   "exists": true,
+   "evidence": "Deprecated in both 9.39.5 and 10.16.0. The metadata reads: {message:'Formatting rules are being moved out of ESLint core.', deprecatedSince:'8.53.0', availableUntil:'11.0.0', replacedBy @stylistic/eslint-plugin max-len / max-statements-per-line}.",
+   "threshold": "off (not enabled)",
+   "fires_on_planted": "not planted (deprecated; not proposed)",
+   "our_violations": "not measured"
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "configs.strictTypeChecked + configs.stylisticTypeChecked with typed parsing on .ts and checkJs .mjs",
+   "exists": true,
+   "evidence": "Merged rule entries that are on: recommendedTypeChecked 47 (43 @typescript-eslint), strictTypeChecked 75 (71), stylisticTypeChecked 25 (21). Peer: eslint ^8.57.0 || ^9.0.0 || ^10.0.0, typescript >=4.8.4 <6.1.0, so it rejects typescript 7.0.2, the current npm latest. Typed rules fire on checkJs .mjs: J02-style switch, strict-boolean, no-unnecessary-condition and no-unsafe-* all fired on planted .mjs files.",
+   "threshold": "strictTypeChecked + stylisticTypeChecked",
+   "fires_on_planted": "see the rule entries below; 119 of 119 planted expectations fired on ESLint 10.16.0",
+   "our_violations": "Own: 992 of 1,037 problems come from @typescript-eslint rules (847 no-unsafe-*); 45 from other rules. apps + packages: 1,144 problems in 50 files in total."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/switch-exhaustiveness-check",
+   "exists": true,
+   "evidence": "defaultOptions [{allowDefaultCaseForExhaustiveSwitch:true, considerDefaultExhaustiveForUnions:false, requireDefaultForNonUnion:false}]; in neither strictTypeChecked nor stylisticTypeChecked. A 2-member exhaustive union switch was not flagged by sonarjs/no-small-switch, so the two rules do not conflict.",
+   "threshold": "[\"error\", { allowDefaultCaseForExhaustiveSwitch: false, considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true }]",
+   "fires_on_planted": "t-switch-missing.ts:3 :: Switch is not exhaustive. Cases not matched: \"tri\" | t-switch-default-hides.ts:3 :: Switch is not exhaustive. Cases not matched: \"tri\" | t-switch-default-on-exhaustive.ts:10 :: The switch statement is exhaustive, so the default case is unnecessary. | t-switch-nonunion-no-default.ts:2 :: Switch is not exhaustive. Cases not matched: default | t-switch-jsdoc.mjs:8 (JSDoc @typedef union, checkJs) :: Switch is not exhaustive. Cases not matched: \"failed\"",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-condition",
+   "exists": true,
+   "evidence": "defaultOptions [{allowConstantLoopConditions:'never', allowRuleToRunWithoutStrictNullChecksIKnowWhatIAmDoing:false, checkTypePredicates:false}]; on in strictTypeChecked.",
+   "threshold": "[\"error\", { checkTypePredicates: true }]",
+   "fires_on_planted": "t-no-unnecessary-condition.ts:3 :: Unnecessary conditional, value is always truthy. | :9 :: Unnecessary conditional, expected left-hand side of `??` operator to be possibly null or undefined. | :9 :: Unnecessary optional chain on a non-nullish value. | :15 (checkTypePredicates) :: Unnecessary conditional, expression already has the type being checked by the type guard. | t-no-unnecessary-condition.mjs:7: the same `??` message in checkJs.",
+   "our_violations": "Own: 18. apps + packages: 43."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/consistent-type-assertions (+ non-nullable-type-assertion-style off)",
+   "exists": true,
+   "evidence": "defaultOptions [{arrayLiteralTypeAssertions:'allow', assertionStyle:'as', objectLiteralTypeAssertions:'allow'}]; on in stylisticTypeChecked. `as const` stays allowed under 'never'. The rule does not see JSDoc casts in .mjs (own 0, while local/no-jsdoc-cast finds 5). If enabled on apps + packages: non-nullable-type-assertion-style would give 3 hits and no-unsafe-type-assertion 83 (largely overlapping).",
+   "threshold": "[\"error\", { assertionStyle: \"never\" }], \"@typescript-eslint/non-nullable-type-assertion-style\": \"off\"",
+   "fires_on_planted": "t-consistent-type-assertions.ts:3 :: Do not use any type assertions. Line 5, `[\"a\",\"b\"] as const`, was not flagged.",
+   "our_violations": "Own: 0. apps + packages: 91."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-non-null-assertion",
+   "exists": true,
+   "evidence": "In strictTypeChecked; defaultOptions [].",
+   "threshold": "\"error\"",
+   "fires_on_planted": "t-no-non-null-assertion.ts:2 :: Forbidden non-null assertion.",
+   "our_violations": "Own: 0. apps + packages: 83."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "no-explicit-any + no-unsafe-assignment/-member-access/-call/-argument/-return",
+   "exists": true,
+   "evidence": "no-explicit-any defaultOptions [{fixToUnknown:false, ignoreRestArgs:false}]. All of these rules are in strictTypeChecked. They fire on JSON.parse results in both .ts and checkJs .mjs.",
+   "threshold": "\"error\" with defaults (from the preset)",
+   "fires_on_planted": "t-no-explicit-any.ts:1 :: Unexpected any. Specify a different type. | t-no-unsafe.ts:5 :: Unsafe assignment of an `any` value. | :6 :: Unsafe member access .server on an `any` value. | :7 :: Unsafe call of an `any` typed value. | :8 :: Unsafe return of a value of type `any`. | :11 :: Unsafe argument of type `any` assigned to a parameter of type `string`. | t-no-unsafe.mjs:7-8: assignment, member-access and return (checkJs).",
+   "our_violations": "Own no-unsafe-*: 847 (member-access 448, assignment 149, call 108, argument 100, return 42); no-explicit-any 0. apps + packages: 552 (275 / 132 / 71 / 47 / 27)."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/explicit-module-boundary-types",
+   "exists": true,
+   "evidence": "defaultOptions [{allowArgumentsExplicitlyTypedAsAny:false, allowDirectConstAssertionInArrowFunctions:true, allowedNames:[], allowHigherOrderFunctions:true, allowOverloadFunctions:false, allowTypedFunctionExpressions:true}]; in no preset. With the rule off for **/*.{js,mjs,cjs}, a planted .mjs export without a return type was not flagged.",
+   "threshold": "\"error\" for .ts; \"off\" for **/*.{js,mjs,cjs}",
+   "fires_on_planted": "t-explicit-module-boundary-types.ts:1 :: Missing return type on function.",
+   "our_violations": "Own: 0 (all own files are .mjs). apps + packages: 4 (apps/api/src/commands.ts:18, apps/api/src/http.ts:50, apps/api/src/session.ts:10, packages/policy/src/index.ts:29)."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/strict-boolean-expressions",
+   "exists": true,
+   "evidence": "defaultOptions [{allowAny:false, allowNullableBoolean:false, allowNullableEnum:false, allowNullableNumber:false, allowNullableObject:true, allowNullableString:false, allowNumber:true, allowString:true}]; in no preset. Fully strict form (allowString, allowNumber and allowNullableObject all false): own 90, apps + packages 154.",
+   "threshold": "[\"error\", { allowNumber: false }]",
+   "fires_on_planted": "t-strict-boolean-expressions.ts:2 and t-strict-boolean-expressions.mjs:7 :: Unexpected number value in conditional. An explicit zero/NaN check is required.",
+   "our_violations": "Own: 79. apps + packages: 102."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-confusing-void-expression",
+   "exists": true,
+   "evidence": "defaultOptions [{ignoreArrowShorthand:false, ignoreVoidOperator:false, ignoreVoidReturningFunctions:false}]; in strict. With the default options: own 16, apps + packages 83. With ignoreArrowShorthand: own 0, apps + packages 63.",
+   "threshold": "[\"error\", { ignoreArrowShorthand: true }]",
+   "fires_on_planted": "t-no-confusing-void-expression.ts:4 :: Placing a void expression inside another expression is forbidden. Move it to its own statement instead. The arrow shorthand on line 5, `(): void => log(\"y\")`, was not flagged.",
+   "our_violations": "Own: 0. apps + packages: 63."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/prefer-readonly",
+   "exists": true,
+   "evidence": "defaultOptions [{onlyInlineLambdas:false}]; in no preset.",
+   "threshold": "\"error\"",
+   "fires_on_planted": "t-prefer-readonly.ts:2 :: Member 'count' is never reassigned; mark it as `readonly`.",
+   "our_violations": "Own: 0. apps + packages: 10."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/consistent-type-definitions",
+   "exists": true,
+   "evidence": "defaultOptions [\"interface\"]; on in stylisticTypeChecked. Under the default \"interface\": 16 hits in apps + packages. Under \"type\": 1. The research's 27 used a different scope.",
+   "threshold": "[\"error\", \"type\"]",
+   "fires_on_planted": "t-consistent-type-definitions.ts:1 :: Use a `type` instead of an `interface`.",
+   "our_violations": "Own: 0. apps + packages: 1 (packages/policy/src/clock.ts:3)."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-extraneous-class",
+   "exists": true,
+   "evidence": "defaultOptions [{allowConstructorOnly:false, allowEmpty:false, allowStaticOnly:false, allowWithDecorator:false}]; in strict. With the defaults it flags apps/api/src/app.module.ts:6 ('Unexpected class with only static properties.') and apps/api/src/testing/probe.module.ts:95 ('Unexpected empty class.'); with allowWithDecorator it flags neither.",
+   "threshold": "[\"error\", { allowWithDecorator: true }]",
+   "fires_on_planted": "t-no-extraneous-class.ts:1 :: Unexpected class with only static properties. The decorated empty class `@Module({}) class AppModule {}` was not flagged.",
+   "our_violations": "Own: 0. apps + packages: 0 (2 with the default options)."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "no-unnecessary-type-parameters, no-unnecessary-type-conversion, no-useless-default-assignment, no-unnecessary-type-assertion, no-unused-vars, no-useless-empty-export",
+   "exists": true,
+   "evidence": "All are on in strictTypeChecked except no-useless-empty-export, which is in no preset. The preset's no-unused-vars has no argsIgnorePattern, so `_`-prefixed parameters are now flagged. The repo's current config sets argsIgnorePattern '^_', and the proposal drops it.",
+   "threshold": "\"error\" (preset defaults); \"@typescript-eslint/no-useless-empty-export\": \"error\"",
+   "fires_on_planted": "Type parameter T is used only once in the function signature. | Passing a string to String() does not change the type or value of the string. | Default value is useless because the property is not optional. | This assertion is unnecessary since it does not change the type of the expression. | 'helper' is defined but never used. | Empty export does nothing and can be removed.",
+   "our_violations": "Own: no-unused-vars 1 (wt-S4 scripts/test/p001-legacy-move.test.mjs:121 '_text' is defined but never used); the others 0. apps + packages: no-unnecessary-type-conversion 6, no-unnecessary-type-assertion 8."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/restrict-template-expressions",
+   "exists": true,
+   "evidence": "strictTypeChecked sets allowAny, allowBoolean, allowNever, allowNullish, allowNumber and allowRegExp all to false. Strict preset form: own 140, apps + packages 60. With allowNumber: own 3, apps + packages 3.",
+   "threshold": "[\"error\", { allowNumber: true }]",
+   "fires_on_planted": "t-restrict-template-expressions.ts:2 :: Invalid type \"{ x: number; }\" of template literal expression. The number `${n}` was not flagged.",
+   "our_violations": "Own: 3 (platform-facts.mjs:145, :147, :273). apps + packages: 3."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-floating-promises",
+   "exists": true,
+   "evidence": "defaultOptions [{allowForKnownSafeCalls:[], allowForKnownSafePromises:[], checkThenables:false, ignoreIIFE:false, ignoreVoid:true}]. Without the node:test allowance: own 46, apps + packages 88. With it: own 0, apps + packages 1.",
+   "threshold": "[\"error\", { allowForKnownSafeCalls: [{ from: \"package\", name: [\"test\", \"it\", \"describe\", \"suite\"], package: \"node:test\" }] }]",
+   "fires_on_planted": "t-no-floating-promises.ts:6 :: Promises must be awaited, end with a call to .catch, end with a call to .then with a rejection handler or be explicitly marked as ignored with the `void` operator. The `test(\"saves\", async () => ...)` call was not flagged.",
+   "our_violations": "Own: 0. apps + packages: 1."
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/explicit-function-return-type and prefer-readonly-parameter-types (rejected)",
+   "exists": true,
+   "evidence": "Both exist; in no preset. Measured with each turned on: explicit-function-return-type own 130, apps + packages 111; prefer-readonly-parameter-types own 48, apps + packages 296. The research's 56 / 213 used a different scope (inherited src + compare-steps).",
+   "threshold": "\"off\"",
+   "fires_on_planted": "not planted (proposed off)",
+   "our_violations": "0 while off (130 and 48 if on)"
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/cognitive-complexity",
+   "exists": true,
+   "evidence": "defaultOptions [15]; on in recommended (296 rules, 230 on). Own code: n=42, max 24, >10: 3, >15: 2. Own tests: max 11, >10: 1. apps + packages non-test: max 20 (apps/issuer/src/main.ts:67).",
+   "threshold": "[\"error\", 10]",
+   "fires_on_planted": "s-cognitive-complexity.ts:1 :: Refactor this function to reduce its Cognitive Complexity from 11 to the 10 allowed. The same function has cyclomatic complexity 7 and depth 3, so neither complexity nor max-depth fired.",
+   "our_violations": "Own: 4. platform-facts.mjs:242 = 24, :178 = 22, :60 = 12; scripts/test/p001-platform-facts.test.mjs:239 = 11. apps + packages: 9."
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-identical-functions",
+   "exists": true,
+   "evidence": "defaultOptions [3]. Confirmed blind spot: two identical one-line packed functions were NOT flagged. jscpd finds them only at -l 1 ('Found 1 clones.'); at -l 3 it analyzed no file.",
+   "threshold": "[\"error\", 3]",
+   "fires_on_planted": "s-no-identical-functions.ts:8 :: Update this function so that its implementation is not identical to the one on line 1.",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-small-switch",
+   "exists": true,
+   "evidence": "defaultOptions []; on in recommended. A 2-member exhaustive union switch (s-no-small-switch-union-ok.ts) was not flagged.",
+   "threshold": "\"error\"",
+   "fires_on_planted": "s-no-small-switch.ts:2 :: Replace this \"switch\" statement by \"if\" statements to increase readability.",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-nested-functions",
+   "exists": true,
+   "evidence": "defaultOptions [{threshold:5}]; on in recommended.",
+   "threshold": "[\"error\", { threshold: 3 }]",
+   "fires_on_planted": "s-no-nested-functions.ts:4 :: Refactor this code to not nest functions more than 3 levels deep.",
+   "our_violations": "Own: 0. apps + packages: 6."
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/expression-complexity",
+   "exists": true,
+   "evidence": "defaultOptions [{max:3}]; off in recommended.",
+   "threshold": "[\"error\", { max: 3 }]",
+   "fires_on_planted": "s-expression-complexity.ts:2 :: Reduce the number of conditional operators (4) used in the expression (maximum allowed 3).",
+   "our_violations": "Own: 2 (platform-facts.mjs:68 with 6 operators, :266 with 4). apps + packages: 5."
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/prefer-immediate-return, no-redundant-jump, no-all-duplicated-branches, no-duplicated-branches, no-identical-expressions, no-inverted-boolean-check, no-gratuitous-expressions, no-redundant-boolean, no-nested-switch",
+   "exists": true,
+   "evidence": "All exist. Off in recommended: prefer-immediate-return and no-nested-switch; the rest are on. The ESLint 9 fallback sonarjs/prefer-single-boolean-return fired: 'Replace this if-then-else flow by a single return statement.' no-redundant-boolean checks only ==/!=, &&/|| and ! with boolean literals: `flag === true` was NOT flagged (typescript-eslint no-unnecessary-boolean-literal-compare caught it), `flag == true` was.",
+   "threshold": "all \"error\"",
+   "fires_on_planted": "Immediately return this expression instead of assigning it to the temporary variable \"sum\". | Remove this \"continue\" that does not affect the flow of execution. | Remove this conditional structure or edit its code blocks so that they're not all the same. | Merge this branch with the identical one on line 2, or update it if it should differ. | Correct one of the identical sub-expressions on both sides of operator \"===\" | Use the opposite operator (!==) instead. | This always evaluates to truthy. Consider refactoring this code. | Refactor the code to avoid using this boolean literal. | Refactor the code to eliminate this nested \"switch\".",
+   "our_violations": "Own: no-inverted-boolean-check 1 (verify-steps.mjs:35); the others 0. apps + packages: prefer-immediate-return 2, no-inverted-boolean-check 2."
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0",
+   "rule": "Curated 27 rules + unicorn/max-nested-calls {max:3}",
+   "exists": true,
+   "evidence": "All 28 exist in 80.0.0 (399 rules; recommended turns on 340, unopinionated 236). Confirmed MISSING in 65.0.1, the last release for ESLint 9: no-useless-else, prefer-early-return, prefer-continue, no-unnecessary-parameters, prefer-combined-guards, prefer-hoisting-branch-code, prefer-boolean-return, prefer-simplified-conditions, no-declarations-before-early-exit, no-useless-logical-operand, no-useless-override, no-useless-re-export, no-useless-recursion, no-useless-continue, max-nested-calls. Peers: 66.0.0 (2026-06-14) eslint '>=10.4'; 65.0.1 (2026-06-08) '>=9.38.0'; 80.0.0 published 2026-11-15. npm refuses unicorn 80 next to eslint 9.39.5 (ERESOLVE 'peer eslint@\">=10.4\"'). When force-loaded on ESLint 9.39.5, all 28 rules ran with the same results as on 10.16.0. Sample notes: no-useless-undefined skips `return undefined` when the return type is a union; no-useless-recursion only flags `return f(...)` tail calls.",
+   "threshold": "each \"error\"; unicorn/max-nested-calls [\"error\", { max: 3 }]",
+   "fires_on_planted": "All 28 fired on ESLint 10.16.0, e.g. prefer-early-return :: Prefer an early return over wrapping the remainder of the function body in an `if` statement. | prefer-continue :: Prefer an early continue over wrapping the remainder of the loop body in an `if` statement. | prefer-combined-guards :: Combine this guard with the previous one using `||`. | prefer-hoisting-branch-code :: These branches start with the same code. Move it before the `if` statement. | prefer-boolean-return :: Return the boolean expression directly. | no-declarations-before-early-exit :: Move this declaration after the early exit. | no-useless-override :: Useless override; this method only forwards to `super.greet(…)`. | no-useless-re-export :: This export is redundant because the same module is already exported with `export *`. | no-useless-recursion :: Use a loop instead of this recursive function call. | no-array-reduce :: `Array#reduce()` is not allowed. Prefer other types of loop for readability. | prefer-switch :: Use `switch` instead of multiple `else-if`. | max-nested-calls :: Call is nested too deeply. Maximum allowed is 3.",
+   "our_violations": "Own: 10. no-negated-condition 2, max-nested-calls 3, no-declarations-before-early-exit 1, no-useless-undefined 1, prefer-early-return 1, prefer-continue 1, no-unnecessary-parameters 1. apps + packages: 20 (prefer-combined-guards 4, max-nested-calls 6, no-unnecessary-parameters 3, prefer-early-return 2, prefer-export-from 2, others 1 each)."
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0",
+   "rule": "unicorn/no-unnecessary-parameters",
+   "exists": true,
+   "evidence": "defaultOptions [{minimumCallCount:2}]. Silent in a file that calls eval (u-no-unnecessary-parameters-eval.ts: only no-eval fired).",
+   "threshold": "\"error\" (default)",
+   "fires_on_planted": "u-no-unnecessary-parameters.ts:1 :: Parameter `factor` receives the same value at every call.",
+   "our_violations": "Own: 1 (scripts/test/p001-progress.test.mjs:52 :: Parameter `name` always receives its default value.). apps + packages: 3."
+  },
+  {
+   "tool": "eslint-plugin-import-x 4.19.0",
+   "rule": "import-x/no-cycle (+ import-x/extensions and import-x/resolver-next settings)",
+   "exists": true,
+   "evidence": "Tested each settings mode on 3 planted cycles (extensionless .ts, '.ts'-extension and .mjs), plus import-x/no-unresolved on apps/api/src. none: only the .mjs cycle, and 27 unresolved. ext only: .mjs plus '.ts'-extension cycles, and 27 unresolved. resolver-next only: only .mjs, 0 unresolved. both: all 3 cycles (6 hits), 0 unresolved. So both settings are needed for .ts. Correction to the research: .mjs-to-.mjs cycles are found even with no settings.",
+   "threshold": "[\"error\", { ignoreExternal: true }] with settings 'import-x/extensions' [.ts,.tsx,.mts,.js,.mjs] and 'import-x/resolver-next' [createNodeResolver({ extensions: [.ts,.tsx,.mts,.js,.mjs,.json,.node] })]",
+   "fires_on_planted": "cyc-x-a.ts:1, cyc-x-b.ts:1, cyc-t-a.ts:1, cyc-t-b.ts:1, cyc-m-a.mjs:2, cyc-m-b.mjs:2 :: Dependency cycle detected",
+   "our_violations": "Own: 0. apps + packages: 0."
+  },
+  {
+   "tool": "eslint-plugin-import-x 4.19.0",
+   "rule": "import-x/no-default-export, import-x/max-dependencies",
+   "exists": true,
+   "evidence": "max-dependencies schema {max:number, ignoreTypeImports:boolean}. The **/*.config.{js,mjs,cjs,ts} override worked: i-allowed.config.ts was not flagged. A file with 8 value imports plus 2 type-only imports was not flagged (ignoreTypeImports).",
+   "threshold": "no-default-export \"error\" (off for configs and Next page/layout); max-dependencies [\"error\", { max: 8, ignoreTypeImports: true }]",
+   "fires_on_planted": "i-no-default-export.ts:1 :: Prefer named exports. | i-max-dependencies.ts:9 :: Maximum number of dependencies (8) exceeded.",
+   "our_violations": "Own: 0 and 0. apps + packages: max-dependencies 4 (apps/api/src/auth.ts:14, apps/api/src/main.ts:12, apps/api/src/testing/probe.module.ts:12, apps/worker/test/outbox.test.ts:170); no-default-export 0."
+  },
+  {
+   "tool": "@eslint-community/eslint-plugin-eslint-comments 4.8.1",
+   "rule": "require-description, no-unlimited-disable",
+   "exists": true,
+   "evidence": "Both exist; the require-description schema has ignore and additionalDirectives. Peer eslint ^6 to ^10.",
+   "threshold": "require-description [\"error\", { ignore: [\"eslint-enable\"] }]; no-unlimited-disable \"error\"",
+   "fires_on_planted": "e-require-description.ts:1 :: Unexpected undescribed directive comment. Include descriptions to explain why the comment is necessary. | e-no-unlimited-disable.ts:1 :: Unexpected unlimited 'eslint-disable' comment. Specify some rule names to disable.",
+   "our_violations": "Own: 0 and 0. apps + packages: require-description 16."
+  },
+  {
+   "tool": "local plugin (research file, 29 lines, copied to verify-ts/local-plugin.mjs)",
+   "rule": "local/no-jsdoc-cast",
+   "exists": true,
+   "evidence": "Runs on both ESLint 9.39.5 and 10.16.0. `/** @type {const} */ (...)` was not flagged. Scoped to **/*.{js,mjs,cjs} as proposed.",
+   "threshold": "\"error\" on **/*.{js,mjs,cjs}",
+   "fires_on_planted": "l-no-jsdoc-cast.mjs:3 :: JSDoc cast `/** @type {Config} */ (…)` hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed.",
+   "our_violations": "Own: 5. wt-S4 compare-steps.mjs:23 and :56; wt-S4 p001-legacy-move.test.mjs:48, :79 and :83. apps + packages: 0."
+  },
+  {
+   "tool": "eslint-plugin-boundaries 7.4.5",
+   "rule": "boundaries/dependencies",
+   "exists": true,
+   "evidence": "Active rules: dependencies, no-ignored-dependencies, no-unknown-dependencies, no-unknown-files. Deprecated: element-types, entry-point, external and no-private ('Use \"boundaries/dependencies\" instead.'); no-ignored and no-unknown (each pointing to its *-dependencies replacement). Presets: recommended, strict, strict-legacy. The repo has no pocket root yet, so the element patterns were tested on planted paths only.",
+   "threshold": "[2, { default: \"disallow\", policies: [pocket -> contract allow, pocket -> same captured pocket allow] }] with elements contract 'planted/contracts/*' and pocket 'planted/pockets/*' capture ['pocket']",
+   "fires_on_planted": "pockets/feed/show.ts:2 :: There is no policy allowing dependencies from elements of type \"pocket\" and captured values: pocket=\"feed\" to elements of type \"pocket\" and captured values: pocket=\"upload\". The feed -> contracts import was not flagged.",
+   "our_violations": "not applicable (no pockets in the code today)"
+  },
+  {
+   "tool": "globals 17.15.0",
+   "rule": "languageOptions.globals = globals.node",
+   "exists": true,
+   "evidence": "Without globals.node the typed config gave exactly 42 no-undef errors on own .mjs files ('process' is not defined. | 'URL' is not defined.), which confirms the research.",
+   "threshold": "globals.node",
+   "fires_on_planted": "n/a",
+   "our_violations": "0 with globals.node; 42 no-undef without"
+  },
+  {
+   "tool": "eslint 10.16.0 bulk suppressions",
+   "rule": "--suppress-all / --suppressions-location / --prune-suppressions / --pass-on-unpruned-suppressions / --concurrency",
+   "exists": true,
+   "evidence": "All flags are listed in 10.16.0 --help. --suppress-all on apps + packages plus one planted file: 46 files, 300 file+rule entries, 1,145 problems; the rerun exited 0. Adding a second max-params violation to an already-suppressed file made the run exit 1, and ESLint then reported both violations of that rule in the file. Problems without a ruleId (unused directives) cannot be suppressed. --concurrency auto on 59 files: 10.75-11.15 s against 13.31-13.78 s off, on 4 CPUs, a shared and noisy machine.",
+   "threshold": "n/a",
+   "fires_on_planted": "n/a",
+   "our_violations": "n/a"
+  },
+  {
+   "tool": "knip 6.53.0",
+   "rule": "knip --include files,exports,types,dependencies,unlisted,binaries,unresolved",
+   "exists": true,
+   "evidence": "Ran in 0.64 s with verify-ts/knip.json (workspaces '.', 'apps/*', 'packages/*'). It reproduced the research's findings exactly: 2 unused files (apps/api/src/testing/probe.module.ts, apps/worker/src/ops.ts); unused devDependency playwright; unlisted express and pg (9 places); unlisted binaries runuser and make; 8 unresolved ../../../../db/testdb.mjs; 10 unused exports; 1 unused type (Intake). Exit 1. BUT the config needs ignore [frontend/**, legacy/**]: without it, unlisted dependencies rose to 44 (react, expo-*, react-native and more from legacy/mobile and frontend). '--include classMembers' gives 'ERROR: Invalid issue type: classMembers'.",
+   "threshold": "zero issues in CI",
+   "fires_on_planted": "n/a",
+   "our_violations": "Own scripts: none reported"
+  },
+  {
+   "tool": "jscpd 5.4.3",
+   "rule": "-k/--min-tokens, -l/--min-lines, -t/--threshold",
+   "exists": true,
+   "evidence": "Own files: default 1 clone (6 lines, 0.34%); -k 50 -l 5 the same; -k 30 -l 3: 5 clones (22 lines, 1.24%), all in tests; -k 30 -l 1: 8 clones (1.74%). All match the research. Packed one-line copies are found only at -l 1. -t gate: exit 1 at -t 1, exit 0 at -t 50. apps + packages (info): default 0 clones, -k 30 -l 3: 14.",
+   "threshold": "-k 30 -l 3 -t <current level>",
+   "fires_on_planted": "one-line copies: -l 1 'Found 1 clones.'; -l 3 'jscpd analyzed no files'",
+   "our_violations": "Own: 5 clones at 30/3: p001-android-sdk.test.mjs, p001-progress.test.mjs (3), p001-verify-steps.test.mjs."
+  },
+  {
+   "tool": "dependency-cruiser 18.9.0",
+   "rule": "forbidden: no-circular, no-orphans, not-to-unresolvable, pockets-only-via-contracts ($1)",
+   "exists": true,
+   "evidence": "Planted run: found all 3 cycles (including extensionless .ts) and the pocket rule ('error planted-pockets-only-via-contracts: .../pockets/feed/show.ts → .../pockets/upload/store.ts'). Real code (apps packages scripts db): 111 modules, 305 dependencies, 8 violations, all not-to-unresolvable ../../../../db/testdb.mjs from apps/*/test; 0.87 s. Without the test folders: no violations (101 modules, 253 dependencies). The research's '109 modules, 265 dependencies, 0 violations' was not reproduced.",
+   "threshold": "error",
+   "fires_on_planted": "no-circular: cyc-x-a.ts → cyc-x-b.ts → cyc-x-a.ts (and cyc-t, cyc-m)",
+   "our_violations": "Own: 0 (own scripts are entry points excluded from no-orphans)"
+  }
+ ],
+ "per_file": [
+  {
+   "file": "scripts/p001/platform-facts.mjs",
+   "violations": "298 problems (ESLint 10.16.0, lab config). no-unsafe-member-access 98, no-unsafe-assignment 49, strict-boolean-expressions 40, no-unsafe-argument 34, no-unsafe-call 26, no-unsafe-return 14, no-nested-ternary 9 (:68 x3, :85, :176, :183, :215, :229, :249), restrict-plus-operands 5, prefer-nullish-coalescing 3, sonarjs/cognitive-complexity 3 (:242 = 24, :178 = 22, :60 = 12), restrict-template-expressions 3, @typescript-eslint/max-params 2 (:25 = 7 params, :26 = 4), max-statements 2 (:178 = 20, :60 = 12), sonarjs/expression-complexity 2 (:68, :266), complexity 2 (:242 = 17, :178 = 12), unicorn/no-negated-condition 2 (:183), require-await 1, unicorn/max-nested-calls 1 (:194), unicorn/no-declarations-before-early-exit 1 (:243), max-lines 1 (252 counted > 250). strict tsc checkJs: 101 errors."
+  },
+  {
+   "file": "scripts/verify-steps.mjs",
+   "violations": "98 problems. no-unsafe-member-access 40, no-unsafe-assignment 15, no-unsafe-call 15, strict-boolean-expressions 9, no-unsafe-argument 7, no-unsafe-return 3, restrict-plus-operands 3, max-statements 2 (:23 = 16, :63 = 14), complexity 1 (:23 = 11), sonarjs/no-inverted-boolean-check 1 (:35), prefer-regexp-exec 1, no-nested-ternary 1 (:79). strict tsc checkJs: 42 errors."
+  },
+  {
+   "file": "scripts/test/p001-platform-facts.test.mjs",
+   "violations": "412 problems. no-unsafe-member-access 221, no-unsafe-assignment 58, no-unsafe-call 42, no-unsafe-argument 28, strict-boolean-expressions 16, no-unsafe-return 15, restrict-plus-operands 11, no-unnecessary-condition 11, prefer-regexp-exec 4, no-dynamic-delete 1, unicorn/no-useless-undefined 1 (:86), sonarjs/cognitive-complexity 1 (:239 = 11), unicorn/prefer-early-return 1 (:260), unicorn/prefer-continue 1 (:337), prefer-includes 1. tsc: 71."
+  },
+  {
+   "file": "scripts/test/p001-progress.test.mjs",
+   "violations": "60 problems. no-unsafe-member-access 18, no-unsafe-argument 16, no-unsafe-assignment 8, restrict-plus-operands 4, no-unsafe-call 4, no-regex-spaces 4 (also the only findings of today's repo config), no-unsafe-return 2, @typescript-eslint/max-params 1 (:30 = 5), unicorn/no-unnecessary-parameters 1 (:52), no-unnecessary-condition 1, no-useless-concat 1 (:318). tsc: 42."
+  },
+  {
+   "file": "scripts/test/p001-repo-map.test.mjs",
+   "violations": "84 problems. no-unsafe-member-access 34, no-unsafe-call 17, no-unsafe-argument 11, no-unsafe-assignment 8, strict-boolean-expressions 7, no-unsafe-return 4, no-unnecessary-condition 2, restrict-plus-operands 1. tsc: 8."
+  },
+  {
+   "file": "scripts/test/p001-verify-steps.test.mjs",
+   "violations": "60 problems. no-unsafe-member-access 36, no-unsafe-assignment 6, no-unsafe-call 4, no-unsafe-return 4, no-unsafe-argument 4, restrict-plus-operands 2, unicorn/max-nested-calls 2 (:51, :165), no-unnecessary-condition 2. tsc: 11."
+  },
+  {
+   "file": "scripts/test/p001-android-sdk.test.mjs",
+   "violations": "3 problems. strict-boolean-expressions 1, prefer-nullish-coalescing 1, no-unsafe-assignment 1. tsc: 2."
+  },
+  {
+   "file": "<scratch>/scratchpad/wt-S4/scripts/p001/compare-steps.mjs (linted as a copy)",
+   "violations": "9 problems. strict-boolean-expressions 5, no-unsafe-assignment 2, local/no-jsdoc-cast 2 (:23, :56). tsc: 1 (TS2345 at :30)."
+  },
+  {
+   "file": "<scratch>/scratchpad/wt-S4/scripts/test/p001-legacy-move.test.mjs (linted as a copy)",
+   "violations": "13 problems. local/no-jsdoc-cast 3 (:48, :79, :83), no-unnecessary-condition 2, prefer-regexp-exec 2, no-unsafe-assignment 2, no-unsafe-member-access 1, no-unnecessary-template-expression 1, strict-boolean-expressions 1, @typescript-eslint/no-unused-vars 1 (:121 '_text'; the proposal drops the repo's argsIgnorePattern '^_'). tsc: 6."
+  },
+  {
+   "file": "scripts/progress.py, scripts/p001/android-sdk.sh",
+   "violations": "Not JavaScript; outside ESLint, not linted here."
+  },
+  {
+   "file": "TOTAL own (9 JS files, 1,777 lines)",
+   "violations": "ESLint 10.16.0: 1,037 problems in 3.8 s. 992 from @typescript-eslint (847 no-unsafe-*), 45 from other rules. This is identical to the research's per-rule counts. ESLint 9.39.5 with fallbacks (no unicorn): 1,027. ESLint 9.39.5 with unicorn 80 force-loaded: same as 10.16.0. Today's repo config (eslint.config.mjs, 9.39.5): 4 errors, all no-regex-spaces, in 1.07 s. strict tsc checkJs on own files: 293 errors (wt files 276, wt-S4 copies 7, packages/contracts/scripts 10)."
+  },
+  {
+   "file": "apps/ + packages/ (information only, 50 files)",
+   "violations": "1,144 problems in 10.3 s. Top files: apps/worker/test/outbox.test.ts 152, apps/api/src/auth.ts 132, apps/api/test/auth.test.ts 69, apps/worker/test/worker.test.ts 61, packages/fixtures/src/spine.test.ts 58. Top rules: no-unsafe-* 552, strict-boolean-expressions 102, consistent-type-assertions 91, no-non-null-assertion 83, no-confusing-void-expression 63, no-unnecessary-condition 43, max-statements 17, require-description 16, complexity 11, no-restricted-syntax 10, prefer-readonly 10, max-params 10, cognitive-complexity 9. No parse failures; packages/contracts/scripts/*.mjs had to go through the explicit JS tsconfig."
+  }
+ ],
+ "commands": [
+  "Setup (VT=<scratch>/scratchpad/lintlab/verify-ts, WT=<scratch>/scratchpad/lintlab/wt, PATH=/opt/node24/bin): cd $VT && npm install --ignore-scripts --no-fund (eslint 10.16.0, @eslint/js 10.0.1, sonarjs 4.2.3, unicorn 80.0.0, import-x 4.19.0, boundaries 7.4.5, eslint-comments 4.8.1, globals 17.15.0, dependency-cruiser 18.9.0, knip 6.53.0, jscpd 5.4.3) -> 'added 214 packages ... found 0 vulnerabilities'; npm install --save-exact typescript@5.9.3 @types/node@24.19.4; npm query for install scripts -> 0 packages",
+  "for p in eslint @eslint/js typescript-eslint typescript eslint-plugin-sonarjs eslint-plugin-unicorn eslint-plugin-import-x eslint-plugin-import eslint-plugin-boundaries @eslint-community/eslint-plugin-eslint-comments globals dependency-cruiser knip jscpd; do npm view $p version; done -> all match the research; typescript latest 7.0.2",
+  "node $VT/tools/exists.mjs (rule existence, meta.defaultOptions, deprecation, preset membership, across eslint 9.39.5/10.16.0, ts-eslint 8.75.0, sonarjs, unicorn 80/65.0.1, import-x, eslint-comments, boundaries); node $VT/tools/tsdefaults.cjs <rule ids> (typescript-eslint defaultOptions and preset counts)",
+  "cd $VT/u65 && npm pack eslint-plugin-unicorn@65.0.1 && tar xzf ... -> 177 rule files, peer eslint >=9.38.0, 15 curated rules missing",
+  "cd $VT/peer9 && npm install --dry-run eslint@9.39.5 eslint-plugin-unicorn@80.0.0 -> npm error ERESOLVE ... peer eslint@\">=10.4\" from eslint-plugin-unicorn@80.0.0",
+  "python3 $VT/tools/gen_planted.py (writes 125 planted files to $WT/zz-verify-ts/planted and the expectations to $VT/expected.json)",
+  "cd $WT && VT_ENGINE=10 node $VT/node_modules/eslint/bin/eslint.js -c .lintlab-verify-ts.eslint.config.mjs -f json -o $VT/planted-e10.json zz-verify-ts/planted; node $VT/tools/check.mjs $VT/planted-e10.json -> SUMMARY expected-fired=119 missed=0 unexpected=0",
+  "cd $WT && VT_ENGINE=9 node node_modules/eslint/bin/eslint.js -c .lintlab-verify-ts.eslint.config.mjs -f json -o $VT/planted-e9.json zz-verify-ts/planted -> expected-fired=93 missed=26 (all unicorn) unexpected=0; with VT_UNICORN=1 -> 119/0/0",
+  "cd $WT && VT_ENGINE=10 node $VT/node_modules/eslint/bin/eslint.js -c .lintlab-verify-ts.eslint.config.mjs -f json -o $VT/own-e10.json <9 own files>; node $VT/tools/summarize.mjs $VT/own-e10.json -> TOTAL files=9 problems=1037",
+  "cd $WT && node node_modules/eslint/bin/eslint.js -c eslint.config.mjs <9 own files> -> 4 errors, all no-regex-spaces, 1.07 s",
+  "cd $WT && VT_ENGINE=10 node $VT/node_modules/eslint/bin/eslint.js -c .lintlab-verify-ts.eslint.config.mjs -f json -o $VT/inh-e10.json apps packages -> 50 files, 1,144 problems, 10.3 s",
+  "for mode in none ext next both: VT_CYCLE_MODE=$mode eslint ... --rule '{\"import-x/no-unresolved\":\"error\"}' <planted cycles> apps/api/src -> none 2 (.mjs only) / 27 unresolved; ext 4 / 27; next 2 / 0; both 6 / 0",
+  "eslint ... --rule '{\"complexity\":[\"error\",{\"max\":10,\"variant\":\"classic|modified\"}]}' <union switch + own + apps packages> -> classic 15 (planted switch = 13), modified 14; identical on real code",
+  "eslint ... with --rule overrides for no-confusing-void-expression default, restrict-template-expressions strict, no-floating-promises no allowance, consistent-type-definitions interface, no-extraneous-class default, explicit-function-return-type, prefer-readonly-parameter-types, strict-boolean-expressions fully strict, no-unsafe-type-assertion, non-nullable-type-assertion-style -> $VT/alt-e10.json",
+  "eslint ... with size rules at 0 (complexity, max-depth, max-lines-per-function, max-statements, max-nested-callbacks, @typescript-eslint/max-params, sonarjs/cognitive-complexity) -> node $VT/tools/measure.mjs $VT/measure.json",
+  "eslint ... --suppress-all --suppressions-location $VT/supp/eslint-suppressions.json apps packages <planted file>; rerun -> exit 0; add a violation -> exit 1",
+  "VT_NOGLOBALS=1 eslint ... <own files> -> 42 no-undef",
+  "node node_modules/typescript/bin/tsc --noEmit -p zz-verify-ts/tsconfig.js.json -> 293 errors; tsc --noEmit -p <apps/api|apps/worker|packages/*>/tsconfig.json --exactOptionalPropertyTypes -> 3 TS2379",
+  "eslint --concurrency off|auto on 59 files -> 13.31-13.78 s vs 10.75-11.15 s",
+  "eslint -f $VT/agent-formatter.mjs <planted> -> 'how to fix:' and 'docs: https://typescript-eslint.io/rules/switch-exhaustiveness-check/' lines",
+  "cd $WT && node $VT/node_modules/knip/bin/knip.js -c $VT/knip.json --include files,exports,types,dependencies,unlisted,binaries,unresolved -> report in $VT/knip-out.txt (0.64 s)",
+  "$VT/node_modules/.bin/jscpd [ |-k 50 -l 5|-k 30 -l 3|-k 30 -l 1] -r console <own files>; jscpd -t 1 / -t 50 exit codes",
+  "$VT/node_modules/.bin/depcruise -c $VT/depcruise.cjs -T err apps packages scripts db; and on zz-verify-ts/planted",
+  "Cleanup: rm $WT/.lintlab-verify-ts.eslint.config.mjs and $WT/zz-verify-ts -> git status --porcelain empty, HEAD 502ef28. Copies kept in $VT: lintlab-verify-ts.eslint.config.mjs, tsconfig.js.json, tsconfig.planted.json, planted-copy/, tools/, every report",
+  "Web: WebFetch https://arxiv.org/abs/2606.15828 and /html/2606.15828v5; https://community.sonarsource.com/t/s3776-reason-for-the-current-default-value-of-15/127103; https://openai.com/index/harness-engineering/"
+ ],
+ "problems": [
+  "Regression in the proposal: the repo's current config sets \"@typescript-eslint/no-unused-vars\": [\"error\", { argsIgnorePattern: \"^_\" }], and the research's config drops it. strictTypeChecked's no-unused-vars then flags `_`-prefixed parameters. Measured: wt-S4 p001-legacy-move.test.mjs:121 \"'_text' is defined but never used\"; planted t-no-extraneous-class.ts '_meta' and '_context'. Decide whether to keep argsIgnorePattern '^_' or delete the parameters.",
+  "import-x/no-cycle correction: with no settings it is silent on .ts cycles, but .mjs-to-.mjs cycles ARE found (mode 'none' found cyc-m-a/b.mjs). Mode results on 3 planted cycles: none 2, ext 4, next 2, both 6 hits. 'both' is required for extensionless and '.ts'-extension imports.",
+  "knip correction: the research's knip.json was tested on a copy without the legacy folders. On wt it needs ignore [\"frontend/**\", \"legacy/**\"]: without it, unlisted dependencies grow from 9 to 44 (react, expo-*, react-native and more from legacy/mobile and frontend/scripts/__tests__).",
+  "dependency-cruiser not reproduced: the research reports 109 modules, 265 dependencies and 0 violations. On apps packages scripts db I measured 111 modules, 305 dependencies and 8 not-to-unresolvable violations (../../../../db/testdb.mjs from apps/*/test, which resolves only in the dist layout; knip reports the same 8 as unresolved). Only 0 violations without the test folders (101 modules, 253 dependencies).",
+  "unicorn 80 on ESLint 9: npm refuses the install (ERESOLVE, peer eslint >=10.4). But when force-loaded on ESLint 9.39.5, all 28 curated rules ran with results identical to ESLint 10.16.0, on 125 planted files and on 59 real files. The ESLint 10 upgrade is needed for a clean install and for support; nothing measured here breaks at runtime.",
+  "Bulk suppressions: problems without a ruleId (unused eslint-disable directives, unused inline configs) are not suppressible. A planted run still exited 1 after --suppress-all. When a suppressed file gains one more violation of the same rule, ESLint reports every violation of that rule in that file, not only the new one.",
+  "sonarjs/no-redundant-boolean checks only ==/!=, &&/|| and ! with boolean literals; `flag === true` is not flagged (typescript-eslint no-unnecessary-boolean-literal-compare, in the strict preset, catches it). unicorn/no-useless-undefined skips `return undefined` when the function has a union return type. unicorn/no-useless-recursion flags only `return f(...)`, not a bare recursive call statement. The planted samples were adjusted, and these are recorded as negative controls.",
+  "no-restricted-syntax limit confirmed: `async function f(): Promise<unknown>` is NOT flagged by the unknown/any return selector.",
+  "sonarjs/no-identical-functions misses packed one-line copies (confirmed). jscpd finds them only at -l 1; at -l 3 a 2-line file is skipped ('jscpd analyzed no files').",
+  "max-lines on platform-facts.mjs counts 252 lines (skipBlankLines and skipComments), only 2 over the limit of 250. The research's 278 is the physical line count.",
+  "--concurrency: the research says 'no gain (10.46 s against 10.19 s)'. I measured auto 10.75-11.15 s against off 13.31-13.78 s on 59 files with 4 CPUs, about 20% faster. The machine is shared with other agents, so timings are noisy.",
+  "Inherited-code numbers are not comparable with the research's. My scope was apps/ and packages/ (50 files, including apps/issuer and tests; db excluded); the research used 52 files including db/. Hence different totals (1,144 against 1,498) and different counts for consistent-type-definitions 'interface' (16 against 27), explicit-function-return-type (111 against 56), prefer-readonly-parameter-types (296 against 213) and no-confusing-void-expression (83 → 63 against 89 → 52). Own-file numbers match exactly.",
+  "The proposal's boundaries element pattern '<pocket root>/*' is a placeholder: there is no pocket root in the code today. It was verified only on planted paths ('planted/contracts/*' and 'planted/pockets/*', capture ['pocket']).",
+  "typescript-eslint 8.75.0 peer typescript '>=4.8.4 <6.1.0', while npm latest is 7.0.2. Pin typescript ~5.9.3 (or 6.0.x), as the research says. npm installed typescript 6.0.3 into verify-ts as a sonarjs dependency until I pinned 5.9.3.",
+  "Web check, SonarSource post (G Ann Campbell, 2024-10-02). It says the team 'borrowed the default threshold of 10 from Cyclomatic Complexity' and that 'Ten seemed to be a \"noisy\" threshold, so we bumped it up'. That describes calibration, not a shipped default, so the research's 'first shipped 10' slightly overstates it.",
+  "Web check, arXiv 2606.15828. Title: 'Configuration Smells in AGENTS.md Files: Common Mistakes in Configuring Coding Agents'; v1 14 Jun 2026, v5 30 Jul 2026. Abstract: 'Lint Leakage was the most common smell, affecting 62% of the files'. Definition: 'an AGENTS.md file includes rules that are already checked by linters, formatters, or other static analysis tools'. The body reports 62 detected and 58 confirmed instances, not reconciled with the 62%.",
+  "Web check, OpenAI 'harness engineering' post (Ryan Lopopolo, 2026-02-11): the quote is exact: 'Because the lints are custom, we write the error messages to inject remediation instructions into agent context.'",
+  "Not re-measured: the Oxlint 1.97 and Biome 2.6.10 comparisons and their planted coverage (41 and 32 of 50); formatter effects on line counts (Biome format at 120 columns); the factory.com source.",
+  "For own files I used parserOptions.project with an explicit allowJs+checkJs tsconfig in my folder, so that no tsconfig had to be added to wt/scripts/ (another agent shared wt). The projectService + nearest-tsconfig route was verified on the planted .mjs files. Results are the same as the research's projectService numbers."
+ ]
+}

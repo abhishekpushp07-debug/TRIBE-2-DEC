@@ -1,0 +1,950 @@
+{
+ "angle": "TypeScript and JavaScript lint for D15/D16. The stack is ESLint 10 flat config with typescript-eslint 8.75 typed rules. Typed rules also run on `// @ts-check` .mjs files with JSDoc, through projectService and a per-folder tsconfig with allowJs and checkJs. On top: core size limits, a curated sonarjs list, a curated unicorn list, import-x, eslint-comments, a 29-line local rule for JSDoc casts, boundaries, dependency-cruiser, knip and jscpd. Oxlint and Biome are compared under D1. Every default was read from the installed packages. Every threshold was measured on a private copy of wt at 502ef2802702feb8af7c59bdbcf50cb97d8a8462: 9 own files, the inherited code, and 50 planted fat-code patterns.",
+ "rules": [
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "complexity",
+   "catches": "Functions with many branches: if/else chains, &&/||/?? paths, loops, catch. Planted P40.",
+   "default": "[20], variant 'classic'. Off unless configured.",
+   "proposed": "[\"error\", { max: 10, variant: \"modified\" }]",
+   "why": "'modified' counts a whole switch as one path, so the exhaustive union switch that D15 requires is not punished; if/else chains still count. Reformatting does not change it, so it is the honest before/after number for a D16 simplify pass. Own code (157 functions): max 17, 3 over 10 (scripts/p001/platform-facts.mjs:242 = 17, :178 = 12; scripts/verify-steps.mjs:23 = 11). Own tests: max 10. Inherited non-test code: max 40 (db/lint.mjs:24), 12 over 10, 3 over 20 (apps/issuer/src/main.ts:67 = 27, apps/api/src/auth.ts:63 = 22). Classic and modified gave identical counts on today's code.",
+   "sources": [
+    "https://eslint.org/docs/latest/rules/complexity",
+    "measured [M-defaults] node coredefaults.mjs complexity -> defaultOptions=[20]",
+    "measured [M-size] node over.mjs measure-own.json complexity -> own (n=157, max=17) >10:3; measure-inherited.json -> inherited (n=340, max=40) >10:12 >15:3 >20:3",
+    "measured [M-size] measure-classic.json and measure-modified.json -> identical (inherited >10:10 in both on the 54-file run)",
+    "measured [M-planted] P40 => complexity; [M-own] complexity=3; [M-inh] complexity=9"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "max-depth",
+   "catches": "Arrow-shaped code: blocks nested inside blocks. Planted P24.",
+   "default": "[4]",
+   "proposed": "[\"error\", 3]",
+   "why": "Own code: max 3, none over 3. Inherited: max 4, 4 over 3 (apps/api/src/commands.ts:84; db/lint.mjs:71 and :72; db/migrate.mjs:31). A limit of 2 would flag 40 inherited and 2 own functions, so 3 is the strict but sensible step. Fix: early return, or extract the inner loop.",
+   "sources": [
+    "measured [M-defaults] max-depth defaultOptions=[4]",
+    "measured [M-size] own (n=53, max=3) >2:2 >3:0; inherited (n=273, max=4) >2:40 >3:4",
+    "measured [M-planted] P24 => max-depth; [M-inh] max-depth=4"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "max-lines-per-function",
+   "catches": "Long functions, but only on formatted code.",
+   "default": "[50]; skipBlankLines false, skipComments false, IIFEs false",
+   "proposed": "[\"error\", { max: 40, skipBlankLines: true, skipComments: true }]. Tests: max 80.",
+   "why": "It counts physical lines, so packing code onto long lines beats it. As written, own code has max 39 (none over 40). Formatted by Biome at 120 columns, the same code has max 83 with 6 over 40; own tests go from max 40 to 65, with 9 over 40. platform-facts.mjs has 65 lines over 120 characters (longest 214). Use this rule only together with a formatter check. max-statements and complexity did not change under formatting. Inherited: max 57, 2 over 40.",
+   "sources": [
+    "https://eslint.org/docs/latest/rules/max-lines-per-function",
+    "measured [M-defaults] defaultOptions=[50]",
+    "measured [M-size] own (n=157, max=39) >40:0; inherited (n=335, max=57) >40:2",
+    "measured [M-fmt] measure-own-fmt.json -> own max 83 >40:6; tests max 65 >40:9"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "max-lines",
+   "catches": "God files.",
+   "default": "[300]",
+   "proposed": "[\"error\", { max: 250, skipBlankLines: true, skipComments: true }]. Tests: max 500.",
+   "why": "Own code: 1 hit, scripts/p001/platform-facts.mjs. It is 278 lines as written and 653 after formatting at 120 columns. Same formatter caveat as max-lines-per-function.",
+   "sources": [
+    "measured [M-defaults] max-lines defaultOptions=[300]",
+    "measured [M-own] max-lines=1",
+    "measured [M-fmt] wc -l: platform-facts.mjs 278 -> 653"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0 (extends core max-params)",
+   "rule": "@typescript-eslint/max-params (with core max-params off)",
+   "catches": "Wide signatures and positional flags. Planted P25.",
+   "default": "core max-params [3]; @typescript-eslint/max-params {max: 3, countVoidThis: false}",
+   "proposed": "\"max-params\": \"off\", \"@typescript-eslint/max-params\": [\"error\", { max: 3 }]",
+   "why": "Keep the default of 3 and record in the register that it equals the default on purpose: 2 would flag 41 inherited and 4 own functions. Own code: max 7 (platform-facts.mjs:25 'row' = 7, :26 'measured' = 4), 2 over 3. Inherited: max 9 (apps/api/src/commands.ts:32), 9 over 3. The TypeScript version does not count a `this: void` parameter. Fix: pass one object, or a discriminated union when the parameters encode a mode.",
+   "sources": [
+    "measured [M-defaults] core max-params [3]; tsdefaults max-params {countVoidThis:false,max:3}",
+    "measured [M-size] own (n=124, max=7) >2:4 >3:2; inherited (n=284, max=9) >2:41 >3:9 >4:5",
+    "measured [M-planted] P25 => @typescript-eslint/max-params; [M-own] 3; [M-inh] 12"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "max-statements",
+   "catches": "Functions that do many things. A size limit that formatting cannot change.",
+   "default": "[10]",
+   "proposed": "[\"error\", 10] in code; \"off\" in tests",
+   "why": "Same counts before and after formatting. Own code: max 20, 4 over 10 (7 over 8). Own tests: max 35, 31 over 10, because tests are sequences of asserts; hence off for tests. Inherited: max 41, 21 over 10, 31 over 8. A limit of 8 would be stricter but grows the inherited backlog by half. Keep 10 and record why.",
+   "sources": [
+    "measured [M-defaults] defaultOptions=[10]",
+    "measured [M-size] own (n=38, max=20) >8:7 >10:4; tests (n=81, max=35) >10:31; inherited (n=165, max=41) >8:31 >10:21",
+    "measured [M-fmt] identical after formatting",
+    "measured [M-own] 4; [M-inh] 21"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "max-nested-callbacks",
+   "catches": "Callback pyramids. Planted P26.",
+   "default": "[10]",
+   "proposed": "[\"error\", 3]. Tests: 4.",
+   "why": "Costs nothing today and blocks pyramids before they appear: own code max 2, own tests max 3, inherited max 2. The default of 10 never fires.",
+   "sources": [
+    "measured [M-defaults] defaultOptions=[10]",
+    "measured [M-size] own max 2; tests max 3 (>2:6); inherited max 2",
+    "measured [M-planted] P26 => max-nested-callbacks, sonarjs/no-nested-functions"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "no-nested-ternary",
+   "catches": "Nested ternaries. Planted P16 and P40.",
+   "default": "Off; no options. Not in @eslint/js recommended.",
+   "proposed": "\"error\"",
+   "why": "The largest simplicity finding in own code: 10 hits. Fix: early returns, or a switch over a union. sonarjs/no-nested-conditional (on in sonarjs recommended) is the same check, so enable only one.",
+   "sources": [
+    "measured [M-planted] P16, P40 => no-nested-ternary",
+    "measured [M-own] no-nested-ternary=10",
+    "measured [M-defaults] sonarjs no-nested-conditional recommended=error"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0 / eslint (core)",
+   "rule": "unicorn/no-useless-else (ESLint 10); core no-else-return as the ESLint 9 fallback",
+   "catches": "else after return or throw. Planted P17, P18, P20, P23.",
+   "default": "Core no-else-return: {allowElseIf: true}, not in recommended. unicorn/no-useless-else is on in unicorn recommended.",
+   "proposed": "\"unicorn/no-useless-else\": \"error\". On ESLint 9 use instead: \"no-else-return\": [\"error\", { allowElseIf: false }]",
+   "why": "Each hit removes one nesting level. Both rules caught P17, P18, P20 and P23. unicorn/no-useless-else is missing from unicorn 65.0.1, the last version for ESLint 9.",
+   "sources": [
+    "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/no-useless-else.md",
+    "https://eslint.org/docs/latest/rules/no-else-return",
+    "measured [M-planted] P17, P18, P20, P23 => unicorn/no-useless-else; draft run LAB/bm-planted-eslint.json.txt => no-else-return on the same four",
+    "measured [M-u65] no-useless-else not in 65.0.1"
+   ]
+  },
+  {
+   "tool": "eslint (core) + eslint-plugin-unicorn 80.0.0",
+   "rule": "no-lonely-if (core) + unicorn/no-lonely-if",
+   "catches": "Core: an if that is the only statement in an else (P18). Unicorn: an if that is the only statement in an if without else, i.e. a collapsible if (P19, P24).",
+   "default": "Core: off. Unicorn: on in its recommended. sonarjs/no-collapsible-if: off in sonarjs recommended.",
+   "proposed": "Both \"error\". On ESLint 9, use sonarjs/no-collapsible-if for the collapsible case.",
+   "why": "Each fix removes a nesting level and a branch. sonarjs/no-collapsible-if caught the same P19 and P24 in the draft run.",
+   "sources": [
+    "https://sonarsource.github.io/rspec/#/rspec/S1066/javascript",
+    "measured [M-planted] P18 => no-lonely-if; P19, P24 => unicorn/no-lonely-if",
+    "measured [M-defaults] sonarjs no-collapsible-if recommended=off"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "no-unneeded-ternary",
+   "catches": "`a ? true : false` and `x ? x : y`. Planted P36.",
+   "default": "{defaultAssignment: true}",
+   "proposed": "[\"error\", { defaultAssignment: false }]",
+   "why": "defaultAssignment false also rewrites `x ? x : y` as `x || y`.",
+   "sources": [
+    "measured [M-defaults] defaultOptions=[{\"defaultAssignment\":true}]",
+    "measured [M-planted] P36 => no-unneeded-ternary"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "no-useless-return, no-useless-catch, no-useless-assignment, no-useless-rename, no-useless-computed-key, no-useless-concat, no-useless-call, arrow-body-style as-needed, object-shorthand",
+   "catches": "Redundant return at the end (P29), a catch that only rethrows (P27), dead stores, rename to the same name, needless computed keys, string concatenation or .call, `{ return x; }` arrow bodies.",
+   "default": "no-useless-catch and no-useless-assignment are on in @eslint/js 10.0.1 recommended (64 rules). The rest are off. no-useless-rename has all options false; no-useless-computed-key has {enforceForClassMembers: true}.",
+   "proposed": "All \"error\"; arrow-body-style [\"error\", \"as-needed\"].",
+   "why": "Pure deletions, most of them autofixable. Own: no-useless-concat 1. Inherited: no-useless-assignment 3.",
+   "sources": [
+    "measured [M-defaults] and @eslint/js recommended rules: no-useless-catch=error, no-useless-assignment=error",
+    "measured [M-planted] P27 => no-useless-catch; P29 => no-useless-return, sonarjs/no-redundant-jump",
+    "measured [M-own] no-useless-concat=1; [M-inh] no-useless-assignment=3"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "no-eval, no-new-func, no-implicit-coercion",
+   "catches": "eval (P37), new Function, and the shorthand conversions !!x, +x and ''+x.",
+   "default": "All off. no-eval: {allowIndirect: false}. no-implicit-coercion: {boolean: true, number: true, string: true, disallowTemplateShorthand: false, allow: []}.",
+   "proposed": "\"error\" with defaults",
+   "why": "D15 bans eval for agents. eval also turns off unicorn/no-unnecessary-parameters for the whole file: on fat.ts the rule found 0 with eval present and 1 without. Implicit coercion hides a type change from strict-boolean-expressions.",
+   "sources": [
+    "measured [M-defaults] no-eval [{\"allowIndirect\":false}]; no-implicit-coercion defaults as listed",
+    "measured [M-planted] P37 => no-eval, no-restricted-syntax"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "no-restricted-syntax (four agent bans with fix-it messages)",
+   "catches": "D15 bans that no published rule covers: an `as unknown as` chain (P05), a function returning unknown or any (P12), a loading flag next to an error field (P01), an abstract base class (P14).",
+   "default": "[] (no selectors)",
+   "proposed": "[\"error\", {selector: \"TSAsExpression[expression.type='TSAsExpression']\", message: \"No `as unknown as` chain. Fix: parse or narrow the value with a type guard so its type is proven, not asserted.\"}, {selector: \":function > TSTypeAnnotation > :matches(TSUnknownKeyword, TSAnyKeyword)\", message: \"A function must not return `unknown` or `any`. Fix: return the exact type, or a discriminated union with a literal `kind`.\"}, {selector: \"TSPropertySignature[key.name=/^(is|has)?[Ll]oading$/] ~ TSPropertySignature[key.name=/^(error|isError|failed)$/]\", message: \"Loading flag next to an error field can contradict itself. Fix: one union, e.g. { kind: 'loading' } | { kind: 'failed'; error } | { kind: 'ready'; data }.\"}, {selector: \"ClassDeclaration[abstract=true]\", message: \"Abstract base class: an abstraction needs two real users or a decision-register entry (D15). Fix: inline it, or record the reason and disable this line with `-- D-NNN`.\"}]",
+   "why": "Inherited code has 10 hits. `as unknown as` at apps/api/src/http.ts:71, apps/api/src/testing/probe.module.ts:84, apps/api/test/isolation.test.ts:106 and packages/validators/src/auth.test.ts:5. An unknown or any return at apps/api/src/log.ts:25, apps/api/test/faults.test.ts:10, apps/worker/test/outbox.test.ts:170, packages/fixtures/src/spine.test.ts:6, and packages/validators/src/latest.test.ts:5 and :25. Limits: the flag-pair selector matches names only, and the return selector misses Promise<unknown> and type-only signatures. Oxlint has no no-restricted-syntax. Biome needs a GritQL plugin for this.",
+   "sources": [
+    "measured [M-planted] P01, P05, P12, P14 => no-restricted-syntax",
+    "measured [M-inh] no-restricted-syntax=10 (locations listed)",
+    "measured [M-ox] 'Rule 'no-restricted-syntax' not found in plugin 'eslint''",
+    "https://biomejs.dev/reference/gritql/"
+   ]
+  },
+  {
+   "tool": "eslint 10.16.0 (linterOptions)",
+   "rule": "reportUnusedDisableDirectives, reportUnusedInlineConfigs",
+   "catches": "Stale eslint-disable comments, and inline configs that change nothing. P38 is also reported as an unused directive.",
+   "default": "reportUnusedDisableDirectives \"warn\"; reportUnusedInlineConfigs \"off\"",
+   "proposed": "Both \"error\".",
+   "why": "Agents leave disables behind after a fix. As errors, they fail even when ESLint runs without --max-warnings 0.",
+   "sources": [
+    "https://eslint.org/docs/latest/use/configure/configuration-files",
+    "measured [M-planted] P38 => 'Unused eslint-disable directive (no problems were reported from 'no-console')'"
+   ]
+  },
+  {
+   "tool": "eslint (core) 10.16.0",
+   "rule": "max-len, max-statements-per-line (do not use)",
+   "catches": "Packed lines.",
+   "default": "Deprecated since ESLint 8.53.0 ('Formatting rules are being moved out of ESLint core'); available until 11.0.0.",
+   "proposed": "Leave off. Use a formatter check (biome format --check or prettier --check) and metrics that formatting cannot change.",
+   "why": "The packing is real (65 lines over 120 characters in platform-facts.mjs), but core ESLint is dropping these rules; ESLint Stylistic carries the replacements.",
+   "sources": [
+    "https://eslint.org/blog/2023/10/deprecating-formatting-rules/",
+    "measured [M-defaults] max-len deprecated={message:'Formatting rules are being moved out of ESLint core.'}"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "configs.strictTypeChecked + configs.stylisticTypeChecked, with parserOptions.projectService: true",
+   "catches": "P06, P07, P09, P10, P13, P15, P32, P33, P39 and P43, plus every `any` that flows from an untyped boundary (the no-unsafe-* rules).",
+   "default": "The repo today uses tseslint.configs.recommended (untyped).",
+   "proposed": "strictTypeChecked (75 rules on) plus stylisticTypeChecked (25 on), with typescript-eslint pinned to an exact version.",
+   "why": "typescript-eslint says these sets are not stable under semver, so pin. switch-exhaustiveness-check, strict-boolean-expressions, prefer-readonly, explicit-module-boundary-types and no-unsafe-type-assertion are in neither set and must be turned on by hand. Cost: 992 of the 1,037 own-file problems and 1,381 of the 1,498 inherited ones come from typescript-eslint rules, mostly no-unsafe-*.",
+   "sources": [
+    "https://typescript-eslint.io/users/configs/",
+    "https://typescript-eslint.io/getting-started/typed-linting/",
+    "measured: merging the rules of each set -> recommendedTypeChecked 47, strictTypeChecked 75, stylisticTypeChecked 25 rules on",
+    "measured [M-own] [M-inh]"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/switch-exhaustiveness-check",
+   "catches": "A union switch missing a member (P02), a default that hides a missing member (P03), a default on a switch that already covers every member (P04). The same on a JSDoc @typedef union in a checkJs .mjs (J02).",
+   "default": "{allowDefaultCaseForExhaustiveSwitch: true, considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: false}; in no preset",
+   "proposed": "[\"error\", { allowDefaultCaseForExhaustiveSwitch: false, considerDefaultExhaustiveForUnions: false, requireDefaultForNonUnion: true }]",
+   "why": "This is D15's union rule. With no default allowed, adding a kind fails lint at every switch that must handle it. requireDefaultForNonUnion keeps a default on switches over plain string or number.",
+   "sources": [
+    "https://typescript-eslint.io/rules/switch-exhaustiveness-check/",
+    "measured [M-defaults] tsdefaults switch-exhaustiveness-check",
+    "measured [M-planted] P02, P03, P04, J02 => switch-exhaustiveness-check"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-unnecessary-condition",
+   "catches": "Defensive checks on values that cannot be null; ?. and ?? on non-nullable values (P09, P10, J05); always-true comparisons (probe5.ts:12).",
+   "default": "In strict: {allowConstantLoopConditions: \"never\", checkTypePredicates: false}",
+   "proposed": "[\"error\", { checkTypePredicates: true }]",
+   "why": "It deletes branches that can never run, the cheapest cut in branches. checkTypePredicates also flags type guards whose result is already known. Own: 18 hits. Inherited: 46.",
+   "sources": [
+    "https://typescript-eslint.io/rules/no-unnecessary-condition/",
+    "measured [M-defaults]",
+    "measured [M-planted] P09, P10, J05 => no-unnecessary-condition",
+    "measured [M-own] 18; [M-inh] 46"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/consistent-type-assertions (+ non-nullable-type-assertion-style off)",
+   "catches": "Every `as T` and `<T>x` except `as const` (P05, P12, P39).",
+   "default": "In stylistic: {assertionStyle: \"as\", objectLiteralTypeAssertions: \"allow\", arrayLiteralTypeAssertions: \"allow\"}",
+   "proposed": "[\"error\", { assertionStyle: \"never\" }], with \"@typescript-eslint/non-nullable-type-assertion-style\": \"off\"",
+   "why": "D15 allows no `as` except `as const`; const assertions stay allowed under 'never'. Turn off non-nullable-type-assertion-style (on in stylisticTypeChecked): it asks for `x!`, which no-non-null-assertion bans (3 inherited hits in the draft run). no-unsafe-type-assertion becomes redundant: its 82 inherited hits in the draft run overlap these 90. The rule does not see JSDoc casts in .mjs; see local/no-jsdoc-cast. Inherited: 90 hits.",
+   "sources": [
+    "https://typescript-eslint.io/rules/consistent-type-assertions/",
+    "measured [M-defaults]",
+    "measured [M-planted] P05, P12, P39 => consistent-type-assertions; J01 and J07 not hit by it",
+    "measured [M-inh] 90"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-non-null-assertion",
+   "catches": "`x!` (P06).",
+   "default": "In strict; no options.",
+   "proposed": "\"error\" (keep)",
+   "why": "A D15 ban. Inherited: 80 hits. Fix: a check that narrows, or handle the undefined that noUncheckedIndexedAccess exposes.",
+   "sources": [
+    "measured [M-defaults] recommended=strict",
+    "measured [M-planted] P06",
+    "measured [M-inh] 80"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "no-explicit-any + no-unsafe-assignment/-member-access/-call/-argument/-return",
+   "catches": "Explicit any (P07). Any that leaks from JSON.parse, pg query rows, express req.body and untyped JS parameters (J03).",
+   "default": "no-explicit-any {fixToUnknown: false, ignoreRestArgs: false}, in recommended. no-unsafe-* in recommendedTypeChecked.",
+   "proposed": "\"error\" with defaults",
+   "why": "The bulk of all findings. Own: 847 no-unsafe-* hits (member-access 448, assignment 149, call 108, argument 100, return 42), nearly all from untyped JSON.parse results in checkJs .mjs. Inherited: 881, e.g. `(await db().query(...)).rows[0]` in apps/api/src/auth.ts:57-73. These are real, not resolver errors: tsc reports no TS2307 or TS7016. Fix it once per boundary: parse into a typed union, and the uses need no change.",
+   "sources": [
+    "measured [M-own] no-unsafe-* = 847",
+    "measured [M-inh] no-unsafe-* = 881",
+    "measured [M-planted] P07 => no-explicit-any; J03 => no-unsafe-return, no-unsafe-member-access"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/explicit-module-boundary-types",
+   "catches": "An exported function without a return type (P08) or with an any parameter (P07).",
+   "default": "In no preset. {allowArgumentsExplicitlyTypedAsAny: false, allowDirectConstAssertionInArrowFunctions: true, allowHigherOrderFunctions: true, allowOverloadFunctions: false, allowTypedFunctionExpressions: true, allowedNames: []}",
+   "proposed": "\"error\" for .ts; \"off\" for **/*.{js,mjs,cjs}",
+   "why": "It pins each module's public contract, so an agent cannot widen it without anyone noticing. The docs advise enabling it for .ts files only. Inherited: 4 hits. Rejected alternative: explicit-function-return-type on every function gave 56 hits, and inference inside a module is fine.",
+   "sources": [
+    "https://typescript-eslint.io/rules/explicit-module-boundary-types/",
+    "measured [M-defaults]",
+    "measured [M-planted] P07, P08",
+    "measured [M-inh] 4"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/strict-boolean-expressions",
+   "catches": "A number or nullable used as a boolean (P11, J04, P40).",
+   "default": "In no preset. {allowString: true, allowNumber: true, allowNullableObject: true, allowNullableBoolean: false, allowNullableString: false, allowNullableNumber: false, allowNullableEnum: false, allowAny: false}",
+   "proposed": "[\"error\", { allowNumber: false }]",
+   "why": "`if (count)` hides the zero case. On inherited TS sources plus compare-steps.mjs, the fully strict form (allowString and allowNullableObject also false) gave 126 hits, against 80 with only allowNumber false. With the final config: own 79, inherited 119.",
+   "sources": [
+    "https://typescript-eslint.io/rules/strict-boolean-expressions/",
+    "measured [M-defaults]",
+    "measured [M-planted] P11, J04, P40",
+    "measured [M-own] 79; [M-inh] 119"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-confusing-void-expression",
+   "catches": "A call returning void used as a value.",
+   "default": "In strict: {ignoreArrowShorthand: false, ignoreVoidOperator: false, ignoreVoidReturningFunctions: false}",
+   "proposed": "[\"error\", { ignoreArrowShorthand: true }]",
+   "why": "With the default, `() => doThing()` must become `() => { doThing(); }`: more lines, and it fights arrow-body-style 'as-needed'. Own plus inherited: 89 hits with the default, 52 with ignoreArrowShorthand (own: 16 to 0).",
+   "sources": [
+    "measured [M-defaults] tsdefaults no-confusing-void-expression",
+    "measured: eslint -c recommended --rule '{\"@typescript-eslint/no-confusing-void-expression\": [\"error\", {\"ignoreArrowShorthand\": true}]}' on own + inherited -> 52 (default config: 89)"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/prefer-readonly",
+   "catches": "Private members never reassigned after the constructor.",
+   "default": "In no preset. {onlyInlineLambdas: false}",
+   "proposed": "\"error\"",
+   "why": "Autofixable. Inherited: 10 hits. Rejected cousin: prefer-readonly-parameter-types gave 213 hits on inherited TS sources plus compare-steps.mjs, mostly on framework types, with no gain in simplicity.",
+   "sources": [
+    "https://typescript-eslint.io/rules/prefer-readonly/",
+    "measured [M-defaults]",
+    "measured [M-inh] 10"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/consistent-type-definitions",
+   "catches": "A mix of interface and type declarations. It also flags the planted interfaces in P01 and P41.",
+   "default": "In stylistic: \"interface\"",
+   "proposed": "[\"error\", \"type\"]",
+   "why": "One way to declare a shape. D15's unions need `type` anyway, and a type cannot be reopened by declaration merging. The code already uses type: 27 hits under the default \"interface\", against 1 under \"type\" (packages/policy/src/clock.ts).",
+   "sources": [
+    "measured [M-typedefs] TYPEDEF_STYLE=interface -> 27; TYPEDEF_STYLE=type -> 1",
+    "measured [M-defaults] defaults=[\"interface\"]"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-extraneous-class",
+   "catches": "A class used as a namespace of static helpers (P13).",
+   "default": "In strict: {allowConstructorOnly: false, allowEmpty: false, allowStaticOnly: false, allowWithDecorator: false}",
+   "proposed": "[\"error\", { allowWithDecorator: true }]",
+   "why": "NestJS @Module classes are empty by design. With the default, the rule flags apps/api/src/app.module.ts:6 and apps/api/src/testing/probe.module.ts:95; with allowWithDecorator it flags neither.",
+   "sources": [
+    "measured [M-defaults]",
+    "measured [M-planted] P13 => no-extraneous-class",
+    "measured [M-typedefs] allowWithDecorator true -> 0 hits"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "no-unnecessary-type-parameters, no-unnecessary-type-conversion, no-useless-default-assignment, no-unnecessary-type-assertion, no-unused-vars, no-useless-empty-export",
+   "catches": "A generic used once (P15), Boolean(bool) or String(str) (P32), a default value never used (P33), an assertion that changes nothing (P39), a dead non-exported function (P43), an empty `export {}`.",
+   "default": "All on in strictTypeChecked except no-useless-empty-export.",
+   "proposed": "Keep them on and add no-useless-empty-export.",
+   "why": "Every finding is a deletion.",
+   "sources": [
+    "measured: strictTypeChecked contents (all 'error')",
+    "measured [M-planted] P15, P32, P33, P39, P43"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/restrict-template-expressions",
+   "catches": "Objects, nullish values or any inside template strings.",
+   "default": "strictTypeChecked sets allowAny, allowBoolean, allowNever, allowNullish, allowNumber and allowRegExp all to false.",
+   "proposed": "[\"error\", { allowNumber: true }]",
+   "why": "Numbers in messages are safe. The strict-preset form gave 140 hits on own files, nearly all numbers; with allowNumber, 3 remain.",
+   "sources": [
+    "measured [M-own] strict form 140; allowNumber true -> 3"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/no-floating-promises",
+   "catches": "Promises that are never awaited.",
+   "default": "In recommended: {allowForKnownSafeCalls: [], allowForKnownSafePromises: [], checkThenables: false, ignoreIIFE: false, ignoreVoid: true}",
+   "proposed": "[\"error\", { allowForKnownSafeCalls: [{ from: \"package\", name: [\"test\", \"it\", \"describe\", \"suite\"], package: \"node:test\" }] }]",
+   "why": "node:test's test() and describe() return promises that the runner handles. Without the allowance there are 46 false hits on own tests; with it, 0.",
+   "sources": [
+    "https://typescript-eslint.io/rules/no-floating-promises/",
+    "measured [M-own] 46 -> 0"
+   ]
+  },
+  {
+   "tool": "typescript-eslint 8.75.0",
+   "rule": "@typescript-eslint/explicit-function-return-type and prefer-readonly-parameter-types (reject)",
+   "catches": "A return type on every function; readonly on every parameter type.",
+   "default": "Both in no preset.",
+   "proposed": "\"off\"",
+   "why": "Noise without simplicity: 56 and 213 hits on inherited TS sources plus compare-steps.mjs. explicit-module-boundary-types already covers exports.",
+   "sources": [
+    "measured: both rules on inherited TS src + scripts/p001/compare-steps.mjs -> 56 and 213 hits"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/cognitive-complexity",
+   "catches": "Complexity weighted by nesting: deep if and loop nesting, broken flow (P24, P40).",
+   "default": "[15], on in sonarjs recommended",
+   "proposed": "[\"error\", 10]",
+   "why": "SonarSource first shipped 10 and moved to 15 because 10 was 'noisy' on human code (G. Ann Campbell, 2024-10-02). The owner wants a 2-4x cut, and agents split functions cheaply. Formatting does not change it. Own code: max 24, 3 over 10 (platform-facts.mjs:242 = 24, :178 = 22, :60 = 12). Own tests: 1 over 10. Inherited non-test code: max 60, 10 over 10, 5 over 15. Biome's noExcessiveCognitiveComplexity also defaults to 15.",
+   "sources": [
+    "https://community.sonarsource.com/t/s3776-reason-for-the-current-default-value-of-15/127103",
+    "https://sonarsource.github.io/rspec/#/rspec/S3776/javascript",
+    "https://biomejs.dev/linter/rules/no-excessive-cognitive-complexity",
+    "measured [M-size] own (n=42, max=24) >10:3 >15:2; inherited (n=107, max=60) >10:10 >15:5",
+    "measured [M-own] 4; [M-inh] 12"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-identical-functions",
+   "catches": "Copy-pasted functions of 3 or more lines (P22: probe.ts line 9 copies line 2).",
+   "default": "[3]; schema minimum 3; on in recommended",
+   "proposed": "[\"error\", 3]",
+   "why": "It cannot go below 3 lines, so one-line packed copies escape it: P22 in fat.ts (one-line functions) was missed, while the multi-line copy in probe.ts was caught. Pair it with a formatter, or with jscpd -l 1.",
+   "sources": [
+    "https://sonarsource.github.io/rspec/#/rspec/S4144/javascript",
+    "measured [M-defaults] schema items minimum 3, defaultOptions [3]",
+    "measured [M-planted] probe.ts:9 => no-identical-functions; P22 in fat.ts not hit"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-small-switch",
+   "catches": "A switch with one case, or with one case plus a default (P21, P03, probe5.ts:11).",
+   "default": "On in recommended (type-aware); no options.",
+   "proposed": "\"error\"",
+   "why": "The rule fires when there are fewer than 2 cases, or exactly 2 of which one is the default. A 2-member exhaustive union switch (probe5.ts:3-8) is not flagged, so the rule does not fight D15's switch rule.",
+   "sources": [
+    "https://sonarsource.github.io/rspec/#/rspec/S1301/javascript",
+    "measured [M-planted] P21, P03, probe5.ts:11 hit; probe5.ts:3 not hit"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/no-nested-functions",
+   "catches": "Functions nested inside functions (P26).",
+   "default": "{threshold: 5}, on in recommended",
+   "proposed": "[\"error\", { threshold: 3 }]",
+   "why": "Pairs with max-nested-callbacks 3. Inherited: 6 hits at 3.",
+   "sources": [
+    "measured [M-defaults] defaultOptions [{\"threshold\":5}]",
+    "measured [M-planted] P26",
+    "measured [M-inh] 6"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/expression-complexity",
+   "catches": "Conditions with more than 3 &&, || or ?: operators.",
+   "default": "Off in recommended; {max: 3}",
+   "proposed": "[\"error\", { max: 3 }]",
+   "why": "Own: 2 hits. Inherited: 4. Fix: name the condition, e.g. `const isReady = ...`.",
+   "sources": [
+    "measured [M-defaults] recommended=off, defaultOptions [{\"max\":3}]",
+    "measured [M-own] 2; [M-inh] 4"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-sonarjs 4.2.3",
+   "rule": "sonarjs/prefer-immediate-return, no-redundant-jump, no-all-duplicated-branches, no-duplicated-branches, no-identical-expressions, no-inverted-boolean-check, no-gratuitous-expressions, no-redundant-boolean, no-nested-switch",
+   "catches": "A variable declared and then returned at once (P28), a redundant return or continue (P29), duplicated branches (P23), `!(a == b)`, `x == true`, nested switches.",
+   "default": "prefer-immediate-return (type-aware) and no-nested-switch are off in recommended; the others are on.",
+   "proposed": "All \"error\", as an explicit list instead of sonarjs recommended.",
+   "why": "sonarjs recommended turns on 230 of 296 rules, mostly about bugs and security rather than D15/D16. On ESLint 9, add prefer-single-boolean-return (P20) and no-collapsible-if (P19, P24), which unicorn covers on ESLint 10. Inherited: prefer-immediate-return 2, no-inverted-boolean-check 2. Own: no-inverted-boolean-check 1.",
+   "sources": [
+    "https://sonarsource.github.io/rspec/#/rspec/S1126/javascript",
+    "https://sonarsource.github.io/rspec/#/rspec/S3626/javascript",
+    "measured [M-defaults] sonarjs rules: 296, on in recommended: 230",
+    "measured [M-planted] P23, P28, P29",
+    "measured [M-own] [M-inh]"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0",
+   "rule": "Curated list: unicorn/no-useless-else, no-lonely-if, prefer-early-return, prefer-continue, no-unnecessary-parameters, prefer-combined-guards, prefer-hoisting-branch-code, prefer-boolean-return, prefer-simplified-conditions, no-negated-condition, no-declarations-before-early-exit, prefer-logical-operator-over-ternary, no-unnecessary-nested-ternary, no-useless-spread, no-useless-undefined, no-useless-fallback-in-spread, no-useless-promise-resolve-reject, no-useless-switch-case, no-useless-length-check, no-useless-logical-operand, no-useless-override, no-useless-re-export, no-useless-recursion, no-useless-continue, no-array-reduce, prefer-switch, prefer-export-from",
+   "catches": "Else after exit (P17, P18, P20, P23); collapsible if (P19, P24); if/else returning booleans (P20); Promise.resolve in async (P34); needless spread (P35); a same-value parameter (P30); late early-returns; negated conditions.",
+   "default": "unicorn recommended turns on 340 of 399 rules; unopinionated turns on 236.",
+   "proposed": "These 27 rules at \"error\", plus max-nested-calls; no preset.",
+   "why": "The preset was noisy (import-style, prefer-split-limit, numeric-separators and others): 1,367 problems on own files with the preset against 1,063 curated (draft). 15 of the listed rules are missing from 65.0.1, the last unicorn for ESLint 9, and need unicorn >=66.0.0 with ESLint >=10.4: no-useless-else, prefer-early-return, prefer-continue, no-unnecessary-parameters, prefer-combined-guards, prefer-hoisting-branch-code, prefer-boolean-return, prefer-simplified-conditions, no-declarations-before-early-exit, no-useless-logical-operand, no-useless-override, no-useless-re-export, no-useless-recursion, no-useless-continue, max-nested-calls. consistent-function-scoping (on in recommended) is left out: its 9 own hits move closures around without simplifying them. Own hits: no-negated-condition 2, no-declarations-before-early-exit 1, no-useless-undefined 1, prefer-early-return 1, prefer-continue 1. Inherited: prefer-combined-guards 3, prefer-early-return 2, prefer-export-from 2, prefer-logical-operator-over-ternary 1, prefer-continue 1.",
+   "sources": [
+    "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/no-useless-else.md",
+    "measured [M-u65] 65.0.1 has 177 rules; 15 of the list absent; 66.0.0 peer eslint '>=10.4'",
+    "measured [M-defaults] unicorn rules: 399, on in recommended: 340",
+    "measured [M-planted] P17-P20, P23, P24, P34, P35 => unicorn rules",
+    "measured [M-own] [M-inh]"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0",
+   "rule": "unicorn/no-unnecessary-parameters",
+   "catches": "A parameter that gets the same value at every call: P30 at probe.ts:18 with 3 calls, and probe2.ts and probe3.ts with 2 calls each.",
+   "default": "{minimumCallCount: 2}",
+   "proposed": "\"error\" with the default",
+   "why": "Inlining the constant deletes a parameter, and often a branch. The rule skips a file that calls eval (bisect on fat.ts: 0 hits with eval present, 1 without), one more reason for no-eval. Own: 1 hit. Inherited: 5.",
+   "sources": [
+    "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/no-unnecessary-parameters.md",
+    "measured [M-planted] probe.ts:18, probe2.ts:1, probe3.ts:1",
+    "measured [M-own] 1; [M-inh] 5"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-unicorn 80.0.0",
+   "rule": "unicorn/max-nested-calls",
+   "catches": "Nested call chains such as f(g(h(i(x)))).",
+   "default": "{max: 3}",
+   "proposed": "[\"error\", { max: 3 }]",
+   "why": "Own: 3 hits. Inherited: 7. Fix: name the intermediate values.",
+   "sources": [
+    "https://github.com/sindresorhus/eslint-plugin-unicorn/blob/v80.0.0/docs/rules/max-nested-calls.md",
+    "measured [M-own] 3; [M-inh] 7"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-import-x 4.19.0",
+   "rule": "import-x/no-cycle (+ resolver settings)",
+   "catches": "Import cycles: planted cycle-a.ts/cycle-b.ts (imports with a .ts extension) and cyc2/a.ts/b.ts (extensionless imports).",
+   "default": "{maxDepth: Infinity, ignoreExternal: false, includeTypes: false}",
+   "proposed": "[\"error\", { ignoreExternal: true }], with settings: { \"import-x/extensions\": [\".ts\", \".tsx\", \".mts\", \".js\", \".mjs\"], \"import-x/resolver-next\": [createNodeResolver({ extensions: [\".ts\", \".tsx\", \".mts\", \".js\", \".mjs\", \".json\", \".node\"] })] }",
+   "why": "Without both settings, the rule passes without a word on .ts files. No settings: 0 hits on the planted cycles. Extensions only: finds the .ts-extension cycle but misses the extensionless one, and 27 imports in apps/api/src stay unresolved (the repo writes `from \"./db\"`). resolver-next only: 0 hits. Both: both cycles found and 0 unresolved, 88 files in 2.69 s. The real code has no cycles, which dependency-cruiser confirms. importX.flatConfigs.typescript would instead need eslint-import-resolver-typescript, which is not installed.",
+   "sources": [
+    "https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/no-cycle.md",
+    "measured [M-cycle] none: no no-cycle; ext: cycle-a/b only + 27 no-unresolved in apps/api/src; next: no problems; both: cycle-a/b + cyc2/a/b, 0 unresolved",
+    "measured [M-planted] cycle-a.ts, cycle-b.ts => import-x/no-cycle (final config)",
+    "measured: importX.flatConfigs.typescript.settings has 'import-x/resolver': { typescript: true }"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-import-x 4.19.0",
+   "rule": "import-x/no-default-export",
+   "catches": "Default exports (P31).",
+   "default": "Off.",
+   "proposed": "\"error\"; \"off\" for **/*.config.{js,mjs,cjs,ts} and apps/web/app/**/{page,layout}.tsx",
+   "why": "A D15 agent ban: one name per thing. The exceptions are exactly D15's Next.js exception plus config files that must default-export, such as eslint.config.mjs.",
+   "sources": [
+    "measured [M-planted] P31 => import-x/no-default-export"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-import-x 4.19.0",
+   "rule": "import-x/max-dependencies",
+   "catches": "God modules that import too many others.",
+   "default": "{max: 10, ignoreTypeImports: false}",
+   "proposed": "[\"error\", { max: 8, ignoreTypeImports: true }]",
+   "why": "Inherited: 5 hits at 8. Type-only imports add no runtime coupling.",
+   "sources": [
+    "https://github.com/un-ts/eslint-plugin-import-x/blob/v4.19.0/docs/rules/max-dependencies.md",
+    "measured [M-inh] 5"
+   ]
+  },
+  {
+   "tool": "@eslint-community/eslint-plugin-eslint-comments 4.8.1",
+   "rule": "require-description, no-unlimited-disable",
+   "catches": "An eslint-disable without a `-- reason` (P38); a file-wide `/* eslint-disable */`.",
+   "default": "Off (the plugin is not used today).",
+   "proposed": "\"@eslint-community/eslint-comments/require-description\": [\"error\", { ignore: [\"eslint-enable\"] }], \"@eslint-community/eslint-comments/no-unlimited-disable\": \"error\"",
+   "why": "D16: an inline disable needs a one-line reason and a register entry. Writing `-- D-NNN <reason>` makes it easy to grep. Inherited: 16 disables have no description.",
+   "sources": [
+    "https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html",
+    "measured [M-planted] P38 => require-description",
+    "measured [M-inh] 16"
+   ]
+  },
+  {
+   "tool": "local plugin (<scratch>/scratchpad/lintlab/tsjs/configs/local-plugin.mjs, 29 lines)",
+   "rule": "local/no-jsdoc-cast",
+   "catches": "JSDoc casts `/** @type {T} */ (expr)` in .mjs, the JavaScript form of `as` (J01, J07). `{const}` stays allowed (J06 not flagged).",
+   "default": "No published ESLint rule. consistent-type-assertions does not see JSDoc casts.",
+   "proposed": "\"error\" on **/*.{js,mjs,cjs}. Message: 'JSDoc cast ... hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed.'",
+   "why": "Without it, checkJs code dodges D15's no-`as` rule. Own: 5 hits, including scripts/p001/compare-steps.mjs:23 and :56. Oxlint's tsgolint no-unsafe-type-assertion does see these casts (J01, J07).",
+   "sources": [
+    "https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html",
+    "measured [M-planted] J01, J07 => local/no-jsdoc-cast; J06 not hit",
+    "measured [M-own] local/no-jsdoc-cast=5",
+    "measured [M-ox] J01, J07 => typescript(no-unsafe-type-assertion)"
+   ]
+  },
+  {
+   "tool": "eslint-plugin-boundaries 7.4.5",
+   "rule": "boundaries/dependencies",
+   "catches": "A pocket importing another pocket. Planted: pockets/feed/show.ts imports pockets/upload/store.ts.",
+   "default": "No elements or policies. v7 replaced element-types, entry-point, external and no-private with boundaries/dependencies; no-ignored with no-ignored-dependencies; no-unknown with no-unknown-dependencies.",
+   "proposed": "settings 'boundaries/elements': [{ type: 'contract', pattern: 'packages/contracts/*' }, { type: 'pocket', pattern: '<pocket root>/*', capture: ['pocket'] }]; rule [2, { default: 'disallow', policies: [{ from: { element: { type: 'pocket' } }, allow: { to: { element: { type: 'contract' } } } }, { from: { element: { type: 'pocket' } }, allow: { to: { element: { type: 'pocket', captured: { pocket: '{{ from.element.captured.pocket }}' } } } } }] }]",
+   "why": "It flags feed -> upload with 'There is no policy allowing dependencies from elements of type \"pocket\" and captured values: pocket=\"feed\" to elements of type \"pocket\" and captured values: pocket=\"upload\"', and allows feed -> contracts. The message comes per file, inside the lint run, and names both pockets.",
+   "sources": [
+    "https://www.jsboundaries.dev/docs/quick-start/",
+    "measured [M-boundaries] LAB/configs/boundaries.config.mjs on planted/pockets"
+   ]
+  },
+  {
+   "tool": "dependency-cruiser 18.9.0",
+   "rule": "forbidden: no-circular, no-orphans, not-to-unresolvable, pockets-only-via-contracts",
+   "catches": "Cycles, orphan files, unresolvable imports, imports across pockets.",
+   "default": "No rules until configured.",
+   "proposed": "LAB/configs/depcruise.cjs. Each rule carries a 'Fix:' comment. The pocket rule: from.path '^apps/api/src/([^/]+)/', to.path '^apps/api/src/([^/]+)/', to.pathNot '^apps/api/src/$1/'. Options: tsPreCompilationDeps true, combinedDependencies true, doNotFollow node_modules.",
+   "why": "Real code: 109 modules, 265 dependencies, 0 violations, 1.07 s. Planted: found the cycle and the orphans. The $1 rule flagged planted/pockets/feed/show.ts -> planted/pockets/upload/store.ts ('1 dependency violations', 3 modules). A whole-graph check that does not depend on ESLint's resolver settings.",
+   "sources": [
+    "https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md",
+    "measured [M-depcruise] real code 0 violations; LAB/configs/depcruise-planted.cjs -> 'error pockets-only-via-contracts: planted/pockets/feed/show.ts -> planted/pockets/upload/store.ts'"
+   ]
+  },
+  {
+   "tool": "knip 6.53.0",
+   "rule": "knip --include files,exports,types,dependencies,unlisted,binaries,unresolved (with knip.json entries)",
+   "catches": "Unused files, exports, types and dependencies; unlisted dependencies and binaries; unresolved imports.",
+   "default": "Zero-config. Without entries it reported 32 'unused files', because the CLI scripts were not known as entry points.",
+   "proposed": "LAB/repo/knip.json with three workspaces. '.': entry scripts/*.mjs, scripts/p001/*.mjs, db/*.mjs. 'apps/*': entry src/main.ts, project src/**/*.ts. 'packages/*': project src/**/*.ts. Run in CI with no new issues allowed.",
+   "why": "Dead modules and exports are code that no lint rule sees. Found in 0.52-0.79 s: 2 unused files (apps/api/src/testing/probe.module.ts, apps/worker/src/ops.ts); unused exports in apps/api/src/commands.ts (canonical, sha256, enqueue, verifyProbe, intake), apps/api/src/http.ts (rateKeys), log.ts (redactText, redact) and openapi.ts (OPERATIONS, buildOpenApi); 1 unused exported type (Intake); unused devDependency playwright; unlisted express and pg (9 places); unlisted binaries runuser and make; 8 unresolved ../../../../db/testdb.mjs imports in apps/*/test. The issue type 'classMembers' is rejected by 6.53.0.",
+   "sources": [
+    "https://knip.dev/reference/issue-types",
+    "measured [M-knip]"
+   ]
+  },
+  {
+   "tool": "jscpd 5.4.3",
+   "rule": "jscpd -k/--min-tokens, -l/--min-lines, -t/--threshold",
+   "catches": "Copy-paste blocks across files.",
+   "default": "min-tokens 50, min-lines 5. Explicit -k 50 -l 5 gave the same result as no flags.",
+   "proposed": "-k 30 -l 3, with -t (maximum duplication %) set just above today's level and lowered as clones are removed.",
+   "why": "Defaults find 1 clone in own files (0.34%) and 1 in inherited code (0.23%). At 30/3: own 5 clones (1.24%, all in tests), inherited 17 (2.26%). One-line packed copies are found only at -l 1 (own 8 clones, 1.74%; inherited 55, 4.79%), another reason to format first. Whole set at defaults: 97 files in 0.137 s.",
+   "sources": [
+    "measured [M-jscpd] jscpd --help (-k, -l, -t 'Maximum duplication percentage before exit 1'); runs at default, -k 50 -l 5, -k 30 -l 3, -k 30 -l 1"
+   ]
+  }
+ ],
+ "tools": [
+  {
+   "name": "eslint (+ @eslint/js)",
+   "verdict": "adopt",
+   "version": "10.16.0 (@eslint/js 10.0.1); the repo has 9.39.5",
+   "last_release": "2026-11-27 (10.0.0 on 2026-02-06)",
+   "licence": "MIT",
+   "health": "15 releases in the last 183 days. ESLint 9 has been end of life since 2026-08-06; the last 9.x is 9.39.5 (2026-07-10). Lab install (234 packages, --ignore-scripts): no preinstall, install or postinstall scripts, npm audit 0 vulnerabilities, 87 packages with verified attestations.",
+   "why": "Unicorn's simplicity rules need ESLint >=10.4, and 9.x gets no more fixes. 10.16 adds bulk suppressions (--suppress-all, --suppress-rule, --prune-suppressions), which freeze the inherited backlog, and --concurrency (no gain here: 10.46 s against 10.19 s). @eslint/js 10.0.1 has peer eslint ^10.0.0.",
+   "alternatives": "Oxlint 1.97 (consider), Biome 2.6.10 (reject as linter)"
+  },
+  {
+   "name": "typescript-eslint",
+   "verdict": "adopt",
+   "version": "8.75.0 (already in the repo)",
+   "last_release": "2026-12-07",
+   "licence": "MIT",
+   "health": "22 releases in 183 days. Peer: eslint ^8.57.0 || ^9.0.0 || ^10.0.0, typescript >=4.8.4 <6.1.0.",
+   "why": "The only engine here that runs the full typed rule set on .ts and on checkJs .mjs (J02-J05 caught). The strict sets are not semver-stable, so pin exactly. It cannot use TypeScript 7.0.2, which has no API (issue #12518, blocked on #10940).",
+   "alternatives": "Oxlint type-aware (tsgolint), Biome nursery type rules"
+  },
+  {
+   "name": "typescript",
+   "verdict": "adopt",
+   "version": "5.9.3, pinned ~5.9.3 (6.0.3 is also in typescript-eslint's range)",
+   "last_release": "7.0.2 on 2026-07-08 is npm 'latest'; 6.0.3 on 2026-04-16",
+   "licence": "Apache-2.0",
+   "health": "dist-tags: latest 7.0.2, rc 7.1.1-rc, next 7.2.0-dev.20261208.1",
+   "why": "`npm i -D typescript` now installs 7.0.2, which typescript-eslint 8.75.0 rejects (peer <6.1.0). Keep 5.9.x or 6.0.x until typescript-eslint supports 7.",
+   "alternatives": "TypeScript 7 with Oxlint tsgolint as the typed linter"
+  },
+  {
+   "name": "eslint-plugin-sonarjs",
+   "verdict": "adopt",
+   "version": "4.2.3",
+   "last_release": "2026-11-25",
+   "licence": "LGPL-3.0-only",
+   "health": "5 releases in 183 days. Peer eslint ^8 || ^9 || ^10. 296 rules, 230 on in recommended.",
+   "why": "The only source here of cognitive-complexity, no-identical-functions, a type-aware no-small-switch that leaves unions alone, expression-complexity, prefer-immediate-return and no-nested-functions. Use a curated list. LGPL-3.0 allows commercial use, and the plugin is a dev-only tool that is never shipped; record that in the register.",
+   "alternatives": "Biome noExcessiveCognitiveComplexity (no type information); loading sonarjs into Oxlint as a JS plugin (alpha; measured working)"
+  },
+  {
+   "name": "eslint-plugin-unicorn",
+   "verdict": "adopt",
+   "version": "80.0.0, pinned exactly",
+   "last_release": "2026-11-15",
+   "licence": "MIT",
+   "health": "17 releases in 183 days; 15 majors from 66.0.0 (2026-06-14) to 80.0.0. Peer eslint >=10.4 since 66.0.0 (65.0.1 is the last for >=9.38.0). Node >=22.13. 399 rules.",
+   "why": "Has early-exit and useless-code rules that no other plugin here has (no-useless-else, prefer-early-return, no-unnecessary-parameters, prefer-boolean-return, max-nested-calls). The churn is high, so pin exactly and use an explicit list, never a preset.",
+   "alternatives": "On ESLint 9: core no-else-return plus sonarjs no-collapsible-if and prefer-single-boolean-return"
+  },
+  {
+   "name": "eslint-plugin-import-x",
+   "verdict": "adopt",
+   "version": "4.19.0",
+   "last_release": "2026-12-04",
+   "licence": "MIT",
+   "health": "5 releases in 183 days. Peer eslint ^8.57.0 || ^9 || ^10, @typescript-eslint/utils ^8.56.0, eslint-import-resolver-node *.",
+   "why": "no-cycle, no-default-export and max-dependencies. Needs the import-x/extensions and import-x/resolver-next (createNodeResolver) settings, or no-cycle stays silent on .ts files (measured).",
+   "alternatives": "eslint-plugin-import 2.32.0 (reject); Oxlint's import plugin; dependency-cruiser for cycles"
+  },
+  {
+   "name": "eslint-plugin-import",
+   "verdict": "reject",
+   "version": "2.32.0",
+   "last_release": "2025-06-20",
+   "licence": "MIT",
+   "health": "0 releases in the last 183 days. Peer eslint up to ^9.",
+   "why": "Stale, and it blocks the ESLint 10 upgrade. import-x is the maintained fork.",
+   "alternatives": "eslint-plugin-import-x"
+  },
+  {
+   "name": "eslint-plugin-boundaries",
+   "verdict": "adopt",
+   "version": "7.4.5",
+   "last_release": "2026-11-25",
+   "licence": "MIT",
+   "health": "13 releases in 183 days. Peer eslint >=6.0.0. v7 deprecated element-types, entry-point, external, no-private, no-ignored and no-unknown. Presets: recommended, strict, strict-legacy.",
+   "why": "Enforces the pocket rule (another pocket only through packages/contracts) inside the lint run, with a message that names both pockets (measured on planted pockets).",
+   "alternatives": "dependency-cruiser path rule with $1 (consider)"
+  },
+  {
+   "name": "@eslint-community/eslint-plugin-eslint-comments",
+   "verdict": "adopt",
+   "version": "4.8.1",
+   "last_release": "2026-09-12",
+   "licence": "MIT",
+   "health": "2 releases in 183 days (4.8.0 on 2026-09-07, 4.8.1 on 2026-09-12). Peer eslint ^6 || ^7 || ^8 || ^9 || ^10.",
+   "why": "require-description enforces D16's 'a disable needs a reason'. Core ESLint has no equivalent; reportUnusedDisableDirectives only covers stale disables.",
+   "alternatives": "linterOptions.reportUnusedDisableDirectives alone (not enough)"
+  },
+  {
+   "name": "globals",
+   "verdict": "adopt",
+   "version": "17.15.0",
+   "last_release": "not checked",
+   "licence": "MIT",
+   "health": "Already a transitive dependency; add it as a direct devDependency.",
+   "why": "Flat config needs languageOptions.globals: globals.node. Without it, the typed config gave 42 no-undef errors on .mjs files (process, console).",
+   "alternatives": "Hand-written globals (what the repo does today)"
+  },
+  {
+   "name": "dependency-cruiser",
+   "verdict": "consider",
+   "version": "18.9.0",
+   "last_release": "2026-11-22",
+   "licence": "MIT",
+   "health": "14 releases in 183 days. Engines node ^22 || ^24 || >=26.",
+   "why": "A whole-graph backstop for cycles, orphans and the pocket rule ($1 back-reference) that does not depend on ESLint's resolvers: 109 modules in 1.07 s. It overlaps import-x/no-cycle plus boundaries, so it is optional.",
+   "alternatives": "import-x/no-cycle + eslint-plugin-boundaries; knip for orphan files"
+  },
+  {
+   "name": "knip",
+   "verdict": "adopt",
+   "version": "6.53.0",
+   "last_release": "2026-12-06",
+   "licence": "ISC",
+   "health": "49 releases in 183 days.",
+   "why": "Dead files, exports and dependencies are code that no lint rule sees. Found 2 unused files, 10 unused exports, 1 unused type, 1 unused devDependency and 2 unlisted dependencies (express, pg) in 0.52-0.79 s. Needs entries for the CLI scripts.",
+   "alternatives": "dependency-cruiser no-orphans (files only); typescript-eslint no-unused-vars (module-local only)"
+  },
+  {
+   "name": "jscpd",
+   "verdict": "adopt",
+   "version": "5.4.3",
+   "last_release": "2026-11-08",
+   "licence": "MIT",
+   "health": "25 releases in 183 days. Rust engine. 0.137 s for 97 files.",
+   "why": "Duplication across files and inside tests. With -k 30 -l 3 it finds 5 clones in own files and 17 in inherited code, where the defaults find 1 each. Has a --threshold gate.",
+   "alternatives": "sonarjs/no-identical-functions (whole functions only, 3 or more lines)"
+  },
+  {
+   "name": "oxlint + oxlint-tsgolint",
+   "verdict": "consider",
+   "version": "1.97.0 + 7.0.2009",
+   "last_release": "2026-12-07",
+   "licence": "MIT",
+   "health": "29 releases in 183 days; 889 rules. Type-aware linting stable since 2026-07-22 (59 of 61 typed rules) and supports TypeScript 7. JS plugins in alpha since 2026-03-11, with no type-aware JS-plugin rules and no custom parsers.",
+   "why": "Much faster: own files 0.27 s against ESLint's 4.2-5.0 s; own plus inherited 0.42-0.61 s against 10.2-14.2 s. It also sees JSDoc casts. But it caught 41 of 50 planted patterns (43 with sonarjs and the local rule loaded as JS plugins), and it has no no-restricted-syntax, so the D15 agent bans (P01, P14) cannot be written. Revisit when JS plugins leave alpha, or when moving to TypeScript 7. Could run as a fast first pass in pre-commit, with ESLint the gate in CI.",
+   "alternatives": "ESLint + typescript-eslint (adopt)"
+  },
+  {
+   "name": "@biomejs/biome (lint)",
+   "verdict": "reject",
+   "version": "2.6.10",
+   "last_release": "2026-12-03",
+   "licence": "MIT OR Apache-2.0",
+   "health": "27 releases in 183 days. 2.6.10 warns that the 'recommended' field is deprecated in favour of 'preset'.",
+   "why": "Caught 32 of 50 planted patterns. It has no JSDoc type support (missed J02-J05 and J07). Its type rules are in nursery and use Biome's own inference (missed P04, P11, P15, P34). Custom bans need GritQL. It was the fastest (0.13-0.19 s).",
+   "alternatives": "ESLint (adopt), Oxlint (consider)"
+  },
+  {
+   "name": "@biomejs/biome (format) or Prettier",
+   "verdict": "consider",
+   "version": "biome 2.6.10 format, lineWidth 120 (Prettier not measured)",
+   "last_release": "2026-12-03",
+   "licence": "MIT OR Apache-2.0",
+   "health": "See above.",
+   "why": "Line-based limits and D16's LOC counts only mean something on formatted code. Formatting took own files from 1,777 to 2,788 lines (platform-facts.mjs 278 to 653), and makes packed one-line copies (P22) visible to no-identical-functions and jscpd -l 3. Formatting legacy folders is out of scope (P002 D).",
+   "alternatives": "Measure only metrics that formatting cannot change (complexity, cognitive complexity, statements, tokens)"
+  }
+ ],
+ "practices": [
+  {
+   "practice": "Make lint and tsc both hard gates. typescript-eslint rules do not report TypeScript compile errors, so `tsc --noEmit -p <tsconfig>` must run for every tsconfig, including scripts/ and db/.",
+   "enforce_with": "Makefile lint and typecheck targets, run in pre-commit and CI with eslint --max-warnings 0.",
+   "sources": [
+    "https://typescript-eslint.io/getting-started/typed-linting/",
+    "measured [M-checkjs] strict checkJs on scripts -> 638 errors in 78 files; own files: verify-steps.mjs 42, platform-facts.mjs 101, compare-steps.mjs 1 (TS2345 at :30), own tests 140",
+    "measured [M-own] the same files give 1,037 lint problems, a different set of findings"
+   ]
+  },
+  {
+   "practice": "Type-check .mjs + JSDoc for real. Put a tsconfig.json in each JS lint root (scripts/, db/) with allowJs, checkJs, noEmit, skipLibCheck, strict, noUncheckedIndexedAccess, exactOptionalPropertyTypes, noImplicitOverride, noFallthroughCasesInSwitch, noImplicitReturns, types ['node'] and include ['**/*.mjs']. In ESLint, set parserOptions { projectService: true, tsconfigRootDir }. `// @ts-check` alone runs with default, non-strict options, so D15's flags do not apply without this file.",
+   "enforce_with": "projectService uses the nearest tsconfig. A file covered by no tsconfig fails with 'was not found by the project service'. Keep that failure rather than adding allowDefaultProject, whose file limit defaults to 8.",
+   "sources": [
+    "https://typescript-eslint.io/packages/parser/",
+    "https://typescript-eslint.io/getting-started/typed-linting/",
+    "measured [M-planted] J02 switch-exhaustiveness-check, J04 strict-boolean-expressions, J05 no-unnecessary-condition fire on a checkJs .mjs",
+    "measured: planted/pockets/*.ts outside the tsconfig include -> 'Parsing error: ... was not found by the project service'",
+    "file: <scratch>/scratchpad/lintlab/tsjs/repo/scripts/tsconfig.json"
+   ]
+  },
+  {
+   "practice": "Write new scripts as .ts run by Node 24's type stripping, not as .mjs with JSDoc. The as, !, any and switch rules then apply natively, and JSDoc casts disappear. tsconfig: erasableSyntaxOnly, verbatimModuleSyntax, rewriteRelativeImportExtensions, module nodenext. Until a file is converted, local/no-jsdoc-cast stands in for consistent-type-assertions.",
+   "enforce_with": "erasableSyntaxOnly checked by the tsc gate; local/no-jsdoc-cast on **/*.{js,mjs,cjs}.",
+   "sources": [
+    "https://nodejs.org/api/typescript.html (type stripping: stable since v24.12.0, on by default since v22.18.0, no warning since v24.3.0)",
+    "measured: Node 24.22.3 ran <scratch>/scratchpad/lintlab/tsjs/nodets/demo.ts directly",
+    "https://www.typescriptlang.org/docs/handbook/jsdoc-supported-types.html"
+   ]
+  },
+  {
+   "practice": "Count lines only on formatted code. For D16's before/after numbers, prefer metrics that formatting cannot change: complexity, cognitive complexity, statements and jscpd tokens.",
+   "enforce_with": "`biome format --check` (or `prettier --check`) in CI ahead of the line-based limits; take complexity numbers from the ESLint JSON report.",
+   "sources": [
+    "measured [M-fmt] own files 1,777 -> 2,788 lines after formatting at 120 columns (platform-facts.mjs 278 -> 653); max-lines-per-function own max 39 -> 83; max-statements, complexity and cognitive-complexity unchanged",
+    "measured [M-planted] one-line identical functions (P22) escape sonarjs/no-identical-functions (minimum 3 lines) and jscpd -l 3",
+    "https://eslint.org/blog/2023/10/deprecating-formatting-rules/"
+   ]
+  },
+  {
+   "practice": "Make every error message say how to fix it. Custom messages end with 'Fix: ...'. A custom formatter adds a 'how to fix' line per rule id and the rule's docs URL from context.rulesMeta.",
+   "enforce_with": "`eslint -f <repo>/tools/agent-formatter.mjs` in the lint script. The lab version, 23 lines: <scratch>/scratchpad/lintlab/tsjs/configs/agent-formatter.mjs.",
+   "sources": [
+    "https://openai.com/index/harness-engineering/ (Ryan Lopopolo, 2026-02-11: 'we write the error messages to inject remediation instructions into agent context')",
+    "https://factory.com/using-linters-to-direct-agents (Alvin Sng, 2025-09-05)",
+    "https://eslint.org/docs/latest/extend/custom-formatters",
+    "measured: formatter output 'how to fix: Add a case for every member of the union and remove the default, so a new member fails the build.' then 'docs: https://typescript-eslint.io/rules/switch-exhaustiveness-check/'"
+   ]
+  },
+  {
+   "practice": "AGENTS.md and CLAUDE.md carry the principle, not the thresholds. Add the owner's line ('simplicity first: minimum code, any overengineering shows at a glance') and one pointer to eslint.config.mjs and the register. The numbers live only in the config and in D16 register entries.",
+   "enforce_with": "Review. Optionally, a CI grep that AGENTS.md and CLAUDE.md contain no rule thresholds.",
+   "sources": [
+    "https://arxiv.org/abs/2606.15828 (2026-06-14, revised 2026-07-30): 'Lint Leakage', AGENTS.md files restating linter rules, found in 62% of files",
+    "https://factory.com/using-linters-to-direct-agents"
+   ]
+  },
+  {
+   "practice": "Every inline disable carries `-- D-NNN <reason>` and has an entry in plan/02-decision-register.md. No file-wide disables. Stale disables fail.",
+   "enforce_with": "eslint-comments/require-description and no-unlimited-disable; linterOptions reportUnusedDisableDirectives 'error' and reportUnusedInlineConfigs 'error'; a CI grep that every eslint-disable description contains D-[0-9]{3}.",
+   "sources": [
+    "https://eslint-community.github.io/eslint-plugin-eslint-comments/rules/require-description.html",
+    "https://eslint.org/docs/latest/use/configure/configuration-files",
+    "measured [M-inh] 16 inherited disables have no description",
+    "measured [M-planted] P38 reported by require-description and as an unused directive"
+   ]
+  },
+  {
+   "practice": "Turn the strict config on for all code now, and freeze the inherited backlog with ESLint bulk suppressions. The suppressions file may only shrink. New violations fail even in files that already have suppressions.",
+   "enforce_with": "Run `eslint --suppress-all` once to write eslint-suppressions.json, and commit it with one register entry. CI then runs eslint as usual, and `--prune-suppressions` removes entries once they are fixed.",
+   "sources": [
+    "measured [M-supp] 1,498 inherited problems -> 47 files, 334 file+rule entries; rerun exits 0; appending `s[0]!` to apps/api/src/log.ts exits 1 (no-non-null-assertion at line 37); file restored, identical to wt",
+    "measured: eslint 10.16.0 --help lists --suppress-all, --suppress-rule, --suppressions-location, --prune-suppressions, --pass-on-unpruned-suppressions"
+   ]
+  },
+  {
+   "practice": "Upgrade to ESLint 10 before adding unicorn. Pin exact versions and use explicit rule lists, not plugin presets. Record every threshold in the register, including thresholds kept equal to the default on purpose (max-params 3, max-statements 10).",
+   "enforce_with": "package.json: eslint 10.16.0, @eslint/js 10.0.1, and exact (no ^) typescript-eslint, eslint-plugin-unicorn and eslint-plugin-sonarjs; the lockfile; the curated lists in eslint.config.mjs; D16 register entries.",
+   "sources": [
+    "https://eslint.org/version-support/",
+    "https://typescript-eslint.io/users/configs/",
+    "measured [M-u65] 15 of the curated unicorn rules exist only from 66.0.0 (peer eslint >=10.4)",
+    "measured: unicorn preset 1,367 problems on own files vs 1,063 curated (draft config)"
+   ]
+  },
+  {
+   "practice": "Keep typescript at ~5.9.3 (or ~6.0.x) while typescript-eslint is the typed engine, because npm's latest is 7.0.2. Re-evaluate Oxlint's type-aware mode, which supports TypeScript 7, when moving to 7.",
+   "enforce_with": "\"typescript\": \"~5.9.3\" in package.json; `npm ls` peer check in CI.",
+   "sources": [
+    "https://typescript-eslint.io/users/dependency-versions/",
+    "https://github.com/typescript-eslint/typescript-eslint/issues/12518",
+    "https://devblogs.microsoft.com/typescript/announcing-typescript-7-0/",
+    "https://oxc.rs/blog/2026-07-22-type-aware-linting-stable",
+    "measured [M-npm] typescript dist-tags latest 7.0.2; typescript-eslint peer typescript >=4.8.4 <6.1.0"
+   ]
+  },
+  {
+   "practice": "Set exactOptionalPropertyTypes to true in tsconfig.base.json, as D15 already requires; the base has false today.",
+   "enforce_with": "The tsc gate.",
+   "sources": [
+    "measured [M-eopt] 3 new errors, all TS2379 (`signal: AbortSignal | undefined` passed into RequestInit): apps/api/test/faults.test.ts:23, apps/worker/src/testing/probe-handlers.ts:15 and :16; 0 in packages/*"
+   ]
+  },
+  {
+   "practice": "Know what lint cannot see, and cover it in review. An interface with a single implementation (P41) and a factory that only wraps a constructor (P42) have no purpose-built rule in any of the tools. P41 is hit only because consistent-type-definitions 'type' flags every interface.",
+   "enforce_with": "D15's question in review ('two real users or a register entry?'); knip unused exports; the no-restricted-syntax ban on abstract classes.",
+   "sources": [
+    "measured [M-planted] P42 caught by no tool (ESLint, Oxlint, Biome); P41 only by consistent-type-definitions"
+   ]
+  },
+  {
+   "practice": "Use scoped overrides, not disables, where code legitimately differs. Tests: max-lines-per-function 80, max-lines 500, max-nested-callbacks 4, max-statements off. .js and .mjs: explicit-module-boundary-types off. Config files and Next.js page/layout: no-default-export off. node:test calls: no-floating-promises allowForKnownSafeCalls.",
+   "enforce_with": "Blocks scoped with `files:` in eslint.config.mjs.",
+   "sources": [
+    "measured [M-size] own tests: max-statements max 35, 31 over 10",
+    "measured [M-own] 46 no-floating-promises hits on node:test calls without the allowance, 0 with it"
+   ]
+  },
+  {
+   "practice": "Enforce pocket boundaries in two places: boundaries/dependencies inside the lint run for per-file messages, and dependency-cruiser's $1 path rule as a whole-graph check.",
+   "enforce_with": "eslint-plugin-boundaries policies; depcruise in CI.",
+   "sources": [
+    "https://www.jsboundaries.dev/docs/quick-start/",
+    "https://github.com/sverweij/dependency-cruiser/blob/main/doc/rules-reference.md",
+    "measured [M-boundaries] [M-depcruise] both flag planted feed -> upload and allow feed -> contracts"
+   ]
+  },
+  {
+   "practice": "Treat dead code and duplication as lint failures: knip and jscpd run in CI next to ESLint.",
+   "enforce_with": "`knip` with knip.json entries (non-zero exit on issues); `jscpd -k 30 -l 3 -t <current level>`, with the threshold lowered as clones are removed.",
+   "sources": [
+    "https://knip.dev/reference/issue-types",
+    "measured [M-knip] [M-jscpd]"
+   ]
+  }
+ ],
+ "notes": "LAB means <scratch>/scratchpad/lintlab/tsjs.\n- All runs used Node from /opt/node24/bin on 4 CPUs.\n- They ran on LAB/repo, a private copy of wt at 502ef2802702feb8af7c59bdbcf50cb97d8a8462. wt itself was never written: `git status --porcelain` printed 0 lines.\n- Lab install: `npm install --ignore-scripts`, 234 packages, 309 MB.\n\nMeasurement keys used in sources:\n- [M-planted] `cd LAB/repo && LINT_ROOT=$PWD ../node_modules/.bin/eslint -c ../configs/recommended.eslint.config.mjs -f json planted`, then `node ../bymarker.mjs <report>`. Took 5.4 s.\n- [M-own] The same config on the 9 own files in LAB/own-files.txt (1,777 lines). Result in LAB/own-final5.json:\n  - 1,037 problems in 4.47 s;\n  - 992 from typescript-eslint, of which 847 are no-unsafe-*;\n  - 45 from other rules;\n  - for comparison, the repo's current config (eslint 9.39.5 with tseslint recommended) gives 4 errors on these files, all no-regex-spaces, in 1.34 s.\n- [M-inh] The same config on the repo lint script's folders minus scripts: apps/api/src, apps/api/test, apps/worker/src, apps/worker/test, packages/{validators,policy,fixtures,contracts}/src and db (52 files, 3,320 lines). Result in LAB/inherited-final5.json:\n  - 1,498 problems in 10.19 s;\n  - 1,381 from typescript-eslint, of which 881 are no-unsafe-*;\n  - 117 from other rules.\n- [M-size] `eslint -c LAB/configs/measure.config.mjs`, with every size rule at 0, so every function reports its value. Thresholds counted with `node LAB/over.mjs <report> <rule> <n...>`.\n  - Inherited counts come from LAB/measure-inherited.json (58 files) and cover non-test functions only: 38 files, 1,751 lines, including apps/issuer and packages/contracts/scripts.\n  - Classic against modified complexity: LAB/measure-classic.json against LAB/measure-modified.json.\n- [M-fmt] Biome format at lineWidth 120 (LAB/configs/biomefmt/biome.json) into LAB/fmt, then [M-size] on the copies: LAB/measure-own-fmt.json.\n- [M-defaults] `node LAB/{coredefaults,tsdefaults,sonardefaults,unicorndefaults}.mjs <rule ids>`. Reads defaultOptions and schema from the installed packages.\n- [M-cycle] `CYCLE_MODE=none|ext|next|both eslint --no-config-lookup -c LAB/configs/cycle-test.config.mjs ...`\n- [M-typedefs] `TYPEDEF_STYLE=interface|type eslint --no-config-lookup --no-inline-config -c LAB/configs/typedefs.config.mjs <inherited + own>`\n- [M-u65] `npm pack eslint-plugin-unicorn@65.0.1`, which has 177 rules; `npm view eslint-plugin-unicorn@{65.0.1,66.0.0} peerDependencies.eslint` gives '>=9.38.0' and '>=10.4'.\n- [M-npm] `npm view <pkg> version time license peerDependencies` on 2026-12-08, plus the installed package.json files.\n- [M-checkjs] `tsc 5.9.3 --noEmit -p LAB/repo/scripts/tsconfig.json`. Output in LAB/tsc-checkjs.txt.\n- [M-eopt] `tsc --noEmit -p <project> --exactOptionalPropertyTypes`\n- [M-ox] oxlint 1.97.0 with oxlint-tsgolint 7.0.2009, using LAB/configs/oxlint/.oxlintrc.json (type-aware). .oxlintrc.jsplugins.json adds sonarjs and the local rule; .oxlintrc.jsplugins2.json also adds unicorn and eslint-comments.\n- [M-biome] `biome lint` with LAB/configs/biome/biome.json\n- [M-jscpd] `LAB/node_modules/.bin/jscpd [-k N -l N] -r console <files>`\n- [M-knip] `knip --include files,exports,types,dependencies,unlisted,binaries,unresolved` with LAB/repo/knip.json\n- [M-depcruise] `depcruise -c LAB/configs/depcruise.cjs` on the real code, and `-c LAB/configs/depcruise-planted.cjs` on the planted pockets.\n- [M-boundaries] `eslint -c LAB/configs/boundaries.config.mjs planted`\n- [M-supp] `eslint ... --suppress-all --suppressions-location LAB/supp/eslint-suppressions.json <inherited set>`\n\nPlanted coverage. There are 50 patterns:\n- P01-P43 in LAB/repo/planted/fat.ts;\n- J01-J05 and J07 in fat.mjs;\n- one import cycle;\n- J06 is a negative control.\n\nResults by tool:\n- **ESLint with the final config:** 47 of the 50 in the planted files (46 markers plus the cycle; P41 only incidentally).\n  - P22 (one-line identical functions) was missed in fat.ts because of line packing. P30 (same-value parameter) was missed there because fat.ts calls eval. Both were caught in probe.ts, so 49 of 50 overall.\n  - P42 (a factory that only wraps a constructor) is caught by nothing.\n  - J06 is correctly not flagged.\n- **Oxlint, native plus type-aware:** 41 in 0.40 s. Misses P01, P14, P21, P22, P28, P30, P38, P41 and P42. With sonarjs and the local rule as JS plugins: 43 in 1.07 s.\n- **Biome 2.6.10:** 32 in 0.21 s. Misses P01, P04, P11, P14, P15, P21, P22, P28, P30, P34, P38, P41, P42, J02, J03, J04, J05 and J07.\n\nSpeed, two runs each:\n\n| Scope | ESLint typed | Oxlint type-aware | Oxlint + JS plugins | Biome |\n|---|---|---|---|---|\n| Own files | 4.20-4.97 s | 0.27 s | 1.09-1.17 s | 0.13-0.18 s |\n| Own + inherited | 10.2-14.2 s | 0.42-0.61 s | 1.43-1.46 s | 0.18-0.19 s |\n\nFixes I made to the lab config this session, each one measured:\n1. Added the import-x resolver settings. Without them, the earlier final draft reported 0 hits on the planted cycle.\n2. Set consistent-type-definitions to 'type'. Inherited hits went from 15 to 1.\n3. Set no-extraneous-class allowWithDecorator to true. The 2 NestJS module hits went to 0.\n4. Set no-confusing-void-expression ignoreArrowShorthand to true. Hits went from 89 to 52, and the rule no longer fights arrow-body-style.\n5. Narrowed the no-default-export override to D15's page and layout files plus config files.\n\nCaveats:\n- The no-unsafe-* counts are real: tsc on apps/api shows no TS2307 or TS7016. The any comes from pg rows, JSON.parse and req.body.\n- Every linted folder needs a tsconfig, or projectService raises a parse error.\n- The draft numbers in a few sources (1,367 and 1,063 own problems, 82 no-unsafe-type-assertion, 3 non-nullable-type-assertion-style, the 140 restrict-template-expressions hits) come from earlier draft configs, LAB/configs/proposed.config.mjs.\n- The jscpd threshold should be set from a combined run, which I did not do. I measured own files and inherited code separately.\n\nKey files (absolute paths):\n- Final ESLint config (98 lines): <scratch>/scratchpad/lintlab/tsjs/configs/recommended.eslint.config.mjs. Run it with `LINT_ROOT=$PWD` from the repo root.\n- Custom rule: <scratch>/scratchpad/lintlab/tsjs/configs/local-plugin.mjs\n- Agent formatter: <scratch>/scratchpad/lintlab/tsjs/configs/agent-formatter.mjs\n- JS tsconfig: <scratch>/scratchpad/lintlab/tsjs/repo/scripts/tsconfig.json\n- Boundaries config: <scratch>/scratchpad/lintlab/tsjs/configs/boundaries.config.mjs\n- dependency-cruiser configs: <scratch>/scratchpad/lintlab/tsjs/configs/depcruise.cjs and depcruise-planted.cjs\n- knip config: <scratch>/scratchpad/lintlab/tsjs/repo/knip.json\n- Oxlint config: <scratch>/scratchpad/lintlab/tsjs/configs/oxlint/.oxlintrc.json\n- Biome config: <scratch>/scratchpad/lintlab/tsjs/configs/biome/biome.json\n- Planted samples: <scratch>/scratchpad/lintlab/tsjs/repo/planted/\n- Reports: <scratch>/scratchpad/lintlab/tsjs/{own-final5,inherited-final5,planted-final5}.json"
+}

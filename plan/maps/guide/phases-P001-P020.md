@@ -1,0 +1,1166 @@
+# Guide phase map: P001 to P020 (reader phases-P001-P020)
+
+Source files: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md` to `P020.md`, read in full.
+Context read: `GUIDE.md` Part 4 (lines 434-511) and Part 7 (lines 761-835); `CLAUDE.md` (354 lines).
+Labels: [guide] = phase file or GUIDE.md text; [code] = repository code; [book] = V3 books; [inferred] = my reading.
+Under CLAUDE.md each guide phase PNNN becomes PNNN-A (Build: the pockets below) and PNNN-B (Prove: benchmark, design gate, independent review, real-device regression).
+
+## Common to every phase file P001-P020 [guide]
+- Header block (lines 5-12 of each file): one pocket at a time; tests before code; never touch files outside the phase; never stop to ask, record in `VISIT-LIST.md` with a default; done only when every pocket has evidence and the independent tester agrees; no deployment; money in sandbox only.
+- "Done means proven" footer (byte-identical in all 20 files, checked by hash): change list; migration and rollback run both ways; red, green and full-suite record; screenshot of every failure state; second-account proof; independent tester report read and blockers resolved.
+- CLAUDE.md mapping [inferred]: `VISIT-LIST.md` -> `BLOCKERS.md` (what is needed and why) plus `OWNER-ACTIONS.md` (ready-to-sign sheets); `try/STATUS.md` -> `HANDOFF.md` (plus `NOTES.md`); `try/Pnnn/evidence/` -> section 9 pocket report (under 15 lines) plus `gates/<phase>.md` for the B phase; "E3"/orchestrator approval -> builder decides and records in `plan/02-decision-register.md`, independent review by a subagent or second model (section 4 step 8); `restatement.md` -> `specs/<pocket>/spec.md` (and owner sees restatements for money, sign-in, permission, deletion pockets).
+- Pocket letter Z is always "Close"; W is always "Converge"; X is "Evidence"; Y is "the tester" (in W0 phases).
+
+### P001 · Preview proof and a safe freeze (POC) (W0 Foundation, foundation)
+- **Goal:** [guide] In a FRESH Emergent project, prove with measured evidence that every runtime the TRY books need works in the pod preview (NestJS, worker, PostgreSQL, a new Expo Android app, private media edge, FFmpeg packaging, token-checked playback); map and strip the template; re-measure GUIDE Part 4 facts, never assume (P001.md line 15).
+- **Features / units:** none named (no set C feature ID, no set G unit ID). Pocket X references decision IDs "D-13x".
+- **Pockets:** 26 (A-Z).
+  - A: re-measure CPU arch, cgroup quota, memory, persistence
+  - B: map Emergent template, supervisor, ports, eas.json
+  - C: resource budget for disk, RAM, CPU
+  - D: PostgreSQL 15/16 install spike, data under /app
+  - E: PostgreSQL survives restart; idempotent bootstrap
+  - F: NestJS spike on :8002, boot time, health
+  - G: worker claims job FOR UPDATE SKIP LOCKED, re-reads
+  - H: preview routing /api via backend/server.py shim
+  - I: Expo spike, `expo export --platform android`, bundle size
+  - J: spike app calls spike API, record path
+  - K: tus-style resumable upload edge outside API
+  - L: FFmpeg HLS, 2 renditions, timed
+  - M: signed playback token on manifest/segment/key
+  - N: Emergent Object Storage as private origin check
+  - O: LiveKit dev server and subscribe-only token
+  - P: payment sandbox double; Razorpay/Play Billing needs
+  - Q: local OIDC issuer double (PKCE S256, nonce)
+  - R: Supabase secret inventory; setup sheet (Mumbai)
+  - S: Emergent Publish-to-Play flow; package name to visit
+  - T: baseline cold start and memory per spike
+  - U: findings report `try/P001/findings.md`, labelled claims
+  - V: wiring ADR: routing, restart, recovery, undo
+  - W: delete spike code (throwaway-prototype exception)
+  - X: decision register entries D-13x
+  - Y: update `try/STATUS.md` and `HANDOFF.md`
+  - Z: close; docs and scripts only; numbers checked
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:**
+  - Goal "FRESH Emergent project" -> Claude Code cloud Linux container on repo `tribe-2-dec` branch `tribe`, plus GitHub Actions CI (CLAUDE.md 0, 3).
+  - A: re-measure in the cloud container (arch, `cpu.max`, memory, what survives a container restart: in practice only what is pushed to git); also record GitHub Actions runner specs. Persistence paths `/app`, `/root`, `/data/db` are Emergent facts, not ours.
+  - B: Emergent supervisor, `:8001`, `backend/server.py`, Expo preview folder and `eas.json` do not apply. Becomes: map the repo and container; old Emergent folders `backend/`, `frontend/`, `mobile/`, `test_reports/` move to `legacy/emergent-v1/` with `git mv` (CLAUDE.md 10 step 4); the "lightness" removal list is that legacy move.
+  - C: budgets for node_modules, Gradle and Android SDK caches, PostgreSQL data dir, media scratch, in the container and in CI.
+  - D/E: PostgreSQL in the container and as a GitHub Actions service container; bootstrap script made idempotent for both; data dir "under /app" is Emergent-only.
+  - F/G: unchanged in substance (NestJS and worker are in the CLAUDE.md stack); port :8002 is arbitrary.
+  - H: shim and preview ingress are Emergent-only (N/A). Becomes: a local process runner or compose file for API + worker + PostgreSQL in the container and CI; no preview URL exists.
+  - I: Expo spike -> Kotlin Multiplatform spike at `apps/android` (`shared/`, `androidApp/` with `baselineprofile` and `macrobenchmark` modules): Gradle release build with R8, AAB, size via bundletool; Compose + Media3 hello screen; needs JDK and Android SDK in container or CI.
+  - J: the Kotlin client generated from `packages/contracts` OpenAPI calls the spike NestJS (JVM test in container; emulator in CI via the host loopback); record which path works.
+  - K: keep (tus-style edge, private storage); later the Android side is WorkManager background upload (CLAUDE.md 5).
+  - L: keep; label the time with the container CPU quota.
+  - M: keep (token-checked manifest, segment and key).
+  - N: Emergent Object Storage -> evaluate an S3-compatible private store (local MinIO-type double for the spike); the real provider choice is a decision, its account is owner-only.
+  - O: keep the LiveKit dev-server and token spike in the container ("a provider behind one adapter", CLAUDE.md 3); LiveKit Cloud sandbox account is owner-only.
+  - P: keep the payment test double; add CLAUDE.md 3 "check the current Play policy before payment work starts".
+  - Q: keep local OIDC double; on Android the client side is PKCE through the system browser or Credential Manager [inferred].
+  - R: Supabase setup sheet -> `OWNER-ACTIONS.md` ready-to-sign sheet (managed PostgreSQL with RLS, Mumbai region); not a blocker.
+  - S: Emergent "Publish to Play Store" flow -> Gradle AAB build in GitHub Actions; Play Console upload and package name are owner-only.
+  - T: server-process baselines stay; any phone number must come from a real-phone run via `benchmarks/run_android.sh`; emulator numbers labelled "emulator".
+  - U/X/Y: `try/P001/findings.md`, D-13x and `try/STATUS.md` -> `plan/02-decision-register.md`, `HANDOFF.md`, `NOTES.md` (path choice to record in `plan/conflicts.md`).
+  - V: wiring ADR becomes: how CI and the container run API + worker + PostgreSQL, how the emulator (CI) and real phones (owner/device farm) reach an API, restart and crash behaviour, undo.
+  - Z: "E3 checks every number" -> independent reviewer (subagent or second model).
+- **Owner-only items:** R (creating Supabase or any managed-PostgreSQL project, keys); O (LiveKit Cloud sandbox account); P (Razorpay test-mode account and keys; Google Play Billing licence testing needs a Play Console account); Q (real issuer client IDs: Google Cloud project, Supabase Auth); N (object-storage or CDN provider account, any paid plan); S (final Android package name, permanent after first store build; any Play publishing). [guide + CLAUDE.md 8]
+- **Q-blocks and numbers:** no Q-block. Numbers: free disk on /app 6.4 GB at start (B/C, Emergent figure); PostgreSQL 15 or 16; ports :8001, :8002; 60-second clip (K, L); HLS with 2 renditions plus manifest (L); "time on 16 cores" (L); zero protected bytes for expired and foreign tokens (M). Part 4 reference figures: 4-CPU quota (`400000 100000`), 8 GiB memory, ~9.8 GB /app, PG test DB clone ~29 ms, shim recovery under 2.2 s and p95 49 ms, FFmpeg 13.1 s median, 500 refused requests with 0 protected bytes, LiveKit accepts tokens ~60 s past `exp`, first screen 1.16 s (DevTools 4G) / 2.68 s (Lighthouse Slow 4G), bundle 1.73 MiB.
+- **Benchmark metrics owned or affected:** none owned [inferred]; baselines affect #1 (cold start, I/T), #9 (size, I), #8 (resumable upload, K), #3 and #12 (HLS renditions, L/M), #10 (memory, T), #18 (API, F), #19 (live, O).
+- **Depends on:** none (first phase).
+- **Risks / gaps:**
+  - Internal contradiction [guide]: P001-L says "record the time on 16 cores" while GUIDE Part 4.1 says `nproc` shows 16 but the quota is 4 and every performance number must carry the quota.
+  - No Kotlin toolchain spike at all (JDK, Gradle, Android SDK, KMP, Compose, Media3, R8, Baseline Profile, Macrobenchmark, emulator in CI): this is the largest P001 gap under CLAUDE.md 1.2 D14.
+  - No GitHub Actions spike (KVM emulator availability, Gradle cache, PostgreSQL service).
+  - No path from real phones to the API: phones cannot reach the container; a reachable staging API means a public URL and a paid host, both owner-only; this blocks every networked real-phone benchmark (CLAUDE.md 2 "device numbers come only from real phones").
+  - "Done means proven" boilerplate (migration both ways, failure-state screenshots, second-account proof) has nothing to act on in a spike phase; each must be marked N/A with a reason, not silently skipped.
+  - O does not test the measured LiveKit flaw (token valid ~60 s past `exp`; revocation must remove the participant) from Part 4.5.
+  - P lacks CLAUDE.md 3 Play-policy check.
+
+### P002 · Monorepo, contracts and errors (W0 Foundation, foundation)
+- **Goal:** [guide] Create the monorepo and contract spine (OpenAPI 3.1 per operation, RFC 9457 errors, shared typed validators and client), then wire the preview `/api` to NestJS through the shim with crash recovery rehearsed (P002.md line 15).
+- **Features / units:** none named.
+- **Pockets:** 26 (A-Z).
+  - A: restate scope, no business tables
+  - B: layout ADR (apps, packages, db/migrations)
+  - C: workspace tooling without Metro hoisting breakage
+  - D: strict TypeScript, scoped lint, legacy untouched
+  - E: RED->GREEN health endpoint
+  - F: RED->GREEN `/api/openapi.json` OpenAPI 3.1
+  - G: RED->GREEN RFC 9457 problem+json errors
+  - H: RED->GREEN shared validators, identical rejection
+  - I: RED->GREEN generated client; drift check `[]`
+  - J: RED->GREEN correlation IDs and log redaction
+  - K: RED->GREEN single config registry, env secrets
+  - L: RED->GREEN worker skeleton, SIGTERM safe
+  - M: RED->GREEN graceful API shutdown, 503 retry
+  - N: rate-limit primitive, per actor and IP
+  - O: security headers, CORS, no-store, body limits
+  - P: dependency approval files: pin, licence, exit
+  - Q: preview wiring through the shim on :8001
+  - R: shim fallback 503 and child restart
+  - S: recovery rehearsal within 30 s, 3 trials
+  - T: `make verify` single command
+  - U: CI-style run on fresh clone in pod
+  - V: p95 of health/openapi at 50 concurrent
+  - W: converge
+  - X: evidence pack `try/P002/evidence/`
+  - Y: tester reaches openapi and health via preview
+  - Z: close, commit, STATUS
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:**
+  - B: `/app/...` paths and "RN app in `/app/mobile`" -> repo-root `apps/android` (KMP: `shared/`, `androidApp/`, `baselineprofile`, `macrobenchmark`), `apps/api`, `apps/worker`, `apps/web` (only where a browser is required), `packages/contracts`, `db/migrations`, `benchmarks/` (CLAUDE.md 3). Guide extras `packages/{validators,policy,fixtures}` are compatible but other pockets may only read each other through `packages/contracts` (CLAUDE.md D8).
+  - C: "consumable by the API, the worker and Expo without Metro hoisting" -> a TypeScript workspace for api, worker, web and contracts, plus a separate Gradle build for `apps/android`; Android consumes only the generated Kotlin client, never TS packages.
+  - D: add Kotlin rules: ktlint/detekt, Android Lint, Compose compiler reports (CLAUDE.md 5).
+  - H: "shared validators used by the API and the app" cannot be literal (TS does not run in Kotlin). Becomes: constraints live in the OpenAPI/JSON Schema contract; Kotlin validation is generated or ported, and one shared test-vector file (e.g. `packages/fixtures`) is run by both the Jest and the Kotlin test suites to prove identical rejection [inferred].
+  - I: one generated TypeScript client (web) and one generated Kotlin client (Android `shared/`), never hand-written (CLAUDE.md 3); drift check covers both.
+  - J: add Android: no PII in Logcat; release builds strip debug logs [inferred].
+  - K: "secret store" -> GitHub Actions secrets and the host's secret manager; entering any key is owner-only.
+  - Q/R/S: shim on :8001 and Emergent supervisor are N/A. Becomes: API + worker + PostgreSQL run under a local process manager or compose in container and CI; recovery rehearsal (child kill, PostgreSQL stop, within 30 s, 3 trials) re-targeted at that runner; production restart policy waits for the hosting decision (owner-only account).
+  - T: `make verify` also runs Gradle checks (unit tests, lint, detekt, Kotlin client drift) and the tests-first gate (Part 4.6 `gate.mjs`, `redlog.mjs`).
+  - U: "CI-style run on a fresh clone inside the pod" -> a real GitHub Actions workflow on branch `tribe` (CLAUDE.md 3: builder includes GitHub Actions CI).
+  - X/Y: `try/P002/evidence/` and "tester through the preview URL" -> section 9 report; independent reviewer hits the local or CI API.
+- **Owner-only items:** entering secrets into GitHub Actions or a secret store (K); repository visibility stays public by owner choice, so nothing secret in config (CLAUDE.md 10 step 3).
+- **Q-blocks and numbers:** OpenAPI 3.1; RFC 9457 fields type, title, status, code, correlationId; 503 with retry hint (M, R); 429 problem (N); recovery within 30 s, 3 trials per failure (S); p95 under 50 concurrent requests (V; no target number given). Part 4.6 rate-limit numbers to apply in N: 300/min per actor, 1200/min per-IP ceiling (D-143); 10 s remote timeout (V-40).
+- **Benchmark metrics owned or affected:** #18 API speed (V p95 baseline); #17 privacy (J redaction) [inferred]; #14 failure words (G stable `code` feeds client error words) [inferred].
+- **Depends on:** P001 (wiring ADR, findings).
+- **Risks / gaps:**
+  - P (dependency approval: pin, licence, exit path) is weaker than CLAUDE.md D1 (active in last 6 months, commercial licence, open security issues, size and speed measured, two alternatives compared, read install scripts first, record in `plan/02-decision-register.md`).
+  - V has no target number; CLAUDE.md 2 wants p95 and p99 at target load (#18); p99 missing.
+  - N gives no numbers in the pocket; Part 4.6 numbers must be pulled in.
+  - No Kotlin side anywhere in the phase (client generation, Gradle verify, Android CI job): must be added as pockets.
+  - Break-it tests (CLAUDE.md 4): retry and lost connection are partly covered (M, R, S); second account and RLS not applicable yet; race test for rate limiter (two requests at the limit edge) absent.
+
+Book reference key (from `docs/books/README.md`, `CROSSWALK.md` header, GUIDE Part 7.2): "ED03 pNNN" = set C (Claude) Product + Engineering V3 page; set C features are A01-G24, 8 pages each. "V3 pNNN" / "Step NN" = set G (ChatGPT) Mission + Engineering V3 page and the 36-step plan; set G units are S, V, L, R, M, T series.
+
+### P003 · Database spine: roles, forced RLS, pool discipline, migrations (W0 Foundation, foundation)
+- **Goal:** [guide] Build the database spine: roles without bypass, forced RLS conventions, transaction-local actor context, a pool that forgets, migrations up, down and up with written rollbacks (P003.md line 15).
+- **Features / units:** no feature ID. Book refs: set G V3 p006 and Step 04; set C ED03 p027-031; G22 named as the later home of deep backup drills (pocket V) (a set C feature ID).
+- **Pockets:** 26 (A-Z).
+  - A: restate; only `_spine_probe` fixtures
+  - B: five app roles, no superuser/BYPASSRLS
+  - C: migration runner, NNNN pairs, checksum ledger
+  - D: up/down/up harness on seeded copy
+  - E: `set_config('try.actor_id', ..., true)` inside BEGIN
+  - F: context resolver binds only server-validated values
+  - G: RLS convention ENABLE+FORCE, USING+WITH CHECK
+  - H: RED->GREEN pool-of-one isolation A/B
+  - I: RED->GREEN forged actor: zero rows, no leak
+  - J: RED->GREEN expired session epoch denied
+  - K: RED->GREEN cross-owner insert/update refused
+  - L: policy inventory query, missing table fails
+  - M: naming/types lint (uuid, timestamptz, paise)
+  - N: index lint: every FK indexed
+  - O: append-only helper, revoke update/delete
+  - P: NOT VALID then VALIDATE pattern
+  - Q: one lock order: class, batch, enrolment, order
+  - R: guard: no network inside transactions
+  - S: `pg_stat_statements` on; slow-query report
+  - T: `EXPLAIN (ANALYZE, BUFFERS)` helper under app role
+  - U: disposable DB per test file, template clone
+  - V: backup and restore smoke (deep drills G22)
+  - W: converge
+  - X: evidence: roles, inventory, transcripts, PIDs
+  - Y: tester runs isolation suite
+  - Z: close
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:**
+  - The phase is already PostgreSQL + NestJS and matches CLAUDE.md 5 closely. Emergent residue is environmental only: Part 4.2's pod install (`/app/.pgdata`, `pg-bootstrap.sh` after pod restart, scram on 127.0.0.1). Becomes: PostgreSQL in the cloud container and as a GitHub Actions service container (with `shared_preload_libraries=pg_stat_statements` for S); the managed production PostgreSQL is a later choice.
+  - Managed-PostgreSQL caveat [inferred]: on a managed host the "superuser" check (B) and the template-clone speed (U) differ; the role design must not depend on a real superuser being available.
+  - Pool (E, H): node-postgres pool in NestJS; `set_config(..., true)` is transaction-local, so it also stays safe behind a transaction-mode pooler [inferred].
+  - No Android work in this phase; Android never connects to the database.
+- **Owner-only items:** none in the phase. (Creating the managed PostgreSQL project later is owner-only; not requested here.)
+- **Q-blocks and numbers:** no Q-block. Numbers/units: migration naming `NNNN_name.sql` + `NNNN_name.down.sql`; money as bigint paise plus currency; lock order class -> batch -> enrolment -> order; template DB clone "fast, measured" (Part 4.2 reference: about 29 ms). No latency budget is stated for S/T.
+- **Benchmark metrics owned or affected:** none owned; affects #18 (index lint N, `EXPLAIN` T, slow-query S) and #17 privacy (RLS) [inferred].
+- **Depends on:** P001 (PostgreSQL install/bootstrap facts), P002 (monorepo, `make verify`).
+- **Risks / gaps:**
+  - B lists five roles; GUIDE Part 4.2 lists seven (adds `auth_admin` owning definer functions, and `test_provisioner` for preview/tests only, never production). Missing roles must be decided and recorded.
+  - N covers only foreign keys; CLAUDE.md 5 also requires an index on "every column used in a filter or a sort". The lint must extend to filter/sort columns (via `EXPLAIN` checks).
+  - Part 4.2 lesson (forced RLS hides rows from the migrator, so a backfill inside a migration silently changes nothing; run backfills as audited worker jobs, D-144) has no pocket or lint here.
+  - Break-it coverage: forged claim (I), expired claim (J), pool isolation (H), migration up/down with data (D) are good. Missing: a lost-connection test (connection dropped mid-transaction, then the pooled connection reused); a race test (two transactions contending under the documented lock order: Q is lint-only, no deadlock test).
+  - O append-only must cover CLAUDE.md's list (payments, ledger entries, access grants, receipts); here it is a helper only, later phases must apply it.
+  - X "connection PIDs" evidence is fine; no explicit test that the RLS suite runs as the real app role and never as owner (CLAUDE.md 5 "never the owner role, never a bypass"): implied by B/H but should be asserted.
+
+### P004 · Command spine: idempotency, outbox, worker, provider inbox, clock (W0 Foundation, foundation)
+- **Goal:** [guide] Build the command and job spine: scoped idempotency with body hashes, transactional outbox, a SKIP LOCKED worker that re-reads before acting, an authenticated provider inbox, and a controllable clock (P004.md line 15).
+- **Features / units:** no feature ID. Book refs: set C ED03 p028-029; set G V3 p007.
+- **Pockets:** 26 (A-Z).
+  - A: restate and approve
+  - B: `idempotency_keys` table with migration and RLS
+  - C: same key + same body -> stored response
+  - D: same key + different body -> 409 conflict
+  - E: concurrent duplicate waits/pending, barrier test
+  - F: keys scoped by actor and operation
+  - G: no long-lived secret stored as replay
+  - H: `outbox_events` table, RLS for `app_worker`
+  - I: rolled-back transaction leaves no outbox row
+  - J: SKIP LOCKED claim; two workers never collide
+  - K: consumer re-reads; withdrawn item not acted
+  - L: at-least-once; op key gives one effect
+  - M: backoff with jitter, dead-letter, audited replay
+  - N: `provider_inbox` unique intake; digest mismatch review
+  - O: raw-body preservation for signature checks
+  - P: remote calls outside transactions; reconcile after crash
+  - Q: controllable `Clock` port, API and worker
+  - R: UTC storage, IST at edge (18:00 IST = 12:30 UTC)
+  - S: metrics: outbox age, depth, retries, DLQ
+  - T: graceful drain releases leases on shutdown
+  - U: load sanity: 10k outbox jobs, lock waits
+  - V: one-page usage contract for later features
+  - W: converge
+  - X: evidence pack
+  - Y: tester runs idempotency and outbox suites
+  - Z: close
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:**
+  - Server side is already the CLAUDE.md stack (NestJS, worker, PostgreSQL). No Emergent-specific pocket.
+  - Missing Android half [inferred]: CLAUDE.md 5 needs "a retry returns the original result" end to end, so the Kotlin client must create one Idempotency-Key per user action, persist it (Room or DataStore) and reuse it on retry, including WorkManager retries after process death. Add as a separate client pocket in `shared/`.
+  - R: "IST display only at the edge" -> the Android app formats with `kotlinx-datetime`/`java.time` for Asia/Kolkata in Hindi and English [inferred].
+- **Owner-only items:** none (test-double signer only; real provider webhook secrets are entered by the owner later).
+- **Q-blocks and numbers:** no Q-block. Numbers: 409 `IDEMPOTENCY_CONFLICT` (D); `LIMIT n` (J, n unspecified); 18:00 IST = 12:30 UTC (R); 10k outbox jobs (U) "at measured throughput" with "no lock waits over the budget" (budget not given). Part 4.6: 10 s remote timeout (V-40) applies to P.
+- **Benchmark metrics owned or affected:** core enabler of #18 "zero double charges under chaos tests" [inferred]; affects #8 (upload retry without double completion) [inferred].
+- **Depends on:** P002 (worker skeleton, errors), P003 (roles, RLS, migrations, lock order, no-network-in-transaction guard).
+- **Risks / gaps:**
+  - M's "replay command (audited)" needs the audit trail, but audit history is built later in P008 (G16): ordering gap; either a minimal audit table here or a recorded deferral.
+  - Idempotency key expiry/TTL value is not specified (B has an `expiry` column only).
+  - U's lock-wait budget and throughput target are unspecified, so the pocket cannot fail.
+  - N/O: the provider inbox receives unauthenticated webhook calls; RLS and role for intake (which role inserts) not stated; signature must be verified before any business effect.
+  - P lacks the explicit 10 s remote timeout from Part 4.6 (V-40).
+  - Break-it coverage good for retry (C, L), race (E, J with barrier), second account (F), lost connection (P reconcile after crash). Missing: forged-claim RLS test on `idempotency_keys` and `outbox_events` with the real app role; migration up/down with data for the three new tables (implied by "migration pair").
+  - Part 4.6 warns concurrency tests pass vacuously without proof of overlap: E and J must use the P005 barrier helper (which is built after P004: ordering gap).
+
+### P005 · Test and evidence spine (W0 Foundation, foundation)
+- **Goal:** [guide] Build the test and evidence machinery the books demand: real PostgreSQL tests, provable concurrency, fault injection, the two-phone fixture and the "five-item" evidence pack (P005.md line 15).
+- **Features / units:** no feature ID. Book refs: set C ED03 p023-026, p041-042 (fixtures p041); set G V3 p985-986 (barrier p986), V3 p011 (second-account harness).
+- **Pockets:** 26 (A-Z).
+  - A: restate and approve
+  - B: runners: api unit/integration, worker, mobile unit
+  - C: synthetic fixtures: creator, two buyers, expired, staff
+  - D: concurrency barrier proves overlap happened
+  - E: fault injection: dropped response, killed worker, timeouts
+  - F: expired/revoked session, grant, consent, staff helper
+  - G: second-account device harness for RN logic
+  - H: Android UI test runner proven on one screen
+  - I: failure-state screenshots named per feature
+  - J: test doubles only for paid providers
+  - K: measured/inferred/guessed label lint
+  - L: evidence pack generator, six files
+  - M: red-log authenticity checker
+  - N: full-suite reporter; warnings are failures
+  - O: 3-strike stop tracker to `VISIT-LIST.md`
+  - P: OpenAPI contract-diff tool per feature
+  - Q: migration rehearsal report with row counts
+  - R: founder-check script: six steps, two phones
+  - S: tester briefing, at most 8 criteria
+  - T: log-redaction scanner over test output
+  - U: secrets scanner over repo and evidence
+  - V: no flaky quarantine; lint catches skips
+  - W: converge
+  - X: planted failures are caught
+  - Y: tester confirms planted failures reported
+  - Z: close
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:**
+  - B: "mobile unit" -> Kotlin test tasks: `shared/` common tests, `androidApp` JVM unit tests, Compose UI instrumented tests on a CI emulator, and the `macrobenchmark` module (real phones for rival comparison); all called from `make verify` via Gradle.
+  - G: "second-account harness for RN logic ... reducer and persisted cache" -> Kotlin state holder (ViewModel/presenter in `shared/`) plus Room/DataStore cache and WorkManager queue: queue a mutation on A, switch to B, release the late response, assert rejection by state and by the persisted store; plus CLAUDE.md 5 purge list on switch (pending uploads, drafts, cached private data, signed links, push tokens).
+  - H: "Expo web or emulator" -> Expo web in Chromium (Part 4.4) is N/A; becomes Compose UI tests on an Android emulator in GitHub Actions (KVM), evidence-backed; real-device runs only via owner or an owner-approved device farm (CLAUDE.md 2).
+  - I: failure-state screenshots -> Compose screenshot tests (e.g. Roborazzi or Paparazzi, choice recorded under D1) in Hindi/English, dark/light [inferred].
+  - E: add Android-side faults: network drop/slow network via a fake engine or proxy, process death during WorkManager work [inferred].
+  - O: `VISIT-LIST.md` -> `BLOCKERS.md`.
+  - T/U: align with CLAUDE.md 5 ship-safety-check (secret scan of files and git history, Semgrep, second-model review).
+  - L: `evidence/<feature>/...` vs CLAUDE.md 9 report format: keep one and record it in `plan/conflicts.md`.
+- **Owner-only items:** R founder checks run on the owner's two real phones (owner action); a paid device farm needs owner approval and spending (CLAUDE.md 2, 8).
+- **Q-blocks and numbers:** no Q-block. Numbers: fixtures = 1 creator, 1 buyer, 1 second buyer on the same device, 1 expired session, 1 staff reviewer (C); founder check six steps on two phones (R); at most 8 criteria per tester run (S); 3 strikes (O); evidence pack six files `scope.md, contract.diff, red.log, green.log, restore.md, device.md` (L).
+- **Benchmark metrics owned or affected:** none owned; affects #14 (slow network fault injection), #13 (crash and kill faults) [inferred].
+- **Depends on:** P002 (`make verify`), P003 (real-PG test DBs, migration harness), P004 (worker, outbox for kill-mid-job tests).
+- **Risks / gaps:**
+  - Ambiguity [guide]: the goal says "five-item evidence pack" (matching the five items of "Done means proven": change list, migration both ways, test record, failure screenshots, second-account proof) while pocket L generates six files (`scope.md, contract.diff, red.log, green.log, restore.md, device.md`); the mapping between the two lists is not stated.
+  - No benchmark harness pocket: CLAUDE.md 2 requires `benchmarks/metrics.md`, `benchmarks/devices.md`, `benchmarks/run_android.sh`, `benchmarks/report.py`, `benchmarks/gaps.md`, at least 10 runs per metric, the median-and-p90 win rule, CSV results. Nothing in P001-P005 builds it.
+  - No tests-first gate pocket (Part 4.6: `gate.config.json`, red-log ledger with hashes, `make verify` fails on production change without a red log, `gate.mjs`, `redlog.mjs`); M is only the authenticity part. CLAUDE.md 4 "code written before its test is deleted" needs this gate.
+  - D (barrier) arrives after P004-E/J needed it.
+  - F covers expired permissions; CLAUDE.md 4's "RLS with a forged claim" helper is in P003, fine; "migration up and down on a copy with data" helper is Q (report) plus P003-D (harness), fine.
+  - No design-gate tooling (CLAUDE.md 6: 60 fps, tap under 100 ms, Hindi and English, dark and light, three phone tiers) and no Hindi/English string audit (#16) tooling.
+
+### P006 · Android app shell and the Galaxy Glass design language (W0 Foundation, foundation)
+- **Goal:** [guide] Build the "Expo React Native Android-first" app shell with privacy built in (account and generation partitions, five screen states, Hindi and English, accessibility) and, from the start, the Galaxy Glass design language: lucid glass over a living galaxy, still 60 fps on a ₹10-15k Android (D-150) (P006.md line 15).
+- **Features / units:** no set C feature ID. Set G unit S18 (navigation "resolve-after-account-known", 1C). Book ref V3 p011 (sign-out/switch model, 1M). Decisions D-150 (Galaxy Glass), V-52 (owner may override the direction).
+- **Pockets:** 52 (two sections, 1A-1Z and 2A-2Z).
+  - 1A: restate; replace Expo template; keep package name
+  - 1B: fresh Expo app at `/app/mobile`
+  - 1C: navigation after account known; deep links ids only
+  - 1D: temporary tokens; Hindi-safe font stack
+  - 1E: five-state kit with words lint
+  - 1F: i18next en/hi, fallback hi-IN->hi->en
+  - 1G: TalkBack, 48dp targets, focus, 200% font
+  - 1H: secure storage in platform keystore
+  - 1I: session generation counter rejects stale callbacks
+  - 1J: query cache partitioned, versioned, persisted
+  - 1K: drafts and upload queue partitioned, cleared
+  - 1L: notifications resolve to current account only
+  - 1M: sign-out/switch: cancel, clear, revalidate, render
+  - 1N: late-response test rejected by reducer and cache
+  - 1O: typed client; RFC 9457 to failure copy
+  - 1P: offline detection; resume same authorised intent
+  - 1Q: light first screen, lazy modules, size recorded
+  - 1R: crash-free low-memory start, startup measured
+  - 1S: Expo preview serves app; template removed
+  - 1T: `expo export --platform android` green; no eas.json
+  - 1U: branded empty home; five states shown
+  - 1V: second-account sweep of shell
+  - 1W: converge
+  - 1X: evidence, screenshots en/hi dark/light
+  - 1Y: tester checks Expo preview
+  - 1Z: close
+  - 2A: read GALAXY-GLASS.md and owner references
+  - 2B: research: Liquid Glass, M3 Expressive, blur, Skia
+  - 2C: baseline score with `design-review` skill
+  - 2D: 10 candidate directions in writing
+  - 2E: render 10 on 5 screens (mocks/Expo-web)
+  - 2F: score matrix; pick one; owner override
+  - 2G: token system v2, DTCG JSON to TypeScript
+  - 2H: `GlassSurface` on expo-blur, fallback tinted
+  - 2I: `GalaxyBackdrop` Skia shader, pauses, static fallback
+  - 2J: device quality tiers full/lite/static at start
+  - 2K: type system, Devanagari, scale to 200%
+  - 2L: one outline icon set, 22 px base
+  - 2M: interaction kit I, Reanimated 4, under 300 ms
+  - 2N: kit II: haptics, press under 100 ms, sheets
+  - 2O: five-state kit restyled on glass, en/hi
+  - 2P: contrast lint 4.5:1 body, 3:1 large
+  - 2Q: perf tests: 60 fps, tap under 100 ms
+  - 2R: apply tokens to every shell screen
+  - 2S: dark Galaxy and light "Daylight Sky" themes
+  - 2T: icon, splash, wordmark, adaptive layers
+  - 2U: accessibility re-check on glass
+  - 2V: screenshot gallery: languages, themes, tiers
+  - 2W: design-system page (preview-only route)
+  - 2X: Galaxy Glass rules doc (2 accents max)
+  - 2Y: converge, full suite and lints
+  - 2Z: close; owner packet with 10 directions
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt** (every Section 1 pocket and most Section 2 pockets assume Expo/RN):
+  - Goal "Expo React Native" -> native Kotlin, Jetpack Compose UI, Media3 video, in the KMP project `apps/android` (`shared/` for data, networking, storage, screen state; `androidApp/` for Compose UI, Media3, `baselineprofile`, `macrobenchmark`) (CLAUDE.md 1.2 D14, 3).
+  - 1A/1B: "replace the template app in the Expo preview folder" and "fresh Expo app at `/app/mobile`" -> create the KMP project at `apps/android`; there is no preview folder; use a placeholder development applicationId until the owner picks the final package name.
+  - 1C: navigation -> Navigation Compose with typed routes or an equivalent (choice under D1); deep links (Android intent filters / App Links) carry route ids only; route resolution waits for the account state.
+  - 1D: tokens -> Compose theme objects; Hindi-safe font stack via bundled or downloadable Noto Sans Devanagari (size cost against #9).
+  - 1E: five-state kit -> Compose components; "each needs words" lint as an Android Lint/detekt rule or unit test over string resources.
+  - 1F: i18next -> Android string resources `values/` and `values-hi/` with per-app language (Android 13+ locale API, AppCompat fallback); resource fallback hi-IN -> hi -> default is native; missing-translation lint as error to meet #16 [inferred].
+  - 1G: Compose semantics, minimum interactive size 48dp, traversal order, fontScale 2.0 tests, Accessibility Test Framework checks in Compose UI tests.
+  - 1H: Android Keystore-backed encryption for session material (DataStore plus Keystore/Tink AEAD; library choice under D1 with evidence) [inferred].
+  - 1I/1N: coroutine scope per account, cancelled on switch, plus an (account, generation) check before any result is applied; test with a paused fake network engine.
+  - 1J: Room (KMP-capable) or SQLDelight cache partitioned by account and generation, with schema version and migration tests (Room `MigrationTestHelper`) [inferred].
+  - 1K: Room drafts plus WorkManager upload work tagged per account; cancel-by-tag and clear on switch.
+  - 1L: push via the Android messaging service; payload carries the account id and is dropped when not current; push token deleted on sign-out (CLAUDE.md 5). Must pass the #17 tracker audit (Exodus scan) [inferred].
+  - 1M: cancel coroutines and WorkManager, clear Room, DataStore, Media3 cache of private media, signed links, push token; then revalidate and render.
+  - 1O: generated Kotlin client from `packages/contracts` (never hand-written); problem+json `code` mapped to en/hi string resources.
+  - 1P: ConnectivityManager network callback; pending actions as WorkManager work with constraints and the original idempotency key.
+  - 1Q: LazyColumn/LazyRow with stable keys; Media3 and heavy screens loaded only when needed; R8; AAB size via bundletool; Baseline and Startup Profiles from the first release (CLAUDE.md D14).
+  - 1R: Macrobenchmark `StartupTimingMetric` (cold and warm), low-memory emulator profile in CI labelled "emulator"; real numbers from the owner's or farm phones.
+  - 1S: "Expo preview serves the new app; remove template" -> N/A; becomes: CI publishes a debug APK artifact; size before/after measured on the AAB.
+  - 1T: `expo export` and `eas.json` -> `./gradlew bundleRelease` with R8 in GitHub Actions; no signing keys in the public repo (upload key and Play App Signing are owner-only).
+  - 1X/2V: screenshots -> Compose screenshot tests (tool choice under D1) for en/hi, dark/light, full/lite/static.
+  - 1Y: "tester checks the Expo preview" -> independent reviewer runs Compose UI tests on a CI emulator; owner real-phone checklist for native-only behaviour.
+  - 2B: `expo-blur` with `dimezisBlurViewSdk31Plus`, reduction factor 4 -> native `RenderEffect` blur (Android 12+, API 31) or a Compose glass library (choice under D1); cropped regions only stays.
+  - 2E: "static mocks or Expo-web screenshots" -> real Compose screens (CLAUDE.md 6).
+  - 2G: DTCG JSON "generated into TypeScript" -> generated into Kotlin theme code (and TypeScript only if web needs it).
+  - 2H: `GlassSurface` on expo-blur -> Compose `GlassSurface` on native blur; fallback must be pre-rendered blur, not "tinted, non-blurred" (CLAUDE.md 6 wins).
+  - 2I: Skia shader -> AGSL `RuntimeShader` (Android 13+, API 33) with a Canvas or static-image fallback below it; lifecycle-aware pause; frame cap [inferred].
+  - 2J: tiers from RAM (`isLowRamDevice`, total memory), SDK level and display refresh rate; plus CLAUDE.md 6 runtime step-down when 60 fps is not proven (frame monitoring) [inferred].
+  - 2M/2N: Reanimated 4 worklets -> Compose animation APIs; haptics via platform haptic feedback; ModalBottomSheet; pull-to-refresh; shared-element transitions only where cheap.
+  - 2Q: "JS thread stays free" -> main thread does nothing beyond drawing (CLAUDE.md 5); `FrameTimingMetric` for 60 fps; real-phone runs for numbers.
+  - 2T: Android 12+ SplashScreen API; adaptive and monochrome icon layers.
+  - 2W: design-system page as a debug-only build-variant screen, excluded from release [inferred].
+- **Owner-only items:** final Android package name (1A, 1T; permanent after the first store build); release signing / Play App Signing keys (1T); owner override of the chosen direction (2F, 2Z; CLAUDE.md 6: within 48 hours, keep working meanwhile). Icon and wordmark (2T) are visual decisions the builder may take (CLAUDE.md 8), but brand marks may carry trademark/legal review [inferred].
+- **Q-blocks and numbers:** no Q-block. Numbers: 60 fps on a ₹10-15k Android (goal); 48dp touch target (1G); font scaling to 200% (1G, 2K, 2U); blur reduction factor 4, Android 12+ / SDK 31 (2B, 2H); 10 directions on 5 screens (2D, 2E); 22 px icon base (2L); each micro-interaction under 300 ms (2M); press feedback under 100 ms (2N); contrast 4.5:1 body, 3:1 large (2P); 60 fps scroll under glass headers, tap feedback under 100 ms (2Q); at most 2 accents per screen (2X); 3 quality tiers full/lite/static (2J); 36 micro-interactions (2A); 2 themes (2S).
+- **Benchmark metrics owned or affected:** owns the shell part of #1 cold start and #2 warm start (1R), #6 jank (2Q), #7 tap under 100 ms (2N, 2Q), #9 size (1Q, fonts in 2G/2K), #15 accessibility (1G, 2P, 2U), #16 language coverage (1F); affects #10 memory and #11 battery (2I animated galaxy shader), #13 crash-free start (1R), #14 offline words (1E, 1P), #17 privacy (1H, 1L) [inferred].
+- **Depends on:** P001 (app toolchain spike, must become the Kotlin spike), P002 (contracts and generated client), P005 (test runners, screenshot capture, second-account harness).
+- **Risks / gaps:**
+  - Conflict: 2E renders the 10 directions on Home, Sign-in, Class page, Drama player, Club page "as static mocks or Expo-web screenshots"; CLAUDE.md 6 requires all 10 as real screens on feed, player, class page, club page, paywall. CLAUDE.md wins (screen set and real screens).
+  - Conflict: 2H fallback is "a tinted, non-blurred view"; CLAUDE.md 6 requires pre-rendered blur as the fallback. CLAUDE.md wins.
+  - Missing CLAUDE.md 6 hard budget: at most 2 live blur layers per screen; no live blur over a playing video on the budget tier; automatic glass step-down when 60 fps is not proven on the tier. (2X's "at most 2 accents" is a different rule.)
+  - 2F score columns differ from CLAUDE.md 6 `design/scorecard.md` (readability, 60 fps on budget phone, tap under 100 ms, Hindi and English, dark and light, beauty); use the union; the 48-hour override window is missing from the guide.
+  - 2C names a `design-review` skill that is not on CLAUDE.md D1's owner skill list; existence must be checked before use.
+  - No pocket sets up the `baselineprofile` and `macrobenchmark` modules or Baseline/Startup Profiles (CLAUDE.md 3, D14), nor Compose compiler reports and recomposition checks (CLAUDE.md 5).
+  - Animated galaxy backdrop (2I) has no battery or memory budget and "caps its frame rate" has no number; affects #10 and #11.
+  - Break-it coverage: second account (1I, 1M, 1N, 1V) and lost connection (1P) are good; expired permission maps to `access_changed` but no explicit expired-session test in the shell; on-device migration "up and down" has no Room equivalent of `.down.sql` (Room migrates forward only): needs a recorded adaptation (forward migration tests on a populated DB, plus downgrade handling).
+  - "Expo preview" tester loop has no Kotlin equivalent a person can open without installing an APK; real-phone checks depend on the owner.
+
+## Feature-phase template (P007-P018, P020 sections) [guide]
+Every feature section has 26 pockets with the same letters:
+- A read and restate (ED03 pages + V3 units/steps; `restatement.md` 5-10 lines; "E3 approves under owner delegation (D-122)"); B build or adopt (records the ED03 "decision" line; dependency approval file: exact version, licence, transitive deps, exit path, cost, V3 p040; test double for paid providers); C change plan (tables, endpoints, files "adapted to `/app/apps/api`, `/app/apps/worker`, `/app/mobile`, `/app/db/migrations`"); D contracts first (one OpenAPI 3.1 operation per endpoint+method, RFC 9457 refusal codes, `Idempotency-Key` on money/order/upload POSTs, regenerate typed client, `contract check` returns `[]`); E RED test 9 (migration); F GREEN migration (RLS enabled and forced, least-privilege grants for `app_user`/`app_worker`, index on every FK, filter and sort column, CHECK lists for states, `revoke update, delete` on append-only, up-down-up on a copy with data); G test 8 row security (real app role, pool of one, forged and expired claim, zero rows, no existence leak); H test 1; I test 2; J test 3 (second account); K test 4 (retry); L test 5 (lost connection); M test 6 (expired); N test 7 (race); O V3 adversarial cases ("Start red" text from the step page); P outbox effects (same transaction, consumer re-reads, deterministic op key, double-delivery test); Q history and audit (`audit_log` via G16 once it exists, tested interface before); R "Android screen 1" (five states, exact words in English and Hindi, parallel fetches, lazy heavy modules, only Galaxy Glass tokens/primitives and the feature's named lucid elements); S "Android screen 2" and hard-moment copy (TalkBack, focus order, contrast lint on glass, full/lite/static fallbacks, reduced motion, tap under 100 ms, animations under 300 ms); T/U/V failure states 1-3 on Android with screenshot and asserted behaviour; W second account on the same device (clear drafts, pending uploads, query cache, signed links, push tokens; partition by account and session generation; late-response test, V3 p011); X speed and lightness (`EXPLAIN (ANALYZE, BUFFERS)` under app role, no N+1, cursor pagination, no waterfall, p95 latency and first-screen bundle size, measured); Y converge (full suite, every failure by name, no warnings); Z evidence and close (evidence pack, founder check run by the tester plus owner real-phone checklist, switch-off and rollback rehearsal, one commit, `STATUS.md`).
+- The nine tests map 1:1 onto CLAUDE.md 4's break-it list: test 3 second account, 4 retry, 5 lost connection, 6 expired permission, 7 race, 8 RLS with forged claim, 9 migration up and down; tests 1-2 are rule tests. This is the strongest alignment with CLAUDE.md in the guide.
+- Template adaptations under CLAUDE.md (apply to every feature section; not repeated per phase):
+  - A: "E3 approves under owner delegation (D-122)" -> builder writes `specs/<pocket>/spec.md`; for money, sign-in, permission or deletion pockets the owner must see the restatement first while work continues elsewhere (CLAUDE.md 4 step 1). Conflict recorded below for each such phase.
+  - B: approval file must meet CLAUDE.md D1 (active in last 6 months, commercial licence, security issues checked, size and speed measured, two alternatives, read install scripts) and go in `plan/02-decision-register.md`.
+  - C: `/app/apps/api`, `/app/apps/worker`, `/app/mobile`, `/app/db/migrations` -> `apps/api/src/<module>/`, `apps/worker`, `apps/android/.../feature/<pocket>/` (Compose) with state/data in `apps/android/shared/`, `db/migrations` (CLAUDE.md D8, 3).
+  - D: regenerate both the TypeScript and the Kotlin client from `packages/contracts`; drift check covers both.
+  - R/S/T/U/V/W: "Android screen" in the guide means an Expo/RN screen -> Compose screen built only from Galaxy Glass components; parallel coroutines instead of parallel fetches; Media3/editors/charts loaded only when needed; screenshots via Compose screenshot tests plus real-phone captures; late-response test as a Kotlin test on the state holder and Room/DataStore cache; purge list includes WorkManager work, Media3 cache, signed links and the push token.
+  - X: "first-screen bundle size" -> AAB/APK download and installed size delta (#9) and startup (#1); API p95 and p99 (#18).
+  - Z: "founder check run by the tester" (old: on the Expo preview) -> tester runs on a CI emulator; the owner's two real phones run the six-step founder check; `STATUS.md` -> `HANDOFF.md`; "switch-off" needs a kill switch mechanism (G19 lives later, see risks).
+- Template-wide gaps [inferred]: no pocket for the B phase (benchmark run, design gate, independent review, real-device regression) because the guide has no A/B split; no pocket writes Hindi strings with a reviewer (the books print English words; Hindi source is not stated); "exact words" blocks are PDF column-interleaved text and must be re-read from the book pages; digests are cited as `digest/features/<ID>.md` but live at `memory/product/try/digest/features/<ID>.md` (111 files), `try/digest/v3-units/` (180), `try/digest/v3-steps/` (36) [code].
+- Prior build [code]: `memory/product/try/STATUS.md` says P001-P006 were accepted by E3 in the Emergent pod and P007 stopped mid-phase (pockets E-Q committed, R-Z not done). Their Q-blocks live in `memory/product/try/P00N/requirement.md` (e.g. Q-1001..Q-1022 for P001), not in the phase files. Old tooling sits at repo `scripts/` (e.g. `gate.mjs`, `redlog.mjs`, `pg-bootstrap.sh`, `evidence-pack.mjs`, `founder-check.mjs`, `secret-scan.sh`, `scan-logs.mjs`, `slow-query-report.sh`, `restore-smoke.sh`, `contract-diff.mjs`, `planted.mjs`, `numbers-lint.mjs`, `p004-meters.mjs`, `mobile-lint.mjs`, `mobile-switch.sh`, `metro-consumer-check.sh`). CLAUDE.md 3 says carry lessons not code; CLAUDE.md 7 says reuse helper scripts in `scripts/`: each script needs a keep/adapt/drop decision.
+
+### P007 · A02 Sign-up and account recovery (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver A02 exactly as the books specify; each feature built and proven alone (P007.md line 15). A person can start and finish sign-in through the approved issuer with PKCE, open a recovery request and follow its status, and revoke their own other sessions from any signed-in device.
+- **Features / units:** set C A02 (ED03 Engineering and Product p055-062; digest `digest/features/A02.md`; originally ED03 week 1, source V2 A02). Set G units S13 Sign-in and account recovery (p101-105), S24 Account takeover and recovery (p156-160); Step 02 One adult account (p942). Out of scope: passkey storage inside TRY, age checks (A03), account takeover cases (G13). Audit via G16.
+- **Rules:** R1 one account per (issuer, subject) by unique constraint, email never joins accounts; R2 state, nonce and PKCE S256 bound to one attempt, consumed once; R3 redirects only to registered internal return routes; R4 revoke raises `session_generation` so older sessions fail at their next request; R5 money/order/upload actions reuse `idempotency_keys`, retry returns first result.
+- **Touches / emits:** tables `accounts`, `sessions`, `recovery_requests`; events `account.created`, `session.revoked`, `recovery.opened`. Endpoints: POST /v1/auth/start, POST /v1/auth/callback, POST /v1/me/sessions/revoke, POST /v1/recovery-requests. Error codes: 400 STATE_CONSUMED, 400 CLIENT_NOT_REGISTERED, 401 SESSION_EXPIRED, 503 (provider down). Build after: nothing. Lucid elements: Step Track, Morph, Toast, Focus Ring (`GALAXY-GLASS.md` §5-§7).
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p055-062, S13, S24, Step 02
+  - B: issuer decision: Keycloak self-run or managed OIDC
+  - C: plan 3 tables, 4 endpoints
+  - D: OpenAPI contracts, refusal codes, client regen
+  - E: RED migration test (accounts)
+  - F: GREEN migration with forced RLS
+  - G: RLS: forged id reads zero recovery_requests
+  - H: test 1: same email, two subjects, two accounts
+  - I: test 2: replayed state, unregistered return route
+  - J: test 3: B cannot read A's drafts
+  - K: test 4: same Idempotency-Key, one transaction
+  - L: test 5: lost callback response, same session
+  - M: test 6: revoked session gets 401 SESSION_EXPIRED
+  - N: test 7: two callbacks race, one account
+  - O: Step 02 adversarial: replay, forged adult verdict
+  - P: outbox `account.created`, `session.revoked`, `recovery.opened`
+  - Q: history and audit hook (G16 later)
+  - R: Android screen 1, five states, Galaxy Glass
+  - S: Android screen 2, hard-moment copy
+  - T: failure 1: provider down, 503, no account
+  - U: failure 2: same email new subject, separate
+  - V: failure 3: recovery proof missing, proof_needed
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge, clean full suite
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations above, plus:
+  - Android sign-in with PKCE -> system browser Custom Tabs (AppAuth-style) or Credential Manager, choice under D1 [inferred]; R3 "registered internal return routes" on Android means verified App Links or a registered custom scheme; App Links need a hosted `assetlinks.json` on a public domain (owner-only publishing) [inferred].
+  - Session material stored with the P006-1H Keystore-backed storage; R4's generation bump drives the P006-1I client generation counter.
+  - The old build's uncommitted `mobile/src/core/auth.ts` and `expo-crypto` work (try/STATUS.md P007 row) is RN code: lesson only, never ported [code].
+- **Owner-only items:** the issuer choice has owner-only consequences: Keycloak self-operated needs paid hosting (money, accounts); managed OIDC (Google, Supabase Auth) needs accounts and client IDs; App Links domain is a public URL; sign-up legal text (terms and privacy consent) is owner-only. CLAUDE.md 4: sign-in pockets need the owner to see the restatement.
+- **Q-blocks and numbers:** no Q-block. Numbers: nine tests; three failure states; six founder-check steps on two phones; PKCE S256; status codes 400/401/503; test 1 "accounts_for_issuer equals 2"; template bars: tap under 100 ms, animations under 300 ms, contrast AA, p95 recorded (no target).
+- **Benchmark metrics owned or affected:** affects #7 (sign-in taps), #14 (provider-down words and next step), #15, #16 (screens), #18 (auth endpoint p95/p99), #17 (no extra permissions or trackers from an auth SDK) [inferred].
+- **Depends on:** P001-P006 (stated). Test 3 and founder steps 1-2 need drafts (B01, P012) and receipts/classes that come later; audit needs G16 (P008).
+- **Risks / gaps:**
+  - Conflict: pocket A "E3 approves under owner delegation (D-122)" vs CLAUDE.md 4 (sign-in pockets: owner sees the restatement). CLAUDE.md wins.
+  - Ordering: test 3 ("B reads none of A's drafts") and founder steps 1-2 ("create a draft") need the drafts table from P012 (B01); a probe fixture or a recorded deferral is needed.
+  - The nine tests, failure states and founder check are column-interleaved PDF text (e.g. test 1 merges two columns): exact wording must be recovered from ED03 p055-062, especially the "exact words" for en/hi copy.
+  - O includes "a forged adult verdict" and "stale success after a newer denial" which belong to A03 (P009): partial overlap to coordinate.
+  - Issuer hosting is unresolved and owner-dependent; Keycloak self-operated is an ops burden; no real-issuer test exists without owner accounts (only the P001-Q double).
+  - No device-level protections named (screen lock or biometric re-auth for "sign out all devices", Play Integrity), and account takeover is deferred to G13.
+
+### P008 · G16 Audit history and accountability (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver G16 as the books specify. A person can read a private history of permitted changes to a resource they control, read a coarse statement of staff use of their data, and ask TRY to explain one entry without seeing staff names.
+- **Features / units:** set C G16 (ED03 p875-882; digest G16.md; originally ED03 week 1; source V2 F16). Set G unit T33 Audit history and accountability (p926-930); Step 04 A database isolation rehearsal (p944). Out of scope: G15 staff access grants, G18 metrics and dashboards, G22 backups and recovery drills.
+- **Rules:** R1 audit row in the same transaction as each consequential change; R2 app role may insert but never update/delete audit rows, corrections are new rows; R3 history cursors bind to account, resource and time window and stop working after the role is removed; R4 allowlisted fields only (no request bodies, tokens, private messages); R5 staff entries show team labels and time bands, staff names and reporter identity never leave the staff view.
+- **Touches / emits:** tables `audit_log`, `staff_access_grants`; events `audit.recorded`, `audit.question_opened`. Endpoints (C): GET /v1/me/activity, POST /v1/me/data-use-stat. Codes: 404 (test 3), 404 NOT_FOUND (test 6), 410 WINDOW_EXPIRED (failure 3), "permission denied" (test 2). Build after: A02. Lucid elements: staff-console look, Accordion. B decision (ED03 p876): reconcile staff actions against audit with pgAudit (PostgreSQL License, logs cost extra); alternative a managed database audit stream; reject raw statement retention when payload canaries appear.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p875-882, T33, Step 04
+  - B: pgAudit vs managed audit stream decision
+  - C: plan 2 tables, 2 endpoints
+  - D: contracts, refusal codes, client regen
+  - E: RED migration test (audit_log)
+  - F: GREEN migration, append-only, forced RLS
+  - G: RLS: forged account id, zero audit rows
+  - H: test 1: rollback leaves zero audit rows
+  - I: test 2: update/delete refused for app role
+  - J: test 3: B gets 404 on A's activity
+  - K: test 4: question twice, one ticket
+  - L: test 5: lost response keeps one row
+  - M: test 6: copied cursor after role removal 404
+  - N: test 7: concurrent same operation_id, one row
+  - O: Step 04 pool-of-one isolation fixture
+  - P: outbox `audit.recorded`, `audit.question_opened`
+  - Q: history and audit (self-referential here)
+  - R: Android screen 1: activity history, Accordion
+  - S: screen 2 and hard-moment copy
+  - T: failure 1: audit insert fails, full rollback
+  - U: failure 2: purpose missing, entry held back
+  - V: failure 3: stale cursor, 410 WINDOW_EXPIRED
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only, plus: the "staff-console look" (founder step 2: staff on phone B) needs a decision whether staff surfaces are Android screens or a Next.js web console (CLAUDE.md 10: web only where a browser is required) [inferred]; pgAudit availability depends on the managed PostgreSQL provider and must be tested in the container/CI PostgreSQL.
+- **Owner-only items:** a paid audit log stream or extra log storage (B: "logs cost extra") is spending; the "How TRY used my data" statement wording is close to privacy-policy text and may need owner/legal sign-off [inferred].
+- **Q-blocks and numbers:** no Q-block. Numbers: nine tests; three failure states; six founder steps; status 404, 410; template bars (tap under 100 ms, animations under 300 ms, AA contrast, p95 recorded, no target).
+- **Benchmark metrics owned or affected:** affects #17 privacy (transparency of staff use, allowlisted fields), #18 (activity read p95/p99), #14 (failure words), #15/#16 (screens) [inferred].
+- **Depends on:** A02 (P007). Tests and founder steps also assume classes ("class time change", "class draft"), a teaching/helper role, support/help tickets and staff access (G15): none exist yet.
+- **Risks / gaps:**
+  - Ordering: test 1 and founder step 1 change a "class start time"; test 6 and founder step 5 remove a "teaching role"; founder step 2 needs staff access (G15, out of scope) yet `staff_access_grants` is in Touches. Fixtures or deferrals must be recorded.
+  - The "question this access" endpoint used by test 4 ("POST questions") is not in C's endpoint list (only GET /v1/me/activity and POST /v1/me/data-use-stat).
+  - Status-code inconsistency to resolve from the book: stale cursor is 410 WINDOW_EXPIRED (failure 3) while a cursor after role removal is 404 NOT_FOUND (test 6) and a foreign resource is 404 (test 3).
+  - P004-M's "audited replay command" predates this phase: back-fill the link here.
+  - Conflict: pocket A "E3 approves under owner delegation" vs CLAUDE.md 4 (this is a permissions pocket: staff access and role removal), so the owner sees the restatement.
+  - Test text is column-interleaved PDF text; re-read ED03 p875-882.
+
+### P009 · A03 Age and pilot eligibility (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver A03. A person can read their own coarse eligibility status and allowed next steps, request a review of an unclear age decision, and read the public pilot notice without an account.
+- **Features / units:** set C A03 (ED03 p063-070; digest A03.md; originally ED03 week 1; source V2 A03). Set G unit S14 Adult eligibility and appeal (p106-110); Step 02 One adult account (p942). Out of scope: collecting identity documents, C01 permission to earn, A06 public profile settings.
+- **Rules:** R1 status is one of eligible, unavailable, review, expired; a missing value is never adult; R2 expiry re-checked at commit, a decision ending mid-request blocks the action; R3 no birth date stored in profiles or analytics, reason codes apart under staff access; R4 a newer decision generation beats a delayed older approval; R5 an unresolved or timed-out policy check stops the action, no affirmative result inferred.
+- **Touches / emits:** table `age_decisions`; events `age_decision.recorded`, `age_decision.expired`. Endpoint (C): GET /v1/eligibility/me; tests also use POST /v1/eligibility/reviews. Codes: 503 ELIGIBILITY_UNAVAILABLE, 403 AGE_REVIEW_REQUIRED. Build after: A02. Lucid elements: Step Track, Confirm Dialog. B decision (ED03 p064): enforce adult eligibility locally (Open Policy Agent, Apache-2.0, no age proof); alternative typed server predicates; adopt OPA when independent clients disagree on shared age states.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p063-070, S14, Step 02
+  - B: OPA vs typed server predicates
+  - C: plan `age_decisions`, eligibility endpoint
+  - D: contracts, codes, client regen
+  - E: RED migration test incl. backfill to review
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign age_decisions rows
+  - H: test 1: expires at valid_until, +1 ms blocked
+  - I: test 2: 200 without result = refusal
+  - J: test 3: B sees only B's status
+  - K: test 4: review request retry, one row
+  - L: test 5: timeout -> 503, actions off
+  - M: test 6: expired decision -> 403 AGE_REVIEW_REQUIRED
+  - N: test 7: delayed older approval ignored
+  - O: Step 02 adversarial (copy of P007's text)
+  - P: outbox `age_decision.recorded`/`.expired`
+  - Q: history and audit via G16
+  - R: Android screen 1: status, Step Track
+  - S: screen 2, hard-moment copy, Confirm Dialog
+  - T: failure 1: lookup down, 503, no extension
+  - U: failure 2: expires mid-request, rollback
+  - V: failure 3: review late, paid features off
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only. Specific: the public pilot notice "without an account" becomes a pre-sign-in Compose screen (and a web page only if a browser link is required; any public URL is owner-only) [inferred]; the eligibility gate must also gate restricted Compose actions offline (founder step 6: buttons stay off with the network off).
+- **Owner-only items:** pilot notice text and the age-assurance policy are legal text (CLAUDE.md 8); any age-verification vendor would be accounts and money (out of scope here: no identity documents).
+- **Q-blocks and numbers:** no Q-block. Numbers: test 1 boundary "12:00:00.000" and "one millisecond later"; founder step 4 a one-minute decision life; 503, 403; nine tests, three failure states, six founder steps; template bars.
+- **Benchmark metrics owned or affected:** #14 (lookup down and network-off words with next step), #17 (no birth date stored), #18 (eligibility p95/p99 on every restricted action), #15/#16 [inferred].
+- **Depends on:** A02 (P007); P004 controllable clock (test 1, founder step 4). Selling and paying actions (test 6, founder steps 3-4) arrive with C-series features (P020+): fixture needed.
+- **Risks / gaps:**
+  - Internal contradiction [guide]: test 9 / pocket E "migration backfills existing accounts as review" conflicts with GUIDE Part 4.2 / D-144 (forced RLS hides rows from the migrator, a backfill inside a migration silently changes nothing; run backfills as audited worker jobs). Must be resolved (backfill as worker job, migration only adds the safe default).
+  - C lists only GET /v1/eligibility/me; test 4 needs POST /v1/eligibility/reviews (missing from the change plan and contracts).
+  - Who records age decisions (staff console, policy service) is not in this phase; R3 "reason codes under staff access" needs G15.
+  - O block is a verbatim copy of P007's Step 02 text; only "forged adult verdict" and "stale success after newer denial" are A03-specific.
+  - Conflict: pocket A "E3 approves" vs CLAUDE.md 4 (eligibility is a permission gate; owner sees the restatement).
+  - CLAUDE.md 0 says the pilot is 18+ only; this phase is the enforcement point, so it is safety-critical; its legal basis (India DPDP Act consent rules for minors) needs owner/legal sign-off [inferred].
+
+### P010 · A04 Profile identity and handles + A06 Public profile and privacy controls (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver A04 and then A06; each feature built and proven alone (1A-1Z fully before 2A-2Z, GUIDE 7.2).
+  - A04: claim and rename one handle with a conditional update; set display name, bio and a separate search spelling; open a profile by current or recently retired handle.
+  - A06: set an audience per configurable profile field; preview own profile as public or signed-in viewer; turn search listing on/off separately from profile visibility.
+- **Features / units:** set C A04 (ED03 p071-078; digest A04.md; originally ED03 week 1; source V2 A11) and A06 (ED03 p087-094; digest A06.md; source V2 A14). Set G units S15 Creator names and handles (p111-115) and S17 The public profile boundary (p121-125); steps: none for either. Out of scope: A06 field visibility (for A04), A08 search ranking, G07 impersonation claims, G09 blocking a person, B01 creating posts.
+- **Rules A04:** R1 canonical handle key unique across active and held handles (unique index); R2 a claim is atomic, a failed claim leaves the previous handle active; R3 links and credits point to the account id, never a handle string; R4 a retired handle stays reserved for its owner until `release_after` and never resolves through a new holder; R5 a lookalike goes to review, never claimed or merged automatically.
+- **Rules A06:** R1 responses built from approved fields per audience, no full record trimmed afterwards; R2 unrecognised or new fields default hidden for every audience; R3 each setting has a revision, a stale change returns a conflict; R4 preview uses the real viewers' projection, records no visit, sends no alert; R5 a removed field disappears from responses, thumbnails and warm caches on the next read.
+- **Touches / emits:** A04 tables `profiles`, `handles`; events `handle.claimed`, `handle.review_needed`; endpoints PUT /v1/me/handle, GET /v1/handles/check, PATCH /v1/me/profile; codes 422 HANDLE_INVALID, 409 (stale `expectedProfileRevision`), 409 HANDLE_UNAVAILABLE, 401 SESSION_EXPIRED, 409 REVISION_CHANGED. A06 tables `privacy_settings`, `profiles`; event `privacy.changed`; endpoints as printed "PUT /v1/me/privacy/{field; GET /v1/me/privacy; GET /v1/public/profiles/{." (truncated); codes 409 REVISION_CHANGED, 401 SESSION_EXPIRED. Lucid elements: A04 Avatar Stack, Toast, Focus Ring; A06 Orbit (signature), Tilt Card, Switch. B decisions: A04 (ED03 p072) review confusable handles with Unicode ICU (Unicode-3.0 licence, verify bundled data), alternative manual appeals with restricted handles, re-check collisions across scripts whenever Unicode data changes; A06 (ED03 p088) resolve each visible field in PostgreSQL, alternative OpenFGA relation checks, compare preview against an actual outsider after every policy change.
+- **Pockets:** 52 (1A-1Z for A04, 2A-2Z for A06; feature template each).
+  - 1A: read ED03 p071-078, S15
+  - 1B: ICU confusables vs manual appeals
+  - 1C: plan profiles/handles, 3 endpoints
+  - 1D: contracts, codes, client regen
+  - 1E: RED migration: canonical-key backfill, collisions listed
+  - 1F: GREEN migration, forced RLS
+  - 1G: RLS: cannot update another profile
+  - 1H: test 1: lookalike -> 422, review, no row
+  - 1I: test 2: stale revision 409, old handle kept
+  - 1J: test 3: B refused A's retired handle
+  - 1K: test 4: PUT retry, one row, one bump
+  - 1L: test 5: lost response, GET shows committed
+  - 1M: test 6: revoked session 401, no row
+  - 1N: test 7: same handle race, one 200
+  - 1O: S15 adversarial cases (unspecified)
+  - 1P: outbox `handle.claimed`, `handle.review_needed`
+  - 1Q: history and audit
+  - 1R: Android screen 1, Avatar Stack, Toast
+  - 1S: screen 2, hard-moment copy
+  - 1T: failure 1: two claim one handle
+  - 1U: failure 2: edited on two phones, 409
+  - 1V: failure 3: review queue full, suffix offered
+  - 1W: second-account purge, late-response test
+  - 1X: EXPLAIN, p95, first-screen size
+  - 1Y: converge
+  - 1Z: evidence, founder check, rollback, commit
+  - 2A: read ED03 p087-094, S17
+  - 2B: PostgreSQL field resolution vs OpenFGA
+  - 2C: plan privacy_settings, 3 endpoints
+  - 2D: contracts, codes, client regen
+  - 2E: RED migration: sensitive fields hidden
+  - 2F: GREEN migration, forced RLS
+  - 2G: RLS: zero foreign privacy rows
+  - 2H: test 1: signed-out key set = allowlist
+  - 2I: test 2: new field hidden everywhere
+  - 2J: test 3: B sees only B's choices
+  - 2K: test 4: PUT bio retry, one bump
+  - 2L: test 5: lost response, no duplicate
+  - 2M: test 6: revoked session 401, no change
+  - 2N: test 7: same field race, one 409
+  - 2O: S17 adversarial cases (unspecified)
+  - 2P: outbox `privacy.changed`
+  - 2Q: history and audit
+  - 2R: Android screen 1, Orbit, Tilt Card, Switch
+  - 2S: screen 2, hard-moment copy
+  - 2T: failure 1: stale screen 409
+  - 2U: failure 2: projection fails, smallest profile
+  - 2V: failure 3: warm cache invalidated by revision
+  - 2W: second-account purge, late-response test
+  - 2X: EXPLAIN, p95, first-screen size
+  - 2Y: converge
+  - 2Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only. Specific: confusable checks run server-side as the authority (Node ICU data) with an optional Android hint via the platform ICU, both pinned to a recorded Unicode version (Latin and Devanagari) [inferred]; A06-R5 on Android means the image cache and Room cache are keyed by privacy revision and dropped on the next read [inferred]; a signed-out public profile opened from a shared link needs deep-link handling on Android and, if shared outside the app, a web page (Next.js), which is a public URL (owner-only to publish) [inferred].
+- **Owner-only items:** publishing any public profile web page or domain (public URL); privacy defaults touch privacy-policy promises (legal text) [inferred]. CLAUDE.md 4: A06 is a permissions pocket, so the owner sees the restatement.
+- **Q-blocks and numbers:** no Q-block. Numbers: two features x (nine tests, three failure states, six founder steps); codes 401, 409, 422; template bars.
+- **Benchmark metrics owned or affected:** #7 (handle availability feedback and profile open), #17 (fields hidden by default), #18 (public profile read p95/p99, a hot path), #14, #15, #16 [inferred].
+- **Depends on:** A02 (P007), A03 (P009); A06 depends on A04 within the phase.
+- **Risks / gaps:**
+  - Internal contradiction [guide]: both test 9s (1E canonical-key backfill, 2E hide new sensitive fields for existing accounts) are data backfills inside migrations, against GUIDE Part 4.2 / D-144.
+  - 1O and 2O give no concrete adversarial cases ("Cases from the V3 unit(s) S15/S17 (their fault-injection and drill pages)"): they must be extracted from set G p111-115 and p121-125.
+  - 2C endpoint paths are truncated (`{field`, `{`), so the contract cannot be written from the guide alone.
+  - Ordering: A06 founder step 3 hides "the photo" and R5 mentions thumbnails, but no profile-photo upload exists (media upload is B04, P013); founder step 4 searches by name, but search is A08 (later).
+  - Idempotency-Key is used on PUT (tests 1K, 2K) although the template only requires it on money/order/upload POSTs: stricter, keep it.
+  - Conflict: pocket A "E3 approves" vs CLAUDE.md 4 for A06 (permissions/privacy).
+
+### P011 · A05 Switching on professional mode (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver A05. A person can turn the creator workspace on or off for their own account, pause and resume new bookings with an end date, and read their setup steps and current commitments. Extension folded in from V3 Step 05: studio desk, invitations and scoped assignments (S08); no seller activation.
+- **Features / units:** set C A05 (ED03 p079-086; digest A05.md; originally ED03 week 1; source V2 A13). Set G units S16 Creator mode and seller status (p116-120), S01 One studio across three products (p041-045), S08 The assistant who only needs one lesson (p076-080); Step 05 A creator page with limited help (p945). Out of scope: C01 payout checks, C02 price and offer editing, C10 refund and reschedule decisions.
+- **Rules:** R1 the workspace flag only shows or hides tools, never authorises a sale; R2 new sales need adult status, earning permission and an open offer, all read on the server; R3 a pause blocks new checkouts only, existing grants, support and approved payments stay valid; R4 client-sent readiness, verification or fee fields are rejected; R5 a pause never ends billing or resumes silently, the creator reopens intake explicitly.
+- **Touches / emits:** tables `creator_modes`, `offers`; events `creator_mode.changed`, `creator_mode.paused`. Endpoints (C): PUT /v1/me/professional, GET /v1/me/professional; tests also use PUT /v1/me/professional/pause. Codes: 400 FIELD_NOT_WRITABLE, 409 OFFER_CHANGED, 409 REVISION_CHANGED. Build after: A03, A04. Lucid elements: Step Track, Checklist, Plan Picker, Confirm Dialog. B decision (ED03 p080): separate professional capability decisions with Open Policy Agent (Apache-2.0, original TRY rules); alternative a typed local decision table first; ship only after proving no stale permission reopens sales.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p079-086, S16, S01, S08, Step 05
+  - B: OPA vs typed decision table
+  - C: plan creator_modes/offers, 2 endpoints
+  - D: contracts, codes, client regen
+  - E: RED migration: old flags as preferences only
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign creator_modes rows
+  - H: test 1: client readiness/fee field -> 400
+  - I: test 2: enrolled learner still opens recording
+  - J: test 3: B sees only B's state
+  - K: test 4: pause retry, same revision
+  - L: test 5: lost response, pause kept
+  - M: test 6: stale checkout after pause -> 409
+  - N: test 7: pause vs checkout race, one wins
+  - O: Step 05 invitation and revocation break-its
+  - P: outbox `creator_mode.changed`/`.paused`
+  - Q: history and audit
+  - R: Android screen 1, Checklist, Plan Picker
+  - S: screen 2, hard-moment copy
+  - T: failure 1: changed on two phones, 409
+  - U: failure 2: checkout after pause, no payment
+  - V: failure 3: push failed, outbox retry
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only. Failure 3 (push failed) uses the outbox and the Android push path from P006-1L.
+- **Owner-only items:** none directly (no real money; sandbox). CLAUDE.md 4: this pocket touches money (blocks checkouts) and permissions, so the owner sees the restatement.
+- **Q-blocks and numbers:** no Q-block. Numbers: codes 400, 409; nine tests, three failure states, six founder steps (step 5: tap the switch twice very fast -> one saved change); template bars.
+- **Benchmark metrics owned or affected:** #18 (pause vs checkout race: zero double outcomes) [inferred]; #7 (switch tap), #14 (failure words), #15, #16 [inferred].
+- **Depends on:** A03 (P009), A04 (P010). Tests 2, 6, 7 and founder steps 2-4 need offers, checkouts, enrolments, grants and recordings that arrive with C- and D-series features (C02 is P020; C04 checkout later).
+- **Risks / gaps:**
+  - The folded-in S08 extension (studio desk, invitations, scoped assignments) has no tables, endpoints, tests or screens in the change plan, yet pocket O's Step 05 break-its test invitations, assignment races and caption correction after revocation.
+  - C lists PUT/GET /v1/me/professional only; test 4 needs PUT /v1/me/professional/pause.
+  - `offers` is touched here although offer editing is C02 (P020): ownership of the `offers` table across pockets must be decided (CLAUDE.md D8: one owner; others read through the contract).
+  - Ordering: checkout and enrolment fixtures are needed before they exist.
+  - Conflict: pocket A "E3 approves" vs CLAUDE.md 4 (money and permissions).
+
+### P012 · B01 Creation menu and drafts (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver B01. A person can create a private draft with a first revision from a shot list or blank, save new revisions and read the full revision history of their own draft, and list and reopen their own drafts from any device.
+- **Features / units:** set C B01 (ED03 p145-152; digest B01.md; originally ED03 week 1; source V2 B01). Set G unit V13 Creation menu and drafts (p226-230); Step 07 One catalogue and three sequences (p947). Out of scope: B04 uploading media, B13 publishing a draft, B02 recording and camera control.
+- **Rules:** R1 ownership from the session, never the body; R2 each save needs the current If-Match ETag, a stale save returns 412 and changes nothing; R3 same Idempotency-Key and bytes return the first revision, different bytes under that key return 409; R4 shot slots unique per draft, durations positive whole frames; R5 feeds and search have no read access to `drafts` rows.
+- **Touches / emits:** tables `drafts`, `idempotency_keys`; events `draft.created`, `draft.revised`. Endpoints: POST /v1/drafts, PUT /v1/drafts/{id}, GET /v1/drafts, DELETE /v1/drafts/{id}. Codes: 422 INVALID_SHOT_LIST, 412 STALE_REVISION, 409 (key reuse with other bytes), 401 SESSION_EXPIRED. Build after: A02, A05 (printed truncated "Switching on professional mo"). Lucid elements: Morph (+ to menu), Swipe Actions, Toast. B decision (ED03 p146): separate edit intent from source media with OpenTimelineIO (Apache-2.0 core, check adapters); alternative a small native edit schema; round-trip all cuts before importing external timelines.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p145-152, V13, Step 07
+  - B: OpenTimelineIO vs small native schema
+  - C: plan drafts, 4 endpoints
+  - D: contracts, ETag, codes, client regen
+  - E: RED migration test on 10000 drafts
+  - F: GREEN migration, forced RLS
+  - G: RLS: forged id reads zero drafts
+  - H: test 1: duplicate shot name -> 422
+  - I: test 2: stale If-Match -> 412, head kept
+  - J: test 3: B lists empty drafts
+  - K: test 4: POST retry returns revision 1
+  - L: test 5: lost PUT response, saved once
+  - M: test 6: expired session 401, head unchanged
+  - N: test 7: two devices same ETag, one 412
+  - O: Step 07 reorder and sequence break-its
+  - P: outbox `draft.created`, `draft.revised`
+  - Q: history and audit
+  - R: Android screen 1, Morph menu, Swipe Actions
+  - S: screen 2, hard-moment copy
+  - T: failure 1: network lost, local journal kept
+  - U: failure 2: changed elsewhere, 412
+  - V: failure 3: old format, reversible convert
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only. Specific: the offline "local journal" (failure 1, founder step 3) becomes a Room table in `shared/` plus a WorkManager job that retries with the same Idempotency-Key and If-Match ETag, partitioned per account (P006-1K) and cleared on switch [inferred]; the generated Kotlin client must expose ETag/If-Match headers.
+- **Owner-only items:** none directly. CLAUDE.md 4: DELETE /v1/drafts/{id} makes this a deletion pocket, so the owner sees the restatement.
+- **Q-blocks and numbers:** no Q-block. Numbers: migration test copy holds 10000 drafts (test 9); head_revision "still 9" (test 2); three shot cards in founder step 1; durations in positive whole frames (R4); codes 401, 409, 412, 422; template bars.
+- **Benchmark metrics owned or affected:** #7 (save tap), #14 (network-lost words and offline save), #18 (draft save p95/p99), #15, #16 [inferred].
+- **Depends on:** A02 (P007), A05 (P011). Retro-satisfies P007 test 3 and P007 founder step 1 (drafts).
+- **Risks / gaps:**
+  - `idempotency_keys` appears under Touches, but P004-B made it engine-wide: under CLAUDE.md D8 this pocket may only use it through the shared contract, never alter it.
+  - Founder step 1 ("one place, two people, no dialogue" -> three shot cards with purpose and length) implies a shot-list generator whose rules are not specified in the guide; must come from ED03/V13 pages.
+  - O's Step 07 cases (missing promised episode, bonus made compulsory, "three visibility settings") belong to catalogue sequencing, beyond drafts: scope overlap with later catalogue features.
+  - R4 "whole frames" needs a fixed frame-rate assumption not stated.
+  - Room schema changes for the local journal need forward-migration tests (no `.down.sql` equivalent on device).
+
+### P013 · B04 Resumable media uploads (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver B04. A person can reserve one upload for a draft and send bytes in resumable chunks, read the authoritative offset and state of their own upload, and cancel an upload and release its reserved quota.
+- **Features / units:** set C B04 (ED03 p169-176; digest B04.md; originally ED03 week 1; source V2 B04); lifecycle tables ED03 p962 (`upload_sessions.state`) and p963 (`media_assets.state`). Set G units V15 Resumable media uploads (p236-240), V08 From finished upload to dependable release (p201-205); Step 08 One interruption-safe upload (p948). Out of scope: B07 inspection and quarantine, B08 encoding and packaging, "attaching media to a draft (B02)".
+- **Rules:** R1 reserve quota once per source in one transaction, renewal never creates a second reservation; R2 only the transfer service holds the authoritative byte offset, the client digest is a resume hint only; R3 a preview upload can never be promoted to purpose master; R4 the server computes its own digest of the received object before the asset is usable; R5 another account gets 404 on any upload before size or state is revealed.
+- **Touches / emits:** tables `upload_sessions`, `upload_parts`, `media_assets`; events `upload.completed`, `upload.cancelled`. Endpoints: POST /v1/uploads, GET /v1/uploads/{id}, POST /v1/uploads/{id}/complete (chunk PATCHes go to the transfer service). Codes: 422 PURPOSE_LOCKED, 413 TOO_LARGE, 404, 410 UPLOAD_EXPIRED, 201. Build after: B01, A02. Lucid elements: Upload, Progress Ring, Toast. B decision (ED03 p170): resume against a private origin with tusd (MIT server, hosting extra); alternative Cloudflare Stream direct tus; the managed path must keep protection before ingest and on retries.
+- **Pockets:** 26 (A-Z; pocket Q is "lifecycle enforcement" instead of "history and audit").
+  - A: read ED03 p169-176, V15, V08, Step 08
+  - B: tusd private origin vs Cloudflare Stream tus
+  - C: plan 3 tables, 3 endpoints
+  - D: contracts, codes, client regen
+  - E: RED migration test (3 tables)
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign upload_sessions
+  - H: test 1: preview -> master refused, 422
+  - I: test 2: 640 MB over limit -> 413
+  - J: test 3: B gets 404, nothing revealed
+  - K: test 4: POST retry returns same upload
+  - L: test 5: lost PATCH ack, resume from offset
+  - M: test 6: after expires_at -> 410, quota freed
+  - N: test 7: two starts at limit, one reservation
+  - O: Step 08 first failures incl. double complete
+  - P: outbox `upload.completed`, `upload.cancelled`
+  - Q: lifecycle: allowed moves once, history append-only
+  - R: Android screen 1, Upload, Progress Ring
+  - S: screen 2, hard-moment copy
+  - T: failure 1: lost response, Tap Resume
+  - U: failure 2: offset mismatch, verify source
+  - V: failure 3: reservation expired, quota freed
+  - W: second-account purge of pending uploads
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations, plus the Android upload engine:
+  - Uploads run as background work that survives the app closing (CLAUDE.md 5): WorkManager foreground/expedited work or a JobScheduler user-initiated data transfer job on newer Android, with the required foreground-service type and a progress notification; choice under D1 with evidence [inferred].
+  - Resumable client: a tus client or an offset-based OkHttp/Ktor implementation in `shared/`, reading the file through a content URI; the server offset is the only truth (R2).
+  - Video selection through the Android Photo Picker, which needs no storage permission (helps #17) [inferred].
+  - Founder step 1 "data estimate shown before start" and metered-network awareness (Wi-Fi vs mobile data) in Compose [inferred].
+  - Founder step 6 "source file changed while paused" needs a source fingerprint (size, modified time, partial digest) in the Room upload record [inferred].
+  - Purge on account switch: cancel WorkManager work by account tag and delete partial-upload state (W).
+  - Media never through the API (CLAUDE.md 3): the transfer service is a separate process from NestJS, matching P001-K.
+- **Owner-only items:** hosting tusd ("hosting extra") or a Cloudflare Stream / object-storage account is spending and account creation; CLAUDE.md 4 counts uploads under "every money, order and upload action carries an idempotency key" (covered by test 4).
+- **Q-blocks and numbers:** no Q-block. Numbers: 640 MB reservation rejected when the draft limit is lower (test 2; the limit itself is not given); "upload up8" (test 4 fixture id); offset after retry equals one chunk (test 5); at most 2 uploads running (founder step 4); codes 201, 404, 410, 413, 422; template bars.
+- **Benchmark metrics owned or affected:** owns the resume half of #8 ("resumes after a drop without restarting"); #8's "to published" time also needs B05, B07, B08 (P014-P016). Affects #11 battery and #12 data during upload, #14 (lost-network words), #17 (permissions), #18 (zero double completion under chaos) [inferred].
+- **Depends on:** A02 (P007), B01 (P012); P001-K (edge spike), P004 (idempotency, outbox).
+- **Risks / gaps:**
+  - "Cancel an upload and release its reserved quota" has no endpoint in C (only POST, GET, POST complete).
+  - The 2-concurrent-upload limit (founder step 4) and the per-draft size limit (test 2) are not stated as rules or numbers.
+  - A separate tus transfer service adds a third server process; CLAUDE.md 3 says "one NestJS API, one worker" and "bytes go from the phone straight to private storage". Direct-to-storage resumable uploads (presigned multipart) vs a tusd edge must be decided and recorded [inferred conflict to record].
+  - B02 is named "recording and camera control" in P012 but "attaching media to a draft" here.
+  - Android 14+/15 background limits (foreground-service types, time limits for data transfer) are not addressed by the guide [inferred].
+  - Real-phone proof of #8 needs a reachable upload endpoint (public URL, owner-only) and the owner's phone.
+
+### P014 · B05 Reels and short videos (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver B05. A person can create a short from an authorised source revision with a start, end and crop, read the state of their own render, and "leave a note describing an open section of a reel" (as printed). Extension folded in from V3 Step 07: the shared catalogue spine (`work`, `work_edition`, `collection`, `collection_revision`, `placement` with stable slots, ETag/If-Match reorder), seeded with one private course, one reference season and one private club collection.
+- **Features / units:** set C B05 (ED03 p177-184; digest B05.md; originally ED03 week 1; source V2 B05). Set G units V16 Reels and short videos (p241-245), S02 Collections and editions (p046-050); Step 07 One catalogue and three sequences (p947). Out of scope: B13 scheduling and publishing, B08 conversion ladders, B12 music rights for added sound.
+- **Rules:** R1 the cut is a half-open interval in integer microseconds, checked against measured source timestamps; R2 duration above zero and within the pilot maximum, else 422; R3 a late render for an older cut never replaces the current edition; R4 editing and excerpt rights on the exact source checked at request and again at publish; R5 the output contains no picture or sound outside the interval.
+- **Touches / emits:** tables `works`, `editions`; events `edition.render_requested`, `edition.ready`. Endpoints: POST /v1/shorts, GET /v1/shorts/{id}/render (tests also say "POST renders"). Codes: 422 INVALID_CUT, 404, 202, 409 SOURCE_CHANGED. Build after: B04. Lucid elements: Like, Mini Player, Elastic Slider. B decision (ED03 p178): implement local edits with AndroidX Media3 (Apache-2.0, Android only); alternative server FFmpeg rendering; export must match the approved beat and contain no reference audio.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p177-184, V16, S02, Step 07
+  - B: Media3 on-device vs server FFmpeg render
+  - C: plan works/editions, 2 endpoints
+  - D: contracts, codes, client regen
+  - E: RED migration: old clips marked standalone
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign editions
+  - H: test 1: end before start -> 422
+  - I: test 2: 100 s over pilot max -> 422
+  - J: test 3: B gets 404 on render
+  - K: test 4: render retry returns r6
+  - L: test 5: lost 202, one job queued
+  - M: test 6: excerpt right withdrawn -> 409
+  - N: test 7: late r6 completion ignored
+  - O: Step 07 reorder/slot break-its (extension)
+  - P: outbox `edition.render_requested`, `edition.ready`
+  - Q: history and audit
+  - R: Android screen 1, Mini Player, Elastic Slider
+  - S: screen 2, hard-moment copy
+  - T: failure 1: render crash, cut safe
+  - U: failure 2: timestamps mismatch, manual cut
+  - V: failure 3: rights changed, publish blocked
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations; here the book's own B decision (Media3, Android only) already matches CLAUDE.md (Media3 for video). Specific: trim and crop with Media3 Transformer (frame-accurate edges, R1/R5) and preview with Media3 ExoPlayer in a Compose mini player; Transformer and player loaded only when the editor opens (CLAUDE.md 5 "load the video player, editors only when needed"); R5 verified by decoding first/last output frames in a test (server-side ffprobe in CI) [inferred].
+- **Owner-only items:** none.
+- **Q-blocks and numbers:** no Q-block. Numbers: cut in integer microseconds (R1); a 100-second cut exceeds the pilot maximum (test 2; the maximum itself not given); founder step 1: 3-minute source, 22-second cut shown before rendering; fixture ids r6; codes 202, 404, 409, 422; template bars.
+- **Benchmark metrics owned or affected:** affects #8 (render time is part of "to published"), #3 (mini-player first frame), #7 (trim slider response under 100 ms), #10 and #11 (on-device transcoding memory and battery on the budget phone), #9 (Transformer adds size), #12 (on-device trim reduces upload bytes) [inferred].
+- **Depends on:** B04 (P013); B01 drafts (P012).
+- **Risks / gaps:**
+  - The folded-in catalogue spine (`work_edition`, `collection`, `collection_revision`, `placement`, seeds) is not in Touches or the change plan (only `works`, `editions`), and the names differ (`editions` vs `work_edition`): same pattern as P011's unplanned extension.
+  - The pilot maximum duration is not given (only that 100 s exceeds it).
+  - Test 9 marks existing clips "standalone" inside the migration: another backfill against GUIDE Part 4.2 / D-144.
+  - On-device render vs server render is a measurable trade-off (battery, memory, time on the budget phone vs server cost and upload size) that the guide leaves to "record the decision"; CLAUDE.md 2 requires the choice to be benchmark-backed.
+  - "Leave a note describing an open section of a reel" is unclear as printed; must be read from ED03 p177-184.
+  - R4 rights checks depend on excerpt-rights features that do not exist yet (test 6 needs a source owner who can withdraw a right).
+
+### P015 · B07 Media inspection and quarantine (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver B07. A person can read a safe inspection status for their own upload, cancel an upload still awaiting inspection, and see the verified arrival time of their file.
+- **Features / units:** set C B07 (ED03 p193-200; digest B07.md; originally ED03 week 1; source V2 B10). Set G unit V18 Media inspection and quarantine (p251-255); Step 09 Quarantine before processing (p949). Out of scope: B08 conversion and packaging, G01 content safety and rights review, B04 the upload transfer.
+- **Rules:** R1 arrival time is the server completion instant, set before the first scan, never rewritten; R2 an inspection result binds to one immutable asset version and digest, never a file name; R3 a missing, timed-out or old result is unresolved and the asset stays held; R4 one accepted decision per asset and policy generation; R5 the status endpoint never returns scanner logs, object locations or reviewer notes.
+- **Touches / emits:** tables `media_inspections`, `media_assets`; events `inspection.cleared`, `inspection.rejected`. Endpoint (C): POST /v1/internal/inspect. Codes: 409 DIGEST_MISMATCH, 404, 403 ACCESS_EXPIRED (with an `audit_log` entry), 503. Build after: B04, A02. Lucid elements: Arc Breath, Alert Badge. B decision (ED03 p194): isolate scans from publishing with ClamAV (GPL-2.0, signature operations extra); alternative an isolated managed scan service; hold stale or uncertain scans before issuing derivative access.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p193-200, V18, Step 09
+  - B: ClamAV vs managed scan service
+  - C: plan inspections, internal endpoint
+  - D: contracts, codes, client regen
+  - E: RED migration: old assets marked unknown
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign evidence columns
+  - H: test 1: scanner timeouts keep arrived_at
+  - I: test 2: digest mismatch -> 409, held
+  - J: test 3: B gets 404, nothing revealed
+  - K: test 4: duplicate callback, one result
+  - L: test 5: lost callback, stays held
+  - M: test 6: expired staff grant -> 403 + audit
+  - N: test 7: old version's clean result ignored
+  - O: Step 09 adversarial encode schedule
+  - P: outbox `inspection.cleared`, `inspection.rejected`
+  - Q: history and audit
+  - R: Android screen 1, Arc Breath status
+  - S: screen 2, hard-moment copy, Alert Badge
+  - T: failure 1: scanner down, place saved
+  - U: failure 2: result unreadable, 503, held
+  - V: failure 3: same name re-upload, new version
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only. Specific: the scanner runs as an isolated worker-side process (container and CI service), never in the API; the Android status screen shows no share link or preview while held (founder step 2) and polls or receives push for status changes [inferred].
+- **Owner-only items:** a managed scan service or paid signature feeds ("signature operations extra") are spending.
+- **Q-blocks and numbers:** no Q-block. Numbers: scanner "times out twice" then recovers (test 1); codes 403, 404, 409, 503; nine tests, three failure states, six founder steps; template bars.
+- **Benchmark metrics owned or affected:** affects #8 (scan time is inside "to published"), #14 (scanner-down words and next step), #18 (callback idempotency) [inferred].
+- **Depends on:** A02 (P007), B04 (P013); P008 (G16) for the test-6 audit entry. Test 6 also needs staff access grants (G15, not yet built).
+- **Risks / gaps:**
+  - No person-facing status endpoint and no cancel endpoint in C (only POST /v1/internal/inspect), though the person can read status and cancel.
+  - Test 9 / pocket E "marks old assets unknown" inside the migration: another backfill against GUIDE Part 4.2 / D-144.
+  - O's Step 09 schedule (encode, consent withdrawal, candidate package crash) tests B08 behaviour more than inspection; coordinate with P016.
+  - ClamAV is GPL-2.0: CLAUDE.md D1 requires a licence allowing commercial use (GPL does, but copyleft obligations must be checked; run as a separate process) and its memory footprint must fit the container and CI budgets.
+  - The product line "no adult or explicit content" (CLAUDE.md 0) is enforced by G01 content safety, which is out of scope here; B07 is malware/format inspection only. A pilot must not publish before content safety exists.
+
+### P016 · B08 Video conversion and packaging (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver B08. A person can see the preparation state of their own video and its checks, mark key moments to be checked in delivered versions, and approve a complete set or keep the earlier one.
+- **Features / units:** set C B08 (ED03 p201-208; digest B08.md; originally ED03 week 1; source V2 B11); lifecycle table ED03 p964 (`transcode_jobs.state`). Set G units V19 Video conversion and packaging (p256-260), V09 Choose a video supplier you can leave (p206-210), V01 Picture quality by purpose (p166-170); Step 09 Quarantine before processing (p949). Out of scope: B07 inspection verdicts, B09 playback switching rules, B10 caption files.
+- **Rules:** R1 a job binds one inspected master, one recipe and one processing generation; the same correlation key with another recipe returns 409; R2 a candidate set goes live only when every rendition digest and start time matches the inventory; R3 a provider or encoder callback never makes a video public or grants viewing; R4 preparation requires complete current inspection evidence, else 422; R5 the previous approved set stays active until the new set is verified.
+- **Touches / emits:** tables `transcode_jobs`, `renditions`; events `transcode.candidate_ready`, `package.activated`. Endpoints as printed: "POST /v1/internal/media/jobs; POST /v1/internal/media/jobs" (duplicated). Codes: 409, 422 CHECKS_FAILED, 422 NOT_INSPECTED, 404. Build after: B07 (printed "Media inspection and quaran"), B04, B05. Lucid elements: Arc Breath, Breath Rings, Progress Ring. B decision (ED03 p202): check package boundaries automatically with FFmpeg and ffprobe (build-dependent LGPL or GPL); alternative Mux managed video; reject misaligned keyframes before enabling automatic quality changes.
+- **Pockets:** 26 (A-Z; pocket Q is "lifecycle enforcement").
+  - A: read ED03 p201-208, V19, V09, V01, Step 09
+  - B: FFmpeg/ffprobe vs Mux decision
+  - C: plan transcode_jobs/renditions, endpoints
+  - D: contracts, codes, client regen
+  - E: RED migration keeps active pointer
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign renditions
+  - H: test 1: wrong start_pts cadence held back
+  - I: test 2: low-data copy fails moment -> 422
+  - J: test 3: B gets 404 on preparation
+  - K: test 4: job retry (encode-e2-v4-g3), one row
+  - L: test 5: lost activate response, one package
+  - M: test 6: stale inspection -> 422 NOT_INSPECTED
+  - N: test 7: two candidate sets, one pointer
+  - O: Step 09 adversarial schedule (consent, crash)
+  - P: outbox `transcode.candidate_ready`, `package.activated`
+  - Q: lifecycle `transcode_jobs.state`, append-only history
+  - R: Android screen 1, Breath Rings, Progress Ring
+  - S: screen 2, hard-moment copy
+  - T: failure 1: encoder crash, old set live
+  - U: failure 2: foreign segment, rendition withheld
+  - V: failure 3: provider done but checks fail
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations only. Specific: FFmpeg runs in `apps/worker` (the one worker, CLAUDE.md 3) inside the container and CI; GUIDE Part 4.5's 13.1 s median for a 60 s clip with 2 renditions was measured on the Emergent 4-CPU arm64 quota and must be re-measured on our container quota; the Android preparation screen is status only (no media through the API).
+- **Owner-only items:** Mux (or any managed video or CDN) account and spending.
+- **Q-blocks and numbers:** no Q-block. Numbers: marked moment at 14.5 seconds (founder steps 1, 3); recipe fixture `encode-e2-v4-g3` (test 4); codes 404, 409, 422; template bars. No ladder numbers (resolutions, bitrates, codecs, segment length) are given.
+- **Benchmark metrics owned or affected:** server-side owner of #12 (data per 10 minutes at equal quality: ladder and codec), #5 (stall on weak 4G: low rung), #3 and #4 (first segment size and segment length drive first-frame time), and the transcode part of #8 [inferred].
+- **Depends on:** B04 (P013), B05 (P014), B07 (P015).
+- **Risks / gaps:**
+  - C lists the same endpoint twice; the activate/approve endpoint and the "GET preparation" endpoint used by test 3 are missing.
+  - No encoding ladder, codec choice or segment duration is specified; CLAUDE.md 2 makes #12 (data) and #5 (stalls) hard comparisons with YouTube, so the ladder must be benchmark-driven (equal-quality measure, e.g. VMAF, budget-phone decode support) [inferred].
+  - No content protection decision (AES-128 HLS as in P001-L, or DRM for paid episodes) [inferred].
+  - Founder step 4 ("low-data copy blurs the date" -> failed) implies an automated visual check of marked moments whose method is not specified.
+  - O repeats P015's Step 09 text verbatim; both phases test the same schedule.
+  - FFmpeg licence is build-dependent (LGPL vs GPL with x264): D1 licence evidence required.
+
+### P017 · B09 Adaptive playback and orientation (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver B09. A person can open one playback session for one edition they are allowed to watch, read a short-lived manifest and text tracks only through that session, and change fit, caption and quality ceiling without opening a second session.
+- **Features / units:** set C B09 (ED03 p209-216; digest B09.md; originally ED03 week 1; source V2 B12). Set G units V20 Adaptive playback and orientation (p261-265), V02 Playback on a limited data budget (p171-175); Step 11 Playback with a short permission window (p951), Step 12 An accessible lesson across devices (p952). Out of scope: B08 conversion, B10 caption authoring, C06 and C10 grant creation and refunds.
+- **Rules:** R1 a session is created only with a current grant, a published edition and an active package; R2 every manifest, segment, key and text-track request is checked against the session expiry; R3 switching rendition keeps the same session id, only a new edition opens a new session; R4 a late grant for a tile the viewer has left never attaches a player; R5 buffering state never overwrites `desired_playing`; account change clears session choices.
+- **Touches / emits:** tables `playback_sessions`, `grants`; events `playback.session_opened`, `playback.session_revoked`. Endpoints as printed: "GET /v1/playback/sessions; PATCH /v1/playback/sessio." (truncated). Codes: 403 GRANT_NOT_ACTIVE, 403 SESSION_EXPIRED, 404, 409 PACKAGE_CHANGED. Build after: B08 (printed "Video conversion and packagi"), B05. Lucid elements: Morph, Elastic Slider, Bulge Volume, Mini Player. B decision (ED03 p210): budget playback by visible need with hls.js (Apache-2.0, web library); alternative native HLS and Media3; compare data waste and stalls on identical swipe traces.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p209-216, V20, V02, Steps 11-12
+  - B: hls.js vs native HLS/Media3 decision
+  - C: plan sessions/grants, endpoints
+  - D: contracts, codes, client regen
+  - E: RED migration test with open sessions
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign playback sessions
+  - H: test 1: no grant on paid -> 403
+  - I: test 2: ten swiped tiles, zero requests
+  - J: test 3: B gets defaults; A's id 404
+  - K: test 4: session retry, same session
+  - L: test 5: late manifest, no player attached
+  - M: test 6: grant expires mid-buffer -> 403
+  - N: test 7: refund vs manifest race, revoked
+  - O: Step 11 token replay; Step 12 position takeover
+  - P: outbox `playback.session_opened`/`_revoked`
+  - Q: history and audit
+  - R: Android screen 1, Mini Player, Bulge Volume
+  - S: screen 2, hard-moment copy
+  - T: failure 1: grant expired while buffering
+  - U: failure 2: package changed -> 409, Tap Play
+  - V: failure 3: device cannot play, capability logged
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations, plus the native player design:
+  - B: hls.js is a web library; on Android CLAUDE.md fixes Media3, so the book's "alternative" (native HLS with Media3 ExoPlayer) is the Android choice; hls.js applies only to a web player if one is ever needed. Record in `plan/conflicts.md`.
+  - Feed playback: Media3 ExoPlayer with HLS, a small reusable player pool, Media3 preloading for short-form feeds, attach only to the settled visible page with a generation token (R4) in a Compose vertical pager or lazy list with stable keys [inferred].
+  - R2/test 6: a custom OkHttp-based Media3 data source adds the session token to every manifest, segment, key and caption request and turns 403 SESSION_EXPIRED into the access-ended state; the on-device media cache must not replay paid segments after expiry or after an account switch (CLAUDE.md 5 purge list) [inferred].
+  - R3/founder step 3: rotation keeps the same player and position (player held outside the composition, no restart); quality ceiling via track-selection parameters; captions as text tracks [inferred].
+  - R5: a `desired_playing` vs actual-state machine in `shared/` [inferred].
+  - Failure 3: capability check of decoders before opening a session; log the capability class.
+  - Limited-data mode: metered network and the system Data Saver state plus a user setting [inferred].
+- **Owner-only items:** a CDN or signed-delivery edge for playback, or a DRM licence service, is accounts and spending.
+- **Q-blocks and numbers:** no Q-block. Numbers: ten swiped tiles with video request count 0, then 1 after tap (test 2, founder step 1); Step 12 positions: pause A at 42 seconds, B rewinds from 60 to 25 seconds, stored position stays 25 seconds; codes 403, 404, 409; template bars.
+- **Benchmark metrics owned or affected:** primary owner of #3 (tap to first frame), #4 (swipe to next playing), #5 (stall time on weak 4G), #11 (battery per 30 min playback), #12 (data per 10 min); strongly affects #6 (feed jank with players), #10 (memory after 10-minute scroll), #14 (expired and offline words), #15 (captions, TalkBack controls) [inferred].
+- **Depends on:** B05 (P014), B08 (P016). Grants and refunds (C06, C10) do not exist yet; tests 1 and 7 need fixtures.
+- **Risks / gaps:**
+  - Conflict with CLAUDE.md 2: test 2 and founder step 1 require zero video requests for swiped tiles until the viewer taps play. Applied to the default feed this forbids preloading and autoplay and makes #4 (swipe to next video playing) and #3 unwinnable against YouTube Shorts and Instagram Reels. Founder step 1 scopes it to "limited data on" but test 2 as printed has no such condition (column-interleaved text). Proposed resolution to record: strict zero-preload in limited-data mode; measured, budgeted preloading in normal mode; paid episodes never auto-start (founder step 5, stricter money rule).
+  - Endpoints are truncated and the creation verb looks wrong (GET for a session that takes an Idempotency-Key in test 4).
+  - `grants` is touched here but owned by C06 later: table ownership must be settled (CLAUDE.md D8).
+  - Step 12 (cross-device position takeover, 42/60/25 s) needs a playback-position store not in Touches or endpoints.
+  - No player memory, battery or preload budget, no surface choice, no background/PiP decision in the guide, though this phase decides most rival metrics.
+
+### P018 · G14 Device and session controls (W1 Accounts and the first video, feature)
+- **Goal:** [guide] Deliver G14. A person can list their own devices and sessions with coarse labels and a nickname, end one of their own sessions or all except the current one, and rename one of their own devices.
+- **Features / units:** set C G14 (ED03 p859-866; digest G14.md; originally ED03 week 1; source V2 F14). Set G unit S25 Device and session controls (p161-165); Step 03 A clean handover on one phone (p943). Out of scope: G13 account takeover response, A02 sign-up and password recovery, A10 notification preferences.
+- **Rules:** R1 ending a session revokes it locally first; downstream cleanup runs after through `outbox_events`; R2 a revoked session cannot be revived by a late refresh, the refresh result is discarded; R3 playback sessions, push tokens and downloads tied to a revoked session get no new authorisation; R4 ending a protected session needs a recently confirmed login, else 401 STEP_UP_REQUIRED; R5 lists never return credentials, and a coarse last-seen date replaces exact times.
+- **Touches / emits:** tables `devices`, `sessions`; events `session.revoked`, `devices.revoked_others`. Endpoints as printed: GET /v1/me/devices, PATCH /v1/me/devices/{id}, "POST /v1/me/sessions/revo" (truncated); test 4 uses "DELETE session S5". Codes: 403 SESSION_REVOKED, 401 STEP_UP_REQUIRED, 404 (same as missing), 202. Build after: A02, B09 (printed "Adaptive playback and orien"). Lucid elements: Swipe Actions, Face ID, Confirm Dialog. B decision (ED03 p860): revoke presentation sessions narrowly with Keycloak (Apache-2.0, self-managed); alternative the existing provider's session revocation; retain local denial if revoked sockets keep delivering frames.
+- **Pockets:** 26 (A-Z, feature template).
+  - A: read ED03 p859-866, S25, Step 03
+  - B: Keycloak vs provider session revocation
+  - C: plan devices/sessions, 3 endpoints
+  - D: contracts, codes, client regen
+  - E: RED migration test (devices)
+  - F: GREEN migration, forced RLS
+  - G: RLS: zero foreign devices
+  - H: test 1: ended session, playback 403
+  - I: test 2: end one, others stay active
+  - J: test 3: B lists only B's devices
+  - K: test 4: revoke S5 twice, one revocation
+  - L: test 5: failed cleanup finishes on retry
+  - M: test 6: stale login -> 401 STEP_UP_REQUIRED
+  - N: test 7: late refresh discarded, S5 revoked
+  - O: Step 03 late write after offline sign-out
+  - P: outbox `session.revoked`, `devices.revoked_others`
+  - Q: history and audit
+  - R: Android screen 1, Swipe Actions list
+  - S: screen 2, step-up, Confirm Dialog
+  - T: failure 1: cleanup still finishing
+  - U: failure 2: login too old, step-up
+  - V: failure 3: foreign session, same 404
+  - W: second-account purge, late-response test
+  - X: EXPLAIN, p95, first-screen size
+  - Y: converge
+  - Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations, plus:
+  - "Face ID" is iOS wording: on Android the step-up uses the system biometric/device-credential prompt; to satisfy R4 server-side it must yield a server-verifiable recent login (issuer re-authentication with max age, or a Keystore key that requires user authentication signing a server challenge) [inferred].
+  - O (Step 03) is the strongest Android test of the P006 session-generation machinery: paused progress response and mock upload completion for A, offline sign-out, sign-in as B, release callbacks; B must not render A's sentinel, persist A's draft, resume A's WorkManager transfer or show A's notification; A's revoked token is replayed against the API.
+  - R3 "downloads" maps to Media3 offline downloads (a later feature) and push tokens to the messaging token deleted on revoke [inferred].
+- **Owner-only items:** Keycloak hosting is spending; CLAUDE.md 4: session revocation and step-up are sign-in pockets, so the owner sees the restatement.
+- **Q-blocks and numbers:** no Q-block. Numbers: session fixture S5; codes 202, 401, 403, 404; founder step 2 nickname "Meera's old phone"; template bars. "Recent login" window for R4 is not given.
+- **Benchmark metrics owned or affected:** #17 privacy (coarse last-seen, no credentials, push token removal), #14 (cleanup-pending and step-up words), #18 (revocation latency, zero revived sessions) [inferred].
+- **Depends on:** A02 (P007), B09 (P017).
+- **Risks / gaps:**
+  - Duplicate ownership with P007 (A02): both phases own `sessions`, emit `session.revoked` and define POST /v1/me/sessions/revoke (A02 R4 bumps `session_generation`). CLAUDE.md D8 needs one owner and a contract for the other.
+  - Endpoint verb mismatch: C has POST .../sessions/revo(ke) while test 4 uses DELETE.
+  - The R4 recent-login window and what counts as a "protected session" are not specified.
+  - Founder step 5 ("already loaded video may finish") must be reconciled with P017 R2 (every segment request checked against session expiry) and Part 4.5's LiveKit lesson (revocation must also remove participants).
+  - Conflict: pocket A "E3 approves" vs CLAUDE.md 4 (sign-in pocket).
+
+### P019 · Wave 1 gate (W1 Accounts and the first video, gate)
+- **Goal:** [guide] Prove the whole wave together before the next wave starts. ED03 gate (p947): "Sign up on two phones. Upload a 60-second clip on one. Watch it on the other." (P019.md line 15).
+- **Features / units:** proves 13 set C features: A02, G16, A03, A04, A06, A05, B01, B04, B05, B07, B08, B09, G14. Book refs: V3 weekly review p977 (drills 1-4, "Week 1, Steps 01-05"), ED03 release-gate checklist p994-995, V3 p019 (switch drill), V3 p995 (restore drill), V3 p996 (decision record).
+- **Pockets:** 26 (A-Z).
+  - A: freeze wave; evidence pack per feature
+  - B: full suite, clean output
+  - C: migration chain up/down/up, representative data
+  - D: RLS inventory, no owner/BYPASSRLS runtime roles
+  - E: pool-of-one drill across every endpoint
+  - F: drill 1: locked draft, guest HTML inspection
+  - G: drill 2: forced connection reuse, forged claim
+  - H: drill 3: queued change across account switch
+  - I: drill 4: stop and restore, rollback trace
+  - J: ED03 gate on two Android phones
+  - K: release-gate checklist items (p994-995)
+  - L: second-account sweep, every screen
+  - M: lost-connection sweep, money/order/upload actions
+  - N: race sweep, 50 reruns, zero flakes
+  - O: performance: top queries, p95, bundle size
+  - P: accessibility and Galaxy Glass sweep
+  - Q: copy sweep, exact en/hi words
+  - R: failure-state screenshot gallery complete
+  - S: security sweep: redaction, secrets, TTLs, body size
+  - T: switch drill mid-flow (V3 p019)
+  - U: lite restore drill, no revoked right revived
+  - V: independent e2e tester, at most 8 criteria
+  - W: fix loop, test-first, at most 2 rounds
+  - X: decision record, empty blocking list, switches off
+  - Y: owner visit packet, Hinglish summary
+  - Z: tag `wave-N-gate`, STATUS and HANDOFF
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:**
+  - A/B split for a gate [inferred]: the guide's gate is itself a prove step; under CLAUDE.md D7 P019-A runs the wave sweeps and drills (A-W) and P019-B adds the rival benchmark run, the design gate on three phone tiers, an independent review and the real-device regression. The split must be defined so the work is not done twice.
+  - F: "inspect the guest HTML" presumes web pages; Android-first becomes inspecting signed-out API JSON (public profile, playback) and any Next.js page that exists.
+  - H: the queued-change/account-switch drill runs as Kotlin instrumented tests (P006 generation counter, Room, WorkManager) on a CI emulator, plus the owner's phone.
+  - J: "scripted for the tester" (old: Expo preview) -> CI emulator script plus the owner's two real phones; needs a reachable API (public URL, owner-only).
+  - O: add app-side numbers: cold/warm start, jank, memory, size via Macrobenchmark and `benchmarks/run_android.sh` on real phones (CLAUDE.md 2).
+  - P: guide tiers (full/lite/static) are glass quality tiers; CLAUDE.md 6 also requires all three phone tiers (budget, mid-range, upper): test both axes.
+  - S: run ship-safety-check (secret scan of files and git history, Semgrep, second-model review).
+  - X/Z: decision record -> `plan/02-decision-register.md` and `gates/P019.md`; STATUS -> `HANDOFF.md`.
+- **Owner-only items:** J and Y need the owner's two real phones and visit; rival apps (YouTube, Instagram) installed on the benchmark phones; any device farm (spending); a reachable staging API (public URL, hosting spending). No release, so no release gate signature yet.
+- **Q-blocks and numbers:** no Q-block. Numbers: 60-second clip (ED03 gate); 13 features; race tests re-run 50 times with zero flakes (N); at most 8 criteria per tester batch (V); at most 2 fix rounds (W); switches off by default (X); release-gate pages p994-995.
+- **Benchmark metrics owned or affected:** first wave-level gate. The ED03 gate scenario is CLAUDE.md #8 (60-second 1080p upload on 4G, to published, resumes after a drop) and #3 (tap to first frame) on the second phone; wave features also touch #1, #2, #4, #5, #6, #7, #9, #10, #11, #12, #13, #14, #15, #16, #17, #18 (not #19: no live yet) [inferred].
+- **Depends on:** P007-P018 (all 13 features proven).
+- **Risks / gaps:**
+  - No rival benchmark pocket: CLAUDE.md 2 requires, at every B phase, that no metric regresses more than 5% and that every metric owned by the phase beats both rivals (10 runs, median and p90 rule, three phone tiers, four networks). O only covers server p95 and bundle size.
+  - Real-phone execution depends on the owner and on an API reachable from phones (public URL and hosting are owner-only).
+  - T's switch drill needs product/action switches; the switch feature (G19 Experiments and emergency controls) is not built in W0-W1.
+  - The ED03 gate is cited as "p947", the same page number the guide gives for V3 Step 07 (set G) in P012/P014: possible book mislabel, check both books.
+  - Drill 4 (pocket I) contains PDF residue ("OPEN First step / 01 + Last step / 05 + LINKS").
+  - W "at most 2 rounds, then the visit list" vs CLAUDE.md D13 "same check fails 3 times, stop that pocket": two different stop counters to reconcile in the decision register.
+
+### P020 · C01 Permission to earn + C02 Price catalogue and quotes (W2 The paywall and the ledger, feature)
+- **Goal:** [guide] Deliver C01 and then C02 (1A-1Z before 2A-2Z).
+  - C01: read one's own earning decision per channel (can draft, can sell, next step); add a payout account and follow its review; keep drafting and publishing free samples while selling is off.
+  - C02: request a quote for an offer on one's channel; read one's own quote until it expires; see which rights one already owns inside an offer.
+- **Features / units:** set C C01 (ED03 p267-274; digest C01.md; originally ED03 week 2; source V2 D01) and C02 (ED03 p275-282; digest C02.md; source V2 D02). Set G units T11 Permission to earn (p816-820), T01 Who sells the first course? (p766-770), T12 Price catalogue and quotes (p821-825), L02 Selling a lesson, a pack or a place (p296-300); Step 21 Teacher approval to sell (p961), Step 22 The ₹99 workshop quote (p962). Out of scope: C04 checkout orders, C03 bundles and season passes, C05 store receipts, C09 payouts and holds, G15 staff review tooling.
+- **Rules C01:** R1 selling needs a current `earning_permissions` row for seller, capability, channel and policy version; missing or expired means denied; R2 approval decided on the server from adult, current-student, beneficiary and provider evidence; a client Pro toggle grants nothing; R3 every permission change raises the revision; a checkout on an older revision is refused; R4 payout account tokens unique per provider environment, decryptable only by the payment connector; R5 backfilled professional profiles start `draft_only`; a filled bank field never implies approval.
+- **Rules C02:** R1 the server computes the amount from the active offer revision, device prices ignored; R2 a quote freezes offer revision, covered scope, currency, tax basis and a 300-second expiry; R3 offer revisions are immutable, edits create new revisions; R4 a "cheapest" claim only when every compared option covers the same rights, languages and access period; R5 a request for rights already owned returns 409 ALREADY_OWNED and creates no quote.
+- **Touches / emits:** C01 tables `earning_permissions`, `payout_accounts`, `creator_modes`; events `earning_permission.changed`, `payout_account.verified`; endpoints GET /v1/me/earning-readiness, POST /v1/me/payout-accounts; codes 422 CHANNEL_NOT_CONFIGURED, SELLER_STATE_CHANGED. C02 tables `offers`, `offer_revisions`, `quotes`; events `offer.revised`, `quote.created`; endpoints POST /v1/quotes, GET /v1/quotes/{id}, GET /v1/offers/{id}/comparison, POST /v1/offers; codes 201, 404 NOT_FOUND, 409 ALREADY_OWNED, 410 QUOTE_EXPIRED. Lucid elements: C01 Step Track, Checklist; C02 Notch Slider, Plan Picker, Magnetic. B decisions: C01 (ED03 p268) gate sellers on current evidence with Open Policy Agent (Apache-2.0, self-hosted); alternative versioned NestJS predicates first; extract to OPA only after two independent runtimes need identical gates. C02 (ED03 p276) "budget native products before publishing" with React Native IAP (MIT bridge to commercial stores); alternative an approved Apple Advanced Commerce integration; "stop new native offers before inventory exceeds reserved" (truncated).
+- **Pockets:** 52 (1A-1Z for C01, 2A-2Z for C02; feature template each).
+  - 1A: read ED03 p267-274, T11, T01, Step 21
+  - 1B: OPA vs versioned NestJS predicates
+  - 1C: plan 3 tables, 2 endpoints
+  - 1D: contracts, codes, client regen
+  - 1E: RED migration: backfill draft_only
+  - 1F: GREEN migration, forced RLS
+  - 1G: RLS: zero foreign earning_permissions
+  - 1H: test 1: payout account alone, canSell false
+  - 1I: test 2: unconfigured channel -> 422
+  - 1J: test 3: B sees only B's readiness
+  - 1K: test 4: payout POST retry, one row
+  - 1L: test 5: lost onboarding response, pending
+  - 1M: test 6: valid_until passed, draft only
+  - 1N: test 7: suspension beats late approval
+  - 1O: Step 21 stale review, token replay
+  - 1P: outbox `earning_permission.changed`, `payout_account.verified`
+  - 1Q: history and audit
+  - 1R: Android screen 1, earning readiness
+  - 1S: screen 2, hard-moment copy
+  - 1T: failure 1: partner timeout, selling off
+  - 1U: failure 2: suspended mid-checkout
+  - 1V: failure 3: student check unconfirmed
+  - 1W: second-account purge, late-response test
+  - 1X: EXPLAIN, p95, first-screen size
+  - 1Y: converge
+  - 1Z: evidence, founder check, rollback, commit
+  - 2A: read ED03 p275-282, T12, L02, Step 22
+  - 2B: RN IAP vs Apple Advanced Commerce (to adapt)
+  - 2C: plan offers/revisions/quotes, 4 endpoints
+  - 2D: contracts, codes, client regen
+  - 2E: RED migration: ambiguous paid items quarantined
+  - 2F: GREEN migration, forced RLS
+  - 2G: RLS: zero foreign quotes
+  - 2H: test 1: device amount ignored, server price
+  - 2I: test 2: cheapest badge withheld, language gap
+  - 2J: test 3: B gets 404 on A's quote
+  - 2K: test 4: quote retry, one row
+  - 2L: test 5: lost create, same quote, same timer
+  - 2M: test 6: expired quote -> 410
+  - 2N: test 7: price change supersedes quote
+  - 2O: Step 22: one-paise price, clock at expiry
+  - 2P: outbox `offer.revised`, `quote.created`
+  - 2Q: history and audit
+  - 2R: Android screen 1, Plan Picker, Notch Slider
+  - 2S: screen 2, hard-moment copy
+  - 2T: failure 1: store price lookup fails
+  - 2U: failure 2: offer edited during quote
+  - 2V: failure 3: too many options to compare
+  - 2W: second-account purge, late-response test
+  - 2X: EXPLAIN, p95, first-screen size
+  - 2Y: converge
+  - 2Z: evidence, founder check, rollback, commit
+- **Emergent / Expo / RN / FastAPI / MongoDB / preview-pod assumptions to adapt:** template adaptations, plus:
+  - 2B: "React Native IAP" is an RN bridge; on Android it becomes the native Google Play Billing Library in Kotlin (CLAUDE.md 1.2 D14, 3); Apple Advanced Commerce belongs to the later iOS app. Record in `plan/conflicts.md`.
+  - Channels (C01 founder step 2 "web channel"; C02 failure 1 "store price lookup fails"): CLAUDE.md 3 says Razorpay plus Google Play billing wherever Play policy requires it, and "check the current Play policy before payment work starts". This phase is the first payment-adjacent phase, so the Play policy check (including India's user-choice/alternative billing options) must open P020-A; the Android channel's display price comes from Play product details while the server quote stays authoritative [inferred].
+  - R4 payout tokens: encryption keys in a managed key service, never in the public repo; sandbox only.
+  - Quote timer (300 s) shown in Compose from server `expires_at` with the controllable clock in tests (P004-Q) [inferred].
+- **Owner-only items:** Razorpay account and keys (test mode included), Razorpay linked/payout account onboarding (KYC), Play Console in-app products and Play Billing licence testing (accounts, publishing), any real payment or payout, GST/tax registration and the tax basis frozen in quotes, refund policy and any price or terms text (legal text), the student-verification policy (privacy/legal). CLAUDE.md 4: both C01 and C02 touch money and permissions, so the owner sees both restatements.
+- **Q-blocks and numbers:** no Q-block. Numbers: quote expiry 300 seconds (R2) shown as a five-minute timer (founder step 2); founder prices ₹49 film, ₹149 three-film collection, ₹108 for the two others together; Step 22 "₹99 workshop quote" and "client price of one paise"; amounts in `amount_paise`; revision rises "once per change" (C01 test 7); codes 201, 404, 409, 410, 422; template bars.
+- **Benchmark metrics owned or affected:** #18 (zero double charges, quote idempotency and races); #7 (Review and buy tap), #14 (price lookup and partner timeout words), #9 (billing library size), #15, #16 [inferred].
+- **Depends on:** A02 (P007), A03 (P009), A05 (P011); C02 depends on C01. Founder checks also need staff tools (G15, out of scope) and a completed purchase (C04, later).
+- **Risks / gaps:**
+  - Conflict: 2B names React Native IAP; CLAUDE.md requires native Kotlin and Google Play billing where policy requires. CLAUDE.md wins.
+  - The CLAUDE.md 3 Play-policy check is not a pocket anywhere in P020.
+  - Table ownership overlaps: `creator_modes` (owned by A05, P011) touched by C01; `offers` (touched by A05, P011) owned here by C02. CLAUDE.md D8 needs one owner per table.
+  - Both test 9s are data backfills inside migrations (`draft_only` backfill; "ambiguous paid items quarantined"), against GUIDE Part 4.2 / D-144.
+  - Tax basis (GST) frozen in every quote has no rule source in the guide; owner/accountant input needed.
+  - "Current student" evidence (R2) has no defined method; privacy-sensitive.
+  - Founder steps need staff approval/suspension tools (G15) and a prior ₹49 purchase (C04) that do not exist yet.
+  - 2B decision text is truncated ("exceeds reserved").
+  - Conflict: pocket A "E3 approves" vs CLAUDE.md 4 (money and permissions: owner sees restatements).
+
+## Chunk summary
+### Totals (computed with a script over the phase files, not by hand)
+- Phases read in full: 20 (P001-P020). Waves: W0 Foundation 6 (P001-P006, foundation); W1 Accounts and the first video 13 (P007-P018 feature, P019 gate); W2 The paywall and the ledger 1 so far (P020 feature). Under CLAUDE.md D7 these are 40 phases (P001-A/B ... P020-A/B).
+- Pockets: 598 = 17 phases x 26 + 3 phases x 52 (P006, P010, P020). Matches `ROADMAP-100.md` lines 17-36.
+- Set C features built: 15 (A02, G16, A03, A04, A06, A05, B01, B04, B05, B07, B08, B09, G14, C01, C02); P019 proves the first 13. Set G units named: 26 (S01, S02, S08, S13, S14, S15, S16, S17, S18, S24, S25, V01, V02, V08, V09, V13, V15, V16, V18, V19, V20, T01, T11, T12, T33, L02). Set G steps named: 02, 03, 04, 05, 07, 08, 09, 11, 12, 21, 22.
+- Adaptation items recorded: 136 distinct = 111 phase-specific sub-bullets + 18 inline phase-specific items (P008-P012, P014-P016) + 7 template-wide rules applied to all 15 feature sections. Phases that are almost wholly Emergent/Expo-shaped: P001 (22 items), P006 (31 items), P002 (11), P005 (8), P019 (8).
+- Q-blocks: none in P001-P020 [guide]. The old build's Q-blocks live in `memory/product/try/P00N/requirement.md` (e.g. Q-1001..Q-1022 for P001) [code].
+- Book-text defects found: 6 truncated/duplicated endpoint lists (P010-2C, P016-C, P017-C, P018-C, plus truncated "Build after" names in P012, P016, P017, P018, P020); 7 tests that backfill data inside migrations (P009, P010 x2, P014, P015, P020 x2); 2 pockets with no concrete adversarial cases (P010 1O, 2O); 2 folded-in extensions with no change plan (P011 S08, P014 catalogue spine).
+
+### Top 10 risks
+1. No path from real phones to the API: phones cannot reach the cloud container, and a reachable staging API needs hosting and a public URL (owner-only). This blocks every networked real-phone benchmark (#3, #4, #5, #8, #12, #14) and every two-phone founder check from P007 on.
+2. No benchmark machinery anywhere in P001-P020: no pocket builds `benchmarks/metrics.md`, `devices.md`, `run_android.sh`, `report.py`, `gaps.md`, the 10-run median-and-p90 rule or the B-phase gates; the W1 gate (P019) has no rival comparison although its ED03 scenario is metric #8 plus #3.
+3. P017 (B09) test 2 and founder step 1 forbid any video request until tap; applied to the default feed this makes #3 and #4 unwinnable against Shorts and Reels. Needs a recorded resolution (strict in limited-data mode, budgeted preloading otherwise, paid episodes never auto-start).
+4. P006 (52 pockets) is written for Expo/RN (expo-blur, Skia, Reanimated, i18next, Expo preview, `expo export`) and misses CLAUDE.md musts: `baselineprofile` and `macrobenchmark` modules, Baseline/Startup Profiles, Compose compiler reports, and the glass hard budget (2 live blur layers, no live blur over video on budget phones, pre-rendered fallback, automatic step-down).
+5. P001 has no Kotlin toolchain or CI spike (JDK, Gradle, Android SDK, KMP, R8/AAB, emulator on GitHub Actions); all later Android pockets depend on it.
+6. Seven test-9 migrations backfill data inside the migration, which GUIDE Part 4.2 / D-144 says silently does nothing under forced RLS; must become audited worker jobs plus safe defaults.
+7. Ordering and fixture gaps: features are tested against entities built later (drafts in P007; classes, teaching roles, tickets in P008; selling/checkout in P009, P011, P020; grants and refunds in P017; staff tools G15 in P008, P015, P020; switches G19 in P019; profile photo and search in P010).
+8. Pocket-isolation (CLAUDE.md D8) breaks: shared ownership of `sessions` and the revoke endpoint (P007/P018), `offers` (P011/P020), `creator_modes` (P011/P020), `grants` (P017/C06), `idempotency_keys` (P004/P012), `staff_access_grants` (P008/G15), `media_assets` (P013/P015).
+9. Change plans are unreliable as printed: truncated or duplicated endpoints, missing endpoints used by tests (P008 questions, P009 reviews, P011 pause, P013 cancel, P015 status/cancel, P016 activate/preparation, P017 session create, P018 DELETE vs POST), and folded-in extensions without tables (P011, P014). Tests, failure states and founder checks are column-interleaved PDF text; Hindi words are not supplied; digest paths point to `digest/` but the files are in `memory/product/try/digest/` [code].
+10. Owner gating and money policy: CLAUDE.md 4 requires the owner to see restatements for sign-in, permission, money and deletion pockets (P007, P008, P009, P010-A06, P011, P012, P018, P020); P020 lacks the CLAUDE.md 3 Play-policy check, still names React Native IAP, and leaves GST tax basis and student verification undefined.
+
+### Every conflict with CLAUDE.md found in P001-P020
+1. P001 goal, P001-A/B/H/N/S, GUIDE 7.5 template: Emergent pod, preview ingress, supervisor, Emergent Object Storage, Publish-to-Play -> Claude Code cloud container + GitHub Actions; CLAUDE.md wins (sections 0, 3).
+2. P001-I, P002-B/C, P006 (all of section 1, most of section 2), P005-B/G/H: Expo React Native app at `/app/mobile`, Metro, EAS, i18next, Reanimated, expo-blur, Skia, Expo-web test runner -> native Kotlin KMP at `apps/android` with Compose and Media3; CLAUDE.md wins (D14, 3).
+3. P001-H, P002-Q/R/S: shim at `backend/server.py` on :8001 -> no shim; local/CI process runner; CLAUDE.md wins.
+4. P002-H: shared TypeScript validators "used by the API and the app" -> contract-derived validation plus shared test vectors; CLAUDE.md wins (Kotlin app, generated clients only).
+5. P002-P and template pocket B: dependency approval (pin, licence, exit path, cost) is weaker than D1's evidence rule -> D1 wins (stricter).
+6. P003-N: index lint for foreign keys only -> CLAUDE.md 5 also requires indexes on filter and sort columns; CLAUDE.md wins.
+7. P005-L and template X/Z evidence packs in `try/Pnnn/evidence/` -> CLAUDE.md 9 report (under 15 lines) and `gates/<phase>.md`; CLAUDE.md format is mandatory, the pack may support it.
+8. Header rules and template Z: `VISIT-LIST.md`, `try/STATUS.md` -> `BLOCKERS.md`, `OWNER-ACTIONS.md`, `HANDOFF.md`, `plan/02-decision-register.md`; CLAUDE.md wins.
+9. Template pocket C paths `/app/apps/api`, `/app/mobile`, `/app/db/migrations` -> `apps/api/src/<module>/`, `apps/android/.../feature/<pocket>/`, `db/migrations`; CLAUDE.md wins (D8).
+10. Template pocket A "E3 approves under owner delegation (D-122)" for P007, P008, P009, P010-A06, P011, P012, P018, P020 -> CLAUDE.md 4 step 1: the owner sees restatements for money, sign-in, permission and deletion pockets; CLAUDE.md wins.
+11. P006-2E: 10 directions on Home, Sign-in, Class page, Drama player, Club page as static mocks or Expo-web screenshots -> CLAUDE.md 6: real screens on feed, player, class page, club page, paywall; CLAUDE.md wins.
+12. P006-2H: fallback "tinted, non-blurred view" -> CLAUDE.md 6: pre-rendered blur; CLAUDE.md wins.
+13. P006-2H/2J/2X: no limit of 2 live blur layers, no rule against live blur over playing video on budget phones, no automatic step-down when 60 fps is unproven -> CLAUDE.md 6 adds them; CLAUDE.md wins.
+14. P006-2F/2Z: score columns and owner override (V-52) without a time window -> `design/scorecard.md` columns of CLAUDE.md 6 (union with the guide's) and a 48-hour override window; CLAUDE.md wins.
+15. Every phase: no NNN-B prove phase, no rival benchmark run, no 5% regression gate -> CLAUDE.md D7 and 2; CLAUDE.md wins (P019's gate must add them).
+16. P017-B: hls.js as the primary player -> Media3 on Android; CLAUDE.md wins.
+17. P017 test 2 / founder step 1 (zero preloading) vs CLAUDE.md 2 metrics #3 and #4 (beat rivals) -> CLAUDE.md Diamond Rules D5/D14 for the default feed; the book's rule kept for limited-data mode; stricter money rule kept for paid episodes; record in `plan/conflicts.md`.
+18. P018 lucid element "Face ID" -> Android biometric/device-credential step-up; CLAUDE.md wins.
+19. P020-2B "React Native IAP" -> native Google Play Billing Library; CLAUDE.md wins (D14, 3).
+20. P020 has no Play-policy check before payment work -> CLAUDE.md 3 requires it; add a pocket.
+21. P013 (B04) tusd as a separate transfer service vs CLAUDE.md 3's shape (one NestJS API, one worker, bytes straight to private storage) -> decision to record; CLAUDE.md's shape holds unless a measured benchmark justifies a third process [inferred].
+22. P019-W fix loop "at most 2 rounds, then the visit list" vs CLAUDE.md D13 "same check fails 3 times, stop that pocket" -> record which counter applies where; CLAUDE.md D13 governs pockets.
+23. Reuse of old-build scripts in `scripts/` (gate, redlog, evidence, scanners) [code]: CLAUDE.md 3 says carry lessons not code, CLAUDE.md 7 says reuse helper scripts in `scripts/` -> decide per script and record.
+- Internal guide contradictions (not CLAUDE.md, but must be recorded): P001-L "16 cores" vs Part 4.1 "label with the 4-CPU quota"; test-9 backfills vs Part 4.2 / D-144; P003-B five roles vs Part 4.2 seven roles; P004-M audited replay before audit exists (P008); P004-E/J barrier tests before the barrier helper (P005-D); P019 "ED03 gate (p947)" vs V3 Step 07 also cited at p947.
+
+### Path checks of files the phases cite [code] (existence only, `ls`/`find`, 8 Dec 2026)
+- `digest/features/<ID>.md`, `digest/v3-units/`, `digest/v3-steps/` (cited by P007-P020): not under the guide folder; present at `memory/product/try/digest/features/` (111 files), `try/digest/v3-units/` (180), `try/digest/v3-steps/` (36), plus `ED03-index.json`, `V3-index.json`.
+- `ui-references/ui-inspiration-2026-12.md` and "the images" (P006-2A): no `ui-references/` folder; the note exists at `memory/product/research/ui-inspiration-2026-12.md` and the 7 reference images at `memory/product/research/sources/ui-inspiration-2026-12/` (`01-liquid-glass-artifact.webp` to `07-advisor-method-not-ui.webp`, including `02-uiux-studio-36-interactions.webp`, `04-sky-altitude-palette.webp`, `06-17-free-ui-tools-and-muse-ui-lab-36.webp`).
+- `reference-glue/` (GUIDE Part 4: `pg-bootstrap.sh`, `backend-server.py`, `gate.mjs`, `redlog.mjs`): no such folder; `scripts/pg-bootstrap.sh`, `scripts/gate.mjs`, `scripts/redlog.mjs` exist at repo root.
+- `design-review` skill (P006-2C, P019-P): exists at `memory/product/skills/design-review`; also present: `expo-engineering` (Expo-specific, reference only under CLAUDE.md D14).
+- The header rule block (lines 5-12) and the "Done means proven" footer are byte-identical in all 20 phase files (md5 check).

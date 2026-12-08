@@ -1,0 +1,117 @@
+{
+ "rows": [
+  {
+   "cluster": "CL-C004",
+   "verdict": "already-recorded",
+   "existing_id": "C-004; D-157",
+   "checked": "GUIDE.md L437 ('Where the new pod differs, the new measurement wins'), L440-443, L446, L480, L488, L559-562 (D-131), L624 (D-146 V-35), L723 (V-35 row), L731 (V-35 correction), L1267; phases/P001.md L31, L35, L59; evidence/P001-A.A/facts.md L9, L14-15, L19-20, L34-35, L64, L70-79; plan/conflicts.md L18 (C-004); plan/02-decision-register.md L39-49 (D-157), L73-120 (D-161, D-162); plan/progress.csv L4 (P001-A.C todo); core.md L124, L534-537, L553, L559, L590, L662; first-build-audit.md L62, L402; CRITIC spot checks 24, 25, 58; GUIDE L724 and L742-748 (cited by the K058 candidate).",
+   "sources": "GUIDE.md Part 4 (L440-488), phases/P001.md L59 and V-35 (GUIDE L723, L731) vs the measurement in evidence/P001-A.A/facts.md.",
+   "what_each_says": "Guide: aarch64, nproc 16 with a 4-CPU quota (L440); 8 GiB limit (L441); only /app, /root, /data/db persist (L442); /app about 9.8 GB (L443); PostgreSQL 15 (L446); no /dev/kvm (L480); FFmpeg 5.1.9 (L488). Inside the guide, P001.md L59 'Record the time on 16 cores' clashes with L440; V-35 '1235 jobs/s ... this pod has 16' (L723) is corrected at L731: 'already measured under the 4-CPU quota'. Measured (facts.md L70-79): x86_64, 4 CPUs, no CPU quota, 13.35 GiB limit, nothing persists (documented), / 270.6 GB, PostgreSQL 16.15, FFmpeg 6.1.1. Only 'no /dev/kvm' matches.",
+   "winner_and_why": "The measurement. The guide itself says the new measurement wins (L437). C-004 and D-157 already record every member fact.",
+   "decision": "C-004 / D-157 (in force). Map errors found: core.md L535 'about 16 GB, no cgroup limit' is wrong (13.35 GiB, CRITIC spot check 24); core.md L553 'no Android SDK' is stale (SDK installed, debug and R8 release APKs built: D-161, D-162; only 'no KVM' holds); first-build-audit L62 '[inferred] the quota changed' is answered by GUIDE L731; the K058 citation GUIDE L724, L742-748 is wrong (those lines are V-36 and the D-147 rulings; V-35 is at L624, L723, L731). Work, not conflicts: P001-A.C 'Resource budget' (ledger L4) replaces D-131's /app budgets (add Gradle and the SDK); the Q-1302 throughput is re-measured here and labelled '4 CPUs, no quota' (D-157 consequence 2)."
+  },
+  {
+   "cluster": "CL-HOSTING",
+   "verdict": "real",
+   "checked": "GUIDE.md L315-316, L405, L691 (V-05), L692 (V-06); phases/P001.md L72 (pocket R); phases/P100.md L31 (pocket N); CLAUDE.md L23, L27, L238-245, L382-383 (current 484-line file, commit 847e166); plan/02-decision-register.md L611-628 (D-190); plan/conflicts.md L16 (C-002 names no hosting or Supabase); OWNER-ACTIONS.md L16 (OA-08), L51; plan/progress.csv L19 (P001-A.R 'Supabase', todo), L3715 (P100-A.N, todo); core.md L419-420, L488-489, L632-633; first-build-audit.md L430; CRITIC N2, N6 item 8, spot check 18, late note L2; evidence/simplicity-audit/REPORT.md L750 (T9); DigitalOcean availability pages for App Platform and PostgreSQL (generated 8 Dec 2026, fetched today).",
+   "sources": "Guide (order 3): GUIDE.md L315-316, L405, L691-692; phases/P001.md L72; phases/P100.md L31. CLAUDE.md (order 1): L238-245.",
+   "what_each_says": "Guide: production 'outside Emergent, near Mumbai: Supabase Mumbai, plus AWS ap-south-1 or Google Cloud Mumbai' (L405); V-05 'recommended AWS Mumbai'; V-06 'Supabase: create two projects (preview and production) in Mumbai'; P001 pocket R 'ready-to-sign setup sheet (Mumbai; preview and prod projects)'; P100 pocket N 'Supabase Mumbai prod, API and worker hosting near Mumbai'. CLAUDE.md: 'Hosting (decided 8 Dec 2026): DigitalOcean App Platform in the Bangalore region' (L238); a disposable PostgreSQL in the session until a live preview is needed (L243); 'DigitalOcean Managed PostgreSQL, Bangalore' (L245).",
+   "winner_and_why": "CLAUDE.md section 3: order 1 over the guide (order 3), and L23 says CLAUDE.md wins where the guide assumes Emergent. The maps' other side ('vendor open, the builder recommends', core.md L419-420, L633) is stale: it read the 354-line CLAUDE.md (CRITIC N2, N6 item 8). DigitalOcean lists App Platform and PostgreSQL in BLR (documented), so the choice is feasible.",
+   "decision": "Decided by CLAUDE.md L238-245 and D-190 (one API, a PRE_DEPLOY migration job, the managed database in Bangalore, a static site). To apply: re-aim P001-A.R (ledger L19, still titled 'Supabase') and P100-A.N (ledger L3715) to the DigitalOcean ready-to-sign steps with the monthly cost (CLAUDE.md L242; OA-08). OWNER-ACTIONS.md is already fixed (L51 says Bangalore). CLAUDE.md L238 and L241 still say 'the worker'; that text change (T9) waits for OA-08 (D-190)."
+  },
+  {
+   "cluster": "CL-PGVER",
+   "verdict": "already-recorded",
+   "existing_id": "C-004; D-157 consequence 3",
+   "checked": "GUIDE.md L446, L563-567 (D-132), L706 (V-20); CLAUDE.md L243, L245; plan/conflicts.md L18; plan/02-decision-register.md L46 (D-157 consequence 3), L611-628 (D-190, no version); evidence/P001-A.A/facts.md L34, L77; core.md L591, L826; DigitalOcean docs fetched today: 'PostgreSQL Limits' (last verified 18 Nov 2026), 'Managed Databases Version Support' (29 Oct 2026), 'Reference for App Specification' (5 Nov 2026).",
+   "sources": "GUIDE.md L563-567 and L706 vs D-157 (session) and CLAUDE.md L245.",
+   "what_each_says": "Guide: 'PostgreSQL 15.20' for preview (D-132), and V-20: 'we match the production major version when V-06 is decided' (L706). Session: 16.15 (D-157). CLAUDE.md L245: DigitalOcean Managed PostgreSQL, no major named. DigitalOcean (documented): Standard Edition supports v15 to v18 for new clusters and 'New Standard Edition clusters default to v18'; v15 end of life 11 Nov 2027, v16 9 Nov 2028; an app spec's production database names an existing cluster ('cluster_name ... required for production databases') and has a 'version' field.",
+   "winner_and_why": "PostgreSQL 15 vs 16.15 is already C-004 (the measurement wins) with D-157. The production major is not a disagreement: no source sets it, and the guide's own V-20 rule (match production) still holds.",
+   "decision": "pending: the owner's ready-to-sign cluster steps and .do/app.yaml under D-190 (OA-08, 'before the first deploy') must pin the major. Without a pin a new cluster gets v18 while the session runs 16 [inferred from the documented default]. Pin 16, or move the session and CI to the chosen major, and record it; 15 ends 11 Nov 2027 on DigitalOcean."
+  },
+  {
+   "cluster": "CL-NODEVER",
+   "verdict": "not-a-conflict",
+   "existing_id": "D-157 consequence 4",
+   "checked": "GUIDE.md L568-569 (D-133 'NestJS 11.2 on Node 24'); package.json L14-15 (engines node '>=24 <25'); plan/02-decision-register.md L41, L47 (D-157), L138 (D-165 'Node 24 only'); HANDOFF.md 'How to work here' (Node 24 from /opt/node24, default 22); first-build-audit.md L385; core.md L592, L827; CLAUDE.md (no Node version anywhere).",
+   "sources": "GUIDE.md L568-569 (D-133), package.json L14-15, D-157.",
+   "what_each_says": "Guide: Node 24. Root package.json: '>=24 <25'. D-157: the engine runs on Node 24 from /opt/node24; the container default is Node 22.23.5. CLAUDE.md names no Node version.",
+   "winner_and_why": "No two sources disagree. Node 22 is the machine's default, not a source. The map's 'needs a new decision' (core.md L827) was written before D-157 existed.",
+   "decision": "None needed: D-157 consequence 4 and D-165 are in force."
+  },
+  {
+   "cluster": "CL-APIPREFIX",
+   "verdict": "real",
+   "checked": "GUIDE.md L462 (Emergent ingress sends /api/* to :8001), L643-645 (D-149); phases/P002.md L15, L27; memory/product/golden-rules.md L50; set C Engineering p983 (ENDPOINT INDEX 'All 377 endpoints by path', e.g. 'POST /v1/auth/start'); text copies: set C has 1,060 '/v1/' and no '/api/' route (362 of 364 '/api/' hits are 'apps/api/' file paths, 2 are Zammad and Zendesk URLs), set G has 334 '/v1/' and 0 '/api/'; apps/api/src/auth.ts:48, :114; apps/api/src/openapi.ts:23; CLAUDE.md L23, L227, L277; plan/02-decision-register.md L401-413 (D-179), L493-513 (D-184); plan/progress.csv L39; DigitalOcean 'Reference for App Specification' (last verified 5 Nov 2026), route path trimming.",
+   "sources": "Books (order 2): set C Engineering p983 and both sets' endpoint pages. Guide (order 3): GUIDE.md L645 (D-149), phases/P002.md L15, L27. Older files (order 4): golden-rules.md L50.",
+   "what_each_says": "Books: every endpoint path is '/v1/...'. Guide D-149: 'book routes /v1/... are served as /api/v1/...'; P002 wires 'the preview /api to NestJS through the shim'. golden-rules: '/api/v1/<module>/...'. First build (reference only, D-179): @Controller('api/v1/auth') and OpenAPI path '/api/v1/auth/start'. CLAUDE.md and D-184 name no prefix (D-184 drops the runtime /api/openapi.json).",
+   "winner_and_why": "The books (order 2 over the guide and older files). The /api prefix existed only for the Emergent preview ingress (GUIDE L462); CLAUDE.md L23 and L277 drop Emergent assumptions and code, and D-179 makes the first build reference only. If the API ever shares a domain with the static site, an App Platform route '/api' is trimmed before it reaches the component ('requests to /api/list trimmed to /list', documented), so the contract keeps the books' /v1/ paths.",
+   "decision": "pending: P002-A.F (ledger L39; retitled 'committed contract and drift check' by D-184) writes the contract with the books' /v1/... paths and records it, plus any ingress route in .do/app.yaml (D-190)."
+  },
+  {
+   "cluster": "CL-MANAGEDDB",
+   "verdict": "not-a-conflict",
+   "checked": "set C Engineering p422 ('CREATE EXTENSION IF NOT EXISTS btree_gist'; 'If the database extension cannot be installed, serialize on a resource row and test equivalent overlap checks'), p423 ('Validate the btree_gist prerequisite for scalar equality in the target installation'), p876 (pgAudit 'calls for shared_preload_libraries and extension creation before configuring pgaudit.log'; DECISION 'pgAudit / PostgreSQL License, logs cost extra', 'Alternative: Managed database audit stream'); set G Engineering p391, p392 (L21, same texts), p926 (T33, same texts); phases/P038.md L23, L76; phases/P008.md L76; CLAUDE.md L245, L437-439; DigitalOcean 'Supported PostgreSQL Extensions' (last verified 6 Oct 2026, fetched today).",
+   "sources": "Set C D05/G16 and set G L21/T33 vs CLAUDE.md L245, checked against DigitalOcean's extension list.",
+   "what_each_says": "Books: btree_gist for the timetable exclusion constraint, validated 'in the target installation', with a row-lock fallback; pgAudit needs shared_preload_libraries, with a managed audit stream as the alternative. CLAUDE.md L245: the target is DigitalOcean Managed PostgreSQL. DigitalOcean (documented): btree_gist and pgaudit are on the Standard Edition lists for PostgreSQL 14 to 18; on Advanced Edition btree_gist is 'Available' and pgaudit 'Pre-installed'.",
+   "winner_and_why": "No disagreement: the books tell the builder to check the target and give fallbacks, and the target documents both extensions. The maps' 'not verified' is now answered at the source (documented, not yet run on a real cluster).",
+   "decision": "No conflict. Still to check in the pockets (CLAUDE.md check 6): P038-A.B (D05 and L21; ledger L1323) runs CREATE EXTENSION btree_gist on the first cluster; P008-A.B (G16 and T33; ledger L241) checks how pgaudit.log is set and what log forwarding costs on DigitalOcean (not verified)."
+  },
+  {
+   "cluster": "CL-PGBACKREST",
+   "verdict": "not-a-conflict",
+   "checked": "phases/P080.md L207 and phases/P085.md L207 (pocket 2B copies the whole DECISION box, alternative included); set C Engineering p844, p924, p925; set G Engineering p916, p920, p931, p932, p935; CLAUDE.md L245, L383; plan/02-decision-register.md L611-628 (D-190); phases-P061-P080.md L668, L679, L705, L738; phases-P081-P100.md L341, L365; CRITIC N6 item 7, spot check 27; DigitalOcean docs fetched today: 'PostgreSQL Limits' (18 Nov 2026), 'How to Fork a PostgreSQL Database Cluster' (5 Dec 2026), 'How to Manually Restore PostgreSQL Database Clusters from Backups' (4 Dec 2026).",
+   "sources": "Set C G12/G22 and set G T31/T34, guide P080/P085 pocket 2B, CLAUDE.md L245.",
+   "what_each_says": "Both book sets put pgBackRest in the DECISION box but prefer managed recovery: 'Use managed PostgreSQL point-in-time recovery where available and independently test its limits. For supported self-managed environments, evaluate pgBackRest' (set G p932, set C p925); 'Prefer managed recovery after equivalent deletion and missing-WAL drills' (set G p935, set C p924). T31 asks 'the same independent deletion replay and measured catch-up time from either candidate' (set G p916); T34's preference comes after it: sequential, not contradictory. Guide 2B: 'Record the ED03 p844/p924 decision', alternative included; it does not choose pgBackRest. DigitalOcean (documented): 'users cannot access the superuser role'; daily backups kept seven days; PITR 'limited to the last 7 days'; a restore or fork goes to a new cluster.",
+   "winner_and_why": "No disagreement: books, guide pockets and CLAUDE.md all lead to managed recovery. 'pgBackRest cannot run on DigitalOcean' (phases-P061-P080 L668, L705) is not stated by DigitalOcean; it stays [inferred] (no superuser, so no archive_command or data-directory access) and is moot. A restore into a new cluster gives the isolated endpoint the books ask for (set G p931).",
+   "decision": "No conflict. P080-A.2B and P085-A.2B (ledger L3077, L3253) record managed recovery with the books' conditions: a deletion journal kept outside the restored database (set G p916), the equivalent deletion and missing-WAL drills, and the 7-day window. A drill on the real host creates a billed cluster, so it is an owner-signed step (CLAUDE.md L383) [inferred]."
+  },
+  {
+   "cluster": "CL-RESTOREDRILL",
+   "verdict": "not-a-conflict",
+   "checked": "phases/P019.md, P029.md, P037.md, P046.md, P057.md, P066.md, P076.md, P086.md, P099.md L30 (pocket J) and L46 (pocket U); phases/P003.md L39 (pocket V); set G Engineering p995 (decision check 'Restore a snapshot without reviving a leak'); CLAUDE.md L155, L192-195, L243, L382-383; plan/02-decision-register.md L611-628 (D-190); phases-P021-P040.md L476, L484, L980, L1220; phases-P041-P060.md L635.",
+   "sources": "Guide gate pockets J and U, set G p995, CLAUDE.md sections 2, 3 and 8.",
+   "what_each_says": "Pocket U: 'Restore the latest snapshot into a spare database. Re-run the isolation and access suites against it' (V3 p995). That book page takes the snapshot itself: 'On a disposable environment, snapshot a class with ...'. Guide P003 pocket V already does 'A logical dump and restore into a spare DB'. Pocket J: 'ED03 gate on two Android phones (scripted for the tester, plus a checklist for the owner's real phones)'. Neither pocket names the pod. CLAUDE.md: disposable PostgreSQL in the session (L243); emulator only for CI regression (L155); device numbers only from real phones run by the owner or an approved farm (L192-195).",
+   "winner_and_why": "No disagreement. The drill snapshots the seeded session database (pg_dump) and restores it into a spare one, as p995 and P003-V describe. Pocket J's script runs as CI emulator regression labelled 'emulator'; its checklist is the owner's real phones (section 2). The maps read a pod into text that names none.",
+   "decision": "No conflict. Restores on a real DigitalOcean cluster are G22 work (P085-A) and owner-signed (CLAUDE.md L382-383; D-190 ready-to-sign steps)."
+  },
+  {
+   "cluster": "CL-BACKFILL",
+   "verdict": "real",
+   "checked": "set C Engineering p069 (A03 test 9) and p065 ('Backfill existing accounts as unresolved unless equivalent evidence can be demonstrated'); phases/P009.md L52, L88; test 9 lines in phases/P010.md L52, L183; P014 L53; P015 L52; P020 L52, L184; P022 L52; P023 L52; P031 L52; P033 L52; P040 L52, L183; P059 L52; P060 L52; P088 L52; P092 L52; P093 L52; GUIDE.md L458 (Part 4.2), L612-613 (D-144 V-29); phases/P003.md L19, L21, L24; set G Engineering p094 (S11 'Expand first'); CLAUDE.md L22, L115, L226, L303, L312-316; plan/02-decision-register.md L433-457 (D-181), L611-628 (D-190); PostgreSQL 16 manual, ALTER TABLE, FORCE ROW LEVEL SECURITY (local man page); core.md L603 (D-144 'VALID'); CRITIC spot check 28. A scratch PostgreSQL test could not run here (the postgres user cannot reach the scratch folder).",
+   "sources": "Set C Engineering test 9 (e.g. p069), copied into guide pockets E of P009, P010, P014, P015, P020, P022, P023, P031, P033, P040, P059, P060, P088, P092, P093, vs GUIDE.md L458 and L613 (D-144 V-29) and set G Engineering p094 (S11).",
+   "what_each_says": "Set C and the guide pockets: the migration does the data step, e.g. 'Migration backfills existing accounts as review and rolls back' (P009 L52). GUIDE 4.2 (measured in the first build): 'Forced RLS hides rows even from the migrator. A data backfill inside a migration silently changes nothing. Run backfills as audited worker jobs (D-144)'; V-29: 'data backfills never run inside migrations'. Set G S11: 'Backfill in small resumable batches with recorded counts and conflict reasons'. CLAUDE.md: RLS 'on, and forced' (L312); migration test up and down on a copy with data (L303); no backfill rule. D-190 runs migrations as owner_migrator in a PRE_DEPLOY job; D-181 removed the worker.",
+   "winner_and_why": "Keep the books' end state (each test 9's expected rows) and take the method from the stricter rule (CLAUDE.md L22, L115): set G S11 plus GUIDE 4.2. The PostgreSQL manual says FORCE applies policies to the table owner, so under L312 an UPDATE inside an owner_migrator migration sees only rows a policy allows; set C's literal method would change nothing or fail its own test 9 [inferred]. A constant safe default goes in the migration as DDL (a column DEFAULT is not a policy-filtered query [inferred]); a data-dependent backfill runs as an audited, resumable batch job; test 9 proves the rows changed on a copy with data (L303).",
+   "decision": "pending: P003-A.D or P003-A.G (ledger L67, L70) records the rule, carrying D-144 V-29 forward under D-181: the job runs in the API's own loop through an explicit policy or a SECURITY DEFINER function (as D-181 does for the key sweep), not in a worker. First use: P009-A.E (ledger L274)."
+  },
+  {
+   "cluster": "CL-ROOM",
+   "verdict": "stale",
+   "existing_id": "D-180; D-187 (C-009)",
+   "checked": "plan/maps/guide/phases-P001-P020.md L380, L696; grep of CLAUDE.md, GUIDE.md, phases/P006.md and P012.md for Room or SQLite (no source names Room; the books' A12 decision names 'Expo SQLite', GUIDE.md L18079 = phases/P090.md L76); phases/P012.md L55; CLAUDE.md L228, L303; plan/02-decision-register.md L428 (D-180), L554-567 (D-187); plan/conflicts.md L23 (C-009); Android reference RoomDatabase.Builder (developer.android.com, fetched today).",
+   "sources": "Map inference (phases-P001-P020 L380, L696) vs CLAUDE.md L228 and L303.",
+   "what_each_says": "Map: 'Room migrates forward only; no .down.sql equivalent on device', so it needs an adaptation. CLAUDE.md: .down.sql for db/migrations (L228); 'a migration test, run up and down on a copy that has data' (L303). D-180: 'No Room or SQLDelight until a need is measured'. D-187: each draft is one AES-GCM file (C-009). Room reference: 'When the database version on the device does not match the latest schema version, Room runs necessary Migrations'; destructive fallback applies only 'if Migrations are not available when downgrading'.",
+   "winner_and_why": "Settled by commit 847e166: D-180 removes the on-device database the map assumed, and D-187 replaces the draft journal with encrypted files. The premise was also wrong at the source: Room runs supplied downgrade Migrations, so L303's up-and-down test would fit it.",
+   "decision": "None now. If a measured need adds Room (D-180), that pocket records how L303 is met: a tested downgrade Migration on a populated database, or destructive fallback only for a disposable cache."
+  },
+  {
+   "cluster": "CL-DOWNGRADE",
+   "verdict": "not-a-conflict",
+   "checked": "set G Engineering p094 (S11 'Back out safely' and 'Stop condition'), p091 (S11 rollout grid); CLAUDE.md L115, L228, L303, L315, L388; phases/P028.md (names S11); plan/maps/books/G-S.md L264, L757-759, L894.",
+   "sources": "Set G S11 (p094) vs CLAUDE.md L228 and L303.",
+   "what_each_says": "CLAUDE.md: each migration has 'a tested .down.sql rollback' (L228), tested 'up and down on a copy that has data' (L303). Set G S11: 'Leave the new financial rows intact. Exercise the down migration on a disposable copy and identify data that cannot be represented by the older schema before any live change'; 'When a downgrade could discard verified obligations, block that downgrade. Use a forward compatibility repair, preserve evidence and keep new intake paused.'",
+   "winner_and_why": "No disagreement: both test the down file on a copy; S11 only adds a stop rule for running it live. CLAUDE.md agrees: append-only money records (L315), anything that cannot be undone is owner-only (L388), simplicity never removes protection (L115).",
+   "decision": "No conflict. Rule for money and rights migrations: write and test every .down.sql on a disposable copy; never run one in production that would drop verified obligations; repair forward instead (set G p094)."
+  },
+  {
+   "cluster": "CL-OBJSTORE",
+   "verdict": "already-recorded",
+   "existing_id": "D-188; D-186 (CLAUDE.md L249)",
+   "checked": "set C Engineering p765 (G02 'Use encrypted object storage with separate credentials for any permitted evidence'), p837 (G11 'Assemble encrypted archive parts in a private object store with separate temporary credentials. A server-authorised download gateway checks the current session ...'); phases/P032.md L208 (D18 'object store separate'); phases/P001.md L63 (pocket N); GUIDE.md L486; CLAUDE.md L59-63, L246-249, L262, L382-383; plan/02-decision-register.md L543 (D-186), L587 (D-188); plan/conflicts.md L16 (C-002); plan/progress.csv L15, L1091, L1985, L3051; DigitalOcean 'Spaces Availability' (generated 8 Dec 2026, fetched today).",
+   "sources": "Set C G02 and G11 vs CLAUDE.md section 3 suppliers.",
+   "what_each_says": "Books: a private, encrypted object store with separate credentials for evidence (G02) and for export archive parts behind a server-authorised download gateway (G11). CLAUDE.md now lists 'storage' among the capability files (L249) but names no supplier. D-188: 'Images and files: one object store with presigned direct uploads, as one more capability file (P001-A.N)'. D-186: one file each for video, live, payments, store billing, identity and storage.",
+   "winner_and_why": "No disagreement left: D-186 and D-188 (commit 847e166) decide one object store behind the storage file. Only the supplier is open, to be chosen under CLAUDE.md L246-248 and D1.",
+   "decision": "pending (supplier only): P001-A.N (ledger L15) picks it under D1 with at least two alternatives compared (one documented candidate on the same account and region: DigitalOcean Spaces, listed in BLR1), and carries the books' conditions into its spec: encryption, separate credentials, a server-checked download (G02 p765, G11 p837). Needed by P032-A.2B, P054-A.B and P080-A.1B (ledger L1091, L1985, L3051). The paid account is an owner step (CLAUDE.md L382-383)."
+  }
+ ]
+}

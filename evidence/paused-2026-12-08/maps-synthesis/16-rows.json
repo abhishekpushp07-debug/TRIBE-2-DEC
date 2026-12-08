@@ -1,0 +1,114 @@
+{
+ "rows": [
+  {
+   "cluster": "CL-PAYPROV",
+   "verdict": "already-recorded",
+   "existing_id": "C-012 (decision D-186)",
+   "checked": "plan/conflicts.md L26 (C-012; the table now runs to C-017, not C-006); plan/02-decision-register.md L533-L553 (D-186; the register now runs to D-190); evidence/simplicity-audit/REPORT.md L59 (row 25); CLAUDE.md L275 and L382-L384 (CLAUDE.md has been 484 lines since 847e166, so the maps' 'L274' is now L275); GUIDE.md L153, L320, L602, L696; plan/maps/guide/core.md L99, L806; phases/P025.md L76; pdftotext set C Eng p332, p338, p356; set G Eng p861, p870 and Mission p012 (text copies); set C Product p039-p040; plan/maps/books/C-D2.md L353-L359 checked against set C Eng p566, p567, p570 (D23); OWNER-ACTIONS.md L54 (OA-05).",
+   "sources": "Books (set C Eng p332, p338, p356; set G Eng p861, p870; set C Product p039; set G Mission p012) and guide (P025.md L76; GUIDE.md L696) vs CLAUDE.md L275.",
+   "what_each_says": "Books: Cashfree for reconciliation and splits ('Cashfree PG Node SDK' in the set C Eng p356 C12 DECISION and the set G Eng p861 comparison; Cashfree Easy Split is the 'First candidate' on p332; a Cashfree adapter task on p338). Some pages leave the provider to the founder ('Which Indian payment aggregator you will apply to', set C Product p039; 'Shortlist an approved Indian payment provider', set G Mission p012). Guide V-10: 'You said no Razorpay for now' (GUIDE L696). CLAUDE.md L275: 'Razorpay, plus Google Play billing wherever Play policy requires it.'",
+   "winner_and_why": "CLAUDE.md L275 (order 1). This is already decided in D-186: 'Payments: Razorpay plus Google Play Billing, with one entitlement path. No Cashfree.'",
+   "decision": "C-012 / D-186. One part is stale: V-10's 'no Razorpay for now' is an older owner instruction, replaced by the owner-approved CLAUDE.md L275. Its safety part still holds: sandbox only until the owner signs (L382-L384, OA-05). Pages that leave the provider open are gaps that L275 fills, not conflicts. K705 is not a provider conflict either. D23 says a refund goes 'through an outbox request with its own deduplication key' (set C Eng p566) and names commercial_request_id (p567), but the class_cancellations table (p570) has no such column. P051-A (D23) adds the column under L314."
+  },
+  {
+   "cluster": "CL-PAYOUT",
+   "verdict": "already-recorded",
+   "existing_id": "C-012 (decision D-186)",
+   "checked": "pdftotext set C Eng p332 (C09) and p333; set G Eng p846 and Mission p846 (T17); set G Eng p817 (T11); plan/maps/books/G-T1.md L407, L460, L472; G-S.md L390, L778-L779, L886-L888; C-C.md L343-L349; plan/conflicts.md L26; register D-186 L533-L553 (its evidence C-C.md:345 is the C09 payout passage); CLAUDE.md L275, L382, L384; OWNER-ACTIONS.md L50-L55 (OA-05).",
+   "sources": "Set C Eng p332; set G Eng and Mission p846; set G Eng p817; CLAUDE.md L275.",
+   "what_each_says": "Set C C09 DECISION: 'Certify a single payout route: Razorpay Node / MIT SDK for a contracted service. Alternative: Cashfree Easy Split' (Eng p332), although its prose calls Cashfree Easy Split the 'First candidate'. Set G T17, both books: 'CERTIFY A SINGLE PAYOUT ROUTE: Razorpay Node ... Compare with Cashfree Easy Split' (p846); the Eng prose again calls Cashfree the 'First candidate'. Set G T11: 'Evaluate Razorpay Route for approved marketplace payments on the web' (Eng p817). Every decision box names Razorpay, so the G-T1 map's 'unresolved in the books' overstates it.",
+   "winner_and_why": "CLAUDE.md L275 and the decision boxes in both books agree on Razorpay. D-186 dropped Cashfree from the payments capability.",
+   "decision": "C-012 / D-186 ('No Cashfree'). Payouts run on Razorpay (Route) in sandbox. The Razorpay account and any real payout are owner-only (L382, L384; OA-05). K1019's open part, which channel sells which product on Android, is a checkout question. CL-WEBCHECKOUT carries it (P021-A)."
+  },
+  {
+   "cluster": "CL-OFFAPP",
+   "verdict": "not-a-conflict",
+   "checked": "CLAUDE.md L14; GUIDE.md L149-L153; pdftotext set C Product p018 and Eng p021; set C Product p032, p293, p737 and set G Mission p733 (text copies); plan/maps/books/C-front-back.md L347, L1707; plan/maps/guide/core.md L228; plan/conflicts.md and both registers (no entry).",
+   "sources": "CLAUDE.md L14; GUIDE.md L153; set C Product p018, p293, p737; set C Eng p021; set G Mission p733.",
+   "what_each_says": "CLAUDE.md L14 names two lines that never move, plus 18+, and says nothing about payment outside the app. Set C: 'And no payment outside the app. A creator may not ask for money by UPI, link or any other route outside TRY.' (Product p018). Its constitution: 'No payment outside the app' (Eng p021). GUIDE L153 copies it. Set G: 'Keep a direct reporting route for coercive messages and off-platform payment demands' (Mission p733). Set C itself allows TRY's own web checkout: 'An eligible web checkout can use a contracted payment partner' (Product p293).",
+   "winner_and_why": "No disagreement. CLAUDE.md is silent, so the books' stricter money rule applies (order 2), and both book sets agree on it.",
+   "decision": "No conflicts.md row. Keep the rule as the books define it: a creator may not take money outside TRY (UPI, links), and buyers get a route to report it (set G p733). The rule does not ban TRY's own web checkout. The Play-versus-web route is CL-WEBCHECKOUT. Enforce the rule in F09 (P068-A) and C04 (P021-A)."
+  },
+  {
+   "cluster": "CL-PLAYPOLICY",
+   "verdict": "not-a-conflict",
+   "checked": "CLAUDE.md L275, L437-L440; grep of GUIDE.md and all 100 phases/*.md for 'Play polic', 'payments polic' and 'billing polic' (0 hits); phases/P001.md L65-L68 (pocket P), P020.md L65, L187, P021.md L59-L60, P050.md L188-L189, P100.md L32; plan/progress.csv L17 (P001-A.P) and L3716 (P100-A.O); pdftotext set C Product p998; maps phases-P001-P020.md L1155, phases-P041-P060.md L615, phases-P081-P100.md L360, C-front-back.md L1699.",
+   "sources": "Guide P001, P020, P021, P048, P050, P060 and P100 vs CLAUDE.md L275 and L438.",
+   "what_each_says": "No guide pocket checks the current Play payments policy. P100 pocket O is a 'Payment provider and Play Billing approvals checklist (the owner's accounts)' at launch, not a policy check, so the P081-P100 map overstates it. Set C Product p998 lists sources 'read 8 December 2026': Play answer/9878810 (the Inappropriate Content and UGC policy, not payments), Apple 1.1.4 and 1.2, and a Zoho Payments prohibited list. CLAUDE.md: 'Check the current Play policy before payment work starts' (L275). Every policy is checked at its source with the link in the register, or else marked 'not verified' (L438-L439).",
+   "winner_and_why": "CLAUDE.md L275 and L438 govern. No source says to check later or not at all, so this is a missing step, not a disagreement.",
+   "decision": "No conflicts.md row. There is a gap in the plan: no ledger row does the check. P001-A.P (payment sandbox feasibility, the first payment pocket) should record the current Play payments policy at its source, with links in the register, before any P020-A or P021-A pocket starts. P100-A.O stays the owner's approvals list."
+  },
+  {
+   "cluster": "CL-PLAYALONE",
+   "verdict": "not-a-conflict",
+   "checked": "phases/P021.md L76; pdftotext set C Eng p292 (C04 Build or adopt) and p316; set C Product p293 and Eng p332; set G Eng p826, p827; CLAUDE.md L249, L275; register D-186; maps phases-P021-P040.md L1206, phase-plan-200.md L399.",
+   "sources": "Guide P021 pocket B and set C Eng p292 vs CLAUDE.md L275.",
+   "what_each_says": "Set C C04: 'Pilot decision: Use ordinary Google Play billing for approved in-app digital items on the initial Indian Android build. Treat India alternative billing as a separate launch.' The DECISION box adds: 'Alternative: India alternative billing after approval. Keep Play billing alone until reporting, margin and reversals pass.' (Eng p292). Set C also allows 'An eligible web checkout can use a contracted payment partner' (Product p293) and pays creators through Razorpay (Eng p332). CLAUDE.md L275: 'Razorpay, plus Google Play billing wherever Play policy requires it.'",
+   "winner_and_why": "No disagreement. 'Play billing alone' covers in-app digital items on Android, which is exactly where CLAUDE.md also puts Play billing. Razorpay keeps the web channel and payouts. Waiting on India alternative billing until reporting, margin and reversals pass is a stricter money rule that CLAUDE.md does not contradict. The Google APIs Node client is a library inside the NestJS API, a D1 choice, not a stack change.",
+   "decision": "No conflicts.md row. P021-A decides the route for each product after the Play-policy check (see CL-WEBCHECKOUT)."
+  },
+  {
+   "cluster": "CL-WEBCHECKOUT",
+   "verdict": "real",
+   "checked": "pdftotext set G Eng p826, p827, p830, p964, p318; set G Mission p011 and p318 (text copy); set C Eng p292 and Product p293; CLAUDE.md L225, L275, L473; plan/02-decision-register.md L593-L610 (D-189); plan/maps/books/G-T1.md L312, L455; G-front-back.md L585-L586, L804; G-L1.md L44, L108, L434. Citation fix: the G-L1 map puts 'Do not direct a learner around a store's approved purchase process' on Eng p318, but it is on Mission p318.",
+   "sources": "Set G Eng p826, p827, p830 (T13), p964 (step 24), p318 (L06); set G Mission p011, p318; set C Eng p292 and Product p293 (C04); CLAUDE.md L225, L275, L473; D-189.",
+   "what_each_says": "Set G: 'The first checkout exercise uses one web sandbox. Keep native purchases disabled. For a later approved Indian Play release, test ordinary Play Billing for eligible digital items.' (Eng p826); 'Keep native checkout off during the web trial. Qualify every channel separately.' (p830); 'Create pending orders for one web sandbox adapter only' (step 24, p964); 'Razorpay's hosted checkout is a candidate' (p827). Set C: 'Use ordinary Google Play billing for approved in-app digital items on the initial Indian Android build.' (Eng p292). CLAUDE.md: 'Scope now: Android first ... Build web pages only where a browser is required.' (L473, also L225). Play billing is used wherever Play policy requires it, and the policy is checked first (L275). D-189's browser routes include no checkout page.",
+   "winner_and_why": "CLAUDE.md L473 wins (order 1: scope follows this file), and set C p292 agrees with it. The first checkout is in the Android app, on the route the current Play policy requires, in sandbox. Set G's web-first trial waits until a browser page is needed. Set G's channel rules still apply, because they are stricter money rules: 'A working web checkout gives no permission to route a native purchase there' (Mission p011); 'A web discount cannot replace a native store's authorized price or product identifier' (Eng p318); 'Do not direct a learner around a store's approved purchase process' (Mission p318).",
+   "decision": "pending: P021-A (C04 Checkout by channel), after the Play payments policy is checked at its source (L275, L438). It sets the route for each product and channel. No web checkout page is built until a pocket needs one (D-189 lists none)."
+  },
+  {
+   "cluster": "CL-APPLEPAY",
+   "verdict": "real",
+   "checked": "phases/P023.md L76, P068.md L76; pdftotext set C Eng p300, p306, p674, p316; set C Eng p276, p284, p293 (text copy); set G Eng p731, p831 (text copy); CLAUDE.md L224, L275, L473; plan/conflicts.md (C-003 is the precedent; no Apple entry); register D-180, D-186 (no Apple entry); plan/maps/guide/CRITIC.md L131 (spot check 54).",
+   "sources": "Guide phases/P023.md L76 (ED03 p300) and P068.md L76 (ED03 p674); set C Eng p276, p284, p293, p300, p306, p674; set G Eng p731, p831; CLAUDE.md L224, L275, L473.",
+   "what_each_says": "Guide and set C: 'Verify receipts on the server (Apple server library / MIT library, certificates required; Alternative: RevenueCat ...)' (P023 L76; Eng p300); 'Create a fake Apple server client' (Eng p306); 'Give each creator independent membership (Apple server library / MIT client with store dependencies ...)' (P068 L76; Eng p674). Set C also covers Apple Advanced Commerce (p276, p284) and StoreKit (p293). Set G's comparison boxes name the 'Apple server library' too (Eng p731, p831). CLAUDE.md: 'The iOS app comes later. It is not part of phase one' (L224); 'Payments: Razorpay, plus Google Play billing' (L275); 'iOS comes later' (L473).",
+   "winner_and_why": "CLAUDE.md wins (order 1: stack and scope follow this file), as in C-003 for React Native.",
+   "decision": "CLAUDE.md section 3 (L224, L275) with D-186 (store billing means Google Play). P023-A.B and P068-A.1B record the Google Play side instead, using the books' own Google APIs Node client (set C Eng p292, p316). They prove the same rules on Play: no receipt replay across accounts, and two creators renew without displacing each other. The Apple material stays as notes for the later iOS app."
+  },
+  {
+   "cluster": "CL-REVENUECAT",
+   "verdict": "not-a-conflict",
+   "checked": "phases/P023.md L76, P068.md L76, P069.md L76; pdftotext set C Eng p300, p316, p674; set G Eng p731, p732, p735, p736, p831 (text copy); CLAUDE.md L61, L107, L183, L249; register D-186, D-188; plan/conflicts.md L26 (C-012).",
+   "sources": "Guide P023, P068, P069 pocket B; set C Eng p300, p316, p674; set G Eng p731-p736, p831; CLAUDE.md L61.",
+   "what_each_says": "Every decision box picks the store's own server library: the Apple server library (set C Eng p300, p674) or the Google APIs Node client (p316). RevenueCat appears only as 'Alternative' or 'Compare with' (set G Eng p731, p736, p831). Set G asks for a comparison: 'Compare native StoreKit and Play integrations against the RevenueCat React Native SDK and its managed backend' (p732); 'any RevenueCat prototype' (p735). CLAUDE.md does not list RevenueCat, and D1 (L61) asks for two alternatives to be compared.",
+   "winner_and_why": "No disagreement, because no source chooses RevenueCat. The cluster's premise that 'the books use RevenueCat' is not what the pages say.",
+   "decision": "No conflicts.md row. RevenueCat stays a D1 comparison only. Adopting it would need a register entry and would have to pass D-186 ('one entitlement path'), metric 17 (L183: zero third-party trackers) and D14 (L107 rules out its React Native SDK)."
+  },
+  {
+   "cluster": "CL-DOUBLECHARGE",
+   "verdict": "real",
+   "checked": "phases/P072.md L28-L50, L112; pdftotext set C Eng p707, p711; set C Eng p708 (text copy); pdftotext set G Eng p964; set G Mission p653 (text copy); CLAUDE.md L184, L314; plan/maps/guide/CRITIC.md L59 (spot check 17); plan/conflicts.md and both registers (no entry).",
+   "sources": "Guide phases/P072.md L50 (test 7) and L112 (pocket N); set C Eng p707, p708, p711 (F05); set G Eng p964 (step 24); set G Mission p653 (M03); CLAUDE.md L184 (metric 18), L314.",
+   "what_each_says": "Guide and set C test 7: 'Race creates one grant when two devices of one buyer pay together: one grant, second order flagged for refund' (P072.md L50; set C Eng p711). Set C's own data rule: 'One active grant per account and video ... A second purchase returns ALREADY_OWNED with the first order.' (Eng p707). Set G: 'Race identical commands from two clients, then use a new key for the same pending purchase ... Require one order and reconciliation before any further provider attempt.' (Eng p964); 'Never suggest a second purchase as a troubleshooting step.' (Mission p653). CLAUDE.md: 'zero double charges under chaos tests' (L184); 'never a second charge' (L314).",
+   "winner_and_why": "CLAUDE.md metric 18 wins (order 1), together with the stricter money rule between the sets (set G p964 and set C's own p707). A second order for the same account and video never reaches the provider; it returns the first order (or ALREADY_OWNED). Charging twice and refunding later still fails metric 18.",
+   "decision": "pending: P072-A (F05 Paid single videos) restatement. Test 7 becomes 'one order, one grant, zero second provider operations', with one open order per account and video, checked under lock."
+  },
+  {
+   "cluster": "CL-FLAGSMONEY",
+   "verdict": "real",
+   "checked": "pdftotext set C Eng p899, p904; set C Eng p905 (text copy); pdftotext set G Eng p946; phases/P083.md L28-L50, L112-L117; P028.md L19, L150; P029.md L45; plan/progress.csv (no row builds feature_decision; switch drills start at P019-A.T, L615); plan/maps/guide/phases-P081-P100.md L90; plan/maps/books/C-G2.md L122, L352; CRITIC.md N6 item 2; CLAUDE.md L119-L123.",
+   "sources": "Set C Eng p899, p904, p905 (G19); set G Eng p946 (step 06); guide phases/P083.md L31, L45, L116 and P028.md L19.",
+   "what_each_says": "Set C G19: 'A flag can change layout only. Price, grant, refund and moderation code never read flags.' (R2, Eng p899, where billing and entitlement rules are out of scope). feature_flags has the classes presentation, rollout and kill_switch, and POST /v1/staff/features/{id}/disable refuses anything but a presentation flag with 422 NOT_PRESENTATION_FLAG (p904). Test 2 refuses a kill_switch 'tied to prices or grants' (p905). Set G step 06 uses the same endpoint to store a product decision (feature_decision): 'Re-evaluate on the server before commercial work and again in queued handlers'. A scoped disable at revision twelve must stop a held checkout with 'zero new provider operations', and 'No feature flag creates an entitlement.' (Eng p946). The guide puts both in P083: R2 (L31) and test 2 (L45) against pocket O (L116).",
+   "winner_and_why": "Keep both protections, by the stricter safety and money rule. Price, grant, refund and moderation code never read presentation or rollout flags (set C). A separate product switch is read on the server before commercial work; it can only refuse a new sale and never sets a price or creates an entitlement (set G). Model it as one `kind` union with a check constraint (CLAUDE.md L119, L123).",
+   "decision": "pending: the pocket that builds the product switch (feature_decision, V3 step 06). It is folded into P028 at P028.md L19 but has no ledger row (CRITIC N6 item 2), and it must exist before the switch drills (P019-A.T, P029-A.T). P083-A's restatement keeps G19 to presentation flags and moves pocket O's held-checkout case to that switch."
+  },
+  {
+   "cluster": "CL-APPEND",
+   "verdict": "real",
+   "checked": "pdftotext set C Eng p018, p028, p312, p336, p344; set C Eng p307 (text copy); phases/P022.md L30, L34; P047.md L30, L33, L95, L123; P048.md L30-L34, L39; P060.md L30, L51; db/migrations/0002_spine.sql L22-L29; plan/maps/guide/first-build-audit.md L427; set C Eng p536 and Product p538 (D19); set G Eng p402 (L23); CLAUDE.md L115, L315. Members that are not conflicts: K071 (the first build revokes UPDATE and DELETE from the app roles, which is what set C p028 asks for; L315 names no mechanism; the first build is reference only, D-179). K426 (a sold bundle version is catalogue, not a money record; L315 does not say 'revoke update, delete or a guarding trigger' as the map quotes it). K706 (D19's 'receipt':'rc11' is an assignment-submission receipt, set C Eng p536, not a money receipt). K950 (set G Eng p402 enrolment state is a workflow row; the grant is a separate event).",
+   "sources": "CLAUDE.md L315 (and L115); set C Eng p018, p028, p307, p312 (C06), p336 (C09), p344 (C10); guide phases/P022.md L30, L34; P047.md L33; P048.md L33, L39.",
+   "what_each_says": "CLAUDE.md: 'Payments, ledger entries, access grants and receipts are append-only. Corrections are new rows.' (L315); simplicity never removes append-only records (L115). Set C: 'Payments, grants history and ledger entries are append-only' (Eng p018); 'Payment events, ledger entries, grant events and receipts are never updated or deleted ... The app role has no UPDATE or DELETE grant' (p028). But set C's grants carry valid_until and revoked_at, written by the worker, and only grant_events is append-only ('Only the worker and service roles write grants. grant_events are append-only.', p307 R5; table on p312). Payouts have a state that 'Only the worker writes' (p336), and refunds have a state too (p344). The guide copies this: P022.md L30 (R1), L34 (R5); P047.md L33 (state goes dispatched, then paid); P048.md L33, L39 (refunds touch grants).",
+   "winner_and_why": "CLAUDE.md L315 wins (order 1, and it is the stricter money rule). An access grant or payment row is never updated. A revocation, extension or status change is a new row, and the current state is read from the latest row.",
+   "decision": "pending: P022-A (C06 Access grants, the first pocket that builds grants) sets the row shape and records it in the register. P047-A (C09 payouts) and P048-A (C10 refunds) follow the same rule."
+  },
+  {
+   "cluster": "CL-IDEM",
+   "verdict": "not-a-conflict",
+   "checked": "CLAUDE.md L111, L298, L314; phases/P004.md L19, L21; db/migrations/0003_command_spine.sql L94 ('unique (actor_id, operation, key)'); P010.md L47, L178; P054.md L31, L47; P058.md L32-L33, L47; P082.md L47; P087.md L47; template line 'an Idempotency-Key on every money, order and upload POST' (for example P025.md L86; 111 copies). Set G Eng (text copy): POST /v1/quotes with a key on p296, p318, p557, p823, p962 and without one on p653, p692; POST /v1/membership-intents with a key on p054 and without one on p733; uploads without a key on p238 (V15) and 'under an idempotency key' on p948. Set C Eng p710. Register D-179, D-182, D-187; OWNER-ACTIONS.md L15 (OA-07).",
+   "sources": "CLAUDE.md L314; guide P004, P010, P054, P058, P082, P087; set G M03, M11, M19, V15; first build auth.ts (via the first-build audit).",
+   "what_each_says": "CLAUDE.md L314 sets the floor: every money, order and upload action carries an idempotency key, and a retry returns the original result. No source says a retry of such an action may do anything else. The books' missing keys are gaps in examples; their own rule pages and other examples carry the key ('Every POST that changes money, orders or uploads takes an Idempotency-Key', set C Eng p710; set G p054, p318, p948). The guide's extra keys (PUT handle and bio, POST /v1/search, series creation) are outside L314, and D-187 already uses an Idempotency-Key on a draft PUT. P082's 409 EVENT_REPLAYED is for metric events, which L314 does not cover. The maps misread two lines: P004 scopes keys by actor and operation, not globally; and the template says 'on every' money POST, not 'only'.",
+   "winner_and_why": "No disagreement. CLAUDE.md L314 applies wherever it reaches.",
+   "decision": "No conflicts.md row. Each pocket applies L314 and adds the key to POST /v1/quotes, /v1/membership-intents and /v1/uploads. Each pocket's simplify pass justifies or cuts the extra keys (L111). K070 is stale: the first build is reference only (D-179), revoke's retry was decided in D-182, and sign-in is being redesigned (OA-07)."
+  }
+ ]
+}

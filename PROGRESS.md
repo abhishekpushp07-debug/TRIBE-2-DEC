@@ -2,8 +2,19 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-08 19:51 IST
+<!-- progress {"at":"2026-12-08T19:51+05:30","bp":0,"total":3730,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 19:51 IST
+Pichhle 1 ghanta 31 min (18:20 IST se): +0.00% (0 pockets)
+Abhi chal raha: Owner ke kehne par kaam pause. P001-A.A v4 (raw-output script, 9 tests) aur P001-A.I v3 (installer fixes, 15 tests) tribe me jode, dono ka review baaki; PROG v4 ka adhoora kaam aur saari research evidence/paused-2026-12-08 me save
+Atka hua: kuch nahi (OA-08 hosting baad me; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: Resume par: P001-A.PROG v4 (D-191), phir A aur I ka baaki evidence aur independent review, phir login design (OA-07: mobile number + PIN)
+```
+
 ## 2026-12-08 18:20 IST
-<!-- progress {"at":"2026-12-08T18:20+05:30","bp":0,"total":3730,"done":[]} -->
+<!-- progress {"at":"2026-12-08T18:20+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:20 IST
 Pichhle 2 ghante 35 min (15:45 IST se): +0.00% (0 pockets)

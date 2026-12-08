@@ -1,0 +1,393 @@
+[
+ {
+  "lens": "spec conformance (P001-A.I version 2 at 387e979: R1 to R11, tests against requirements, evidence against current code, simplify pass against D15 and D16)",
+  "verdict": "pass-with-fixes",
+  "findings": [
+   {
+    "severity": "major",
+    "where": "scripts/test/p001-android-sdk.test.mjs:276-286 (the only R4 test); scripts/p001/android-sdk.sh:32, 34, 50, 63, 65 (the failure-path messages)",
+    "requirement": "R4",
+    "problem": "R4 says the script's output must never hold the value of a secret-bearing variable. The only R4 test runs the successful fromZero install. None of the failure paths (exit 3 bad checksum, 4 failed download, 5 CLI, 6 foreign folder) is ever run with the canaries checked. A leak on those paths gets past all 19 tests and all 55 planted defects. Today, when the proxy fails, curl prints the proxy host from HTTPS_PROXY to stderr 4 times (--retry 3). That is part of a variable R4 names (no credentials), and no test looks at it.",
+    "proof": "In my throwaway worktree at 387e979, I changed android-sdk.sh:32 to `say \"download failed: $1 (proxy: ${HTTPS_PROXY:-none})\"` and ran `node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs`: 'pass 19, fail 0'. The unchanged script, run as `env -i PATH=/usr/bin:/bin HOME=<scratch>/probe/home ANDROID_HOME=<scratch>/probe/sdk HTTPS_PROXY=http://<canary-user>:<canary-password>@canary-proxy.invalid:9 https_proxy=<same> bash scripts/p001/android-sdk.sh`, exits 4. Its stderr has 4 lines of 'curl: (5) Could not resolve proxy: canary-proxy.invalid'. The credentials appear 0 times. The SDK folder is left empty.",
+    "fix": "Extend R4 to every failure path, each run with the canaries set: a missing served file (exit 4), a wrong SHA-1 (exit 3), a CLI in fail mode (exit 5) and a foreign cmdline-tools/latest (exit 6). Add one https URL to a .invalid host, so that curl really uses the canary proxy. Assert that no canary value appears in stdout or stderr. Decide whether curl's proxy-host line is acceptable; if it is not, use curl -s without -S or filter its stderr. Add the matching planted defect to mutations.py."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/android-sdk.sh:62-66; specs/P001-A.I-android-build/spec.md R8; scripts/test/p001-android-sdk.test.mjs:318-325",
+    "requirement": "R8",
+    "problem": "R8 says 'if the CLI failed or installed nothing, it exits 5'. The script exits 5 only when missing() still finds something. If the CLI exits non-zero after installing everything, the script prints 'the Android CLI failed (exit 7)', then 'installed (...)', and exits 0. The R8 fail-mode test uses a CLI that both fails and installs nothing, so it cannot tell the two readings apart.",
+    "proof": "The probe used a fixture SDK under <scratch> with tools 24.0, the fixture CLI and a stub bin/android that writes each package.xml and then exits 7. It ran a copy of the script with CLI_SHA256 set to the fixture's digest (as pinnedToFixture does). stdout: 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0', then 'android-sdk: the Android CLI failed (exit 7)', then 'android-sdk: installed (<probe>/sdk)'. Exit 0.",
+    "fix": "Pick one behaviour. Either reword R8 to say that after the CLI runs, whatever its exit code, anything still missing makes the install exit 5 and name it (this is what D-161 and the comment at line 60 say). Or exit 5 whenever the CLI exits non-zero. Then add a test with a stub that installs everything and exits non-zero, to pin the chosen behaviour."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-android-sdk.test.mjs:204-210; scripts/p001/android-sdk.sh:11 and :37",
+    "requirement": "R1 (exit code 1 when HOME is unset), R9",
+    "problem": "The spec's exit-code table gives 1 for 'HOME is unset'. The test only asserts status != 0, so a script that uses another code still passes. Also, line 11 runs before the usage check on line 37. So with HOME and ANDROID_HOME both unset, any bad argument exits 1 with the HOME message, not R9's usage line and exit 2.",
+    "proof": "I planted `[ -n \"${ANDROID_HOME:-}${HOME:-}\" ] || { echo \"set HOME or ANDROID_HOME\" >&2; exit 4; }` before an unguarded SDK= line. `env -i PATH=/usr/bin:/bin bash scripts/p001/android-sdk.sh --check` then exits 4, and the unit tests give pass 19, fail 0. With the unchanged script, `env -i PATH=/usr/bin:/bin bash scripts/p001/android-sdk.sh --help` prints 'line 11: HOME: set HOME or ANDROID_HOME' and exits 1; '--bogus x' does the same.",
+    "fix": "Use assert.equal(r.status, 1) in the test. Move the case statement (line 37) above line 11 so that R9 holds in every environment, or state the precedence in R9."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/build-times.txt:52-55",
+    "requirement": "R6 (every problem met); CLAUDE.md section 9 check 6",
+    "problem": "The line 'Nothing outside scratch was written by the builds, measured' is broader than what was measured, and it is false. The find covered 7 folders under /root only. Version 2's spike builds wrote 4 Kotlin compiler daemon logs into /tmp (java.io.tmpdir), outside scratch. Each log holds the value of JAVA_TOOL_OPTIONS, which R4 counts as secret-bearing. The /tmp writes are not listed among the problems met.",
+    "proof": "`ls -la --time-style=full-iso /tmp/kotlin-daemon.*` lists kotlin-daemon.2026-12-08.11-21-23-580.00.log, .11-25-55-742., .11-28-40-005. and .11-33-53-886., all inside the version 2 build window (11:20 to 11:35 UTC). In those 4 logs, `grep -c` counts 42 references to 'rework-I2/build/meta', 48 to /debug, 47 to /release and 16 to /debug. `grep -c -F -- \"$JAVA_TOOL_OPTIONS\"` on the 11-25-55 log gives 1. I counted the value only and never printed it.",
+    "fix": "Narrow the sentence to the folders that were checked, or add /tmp to the check. Run the builds with -Djava.io.tmpdir=<scratch>/tmp (or kotlin.daemon.jvmargs) so that daemon logs stay in scratch. Record this as a problem met. Whoever owns machine cleanup should delete the four /tmp logs; this review only read them."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/lint.txt (the tsc commands); scripts/test/p001-android-sdk.test.mjs:83, 87, 248-254 (cast at 252); reports/P001-A.md, P001-A.I section, 'strict tsc ... clean'",
+    "requirement": "CLAUDE.md D15/D16 strict types",
+    "problem": "D15 requires noUncheckedIndexedAccess and exactOptionalPropertyTypes, and tsconfig.base.json turns noUncheckedIndexedAccess on. The pocket's type check used --strict only. With the required flags, the unit test file does not type-check. Line 252 also uses a JSDoc type assertion `/** @type {[string, (fx: Fixture) => void]} */ (...)`. That is the JavaScript form of the `as` cast D15 forbids.",
+    "proof": "`npx tsc --noEmit --allowJs --checkJs --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-android-sdk.test.mjs` gives 9 errors (TS2345 and TS2322, 'string | undefined' is not assignable to 'string') at lines 83, 87, 248, 249, 250, 251, 252, 253 and 254, and exits 2. --noUncheckedIndexedAccess alone also gives 9 errors. The integration test file is clean with both flags.",
+    "fix": "Add both flags to the tsc commands in lint.txt. Give ITEMS a const assertion (allowed) and use named constants or destructuring instead of ITEMS[n] and PACKAGES[n]. Give `cases` a type annotation instead of the cast at line 252. Then correct the report line."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/build-times.txt:45-51",
+    "requirement": "R5 (the SDK's listing is the same before and after); CLAUDE.md section 9 check 2",
+    "problem": "One of R5's three proofs is only described in prose. The listings and their comparison are not saved in evidence/P001-A.I/; they exist only in the builder's scratch folder.",
+    "proof": "<scratch>/rework-I2/build/ holds sdk-before.tsv (15011 lines), sdk-after.tsv (15012), sdk-diff.txt (the SDK folder's mtime and .knownPackages, as described), and sdk-before-2.tsv and sdk-after-2.tsv. cmp says the last two are identical, so the claim is true. None of these files is in evidence/P001-A.I/ (folder listing at 387e979).",
+    "fix": "Commit sdk-diff.txt and the cmp result for the second pair (or the listings' SHA-256 plus the diff), and cite them in build-times.txt."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:288-296",
+    "requirement": "R7",
+    "problem": "The R7 test only checks that --no-metrics appears somewhere in the CLI's arguments. The flag can be moved after the package list, where `sdk install` takes only packages (its usage line is in platform-tools-channel.txt) and where the stub itself treats it as a package. All 19 tests stay green; only the opt-in I1 test could notice metrics being recorded.",
+    "proof": "I planted `\"$TOOLS/bin/android\" --sdk=\"$SDK\" sdk install \"${PACKAGES[@]}\" --no-metrics` at android-sdk.sh:62: pass 19, fail 0.",
+    "fix": "Assert the flag's position in the R7 test: args[0] === \"--no-metrics\", or at least before \"sdk\"."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.integration.mjs:36",
+    "requirement": "R7",
+    "problem": "I1's name promises 'nothing outside the SDK', but the test only checks the temporary HOME. The project itself measured that Java takes user.home from the password database (build-times.txt:55), and java.io.tmpdir is /tmp. Neither place is checked, so a CLI that wrote there would still pass. R7 holds today; see the proof.",
+    "proof": "I re-ran I1 with Node 24 (green, 33.5 s, platform-tools still 37.0.3) with -Duser.home in JAVA_TOOL_OPTIONS pointing at an empty review folder. The folder stayed empty. Nothing under /root/.java or /root/.android was newer than my marker, and nothing was left in TMPDIR.",
+    "fix": "Snapshot /tmp and the password-database home before the run and assert nothing newer than a marker appears afterwards, or narrow the test name."
+   },
+   {
+    "severity": "nit",
+    "where": "specs/P001-A.I-android-build/spec.md R7 vs R1",
+    "requirement": "R7",
+    "problem": "R7's 'the caller's HOME is not written' contradicts R1's default SDK of $HOME/android-sdk. With ANDROID_HOME unset, the whole SDK (734M in install-1.log) is written inside the caller's HOME.",
+    "proof": "spec.md R1: '$HOME/android-sdk when ANDROID_HOME is unset'. R7: 'the caller's HOME is not written'. android-sdk.sh:11.",
+    "fix": "Reword R7 to 'nothing is written in the caller's HOME outside the SDK folder'."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:266-274 and its name in the spec's Tests list",
+    "requirement": "R1 (pins), CLAUDE.md section 9 check 6",
+    "problem": "The test 'R3 the checksums and URLs pinned in the script are Google's published values' compares the script's pins with copies typed into the test file, not with Google's published values. Only version-sources.sh checks those, once, with the network. The test is filed under R3 but checks R1's pins.",
+    "proof": "Lines 269-273 compare against string literals. A wrong value written into both the script and the test passes.",
+    "fix": "Rename it, for example 'R1 the script's pins are the reviewed values', or read the expected values from version-sources.txt."
+   },
+   {
+    "severity": "nit",
+    "where": "evidence/P001-A.I/build-times.txt:2-3",
+    "requirement": "R5/R6 evidence provenance",
+    "problem": "build-times.txt says the builds used 'evidence/P001-A.I/spike-project (as of commit b0e8224 plus gradle/verification-metadata.xml)'. At b0e8224 that folder held 9 flat build files with no sources and no wrapper, so that tree cannot be built. The 18-file tree first appears in 4be918d.",
+    "proof": "`git ls-tree -r --name-only b0e8224 -- evidence/P001-A.I/spike-project` lists 9 files (androidApp.build.gradle.kts, ...). I compared the 18 committed files with the builder's built trees <scratch>/rework-I2/build/{meta,debug,release}, leaving out build outputs: byte-identical in all three. So the evidence is right; only the commit cited is wrong.",
+    "fix": "Cite 4be918d."
+   },
+   {
+    "severity": "nit",
+    "where": "evidence/P001-A.I/simplify.txt",
+    "requirement": "CLAUDE.md D15/D16 simplify pass",
+    "problem": "Before-and-after numbers and the 'what was tried' notes cover only android-sdk.sh: 51 to 50 code lines, top level 11 to 10 (I reproduced these). The pocket's other new code has no before-and-after numbers: the 363-line unit test file (lint.txt has its per-function complexity after the change only), the integration test, sdk-manifest.py (130 lines), catalog-versions.py, counts.sh, version-sources.sh, shmetrics.sh and mutations.py. D15 asks for before and after for the changed code and names no exclusion for tests; D8's test exclusion applies only to pocket size.",
+    "proof": "simplify.txt has sections only for scripts/p001/android-sdk.sh.",
+    "fix": "Either record before and after for the test file and the helpers (ESLint complexity, ruff C901, code lines) with a 'what was tried' line, or state in simplify.txt that the pass covers product code only, and why."
+   },
+   {
+    "severity": "nit",
+    "where": "specs/P001-A.I-android-build/spec.md (Restatement, Assumptions); scripts/p001/android-sdk.sh:16",
+    "requirement": "Restatement ('a fresh Linux machine'), Assumptions",
+    "problem": "CLI_URL hard-codes linux_x86_64, and command-line tools 24.0's bin/android is an x86-64 ELF. The assumptions do not say x86-64. By the code path, on an arm64 Linux machine the downloads would pass their checksums, the CLI call would fail at line 63, and the script would exit 5 with 'install did not produce ...', which is misleading.",
+    "proof": "`file cmdline-tools/latest/bin/android` reports 'ELF 64-bit LSB pie executable, x86-64'. Line 16 is CLI_URL=.../linux_x86_64/android-cli. The assumptions list flock, curl, unzip, sha1sum and sha256sum only.",
+    "fix": "Add x86-64 to the assumptions, or stop early with a clear message when `uname -m` is not x86_64."
+   }
+  ],
+  "checked": [
+   "Setup: detached worktree at 387e979 under <scratch>/review-I2/spec-conformance/wt with the node_modules symlink; Node v24.22.3; NODE_TEST_CONTEXT unset. Removed at the end with git worktree remove --force; `git worktree list` no longer shows it.",
+   "R1 met in code (lines 11-17, 30-35, 44-58). Unit tests: 6 named R1 plus the pin test. Probe: a failed download exits 4 and leaves the SDK folder empty. Integration re-run green. Test gaps: findings 1, 3 and 10.",
+   "R2 met: lines 45-47; the R2 test (stdout, stderr, call count, tree before and after); install-2.log; I1's second run.",
+   "R3 met: missing() at lines 24-29 is the single definition; --check (lines 38-42) creates nothing. The R3 tests cover the empty SDK, the five items in order, and 9 spoil cases.",
+   "R4 met by the code: the banner filter at line 63 drops 'Picked up' and 'NOTE: Picked up', the CLI's output goes to stderr, and stdout holds only the script's lines. The test only covers the success path (finding 1).",
+   "R5 met: all 8 build logs end in BUILD SUCCESSFUL. The catalogue holds AGP 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00 and Media3 1.11.1; the wrapper holds Gradle 9.9.3 with its SHA-256. verification-metadata.xml: verify-metadata true, 442 components, 754 sha256. The SDK-install grep finds 0 lines in every log. The offline debug build passed. The committed spike tree is byte-identical to the three built trees. Listing evidence not saved (finding 6).",
+   "R6 met: version-sources.sh, catalog-versions.py and sdk-manifest.py read the script, the catalogue and the wrapper (no copies), and 'stable' means channel-0, no preview and no codename. Install from zero 9.485 s. Cold and warm runs as defined (fresh GRADLE_USER_HOME, a new daemon, --no-build-cache). APK sizes with their commands. Problems listed, except the /tmp writes (finding 4).",
+   "R7 met: line 62 passes --no-metrics, HOME and ANDROID_USER_HOME. My I1 re-run used a -Duser.home canary, which stayed empty. Nothing under /root/.android or /root/.java is newer than 08:19 UTC, so version 2 added nothing to version 1's analytics records.",
+   "R8 met when the CLI installs nothing (exit 5, names the missing items, passes the CLI's 'not found' message to stderr). The CLI-failed-but-complete case differs from the spec text (finding 2).",
+   "R9 met with HOME set. With HOME and ANDROID_HOME both unset, the HOME check runs first (finding 3).",
+   "R10 met: flock on the SDK folder's fd 9, which writes nothing. The R10 test uses a 2 s CLI delay; the planted 'no lock' and 'missing worked out before the lock' defects are caught.",
+   "R11 met: line 50 refuses with exit 6 and names the folder; the test shows the tree is unchanged and the CLI was not run.",
+   "Unit tests at 387e979: 19 of 19 pass in about 3 s. Names and order match tests.txt and unit-green-isolated.log. The spec's 19 names equal the 19 test() names; no skip, todo or only.",
+   "Re-ran evidence/P001-A.I/mutations.py in my worktree (4m08s): 55 of 55 caught, with verdicts and failing-test lists identical to mutations.txt. The worktree script was restored (cmp clean, git status clean).",
+   "Re-ran counts.sh at 387e979: identical to counts.txt apart from the header line.",
+   "shmetrics.sh: 0a19040 gives 51 code lines and top-level complexity 11; 7ba2cfe gives 50 and 10; 387e979 gives 50 and 10; 75c1b25 gives 38 and 11. All match simplify.txt. android-sdk.pre-simplify.sh is byte-identical to 0a19040's script. The 'cut smaller than 2 times' note with options A to E is present, as D15 requires.",
+   "Lint re-run gives the same results as lint.txt: shellcheck 0.11.0 (default set clean; -o all gives SC2250 46, SC2292 7, SC2312 3), ESLint with complexity 10 and max-depth 3 clean, tsc --strict clean, ruff E,F,W,ANN,C901 clean. Extra strict flags: finding 5.",
+   "Evidence against current code: since install-1.log (01120cd), integration-green.log (b7f7244) and platform-tools-channel.txt (4be918d), the script has changed only in one comment (git diff). The integration test file is unchanged since 6b4c82b. The red logs r2, r2-int, r3 and r4 show 17, 1, 2 and 1 failures, as the report says.",
+   "D-158, D-161, D-162, the P001-A.I report section (14 lines), the HANDOFF line and NOTES lines 12-14 agree with the evidence: 198,598 bytes, 18 files, the build times and the APK sizes all match.",
+   "The pocket's evidence holds no unmasked scratch path and none of the values of HTTPS_PROXY, JAVA_TOOL_OPTIONS, GH_TOKEN or GITHUB_TOKEN (grep -F counts: 0).",
+   "No Gradle build was run: the committed tree equals the built trees and the logs are consistent. A direct run of the Android CLI copied from /root was refused by the permission system and not retried; the pocket's own integration test answered the same question (where the CLI's JVM writes).",
+   "Not a pocket finding: during this review (12:42-12:44 UTC) another process wrote /root/.gradle/daemon/9.9.3/daemon-23409.out.log, daemon-20532.out.log and /root/.gradle/kotlin-profile. This lens ran no Gradle build, and version 2's own builds (11:20-11:35) left /root untouched."
+  ]
+ },
+ {
+  "lens": "break it (secrets, side effects, leftovers, wrong numbers, missing tools, odd inputs, flaky tests, injection): P001-A.I version 2 at 387e979",
+  "verdict": "fail",
+  "findings": [
+   {
+    "severity": "major",
+    "where": "scripts/p001/android-sdk.sh:62-63 (the banner filter grep -v -E '^(NOTE: )?Picked up '); scripts/test/p001-android-sdk.test.mjs:20-23, 276-286 (single-line canaries only); scripts/test/p001-android-sdk.integration.mjs:33 (checks whole values only)",
+    "requirement": "spec R4 (the output never holds the value of a secret-bearing variable; the JVM banners are dropped); CLAUDE.md section 5 Security (no secrets in logs)",
+    "problem": "The filter only drops the first line of each JVM banner. The JVM prints JAVA_TOOL_OPTIONS, _JAVA_OPTIONS and JDK_JAVA_OPTIONS exactly as set. If a value holds a newline (for example from a YAML literal block in CI), its second and later lines go to stderr on their own lines, and those lines do not start with 'Picked up'. The unit test only uses single-line canaries, and the integration test only matches whole values, so neither test can catch this leak.",
+    "proof": "`JAVA_TOOL_OPTIONS=$'-Dcanary.first=canary-first-line\\n-Dcanary.second=canary-second-line' java -version` prints 'Picked up JAVA_TOOL_OPTIONS: -Dcanary.first=canary-first-line' and then '-Dcanary.second=canary-second-line' on the next line; the JVM applies both options. Real CLI test: I installed an SDK from zero with the script into <scratch>/real/sdk, moved platform-tools aside so the CLI would run, then ran with JAVA_TOOL_OPTIONS=\"$JAVA_TOOL_OPTIONS\"$'\\n'\"-Dcanary.second=canary-multiline-secret -Duser.home=<scratch>/real/home\" bash scripts/p001/android-sdk.sh. Result: exit 0, no stderr line starts with 'Picked up', and one stderr line holds the canary: '-Dcanary.second=canary-multiline-secret -Duser.home=<scratch>/real/home'.",
+    "fix": "For the CLI call, fold newlines into spaces in the three JVM option variables (for example JAVA_TOOL_OPTIONS=\"${JAVA_TOOL_OPTIONS//$'\\n'/ }\" on the CLI's command line), or drop each banner together with its continuation lines. Add a two-line canary with the secret on line 2 to the R4 test. In both test files, check every line of every canary, not only the whole value."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/android-sdk.sh:32 (curl -fsSL --retry 3, without -q)",
+    "requirement": "spec R4 (stdout holds only the script's own lines; the output never holds a proxy variable's value); D-158 (P001-A.A's probe uses curl -q so that no curl config file is read)",
+    "problem": "The script passes curl's own messages through unfiltered, and curl reads the caller's curl config. (a) When the proxy is unreachable, curl's error names the proxy host from https_proxy, once per retry. (b) A ~/.curlrc with write-out adds lines to the script's stdout. With verbose, curl prints the full HTTPS_PROXY value, password included, and the Proxy-Authorization header.",
+    "proof": "(a) Fresh SDK, HTTPS_PROXY/https_proxy=http://canary-user:canary-pass@canary-env-proxy[-lower].invalid:9, NO_PROXY unset: exit 4, and stderr holds 4 times 'curl: (5) Could not resolve proxy: canary-env-proxy-lower.invalid'. (b) HOME/.curlrc containing 'verbose' and 'write-out = \"curlrc-write-out %{http_code} %{url_effective}\\n\"', with HTTPS_PROXY=http://canary-user:canary-pass@127.0.0.1:<port> pointing at a local stub proxy that answers 403: exit 4. stdout gains 'curlrc-write-out 000 https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip'. stderr line 1 is \"* Uses proxy env variable HTTPS_PROXY == 'http://canary-user:canary-pass@127.0.0.1:<port>'\" and line 10 is '> Proxy-Authorization: Basic <base64 of the canary credentials>'.",
+    "fix": "Use curl -q -fsSL (as D-158's probe does). Print only the script's own 'download failed' line, or filter curl's stderr. Test the exit-4 path with canary proxies and a canary curlrc."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/android-sdk.sh:21, 62; scripts/test/p001-android-sdk.integration.mjs:18, 36; specs/P001-A.I-android-build/plan.md:21",
+    "requirement": "spec R7 (the JVM's files stay inside the SDK; the caller's HOME is not written); plan.md ('Everything the install writes ... stays inside that one folder')",
+    "problem": "For the CLI the script moves only HOME and ANDROID_USER_HOME into the SDK. The CLI's JVM (JNA) writes its cache under XDG_CACHE_HOME when that variable is set, and a -Duser.home in the caller's _JAVA_OPTIONS overrides the CLI's own value. In both cases the install writes outside the SDK, and into the caller's HOME when XDG_CACHE_HOME=$HOME/.cache. The integration test is named 'nothing outside the SDK' but only checks readdirSync(home), so it stays green.",
+    "proof": "Real install with XDG_CACHE_HOME=<caller HOME>/.cache: exit 0, and afterwards the caller's HOME holds .cache, .cache/JNA and .cache/JNA/temp. strace with XDG_CACHE_HOME=<scratch>/xdg/cache shows mkdir(\"<scratch>/xdg/cache/JNA\") and openat(\".../JNA/temp/jna9989906822100842005.tmp\", O_WRONLY|O_CREAT|O_EXCL). ANDROID_SDK_INTEGRATION=1 node --test ... integration.mjs run with XDG_CACHE_HOME=<scratch>/int2/xdg-cache reports '\u2714 I1 ... nothing outside the SDK' while <scratch>/int2/xdg-cache/JNA/temp was created. With _JAVA_OPTIONS=\"$_JAVA_OPTIONS -Duser.home=<scratch>/jo-home\", <scratch>/jo-home/.cache/JNA/temp is created. With neither variable set, strace of a from-zero install showed only transient writes outside the SDK (/tmp/repo-index*.tmp, hsperfdata), both removed.",
+    "fix": "For the CLI call, also point XDG_CACHE_HOME (and XDG_CONFIG_HOME, XDG_DATA_HOME, XDG_STATE_HOME) into <sdk>/.android, and strip -Duser.home from _JAVA_OPTIONS (or set -Djna.tmpdir). Make the integration test point these variables at watched folders and assert that they stay empty."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/build-times.txt:52-58; NOTES.md:13",
+    "requirement": "CLAUDE.md section 9 check 6 (a claim labelled measured must hold); section 5 Security (no secrets in logs); the spec's own list of secret-bearing variables (R4)",
+    "problem": "build-times.txt claims 'Nothing outside scratch was written by the builds, measured', but the measurement was a find over /root folders only. The version 2 spike builds left four world-readable Kotlin daemon logs in /tmp: java.io.tmpdir ignores TMPDIR, and NOTES.md:13's recipe (ANDROID_USER_HOME plus -Duser.home) does not stop this. Each log holds the JAVA_TOOL_OPTIONS proxy host, port, nonProxyHosts and trustStore path.",
+    "proof": "`find /tmp -maxdepth 2 -newermt '2026-12-08 11:19' ! -newermt '2026-12-08 11:36'` lists /tmp/kotlin-daemon.2026-12-08.11-21-23-580.00.log, ...11-25-55-742..., ...11-28-40-005... and ...11-33-53-886... (mode -rw-r--r--, 66637, 72302, 76299 and 27845 bytes). They name -Duser.home=<scratch>/rework-I2/build/home-meta or home-debug and paths under rework-I2/build/debug, so they come from this pocket's builds. grep -c for proxyHost, trustStore and nonProxyHosts gives 2/2/2, 4/4/4, 4/4/4 and 2/2/2. Line 2 of the last log reads '[daemon] INFO: daemon JVM args: -Djavax.net.ssl.trustStore=<masked> ... -Dhttps.proxyHost=<masked> -Dhttps.proxyPort=<masked> -Dhttp.nonProxyHosts=<masked> ...'.",
+    "fix": "Add -Djava.io.tmpdir=<scratch> (or the Kotlin daemon's log path) to the build options in NOTES.md:13 and build-times.txt, check /tmp in the measurement, and correct the claim. Ask whoever owns the machine to delete the four logs; they are outside the repository."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-android-sdk.test.mjs:340-349; scripts/p001/android-sdk.sh:45",
+    "requirement": "spec R10 (installs are serialised by a lock, and a second install waits); CLAUDE.md section 4 (two actions racing)",
+    "problem": "The race test checks the two exit codes, a single CLI call and the final layout. It does not check that the second run waited, or what it printed. A lock that does not wait, and tells the second caller 'already installed' while the first is still installing, passes every test. A CI step that trusts that exit 0 would then build on a half-installed SDK.",
+    "proof": "I planted `exec 9< \"$SDK\"; flock -n 9 || { say \"already installed ($SDK)\"; exit 0; }` in a copy of the script next to the unchanged test file. Result: '\u2139 pass 19 \u2139 fail 0'.",
+    "fix": "In R10, assert that the second run's stdout is exactly 'android-sdk: already installed (<sdk>)', or that it ended after the first run completed."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-android-sdk.test.mjs:155-179, 276-286, 351-363; scripts/test/p001-android-sdk.integration.mjs:33",
+    "requirement": "spec R4; CLAUDE.md section 4 (every promise gets tests that try to break it)",
+    "problem": "The tests check for secrets only on the successful install path. The canaries are also set for the exit 3, exit 4 and exit 6 paths, but no test checks their output. The integration test only matches whole values of 8 or more characters. This is why the leaks in the multi-line JVM options and curl findings go unseen, and a secret printed on a failure path passes.",
+    "proof": "Each of these, planted in a copy of the script next to the unchanged test file, gives '\u2139 pass 19 \u2139 fail 0': `say \"download failed: $1 via ${HTTPS_PROXY:-} ${JAVA_TOOL_OPTIONS:-}\"` (exit 4); `refused ${GH_TOKEN:-} ${AWS_SECRET_ACCESS_KEY:-}` added to the checksum-mismatch line (exit 3); `then run again ${GITHUB_TOKEN:-}` added to the foreign-folder line (exit 6). Only the exit-5 variant is caught, because R8 compares that line exactly.",
+    "fix": "Have run() and runAsync() assert, for every test, that stdout and stderr hold no canary and no line of a multi-line canary."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-android-sdk.test.mjs:107; specs/P001-A.I-android-build/spec.md:71; NOTES.md:12",
+    "requirement": "lens: crashes on missing tools; CLAUDE.md section 9 check 4 (the random re-check re-runs tests.txt's command)",
+    "problem": "The unit tests need the zip program to build their fixture archive. The spec's assumptions (flock, curl, unzip, sha1sum, sha256sum) do not list it, and NOTES.md says only 'The unit tests need no SDK and no network'. On a machine without zip, 6 of the 19 tests fail, and a random re-check would move P001-A.I back to doing.",
+    "proof": "Run with PATH set to a folder of symlinks to /usr/local/bin, /usr/bin, /bin and node without zip (`command -v zip` finds nothing): '\u2139 pass 13 \u2139 fail 6'. The failing tests are R1 CLI SHA-256, R1 from zero, R4, R9, R10 and R11, each at the assertion 'zip builds the fixture archive'.",
+    "fix": "Build the fixture archive without an external program, or add zip to the spec's assumptions and NOTES.md and fail once with a clear message."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-android-sdk.test.mjs:92-95 (copy), 101-111 (fromZero)",
+    "requirement": "lens: injection through any input; first review, break-it finding 14 (TMPDIR with unusual characters)",
+    "problem": "copy() writes each replacement into the script copy as NAME=\"value\" without shell quoting. The values are file:// URLs built from TMPDIR, and pathToFileURL leaves $, ( and ) unencoded. So a $ in TMPDIR is expanded by bash and $(...) is executed. The space case from the first review is fixed; this one is not. String.replace also treats $&, $' and $` in the value as patterns.",
+    "proof": "TMPDIR='<scratch>/tmp-dollar/price$1 and $(touch INJECTED)' gives '\u2139 pass 11 \u2139 fail 8' (the four R1 tests, R4, R9, R10, R11). TMPDIR='<scratch>/tmp-inj2/x$(touch$IFS<scratch>/INJECTED-PROOF)' with --test-name-pattern='R1 from zero': the test fails and <scratch>/INJECTED-PROOF is created. The URL put in the copy was file://<scratch>/tmp-inj2/x$(touch$IFS<scratch>/INJECTED-PROOF)/x.",
+    "fix": "In copy(), write `${name}=${sh(value)}` using the file's own single-quote helper, and pass a replacer function to replace()."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/lint.txt (section 'JavaScript: strict types'); reports/P001-A.md, P001-A.I 'Simplify pass' ('strict tsc ... clean'); scripts/test/p001-android-sdk.test.mjs:83, 87, 248-254",
+    "requirement": "CLAUDE.md D15/D16 strict types (strict, noUncheckedIndexedAccess and exactOptionalPropertyTypes on); tsconfig.base.json sets noUncheckedIndexedAccess to true",
+    "problem": "The recorded type check runs `tsc --strict` without noUncheckedIndexedAccess or exactOptionalPropertyTypes, so 'strict tsc clean' is not the strictness the rule asks for. With the rule's flags the unit test file has 9 errors: ITEMS[0], ITEMS[1] and PACKAGES[i] have type string | undefined.",
+    "proof": "`npx tsc --noEmit --allowJs --checkJs --strict --skipLibCheck --noUncheckedIndexedAccess --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-android-sdk.test.mjs` gives 9 errors (TS2345 or TS2322) at (83,23), (87,23), (248,6), (249,6), (250,6), (251,6), (252,5), (253,6) and (254,6). Adding --exactOptionalPropertyTypes gives the same 9. The integration file has 0.",
+    "fix": "Use named constants or a const tuple instead of indexing, run tsc with both flags, and record that command in lint.txt."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:69-74 (the stub's install loop)",
+    "problem": "The stub takes the SDK path from --sdk= and otherwise leaves sdk empty. A regression that drops --sdk would make it write /platform-tools/package.xml, /platforms/android-37.2/package.xml and /build-tools/36.0.0/package.xml into the filesystem root. The writes succeed when the tests run as root, as here, and they happen before any assertion fails. No planted defect drops --sdk.",
+    "proof": "The stub's loop, run with the CLI's arguments minus --sdk, prints: would run: mkdir -p \"/platform-tools\" ...; \"/platforms/android-37.2\" ...; \"/build-tools/36.0.0\" ....",
+    "fix": "Make the stub exit non-zero when --sdk= is missing, and add dropping --sdk as a planted defect."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:127-135, 340-349; scripts/p001/android-sdk.sh:45",
+    "problem": "runAsync has no timeout, the file sets no test timeout, and the script's flock waits forever. If a child of the install outlives it and keeps fd 9 (the lock), the suite hangs instead of failing. progress.py's re-check would hang the same way.",
+    "proof": "Planted `; (sleep 90 &)` after `flock 9`, then ran `timeout 60 node --test --test-name-pattern=R10 ...`: exit 124 after 60 s, '\u2716 scripts/test/p001-android-sdk.test.mjs (59938ms)', and no test result.",
+    "fix": "Give runAsync a timeout that kills the run and fails the test, or run the file with --test-timeout."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:173-179, 245-264; scripts/p001/android-sdk.sh:26, 32",
+    "problem": "Two more planted defects survive. The failed-download test only uses a missing file:// URL, where curl -f has no effect, so removing -f survives; an HTTP 404 would then be reported as 'checksum mismatch' (exit 3) instead of exit 4. The wrong-revision tests only try 16.0, so a check that accepts any 'Pkg.Revision=2...' (command-line tools 20.0 to 23.0, which have no bin/android) survives.",
+    "proof": "Planted `curl -sSL --retry 3`: pass 19, fail 0. Planted `grep -qs \"Pkg.Revision=2\"`: pass 19, fail 0. The real script does exit 4 on an HTTP 404: with ZIP_URL=.../commandlinetools-linux-0_latest.zip it prints 'curl: (22) The requested URL returned error: 404' and exits 4.",
+    "fix": "Serve one fixture through a local HTTP server that answers 404, and add 23.0 and 24.1 cases to R3."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/android-sdk.sh:48",
+    "problem": "The EXIT trap removes the download folder on INT, HUP and TERM. A run killed with SIGKILL (the OOM killer, or a CI runner's hard kill) leaves <sdk>/.download.XXXXXX with the partial archive, and no later run removes it.",
+    "proof": "I fed a slow download through a FIFO. kill -9 to bash after 1.5 s left '.download.MLBhdE/commandlinetools-linux-17093898_latest.zip 100000 bytes' in the SDK. SIGINT, SIGHUP and SIGTERM to the process group left nothing.",
+    "fix": "While holding the lock, delete stale \"$SDK\"/.download.* before mktemp."
+   }
+  ],
+  "checked": [
+   "Unit tests at 387e979 with Node 24: 19 of 19 pass. Six parallel runs all pass, each test also passes alone, and no 'p001 sdk-*' folder is left in TMPDIR. strace of a whole run shows no write outside TMPDIR, and git status stays clean.",
+   "mutations.py run in a throwaway worktree: 55 of 55 caught, with the same verdicts as the committed mutations.txt. counts.sh output is identical to counts.txt apart from the header.",
+   "Real install from zero into <scratch> under strace: exit 0. stdout holds only the script's 4 lines, stderr has 0 'Picked up' lines, and the caller's HOME is untouched. The JVM's .java and .cache/JNA land in <sdk>/.android even with -Duser.home in JAVA_TOOL_OPTIONS. There is no analytics folder and no process is left running. The only writes outside the SDK were the transient /tmp/repo-index*.tmp and hsperfdata files, both removed.",
+   "No-op second run prints 'already installed' and --check prints 'complete' on the real SDK. The SDK listing (path, type, size, mtime, ctime; 15011 entries) and HOME are identical before and after.",
+   "Opt-in integration test is green (48 s) with TMPDIR, HOME, GRADLE_USER_HOME and user.home all under <scratch>, and leaves nothing behind.",
+   "Real CLI behind unreachable canary proxies: exit 5 with 'install did not produce: platform-tools'. The CLI itself prints only 'Failed to connect to remote repository' and no canary value. An HTTP 404 on a pinned URL gives exit 4.",
+   "Ctrl-C to the whole process group while the real CLI installs build-tools, at 3, 5, 7 and 9 s: no partly installed package is ever counted as installed, --check is exact each time, and nothing is left in the SDK or /tmp. INT, HUP or TERM during a script download: the EXIT trap leaves nothing.",
+   "/root/.android/cli/analytics has no record newer than 08:19:46 UTC, so version 2 added none. No Gradle or Kotlin daemon from the builder's folders is still running.",
+   "Committed evidence and red logs: no scratch path, session id, IP address, email, UUID, token, real 'Picked up' value, proxy or trustStore value, hostname or keystore data. The red logs hold only canary values.",
+   "Pins at their source: the CLI's SHA-256 equals Google's published .sha256 and METADATA's latest is 1.1.17123800. Google's manifest gives only SHA-1 for the archive, and the pin matches it. gradle-wrapper.jar equals Gradle 8.14.3's published wrapper checksum. verification-metadata.xml has 442 components, 754 sha256 entries, 198,598 bytes and no trust rules.",
+   "shellcheck (default checks) is clean; with -o all it reports only style issues. The repo's ESLint with --max-warnings 0, complexity 10 and max-depth 3 is clean on both test files.",
+   "Odd inputs to the script: a relative or empty ANDROID_HOME works, and HOME empty or unset gives exit 1 with 'set HOME or ANDROID_HOME'. A newline, a leading '-' or a file as ANDROID_HOME fails with a tool error and exit 1 (not reported: unrealistic).",
+   "First review's break-it fixes hold: [1] stub tests of the install path, [3] fixture-only tests, [4] lock, [5] pinned CLI inside the SDK (except the XDG/_JAVA_OPTIONS case above), [7] usage, [8] exit 6, [14] spaces in TMPDIR ($ is the TMPDIR finding above), [15] scratch paths masked, [16] a single missing() function.",
+   "Disclosure: one --check ran without overrides against the default /root/android-sdk. It is read-only and wrote nothing; it reported 'missing ... android-cli;1.1.17123800'. Both review worktrees were removed and the scratch SDK copies deleted."
+  ]
+ },
+ {
+  "lens": "simplicity (D15, D16): P001-A.I version 2 at 387e979",
+  "verdict": "pass-with-fixes",
+  "findings": [
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-android-sdk.test.mjs:15-16 (errors at 83, 87, 248-254); evidence/P001-A.I/lint.txt:71-77; reports/P001-A.md:32",
+    "requirement": "CLAUDE.md D16 'Strict types': strict, noUncheckedIndexedAccess and exactOptionalPropertyTypes are on. tsconfig.base.json:4 sets noUncheckedIndexedAccess true.",
+    "problem": "The unit test file type-checks only under bare --strict. With the repository's own noUncheckedIndexedAccess flag it has 9 type errors. ITEMS is a plain string[] and PACKAGES = ITEMS.slice(2), so ITEMS[0], ITEMS[1], PACKAGES[1] and PACKAGES[2] are typed string | undefined. lint.txt ran tsc without that flag, so the report's 'strict tsc ... clean' is weaker than the rule. The sibling pocket's checked JS (scripts/p001/platform-facts.mjs and its test) and this pocket's own integration file pass the flag.",
+    "proof": "`npx tsc --noEmit --allowJs --checkJs --strict --noUncheckedIndexedAccess --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-android-sdk.test.mjs` gives 9 errors (TS2345 at lines 83 and 87; TS2322 at lines 248-254). The same command with only --strict gives 0. With noUncheckedIndexedAccess, the same command on p001-android-sdk.integration.mjs, platform-facts.mjs and p001-platform-facts.test.mjs gives 0 each.",
+    "fix": "Cut that I ran in <scratch>/review-I2/simplicity/cut:\n- Declare the two lists as const tuples: `const PACKAGES = /** @type {const} */ ([\"platform-tools\", \"platforms;android-37.2\", \"build-tools;36.0.0\"]); const ITEMS = /** @type {const} */ ([\"cmdline-tools;latest\", \"android-cli;1.1.17123800\", ...PACKAGES]);`\n- Type `leave?: readonly string[]` in installed()'s JSDoc.\n- Drop `paths()` (line 153). It is tree() without size and time, and all 5 calls work unchanged with tree().\n\nResults:\n- tsc with --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes exits 0 (was 9 errors).\n- node --test: 19 of 19.\n- ESLint with complexity at most 10 and max-depth at most 3 is clean.\n- evidence/P001-A.I/mutations.py run against the cut: 55 of 55 caught, restored 19 of 19.\n- 363 to 361 lines.\n\nThen re-run lint.txt's tsc lines with the repository's flags."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/version-sources.sh:16-26; evidence/P001-A.I/catalog-versions.py:18-25,39-40,43,49; evidence/P001-A.I/sdk-manifest.py:21,33-35,58,72-74,80-81,120; evidence/P001-A.I/simplify.txt",
+    "requirement": "CLAUDE.md section 4 step 6 and D15/D16: a simplify pass with before and after numbers, and a line on what was tried for any cut under 2 times. Also D16: no duplicated logic and strictly typed code.",
+    "problem": "The simplify pass measured only android-sdk.sh (66 of about 990 lines the pocket adds: 407 in the two test files, 519 in evidence scripts). The anti-hallucination version check is 234 lines in 3 files and 3 languages (bash, awk, Python), with 17 functions. It has these AI-fat patterns:\n- Two get() helpers with different failure rules: catalog-versions.py:18-25 returns None on a 4xx, sdk-manifest.py:33-35 raises.\n- Two row() printers (catalog-versions.py:39-40 and sdk-manifest.py:80-81).\n- A single-use shell wrapper that curls the SDK manifest and pipes it into Python, while passing the same URL as a separate argument (version-sources.sh:16-18), plus an awk summary (lines 21-26).\n- A dead protective step: before javap it strips JAVA_TOOL_OPTIONS, _JAVA_OPTIONS and JDK_JAVA_OPTIONS (sdk-manifest.py:21, 72, 74). The JVM banner goes to stderr, which capture_output=True already discards. The strip also drops the -Duser.home that NOTES.md:13 tells Java runs to carry.\n\nThe pair also fails mypy --strict with 5 errors: bare dict at catalog-versions.py:43, catalog-versions.py:49 and sdk-manifest.py:120, and an Optional dereference twice at sdk-manifest.py:58.",
+    "proof": "I wrote a merged cut, <scratch>/review-I2/simplicity/cut/evidence/P001-A.I/versions.py: one Python file with one get(), one row(), no stdin plumbing, no awk and no environment strip. Before and after:\n- Lines: 234 to 171 (code lines 171 to 142).\n- Functions: 17 to 11.\n- Sum of ruff C901 complexity: 33 to 25 (highest per function 4 to 5).\n\nBoth were run at 13:02Z and 13:05Z with HOME and TMPDIR in the review folder and a javap shim adding -J-Duser.home. `diff <(sed 1,3d original.txt) <(sed 1,2d cut.txt)` was empty: all 27 rows and the summary ('26 yes, 0 no, 1 n/a') are identical, and only the date header differs. The original rerun also equals the committed version-sources.txt.\n\nThe cut ran with JAVA_TOOL_OPTIONS and _JAVA_OPTIONS set and not stripped: 0 'Picked up' lines on stdout and stderr. `mypy --strict` on the cut: no issues (the originals have 5). ruff E,F,W,ANN,C901 (max 10) is clean.",
+    "fix": "- Replace the three files with the one-file version or an equivalent, and update version-sources.txt's command line.\n- Add the version check, mutations.py, counts.sh and both test files to simplify.txt, each with before and after numbers and the one line on what was tried for any cut under 2 times."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/android-sdk.pre-simplify.sh (committed mode 100755, 65 lines); evidence/P001-A.I/simplify.txt:5,9; specs/P001-A.I-android-build/tasks.md T019",
+    "requirement": "D15: could an existing file do its job? (no duplicated code)",
+    "problem": "The file is a byte-identical, executable copy of `git show 0a19040:scripts/p001/android-sdk.sh`, and 0a19040 is an ancestor of 387e979. simplify.txt already reads the other two versions it measures with `git show 7ba2cfe:` and `git show 75c1b25:`. The copy is a runnable, superseded installer. Its line 45 is `exec 9> \"$SDK/.install.lock\"`, so it leaves the lock file that the current R1 tests forbid.",
+    "proof": "- `git show 0a19040:scripts/p001/android-sdk.sh | diff - evidence/P001-A.I/android-sdk.pre-simplify.sh` prints nothing.\n- `git merge-base --is-ancestor 0a19040 387e979` exits 0.\n- `f=$(mktemp); git show 0a19040:scripts/p001/android-sdk.sh > \"$f\"; bash evidence/P001-A.I/shmetrics.sh \"$f\"` gives code lines 51, top level 11, fetch 3, missing 5, say 1. These are the numbers simplify.txt quotes from the copy.",
+    "fix": "Delete the copy, and measure 0a19040 in simplify.txt with the same `git show` line used for the other two versions. Update T019 and plan.md's evidence row."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/mutations.py:120-155 (engine) and :27 (table type); evidence/P001-A.B/mutations.py:82-115; evidence/P001-A.A/mutations.py; evidence/P001-A.PROG/mutations.py",
+    "requirement": "D15/D16 (duplicated logic across files); CLAUDE.md section 7: 'Reuse what works. Keep helper scripts in scripts/ and rerun them. Search for an existing component before creating a new one.'",
+    "problem": "mutations.py is the fourth per-pocket copy of the same plant, run and restore engine. First commits on 8 Dec: P001-A.A 09:15, P001-A.PROG 09:42, P001-A.B 10:14, P001-A.I 11:10. Its plant() is P001-A.B's with type hints added, and its run() and loop differ only in names. Like the other pockets' helpers, it lives in evidence/<pocket>/ rather than scripts/. Separately, M has no declared element type, so mypy --strict reports 'Argument 2 to \"plant\" has incompatible type \"object\"' at line 142.",
+    "proof": "- Diffing plant() of P001-A.B against P001-A.I (`sed -n '/^def plant/,/^    return text.replace/p'` on each file) shows only the def line differs.\n- `comm -12` of the sorted code lines gives 23 identical code lines with P001-A.B, 14 with P001-A.PROG and 7 with P001-A.A.\n- The dates come from `git log --diff-filter=A` on each file.",
+    "fix": "Create one shared runner in scripts/, in its own pocket under D8. It takes a pocket's defect table (file, name, old, new) and its test command, so each pocket keeps only its table (here lines 12-117). Annotate `M: list[tuple[str, str | re.Pattern[str], str]]`. I did not run this cut because it crosses pockets."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:20-30 (CANARIES); scripts/test/p001-android-sdk.integration.mjs:13-15 (SECRET_VARIABLES)",
+    "requirement": "D15/D16 (duplicated logic across files)",
+    "problem": "Two hand-kept lists name the secret-bearing variables of the same rule (R4), and they have already drifted. The unit list has 14 names and the integration list 17. AWS_ACCESS_KEY_ID, CLOUDSDK_AUTH_ACCESS_TOKEN and CLOUDSDK_PROXY_ADDRESS appear only in the integration list. The two files also repeat SCRIPT and the import block.",
+    "proof": "A node script that parses both lists prints: 'unit 14 integration 17; only in integration: AWS_ACCESS_KEY_ID CLOUDSDK_AUTH_ACCESS_TOKEN CLOUDSDK_PROXY_ADDRESS; only in unit: (none)'.",
+    "fix": "Keep one list. For example, move the single integration test into the unit file behind the same `ANDROID_SDK_INTEGRATION === \"1\"` guard, so it registers nothing by default and tests.txt stays at 19, and use Object.keys(CANARIES) with the 3 missing names added. Suggestion only: I did not run it, because the integration test needs the network."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-android-sdk.test.mjs:266-274; specs/P001-A.I-android-build/spec.md (Tests list)",
+    "requirement": "D15 (no copies); CLAUDE.md section 9 check 6 (claims match what is checked)",
+    "problem": "The test is named 'R3 the checksums and URLs pinned in the script are Google's published values', but it only compares the script's six pins with a second literal copy in the test. It never reads Google's values: version-sources.* does that, and it reads the script. Every pin bump is therefore a two-file edit, and the name claims more than the test checks. The assertion itself is protection: it alone catches 3 of the planted defects (SHA-1 pin, SHA-256 pin, the latest URL). So the fix is to rename it, not to cut it.",
+    "proof": "In <scratch>/review-I2/simplicity/out/mutations-cut.txt, the lines 'R1 the archive's SHA-1 pin changed', 'R1 the CLI's SHA-256 pin changed' and 'R1 the CLI fetched from the unpinned latest URL' are each caught by this test only (pass 18 fail 1).",
+    "fix": "Rename it, for example '... equal the values checked at source in version-sources.txt', in both the test and the spec."
+   },
+   {
+    "severity": "nit",
+    "where": "evidence/P001-A.I/counts.sh:7",
+    "requirement": "CLAUDE.md D16 lint rules: 'no eval'; 'Disabling a rule inline needs a one-line reason and a register entry.'",
+    "problem": "The helper `c()` runs each command through `eval \"$1\"`, at 26 call sites. There is no reason line and no register entry for the exception. The strings are literals in the same file, so the risk is low, but the rule gives shell no exemption.",
+    "proof": "In git show 387e979:evidence/P001-A.I/counts.sh, line 7 is `c() { echo \"\\$ $1\"; { eval \"$1\" || echo \"(exit $?)\"; } | awk 1; echo; }`. `grep -c -E '(^|; )c \"'` counts 26 call sites.",
+    "fix": "Either add the one-line reason and a D-register entry for this transcript helper, or produce the transcript without eval, for example with the commands as a plain list under PS4='$ ' and set -x."
+   },
+   {
+    "severity": "nit",
+    "where": "evidence/P001-A.I/simplify.txt:3-5",
+    "requirement": "CLAUDE.md section 9 check 6 (no invented facts); D15 (could a standard tool do the job)",
+    "problem": "'No common tool measures shell complexity' is false as written: shellspec/shellmetrics is a cyclomatic complexity analyser for bash. Its last commit is 2021-01-06, though, so D1 ('active in the last 6 months') would reject it. That is the real reason the 17-line shmetrics.sh is justified.",
+    "proof": "`git ls-remote https://github.com/shellspec/shellmetrics` returns HEAD b3bfff2. A shallow clone showed its last commit as 2021-01-06T21:42:02+09:00. I deleted the clone without running the tool, because running a downloaded tool was refused here.",
+    "fix": "Reword: shellmetrics exists but has had no commit since 2021, so D1 rules it out and the counter is committed instead."
+   }
+  ],
+  "checked": [
+   "I worked in a detached worktree at 387e979 under <scratch>/review-I2/simplicity, with Node v24.22.3 and NODE_TEST_CONTEXT unset. The unit tests passed 19 of 19 in 4.9 s. I removed the worktree afterwards; my cuts and outputs remain in <scratch>/review-I2/simplicity/cut and <scratch>/review-I2/simplicity/out.",
+   "Big picture: the installer, --check, the lock, the foreign-folder refusal, usage and the six exit codes each answer a spec requirement, or an earlier review's finding (R9, R10, R11). --check also acts as the read-only test entry point for missing(). I found no file, option or layer of the installer without a user or a recorded reason.",
+   "scripts/p001/android-sdk.sh is 66 lines with 50 code lines. Re-running shmetrics.sh gives top level 10, fetch 3, missing 5 and say 1, matching simplify.txt; the top level sits exactly at the limit of 10. The helpers have 11, 3 and 2 callers, no block is nested and no option is unused. ShellCheck 0.11.0 with the default checks is clean; with -o all it reports only SC2250, SC2292 and SC2312, all disclosed in lint.txt. I found no smaller version that keeps R1 to R11: folding --check into the case statement saves no lines. The builder's reasons for cutting less than 2 times hold for this file.",
+   "Test files: ESLint with complexity at most 10 and max-depth at most 3 is clean on both. tsc --strict is clean on both. The integration file is also clean with noUncheckedIndexedAccess and exactOptionalPropertyTypes. Every option of the stub (mode install, none or fail, and delay) has a test that uses it.",
+   "Python: ruff E,F,W,ANN,C901 (max 10) is clean on catalog-versions.py, sdk-manifest.py and mutations.py. mypy --strict reports 6 errors (findings 2 and 4).",
+   "Re-running version-sources.sh gives the same rows as the committed version-sources.txt. It reads the pins from the script and the versions from the catalogue, so the first review's no-copies fix holds.",
+   "Earlier review fixes in this lens (the usage line, flock on the SDK folder, the foreign-folder refusal, the post-install check, the CLI's output going to stderr) are present and tested. I found nothing that makes them simpler or reverts them.",
+   "Spike project: 18 tracked files with minimal build files. One dead flag branch: Greeting.text(hindi) is only ever called with true. It is throwaway code that is deleted in pocket W, so I did not report it and did not rebuild for it.",
+   "The report section is 13 lines (under 15), but its lines run to 300-590 characters. The sibling pockets use the same style, so I did not report it.",
+   "Host side effects: from 12:55 on, 0 entries changed under /root/.android and /root/android-sdk. 27 entries changed under /root/.gradle, written by Gradle daemons this lens did not start: they had been up 13 to 64 minutes, and I ran no Gradle build. The orchestrator may want to check whether another lens wrote there."
+  ]
+ },
+ {
+  "lens": "reproduce",
+  "verdict": "pass-with-fixes",
+  "findings": [
+   {
+    "severity": "minor",
+    "where": "reports/P001-A.md:33; evidence/P001-A.I/suite-after-harness.log:1",
+    "requirement": "CLAUDE.md D8 and section 9 (the full-suite run after the pocket is finished, in the report); this lens: confirm the claimed counts and that the failing set is the one the report names",
+    "problem": "The report says the harness layer ended at \"97, 90 and the same 7\". That run was made at the branch tip 4519b7d, before the merge. The section itself was rewritten in the merged tree (387e979), and it also says tests.txt was recorded at the merge commit 00d38d1. At 387e979 the instructed command gives 104 tests, 96 passing and 8 failing: the 7 named failures plus `R1 the map has exactly one row per top-level path git tracks, each with a kind, a fate and evidence` (scripts/test/p001-repo-map.test.mjs:55-57). That test fails because AGENTS.md, added by tribe commit 502ef28, has no row in plan/repo-map.md. This pocket did not cause it: the test already fails at a5677c0 (tribe before the merge) and passes at 4519b7d. The 7 extra tests come from P001-A.A version 3, merged at 4f70533. The numbers the report gives cannot be reproduced at the commit under review, and the report does not mention the eighth failure.",
+    "proof": "Detached worktree at 387e979: `PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs` printed '\u2139 tests 104 \u2139 pass 96 \u2139 fail 8' (exit 1). Diffing its failing-test names against suite-after-harness.log gave exactly one extra line, the repo-map R1 test (AssertionError at p001-repo-map.test.mjs:57; the expected list contains 'AGENTS.md'). The same command at 4519b7d printed 97/90/7 and at 75c1b25 printed 83/76/7, and both failing sets match the committed logs exactly. `node --test scripts/test/p001-repo-map.test.mjs` gave 3 tests, 1 fail at a5677c0; 3, 0 fail at 4519b7d; 3, 1 fail at 387e979. `git log --diff-filter=A -- AGENTS.md` returns 502ef28, which is not an ancestor of 4519b7d.",
+    "fix": "Re-run the harness at the merge commit and report 104/96/8, naming the eighth failure and its cause (502ef28: P001-A.B's repository map lacks AGENTS.md). Otherwise, label the line \"at the branch tip 4519b7d, before the merge\" and add the merged numbers."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.I/lint.txt:71-76; reports/P001-A.md:32 ('strict tsc ... clean'); scripts/test/p001-android-sdk.test.mjs:83,87,248-254",
+    "requirement": "CLAUDE.md D15/D16 'Strict types': TypeScript strict, noUncheckedIndexedAccess and exactOptionalPropertyTypes are on (tsconfig.base.json:4 also sets noUncheckedIndexedAccess; P001-A.A's lint.txt section 4 checks its .mjs files with both flags)",
+    "problem": "The claim \"strict tsc clean\" holds only for `--strict`. With the two flags CLAUDE.md requires, the unit test file has 9 type errors. All of them come from noUncheckedIndexedAccess: ITEMS[0], ITEMS[1], PACKAGES[1] and PACKAGES[2] are typed `string | undefined` where a `string` is required.",
+    "proof": "`npx tsc --noEmit --allowJs --checkJs --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-android-sdk.test.mjs` exits 2 with 9 errors: (83,23) and (87,23) TS2345 'Argument of type string | undefined is not assignable to parameter of type string'; (248,6), (249,6), (250,6), (251,6), (253,6) and (254,6) TS2322; (252,5) TS2322 on the PACKAGES.map tuple. With --noUncheckedIndexedAccess alone there are 9 errors; with --exactOptionalPropertyTypes alone, 0. The integration file passes with both flags. The builder's own command (--strict only) exits 0 for both files, as lint.txt records.",
+    "fix": "Give ITEMS a tuple type, for example JSDoc `@type {readonly [string, string, string, string, string]}`, or destructure it into named constants. Then add both flags to the tsc commands in lint.txt."
+   },
+   {
+    "severity": "nit",
+    "where": "reports/P001-A.md:29 ('download 1,230,187 bytes'); evidence/P001-A.I/apk-sizes.txt:13-20; plan/02-decision-register.md:93 (D-162)",
+    "requirement": "CLAUDE.md section 9 (measured claims that an independent recount can reproduce); spec R6 (APK sizes)",
+    "problem": "The download sizes are quoted to the byte as properties of the spike, but they depend on the debug signing key. Each build home creates a new debug.keystore, so a rebuild from the committed tree gives the same file sizes and identical zip entries but different download sizes. Debug gives 15,372,936 instead of 15,372,940, and release gives 1,230,196 instead of 1,230,187.",
+    "proof": "I rebuilt the spike from a copy of evidence/P001-A.I/spike-project, against an SDK the script installed from zero and with its own GRADLE_USER_HOME. `stat` gave 15927477 and 1384822 bytes, equal to the report. `apkanalyzer apk download-size` gave 15372936 (debug) and 1230196 (release). The builder's own debug APK, still in <scratch>/rework-I2/build/debug, gives 15372940 with the same apkanalyzer, so the tool is consistent. `unzip -v` shows identical entries, sizes and CRCs for the two debug APKs. The files differ in 1,027 bytes, all between offsets 15,912,427 and 15,913,649 of 15,927,477, which is the APK signing block.",
+    "fix": "State that the download size varies by a few bytes with the debug signing key, and give it as approximate. Alternatively, sign the spike's release with a fixed committed spike-only key."
+   }
+  ],
+  "checked": [
+   "Unit tests at 387e979 (Node v24.22.3, spec reporter, NODE_TEST_CONTEXT unset): 19 tests, 19 pass, exit 0. The 19 names equal tests.txt and the spec's Tests list. Three more runs at load average 15-20 each passed 19/19. No 'p001 sdk-' fixture folder is left in TMPDIR.",
+   "Isolated run reproduced (unshare -m -n, /root behind an empty tmpfs, env -i, HOME and ANDROID_HOME unset): probes show 0 entries in /root, curl exit 6 and 0 interfaces; 19/19 pass, matching unit-green-isolated.log. /root was unaffected afterwards.",
+   "Red runs rebuilt from the committed blobs give the same pass or fail per test as the committed logs: r2 (75c1b25 script with 6b4c82b tests) 19/2/17; r3 (0a19040 with 547a56a) 19/17/2; r4 (7ba2cfe with 16a03bf) 19/18/1. The failures are assertion failures on the named behaviour. The integration red log r2-int fails on version 1's output lines, not on the network. The green states at 0a19040, 7ba2cfe and b7f7244 are 19/19. T033 is a rename only.",
+   "Planted defects: mutations.py run in my throwaway worktree at 387e979 caught 55 of 55, and every result line (verdict, pass and fail counts, failing tests) is identical to mutations.txt. The worktree was clean afterwards.",
+   "counts.sh re-run at 387e979: output identical to counts.txt apart from the header's commit and time. 13+2+6+5+3+4+3+1+2 = 39, and 16 + 39 = 55.",
+   "Integration test (ANDROID_SDK_INTEGRATION=1, temporary HOME and SDK under <scratch>, -Duser.home appended): 1/1 pass in 40.5 s, against the builder's 10.8 s (load and network). It installed cmdline-tools 24.0, platform-tools 37.0.3 and build-tools 36.0.0. Nothing was written to the -Duser.home folder or to /root.",
+   "Real install from zero with the script (HOME, ANDROID_HOME, ANDROID_USER_HOME, GRADLE_USER_HOME and -Duser.home all under <scratch>): stdout is the same 4 lines as install-1.log, exit 0, 23.4 s against the builder's 9.485 s. The no-op run printed one line in 0.169 s; --check printed 'complete' in 0.159 s. The caller's HOME holds only itself. No 'Picked up' line and no value of a secret-bearing variable appears in stdout or stderr. sdk-installed.txt reproduced line for line: revisions, the CLI's SHA-256, 67,174,816 bytes, mode 755, 'analytics: none', sizes 147/123/22/165/280 MB, licenses.",
+   "version-sources.sh re-run at 12:58Z: 27 rows, 26 yes, 0 no, 1 n/a, rows identical to version-sources.txt. In the manifest, platform-tools 37.0.3 is on the stable channel and 37.0.4 on dev; the android-37.2 betas carry codenames, so they are correctly excluded. The CLI METADATA (1.1.17123800) and both published .sha256 values match cli-behaviour.txt; the launcher strings match part 4; lines 72, 185 and 188 of 24.0's sdkmanager match sdkmanager-versions.txt. The wrapper jar's SHA-256 equals Gradle 8.14.3's published wrapper checksum.",
+   "Spike build from a copy of evidence/P001-A.I/spike-project against the script-installed SDK (own homes, JDK 21.0.13.1, one build at a time). Cold debug: BUILD SUCCESSFUL, 46 executed, 325.1 s at load 15-18 (builder 128.6 s). Warm debug: 46 executed, 32.1 s. Offline debug: 46 executed, 27.2 s. Release in a fresh copy with warm caches: 70 executed. Warm release: 64 executed and 6 up-to-date. Test modules: 99 executed. Every task count equals build-times.txt. The times are 2.5 to 4 times the builder's under shared load, which build-times.txt discloses. I did not repeat a cold release with a fresh Gradle home.",
+   "APK facts: file sizes 15,927,477 and 1,384,822 bytes equal the report; 4 permissions, min SDK 26, target 37, dex references 14658, classes.dex 2,233,872 bytes (2.13 MiB), r8-mode full, 4 unstripped .so totalling 35,592 bytes, all equal. Download sizes differ by a few bytes (finding 3).",
+   "R5 and D-158 hold. No build installed an SDK package (0 matching lines in my 7 logs and in the committed 8). The SDK listing had 15011 entries before and after the builds, identical including mtimes. Dependency verification is enforced: one planted wrong SHA-256 for activity-1.13.0.module made an offline build fail with 'Dependency verification failed'. verification-metadata.xml is 198,598 bytes with 442 components and 754 sha256 entries.",
+   "The committed build logs agree with build-times.txt on Gradle's own durations, task counts and time lines.",
+   "Simplify numbers reproduced with shmetrics.sh: 51/11 at 0a19040 (the same blob as android-sdk.pre-simplify.sh), 50/10 at 7ba2cfe and at 387e979, 38/11 at 75c1b25. A hand count of the top-level decisions gives 9, so complexity 10.",
+   "Lint reproduced with the builder's commands: shellcheck 0.11.0 default set clean and -o all counts identical; ESLint with complexity 10 and max-depth 3 exits 0, and the per-function list is identical; tsc --strict exits 0 for both files; ruff is clean and its per-function list is identical. With CLAUDE.md's stricter tsc flags, see finding 2.",
+   "progress.py checks 1 to 3, simulated read-only with the commit that mark would take (387e979): no problems.",
+   "Harness layer at the builder's commits: 75c1b25 gives 83/76/7 and 4519b7d gives 97/90/7, with failing sets identical to the committed before and after logs. At 387e979, see finding 1.",
+   "D-158, D-161, D-162 and the report section equal the builder's proposals (the report adds only the tests.txt clause), and their numbers match the evidence. NOTES.md lines 12-14: 9.5 s matches install-1.log. Java's user.home is /root even with HOME set elsewhere, measured inside a private mount namespace.",
+   "Each of the first review's 17 reproduce findings is fixed or disclosed. build-tools 36.0.0 is pinned and an offline build passes on a script-installed SDK. Cold and warm times exist. The CLI is pinned and checked, and the launcher never downloads it (no 'Downloading Android CLI' line). R4 is tested on the install path. The tests are hermetic. T001 is disclosed. commonTest and the unstripped libraries are recorded. The install is timed and the APK files carry their commands. D-161 cites cli-versions.txt, which holds the three strings. The debug size is recorded. Unknown arguments print usage and exit 2. The six sources are kept (18 files). The baseline is in the report. The 27-row count is computed. All 4 permissions are listed. Task paths are named. The undo is measured.",
+   "Version 2 and this review wrote nothing into /root/.android or /root/android-sdk: the newest entry is 08:19 and nothing changed since 12:45. My Gradle and Kotlin daemon files stayed under <scratch>. The /root/.gradle writes during the review came from other sessions' daemons (HOME=/root).",
+   "The pocket's files contain no unmasked scratch path, no real JVM 'Picked up' banner line and no token-shaped string.",
+   "Cleanup: the worktrees I added (387e979, 4519b7d, 75c1b25, a5677c0) were removed with `git worktree remove --force`, and the SDK, Gradle home and build copies were deleted. Only logs remain under <scratch>/review-I2/reproduce/."
+  ]
+ }
+]

@@ -626,3 +626,34 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - Creating the database and the roles becomes ready-to-sign steps in OWNER-ACTIONS.md.
 - **Reason:** the Deploy button supports only Dev Databases and cannot connect a managed one; no planned component ran the migrations; the shim served only the Emergent preview. Replacing the button changes the owner's job, so that part waits for the owner (OA-08).
 - **Undo:** add components when a need is measured.
+
+## D-191 · P001-A.PROG version 4: what it builds now, and what waits for its first user
+- **Status:** decided, 2026-12-08, by the orchestrator (CLAUDE.md D13) when briefing the version 4 build; it narrows D-165, D-166 and D-167 under D15. The build was stopped when the owner paused the session; its brief is `evidence/paused-2026-12-08/briefs/PROG4.txt`, and its uncommitted spec, tests and red log r6 are `evidence/paused-2026-12-08/prog4-wip.patch`.
+- **Evidence (measured):**
+  - D-166's command whitelist accepts only `node --test` commands, so no Gradle or pytest run can be recorded yet.
+  - No pocket in plan/progress.csv that can be marked soon has a feature code in its title (the first 6 phases are standalone pockets), and there is no app, so no screen and no golden image exists.
+  - `evidence/suite/` does not exist; P001-A.B version 3 creates it (D-168).
+- **Options:** (a) build every runner, the full-suite clause, the feature unit key and the screen-goldens rule now; (b) build what today's pockets use, and add each other part with the first pocket that needs it.
+- **Choice:**
+  - Node is the only runner: a test fails only on an assertion (AssertionError or ERR_ASSERTION in the failure body); any other failure, a skipped, todo or cancelled test refuses the run. Gradle (`--rerun` and the timestamp rule) and pytest join, each with its regex extension and tests, in the first pocket that records such a run.
+  - Check 3 reads the pocket's own XML. The full-suite clause of CLAUDE.md change T19 and `progress.py names <dir>` arrive with P001-A.B version 3.
+  - The spec is `specs/<unit>/spec.md`, and the unit is the pocket id for every pocket in the ledger today (D-171; folders renamed in 68c4767). The feature-code unit key joins with the first pocket whose title carries one.
+  - The screen-goldens rule of D-167 joins with the first pocket that changes a screen.
+  - `record` refuses a command the whitelist does not fully match, runs it (the command writes its XML into `evidence/<id>/tests/`), deletes the XML and refuses if `scripts/scan-logs.mjs` finds a secret or personal data, and writes `run.txt` with the command, its start time in IST and its exit code. `tests.txt` is no longer read; A, I and PROG are re-recorded after the merge, and B keeps its `tests.txt` until its version 3.
+  - Check 4 re-runs a recorded command in one `git worktree add --detach` per run, links the main checkout's `node_modules`, uses a minimal environment with a fresh HOME, kills the whole process group on timeout, and always removes the worktree.
+  - `status` (with `--json`), `mark`, `record` and `update` stay; `seed` and `add` stay only if the build names a user for each.
+- **Reason:** D15 and the owner's rule 16: no code without a user; each deferred part has a named pocket that will need it, and every protection of checks 1 to 4 stays.
+- **Undo:** build the deferred parts now.
+
+## D-192 · On pause, the deep-read maps are committed (amends D-178)
+- **Status:** decided, 2026-12-08, by the orchestrator (CLAUDE.md D13) when the owner paused the session ("safely pause karna hai", 8 Dec 2026). It amends D-178's "do not commit the summaries" until D-178's index is done.
+- **Evidence (measured):**
+  - plan/maps is 30 files and 18,054 lines, untracked; the register cites it 12 times, conflicts.md 2 times and the simplicity audit 25 times (`grep -c plan/maps`).
+  - The session container is temporary: untracked files are lost when it is reclaimed, and the deep read took many agent-hours that the owner's usage would pay again.
+  - The four books the maps summarise are already tracked in `docs/books/`.
+  - `node scripts/scan-logs.mjs plan/maps` reports 10 hits, all false: the books' own fixture addresses on reserved test domains (`example.test`, `example.invalid`, `calendar.example`, `calendar.try.example`) and one microsecond range read as a card number.
+  - The maps index and the conflict check were stopped half-way; their raw outputs are in `evidence/paused-2026-12-08/maps-synthesis/`.
+- **Options:** (a) keep the maps untracked and read again after the pause; (b) commit them now, as second-hand reader notes outside the order of truth, and finish D-178 later.
+- **Choice:** (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/conflicts.md`, turn every `plan/maps` citation into a book page or guide line, then delete `plan/maps/` from the tree (history keeps it).
+- **Reason:** reading again would spend the owner's usage twice, and 39 citations would point at nothing; the books themselves are already public in this repository.
+- **Undo:** `git rm -r plan/maps` (D-178's choice).

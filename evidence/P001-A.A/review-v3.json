@@ -1,0 +1,388 @@
+[
+ {
+  "lens": "break it",
+  "verdict": "fail",
+  "findings": [
+   {
+    "severity": "blocker",
+    "where": "scripts/p001/platform-facts.mjs:234 (curl's row runs `curl --version` through version(\"curl \"), without -q); scripts/test/p001-platform-facts.test.mjs:761 (the canary .curlrc uses --trace-ascii)",
+    "problem": "R6 says curl reads no config file and the run creates no file. That holds only for the probe runs. The curl row runs `curl --version` without -q, so curl reads $CURL_HOME/.curlrc, ~/.curlrc or the XDG curlrc and applies it. An option that acts while the config is parsed (`stderr = <file>`) creates or truncates that file, even with --no-network. The R6 test cannot see this: its canary option --trace-ascii writes only during a transfer, and the probe runs, which do transfer, use -q. This is the second review's break-it finding 3, reported fixed; the fix covers the probes only. This machine has no curl config, so facts.json is not affected. The defect is latent, triggered by a user's .curlrc.",
+    "proof": "Scratch .curlrc containing `stderr = \"<scratch>/curlrc/written-by-curl.txt\"`. `CURL_HOME=<scratch>/curlrc/home strace -f -qq -z -e trace=openat node scripts/p001/platform-facts.mjs --no-network` exits 0. The trace shows `openat(AT_FDCWD, \"<scratch>/curlrc/home/.curlrc\", O_RDONLY) = 3`, then `openat(AT_FDCWD, \"<scratch>/curlrc/written-by-curl.txt\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 4`, and the file exists afterwards. In a throwaway worktree, changing only the R6 test's canary line to `--stderr ${curlTrace}` makes R6 fail with \"curl read a config file and wrote its trace\". With the same CURL_HOME, `curl -q --version` creates no file.",
+    "requirement": "R6 (a run creates, changes or removes no file anywhere; curl reads no config file); second review, break-it 3",
+    "fix": "Run curl's version as `curl -q --version` (reader args [\"-q\", \"--version\"]). Make the R6 canary .curlrc hold an option that acts at parse time (`--stderr <file>`), so the version run is covered as well as the probes."
+   },
+   {
+    "severity": "major",
+    "where": "scripts/p001/platform-facts.mjs:131-132 (ownCgroup: relative(m.root, path), then the \"..\" check)",
+    "problem": "The kernel writes a cgroup that lies outside the process's cgroup-namespace root as `/../x` (cgroup_namespaces(7)). path.relative(\"/\", \"/../x\") collapses \"/..\" to \"/\" and returns \"x\", so the outside-the-root guard never fires. The walk then reads <mount>/x, a different cgroup that only shares the name, and reports its limit as the process's own, labelled measured. This happens only for a process outside its cgroup-namespace root (for example, entered with nsenter), which this platform does not show.",
+    "proof": "FACTS_PROC fixture: mountinfo `30 25 0:40 / <scratch>/fx-ns/cg2 rw,relatime - cgroup2 cgroup2 rw`, cgroup `0::/../x`, cg2/x/memory.max = 1073741824, cg2/x/cpu.max = \"100000 100000\". `node scripts/p001/platform-facts.mjs --no-network` gives cgroup.memory {\"kind\":\"limit\",\"amount\":1073741824,\"unit\":\"bytes\",\"file\":\"memory.max\",\"level\":0} measured, and cgroup.cpu {\"kind\":\"limit\",\"amount\":1,...} measured. `require(\"path\").relative(\"/\", \"/../x\")` returns \"x\".",
+    "requirement": "R2: a limit whose cgroup lies outside its mount's root is \"not measured\"",
+    "fix": "Refuse a cgroup path with a \"..\" segment before calling relative(), for example `p.path.split(\"/\").includes(\"..\")` returns null. Add `0::/../x` to the test `R2 a cgroup outside its mount's root is not measured`."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:579-625 (R4 probes test) against scripts/p001/platform-facts.mjs:312-314 (CURL table) and :328 (-L, -r 0-0)",
+    "problem": "R4 names 9 curl exit codes. The tests exercise only 6, 7, 28, 52, 56 and \"other error\", and nothing asserts -L or -r 0-0. Four planted defects pass all 21 tests: (a) codes 5, 35, 47 and 60 lose their meaning; (b) the meanings of 35 and 60 are swapped; (c) -L is removed; (d) -r 0-0 is removed. Without -L, a download behind a redirect is recorded as 302 while the row's source still says \"redirects followed\", so the hosts that serve the downloads are no longer probed. Without -r 0-0, whole files are downloaded. D-164 claims every requirement the seams open to testing is held by a planted defect that a test catches; that is not true for these.",
+    "proof": "My runner applies each defect in place in a throwaway worktree, runs the whole test file, then restores the script. Results: \"SURVIVED curl table: codes 5, 35, 47 and 60 lose their meaning\", \"SURVIVED curl table: 60 and 35 meanings swapped\", \"SURVIVED probe: redirects not followed (-L removed)\", \"SURVIVED probe: whole body downloaded (-r 0-0 removed)\". The same runner catches the builder's \"scheme always HTTPS\" defect (exit 1, 2 tests fail). Against a local server where /dist.zip answers 302: the committed script records \"206, 206, 206\"; with -L removed it records \"302, 302, 302\", source unchanged. Plain curl against local servers reaches exit 47 (a redirect loop), 35 (https to an http port) and 5 (HTTPS_PROXY=http://proxy.invalid:1), each in under a second.",
+    "requirement": "R4 (exit codes 5, 6, 7, 28, 35, 47, 52, 56, 60 by the manual's meaning; the hosts that serve the downloads); spec: at least one caught planted defect per requirement",
+    "fix": "Add to the R4 test: a redirect loop (47), https to the local http port (35), an unresolvable proxy (5), a self-signed TLS server (60), and a redirecting host whose expected status is the target's 200 or 206, not 302. Have the server record that a Range header arrived."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:780 (the changed path is the first quoted string of each traced call)",
+    "problem": "For symlink and symlinkat, the first quoted string is the link's target, not the new file. A run that creates a symlink pointing to /dev/null is therefore filtered out as \"/dev/null\", although it created a file somewhere else.",
+    "proof": "Planted defect, appended to the script in a throwaway worktree: `(await import(\"node:fs\")).symlinkSync(\"/dev/null\", \"<scratch>/links/planted-link-\" + process.pid)`. The whole test file passes (\u2139 pass 21, \u2139 fail 0, R6 included), while the script's runs created 51 new symlinks, all pointing to /dev/null (removed afterwards).",
+    "requirement": "R6 (no successful call that can change a file touches anything but /dev/null)",
+    "fix": "For symlink and symlinkat, take the last quoted string (the link path). Or flag a traced line when any quoted path or <fd path> on it, other than a symlink's target, is not /dev/null."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:658 (`took >= deadline`)",
+    "problem": "The test is flaky. The script rounds each attempt's --max-time down to 0.1 s and skips an attempt with less than 0.5 s left, so its probe stage always ends before the deadline (about 3.9 s of 4). The lower bound holds only if Node start-up and the tool runs fill that gap, which depends on how many tools are installed and on machine speed. On a lean machine, the random re-check (CLAUDE.md section 9, check 4) would move the pocket back to doing.",
+    "proof": "With PATH holding only node, curl, bash and sh (PLAYWRIGHT_BROWSERS_PATH and ANDROID_HOME pointing nowhere), `node --test --test-reporter=spec --test-name-pattern=\"stop at the deadline\" scripts/test/p001-platform-facts.test.mjs` ran 24 times: 23 passed, 1 failed with \"AssertionError [ERR_ASSERTION]: the run took 3.987 s for a 4 s deadline\". Timing the script alone in the same setup (4 s deadline, a hanging first host): 3.98 s in 1 of 10 runs. With this machine's full PATH the minimum was 4.085 s in 6 runs and 4.296 s in 20 runs.",
+    "requirement": "CLAUDE.md section 9, check 4 (random re-check of done pockets) needs deterministic tests",
+    "fix": "Bound the run from below by the deadline minus the script's own slack, for example `took >= deadline - 1`. Or assert only on --max-time and on the skipped attempts."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/platform-facts.mjs:478-480 (saved) and :450-469 (show, markdown)",
+    "problem": "saved() checks only that facts and part4 are lists. A saved file whose lists hold malformed rows passes that check, then markdown() throws a TypeError: exit 1 and a stack trace on standard error, instead of exit 2 with the usage line. The repository's own version 2 run (83d19c7) is such a file. Standard output stays empty in every case.",
+    "proof": "`git show 83d19c7:evidence/P001-A.A/facts.json > <scratch>/v2-facts.json`, then `node scripts/p001/platform-facts.mjs --md --from <scratch>/v2-facts.json` exits 1 with \"TypeError: Cannot read properties of undefined (reading 'replace')\" at cell(). `{\"facts\":[null],\"part4\":[]}` exits 1 (\"Cannot read properties of null (reading 'fact')\"). A row with kind \"bogus\" exits 1, and a tool row with value null exits 1.",
+    "requirement": "R1 (anything else exits 2 with the usage line and prints nothing on standard output)",
+    "fix": "In saved(), check each row's kind against the union and the shape of its value. Or catch a render failure and call usage()."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/platform-facts.mjs:15, :344 (the two seams are read) and :425 (command built from the arguments only)",
+    "problem": "A run with FACTS_PROC or FACTS_HOSTS set cannot be told apart from a real measurement. Rows stay labelled measured, with sources such as \"/proc/self/mountinfo ...\", and neither the command nor the Markdown header names the variable. D-164 relies on \"evidence runs never set them\", which the output cannot show.",
+    "proof": "`FACTS_PROC=<scratch>/fx-ns/proc node scripts/p001/platform-facts.mjs --md --no-network`: the header reads \"Measured at ... by `node scripts/p001/platform-facts.mjs --md --no-network` (Node v24.22.3); platform: Claude Code cloud session.\", and the row reads \"Memory limit (cgroup) | 1.00 GiB (memory.max, level 0) | measured | /proc/self/mountinfo and /proc/self/cgroup, ...\". Searching the output for \"FACTS_\" or \"fixture\" finds nothing.",
+    "requirement": "R1 (the JSON names the command that produced it); R7 labels",
+    "fix": "Name any seam variable that is set (the name, not its value) in `command` and in the header, or label rows that come from a seam \"not measured\"."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:90 (cpu.logical = os.cpus().length)",
+    "problem": "When /proc cannot be read, os.cpus() returns an empty list, and the row reports 0 logical CPUs labelled measured. cpu.model, taken from the same call, correctly says not measured.",
+    "proof": "`unshare -m --propagation private sh -c \"mount -t tmpfs none /proc && node scripts/p001/platform-facts.mjs --no-network\"` exits 0 with: cpu.logical 0 measured; cpu.model null not measured; cpu.available null not measured; the cgroup rows not measured.",
+    "requirement": "Spec assumptions: \"the script reports what it cannot read; it does not guess\"; R7",
+    "fix": "Use `os.cpus().length || null`."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:350-351 (curl runs before `new URL(url)`)",
+    "problem": "A FACTS_HOSTS URL is handed to curl three times before the script parses it. A URL that starts with \"-\" is read by curl as an option: -K makes curl read a config file, against R4's -q promise, and write files. Only afterwards does the script crash on the invalid URL. The seam is for tests only, so the risk is small; the order is still wrong.",
+    "proof": "A hosts file with url `-K<scratch>/inj/curl.conf`, where the config holds a local url and `trace-ascii = \"<scratch>/inj/trace-written-by-curl.txt\"`. The run exits 1 with \"TypeError: Invalid URL\", and the trace file exists: curl read the config and wrote the file.",
+    "requirement": "R4 (curl runs with -q, so no curl config file is read); R6",
+    "fix": "Parse `new URL(url)` before probing, and pass the URL after `--url`."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:247-255 (exec)",
+    "problem": "The 20 s timeout does not bound a tool. It sends SIGTERM only, and 'close' waits for every process that holds the tool's standard output. Standard output is also collected without a limit, so a tool that floods it crashes the run.",
+    "proof": "Fake git `trap \"\" TERM; sleep 35; echo \"git version 1.2.3\"` plus fake ffmpeg `sleep 33 &`: the --no-network run took 35.3 s, and git was still reported as {\"kind\":\"runs\",...,\"version\":\"1.2.3\"}. Fake git `exec yes \"git version 1.2.3\"`: exit 1 after 1.7 s with \"RangeError: Invalid string length\", peak memory about 700 MB, no output.",
+    "fix": "When the timeout fires, kill with SIGKILL and destroy the stdout stream. Keep only the first few KB of standard output: versions are matched at its start."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/test/p001-platform-facts.test.mjs (no test holds these lines of scripts/p001/platform-facts.mjs: 463, 130, 52-58, 85, 417, 466, 165)",
+    "problem": "Seven more planted defects pass all 21 tests: Markdown cell escaping removed; the v2 cgroup taken from the first /proc/self/cgroup line instead of the `0::` line; which() accepting a non-executable file or a folder; free disk space from bfree instead of bavail; the Part 4 line searched in the whole guide; the Markdown header without the platform; a v1 quota with no period file treated as a 100000 period.",
+    "proof": "My runner (whole test file per defect, script restored after each) reports SURVIVED for all 7. Separately, a PATH folder named with a pipe, space, unicode and newline keeps the --md table intact with the escaping in place: 58 rows, 0 bad label cells.",
+    "fix": "Add a fixture assertion for each: a tool path with \"|\" in --md; a hybrid fixture where a v1 line precedes `0::` and memory is on v2; a non-executable file shadowing a tool on PATH; a missing cpu.cfs_period_us; the header's platform."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:5; specs/P001-A.A-platform-facts/plan.md:16,21; specs/P001-A.A-platform-facts/tasks.md:42; evidence/P001-A.A/lint.txt:7",
+    "problem": "Stale decision references. The register at a5677c0 names the test seams D-164, but these files still say \"proposed D-NEW-1\" or \"D-NEW-1\". lint.txt cites \"Proposed register entry D-NEW-2\", which a5677c0's own commit message says will not exist (the limits go into task 12's lint decision).",
+    "proof": "`git grep -n D-NEW a5677c0 -- scripts/p001/platform-facts.mjs specs/P001-A.A-platform-facts evidence/P001-A.A` shows these lines. plan/02-decision-register.md at a5677c0 has `## D-164 \u00b7 Two test seams in scripts/p001/platform-facts.mjs` and no D-NEW entry.",
+    "fix": "Replace D-NEW-1 with D-164, and point lint.txt at the task-12 lint decision."
+   }
+  ],
+  "checked": [
+   "21 of 21 tests pass at a5677c0 in my own detached worktree with Node 24 (about 12 s); /tmp/facts-* stays at 2,883 before and after, so the test file removes its temporary root",
+   "Each of the 21 tests passes alone (exact --test-name-pattern), and two full runs at the same time both pass with no leftover folders",
+   "A real full run with network (default PATH, real HOME) under strace (open*, creat, mkdir, rename, link, unlink, symlink, truncate, chmod, chown, utime, xattr, mknod, bind, execve): no write outside /dev/null; no java, javac, gradle, mvn, npm, yarn, pnpm, kotlinc, sdkmanager or adb executed; only AF_NETLINK binds; no process left running; output equals evidence/P001-A.A/facts.json except free disk space",
+   "Memory limit 13.35 GiB (memory.limit_in_bytes, level 0) and no CPU quota (cfs_quota_us -1) match a direct read of the cgroup v1 files up the tree",
+   "No cgroup path segment of this machine (UUID included), no unmasked scratch path, no UUID, no token pattern, no private key, no repository owner's account name and no private IP (other than the test's fixture string 10.20.30.40) in any of the pocket's 37 committed files, nor in a real run's output",
+   "evidence/P001-A.A/facts.md is byte-identical to `--md --from evidence/P001-A.A/facts.json`",
+   "curl exit-code meanings in the script match `curl --manual` (curl 8.5.0) for 5, 6, 7, 28, 35, 47, 52, 56 and 60",
+   "ESLint with complexity 10 and max-depth 3 on the command line, and tsc --strict --checkJs with --noUncheckedIndexedAccess and --exactOptionalPropertyTypes, both exit 0 on both files",
+   "mutations.py lists 79 defects and mutations.txt records 79 caught; my runner reproduces a catch of one of them",
+   "Second review's fixes hold: no cgroup identifier in output; nproc from Cpus_allowed_list (the test also passes with OMP_NUM_THREADS=1 and OMP_THREAD_LIMIT=1 set); --json refused; versions from standard output only; deadline labels; -q on the probes (not on curl --version, see the blocker finding); one temporary root",
+   "Every test named in the spec exists verbatim in the test file; none is skipped, todo or only",
+   "PATH entries with a pipe, space, unicode and newline keep the Markdown table intact; an empty PATH runs (exit 0, 58 rows); version 1's saved run is refused with exit 2",
+   "My worktree was removed with git worktree remove --force; no repository file was edited"
+  ]
+ },
+ {
+  "lens": "spec conformance",
+  "verdict": "fail",
+  "findings": [
+   {
+    "severity": "blocker",
+    "where": "scripts/p001/platform-facts.mjs:209 and :234 (the curl tool row uses reader version(\"curl \"), which runs `curl --version` with no `-q`); test scripts/test/p001-platform-facts.test.mjs:758-761 and :773",
+    "problem": "R6 says a run creates no file and curl reads no config file. But every run (also with --no-network) calls `curl --version` without `-q`, so curl reads CURL_HOME/.curlrc, ~/.curlrc and ~/.config/curlrc and obeys them. A config line that opens a file while curl parses it (`--stderr <file>`) makes the run create that file. The second review's claimed fix (proposals.md section 7, break-it item 3: `-q` first, R6 plants a .curlrc) covers only the network probes. The R6 test cannot see this gap. Its .curlrc holds `--trace-ascii`, which curl acts on only during a transfer, never for `--version`.",
+    "proof": "<scratch>/curlrc/home/.curlrc contains `--stderr <scratch>/curlrc/created-by-curl.txt`. Ran `strace -f -e trace=openat` on `CURL_HOME=<scratch>/curlrc/home node scripts/p001/platform-facts.mjs --no-network` at a5677c0. curl calls openat(\"<scratch>/curlrc/home/.curlrc\", O_RDONLY) = 3, then openat(\"<scratch>/curlrc/created-by-curl.txt\", O_WRONLY|O_CREAT|O_TRUNC, 0666) = 4. The run exits 0 and created-by-curl.txt exists afterwards; HOME=<scratch>/curlrc/home gives the same result. Changing only the planted option at test line 761 from `--trace-ascii` to `--stderr` turns `R6 a full run changes nothing ...` red with \"curl read a config file and wrote its trace\". With no config file present, the same call still tries ~/.curlrc and ~/.config/curlrc (ENOENT), so the committed facts.json is not affected.",
+    "requirement": "R6 (curl reads no config file; a run creates no file). R4's `-q` rule is applied only to the probes.",
+    "fix": "Give the curl row its own reader: `{ how: \"run\", args: [\"-q\", \"--version\"], re: new RegExp(`^curl ${SEMVER}`) }` (`-q` must come first). In R6's .curlrc, plant `--stderr <file>` (opened while curl parses the config) instead of or alongside `--trace-ascii`. Add a planted defect that removes this `-q`. Tried in a throwaway worktree: with both changes R3 and R6 pass; with only the test change R6 is red."
+   },
+   {
+    "severity": "major",
+    "where": "scripts/p001/platform-facts.mjs:131-132 (`const inside = m && path !== undefined ? relative(m.root, path) : \"..\"; return m && inside.split(\"/\")[0] !== \"..\" ? ... : null;`); test scripts/test/p001-platform-facts.test.mjs:341-352",
+    "problem": "The check for whether a cgroup lies inside its mount relies on path.relative, which drops a leading \"..\". Two cases slip through: a /proc/self/cgroup path above the caller's cgroup-namespace root, which the kernel writes as \"/../x\" (cgroup-v2 doc, \"The Root and Views\": \"0::/../container_id2/sub_cgrp_1\"), and a mountinfo root of \"/..\". Both count as inside the mount. The script then reads a different cgroup's files and reports them as this process's own limit at level 0, labelled \"measured\". R2 requires \"not measured\" for a cgroup outside its mount's root, and level 0 must mean the process's own cgroup. The R2 outside-mount test uses only a path without \"..\" (root /kubepods, cgroup /elsewhere/ctr), so it passes with this defect.",
+    "proof": "FACTS_PROC fixture: a cgroup2 mount with root \"/\" at cg2, /proc/self/cgroup \"0::/../outside/ctr\", cg2/outside/ctr/memory.max = 1073741824 and cpu.max = \"100000 100000\". Result: cgroup.memory is labelled \"measured\" with value {\"kind\":\"limit\",\"amount\":1073741824,\"unit\":\"bytes\",\"file\":\"memory.max\",\"level\":0}, and cgroup.cpu is \"measured\" as 1 CPU at level 0. Second fixture: mount root \"/..\", cgroup \"0::/\", and cg2/memory.max. Result: \"measured\" at level 0, although that file is the parent's. Running `node -e` shows relative(\"/\", \"/../outside/ctr\") = \"outside/ctr\" and relative(\"/..\", \"/\") = \"\".",
+    "requirement": "R2: a limit whose cgroup lies outside its mount's root is \"not measured\"; levels count from the process's own cgroup.",
+    "fix": "Refuse any \"..\" segment before calling relative(): `const inside = m && path !== undefined && ![...m.root.split(\"/\"), ...path.split(\"/\")].includes(\"..\") ? relative(m.root, path) : \"..\";`. Tried in a throwaway worktree: both fixtures become \"not measured\" and all 8 R2 tests still pass. Add the \"/../x\" cgroup case and the \"/..\" root case to the outside-mount test, plus a planted defect."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:431-446 (`R2 machine facts match an independent read of the same machine`); the affected script lines are 85, 92, 96 and 423",
+    "problem": "The test never checks the CPU model, a disk's free space or the timestamp against anything. For /dev/kvm it computes the expected value with the same existsSync call the script uses. All four R2 facts can be wrong while every test stays green.",
+    "proof": "Each defect was planted alone in a throwaway worktree at a5677c0 and the whole test file was run. Every one gave \"pass 21 fail 0\": cpu.model replaced by the constant \"some CPU\" (line 92); kvm always \"absent\" (line 96); freeBytes = s.blocks * s.bsize, so free space reads as total size (line 85); measuredAt = new Date(0).toISOString() (line 423).",
+    "requirement": "R2 (CPU model, /dev/kvm, disk, the timestamp), and the rule that tests must fail when a requirement is broken",
+    "fix": "Compare cpu.model with the first \"model name\" line of /proc/cpuinfo. Compare free space with df's available column. Check the timestamp lies between times taken before and after the run. For /dev/kvm, either make both values reachable from a fixture or state in the spec that this machine cannot test it. Add these as planted defects."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:579-625 (R4 probes test); the table is at scripts/p001/platform-facts.mjs:312-314",
+    "problem": "R4 names nine curl exit codes and requires the manual's wording for each. The tests check only 6, 7, 52 and 56, plus 28 in the deadline test and \"1: other error\". The entries for 5, 35, 47 and 60 can be dropped or reworded and no test fails.",
+    "proof": "Each change planted alone, whole test file run, each \"pass 21 fail 0\": key 60 renumbered to 61, so exit 60 shows \"other error\"; the text for 35 changed to \"TLS handshake blocked by the network\"; the text for 5 changed to \"proxy refused the connection\". The table itself does match the EXIT CODES section of curl 8.5.0's `curl -q --manual`.",
+    "requirement": "R4 (codes 5, 6, 7, 28, 35, 47, 52, 56 and 60 shown with the manual's meaning)",
+    "fix": "Use the fake curl the R4 test already has to exit with each of the nine codes, and compare each row with the manual's words."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:673 (`assert.ok(offProbes.length >= 15, ...)`); the host list is at scripts/p001/platform-facts.mjs:292-308 and the default deadline at :344",
+    "problem": "The tests check the default host list only by its length and never check the default deadline. A host the build needs can be swapped for another, or the 120 s deadline changed, and no test fails.",
+    "proof": "Each change planted alone, whole test file run, each \"pass 21 fail 0\": the row for Google's mirror of Maven Central (D-158) replaced by [\"example.com\", \"https://example.com/\", ...]; `deadlineSeconds: 120` changed to 1200.",
+    "requirement": "R4 (every host the build needs, including Google's mirror of Maven Central; one shared 120-second deadline)",
+    "fix": "Check the default rows' hosts against the services R4 lists. Record the deadline in the output (or export it) and check it equals 120."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/test/p001-platform-facts.test.mjs:818-843 and :867-890 (Part 4 test); the comparison values are at scripts/p001/platform-facts.mjs:403-412",
+    "problem": "The Part 4 test copies the guide's values. On this machine every comparison except /dev/kvm comes out \"no\" whatever value the code compares against, so wrong comparison values pass. No test ever exercises a \"yes\" for architecture, PostgreSQL, FFmpeg or disk.",
+    "proof": "Each change planted alone, whole test file run, each \"pass 21 fail 0\": architecture compared with \"arm64\" (uname never prints that); PostgreSQL major version \"14\"; FFmpeg \"5.1.8\"; disk \"9.9\" GB.",
+    "requirement": "R7 (the Part 4 table says whether this platform's value equals the guide's)",
+    "fix": "Compute the Part 4 table from a fact list the test can supply, for example a saved run or an exported function. Feed it values that match the guide (aarch64, 16 CPUs, v2, 4 CPUs, 8 GiB, 9.8 GB, PostgreSQL 15.x, FFmpeg 5.1.9) and check every row says \"yes\"."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/platform-facts.mjs:237 (`newest(BROWSERS, /^chromium-\\d+$/, \"chrome-linux64/chrome\")`)",
+    "problem": "The script looks for Chromium only at chrome-linux64/chrome. On Linux arm64, which is the guide's platform (aarch64), Playwright installs it at chrome-linux-arm64/chrome. There an installed Chromium is reported \"absent\", but R7 allows \"absent\" only when the tool is not present. D-157 says to run the script again on any new platform, where this would give a false answer.",
+    "proof": "node_modules/playwright-core/lib/coreBundle.js:34524-34525 (playwright-core 1.65.2) has \"linux-x64\": [\"chrome-linux64\", \"chrome\"] and \"linux-arm64\": [\"chrome-linux-arm64\", \"chrome\"]. Fixture PLAYWRIGHT_BROWSERS_PATH=<scratch>/pw-arm with chromium-1300/chrome-linux-arm64/chrome (a script printing \"Google Chrome for Testing 158.0.8127.88\") gives tool.chromium {\"kind\":\"absent\",\"path\":null,\"version\":null}. The same file under chrome-linux64/ gives {\"kind\":\"runs\",...,\"version\":\"158.0.8127.88\"}.",
+    "requirement": "R3 (Chromium for Playwright found in its folder); R7 (\"absent\" only when the tool is not present)",
+    "fix": "Pick the folder from process.arch (x64 gives chrome-linux64, arm64 gives chrome-linux-arm64) and add a fixture case for arm64."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/platform-facts.mjs:479 (saved()), also :106, :263 and :344; evidence/P001-A.A/lint.txt",
+    "problem": "D16 says \"No any\". JSON.parse returns any, and its results are used unchecked as typed values. saved() accepts any parsed file whose facts and part4 are arrays and uses it as a Run; the FACTS_HOSTS file and package.json are used the same way. lint.txt runs tsc, which does not flag this, and ESLint without type-aware rules, so nothing checks it. As a result, a saved file whose facts list holds something other than a row crashes with a stack trace and exit 1, instead of printing the usage line and exiting 2.",
+    "proof": "Ran typescript-eslint strictTypeChecked on both files (a scratch config with an absolute tsconfigRootDir). The script has 22 errors, 11 of them no-unsafe-* at lines 106, 263, 344 and 479; the test file has 69 errors, 7 of them no-unsafe-* (lines 54, 172, 503). Then: `printf '{\"facts\":[null],\"part4\":[]}' > bad-run.json; node scripts/p001/platform-facts.mjs --md --from bad-run.json` exits 1 with 0 bytes on stdout. stderr shows \"TypeError: Cannot read properties of null (reading 'fact')\" at platform-facts.mjs:467:74, with the script's absolute path.",
+    "requirement": "D16 (No any); R1 (anything else exits 2 with the usage line)",
+    "fix": "Treat JSON.parse results as unknown. Check each row's shape (id, fact, kind, label, source, value) before using it, and exit 2 with the usage line when it does not fit. Add typescript-eslint's no-unsafe-* rules to the lint step and record that run in lint.txt."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:193 (`mountinfo === null || cgroup === null ? null : versionOf(mounts)`)",
+    "problem": "R2 says the cgroup version (v1, v2, hybrid or none) comes from /proc/self/mountinfo. The code also requires /proc/self/cgroup. When mountinfo shows no cgroup mount and /proc/self/cgroup does not exist (a kernel without cgroups), the version is reported as \"not measured\" instead of \"none\".",
+    "proof": "FACTS_PROC fixture whose mountinfo holds only `25 1 8:1 / / rw,relatime - ext4 /dev/vda1 rw` and which has no cgroup file: cgroup.version is \"not measured\" (null), and the Part 4 row reads \"not measured\". The same fixture with an empty cgroup file gives \"none\".",
+    "requirement": "R2 (cgroup version from /proc/self/mountinfo)",
+    "fix": "`mountinfo === null ? null : versionOf(mounts)`, plus a fixture case for it."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:486 (parseArgs, strict)",
+    "problem": "R1 says any invocation other than its listed forms exits 2. Two such invocations are accepted with exit 0: a bare `--` option terminator, which is then recorded in the command field, and a repeated --from, where the last one silently wins.",
+    "proof": "`node scripts/p001/platform-facts.mjs --no-network --` exits 0 and the JSON command is \"node scripts/p001/platform-facts.mjs --no-network --\". `--md --from does-not-exist.json --from run.json` exits 0 and prints 79 lines; with the two --from swapped it exits 2.",
+    "requirement": "R1 (anything else exits 2 with the usage line)",
+    "fix": "Use parseArgs({ tokens: true }) and refuse an option-terminator token or a repeated option."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:290 (`process.env[n] ? \"set\" : \"not set\"`)",
+    "problem": "A variable that is set to an empty value is reported as \"not set\".",
+    "proof": "`CI= node scripts/p001/platform-facts.mjs --no-network` gives env.CI \"not set\".",
+    "requirement": "R5 (env rows say whether a variable is set)",
+    "fix": "`process.env[n] !== undefined ? \"set\" : \"not set\"`"
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:252-253",
+    "problem": "A tool that never started (spawn error) or was killed by the 20 s timeout is reported as `fails` with exitCode -1. No process exited, and -1 is not an exit code. R3 defines `fails` as a non-zero exit, with the exit code.",
+    "proof": "A PATH fixture with a `git` whose first line is `#!/nonexistent/interpreter` gives tool.git {\"kind\":\"fails\",\"version\":null,\"exitCode\":-1}.",
+    "requirement": "R3 (fails: a non-zero exit, with the exit code)",
+    "fix": "Report these cases as `not run` with a note (\"could not start\" or \"timed out\"), or add that kind to the spec."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:5; specs/P001-A.A-platform-facts/plan.md:16 and :21; evidence/P001-A.A/lint.txt:7; specs/P001-A.A-platform-facts/tasks.md:45",
+    "problem": "Several records are out of date at a5677c0. The script header and plan.md still call the test seams \"proposed D-NEW-1\", but the register holds them as D-164. lint.txt:7 cites \"Proposed register entry D-NEW-2\", which is not in the register (commit a5677c0 moves the limits to task 12's lint decision). The open task T042 says \"The committed `tests.txt` is still version 2's run\", which is no longer true.",
+    "proof": "plan/02-decision-register.md:111 reads \"## D-164 \u00b7 Two test seams in `scripts/p001/platform-facts.mjs`\", and the register has no D-NEW entries. The first two lines of evidence/P001-A.A/tests.txt at a5677c0 say \"recorded 2026-12-08 17:48 IST at 4f70533\".",
+    "requirement": "Records match the code and the register",
+    "fix": "Replace D-NEW-1 with D-164. Drop the D-NEW-2 sentence or point it to task 12. Update T042's note."
+   }
+  ],
+  "checked": [
+   "R1 met apart from the `--` and repeated --from nits. Checked: JSON by default, --md, --no-network, and --md --from. Each of these exits 2 with the usage line and empty stdout: unknown flag, --json, a stray word, --from without --md, --no-network with --from, an empty --from, and a file without both lists. The JSON records the command and the Node version.",
+   "Tests: 21 of 21 green at a5677c0 under Node 24.22.3 (spec reporter, NODE_TEST_CONTEXT unset) and Node 22.23.5. All 21 test names in the spec appear word for word in the test file and in tests.txt; none is skipped. A run with an empty TMPDIR leaves nothing behind, and the raw run prints no 'Picked up' line.",
+   "R2 met on this machine and in fixtures: v1, v2, hybrid, no files, trailing-slash mount point, \\040 escapes, malformed lines, nproc from Cpus_allowed_list, and an outside-mount path without '..'. My own walk of this machine's cgroup tree gives the same results as facts.json: memory limit 14338433024 at level 0 of 4 levels, and CPU quota -1, i.e. no limit. The '..' paths are broken (major finding). The machine-fact test has gaps (minor finding).",
+   "R3 met on x64. All 22 tools are reported (11 run, 10 read from installed files, 1 through the docker client). The tool rows in a fresh run equal facts.json. The real Chromium (Chrome for Testing 158.0.8127.88) --version writes nothing. Tools run with stderr ignored. The arm64 Chromium folder and the -1 exit code are findings.",
+   "R4: the probes pass `-q` as curl's first argument. The exit-code table equals the EXIT CODES section of curl 8.5.0's `curl -q --manual` for 5, 6, 7, 28, 35, 47, 52, 56 and 60. The deadline and missing-curl behaviour are tested and work. Rows are labelled with the URL's real scheme. The 15 default hosts cover every service R4 names. The test gaps are findings.",
+   "R5 met: no secret-bearing environment value appears in a fresh JSON or Markdown run or in the committed evidence, and env rows say only set or not set (the empty-value case is a nit).",
+   "R6: under a real-HOME strace of a --no-network run (42 processes), no call changes a file. Java, javac, Gradle, Maven, yarn, npm, pnpm, kotlinc and the Android tools are read from files, never run. R6 is broken by curl --version reading a config file (blocker).",
+   "R7 met. Every row is labelled. The documented persistence row appears only when CLAUDE_CODE_REMOTE=true and cites code.claude.com/docs/en/claude-code-on-the-web; its wording matches the 'Environment expired' section of that page. The Part 4 table's 10 facts, with lines 440, 441, 442, 443, 446, 480 and 488 and the guide's words, match memory/product/TRIBE-BUILD-GUIDE/GUIDE.md at a5677c0. The comparison test gap is a finding.",
+   "Evidence: facts.md is byte-identical to `--md --from facts.json` under Node 22 and 24. A fresh full run with network probes matches facts.json row for row: same ids, kinds, labels and sources, and the same values except times, statuses and free space; Part 4 is identical. facts.json came from the reviewed script blob c41684f. No pocket file holds a cgroup path or identifier, a UUID or a scratch path.",
+   "Simplify pass (D15): simplify.txt's numbers reproduce exactly. Lines of code: 153, 252, 331, 331. Largest complexity: 6, 17, 9, 9. Total complexity: 80, 244, 286, 284. Test lines: 399, 682, 708, 716. The cut is under 2 times and the record gives 5 tried cuts, so D15's letter is met. simplify-before-v2.mjs differs from 83d19c7 only in masked lines 162, 171 and 204. FACTS_DEADLINE_SECONDS is gone.",
+   "D16: tsc --strict --checkJs --noUncheckedIndexedAccess --exactOptionalPropertyTypes exits 0 on both files. The repo's ESLint exits 0, and ESLint with complexity 10 and max-depth 3 exits 0. The value unions are matched by one exhaustive switch. The 'No any' rule is not checked by anything (minor finding).",
+   "Red logs r3 to r6 match their heads and script blobs, and each red is an assertion failure on its own requirement: r3 has 4 reds, r4 18 of 21, r5 1 ('a file outside the mount was read'), r6 3.",
+   "Planted defects: all 79 in mutations.py re-run at a5677c0 (Node 24, empty HOME and TMPDIR, ANDROID_HOME unset). All 79 were caught, each by the same failing tests mutations.txt records. All 13 extra defects I planted survived; they are listed in the findings.",
+   "Inherited harness layer: 83 tests with 76 passing and 7 failing before, 90 with 83 passing and 7 failing after. The same 7 tests fail both times (inherited and accepted, not reported).",
+   "Register: D-157's numbers match facts.json. D-158's maven probe, run again now, shows the same pattern (Central 200 on 4 and 429 on 16; the mirror 200 on 20). D-159 matches. D-164 describes the two seams in the code.",
+   "Second review's fixes (proposals.md section 7): all checked fixes hold except break-it item 3; curl's -q covers only the probes, not the version call (blocker). No finding repeats a section-6 disclosure.",
+   "Cleanup: the four worktrees I added under <scratch>/review-A3/spec were removed with git worktree remove, and none remain in git worktree list. No file in the repo or in any existing worktree was changed."
+  ]
+ },
+ {
+  "lens": "reproduce",
+  "verdict": "pass-with-fixes",
+  "findings": [
+   {
+    "severity": "minor",
+    "where": "reports/P001-A.md, P001-A.A section, line 'Suite (measured)'; evidence/P001-A.A/suite-after-harness.log",
+    "requirement": "CLAUDE.md section 9 (report the full-suite baseline and the after run); the spec's 'the inherited harness layer has the same failures before and after'",
+    "problem": "The after run was taken at 50d88ff on the rework branch, not on the code that was merged. At the merge commit 4f70533 and at a5677c0 the harness layer has 8 failures, not 'the same 7 inherited failures'. The extra one is 'R1 the map has exactly one row per top-level path git tracks, each with a kind, a fate and evidence' (scripts/test/p001-repo-map.test.mjs:57, owned by P001-A.B): the repository map lacks AGENTS.md, which tribe added at 502ef28, the merge's first parent. This pocket did not cause it, but the report, written at a5677c0, claims the same 7 without measuring the merged tree.",
+    "proof": "Command: PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs, run in clean detached worktrees. 75c1b25: tests 83, pass 76, fail 7. 50d88ff: tests 90, pass 83, fail 7. At both, the failing and passing sets equal suite-before-harness.log and suite-after-harness.log line for line. 4f70533: tests 90, pass 82, fail 8. a5677c0: the same 8. The extra failure's assertion: the expected list contains 'AGENTS.md' and the actual list does not. At 502ef28 alone, node --test scripts/test/p001-repo-map.test.mjs gives tests 3, pass 2, fail 1 (the same test). git log -- AGENTS.md shows it was added at 502ef28.",
+    "fix": "Record the harness layer at the merge commit (90 tests, 82 pass, 8 fail) and name the 8th failure as inherited from 502ef28 (P001-A.B's map lacks AGENTS.md), or state that the after run is the branch's. Separately, P001-A.B should add AGENTS.md to plan/repo-map.md."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.A/lint.txt, step 7 and the temporary configs shown at the top of the file",
+    "requirement": "CLAUDE.md section 9, anti-hallucination check 2 (the evidence is saved, not described); lint.txt's own statement 'Each command is followed by its whole output and its exit code'",
+    "problem": "Step 7's ESLint result cannot be produced with the config lint.txt shows. The shown ESLint config applies its rule only to files [\"scripts/p001/platform-facts.mjs\", \"scripts/test/p001-platform-facts.test.mjs\"], and the shown tsconfig lists only those two files, so ESLint applies no rule to .missing-case.mjs. Before step 7, the builder's uncommitted script (<scratch>/rework-A3/bin/lint.sh) uses sed to add .missing-case.mjs to both files lists, then reverts the change afterwards. lint.txt does not show this edit. The claim itself is true: a copy without the 'probe' case fails both checks.",
+    "proof": "I recreated both configs exactly as shown, with tsconfigRootDir set to the absolute worktree path (lint.txt says absolute paths are shown relative). Step 6 then exits 0, matching lint.txt. Step 7, npx eslint --no-config-lookup --config .exhaustive.eslint.config.mjs .missing-case.mjs, exits 0 with no output; --print-config .missing-case.mjs shows \"rules\": {} and the espree parser. After applying lint.sh's two sed edits, the output is '.missing-case.mjs 451:11 error Switch is not exhaustive. Cases not matched: \"probe\"', exit 1, identical to lint.txt. Step 7's tsc result reproduces with no edit: TS2366 at (449,98), exit 2.",
+    "fix": "Show the config step 7 actually used (both files lists including .missing-case.mjs) in lint.txt, or commit the script that ran the steps."
+   },
+   {
+    "severity": "minor",
+    "where": "evidence/P001-A.A/version-1/facts.json:344; evidence/P001-A.A/version-1/facts.md:56; reports/P001-A.md, P001-A.A line 'Public repository'",
+    "requirement": "The report's own claim; the version 2 review's finding (spec conformance 6) and D-157 ('The network policy is not recorded here'); CLAUDE.md section 9 (every claim labelled measured, inferred or guessed)",
+    "problem": "The report says there is 'no description of the network's setup in this pocket's current files; version-1/ and older logs are masked'. Two current files still state version 1's network policy as a documented fact: 'Environment network access: unrestricted (environment settings, read 2026-12-08).' This is the unverifiable documented network row that version 3 removed from its own output and that D-157 now declines to record. Commit c5b3dae removed version 1's HTTPS_PROXY row and the account name but kept this row. The 'Public repository' line also carries no measured or inferred label.",
+    "proof": "At a5677c0, grep -rn -i 'network access' evidence/P001-A.A/version-1/ finds facts.json:344 '\"networkPolicy\": \"Environment network access: unrestricted (environment settings, read 2026-12-08).\"' and facts.md:56 '| Network policy | Environment network access: unrestricted (environment settings, read 2026-12-08). | documented |'. git show c5b3dae -- evidence/P001-A.A/version-1/facts.md removes only the row '| Env HTTPS_PROXY set | yes | measured |'.",
+    "fix": "Mask or remove the networkPolicy field and the 'Network policy' row in version-1/, as was done for HTTPS_PROXY, or narrow the report's claim. Label the line as measured, citing the grep over the pocket's files."
+   },
+   {
+    "severity": "nit",
+    "where": "plan/02-decision-register.md, D-164, line 'Evidence (measured)'",
+    "problem": "The entry says 'the 21 tests in scripts/test/p001-platform-facts.test.mjs use them'. Only 13 of the 21 tests set FACTS_PROC or FACTS_HOSTS. The other 8 read this machine's real /proc with --no-network: both R1 tests, R2 machine facts, the four R3 tests, and the R7 labels test.",
+    "proof": "I scanned each test body in the test file at a5677c0. FACTS_PROC or FACTS_HOSTS appears in 13 of the 21 bodies (lines 291 to 405, 591, 640, 665, 696, 770 and 873). None of the other 8 reaches the network: each passes --no-network or exits 2 on its flags.",
+    "fix": "Write '13 of the 21 tests use them; the others read this machine with --no-network'."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:5; specs/P001-A.A-platform-facts/plan.md:16 and :21; specs/P001-A.A-platform-facts/tasks.md:42 (T039); evidence/P001-A.A/lint.txt:7",
+    "problem": "These lines point to decision IDs that do not exist. They name 'proposed D-NEW-1' for the test seams and 'D-NEW-2' for the lint limits. The register gave the seams D-164, and the report says the lint limits are not a register entry of their own: they go into task 12's lint decision.",
+    "proof": "At a5677c0, git grep -n 'D-NEW-[12]' finds exactly the five lines named above. grep -c 'D-NEW' plan/02-decision-register.md gives 0. D-164 is present in the register and the report.",
+    "fix": "Replace D-NEW-1 with D-164 in the script comment, plan.md and tasks.md. Replace D-NEW-2 with 'the lint decision of task 12' in plan.md, tasks.md and lint.txt."
+   },
+   {
+    "severity": "nit",
+    "where": "specs/P001-A.A-platform-facts/tasks.md:45 (T042)",
+    "problem": "T042 is out of date at a5677c0. It says 'The committed tests.txt is still version 2's run, and its header's \"at 839bc28\" is wrong ... version 3's green run is saved outside the repository'. But a5677c0 commits a tests.txt recorded at 4f70533: version 3's run, 21 of 21, exit code 0.",
+    "proof": "At a5677c0, head -2 evidence/P001-A.A/tests.txt gives '# recorded 2026-12-08 17:48 IST at 4f70533 by scripts/progress.py record ...'. tasks.md was last changed at cea494f, before the merge.",
+    "fix": "Update T042 to say tests.txt was recorded at 4f70533, and keep it open until the review passes."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:359-361 (PERSISTENCE); evidence/P001-A.A/facts.json, row documented.persistence; plan/02-decision-register.md, D-157 'Evidence (documented)'",
+    "problem": "The row labelled documented says 'a reopened session gets a fresh VM, with its conversation history restored and its code cloned from GitHub. Only work pushed to GitHub reaches it.' The sections it cites (the introduction and 'Environment expired') say the VM is reclaimed after inactivity and that reopening provisions a fresh VM, with 'Restored: your conversation history, and tracking of MCP tasks still running on a connector', while background work is not restored. The introduction says only that sessions can clone code from GitHub once GitHub is connected. Neither section says a reopened session's code is cloned again or that only pushed work reaches it. Those clauses are inferences carrying a documented label.",
+    "proof": "curl -q -s -L https://code.claude.com/docs/en/claude-code-on-the-web returned HTTP 200 (2026-12-08, about 13:05 UTC). I extracted the text of 'Environment expired' (quoted above) and the introduction. Searching the page for 'cloned', 're-clone' and 'not pushed' finds nothing.",
+    "fix": "Quote the page's own sentences as the documented part, and label 'its code cloned from GitHub; only pushed work reaches it' as inferred."
+   }
+  ],
+  "checked": [
+   "Pocket test at a5677c0 (detached worktree <scratch>/review-A3/reproduce/wt): under Node 24 (PATH=/opt/node24/bin:$PATH, NODE_TEST_CONTEXT unset), 21 of 21 pass with exit 0 in 4 runs at load 16 to 26 (deadline test 4.5 to 5.0 s). Under the default Node 22, 21 of 21 pass with exit 0. The names and order of the tests match the spec's 21 names and tests.txt exactly. No skip, todo or only. Version 3's test left no /tmp/facts-* folder (2,883 before and after).",
+   "Red logs re-run at their commits, each script blob equal to its JSON 'covers' blob. r3 at 463c5c1: 14 tests, 10 pass, 4 fail. r4 at 60ab1c7: 21 tests, 3 pass, 18 fail. r5 at 6980b47 with the quoted pattern: 1 test, 1 fail. r6 at 0ecbd88: 3 tests, 3 fail. Failing tests and first assertion messages are identical to the committed logs (r6 differs only in random temp names). r4's 18 reds stop on 18 distinct assertion lines. The two shape-only reds and r5's unquoted command are disclosed. The change after r5 is only the outside-the-mount guard. r6 removed exactly three behaviours, and they were put back as the same blob c41684f.",
+   "Planted defects: mutations.py --check reports 79 defects, each replacement unique, every mutant parses. Full run with Node 24, empty HOME and TMPDIR, ANDROID_HOME unset, split across two throwaway worktrees to save time: defects 1 to 50 with mutations.py itself, 51 to 79 with its own run_all on M[50:]. Result: 79 of 79 caught, every line identical to mutations.txt (verdict, pass and fail counts, failing tests). 21 'v2:' lines, 8 'survivor:' lines, 50 new. The builder's first run at 93f5fae (77 defects, 74 caught, 3 named survivors) matches its scratch file. Afterwards the isolated HOME was empty, and TMPDIR held only Node's compile cache, the R6 defect's cache file, and the root of the run I interrupted.",
+   "simplify.txt: every number reproduced with its stated commands. Script: version 1 has 153 code lines, 30 functions, largest complexity 6, total 80. Version 2 (and its masked copy) 252, 127, 17, 244. Version 3 first green 331 lines (136 JSDoc), 118, 9, 286. Version 3 after 331 (137 JSDoc), 118, 9, 284. Test file: 67, 399, 682, 708 and 716 code lines, with the stated function counts and complexities. The five tried cuts (from the builder's scratch copies): 331/122/9/290, 332/118/9/283, 332/117/16/285, 333/117/12/286, 331/118/9/287. Tool counts: version 3 reads 10 from files, runs 11, and asks the docker client about the daemon (1); version 2 read 10 and ran 12. 'Eleven requirements' and the test-file growth arithmetic (+26 lines for typing, +8 for r6) hold.",
+   "lint.txt: ESLint 9.39.5 and TypeScript 5.9.3. Steps 1 to 4 exit 0. Step 5's 56 warnings are identical line by line. Step 6 exits 0. Step 7's tsc part is identical. Step 7's ESLint part reproduces only after an edit lint.txt does not show (finding 2).",
+   "Harness layer: 75c1b25 gives 83 tests, 76 pass, 7 fail; 50d88ff gives 90, 83, 7. Both match the evidence logs' passing and failing sets exactly. At 4f70533 and at a5677c0 it gives 90, 82, 8 (finding 1). After 50d88ff only evidence and task text changed, and the merge changed none of the pocket's code or tests.",
+   "Facts: facts.md re-renders byte-identical from facts.json under Node 22 and Node 24. A real full run with network (default PATH, 9 s) gives the same 58 rows in the same order with the same values, and the same Part 4 table, except Maven Central's statuses (206/429/429 then, 429/429/429 now). Under strace (the R6 test's filter), the real run changes no file other than /dev/null across 94 traced processes. It executes only node, node24, psql, postgres, ffmpeg, python3, curl, docker (twice), chromium, git and gh; never java, javac, gradle, mvn, npm, yarn, pnpm, kotlinc, sdkmanager, adb or dockerd. No environment value appears in its JSON or Markdown output (one coincidental match: a six-letter value equal to the word 'memory', which is not a leak). R1's refusals (unknown flag, --json, a stray word, --from without --md, --from with --no-network, an empty --from, a non-run file, a missing file) exit 2 with nothing on standard output.",
+   "Numbers in the report, D-157, D-158, D-159 and C-004 match facts.json: 15.71 GiB of RAM; a 13.35 GiB memory limit; 251.97 GiB (270.6 GB) of disk, with bsize = frsize = 4096; every tool version; the probe statuses (Maven Central 206/429/429; the mirror 206 x3; release downloads 206 x3; the API root 200 x3; the web root 400 x3). The Part 4 rows cite GUIDE.md lines 440 to 488 with the guide's exact words, and only /dev/kvm matches. D-158's three quotes are on the mirror's page (fetched today); its earlier Maven counts (3/17 at 09:11Z, 8/12 in version 1) match git history. maven-probe.txt matches the builder's raw output; my re-run gave 429 x20 from Maven Central and 200 x20 from the mirror. curl's nine exit meanings match curl 8.5.0's manual. Playwright's default folder (~/.cache/ms-playwright on Linux) matches its documentation. The Docker daemon row matches this machine: no socket, dockerd on PATH, the client's query exits 1.",
+   "Second review's fixes, as claimed in proposals.md section 7 (49 findings: 15, 22 and 12 per lens; 3 blocker, 7 major, 27 minor, 12 nit). The 37 current pocket files and every line added on the branch hold no cgroup path segment from this machine, no scratch path, UUID, JVM banner line or unmasked account name. a8e3d96's copy of version 2 differs from it only in the masked account name. FACTS_DEADLINE_SECONDS is gone. There is one GiB formatter and one limit formatter. The JAVA_HOME canary is live: R5 catches the env-value defect. The R6 trace filter covers mode, owner, times and extended-attribute calls. T038's '6 names kept, 8 renamed, 7 new' holds. The report section is 13 lines.",
+   "Side effect, disclosed: I re-ran version 2-era test files (the harness layer at 75c1b25 and red r3 at 463c5c1) with the default TMPDIR. Version 2's test never removes its folders, so these runs left about 38 /tmp/facts-<name>-* folders; this is the known version 1 and 2 behaviour. Another session ran the same tests in the same seconds, so I could not tell my folders from theirs, and I removed none. All five worktrees I added were removed with git worktree remove --force, after removing their node_modules links; the shared node_modules is intact, and no process of mine is left."
+  ]
+ },
+ {
+  "lens": "simplicity (Diamond Rules D15 and D16)",
+  "verdict": "fail",
+  "findings": [
+   {
+    "severity": "major",
+    "where": "scripts/p001/platform-facts.mjs (whole file); evidence/P001-A.A/simplify.txt:71-80 (tried cuts A-E); reports/P001-A.md:14 (\"Code lines 252 to 331\"); memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:18-23",
+    "requirement": "CLAUDE.md 1.1 rule 16 (owner's words): question every big-picture abstraction and cut branches and LOC by 2-4x; 1.2 D15/D16 simplify pass",
+    "problem": "The simplify pass never asked whether any large piece needs to exist. Its tried-and-rejected list (A-E) holds only local edits of 2 lines or fewer. It never questioned the JSON + Markdown + `--md --from` round trip, the six-kind row union with five renderers, the five-kind tool reader, the Part 4 engine that reads GUIDE.md line numbers on every run, or the JSDoc type layer. The guide's pocket A asks for four facts written to findings.md. Instead of shrinking, the script grew from 158 to 265 to 480 non-blank lines (v1, v2, v3) and the test from 68 to 408 to 861. The report's headline \"Code lines 252 to 331\" leaves out the 137 JSDoc type lines, which are 29% of the file. Measured, v2 to v3 grew +81% in non-blank lines and +51% in bytes (21,825 to 32,962). Refactoring inside v3's design cannot reach 2x. Every measured cut below stops at 21%, and the rest of the size is the spec's scope: in the port, tools are about 23%, cgroups about 19% and probes about 17%.",
+    "proof": "Committed file, measured as in simplify.txt: 331 code lines, 137 JSDoc, 12 // comments, 480 non-blank, 32,962 bytes, 118 functions, largest complexity 9, total 284. Sizes from git show 12ae820 / c5169fe / a5677c0: 158 / 265 / 480 non-blank lines; tests 68 / 408 / 861.\n(a) Internal cut, .mjs, details in the nit below: 457 non-blank lines (316 code + 129 JSDoc), 32,304 bytes, 119 functions, largest 9, total 279. All 21 tests pass under Node 24 (node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs \u2192 tests 21, pass 21, fail 0). tsc with --strict, --noUncheckedIndexedAccess and --exactOptionalPropertyTypes exits 0. The repo's ESLint config with complexity 10 and max-depth 3 exits 0.\n(b) The same code as a .mts file with inline types (<scratch>/review-A3/simplicity/cut-ts): 379 non-blank lines (-21%; 336 code lines including the types, 43 comment lines), 30,290 bytes, largest 9, total 283. All 21 tests pass, R6 under strace included; the test copy changes only the script's file name. Node 22.23.5 and 24.22.3 both report process.features.typescript = \"strip\" and run the script with 0 bytes on stderr. tsc --strict with erasableSyntaxOnly exits 0, the repo's ESLint config with the limits exits 0, and strict-type-checked unsafe-any errors drop from 12 to 5.\nTried cut D was rejected at complexity 12 because it inlined packageVersion() together with real(). Removing real() alone leaves toolValue at complexity 8.",
+    "fix": "Make the scope cut. D-169 and audit row 18 on tribe (847e166, later than this commit) already choose a raw-output script of about 40 lines and inline .ts types; these measurements back that choice. Until then, apply the internal cut and count type lines in the headline LOC metric."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/platform-facts.mjs:477-480 (saved), also :344 (FACTS_HOSTS seam)",
+    "requirement": "R1 (a saved file that is not a run exits 2 with the usage line); CLAUDE.md D16 strict types, no any",
+    "problem": "saved() returns the `any` from JSON.parse typed as `Run | null` after checking only that facts and part4 are arrays. This acts as an unchecked cast, and tsc --strict --checkJs does not see it. A file whose lists hold things that are not rows passes the check, and markdown() then crashes. So the review-2 fix \"a saved file that is not a run accepted\" holds only for the top-level shape.",
+    "proof": "In the worktree at a5677c0, `node scripts/p001/platform-facts.mjs --md --from F` with F = {\"facts\":[{}],\"part4\":[]} or {\"facts\":[],\"part4\":[{}]} gives exit 1, empty stdout and stderr \"TypeError: Cannot read properties of undefined (reading 'replace')\" at cell (line 463). With F = {\"facts\":[null],\"part4\":[]} it gives exit 1 with a TypeError at line 467. None of these prints the usage line or exits 2. typescript-eslint strictTypeChecked (the D16 TypeScript lint) reports 12 any-related errors: no-unsafe-return and no-unsafe-assignment at 479 and 263, no-unsafe-member-access at 263 and 479, no-unsafe-assignment at 344, no-unsafe-argument at 106, and restrict-plus-operands at 251.",
+    "fix": "Check each row's kind (one of the six) and its fact, label and source strings, plus each part4 entry, before typing the file as Run, and add one such file to the R1 refusal cases. Or drop `--from`: D-169 drops the JSON renderer."
+   },
+   {
+    "severity": "minor",
+    "where": "scripts/p001/platform-facts.mjs:263 (package.json name check), :250 (timeout: 20000), :253 (code ?? -1)",
+    "requirement": "R3 (every present tool's version equals an independent read of the same install); spec 'Planted defects ... all caught'",
+    "problem": "Two real protections have no test. First, the package.json name check stops another package's version being reported as the tool's, for example a corepack shim whose ../../package.json is corepack's. Second, the 20 s tool timeout stops the run from hanging on a hung tool. Neither appears among the 79 planted defects.",
+    "proof": "V8 block coverage merged over all 63 script processes the 21 tests start (NODE_V8_COVERAGE): the name-mismatch branch at 263 and the signal path `code ?? -1` at 253 never run. Planted defects, each run with the full suite and then restored: dropping `j.name === name &&` \u2192 tests 21, pass 21; dropping `timeout: 20000` \u2192 tests 21, pass 21. Demo with yarn on PATH as a link to <d>/corepack/shims/yarn and <d>/corepack/package.json = {\"name\":\"corepack\",\"version\":\"0.30.0\"}: the committed script gives `read version=null`, and the name-check defect gives `read version=0.30.0`, so corepack's version is reported as yarn's while every test stays green.",
+    "fix": "Add a shim case to the R3 test, and add a hanging-tool case (or a spec line) for the timeout. The D-169 version also reads versions from package.json, so it needs the same name check and the same test."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:59-60, 135-149, 316-319, 400, 80-87, 482-488, 394/396/398, 1, 4",
+    "requirement": "CLAUDE.md D15/D16: over-defensive checks, dead branches, single-use wrappers",
+    "problem": "Small fat that the simplify pass missed:\n- real()'s catch can never run, because the path was just proven executable by statSync.\n- median()'s three `??` fallbacks can never run.\n- ownCgroup and levels are chained single-use helpers with an endless for(;;) loop, guarded only by a three-line comment explaining why it ends.\n- onPlatform is worked out twice: from the environment in measure(), and again in part4() by scanning the rows for a documented label.\n- opts is a nullable `let` followed by a null check.\n- The disk closure uses a mutable `let` plus try.\n- part4's get/value/limitOf/toolOf fallbacks never run. They exist only so the types narrow when looking up values the script itself just built (no cut run for these).\n- The script has a shebang but is mode 100644.\n- Line 4 repeats the USAGE string on line 13.",
+    "proof": "Coverage, as above: lines 60 (catch), 318 (?? null, ?? 0, ?? 0) and 394/396/398 (fallbacks) are never executed.\nCut applied in <scratch>/review-A3/simplicity/cut (diff: <scratch>/review-A3/simplicity/cut.diff, 46 lines out, 23 in):\n- real() inlined as realpathSync;\n- part4(facts, onPlatform);\n- one levels() that builds the folder list from relative(root, path) parts;\n- size() returns Disk | null;\n- options() returns the flags or calls usage();\n- median via slice and reduce.\nResult: 21/21 tests pass. Complexity changes: ownCgroup 8 + levels 4 become levels 9, median 6 becomes 2, toolValue stays 8, total 284 becomes 279. Differential checks: the old and new walk agree on 400,000 random mountinfo/cgroup inputs (0 differ), and the old and new median on 300,000 inputs (0 differ).",
+    "fix": "Apply the cut, or carry the lessons into the D-169 version."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:150-155 (memoryAt), :156-166 (cpuAt), :179-181 (limit)",
+    "requirement": "CLAUDE.md D16: discriminated unions for every state with variants; no flag states that rely on null vs undefined",
+    "problem": "A limit reading has three states: an amount, no limit, or unreadable. They are coded as `number | null | undefined`, where null means \"no limit\" and undefined means \"cannot be read\". The JSDoc has to explain the difference, and the code tells them apart with `amount === null` and `typeof amount === \"number\"`.",
+    "proof": "A union variant, Reading = {kind:\"amount\",amount} | {kind:\"no limit\"} | {kind:\"unreadable\"}, is in <scratch>/review-A3/simplicity/cut-union. It keeps 316 code lines and total complexity 279, adds 1 JSDoc line, and passes tsc strict and the repo's ESLint config with the limits. All 21 tests pass.",
+    "fix": "Return a small tagged union from memoryAt and cpuAt."
+   },
+   {
+    "severity": "nit",
+    "where": "scripts/p001/platform-facts.mjs:5; specs/P001-A.A-platform-facts/plan.md:16,21; evidence/P001-A.A/lint.txt:7",
+    "problem": "The code comment and plan.md point to \"proposed D-NEW-1\", but the register entry is D-164 and no D-NEW-1 exists. lint.txt and plan.md cite \"D-NEW-2\" for the complexity 10 / depth 3 thresholds, and the register at a5677c0 has no such entry, so a reader cannot find either decision from the code or the evidence.",
+    "proof": "`grep -n 'D-NEW' scripts/p001/platform-facts.mjs specs/P001-A.A-platform-facts/plan.md evidence/P001-A.A/lint.txt` hits all three files. `grep -n -i -E 'max-depth|complexity' plan/02-decision-register.md` at a5677c0 finds nothing. The seams entry is `## D-164 \u00b7 Two test seams`.",
+    "fix": "Write D-164 in the comment and in plan.md, and point to the thresholds' real register entry once one exists."
+   },
+   {
+    "severity": "nit",
+    "where": "evidence/P001-A.A/simplify-before-v2.mjs (278 lines); evidence/P001-A.A/version-1/ (8 files)",
+    "problem": "Two sets of documents have no current user that git history could not serve. simplify-before-v2.mjs is blob c5169fe with 3 lines masked, kept so that the \"before\" numbers can be checked. version-1/ is the evidence of a version whose review failed, edited afterwards (a row removed, names masked). The unmasked originals stay public in history anyway, so deleting these copies is simpler and exposes nothing extra.",
+    "proof": "`git show c5169fe` and the evidence copy both measure 265 non-blank and 252 code lines, and `git diff --no-index` shows 3 changed lines. The only references are simplify.txt:4, tasks.md T034/T037 and reports/P001-A.md:18, which mentions the masking.",
+    "fix": "Cite `git show c5169fe` and 12ae820 instead and delete the copies; the later D-170 on tribe also says evidence/ holds outputs only."
+   }
+  ],
+  "checked": [
+   "Detached worktree at a5677c0 (<scratch>/review-A3/simplicity/wt) with node_modules symlink, Node 24.22.3, NODE_TEST_CONTEXT unset: 21/21 tests pass (36 s); worktree removed afterwards with git worktree remove --force (git status was clean apart from two temporary lint configs; every planted defect was restored)",
+   "Read CLAUDE.md 1.1/1.2 (D15, D16), sections 4, 5, 7 and 9; spec, plan, tasks; the script in full and the test file in full; proposals.md sections 6 and 7",
+   "simplify.txt numbers reproduced exactly: 331 code lines, 137 JSDoc, 118 functions, largest 9, total 284",
+   "Lint limits: repo ESLint config plus complexity 10 and max-depth 3 on both files exits 0; tsc --strict --checkJs with --noUncheckedIndexedAccess and --exactOptionalPropertyTypes exits 0 on both files",
+   "typescript-eslint strictTypeChecked with switch-exhaustiveness-check: the script has 22 errors (12 any-related, the rest number-in-template and void-arrow style); the test file has 69 (mostly no-floating-promises and template style; plus no-unsafe-return at 54, no-unnecessary-condition at 851/865 for `f.part4 ?? []`, and String() of a string at 247)",
+   "Fixes claimed in review 2 for this lens hold: --json, number() and FACTS_DEADLINE_SECONDS are gone; one gib and one limitText; show() complexity 9; each seam read in one place; exhaustive switches checked by tsc. Partial: 'a saved file that is not a run' is refused only for the top-level shape (finding 2)",
+   "V8 block coverage merged over the 63 script processes started by the tests: listed every never-executed branch and sorted them into dead, environment-dependent, or untested protection",
+   "Planted defects in the throwaway worktree: removing the package name check, the 20 s tool timeout, or the spawn 'error' handler each leaves 21/21 green. The handler's state turned out unreachable (an executable file without a shebang falls back to sh, exit 127), so it is not reported",
+   "Measured cuts, each with 21/21 tests: internal .mjs cut (<scratch>/review-A3/simplicity/cut), .mts port (<scratch>/review-A3/simplicity/cut-ts, R6 under strace included), Reading-union variant (<scratch>/review-A3/simplicity/cut-union); differential tests showed 0 differences (walk: 400,000 inputs, median: 300,000 inputs)",
+   "Big picture: the guide's P001 pocket A asks for 4 facts in findings.md. Nothing outside the pocket reads facts.json (git grep); the tests and the --from renderer are its users. scripts/cpu-quota.mjs is a second, v2-only quota reader whose deferral to P001-A.C is disclosed, so it is not reported. The later tribe decisions D-169 (raw-output shell script), audit row 18 (inline .ts types) and D-170 were read for context only and are consistent with these findings",
+   "Not re-reported: the 7 inherited harness failures, the hand-edited tests.txt header, 83d19c7 in history, leftover /tmp/facts-* folders, lint limits not yet in eslint.config.mjs, and the disclosures in proposals.md section 6"
+  ]
+ }
+]
