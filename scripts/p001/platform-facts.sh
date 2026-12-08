@@ -7,12 +7,12 @@ case "$#:${1-}" in 0: | 1:--no-network) ;; *) echo "usage: bash scripts/p001/pla
 exec 2>/dev/null
 show() { printf '\n$ %s\n' "$1"; timeout -s KILL "${2:-20}" bash -c "$1" || echo "(exit $?)"; }   # KILL reaches the whole process group
 echo "## machine"
-for c in 'date -u +%FT%TZ' 'uname -srm' nproc 'nproc --all' 'grep Cpus_allowed_list /proc/self/status' 'grep -m1 "model name" /proc/cpuinfo' \
-  'grep MemTotal /proc/meminfo' 'df -B1 --output=target,size,avail / /home/user /tmp' 'grep PRETTY_NAME /etc/os-release' 'ls -l /dev/kvm'; do show "$c"; done
+for c in 'date -u +%FT%TZ' 'uname -srm' nproc 'nproc --all' 'grep -m1 "model name" /proc/cpuinfo' 'grep MemTotal /proc/meminfo' \
+  'df -B1 --output=target,size,avail / /home/user /tmp' 'grep PRETTY_NAME /etc/os-release' 'ls -l /dev/kvm'; do show "$c"; done
 echo; echo "## cgroup: mount points and types (cgroup is v1, cgroup2 is v2); each limit from this process's own cgroup up to its mount, own first"
 show "awk '/ - cgroup2? / {print \$5, \$(NF-2)}' /proc/self/mountinfo"
 show 'while IFS=: read -r _ c p; do for f in memory.limit_in_bytes cpu.cfs_quota_us cpu.cfs_period_us memory.max cpu.max; do
-  m=/sys/fs/cgroup/$c; d=$m${p%/}; [ -r "$d/$f" ] || d=$m; [ -r "$d/$f" ] || continue
+  m=/sys/fs/cgroup/$c; d=$m${p%/}; [ -r "$d/$f" ] || continue
   printf "%s:" "$c/$f"; while printf " %s" "$(cat "$d/$f" || echo -)"; [ "$d" != "$m" ]; do d=${d%/*}; done; echo
 done; done < /proc/self/cgroup'
 echo; echo "## tools: JVM tools and dockerd are located, never started; npm, yarn and pnpm are read from their package.json, never run"

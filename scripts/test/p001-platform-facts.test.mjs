@@ -10,8 +10,7 @@ import { after, test } from "node:test";
 
 const temp = realpathSync(mkdtempSync(join(tmpdir(), "facts-")));
 after(() => rmSync(temp, { recursive: true, force: true }));
-let folders = 0;
-const folder = () => { const d = join(temp, String(folders++)); mkdirSync(d); return d; };
+const folder = () => mkdtempSync(join(temp, "d"));
 /** A PATH that finds these shell scripts first, each written to its file and linked as its command. @param {Record<string, string[]>} programs command → [file, body] */
 function pathWith(programs) {
   const bin = folder();
@@ -56,12 +55,12 @@ test("R4 java, javac, gradle, mvn and kotlinc are located, never started, and Ja
   const jdk = folder(), started = join(jdk, "started"), tools = ["java", "javac", "gradle", "mvn", "kotlinc"];
   /** @type {Record<string, string[]>} */
   const programs = {};
-  for (const t of tools) programs[t] = [join(jdk, "bin", t), `echo "Picked up JAVA_TOOL_OPTIONS: $JAVA_TOOL_OPTIONS" | tee /dev/stderr\ntouch ${started}`];
+  for (const t of tools) programs[t] = [join(jdk, "bin", t), `touch ${started}`];
   writeFileSync(join(jdk, "release"), 'JAVA_VERSION="21.0.99"\n');
-  const r = run(["--no-network"], { JAVA_TOOL_OPTIONS: "-Dx=y", PATH: pathWith(programs) });
+  const r = run(["--no-network"], { PATH: pathWith(programs) });
   for (const t of tools) assert.ok(r.lines.includes(join(jdk, "bin", t)), `${t} is not located`);
   assert.ok(r.lines.includes('JAVA_VERSION="21.0.99"'), "Java's version is not read from its release file");
-  assert.ok(!existsSync(started) && !r.all.includes("Picked up"), "a JVM tool was started");
+  assert.equal(existsSync(started), false, "a JVM tool was started");
 });
 
 test("R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used", () => {
