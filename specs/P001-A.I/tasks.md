@@ -43,7 +43,7 @@ Version 3 (8 Dec 2026), after the second review. Files named above that version 
 - [x] T039 [US1] One list of secret-bearing variables with canary values for both test files: `scripts/test/p001-android-sdk.canaries.mjs`.
 - [x] T040 [US1] Unit tests version 3 (15 tests, spec section "Tests"): `scripts/test/p001-android-sdk.test.mjs`; integration test version 3: `scripts/test/p001-android-sdk.integration.mjs`.
 - [x] T041 [US1] Red run of the version 3 unit tests against version 2, before the script changes: `evidence/redlogs/P001-A.I.r5.json`, `evidence/redlogs/P001-A.I.r5.log`.
-- [ ] T042 [US1] Script version 3: `scripts/p001/android-sdk.sh`; unit tests green.
+- [x] T042 [US1] Script version 3: `scripts/p001/android-sdk.sh`; unit tests green.
 - [ ] T043 [US1] Simplify pass with before-and-after numbers for `scripts/p001/android-sdk.sh`, `scripts/test/p001-android-sdk.test.mjs` and `scripts/test/p001-android-sdk.integration.mjs`, lint and strict types: `evidence/P001-A.I/lint.txt`.
 - [ ] T044 [US1] Planted defects, one or more per requirement and every survivor the second review showed: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt`.
 - [ ] T045 [US1] Decision D-170 on `evidence/P001-A.I/`: delete `version-1/`, `android-sdk.pre-simplify.sh`, `simplify.txt`, `counts.sh`, `shmetrics.sh`, `version-sources.sh`, `catalog-versions.py` and `sdk-manifest.py`; `version-sources.txt` and `counts.txt` name the commit and paths of their tools; correct `build-times.txt`, `apk-sizes.txt` and `release-apk-analyze.txt`.

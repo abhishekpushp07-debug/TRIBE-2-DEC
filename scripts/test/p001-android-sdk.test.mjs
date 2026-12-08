@@ -282,8 +282,8 @@ test("R10 of two installs racing into one SDK the second waits for the first, th
   assert.equal(calls(fx).length, 1);
 });
 
-test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0) is refused with exit 6 and left as it was", (t) => {
-  for (const revision of ["23.0", "24.1", "2.0"]) {
+test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1) is refused with exit 6 and left as it was", (t) => {
+  for (const revision of ["23.0", "24.1", "2.0", "24.0.1"]) {
     const fx = fixture(t);
     const script = served(fx);
     const old = join(fx.sdk, "cmdline-tools", "latest");
