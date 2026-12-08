@@ -10,19 +10,21 @@ The next session starts by checking the real repository against this note (CLAUD
   - step 4 (move the old Emergent folders to `legacy/emergent-v1/`): pending as pocket `P001-A.S4`, after the inherited suite baseline (D-160);
   - step 5 (read): replaced by the owner's "read everything deeply" (D-156); reader agents write maps to `plan/maps/`;
   - step 6 (create the plan files): done;
-  - step 8 (P001-A): pocket `P001-A.A` (platform facts) rebuilt test-first as version 2 after its first review failed; its second review is running.
-  - `P001-A.PROG` (the progress script) version 2: reads node's TAP output too (Node 22 prints TAP when piped), a TAP warning counts, simplify pass, 12 tests; review next.
-  - `P001-A.I` (Android build path): every toolchain version checked at its source (check 6), links in D-161 and D-162; review next.
-  - `P001-A.B` (repository map and baseline): `plan/repo-map.md` and `scripts/verify-steps.mjs`, 43 of 43 planted defects caught; the baseline of every `make verify` step is in `evidence/P001-A.B/baseline/`. It found three failures in this project's own test files (lint, suite, secrets scan): fix them with the A and PROG reviews. Review next.
+  - step 8 (P001-A): four pockets built, none done yet. Each independent review is in `reports/P001-A.md` and on the task list:
+    - `P001-A.A` (platform facts): the review of version 2 failed (3 blockers: deadline-skipped probes labelled measured, Part 4 "absent" for a present tool, tests that pass with requirements broken; a sandbox cgroup identifier in `evidence/P001-A.A/facts.*`). Version 3 is being built on local branch `rework-A3`.
+    - `P001-A.I` (Android build path): review failed (no cold or warm build times, build-tools 36 downloaded by the build, tests that depend on the machine's SDK, the install path untested). Version 2 on local branch `rework-I2`.
+    - `P001-A.PROG` (progress script): review of version 2 failed (the re-check reads only the exit code; coded node warnings, skips and comment-only test names slip through). Version 3 on local branch `rework-PROG3`.
+    - `P001-A.B` (repository map and baseline): built, 43 of 43 planted defects caught; independent review running.
+  - The three rework branches live in git worktrees under the session scratch folder and are NOT pushed (only `tribe` is pushed). If this session ends before they merge, redo them from the review findings in the task list.
 - **Phase:** P001-A (Build), pocket A.
 
 ## The exact next pocket
-1. Finish `P001-A.A`: the independent review of version 2, then `python3 scripts/progress.py mark P001-A.A done`.
-   - Then the same for `P001-A.PROG` and `P001-A.I` (independent review, then `mark … done`).
+1. Merge `rework-A3`, `rework-I2` and `rework-PROG3` into `tribe` after reading each diff; record each `tests.txt` at a clean commit with `scripts/progress.py record`; a fresh independent review of each; then `python3 scripts/progress.py mark <id> done`.
    - Record test evidence with an explicit `--test-reporter=spec`: Node 22 prints TAP when its output is not a terminal.
-   - Found by its first review, for pocket `P001-A.C`: `scripts/cpu-quota.mjs` (the first build's quota labeller) reads only cgroup v2 files and exits 1 on this cgroup v1 container.
-2. Fix this project's own test files that the baseline caught: `scripts/test/p001-progress.test.mjs` (4 `no-regex-spaces`; `{ skip: true }` and `{ todo: true }` in fixture strings, which `scripts/suite-check.mjs` refuses: use `t.skip()` and `t.todo()`) and `scripts/test/p001-platform-facts.test.mjs:327` (a canary database URL that `scripts/secret-scan.sh` counts: build it from parts). Then the independent review of `P001-A.B`. Lint runs only where `node_modules` exists: use a git worktree with `npm ci`.
-3. `P001-A.S4`: move `backend/`, `frontend/`, `mobile/`, `test_reports/` to `legacy/emergent-v1/` with complete before and after runs.
+   - For pocket `P001-A.C`: `scripts/cpu-quota.mjs` (the first build's quota labeller) reads only cgroup v2 files and exits 1 on this cgroup v1 container.
+2. `P001-A.B`: act on its review, then mark it done.
+3. The deep-read maps: conflict candidates are being checked against their sources for `plan/conflicts.md` (from C-007), with `plan/maps/README.md` as the index; then commit `plan/maps/`.
+4. `P001-A.S4`: move `backend/`, `frontend/`, `mobile/`, `test_reports/` to `legacy/emergent-v1/` with complete before and after runs (`scripts/verify-steps.mjs`).
 
 ## Blockers
 - B-001: real-device benchmarks need phones and a USB connection (OA-02, OA-03). Nothing else waits on it.
