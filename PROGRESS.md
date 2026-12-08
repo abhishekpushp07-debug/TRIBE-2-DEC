@@ -2,8 +2,19 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-08 18:20 IST
+<!-- progress {"at":"2026-12-08T18:20+05:30","bp":0,"total":3730,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:20 IST
+Pichhle 2 ghante 35 min (15:45 IST se): +0.00% (0 pockets)
+Abhi chal raha: P001-A.A version 3 (21/21 tests, 79/79 planted defects pakde) aur P001-A.I version 2 (19/19, 55/55) merge ho gaye, dono ka independent review chal raha; P001-A.PROG version 3 aur P001-A.B version 2 ban rahe (tests pehle); aapke rule 15-16 ke liye AI lint rules ki research aur simplicity audit chal rahe
+Atka hua: kuch nahi (asli phone wale benchmark baad me: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: A aur I review pass hone par done; phir PROG aur B merge + review; phir lint pocket (P001-A.LINT); phir P001-A.S4 (purane folders legacy me)
+```
+
 ## 2026-12-08 15:45 IST
-<!-- progress {"at":"2026-12-08T15:45+05:30","bp":0,"total":3730,"done":[]} -->
+<!-- progress {"at":"2026-12-08T15:45+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:45 IST
 Pichhle 1 ghanta 58 min (13:47 IST se): +0.00% (0 pockets)
