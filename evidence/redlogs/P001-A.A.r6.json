@@ -1,0 +1,21 @@
+{
+ "pocket": "P001-A.A.r6",
+ "recorded_at": "2026-12-08T11:44:09.883Z",
+ "head": "026b96ac408f4fe08e1ad53bbfd0488a07dc891d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "MM scripts/test/p001-platform-facts.test.mjs",
+  "M  specs/P001-A.A-platform-facts/spec.md",
+  "M  specs/P001-A.A-platform-facts/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=unknown.flag --test-name-pattern=cgroup.walk --test-name-pattern=Part.4.table scripts/test/p001-platform-facts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/platform-facts.mjs",
+   "at_base": "c7189adad8c4227b703ff4e63672286eafc95c7a",
+   "at_record": "8efc8df745dc03d77612233cb51ed75c2698fb06"
+  }
+ ],
+ "log": "P001-A.A.r6.log"
+}

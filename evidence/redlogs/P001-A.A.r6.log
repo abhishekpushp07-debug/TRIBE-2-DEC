@@ -1,0 +1,81 @@
+✖ R1 an unknown flag, --json, an empty --from or a saved file that is not a run exits 2 with a usage line (752.083386ms)
+✖ R2 the cgroup walk ends with a trailing-slash mount point, skips malformed mountinfo and cgroup lines, and decodes mountinfo's escapes (501.811265ms)
+✖ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (447.870346ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1806.841662
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:262:1
+✖ R1 an unknown flag, --json, an empty --from or a saved file that is not a run exits 2 with a usage line (752.083386ms)
+  AssertionError [ERR_ASSERTION]: exit code for --from /tmp/facts-OZ6s08/not-runs-DCZVcJ/a-run.json
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:275:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:354:1
+✖ R2 the cgroup walk ends with a trailing-slash mount point, skips malformed mountinfo and cgroup lines, and decodes mountinfo's escapes (501.811265ms)
+  AssertionError [ERR_ASSERTION]: a mount point and a root written with \040
+  + actual - expected
+  
+    {
+  +   kind: 'not measured'
+  -   amount: 2147483648,
+  -   file: 'memory.max',
+  -   kind: 'limit',
+  -   level: 0,
+  -   unit: 'bytes'
+    }
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:377:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { kind: 'not measured' },
+    expected: { kind: 'limit', amount: 2147483648, unit: 'bytes', file: 'memory.max', level: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:867:1
+✖ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (447.870346ms)
+  AssertionError [ERR_ASSERTION]: an absent FFmpeg
+  + actual - expected
+  
+    [
+  +   'present, version unknown',
+  +   'not measured'
+  -   'absent',
+  -   'no'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:883:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'present, version unknown', 'not measured' ],
+    expected: [ 'absent', 'no' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

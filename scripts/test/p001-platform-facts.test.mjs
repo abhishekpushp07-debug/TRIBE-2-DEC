@@ -110,15 +110,18 @@ function hostsFile(list, deadlineSeconds = 60) {
 }
 /**
  * A fake /proc: mountinfo lines that mount fixture folders, the process's cgroup lines, its status, and the limit files.
- * `slash` writes the mount point with a trailing slash; `junk` adds malformed mountinfo lines.
+ * `slash` writes the mount point with a trailing slash; `junk` adds malformed mountinfo lines. As the kernel does,
+ * mountinfo writes a space in a path as the octal escape \040.
  * @param {{ mounts: { at: string, type: string, root?: string, opts?: string, slash?: boolean }[], cgroup: string[],
  *   files: Record<string, string>, status?: string, junk?: string[] }} fixture
  */
 function procFixture({ mounts, cgroup, files, status, junk = [] }) {
   const d = temp("proc");
   mkdirSync(join(d, "proc", "self"), { recursive: true });
+  /** @param {string} path */
+  const escaped = (path) => path.replace(/ /g, "\\040");
   const lines = ["25 1 8:1 / / rw,relatime - ext4 /dev/vda1 rw", ...junk, ...mounts.map((m, i) =>
-    `${30 + i} 25 0:${40 + i} ${m.root ?? "/"} ${join(d, m.at)}${m.slash ? "/" : ""} rw,relatime - ${m.type} ${m.type} rw${m.opts ? `,${m.opts}` : ""}`)];
+    `${30 + i} 25 0:${40 + i} ${escaped(m.root ?? "/")} ${escaped(join(d, m.at))}${m.slash ? "/" : ""} rw,relatime - ${m.type} ${m.type} rw${m.opts ? `,${m.opts}` : ""}`)];
   writeFileSync(join(d, "proc", "self", "mountinfo"), `${lines.join("\n")}\n`);
   writeFileSync(join(d, "proc", "self", "cgroup"), `${cgroup.join("\n")}\n`);
   if (status !== undefined) writeFileSync(join(d, "proc", "self", "status"), status);
@@ -264,6 +267,9 @@ test("R1 an unknown flag, --json, an empty --from or a saved file that is not a 
     ["--md", "--from", file("empty-object.json", "{}")], ["--md", "--from", file("no-part4.json", JSON.stringify({ facts: [] }))],
     ["--md", "--from", file("facts-not-a-list.json", JSON.stringify({ facts: {}, part4: [] }))], ["--md", "--from", file("not-json.json", "not json")],
     ["--md", "--from", join(d, "missing.json")], ["--bogus"], ["--from"], ["--from", "facts.json"], ["--md", "--from"], ["--md", "extra"]];
+  // A saved run that --md --from would render: without --md, or with --no-network, it is refused.
+  const aRun = file("a-run.json", JSON.stringify({ facts: [], part4: [] }));
+  cases.push(["--from", aRun], ["--md", "--from", aRun, "--no-network"]);
   for (const args of cases) {
     const r = await run(args);
     assert.equal(r.code, 2, `exit code for ${args.join(" ")}`);
@@ -345,7 +351,7 @@ test("R2 a cgroup outside its mount's root is not measured, and no file outside 
   }
 });
 
-test("R2 the cgroup walk ends with a trailing-slash mount point and skips malformed mountinfo and cgroup lines", async () => {
+test("R2 the cgroup walk ends with a trailing-slash mount point, skips malformed mountinfo and cgroup lines, and decodes mountinfo's escapes", async () => {
   // A heap of 64 MB makes a walk that never ends fail in a second instead of filling the machine's memory.
   const small = { NODE_OPTIONS: "--max-old-space-size=64" };
   // The mount point ends in a slash. A smaller limit sits above the mount: the walk must stop at the mount.
@@ -364,6 +370,11 @@ test("R2 the cgroup walk ends with a trailing-slash mount point and skips malfor
   const g = parse(j.stdout);
   assert.equal(row(g, "cgroup.version").value, "v2");
   assert.deepEqual(row(g, "cgroup.memory").value, { kind: "limit", amount: 1073741824, unit: "bytes", file: "memory.max", level: 0 });
+  // A mount point and a root with a space, which mountinfo writes as \040: both are decoded before use.
+  const spaced = procFixture({ mounts: [{ at: "cg 2", type: "cgroup2", root: "/kube pods" }], cgroup: ["0::/kube pods/pod1"],
+    files: { "cg 2/pod1/memory.max": "2147483648" } });
+  const e = await facts(["--no-network"], { FACTS_PROC: spaced.proc });
+  assert.deepEqual(row(e, "cgroup.memory").value, { kind: "limit", amount: 2147483648, unit: "bytes", file: "memory.max", level: 0 }, "a mount point and a root written with \\040");
 });
 
 test("R2 no cgroup path or identifier appears: a limit names its file by base name and level", async () => {
@@ -866,8 +877,10 @@ test("R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this plat
   assert.deepEqual(["CPUs shown by nproc", "cgroup version", "CPU quota", "Memory limit"].map((k) => pod4[k]?.same), ["yes", "yes", "yes", "yes"], "the guide's own pod");
   checkPart4("the guide's pod", f, PART4);
   checkPart4("this machine", here, PART4);
-  const off = await facts(["--no-network"], { CLAUDE_CODE_REMOTE: undefined });
+  // Off the platform, and with no FFmpeg on PATH: what persists is not measured, and FFmpeg is absent, which is not the guide's.
+  const off = await facts(["--no-network"], { CLAUDE_CODE_REMOTE: undefined, PATH: dirname(process.execPath) });
   assert.equal(byFact(off)["What persists"]?.same, "not measured");
+  assert.deepEqual([byFact(off).FFmpeg?.here, byFact(off).FFmpeg?.same], ["absent", "no"], "an absent FFmpeg");
   const saved = join(temp("part4"), "facts.json");
   writeFileSync(saved, JSON.stringify(f));
   const md = (await run(["--md", "--from", saved])).stdout.split("\n");
