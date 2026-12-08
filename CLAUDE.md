@@ -331,7 +331,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 
 **Where things are in this repository (branch `tribe`):**
 - The build guide: `memory/product/TRIBE-BUILD-GUIDE/` (START-HERE.md, GUIDE.md, GALAXY-GLASS.md, ROADMAP-100.md, phases/P001 to P100).
-- The V3 books: `docs/books/TRY_01_Product_V3.pdf` and `docs/books/TRY_02_Engineering_V3.pdf`, once the owner has made the repository private.
+- The V3 books: `docs/books/TRY_01_Product_V3.pdf` and `docs/books/TRY_02_Engineering_V3.pdf`. Read them by page range (`pdftotext -f N -l M`), never whole.
 - Skills: `memory/product/skills/`.
 - The old Emergent app: `backend/`, `frontend/`, `mobile/`. Reference only.
 
@@ -340,7 +340,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 **Steps:**
 1. Make sure you are on branch `tribe` (`git checkout tribe`). All work happens on this branch.
 2. Print the model name. If it is not Opus 5.5, say so in the first line.
-3. Confirm the repository is private. If it is public, put "make the repository private" at the top of `OWNER-ACTIONS.md`.
+3. Note whether the repository is public or private. The owner chose to keep it public for now; never commit secrets, keys or real user data to it.
 4. Move the old Emergent folders (`backend/`, `frontend/`, `mobile/`, `test_reports/`) into `legacy/emergent-v1/` with `git mv`. Never build on or copy their code. Their lessons are in guide Part 4.
 5. Read only this file, `memory/product/TRIBE-BUILD-GUIDE/START-HERE.md` and the table of contents of `GUIDE.md`.
 6. Create `plan/02-decision-register.md`, `plan/conflicts.md`, `BLOCKERS.md`, `OWNER-ACTIONS.md`, `HANDOFF.md` and `benchmarks/metrics.md`, if they do not exist.
