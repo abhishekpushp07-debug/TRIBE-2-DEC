@@ -1,0 +1,117 @@
+✖ R3 --check passes on the installed SDK and names nothing missing (9.636475ms)
+✖ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (6.010474ms)
+✖ R2 a second install run is a no-op that exits 0 (5.482805ms)
+✖ R1 a download whose SHA-1 does not match is refused before anything is unpacked (5.704691ms)
+✖ R4 output carries no secret-looking value (3.829008ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.9656
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:14:1
+✖ R3 --check passes on the installed SDK and names nothing missing (9.636475ms)
+  AssertionError [ERR_ASSERTION]: bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory
+  
+  
+  127 !== 0
+  
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:16:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 127,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:20:1
+✖ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (6.010474ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /missing: .*cmdline-tools/. Input:
+  
+  'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n'
+  
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:25:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n',
+    expected: /missing: .*cmdline-tools/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:30:1
+✖ R2 a second install run is a no-op that exits 0 (5.482805ms)
+  AssertionError [ERR_ASSERTION]: bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory
+  
+  
+  127 !== 0
+  
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 127,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:37:1
+✖ R1 a download whose SHA-1 does not match is refused before anything is unpacked (5.704691ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /checksum mismatch/. Input:
+  
+  'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n'
+  
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:42:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n',
+    expected: /checksum mismatch/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:47:1
+✖ R4 output carries no secret-looking value (3.829008ms)
+  AssertionError [ERR_ASSERTION]: the script must have run and reported
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-android-sdk.test.mjs:50:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'bash: /home/user/tribe-2-dec/scripts/p001/android-sdk.sh: No such file or directory\n',
+    expected: /^android-sdk: /m,
+    operator: 'match',
+    diff: 'simple'
+  }

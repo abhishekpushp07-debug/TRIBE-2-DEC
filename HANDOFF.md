@@ -1,0 +1,30 @@
+# HANDOFF (read this first in every new session)
+
+The next session starts by checking the real repository against this note (CLAUDE.md section 9).
+
+## Where things stand (8 Dec 2026, session 1)
+- **Model:** Claude Opus 5.5 (`claude-opus-5-5`, read from the session record).
+- **Repository:** `tribe-2-dec`, branch `tribe`, **public** by the owner's choice (OA-01).
+- **Section 10 of CLAUDE.md:**
+  - step 1 (branch), 2 (model), 3 (visibility): done;
+  - step 4 (move the old Emergent folders to `legacy/emergent-v1/`): pending as pocket `P001-A.S4`, after the inherited suite baseline (D-160);
+  - step 5 (read): replaced by the owner's "read everything deeply" (D-156); reader agents write maps to `plan/maps/`;
+  - step 6 (create the plan files): done;
+  - step 8 (P001-A): pocket `P001-A.A` (platform facts) built and tested; its independent review is running.
+- **Phase:** P001-A (Build), pocket A.
+
+## The exact next pocket
+1. Finish `P001-A.A`: apply the independent review's real findings, write its report in `reports/P001-A.md`.
+2. `P001-A.B`: map the repository (active engine, legacy, Emergent glue) and baseline every layer of the inherited suite.
+3. `P001-A.S4`: move `backend/`, `frontend/`, `mobile/`, `test_reports/` to `legacy/emergent-v1/` with complete before and after runs.
+
+## Blockers
+- B-001: real-device benchmarks need phones and a USB connection (OA-02, OA-03). Nothing else waits on it.
+
+## Owner actions waiting
+- OA-01 visibility, OA-02 phones, OA-03 USB connection, OA-04 package name. See `OWNER-ACTIONS.md`.
+
+## Files to know
+- Rules: `CLAUDE.md`. Decisions: `plan/02-decision-register.md` (from D-154). Conflicts: `plan/conflicts.md`.
+- Maps of everything read: `plan/maps/`. Notes: `NOTES.md`.
+- Benchmarks: `benchmarks/metrics.md`, `gaps.md`, `devices.md`.

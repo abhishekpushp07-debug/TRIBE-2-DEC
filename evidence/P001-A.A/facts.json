@@ -1,0 +1,347 @@
+{
+  "measuredAt": "2026-12-08T07:36:11.839Z",
+  "cpu": {
+    "arch": "x64",
+    "uname": "x86_64",
+    "logical": 4,
+    "nproc": 4,
+    "model": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "quota": null,
+    "quotaCpus": null
+  },
+  "memory": {
+    "limitBytes": null,
+    "limitRaw": null,
+    "totalBytes": 16868749312,
+    "freeBytes": 16396034048
+  },
+  "disk": [
+    {
+      "path": "/",
+      "totalBytes": 270553174016,
+      "freeBytes": 63815397376
+    },
+    {
+      "path": "/home/user",
+      "totalBytes": 270553174016,
+      "freeBytes": 63815397376
+    },
+    {
+      "path": "/tmp",
+      "totalBytes": 270553174016,
+      "freeBytes": 63815397376
+    }
+  ],
+  "os": {
+    "prettyName": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.18.44-fc-v1362",
+    "platform": "linux",
+    "uptimeSeconds": 1035
+  },
+  "kvm": false,
+  "tools": {
+    "node": {
+      "present": true,
+      "version": "22.23.5",
+      "path": "/opt/node22/bin/node"
+    },
+    "node24": {
+      "present": true,
+      "version": "24.22.3",
+      "path": "/opt/node24/bin/node"
+    },
+    "npm": {
+      "present": true,
+      "version": "10.9.9",
+      "path": "/opt/node22/bin/npm"
+    },
+    "yarn": {
+      "present": true,
+      "version": "1.22.22",
+      "path": "/opt/node22/bin/yarn"
+    },
+    "pnpm": {
+      "present": true,
+      "version": "10.28.0",
+      "path": "/opt/node22/bin/pnpm"
+    },
+    "java": {
+      "present": true,
+      "version": "21.0.13.1",
+      "path": "/usr/bin/java"
+    },
+    "javac": {
+      "present": true,
+      "version": "21.0.13.1",
+      "path": "/usr/bin/javac"
+    },
+    "gradle": {
+      "present": true,
+      "version": "8.14.3",
+      "path": "/opt/gradle/bin/gradle"
+    },
+    "maven": {
+      "present": true,
+      "version": "3.9.11",
+      "path": "/opt/maven/bin/mvn"
+    },
+    "kotlinc": {
+      "present": false,
+      "version": null,
+      "path": null
+    },
+    "sdkmanager": {
+      "present": false,
+      "version": null,
+      "path": null
+    },
+    "adb": {
+      "present": false,
+      "version": null,
+      "path": null
+    },
+    "psql": {
+      "present": true,
+      "version": "16.15",
+      "path": "/usr/bin/psql"
+    },
+    "postgres": {
+      "present": true,
+      "version": "16.15",
+      "path": "/usr/lib/postgresql/16/bin/postgres"
+    },
+    "ffmpeg": {
+      "present": true,
+      "version": "6.1.1-3ubuntu5",
+      "path": "/usr/bin/ffmpeg"
+    },
+    "python3": {
+      "present": true,
+      "version": "3.13.18",
+      "path": "/usr/local/bin/python3"
+    },
+    "docker": {
+      "present": true,
+      "version": "29.9.3",
+      "path": "/usr/bin/docker"
+    },
+    "dockerDaemon": {
+      "present": false,
+      "version": null,
+      "path": "/usr/bin/docker",
+      "note": "daemon not reachable"
+    },
+    "chromium": {
+      "present": true,
+      "version": "158.0.8127.88",
+      "path": "/opt/pw-browsers/chromium-1243/chrome-linux64/chrome"
+    },
+    "git": {
+      "present": true,
+      "version": "2.43.0",
+      "path": "/usr/bin/git"
+    },
+    "gh": {
+      "present": true,
+      "version": "2.89.0",
+      "path": "/usr/local/bin/gh"
+    }
+  },
+  "env": {
+    "ANDROID_HOME": false,
+    "ANDROID_SDK_ROOT": false,
+    "JAVA_HOME": true,
+    "GRADLE_USER_HOME": false,
+    "HTTPS_PROXY": true,
+    "DATABASE_URL": false,
+    "CI": false
+  },
+  "network": [
+    {
+      "host": "registry.npmjs.org",
+      "url": "https://registry.npmjs.org/-/ping",
+      "purpose": "npm packages",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.110076,
+      "error": null
+    },
+    {
+      "host": "repo.maven.apache.org",
+      "url": "https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml",
+      "purpose": "Maven Central",
+      "skipped": false,
+      "status": 429,
+      "statuses": [
+        429,
+        429,
+        429
+      ],
+      "seconds": 0.274212,
+      "error": null
+    },
+    {
+      "host": "maven-central.storage-download.googleapis.com",
+      "url": "https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml",
+      "purpose": "Google's mirror of Maven Central",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.069083,
+      "error": null
+    },
+    {
+      "host": "maven.google.com",
+      "url": "https://maven.google.com/web/index.html",
+      "purpose": "Google Maven (AndroidX, AGP)",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.042938,
+      "error": null
+    },
+    {
+      "host": "dl.google.com",
+      "url": "https://dl.google.com/android/repository/repository2-1.xml",
+      "purpose": "Android SDK repository",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.103685,
+      "error": null
+    },
+    {
+      "host": "services.gradle.org",
+      "url": "https://services.gradle.org/distributions/",
+      "purpose": "Gradle wrapper distributions",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.167404,
+      "error": null
+    },
+    {
+      "host": "plugins.gradle.org",
+      "url": "https://plugins.gradle.org/m2/",
+      "purpose": "Gradle plugin portal",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.086138,
+      "error": null
+    },
+    {
+      "host": "github.com",
+      "url": "https://github.com/abhishekpushp07-debug/tribe-2-dec",
+      "purpose": "GitHub, this session's repository",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.394902,
+      "error": null
+    },
+    {
+      "host": "github.com/third-party",
+      "url": "https://github.com/JetBrains/kotlin",
+      "purpose": "GitHub, a repository not attached to this session",
+      "skipped": false,
+      "status": 403,
+      "statuses": [
+        403,
+        403,
+        403
+      ],
+      "seconds": 0.066056,
+      "error": null
+    },
+    {
+      "host": "api.github.com",
+      "url": "https://api.github.com/",
+      "purpose": "GitHub API",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.042904,
+      "error": null
+    },
+    {
+      "host": "registry-1.docker.io",
+      "url": "https://registry-1.docker.io/v2/",
+      "purpose": "Docker Hub (401 means reachable)",
+      "skipped": false,
+      "status": 401,
+      "statuses": [
+        401,
+        401,
+        401
+      ],
+      "seconds": 0.212009,
+      "error": null
+    },
+    {
+      "host": "archive.ubuntu.com",
+      "url": "http://archive.ubuntu.com/ubuntu/dists/noble/Release",
+      "purpose": "Ubuntu packages (apt uses http)",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.242765,
+      "error": null
+    },
+    {
+      "host": "pypi.org",
+      "url": "https://pypi.org/simple/",
+      "purpose": "PyPI",
+      "skipped": false,
+      "status": 200,
+      "statuses": [
+        200,
+        200,
+        200
+      ],
+      "seconds": 0.45074,
+      "error": null
+    }
+  ],
+  "documented": {
+    "persistence": "The container is ephemeral; only work pushed to GitHub survives the session (Claude Code cloud documentation).",
+    "networkPolicy": "Environment network access: unrestricted (environment settings, read 2026-12-08)."
+  }
+}

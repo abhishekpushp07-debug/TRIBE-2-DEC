@@ -1,0 +1,38 @@
+✔ R1 --json prints one JSON document with the required top-level facts (1955.585887ms)
+✔ R2 CPU, memory, disk, OS and KVM facts are present and typed (2006.900747ms)
+✔ R3 every required tool is reported with present, version and path (2003.43128ms)
+✖ R4 every required host is listed; --no-network marks the probes skipped (1998.832809ms)
+✔ R5 no environment value, token or key is printed; env reports only whether names are set (5767.193734ms)
+✔ R6 --md prints a Markdown table, and two runs give the same shape (5822.623212ms)
+✔ R7 every fact row in the Markdown output carries a measured or documented label (1794.456713ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21426.899116
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:46:1
+✖ R4 every required host is listed; --no-network marks the probes skipped (1998.832809ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  
+  undefined !== []
+  
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:52:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
