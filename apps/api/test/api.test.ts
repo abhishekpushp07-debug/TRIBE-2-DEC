@@ -80,15 +80,15 @@ test("O body limits: over 64 KB is a 413 problem; broken JSON is a 400 problem",
   isProblem(j, await body(j), 400, "BAD_JSON");
 });
 
-test("N rate limit: the 11th request in a minute from one IP is a 429 problem with Retry-After; keys stay bounded", async () => {
-  const a = await api({ RATE_LIMIT_PER_MIN: "10", RATE_LIMIT_MAX_KEYS: "500" });
+test("N rate limit: the 11th request in a minute from one IP (health is exempt) is a 429 problem with Retry-After; keys stay bounded", async () => {
+  const a = await api({ RATE_LIMIT_IP_PER_MIN: "10", RATE_LIMIT_MAX_KEYS: "500" });
   const codes: number[] = [];
-  for (let i = 0; i < 11; i++) codes.push((await fetch(`${a.url}/api/health`, { headers: { "x-forwarded-for": "203.0.113.7" } })).status);
+  for (let i = 0; i < 11; i++) codes.push((await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": "203.0.113.7" } })).status);
   assert.deepEqual(codes.slice(0, 10), Array(10).fill(200));
-  const r = await fetch(`${a.url}/api/health`, { headers: { "x-forwarded-for": "203.0.113.7" } });
+  const r = await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": "203.0.113.7" } });
   isProblem(r, await body(r), 429, "RATE_LIMITED");
   assert.ok(Number(r.headers.get("retry-after")) >= 1);
-  assert.equal((await fetch(`${a.url}/api/health`, { headers: { "x-forwarded-for": "203.0.113.8" } })).status, 200, "another IP is not limited");
+  assert.equal((await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": "203.0.113.8" } })).status, 200, "another IP is not limited");
   for (let i = 0; i < 3000; i++) await fetch(`${a.url}/api/openapi.json`, { headers: { "x-forwarded-for": `198.51.${i >> 8}.${i & 255}` } });
   const st = await body(await fetch(`${a.url}/api/_probe/stats`, { headers: { "x-forwarded-for": "192.0.2.1" } }));
   assert.ok(st.rate_keys <= 500, `rate keys bounded (${st.rate_keys})`);

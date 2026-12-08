@@ -1,0 +1,62 @@
+{
+  "summary": "P004 command spine, backend/infra only. I ran JRN-1301..1316 on my own: my own API (:4711, and :4712 with a small rate limit), my own workers and a fake provider, all on a disposable clone, plus the preview webhook through the public URL. Shipped suites: commands+outbox 19/19, make verify 71/71 'verify: OK', with evidence E overlap:true, J both_open_at_barrier:true and Q-1305 max 300. My scripts: API journeys 34/34, library journeys 20/20, worker/process journeys all pass, preview webhook 8/8. Meters re-run: Q-1301 0 duplicate effects / 1500, Q-1302 1234 jobs/s, Q-1303 p95 0.024 s, Q-1304 0 planted applied. Every journey passed. 0 critical issues, 6 minor.",
+  "journey_results": {
+    "JRN-1301": "PASS: 4 identical requests gave 201 with the same noteId; idempotent-replayed was false,true,true,true; 1 note, 1 outbox row; response_ref stores only {noteId}, no link or sig",
+    "JRN-1302": "PASS: 409 IDEMPOTENCY_CONFLICT, no new note or outbox row",
+    "JRN-1303": "PASS: 5 rounds of 12 parallel requests with the same key (300 ms hold): all 60 got 201 with the same id; 1 note and 1 outbox row per round",
+    "JRN-1304": "PASS: B reusing A's key gets a fresh note (replayed=false); a conflict in B's own scope gives 409; A is untouched",
+    "JRN-1305": "PASS: x-probe-fail-after-effect gives 500 with 0 notes, 0 outbox rows and 0 idempotency rows; a retry with the same key then succeeds fresh",
+    "JRN-1306": "PASS: 2 worker processes, 5000 jobs plus a fake remote provider: 5000 done, all attempts=1, 5000 distinct effects, 5000 provider calls with 0 duplicates, about 8.1 s. The 10k meter gives 1234 jobs/s",
+    "JRN-1307": "PASS: a note created over HTTP and then withdrawn ends skipped_stale, with 0 effects and 0 remote calls",
+    "JRN-1308": "PASS: lease expiry let w2 take the job and finish it (done); w1 finishing late got 'lost'; 1 effect. A duplicate op_key intent inserts 0 rows",
+    "JRN-1309": "PASS: backoff (random fixed at 0.5) was 1 s, 2 s, 4 s, then dead with last_error 'probe consumer failure (planned)'. In-process workers (MAX_ATTEMPTS=4) also reached dead. Outbox.replay re-queued the job (attempts 0) and wrote 1 operator audit row; replaying a job that is not dead returns false and writes no audit row; app_user cannot update the outbox",
+    "JRN-1311": "PASS: WORKER_CRASH_AFTER_REMOTE=1 worker exited 86 with 1 provider call, the job still leased and 0 effects; the restarted worker reconciled: state done, attempts 2, still 1 provider call, 1 effect",
+    "JRN-1310": "PASS on my API and on the preview URL: valid=accepted, same digest=duplicate, different digest=review, and a whitespace-only variant=review (the signature is over the raw bytes). Wrong secret, unsigned, other body, stale t, other merchant and tampered sig all gave 401 and stored nothing. The preview worker applied the accepted event (inbox applied, outbox done)",
+    "JRN-1312": "PASS: fromIST('2026-12-08 18:00') = 12:30Z, stored as 12:30 UTC (DB session tz Etc/UTC), formatIST shows 18:00 IST; the day rollover is correct",
+    "JRN-1313": "PASS: after logout the old epoch gets 401 on commands (withdraw gets 404) and epoch 2 works; 1 audit row; another actor's id gives 403 and B's epoch is unchanged; a stale or forged epoch gives 403",
+    "JRN-1314": "PASS: 1000 rows: 10 already set by a 'concurrent' owner were left alone, 990 were filled in 10 batches with 10 audit rows; a rerun is a no-op; a worker under another job_kind is denied; app_user setting the worker GUCs updates 0 rows",
+    "JRN-1315": "PASS: library run of 6000 hits at 20 rps over 300 s: max 300 in any rolling 60 s. Edge burst of 300 at 59.9 s then 300 at 60.1 s: 300+0 accepted. IP ceiling: 1200. HTTP with limit 5 per actor and 12 per IP: 5x200 then 429 with retry-after 60",
+    "JRN-1316": "PASS: preview /api/health 200 {ok:true,db:true}; contract:check []; legacy counts real_accounts 2, tombstones 26, digest 6e3b993a38c88c80; git diff only backend/server.py; rehearse ok (non_empty_diffs 0); lint tribe_dev problems []"
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "packages api http.ts rate limiter", "issue": "The IP slot is spent before the actor check. A request the per-actor limit rejects still uses a per-IP slot. Measured with limit 5 per actor and 12 per IP: actor X sent 9 requests (5 accepted); actor Y on the same IP then got only 3 accepted. One actor that keeps sending after its own 429 can use up the shared IP budget for everyone behind the same NAT. /api/health also counts against the limit (it returned 429)."},
+      {"endpoint": "POST /api/_probe/webhooks/probe (intake)", "issue": "A correctly signed event with an invalid event_id (empty, or longer than 128 characters) breaks a DB CHECK. The route returns 503 INTAKE_UNAVAILABLE with retry-after 5, so a provider would retry a permanently bad event forever. It should return 400/422."},
+      {"endpoint": "intake() review path", "issue": "Each new delivery of the same mismatched digest inserts another review row (3 repeats made 3 rows). Review rows are not deduplicated by digest, so provider retries grow the table without limit."},
+      {"endpoint": "app.idempotency_keys", "issue": "expires_at is stored but never enforced. runCommand replays expired keys, and nothing removes them (no sweeper; app_user has no DELETE). Either enforce or sweep, or note it as deferred."},
+      {"endpoint": "Outbox.replay / Outbox.metrics", "issue": "Both exist only as library methods. No operator command, endpoint or periodic log calls them. REQ-1321 says metrics are 'for tests and operators', and replay can only be run from code."},
+      {"endpoint": "POST /api/_probe/notes/:id/withdraw", "issue": "Probe only: with a stale epoch it returns 404 {withdrawn:false} instead of 401 NOT_AUTHENTICATED. It is still denied."}
+    ]
+  },
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": [], "react_native_issues": []},
+  "test_report_links": [
+    "/app/tests/p004_journeys_api.mjs",
+    "/app/tests/p004_lib.mjs",
+    "/app/tests/p004_bulk.mjs",
+    "/app/tests/p004_fake_provider.mjs",
+    "/app/tests/p004_q.mjs",
+    "/app/tests/p004_env.sh",
+    "/app/tests/p004_preview_webhook.mjs",
+    "/app/tests/p004_webhook_edges.mjs"
+  ],
+  "action_items": [
+    "Limiter: check the actor limit before spending an IP slot, or only record the IP hit once the request is accepted. Consider exempting /api/health.",
+    "Webhook intake: validate event_id (1..128) and return 400/422, not 503 + Retry-After.",
+    "Deduplicate review rows by (channel, merchant, event_id, digest).",
+    "Decide on idempotency key expiry: enforce expires_at in runCommand and/or add an audited sweeper job, or document it as deferred.",
+    "Optional: add an operator entry point (script/CLI) for Outbox.replay and a periodic metrics log or endpoint."
+  ],
+  "critical_code_review_comments": [
+    "The per-actor limiter key is an untrusted header (authorization or x-probe-actor) hashed as-is. Rotating the header value avoids the per-actor limit (the IP cap still holds). Bind it to the resolved session actor in P005.",
+    "Q-1303 measures latency from outbox created_at, which is the transaction start, not the commit. It overstates latency, so the number is conservative.",
+    "runCommand re-reads with a new READ COMMITTED snapshot after ON CONFLICT DO NOTHING waits, which is correct. A duplicate that arrives while the first is still in flight blocks on the unique index rather than returning 202. I saw no 202 in 60 parallel requests; that is fine."
+  ],
+  "updated_files": ["/app/tests/p004_*.mjs", "/app/tests/p004_env.sh (new test scripts only; no app code changed)"],
+  "success_rate": {"backend": "100% of journeys (JRN-1301..1316); 6 minor hardening findings", "frontend": "N/A"},
+  "seed_data_creation": "Everything ran on clone t_tst_e422609f, which I dropped; sweep then dropped 0. Preview tribe_dev now holds my TEST_t1_prev_* provider_inbox rows (1 applied, 1 review) and 1 done outbox row, from the webhook check through the preview URL. They cannot be deleted under app roles. My APIs (:4711, :4712), fake provider (:4790) and t1-* workers are stopped. The preview worker pid 66916 was not mine and I left it running.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "FORCE RLS applies to the owner too: the migrator sees 0 rows. Read the clone as app_worker with try.worker_id/try.job_kind bound (tests/p004_q.mjs), or as app_user with try.actor_id/try.session_epoch bound. Probe actors need both app.session_epochs and _spine_probe.accounts rows (POST /api/_probe/actors does both). _spine_probe.notes body_chars has a CHECK (no negative values). Order of runs: drain queue -> crash test with OUTBOX_BATCH=1 OUTBOX_LEASE_MS=1500 -> seed bulk -> 2 workers.",
+  "rca_of_issue": "Limiter: http.ts runs `ip.hit(...) || actor.hit(...)`. SlidingLimiter.hit records the timestamp as soon as it accepts, so the IP window counts requests the actor limiter then rejects."
+}

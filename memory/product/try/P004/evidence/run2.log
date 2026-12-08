@@ -1,0 +1,69 @@
+✔ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (1479.744822ms)
+✔ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (16.251304ms)
+{"evidence":"E","first":{"txid":"20719","started":"1796688713332","committed":"1796688714137"},"second":{"started":"1796688713483","replayed":"true"},"overlap":true}
+✔ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (814.80311ms)
+✔ I a failure after the effect and the outbox write rolls back both (11.819246ms)
+✔ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (10.075372ms)
+✔ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (26.105018ms)
+{"evidence":"Q-1305","accepted":620,"max_in_any_rolling_60s":300}
+✖ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (23.839157ms)
+✔ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (15.835958ms)
+{"evidence":"J","claimed":[30,20],"txids":["20733","20734"],"both_open_at_barrier":true}
+✔ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (103.889398ms)
+✔ H a job runs once; delivering the same job again adds no second effect (13.522628ms)
+✔ K a withdrawn subject is re-read and skipped: no effect (9.166917ms)
+✔ L/M retries back off exponentially with jitter, end in dead with the reason, and replay is audited (17.235419ms)
+✖ R the clock decides: a job due later is not claimed until the clock reaches it; an expired lease is reclaimed (6.337474ms)
+✔ Q display in IST only; storage in UTC (1.670138ms)
+✔ S metrics: depth, oldest age, retries and dead letters (46.475604ms)
+✔ D-144 backfill: small batches as a worker job, rows re-read under lock, one audit row per batch (77.427599ms)
+✔ P crash after the remote call: on restart the worker reconciles with the provider and the effect happens once (953.400818ms)
+✔ T SIGTERM drain: the job in hand finishes, the rest of the claimed batch is handed back, exit 0 (1599.937814ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 16
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5815.293298
+
+✖ failing tests:
+
+test at apps/api/dist/test/commands.test.js:122:22
+✖ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (23.839157ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 201
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/commands.test.js:129:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/outbox.test.js:118:22
+✖ R the clock decides: a job due later is not claimed until the clock reaches it; an expired lease is reclaimed (6.337474ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'bcb81d76-1d79-4720-9f62-ba57baed9bb5'
+  - 'fb204a25-abe6-4841-b6b0-0b6b67884a11'
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/outbox.test.js:124:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'bcb81d76-1d79-4720-9f62-ba57baed9bb5',
+    expected: 'fb204a25-abe6-4841-b6b0-0b6b67884a11',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

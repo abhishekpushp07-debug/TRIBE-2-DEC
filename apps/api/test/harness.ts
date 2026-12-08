@@ -11,7 +11,7 @@ export async function startApi(env: Record<string, string | undefined> = {}, wai
   const port = await freePort();
   const full: Record<string, string> = {};
   for (const [k, v] of Object.entries({ ...process.env, PORT: String(port), HOST: "127.0.0.1", API_ENABLE_TEST_PROBE: "1",
-    CORS_ALLOWLIST: "https://allowed.example.invalid", RATE_LIMIT_PER_MIN: "600", RATE_LIMIT_MAX_KEYS: "1000", ...env })) if (v !== undefined) full[k] = v;
+    CORS_ALLOWLIST: "https://allowed.example.invalid", RATE_LIMIT_PER_MIN: "600", RATE_LIMIT_IP_PER_MIN: "2400", RATE_LIMIT_MAX_KEYS: "1000", ...env })) if (v !== undefined) full[k] = v;
   const proc = spawn(process.execPath, [MAIN], { env: full, stdio: ["ignore", "pipe", "pipe"] });
   const logs: string[] = [];
   const grab = (b: Buffer) => logs.push(...b.toString().split("\n").filter(Boolean));

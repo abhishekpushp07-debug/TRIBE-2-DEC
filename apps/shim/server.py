@@ -35,6 +35,15 @@ def _note(msg: str) -> None:  # shim events only (never request data)
         f.write(f"{time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime())} {msg}\n")
 
 
+def _probe_secret() -> str:  # test-double webhook signer for the preview probe; never a provider key
+    f = RUN / "probe-webhook.secret"
+    if not f.exists():
+        RUN.mkdir(exist_ok=True)
+        f.write_text(os.urandom(24).hex())
+        f.chmod(0o600)
+    return f.read_text().strip()
+
+
 ROLE_URL = {"api": "PG_APP_USER_URL", "worker": "PG_APP_WORKER_URL", "migrate": "PG_MIGRATOR_URL"}  # P003 roles
 
 
@@ -42,7 +51,8 @@ def _env(who: str) -> dict:
     env = dict(os.environ)
     pairs = dict(line.split("=", 1) for line in (ROOT / ".pgdata-app.env").read_text().splitlines() if "=" in line)
     env["DATABASE_URL"] = pairs[ROLE_URL[who]]
-    env.update({"PORT": "8002", "HOST": "127.0.0.1", "API_ENABLE_TEST_PROBE": "1", "NODE_ENV": "preview"})
+    env.update({"PORT": "8002", "HOST": "127.0.0.1", "API_ENABLE_TEST_PROBE": "1", "NODE_ENV": "preview",
+                "OUTBOX_PROBE_HANDLERS": "1", "PROBE_WEBHOOK_SECRET": _probe_secret()})  # preview-only test doubles (P004)
     return env
 
 

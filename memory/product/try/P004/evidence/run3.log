@@ -1,0 +1,29 @@
+✔ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (1478.176328ms)
+✔ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (15.63322ms)
+{"evidence":"E","first":{"txid":"20820","started":"1796688742318","committed":"1796688743122"},"second":{"started":"1796688742468","replayed":"true"},"overlap":true}
+✔ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (814.338035ms)
+✔ I a failure after the effect and the outbox write rolls back both (12.105879ms)
+✔ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (11.131934ms)
+✔ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (23.718985ms)
+{"evidence":"Q-1305","accepted":620,"max_in_any_rolling_60s":300}
+✔ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (31.151123ms)
+✔ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (15.546833ms)
+{"evidence":"J","claimed":[30,20],"txids":["20835","20836"],"both_open_at_barrier":true}
+✔ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (108.064337ms)
+✔ H a job runs once; delivering the same job again adds no second effect (14.361168ms)
+✔ K a withdrawn subject is re-read and skipped: no effect (9.781912ms)
+✔ L/M retries back off exponentially with jitter, end in dead with the reason, and replay is audited (18.527791ms)
+✔ R the clock decides: a job due later is not claimed until the clock reaches it; an expired lease is reclaimed (8.537356ms)
+✔ Q display in IST only; storage in UTC (1.387154ms)
+✔ S metrics: depth, oldest age, retries and dead letters (10.576501ms)
+✔ D-144 backfill: small batches as a worker job, rows re-read under lock, one audit row per batch (78.497796ms)
+✔ P crash after the remote call: on restart the worker reconciles with the provider and the effect happens once (958.727626ms)
+✔ T SIGTERM drain: the job in hand finishes, the rest of the claimed batch is handed back, exit 0 (1604.135525ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5797.973647

@@ -8,9 +8,18 @@ export const ERROR_CODES = {
   SHUTTING_DOWN: { status: 503, title: "The server is restarting" },
   BAD_JSON: { status: 400, title: "The request body is not valid JSON" },
   UNSUPPORTED_MEDIA_TYPE: { status: 415, title: "The request body must be application/json" },
+  IDEMPOTENCY_KEY_REQUIRED: { status: 400, title: "This command needs an Idempotency-Key header" },
+  IDEMPOTENCY_CONFLICT: { status: 409, title: "This Idempotency-Key was used with a different request" },
+  SIGNATURE_INVALID: { status: 401, title: "The provider signature is not valid" },
+  INTAKE_UNAVAILABLE: { status: 503, title: "The event could not be stored; retry later" },
+  NOT_AUTHENTICATED: { status: 401, title: "Sign in again" },
+  FORBIDDEN: { status: 403, title: "This is not allowed for this account" },
   CORS_REFUSED: { status: 403, title: "This origin is not allowed" },
   INTERNAL: { status: 500, title: "Something went wrong" },
 } as const;
 export type ErrorCode = keyof typeof ERROR_CODES;
 export const problemType = (code: ErrorCode) => `https://tribe.invalid/problems/${code.toLowerCase().replace(/_/g, "-")}`;
 export * from "./config";
+export * from "./clock";
+export * from "./limiter";
+export * from "./guard";

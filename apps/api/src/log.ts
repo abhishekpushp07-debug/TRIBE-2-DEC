@@ -1,3 +1,4 @@
+import { systemClock } from "@tribe/policy";
 // Structured logs with redaction (P002 J, REQ-1110/1111). Every line is one JSON object. Sensitive keys are dropped
 // and sensitive patterns in free text are masked before anything is written.
 const KEY = /authorization|cookie|token|secret|password|passwd|otp|^code$|email|phone|mobile|card|upi|vpa|link|url|signature/i;
@@ -30,5 +31,5 @@ export function redact(v: unknown, depth = 0): unknown {
   return o;
 }
 export function log(msg: string, fields: Record<string, unknown> = {}): void {
-  process.stdout.write(JSON.stringify({ t: new Date().toISOString(), msg, ...(redact(fields) as object) }) + "\n");
+  process.stdout.write(JSON.stringify({ t: systemClock.now().toISOString(), msg, ...(redact(fields) as object) }) + "\n");
 }

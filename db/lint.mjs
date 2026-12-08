@@ -9,7 +9,7 @@ import { cloneDb, ensureTemplate, urls } from "./testdb.mjs";
 
 // Relations that hold no personal data and are reached only by the platform (queue, heartbeats, migration ledger).
 const NOT_PROTECTED = new Set(["platform.jobs", "platform.worker_heartbeats", "public.schema_migrations"]);
-const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff"];
+const ROLES = ["owner_migrator", "app_user", "app_worker", "app_guest", "app_staff", "epoch_admin"];
 const SNAKE = /^_?[a-z][a-z0-9_]*$/;
 const USER_SCHEMAS = "n.nspname not in ('pg_catalog','information_schema','pg_toast') and n.nspname not like 'pg_temp%' and n.nspname not like 'pg_toast_temp%'";
 
@@ -30,7 +30,7 @@ export async function lintDb(url) {
     for (const r of roles) {
       if (r.rolsuper) problems.push(`role ${r.rolname}: is superuser`);
       if (r.rolbypassrls) problems.push(`role ${r.rolname}: has BYPASSRLS`);
-      if (["app_guest", "app_staff"].includes(r.rolname) && r.rolcanlogin) problems.push(`role ${r.rolname}: reserved but can log in`);
+      if (["app_guest", "app_staff", "epoch_admin"].includes(r.rolname) && r.rolcanlogin) problems.push(`role ${r.rolname}: reserved but can log in`);
     }
     for (const o of (await c.query(`select n.nspname||'.'||c.relname rel, pg_get_userbyid(c.relowner) owner from pg_class c join pg_namespace n on n.oid=c.relnamespace where ${USER_SCHEMAS} and pg_get_userbyid(c.relowner) like 'app\\_%'`)).rows)
       problems.push(`${o.rel}: owned by runtime role ${o.owner}`);

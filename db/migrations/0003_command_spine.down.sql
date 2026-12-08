@@ -1,0 +1,13 @@
+revoke select (op_key) on app.outbox_events from app_user;
+drop table app.provider_inbox;
+drop table app.outbox_events;
+drop table app.idempotency_keys;
+drop function app.logout_everywhere(uuid);
+revoke execute on function app.actor_id(), app.session_epoch() from epoch_admin;
+revoke usage on schema app from epoch_admin;
+drop table app.audit_log;
+drop function app.epoch_ok();
+drop table app.session_epochs;
+drop function app.channel();
+drop function app.job_kind();
+drop function app.worker_id();

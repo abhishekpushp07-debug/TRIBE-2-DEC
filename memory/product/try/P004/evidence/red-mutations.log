@@ -1,0 +1,146 @@
+# MUTATION RED 2026-12-08T00:12:40Z: the P004 tests run against deliberately broken builds (conflict check off, no unique-key guard, no SKIP LOCKED, no re-read, no reconcile, never dead). Each mutation must turn a test red.
+✖ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (1471.12158ms)
+✖ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (13.805936ms)
+{"evidence":"E","first":{"txid":"20904","started":"1796688761660","committed":"1796688762465"},"second":{"started":null,"replayed":null},"overlap":true}
+✖ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (812.293548ms)
+✔ I a failure after the effect and the outbox write rolls back both (18.677625ms)
+✔ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (10.891836ms)
+✔ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (24.347344ms)
+{"evidence":"Q-1305","accepted":620,"max_in_any_rolling_60s":300}
+✔ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (28.235124ms)
+✔ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (15.485199ms)
+✖ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (30044.495235ms)
+✔ H a job runs once; delivering the same job again adds no second effect (134.341325ms)
+✖ K a withdrawn subject is re-read and skipped: no effect (8.839237ms)
+✖ L/M retries back off exponentially with jitter, end in dead with the reason, and replay is audited (13.85055ms)
+✔ R the clock decides: a job due later is not claimed until the clock reaches it; an expired lease is reclaimed (11.350078ms)
+✔ Q display in IST only; storage in UTC (1.328524ms)
+✔ S metrics: depth, oldest age, retries and dead letters (9.144163ms)
+✔ D-144 backfill: small batches as a worker job, rows re-read under lock, one audit row per batch (77.247458ms)
+✖ P crash after the remote call: on restart the worker reconciles with the provider and the effect happens once (952.142266ms)
+✔ T SIGTERM drain: the job in hand finishes, the rest of the claimed batch is handed back, exit 0 (1596.515841ms)
+ℹ Error: Test "J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job" at apps/worker/dist/test/outbox.test.js:61:22 generated asynchronous activity after the test ended. This activity created the error "error: terminating connection due to idle-in-transaction timeout" and would have caused the test to fail, but instead triggered an uncaughtException event.
+ℹ tests 18
+ℹ suites 0
+ℹ pass 11
+ℹ fail 6
+ℹ cancelled 1
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35830.217821
+
+✖ failing tests:
+
+test at apps/api/dist/test/commands.test.js:46:22
+✖ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (1471.12158ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 201
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/commands.test.js:55:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 201,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:64:22
+✖ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (13.805936ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  500 !== 409
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/commands.test.js:69:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 500,
+    expected: 409,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/api/dist/test/commands.test.js:73:22
+✖ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (812.293548ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 'true'
+  
+      at TestContext.<anonymous> (/app/apps/api/dist/test/commands.test.js:81:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 'true',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/outbox.test.js:61:22
+✖ J two workers claim at the same moment (barrier, distinct transaction ids) and never share a job (30044.495235ms)
+  'test timed out after 30000ms'
+
+test at apps/worker/dist/test/outbox.test.js:87:22
+✖ K a withdrawn subject is re-read and skipped: no effect (8.839237ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'done'
+  - 'skipped_stale'
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/outbox.test.js:91:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'done',
+    expected: 'skipped_stale',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/outbox.test.js:94:22
+✖ L/M retries back off exponentially with jitter, end in dead with the reason, and replay is audited (13.85055ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  'queued' !== 'dead'
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/outbox.test.js:110:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'queued',
+    expected: 'dead',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at apps/worker/dist/test/outbox.test.js:210:22
+✖ P crash after the remote call: on restart the worker reconciles with the provider and the effect happens once (952.142266ms)
+  AssertionError [ERR_ASSERTION]: no second remote call
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (/app/apps/worker/dist/test/outbox.test.js:226:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

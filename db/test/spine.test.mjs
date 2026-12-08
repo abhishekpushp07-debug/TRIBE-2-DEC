@@ -3,7 +3,7 @@
 import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { cpSync, mkdtempSync, writeFileSync, appendFileSync, rmSync } from "node:fs";
+import { cpSync, mkdtempSync, writeFileSync, appendFileSync, rmSync, readdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import pg from "pg";
@@ -71,11 +71,11 @@ test("C runner: duplicate numbers, a migration older than one already applied, a
   assert.equal(run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` }).status, 0);
   writeFileSync(join(p.dir, "m", "0000_late.sql"), "select 1;"); writeFileSync(join(p.dir, "m", "0000_late.down.sql"), "select 1;");
   const r2 = run("migrate.mjs", ["up"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
-  assert.equal(r2.status, 1); assert.match(r2.stderr, /0000_late.*older than the applied 0002_spine/);
-  rmSync(join(p.dir, "m", "0000_late.sql")); rmSync(join(p.dir, "m", "0000_late.down.sql")); rmSync(join(p.dir, "m", "0002_spine.sql")); rmSync(join(p.dir, "m", "0002_spine.down.sql"));
+  assert.equal(r2.status, 1); assert.match(r2.stderr, /0000_late.*older than the applied 000\d_/);
+  rmSync(join(p.dir, "m", "0000_late.sql")); rmSync(join(p.dir, "m", "0000_late.down.sql")); for (const f of readdirSync(join(p.dir, "m")).filter((x) => !x.startsWith("0001_"))) rmSync(join(p.dir, "m", f));
   const r3 = run("migrate.mjs", ["status"], { DATABASE_URL: d.urls.migrator, MIGRATE_DIRS: `${join(p.dir, "m")}` });
   rmSync(p.dir, { recursive: true });
-  assert.equal(r3.status, 1); assert.match(r3.stderr, /applied migration 0002_spine has no file/);
+  assert.equal(r3.status, 1); assert.match(r3.stderr, /applied migration 000[23]_\w+ has no file/);
 });
 
 test("D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows", () => {
@@ -85,9 +85,10 @@ test("D rehearsal: up, down, up on a seeded database gives empty schema diffs an
 });
 
 test("D rehearsal: a rollback that forgets an object fails with the diff", () => {
-  const p = plantedChain((dir) => writeFileSync(join(dir, "t", "9002_spine_probe_events.down.sql"), "select 1;"));
+  const newest = readdirSync(join(DB, "test-migrations")).filter((f) => f.endsWith(".down.sql")).sort().at(-1);
+  const p = plantedChain((dir) => writeFileSync(join(dir, "t", newest), "select 1;"));
   const r = run("rehearse.mjs", [], { MIGRATE_DIRS: p.dirs }); rmSync(p.dir, { recursive: true });
-  assert.equal(r.status, 1); assert.match(r.stdout, /events/);
+  assert.equal(r.status, 1); assert.match(r.stdout, /effects|already exists/);
 });
 
 const lint = (d, extra = []) => { const r = run("lint.mjs", ["db", d.name, ...extra]); return { status: r.status, out: r.stdout + r.stderr }; };
@@ -95,7 +96,7 @@ test("L/M/N lint: the clean chain passes and the inventory lists every protected
   const d = await clone("lint");
   const r = lint(d); assert.equal(r.status, 0, r.out);
   const out = JSON.parse(r.out);
-  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.events", "_spine_probe.notes"]);
+  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.audit_log", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.session_epochs"]);
   assert.ok(out.inventory.every((x) => x.enabled && x.forced && x.policies > 0));
 });
 test("L lint: a protected table without FORCE fails and is named", async () => {
@@ -170,7 +171,8 @@ test("S pg_stat_statements is on and the slow-query report prints the top statem
 test("U a disposable migrated database is provided well under 1.5 s and is dropped afterwards", async () => {
   const t = performance.now(); const d = await cloneDb("speed"); const ms = performance.now() - t;
   assert.ok(ms < 1500, `${Math.round(ms)} ms`);
-  assert.equal((await q(d.urls.migrator, "select count(*)::int n from public.schema_migrations")).rows[0].n, 4);
+  const chainLen = ["migrations", "test-migrations"].flatMap((x) => readdirSync(join(DB, x))).filter((f) => /^\d{4}_.*(?<!\.down)\.sql$/.test(f)).length;
+  assert.equal((await q(d.urls.migrator, "select count(*)::int n from public.schema_migrations")).rows[0].n, chainLen);
   await d.drop();
   assert.equal((await q(urls("postgres").provisioner, "select count(*)::int n from pg_database where datname=$1", [d.name])).rows[0].n, 0);
 });

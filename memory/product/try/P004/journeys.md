@@ -1,0 +1,54 @@
+# P004 Journeys: Command spine
+
+- **JRN-1301**
+  - steps: repeat a probe command with the same key and body 3 times.
+  - expected: the same response each time. One effect row.
+- **JRN-1302**
+  - steps: reuse the key with a different body.
+  - expected: 409 `IDEMPOTENCY_CONFLICT`. No new effect.
+- **JRN-1303**
+  - steps: fire 2 identical keyed requests at once (barrier overlap proven).
+  - expected: one effect. The second gets the same result or a pending handle.
+- **JRN-1304**
+  - steps: account B sends A's key to the same operation.
+  - expected: treated as B's own key. A's response is never returned.
+- **JRN-1305**
+  - steps: roll back a command after writing its event.
+  - expected: no outbox row.
+- **JRN-1306**
+  - steps: run 2 workers on 10,000 jobs.
+  - expected: 0 double-processing. Throughput recorded.
+- **JRN-1307**
+  - steps: withdraw a subject, then let its queued job run.
+  - expected: `skipped_stale`. No effect.
+- **JRN-1308**
+  - steps: deliver one job twice.
+  - expected: one effect.
+- **JRN-1309**
+  - steps: make a consumer fail repeatedly, then replay it through the audited command.
+  - expected: the backoff schedule is visible; it ends `dead` with a reason; the replay re-queues it and writes an audit row.
+- **JRN-1310**
+  - steps: post provider events that are valid, forged, repeated with the same digest, and repeated with a different digest.
+  - expected:
+    - valid: applied once;
+    - forged: refused;
+    - same digest: no-op;
+    - different digest: review.
+- **JRN-1311**
+  - steps: kill the worker between the remote call and the commit, then restart it.
+  - expected: it reconciles first. One effect.
+- **JRN-1312**
+  - steps: set the test clock to 18:00 IST.
+  - expected: stored as 12:30 UTC and displayed as 18:00 IST.
+- **JRN-1313**
+  - steps: log out everywhere for actor A, then use A's old session.
+  - expected: denied at once. One audit row. Calling it for another actor is refused.
+- **JRN-1314**
+  - steps: run a backfill job over 1,000 probe rows.
+  - expected: batches with audit rows. Re-read honoured. Worker policy only.
+- **JRN-1315**
+  - steps: straddle a rate-limit window with one actor.
+  - expected: 300 or fewer accepted in any rolling 60 s window. The per-IP ceiling is 1200.
+- **JRN-1316**
+  - steps: re-run the P002 and P003 checks.
+  - expected: all unchanged.

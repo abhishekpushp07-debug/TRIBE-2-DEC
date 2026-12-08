@@ -3,7 +3,7 @@ import "reflect-metadata";
 import type { Type } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import type { NestExpressApplication } from "@nestjs/platform-express";
-import { loadConfig } from "@tribe/policy";
+import { loadConfig, systemClock } from "@tribe/policy";
 import { AppModule } from "./app.module";
 import { closeDb, db } from "./db";
 import { ProblemFilter } from "./filter";
@@ -31,9 +31,9 @@ async function main(): Promise<void> {
   const stop = async (): Promise<void> => {
     if (state.draining) return;
     state.draining = true; log("draining", { inflight: state.inflight });
-    const until = Date.now() + Number(cfg.SHUTDOWN_GRACE_MS);
+    const until = systemClock.now().getTime() + Number(cfg.SHUTDOWN_GRACE_MS);
     await new Promise((r) => setTimeout(r, 100));
-    while (state.inflight > 0 && Date.now() < until) await new Promise((r) => setTimeout(r, 50));
+    while (state.inflight > 0 && systemClock.now().getTime() < until) await new Promise((r) => setTimeout(r, 50));
     await new Promise((r) => setTimeout(r, 300)); // late arrivals still get the 503 with Retry-After
     await app.close(); await closeDb(); log("stopped", {}); process.exit(0);
   };

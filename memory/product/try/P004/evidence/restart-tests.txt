@@ -1,0 +1,6 @@
+## P002 restart tests re-run after P004 2026-12-08T00:19:46Z
+command 2122 ms; supervisorctl restart backend: 200 after 15 ms
+kill -9 NestJS child: 200 after 1306 ms
+worker after kill -9: 1
+PostgreSQL stopped: 200 after 663 ms
+children: api=1 worker=1

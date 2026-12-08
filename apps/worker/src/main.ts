@@ -3,13 +3,15 @@
 // WORKER_GRACE_MS, or it is released (queued again, lease cleared) so another worker can take it.
 import { hostname } from "node:os";
 import { Pool } from "pg";
-import { loadConfig } from "@tribe/policy";
+import { loadConfig, systemClock } from "@tribe/policy";
+import { type Handler, type Job, Outbox } from "./outbox";
 const cfg = loadConfig("worker");
+const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
 const pool = new Pool({ connectionString: cfg.DATABASE_URL, application_name: "tribe-worker", max: 3 });
 // An idle client whose server connection drops emits "error"; unhandled, that would crash the worker.
 pool.on("error", (e: Error & { code?: string }) => log("db_idle_error", { code: e.code ?? "error" }));
-const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: new Date().toISOString(), msg, worker: me, ...f }) + "\n");
+const log = (msg: string, f: Record<string, unknown> = {}) => process.stdout.write(JSON.stringify({ t: clock.now().toISOString(), msg, worker: me, ...f }) + "\n");
 let stopping = false;
 let current: { id: number; done: Promise<void>; abort: AbortController } | null = null;
 
@@ -17,13 +19,13 @@ const HANDLERS: Record<string, (payload: Record<string, unknown>, signal: AbortS
   sleep: (p, signal) => new Promise((ok, no) => { const t = setTimeout(ok, Number(p.ms) || 0); signal.addEventListener("abort", () => { clearTimeout(t); no(new Error("aborted")); }); }),
 };
 async function beat(state: "running" | "draining" | "stopped") {
-  await pool.query("insert into platform.worker_heartbeats(worker_id, seen_at, state) values ($1, clock_timestamp(), $2) on conflict (worker_id) do update set seen_at=clock_timestamp(), state=excluded.state", [me, state]);
+  await pool.query("insert into platform.worker_heartbeats(worker_id, seen_at, state) values ($1, $3, $2) on conflict (worker_id) do update set seen_at=$3, state=excluded.state", [me, state, clock.now()]);
 }
 async function claim(): Promise<number | null> {
   const r = await pool.query(
-    `update platform.jobs set state='leased', leased_by=$1, lease_until=now() + make_interval(secs => $2), attempts=attempts+1
-      where id = (select id from platform.jobs where (state='queued' and run_after <= now()) or (state='leased' and lease_until < now())
-                  order by id for update skip locked limit 1) returning id`, [me, Number(cfg.WORKER_LEASE_S)]);
+    `update platform.jobs set state='leased', leased_by=$1, lease_until=$3::timestamptz + make_interval(secs => $2), attempts=attempts+1
+      where id = (select id from platform.jobs where (state='queued' and run_after <= $3) or (state='leased' and lease_until < $3)
+                  order by id for update skip locked limit 1) returning id`, [me, Number(cfg.WORKER_LEASE_S), clock.now()]);
   return r.rows[0]?.id ?? null;
 }
 async function run(id: number, signal: AbortSignal): Promise<void> {
@@ -37,7 +39,7 @@ async function run(id: number, signal: AbortSignal): Promise<void> {
     await c.query("begin");
     const again = (await c.query("select state, leased_by from platform.jobs where id=$1 for update", [id])).rows[0]; // the re-read
     if (again?.state !== "leased" || again.leased_by !== me) { await c.query("rollback"); { log("skip_stale", { job: id }); return; } }
-    await c.query("update platform.jobs set state='done', done_at=now(), leased_by=null, lease_until=null where id=$1", [id]);
+    await c.query("update platform.jobs set state='done', done_at=$2, leased_by=null, lease_until=null where id=$1", [id, clock.now()]);
     await c.query("commit");
     log("job_done", { job: id });
   } catch (e) {
@@ -60,13 +62,31 @@ async function loop() {
   }
   clearInterval(hb);
 }
+// ---- P004 outbox loop (runs beside the platform.jobs loop) ----
+let outbox: Outbox | null = null; let pendingBatch: Job[] = [];
+async function outboxLoop() {
+  const handlers: Record<string, Handler> = {};
+  if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
+    const path = ["./testing", "probe-handlers"].join("/");
+    Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
+  }
+  outbox = new Outbox(pool, clock, me.toLowerCase().replace(/[^a-z0-9._-]/g, "-").slice(0, 80), handlers, { leaseMs: Number(cfg.OUTBOX_LEASE_MS), batch: Number(cfg.OUTBOX_BATCH),
+    maxAttempts: Number(cfg.OUTBOX_MAX_ATTEMPTS), backoffMs: Number(cfg.OUTBOX_BACKOFF_MS), crashAfterRemote: cfg.WORKER_CRASH_AFTER_REMOTE === "1" });
+  while (!stopping) {
+    pendingBatch = await outbox.claim().catch((e) => { log("outbox_claim_error", { code: (e as { code?: string }).code ?? "error" }); return []; });
+    if (!pendingBatch.length) { await new Promise((r) => setTimeout(r, Number(cfg.OUTBOX_POLL_MS))); continue; }
+    while (pendingBatch.length && !stopping) { const j = pendingBatch.shift()!; const r = await outbox.process(j); if (r !== "done") log("outbox_job", { job: j.id, topic: j.topic, result: r }); }
+    if (pendingBatch.length) { await outbox.release(pendingBatch); log("outbox_released", { jobs: pendingBatch.length }); pendingBatch = []; }
+  }
+}
+const outboxDone = outboxLoop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });
 async function shutdown() {
   if (stopping) return; stopping = true; log("draining", { job: current?.id ?? null });
   if (current) {
     const t = setTimeout(() => current?.abort.abort(), Number(cfg.WORKER_GRACE_MS));
     await current.done; clearTimeout(t);
   }
-  await done; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
+  await done; await outboxDone; await beat("stopped").catch(() => {}); await pool.end(); log("stopped"); process.exit(0);
 }
 process.on("SIGTERM", () => void shutdown()); process.on("SIGINT", () => void shutdown());
 const done = loop().catch((e) => { log("fatal", { error: e instanceof Error ? e.message : "error" }); process.exit(1); });

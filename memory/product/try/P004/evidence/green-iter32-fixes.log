@@ -1,0 +1,22 @@
+✔ C same key + same body: one effect, one outbox row, the stored outcome replayed (signed link re-derived, not stored) (1530.731719ms)
+✔ D same key + different body: 409 IDEMPOTENCY_CONFLICT, no second effect (16.448358ms)
+{"evidence":"E","first":{"txid":"75749","started":"1796689748585","committed":"1796689749390"},"second":{"started":"1796689748736","replayed":"true"},"overlap":true}
+✔ E concurrent duplicates overlap (barrier proven by timings and transaction ids) and produce one effect (814.009485ms)
+✔ F keys are scoped by actor: B reusing A's key runs B's own command and never sees A's outcome (21.623672ms)
+✔ I a failure after the effect and the outbox write rolls back both (9.112428ms)
+✔ G response_ref refuses secret-like keys (CHECK), so a stored outcome can never hold a link or token (10.470484ms)
+✔ N/O provider inbox: signature over the raw body; duplicate is a no-op; same id with different bytes goes to review (23.580232ms)
+{"evidence":"Q-1305","accepted":620,"max_in_any_rolling_60s":300}
+✔ D-144 log out everywhere: the old epoch is denied at once, another actor's epoch cannot be moved, an audit row is written (28.419752ms)
+✔ D-143 limiter: a boundary-straddling burst never puts more than the limit in any rolling 60 s window (Q-1305) (15.694618ms)
+✔ W limiter: a request refused by one limit uses no slot of the other; health is not limited (0.416423ms)
+✔ W webhook: a signed event with a bad id is 400 (not retryable); a repeated mismatch adds one review row only (18.54704ms)
+✔ W an expired idempotency key is free again (library, TestClock) (17.67859ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3008.083272

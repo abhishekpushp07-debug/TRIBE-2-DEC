@@ -116,6 +116,8 @@ role app_user login noinherit
 role app_worker login noinherit
 role app_guest nologin noinherit
 role app_staff nologin noinherit
+role epoch_admin nologin noinherit  # D-144: owns app.logout_everywhere only
+psql_pg -c "grant epoch_admin to owner_migrator"  # so migrations can hand that function to it
 psql_pg -c "alter role app_user set statement_timeout = '5s'" -c "alter role app_user set idle_in_transaction_session_timeout = '10s'"
 psql_pg -c "alter role app_worker set statement_timeout = '30s'" -c "alter role app_worker set idle_in_transaction_session_timeout = '30s'"
 psql_pg -c "alter role owner_migrator set lock_timeout = '5s'"

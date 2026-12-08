@@ -1,0 +1,5 @@
+# P004 meters (final code) 2026-12-08T00:19:05Z
+{"meter":"Q-1301","retry_trials":500,"concurrent_trials":500,"double_delivery_trials":500,"notes_retry":500,"notes_concurrent":500,"effects":1000,"duplicate_effects":0}
+{"meter":"Q-1304","forged_signatures":100,"forged_accepted":0,"digest_mismatches":100,"mismatch_results":{"review":100},"inbox_states":{"applied":100,"review":100},"planted_applied":0}
+{"meter":"Q-1302","jobs":10000,"workers":2,"seconds":8.1,"jobs_per_s":1235,"effects":10000,"states":[{"x":true,"n":10000}],"lock_wait_samples":40,"max_backends_waiting_on_locks":0,"cpus":16}
+{"meter":"Q-1303","samples":200,"p50_s":0.014,"p95_s":0.025,"max_s":0.026,"note":"commit time = outbox created_at (transaction start); consumer start = effect insert inside the consumer transaction"}

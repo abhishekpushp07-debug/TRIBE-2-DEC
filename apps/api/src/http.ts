@@ -3,13 +3,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
 import { json } from "express";
-import type { Config } from "@tribe/policy";
+import { SlidingLimiter, systemClock, type Clock, type Config } from "@tribe/policy";
 import { log } from "./log";
 import { sendProblem } from "./problem";
 type Mw = (req: Request, res: Response, next: NextFunction) => void;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const state = { draining: false, inflight: 0 };
-export const rateKeys = new Map<string, { n: number; reset: number }>();
 
 export const correlation: Mw = (req, res, next) => {
   const incoming = String(req.headers["x-correlation-id"] ?? "");
@@ -47,27 +46,27 @@ export function headers(cfg: Config): Mw {
     next();
   };
 }
-export function rateLimit(cfg: Config): Mw {
-  const per = Number(cfg.RATE_LIMIT_PER_MIN), max = Number(cfg.RATE_LIMIT_MAX_KEYS);
-  const hit = (key: string, now: number) => {
-    let b = rateKeys.get(key);
-    if (!b || b.reset <= now) { rateKeys.delete(key); b = { n: 0, reset: now + 60_000 }; rateKeys.set(key, b); }
-    while (rateKeys.size > max) rateKeys.delete(rateKeys.keys().next().value as string); // bounded: the oldest goes
-    b.n++; return b;
-  };
+// D-143 (REQ-1320): exact sliding windows, 300/min per actor and a 1200/min ceiling per IP (P004).
+export const rateKeys = { get size() { return limiters.reduce((n, l) => n + l.size, 0); } };
+const limiters: SlidingLimiter[] = [];
+export function rateLimit(cfg: Config, clock: Clock = systemClock): Mw {
+  const max = Number(cfg.RATE_LIMIT_MAX_KEYS);
+  const actor = new SlidingLimiter(Number(cfg.RATE_LIMIT_PER_MIN), 60_000, max, clock);
+  const ip = new SlidingLimiter(Number(cfg.RATE_LIMIT_IP_PER_MIN), 60_000, max, clock);
+  limiters.push(actor, ip);
   return (req, res, next) => {
-    const now = Date.now();
-    const keys = [`ip:${req.ip}`];
-    const auth = req.headers.authorization;
-    if (auth) keys.push(`actor:${createHash("sha256").update(auth).digest("hex").slice(0, 32)}`);
-    for (const k of keys) {
-      const b = hit(k, now);
-      if (b.n > per) return sendProblem(res, "RATE_LIMITED", {}, { "retry-after": String(Math.max(1, Math.ceil((b.reset - now) / 1000))) });
-    }
+    if (req.path === "/api/health") return next();  // liveness checks (the shim polls it) are not rate-limited
+    const who = req.headers.authorization ?? req.headers["x-probe-actor"];
+    const ik = `ip:${req.ip}`, ak = who ? `actor:${createHash("sha256").update(String(who)).digest("hex").slice(0, 32)}` : null;
+    // Check both first, then record both: a request refused by one limit uses no slot of the other.
+    const wait = ip.peek(ik) || (ak ? actor.peek(ak) : 0);
+    if (wait) return sendProblem(res, "RATE_LIMITED", {}, { "retry-after": String(wait) });
+    ip.hit(ik); if (ak) actor.hit(ak);
     next();
   };
 }
-const parser = json({ limit: "64kb" });
+// raw bytes are kept for provider signature checks (P004 O); they are never logged.
+const parser = json({ limit: "64kb", verify: (req, _res, buf) => { (req as unknown as { rawBody: Buffer }).rawBody = Buffer.from(buf); } });
 const hasBody = (req: Parameters<Mw>[0]) => Number(req.headers["content-length"] || 0) > 0 || req.headers["transfer-encoding"] !== undefined;
 export const body: Mw = (req, res, next) => {
   if (hasBody(req) && !/^application\/(?:[\w.-]+\+)?json\s*(?:;|$)/i.test(String(req.headers["content-type"] || ""))) return sendProblem(res, "UNSUPPORTED_MEDIA_TYPE");
