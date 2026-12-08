@@ -1,0 +1,451 @@
+✔ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (565.647505ms)
+✖ R1 an unknown flag, --json, an empty --from or a saved file that is not a run exits 2 with a usage line (9919.085177ms)
+✖ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota over its own period, each named by file and level (169.499102ms)
+✖ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (156.528969ms)
+✖ R2 no cgroup files: the limits are not measured, never no limit (138.919634ms)
+✔ R2 a cgroup outside its mount's root is not measured, and no file outside the mount is read (138.590438ms)
+✖ R2 the cgroup walk ends with a trailing-slash mount point and skips malformed mountinfo and cgroup lines (416.323481ms)
+✖ R2 no cgroup path or identifier appears: a limit names its file by base name and level (387.892182ms)
+✖ R2 the nproc row counts the CPUs in the affinity list, not the CPU quota (158.303345ms)
+✔ R2 machine facts match an independent read of the same machine (204.963448ms)
+✖ R3 a tool that fails or prints no version on standard output has a null version and never shows its output (158.9445ms)
+✖ R3 every required tool is reported, and every present tool's path and version equal an independent read (212.269348ms)
+✖ R3 the Docker daemon is found by its socket or dockerd, and is asked only through the client (111.414663ms)
+✖ R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's default folder, with its version from standard output only (161.629674ms)
+✖ R4 probes record three statuses, answered attempts, a median time and curl's exit codes by their documented meaning (481.525317ms)
+✖ R4 all probes together stop at the deadline: after a hanging first host, every later host is not run and not measured (4172.679191ms)
+✖ R4 a missing curl marks every probe as not run (92.725933ms)
+✖ R5 secret-bearing values from the environment never appear in any output, even when tools print them, and env rows say only whether a variable is set (151.284031ms)
+✖ R6 a full run changes nothing: no file is created, changed or removed, tools that write when started are never run, and curl reads no config file (647.568867ms)
+✖ R7 every row is labelled measured, documented or not measured, and the documented fact needs its platform and its public source (295.887215ms)
+✖ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (288.696772ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 3
+ℹ fail 18
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19140.161391
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:223:1
+✖ R1 an unknown flag, --json, an empty --from or a saved file that is not a run exits 2 with a usage line (9919.085177ms)
+  AssertionError [ERR_ASSERTION]: exit code for --json
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:233:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:239:1
+✖ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota over its own period, each named by file and level (169.499102ms)
+  AssertionError [ERR_ASSERTION]: 75000 over a 50000 period
+  + actual - expected
+  
+    {
+  +   cpus: 1.5,
+  +   file: '/tmp/facts-FJ6yn8/proc-33FqD8/cg/cpu,cpuacct/a/cpu.cfs_quota_us',
+  +   noLimit: false
+  -   amount: 1.5,
+  -   file: 'cpu.cfs_quota_us',
+  -   kind: 'limit',
+  -   level: 0,
+  -   unit: 'CPUs'
+    }
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:251:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { cpus: 1.5, noLimit: false, file: '/tmp/facts-FJ6yn8/proc-33FqD8/cg/cpu,cpuacct/a/cpu.cfs_quota_us' },
+    expected: { kind: 'limit', amount: 1.5, unit: 'CPUs', file: 'cpu.cfs_quota_us', level: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:265:1
+✖ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (156.528969ms)
+  AssertionError [ERR_ASSERTION]: 150000 over a 50000 period
+  + actual - expected
+  
+    {
+  +   cpus: 3,
+  +   file: '/tmp/facts-FJ6yn8/proc-Ad2O2P/cg2/pod1/ctr/cpu.max',
+  +   noLimit: false
+  -   amount: 3,
+  -   file: 'cpu.max',
+  -   kind: 'limit',
+  -   level: 0,
+  -   unit: 'CPUs'
+    }
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:273:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { cpus: 3, noLimit: false, file: '/tmp/facts-FJ6yn8/proc-Ad2O2P/cg2/pod1/ctr/cpu.max' },
+    expected: { kind: 'limit', amount: 3, unit: 'CPUs', file: 'cpu.max', level: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:284:1
+✖ R2 no cgroup files: the limits are not measured, never no limit (138.919634ms)
+  AssertionError [ERR_ASSERTION]: cgroup.memory for none
+  + actual - expected
+  
+    {
+  +   bytes: null,
+  +   file: null,
+  +   noLimit: false
+  -   kind: 'not measured'
+    }
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:294:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { bytes: null, noLimit: false, file: null },
+    expected: { kind: 'not measured' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:312:1
+✖ R2 the cgroup walk ends with a trailing-slash mount point and skips malformed mountinfo and cgroup lines (416.323481ms)
+  AssertionError [ERR_ASSERTION]: the run with a trailing-slash mount point did not end normally (exit code null)
+  
+  null !== 0
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:319:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:333:1
+✖ R2 no cgroup path or identifier appears: a limit names its file by base name and level (387.892182ms)
+  AssertionError [ERR_ASSERTION]: the JSON output names the cgroup identifier
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:342:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:350:1
+✖ R2 the nproc row counts the CPUs in the affinity list, not the CPU quota (158.303345ms)
+  AssertionError [ERR_ASSERTION]: the CPU count is not the affinity list's
+  
+  4 !== 7
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:355:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 4,
+    expected: 7,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:401:1
+✖ R3 a tool that fails or prints no version on standard output has a null version and never shows its output (158.9445ms)
+  AssertionError [ERR_ASSERTION]: a version printed only on standard error was read
+  
+  '3.99.1' !== null
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:412:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '3.99.1',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:478:1
+✖ R3 every required tool is reported, and every present tool's path and version equal an independent read (212.269348ms)
+  AssertionError [ERR_ASSERTION]: docker-daemon path
+  + actual - expected
+  
+  + '/usr/bin/docker'
+  - '/usr/bin/dockerd'
+                    ^
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:483:60)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '/usr/bin/docker',
+    expected: '/usr/bin/dockerd',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:488:1
+✖ R3 the Docker daemon is found by its socket or dockerd, and is asked only through the client (111.414663ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   path: null,
+  +   present: false,
+  +   runs: null,
+  -   kind: 'not run',
+  -   note: 'no docker client to ask',
+  -   path: '/tmp/facts-FJ6yn8/bin-ATFanr/dockerd',
+      version: null
+    }
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:493:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { present: false, runs: null, version: null, path: null },
+    expected: { kind: 'not run', path: '/tmp/facts-FJ6yn8/bin-ATFanr/dockerd', version: null, note: 'no docker client to ask' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:507:1
+✖ R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's default folder, with its version from standard output only (161.629674ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   path: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome',
+  +   present: true,
+  +   runs: true,
+  +   version: '158.0.8127.88'
+  -   kind: 'runs',
+  -   path: '/tmp/facts-FJ6yn8/home-s7X1Cs/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome',
+  -   version: '140.0.7339.16'
+    }
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:520:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { present: true, path: '/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', runs: true, version: '158.0.8127.88' },
+    expected: { kind: 'runs', path: '/tmp/facts-FJ6yn8/home-s7X1Cs/.cache/ms-playwright/chromium-1200/chrome-linux64/chrome', version: '140.0.7339.16' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:533:1
+✖ R4 probes record three statuses, answered attempts, a median time and curl's exit codes by their documented meaning (481.525317ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'curl 7: could not connect',
+  +   'curl 7: could not connect',
+  +   'curl 7: could not connect'
+  -   'curl 7: failed to connect to host',
+  -   'curl 7: failed to connect to host',
+  -   'curl 7: failed to connect to host'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:553:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'curl 7: could not connect', 'curl 7: could not connect', 'curl 7: could not connect' ],
+    expected: [ 'curl 7: failed to connect to host', 'curl 7: failed to connect to host', 'curl 7: failed to connect to host' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:580:1
+✖ R4 all probes together stop at the deadline: after a hanging first host, every later host is not run and not measured (4172.679191ms)
+  AssertionError [ERR_ASSERTION]: ok
+  + actual - expected
+  
+    [
+  +   'measured',
+  -   'not measured',
+      {
+  +     answered: 0,
+  +     attempts: [
+  +       {
+  +         error: 'not run: deadline',
+  +         seconds: null,
+  +         status: null
+  +       },
+  +       {
+  +         error: 'not run: deadline',
+  +         seconds: null,
+  +         status: null
+  +       },
+  +       {
+  +         error: 'not run: deadline',
+  +         seconds: null,
+  +         status: null
+  +       }
+  +     ],
+  +     medianSeconds: null,
+  -     kind: 'not run',
+  -     note: 'not run: deadline',
+        url: 'http://127.0.0.1:38099/ok?t=deadline'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:599:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'measured', { url: 'http://127.0.0.1:38099/ok?t=deadline', attempts: [Array], answered: 0, medianSeconds: null } ],
+    expected: [ 'not measured', { kind: 'not run', url: 'http://127.0.0.1:38099/ok?t=deadline', note: 'not run: deadline' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:618:1
+✖ R4 a missing curl marks every probe as not run (92.725933ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'not measured',
+      {
+  +     answered: 0,
+  +     attempts: [],
+  +     medianSeconds: null,
+  -     kind: 'not run',
+  -     note: 'not run: curl not found',
+        url: 'http://127.0.0.1:38099/ok?t=nocurl'
+      }
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:622:34)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'not measured', { url: 'http://127.0.0.1:38099/ok?t=nocurl', attempts: [], answered: 0, medianSeconds: null } ],
+    expected: [ 'not measured', { kind: 'not run', url: 'http://127.0.0.1:38099/ok?t=nocurl', note: 'not run: curl not found' } ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:631:1
+✖ R5 secret-bearing values from the environment never appear in any output, even when tools print them, and env rows say only whether a variable is set (151.284031ms)
+  AssertionError [ERR_ASSERTION]: JSON output contains 127.77.66.55
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:655:14)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:706:1
+✖ R6 a full run changes nothing: no file is created, changed or removed, tools that write when started are never run, and curl reads no config file (647.568867ms)
+  AssertionError [ERR_ASSERTION]: curl read a config file and wrote its trace
+  
+  true !== false
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:727:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:740:1
+✖ R7 every row is labelled measured, documented or not measured, and the documented fact needs its platform and its public source (295.887215ms)
+  AssertionError [ERR_ASSERTION]: the network policy is not a documented row
+  + actual - expected
+  
+    [
+      'documented.persistence',
+  +   'documented.network'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:750:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'documented.persistence', 'documented.network' ],
+    expected: [ 'documented.persistence' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:819:1
+✖ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (288.696772ms)
+  AssertionError [ERR_ASSERTION]: a present FFmpeg with no version
+  + actual - expected
+  
+    [
+  +   'absent',
+  +   'no'
+  -   'present, version unknown',
+  -   'not measured'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:829:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'absent', 'no' ],
+    expected: [ 'present, version unknown', 'not measured' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
