@@ -1,12 +1,33 @@
-# P001-A.PROG mutation check: each line breaks scripts/progress.py one way and runs the test that must catch it (fail 1 = caught).
-round the percent instead of flooring it -> ℹ pass 0 ℹ fail 1 
-accept a commit from another branch -> ℹ pass 0 ℹ fail 1 
-accept a commit that touches other folders -> ℹ pass 0 ℹ fail 1 
-let a ledger lose rows -> ℹ pass 0 ℹ fail 1 
-ignore skipped tests in test files -> ℹ pass 0 ℹ fail 1 
-ignore a missing screenshot -> ℹ pass 0 ℹ fail 1 
-mark done without checks -> ℹ pass 0 ℹ fail 1 
-never act on a failed re-check -> ℹ pass 0 ℹ fail 1 
-keep JVM Picked up lines -> ℹ pass 0 ℹ fail 1 
-skip the secret scan -> ℹ pass 0 ℹ fail 1 
-restored -> ℹ pass 11 ℹ fail 0 
+# P001-A.PROG planted defects (version 2): 29 of 29 caught. Each line: one defect, the whole test file run with node --test --test-reporter=spec (scripts/test/p001-progress.test.mjs), then restored.
+# Run on a copy of scripts/progress.py, scripts/scan-logs.mjs, the test file and this script (same relative paths), so the repository stayed usable during the run.
+# An earlier run, before the last R6 case was added, caught 28 of 29: "check 3: the spec reporter's pass line not required" survived, so R6 gained the spec-reporter case (a line that only contains the name).
+CAUGHT   pass 10 fail 2  percent: rounded instead of floored  <- R2 the percent has two decimals and is never rou; R8 update re-runs done pockets and moves a faili
+CAUGHT   pass 11 fail 1  ledger: may lose guide pockets  <- R3 a ledger missing a guide pocket, repeating an
+CAUGHT   pass 11 fail 1  ledger: an added pocket sorted to the end, not after its phase's guide pockets  <- R1 seed adds one row per guide pocket and four p
+CAUGHT   pass 11 fail 1  add: a duplicate id or an unknown phase accepted  <- R1 seed adds one row per guide pocket and four p
+CAUGHT   pass 11 fail 1  check 1: a commit from another branch accepted  <- R4 check 1: an unknown commit, or one that touch
+CAUGHT   pass 11 fail 1  check 1: a commit that touches other folders accepted  <- R4 check 1: an unknown commit, or one that touch
+CAUGHT   pass 11 fail 1  check 2: read from the working tree, not from HEAD  <- R5 check 2: a warning, no pass, no command line,
+CAUGHT   pass  8 fail 4  check 2: the cat-file reader loses a byte between answers  <- R2 the percent has two decimals and is never rou; R6 check 3: a spec-named test that is missing, s; R8 update re-runs done pockets and moves a faili; R9 update puts a six-line entry with IST time at
+CAUGHT   pass 11 fail 1  check 2: the command line not required  <- R5 check 2: a warning, no pass, no command line,
+CAUGHT   pass 11 fail 1  check 2: a non-zero exit code accepted  <- R5 check 2: a missing tests.txt, a non-zero exit
+CAUGHT   pass 11 fail 1  check 2: TAP summary not read  <- R5 check 2: a missing tests.txt, a non-zero exit
+CAUGHT   pass 11 fail 1  check 2: a run with no passing test accepted  <- R5 check 2: a warning, no pass, no command line,
+CAUGHT   pass 11 fail 1  check 2: warnings ignored  <- R5 check 2: a warning, no pass, no command line,
+CAUGHT   pass 11 fail 1  check 2: TAP warnings ignored  <- R5 check 2: a warning, no pass, no command line,
+CAUGHT   pass 11 fail 1  check 2: JVM Picked up lines accepted  <- R5 check 2: a warning, no pass, no command line,
+CAUGHT   pass 11 fail 1  check 2: a missing screenshot accepted  <- R5 check 2: a pocket that changes a screen needs
+CAUGHT   pass 11 fail 1  check 3: skipped tests in test files ignored  <- R6 check 3: a spec-named test that is missing, s
+CAUGHT   pass 11 fail 1  check 3: the spec reporter's pass line not required  <- R6 check 3: a spec-named test that is missing, s
+CAUGHT   pass 11 fail 1  check 3: in TAP, a longer name counts as the spec's name  <- R6 check 3: a spec-named test that is missing, s
+CAUGHT   pass 11 fail 1  check 3: a spec-named test absent from the run accepted  <- R6 check 3: a spec-named test that is missing, s
+CAUGHT   pass 11 fail 1  check 3: a missing spec not reported  <- R7 mark refuses done unless checks 1 to 3 pass
+CAUGHT   pass 11 fail 1  check 3: a spec that names no test accepted  <- R6 check 3: a spec-named test that is missing, s
+CAUGHT   pass  7 fail 5  mark: done without checks  <- R5 check 2: a missing tests.txt, a non-zero exit; R5 check 2: a pocket that changes a screen needs; R5 check 2: a warning, no pass, no command line,; R6 check 3: a spec-named test that is missing, s; R7 mark refuses done unless checks 1 to 3 pass
+CAUGHT   pass 11 fail 1  record: JVM Picked up lines kept  <- R10 record keeps the command, the output and the
+CAUGHT   pass 11 fail 1  record: no secret scan  <- R10 record keeps the command, the output and the
+CAUGHT   pass 11 fail 1  update: a failed re-check not acted on  <- R8 update re-runs done pockets and moves a faili
+CAUGHT   pass 11 fail 1  update: failing pockets not moved back to doing  <- R8 update re-runs done pockets and moves a faili
+CAUGHT   pass 11 fail 1  update: the pockets done since the last update not named  <- R9 update puts a six-line entry with IST time at
+CAUGHT   pass 11 fail 1  update: a changed total not reported  <- R9 update puts a six-line entry with IST time at
+restored: ℹ pass 12 ℹ fail 0

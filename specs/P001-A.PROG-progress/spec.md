@@ -3,6 +3,8 @@
 Phase P001-A (Build). A pocket added by CLAUDE.md (the owner's progress rule of 8 Dec 2026), not by the guide (D-155).
 Changes a screen: no
 
+Version 2 (8 Dec 2026): check 2 and check 3 also read node's TAP output (Node 22 prints TAP when its output is not a terminal), a warning in TAP counts, and the script went through the simplify pass. Red logs: `evidence/redlogs/P001-A.PROG.r2` (TAP summary and pass lines) and `P001-A.PROG.r3` (a warning in TAP).
+
 ## Restatement
 
 The owner wants one honest number: how much of the whole build is done, in percent, every 3 hours.
@@ -19,8 +21,8 @@ The number must come from a script and a ledger, never from memory, and a pocket
 - **R2. The percent.** `floor(done × 10000 / total) / 100`, printed with two decimals: never rounded up. Only pockets that pass checks 1 to 3 count as done.
 - **R3. The total cannot shrink.** A ledger that lacks a guide or prove pocket, repeats an id, or has an unknown status is refused.
 - **R4. Check 1, the commit is real.** The ledger's commit exists, is in the current branch's history, and touches the pocket's own folders (`evidence/<id>/`, `specs/<id>-*/` or `previews/<id>/`).
-- **R5. Check 2, the evidence is saved.** `evidence/<id>/tests.txt` starts with `$ <command>`, ends with `exit code: 0`, and shows a pass, with no failed, skipped, todo or cancelled test and no runtime warning. A spec that says `Changes a screen: yes` also needs images in `previews/<id>/`.
-- **R6. Check 3, the tests match the spec.** Every test named in the spec's `## Tests` section exists in a test file, is not skipped or disabled, and passed in `tests.txt`.
+- **R5. Check 2, the evidence is saved.** `evidence/<id>/tests.txt`, as committed at HEAD, starts with `$ <command>`, ends with `exit code: 0`, and shows a pass, with no failed, skipped, todo or cancelled test, no runtime warning and no JVM `Picked up` line. Node's spec reporter and its TAP output are both read (in TAP the summary lines and warnings start with `# `); Gradle's `BUILD SUCCESSFUL` and pytest's `N passed` count as a pass. A spec that says `Changes a screen: yes` also needs committed images in `previews/<id>/`.
+- **R6. Check 3, the tests match the spec.** The spec's `## Tests` section names at least one test. Every test named there exists in a committed test file, is not skipped or disabled, and passed in `tests.txt`: on its own pass line (`✔ <name> (` in the spec reporter, `ok <n> - <name>` with nothing after it in TAP).
 - **R7. `mark`** refuses to set a pocket to `done` unless checks 1 to 3 pass.
 - **R8. Check 4, random re-check.** `update` re-runs the saved command of 3 random done pockets. A failure moves that pocket back to `doing` and is reported. A done pocket that fails checks 1 to 3 also moves back to `doing`.
 - **R9. The update.** `update` writes a 6-line Hinglish entry at the top of `PROGRESS.md` with the date and time in IST. Its first line is exactly the `status` line. It names the pockets done since the last update, and says when the total changed.
@@ -40,6 +42,7 @@ Test file: `scripts/test/p001-progress.test.mjs`.
 - `R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused`
 - `R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count`
 - `R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count`
+- `R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count`
 - `R5 check 2: a pocket that changes a screen needs images in previews`
 - `R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count`
 - `R7 mark refuses done unless checks 1 to 3 pass`
@@ -49,6 +52,7 @@ Test file: `scripts/test/p001-progress.test.mjs`.
 
 ## How success is measured
 
-- The tests above are red before `scripts/progress.py` exists, and green after.
+- The tests above are red before `scripts/progress.py` exists, and green after. Version 2's new cases are red first where the script lacked the behaviour (`P001-A.PROG.r2`, `P001-A.PROG.r3`); the cases for behaviour it already had are shown to catch a planted defect (`evidence/P001-A.PROG/mutations.txt`).
+- The tests pass under Node 22 and Node 24, with the spec reporter and with TAP.
 - `python3 scripts/progress.py status` on this repository prints the real percent, and `update` writes the first entry in `PROGRESS.md`.
 - The inherited harness layer keeps the same results (the same 6 failures).

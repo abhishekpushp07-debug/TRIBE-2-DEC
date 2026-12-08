@@ -1,0 +1,112 @@
+TAP version 13
+# Subtest: R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row
+ok 1 - R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row
+  ---
+  duration_ms: 404.434805
+  type: 'test'
+  ...
+# Subtest: R2 the percent has two decimals and is never rounded up
+ok 2 - R2 the percent has two decimals and is never rounded up
+  ---
+  duration_ms: 894.981037
+  type: 'test'
+  ...
+# Subtest: R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused
+ok 3 - R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused
+  ---
+  duration_ms: 216.426234
+  type: 'test'
+  ...
+# Subtest: R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count
+ok 4 - R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count
+  ---
+  duration_ms: 669.677128
+  type: 'test'
+  ...
+# Subtest: R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count
+not ok 5 - R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count
+  ---
+  duration_ms: 1322.989871
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:149:1'
+  failureType: 'testCodeFailure'
+  error: 'mark refuses a TAP run with a skipped test'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 0
+  operator: 'notStrictEqual'
+  stack: |-
+    file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:173:10
+    done (file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:48:34)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:149:102)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R5 check 2: a pocket that changes a screen needs images in previews
+ok 6 - R5 check 2: a pocket that changes a screen needs images in previews
+  ---
+  duration_ms: 545.794419
+  type: 'test'
+  ...
+# Subtest: R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count
+not ok 7 - R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count
+  ---
+  duration_ms: 1213.758736
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:191:1'
+  failureType: 'testCodeFailure'
+  error: 'a spec-named test absent from a TAP run does not count'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 0
+  operator: 'notStrictEqual'
+  stack: |-
+    file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:205:10
+    done (file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:48:34)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:191:108)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R7 mark refuses done unless checks 1 to 3 pass
+ok 8 - R7 mark refuses done unless checks 1 to 3 pass
+  ---
+  duration_ms: 500.968157
+  type: 'test'
+  ...
+# Subtest: R8 update re-runs done pockets and moves a failing one back to doing
+ok 9 - R8 update re-runs done pockets and moves a failing one back to doing
+  ---
+  duration_ms: 1329.109035
+  type: 'test'
+  ...
+# Subtest: R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total
+ok 10 - R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total
+  ---
+  duration_ms: 1211.062692
+  type: 'test'
+  ...
+# Subtest: R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets
+ok 11 - R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets
+  ---
+  duration_ms: 360.329934
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 9
+# fail 2
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8737.900977

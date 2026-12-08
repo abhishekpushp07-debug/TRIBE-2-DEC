@@ -1,0 +1,23 @@
+{
+ "pocket": "P001-A.PROG.r3",
+ "recorded_at": "2026-12-08T09:30:00.149Z",
+ "head": "eb254c59152071515d30ea3177d37fec19d03f45",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/progress.py",
+  " M scripts/test/p001-progress.test.mjs",
+  "?? evidence/redlogs/P001-A.PROG.r2.json",
+  "?? evidence/redlogs/P001-A.PROG.r2.log",
+  "?? plan/maps/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "5c47d0c80708b71c00fea57a7a844e3f792d97f8"
+  }
+ ],
+ "log": "P001-A.PROG.r3.log"
+}

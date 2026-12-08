@@ -1,0 +1,45 @@
+P001-A.PROG simplify pass (D15, D16), 8 Dec 2026.
+
+Measured with: grep -v -E '^\s*$|^\s*#' scripts/progress.py | wc -l   (code lines: not blank, not comment-only)
+               radon 6.0.1: radon raw, radon cc -s -a                      (cyclomatic complexity per function)
+"Before" is the version 1 script plus the TAP fix of red log P001-A.PROG.r2; "after" is the simplified script plus the
+TAP-warning fix of red log P001-A.PROG.r3 (one line).
+
+                                   before    after
+code lines                            574      483     (1.19x fewer)
+radon SLOC                            546      450
+radon LLOC                            567      481
+functions and methods                  38       46
+average complexity                   6.71     5.33     (B to B)
+highest complexity                     30       15     (verify D 30 -> run_problems C 15)
+functions above 10              6 (2 D)  6 (no D)
+before: verify 30, cmd_update 23, run_problems 17, since_line 17, cmd_record 14, validate 13
+after:  run_problems 15, test_problems 14, validate 13, verify 12, since_line 12, cmd_update 12
+ruff (E, F, W, B, SIM, PL; line length 130): before 7 findings, after 0.
+
+What changed:
+- One sort replaces the ledger-ordering function: by phase half, then guide order, added pockets after (stable sort).
+- `add` appends the row and runs the shared validation instead of repeating its own id, phase and duplicate checks.
+- `load()` replaces the guide/ledger/validate lines repeated in five commands; `Refused` always exits 2.
+- Check 1 is its own function (`commit_problems`), check 3 per test is its own function (`test_problems`); `verify`
+  went from 30 to 12.
+- `update` split into `recheck` (check 4) and `check_line`; `cmd_update` went from 23 to 12.
+- `record` scans its output in a temporary folder before writing to evidence/, so the "remove the folder I made"
+  branch is gone.
+- `mark` takes its status from argparse choices; the HEAD reader skips files that are not committed, so it no longer
+  asks git about them. Outside a git repository, `status` now reports every check as failing; version 1 crashed with
+  a traceback there (ValueError in Head.read; tried on 8 Dec with a one-pocket guide in a plain folder).
+
+Why not 2x fewer (tried and rejected):
+- `git show HEAD:<file>` per file instead of one `git cat-file --batch`: shorter, but one process per file makes
+  `status` slow once thousands of pockets are done.
+- `git archive HEAD -- <paths>` into tarfile: shorter, but pathspec characters and the argument-length limit need
+  their own handling.
+- Reading the working tree for files without uncommitted changes: an uncommitted edit would then demote done pockets
+  in `update`. Kept HEAD-only reads; the new R5 test now proves an uncommitted run does not count.
+- Dropping the Gradle and pytest pass marks or `status --json`: Kotlin and Python pockets need the marks, and the
+  independent recount (check 5) reads the JSON.
+Version 2 also added about 25 lines of behaviour (TAP summary, TAP pass lines, TAP warnings).
+
+Known limit, not changed here: check 3 searches every committed test file for each spec-named test. With about 3,700
+done pockets and their tests that is roughly 40,000 searches; if `status` gets slow, index the quoted names once per run.

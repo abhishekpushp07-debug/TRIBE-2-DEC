@@ -48,10 +48,11 @@ const fixture = ({ seed = true } = {}) => {
 const done = (dir, f) => { try { f(dir); } finally { rmSync(dir, { recursive: true, force: true }); } };
 
 // A pocket's spec naming its tests, the test file, a recorded run, a commit, then `mark done`.
-const makeDone = (dir, id, { name = `R1 ${id} works`, call = "test", body = "", extraTests = "", specNames = [name], screen = false } = {}) => {
+// Node prints its spec reporter or TAP (Node 22 when its output is not a terminal); both must be read correctly.
+const makeDone = (dir, id, { name = `R1 ${id} works`, call = "test", body = "", extraTests = "", specNames = [name], screen = false, reporter = "spec" } = {}) => {
   put(dir, `specs/${id}-fixture/spec.md`, `# ${id}\nChanges a screen: ${screen ? "yes" : "no"}\n\n## Tests\n\n${specNames.map((n) => "- `" + n + "`").join("\n")}\n`);
   put(dir, `scripts/test/${id}.test.mjs`, `import { test } from "node:test";\n${call}(${JSON.stringify(name)}, () => {${body}});\n${extraTests}`);
-  const rec = py(dir, ["record", id, "--", `node --test scripts/test/${id}.test.mjs`]);
+  const rec = py(dir, ["record", id, "--", `node --test --test-reporter=${reporter} scripts/test/${id}.test.mjs`]);
   const commit = commitAll(dir, id);
   const mark = py(dir, ["mark", id, "done"]);
   return { rec, commit, mark };
@@ -167,6 +168,45 @@ test("R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test do
   setRow(dir, "P001-A.B", "done", b.commit, "evidence/P001-A.B/");
   s = py(dir, ["status"]);
   assert.match(s.out, /P001-A\.B: check 2.*skipped/);
+  // the same in TAP: a skipped or a todo test does not count
+  const c = makeDone(dir, "P001-A.C", { reporter: "tap", extraTests: "test(\"an extra test that is skipped\", { skip: true }, () => {});\n" });
+  assert.notEqual(c.mark.code, 0, "mark refuses a TAP run with a skipped test");
+  assert.match(c.mark.out, /check 2.*skipped 1/);
+  const d = makeDone(dir, "P002-A.1A", { reporter: "tap", extraTests: "test(\"an extra test left to do\", { todo: true }, () => {});\n" });
+  assert.notEqual(d.mark.code, 0, "mark refuses a TAP run with a todo test");
+  assert.match(d.mark.out, /check 2.*todo 1/);
+}));
+
+test("R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count", () => done(fixture(), (dir) => {
+  // a runtime warning, in node's spec reporter and in TAP (where node prints it as "# (node:<pid>) Warning: …")
+  for (const [id, reporter] of [["P002-A.1B", "spec"], ["P002-A.2A", "tap"]]) {
+    const w = makeDone(dir, id, { reporter, body: "process.emitWarning('fixture warning');" });
+    assert.notEqual(w.mark.code, 0, `mark refuses a ${reporter} run that printed a warning`);
+    assert.match(w.mark.out, /check 2.*warning/, w.mark.out);
+  }
+  const a = makeDone(dir, "P001-A.A");
+  assert.equal(a.mark.code, 0, a.mark.out);
+  const tests = join(dir, "evidence", "P001-A.A", "tests.txt");
+  const saved = readFileSync(tests, "utf8");
+  const edited = {
+    "no passing test": saved.replace(/^ℹ pass \d+$/m, "ℹ pass 0"),
+    "must start with the command": saved.split("\n").slice(1).join("\n"),
+    "Picked up": saved.replace(/^ℹ tests/m, "Picked up JAVA_TOOL_OPTIONS: -Dfixture=1\nℹ tests"),
+  };
+  for (const [problem, text] of Object.entries(edited)) {
+    writeFileSync(tests, text);
+    commitAll(dir, problem);
+    const s = py(dir, ["status"]);
+    assert.match(s.out, new RegExp(`P001-A\\.A: check 2: .*${problem}`), s.out);
+    assert.match(s.out, /^PROGRESS 0\.00%/m);
+  }
+  // evidence counts only when committed: the passing run back on disk, not yet committed, still does not count
+  writeFileSync(tests, saved);
+  const s = py(dir, ["status"]);
+  assert.match(s.out, /P001-A\.A: check 2/, "a run that is not committed does not count");
+  assert.match(s.out, /^PROGRESS 0\.00%/m);
+  commitAll(dir, "the passing run, committed");
+  assert.match(py(dir, ["status"]).out, /^PROGRESS 7\.14%/m);
 }));
 
 test("R5 check 2: a pocket that changes a screen needs images in previews", () => done(fixture(), (dir) => {
@@ -191,12 +231,27 @@ test("R6 check 3: a spec-named test that is missing, skipped or absent from the 
   const c = makeDone(dir, "P001-A.C", { specNames: ["R1 P001-A.C works", "R2 lives in a file the run did not include"] });
   assert.notEqual(c.mark.code, 0);
   assert.match(c.mark.out, /check 3.*R2 lives in a file the run did not include.*tests\.txt/);
+  // in TAP, a test counts only on its own "ok N - <name>" line: a longer name that starts the same does not
+  const d = makeDone(dir, "P002-A.1A", { reporter: "tap", specNames: ["R1 P002-A.1A works", "R2 short"],
+    extraTests: "const listed = [\"R2 short\"];\ntest(\"R2 short and longer\", () => {});\n" });
+  assert.notEqual(d.mark.code, 0, "a spec-named test absent from a TAP run does not count");
+  assert.match(d.mark.out, /check 3.*R2 short/);
+  // the same in node's spec reporter: only "✔ <name> (" counts
+  const f = makeDone(dir, "P002-A.2A", { specNames: ["R1 P002-A.2A works", "R2 short"],
+    extraTests: "const listed = [\"R2 short\"];\ntest(\"R2 short and longer\", () => {});\n" });
+  assert.notEqual(f.mark.code, 0, "a spec-named test absent from a spec-reporter run does not count");
+  assert.match(f.mark.out, /check 3.*R2 short/);
+  // a spec whose Tests section names no test proves nothing
+  const e = makeDone(dir, "P002-A.1B", { specNames: [] });
+  assert.notEqual(e.mark.code, 0);
+  assert.match(e.mark.out, /check 3.*names no test/);
   assert.match(py(dir, ["status"]).out, /^PROGRESS 0\.00%/m);
 }));
 
 test("R7 mark refuses done unless checks 1 to 3 pass", () => done(fixture(), (dir) => {
   let r = py(dir, ["mark", "P001-A.A", "done"]);
   assert.equal(r.code, 1, r.out);
+  assert.match(r.out, /check 3: expected one committed spec/);
   assert.match(row(dir, "P001-A.A"), /,todo,/);
   const red = makeDone(dir, "P001-A.B", { body: "throw new Error('red');" });
   assert.equal(red.mark.code, 1, red.mark.out);

@@ -1,0 +1,42 @@
+✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (290.714276ms)
+✔ R2 the percent has two decimals and is never rounded up (781.829061ms)
+✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (199.973665ms)
+✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (644.901764ms)
+✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (1409.838224ms)
+✖ R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count (532.200252ms)
+✔ R5 check 2: a pocket that changes a screen needs images in previews (453.561315ms)
+✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (1277.402574ms)
+✔ R7 mark refuses done unless checks 1 to 3 pass (475.297024ms)
+✔ R8 update re-runs done pockets and moves a failing one back to doing (1084.879658ms)
+✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (958.679493ms)
+✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (278.411163ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8447.808515
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:180:1
+✖ R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count (532.200252ms)
+  AssertionError [ERR_ASSERTION]: mark refuses a tap run that printed a warning
+      at file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:184:12
+      at done (file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:48:34)
+      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-progress.test.mjs:180:118)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1047:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+      at Test.postRun (node:internal/test_runner/test:1173:19)
+      at Test.run (node:internal/test_runner/test:1101:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:744:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
