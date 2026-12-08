@@ -71,6 +71,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-161 · Android SDK through the Android CLI, metrics off
 - **Status:** decided, 2026-12-08.
 - **Evidence (measured, `evidence/P001-A.I/install-1.log`):** command-line tools 24.0 (the newest in Google's manifest on 2026-12-08) deprecate `sdkmanager` ("Android CLI will be used instead") and no longer take `--licenses`. The new `android` CLI (version 1.1.17123800) installs packages with `android sdk install`, shows Google's SDK terms (developer.android.com/studio/terms) on first use, and collects usage metrics unless `--no-metrics` is passed.
+- **Sources (anti-hallucination check 6; checked 2026-12-08T09:35Z with `evidence/P001-A.I/version-sources.sh`, output in `version-sources.txt`):** Google's SDK manifest https://dl.google.com/android/repository/repository2-3.xml lists command-line tools 24.0, platform-tools 37.0.3, build-tools 37.0.0 and platform `android-37.2` as the newest stable packages (previews have a `<preview>` revision or a platform codename), and `commandlinetools-linux-17093898_latest.zip` with SHA-1 `004febf4fc1c08a429c3a8bb9811ce5b48c69652`, the values pinned in the script.
 - **Choice:** `scripts/p001/android-sdk.sh` installs the command-line tools from Google's archive (SHA-1 checked against the manifest), then the pinned packages with `android --no-metrics sdk install`. The SDK terms are accepted on this build machine by using the tools, as on every CI runner; the owner can read them at the link above.
 - **Reason:** the deprecated path prints warnings and may disappear; metrics are not needed and are kept off.
 - **Undo:** replace the install line with `sdkmanager --install`.
@@ -78,6 +79,20 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-162 · The Android toolchain (versions)
 - **Status:** planned; applies from the app shell (P006). Proven in the P001-A.I spike.
 - **Evidence (measured, `evidence/P001-A.I/`):** with Gradle 9.9.3, the Android Gradle Plugin 9.5.3, Kotlin 2.5.0, Compose BOM 2026.12.00, Media3 1.11.1, activity-compose 1.13.0, lifecycle 2.11.1, coroutines 1.11.0, profileinstaller 1.4.1, and the AndroidX benchmark and baseline-profile plugin 1.5.0, a Kotlin Multiplatform project (`shared` plus `androidApp`, with `baselineprofile` and `macrobenchmark` modules) builds a debug APK and an R8 release APK in this container. These were the newest stable versions in Google Maven, Maven Central and the Gradle portal on 2026-12-08.
+- **Sources (anti-hallucination check 6; checked 2026-12-08T09:35Z with `evidence/P001-A.I/version-sources.sh`, output in `version-sources.txt`; all 13 equal the newest stable version listed; the SDK pins are under D-161):**
+  - Android Gradle Plugin 9.5.3: https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml
+  - Kotlin 2.5.0 (Gradle plugin): https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml
+  - Compose BOM 2026.12.00: https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/maven-metadata.xml
+  - Media3 1.11.1: https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml
+  - activity-compose 1.13.0: https://dl.google.com/dl/android/maven2/androidx/activity/activity-compose/maven-metadata.xml
+  - lifecycle 2.11.1: https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/maven-metadata.xml
+  - coroutines 1.11.0: https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/maven-metadata.xml
+  - profileinstaller 1.4.1: https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/maven-metadata.xml
+  - benchmark 1.5.0: https://dl.google.com/dl/android/maven2/androidx/benchmark/benchmark-macro-junit4/maven-metadata.xml
+  - baseline-profile plugin 1.5.0: https://dl.google.com/dl/android/maven2/androidx/baselineprofile/androidx.baselineprofile.gradle.plugin/maven-metadata.xml
+  - androidx.test.ext junit 1.3.0: https://dl.google.com/dl/android/maven2/androidx/test/ext/junit/maven-metadata.xml
+  - uiautomator 2.4.1: https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/maven-metadata.xml
+  - Gradle 9.9.3: https://services.gradle.org/versions/current
 - **What the spike taught (measured):**
   1. Compose 1.13 requires compileSdk 37.1 or later, so the SDK pin is `platforms;android-37.2` and modules use compileSdk 37 with minor level 2 (`compileSdkMinor = 2` in app and test modules; `compileSdk { version = release(37) { minorApiLevel = 2 } }` in the Kotlin Multiplatform library).
   2. The Kotlin Multiplatform Android library block is now `kotlin { android { } }`; `androidLibrary { }` is deprecated.

@@ -1,0 +1,9 @@
+P001-A.I simplify pass (D15, D16), 8 Dec 2026.
+
+scripts/p001/android-sdk.sh: 54 lines, 38 code lines (grep -v -E '^\s*$|^\s*#' | wc -l). ShellCheck 0.11.0
+(shellcheck-py in a scratch venv): no findings, for the script and for evidence/P001-A.I/version-sources.sh.
+
+Nothing cut. Tried: merging the `--check` "complete" exit with the install path's "already installed" exit saves 3 lines,
+but the R2 test and the owner-facing message rely on "already installed"; kept. Every other line is one required step
+(find what is missing, download, verify SHA-1, unpack, install, verify each package).
+The spike project is throwaway (deleted in P001-A.W), so it gets no simplify pass.
