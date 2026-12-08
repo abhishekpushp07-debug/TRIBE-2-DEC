@@ -1,0 +1,53 @@
+{
+ "pocket": "P006-H3",
+ "recorded_at": "2026-12-08T02:26:12.909Z",
+ "head": "b591820c1bff2c1b00a09f078ab18b0b3184a279",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M mobile/src/core/core.test.ts",
+  " M scripts/test/e2e/mobile.e2e.mjs",
+  " M scripts/test/tools.test.mjs",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H2.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H2.log",
+  "?? memory/product/try/P006/evidence/redlogs/P006-T-scanlogs.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-T-scanlogs.log",
+  "?? test_reports/iteration_35.json"
+ ],
+ "command": "node --test --test-name-pattern=^H sign-out scripts/test/e2e/mobile.e2e.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "mobile/app/+not-found.tsx",
+   "at_base": "d04e400c10cb7ea3634e49175bb472b15f49e9ac",
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/open.tsx",
+   "at_base": null,
+   "at_record": "6a7c0635d3fa12af4b4218df2f9be3a64913be70"
+  },
+  {
+   "path": "mobile/app/item/[id].tsx",
+   "at_base": null,
+   "at_record": "d0d6e465bed1ad1c232bccf8cf5cc2424cc1fb85"
+  },
+  {
+   "path": "mobile/app/demo.tsx",
+   "at_base": null,
+   "at_record": "476b46ac2a63ca74eb3b3350efb32abe41e10dbf"
+  },
+  {
+   "path": "mobile/src/i18n/en.json",
+   "at_base": null,
+   "at_record": "d3912a21f94ad71026fd5951296051c18357f239"
+  },
+  {
+   "path": "mobile/src/i18n/hi.json",
+   "at_base": null,
+   "at_record": "14b23f1daac18228854106891dd9a85803c3b05c"
+  }
+ ],
+ "log": "P006-H3.log"
+}

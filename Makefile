@@ -36,7 +36,7 @@ numbers:
 scans:
 	@node scripts/doubles.mjs > /dev/null
 	@node scripts/briefing-check.mjs memory/product/try/tools/TESTER-BRIEFING.md $$(ls memory/product/try/P0*/briefing-*.md 2>/dev/null) > /dev/null
-	@node scripts/scan-logs.mjs .run memory/product/try/P005/evidence/green-*.log $$(ls memory/product/try/P0*/report.md | awk -F/ '$$4 >= "P005"')
+	@node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/) > /dev/null || node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/)
 	@set -o pipefail; bash scripts/secret-scan.sh --selftest && bash scripts/secret-scan.sh 2>/dev/null | tail -n 1
 contract:
 	@npm run -s contract:check

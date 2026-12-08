@@ -18,7 +18,8 @@ const covered = new Map(); const problems = [];
 for (const e of [...entries].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))) for (const c of e.covers) {
   if ((cfg.exempt ?? []).includes(c.path)) continue;  // the gate's own root of trust: covered by the manual red log P005-B-manual
   const id = (v) => (typeof v === "string" && /^[0-9a-f]{40}$/.test(v) ? v : null);  // older entries may hold a non-id for "absent"
-  if (!covered.has(c.path) && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
+  // Absent when the red log was recorded (never written, or deleted first) also counts: whatever is there now came after it.
+  if (!covered.has(c.path) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
   if (!covered.has(c.path)) covered.set(c.path, e.pocket);
 }
 for (const p of [...changed].sort()) if (!covered.has(p) && !(cfg.exempt ?? []).includes(p)) problems.push(`${p}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);

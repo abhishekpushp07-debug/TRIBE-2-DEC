@@ -158,5 +158,14 @@
     "body": "Something about your account changed, so we refreshed this screen."
    }
   }
+ },
+ "notFound": {
+  "title": "This page does not exist",
+  "body": "The address may be old or mistyped.",
+  "home": "Go home"
+ },
+ "badLink": {
+  "title": "This link cannot be opened",
+  "body": "It is not a Tribe link, or it is broken."
  }
 }

@@ -1,7 +1,7 @@
 // P006 E/U/V: force each of the five states; a virtualised ready list; and the second-account check on one screen.
 import { router } from "expo-router";
 import { useState } from "react";
-import { FlatList, ScrollView, View } from "react-native";
+import { FlatList, ScrollView, StyleSheet, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { FIXTURE_ACCOUNTS, useApp } from "../src/app-state";
 import { Button, Screen, STATES, StateView, Txt, type ScreenState } from "../src/ui/kit";
@@ -22,7 +22,7 @@ export default function Demo() {
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingVertical: space.sm }}>
         {STATES.map((s) => <Button key={s} kind="chip" selected={state === s} label={t(`states.demo.${s}.title`)} onPress={() => setState(s)} testID={`state-${s}`} />)}
       </ScrollView>
-      <View style={{ marginTop: space.md, padding: space.md, borderRadius: 16, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.surface }}>
+      <View style={[st.panel, { borderColor: colors.border, backgroundColor: colors.surface }]}>
         <Txt v="small" muted testID="demo-current">{t("settings.current", { name })}</Txt>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.sm }}>
           <Button kind="chip" selected={tag?.account === "acct-a"} label={t("settings.accountA")} onPress={() => void switchTo("acct-a").then(() => setResult(null))} testID="demo-account-a" />
@@ -43,3 +43,5 @@ export default function Demo() {
     </Screen>
   );
 }
+
+const st = StyleSheet.create({ panel: { marginTop: space.md, padding: space.md, borderRadius: 16, borderWidth: 1 } });

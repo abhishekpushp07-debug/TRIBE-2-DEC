@@ -10,6 +10,7 @@ import { createPartition } from "./core/partition";
 import { createLinkGate } from "./core/deeplink";
 import { createIntentQueue } from "./core/intents";
 import { createI18n } from "./core/i18n";
+import { initialAccount, SIGNED_OUT } from "./core/fixtures";
 import type { Tag } from "./core/partition";
 import { plainKV } from "./platform/kv";
 import { secure } from "./platform/secure";
@@ -34,7 +35,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => { (async () => {
     const prefs = JSON.parse((await plainKV.getItem(PREFS)) ?? "{}") as { lang?: string; mode?: Mode };
     const l = prefs.lang ?? "en"; setLangS(l); setModeS(prefs.mode ?? "system"); setI18n(await createI18n(l));
-    const acct = (await secure.get("tribe.session.account")) ?? "acct-a"; await session.switchTo(acct); links.accountKnown(session.current()); setReady(true);
+    const acct = initialAccount(await secure.get("tribe.session.account")); if (acct) await session.switchTo(acct); else await session.signOut();
+    links.accountKnown(session.current()); setReady(true);
   })(); }, [session, links]);
   useEffect(() => {
     if (Platform.OS !== "web") return NetInfo.addEventListener((s) => setOnline(s.isConnected !== false));
@@ -50,7 +52,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setLang: (l) => { setLangS(l); void i18n.changeLanguage(l); savePrefs({ lang: l }); },
     setMode: (m) => { setModeS(m); savePrefs({ mode: m }); },
     switchTo: async (a) => { await secure.set("tribe.session.account", a); await session.switchTo(a); },
-    signOut: async () => { await secure.remove("tribe.session.account"); await session.signOut(); },
+    signOut: async () => { await secure.set("tribe.session.account", SIGNED_OUT); await session.signOut(); },
   }, [i18n, ready, tag, lang, mode, dark, online, session, links, intents, version]);
   if (!value) return null;
   return <C.Provider value={value}><I18nextProvider i18n={value.i18n}>{children}</I18nextProvider></C.Provider>;

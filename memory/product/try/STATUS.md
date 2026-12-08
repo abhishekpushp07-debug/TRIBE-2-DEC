@@ -19,7 +19,7 @@
 | P003 | 2026-12-07 | 2026-12-07, accepted by E3 (commit `8cd6a0a`; rulings in D-144) | `try/P003/report.md` | iteration_31, JRN-1201..1213 pass |
 | P004 | 2026-12-07 | 2026-12-07, accepted with a recorded tests-first deviation (D-145) (commit `2e02d2a`; 26/26; Q-1301..1305 met: 0 duplicates in 1,500 trials, 1,235 jobs/s, p95 25 ms, 0 forged events applied, 300/min exact) | `try/P004/` | iteration_32, JRN-1301..1316 pass |
 | P005 | 2026-12-07 | 2026-12-07, accepted (commit `39656e9`; 26/26; the tests-first gate is live with 38 red logs and caught the builder once; Q-1401 0/7 missed, Q-1402 1.34 min, Q-1403 0/200) | `try/P005/` | iterations 33–34 (26/26 on the last pass, 1 fix not re-run) |
-| P006 | 2026-12-07 | — | `try/P006/` | — |
+| P006 | 2026-12-07 | 2026-12-08, handed back for E3 acceptance (26/26 pockets; the new Expo shell serves the preview, legacy archived at `legacy/mobile`, rollback to the legacy screen in 23.9 s; Q-1501 0/200, Q-1502 1.16 s on 4G, Q-1503 1.73 MiB, Q-1504 0/0, Q-1505 23.9 s) | `try/P006/report.md`, `evidence/` | iterations 35–36 |
 
 ## P001 headline numbers (measured; see `P001/findings.md`)
 - **Legacy:** tag `legacy/tribe-21-final` = `93f0056`; counts 2 real accounts and 26 tombstones, unchanged; probe 100% 200; legacy code diff empty.

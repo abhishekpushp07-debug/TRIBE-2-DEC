@@ -1,0 +1,31 @@
+{
+ "pocket": "P006-H2",
+ "recorded_at": "2026-12-08T02:25:11.893Z",
+ "head": "b591820c1bff2c1b00a09f078ab18b0b3184a279",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M mobile/src/core/core.test.ts",
+  " M scripts/test/e2e/mobile.e2e.mjs",
+  " M scripts/test/tools.test.mjs",
+  "?? memory/product/try/P006/evidence/redlogs/P006-T-scanlogs.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-T-scanlogs.log",
+  "?? test_reports/iteration_35.json"
+ ],
+ "command": "node --test --test-name-pattern=^H the stored session mobile/src/core/dist/core/core.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "mobile/src/core/fixtures.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/app-state.tsx",
+   "at_base": null,
+   "at_record": "9cc27e8befe203a0d42507783041270812d53d15"
+  }
+ ],
+ "log": "P006-H2.log"
+}

@@ -1,0 +1,54 @@
+{
+ "pocket": "P006-W-allowlist",
+ "recorded_at": "2026-12-08T02:31:36.626Z",
+ "head": "b591820c1bff2c1b00a09f078ab18b0b3184a279",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M memory/product/try/P006/briefing-1.md",
+  " M memory/product/try/P006/evidence/green-e2e-preview-local.log",
+  " M memory/product/try/P006/evidence/make-verify.log",
+  " M memory/product/try/P006/evidence/screens/fontscale-200-home.png",
+  " M memory/product/try/VISIT-LIST.md",
+  " M mobile/app/demo.tsx",
+  " M mobile/app/item/[id].tsx",
+  " M mobile/app/open.tsx",
+  " M mobile/src/app-state.tsx",
+  " M mobile/src/core/core.test.ts",
+  " M mobile/src/i18n/en.json",
+  " M mobile/src/i18n/hi.json",
+  " M scripts/gate.mjs",
+  " M scripts/scan-logs.mjs",
+  " M scripts/test/e2e/mobile.e2e.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/tools.test.mjs",
+  "?? memory/product/try/P006/evidence/redlogs/P006-A-gate-recreate.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-A-gate-recreate.log",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H2.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H2.log",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H3.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H3.log",
+  "?? memory/product/try/P006/evidence/redlogs/P006-T-scanlogs.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-T-scanlogs.log",
+  "?? memory/product/try/P006/report.md",
+  "?? mobile/app/+not-found.tsx",
+  "?? mobile/src/core/fixtures.ts",
+  "?? test_reports/iteration_35.json"
+ ],
+ "command": "node --test --test-name-pattern=explicit allowlist scripts/test/tools.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/scan-logs.mjs",
+   "at_base": "c631f3c221409f803efec4c7c653581993701c22",
+   "at_record": "9f89ec45b84c55fbec74c46c960de026e27e9232"
+  },
+  {
+   "path": "scripts/scan-allowlist.json",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-W-allowlist.log"
+}

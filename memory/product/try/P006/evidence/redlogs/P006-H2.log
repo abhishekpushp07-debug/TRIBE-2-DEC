@@ -1,0 +1,32 @@
+✖ H the stored session decides the start: first run uses the fixture account A, a sign-out stays signed out after a reload (1.445017ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 44.009411
+
+✖ failing tests:
+
+test at mobile/src/core/dist/core/core.test.js:163:22
+✖ H the stored session decides the start: first run uses the fixture account A, a sign-out stays signed out after a reload (1.445017ms)
+  AssertionError [ERR_ASSERTION]: initialAccount is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/mobile/src/core/dist/core/core.test.js:165:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -10,7 +10,7 @@ export default function Open() {
   return (
     <Screen>
       {!bad ? <StateView screen="item" state="loading" /> : <>
-        <Txt v="title">{t("neutral.title")}</Txt><Txt muted>{t("neutral.body")}</Txt>
+        <Txt v="title">{t("badLink.title")}</Txt><Txt muted>{t("badLink.body")}</Txt>
         <Button label={t("neutral.home")} onPress={() => router.replace("/")} testID="neutral-home" style={{ marginTop: 24, alignSelf: "flex-start" }} />
       </>}
     </Screen>

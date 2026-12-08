@@ -1,16 +1,19 @@
-✔ JRN-1501 the preview shows the new Tribe Home with the brand and a connection status, no legacy screens (2684.195814ms)
-✔ JRN-1502 Settings switches every string to Hindi and back, never showing a key name (1776.889332ms)
-✔ JRN-1503 the demo screen forces all five states, each with its own words, in English and Hindi (2151.022093ms)
-✔ JRN-1504 network off shows the offline state; back on, the screen recovers by itself (604.384392ms)
-✔ JRN-1505 account A's draft and slow request never reach account B (switch on the same screen, no reload) (4872.97569ms)
-✔ JRN-1506 a notification for account A opens nothing private while B is current (689.483249ms)
-✔ JRN-1507 a deep link opened before the account is known resolves after it loads, by route id only (399.768416ms)
-✔ JRN-1508 at 200% font scale nothing is clipped, every control is labelled and at least 48dp (5127.475965ms)
-ℹ tests 8
+✔ JRN-1501 the preview shows the new Tribe Home with the brand and a connection status, no legacy screens (780.655874ms)
+✔ JRN-1502 Settings switches every string to Hindi and back, never showing a key name (1759.987974ms)
+✔ JRN-1503 the demo screen forces all five states, each with its own words, in English and Hindi (2151.787295ms)
+✔ JRN-1504 network off shows the offline state; back on, the screen recovers by itself (603.717216ms)
+✔ JRN-1505 account A's draft and slow request never reach account B (switch on the same screen, no reload) (4845.140926ms)
+✔ JRN-1506 a notification for account A opens nothing private while B is current (701.602366ms)
+✔ JRN-1507 a deep link opened before the account is known resolves after it loads, by route id only (401.580556ms)
+✔ JRN-1508 at 200% font scale nothing is clipped, every control is labelled and at least 48dp (5106.331494ms)
+✔ G focus order follows the reading order (Tab walks controls top to bottom) (237.202699ms)
+✔ V second-account sweep: after A → B, the device storage holds nothing of A and no private draft text (881.991918ms)
+✔ H sign-out survives a reload; unknown routes and bad links get Tribe's own words; a malformed item id is refused (1469.845798ms)
+ℹ tests 11
 ℹ suites 0
-ℹ pass 8
+ℹ pass 11
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 18613.280497
+ℹ duration_ms 19251.044581

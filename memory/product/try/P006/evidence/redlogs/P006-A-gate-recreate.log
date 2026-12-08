@@ -1,0 +1,30 @@
+✖ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (186.76713ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 234.4567
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:75:1
+✖ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (186.76713ms)
+  AssertionError [ERR_ASSERTION]: "{\"gate_ok\":false,\"phase\":\"PX\",\"red_logs\":1,\"production_files_changed\":1,\"problems\":[\"src/old.ts: changed before its red log (PX-RE, 2026-12-08T02:29:02.031Z)\"]}\n"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/gate.test.mjs:78:117)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,12 @@
+{
+ "skip": [
+  {
+   "path": "memory/product/try/P002/evidence",
+   "reason": "P002 redaction proofs: planted fake emails, phones and tokens on purpose (V-41, D-147)"
+  },
+  {
+   "path": "memory/product/try/P006/evidence/redlogs",
+   "reason": "red logs of the P006 scanner tests show the planted values they assert on (V-41, D-147)"
+  }
+ ]
+}

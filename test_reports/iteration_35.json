@@ -1,0 +1,42 @@
+{
+  "summary": "P006 run 1+2. e2e suite against the external Expo URL: 10/10 pass (JRN-1501..1508, G, V). Checked by hand in a 390x844 Android-profile browser: Home/Settings/Demo in en+hi, light+dark, all 5 forced states in en and hi, offline banner on and off, A to B switch (Drafts 1 to 0, no 'Result for acct-a', storage held only prefs + acct-b), notify for A while B is current gives the neutral screen, notify for B opens /item/n-42, deep link n-7 opens /item/n-7, a link with a query or a foreign host gives the neutral screen, fontScale=2 on 4 screens in Hindi dark (0 unlabelled or <48px controls, 0 clipped, no horizontal scroll). Q-1501: 0 accepted of 200. mobile-lint OK. Rollback: script reported 4.7 s; legacy 'Nothing from your campus yet' visible on the external URL about 12.5 s after start. Forward: script 4.8 s; new Home visible about 12.0 s after start. Preview left on FORWARD; git status clean apart from .emergent. Health ok, mobile-switch test 4/4 (legacy archive byte-identical), legacy counts real_accounts 2 / tombstones 26. Android export green: bundle 1.81 MB (1,812,779 B), no eas.json, package com.emergent.tribecampus.iqrp7l. make verify failed 2 times out of 3 because of a false card hit in the log scanner (flaky), then passed with verify: OK.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "make verify / scripts/scan-logs.mjs", "issue": "Flaky gate: the card detector (13-19 digits + Luhn) flags millisecond epoch timestamps printed by apps/api/test/commands.test.ts evidence E (e.g. committed '1796696417494' and '1796696517004' both pass Luhn). It failed 2 of 3 runs here ('.run/test-output.log:133: card'). The 3 timestamps per run give roughly a 27% failure rate. Fix: exclude 13-digit epoch-ms values (or quoted JSON timestamp fields) from the card rule, or print the E evidence as relative ms."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Sign out (app-state.tsx:37)", "issue": "Sign-out does not last past a reload or relaunch. signOut removes tribe.session.account, but on boot `?? \"acct-a\"` signs Account A back in. After sign-out and a reload, /demo shows 'Current: Account A', and /notify?account=acct-a&route=item&id=n-41 opens /item/n-41. Boot should start signed out when there is no stored session.", "testID": "sign-out", "priority": "MEDIUM"},
+      {"component": "Unknown route", "issue": "There is no app/+not-found.tsx, so the expo-router default 'Unmatched Route / Page could not be found / Sitemap' shows. It is English only (not translated to Hindi), off-brand and shows the dev sitemap link.", "testID": "n/a", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Neutral screen (/open with a bad link)", "issues": ["A malformed link or a link to another host shows 'This notice is not for the account you are using.' That copy is wrong for a bad link. Use a generic 'This link can't be opened' body."]},
+      {"screen": "/item/:id", "issues": ["Any id is accepted and echoed (e.g. /item/%3Cscript%3E shows 'Opened from a link: <script>'). It is escaped, so not XSS, but there is no route-id shape check on direct item routes."]},
+      {"screen": "Demo", "issues": ["The state chip row scrolls sideways and the last chip is cut at the edge with no other scroll cue (acceptable, but it could wrap like Settings)."]}
+    ],
+    "react_native_issues": [
+      {"component": "app/demo.tsx:42", "issue": "Inline style object in renderItem instead of StyleSheet.create (minor)."}
+    ]
+  },
+  "test_report_links": ["/app/scripts/test/e2e/mobile.e2e.mjs", "/app/scripts/test/mobile-switch.test.mjs", "/app/mobile/src/core/dist/core/core.test.js", "/tmp/verify.log", "/tmp/verify2.log", "/tmp/verify3.log", "/tmp/export.log"],
+  "action_items": [
+    "Boot with no stored session should start signed out, not as acct-a (app-state.tsx:37).",
+    "Make scan-logs card detection ignore epoch-ms timestamps (make verify flaky, about 27% per run).",
+    "Add a translated app/+not-found.tsx using the neutral StateView.",
+    "Give bad deep links their own neutral body copy, not the account-mismatch text."
+  ],
+  "critical_code_review_comments": [
+    "mobile-switch.sh hides yarn install output (>/dev/null 2>&1). set -e still aborts, but the failure reason is lost.",
+    "forward runs `git checkout HEAD -- mobile`, which drops any uncommitted mobile/ edits without a warning."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% of CLI checks (make verify flaky: 1 of 3 runs passed)", "frontend": "100% e2e (10/10); 1 medium + 1 low issue found by hand"},
+  "seed_data_creation": "none (fixture accounts only)",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The preview is on FORWARD. Run make verify more than once if it hits 'card' on .run/test-output.log:133 (false positive on Luhn-valid timestamps). The mobile lint needs an arg: node scripts/mobile-lint.mjs mobile. Rollback and forward each take about 12 s end to end on the external URL.",
+  "rca_of_issue": "Sign-out: src/app-state.tsx:37 `(await secure.get('tribe.session.account')) ?? 'acct-a'` defaults to A when no key is stored. Flaky verify: scripts/scan-logs.mjs:13 card regex plus Luhn matches 13-digit Date.now() values in evidence JSON."
+}

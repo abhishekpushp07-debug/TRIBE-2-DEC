@@ -7,7 +7,7 @@
 4. JRN-1504: turn the network off (browser offline): "You are offline" appears; turn it on: it disappears by itself and the pill returns to Connected.
 5. JRN-1505: on `/demo` choose Account A, Add draft (Drafts: 1), Slow request, then at once Account B: Drafts: 0 and no "Result for acct-a" after 3 s; `node --test mobile/src/core/dist/core/core.test.js` prints Q-1501 with 0 accepted of 200.
 6. JRN-1506: with Account B current, open `/notify?account=acct-a&route=item&id=n-41`: a neutral "Nothing to show here" screen, no "n-41"; `/notify?account=acct-b&route=item&id=n-42` opens the item n-42.
-7. JRN-1507: open `/open?link=tribe%3A%2F%2Fitem%2Fn-7` on a fresh tab: it waits, then opens `/item/n-7` ("Opened from a link: n-7"); a link with a query (`tribe://item/n-7?email=a@b.c`) shows the neutral screen.
+7. JRN-1507: open `/open?link=tribe%3A%2F%2Fitem%2Fn-7` on a fresh tab: it waits, then opens `/item/n-7` ("Opened from a link: n-7"); a link with a query (`tribe://item/n-7?email=a@b.c`) shows "This link cannot be opened".
 8. JRN-1508: add `?fontScale=2` to `/`, `/settings`, `/demo` (web stand-in for the OS 200 % font scale): nothing clipped; every `role=button` has an aria-label and is at least 48×48 px.
 
 ## Seed facts

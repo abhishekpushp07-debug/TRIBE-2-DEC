@@ -1,0 +1,28 @@
+✖ H sign-out survives a reload; unknown routes and bad links get Tribe's own words; a malformed item id is refused (60648.904178ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60934.209264
+
+✖ failing tests:
+
+test at scripts/test/e2e/mobile.e2e.mjs:92:1
+✖ H sign-out survives a reload; unknown routes and bad links get Tribe's own words; a malformed item id is refused (60648.904178ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Current: Signed out
+      at see (file:///app/scripts/test/e2e/mobile.e2e.mjs:16:158)
+      at runNextTicks (node:internal/process/task_queues:65:5)
+      at process.processImmediate (node:internal/timers:502:9)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/mobile.e2e.mjs:93:114)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

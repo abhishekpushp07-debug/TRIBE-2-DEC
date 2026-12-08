@@ -91,3 +91,21 @@ test("U secret-scan scans the repository it lives in (a fresh clone), not a fixe
   const r = spawnSync("bash", [join(d, "scripts", "secret-scan.sh")], { cwd: tmpdir(), encoding: "utf8" });
   assert.notEqual(r.status, 0, JSON.stringify(r.stdout.slice(-300))); assert.match(r.stdout, /AWS-style access key: 1 file/);
 });
+
+test("T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are", () => {
+  const d = tmp(); writeFileSync(join(d, "ts.log"), '{"t":1796696417494,"u":1796696517004}\n'); assert.equal(run("scan-logs.mjs", [d]).status, 0, "timestamps pass");
+  const e = tmp(); writeFileSync(join(e, "card.log"), "card 4222222222222\nvisa 4111 1111 1111 1111\n"); const r = run("scan-logs.mjs", [e]);
+  assert.equal(r.status, 1); assert.match(r.stdout, /card\.log:1: card/); assert.match(r.stdout, /card\.log:2: card/);
+});
+
+test("T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped", () => {
+  const d = tmp(); mkdirSync(join(d, "kept")); mkdirSync(join(d, "planted")); writeFileSync(join(d, "kept", "a.log"), "ok line\n"); writeFileSync(join(d, "planted", "p.log"), "to: asha.planted@gmail.com\n");
+  writeFileSync(join(d, "allow.json"), JSON.stringify({ skip: [{ path: join(d, "planted"), reason: "planted on purpose" }] }));
+  const r = run("scan-logs.mjs", ["--allowlist", join(d, "allow.json"), d]); assert.equal(r.status, 0, r.stdout); assert.match(r.stdout, /"skipped":\[.*planted on purpose/);
+  const r2 = run("scan-logs.mjs", [d]); assert.equal(r2.status, 1, "without the allowlist the planted email is found");
+});
+
+test("T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is", () => {
+  const d = tmp(); writeFileSync(join(d, "r.md"), "the cgroup limit is 8 GiB (`8589934592`)\n"); assert.equal(run("scan-logs.mjs", [d]).status, 0);
+  const e = tmp(); writeFileSync(join(e, "r.md"), "call 9876543210 now\n"); assert.equal(run("scan-logs.mjs", [e]).status, 1);
+});

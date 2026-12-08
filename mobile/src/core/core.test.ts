@@ -91,3 +91,9 @@ test("P offline: on reconnect only the same authorised intent resumes (same acco
   assert.equal(q.size(), 0, "and the stale intents are dropped, never replayed later");
   q.add({ kind: "draft.save", id: "d3" }, a); assert.deepEqual(q.resume(a).map((x: { id: string }) => x.id), ["d3"]);
 });
+
+test("H the stored session decides the start: first run uses the fixture account A, a sign-out stays signed out after a reload", () => {
+  const { initialAccount, SIGNED_OUT } = load("./fixtures"); assert.equal(typeof initialAccount, "function", "initialAccount is exported");
+  assert.equal(initialAccount(null), "acct-a"); assert.equal(initialAccount("acct-b"), "acct-b"); assert.equal(initialAccount(SIGNED_OUT), null);
+  assert.equal(initialAccount("someone-else"), null, "an unknown stored account is treated as signed out");
+});

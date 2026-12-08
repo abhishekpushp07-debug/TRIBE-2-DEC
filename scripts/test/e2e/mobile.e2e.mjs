@@ -63,7 +63,7 @@ test("JRN-1506 a notification for account A opens nothing private while B is cur
 
 test("JRN-1507 a deep link opened before the account is known resolves after it loads, by route id only", async () => {
   await go("/open?link=" + encodeURIComponent("tribe://item/n-7")); await see("Opened from a link: n-7"); assert.match(page.url(), /\/item\/n-7$/);
-  await go("/open?link=" + encodeURIComponent("tribe://item/n-7?email=a@b.c")); await see("Nothing to show here");
+  await go("/open?link=" + encodeURIComponent("tribe://item/n-7?email=a@b.c")); await see("This link cannot be opened");
 });
 
 test("JRN-1508 at 200% font scale nothing is clipped, every control is labelled and at least 48dp", async () => {
@@ -87,4 +87,13 @@ test("V second-account sweep: after A → B, the device storage holds nothing of
   await tid("demo-account-b").click(); await see("Current: Account B"); await page.waitForTimeout(500);
   const after = await page.evaluate(() => JSON.stringify(Object.fromEntries(Object.entries(localStorage))));
   assert.doesNotMatch(after, /acct-a/, "nothing keyed to A remains"); assert.equal(await page.evaluate(() => sessionStorage.getItem("tribe.session.account")), "acct-b");
+});
+
+test("H sign-out survives a reload; unknown routes and bad links get Tribe's own words; a malformed item id is refused", async () => {
+  await go("/settings"); await tid("sign-out").click(); await see("Current: Signed out"); await go("/settings"); await see("Current: Signed out");
+  await go("/notify?account=acct-a&route=item&id=n-41"); await see("Nothing to show here");
+  await go("/settings"); await tid("account-a").click(); await see("Current: Account A");
+  await go("/no-such-page"); await see("This page does not exist"); assert.doesNotMatch(await body(), /Unmatched Route|Sitemap/);
+  await go("/open?link=" + encodeURIComponent("https://evil.example/item/1")); await see("This link cannot be opened");
+  await go("/item/" + encodeURIComponent("<b>x</b>")); await see("This item could not open");
 });

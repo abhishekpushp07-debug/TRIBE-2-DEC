@@ -71,3 +71,9 @@ test("M a covered path that does not exist yet (even with [brackets]) is recorde
   const led = JSON.parse(readFileSync(join(d, "redlogs", "PX-BR.json"), "utf8")); assert.equal(led.covers[0].at_base, null); assert.equal(led.covers[0].at_record, null);
   writeFileSync(join(d, "src", "item", "[id].ts"), "export const x = 1;\n"); const r = run(d, "gate.mjs", ["check"]); assert.equal(r.status, 0, JSON.stringify(r.stdout));
 });
+
+test("B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log", () => {
+  const { d, g } = repo(); g("rm", "-q", "src/old.ts"); mkdirSync(join(d, "src"), { recursive: true });
+  assert.equal(run(d, "redlog.mjs", ["record", "PX-RE", "--covers", "src/old.ts", "--", "bash", "-c", failing(d, "re.test.mjs", 'test("t", () => assert.equal(1, 2));')]).status, 0);
+  writeFileSync(join(d, "src", "old.ts"), "export const a = 2;\n"); const r = run(d, "gate.mjs", ["check"]); assert.equal(r.status, 0, JSON.stringify(r.stdout));
+});
