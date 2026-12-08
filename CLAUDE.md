@@ -209,14 +209,27 @@ An emulator is used only for automated regression checks in CI, never for compar
 - **Rule for choosing suppliers (owner's wish, 8 Dec 2026):** use the world's best existing service instead of building our own.
   - Prefer open source when its quality is equal or better.
   - Keep every supplier behind one adapter, so it can be swapped without touching features.
-- **Video (upload, conversion, playback):** run a bake-off between Mux and Cloudflare Stream, as set G plans, in the first video pocket.
-  - Test on Indian networks (the weak-4G profile included) and on the budget phone.
-  - Measure time to first frame, stalls, the cost per 1,000 minutes, and upload resume.
-  - The winner is recorded with its numbers.
+- **Video (upload, conversion, playback): Mux (decided 8 Dec 2026, at the owner's request to pick the option that does not lag and feels like Instagram).**
+  - Why Mux over Cloudflare Stream:
+    - Mux has DRM (Widevine, FairPlay, PlayReady) generally available since 10 Nov 2025. Cloudflare Stream's docs describe only signed links. Paid classes, paid episodes and paid fan-club videos need DRM against screen recording and leaks.
+    - Mux picks a CDN for every view from live performance data (multi-CDN), which matters in India, where peering is uneven.
+    - The Mux Data SDK for Media3 measures time to first frame and stalls on real phones, which are Benchmark Law metrics 3 and 5.
+  - Sources: mux.com/blog/protect-your-video-content-with-drm-now-ga, mux.com/docs/guides/protect-videos-with-drm, mux.com/docs/guides/monitor-androidx-media3, mux.com/pricing, developers.cloudflare.com/stream.
+  - Cost rules:
+    - Use DRM only on paid content. It costs $100 a month plus $0.003 per license, and it needs the `plus` quality level, which has an encoding charge.
+    - Free episodes use signed links without DRM, at the `basic` quality level (free encoding).
+    - Write the expected monthly cost in `OWNER-ACTIONS.md` before the owner signs up.
+  - Cloudflare Stream stays as the backup, behind the same video adapter.
+  - Confirmation test in the first video pocket: Mux and Cloudflare Stream on the budget phone over weak 4G, measuring time to first frame, stalls, cost per 1,000 minutes and upload resume. Mux stays unless it loses on measured numbers. If it loses, switch and record why in the decision register.
 - **Video technology on our side:**
   - Bytes go from the phone straight to the supplier with direct, resumable uploads. Media never passes through the API.
-  - Playback uses HLS with short-lived signed links.
+  - Playback uses HLS with short-lived signed links, plus DRM on paid content.
   - The Android player is Media3, which is open source.
+  - The feed copies what Instagram Reels does on Android (Android Developers Blog, March 2026):
+    - Media3 `DefaultPreloadManager` with a single ExoPlayer;
+    - preload the neighbouring videos in both directions;
+    - pause preloading when the phone's CPU or storage is under heavy load.
+  - Paid screens set `FLAG_SECURE`.
 - **Live rooms (live classes and members' live):** LiveKit.
   - It is open source (Apache 2.0), and LiveKit Cloud has India regions.
   - Start on LiveKit Cloud in the India region. The same code can later run on our own LiveKit server.
