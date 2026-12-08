@@ -132,7 +132,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
   - Agent-specific rules to enforce:
     - no `as unknown as` cast chains;
     - no `any` or `unknown` return types;
-    - no default exports;
+    - no default exports, except where the framework requires one (Next.js `page.tsx` and `layout.tsx`);
     - no import across pocket boundaries except through `packages/contracts` (Gradle module dependencies on Android);
     - no cyclic dependencies;
     - no `eval`.
@@ -468,7 +468,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 **Where things are in this repository (branch `tribe`):**
 - The build guide: `memory/product/TRIBE-BUILD-GUIDE/` (START-HERE.md, GUIDE.md, GALAXY-GLASS.md, ROADMAP-100.md, phases/P001 to P100).
 - The V3 books: two sets of two, in `docs/books/gpt/` and `docs/books/claude/`. Read `docs/books/README.md` and `docs/books/CROSSWALK.md` first. Read the books by page range (`pdftotext -f N -l M`), never whole.
-- Skills: `memory/product/skills/`.
+- Skills: the owner's current skills load automatically from `.claude/skills/`. `memory/product/skills/` holds older and extra ones.
 - The old Emergent app: `backend/`, `frontend/`, `mobile/`. Reference only.
 
 **Scope now: Android first.** Build the server (NestJS and PostgreSQL) and the native Android app (Kotlin, Jetpack Compose, Media3). Build web pages only where a browser is required. iOS comes later.
