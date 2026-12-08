@@ -331,6 +331,21 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 - Every claim labelled measured, inferred or guessed. Anything guessed is not done.
 - The next pocket.
 
+**Owner preview.** The owner is not an engineer. He judges the work by seeing it, so every report gives him something to look at.
+
+- **Screens, after every pocket that changes one:**
+  - Render every changed screen as images without an emulator (Compose screenshot tests with Roborazzi or Paparazzi): dark and light, Hindi and English, phone sizes small and large.
+  - Commit them under `previews/<pocket>/` and link them in the report.
+- **A phone app, after every phase:**
+  - A GitHub Actions workflow builds a debug APK and attaches it to a GitHub pre-release named after the phase (for example `P003-A`).
+  - The debug build has a **demo mode** that runs on built-in sample data, so the owner can open every finished screen before any server is online.
+  - Once the server is live, the same APK can switch to it.
+- **One page to look at:** keep `PREVIEW.md` at the repository root, with:
+  - the latest APK link, and how to install it in 3 steps (download, allow install, open);
+  - links to the newest screenshots;
+  - what is new since the last preview, in plain Hinglish.
+- **The web part, once it exists:** a preview link per branch.
+
 **After every B phase:** a gate sheet in `gates/<phase>.md` with every metric, the rival numbers, pass or fail, and the open gaps with their plans.
 
 **At the end of every session:** update `HANDOFF.md` with where things stand, the exact next pocket, the blockers and the owner actions waiting. The next session starts by checking the real repository against this note.
