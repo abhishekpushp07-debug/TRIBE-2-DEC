@@ -1,115 +1,130 @@
-$ PATH=/opt/node24/bin:$PATH node --test scripts/test/*.test.mjs   # cwd: repository root, version 2 (uncommitted); v24.22.3
-✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (127.021693ms)
-✔ Q rehearsal report: up, down, up with row counts per table, as markdown (46.702046ms)
-✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (78.594699ms)
-✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (132.814861ms)
-✔ J test doubles only for paid providers: every double is marked, and the report lists them (73.18824ms)
-✔ L evidence pack: the six files for a feature, refusing a green log with failures (208.658206ms)
-✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (138.100684ms)
-✔ R founder check keeps the two columns apart: what to do, and what you should see (35.515768ms)
-✔ M a red log that is only an import error is rejected (329.564517ms)
-✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (420.418533ms)
-✔ B the gate passes when the covered file is created after its red log (420.932546ms)
-✔ B the gate fails and names a covered file that was written before its red log (496.221882ms)
-✔ B the gate fails and names a production file changed since the phase base with no red log at all (249.322934ms)
-✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (670.747354ms)
-✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (258.597227ms)
-✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (380.124407ms)
-✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (382.149956ms)
-✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (364.980569ms)
-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (37.511125ms)
-✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (42.548706ms)
+$ PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs   # at 50d88ff (the last commit of this pocket that changes code or tests; later commits change only evidence and task text), worktree root, Node v24.22.3
+✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (123.834094ms)
+✔ Q rehearsal report: up, down, up with row counts per table, as markdown (33.001552ms)
+✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (66.869498ms)
+✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (132.936273ms)
+✔ J test doubles only for paid providers: every double is marked, and the report lists them (62.608843ms)
+✔ L evidence pack: the six files for a feature, refusing a green log with failures (170.437448ms)
+✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (172.005653ms)
+✔ R founder check keeps the two columns apart: what to do, and what you should see (34.854276ms)
+✔ M a red log that is only an import error is rejected (306.417683ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (393.400042ms)
+✔ B the gate passes when the covered file is created after its red log (364.885513ms)
+✔ B the gate fails and names a covered file that was written before its red log (369.128855ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (232.015324ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (724.541426ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (269.29286ms)
+✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (432.302552ms)
+✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (497.139895ms)
+✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (575.445032ms)
+✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (46.459242ms)
+✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (57.934831ms)
 fatal: Not a valid object name legacy/tribe-21-final
-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (9.111086ms)
-✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (19.349394ms)
-✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.606524ms)
-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.444861ms)
-✔ R3 --check passes on the installed SDK and names nothing missing (10.974015ms)
-✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (10.396201ms)
-✔ R2 a second install run is a no-op that exits 0 (4.986086ms)
-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (30.022982ms)
-✔ R4 output carries no secret-looking value (4.24583ms)
-✔ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (387.841808ms)
-✔ R1 an unknown flag or --json with --md exits 2 with a usage line (237.161412ms)
-✔ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file (339.043111ms)
-✔ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (389.011317ms)
-✔ R2 no cgroup files: the limits are not measured, never no limit (661.87378ms)
-✔ R2 machine facts match an independent read of the same machine (170.164136ms)
-✔ R3 a tool that fails or prints no version has a null version and never shows its output (272.986847ms)
-✔ R3 every required tool is reported, and a present tool has a real path (260.62407ms)
-✔ R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline (3255.395083ms)
-✔ R4 a missing curl marks every probe as not run (237.44108ms)
-✔ R5 canary values in the environment never appear in the output, even when tools and the proxy fail (369.114446ms)
-✔ R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty (534.414344ms)
-✔ R7 every row is labelled measured, documented or not measured, and documented facts need their platform (439.501679ms)
-✔ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (351.461809ms)
-✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (309.745714ms)
-✔ R2 the percent has two decimals and is never rounded up (1163.29308ms)
-✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (289.50666ms)
-✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (733.973399ms)
-✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (876.259819ms)
-✔ R5 check 2: a pocket that changes a screen needs images in previews (539.972822ms)
-✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (966.038018ms)
-✔ R7 mark refuses done unless checks 1 to 3 pass (525.627859ms)
-✔ R8 update re-runs done pockets and moves a failing one back to doing (1487.265516ms)
-✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (1282.523812ms)
-✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (309.383339ms)
-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (4.647675ms)
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.706308ms)
+✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (18.571814ms)
+✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.626587ms)
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.476243ms)
+✔ R3 --check passes on the installed SDK and names nothing missing (10.332506ms)
+✔ R3 --check fails on an empty SDK folder, names what is missing, and installs nothing (10.817026ms)
+✔ R2 a second install run is a no-op that exits 0 (4.702998ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (20.553067ms)
+✔ R4 output carries no secret-looking value (5.629856ms)
+✔ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (433.925128ms)
+✔ R1 an unknown flag, --json, an empty --from or a saved file that is not a run exits 2 with a usage line (618.560628ms)
+✔ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota over its own period, each named by file and level (321.426867ms)
+✔ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (315.437213ms)
+✔ R2 no cgroup files: the limits are not measured, never no limit (496.952043ms)
+✔ R2 a cgroup outside its mount's root is not measured, and no file outside the mount is read (199.100589ms)
+✔ R2 the cgroup walk ends with a trailing-slash mount point, skips malformed mountinfo and cgroup lines, and decodes mountinfo's escapes (511.403149ms)
+✔ R2 no cgroup path or identifier appears: a limit names its file by base name and level (475.367247ms)
+✔ R2 the nproc row counts the CPUs in the affinity list, not the CPU quota (409.53393ms)
+✔ R2 machine facts match an independent read of the same machine (180.066929ms)
+✔ R3 a tool that fails or prints no version on standard output has a null version and never shows its output (290.052816ms)
+✔ R3 every required tool is reported, and every present tool's path and version equal an independent read (402.17792ms)
+✔ R3 the Docker daemon is found by its socket or dockerd, and is asked only through the client (258.430188ms)
+✔ R3 Chromium is found in PLAYWRIGHT_BROWSERS_PATH, else in Playwright's default folder, with its version from standard output only (518.344767ms)
+✔ R4 probes record three statuses, answered attempts, a median time and curl's exit codes by their documented meaning (499.983697ms)
+✔ R4 all probes together stop at the deadline: after a hanging first host, every later host is not run and not measured (4189.569467ms)
+✔ R4 a missing curl marks every probe as not run (294.646489ms)
+✔ R5 secret-bearing values from the environment never appear in any output, even when tools print them, and env rows say only whether a variable is set (525.53976ms)
+✔ R6 a full run changes nothing: no file is created, changed or removed, tools that write when started are never run, and curl reads no config file (636.225718ms)
+✔ R7 every row is labelled measured, documented or not measured, and the documented fact needs its platform and its public source (512.882207ms)
+✔ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (506.673493ms)
+✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (289.645223ms)
+✔ R2 the percent has two decimals and is never rounded up (1056.052957ms)
+✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (311.917547ms)
+✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (926.870567ms)
+✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (1793.48809ms)
+✔ R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count (1507.703427ms)
+✔ R5 check 2: a pocket that changes a screen needs images in previews (508.136601ms)
+✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (1689.717594ms)
+✔ R7 mark refuses done unless checks 1 to 3 pass (476.514367ms)
+✔ R8 update re-runs done pockets and moves a failing one back to doing (1421.229481ms)
+✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (1385.324979ms)
+✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (370.463375ms)
+✔ R1 the map has exactly one row per top-level path git tracks, each with a kind, a fate and evidence (6.269514ms)
+✔ R2 the map answers the six template questions, each with a citation or a reason (3.080836ms)
+✔ R3 every lightness item names its replacement and the pocket that proves it (2.973759ms)
+✔ R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds (302.348817ms)
+✔ R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP (1333.19779ms)
+✔ R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted (4108.49707ms)
+✔ R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line (583.7385ms)
+✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (1.821754ms)
 node:fs:483
     return binding.readFileUtf8(path, stringToFlags(options.flag));
                    ^
 
-Error: ENOENT: no such file or directory, open '/home/user/tribe-2-dec/mobile/.env'
+Error: ENOENT: no such file or directory, open '<scratch>/scratchpad/wt-A3/mobile/.env'
     at readFileSync (node:fs:483:20)
-    at file:///home/user/tribe-2-dec/scripts/test/p007-issuer.test.mjs:9:32
+    at file://<scratch>/scratchpad/wt-A3/scripts/test/p007-issuer.test.mjs:9:32
     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
     at async node:internal/modules/esm/loader:647:26
     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
   errno: -2,
   code: 'ENOENT',
   syscall: 'open',
-  path: '/home/user/tribe-2-dec/mobile/.env'
+  path: '<scratch>/scratchpad/wt-A3/mobile/.env'
 }
 
 Node.js v24.22.3
-✖ scripts/test/p007-issuer.test.mjs (37.287841ms)
-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1037.614074ms)
-✔ N suite-check: a skipped, todo or .only test fails verify (77.332837ms)
-✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (37.51383ms)
-✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (61.903343ms)
-✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (42.097883ms)
-✔ O strikes: the third failure of the same point writes one visit item (85.939764ms)
-✔ CPU quota: reads the cgroup quota and labels a throughput number with it (30.166792ms)
-✔ N suite-check names every failing test and counts warnings as failures (60.719568ms)
-✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.681291ms)
-✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.196995ms)
-✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (157.411716ms)
-✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (76.357808ms)
-✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (79.109087ms)
-✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (36.774123ms)
-✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (68.429556ms)
-✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (64.209848ms)
-✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (75.152998ms)
-✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (31.186124ms)
-✔ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (36676.211184ms)
-ℹ tests 75
+✖ scripts/test/p007-issuer.test.mjs (52.031465ms)
+✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1148.099249ms)
+✔ N suite-check: a skipped, todo or .only test fails verify (103.968663ms)
+✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (37.052432ms)
+✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (112.658485ms)
+✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (65.771389ms)
+✔ O strikes: the third failure of the same point writes one visit item (138.803005ms)
+✔ CPU quota: reads the cgroup quota and labels a throughput number with it (36.245753ms)
+✔ N suite-check names every failing test and counts warnings as failures (76.695275ms)
+✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.711489ms)
+✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.254403ms)
+✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (189.635906ms)
+✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (94.88692ms)
+✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (127.306687ms)
+✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (57.013461ms)
+✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (68.867038ms)
+✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (71.86928ms)
+✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (65.960038ms)
+✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (27.640975ms)
+✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (411.566361ms)
+ℹ tests 90
 ℹ suites 0
-ℹ pass 69
-ℹ fail 6
+ℹ pass 83
+ℹ fail 7
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 43017.460794
+ℹ duration_ms 13369.836069
 
 ✖ failing tests:
 
 test at scripts/test/mobile-lint.test.mjs:12:1
-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (37.511125ms)
+✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (46.459242ms)
   AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/auth.ts: session material outside the secure store\"]}\n"
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-lint.test.mjs:13:31)
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/mobile-lint.test.mjs:13:31)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -123,7 +138,7 @@ test at scripts/test/mobile-lint.test.mjs:12:1
   }
 
 test at scripts/test/mobile-switch.test.mjs:10:1
-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (9.111086ms)
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (6.706308ms)
   Error: Command failed: git ls-tree -r legacy/tribe-21-final mobile
   fatal: Not a valid object name legacy/tribe-21-final
   
@@ -131,8 +146,8 @@ test at scripts/test/mobile-switch.test.mjs:10:1
       at wrappedFn (node:internal/errors:540:14)
       at checkExecSyncError (node:child_process:943:11)
       at execFileSync (node:child_process:979:15)
-      at git (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:8:23)
-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:11:15)
+      at git (file://<scratch>/scratchpad/wt-A3/scripts/test/mobile-switch.test.mjs:8:23)
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/mobile-switch.test.mjs:11:15)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -140,13 +155,13 @@ test at scripts/test/mobile-switch.test.mjs:10:1
     status: 128,
     signal: null,
     output: [ null, '', 'fatal: Not a valid object name legacy/tribe-21-final\n' ],
-    pid: 25775,
+    pid: 2032,
     stdout: '',
     stderr: 'fatal: Not a valid object name legacy/tribe-21-final\n'
   }
 
 test at scripts/test/mobile-switch.test.mjs:37:1
-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.444861ms)
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.476243ms)
   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
   + actual - expected
   
@@ -157,7 +172,7 @@ test at scripts/test/mobile-switch.test.mjs:37:1
       'react-i18next'
     ]
   
-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/mobile-switch.test.mjs:40:77)
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/mobile-switch.test.mjs:40:77)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
@@ -173,9 +188,9 @@ test at scripts/test/mobile-switch.test.mjs:37:1
   }
 
 test at scripts/test/p007-contract.test.mjs:16:1
-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (4.647675ms)
+✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (1.821754ms)
   AssertionError [ERR_ASSERTION]: post /api/v1/auth/start is in the contract
-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p007-contract.test.mjs:19:69)
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p007-contract.test.mjs:19:69)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -189,16 +204,16 @@ test at scripts/test/p007-contract.test.mjs:16:1
   }
 
 test at scripts/test/p007-issuer.test.mjs:1:1
-✖ scripts/test/p007-issuer.test.mjs (37.287841ms)
+✖ scripts/test/p007-issuer.test.mjs (52.031465ms)
   'test failed'
 
 test at scripts/test/planted.test.mjs:7:1
-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1037.614074ms)
+✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1148.099249ms)
   AssertionError [ERR_ASSERTION]: "{\"evidence\":\"Q-1401\",\"planted\":8,\"not_caught\":2,\"rows\":[{\"fault\":\"overlap missing\",\"caught\":false,\"by\":\"assertOverlap (packages/fixtures)\"},{\"fault\":\"import-error red log\",\"caught\":true,\"by\":\"scripts/redlog.mjs\"},{\"fault\":\"skipped test\",\"caught\":true,\"by\":\"scripts/suite-check.mjs\"},{\"fault\":\"unlabelled number\",\"caught\":true,\"by\":\"scripts/numbers-lint.mjs\"},{\"fault\":\"planted secret\",\"caught\":true,\""
   
   1 !== 0
   
-      at TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/planted.test.mjs:10:10)
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/planted.test.mjs:10:10)
       at Test.runInAsyncScope (node:async_hooks:227:14)
       at Test.run (node:internal/test_runner/test:1402:25)
       at Test.start (node:internal/test_runner/test:1262:17)
@@ -210,4 +225,21 @@ test at scripts/test/planted.test.mjs:7:1
     operator: 'strictEqual',
     diff: 'simple'
   }
-exit code: 1
+
+test at scripts/test/ui.test.mjs:14:1
+✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (411.566361ms)
+  AssertionError [ERR_ASSERTION]: "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nbrowserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new brows"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/ui.test.mjs:18:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

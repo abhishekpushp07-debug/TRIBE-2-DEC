@@ -1,8 +1,8 @@
 P001-A.A planted-defect check, version 3, 2026-12-08.
 Command: python3 evidence/P001-A.A/mutations.py evidence/P001-A.A/mutations.txt (this header and the last line added afterwards)
 Run at a719dd7 (script blob c41684f, test file blob b9a9150) in a throwaway git worktree of branch rework-A3 under
-<scratch>/rework-A3, removed afterwards. PATH=/opt/node24/bin:$PATH (Node v24.22.3); HOME and TMPDIR pointed at empty
-folders under <scratch>/rework-A3 and ANDROID_HOME unset, so a defect that runs a tool or writes a file changes nothing
+<scratch>/scratchpad/rework-A3, removed afterwards. PATH=/opt/node24/bin:$PATH (Node v24.22.3); HOME and TMPDIR pointed at empty
+folders under <scratch>/scratchpad/rework-A3 and ANDROID_HOME unset, so a defect that runs a tool or writes a file changes nothing
 outside the scratch folder. Afterwards that HOME was empty, and that TMPDIR held only Node's compile cache and the file
 written by the defect "R6: a cache file written in the temporary folder".
 Each line is one defect: one or more text replacements in scripts/p001/platform-facts.mjs, listed in mutations.py. The
