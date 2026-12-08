@@ -56,10 +56,11 @@ if [[ "$todo" == *"android-cli;"* ]]; then
   fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli
   install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"
 fi
-# The JVM announces JAVA_TOOL_OPTIONS (proxy settings), _JAVA_OPTIONS and JDK_JAVA_OPTIONS on stderr: drop those lines.
+# All the CLI prints goes to stderr, except the lines where its JVM announces JAVA_TOOL_OPTIONS (proxy settings),
+# _JAVA_OPTIONS and JDK_JAVA_OPTIONS. Its exit code proves little (0 for an unknown package): missing() decides.
 say "installing: ${PACKAGES[*]}"
 HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" "$TOOLS/bin/android" --no-metrics --sdk="$SDK" sdk install "${PACKAGES[@]}" \
-  > /dev/null 2> >(grep -v -E '^(NOTE: )?Picked up ' >&2) || say "the Android CLI failed (exit $?)"
+  > >(grep -v -E '^(NOTE: )?Picked up ' >&2) 2>&1 || say "the Android CLI failed (exit $?)"
 todo="$(missing)"
 [ -z "$todo" ] || { say "install did not produce: ${todo//$'\n'/ }"; exit 5; }
 say "installed ($SDK)"
