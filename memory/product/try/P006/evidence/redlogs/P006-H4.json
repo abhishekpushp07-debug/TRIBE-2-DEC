@@ -1,0 +1,22 @@
+{
+ "pocket": "P006-H4",
+ "recorded_at": "2026-12-08T02:41:00.460Z",
+ "head": "aedca55e40687f552a32e2173c96a68cd6f5d4ac",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M scripts/test/e2e/mobile.e2e.mjs",
+  "?? test_reports/iteration_36.json"
+ ],
+ "command": "node --test --test-name-pattern=^H sign-out scripts/test/e2e/mobile.e2e.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "mobile/app/item/[id].tsx",
+   "at_base": null,
+   "at_record": "e5800a6c3c00bf2ae864beeb8be929670a461e1b"
+  }
+ ],
+ "log": "P006-H4.log"
+}

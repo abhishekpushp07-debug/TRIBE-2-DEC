@@ -1,0 +1,31 @@
+✖ T scan-logs allowlist paths match however they are written (./relative or absolute) (27.387029ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 75.241763
+
+✖ failing tests:
+
+test at scripts/test/tools.test.mjs:113:1
+✖ T scan-logs allowlist paths match however they are written (./relative or absolute) (27.387029ms)
+  AssertionError [ERR_ASSERTION]: {"logs_clean":false,"hits":["/tmp/tools-OLT1P0/planted/p.log:1: email"],"total":1,"skipped":["./planted: planted"]}
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/tools.test.mjs:116:165)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

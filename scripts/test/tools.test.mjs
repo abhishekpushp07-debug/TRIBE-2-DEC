@@ -109,3 +109,9 @@ test("T scan-logs: in markdown, a number in backticks is a quoted value (bytes, 
   const d = tmp(); writeFileSync(join(d, "r.md"), "the cgroup limit is 8 GiB (`8589934592`)\n"); assert.equal(run("scan-logs.mjs", [d]).status, 0);
   const e = tmp(); writeFileSync(join(e, "r.md"), "call 9876543210 now\n"); assert.equal(run("scan-logs.mjs", [e]).status, 1);
 });
+
+test("T scan-logs allowlist paths match however they are written (./relative or absolute)", () => {
+  const d = tmp(); mkdirSync(join(d, "planted")); writeFileSync(join(d, "planted", "p.log"), "to: asha.planted@gmail.com\n");
+  writeFileSync(join(d, "allow.json"), JSON.stringify({ skip: [{ path: "./planted", reason: "planted" }] }));
+  const r = spawnSync(process.execPath, [join(S, "scan-logs.mjs"), "--allowlist", join(d, "allow.json"), join(d, "planted")], { cwd: d, encoding: "utf8" }); assert.equal(r.status, 0, r.stdout);
+});

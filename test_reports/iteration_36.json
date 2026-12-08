@@ -1,0 +1,28 @@
+{
+  "summary": "P006 retest of the iteration 35 issues plus a quick regression. MEDIUM 1 is fixed: scan-logs no longer flags 13-digit epoch-ms values (1796696417494 and 1796696517004 in .log and in JSON). It still flags real cards: '4111 1111 1111 1111', '4111111111111111' and Amex 378282246310005. In .md files a phone number in backticks is ignored and a bare one is still flagged. The allowlist skips only the 2 listed paths and prints each reason; a look-alike path (P002/evidence2.log) is still scanned and flagged. `make scans` passes (exit 0, total hits 0). MEDIUM 2 is fixed: after Sign out and a reload, Settings and Demo show 'Current: Signed out'. While signed out, notifications for acct-a and acct-b both open the neutral screen. Choosing Account A works and lasts past a reload, and the notification for A then opens /item/n-41. Minors fixed in en and hi: /no-such-page shows Tribe's own not-found page ('This page does not exist' / 'यह पेज मौजूद नहीं है'), and its Go home button goes to /. /open with https://evil.example/item/1 shows 'This link cannot be opened'. /item/%3Cb%3Ex%3C%2Fb%3E shows 'This item could not open'. /item/n-7 still opens. Regression: e2e on the external URL passed 11/11, `make verify` ended with verify: OK on the first run, and /api/health returned {ok:true,db:true}. Rollback was not run, as asked. The preview was left on the new app and git status is clean apart from .emergent.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "/item/<malformed id>", "issues": ["The refused id uses the generic 'failed' text 'Check your connection and try again.' and a 'Try again' button that goes home. That advice is wrong for a bad id: suggest an item-specific body such as 'This link is broken' and a 'Go home' label (LOW)."]}
+    ],
+    "react_native_issues": []
+  },
+  "test_report_links": ["/app/scripts/test/e2e/mobile.e2e.mjs", "/tmp/e2e36.log", "/tmp/verify36.log"],
+  "action_items": [
+    "LOW: give /item/<bad id> its own body text and a 'Go home' label instead of the connection-failure wording.",
+    "LOW (optional): the scan-logs 'skipped' field lists the allowlist entries, not the paths actually skipped. Allowlist matching is by exact relative path, so ./memory/... or absolute paths are not skipped. This fails safe (more hits)."
+  ],
+  "critical_code_review_comments": [
+    "scan-logs.mjs: the epoch exclusion /^1\\d{12}$/ applies only to an unbroken 13-digit run starting with 1. Real 13-digit cards (old Visa) start with 4, so there is no loss of detection.",
+    "fixtures.initialAccount: a missing key (first run) still starts as Account A by design, and any unknown stored value means signed out (fails safe)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100% (make scans, make verify, health)", "frontend": "100% (e2e 11/11 plus every manual retest)"},
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "The preview is on FORWARD (new app). The web secure store does not use localStorage, which was empty after sign-out. make verify takes about 4 min.",
+  "rca_of_issue": "Both iteration 35 MEDIUM issues are confirmed fixed: fixtures.ts stores a SIGNED_OUT marker, and scan-logs.mjs excludes 13-digit epoch values from the card rule."
+}

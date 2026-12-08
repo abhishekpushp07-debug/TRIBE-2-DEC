@@ -2,7 +2,7 @@
 //   node scripts/scan-logs.mjs [--allowlist <json>] <dir or file …>
 // D-147 (V-41): paths holding planted values on purpose are skipped only when listed, with a reason, in the allowlist.
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { join, resolve } from "node:path";
 const UUID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const RULES = { email: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]{2,}/, phone: /(?:\+91[ -]?|\b)[6-9]\d{9}\b/, bearer: /Bearer\s+[A-Za-z0-9._-]{12,}/,
   signed_link: /https?:\/\/[^\s"']+[?&](sig|signature|token|X-Amz-Signature)=/i,
@@ -15,7 +15,7 @@ const luhn = (d) => { let sum = 0; for (let i = 0; i < d.length; i++) { let x = 
 const card = (t) => [...t.matchAll(/(?<![\d.])(?:\d[ -]?){12,18}\d(?![\d.])/g)].some((m) => !/^1\d{12}$/.test(m[0]) && luhn(m[0].replace(/\D/g, "")));
 let args = process.argv.slice(2); let skip = [];
 if (args[0] === "--allowlist") { skip = JSON.parse(readFileSync(args[1], "utf8")).skip; args = args.slice(2); }
-const skipped = (p) => skip.find((x) => p === x.path || p.startsWith(x.path.replace(/\/$/, "") + "/"));
+const skipped = (p) => { const a = resolve(p); return skip.find((x) => { const b = resolve(x.path); return a === b || a.startsWith(b + "/"); }); };
 const files = (p) => skipped(p) ? [] : statSync(p).isDirectory() ? readdirSync(p).flatMap((f) => files(join(p, f))) : /\.(log|txt|json|jsonl|md)$/.test(p) ? [p] : [];
 const hits = [];
 for (const f of args.flatMap(files)) readFileSync(f, "utf8").split("\n").forEach((l, i) => { const t = (f.endsWith(".md") ? l.replace(/`[0-9]+`/g, "") : l).replace(UUID, "");  // markdown: `123…` is a quoted value

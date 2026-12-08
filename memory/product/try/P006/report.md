@@ -15,7 +15,7 @@ Labels: [measured] means run here; [inferred] means derived from measured number
 
 **Tests first.**
 - The first commit set the gate's phase to P006 and its base to `39656e9` (V-39).
-- The ledger holds 21 red logs [measured] in `P006/evidence/redlogs/`.
+- The ledger holds 25 red logs [measured] in `P006/evidence/redlogs/`.
 - I built the app in a scratch folder first (`apps/mobile-next`, served on port 3002 inside the pod). Its red logs came before its files.
 - The switch pocket recorded its red log for every file it would write into `/app/mobile` before the move.
 - **The gate caught me three times:**
@@ -50,7 +50,7 @@ Labels: [measured] means run here; [inferred] means derived from measured number
 | V second-account sweep | ✅ after switching A → B, storage holds nothing of A and no draft text | e2e V |
 | W converge | ✅ health and legacy checks unchanged; `make verify` passes | `make-verify.log`, `health.json`, `legacy-counts.json` |
 | X evidence pack | ✅ the six files | `memory/product/try/evidence/P006/` |
-| Y tester | ✅ iteration 35: all 11 criteria passed. Its 2 medium and 3 minor findings were fixed test-first; retest is iteration 36 | `/app/test_reports/` |
+| Y tester | ✅ iteration 35: all 11 criteria passed; its 2 medium and 3 minor findings were fixed test-first. Iteration 36: all retests and the 11/11 external-URL regression passed. Its 2 low items (wording for a malformed item id; allowlist path normalisation) were fixed test-first (`P006-H4`, `P006-W-allowlist2`) | `/app/test_reports/` |
 | Z close | commit plus STATUS | `git log -1` |
 
 **Screenshots** (`P006/evidence/screens/`):

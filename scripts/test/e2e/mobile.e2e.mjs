@@ -95,5 +95,5 @@ test("H sign-out survives a reload; unknown routes and bad links get Tribe's own
   await go("/settings"); await tid("account-a").click(); await see("Current: Account A");
   await go("/no-such-page"); await see("This page does not exist"); assert.doesNotMatch(await body(), /Unmatched Route|Sitemap/);
   await go("/open?link=" + encodeURIComponent("https://evil.example/item/1")); await see("This link cannot be opened");
-  await go("/item/" + encodeURIComponent("<b>x</b>")); await see("This item could not open");
+  await go("/item/" + encodeURIComponent("<b>x</b>")); await see("This link cannot be opened"); assert.doesNotMatch(await body(), /Check your connection/); await tid("item-bad-home").click(); await see("Learn and make, together.");
 });

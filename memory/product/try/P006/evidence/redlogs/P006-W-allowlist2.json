@@ -1,0 +1,28 @@
+{
+ "pocket": "P006-W-allowlist2",
+ "recorded_at": "2026-12-08T02:41:36.550Z",
+ "head": "aedca55e40687f552a32e2173c96a68cd6f5d4ac",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M memory/product/try/P006/evidence/green-e2e-preview-local.log",
+  " M memory/product/try/P006/evidence/screens/demo-loading-hi.png",
+  " M mobile/app/item/[id].tsx",
+  " M scripts/test/e2e/mobile.e2e.mjs",
+  " M scripts/test/tools.test.mjs",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H4.json",
+  "?? memory/product/try/P006/evidence/redlogs/P006-H4.log",
+  "?? test_reports/iteration_36.json"
+ ],
+ "command": "node --test --test-name-pattern=however they are written scripts/test/tools.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/scan-logs.mjs",
+   "at_base": "c631f3c221409f803efec4c7c653581993701c22",
+   "at_record": "72e1a7db8c24668ee88c9d074f84803d3e74b6c6"
+  }
+ ],
+ "log": "P006-W-allowlist2.log"
+}
