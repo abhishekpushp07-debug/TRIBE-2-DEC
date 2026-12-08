@@ -26,7 +26,9 @@ export function genClient(doc) {
   for (const [path, item] of Object.entries(doc.paths)) for (const [method, op] of Object.entries(item)) {
     const ok = op.responses["200"]?.content?.["application/json"]?.schema;
     lines.push(`export type ${pascal(op.operationId)}Ok = ${tsType(ok)};`);
-    ops.push(`  ${op.operationId}: (init?: RequestInit) => call<${pascal(op.operationId)}Ok>(base, ${JSON.stringify(method.toUpperCase())}, ${JSON.stringify(path)}, init),`);
+    const params = [...path.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
+    if (params.length) ops.push(`  ${op.operationId}: (path: { ${params.map((n) => `${n}: string`).join("; ")} }, init?: RequestInit) => call<${pascal(op.operationId)}Ok>(base, ${JSON.stringify(method.toUpperCase())}, ${JSON.stringify(path)}.replace(/\\{(\\w+)\\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),`);
+    else ops.push(`  ${op.operationId}: (init?: RequestInit) => call<${pascal(op.operationId)}Ok>(base, ${JSON.stringify(method.toUpperCase())}, ${JSON.stringify(path)}, init),`);
   }
   lines.push("", "export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };",
     "async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {",

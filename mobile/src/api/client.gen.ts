@@ -3,6 +3,12 @@
 export type Problem = { type: string; title: string; status: number; code: string; correlationId: string; issues?: { path: string; code: string }[] };
 export type GetHealthOk = { ok: boolean; db: boolean };
 export type GetOpenApiOk = Record<string, unknown>;
+export type StartAuthOk = { transactionId: string; authorizeUrl: string; state: string; expiresAt: string };
+export type AuthCallbackOk = { sessionToken: string; accountId: string; generation: number; created: boolean; expiresAt: string };
+export type RevokeSessionsOk = { revoked: number; generation: number };
+export type GetMeOk = { accountId: string; generation: number; shared: boolean };
+export type OpenRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
+export type GetRecoveryRequestOk = { id: string; state: string; requestedAt: string; expiresAt: string };
 
 export type Result<T> = { ok: true; status: number; data: T } | { ok: false; status: number; problem: Problem };
 async function call<T>(base: string, method: string, path: string, init?: RequestInit): Promise<Result<T>> {
@@ -10,10 +16,16 @@ async function call<T>(base: string, method: string, path: string, init?: Reques
   const body = await r.json();
   return r.ok ? { ok: true, status: r.status, data: body as T } : { ok: false, status: r.status, problem: body as Problem };
 }
-export const OPERATION_IDS = ["getHealth","getOpenApi"] as const;
+export const OPERATION_IDS = ["getHealth","getOpenApi","startAuth","authCallback","revokeSessions","getMe","openRecoveryRequest","getRecoveryRequest"] as const;
 export function createClient(base: string) {
   return {
   getHealth: (init?: RequestInit) => call<GetHealthOk>(base, "GET", "/api/health", init),
   getOpenApi: (init?: RequestInit) => call<GetOpenApiOk>(base, "GET", "/api/openapi.json", init),
+  startAuth: (init?: RequestInit) => call<StartAuthOk>(base, "POST", "/api/v1/auth/start", init),
+  authCallback: (init?: RequestInit) => call<AuthCallbackOk>(base, "POST", "/api/v1/auth/callback", init),
+  revokeSessions: (init?: RequestInit) => call<RevokeSessionsOk>(base, "POST", "/api/v1/me/sessions/revoke", init),
+  getMe: (init?: RequestInit) => call<GetMeOk>(base, "GET", "/api/v1/me", init),
+  openRecoveryRequest: (init?: RequestInit) => call<OpenRecoveryRequestOk>(base, "POST", "/api/v1/recovery-requests", init),
+  getRecoveryRequest: (path: { id: string }, init?: RequestInit) => call<GetRecoveryRequestOk>(base, "GET", "/api/v1/recovery-requests/{id}".replace(/\{(\w+)\}/g, (_, n: string) => encodeURIComponent((path as Record<string, string>)[n] ?? "")), init),
   };
 }

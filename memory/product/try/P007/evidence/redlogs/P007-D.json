@@ -1,0 +1,41 @@
+{
+ "pocket": "P007-D",
+ "recorded_at": "2026-12-08T02:53:37.658Z",
+ "head": "16e6d19f4788d55605aa52c8925f1c8be1a6ae1d",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json",
+  "?? scripts/test/p007-contract.test.mjs"
+ ],
+ "command": "node --test scripts/test/p007-contract.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/api/src/openapi.ts",
+   "at_base": "7b4a43af1be5ef9f9bb529f063f4ee8e51ca5623",
+   "at_record": "7b4a43af1be5ef9f9bb529f063f4ee8e51ca5623"
+  },
+  {
+   "path": "packages/contracts/src/client.gen.ts",
+   "at_base": "b49cd6de07edbb22890a40e29baf2f05318254a3",
+   "at_record": "b49cd6de07edbb22890a40e29baf2f05318254a3"
+  },
+  {
+   "path": "packages/contracts/openapi.json",
+   "at_base": "a362f402de2a8d20b36c192ef3db25f7a4b8bc35",
+   "at_record": "a362f402de2a8d20b36c192ef3db25f7a4b8bc35"
+  },
+  {
+   "path": "mobile/src/api/client.gen.ts",
+   "at_base": "b49cd6de07edbb22890a40e29baf2f05318254a3",
+   "at_record": "b49cd6de07edbb22890a40e29baf2f05318254a3"
+  }
+ ],
+ "log": "P007-D.log"
+}
