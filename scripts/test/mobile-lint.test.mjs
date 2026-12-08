@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-const ROOT = join(import.meta.dirname, "..", ".."); const APP = process.env.MOBILE_APP_DIR || join(ROOT, "apps/mobile-next");
+const ROOT = join(import.meta.dirname, "..", ".."); const APP = process.env.MOBILE_APP_DIR || join(ROOT, "mobile");
 const lint = (dir) => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; const r = spawnSync(process.execPath, [join(ROOT, "scripts/mobile-lint.mjs"), dir], { encoding: "utf8", env: e }); return { code: r.status, out: r.stdout + r.stderr }; };
 const one = (s) => JSON.stringify(String(s).slice(0, 400));
 

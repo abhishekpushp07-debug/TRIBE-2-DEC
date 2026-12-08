@@ -10,8 +10,11 @@
   },
   "include": [
     "**/*.ts",
-    "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts"
+    "**/*.tsx"
+  ],
+  "exclude": [
+    "src/core/dist",
+    "src/core/*.test.ts",
+    "node_modules"
   ]
 }

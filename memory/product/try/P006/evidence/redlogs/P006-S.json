@@ -1,0 +1,140 @@
+{
+ "pocket": "P006-S",
+ "recorded_at": "2026-12-08T02:07:05.655Z",
+ "head": "f390c7ece6d571f6e0256e40811f0d9a356a8d2b",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names"
+ ],
+ "command": "node --test --test-name-pattern=JRN-1501 scripts/test/e2e/mobile.e2e.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "mobile/app.json",
+   "at_base": "e8d343fd2b83475819cb0d1a283b9e987e67c04c",
+   "at_record": "e8d343fd2b83475819cb0d1a283b9e987e67c04c"
+  },
+  {
+   "path": "mobile/app/_layout.tsx",
+   "at_base": "c5f8d7426f5854f724bbfa454604ece275cfd58b",
+   "at_record": "c5f8d7426f5854f724bbfa454604ece275cfd58b"
+  },
+  {
+   "path": "mobile/app/demo.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/index.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/item/[id].tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/notify.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/open.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/app/settings.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/api/client.gen.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/api/health.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/app-state.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/core.test.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/deeplink.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/i18n.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/intents.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/notifications.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/partition.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/problem.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/core/session.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/i18n/en.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/i18n/hi.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/platform/kv.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/platform/secure.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/ui/kit.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "mobile/src/ui/theme.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-S.log"
+}

@@ -15,13 +15,13 @@
     "node": ">=24 <25"
   },
   "scripts": {
-    "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts",
+    "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts mobile/tsconfig.core.json",
     "typecheck": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
     "lint": "eslint --max-warnings 0 scripts apps/api/src apps/api/test apps/worker/src apps/worker/test packages/validators/src packages/policy/src packages/fixtures/src packages/contracts/src packages/contracts/scripts db",
     "test": "npm run -s test:harness && npm run -s test:api-unit && npm run -s test:mobile-unit && npm run -s test:worker && npm run -s test:api-integration",
     "test:harness": "node --test scripts/test/*.test.mjs",
     "test:api-unit": "node --test packages/fixtures/dist/*.test.js packages/contracts/scripts/check.test.mjs",
-    "test:mobile-unit": "node --test packages/validators/dist/*.test.js",
+    "test:mobile-unit": "node --test packages/validators/dist/*.test.js mobile/src/core/dist/core/*.test.js && node scripts/mobile-lint.mjs mobile > /dev/null",
     "test:worker": "node --test --test-concurrency=1 --test-timeout=120000 apps/worker/dist/test/*.test.js",
     "test:api-integration": "node --test --test-concurrency=1 --test-timeout=120000 apps/api/dist/test/*.test.js db/test/*.test.mjs",
     "contract:gen": "node packages/contracts/scripts/gen.mjs",

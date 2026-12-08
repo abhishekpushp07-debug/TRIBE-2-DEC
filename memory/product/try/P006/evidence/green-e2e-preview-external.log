@@ -1,0 +1,16 @@
+✔ JRN-1501 the preview shows the new Tribe Home with the brand and a connection status, no legacy screens (1243.379624ms)
+✔ JRN-1502 Settings switches every string to Hindi and back, never showing a key name (3177.263874ms)
+✔ JRN-1503 the demo screen forces all five states, each with its own words, in English and Hindi (3050.063009ms)
+✔ JRN-1504 network off shows the offline state; back on, the screen recovers by itself (756.804779ms)
+✔ JRN-1505 account A's draft and slow request never reach account B (switch on the same screen, no reload) (5019.414932ms)
+✔ JRN-1506 a notification for account A opens nothing private while B is current (1340.932177ms)
+✔ JRN-1507 a deep link opened before the account is known resolves after it loads, by route id only (712.626179ms)
+✔ JRN-1508 at 200% font scale nothing is clipped, every control is labelled and at least 48dp (5596.689774ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21198.819144

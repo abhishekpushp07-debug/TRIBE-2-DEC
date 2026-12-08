@@ -6,6 +6,7 @@ verify: install build lint gate testdb migrations dblint test suite numbers scan
 	@echo "verify: OK"
 install:
 	@npm ci --no-audit --no-fund --loglevel=error
+	@cd mobile && yarn install --frozen-lockfile --prefer-offline --silent --non-interactive > /dev/null 2>&1  # P006: the Expo app (its core tests and lints run in verify)
 build:
 	@npm run -s build
 lint:

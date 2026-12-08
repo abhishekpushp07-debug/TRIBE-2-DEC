@@ -27,9 +27,17 @@ test("S mobile-switch.sh: rollback and forward plans run the same safe sequence,
 });
 
 test("D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json", () => {
-  const APP = process.env.MOBILE_APP_DIR || join(ROOT, "apps/mobile-next"); const f = join(APP, "app.json");
+  const APP = process.env.MOBILE_APP_DIR || join(ROOT, "mobile"); const f = join(APP, "app.json");
   assert.ok(existsSync(f), "app.json exists"); const j = JSON.parse(readFileSync(f, "utf8")).expo;
   assert.equal(j.android?.package, "com.emergent.tribecampus.iqrp7l"); assert.equal(j.ios?.bundleIdentifier, "com.emergent.tribecampus.iqrp7l");
   assert.equal(j.slug, JSON.parse(readFileSync(join(ROOT, "legacy/mobile/app.json"), "utf8")).expo.slug); assert.equal(j.scheme, "tribe");
   assert.ok(!existsSync(join(APP, "eas.json")), "no eas.json"); assert.match(JSON.parse(readFileSync(join(APP, "package.json"), "utf8")).dependencies.expo, /^~?58\./, "Expo SDK 58");
+});
+
+test("D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58", () => {
+  const APP = process.env.MOBILE_APP_DIR || join(ROOT, "mobile"); const d = JSON.parse(readFileSync(join(APP, "package.json"), "utf8")).dependencies;
+  const legacy = JSON.parse(readFileSync(join(ROOT, "legacy/mobile/package.json"), "utf8")).dependencies;
+  const added = Object.keys(d).filter((k) => !(k in legacy)).sort(); assert.deepEqual(added, ["@react-native-community/netinfo", "i18next", "react-i18next"]);
+  for (const k of ["i18next", "react-i18next"]) assert.match(d[k], /^\d+\.\d+\.\d+$/, `${k} pinned`);
+  assert.equal(d.expo, legacy.expo, "the same Expo SDK as legacy");
 });
