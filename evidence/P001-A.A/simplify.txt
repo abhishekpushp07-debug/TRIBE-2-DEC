@@ -4,7 +4,7 @@ Files
   before:    evidence/P001-A.A/simplify-before-v2.mjs, version 2 of the script as committed (83d19c7 and 75c1b25, blob c5169fe).
              Three lines differ from the commit, masked because the repository is public: the GitHub page probe's URL,
              whose owner part (a person's account name) is written <owner>; version 2's network-policy text; and the end
-             of a comment that named the proxy. Code lines and complexity are the same as the commit's.
+             of a comment about the network. Code lines and complexity are the same as the commit's.
   after:     scripts/p001/platform-facts.mjs, blob c41684f: version 3's first green blob (0dbfa04 at 46f3ffb) with three
              unreachable conditions removed (below).
   version 1: git show 12ae820:scripts/p001/platform-facts.mjs (the review of version 1 failed).
