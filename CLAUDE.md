@@ -16,7 +16,11 @@ Two product lines never move: **no adult or explicit content**, and **no paid pr
 
 **Order of truth.** When two sources disagree, the higher one wins:
 1. The owner's Diamond Rules (section 1) and the owner's own messages in this session.
-2. `TRY_01_Product_V3` and `TRY_02_Engineering_V3` (111 features, same numbers and pages in both books).
+2. The two V3 book sets, used together as `docs/books/README.md` describes:
+   - set G (ChatGPT): 180 units and the 36-step plan;
+   - set C (Claude): 111 features with tests, screens and founder checks.
+
+   `docs/books/CROSSWALK.md` links the same topic across both sets. Where the sets disagree: stack follows this file, the stricter safety or money rule wins, and every other conflict is recorded.
 3. `memory/product/TRIBE-BUILD-GUIDE/GUIDE.md` (phases P001 to P100, 3,328 pockets, Emergent lessons) and `GALAXY-GLASS.md`. Where the guide assumes Emergent, Expo, FastAPI or MongoDB, this file wins.
 4. The V2 books and older files: reference only.
 5. Skills.
@@ -96,6 +100,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 **D14. Kotlin.** The Android app is **native Kotlin**: Jetpack Compose for the UI and Media3 for video. Reasons are in section 3.
 - Never add a cross-platform runtime to the Android app: no React Native, no Flutter, no WebView screens.
+- Both book sets describe a React Native or Expo phone client. Read that as the native Kotlin app: keep their behaviour, screens, contracts and tests, and never their React Native or Expo code.
 - Use Baseline Profiles and Startup Profiles from the first release, and measure every hot path with Macrobenchmark.
 
 ---
@@ -331,7 +336,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 
 **Where things are in this repository (branch `tribe`):**
 - The build guide: `memory/product/TRIBE-BUILD-GUIDE/` (START-HERE.md, GUIDE.md, GALAXY-GLASS.md, ROADMAP-100.md, phases/P001 to P100).
-- The V3 books: `docs/books/TRY_01_Product_V3.pdf` and `docs/books/TRY_02_Engineering_V3.pdf`. Read them by page range (`pdftotext -f N -l M`), never whole.
+- The V3 books: two sets of two, in `docs/books/gpt/` and `docs/books/claude/`. Read `docs/books/README.md` and `docs/books/CROSSWALK.md` first. Read the books by page range (`pdftotext -f N -l M`), never whole.
 - Skills: `memory/product/skills/`.
 - The old Emergent app: `backend/`, `frontend/`, `mobile/`. Reference only.
 
@@ -342,7 +347,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 2. Print the model name. If it is not Opus 5.5, say so in the first line.
 3. Note whether the repository is public or private. The owner chose to keep it public for now; never commit secrets, keys or real user data to it.
 4. Move the old Emergent folders (`backend/`, `frontend/`, `mobile/`, `test_reports/`) into `legacy/emergent-v1/` with `git mv`. Never build on or copy their code. Their lessons are in guide Part 4.
-5. Read only this file, `memory/product/TRIBE-BUILD-GUIDE/START-HERE.md` and the table of contents of `GUIDE.md`.
+5. Read only this file, `docs/books/README.md`, `memory/product/TRIBE-BUILD-GUIDE/START-HERE.md` and the table of contents of `GUIDE.md`.
 6. Create `plan/02-decision-register.md`, `plan/conflicts.md`, `BLOCKERS.md`, `OWNER-ACTIONS.md`, `HANDOFF.md` and `benchmarks/metrics.md`, if they do not exist.
 7. Tell the owner, in simple Hinglish and in under 10 lines, what you found and what you will do next.
 8. Start Phase P001-A, as the guide describes it: measure the platform facts again yourself.
