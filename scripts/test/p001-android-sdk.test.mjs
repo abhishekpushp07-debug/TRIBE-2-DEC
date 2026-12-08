@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { text } from "node:stream/consumers";
 import { pathToFileURL } from "node:url";
 import { CANARIES } from "./p001-android-sdk.canaries.mjs";
 
@@ -101,16 +102,12 @@ const env = (/** @type {Fixture} */ fx, /** @type {Record<string, string | undef
 const run = (/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
   /** @type {string[]} */ args = []) => spawnSync("bash", [script, ...args], { encoding: "utf8", timeout: TIMEOUT, env: env(fx, extra) });
 
-/** Runs the script without blocking this process (for the race, and for the local server to answer).
- * @returns {Promise<{ status: number | null, stdout: string, stderr: string, ms: number }>} */
-function runAsync(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {}) {
+/** Runs the script without blocking this process (for the race, and for the local server to answer). */
+async function runAsync(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {}) {
   const start = Date.now();
   const p = spawn("bash", [script], { timeout: TIMEOUT, env: env(fx, extra) });
-  let stdout = "";
-  let stderr = "";
-  p.stdout.on("data", (d) => (stdout += d));
-  p.stderr.on("data", (d) => (stderr += d));
-  return new Promise((resolve) => p.on("close", (status) => resolve({ status, stdout, stderr, ms: Date.now() - start })));
+  const [[status], stdout, stderr] = await Promise.all([once(p, "close"), text(p.stdout), text(p.stderr)]);
+  return { status, stdout, stderr, ms: Date.now() - start };
 }
 
 /** Each CLI call: HOME, ANDROID_USER_HOME, XDG_CACHE_HOME, XDG_CONFIG_HOME, XDG_DATA_HOME, "yes" when the CLI is where
