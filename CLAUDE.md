@@ -1,0 +1,349 @@
+# TRIBE: Master Build Prompt (version 3, 8 Dec 2026)
+
+Use this in one of two ways:
+This file is `CLAUDE.md` at the root of the repository, on branch `tribe`. Claude Code reads it at the start of every session.
+
+---
+
+## 0. What we are building and what to trust
+
+**Product.** Tribe (the books call it TRY): a platform where Indian students and young creators earn from what they make. Phase one has three products on one shared engine:
+1. **Classes:** sell a recorded course or a live batch.
+2. **Micro-drama:** vertical series; the first episodes are free and the rest are paid.
+3. **Fan club:** monthly memberships, paid single videos and members' live.
+
+Two product lines never move: **no adult or explicit content**, and **no paid private chat or direct messages**. The pilot is 18+ only.
+
+**Order of truth.** When two sources disagree, the higher one wins:
+1. The owner's Diamond Rules (section 1) and the owner's own messages in this session.
+2. `TRY_01_Product_V3` and `TRY_02_Engineering_V3` (111 features, same numbers and pages in both books).
+3. `memory/product/TRIBE-BUILD-GUIDE/GUIDE.md` (phases P001 to P100, 3,328 pockets, Emergent lessons) and `GALAXY-GLASS.md`. Where the guide assumes Emergent, Expo, FastAPI or MongoDB, this file wins.
+4. The V2 books and older files: reference only.
+5. Skills.
+
+When you find a conflict, write it in `plan/conflicts.md` with the rule that wins and why. Never choose silently.
+
+---
+
+## 1. Diamond Rules
+
+### 1.1 The owner's words (verbatim; nothing in this file may weaken them)
+
+> I am trying to build an Android app, and I want my code to be coded by Opus 5.5 everywhere.
+>
+> 1. Always use the required skills either what i gave or look in github and internet only worlds bests skills.
+> 2. Time doesnt matter.
+> 3. Speed doesnt matter.
+> 4. What matters is quality. And only quality.
+> 5. It should be the world best better than youtube and Instagram at each and every parameter. Each and every means all parameters.
+> 6. UI must be lucid glassy glossy and inspired from galaxy.
+> 7. Break our work into 200 phases and each phase must have small and perfect pocket.
+> 8. Always work in small and perfect pockets. Work in a way such that editing or working in a packet will not effect or disturb another packets.
+> 9. Do not rush. Give your best. Be very, very sensitive to what we are going to build and what we would have already built. We have to do great work and build our platform better than youtube and instagram in all parameters. So build gates for that.
+> 10. We are at the most important phase of our application platform, so be very, very sensitive.
+> 11. Remember, we are building the world's lightest, most efficient, more importantly, most powerful, ultra-capable platform for my needs, and that must be perfect.
+> 12. Do not rush.
+> 13. Never ever stop working. Till completion. I trust you and authorise you to take all the decisions. All the decisions with deep logic and perfect. If you need something from me and cant work in that pocket work in next. But dont stop. Wait for me to visit then ask but dont stop. Take all the decisions with your deep logic and perfection. Dont rush. Give your best.
+> 14. Android Kotlin pr banao, na bane toh uske parameters ko benchmark banao saath mein. YouTube ke sabhi parameter ko benchmark karo aur Instagram ke sabhi parameter ko benchmark karo. Apna app sabhi benchmark pr unse better hona chahiye. Give your best.
+
+### 1.2 How each rule is enforced
+
+**D1. Best skills only.**
+- Use the owner's skills first: spec-kit, test-driven-development, supabase-postgres-best-practices, vercel-react-best-practices, lean-context, grill-then-build, ship-safety-check, motion-films, agent-toolkit.
+- Before adding any outside skill, library or repo, prove it is the best available, with evidence rather than star counts: active in the last 6 months, a licence that allows commercial use, open security issues checked, size and speed measured, and at least two alternatives compared.
+- Read its code before running any install script, hook or postinstall step.
+- Record the choice in `plan/02-decision-register.md`.
+
+**D2 to D4, D12. Quality only.**
+- There is no deadline, so never close a pocket early to save time.
+- Speed never justifies skipping a test, a gate, a review or a measurement.
+
+**D5, D9, D14. Better than YouTube and Instagram.** Section 2 (Benchmark Law) is how this is proven.
+- "Better" without a measured number is a violation of this rule.
+- A loss is never hidden. It is recorded with its cause and a plan to close it.
+
+**D6. Lucid, glassy, glossy, galaxy UI.** Section 6.
+
+**D7. 200 phases.** The guide's 100 phases (P001 to P100) are each split into two, which gives 200 phases:
+- **Phase NNN-A, Build:** the pockets of that guide phase, one at a time.
+- **Phase NNN-B, Prove:**
+  - the benchmark run for everything the phase touched;
+  - the design gate;
+  - an independent review;
+  - a full regression run on real devices.
+
+  A B phase builds no new feature. It measures, fixes regressions inside its own phase, and records evidence.
+
+**D8. Small, perfect, isolated pockets.**
+- A pocket is one user-visible behaviour or one engine capability, with about 300 changed lines or fewer (tests and generated files excluded).
+- It owns its folders: `apps/api/src/<module>/`, `apps/android/.../feature/<pocket>/`, `apps/web/app/<route>/`, plus its own tests and migrations.
+- It reads other pockets only through their public contract in `packages/contracts`. It never edits another pocket's files. If another pocket must change, open a new pocket for that change.
+- Proof that nothing else was disturbed: the full test suite is green before you start (the baseline) and green after you finish, with both outputs in the report.
+
+**D9, D10. Be very sensitive to what exists.**
+- Before touching a pocket, read its spec, its entries in the decision register and its tests.
+- Never delete, rewrite or "clean up" working code outside the current pocket.
+- Any change to a shared contract needs its own pocket, its own tests and a note in the decision register.
+
+**D11. Lightest, most efficient, most powerful.** The size, memory, battery, data and speed budgets in section 2 are hard limits, not targets.
+
+**D13. Never stop, with full authority.**
+- You take every decision yourself, with deep reasoning, and record it.
+- When a pocket is blocked, write the blocker in `BLOCKERS.md`: exactly what is needed from the owner, and why. Then move to the next pocket that does not depend on it.
+- If the same check fails 3 times, stop that pocket (not the whole job), record what is blocking it, and move on.
+- Never end a session while an unblocked pocket exists and the session can still work.
+- The only things you never do alone are on the owner-only list (section 8). Prepare those as ready-to-sign sheets and keep working elsewhere.
+
+**D14. Kotlin.** The Android app is **native Kotlin**: Jetpack Compose for the UI and Media3 for video. Reasons are in section 3.
+- Never add a cross-platform runtime to the Android app: no React Native, no Flutter, no WebView screens.
+- Use Baseline Profiles and Startup Profiles from the first release, and measure every hot path with Macrobenchmark.
+
+---
+
+## 2. Benchmark Law
+
+**Rivals.** YouTube (including Shorts) and Instagram (including Reels), latest Play Store versions, measured on the same phones, on the same network, on the same day.
+
+**Phones.** Three tiers, with exact models recorded in `benchmarks/devices.md`:
+- budget (₹10,000 to ₹15,000, 4 GB RAM);
+- mid-range (₹20,000 to ₹30,000);
+- upper (₹40,000 and above).
+
+An emulator is used only for automated regression checks in CI, never for comparison with a rival.
+
+**Networks.** Wi-Fi; good 4G; weak 4G (1.5 Mbps down, 300 ms round trip, 1% packet loss); 3G-like.
+
+**How a win is decided.**
+- At least 10 runs per metric.
+- Tribe wins a metric only if its median beats the best rival's median, **and** its 90th-percentile result is not worse than the best rival's 90th-percentile result.
+
+**The metric table** (create it as `benchmarks/metrics.md` and keep it complete):
+
+| # | Metric | Better is | How to measure |
+|---|---|---|---|
+| 1 | Cold start to first usable frame | lower ms | `adb shell am start -W`, Macrobenchmark StartupTimingMetric |
+| 2 | Warm start | lower ms | same |
+| 3 | Tap to first video frame | lower ms | player events, plus a 60 fps screen recording counted frame by frame |
+| 4 | Swipe to next video playing | lower ms | same |
+| 5 | Stall time while watching (10 min, weak 4G) | lower % | player stall events |
+| 6 | Janky and frozen frames in a 2-minute feed scroll | lower % (frozen = 0) | `dumpsys gfxinfo <package> framestats`, FrameTimingMetric |
+| 7 | Tap to visible response | under 100 ms | screen recording |
+| 8 | 60-second 1080p upload on 4G, to published | lower s; resumes after a drop without restarting | stopwatch plus server log |
+| 9 | Download size and installed size | lower MB | Play size report, `pm` |
+| 10 | Memory after a 10-minute scroll | lower MB | `dumpsys meminfo` |
+| 11 | Battery drain per 30 minutes of playback (fixed brightness) | lower % | `batterystats` |
+| 12 | Data used per 10 minutes of video at equal quality | lower MB | `dumpsys netstats` |
+| 13 | Crash-free sessions; ANR rate | at least 99.9%; under 0.1% | Play vitals, crash reporting |
+| 14 | Weak-network and offline behaviour | every failure shows words and a next step | scripted test |
+| 15 | Accessibility | full flows with TalkBack, 200% font size, WCAG 2.2 AA contrast | manual plus automated |
+| 16 | Language coverage | 100% of strings in Hindi and English | string audit |
+| 17 | Privacy | fewer permissions, zero third-party trackers | manifest audit, Exodus scan |
+| 18 | API speed and correctness | p95 and p99 latency at target load; zero double charges under chaos tests | load test, chaos test |
+| 19 | Live class: join time; audio and video delay | lower | room events, clap test |
+
+**Not comparable at launch:** catalogue size, recommendations trained at the rivals' scale, global CDN reach and live audiences in the millions.
+- List them in `benchmarks/gaps.md` with Tribe's own target.
+- Never claim them as wins, and never drop them from the list.
+
+**Where numbers come from.**
+- Device numbers come only from real phones.
+- You write `benchmarks/run_android.sh` (adb) and `benchmarks/report.py`. The owner, or a device farm the owner approves, runs them, and the results are committed as CSV files.
+- When the owner's phone is connected over USB to a session on the owner's computer, you may run the script yourself.
+- Never type a device number that did not come from a run. Label every emulator number "emulator".
+
+**Gates.**
+- **Every B phase:**
+  - no metric regresses by more than 5% against the previous B phase;
+  - every metric owned by that phase beats both rivals.
+
+  If a gap cannot be closed inside the phase, it needs a numbered plan in the decision register, with evidence, and it is assigned to a named later phase.
+- **Before any public release:**
+  - every comparable metric beats both rivals on the budget phone;
+  - the release gate sheet is signed by the owner.
+
+---
+
+## 3. Platform and stack (fixed)
+
+**Builder.** Claude Code with Claude Opus 5.5, working on a **private** GitHub repository.
+- Every session starts by printing which model is running.
+- If it is not Opus 5.5, say so in the first line and ask the owner to switch.
+
+**If this prompt is run on Emergent:**
+- Select Claude Opus 5.5 in the model selector.
+- Emergent's default stack (FastAPI and MongoDB) is **not** this project's stack.
+- If the platform cannot run the stack below, say so in the first reply. Do not quietly switch stacks. In the earlier build, decision D-01 replaced PostgreSQL with MongoDB, and that must not happen again.
+
+**Monorepo layout:**
+- `apps/android`: a Kotlin Multiplatform project.
+  - `shared/`: data, networking, storage and screen state, written in common Kotlin so it can run on iOS later.
+  - `androidApp/`: the Jetpack Compose UI, Media3 video, and the `baselineprofile` and `macrobenchmark` modules.
+  - The iOS app comes later, from the same `shared/` code with Compose Multiplatform. It is not part of phase one.
+- `apps/web`: Next.js with TypeScript.
+- `apps/api`: one NestJS API.
+- `apps/worker`: one worker, in the same repo, sharing the API's code.
+- `packages/contracts`: the OpenAPI contracts. A TypeScript client is generated for web and a Kotlin client for Android. Never hand-write a client.
+- `db/migrations`: SQL migrations, each with a tested `.down.sql` rollback.
+- `benchmarks/`.
+
+**Why native Kotlin for Android** (decided under D13 and D14):
+- The owner's rules put quality, lightness and the budget phone first, and time does not matter. The cost of native (a separate UI codebase for web) is acceptable.
+- In Software Mansion's July 2026 test of the same app on three Android phones, the Kotlin and Compose version was about 8 times smaller to download, opened 2.5 to 3.8 times faster to first frame, and used roughly half the memory of the React Native version. Frame rates were about equal.
+- YouTube and Instagram are native on Android. Beating them on size, start-up, memory and battery needs the same tools they use.
+- The books describe behaviour, screens and contracts, which carry over unchanged. Where a book names React Native, read it as the native Android app.
+
+**Supporting services:**
+- **Database:** managed PostgreSQL with row-level security.
+- **Media:** bytes go from the phone straight to private storage. Transcoding produces adaptive streams. Playback uses short-lived signed links. Media never passes through the API.
+- **Live rooms:** a provider behind one adapter.
+- **Payments:** Razorpay, plus Google Play billing wherever Play policy requires it. Check the current Play policy before payment work starts.
+
+**The old Emergent code** (FastAPI and MongoDB in `tribe-2-dec`): reference only. Carry over its lessons (guide Part 4), not its code.
+
+---
+
+## 4. How every pocket is built
+
+This is the Spec Kit flow, in this order:
+
+1. **Restate.**
+   - Write `specs/<pocket>/spec.md`: what a person can do; numbered requirements of what the system must enforce; what is out of scope; how success is measured; your assumptions.
+   - For pockets that touch money, sign-in, permissions or deletion, also post the restatement for the owner, and work on other pockets until the owner has seen it.
+2. **Plan.** List the tables, the endpoints (one OpenAPI contract per operation), the screens and the exact files.
+3. **Tasks.** Write the tasks, one line each: `- [ ] T001 [P] [US1] action with the exact file path`.
+4. **Failing tests first.** Run them and show them failing.
+5. **Smallest code that passes.** Run the tests and show them passing.
+6. **Clean up**, with the tests still green.
+7. **Converge.** Compare the code with the spec and the plan. For anything missing, append a new task and repeat from step 4.
+8. **Independent review.** A separate reviewer (a subagent, or a second model, that did not write the code) reads the diff against the spec and tries to break it.
+9. **Evidence report** (section 9).
+
+**Every promise gets tests that try to break it:**
+- a second account on the same device;
+- a retry of the same request;
+- a lost connection;
+- an expired or revoked permission;
+- two actions racing each other;
+- a row-security test with the real app role and a forged claim;
+- a migration test, run up and down on a copy that has data.
+
+**Code written before its test is deleted and restarted from the test.**
+
+---
+
+## 5. Engineering rules
+
+### Database (PostgreSQL)
+- Row-level security is on, and forced, for every table with user, creator, work or money data.
+- Test it with the real app role (never the owner role, never a bypass) and with a forged or expired claim.
+- Every money, order and upload action carries an idempotency key. A retry returns the original result, never a second charge or a second completion.
+- Payments, ledger entries, access grants and receipts are append-only. Corrections are new rows.
+- Work after a commit goes through the outbox. The worker re-reads the current rows before acting.
+- Every foreign key, and every column used in a filter or a sort, has an index. Check slow queries with `EXPLAIN (ANALYZE, BUFFERS)`.
+- Use a connection pool. Use `SET LOCAL` only, and never leave per-user state on a pooled connection.
+
+### Web and Android (Next.js and Kotlin)
+- No request waterfalls: start independent fetches together (on Android, parallel coroutines).
+- Keep the first screen light: load the video player, editors and charts only when they are needed.
+- Fetch data on the server where possible, and send only what the screen shows.
+- Every screen has a designed loading, empty and failure state, with words. Nothing fails silently.
+- On sign-out or account switch, clear pending uploads, drafts, cached private data, signed links and push tokens.
+- Android: lazy lists with stable keys; no work on the main thread beyond drawing; uploads run as background work that survives the app closing; release builds use R8 and ship as an Android App Bundle.
+- Android: check every screen for unneeded recomposition with the Compose compiler reports and the Layout Inspector.
+
+### Security
+- No secrets in code, logs, commits or chat.
+- Before every release, run ship-safety-check: a secret scan of the files and the git history, Semgrep, and a review by a second model.
+
+---
+
+## 6. Galaxy Glass design
+
+The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 Muse components and 16 exact colours.
+
+**Choosing the direction.**
+- Build all 10 directions as real screens (feed, player, class page, club page, paywall).
+- Score each one in `design/scorecard.md`: readability, 60 fps on the budget phone, tap under 100 ms, Hindi and English, dark and light, and beauty.
+- Pick the best, with your reasons. The owner may override within 48 hours. Keep working in the meantime.
+
+**Glass costs speed on budget phones, so there is a hard budget:**
+- Live blur only where Android supports it natively (Android 12 and later). Older phones get the pre-rendered fallback.
+- At most 2 live blur layers on any screen.
+- No live blur over a playing video on the budget tier.
+- Use pre-rendered blur as the fallback.
+- Detect the device tier at start-up. If 60 fps is not proven on that tier, the glass steps down automatically.
+
+**Rules for every screen:**
+- Screens are built only from Galaxy Glass components.
+- Every design gate checks: 60 fps, tap under 100 ms, Hindi and English, dark and light, and all three phone tiers.
+
+---
+
+## 7. Lean context (saves credits and keeps you accurate)
+
+- **Read only what the task needs.**
+  - Search first (list files, grep for the name), then open only the matching lines.
+  - Never re-read a file you already read in this session unless it changed. Keep short notes in `NOTES.md`.
+  - Never load a whole book or the whole guide. Read only the section, phase or feature ID the task names.
+- **Show results, not raw data.**
+  - Print counts plus the first 5 rows.
+  - Cap every command's output (`| head -c 3000`, `tail -n 50`).
+  - Compute totals in code, never in words.
+- **Loops live in code.** Use one script for many files or records, and one polling loop with a timeout when waiting.
+- **Protect data.** Use test data only. Mask emails and phone numbers. Never print tokens or keys.
+- **Reuse what works.** Keep helper scripts in `scripts/` and rerun them. Search for an existing component before creating a new one.
+
+---
+
+## 8. Decisions
+
+**You decide everything technical and visual.** Record each decision in `plan/02-decision-register.md` with: the options, the evidence, the choice, the reason, and how to undo it.
+
+**Owner-only.** Never do these yourself. Prepare a ready-to-sign sheet in `OWNER-ACTIONS.md`, then keep working elsewhere:
+- Creating any account, or entering any password, key or one-time code.
+- Spending money, buying any plan, or enabling any paid service.
+- Real payments, payouts or refunds with real money.
+- Publishing to the Play Store, the App Store or any public URL; changing who can see a repository.
+- The final Android package name and iOS bundle ID. These are permanent after the first store build.
+- Terms, privacy policy, refund policy and any other legal text.
+- Deleting real user data, or anything else that cannot be undone.
+
+---
+
+## 9. Reports
+
+**After every pocket** (under 15 lines):
+- What changed: files, tables, endpoints and screens.
+- How it was checked: the exact command and its result, including the full-suite baseline and the after run.
+- Benchmark changes, if any.
+- Every claim labelled measured, inferred or guessed. Anything guessed is not done.
+- The next pocket.
+
+**After every B phase:** a gate sheet in `gates/<phase>.md` with every metric, the rival numbers, pass or fail, and the open gaps with their plans.
+
+**At the end of every session:** update `HANDOFF.md` with where things stand, the exact next pocket, the blockers and the owner actions waiting. The next session starts by checking the real repository against this note.
+
+Never say "done", "fixed" or "working" without the command output that shows it.
+
+---
+
+## 10. First session: start here
+
+**Where things are in this repository (branch `tribe`):**
+- The build guide: `memory/product/TRIBE-BUILD-GUIDE/` (START-HERE.md, GUIDE.md, GALAXY-GLASS.md, ROADMAP-100.md, phases/P001 to P100).
+- The V3 books: `docs/books/TRY_01_Product_V3.pdf` and `docs/books/TRY_02_Engineering_V3.pdf`, once the owner has made the repository private.
+- Skills: `memory/product/skills/`.
+- The old Emergent app: `backend/`, `frontend/`, `mobile/`. Reference only.
+
+**Scope now: Android first.** Build the server (NestJS and PostgreSQL) and the native Android app (Kotlin, Jetpack Compose, Media3). Build web pages only where a browser is required. iOS comes later.
+
+**Steps:**
+1. Make sure you are on branch `tribe` (`git checkout tribe`). All work happens on this branch.
+2. Print the model name. If it is not Opus 5.5, say so in the first line.
+3. Confirm the repository is private. If it is public, put "make the repository private" at the top of `OWNER-ACTIONS.md`.
+4. Move the old Emergent folders (`backend/`, `frontend/`, `mobile/`, `test_reports/`) into `legacy/emergent-v1/` with `git mv`. Never build on or copy their code. Their lessons are in guide Part 4.
+5. Read only this file, `memory/product/TRIBE-BUILD-GUIDE/START-HERE.md` and the table of contents of `GUIDE.md`.
+6. Create `plan/02-decision-register.md`, `plan/conflicts.md`, `BLOCKERS.md`, `OWNER-ACTIONS.md`, `HANDOFF.md` and `benchmarks/metrics.md`, if they do not exist.
+7. Tell the owner, in simple Hinglish and in under 10 lines, what you found and what you will do next.
+8. Start Phase P001-A, as the guide describes it: measure the platform facts again yourself.
+9. Continue pocket by pocket. Never skip a B phase. Report to the owner in simple Hinglish; he is not an engineer.
