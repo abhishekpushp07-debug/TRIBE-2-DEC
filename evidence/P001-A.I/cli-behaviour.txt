@@ -1,0 +1,51 @@
+# P001-A.I version 2: how the Android CLI behaves, in the cases the installer relies on. 2026-12-08T12:08:25Z.
+# <tmp> = <scratch>/rework-I2/selfupd (deleted afterwards): command-line tools 24.0 unpacked from the archive of
+# install-1.log into <tmp>/tools, a CLI placed where their launcher looks for it (<tmp>/home/.android/bin/android-cli),
+# and an empty SDK folder <tmp>/sdk. Every call runs as the installer runs it: HOME=<tmp>/home
+# ANDROID_USER_HOME=<tmp>/home/.android <tmp>/tools/cmdline-tools/bin/android --no-metrics ..., with the network.
+# Lines starting with 'Picked up ' and blank lines are removed.
+
+## 1. The CLI does not update itself: an older CLI, placed where the launcher looks, stays as it is
+$ curl -fsSL https://dl.google.com/android/cli/1.0.15498356/linux_x86_64/android-cli.sha256   # Google's published SHA-256
+4e6c0bc0b2aa9cc0b15b0b57f26e7429f9668ac7de1b73e366c06cef3f6f71c5
+$ sha256sum <tmp>/home/.android/bin/android-cli   # downloaded from .../1.0.15498356/linux_x86_64/android-cli at 10:29Z
+4e6c0bc0b2aa9cc0b15b0b57f26e7429f9668ac7de1b73e366c06cef3f6f71c5  <tmp>/home/.android/bin/android-cli
+$ android --no-metrics --version
+Disable Android CLI metrics collection by using the --no-metrics flag.
+1.0.15498356
+exit 0
+$ android --no-metrics --sdk=<tmp>/sdk sdk list platform-tools
+Installed packages:
+  (no installed packages match pattern platform-tools)
+A new version of Android CLI is available (1.1.17123800).
+Please run 'android update' to install it.
+exit 0
+$ sha256sum <tmp>/home/.android/bin/android-cli   # unchanged: the CLI only says that a newer one exists
+4e6c0bc0b2aa9cc0b15b0b57f26e7429f9668ac7de1b73e366c06cef3f6f71c5  <tmp>/home/.android/bin/android-cli
+
+## 2. The pinned CLI exits 0 for a package that does not exist, and says so on stdout
+$ sha256sum <tmp>/home/.android/bin/android-cli   # the pinned 1.1.17123800
+1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93f  <tmp>/home/.android/bin/android-cli
+$ android --no-metrics --sdk=<tmp>/sdk sdk install 'platforms;android-99.9' 2>/dev/null
+Package platforms/android-99.9 not found.
+exit 0
+$ ls <tmp>/sdk/platforms
+ls: cannot access '<tmp>/sdk/platforms': No such file or directory
+
+## 3. What the CLI unpacks into its home (the SDK of install-1.log, <sdk> = <scratch>/rework-I2/v2/sdk)
+$ cd <sdk>/.android && du -s --apparent-size --block-size=1M bin cli/bundles
+65	bin
+216	cli/bundles
+
+## 4. What the launcher (command-line tools 24.0's bin/android) downloads when no CLI is in place: the unpinned latest, with no checksum (2026-12-08T12:13:53Z)
+# The launcher names one download URL, in which it puts the platform (linux_x86_64); it names no .sha256 file; the
+# METADATA file it reads for the version holds only the version and a timestamp, no checksum.
+$ strings -n 6 <sdk>/cmdline-tools/latest/bin/android | grep -o -E 'version=[0-9.]+'
+version=1.0.15498356
+$ strings -n 6 <sdk>/cmdline-tools/latest/bin/android | grep -o -E '.{0,12}https://dl\.google\.com/[A-Za-z0-9_./-]*'
+linux_x86_64https://dl.google.com/android/cli/latest//android-cliANDROID_USER_HOMEFailed
+$ strings -n 6 <sdk>/cmdline-tools/latest/bin/android | grep -c -F '.sha256'
+0
+$ curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/METADATA
+version=1.1.17123800
+timestamp=1796411083

@@ -1,0 +1,286 @@
+$ cd <scratch>/rework-I2/build/meta && time ./gradlew --console=plain --no-build-cache --write-verification-metadata sha256 :androidApp:assembleDebug :androidApp:assembleRelease :baselineprofile:assemble :macrobenchmark:assemble
+  (env: HOME=<scratch>/rework-I2/build/home-meta ANDROID_USER_HOME=<scratch>/rework-I2/build/home-meta/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-meta ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-meta; started 2026-12-08T11:20:10Z)
+Downloading https://services.gradle.org/distributions/gradle-9.9.3-bin.zip
+............10%.............20%.............30%.............40%.............50%.............60%.............70%............80%.............90%.............100%
+
+Welcome to Gradle 9.9.3!
+
+Here are the highlights of this release:
+ - Performance improvements for Kotlin DSL compilation
+ - Test filtering for non-method JUnit Platform tests
+ - Wrapper settings preserved on upgrade
+ - Predefined groups in the Problems API
+
+For more details see https://docs.gradle.org/9.9.3/release-notes.html
+
+Starting a Gradle Daemon (subsequent builds will be faster)
+Calculating task graph as configuration cache cannot be reused due to --write-verification-metadata
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :androidApp:preBuild UP-TO-DATE
+> Task :shared:androidPreBuild UP-TO-DATE
+> Task :macrobenchmark:preBuild UP-TO-DATE
+> Task :baselineprofile:preBuild UP-TO-DATE
+> Task :macrobenchmark:preDebugBuild UP-TO-DATE
+> Task :baselineprofile:preBenchmarkReleaseBuild UP-TO-DATE
+> Task :androidApp:preDebugBuild UP-TO-DATE
+> Task :shared:preAndroidMainBuild UP-TO-DATE
+> Task :androidApp:mergeDebugNativeDebugMetadata NO-SOURCE
+> Task :androidApp:generateDebugResources
+> Task :shared:generateAndroidMainEmptyResourceFiles
+> Task :shared:kmpPartiallyResolvedDependenciesChecker
+> Task :shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :androidApp:packageDebugResources
+> Task :macrobenchmark:checkTestedAppObfuscationDebug
+> Task :baselineprofile:checkTestedAppObfuscationBenchmarkRelease
+> Task :macrobenchmark:generateDebugResources
+> Task :baselineprofile:generateBenchmarkReleaseResources
+> Task :baselineprofile:packageBenchmarkReleaseResources
+> Task :macrobenchmark:packageDebugResources
+> Task :baselineprofile:processBenchmarkReleaseNavigationResources
+> Task :macrobenchmark:processDebugNavigationResources
+> Task :macrobenchmark:parseDebugLocalResources
+> Task :baselineprofile:parseBenchmarkReleaseLocalResources
+> Task :shared:writeAndroidMainAarMetadata
+> Task :shared:mergeAndroidMainJniLibFolders
+> Task :shared:mergeAndroidMainNativeLibs NO-SOURCE
+> Task :shared:copyAndroidMainJniLibsProjectOnly
+> Task :shared:prepareAndroidMainArtProfile
+> Task :shared:prepareLintJarForPublish
+> Task :shared:checkAndroidMainAarMetadata
+> Task :androidApp:processDebugNavigationResources
+> Task :androidApp:parseDebugLocalResources
+> Task :shared:processAndroidMainManifest
+> Task :androidApp:generateDebugRFile
+> Task :baselineprofile:generateBenchmarkReleaseRFile
+> Task :androidApp:javaPreCompileDebug
+> Task :androidApp:generateDebugAssets UP-TO-DATE
+> Task :androidApp:mergeDebugAssets
+> Task :androidApp:compressDebugAssets
+> Task :androidApp:generateDebugGlobalSynthetics
+> Task :androidApp:checkDebugDuplicateClasses
+> Task :androidApp:desugarDebugFileDependencies
+> Task :shared:extractAndroidMainAnnotations
+> Task :baselineprofile:compileBenchmarkReleaseKotlin
+> Task :baselineprofile:generateBenchmarkReleaseAssets UP-TO-DATE
+> Task :shared:compileAndroidMain
+> Task :baselineprofile:javaPreCompileBenchmarkRelease
+> Task :shared:compressAndroidMainJavaRes
+> Task :androidApp:mergeExtDexDebug
+> Task :baselineprofile:mergeBenchmarkReleaseAssets
+> Task :shared:bundleAndroidMainClassesToCompileJar
+> Task :shared:bundleLibRuntimeToDirAndroidMain
+> Task :shared:mergeAndroidMainGeneratedProguardFiles
+> Task :shared:exportAndroidMainConsumerProguardFiles
+> Task :shared:mergeAndroidMainJavaResource
+> Task :baselineprofile:compileBenchmarkReleaseJavaWithJavac NO-SOURCE
+> Task :shared:syncAndroidMainLibJars
+> Task :shared:bundleAndroidMainLocalLintAar
+> Task :baselineprofile:generateBenchmarkReleaseGlobalSynthetics
+> Task :baselineprofile:compressBenchmarkReleaseJavaRes
+> Task :baselineprofile:mergeBenchmarkReleaseJavaResource
+> Task :shared:bundleAndroidMainClassesToRuntimeJar
+> Task :baselineprofile:compressBenchmarkReleaseAssets
+> Task :shared:createFullJarAndroidMain
+> Task :macrobenchmark:javaPreCompileDebug
+> Task :macrobenchmark:generateDebugRFile
+> Task :baselineprofile:desugarBenchmarkReleaseFileDependencies
+> Task :baselineprofile:checkBenchmarkReleaseDuplicateClasses
+> Task :baselineprofile:checkBenchmarkReleaseAarMetadata
+> Task :macrobenchmark:generateDebugAssets UP-TO-DATE
+> Task :macrobenchmark:compileDebugKotlin
+> Task :macrobenchmark:mergeDebugAssets
+> Task :macrobenchmark:compileDebugJavaWithJavac NO-SOURCE
+> Task :macrobenchmark:compressDebugAssets
+> Task :macrobenchmark:generateDebugGlobalSynthetics
+> Task :macrobenchmark:compressDebugJavaRes
+> Task :macrobenchmark:mergeDebugJavaResource
+> Task :macrobenchmark:checkDebugDuplicateClasses
+> Task :macrobenchmark:desugarDebugFileDependencies
+> Task :macrobenchmark:mergeExtDexDebug
+> Task :androidApp:mergeLibDexDebug
+> Task :androidApp:checkDebugAarMetadata
+> Task :androidApp:mapDebugSourceSetPaths
+> Task :baselineprofile:mergeExtDexBenchmarkRelease
+> Task :baselineprofile:mergeLibDexBenchmarkRelease
+> Task :baselineprofile:mapBenchmarkReleaseSourceSetPaths
+> Task :baselineprofile:compileBenchmarkReleaseNavigationResources
+> Task :androidApp:compileDebugNavigationResources
+> Task :baselineprofile:mergeBenchmarkReleaseResources
+> Task :androidApp:compileDebugKotlin
+> Task :macrobenchmark:mergeLibDexDebug
+> Task :macrobenchmark:checkDebugAarMetadata
+> Task :macrobenchmark:mapDebugSourceSetPaths
+> Task :macrobenchmark:compileDebugNavigationResources
+> Task :baselineprofile:mergeBenchmarkReleaseManifest
+> Task :baselineprofile:processBenchmarkReleaseManifest
+> Task :androidApp:compileDebugJavaWithJavac NO-SOURCE
+> Task :androidApp:compressDebugJavaRes
+> Task :macrobenchmark:mergeDebugResources
+> Task :macrobenchmark:mergeDebugManifest
+> Task :macrobenchmark:processDebugManifest
+> Task :baselineprofile:mergeBenchmarkReleaseJniLibFolders
+> Task :androidApp:mergeDebugJavaResource
+> Task :androidApp:createDebugCompatibleScreenManifests
+> Task :androidApp:extractDeepLinksDebug
+> Task :baselineprofile:mergeBenchmarkReleaseNativeLibs
+> Task :androidApp:mergeDebugResources
+> Task :baselineprofile:processBenchmarkReleaseResources
+
+> Task :baselineprofile:stripBenchmarkReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :macrobenchmark:mergeDebugJniLibFolders
+> Task :macrobenchmark:processDebugResources
+> Task :baselineprofile:dexBuilderBenchmarkRelease
+> Task :baselineprofile:mergeProjectDexBenchmarkRelease
+> Task :macrobenchmark:mergeDebugNativeLibs
+> Task :macrobenchmark:dexBuilderDebug
+> Task :androidApp:processDebugMainManifest
+> Task :androidApp:processDebugManifest
+> Task :macrobenchmark:mergeProjectDexDebug
+> Task :androidApp:mergeDebugJniLibFolders
+
+> Task :macrobenchmark:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :androidApp:processDebugManifestForPackage
+> Task :androidApp:mergeDebugNativeLibs
+
+> Task :androidApp:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:processDebugResources
+> Task :baselineprofile:validateSigningBenchmarkRelease
+> Task :androidApp:validateSigningDebug
+> Task :macrobenchmark:validateSigningDebug
+> Task :macrobenchmark:writeDebugSigningConfigVersions
+> Task :baselineprofile:writeBenchmarkReleaseSigningConfigVersions
+> Task :baselineprofile:preNonMinifiedReleaseBuild UP-TO-DATE
+> Task :androidApp:dexBuilderDebug
+> Task :baselineprofile:checkTestedAppObfuscationNonMinifiedRelease
+> Task :androidApp:writeDebugAppMetadata
+> Task :androidApp:mergeProjectDexDebug
+> Task :androidApp:writeDebugSigningConfigVersions
+> Task :baselineprofile:generateNonMinifiedReleaseResources
+> Task :baselineprofile:packageNonMinifiedReleaseResources
+> Task :androidApp:preReleaseBuild UP-TO-DATE
+> Task :androidApp:mergeReleaseJniLibFolders
+> Task :androidApp:mergeReleaseNativeLibs
+
+> Task :androidApp:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :androidApp:extractReleaseNativeSymbolTables
+> Task :androidApp:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :androidApp:checkReleaseDuplicateClasses
+> Task :androidApp:generateReleaseResources
+> Task :androidApp:packageReleaseResources
+> Task :androidApp:processReleaseNavigationResources
+> Task :androidApp:parseReleaseLocalResources
+> Task :androidApp:generateReleaseRFile
+> Task :macrobenchmark:packageDebug
+> Task :macrobenchmark:createDebugApkListingFileRedirect
+> Task :macrobenchmark:assembleDebug
+> Task :macrobenchmark:assemble
+> Task :androidApp:packageDebug
+> Task :androidApp:createDebugApkListingFileRedirect
+> Task :androidApp:assembleDebug
+> Task :androidApp:javaPreCompileRelease
+> Task :baselineprofile:packageBenchmarkRelease
+> Task :baselineprofile:createBenchmarkReleaseApkListingFileRedirect
+> Task :baselineprofile:assembleBenchmarkRelease
+> Task :baselineprofile:processNonMinifiedReleaseNavigationResources
+> Task :baselineprofile:parseNonMinifiedReleaseLocalResources
+> Task :baselineprofile:javaPreCompileNonMinifiedRelease
+> Task :androidApp:mergeReleaseArtProfile
+> Task :baselineprofile:generateNonMinifiedReleaseAssets UP-TO-DATE
+> Task :baselineprofile:generateNonMinifiedReleaseRFile
+> Task :androidApp:checkReleaseAarMetadata
+> Task :androidApp:mapReleaseSourceSetPaths
+> Task :androidApp:compileReleaseNavigationResources
+> Task :baselineprofile:mergeNonMinifiedReleaseAssets
+> Task :baselineprofile:compileNonMinifiedReleaseKotlin
+> Task :baselineprofile:compressNonMinifiedReleaseAssets
+> Task :androidApp:createReleaseCompatibleScreenManifests
+> Task :baselineprofile:compileNonMinifiedReleaseJavaWithJavac NO-SOURCE
+> Task :androidApp:extractDeepLinksRelease
+> Task :androidApp:processReleaseMainManifest
+> Task :androidApp:processReleaseManifest
+> Task :androidApp:processReleaseManifestForPackage
+> Task :androidApp:extractProguardFiles
+> Task :androidApp:mergeReleaseStartupProfile
+> Task :androidApp:generateReleaseAssets UP-TO-DATE
+> Task :androidApp:mergeReleaseAssets
+> Task :androidApp:compressReleaseAssets
+> Task :androidApp:mergeReleaseResources
+> Task :androidApp:extractReleaseVersionControlInfo
+> Task :androidApp:collectReleaseDependencies
+> Task :androidApp:sdkReleaseDependencyData
+> Task :androidApp:processReleaseResources
+> Task :androidApp:validateSigningRelease
+> Task :androidApp:writeReleaseAppMetadata
+> Task :androidApp:writeReleaseSigningConfigVersions
+> Task :baselineprofile:generateNonMinifiedReleaseGlobalSynthetics
+> Task :baselineprofile:checkNonMinifiedReleaseDuplicateClasses
+> Task :baselineprofile:desugarNonMinifiedReleaseFileDependencies
+> Task :baselineprofile:mergeLibDexNonMinifiedRelease
+> Task :baselineprofile:compressNonMinifiedReleaseJavaRes
+> Task :baselineprofile:mergeNonMinifiedReleaseJavaResource
+> Task :baselineprofile:checkNonMinifiedReleaseAarMetadata
+> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
+> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources
+> Task :androidApp:compileReleaseKotlin
+> Task :androidApp:compileReleaseJavaWithJavac NO-SOURCE
+> Task :baselineprofile:mergeNonMinifiedReleaseManifest
+> Task :baselineprofile:processNonMinifiedReleaseManifest
+> Task :baselineprofile:mergeNonMinifiedReleaseResources
+> Task :baselineprofile:mergeNonMinifiedReleaseJniLibFolders
+> Task :baselineprofile:mergeNonMinifiedReleaseNativeLibs
+> Task :baselineprofile:processNonMinifiedReleaseResources
+
+> Task :baselineprofile:stripNonMinifiedReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :androidApp:mergeReleaseGeneratedProguardFiles
+> Task :baselineprofile:dexBuilderNonMinifiedRelease
+> Task :androidApp:compressReleaseJavaRes
+> Task :baselineprofile:mergeProjectDexNonMinifiedRelease
+> Task :androidApp:mergeReleaseJavaResource
+> Task :baselineprofile:validateSigningNonMinifiedRelease
+> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
+> Task :androidApp:expandReleaseArtProfileWildcards
+> Task :baselineprofile:mergeExtDexNonMinifiedRelease
+> Task :baselineprofile:packageNonMinifiedRelease
+> Task :baselineprofile:createNonMinifiedReleaseApkListingFileRedirect
+> Task :baselineprofile:assembleNonMinifiedRelease
+> Task :baselineprofile:assemble
+> Task :androidApp:produceReleaseComposeMapping
+> Task :androidApp:generateReleaseLintVitalReportModel
+> Task :androidApp:reportReleaseComposeMappingErrors
+> Task :androidApp:lintVitalAnalyzeRelease
+> Task :androidApp:lintVitalReportRelease
+> Task :androidApp:lintVitalRelease
+> Task :androidApp:minifyReleaseWithR8
+> Task :androidApp:mergeReleaseComposeMapping
+> Task :androidApp:convertShrunkResourcesToBinaryRelease
+> Task :androidApp:optimizeReleaseResources
+> Task :androidApp:compileReleaseArtProfile
+> Task :androidApp:packageRelease
+> Task :androidApp:createReleaseApkListingFileRedirect
+> Task :androidApp:assembleRelease
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/meta/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 4m 5s
+206 actionable tasks: 206 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 246.469 s, user 6.026 s, sys 1.144 s
+exit 0
+

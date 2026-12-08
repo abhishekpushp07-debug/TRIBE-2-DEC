@@ -1,0 +1,46 @@
+# P001-A.I version 2: which platform-tools the Android CLI installs, and why it is not pinned (decision 2 of the rework). 2026-12-08T11:49:10Z.
+# <sdk> is a fresh SDK installed at 11:46:56Z by scripts/p001/android-sdk.sh (commit 4be918d) into <scratch>/rework-I2/chan,
+# with HOME=<scratch>/rework-I2/chan/home; the CLI runs with HOME and ANDROID_USER_HOME = <sdk>/.android, as the script runs it.
+# Lines starting with 'Picked up ' and blank lines are removed. Everything here was deleted afterwards.
+
+$ curl -fsSL https://dl.google.com/android/repository/repository2-3.xml | python3 -c '<print path, revision, channel of each platform-tools>'
+platform-tools 37.0.4 channel-2 dev no <preview>
+platform-tools 37.0.3 channel-0 stable no <preview>
+
+$ time env HOME=<scratch>/rework-I2/chan/home ANDROID_HOME=<sdk> bash scripts/p001/android-sdk.sh   (at 2026-12-08T11:46:56Z)
+android-sdk: downloading commandlinetools-linux-17093898_latest.zip
+android-sdk: downloading android-cli
+android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0
+android-sdk: installed (<scratch>/rework-I2/chan/sdk)
+real 10.449 s, exit 0; the CLI's download line on stderr:
+dl.google.com/android/repository/platform-tools_r37.0.3-linux.zip
+$ grep Pkg.Revision <sdk>/platform-tools/source.properties
+Pkg.Revision=37.0.3
+
+$ android --no-metrics sdk install --help | head -2
+Usage: android sdk install [-h] [--beta] [--canary] [--force] [--no-downgrade]
+                           <package>[@<version>]
+
+$ android --no-metrics --sdk=<sdk> sdk list --all --all-versions platform-tools
+Installed packages:
+  platform-tools         37.0.3     Android SDK Platform-Tools
+Available packages:
+  platform-tools         37.0.3     Android SDK Platform-Tools
+exit 0
+
+$ mkdir <empty>; android --no-metrics --sdk=<empty> sdk install platform-tools@37.0.2
+No url for platform-tools. Ignoring.
+exit 0
+$ ls <empty>/platform-tools
+ls: cannot access '<empty>/platform-tools': No such file or directory
+
+$ android --no-metrics --sdk=<sdk> sdk list --canary platform-tools
+Installed packages:
+  platform-tools         37.0.3   -> canary 37.0.4  Android SDK Platform-Tools
+exit 0
+
+# So: the CLI takes <package>@<version>, but it installs only what Google's manifest lists. The stable channel lists one
+# platform-tools (37.0.3); 37.0.4 is on the dev channel, which the CLI shows only with --canary and did not
+# install. A version the manifest does not list (37.0.2) installs nothing, with exit 0 and 'No url'; so a pin such as
+# platform-tools@37.0.3 would stop installing once Google replaces 37.0.3. platform-tools is therefore not pinned:
+# --check requires it, and the revision installed is measured (sdk-installed.txt: 37.0.3).

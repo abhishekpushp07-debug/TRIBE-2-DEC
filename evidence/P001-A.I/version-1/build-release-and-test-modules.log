@@ -217,7 +217,7 @@ Unable to strip the following libraries, packaging them as they are: libbenchmar
 > Task :androidApp:createReleaseApkListingFileRedirect
 > Task :androidApp:assembleRelease
 
-[Incubating] Problems report is available at: file:///tmp/claude-0/s/395911118669/scratchpad/android-spike/build/reports/problems/problems-report.html
+[Incubating] Problems report is available at: file://<scratch>/android-spike/build/reports/problems/problems-report.html
 
 BUILD SUCCESSFUL in 2m 2s
 169 actionable tasks: 131 executed, 30 from cache, 8 up-to-date

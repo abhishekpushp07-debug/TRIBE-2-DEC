@@ -1,0 +1,133 @@
+$ bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt   (commit c3f557c, 2026-12-08T12:03:27Z)
+
+## Tests: unit tests in the file, test names in the spec, the opt-in integration test
+$ grep -c '^test(' scripts/test/p001-android-sdk.test.mjs
+19
+
+$ sed -n '/^## Tests/,/^## Integration/p' specs/P001-A.I-android-build/spec.md | grep -c '^- `R'
+19
+
+$ grep -c -E '^\s*test\("' scripts/test/p001-android-sdk.integration.mjs
+1
+
+## Red runs, each recorded before the script changed (pass and fail of the run)
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/redlogs/P001-A.I.r2-int.log | tr '\n' ' '
+ℹ tests 1 ℹ pass 0 ℹ fail 1 
+
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/redlogs/P001-A.I.r2.log | tr '\n' ' '
+ℹ tests 19 ℹ pass 2 ℹ fail 17 
+
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/redlogs/P001-A.I.r3.log | tr '\n' ' '
+ℹ tests 19 ℹ pass 17 ℹ fail 2 
+
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/redlogs/P001-A.I.r4.log | tr '\n' ' '
+ℹ tests 19 ℹ pass 18 ℹ fail 1 
+
+## Planted defects: caught, survived; the reviewers' survivors; the rest by requirement
+$ grep -c '^CAUGHT' evidence/P001-A.I/mutations.txt; grep -c '^SURVIVED' evidence/P001-A.I/mutations.txt || true
+55
+0
+
+$ grep -c -E '\((break-it|spec|reproduce) ' evidence/P001-A.I/mutations.txt
+16
+
+$ grep '^CAUGHT' evidence/P001-A.I/mutations.txt | grep -v -E '\((break-it|spec|reproduce) ' | grep -o -E '  R[0-9]+ ' | sort -V | uniq -c
+     13   R1 
+      2   R2 
+      6   R3 
+      5   R4 
+      3   R7 
+      4   R8 
+      3   R9 
+      1   R10 
+      2   R11 
+
+## What the installer installs and --check requires: the tools, the CLI, then the packages
+$ grep -E '^(ZIP_NAME|CLI_VERSION|PACKAGES)=' scripts/p001/android-sdk.sh
+ZIP_NAME="commandlinetools-linux-17093898_latest.zip"   # command-line tools 24.0
+CLI_VERSION="1.1.17123800"   # what their bin/android runs; left to itself it would fetch the newest, unchecked
+PACKAGES=("platform-tools" "platforms;android-37.2" "build-tools;36.0.0")
+
+$ grep -o '"[^"]*"' <<< "$(grep '^PACKAGES=' scripts/p001/android-sdk.sh)" | wc -l
+3
+
+## Versions at source (version-sources.txt): rows by kind, and how many equal the source
+$ tail -1 evidence/P001-A.I/version-sources.txt
+# 27 rows: 11 libraries, 6 plugins, 2 Gradle, 5 SDK, 1 AGP, 2 CLI; same: 26 yes, 0 no, 1 n/a; 2 catalogue libraries without a version of their own
+
+$ grep -c -E '^(library|plugin|gradle|sdk|agp|cli) \|' evidence/P001-A.I/version-sources.txt
+27
+
+## The spike: files kept, dependency verification entries
+$ git ls-files evidence/P001-A.I/spike-project | wc -l
+18
+
+$ grep -c '<component ' evidence/P001-A.I/spike-project/gradle/verification-metadata.xml
+442
+
+$ grep -c '<sha256 ' evidence/P001-A.I/spike-project/gradle/verification-metadata.xml
+754
+
+$ grep -o -E '<verify-(metadata|signatures)>[a-z]+' evidence/P001-A.I/spike-project/gradle/verification-metadata.xml
+<verify-metadata>true
+<verify-signatures>false
+
+## Builds: none installed an SDK package (grep exits 1 when no line matches); logs kept
+$ grep -c -i -E 'Installing Android SDK|Checking the license|License for package' evidence/P001-A.I/build-*.log
+evidence/P001-A.I/build-debug-cold.log:0
+evidence/P001-A.I/build-debug-offline.log:0
+evidence/P001-A.I/build-debug-warm.log:0
+evidence/P001-A.I/build-release-cold.log:0
+evidence/P001-A.I/build-release-warm.log:0
+evidence/P001-A.I/build-sdk-unchanged.log:0
+evidence/P001-A.I/build-test-modules.log:0
+evidence/P001-A.I/build-verification-metadata.log:0
+(exit 1)
+
+$ ls evidence/P001-A.I/build-*.log | wc -l
+8
+
+## Install from zero, the no-op run, --check (times by bash's time builtin)
+$ grep -h -E '^time: real|^exit ' evidence/P001-A.I/install-1.log evidence/P001-A.I/install-2.log
+time: real 9.485 s, user 9.862 s, sys 2.209 s
+exit 0
+time: real 0.061 s, user 0.048 s, sys 0.015 s
+exit 0
+time: real 0.057 s, user 0.049 s, sys 0.010 s
+exit 0
+
+## APK sizes in bytes (apk-sizes.txt): file size by stat and apkanalyzer, download size by apkanalyzer
+$ grep -A2 -E '^\$ stat ' evidence/P001-A.I/apk-sizes.txt | tail -2
+15927477 bytes  <debug.apk>
+1384822 bytes  <release.apk>
+
+$ grep -A1 -E '^\$ apkanalyzer apk download-size' evidence/P001-A.I/apk-sizes.txt | grep -v -E '^(--)?$'
+$ apkanalyzer apk download-size <debug.apk>
+15372940
+$ apkanalyzer apk download-size <release.apk>
+1230187
+
+## Release APK: permissions, dex bytes
+$ sed -n '/^$ apkanalyzer manifest permissions/,/^$/p' evidence/P001-A.I/release-apk-analyze.txt | grep -c -v -E '^\$|^$'
+4
+
+$ grep 'Uncompressed Dex Size' evidence/P001-A.I/release-apk-analyze.txt
+ - Uncompressed Dex Size: 2233872 bytes (2.13 MB)
+
+## Harness layer at the start and at the end
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/suite-before-harness.log | tr '\n' ' '
+ℹ tests 83 ℹ pass 76 ℹ fail 7 
+
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/suite-after-harness.log | tr '\n' ' '
+ℹ tests 97 ℹ pass 90 ℹ fail 7 
+
+$ diff <(sed -n '/^✖ failing tests:/,$p' evidence/P001-A.I/suite-before-harness.log | grep '^✖ [^f]' | sed -E 's/ \([0-9.]+ms\)$//' | sort) <(sed -n '/^✖ failing tests:/,$p' evidence/P001-A.I/suite-after-harness.log | grep '^✖ [^f]' | sed -E 's/ \([0-9.]+ms\)$//' | sort) && echo 'the same failing tests'
+the same failing tests
+
+## Version 1's harness layer (kept in version-1/)
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/version-1/suite-before-harness.log | tr '\n' ' '
+ℹ tests 45 ℹ pass 39 ℹ fail 6 
+
+$ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/version-1/suite-after-harness.log | tr '\n' ' '
+ℹ tests 57 ℹ pass 51 ℹ fail 6 
+

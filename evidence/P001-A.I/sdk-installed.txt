@@ -1,0 +1,53 @@
+# P001-A.I version 2: what install-1.log installed, read from the SDK folder at 2026-12-08T11:16:22Z. SDK=<scratch>/rework-I2/v2/sdk
+
+$ cd $SDK; for d in cmdline-tools/latest platform-tools platforms/android-37.2 build-tools/36.0.0; do echo "$d: $(grep -h -E '^Pkg\.(Revision|Path)=' $d/source.properties | tr '\n' ' ')$(grep -o 'localPackage path="[^"]*"' $d/package.xml 2>/dev/null)"; done
+cmdline-tools/latest: Pkg.Revision=24.0 Pkg.Path=cmdline-tools;24.0 
+platform-tools: Pkg.Revision=37.0.3 localPackage path="platform-tools"
+platforms/android-37.2: Pkg.Revision=2 localPackage path="platforms;android-37.2"
+build-tools/36.0.0: Pkg.Revision=36.0.0 localPackage path="build-tools;36.0.0"
+
+$ grep -h -E '^(AndroidVersion|Platform)\.' platforms/android-37.2/source.properties
+Platform.Version=${PLATFORM_VERSION}
+Platform.CodeName=
+AndroidVersion.ApiLevel=37.2
+AndroidVersion.CodeName=
+AndroidVersion.ExtensionLevel=24
+AndroidVersion.IsBaseSdk=true
+AndroidVersion.PreviewSdkInt=0
+AndroidVersion.BetaVersion=
+Platform.MinToolsRev=22
+
+$ ls build-tools platforms; ls -A cmdline-tools
+build-tools:
+36.0.0
+
+platforms:
+android-37.2
+latest
+
+$ sha256sum .android/bin/android-cli; stat -c '%s bytes, mode %a' .android/bin/android-cli
+1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93f  .android/bin/android-cli
+67174816 bytes, mode 755
+
+$ ls -A .android .android/cli; test -e .android/cli/analytics && echo 'analytics: present' || echo 'analytics: none'
+.android:
+.cache
+.java
+bin
+cli
+
+.android/cli:
+bundles
+last_update_check
+tos_displayed
+analytics: none
+
+$ du -s --apparent-size --block-size=1M build-tools/36.0.0 platforms/android-37.2 platform-tools cmdline-tools/latest .android
+147	build-tools/36.0.0
+123	platforms/android-37.2
+22	platform-tools
+165	cmdline-tools/latest
+280	.android
+
+$ ls licenses
+android-sdk-license

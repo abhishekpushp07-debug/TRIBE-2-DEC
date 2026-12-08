@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+# P001-A.I version 2: every count the report section quotes, each computed here from a committed file.
+#   bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt
+set -euo pipefail
+cd "$(dirname "$0")/../.."
+E=evidence/P001-A.I
+c() { echo "\$ $1"; { eval "$1" || echo "(exit $?)"; } | awk 1; echo; }   # a command that exits non-zero says so
+echo "\$ bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt   (commit $(git rev-parse --short HEAD), $(date -u +%Y-%m-%dT%H:%M:%SZ))"
+echo
+echo "## Tests: unit tests in the file, test names in the spec, the opt-in integration test"
+c "grep -c '^test(' scripts/test/p001-android-sdk.test.mjs"
+c "sed -n '/^## Tests/,/^## Integration/p' specs/P001-A.I-android-build/spec.md | grep -c '^- \`R'"
+c "grep -c -E '^\\s*test\\(\"' scripts/test/p001-android-sdk.integration.mjs"
+echo "## Red runs, each recorded before the script changed (pass and fail of the run)"
+for f in evidence/redlogs/P001-A.I.r*.log; do c "grep -E '^ℹ (tests|pass|fail) ' $f | tr '\n' ' '"; done
+echo "## Planted defects: caught, survived; the reviewers' survivors; the rest by requirement"
+c "grep -c '^CAUGHT' $E/mutations.txt; grep -c '^SURVIVED' $E/mutations.txt || true"
+c "grep -c -E '\((break-it|spec|reproduce) ' $E/mutations.txt"
+c "grep '^CAUGHT' $E/mutations.txt | grep -v -E '\((break-it|spec|reproduce) ' | grep -o -E '  R[0-9]+ ' | sort -V | uniq -c"
+echo "## What the installer installs and --check requires: the tools, the CLI, then the packages"
+c "grep -E '^(ZIP_NAME|CLI_VERSION|PACKAGES)=' scripts/p001/android-sdk.sh"
+c "grep -o '\"[^\"]*\"' <<< \"\$(grep '^PACKAGES=' scripts/p001/android-sdk.sh)\" | wc -l"
+echo "## Versions at source (version-sources.txt): rows by kind, and how many equal the source"
+c "tail -1 $E/version-sources.txt"
+c "grep -c -E '^(library|plugin|gradle|sdk|agp|cli) \\|' $E/version-sources.txt"
+echo "## The spike: files kept, dependency verification entries"
+c "git ls-files $E/spike-project | wc -l"
+c "grep -c '<component ' $E/spike-project/gradle/verification-metadata.xml"
+c "grep -c '<sha256 ' $E/spike-project/gradle/verification-metadata.xml"
+c "grep -o -E '<verify-(metadata|signatures)>[a-z]+' $E/spike-project/gradle/verification-metadata.xml"
+echo "## Builds: none installed an SDK package (grep exits 1 when no line matches); logs kept"
+c "grep -c -i -E 'Installing Android SDK|Checking the license|License for package' $E/build-*.log"
+c "ls $E/build-*.log | wc -l"
+echo "## Install from zero, the no-op run, --check (times by bash's time builtin)"
+c "grep -h -E '^time: real|^exit ' $E/install-1.log $E/install-2.log"
+echo "## APK sizes in bytes (apk-sizes.txt): file size by stat and apkanalyzer, download size by apkanalyzer"
+c "grep -A2 -E '^\\$ stat ' $E/apk-sizes.txt | tail -2"
+c "grep -A1 -E '^\\$ apkanalyzer apk download-size' $E/apk-sizes.txt | grep -v -E '^(--)?$'"
+echo "## Release APK: permissions, dex bytes"
+c "sed -n '/^\$ apkanalyzer manifest permissions/,/^\$/p' $E/release-apk-analyze.txt | grep -c -v -E '^\\$|^$'"
+c "grep 'Uncompressed Dex Size' $E/release-apk-analyze.txt"
+echo "## Harness layer at the start and at the end"
+c "grep -E '^ℹ (tests|pass|fail) ' $E/suite-before-harness.log | tr '\n' ' '"
+c "grep -E '^ℹ (tests|pass|fail) ' $E/suite-after-harness.log | tr '\n' ' '"
+c "diff <(sed -n '/^✖ failing tests:/,\$p' $E/suite-before-harness.log | grep '^✖ [^f]' | sed -E 's/ \\([0-9.]+ms\\)\$//' | sort) <(sed -n '/^✖ failing tests:/,\$p' $E/suite-after-harness.log | grep '^✖ [^f]' | sed -E 's/ \\([0-9.]+ms\\)\$//' | sort) && echo 'the same failing tests'"
+echo "## Version 1's harness layer (kept in version-1/)"
+c "grep -E '^ℹ (tests|pass|fail) ' $E/version-1/suite-before-harness.log | tr '\n' ' '"
+c "grep -E '^ℹ (tests|pass|fail) ' $E/version-1/suite-after-harness.log | tr '\n' ' '"

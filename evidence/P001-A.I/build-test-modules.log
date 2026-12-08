@@ -1,0 +1,143 @@
+$ cd <scratch>/rework-I2/build/release && time ./gradlew --console=plain --no-build-cache :baselineprofile:assemble :macrobenchmark:assemble
+  (env: HOME=<scratch>/rework-I2/build/home-release ANDROID_USER_HOME=<scratch>/rework-I2/build/home-release/.android GRADLE_USER_HOME=<scratch>/rework-I2/build/guh-release ANDROID_HOME=<scratch>/rework-I2/v2/sdk; JVM option -Duser.home=<scratch>/rework-I2/build/home-release; started 2026-12-08T11:31:09Z)
+
+> Configure project :shared
+w: ⚠️ Unused Kotlin Source Sets
+The Kotlin source set commonTest was configured but not added to any Kotlin compilation.
+Solution: You can add a source set to a target's compilation by connecting it with the compilation's default source set using 'dependsOn'.
+See https://kotl.in/connecting-source-sets
+
+
+> Task :macrobenchmark:preBuild UP-TO-DATE
+> Task :baselineprofile:preBuild UP-TO-DATE
+> Task :macrobenchmark:preDebugBuild UP-TO-DATE
+> Task :baselineprofile:preBenchmarkReleaseBuild UP-TO-DATE
+> Task :baselineprofile:checkTestedAppObfuscationBenchmarkRelease
+> Task :macrobenchmark:checkTestedAppObfuscationDebug
+> Task :baselineprofile:generateBenchmarkReleaseResources
+> Task :macrobenchmark:generateDebugResources
+> Task :macrobenchmark:packageDebugResources
+> Task :baselineprofile:packageBenchmarkReleaseResources
+> Task :macrobenchmark:processDebugNavigationResources
+> Task :macrobenchmark:generateDebugAssets UP-TO-DATE
+> Task :macrobenchmark:javaPreCompileDebug
+> Task :macrobenchmark:parseDebugLocalResources
+> Task :baselineprofile:processBenchmarkReleaseNavigationResources
+> Task :baselineprofile:generateBenchmarkReleaseAssets UP-TO-DATE
+> Task :baselineprofile:javaPreCompileBenchmarkRelease
+> Task :baselineprofile:parseBenchmarkReleaseLocalResources
+> Task :macrobenchmark:mergeDebugAssets
+> Task :baselineprofile:mergeBenchmarkReleaseAssets
+> Task :macrobenchmark:generateDebugRFile
+> Task :baselineprofile:generateBenchmarkReleaseRFile
+> Task :baselineprofile:compressBenchmarkReleaseAssets
+> Task :macrobenchmark:compressDebugAssets
+> Task :baselineprofile:generateBenchmarkReleaseGlobalSynthetics
+> Task :baselineprofile:compileBenchmarkReleaseKotlin
+> Task :macrobenchmark:generateDebugGlobalSynthetics
+> Task :macrobenchmark:compileDebugKotlin
+> Task :baselineprofile:checkBenchmarkReleaseDuplicateClasses
+> Task :macrobenchmark:compileDebugJavaWithJavac NO-SOURCE
+> Task :macrobenchmark:checkDebugDuplicateClasses
+> Task :baselineprofile:compileBenchmarkReleaseJavaWithJavac NO-SOURCE
+> Task :macrobenchmark:compressDebugJavaRes
+> Task :baselineprofile:compressBenchmarkReleaseJavaRes
+> Task :baselineprofile:mergeBenchmarkReleaseJavaResource
+> Task :baselineprofile:desugarBenchmarkReleaseFileDependencies
+> Task :macrobenchmark:desugarDebugFileDependencies
+> Task :macrobenchmark:mergeDebugJavaResource
+> Task :baselineprofile:mergeLibDexBenchmarkRelease
+> Task :macrobenchmark:mergeLibDexDebug
+> Task :baselineprofile:checkBenchmarkReleaseAarMetadata
+> Task :macrobenchmark:checkDebugAarMetadata
+> Task :baselineprofile:mapBenchmarkReleaseSourceSetPaths
+> Task :macrobenchmark:mapDebugSourceSetPaths
+> Task :macrobenchmark:compileDebugNavigationResources
+> Task :baselineprofile:compileBenchmarkReleaseNavigationResources
+> Task :macrobenchmark:mergeDebugResources
+> Task :baselineprofile:mergeBenchmarkReleaseResources
+> Task :baselineprofile:mergeBenchmarkReleaseManifest
+> Task :macrobenchmark:mergeDebugManifest
+> Task :baselineprofile:processBenchmarkReleaseManifest
+> Task :macrobenchmark:processDebugManifest
+> Task :macrobenchmark:processDebugResources
+> Task :baselineprofile:processBenchmarkReleaseResources
+> Task :baselineprofile:dexBuilderBenchmarkRelease
+> Task :macrobenchmark:dexBuilderDebug
+> Task :baselineprofile:mergeBenchmarkReleaseJniLibFolders
+> Task :baselineprofile:mergeProjectDexBenchmarkRelease
+> Task :macrobenchmark:mergeProjectDexDebug
+> Task :baselineprofile:validateSigningBenchmarkRelease
+> Task :baselineprofile:writeBenchmarkReleaseSigningConfigVersions
+> Task :baselineprofile:preNonMinifiedReleaseBuild UP-TO-DATE
+> Task :baselineprofile:checkTestedAppObfuscationNonMinifiedRelease
+> Task :baselineprofile:generateNonMinifiedReleaseResources
+> Task :baselineprofile:mergeBenchmarkReleaseNativeLibs
+> Task :macrobenchmark:mergeDebugJniLibFolders
+> Task :baselineprofile:packageNonMinifiedReleaseResources
+
+> Task :baselineprofile:stripBenchmarkReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :macrobenchmark:mergeDebugNativeLibs
+> Task :baselineprofile:processNonMinifiedReleaseNavigationResources
+> Task :baselineprofile:parseNonMinifiedReleaseLocalResources
+> Task :baselineprofile:generateNonMinifiedReleaseRFile
+
+> Task :macrobenchmark:stripDebugDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :macrobenchmark:validateSigningDebug
+> Task :macrobenchmark:writeDebugSigningConfigVersions
+> Task :baselineprofile:javaPreCompileNonMinifiedRelease
+> Task :baselineprofile:generateNonMinifiedReleaseAssets UP-TO-DATE
+> Task :baselineprofile:mergeNonMinifiedReleaseAssets
+> Task :baselineprofile:compileNonMinifiedReleaseKotlin
+> Task :baselineprofile:compileNonMinifiedReleaseJavaWithJavac NO-SOURCE
+> Task :baselineprofile:mergeExtDexBenchmarkRelease
+> Task :macrobenchmark:mergeExtDexDebug
+> Task :baselineprofile:compressNonMinifiedReleaseAssets
+> Task :baselineprofile:generateNonMinifiedReleaseGlobalSynthetics
+> Task :macrobenchmark:packageDebug
+> Task :macrobenchmark:createDebugApkListingFileRedirect
+> Task :macrobenchmark:assembleDebug
+> Task :macrobenchmark:assemble
+> Task :baselineprofile:desugarNonMinifiedReleaseFileDependencies
+> Task :baselineprofile:checkNonMinifiedReleaseDuplicateClasses
+> Task :baselineprofile:compressNonMinifiedReleaseJavaRes
+> Task :baselineprofile:mergeLibDexNonMinifiedRelease
+> Task :baselineprofile:checkNonMinifiedReleaseAarMetadata
+> Task :baselineprofile:mergeNonMinifiedReleaseJavaResource
+> Task :baselineprofile:mapNonMinifiedReleaseSourceSetPaths
+> Task :baselineprofile:compileNonMinifiedReleaseNavigationResources
+> Task :baselineprofile:mergeNonMinifiedReleaseResources
+> Task :baselineprofile:packageBenchmarkRelease
+> Task :baselineprofile:createBenchmarkReleaseApkListingFileRedirect
+> Task :baselineprofile:assembleBenchmarkRelease
+> Task :baselineprofile:mergeNonMinifiedReleaseManifest
+> Task :baselineprofile:processNonMinifiedReleaseManifest
+> Task :baselineprofile:mergeNonMinifiedReleaseJniLibFolders
+> Task :baselineprofile:validateSigningNonMinifiedRelease
+> Task :baselineprofile:writeNonMinifiedReleaseSigningConfigVersions
+> Task :baselineprofile:mergeNonMinifiedReleaseNativeLibs
+> Task :baselineprofile:processNonMinifiedReleaseResources
+
+> Task :baselineprofile:stripNonMinifiedReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libbenchmarkNative.so, libtracing_perfetto.so. Run with --info option to learn more.
+
+> Task :baselineprofile:dexBuilderNonMinifiedRelease
+> Task :baselineprofile:mergeProjectDexNonMinifiedRelease
+> Task :baselineprofile:mergeExtDexNonMinifiedRelease
+> Task :baselineprofile:packageNonMinifiedRelease
+> Task :baselineprofile:createNonMinifiedReleaseApkListingFileRedirect
+> Task :baselineprofile:assembleNonMinifiedRelease
+> Task :baselineprofile:assemble
+
+[Incubating] Problems report is available at: file://<scratch>/rework-I2/build/release/build/reports/problems/problems-report.html
+
+BUILD SUCCESSFUL in 41s
+99 actionable tasks: 99 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.9.3/userguide/configuration_cache_enabling.html
+time: real 41.218 s, user 1.529 s, sys 0.201 s
+exit 0
+

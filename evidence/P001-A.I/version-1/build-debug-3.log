@@ -69,7 +69,7 @@ Unable to strip the following libraries, packaging them as they are: libandroidx
 > Task :androidApp:createDebugApkListingFileRedirect
 > Task :androidApp:assembleDebug
 
-[Incubating] Problems report is available at: file:///tmp/claude-0/s/395911118669/scratchpad/android-spike/build/reports/problems/problems-report.html
+[Incubating] Problems report is available at: file://<scratch>/android-spike/build/reports/problems/problems-report.html
 
 BUILD SUCCESSFUL in 39s
 46 actionable tasks: 33 executed, 13 up-to-date

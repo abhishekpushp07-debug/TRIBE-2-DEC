@@ -1,0 +1,63 @@
+# P001-A.I version 2: which command-line tools still ship the Java sdkmanager (the undo of D-161). 2026-12-08T11:55:24Z.
+# Archives and SHA-1 from https://dl.google.com/android/repository/repository2-3.xml (stable channel), downloaded into
+# <scratch>/rework-I2/dl/ct and deleted afterwards; nothing was unpacked or run, the files were read with unzip -l and -p.
+
+## command-line tools 20.0
+$ curl -fsSLO https://dl.google.com/android/repository/commandlinetools-linux-14742923_latest.zip; sha1sum commandlinetools-linux-14742923_latest.zip   (the manifest says 48833c34b761c10cb20bcd16582129395d121b27)
+48833c34b761c10cb20bcd16582129395d121b27  commandlinetools-linux-14742923_latest.zip
+$ unzip -p commandlinetools-linux-14742923_latest.zip cmdline-tools/source.properties | grep Pkg.Revision; unzip -l commandlinetools-linux-14742923_latest.zip 'cmdline-tools/bin/*' | grep -E 'bin/(sdkmanager|android)$'
+Pkg.Revision=20.0
+     5763  2010-01-01 00:00   cmdline-tools/bin/sdkmanager
+$ unzip -p commandlinetools-linux-14742923_latest.zip cmdline-tools/bin/sdkmanager | grep -c CLASSPATH; unzip -p commandlinetools-linux-14742923_latest.zip cmdline-tools/bin/sdkmanager | grep -n -E 'deprecated|--sdk='
+3
+
+## command-line tools 21.0
+$ curl -fsSLO https://dl.google.com/android/repository/commandlinetools-linux-15641748_latest.zip; sha1sum commandlinetools-linux-15641748_latest.zip   (the manifest says 63523a02a975a81102238566f2a16c057d52301e)
+63523a02a975a81102238566f2a16c057d52301e  commandlinetools-linux-15641748_latest.zip
+$ unzip -p commandlinetools-linux-15641748_latest.zip cmdline-tools/source.properties | grep Pkg.Revision; unzip -l commandlinetools-linux-15641748_latest.zip 'cmdline-tools/bin/*' | grep -E 'bin/(sdkmanager|android)$'
+Pkg.Revision=21.0
+     5763  2010-01-01 00:00   cmdline-tools/bin/sdkmanager
+$ unzip -p commandlinetools-linux-15641748_latest.zip cmdline-tools/bin/sdkmanager | grep -c CLASSPATH; unzip -p commandlinetools-linux-15641748_latest.zip cmdline-tools/bin/sdkmanager | grep -n -E 'deprecated|--sdk='
+3
+
+## command-line tools 22.0
+$ curl -fsSLO https://dl.google.com/android/repository/commandlinetools-linux-15859902_latest.zip; sha1sum commandlinetools-linux-15859902_latest.zip   (the manifest says 040d3996a65543d22ec4bf73e4c37aa37a8d4af4)
+040d3996a65543d22ec4bf73e4c37aa37a8d4af4  commandlinetools-linux-15859902_latest.zip
+$ unzip -p commandlinetools-linux-15859902_latest.zip cmdline-tools/source.properties | grep Pkg.Revision; unzip -l commandlinetools-linux-15859902_latest.zip 'cmdline-tools/bin/*' | grep -E 'bin/(sdkmanager|android)$'
+Pkg.Revision=22.0
+     5767  2010-01-01 00:00   cmdline-tools/bin/sdkmanager
+  5065056  2010-01-01 00:00   cmdline-tools/bin/android
+$ unzip -p commandlinetools-linux-15859902_latest.zip cmdline-tools/bin/sdkmanager | grep -c CLASSPATH; unzip -p commandlinetools-linux-15859902_latest.zip cmdline-tools/bin/sdkmanager | grep -n -E 'deprecated|--sdk='
+3
+
+## command-line tools 23.0
+$ curl -fsSLO https://dl.google.com/android/repository/commandlinetools-linux-16111833_latest.zip; sha1sum commandlinetools-linux-16111833_latest.zip   (the manifest says e025545c62a8e64c7559119566a569fb1dec5f60)
+e025545c62a8e64c7559119566a569fb1dec5f60  commandlinetools-linux-16111833_latest.zip
+$ unzip -p commandlinetools-linux-16111833_latest.zip cmdline-tools/source.properties | grep Pkg.Revision; unzip -l commandlinetools-linux-16111833_latest.zip 'cmdline-tools/bin/*' | grep -E 'bin/(sdkmanager|android)$'
+Pkg.Revision=23.0
+  5065056  2010-01-01 00:00   cmdline-tools/bin/android
+     8365  2010-01-01 00:00   cmdline-tools/bin/sdkmanager
+$ unzip -p commandlinetools-linux-16111833_latest.zip cmdline-tools/bin/sdkmanager | grep -c CLASSPATH; unzip -p commandlinetools-linux-16111833_latest.zip cmdline-tools/bin/sdkmanager | grep -n -E 'deprecated|--sdk='
+0
+72:echo "WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Android CLI will be used instead." >&2
+108:    "$ANDROID_CLI_BIN" --sdk="$SDK_ROOT" sdk "$@"
+111:  "$SCRIPT_DIR/android" --sdk="$SDK_ROOT" sdk "$@"
+
+## command-line tools 24.0
+$ curl -fsSLO https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip; sha1sum commandlinetools-linux-17093898_latest.zip   (the manifest says 004febf4fc1c08a429c3a8bb9811ce5b48c69652)
+004febf4fc1c08a429c3a8bb9811ce5b48c69652  commandlinetools-linux-17093898_latest.zip
+$ unzip -p commandlinetools-linux-17093898_latest.zip cmdline-tools/source.properties | grep Pkg.Revision; unzip -l commandlinetools-linux-17093898_latest.zip 'cmdline-tools/bin/*' | grep -E 'bin/(sdkmanager|android)$'
+Pkg.Revision=24.0
+  5065056  2010-01-01 00:00   cmdline-tools/bin/android
+    11234  2010-01-01 00:00   cmdline-tools/bin/sdkmanager
+$ unzip -p commandlinetools-linux-17093898_latest.zip cmdline-tools/bin/sdkmanager | grep -c CLASSPATH; unzip -p commandlinetools-linux-17093898_latest.zip cmdline-tools/bin/sdkmanager | grep -n -E 'deprecated|--sdk='
+0
+72:echo "WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Android CLI will be used instead." >&2
+185:    LEGACY_SDKMANAGER=1 "$ANDROID_CLI_BIN" --sdk="$SDK_ROOT" sdk "$@"
+188:  LEGACY_SDKMANAGER=1 "$SCRIPT_DIR/android" --sdk="$SDK_ROOT" sdk "$@"
+
+# So: 20.0, 21.0 and 22.0 ship the Java sdkmanager (a start script that sets CLASSPATH); 22.0 adds bin/android, the
+# Android CLI's launcher, beside it. From 23.0 on, sdkmanager is a wrapper that prints a deprecation warning and runs
+# the Android CLI ('android --sdk=<root> sdk ...', with LEGACY_SDKMANAGER=1 from 24.0), never with --no-metrics
+# (cli-versions.txt: 24.0's wrapper leaves analytics files). The undo of D-161 therefore pins command-line tools 22.0 or
+# older (20.0 included) and installs the packages with its sdkmanager.

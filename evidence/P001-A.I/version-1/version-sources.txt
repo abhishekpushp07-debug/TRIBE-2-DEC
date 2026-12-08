@@ -1,0 +1,21 @@
+$ bash evidence/P001-A.I/version-sources.sh
+# checked 2026-12-08T09:35Z; stable = digits and dots only (no alpha, beta, rc, dev, eap or milestone)
+artifact | used | newest stable listed | same? | source
+com.android.tools.build:gradle | 9.5.3 | 9.5.3 | yes | https://dl.google.com/dl/android/maven2/com/android/tools/build/gradle/maven-metadata.xml
+org.jetbrains.kotlin:kotlin-gradle-plugin | 2.5.0 | 2.5.0 | yes | https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-gradle-plugin/maven-metadata.xml
+androidx.compose:compose-bom | 2026.12.00 | 2026.12.00 | yes | https://dl.google.com/dl/android/maven2/androidx/compose/compose-bom/maven-metadata.xml
+androidx.media3:media3-exoplayer | 1.11.1 | 1.11.1 | yes | https://dl.google.com/dl/android/maven2/androidx/media3/media3-exoplayer/maven-metadata.xml
+androidx.activity:activity-compose | 1.13.0 | 1.13.0 | yes | https://dl.google.com/dl/android/maven2/androidx/activity/activity-compose/maven-metadata.xml
+androidx.lifecycle:lifecycle-runtime-compose | 2.11.1 | 2.11.1 | yes | https://dl.google.com/dl/android/maven2/androidx/lifecycle/lifecycle-runtime-compose/maven-metadata.xml
+org.jetbrains.kotlinx:kotlinx-coroutines-core | 1.11.0 | 1.11.0 | yes | https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlinx/kotlinx-coroutines-core/maven-metadata.xml
+androidx.profileinstaller:profileinstaller | 1.4.1 | 1.4.1 | yes | https://dl.google.com/dl/android/maven2/androidx/profileinstaller/profileinstaller/maven-metadata.xml
+androidx.benchmark:benchmark-macro-junit4 | 1.5.0 | 1.5.0 | yes | https://dl.google.com/dl/android/maven2/androidx/benchmark/benchmark-macro-junit4/maven-metadata.xml
+androidx.baselineprofile:androidx.baselineprofile.gradle.plugin | 1.5.0 | 1.5.0 | yes | https://dl.google.com/dl/android/maven2/androidx/baselineprofile/androidx.baselineprofile.gradle.plugin/maven-metadata.xml
+androidx.test.ext:junit | 1.3.0 | 1.3.0 | yes | https://dl.google.com/dl/android/maven2/androidx/test/ext/junit/maven-metadata.xml
+androidx.test.uiautomator:uiautomator | 2.4.1 | 2.4.1 | yes | https://dl.google.com/dl/android/maven2/androidx/test/uiautomator/uiautomator/maven-metadata.xml
+gradle (distribution) | 9.9.3 | 9.9.3 | yes | https://services.gradle.org/versions/current
+SDK cmdline-tools (newest stable) | 24.0 | 24.0 | yes | https://dl.google.com/android/repository/repository2-3.xml
+SDK platform-tools (newest stable) | 37.0.3 | 37.0.3 | yes | https://dl.google.com/android/repository/repository2-3.xml
+SDK build-tools (newest stable) | 37.0.0 | 37.0.0 | yes | https://dl.google.com/android/repository/repository2-3.xml
+SDK platforms (newest stable) | android-37.2 | android-37.2 | yes | https://dl.google.com/android/repository/repository2-3.xml
+SDK cmdline-tools linux archive and SHA-1 | commandlinetools-linux-17093898_latest.zip 004febf4fc1c08a429c3a8bb9811ce5b48c69652 | commandlinetools-linux-17093898_latest.zip 004febf4fc1c08a429c3a8bb9811ce5b48c69652 | yes | https://dl.google.com/android/repository/repository2-3.xml
