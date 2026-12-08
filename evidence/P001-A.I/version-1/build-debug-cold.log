@@ -13,7 +13,7 @@ For more details see https://docs.gradle.org/9.9.3/release-notes.html
 
 To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.9.3/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
 Daemon will be stopped at the end of the build 
-w: file:///tmp/claude-0/s/395911118669/scratchpad/android-spike/shared/build.gradle.kts:6:5: 'fun KotlinMultiplatformExtension.androidLibrary(configure: Action<DeprecatedKotlinMultiplatformAndroidLibraryTarget>): Unit' is deprecated. The 'androidLibrary' block is deprecated. Please use 'android' instead.
+w: file://<scratch>/android-spike/shared/build.gradle.kts:6:5: 'fun KotlinMultiplatformExtension.androidLibrary(configure: Action<DeprecatedKotlinMultiplatformAndroidLibraryTarget>): Unit' is deprecated. The 'androidLibrary' block is deprecated. Please use 'android' instead.
 
 > Configure project :shared
 w: [33m[1m⚠️ Unused Kotlin Source Sets[0m[0m
@@ -59,7 +59,7 @@ Installing Android SDK Build-Tools 36 in /root/android-sdk/build-tools/36.0.0
 > Task :shared:compileAndroidMain
 > Task :androidApp:mergeExtDexDebug
 
-[Incubating] Problems report is available at: file:///tmp/claude-0/s/395911118669/scratchpad/android-spike/build/reports/problems/problems-report.html
+[Incubating] Problems report is available at: file://<scratch>/android-spike/build/reports/problems/problems-report.html
 
 FAILURE: Build failed with an exception.
 

@@ -1,0 +1,132 @@
+# P001-A.I version 2: the Android CLI and sdkmanager versions, 2026-12-08T11:17:27Z. <sdk> is the SDK of install-1.log
+# (<scratch>/rework-I2/v2/sdk). Every command ran as: env -i PATH=/usr/bin:/bin HOME=<tmp>/home ANDROID_USER_HOME=<tmp>/home/.android
+# LANG=C.UTF-8 unshare -n <command>, so it has no network, no proxy or token variables, and writes only <tmp>, which held
+# a copy of the pinned CLI (<tmp> = <scratch>/rework-I2/cliv, deleted afterwards). stdout and stderr are shown together.
+
+$ <sdk>/cmdline-tools/latest/bin/android --no-metrics --version
+Unpacking embedded installation...
+
+Terms of Service and License Agreement for the Android Software Development Kit
+
+https://developer.android.com/studio/terms
+
+Google collects usage data for the Android CLI, such as commands, sub-commands, and flags used. This data does not include custom parameters or identifiable information. This information helps improve the tool and is collected in accordance with Google's Privacy Policy.
+
+https://policies.google.com/privacy
+
+Disable Android CLI metrics collection by using the --no-metrics flag.
+
+Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+1.1.17123800
+Dec 08, 2026 11:17:28 AM java.util.prefs.FileSystemPreferences setupUserRoot
+INFO: Created user preferences directory.
+exit 0
+analytics spool: none
+
+$ <sdk>/cmdline-tools/latest/bin/android --no-metrics info
+sdk: <tmp>/home/Android/Sdk
+version: 1.1.17123800
+launcher_version: 1.0.15498356
+exit 0
+analytics spool: none
+
+$ <sdk>/cmdline-tools/latest/bin/android --no-metrics --help
+Usage: android [-Vhv] [--sdk=PARAM] [COMMAND]
+  -h, --help       Shows the help message for the specified command
+      --sdk=PARAM  Path to the Android SDK
+  -v, --verbose    Enable verbose output for troubleshooting
+  -V, --version    Print version information and exit
+Commands:
+  analyze     Analyzes the file(s) (AAB, APK, JAR, AAR) at the given location(s)
+              and reports back all available details
+  auth        Authentication commands. Log in to and out of Google services for
+              Android CLI
+  build       Build android artifacts
+  completion  Installs shell autocomplete configuration for Android CLI in the
+              current user profile
+  create      Creates a new Android project from available templates. You can
+              specify the project name, output directory, `minSdk` value, and
+              dry-run execution
+  describe    Analyzes an Android project to generate descriptive metadata. This
+              command identifies and outputs the paths to JSON files that detail
+              the project's structure, including build targets and their
+              corresponding output artifact locations (such as APKs). This
+              information enables other tools and commands to locate build
+              artifacts efficiently
+  device      Manage Android devices. Mirror connected devices or emulators in a
+              desktop window and manage remote physical device reservations
+  docs        Searches and fetches developer documentation from the official
+              Android Knowledge Base
+  emulator    Manages Android Virtual Devices (AVDs). Includes commands to
+              start, stop, list, and view details about emulators
+  help        Shows the help information for a specified command
+  info        Prints environment information including SDK location and
+              configuration variables
+  init        Initializes the environment for Android CLI. Sets up required
+              configurations, directories, and default skills
+  input       Interact with Android apps by performing gestures and key events
+              on UI elements
+  install     Installs an Android app (one or more APKs) on a connected device
+              or emulator without activating any components, using incremental
+              optimizations for faster deployment than `adb`
+  layout      Returns the layout tree of an app
+  preview     Renders Jetpack Compose @Preview functions to PNG images and
+              optionally exports component tree JSON files. Runs without a
+              device or an IDE
+  profiler    Profiles Android apps, games, and devices
+  run         Deploys and launches an Android app on a connected device or
+              emulator
+  screen      Captures and inspects the screen of a connected Android device or
+              emulator
+  sdk         Manages the Android SDK installation. Includes commands to
+              install, update, remove, and list available and installed SDK
+              packages
+  signals     Queries app stability and field telemetry from Crashlytics
+  skills      Manages Android CLI skills. Includes commands to install, remove,
+              list, and search for skills by keyword
+  studio      Connects Android CLI to a running Android Studio instance to
+              analyze files, find declarations and usages, and look up library
+              versions
+  update      Updates Android CLI to the latest version
+exit 0
+analytics spool: none
+
+$ <sdk>/cmdline-tools/latest/bin/sdkmanager --sdk_root=<sdk> --version
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Android CLI will be used instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+
+1.1.17123800 (Android CLI)
+exit 0
+analytics spool: present (2 files)
+
+$ <sdk>/cmdline-tools/latest/bin/sdkmanager --sdk_root=<sdk> --licenses
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Android CLI will be used instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+
+Warning: The --licenses option is no longer needed.
+exit 0
+analytics spool: present (2 files)
+
+$ <sdk>/cmdline-tools/latest/bin/sdkmanager --sdk_root=<sdk> --list_installed
+WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Android CLI will be used instead.
+The 'android' binary can also be found in the cmdline-tools directory, and 'android sdk' is the replacement for 'sdkmanager'.
+To learn more about the Android CLI and how to use it, see the documentation (https://d.android.com/tools/agents/android-cli)
+
+Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
+
+Failed to connect to remote repository
+exit 1
+analytics spool: present (4 files)
+
+$ grep -n -E 'deprecated|no longer needed|LEGACY_SDKMANAGER=1' <sdk>/cmdline-tools/latest/bin/sdkmanager   # the wrapper calls the CLI without --no-metrics
+72:echo "WARNING: The SDK Manager CLI tool (sdkmanager) is deprecated. Android CLI will be used instead." >&2
+185:    LEGACY_SDKMANAGER=1 "$ANDROID_CLI_BIN" --sdk="$SDK_ROOT" sdk "$@"
+188:  LEGACY_SDKMANAGER=1 "$SCRIPT_DIR/android" --sdk="$SDK_ROOT" sdk "$@"
+264:      echo "Warning: The --licenses option is no longer needed." >&2
+326:  echo "Warning: Proxy options are no longer needed; using default system proxy configuration." >&2

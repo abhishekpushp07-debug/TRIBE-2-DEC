@@ -1,6 +1,10 @@
+# P001-A.I version 2: install from zero (empty HOME, no SDK folder) with the script of commit 01120cd, 2026-12-08T11:15:34Z.
+# Machine: 4 CPUs, Linux x86_64, bash 5.2.21(1)-release. The Android CLI's own lines (download progress, the SDK terms) are on stderr.
+
+$ time env HOME=<scratch>/rework-I2/v2/home ANDROID_HOME=<scratch>/rework-I2/v2/sdk bash scripts/p001/android-sdk.sh
 android-sdk: downloading commandlinetools-linux-17093898_latest.zip
-android-sdk: installing: platform-tools platforms;android-37.0 build-tools;37.0.0
-Downloading Android CLI...
+android-sdk: downloading android-cli
+android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0
 Unpacking embedded installation...
 
 Terms of Service and License Agreement for the Android Software Development Kit
@@ -14,4 +18,35 @@ https://policies.google.com/privacy
 Disable Android CLI metrics collection by using the --no-metrics flag.
 
 Tip: For the best experience using Android CLI with agents, we strongly recommend running android init to install the necessary skills and resources.
-android-sdk: installed (/root/android-sdk)
+...dl.google.com/android/repository/platform-tools_r37.0.3-linux.zip [##########] 100% (   9.1 MB/   9.1 MB) ETA: ----- 
+https://dl.google.com/android/repository/platform-37.2_r02.zip [################] 100% (  64.9 MB/  64.9 MB) ETA: ----- 
+https://dl.google.com/android/repository/build-tools_r36_linux.zip [############] 100% (  60.8 MB/  60.8 MB) ETA: ----- 
+Unzipping platform-tools... [###################################################] 100% (  21.8 MB/  21.8 MB) ETA: ----- 
+Unzipping platforms/android-37.2... [###########################################] 100% ( 122.0 MB/ 122.0 MB) ETA: ----- 
+Unzipping build-tools/36.0.0... [###############################################] 100% ( 146.0 MB/ 146.0 MB) ETA: ----- 
+Dec 08, 2026 11:15:43 AM java.util.prefs.FileSystemPreferences setupUserRoot
+INFO: Created user preferences directory.
+android-sdk: installed (<scratch>/rework-I2/v2/sdk)
+time: real 9.485 s, user 9.862 s, sys 2.209 s
+exit 0
+
+$ find <scratch>/rework-I2/v2/home | wc -l   # the caller's HOME afterwards: 1 is the empty folder itself
+1
+$ du -sh --apparent-size <scratch>/rework-I2/v2/sdk; du -sh <scratch>/rework-I2/v2/sdk/.android
+734M	<scratch>/rework-I2/v2/sdk
+280M	<scratch>/rework-I2/v2/sdk/.android
+$ ls -A <scratch>/rework-I2/v2/sdk <scratch>/rework-I2/v2/sdk/.android
+<scratch>/rework-I2/v2/sdk:
+.android
+.sdk
+build-tools
+cmdline-tools
+licenses
+platform-tools
+platforms
+
+<scratch>/rework-I2/v2/sdk/.android:
+.cache
+.java
+bin
+cli

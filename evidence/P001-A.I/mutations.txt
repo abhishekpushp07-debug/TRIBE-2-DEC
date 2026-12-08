@@ -1,0 +1,60 @@
+# P001-A.I planted defects: 55 of 55 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
+# Run at commit 01120cd in a throwaway git worktree (<scratch>/rework-I2/mut-wt, removed afterwards), Node v24.22.3, 8 Dec 2026, TMPDIR=<scratch>/rework-I2/tmp: real 3m24.305s.
+# Command: python3 evidence/P001-A.I/mutations.py <scratch>/rework-I2/mut-wt <scratch>/rework-I2/mutations.raw. Version 1 had no planted defects;
+# the first 16 are the defects the review of version 1 showed surviving, cut for the version 2 script. None survived.
+CAUGHT   pass 18 fail 1  the JVM banner filter removed (break-it M1)  <- R4 the install path's output holds no secret
+CAUGHT   pass 18 fail 1  --no-metrics removed (break-it M2)  <- R7 every CLI call carries --no-metrics
+CAUGHT   pass 12 fail 7  --check ignores the packages (break-it M3, spec 4)  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R7 every CLI call carries --no-metrics; R7 the CLI runs with HOME and ANDROID_USER_H; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 17 fail 2  the check after the install removed (break-it M4)  <- R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 17 fail 2  JAVA_TOOL_OPTIONS printed on the install path (break-it M5)  <- R1 from zero, the tools and the pinned CLI a; R4 the install path's output holds no secret
+CAUGHT   pass 17 fail 2  a second run installs again (break-it M9, spec 6)  <- R10 two installs racing into one SDK both ex; R2 on a complete SDK a second run prints one
+CAUGHT   pass 11 fail 8  the platform pinned to android-37.0 (spec 4)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R2 on a complete SDK a second run prints one; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R3 --check passes on a complete SDK and writ; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 18 fail 1  the default SDK folder moved (spec 13)  <- R1 with ANDROID_HOME unset the SDK is $HOME/
+CAUGHT   pass 17 fail 2  a token printed on the install path (reproduce 4)  <- R1 from zero, the tools and the pinned CLI a; R4 the install path's output holds no secret
+CAUGHT   pass 18 fail 1  an empty package.xml counts as installed (break-it 9)  <- R3 --check names each missing or wrong item 
+CAUGHT   pass 18 fail 1  any executable bin/android counts as the tools (break-it 9)  <- R3 --check names each missing or wrong item 
+CAUGHT   pass 18 fail 1  a foreign cmdline-tools/latest deleted and replaced (break-it 8)  <- R11 a cmdline-tools/latest that is not 24.0 
+CAUGHT   pass 18 fail 1  no lock (break-it 4)  <- R10 two installs racing into one SDK both ex
+CAUGHT   pass 18 fail 1  any argument starts an install (spec 14, break-it 7, reproduce 11)  <- R9 any argument other than none or --check p
+CAUGHT   pass 18 fail 1  HOME unset gives bash's own message (break-it 14)  <- R1 with neither HOME nor ANDROID_HOME set it
+CAUGHT   pass 18 fail 1  curl's own exit code leaks (break-it 14)  <- R1 a failed download exits 4 and says so
+CAUGHT   pass 18 fail 1  R1 the archive's checksum not checked  <- R1 a download whose SHA-1 does not match is 
+CAUGHT   pass 18 fail 1  R1 the CLI's checksum not checked  <- R1 a CLI whose SHA-256 does not match is ref
+CAUGHT   pass 18 fail 1  R1 the archive's SHA-1 pin changed  <- R3 the checksums and URLs pinned in the scri
+CAUGHT   pass 18 fail 1  R1 the CLI's SHA-256 pin changed  <- R3 the checksums and URLs pinned in the scri
+CAUGHT   pass 18 fail 1  R1 the CLI fetched from the unpinned latest URL  <- R3 the checksums and URLs pinned in the scri
+CAUGHT   pass 15 fail 4  R1 the CLI version pin changed  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R3 the checksums and URLs pinned in the scri
+CAUGHT   pass 17 fail 2  R1 the archive unpacked before its checksum is checked  <- R1 a download whose SHA-1 does not match is ; R1 a failed download exits 4 and says so
+CAUGHT   pass 18 fail 1  R1 the CLI installed before its checksum is checked  <- R1 a CLI whose SHA-256 does not match is ref
+CAUGHT   pass 16 fail 3  R1 a refused download left behind (no trap)  <- R1 a download whose SHA-1 does not match is ; R1 a failed download exits 4 and says so; R1 from zero, the tools and the pinned CLI a
+CAUGHT   pass 18 fail 1  R1 the CLI installed without the execute bit  <- R1 from zero, the tools and the pinned CLI a
+CAUGHT   pass 16 fail 3  R1 the CLI placed where the launcher does not look  <- R1 from zero, the tools and the pinned CLI a; R10 two installs racing into one SDK both ex; R4 the install path's output holds no secret
+CAUGHT   pass 16 fail 3  R1 the tools unpacked into the wrong folder  <- R1 from zero, the tools and the pinned CLI a; R10 two installs racing into one SDK both ex; R4 the install path's output holds no secret
+CAUGHT   pass 17 fail 2  R1 the mismatch exits 1, like a missing item  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
+CAUGHT   pass 16 fail 3  R2 the lock is a file, written by every run  <- R1 a download whose SHA-1 does not match is ; R1 a failed download exits 4 and says so; R2 on a complete SDK a second run prints one
+CAUGHT   pass 18 fail 1  R2 the no-op message changed  <- R2 on a complete SDK a second run prints one
+CAUGHT   pass 17 fail 2  R3 --check names only the first missing item  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check on an empty SDK names exactly the
+CAUGHT   pass 16 fail 3  R3 --check exits 0 when something is missing  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the
+CAUGHT   pass 17 fail 2  R3 --check creates the SDK folder  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check on an empty SDK names exactly the
+CAUGHT   pass 18 fail 1  R3 any CLI file counts (no SHA-256 check)  <- R3 --check names each missing or wrong item 
+CAUGHT   pass 11 fail 8  R3 build-tools pinned to 37.0.0 (version 1's pin)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R2 on a complete SDK a second run prints one; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R3 --check passes on a complete SDK and writ; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 13 fail 6  R3 platform-tools left out of the pins  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 18 fail 1  R4 the NOTE: banner kept  <- R4 the install path's output holds no secret
+CAUGHT   pass 17 fail 2  R4 all the CLI's output dropped  <- R4 the install path's output holds no secret; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 18 fail 1  R4 the CLI's stdout dropped (version 1's behaviour)  <- R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 16 fail 3  R4 the CLI's output sent to stdout  <- R1 from zero, the tools and the pinned CLI a; R4 the install path's output holds no secret; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 6 fail 13  R4 the script's own lines sent to stderr  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a failed download exits 4 and says so; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 two installs racing into one SDK both ex; R11 a cmdline-tools/latest that is not 24.0 ; R2 on a complete SDK a second run prints one; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R3 --check passes on a complete SDK and writ; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 18 fail 1  R7 the CLI runs with the caller's HOME  <- R7 the CLI runs with HOME and ANDROID_USER_H
+CAUGHT   pass 18 fail 1  R7 the CLI runs without ANDROID_USER_HOME  <- R7 the CLI runs with HOME and ANDROID_USER_H
+CAUGHT   pass 11 fail 8  R7 the CLI's home outside the SDK  <- R1 from zero, the tools and the pinned CLI a; R2 on a complete SDK a second run prints one; R3 --check names each missing or wrong item ; R3 --check passes on a complete SDK and writ; R7 every CLI call carries --no-metrics; R7 the CLI runs with HOME and ANDROID_USER_H; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 18 fail 1  R8 a failing CLI not reported  <- R8 a CLI that fails makes the install exit 5
+CAUGHT   pass 18 fail 1  R8 a failing CLI stops the script before the check  <- R8 a CLI that fails makes the install exit 5
+CAUGHT   pass 17 fail 2  R8 the check after the install exits 1  <- R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 17 fail 2  R8 the check after the install names only the first item  <- R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
+CAUGHT   pass 18 fail 1  R9 usage printed on stdout  <- R9 any argument other than none or --check p
+CAUGHT   pass 18 fail 1  R9 a second argument accepted  <- R9 any argument other than none or --check p
+CAUGHT   pass 18 fail 1  R9 usage exits 1  <- R9 any argument other than none or --check p
+CAUGHT   pass 18 fail 1  R10 the missing list worked out before the lock  <- R10 two installs racing into one SDK both ex
+CAUGHT   pass 18 fail 1  R11 a foreign folder moved aside without a word  <- R11 a cmdline-tools/latest that is not 24.0 
+CAUGHT   pass 18 fail 1  R11 the refusal exits 0  <- R11 a cmdline-tools/latest that is not 24.0 
+restored: scripts/test/p001-android-sdk.test.mjs pass 19 fail 0

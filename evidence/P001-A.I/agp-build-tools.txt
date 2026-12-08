@@ -1,0 +1,45 @@
+# P001-A.I: which build-tools AGP 9.5.3 uses when a module sets no buildToolsVersion, read from its own jar. 2026-12-08T11:14:45Z.
+# Run in <scratch>/rework-I2/agp with JDK 21.0.13.1 (javap). The JVM option variables are unset so javap prints no banner.
+
+$ curl -fsSO https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/9.5.3/builder-9.5.3.jar
+(downloaded earlier into this folder: 17895777 bytes)
+
+$ curl -fsS https://dl.google.com/dl/android/maven2/com/android/tools/build/builder/9.5.3/builder-9.5.3.jar.sha1; echo; sha1sum builder-9.5.3.jar
+ef0fe12cd0d3452fc7a6c39030af2a020201107b
+ef0fe12cd0d3452fc7a6c39030af2a020201107b  builder-9.5.3.jar
+
+$ env -u JAVA_TOOL_OPTIONS -u _JAVA_OPTIONS -u JDK_JAVA_OPTIONS javap -c -p -classpath builder-9.5.3.jar com.android.builder.core.ToolsRevisionUtils
+Compiled from "ToolsRevisionUtils.java"
+public class com.android.builder.core.ToolsRevisionUtils {
+  public static final com.android.repository.Revision MIN_BUILD_TOOLS_REV;
+
+  public static final com.android.repository.Revision DEFAULT_BUILD_TOOLS_REVISION;
+
+  public static final com.android.sdklib.AndroidVersion MAX_RECOMMENDED_COMPILE_SDK_VERSION;
+
+  public com.android.builder.core.ToolsRevisionUtils();
+    Code:
+       0: aload_0
+       1: invokespecial #1                  // Method java/lang/Object."<init>":()V
+       4: return
+
+  static {};
+    Code:
+       0: ldc           #9                  // String 36.0.0
+       2: invokestatic  #11                 // Method com/android/repository/Revision.parseRevision:(Ljava/lang/String;)Lcom/android/repository/Revision;
+       5: putstatic     #17                 // Field MIN_BUILD_TOOLS_REV:Lcom/android/repository/Revision;
+       8: getstatic     #17                 // Field MIN_BUILD_TOOLS_REV:Lcom/android/repository/Revision;
+      11: putstatic     #23                 // Field DEFAULT_BUILD_TOOLS_REVISION:Lcom/android/repository/Revision;
+      14: new           #26                 // class com/android/sdklib/AndroidVersion
+      17: dup
+      18: bipush        37
+      20: iconst_2
+      21: invokespecial #28                 // Method com/android/sdklib/AndroidVersion."<init>":(II)V
+      24: putstatic     #31                 // Field MAX_RECOMMENDED_COMPILE_SDK_VERSION:Lcom/android/sdklib/AndroidVersion;
+      27: return
+}
+
+Reading: MIN_BUILD_TOOLS_REV = Revision.parseRevision("36.0.0") and DEFAULT_BUILD_TOOLS_REVISION = MIN_BUILD_TOOLS_REV, so a module
+without buildToolsVersion builds with build-tools 36.0.0 (measured). MAX_RECOMMENDED_COMPILE_SDK_VERSION is AndroidVersion(37, 2).
+Version 1 installed build-tools;37.0.0, which the build never used; AGP then downloaded 36.0.0 itself during the cold build
+(version-1/build-debug-cold.log, lines 25-31). Version 2 pins build-tools;36.0.0.

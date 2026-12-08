@@ -1,1 +1,12 @@
-android-sdk: already installed (/root/android-sdk)
+# P001-A.I version 2: the run after install-1.log (a no-op) and --check, script of commit 01120cd, 2026-12-08T11:15:44Z.
+
+$ time env HOME=<scratch>/rework-I2/v2/home ANDROID_HOME=<scratch>/rework-I2/v2/sdk bash scripts/p001/android-sdk.sh
+android-sdk: already installed (<scratch>/rework-I2/v2/sdk)
+time: real 0.061 s, user 0.048 s, sys 0.015 s
+exit 0
+
+$ time env HOME=<scratch>/rework-I2/v2/home ANDROID_HOME=<scratch>/rework-I2/v2/sdk bash scripts/p001/android-sdk.sh --check
+android-sdk: complete (<scratch>/rework-I2/v2/sdk)
+time: real 0.057 s, user 0.049 s, sys 0.010 s
+exit 0
+
