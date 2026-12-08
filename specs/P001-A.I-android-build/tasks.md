@@ -28,4 +28,5 @@ Version 2 (8 Dec 2026), after the review:
 - [ ] T026 [US1] Version 1's replaced logs moved, scratch paths written as `<scratch>`: `evidence/P001-A.I/version-1/`.
 - [ ] T027 [US1] Harness layer at the final commit: `evidence/P001-A.I/suite-after-harness.log`.
 - [ ] T028 [US1] Decision-register text (D-158, D-161, D-162) and the report section, proposed to the orchestrator, who merges `plan/02-decision-register.md` and `reports/P001-A.md`.
+- [ ] T030 [US1] Converge: the CLI's own output (its progress and errors such as `Package … not found.`, which it prints on stdout) goes to stderr instead of being dropped, test-first: R8 in `scripts/test/p001-android-sdk.test.mjs`, red against commit 7ba2cfe (`evidence/redlogs/P001-A.I.r4.json`, `evidence/redlogs/P001-A.I.r4.log`), then `scripts/p001/android-sdk.sh`.
 - [ ] T029 [US1] Independent review of version 2; then `python3 scripts/progress.py record` and `mark P001-A.I done` (the orchestrator, after merging).

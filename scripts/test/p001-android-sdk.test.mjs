@@ -52,7 +52,8 @@ const url = (/** @type {string} */ file) => pathToFileURL(file).href;
 
 /** The stub launcher: records each call (HOME, ANDROID_USER_HOME, whether the CLI is where the launcher looks, the
  * arguments), prints the JVM's banners with the real values of their variables plus a fake token, then installs each
- * package by writing its package.xml. "none" installs nothing and exits 0; "fail" installs nothing and exits 7. */
+ * package by writing its package.xml. "none" installs nothing, prints "Package … not found." on stdout for each package
+ * and exits 0, as the real CLI does for an unknown package; "fail" installs nothing and exits 7. */
 function stub(/** @type {Fixture} */ fx, /** @type {StubOptions} */ { mode = "install", delay = 0 } = {}) {
   return [
     "#!/usr/bin/env bash",
@@ -63,10 +64,11 @@ function stub(/** @type {Fixture} */ fx, /** @type {StubOptions} */ { mode = "in
     'echo "NOTE: Picked up JDK_JAVA_OPTIONS: ${JDK_JAVA_OPTIONS:-}" >&2',
     'echo "Unpacking embedded installation..." >&2',
     `sleep ${delay}`,
-    `case ${mode} in none) exit 0 ;; fail) exit 7 ;; esac`,
+    `case ${mode} in fail) exit 7 ;; esac`,
     'sdk=; after=; for a in "$@"; do',
     '  case "$a" in --sdk=*) sdk="${a#--sdk=}" ;; esac',
-    '  if [ -n "$after" ]; then mkdir -p "$sdk/${a//;//}"; echo "<localPackage path=\\"$a\\"/>" > "$sdk/${a//;//}/package.xml"; fi',
+    `  if [ -n "$after" ] && [ ${mode} = none ]; then echo "Package \${a//;//} not found."`,
+    '  elif [ -n "$after" ]; then mkdir -p "$sdk/${a//;//}"; echo "<localPackage path=\\"$a\\"/>" > "$sdk/${a//;//}/package.xml"; fi',
     '  [ "$a" = install ] && after=1',
     "done",
     "exit 0",
@@ -302,12 +304,14 @@ test("R7 the CLI runs with HOME and ANDROID_USER_HOME inside the SDK and the cal
   assert.deepEqual(paths(fx.home), []);
 });
 
-test("R8 a CLI that installs nothing makes the install exit 5 and name what is missing", (t) => {
+test("R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message", (t) => {
   const fx = fixture(t);
   installed(fx, { leave: PACKAGES, mode: "none" });
   const r = run(pinnedToFixture(fx), [], fx);
   assert.equal(r.status, 5, r.stdout + r.stderr);
   assert.ok(r.stdout.split("\n").includes(`android-sdk: install did not produce: ${PACKAGES.join(" ")}`), r.stdout);
+  assert.ok(r.stderr.split("\n").includes("Package platforms/android-37.2 not found."), "the CLI's own message reaches stderr");
+  assert.equal(r.stdout.includes("not found"), false, "stdout holds only the script's own lines");
 });
 
 test("R8 a CLI that fails makes the install exit 5 and say so", (t) => {
