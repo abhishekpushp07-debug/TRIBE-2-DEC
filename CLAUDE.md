@@ -1,6 +1,5 @@
 # TRIBE: Master Build Prompt (version 3, 8 Dec 2026)
 
-Use this in one of two ways:
 This file is `CLAUDE.md` at the root of the repository, on branch `tribe`. Claude Code reads it at the start of every session.
 
 ---
@@ -85,9 +84,9 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 **D8. Small, perfect, isolated pockets.**
 - A pocket is one user-visible behaviour or one engine capability, with about 300 changed lines or fewer (tests and generated files excluded).
-- It owns its folders: `apps/api/src/<module>/`, `apps/android/.../feature/<pocket>/`, `apps/web/app/<route>/`, plus its own tests and migrations.
-- It reads other pockets only through their public contract in `packages/contracts`. It never edits another pocket's files. If another pocket must change, open a new pocket for that change.
-- Proof that nothing else was disturbed: the full test suite is green before you start (the baseline) and green after you finish, with both outputs in the report.
+- A feature owns its files: in `apps/api/src/<part>/`, in `apps/android/app/src/main/kotlin/<package>/<part>/<feature>/` and in `apps/web/app/<route>/`, plus its own tests and migrations. Each pocket works only inside its feature's files.
+- It reads other features only through their part's public API file or the contract in `packages/contracts/`; lint enforces this. It never edits another feature's files. If another feature must change, open a new pocket in that feature.
+- Proof that nothing else was disturbed: every test that passes at the commit you start from still passes at your commit, compared by name in the full-suite JUnit XML of both commits (`evidence/suite/<commit>/`, written once per commit for every layer and kept in git). Inherited failures are listed by name, each with the pocket that will fix it. The report gives both commits and both summary lines.
 
 **D9, D10. Be very sensitive to what exists.**
 - Before touching a pocket, read its spec, its entries in the decision register and its tests.
@@ -98,7 +97,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 **D13. Never stop, with full authority.**
 - You take every decision yourself, with deep reasoning, and record it.
-- When a pocket is blocked, write the blocker in `BLOCKERS.md`: exactly what is needed from the owner, and why. Then move to the next pocket that does not depend on it.
+- When a pocket is blocked, set its ledger status to `blocked`. If only the owner can unblock it, add the pocket to the Needed by column of its item in `OWNER-ACTIONS.md`, with exactly what is needed and why. Then move to the next pocket that does not depend on it.
 - If the same check fails 3 times, stop that pocket (not the whole job), record what is blocking it, and move on.
 - Never end a session while an unblocked pocket exists and the session can still work.
 - The only things you never do alone are on the owner-only list (section 8). Prepare those as ready-to-sign sheets and keep working elsewhere.
@@ -110,8 +109,8 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 **D15, D16. Simplicity first.**
 - **Every abstraction must earn its place.** An interface, base class, layer, module, generic, wrapper, factory or config option needs either two real users today or a measured reason in the decision register (for example, the supplier adapters, so a supplier can be swapped). Otherwise, inline it.
-- **Simplify pass** (pocket step 6): once the tests pass, cut branches and lines, aiming for 2 to 4 times fewer.
-  - Record before and after numbers in the evidence report: lines of code, and cyclomatic complexity (detekt for Kotlin, ESLint `complexity` for TypeScript).
+- **Simplify pass** (pocket step 5): once the tests pass and are committed, cut branches and lines in the next commit, aiming for 2 to 4 times fewer.
+  - The pocket's report line gives lines of code and cyclomatic complexity (total, and the highest function) at both commits, measured on formatted code with one meter chosen under D1 (candidate: lizard). detekt and ESLint `complexity` stay as lint gates.
   - A cut smaller than 2 times needs one line saying what was tried.
 - **Simplicity never removes protection.** Tests, safety and money checks (row security, idempotency, append-only records), accessibility and the designed loading, empty and failure states stay. The stricter rule wins.
 - **Strict types.**
@@ -128,17 +127,19 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
   - Every custom rule's message says how to fix the problem, so an agent can correct itself.
   - Candidate tools, each chosen under D1 with evidence:
     - Kotlin: detekt with the complexity rules on, compose-rules (`mrmans0n/compose-rules`), Android Lint with warnings as errors, and ktlint for format.
-    - TypeScript: typescript-eslint `strict-type-checked` and `switch-exhaustiveness-check`; ESLint `complexity` and `max-depth`; knip for unused files, exports and dependencies.
+    - TypeScript: typescript-eslint `strict-type-checked` and `switch-exhaustiveness-check`; ESLint `complexity` and `max-depth`; knip for unused files, exports and dependencies; prettier with printWidth 100, so line counts compare like with like.
+    - Python (tooling only): ruff with the `ANN` and `C901` rules, and mypy `--strict`.
   - Agent-specific rules to enforce:
     - no `as unknown as` cast chains;
     - no `any` or `unknown` return types;
     - no default exports, except where the framework requires one (Next.js `page.tsx` and `layout.tsx`);
-    - no import across pocket boundaries except through `packages/contracts` (Gradle module dependencies on Android);
+    - no import across feature boundaries except through a part's public API file or `packages/contracts/` (Konsist or detekt on Android, ESLint on the server);
+    - no skipped, focused or todo tests (`test.skip`, `it.only`, `describe.todo`, `{ skip: true }`, `{ todo }`);
     - no cyclic dependencies;
     - no `eval`.
   - Set thresholds stricter than each tool's defaults, and record the numbers in the decision register.
   - Disabling a rule inline needs a one-line reason and a register entry.
-- **Question the big picture too.** The next B phase includes a simplicity audit of every large abstraction, in this file and in the code: the Kotlin Multiplatform `shared/` module, the supplier adapters, the separate worker, the outbox, the generated clients and the monorepo packages. Each one gets keep or cut, with the reason, in the decision register.
+- **Question the big picture too.** The first simplicity audit (8 Dec 2026) is recorded in the decision register. Every B phase repeats it for each large abstraction added since, in this file and in the code: keep or cut, with the reason, in the decision register.
 
 ---
 
@@ -217,14 +218,13 @@ An emulator is used only for automated regression checks in CI, never for compar
 - If the platform cannot run the stack below, say so in the first reply. Do not quietly switch stacks. In the earlier build, decision D-01 replaced PostgreSQL with MongoDB, and that must not happen again.
 
 **Monorepo layout:**
-- `apps/android`: a Kotlin Multiplatform project.
-  - `shared/`: data, networking, storage and screen state, written in common Kotlin so it can run on iOS later.
-  - `androidApp/`: the Jetpack Compose UI, Media3 video, and the `baselineprofile` and `macrobenchmark` modules.
-  - The iOS app comes later, from the same `shared/` code with Compose Multiplatform. It is not part of phase one.
-- `apps/web`: Next.js with TypeScript.
-- `apps/api`: one NestJS API.
-- `apps/worker`: one worker, in the same repo, sharing the API's code.
-- `packages/contracts`: the OpenAPI contracts. A TypeScript client is generated for web and a Kotlin client for Android. Never hand-write a client.
+- `apps/android`: one Android app in Kotlin, without Kotlin Multiplatform.
+  - `app/`: the Jetpack Compose UI, screen state, networking (OkHttp with the generated Kotlin client), storage and Media3 video, in one package per book part, with the boundaries checked by lint.
+  - `baselineprofile/`: one test module that generates the Baseline Profile and holds the Macrobenchmark tests.
+  - The iOS app comes later. It is not part of phase one; what it shares with Android is decided then, with measurements.
+- `apps/web`: only the pages a browser requires. A static site first; Next.js with TypeScript arrives with the first page that must render on the server.
+- `apps/api`: one NestJS API, the only server process. Its periodic jobs run inside it.
+- `packages/contracts`: the OpenAPI contract file, in a plain folder. A Kotlin client is generated for Android, and the web uses types generated by openapi-typescript with openapi-fetch. Never hand-write a client.
 - `db/migrations`: SQL migrations, each with a tested `.down.sql` rollback.
 - `benchmarks/`.
 
@@ -246,22 +246,23 @@ An emulator is used only for automated regression checks in CI, never for compar
 - **Rule for choosing suppliers (owner's wish, 8 Dec 2026):** use the world's best existing service instead of building our own.
   - Prefer open source when its quality is equal or better.
   - Keep every supplier behind one adapter, so it can be swapped without touching features.
+  - One adapter is one file named by capability (video, live, payments, store billing, identity, storage). It exports supplier-neutral `kind` unions; feature tables keep only opaque references such as `video_ref`; lint lets features import only these files.
 - **Video (upload, conversion, playback): Mux (decided 8 Dec 2026, at the owner's request to pick the option that does not lag and feels like Instagram).**
   - Why Mux over Cloudflare Stream:
     - Mux has DRM (Widevine, FairPlay, PlayReady) generally available since 10 Nov 2025. Cloudflare Stream's docs describe only signed links. Paid classes, paid episodes and paid fan-club videos need DRM against screen recording and leaks.
     - Mux picks a CDN for every view from live performance data (multi-CDN), which matters in India, where peering is uneven.
-    - The Mux Data SDK for Media3 measures time to first frame and stalls on real phones, which are Benchmark Law metrics 3 and 5.
-  - Sources: mux.com/blog/protect-your-video-content-with-drm-now-ga, mux.com/docs/guides/protect-videos-with-drm, mux.com/docs/guides/monitor-androidx-media3, mux.com/pricing, developers.cloudflare.com/stream.
+  - Sources: mux.com/blog/protect-your-video-content-with-drm-now-ga, mux.com/docs/guides/protect-videos-with-drm, mux.com/pricing, developers.cloudflare.com/stream.
   - Cost rules:
     - Use DRM only on paid content. It costs $100 a month plus $0.003 per license, and it needs the `plus` quality level, which has an encoding charge.
     - Free episodes use signed links without DRM, at the `basic` quality level (free encoding).
     - Write the expected monthly cost in `OWNER-ACTIONS.md` before the owner signs up.
-  - Cloudflare Stream stays as the backup, behind the same video adapter.
+  - Cloudflare Stream is the measured alternative, not a second implementation: the confirmation test below compares it with Mux, and a switch is a change to the one video file.
   - Confirmation test in the first video pocket: Mux and Cloudflare Stream on the budget phone over weak 4G, measuring time to first frame, stalls, cost per 1,000 minutes and upload resume. Mux stays unless it loses on measured numbers. If it loses, switch and record why in the decision register.
 - **Video technology on our side:**
   - Bytes go from the phone straight to the supplier with direct, resumable uploads. Media never passes through the API.
   - Playback uses HLS with short-lived signed links, plus DRM on paid content.
   - The Android player is Media3, which is open source.
+  - Time to first frame and stalls (Benchmark Law metrics 3 and 5) come from Media3's own `PlaybackStatsListener` on real phones, with no third-party player SDK.
   - The feed copies what Instagram Reels does on Android (Android Developers Blog, March 2026):
     - Media3 `DefaultPreloadManager` with a single ExoPlayer;
     - preload the neighbouring videos in both directions;
@@ -279,19 +280,18 @@ An emulator is used only for automated regression checks in CI, never for compar
 
 ## 4. How every pocket is built
 
-This is the Spec Kit flow, in this order:
+This is the Spec Kit flow (lean preset), in this order. A spec unit is one guide feature, whose lettered steps are its pockets (one ledger row each), or one pocket where a phase has no features. The unit key is the phase plus the feature code from the pocket's title (for example `P007-A02`), or the pocket id.
 
-1. **Restate.**
-   - Write `specs/<pocket>/spec.md`: what a person can do; numbered requirements of what the system must enforce; what is out of scope; how success is measured; your assumptions.
-   - For pockets that touch money, sign-in, permissions or deletion, also post the restatement for the owner, and work on other pockets until the owner has seen it.
-2. **Plan.** List the tables, the endpoints (one OpenAPI contract per operation), the screens and the exact files.
-3. **Tasks.** Write the tasks, one line each: `- [ ] T001 [P] [US1] action with the exact file path`.
-4. **Failing tests first.** Run them and show them failing.
-5. **Smallest code that passes.** Run the tests and show them passing.
-6. **Simplify pass (D15, D16)**, with the tests still green: cut branches and lines, aiming for 2 to 4 times fewer, and record the numbers before and after.
-7. **Converge.** Compare the code with the spec and the plan. For anything missing, append a new task and repeat from step 4.
-8. **Independent review.** A separate reviewer (a subagent, or a second model, that did not write the code) reads the diff against the spec and tries to break it. The reviewer also names any abstraction, branch or line that could go.
-9. **Evidence report** (section 9).
+1. **Restate** (once per unit).
+   - Write `specs/<unit>/spec.md`: what a person can do, in the guide's 5 to 10 lines; numbered requirements of what the system must enforce; a Tests list with one backticked test name per line, under the pocket that adds it; what is out of scope; how success is measured; your assumptions.
+   - For units that touch money, sign-in, permissions or deletion, also post the restatement for the owner, and work on other units until the owner has seen it.
+2. **Plan** (once per unit). `specs/<unit>/plan.md`, about 10 lines: the tables, the endpoints (one OpenAPI operation per endpoint), the screens and the exact files. `specs/<unit>/tasks.md`: one line per task, `- [ ] T001 <pocket> action with the exact file path`.
+3. **Failing tests first** (every pocket that changes code). Run them and record the failure with `scripts/redlog.mjs`.
+4. **Smallest code that passes.** Run the tests, record them with `scripts/progress.py record`, and commit at green.
+5. **Simplify pass (D15, D16)** in the next commit, with the tests still green: cut branches and lines, aiming for 2 to 4 times fewer, and give the numbers at both commits in the report line.
+6. **Converge** (once per unit). Compare the code with the spec and the plan. For anything missing, add a requirement (and a ledger row if it is new work) and repeat from step 3.
+7. **Independent review**: once per unit at Converge, at least every 400 changed lines inside a unit, and for each pocket that touches money, sign-in, permissions, deletion, a shared contract or a migration. A reviewer that did not write the code reads the commits against the spec, tries to break them, and plants defects with `scripts/mutate.mjs` (a defect counts as caught only when a test fails on an assertion). Every finding is typed: breaks R<n> (fix it test-first), new requirement (accepted only with the owner rule, decision or protection that needs it; otherwise recorded as not needed under D15), or cut (an abstraction, branch or line that could go). The typed findings and the defect list are committed in `evidence/<unit>/review.md`, and a rework reports its net change in lines.
+8. **Evidence report** (section 9).
 
 **Every promise gets tests that try to break it:**
 - a second account on the same device;
@@ -313,7 +313,7 @@ This is the Spec Kit flow, in this order:
 - Test it with the real app role (never the owner role, never a bypass) and with a forged or expired claim.
 - Every money, order and upload action carries an idempotency key. A retry returns the original result, never a second charge or a second completion.
 - Payments, ledger entries, access grants and receipts are append-only. Corrections are new rows.
-- Work after a commit goes through the outbox. The worker re-reads the current rows before acting.
+- Effects inside our own database are written in the command's own transaction. A call to a remote supplier after a commit goes through the outbox, which is built with the first such call; its loop runs inside the API and re-reads the current rows before acting.
 - Every foreign key, and every column used in a filter or a sort, has an index. Check slow queries with `EXPLAIN (ANALYZE, BUFFERS)`.
 - Use a connection pool. Use `SET LOCAL` only, and never leave per-user state on a pooled connection.
 
@@ -329,7 +329,7 @@ This is the Spec Kit flow, in this order:
 ### Security
 - No secrets in code, logs, commits or chat.
 - **Where keys live.**
-  - Supplier keys (LiveKit, Mux or Cloudflare, Razorpay) are declared by name in `.do/app.yaml` as `type: SECRET`, with no value. The owner pastes the value once in the DigitalOcean app settings, which store it encrypted.
+  - Supplier keys (LiveKit, Mux, Razorpay) are declared by name in `.do/app.yaml` as `type: SECRET`, with no value. The owner pastes the value once in the DigitalOcean app settings, which store it encrypted.
   - For work inside a Claude Code session, keys go in that environment's settings, never in a file.
   - `OWNER-ACTIONS.md` gives the owner the exact steps: which site, which button, which key name, and where to paste it.
 - Before every release, run ship-safety-check: a secret scan of the files and the git history, Semgrep, and a review by a second model.
@@ -362,7 +362,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 - **Read only what the task needs.**
   - Search first (list files, grep for the name), then open only the matching lines.
-  - Never re-read a file you already read in this session unless it changed. Keep short notes in `NOTES.md`.
+  - Never re-read a file you already read in this session unless it changed. Keep short notes in the "How to work here" part of `HANDOFF.md`.
   - Never load a whole book or the whole guide. Read only the section, phase or feature ID the task names.
 - **Show results, not raw data.**
   - Print counts plus the first 5 rows.
@@ -391,12 +391,11 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 ## 9. Reports
 
-**After every pocket** (under 15 lines):
-- What changed: files, tables, endpoints and screens.
-- How it was checked: the exact command and its result, including the full-suite baseline and the after run.
-- Benchmark changes, if any.
-- Every claim labelled measured, inferred or guessed. Anything guessed is not done.
-- The next pocket.
+**After every pocket** that changes code or runs a check: one line of at most 160 characters in its unit's section of `reports/<phase>.md`:
+- what changed; the tests file and the red log; the full suite at both commits; simplify before and after; benchmark changes, if any.
+- Each unit's section opens with a summary of at most 5 lines, which ends with the next pocket.
+- Every claim is labelled [measured], [inferred] or [guessed], and `make numbers` checks `reports/*.md`. Anything guessed is not done.
+- Numbers live in their evidence file, and the report links it.
 
 **Progress in percent, every 3 hours (owner's rule, 8 Dec 2026).**
 
@@ -444,7 +443,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 - **Screens, after every pocket that changes one:**
   - Render every changed screen as images without an emulator (Compose screenshot tests with Roborazzi or Paparazzi): dark and light, Hindi and English, phone sizes small and large.
-  - Commit them under `previews/<pocket>/` and link them in the report.
+  - Commit them as golden images in the screen's own test folder, owned by the feature that owns the screen, and link them in the report and in `PREVIEW.md`.
 - **A phone app, after every phase:**
   - A GitHub Actions workflow builds a debug APK and attaches it to a GitHub pre-release named after the phase (for example `P003-A`).
   - The debug build has a **demo mode** that runs on built-in sample data, so the owner can open every finished screen before any server is online.
@@ -457,7 +456,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 **After every B phase:** a gate sheet in `gates/<phase>.md` with every metric, the rival numbers, pass or fail, and the open gaps with their plans.
 
-**At the end of every session:** update `HANDOFF.md` with where things stand, the exact next pocket, the blockers and the owner actions waiting. The next session starts by checking the real repository against this note.
+**At the end of every session:** update `HANDOFF.md` (about 25 lines at most) with where things stand, the exact next pocket, the blocked pockets, the owner actions waiting (by OA number) and the short notes on how to work here. Push every branch a report cites. The next session starts by checking the real repository against this note.
 
 Never say "done", "fixed" or "working" without the command output that shows it.
 
@@ -479,7 +478,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 3. Note whether the repository is public or private. The owner chose to keep it public for now; never commit secrets, keys or real user data to it.
 4. Move the old Emergent folders (`backend/`, `frontend/`, `mobile/`, `test_reports/`) into `legacy/emergent-v1/` with `git mv`. Never build on or copy their code. Their lessons are in guide Part 4.
 5. Read only this file, `docs/books/README.md`, `memory/product/TRIBE-BUILD-GUIDE/START-HERE.md` and the table of contents of `GUIDE.md`.
-6. Create `plan/02-decision-register.md`, `plan/conflicts.md`, `BLOCKERS.md`, `OWNER-ACTIONS.md`, `HANDOFF.md` and `benchmarks/metrics.md`, if they do not exist.
+6. Create `plan/02-decision-register.md`, `plan/conflicts.md`, `OWNER-ACTIONS.md`, `HANDOFF.md` and `benchmarks/metrics.md`, if they do not exist.
 7. Tell the owner, in simple Hinglish and in under 10 lines, what you found and what you will do next.
 8. Start Phase P001-A, as the guide describes it: measure the platform facts again yourself.
 9. Continue pocket by pocket. Never skip a B phase. Report to the owner in simple Hinglish; he is not an engineer.

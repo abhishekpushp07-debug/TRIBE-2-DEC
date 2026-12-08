@@ -1,0 +1,347 @@
+openapi: 3.1.0
+info:
+  title: Tribe API
+  version: 0.2.0
+servers:
+- url: /
+paths:
+  /api/health:
+    get:
+      operationId: getHealth
+      summary: Liveness with a real PostgreSQL round-trip
+      responses:
+        '200':
+          description: Up
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ok
+                - db
+                additionalProperties: false
+                properties:
+                  ok:
+                    type: boolean
+                  db:
+                    type: boolean
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /api/v1/auth/callback:
+    post:
+      operationId: authCallback
+      summary: Finish a sign-in attempt; creates the account once per (issuer, subject)
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - state
+              - code
+              - codeVerifier
+              additionalProperties: false
+              properties:
+                state:
+                  type: string
+                code:
+                  type: string
+                codeVerifier:
+                  type: string
+      responses:
+        '200':
+          description: A session
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - sessionToken
+                - accountId
+                - generation
+                - created
+                - expiresAt
+                - separateFromExisting
+                additionalProperties: false
+                properties:
+                  sessionToken:
+                    type: string
+                  accountId:
+                    type: string
+                  generation:
+                    type: integer
+                  created:
+                    type: boolean
+                  expiresAt:
+                    type: string
+                  separateFromExisting:
+                    type: boolean
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '403':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+        '503':
+          $ref: '#/components/responses/Problem'
+  /api/v1/me/sessions/revoke:
+    post:
+      operationId: revokeSessions
+      summary: Sign out every other device of the caller
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Revoked
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - revoked
+                - generation
+                additionalProperties: false
+                properties:
+                  revoked:
+                    type: integer
+                  generation:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /api/v1/me:
+    get:
+      operationId: getMe
+      summary: The signed-in account
+      security:
+      - session: []
+      responses:
+        '200':
+          description: The account
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - accountId
+                - generation
+                - shared
+                additionalProperties: false
+                properties:
+                  accountId:
+                    type: string
+                  generation:
+                    type: integer
+                  shared:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /api/v1/recovery-requests:
+    post:
+      operationId: openRecoveryRequest
+      summary: 'Find my work: ask to recover an earlier account'
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      security:
+      - session: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+              - email
+              additionalProperties: false
+              properties:
+                email:
+                  type: string
+                note:
+                  type: string
+      responses:
+        '202':
+          description: 'Accepted, neutrally: the same answer whatever the email matches'
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - state
+                - requestedAt
+                - expiresAt
+                additionalProperties: false
+                properties:
+                  id:
+                    type: string
+                  state:
+                    type: string
+                    enum:
+                    - open
+                    - proof_needed
+                    - approved
+                    - rejected
+                    - expired
+                  requestedAt:
+                    type: string
+                  expiresAt:
+                    type: string
+        '400':
+          $ref: '#/components/responses/Problem'
+        '401':
+          $ref: '#/components/responses/Problem'
+        '409':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /api/v1/recovery-requests/{id}:
+    get:
+      operationId: getRecoveryRequest
+      summary: The status of a Find my work request
+      security:
+      - session: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+      responses:
+        '200':
+          description: The request
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - id
+                - state
+                - requestedAt
+                - expiresAt
+                additionalProperties: false
+                properties:
+                  id:
+                    type: string
+                  state:
+                    type: string
+                    enum:
+                    - open
+                    - proof_needed
+                    - approved
+                    - rejected
+                    - expired
+                  requestedAt:
+                    type: string
+                  expiresAt:
+                    type: string
+        '401':
+          $ref: '#/components/responses/Problem'
+        '404':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+  /api/v1/me/session/end:
+    post:
+      operationId: endSession
+      summary: Sign out this device
+      parameters:
+      - name: Idempotency-Key
+        in: header
+        required: true
+        schema:
+          type: string
+          minLength: 8
+          maxLength: 128
+      security:
+      - session: []
+      responses:
+        '200':
+          description: Ended
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                - ended
+                additionalProperties: false
+                properties:
+                  ended:
+                    type: boolean
+        '401':
+          $ref: '#/components/responses/Problem'
+        '429':
+          $ref: '#/components/responses/Problem'
+components:
+  securitySchemes:
+    session:
+      type: http
+      scheme: bearer
+  schemas:
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - code
+      - correlationId
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        code:
+          type: string
+        correlationId:
+          type: string
+        issues:
+          type: array
+          items:
+            type: object
+            required:
+            - path
+            - code
+            properties:
+              path:
+                type: string
+              code:
+                type: string
+  responses:
+    Problem:
+      description: RFC 9457 problem
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'

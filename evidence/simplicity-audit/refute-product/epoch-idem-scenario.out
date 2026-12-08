@@ -1,0 +1,26 @@
+BEGIN
+ epoch_ok_before 
+-----------------
+ t
+(1 row)
+
+INSERT 0 1
+ revoked | generation 
+---------+------------
+       1 |          2
+(1 row)
+
+ epoch_ok_after_revoke 
+-----------------------
+ f
+(1 row)
+
+UPDATE 0
+COMMIT
+BEGIN
+ key_status_seen_by_retry 
+--------------------------
+ pending
+(1 row)
+
+COMMIT

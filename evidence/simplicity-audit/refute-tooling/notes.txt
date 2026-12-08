@@ -1,0 +1,88 @@
+refute-tooling working notes (skeptic for cut-tooling), 2026-12-08. Read-only on repo and worktrees.
+Metric: code lines = grep -v -E '^\s*$|^\s*(#|//)' f | wc -l.
+
+STATE NOW (worktrees moved since the cutter measured):
+  wt-A3 a719dd7 (cutter: 93f5fae); wt-I2 3ace0b8 (cutter: 4be918d); wt-B2 aaca690 + uncommitted v2 code (cutter: e593e1f);
+  wt-PROG3 18acc18 + uncommitted v3 code; wt-S4 d4ed0ff (same).
+  progress.py: tribe 483 code = wt-PROG3 HEAD; wt-PROG3 working tree (uncommitted v3) 840 code / 1048 lines.
+  verify-steps.mjs: v1 103 code; wt-B2 working tree (uncommitted v2) 200 code; v2 test file 526-527 code (v1 176).
+  => review rounds keep growing code (supports cutter's big picture).
+
+VERIFIED / REFUTED SO FAR
+- verify-steps sketch on fixture (vs-fixture/, VERIFY_TIMEOUT=2): step that ignores TERM -> "failed", Exit empty, 12.0 s
+  (timeout -k sends KILL to its own group incl. itself -> status null): the exact v1 review blocker, reintroduced.
+  Step whose grandchild ignores TERM -> "timed out" but 12.0 s: spawnSync waited on the pipe until the orphan's sleep 12
+  ended (orphan not killed; with a long-lived orphan the runner hangs). v2 R7 blocker. Sketch also computes `clean` AFTER
+  the steps (v2 R11: before), and drops v2 R10 redaction of JVM option values (JAVA_TOOL_OPTIONS set; its value is never printed).
+  v2 R8 explicitly says "no coreutils timeout".
+- tests.txt formats: 5 committed (A, A/version-1, B, I, PROG) all spec reporter; 3 force it with --test-reporter=spec
+  (no PATH pin), 2 pin PATH=/opt/node24/bin:$PATH. So TAP is dead because of the flag OR the pin.
+- sketch COMMAND regex `(\w+=\S+ )*node --test( --[\w-]+(=\S+)?)*( \S+\.test\.m?[jt]s)+` ACCEPTS forged commands:
+  'node --test a.test.mjs;cat${IFS}fake.txt;:b.test.mjs', 'X=$(cat${IFS}fake.txt) node --test a.test.mjs',
+  backtick form, 'node --test a.test.mjs||:z.test.mjs' (py/cmp.py). Also allows --test-reporter=./any.mjs, --import=, NODE_OPTIONS=.
+  Cutter's claim "refuses ;, |, $(...)" is false. Fix: character classes, whitelist flags; same 1 line.
+- check 1 via one git log: default history simplification gives 4 commits, --full-history 6 (2 extra are merges with no
+  --name-only files) -> same verdict today; add --full-history for robustness (nit).
+- ledger: 3730 rows, 0 done, 4 doing.
+- gate id(): 0 non-id values in any worktree's evidence/redlogs (claim holds). process.argv unused in gate.mjs (holds).
+  merged gate sketch passes gate.test.mjs 10/10 (re-run) but saves only 50 -> 45 lines and edits the gate's exempt root of trust.
+- secret-scan.sh: "preview host mentioned in: 3277 file(s)" reproduced; total hits 1 (postgres URL) -> exit 1 today.
+- MISSED: scripts/planted.mjs (57 code) runs secret-scan.sh --selftest and Makefile scans (rows :40-:53); scripts/test/tools.test.mjs
+  has ~15 scanner tests incl. secret-scan.sh; both must change with the scanner merge.
+- platform-facts sketch runs yarn/npm/pnpm/gh/docker/psql --version: strace (scratch HOME) shows yarn --version writes 3 files
+  + unlink in /tmp/v8-compile-cache-0 -> violates A R6 "creates no file anywhere" (R6 lists npm, yarn, pnpm as never run).
+- PROG v3 landed in wt-PROG3 819574b: progress.py 824 code / 1030 lines, 88 functions, mccabe sum 185 (ruff C901), max 7.
+  v2 (tribe): 483 code, 44 functions, sum 111, max 10, ANN 128. Sketch: 270 code, 27 functions, sum 49, max 5, ANN 1.
+  => against v3 the sketch is 3.05x fewer lines, 3.8x lower mccabe sum: the cut is bigger than the cutter claimed (1.8x vs v2).
+  PROG v3 test file now 1149 code lines, 36 tests (uncommitted).
+- Whitelist command regex (one line) accepts all 5 real recorded commands and refuses 10/10 forgeries; v3's ~50-line shlex
+  grammar accepts 6/10 (--import=, NODE_OPTIONS=, PATH=fakebin, fakebin/node, /tmp and ../ test files); sketch regex accepts 5+.
+- sketch guide parse = real ledger (3728 same id+title, same order) -> claim holds.
+- no .github/workflows, no git hooks, no ESLint skip rules today -> "lint is the law" not in place; static skip scan in progress.py
+  is today the only HEAD-time check of "none is skipped" (CLAUDE.md:431) besides a manual make verify.
+- --check of android-sdk.sh: callers = tests + evidence/P001-A.I/counts.sh only (no CI). Claim holds.
+- Node 24.22.3 runs .ts (union, switch) and a .test.ts under --test with NO warning line. Claim holds.
+- verify-steps.json consumers: compare-steps only (+ own tests). facts.json: own --from + tests. Claims hold.
+- worktree add/remove in a scratch clone: add 0.36-0.44 s, remove 0.09-0.10 s (claim ~0.5 s holds). No hooks, no
+  .gitattributes/LFS in the repo -> no checkout side effects today. Worktree is needed anyway: check 4 of P001-A.B runs
+  p001-repo-map.test.mjs, which reads commit dc64176 through git (an archive export would have no .git).
+- Node 24 spec output (nodefmt/): t.skip("x") prints "﹣ name (..) # x" (reason, not "# SKIP"); todo "✔ name (..) # TODO";
+  a skipped describe prints "﹣ grp # SKIP" and adds 0 to "ℹ skipped" (only ℹ suites). FORGERY: named test inside a skipped
+  describe + another test that console.logs "✔ R2 named (1ms)" -> run shows skipped 0, todo 0, a pass line for R2 -> sketch
+  run_problems() returns [] (g.test.mjs). So the run-only proof of "none is skipped" (CLAUDE.md:431) is forgeable; a
+  file-level marker regex on the defining file (suite-check's regex) closes it in ~2 lines.
+- Minimal correct step runner (vs-fixture/step.mjs, 13 code lines): detached spawn, output to a file fd, TERM at limit,
+  KILL 10 s later, KILL to the group after a timed-out step: TERM-ignorer "timed out" at 12.0 s, orphan step "timed out"
+  at 2.0 s with the orphan killed, no hang. => a correct verify-steps is ~50 lines, not 42; still ~4x under v2 (200).
+- make -k -s -o testdb verify (GNU keep-going) prints "make: *** [Makefile:N: target] Error N" per failing target and
+  continues (demo Makefile.k). B's simplify.txt:17 rejected it only for B's own R4 (per-step exit code and time).
+  Gap: `make test` chains layers with && -> add a one-line loop over test:* layers (or fix the recipe in a later pocket).
+- planted.mjs row "secret in the repo fails make scans" is vacuous: evidence/P001-A.B/baseline/11-scans.log shows
+  `make -s scans` failing with "total hits: 1" with no plant; the row also writes .planted-secret-p005.txt into the live repo.
+  7 of 8 planted.mjs rows duplicate existing tests (gate.test.mjs:20,:38; tools.test.mjs scan-logs/secret-scan/suite-check/
+  numbers-lint; packages/fixtures/src/spine.test.ts assertOverlap).
+- android-sdk.pre-simplify.sh is byte-identical to scripts/p001/android-sdk.sh at 0a19040 (pure duplicate of history).
+  Pre-simplify copies: progress.pre-simplify.py 840 code (wt-PROG3, untracked, planned), simplify-before-v2.mjs 251, android 51.
+- secret-named env values here are 14+ chars.
+
+VERDICTS (skeptic)
+ 1 progress.py whole ............ stands-with-changes (cut is 3.05x vs landed v3 824 lines; fix COMMAND regex, keep 3-line flock, file-level skip check)
+ 2 four output formats .......... stands (correction: 3/5 commands rely on --test-reporter=spec, not the Node 24 pin)
+ 3 Head class -> worktree ........ stands (worktree needed for check 4 anyway; 0.45-0.54 s)
+ 4 check 1 one git log .......... stands (nit --full-history)
+ 5 static skip scan ............. stands-with-changes (run-only proof forgeable; keep file-level regex until ESLint is enforced)
+ 6 v3 safety machinery .......... stands-with-changes (whitelist regex 10/10 vs v3 grammar 4/10; keep flock)
+ 7 record + re-check runner ..... stands
+ 8 verify-steps ................. stands-with-changes (sketch regresses both review blockers; better: make -k + layer loop)
+ 9 compare-steps ................ stands (plain diff -u if seconds column dropped)
+10 platform-facts ............... stands-with-changes (sketch runs yarn which writes files; read versions from package.json)
+11 android-sdk.sh ............... stands
+12 gate + redlog ................ stands, drop the optional merge (5 lines; root of trust; D-163 names redlog.mjs)
+13 suite-check .................. stands (conditional on lint enforcement)
+14 scanners ..................... stands-with-changes (planted.mjs + tools.test.mjs coupling; FCM pattern; literal-name exclusions)
+15 mutations.py -> mutate.mjs ... stands (add per-run timeout)
+16 Node 22 TAP .................. stands (with the flag-or-pin correction)
+17 regex module ................. stands
+18 types ........................ stands (no warning from Node 24 type stripping)
+MISSED: planted.mjs (+vacuous row), two tooling languages (progress.ts), pre-simplify code copies in evidence/,
+ make verify steps on frozen first-build files (evidence/ unscanned), evidence-pack.mjs unused, P001-A.I version-check scripts.

@@ -1,0 +1,60 @@
+cut-tooling working notes (simplicity audit, D15/D16), 2026-12-08. Read-only on the repo and worktrees; everything here is scratch.
+
+Metric: code lines = grep -v -E '^\s*$|^\s*(#|//)' <file> | wc -l (JSDoc lines count as code, as the orchestrator asked).
+Branches = whole-file decision points: eslint/branches.mjs (espree AST; ESLint `complexity` increments incl. top-level code),
+pybranches.py (mccabe-style incl. boolean operands and comprehensions), bash: grep -o 'if|elif|for|while|&&|\|\||;;'.
+Per-function max: ESLint complexity rule on copies in eslint/cur and eslint/new; ruff C901 max-complexity=1 for Python.
+
+CURRENT (file: code lines / decision points / max function complexity)
+  scripts/progress.py (wt-PROG3 = main)        483 / 195 / 10 (run_problems); 46 functions; 128 ruff ANN findings
+  scripts/verify-steps.mjs (wt-B2 = main)      103 /  30 / 11
+  scripts/p001/compare-steps.mjs (wt-S4)        86 /  23 /  7
+  scripts/p001/platform-facts.mjs (wt-A3)      465 / 180 /  9; 118 functions; 137 JSDoc or comment lines; test file 816 code lines
+  scripts/p001/android-sdk.sh (wt-I2)           50 /  17 (bash)
+  scripts/gate.mjs                              20 /  21 /  3
+  scripts/redlog.mjs                            30 /  18 /  6
+  scripts/suite-check.mjs                       14 /  15 /  5
+  scripts/scan-logs.mjs                         18 /  15 /  5
+  scripts/secret-scan.sh                        40 /   4 (bash) + 7 pattern calls; reads /app paths that do not exist here
+  evidence/*/mutations.py (A, B, PROG, I)      40+104+77+134 = 355 (harness 17+38+30+38 = 123, data 232) / 4+9+6+9 = 28
+  TOTAL                                       1664 / 546
+
+SKETCHES (sketch/, untested beyond the checks listed)
+  sketch/progress.py         270 / 106 / 5. Guide parse = real ledger (3,728 + 2 added, same titles, same order); check 2+3 verdicts
+                             equal the current script's on all 4 committed runs; planted bad runs caught (fail, skip, todo line,
+                             coded warning, exit 1, no $ line, chained fail, forged command).
+  sketch/verify-steps.mjs     42 /  26 / 8. Fixture run: continued after failure, timeout, skip reason, summed counts, failing
+                             names, Picked up dropped and counted, exit 2 usage; before/after compared with `diff -u`.
+  (compare-steps)              0 (cut: diff -u of the two verify-steps.md without the seconds column)
+  sketch/platform-facts.sh    36 / ~19 (bash). Same memory limit (level 0, 14338433024 B = 13.35 GiB) and CPU quota (-1) as
+                             facts.md; no cgroup identifier in output (0 UUIDs); scan clean; probes + median + 120 s deadline.
+  sketch/gate.mjs             44 /  31 / 5. The existing scripts/test/gate.test.mjs: 10 of 10 green (redlog.mjs = 1-line shim).
+  sketch/scan-logs.mjs        37 /  23 / 9. Old inputs: 0 hits = old 0; 3 of 3 secret-scan.sh selftest plants; env literal via
+                             stdin; --secrets-only over the tracked tree: 13 hits to triage (secret-scan.sh saw 1: it drops
+                             backend/frontend/mobile and has fewer patterns).
+  sketch/mutate.mjs           31 /  10 / 3. Fixture: 1 caught, 1 survived, file restored, exit 1.
+  eslint/skip-rules.config.mjs (data): flags test.skip, it.only, describe.todo, {skip:true}, {todo:"x"}, t.skip() in a body;
+                             ignores {skip:false} and fixture strings; 0 hits on 3 real test files.
+
+MEASURED FACTS USED
+  Node 24.22.3 prints the spec reporter when piped; Node 22.23.5 prints TAP (nodefmt/). package.json engines ">=24 <25".
+  Node 24 prints "✔ name (Nms) # TODO" for todo tests and "﹣ name # SKIP" for skips; a skipped describe hides its tests from
+  every count ("ℹ skipped 1" with two SKIP lines). An end-anchored pass line "✔ <name> (<n>ms)" rejects both.
+  Node 24 runs a .ts file with a discriminated union directly, exit 0 (nodefmt/t.ts).
+  git archive HEAD | tar -x: 0.42 s for 3,628 files (13 MB). One `git log --format=%x00%H --name-only HEAD -- 'evidence/*/tests.txt'`
+  gives every commit that changed any tests.txt (4 today).
+  secret-scan.sh here: "info, preview host mentioned in: 3277 file(s)" (/app/mobile/.env is absent, so grep -F "" matches all).
+  facts.json and verify-steps.json: their only code consumer is their own renderer / compare-steps.mjs (grep).
+  evidence/redlogs/*.json: every at_base/at_record is a 40-hex id or null (7+1 each in wt-I2), so gate.mjs's id() compat is dead.
+  AGP downloaded build-tools 36.0.0 itself in a cold build (wt-I2 evidence/P001-A.I/agp-build-tools.txt, version-1 log 25-31).
+
+AFTER, TOTAL: code 270+42+0+36+45+44+10+37+31 = 515 (3.2x fewer) plus 232 mutation-data lines moved to JSON (2.2x with them);
+decision points 106+26+19+14+31+9+23+10 = 238 (2.3x fewer). Not sketched: android-sdk.sh minus --check (45 / 14) and suite-check minus its source scan (10 / ~9).
+
+REFRESH (the worktrees moved while this audit ran): wt-A3 93f5fae, wt-I2 4be918d, wt-PROG3 18acc18, wt-B2 e593e1f, wt-S4 d4ed0ff.
+  platform-facts.mjs now 467 code / 176 decision points (118 functions); its test file 816 code / 160.
+  evidence/P001-A.A/mutations.py now 217 code (165 data, 52 harness, with its own --check mode) / 17.
+  Harness copies now 52 + 38 + 30 + 38 = 158 lines (decision points 17 + 9 + 6 + 9 = 41); data 165 + 66 + 47 + 96 = 374.
+  scripts/test/p001-progress.test.mjs (wt-PROG3, v3 tests before any v3 code): 1,079 code lines, 32 tests (v2: 296, 12).
+  CURRENT TOTAL: code 483+103+86+467+50+20+30+14+18+40+532 = 1,843; decision points 555.
+  AFTER TOTAL: code 515 + 374 data lines in JSON (3.6x code-only, 2.1x counting the data); decision points 238 (2.3x).

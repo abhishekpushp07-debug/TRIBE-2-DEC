@@ -7,11 +7,13 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 | ID | Action | Needed by | Status |
 |---|---|---|---|
 | OA-01 | Decide the repository's visibility | before any real configuration | open (public today, by the owner's choice) |
-| OA-02 | Provide three benchmark phones (budget, mid, upper) | P006-B (first device benchmark) | open |
-| OA-03 | Connect a phone over USB to a Claude Code session on your computer | P006-B | open |
+| OA-02 | Provide three benchmark phones (budget, mid, upper) | P006-B (first device benchmark); every device number and every B-phase win claim waits on it | open |
+| OA-03 | Connect a phone over USB to a Claude Code session on your computer | P006-B, with OA-02 | open |
 | OA-04 | Choose the final Android package name | before the first Play Store upload | open |
 | OA-05 | Create the outside accounts, when their phase arrives | P013 onward | not yet needed |
 | OA-06 | Legal texts: terms, privacy, refunds, community rules | before any public release | not yet needed |
+| OA-07 | Question: sign-in only with Google on Android? (D-185) | P007 (sign-in) | open: please answer yes or no |
+| OA-08 | Question: ready-to-sign hosting steps instead of the Deploy button? (D-190) | before the first deploy | open: please answer yes or no |
 
 ---
 
@@ -46,14 +48,30 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 
 ## OA-05 · Outside accounts (later)
 Each is needed only when its phase starts; a sheet with exact steps and prices will be written then. Until then every provider runs as a test double behind an adapter (guide Part 3).
-- Managed PostgreSQL near Mumbai (P002 onward for staging; production later).
+- Managed PostgreSQL in DigitalOcean's Bangalore region (D-190; how it is created depends on OA-08).
 - Video upload, conversion and delivery (P013 to P017).
 - Live rooms (live-class phases).
 - Payments: Razorpay test mode, and Google Play Console with a payments profile (P020 onward; Google Play Console costs $25 once).
-- Crash reporting (before the first internal test release).
+- No crash-reporting account: crashes come from Play Console's own reports (D-188).
 
 ## OA-06 · Legal texts
 - **What:** terms of use, privacy policy, refund policy and community rules.
 - **Why owner-only:** legal text binds you (CLAUDE.md section 8).
 - **What the build can do:** prepare clearly marked drafts from the books for your lawyer to review.
 - **If no answer:** no public release.
+
+## OA-07 · Sign-in: only "Sign in with Google" on Android? (question)
+- **The question:** may Tribe's sign-in be only "Sign in with Google" on Android?
+- **What changes:** people without a Google account cannot join. The 18+ check moves to the separate age step (A03), because a Google sign-in does not carry the age.
+- **Why we ask:** a self-run sign-in service (the books' Keycloak) is about 3 times more code and one more service to run; Google's sign-in is the best existing service (CLAUDE.md section 3, D-185).
+- **If yes:** when the sign-in step arrives (P007), you create one Google sign-in client in your Google account; a sheet with the exact steps will be written then. It costs nothing.
+- **If no answer:** the sign-in pocket waits; everything else continues.
+- **Hinglish mein:** Kya Tribe mein sirf "Google se sign in" rakhein (Android par)? Jinke paas Google account nahi, woh join nahi kar payenge, aur 18+ ki jaanch alag age step mein hogi. Haan kaho, to sign-in wale step par aapko Google mein ek free sign-in client banana hoga (steps hum likh denge).
+
+## OA-08 · Hosting: ready-to-sign steps instead of the "Deploy" button? (question)
+- **The question:** may we replace the "Deploy to DigitalOcean" button with short ready-to-sign steps in this file?
+- **Why:** DigitalOcean's Deploy button can create only a test database ("Dev Databases"), not the paid managed database in Bangalore that we planned (DigitalOcean documentation, "add-deploy-do-button", read 8 Dec 2026; D-190).
+- **What changes for you:** instead of "click the button, click Create", you follow about five numbered steps here: sign up with Google, add a payment method, create the managed database, create the app from the repository's file `.do/app.yaml`, and paste the supplier keys. Every step will say exactly what to click.
+- **Cost:** the same as before; the database's price is shown before you confirm.
+- **If no answer:** nothing is deployed; building continues, and CLAUDE.md keeps the button's text until you answer.
+- **Hinglish mein:** DigitalOcean ka "Deploy" button sirf test database bana sakta hai, asli (paid, Bangalore) database nahi. Kya button ki jagah hum 5 chhote steps likh dein (har step mein kya click karna hai), jinse database aur app dono ban jaayein?

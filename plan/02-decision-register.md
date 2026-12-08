@@ -134,3 +134,495 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Evidence (measured):** the 21 tests in `scripts/test/p001-platform-facts.test.mjs` use them; `evidence/P001-A.A/facts.json` was measured without them. Every requirement they open to testing is held by a test that a planted defect breaks (`evidence/P001-A.A/mutations.txt`).
 - **Consequence:** a run with either variable set describes a fixture, not the machine. Evidence runs never set them, and the evidence command lines name none.
 - **Undo:** delete the two reads; the tests that need fixtures go with them.
+
+## D-165 · Test evidence is the test runner's JUnit XML (Node 24 only)
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); applies from P001-A.PROG version 4.
+- **Evidence (measured):**
+  - The run: `node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=out.xml a.test.mjs`, on Node v24.22.3.
+    - It exits 1 on a failing test and still prints the spec report.
+    - The XML holds `<testcase name="R1 passes">` and `<testcase name="R2 fails">`, with `<failure type="testCodeFailure">` (evidence/simplicity-audit/synthesis/junit-check/out.xml).
+  - Node gives every failure that one type; only the failure body says AssertionError (evidence/simplicity-audit/refute-process/notes.md:12).
+  - Gradle 8.14.3 writes one XML per class and leaves the old XML when the task is UP-TO-DATE (evidence/simplicity-audit/refute-process/notes.md:13).
+  - Node 24 writes absolute `file=` paths (evidence/simplicity-audit/refute-process/notes.md:39).
+  - 11 scripts parse human test output today (evidence/simplicity-audit/cut-process/notes.md:50-51).
+  - package.json:14-15 already pins Node ">=24 <25".
+- **Options:** (a) keep `tests.txt` with the spec reporter's human output, read by regular expressions; (b) the test runner's JUnit XML, with the spec reporter still on stdout for people; (c) TAP.
+- **Choice:**
+  - `evidence/<pocket>/tests/` holds the runner's XML, unedited, plus `run.txt` with the command, its start time and its exit code. The spec reporter stays on stdout for people.
+  - `judge()` works per runner:
+    - Node: the failure body contains AssertionError or ERR_ASSERTION.
+    - JUnit: the failure type is AssertionError, AssertionFailedError or ComparisonFailure.
+    - pytest: a `<failure>`, not an `<error>`.
+  - Gradle runs use `--rerun`, and every testsuite timestamp must be later than the start time.
+  - Record in the main checkout, so `file=` never holds a scratch path.
+  - Node 22 and TAP support are dropped.
+- **Reason:** one machine-readable format replaces 11 output parsers and 4 formats; names, skips and failures are structured, so a comment-only name or a printed fake pass line cannot count as a test; Node 24 is already the pinned engine.
+- **Undo:** re-record `tests.txt` with the spec reporter; version 2's reader is on `tribe`.
+
+## D-166 · progress.py version 4: about 280 typed lines, and a 4-column ledger
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P001-A.PROG version 4 carries it and replaces the unmerged version 3 (branch rework-PROG3).
+- **Evidence (measured):**
+  - Size today:
+    - Version 3 at bdcf5d4: 849 code lines, 312 decision points, 92 functions, and a 1,154-line test (commands in `evidence/simplicity-audit/REPORT.md` section 5).
+    - Version 2 on `tribe`: 483 lines, 195 decision points, 46 functions, and a 296-line test.
+  - The cutter's sketch has 270 lines, 106 decision points and a highest function complexity of 5. It gives the same check 2 and 3 verdicts on all 4 committed runs (evidence/simplicity-audit/cut-tooling/notes.txt:23-25).
+  - Command checking:
+    - A whitelist regex refuses 10 of 10 forgeries, while v3's grammar accepts 6 (evidence/simplicity-audit/refute-tooling/notes.txt:38-39).
+    - The extended regex below accepts both real command shapes, and refuses all 12 forgeries I tried: `;` chains, `$(...)`, backticks, `||`, `--import`, `NODE_OPTIONS`, `PATH=fakebin`, `fakebin/node`, `/tmp` and `../` test files, a reporter module, and an XML destination outside `evidence/`.
+  - `git rev-parse --git-path progress.lock` gives a different file in each worktree (evidence/simplicity-audit/cut-process/notes.md:30).
+  - A detached worktree takes 0.36-0.44 s to add (evidence/simplicity-audit/refute-tooling/notes.txt:46).
+  - Dropping the two derived columns saves 29,855 of 186,229 bytes (evidence/simplicity-audit/refute-process/notes.md:29).
+  - Node 24 has no XML parser: `node -p "[require('module').builtinModules.filter(m=>/xml|sax|dom/i.test(m)), typeof DOMParser, process.version]"` prints `[ [ 'domain' ], 'undefined', 'v24.22.3' ]`. Python 3.13.18 has `xml.etree.ElementTree`.
+- **Options:** (a) merge version 3 (849 code lines, 312 decision points); (b) version 4 from the cutter's sketch, about 280 typed lines, reading JUnit XML; (c) a TypeScript rewrite (refuted: Node 24 has no XML parser).
+- **Choice:**
+  - Rewrite from the sketch in typed Python, checked by mypy `--strict` and ruff `ANN` and `C901`.
+  - Check 4 (the re-check) runs in one `git worktree add --detach <tmp> HEAD` per run, with a minimal environment and a timeout that kills the whole process group.
+  - Check 1 is one `git log --full-history --format=%x00%H --name-only HEAD -- evidence`, and a shallow clone is refused.
+  - A recorded command must fully match:
+    `(PATH=/opt/node24/bin:\$PATH )?node --test( --test-reporter=(spec|junit)| --test-reporter-destination=(stdout|evidence/[\w.-]+/tests/[\w.-]+\.xml)| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.m?js)+`
+  - Ledger writes:
+    - A 3-line flock on a lock file in `git rev-parse --git-common-dir`.
+    - The ledger is re-read before each write, written to a unique temp file, and moved into place with `os.replace`.
+  - The pocket's kind comes from D-167.
+  - A 2-line file-level skip-marker check stays until the ESLint skip rules run in CI (D-176).
+  - The ledger columns are `id, title, status, commit`.
+- **Reason:** the owner's rules 15 and 16; the sketch gives the same verdicts on all 4 committed runs, and its whitelist refuses every forgery tried, while version 3's grammar accepts 6 of 10; checks 1 to 4 stay.
+- **Undo:** version 2 is on `tribe`; version 3 stays on the local branch `rework-PROG3` (8fcb038, not pushed) while this session lasts.
+
+## D-167 · The done-check depends on the pocket's kind, and the script computes the kind
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); P001-A.PROG version 4 carries it; CLAUDE.md T19.
+- **Evidence (measured):**
+  - 961 of the 3,730 rows (561 document steps and 400 prove pockets, 25.8%) have no natural test (evidence/simplicity-audit/cut-process/notes.md:47).
+  - scripts/progress.py:303-323 asks every done row for `tests.txt` and spec-named tests.
+  - The self-declared "Changes a screen" line (scripts/progress.py:316) fails open, and all four specs say no.
+- **Options:** (a) every row needs `tests.txt` and spec-named tests; (b) the builder declares each pocket's kind; (c) the script computes the kind from the commit's paths and the title.
+- **Choice:** the kind is computed, never chosen:
+  - code: the pocket's commit changes anything under `apps/`, `packages/`, `db/` or `scripts/`. Checks 1 to 3 apply.
+  - run: the title is Converge, Evidence and close, Speed and lightness, or a prove pocket. Check 1 applies, plus the committed raw output of its step, linked from the report or `gates/<phase>.md`.
+  - doc: anything else. Check 1 applies to the committed document.
+  - A commit that changes a screen file must also change that screen's goldens. The "Changes a screen" line goes.
+- **Reason:** 961 rows have no natural test, so (a) forces invented tests; a declared kind fails open (all four specs answered no to "Changes a screen"); a computed kind cannot be chosen to dodge a check.
+- **Undo:** every row needs a tests file again.
+
+## D-168 · The full-suite proof compares test names, without verify-steps or compare-steps
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P001-A.B version 3 carries it (it retires verify-steps and B's R4), and so does P001-A.S4 (it drops compare-steps). CLAUDE.md T2.
+- **Evidence (measured):**
+  - Sizes (commands in `evidence/simplicity-audit/REPORT.md` section 5):
+    - verify-steps version 2 at wt-B2 a805ded: 201 code lines and 49 decision points; its test, 619 and 37.
+    - compare-steps at wt-S4: 86 lines and 23 decision points.
+  - The 42-line sketch brought back both review blockers (evidence/simplicity-audit/refute-tooling/notes.txt:12-17).
+  - `make -k` keeps going and prints one `make: *** [Makefile:N: target] Error N` line per failing target (evidence/simplicity-audit/refute-tooling/notes.txt:57-59).
+  - Makefile:24-25 chains five test layers with `&&`.
+  - Makefile:5 lists every verify step.
+  - The baseline is not green: 83 tests and 7 inherited failures at 75c1b25 (evidence/simplicity-audit/refute-process/notes.md:17).
+  - GitHub keeps Actions logs at most 90 days in a public repository (evidence/simplicity-audit/refute-process/notes.md:18).
+- **Options:** (a) verify-steps and compare-steps (version 2: 201 and 86 code lines, a 619-line test); (b) a 42-line runner (refuted: it brings back both review blockers); (c) `make -k -s verify` with JUnit XML per layer, compared by `comm -23` on the names of passing tests.
+- **Choice:**
+  - Every test layer writes JUnit XML into `evidence/suite/<commit>/`. The `test` recipe loops over the layers instead of chaining them.
+  - Run it once per commit, in the main checkout, with `make -k -s verify` (add `-o testdb` when the disposable database is already running). Keep the XML in git.
+  - The proof is `comm -23` of the sorted names of passing tests at the two commits. `scripts/progress.py names <dir>` uses the same XML reader. The result must be empty, or explain each name.
+  - Inherited failures are listed by name, each with the pocket that will fix it.
+- **Reason:** (c) needs no tool code and proves more: every passing test by name, not two summary lines; both review blockers of verify-steps disappear with the runner.
+- **Undo:** `scripts/verify-steps.mjs` version 1 is in `tribe`'s history; compare-steps and verify-steps version 2 were never merged (local branches `s4` at d4ed0ff and `rework-B2` at 7c8d623).
+
+## D-169 · Platform facts are raw command output
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P001-A.A version 4 carries it, after the review of version 3 that is running now. It supersedes D-164 and changes D-157's Undo (plan/02-decision-register.md:49).
+- **Evidence (measured):**
+  - scripts/p001/platform-facts.mjs at 673e2a0: 467 code lines, 176 decision points and 118 functions; its test has 826 code lines (`evidence/simplicity-audit/REPORT.md` section 5).
+  - A 36-line shell sketch gives the same memory limit and CPU quota as `facts.md`, prints no cgroup identifier, and scans clean (evidence/simplicity-audit/cut-tooling/notes.txt:29-30).
+  - `yarn --version` writes 3 files under `/tmp/v8-compile-cache-0`, against A's R6 "creates no file anywhere" (evidence/simplicity-audit/refute-tooling/notes.txt:32-33).
+- **Options:** (a) keep `platform-facts.mjs` version 3 (467 code lines, 176 decision points, an 826-line test); (b) a shell script of about 40 lines whose raw output is committed.
+- **Choice:**
+  - A shell script of about 40 lines prints the facts. Versions come from package.json and the lock files, never from running npm, yarn or pnpm. The raw output and the command are committed.
+  - No JSON renderer, and no `FACTS_PROC` or `FACTS_HOSTS` seams.
+  - About 60 test lines check that a planted secret variable and the `JAVA_TOOL_OPTIONS` banner are never printed, that no cgroup path appears, and that every section is present.
+- **Reason:** the facts are read once per platform; a 36-line sketch gives the same memory limit and CPU quota with no cgroup identifier; the protections (no secret printed, no file written) stay as tests.
+- **Undo:** restore platform-facts.mjs from a5677c0.
+
+## D-170 · evidence/ holds outputs only
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). The next version of each owning pocket carries it (P001-A.A, P001-A.B, P001-A.I, P001-A.PROG), and P001-A.W deletes the spike tree.
+- **Evidence (measured, at 673e2a0):**
+  - version-1 folders: 25 files and 2,057 lines.
+  - Tool files in `evidence/`: 12 files and 1,243 lines, including the 343 lines of pre-simplify copies.
+  - The spike tree: 18 files and 3,839 lines.
+  - android-sdk.pre-simplify.sh is byte-identical to scripts/p001/android-sdk.sh at 0a19040 (evidence/simplicity-audit/refute-tooling/notes.txt:64).
+  - CLAUDE.md:373 says "Keep helper scripts in `scripts/`".
+  - `android-sdk.sh --check` has no caller except its tests and counts.sh (evidence/simplicity-audit/refute-tooling/notes.txt:43).
+  - HANDOFF.md:18: rework branches are not pushed.
+- **Options:** (a) keep tools, version-N folders, pre-simplify copies and the spike tree in `evidence/`; (b) outputs only, each naming the commit and path of the tool that made it.
+- **Choice:**
+  - Delete version-N folders, pre-simplify copies and one-off tools once their outputs are committed. Each output names the commit and path of the tool that made it, and `git show <commit>:<path>` brings the tool back. Only a tool with a second real user moves to `scripts/`.
+  - Drop `android-sdk.sh --check`. Keep the SDK manifest check that D-161 cites.
+  - Merge every rework branch into `tribe` with `--no-ff`, never squashed, before a report cites its commits; only `tribe` is pushed (CLAUDE.md section 10).
+- **Reason:** git already holds every earlier version (`git show <commit>:<path>`); about 3,300 copied lines and a 3,839-line tree go; CLAUDE.md section 7 keeps helper scripts in `scripts/`.
+- **Undo:** `git revert` the deleting commits.
+
+## D-171 · A spec unit is one guide feature
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). It supersedes D-155's naming of specs and reports (plan/02-decision-register.md:19-29). CLAUDE.md T13.
+- **Evidence (measured):**
+  - The 3,330 build rows are 111 features (2,886 step rows) plus 444 standalone pockets, which makes 555 units (evidence/simplicity-audit/cut-process/notes.md:43-46).
+  - 1,482 feature rows have ids made of letters only, so the unit key has to come from the title's feature code (evidence/simplicity-audit/refute-process/notes.md:28).
+  - The guide writes one restatement of 5-10 lines, one change plan, one converge and one evidence pack per feature (P020.md:72-84, :142-150).
+  - The lean preset is still three files (evidence/simplicity-audit/refute-process/notes.md:10).
+  - The slug forces a glob and a "found N specs" branch (scripts/progress.py:312-314).
+- **Options:** (a) one spec, plan, tasks list, review and defect list per ledger row (3,330); (b) one per guide feature or standalone pocket (555 units), with the ledger keeping one row per pocket.
+- **Choice:**
+  - The unit key is the phase plus the feature code, for example `P007-A02`, or else the pocket id.
+  - `specs/<unit>/` holds spec.md, plan.md and tasks.md, lean.
+  - The ledger keeps one row per pocket, so the percent is computed exactly as before.
+  - The owner restatement is posted once per unit; CLAUDE.md:286 is kept.
+- **Reason:** the guide itself writes one restatement, plan, converge and evidence pack per feature; 6 times fewer documents with the same percent; the owner's restatement rule is kept.
+- **Undo:** one spec folder per pocket.
+
+## D-172 · An independent review per unit, with a carve-out
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). CLAUDE.md T13, step 7.
+- **Evidence (measured):**
+  - Every P001 review so far failed, and each rework grew the code: platform-facts went 174 → 278 → 496 lines and its test 77 → 425 → 890; the progress.py test went 324 → 1,182 (evidence/simplicity-audit/refute-process/notes.md:31).
+  - 1,298 lines of review findings are untracked (evidence/simplicity-audit/refute-process/notes.md:36).
+- **Options:** (a) a review per pocket, every finding accepted; (b) a review per unit at Converge, at least every 400 changed lines, and for every pocket that touches money, sign-in, permissions, deletion, a shared contract or a migration, with typed findings.
+- **Choice:**
+  - When: once per unit at Converge; at least every 400 changed lines inside a unit; and for every pocket that touches money, sign-in, permissions, deletion, a shared contract or a migration.
+  - Findings are typed:
+    - breaks R<n>;
+    - new requirement, accepted only with the rule that needs it, otherwise "not needed, D15";
+    - cut.
+  - The findings are committed in `evidence/<unit>/review.md`, and a rework reports its net change in lines.
+  - In the 57 phases with a single feature, the B-phase review does not review the same diff a second time.
+- **Reason:** every P001 review so far failed, and each rework grew the code up to 2.8 times and the tests 3 to 12 times, against rules 15 and 16; typed findings keep every requirement and protection and refuse growth that no rule needs; committed findings make the review checkable.
+- **Undo:** a review per pocket.
+
+## D-173 · One planted-defect runner
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P005-A.X carries it, pulled forward to now.
+- **Evidence (measured):**
+  - Four mutations.py copies: 158 harness lines with 41 decision points, and 374 data lines (evidence/simplicity-audit/cut-tooling/notes.txt:56-57).
+  - A 31-line `mutate.mjs` sketch catches the defect and restores the file on a fixture (evidence/simplicity-audit/cut-tooling/notes.txt:35).
+- **Options:** (a) a `mutations.py` per pocket (four copies, 158 harness lines); (b) one runner with the defects as JSON data.
+- **Choice:**
+  - One runner, `scripts/mutate.mjs`, with a timeout on each run.
+  - A defect counts as caught only when a run fails on an assertion (the judge from D-165).
+  - The reviewer writes and runs the defect list at Converge, and commits it with the findings.
+  - The data moves to JSON unchanged.
+- **Reason:** one harness replaces four drifting copies; a defect counts as caught only when a test fails on an assertion.
+- **Undo:** the per-pocket copies are in git.
+
+## D-174 · Gate trims, and one fixed base
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); it amends D-163 (plan/02-decision-register.md:122-127).
+- **Evidence (measured):**
+  - Every `at_base` and `at_record` in `evidence/redlogs` is a 40-hex id or null, so the `id()` fallback at scripts/gate.mjs:20 is dead code (evidence/simplicity-audit/cut-tooling/notes.txt:48).
+  - redlog.mjs refuses a second log per pocket, so 13 of 15 entries carry hand-made suffixes (evidence/simplicity-audit/refute-process/notes.md:23).
+  - `judge()` rejects JUnit 5's AssertionFailedError (evidence/simplicity-audit/cut-process/notes.md:54).
+  - gate.mjs judges each file by its earliest red log (scripts/gate.mjs:17-23), so a per-phase re-base adds about 200 config commits and can move the base past an unflagged violation.
+- **Options:** (a) keep `gate.mjs` and `redlog.mjs` as they are and re-base per phase (D-163); (b) trims: drop dead code, number red logs automatically, judge per runner, one fixed base.
+- **Choice:**
+  - Drop `id()`.
+  - redlog numbers each pocket's entries itself.
+  - `judge()` works per runner.
+  - One fixed base, a627e97, for every phase.
+  - gate.mjs and redlog.mjs stay separate.
+- **Reason:** the earliest-red-log rule already covers every later phase, so a re-base adds about 200 config commits and can hide a violation; hand-made suffixes on 13 of 15 entries show the numbering is missing.
+- **Undo:** a new decision moves the base, as D-163's Undo says.
+
+## D-175 · One scanner, pointed at this build's files
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P005-A.U carries it, pulled forward to now.
+- **Evidence (measured):**
+  - secret-scan.sh reads `/app` paths that do not exist and reports "preview host mentioned in: 3277 file(s)" and 1 hit, a PostgreSQL URL, so `make scans` already fails (evidence/simplicity-audit/refute-tooling/notes.txt:29).
+  - A 37-line merged sketch catches 3 of 3 self-test plants and finds 13 hits to triage in the tracked tree (evidence/simplicity-audit/cut-tooling/notes.txt:32-34).
+  - Makefile:33-40 checks only `memory/product/try`.
+  - `node scripts/numbers-lint.mjs reports/P001-A.md` prints `"numbers_ok":false`.
+  - planted.mjs's 8th row proves nothing and writes a file into the repository root (evidence/simplicity-audit/refute-tooling/notes.txt:60-63).
+- **Options:** (a) two scanners (`scan-logs.mjs` and `secret-scan.sh`) aimed at the first build's files; (b) one scanner aimed at this build's evidence, reports and history.
+- **Choice:**
+  - One scanner file. It reads git history and stdin, and matches:
+    - values of generic secret variables, 8 characters or longer;
+    - FCM server keys.
+  - It skips names ending in `_FILE` or `_PATH`, and `GIT_CONFIG_KEY_*`.
+  - Triage the 13 hits.
+  - `make numbers` runs on `reports/*.md`, and `make scans` on `evidence/` and `reports/`.
+  - Drop briefing-check, planted.mjs and its test, and update tools.test.mjs.
+- **Reason:** `secret-scan.sh` reads paths that do not exist and `make scans` already fails; neither check reads this build's reports or evidence.
+- **Undo:** restore from git.
+
+## D-176 · "Lint is the law" gets a pocket: P001-A.LINT (new)
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); P001-A.LINT is a new pocket.
+- **Evidence (measured):**
+  - Today there are no `.github/workflows`, no git hooks and no ESLint skip rules (evidence/simplicity-audit/refute-tooling/notes.txt:41), while CLAUDE.md:127 says lint runs at pre-commit and in CI.
+  - The first build's engine is 2,070 raw lines and 4,422 after prettier (printWidth 100) (evidence/simplicity-audit/cut-product/working-notes.md:8-9), so a line target needs a formatter.
+  - progress.py version 2 has 128 ruff ANN findings (evidence/simplicity-audit/cut-tooling/notes.txt:9).
+  - lizard 1.26.1 (MIT) reads Kotlin, TypeScript, JavaScript and Python (evidence/simplicity-audit/refute-process/notes.md:38).
+- **Options:** (a) lint by hand, in reviews; (b) a pocket that wires the tools into a pre-commit hook and CI, with the thresholds in this register.
+- **Choice:**
+  - A pre-commit hook and a CI workflow run:
+    - typescript-eslint `strict-type-checked` and `switch-exhaustiveness-check`, ESLint `complexity` and `max-depth`;
+    - the skip, only and todo rules, each with a fix message;
+    - the boundary rules and knip;
+    - prettier with printWidth 100;
+    - ruff (ANN, C901) and mypy `--strict` for Python.
+  - detekt, compose-rules, Android Lint and ktlint join when Kotlin lands.
+  - Thresholds are recorded in the register.
+  - The size meter is chosen under D1; lizard is the candidate.
+  - CLAUDE.md T5 and T6.
+- **Reason:** CLAUDE.md D16 makes lint the law, but there is no hook, no CI workflow and no skip rule; the owner's rule 16 asks for AI linting rules. The lint research of task 12 sets the tools and numbers.
+- **Undo:** remove the hook and the workflow.
+
+## D-177 · Records: one report line per pocket, one session note, no BLOCKERS.md
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). CLAUDE.md T3, T4, T16, T17, T20 and T21.
+- **Evidence (measured):**
+  - reports/P001-A.md is 13,896 bytes, and its longest line is 681 characters.
+  - It says "(measured" 26 times and "[measured]" 0 times, and numbers-lint prints `"numbers_ok":false` for it.
+  - HANDOFF.md and NOTES.md together are 54 lines, and NOTES.md:10 is stale.
+  - OWNER-ACTIONS.md:7 already has a Needed by column, and BLOCKERS.md:7 (B-001) repeats OA-02 and OA-03.
+  - No script reads simplify.txt (evidence/simplicity-audit/cut-process/notes.md:57).
+- **Options:** (a) a report section per pocket (up to 2,300 characters), two session notes and `BLOCKERS.md`; (b) one report line per pocket plus a 5-line unit summary, one session note, and the ledger's `blocked` status.
+- **Choice:**
+  - Reports: one line of at most 160 characters per pocket, plus a unit summary of at most 5 lines. `make numbers` checks the labels.
+  - The simplify numbers go in that line, so simplify.txt goes.
+  - HANDOFF.md absorbs NOTES.md and stays at about 25 lines.
+  - BLOCKERS.md becomes the ledger status `blocked` plus OWNER-ACTIONS.md's Needed by column.
+  - Goldens live in the screen's feature test folder.
+- **Reason:** shorter records keep the same facts with their evidence linked; `NOTES.md` had gone stale; `BLOCKERS.md` repeated `OWNER-ACTIONS.md`.
+- **Undo:** restore the files from git.
+
+## D-178 · The repo map and the deep-read maps
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P001-A.S4 and P001-A.B version 3 carry it; it amends D-156 (plan/02-decision-register.md:31-37).
+- **Evidence (measured):**
+  - The map test grew from 100 to 189 lines and reads the frozen commit dc64176.
+  - D-MAP is cited, but no register records it (evidence/simplicity-audit/refute-process/notes.md:31-33).
+  - plan/maps is 30 files, 6.2 MB and 18,054 lines, and git does not track it (`?? plan/maps/`).
+- **Options:** (a) keep `plan/repo-map.md` with its permanent test, and commit the 30 map files (6.2 MB); (b) move the Lightness list into the register, delete the map after P001-A.S4, and commit a short feature-to-pages index.
+- **Choice:**
+  - Take the map test out of `test:harness` now.
+  - Move the Lightness list (plan/repo-map.md:63-80) into one register entry.
+  - D-MAP (P001-A.B version 2's snapshot rule) is dropped together with the test; it was never recorded.
+  - Delete plan/repo-map.md after S4 merges.
+  - For plan/maps: commit a feature-to-pages index of about 111 lines, move the checked conflict candidates into conflicts.md, and do not commit the summaries. D-156's own undo is to delete them.
+- **Reason:** the map test reads a frozen commit and guards nothing current; the map summaries are second-hand and outside the order of truth, while the guide names the exact book pages.
+- **Undo:** restore from git.
+
+## D-179 · C-006: the first build's engine is reference only
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); it closes C-006 (plan/conflicts.md:20, pending today).
+- **Evidence (measured):**
+  - The engine has 3,510 formatted production lines and 484 decision points (evidence/simplicity-audit/cut-product/working-notes.md:11, :17).
+  - Structure alone reaches about 2,065-2,312 lines (1.5-1.7x) and about 288 branches (1.7x).
+  - Of 101 test cases, about 12 retire and about 20 need adapting (evidence/simplicity-audit/refute-product/working-notes.md:13-19).
+- **Options:** (a) adopt the first build's engine as it is; (b) rebuild P002 to P007 test-first, bringing a first-build file back only through its pocket's red test, simplified.
+- **Choice:**
+  - P002 to P007 are rebuilt test-first.
+  - A first-build file comes back only through its pocket's red test, and is simplified on formatted code.
+  - The rest of the 2-4x comes from each pocket's simplify pass.
+- **Reason:** structure alone cuts it 1.5 to 1.7 times and each pocket's simplify pass does the rest; adopting it as it is would keep test code and abstractions without users.
+- **Undo:** a new decision adopts the engine as it is.
+
+## D-180 · Android: one app module and one baseline-profile module (amends D-162)
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); P001-A.S and P006-A.1B carry it. CLAUDE.md T8.
+- **Evidence (measured and documented):**
+  - The spike has 4 modules, and `shared/` holds only coroutines (evidence/simplicity-audit/cut-product/working-notes.md:40-44).
+  - KMP brings quirks (plan/02-decision-register.md:110, :113).
+  - The owner asked for an Android app (CLAUDE.md:36); iOS comes later (CLAUDE.md:474).
+  - Android's Baseline Profile template module holds both the generator and the benchmarks (developer.android.com, fetched 2026-12-08).
+  - In the maps, KMP pulls in SQLDelight, Ktor and a twin reducer (plan/maps/books/C-B.md:24, G-S.md:910).
+- **Options:** (a) Kotlin Multiplatform with `shared/`, `androidApp`, `baselineprofile` and `macrobenchmark` (the D-162 spike); (b) one `:app` module and one `:baselineprofile` test module.
+- **Choice:**
+  - `:app` and one `com.android.test` module, `:baselineprofile`.
+  - No KMP plugins.
+  - One HTTP stack: OkHttp with the generated Kotlin client.
+  - No Room or SQLDelight until a need is measured.
+  - One package per book part, with the boundaries checked by Konsist or detekt (chosen under D1).
+- **Reason:** phase one is Android only; `shared/` holds only coroutines; KMP brings quirks and a second HTTP stack; the baseline-profile template module holds both the generator and the benchmarks.
+- **Undo:** re-add the KMP modules as D-162 had them.
+
+## D-181 · One server process; the outbox only for remote calls
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). It is carried by:
+  - P002-A.L, retitled "periodic loop inside the API";
+  - P004-A.H to P004-A.M, moved to the first pocket with a remote supplier call;
+  - P004-A.N, P004-A.O and P007-A.P.
+  - CLAUDE.md T8 and T14.
+- **Evidence (measured):**
+  - apps/worker/src/main.ts:19-24: `platform.jobs` with one `sleep` handler, plus heartbeats.
+  - All three production topics only insert audit rows (apps/worker/src/a02.ts:15-18).
+  - 577 formatted lines and 76 branches in the worker (`evidence/simplicity-audit/REPORT.md` section 5).
+  - 13 worker and outbox config keys (packages/policy/src/config.ts).
+  - The books' "one API and one worker" was written for three TypeScript apps (plan/maps/books/G-front-back.md:331).
+- **Options:** (a) a separate worker with its own queue, and the outbox for every effect after a commit; (b) one API process, local effects in the command's transaction, the outbox only from the first remote supplier call.
+- **Choice:**
+  - The worker package, `platform.jobs` and the heartbeats go.
+  - Audit rows are written inside the command's own transaction.
+  - The outbox engine, its table and its policies arrive with the first remote call, and its 13 tests are ported first.
+  - A webhook stores its evidence before projecting it:
+    - insert the evidence, set a SAVEPOINT, and apply;
+    - on failure, roll back to the savepoint and commit the evidence as 'accepted';
+    - answer 200 once the evidence is stored.
+  - One loop inside the API applies 'accepted' rows again, and sweeps expired idempotency keys through a SECURITY DEFINER function.
+  - One login (`app_user`) and one connection pool, until the first remote call.
+- **Reason:** the worker's only jobs are a one-handler queue and an outbox whose topics only insert audit rows; one process removes 13 config keys, a package and a DigitalOcean component, and makes audit rows atomic with their command.
+- **Undo:** restore `apps/worker` from git.
+
+## D-182 · Sessions and idempotency
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); P003-A.J, P004-A.B to P004-A.F and P007 (A02) carry it.
+- **Evidence (measured on a scratch PostgreSQL 16 loaded with migrations 0001-0007):**
+  - Routing revoke through runCommand ends in `UPDATE 0`, because the idempotency_owner policy hides the row (0003:100-102). The retry then gets 409 (evidence/simplicity-audit/refute-product/epoch-idem-scenario.out).
+  - When `epoch_ok()` reads `accounts.session_generation`, it fails with "stack depth limit exceeded" (policy 0005:96; evidence/simplicity-audit/refute-product/epoch-single-counter.out).
+  - session_generation is written only at 0005:243 and read by no code.
+- **Options:** (a) keep both session-epoch sources and route revoke through `runCommand`; (b) one epoch source (`app.session_epochs`), with revoke finalizing its key before the epoch moves.
+- **Choice:**
+  - Keep `app.session_epochs` and `epoch_ok()`.
+  - Drop `accounts.session_generation`: the column, its grant (0005:104) and its UPDATE (0005:243).
+  - Inline `logout_everywhere` into `revoke_other_sessions`, its only caller (0005:239), and retire the epoch_admin role.
+  - runCommand serves commands that have an actor. Sign-in replays by its consumed nonce.
+  - Revoke finalizes its key before the epoch moves, with a test that a retry returns the first result.
+- **Reason:** measured: the second source recurses ("stack depth limit exceeded") and has no reader; revoke through `runCommand` ends in `UPDATE 0` and a 409 on retry.
+- **Undo:** restore the column and the function from git.
+
+## D-183 · Production code: no test code, about 8 config keys, a thin NestJS router, an IP limit on do-connecting-ip
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). It is carried by P002-A.B, P002-A.K, P002-A.N, P004-A.Q (retitled) and each re-adopting pocket.
+- **Evidence (measured and documented):**
+  - Test code sits in production at apps/api/src/main.ts:19-23, app.module.ts:7, http.ts:61, commands.ts:56-65 and outbox.ts:60.
+  - The config has 36 keys: 4 deploy, 21 tuning, 5 test and 6 issuer keys (packages/policy/src/config.ts:5-43).
+  - There are 0 `@Injectable` classes.
+  - The SQL already uses `now()` 15 times in migration 0005.
+  - `trust proxy` is "loopback", and the client IP arrives in `do-connecting-ip` (evidence/simplicity-audit/refute-product/working-notes.md:41-42).
+- **Options:** (a) keep the test probes, 36 config keys and a NestJS module per pocket; (b) no test code in production, about 8 config keys, a thin router, and the IP limit keyed on `do-connecting-ip`.
+- **Choice:**
+  - Tests build their own module. Production has no probe route, header or switch.
+  - Config keeps the deploy and supplier keys (about 8). Tuning values become constants.
+  - NestJS is a thin router with one folder per book part (7 folders).
+  - Stored instants use database time. Tests set timestamps directly, and use `mock.timers` for in-process timers.
+  - The IP bucket comes from `do-connecting-ip`, with a test that a value the client sends is replaced. The account bucket comes from the validated session.
+- **Reason:** test code in production includes a security defect (the `x-probe-actor` fallback); 26 of the 36 keys are tuning or test knobs; behind App Platform's ingress the client IP is only in `do-connecting-ip`.
+- **Undo:** restore from git.
+
+## D-184 · Contracts and packages
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). It is carried by:
+  - P002-A.C;
+  - P002-A.F, retitled "committed contract and drift check";
+  - P002-A.H, P002-A.I, P003-A.U and P005-A.P.
+- **Evidence (measured):**
+  - Importers: 0 for contracts, 2 API files for validators, and API tests plus one worker test for fixtures.
+  - The pipeline is 585 formatted lines, while the 7 surviving operations are 347 lines of YAML (evidence/simplicity-audit/refute-product/contract-estimate.yaml).
+  - The generator is response-only with `as T` (first-build-audit.md:267).
+  - draft_probes (0005:80-86) and `_spine_probe` (db/test-migrations 9001-9003) are test stand-ins.
+- **Options:** (a) four workspace packages, a code-first contract plus hand-written JSON schemas, a generated TypeScript client and a runtime `/api/openapi.json`; (b) the packages folded into `apps/api`, one schema source chosen by a D1 spike, and the committed contract checked by `git diff`.
+- **Choice:**
+  - Fold policy, validators and fixtures into `apps/api`.
+  - `packages/contracts/` is a plain folder with the contract file.
+  - A D1 spike, with an acceptance test, picks one schema source: zod-first or YAML-first.
+  - The Kotlin client is generated. The web gets its types from openapi-typescript and calls the API with openapi-fetch.
+  - The drift check is `git diff --exit-code` after generation.
+  - No runtime `/api/openapi.json`.
+  - draft_probes and `_spine_probe` go; their tests move to real tables.
+- **Reason:** the packages' other users are gone under D14, `contracts` has 0 importers, and two schema sources drift.
+- **Undo:** restore the packages from git.
+
+## D-185 · Sign-in with a Google ID token (planned; the owner first)
+- **Status:** planned, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). It waits for the owner (OA-07) and for the restatement that CLAUDE.md:286 requires. P007 (A02) carries it, and it answers P001-A.Q.
+- **Evidence (measured):**
+  - auth.ts is 459 formatted lines with 83 branches, and the issuer double is 213 lines with 57.
+  - auth_transactions (0005:32), auth_tx_open (0005:139) and auth_tx_consume (0005:153).
+  - 6 issuer config keys (config.ts:28-33).
+  - Today the age verdict rides in a custom ID-token claim (auth.ts:31, :84-85).
+  - The books decide age in A03, where "unknown is never adult" (plan/maps/books/C-A.md:41, :44-48).
+- **Options:** (a) a generic OIDC issuer (Keycloak in the books) with an issuer test double; (b) Sign in with Google through Android Credential Manager, the API verifying the ID token with a one-time nonce.
+- **Choice:**
+  - Android Credential Manager returns a Google ID token.
+  - The API verifies the token and consumes a one-time nonce from a slim table.
+  - There is no issuer service.
+  - Account creation waits for A03's age decision (the 18+ pilot, CLAUDE.md:15).
+  - 6 config keys become 1.
+- **Reason:** CLAUDE.md section 3 asks for the best existing service; (b) is about 3 times smaller and runs no identity service; it changes who can join, so the owner decides first (OA-07).
+- **Undo:** the OIDC path is in git.
+
+## D-186 · Suppliers: one file per capability
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). CLAUDE.md T10, T11, T12 and T15.
+- **Evidence (measured):**
+  - The maps name about 20 adapters (evidence/simplicity-audit/cut-product/working-notes.md:32-33).
+  - Cloudflare is a backup, and the confirmation test compares it with Mux (CLAUDE.md:259-260).
+  - Books E11 rejects hosted viewer analytics (plan/maps/books/C-E.md:207).
+  - Exodus has no Mux signature.
+  - The books name IVS and MediaMTX (C-D1.md:185, G-M.md:169), and Cashfree (C-C.md:345, :513).
+- **Options:** (a) one adapter per supplier (about 20 named in the books), Cloudflare Stream as a second video implementation, and the Mux Data SDK; (b) one file per capability, one supplier each until a measurement asks for two.
+- **Choice:**
+  - One file each for video, live, payments, store billing, identity and storage. Each exports supplier-neutral `kind` unions.
+  - Feature tables keep opaque references.
+  - Lint lets features import only these files.
+  - Video: Mux only. Cloudflare is measured by the confirmation test.
+  - No Mux Data SDK: metrics 3 and 5 come from Media3's PlaybackStatsListener.
+  - DRM: Widevine on Android.
+  - Live: LiveKit only.
+  - Payments: Razorpay plus Google Play Billing, with one entitlement path. No Cashfree.
+- **Reason:** a second implementation with no user doubles the code; the books' E11 rejects hosted viewer analytics, and Media3 measures metrics 3 and 5 itself.
+- **Undo:** add a second implementation when a measurement asks for one.
+
+## D-187 · Drafts: one encrypted file per draft
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); P006-A.1K and P012 (B01) carry it.
+- **Evidence (from the books):**
+  - "private drafts in encrypted local storage with platform-protected keys" (plan/maps/books/G-S.md:548).
+  - "disable durable drafts if encryption init or transaction recovery fails" (G-S.md:559).
+  - "no merged document" (C-B.md:21).
+- **Options:** (a) the books' operation journal with twin reducers; (b) one AES-GCM file per draft with an AndroidKeyStore key, saved by a whole-draft PUT.
+- **Choice:**
+  - A draft is saved with a whole-draft PUT that carries If-Match and an Idempotency-Key.
+  - On the phone, each draft is one AES-GCM file, with a key made in AndroidKeyStore.
+  - The key is deleted on sign-out.
+  - Drafts stay in memory only when the key cannot be made.
+- **Reason:** (b) keeps the books' encryption and recovery protections with about 3 to 4 times less code; there is no merged document to replay.
+- **Undo:** the books' journal design.
+
+## D-188 · No extra self-run services or trackers
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`).
+- **Evidence:**
+  - The books' services and where they are named:
+    - Keycloak (plan/maps/books/C-A.md:30);
+    - Zammad (C-C.md:237);
+    - Alertmanager (C-G1.md:47);
+    - OpenTelemetry (C-G2.md:64);
+    - ClickHouse (C-B.md:239-240);
+    - tusd (C-B.md:61, against CLAUDE.md:262).
+  - The media workers and the rest: evidence/simplicity-audit/cut-product/working-notes.md:34-36.
+  - Exodus lists Crashlytics (27) and Firebase Analytics (49).
+  - CLAUDE.md:178 (metric 13: Play vitals) and :182 (metric 17: zero trackers).
+- **Options:** (a) the books' self-run services (Keycloak, Zammad, Alertmanager, OpenTelemetry, ClickHouse, tusd, media workers) and a crash SDK; (b) none until a measured need is recorded.
+- **Choice:**
+  - None of these services until a measured need is recorded.
+  - No crash SDK. Metric 13 comes from Play vitals and Play Console crash reports. If crash-free sessions must be counted per session, count them first-party at session start.
+  - FCM (firebase-messaging only) only after an Exodus scan of a test build finds 0 trackers.
+  - Images and files: one object store with presigned direct uploads, as one more capability file (P001-A.N). Mux thumbnails for video.
+  - Alerts: DigitalOcean's built-in alerts.
+  - Support cases: rows behind the staff pages.
+- **Reason:** nothing measured needs them today; metric 17 allows zero trackers; Mux converts video and the bytes go straight to the supplier.
+- **Undo:** a register entry with the measurement.
+
+## D-189 · Web: only the pages a browser requires
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); the first pocket with a browser page carries it.
+- **Evidence (measured):**
+  - The maps name 25 routes, about 10 of them phone features (evidence/simplicity-audit/cut-product/web-routes.txt; CLAUDE.md:474).
+  - `clubs/[handle]` must open from a share link without signing in (plan/maps/books/C-F.md:46-47).
+- **Options:** (a) the books' 25 web routes in Next.js from the start; (b) about 16 routes that a browser requires, a static site first.
+- **Choice:**
+  - About 16 routes:
+    - `share/[token]`, `series/[id]`, `videos/[id]`, `clubs/[handle]`, `verify/[token]`;
+    - `help/progress`, `help/report`, `help/under-18`;
+    - `rules`, `takedown`, `status`, `link`;
+    - `staff/cases`, `staff/outcomes`, `staff/recovery`, `staff/release`.
+  - A static site first. Next.js arrives with the first page that must render on the server.
+  - The public landing pages use one server component over a `kind` union.
+  - The pages call the API with openapi-fetch.
+- **Reason:** phone features belong in the app; a static site needs no server until a page must render on one.
+- **Undo:** add routes when a page needs one.
+
+## D-190 · DigitalOcean: one API, one migration job, one database, one static site
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`), except the Deploy button, which waits for the owner (OA-08). CLAUDE.md change T9 waits for OA-08 too.
+- **Evidence (documented and measured):**
+  - DigitalOcean's docs say the Deploy button "only supports public repositories and Dev Databases" and "can't connect to managed databases" (fetched 2026-12-08; evidence/simplicity-audit/refute-product/working-notes.md:38-40).
+  - No planned component runs the migrations, and the role model (scripts/pg-bootstrap.sh:114-122) appears in no owner action.
+  - The shim serves only the Emergent platform (apps/shim/server.py:1-2).
+- **Options:** (a) the Deploy button with an API, a worker, the shim and a database; (b) one spec file with the API, a PRE_DEPLOY migration job, the managed database and a static site, created by ready-to-sign owner steps.
+- **Choice:**
+  - `.do/app.yaml` holds:
+    - one API service;
+    - a PRE_DEPLOY job that runs the migrations as `owner_migrator`;
+    - the managed PostgreSQL database in Bangalore;
+    - a static site.
+  - No worker component and no shim; P002-A.R is retired.
+  - Supplier keys are declared by name as `SECRET`.
+  - Creating the database and the roles becomes ready-to-sign steps in OWNER-ACTIONS.md.
+- **Reason:** the Deploy button supports only Dev Databases and cannot connect a managed one; no planned component ran the migrations; the shim served only the Emergent preview. Replacing the button changes the owner's job, so that part waits for the owner (OA-08).
+- **Undo:** add components when a need is measured.
