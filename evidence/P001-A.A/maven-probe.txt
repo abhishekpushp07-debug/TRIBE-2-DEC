@@ -1,5 +1,5 @@
 $ bash evidence/P001-A.A/maven-probe.sh
-# run 2026-12-08T09:11Z from this Claude Code cloud container
-repo.maven.apache.org: 200 x 3 429 x 17
+# run 2026-12-08T11:34Z from this Claude Code cloud container
+repo.maven.apache.org: 200 x 9 429 x 11
 maven-central.storage-download.googleapis.com: 200 x 20
 exit code: 0

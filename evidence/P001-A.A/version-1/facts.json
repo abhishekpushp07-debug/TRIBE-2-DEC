@@ -152,7 +152,6 @@
     "ANDROID_SDK_ROOT": false,
     "JAVA_HOME": true,
     "GRADLE_USER_HOME": false,
-    "HTTPS_PROXY": true,
     "DATABASE_URL": false,
     "CI": false
   },
@@ -257,7 +256,7 @@
     },
     {
       "host": "github.com",
-      "url": "https://github.com/abhishekpushp07-debug/tribe-2-dec",
+      "url": "https://github.com/<owner>/tribe-2-dec",
       "purpose": "GitHub, this session's repository",
       "skipped": false,
       "status": 200,
