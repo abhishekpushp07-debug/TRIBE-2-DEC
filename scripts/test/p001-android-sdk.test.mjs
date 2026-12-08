@@ -148,7 +148,6 @@ function tree(/** @type {string} */ dir) {
 }
 
 const paths = (/** @type {string} */ dir) => (existsSync(dir) ? readdirSync(dir, { recursive: true, encoding: "utf8" }).sort() : []);
-const besidesLock = (/** @type {string} */ dir) => paths(dir).filter((p) => p !== ".install.lock");
 
 test("R1 a download whose SHA-1 does not match is refused before anything is unpacked", (t) => {
   const fx = fixture(t);
@@ -156,7 +155,7 @@ test("R1 a download whose SHA-1 does not match is refused before anything is unp
   const r = run(copy(fx, { ZIP_URL: url(bad) }), [], fx);
   assert.equal(r.status, 3, r.stdout + r.stderr);
   assert.match(r.stdout, /checksum mismatch for commandlinetools-linux-17093898_latest\.zip/);
-  assert.deepEqual(besidesLock(fx.sdk), [], "nothing is unpacked and no download is left behind");
+  assert.deepEqual(paths(fx.sdk), [], "nothing is unpacked and nothing is left behind, not even a lock file");
 });
 
 test("R1 a CLI whose SHA-256 does not match is refused and never run", (t) => {
@@ -173,7 +172,7 @@ test("R1 a failed download exits 4 and says so", (t) => {
   const r = run(copy(fx, { ZIP_URL: url(join(fx.dir, "served", "no such archive.zip")) }), [], fx);
   assert.equal(r.status, 4, r.stdout + r.stderr);
   assert.match(r.stdout, /^android-sdk: download failed: file:/m);
-  assert.deepEqual(besidesLock(fx.sdk), []);
+  assert.deepEqual(paths(fx.sdk), [], "nothing is left behind, not even a lock file");
 });
 
 test("R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK", (t) => {

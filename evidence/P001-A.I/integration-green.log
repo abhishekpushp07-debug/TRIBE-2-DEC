@@ -1,0 +1,12 @@
+$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (v24.22.3, 2026-12-08T10:58:56Z, commit 0a19040, TMPDIR=<scratch>/rework-I2/tmp; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them)
+✔ I1 from zero on Google's servers: installed and checked, a no-op second run, nothing outside the SDK, no metrics (11228.154635ms)
+ℹ installed: cmdline-tools 24.0, platform-tools 37.0.3 (newest at install time), build-tools 36.0.0
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11292.921161
+exit 0

@@ -6,7 +6,7 @@ No tables, no endpoints, no screens. One installer script, its tests, a throwawa
 
 | File | Change |
 |---|---|
-| `scripts/p001/android-sdk.sh` | Version 2: pins and checks the command-line tools (SHA-1) and the Android CLI (SHA-256), installs `platform-tools`, `platforms;android-37.2` and `build-tools;36.0.0` with the CLI (`--no-metrics`, HOME and ANDROID_USER_HOME inside the SDK), filters the JVM's banners, takes a lock, refuses foreign folders, checks the result; `--check` names exactly what is missing; anything else prints usage. |
+| `scripts/p001/android-sdk.sh` | Version 2: pins and checks the command-line tools (SHA-1) and the Android CLI (SHA-256), installs `platform-tools`, `platforms;android-37.2` and `build-tools;36.0.0` with the CLI (`--no-metrics`, HOME and ANDROID_USER_HOME inside the SDK), filters the JVM's banners, locks the SDK folder, refuses foreign folders, checks the result; `--check` names exactly what is missing; anything else prints usage. |
 | `scripts/test/p001-android-sdk.test.mjs` | Version 2: 19 tests against fixture SDK folders with a stub CLI, no network (spec section "Tests"). |
 | `scripts/test/p001-android-sdk.integration.mjs` | New: the opt-in real install from zero (`ANDROID_SDK_INTEGRATION=1`). |
 | `evidence/redlogs/P001-A.I.r2.{json,log}`, `evidence/redlogs/P001-A.I.r2-int.{json,log}` | Red runs of the two test files against version 1, recorded before the script changed. |
@@ -19,6 +19,7 @@ No tables, no endpoints, no screens. One installer script, its tests, a throwawa
 - A shell script, because it runs before any Node or Gradle project exists on a fresh machine. It needs `curl`, `unzip`, `flock` and coreutils; no Java (the CLI brings its own runtime).
 - The SDK lives outside the repository (`$ANDROID_HOME`, default `~/android-sdk`), so no binary is committed. Everything the install writes, the CLI's own files included, stays inside that one folder, so deleting it undoes the install.
 - Every download is pinned and checked before use: the archive against Google's manifest, the CLI against Google's published SHA-256. The CLI is placed where the launcher looks for it, so the launcher never fetches its unpinned `latest`.
-- One `missing` function is the single definition of "installed": `--check`, the no-op test, the re-check under the lock and the check after the install all use it.
+- One `missing` function is the single definition of "installed": `--check`, the no-op check under the lock and the check after the install all use it.
+- The lock is `flock` on the SDK folder itself, not a lock file: a run that waits for it, or finds nothing to do, writes nothing (simplify pass, test-first: `evidence/redlogs/P001-A.I.r3.json`).
 - The tests need no network and no SDK: a stub CLI and fixture SDK folders. The real download is an opt-in integration test.
 - The spike is built only in copies under a scratch folder; the copies are deleted at the end of P001 (pocket W).
