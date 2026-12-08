@@ -1,0 +1,222 @@
+✖ E tables: forced row security on all four, CHECK states, unique (issuer, subject), FK filter indexes, token stored only as a hash (47.315306ms)
+✖ E grants: app_user cannot read token or state hashes, cannot write accounts or sessions directly; auth_admin cannot log in (40.601058ms)
+✖ F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged (41.679784ms)
+✖ F session lookup: a valid token resolves to its account and generation; an unknown, expired or revoked one resolves to nothing (39.177644ms)
+✖ F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted (41.118269ms)
+✖ F sign-in attempt: opened once per (client, Idempotency-Key); its state is consumed exactly once even when raced; expired is refused (38.364831ms)
+✖ G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows (38.333732ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 780.318457
+
+✖ failing tests:
+
+test at db/test/accounts.test.mjs:25:1
+✖ E tables: forced row security on all four, CHECK states, unique (issuer, subject), FK filter indexes, token stored only as a hash (47.315306ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   [
+  -     'accounts',
+  -     true,
+  -     true
+  -   ],
+  -   [
+  -     'auth_transactions',
+  -     true,
+  -     true
+  -   ],
+  -   [
+  -     'recovery_requests',
+  -     true,
+  -     true
+  -   ],
+  -   [
+  -     'sessions',
+  -     true,
+  -     true
+  -   ]
+  - ]
+  
+      at TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:28:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ [ 'accounts', true, true ], [ 'auth_transactions', true, true ], [ 'recovery_requests', true, true ], [ 'sessions', true, true ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at db/test/accounts.test.mjs:39:1
+✖ E grants: app_user cannot read token or state hashes, cannot write accounts or sessions directly; auth_admin cannot log in (40.601058ms)
+  AssertionError [ERR_ASSERTION]: select token_hash from app.sessions
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:43:5)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: error: relation "app.sessions" does not exist
+        at /app/node_modules/pg/lib/client.js:694:17
+        at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+        at async asActor (file:///app/db/test/accounts.test.mjs:20:15)
+        at async waitForActual (node:assert:646:5)
+        at async strict.rejects (node:assert:769:25)
+        at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:43:5)
+        at async Test.run (node:internal/test_runner/test:1389:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:960:7),
+    expected: /permission denied/,
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at db/test/accounts.test.mjs:48:1
+✖ F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged (41.679784ms)
+  error: function app.sign_in(unknown, unknown, unknown, unknown, unknown, unknown) does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async q (file:///app/db/test/accounts.test.mjs:14:127)
+      at async Promise.all (index 1)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:50:15)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 258,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }
+
+test at db/test/accounts.test.mjs:61:1
+✖ F session lookup: a valid token resolves to its account and generation; an unknown, expired or revoked one resolves to nothing (39.177644ms)
+  error: function app.sign_in(unknown, unknown, unknown, unknown, unknown, unknown) does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async q (file:///app/db/test/accounts.test.mjs:14:127)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:63:31)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 258,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }
+
+test at db/test/accounts.test.mjs:71:1
+✖ F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted (41.118269ms)
+  error: function app.sign_in(unknown, unknown, unknown, unknown, unknown, unknown) does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async q (file:///app/db/test/accounts.test.mjs:14:127)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:74:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 258,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }
+
+test at db/test/accounts.test.mjs:85:1
+✖ F sign-in attempt: opened once per (client, Idempotency-Key); its state is consumed exactly once even when raced; expired is refused (38.364831ms)
+  error: function app.auth_tx_open(unknown, unknown, unknown, unknown, unknown, unknown, unknown) does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async q (file:///app/db/test/accounts.test.mjs:14:127)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:88:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 272,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }
+
+test at db/test/accounts.test.mjs:101:1
+✖ G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows (38.333732ms)
+  error: function app.sign_in(unknown, unknown, unknown, unknown, unknown, unknown) does not exist
+      at /app/node_modules/pg/lib/client.js:694:17
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async q (file:///app/db/test/accounts.test.mjs:14:127)
+      at async TestContext.<anonymous> (file:///app/db/test/accounts.test.mjs:103:13)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:960:7) {
+    length: 258,
+    severity: 'ERROR',
+    code: '42883',
+    detail: undefined,
+    hint: 'No function matches the given name and argument types. You might need to add explicit type casts.',
+    position: '15',
+    internalPosition: undefined,
+    internalQuery: undefined,
+    where: undefined,
+    schema: undefined,
+    table: undefined,
+    column: undefined,
+    dataType: undefined,
+    constraint: undefined,
+    file: 'parse_func.c',
+    line: '629',
+    routine: 'ParseFuncOrColumn'
+  }

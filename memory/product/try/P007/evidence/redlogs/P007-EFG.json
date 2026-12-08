@@ -1,0 +1,41 @@
+{
+ "pocket": "P007-EFG",
+ "recorded_at": "2026-12-08T02:57:01.842Z",
+ "head": "6b65b01841ba8d70b1c981974c2b3b0b2abf2ab1",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? db/test/accounts.test.mjs",
+  "?? e1_test_reports/iteration_61.json"
+ ],
+ "command": "node --test --test-concurrency=1 db/test/accounts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "db/migrations/0005_accounts.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0005_accounts.down.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/pg-bootstrap.sh",
+   "at_base": "69a01b2e76fae1be1ec4caea411f7dcdff6ac0f5",
+   "at_record": "69a01b2e76fae1be1ec4caea411f7dcdff6ac0f5"
+  },
+  {
+   "path": "db/lint.mjs",
+   "at_base": "918dbd9775f3d28f29b6d0d18db69cd2433c24ee",
+   "at_record": "918dbd9775f3d28f29b6d0d18db69cd2433c24ee"
+  }
+ ],
+ "log": "P007-EFG.log"
+}
