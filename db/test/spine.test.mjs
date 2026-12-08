@@ -96,7 +96,7 @@ test("L/M/N lint: the clean chain passes and the inventory lists every protected
   const d = await clone("lint");
   const r = lint(d); assert.equal(r.status, 0, r.out);
   const out = JSON.parse(r.out);
-  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
+  assert.deepEqual(out.inventory.map((x) => x.relation).sort(), ["_spine_probe.accounts", "_spine_probe.effects", "_spine_probe.events", "_spine_probe.notes", "app.accounts", "app.audit_log", "app.auth_transactions", "app.draft_probes", "app.eligibility_verdicts", "app.idempotency_keys", "app.outbox_events", "app.provider_inbox", "app.recovery_request_history", "app.recovery_requests", "app.session_epochs", "app.sessions"]);
   assert.ok(out.inventory.every((x) => x.enabled && x.forced && x.policies > 0));
 });
 test("L lint: a protected table without FORCE fails and is named", async () => {

@@ -34,12 +34,13 @@ The gate's phase is P007 and its base is `f31d811` (first commit `0e11b17`). Tes
 - [x] A restatement
 - [ ] B build-or-adopt record
 - [ ] C change plan
-- [ ] D contracts
-- [ ] E/F migration
-- [ ] G row security
-- [ ] H–N the nine tests
-- [ ] O adversarial cases
-- [ ] P–W the app
+- [x] D contracts
+- [x] E/F migration
+- [x] G row security
+- [x] H–N the nine tests
+- [x] O adversarial cases
+- [x] P outbox consumers + Q recovery history (0006)
+- [ ] R–W the app
 - [ ] X meters
 - [ ] Y tester
 - [ ] Z close

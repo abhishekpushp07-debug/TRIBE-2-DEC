@@ -1,0 +1,41 @@
+{
+ "pocket": "P007-PQ-worker",
+ "recorded_at": "2026-12-08T03:12:43.190Z",
+ "head": "aea4a98dc1154490d288e9e103a7fcce0302572d",
+ "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/scripts/browser_check_timings.jsonl",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  "?? apps/worker/test/a02.test.ts",
+  "?? backend/e1_tests/test_tscheck_p006_api_spine.py",
+  "?? e1_test_reports/iteration_61.json"
+ ],
+ "command": "node --test --test-concurrency=1 apps/worker/dist/test/a02.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/worker/src/a02.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/worker/src/main.ts",
+   "at_base": "5feb5aef336e1199cebcf57b5aace94cb7c2cccb",
+   "at_record": "5feb5aef336e1199cebcf57b5aace94cb7c2cccb"
+  },
+  {
+   "path": "db/migrations/0006_a02_effects.sql",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "db/migrations/0006_a02_effects.down.sql",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P007-PQ-worker.log"
+}

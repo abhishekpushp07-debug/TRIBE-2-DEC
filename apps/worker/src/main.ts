@@ -5,6 +5,7 @@ import { hostname } from "node:os";
 import { Pool } from "pg";
 import { loadConfig, systemClock } from "@tribe/policy";
 import { type Handler, type Job, Outbox, sweepExpiredKeys } from "./outbox";
+import { a02Handlers } from "./a02";
 const cfg = loadConfig("worker");
 const clock = systemClock;
 const me = cfg.WORKER_ID || `${hostname()}-${process.pid}`;
@@ -65,7 +66,7 @@ async function loop() {
 // ---- P004 outbox loop (runs beside the platform.jobs loop) ----
 let outbox: Outbox | null = null; let pendingBatch: Job[] = [];
 async function outboxLoop() {
-  const handlers: Record<string, Handler> = {};
+  const handlers: Record<string, Handler> = { ...a02Handlers() };  // P007: account.created, session.revoked, recovery.opened
   if (process.env.OUTBOX_PROBE_HANDLERS === "1") {
     const path = ["./testing", "probe-handlers"].join("/");
     Object.assign(handlers, (await import(path)).probeHandlers(cfg.PROBE_PROVIDER_URL));
