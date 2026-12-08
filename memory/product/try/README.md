@@ -82,6 +82,9 @@ Each of these comes back only with a number showing how much it helps one of the
 
 ## 3. Where everything is
 
+> **NEW-PROJECT BUILD GUIDE (2026-12-08):** `../TRIBE-BUILD-GUIDE/`, with `START-HERE.md`, `GUIDE.md` (everything in one file: rules, product, architecture, platform lessons, decisions, visit list, method, and all 100 phases with all 3,328 pockets) and `TRIBE-BUILD-GUIDE.zip` (plus the books, PDFs, digests, skills, UI references and proven scripts). Regenerate it with `python3 try/tools/gen_guide.py && python3 try/tools/gen_bundle.py`.
+
+
 | Path | What |
 |---|---|
 | `ARCHITECTURE-VERDICT.md` | Honest verdict on our current architecture vs the books, and the target architecture |

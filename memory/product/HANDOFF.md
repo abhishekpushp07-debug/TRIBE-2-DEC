@@ -14,6 +14,7 @@
 ---
 
 ## ⚠⚠ NEWEST STATE, 2026-12-07 EVENING: OVERRIDES EVERYTHING BELOW
+- **2026-12-08: the owner wants Tribe built from zero in a NEW project.** The complete guide is `TRIBE-BUILD-GUIDE/` (START-HERE.md, GUIDE.md, TRIBE-BUILD-GUIDE.zip). The new agent starts there.
 - **PAUSED by the owner** ("stop work, I will save to GitHub; first making the app light is necessary").
   - **The next session's order:**
     1. Confirm the GitHub save.
