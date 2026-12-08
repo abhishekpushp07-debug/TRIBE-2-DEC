@@ -1,7 +1,8 @@
 # P001-A.I planted defects: 55 of 55 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
-# Run at commit 01120cd in a throwaway git worktree (<scratch>/rework-I2/mut-wt, removed afterwards), Node v24.22.3, 8 Dec 2026, TMPDIR=<scratch>/rework-I2/tmp: real 3m24.305s.
+# Run at commit 3ace0b8 in a throwaway git worktree (<scratch>/rework-I2/mut-wt, removed afterwards), Node v24.22.3, 8 Dec 2026, TMPDIR=<scratch>/rework-I2/tmp: real 3m25.457s.
 # Command: python3 evidence/P001-A.I/mutations.py <scratch>/rework-I2/mut-wt <scratch>/rework-I2/mutations.raw. Version 1 had no planted defects;
-# the first 16 are the defects the review of version 1 showed surviving, cut for the version 2 script. None survived.
+# the first 16 are the defects the review of version 1 showed surviving, cut for the version 2 script. None survived. The
+# earlier run at commit 01120cd gave the same 55 lines (the script has changed since only in a comment, the tests in a name).
 CAUGHT   pass 18 fail 1  the JVM banner filter removed (break-it M1)  <- R4 the install path's output holds no secret
 CAUGHT   pass 18 fail 1  --no-metrics removed (break-it M2)  <- R7 every CLI call carries --no-metrics
 CAUGHT   pass 12 fail 7  --check ignores the packages (break-it M3, spec 4)  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R3 --check names each missing or wrong item ; R3 --check on an empty SDK names exactly the; R7 every CLI call carries --no-metrics; R7 the CLI runs with HOME and ANDROID_USER_H; R8 a CLI that fails makes the install exit 5; R8 a CLI that installs nothing makes the ins
