@@ -1,0 +1,30 @@
+✖ B a deleted production file needs no red log (nothing was written), an added or edited one still does (73.683945ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 119.260453
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:62:1
+✖ B a deleted production file needs no red log (nothing was written), an added or edited one still does (73.683945ms)
+  AssertionError [ERR_ASSERTION]: "{\"gate_ok\":false,\"phase\":\"PX\",\"red_logs\":0,\"production_files_changed\":1,\"problems\":[\"src/old.ts: production file changed since b4af1a1 with no red log\"]}\n"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/gate.test.mjs:64:51)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

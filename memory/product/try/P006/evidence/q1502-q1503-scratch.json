@@ -1,0 +1,2 @@
+{"evidence":"Q-1502","served":"production web export, gzip","results":{"4G (Chrome DevTools preset: 9 Mbps / 1.5 Mbps / 60 ms)":{"runs_ms":[1163,1159,1161,1159,1161],"median_ms":1161},"Slow 4G (Lighthouse mobile: 1.6 Mbps / 750 kbps / 150 ms)":{"runs_ms":[2678,2677,2676,2678,2678],"median_ms":2678}},"web_js_bytes":1325983,"cpu_quota":"4-CPU quota (cgroup cpu.max 400000/100000)"}
+{"evidence":"Q-1503","android_js_bytes":1812730,"android_js_mib":1.73,"cpu_quota":"4-CPU quota (cgroup cpu.max 400000/100000)"}

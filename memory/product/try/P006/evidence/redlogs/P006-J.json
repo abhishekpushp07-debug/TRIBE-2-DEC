@@ -1,0 +1,30 @@
+{
+ "pocket": "P006-J",
+ "recorded_at": "2026-12-08T01:43:38.452Z",
+ "head": "b21aa62bcac35b90b9ee6caf87d2d7487d7119f1",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M gate.config.json",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M scripts/gate.mjs",
+  " M scripts/test/gate.test.mjs",
+  "?? apps/mobile-next/",
+  "?? legacy/",
+  "?? memory/product/try/P006/",
+  "?? scripts/mobile-switch.sh",
+  "?? scripts/test/mobile-switch.test.mjs"
+ ],
+ "command": "node --test --test-name-pattern=^J/K partitions apps/mobile-next/src/core/dist/core.test.js",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/mobile-next/src/core/partition.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-J.log"
+}

@@ -1,0 +1,32 @@
+# P006 Journeys: Android app shell
+
+- **JRN-1501**
+  - steps: open the Expo preview URL in the Android-profile browser.
+  - expected: the new Tribe Home placeholder loads with the brand. No legacy screens.
+- **JRN-1502**
+  - steps: open Settings and switch the language to Hindi, then back to English.
+  - expected: every visible string changes. No raw key names.
+- **JRN-1503**
+  - steps: force each of the five states on a demo screen (loading, empty, ready, failed, access_changed).
+  - expected: each shows its own words in both languages.
+- **JRN-1504**
+  - steps: turn the network off and then on.
+  - expected: the offline state appears, then the screen recovers on its own.
+- **JRN-1505**
+  - steps: with fixture account A, queue a draft and a slow request, switch to fixture account B, then release the response.
+  - expected: B sees nothing of A. The late response is rejected (200 randomized runs, 0 accepted).
+- **JRN-1506**
+  - steps: open a notification addressed to account A while B is current.
+  - expected: nothing private opens. A neutral screen is shown.
+- **JRN-1507**
+  - steps: open a deep link before the account is known.
+  - expected: it resolves only after the account loads, carrying a route id only.
+- **JRN-1508**
+  - steps: set the font scale to 200% and check with TalkBack-style labels.
+  - expected: no clipped controls. Every control is labelled. Targets are 48dp or larger.
+- **JRN-1509**
+  - steps: run the rollback command, open the preview, then switch forward again.
+  - expected: the legacy app loads during the rollback. The new shell loads after it.
+- **JRN-1510**
+  - steps: re-run the API health, contract, isolation and legacy-count checks.
+  - expected: unchanged.

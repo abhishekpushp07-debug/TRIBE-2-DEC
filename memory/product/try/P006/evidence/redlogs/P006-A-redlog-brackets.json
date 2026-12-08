@@ -1,0 +1,33 @@
+{
+ "pocket": "P006-A-redlog-brackets",
+ "recorded_at": "2026-12-08T02:02:02.035Z",
+ "head": "b21aa62bcac35b90b9ee6caf87d2d7487d7119f1",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M gate.config.json",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M scripts/gate.mjs",
+  " M scripts/test/gate.test.mjs",
+  "?? apps/mobile-next/",
+  "?? legacy/",
+  "?? memory/product/try/P006/",
+  "?? scripts/mobile-lint.mjs",
+  "?? scripts/mobile-switch.sh",
+  "?? scripts/test/e2e/",
+  "?? scripts/test/mobile-lint.test.mjs",
+  "?? scripts/test/mobile-switch.test.mjs"
+ ],
+ "command": "node --test --test-name-pattern=brackets scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/redlog.mjs",
+   "at_base": "893e4efaf25316747dfa411d2c80027326b76f49",
+   "at_record": "893e4efaf25316747dfa411d2c80027326b76f49"
+  }
+ ],
+ "log": "P006-A-redlog-brackets.log"
+}

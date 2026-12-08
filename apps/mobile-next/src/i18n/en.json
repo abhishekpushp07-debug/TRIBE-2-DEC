@@ -1,0 +1,162 @@
+{
+ "home": {
+  "title": "Tribe",
+  "tagline": "Learn and make, together.",
+  "comingSoon": "Your campus feed arrives soon.",
+  "demo": "See the screen states",
+  "settings": "Settings"
+ },
+ "status": {
+  "online": "Connected",
+  "checking": "Checking connection",
+  "offline": "Offline",
+  "degraded": "Server busy"
+ },
+ "settings": {
+  "title": "Settings",
+  "language": "Language",
+  "theme": "Appearance",
+  "themeSystem": "System",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "account": "Test account",
+  "accountHint": "Sign-in arrives later. These are test accounts.",
+  "accountA": "Account A",
+  "accountB": "Account B",
+  "signOut": "Sign out",
+  "signedOut": "Signed out",
+  "current": "Current: {{name}}"
+ },
+ "lang": {
+  "en": "English",
+  "hi": "हिन्दी"
+ },
+ "demo": {
+  "title": "Screen states",
+  "pick": "Show state",
+  "sampleItem": "Sample item {{n}}",
+  "addDraft": "Add draft",
+  "slow": "Slow request",
+  "drafts": "Drafts: {{n}}",
+  "result": "Result for {{account}}"
+ },
+ "offline": {
+  "title": "You are offline",
+  "body": "We will reconnect on our own. Nothing you did is lost."
+ },
+ "neutral": {
+  "title": "Nothing to show here",
+  "body": "This notice is not for the account you are using.",
+  "home": "Go home"
+ },
+ "item": {
+  "title": "Item",
+  "body": "Opened from a link: {{id}}"
+ },
+ "common": {
+  "retry": "Try again",
+  "back": "Back"
+ },
+ "errors": {
+  "network": "We could not reach Tribe. Check your connection and try again.",
+  "server": "Something went wrong on our side. Try again in a moment.",
+  "rateLimited": "Too many tries. Wait a minute, then try again.",
+  "signedOut": "Your session ended. Sign in again.",
+  "noAccess": "You no longer have access to this.",
+  "notFound": "This is no longer available.",
+  "invalid": "Some details need fixing."
+ },
+ "test": {
+  "onlyEnglish": "Only in English"
+ },
+ "states": {
+  "home": {
+   "loading": {
+    "title": "Loading your home",
+    "body": "Just a moment."
+   },
+   "empty": {
+    "title": "Nothing here yet",
+    "body": "When there is something to show, it will appear here."
+   },
+   "ready": {
+    "title": "Welcome to Tribe",
+    "body": "Everything is up to date."
+   },
+   "failed": {
+    "title": "Home could not load",
+    "body": "Check your connection and try again."
+   },
+   "access_changed": {
+    "title": "Your access changed",
+    "body": "Something about your account changed, so we refreshed this screen."
+   }
+  },
+  "settings": {
+   "loading": {
+    "title": "Loading settings",
+    "body": "Just a moment."
+   },
+   "empty": {
+    "title": "No settings yet",
+    "body": "When there is something to show, it will appear here."
+   },
+   "ready": {
+    "title": "Your settings",
+    "body": "Everything is up to date."
+   },
+   "failed": {
+    "title": "Settings could not load",
+    "body": "Check your connection and try again."
+   },
+   "access_changed": {
+    "title": "Your access changed",
+    "body": "Something about your account changed, so we refreshed this screen."
+   }
+  },
+  "demo": {
+   "loading": {
+    "title": "Loading",
+    "body": "Just a moment."
+   },
+   "empty": {
+    "title": "Nothing to show yet",
+    "body": "When there is something to show, it will appear here."
+   },
+   "ready": {
+    "title": "Here is everything",
+    "body": "Everything is up to date."
+   },
+   "failed": {
+    "title": "This could not load",
+    "body": "Check your connection and try again."
+   },
+   "access_changed": {
+    "title": "Your access changed",
+    "body": "Something about your account changed, so we refreshed this screen."
+   }
+  },
+  "item": {
+   "loading": {
+    "title": "Opening",
+    "body": "Just a moment."
+   },
+   "empty": {
+    "title": "This item is empty",
+    "body": "When there is something to show, it will appear here."
+   },
+   "ready": {
+    "title": "Item ready",
+    "body": "Everything is up to date."
+   },
+   "failed": {
+    "title": "This item could not open",
+    "body": "Check your connection and try again."
+   },
+   "access_changed": {
+    "title": "Your access changed",
+    "body": "Something about your account changed, so we refreshed this screen."
+   }
+  }
+ }
+}

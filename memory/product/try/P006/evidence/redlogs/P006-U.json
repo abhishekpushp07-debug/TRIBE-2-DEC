@@ -1,0 +1,92 @@
+{
+ "pocket": "P006-U",
+ "recorded_at": "2026-12-08T01:48:12.729Z",
+ "head": "b21aa62bcac35b90b9ee6caf87d2d7487d7119f1",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M gate.config.json",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M scripts/gate.mjs",
+  " M scripts/test/gate.test.mjs",
+  "?? apps/mobile-next/",
+  "?? legacy/",
+  "?? memory/product/try/P006/",
+  "?? scripts/mobile-switch.sh",
+  "?? scripts/test/e2e/",
+  "?? scripts/test/mobile-lint.test.mjs",
+  "?? scripts/test/mobile-switch.test.mjs"
+ ],
+ "command": "node --test --test-name-pattern=JRN-1501 scripts/test/e2e/mobile.e2e.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "apps/mobile-next/app/_layout.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/app/index.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/app/settings.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/app/demo.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/app/item/[id].tsx",
+   "at_base": "39656e9fa528622c46e0793fa9c40e6ce671df09:apps/mobile-next/app/item/[id].tsx",
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/app/notify.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/app/open.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/src/ui/theme.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/src/ui/kit.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/src/app-state.tsx",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/src/api/health.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/src/platform/kv.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "apps/mobile-next/src/platform/secure.ts",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P006-U.log"
+}

@@ -1255,6 +1255,14 @@ A decision that changes later gets a new line marked **Superseded by D-xx (date)
   - **V-34:** health is exempt from the limiter (accepted).
   - **V-35:** the CPU count conflicts (P001 said a 4-CPU quota). P005 measures the cgroup quota, and any 4-CPU figure is re-measured with `taskset` or a cgroup limit.
   - **V-36:** test-only handlers and the webhook secret are allowed in preview only. P100 asserts they are absent from production.
+- **D-147** · E3 rules on the P005 items:
+  - **V-37:** Expo web in Chromium with an Android profile is the automated runner. Native-only behaviour (hardware back, keyboard, permission dialogs, push, background audio and video, WebRTC) goes on each gate's owner real-phone checklist, run with Expo Go or the internal APK.
+  - **V-38:** the per-file, per-pocket gate is accepted. The root of trust is recorded.
+  - **V-39:** every phase sets its base first.
+  - **V-40:** the 10 s remote timeout is accepted.
+  - **V-41:** accepted, but only through an explicit allowlist of those evidence paths.
+  - **V-42:** E3 pastes the verbatim founder-check text from `digest/features/<ID>.md` into each phase spec; the generator's output is advisory.
+  - **V-43** and **V-44:** accepted.
 ## Approvals for specific actions (not the same as decisions)
 
 Some actions always need their own written approval through the founder approval sheet (`04-pocket-method.md` §6), even after a decision is made:

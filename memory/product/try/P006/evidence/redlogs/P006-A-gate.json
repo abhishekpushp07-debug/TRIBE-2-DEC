@@ -1,0 +1,24 @@
+{
+ "pocket": "P006-A-gate",
+ "recorded_at": "2026-12-08T01:40:29.685Z",
+ "head": "b21aa62bcac35b90b9ee6caf87d2d7487d7119f1",
+ "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
+ "uncommitted": [
+  " M .emergent/cron/webhook-crons",
+  " M .emergent/stripped_env_names",
+  " M memory/product/plan/02-decision-register.md",
+  " M memory/product/try/STATUS.md",
+  " M scripts/test/gate.test.mjs",
+  "?? memory/product/try/P006/"
+ ],
+ "command": "node --test --test-name-pattern=deleted production file scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "db69ac4d29a09d42074eae324a78531dcb6e7224",
+   "at_record": "db69ac4d29a09d42074eae324a78531dcb6e7224"
+  }
+ ],
+ "log": "P006-A-gate.log"
+}

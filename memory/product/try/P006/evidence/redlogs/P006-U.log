@@ -1,0 +1,26 @@
+✖ JRN-1501 the preview shows the new Tribe Home with the brand and a connection status, no legacy screens (63360.591764ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63657.808125
+
+✖ failing tests:
+
+test at scripts/test/e2e/mobile.e2e.mjs:22:1
+✖ JRN-1501 the preview shows the new Tribe Home with the brand and a connection status, no legacy screens (63360.591764ms)
+  AssertionError [ERR_ASSERTION]: not visible within 60000 ms: Learn and make, together.
+      at see (file:///app/scripts/test/e2e/mobile.e2e.mjs:15:158)
+      at async TestContext.<anonymous> (file:///app/scripts/test/e2e/mobile.e2e.mjs:23:18)
+      at async Test.run (node:internal/test_runner/test:1389:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: undefined,
+    operator: 'fail',
+    diff: 'simple'
+  }

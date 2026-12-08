@@ -3,6 +3,9 @@
  "base": "39656e9fa528622c46e0793fa9c40e6ce671df09",
  "production": [
   "apps/api/src/",
+  "apps/mobile-next/app.json",
+  "apps/mobile-next/app/",
+  "apps/mobile-next/src/",
   "apps/worker/src/",
   "db/lint.mjs",
   "db/migrate.mjs",

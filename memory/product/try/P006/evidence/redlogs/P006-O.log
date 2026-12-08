@@ -1,0 +1,32 @@
+✖ O RFC 9457 problems map to failed-state copy keys; unknown codes and network errors get the generic copy (1.859584ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45.315383
+
+✖ failing tests:
+
+test at apps/mobile-next/src/core/dist/core.test.js:143:22
+✖ O RFC 9457 problems map to failed-state copy keys; unknown codes and network errors get the generic copy (1.859584ms)
+  AssertionError [ERR_ASSERTION]: problemCopy is exported
+  + actual - expected
+  
+  + 'undefined'
+  - 'function'
+  
+      at TestContext.<anonymous> (/app/apps/mobile-next/src/core/dist/core.test.js:145:22)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'undefined',
+    expected: 'function',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

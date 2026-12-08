@@ -1,0 +1,32 @@
+✖ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (149.548679ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 194.517775
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:68:1
+✖ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (149.548679ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '533f7d0ad2d4eacdb333d1181ce5145c5f581332:src/item/[id].ts'
+  - null
+  
+      at TestContext.<anonymous> (file:///app/scripts/test/gate.test.mjs:71:90)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1382:25)
+      at Test.start (node:internal/test_runner/test:1242:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '533f7d0ad2d4eacdb333d1181ce5145c5f581332:src/item/[id].ts',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

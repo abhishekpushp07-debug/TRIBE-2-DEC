@@ -1,0 +1,23 @@
+// P006 E/G/O (REQ-1505, 1514, 1515, Q-1504): five-state copy, accessibility and typed-client lints for the Expo app.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, cpSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+const ROOT = join(import.meta.dirname, "..", ".."); const APP = process.env.MOBILE_APP_DIR || join(ROOT, "apps/mobile-next");
+const lint = (dir) => { const e = { ...process.env }; delete e.NODE_TEST_CONTEXT; const r = spawnSync(process.execPath, [join(ROOT, "scripts/mobile-lint.mjs"), dir], { encoding: "utf8", env: e }); return { code: r.status, out: r.stdout + r.stderr }; };
+const one = (s) => JSON.stringify(String(s).slice(0, 400));
+
+test("E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client", () => {
+  const r = lint(APP); assert.equal(r.code, 0, one(r.out)); const j = JSON.parse(r.out.trim().split("\n").pop());
+  assert.ok(j.screens >= 4, one(r.out)); assert.equal(j.missing_copy, 0); assert.equal(j.missing_hi, 0);
+  assert.equal(readFileSync(join(APP, "src/api/client.gen.ts"), "utf8"), readFileSync(join(ROOT, "packages/contracts/src/client.gen.ts"), "utf8"), "the app's client is the generated contract client");
+});
+
+test("E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch", () => {
+  const d = mkdtempSync(join(tmpdir(), "mlint-")); cpSync(join(APP, "app"), join(d, "app"), { recursive: true }); cpSync(join(APP, "src"), join(d, "src"), { recursive: true, filter: (p) => !p.includes("/dist") });
+  const hi = JSON.parse(readFileSync(join(d, "src/i18n/hi.json"), "utf8")); delete hi.states.demo.failed; hi.settings.language = undefined; writeFileSync(join(d, "src/i18n/hi.json"), JSON.stringify(hi));
+  writeFileSync(join(d, "app/planted.tsx"), 'import { Pressable } from "react-native";\nimport { Button } from "../src/ui/kit";\nexport default function P() { fetch("/api/health"); return <><Pressable /><Button onPress={() => {}} /></>; }\n');
+  const r = lint(d); assert.notEqual(r.code, 0); for (const k of ["demo.failed", "settings.language", "planted.tsx: raw Pressable", "planted.tsx: Button without label", "planted.tsx: fetch outside the typed client", "planted.tsx: no StateView"]) assert.match(r.out, new RegExp(k.replace(/[.()]/g, "\\$&")), k);
+});

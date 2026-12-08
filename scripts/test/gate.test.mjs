@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 const S = join(import.meta.dirname, "..");
@@ -57,4 +57,17 @@ test("B a later pocket may add a red log for a file an earlier pocket already br
 test("B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt", () => {
   const { d } = repo(); mkdirSync(join(d, "src", "testing")); writeFileSync(join(d, "src", "testing", "probe.ts"), "export const p = 1;\n");
   const r = run(d, "gate.mjs", ["check"]); assert.equal(r.status, 1, JSON.stringify(r.stdout)); assert.match(r.stdout, /src\/testing\/probe\.ts: production file changed/);
+});
+
+test("B a deleted production file needs no red log (nothing was written), an added or edited one still does", () => {
+  const { d, g } = repo(); g("rm", "-q", "src/old.ts"); g("commit", "-qm", "remove old");
+  const r = run(d, "gate.mjs", ["check"]); assert.equal(r.status, 0, JSON.stringify(r.stdout));
+  mkdirSync(join(d, "src"), { recursive: true }); writeFileSync(join(d, "src", "fresh.ts"), "export const f = 1;\n"); const r2 = run(d, "gate.mjs", ["check"]); assert.equal(r2.status, 1); assert.match(r2.stdout, /src\/fresh\.ts/);
+});
+
+test("M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes", () => {
+  const { d } = repo(); mkdirSync(join(d, "src", "item"), { recursive: true });
+  assert.equal(run(d, "redlog.mjs", ["record", "PX-BR", "--covers", "src/item/[id].ts", "--", "bash", "-c", failing(d, "br.test.mjs", 'test("t", () => assert.equal(1, 2));')]).status, 0);
+  const led = JSON.parse(readFileSync(join(d, "redlogs", "PX-BR.json"), "utf8")); assert.equal(led.covers[0].at_base, null); assert.equal(led.covers[0].at_record, null);
+  writeFileSync(join(d, "src", "item", "[id].ts"), "export const x = 1;\n"); const r = run(d, "gate.mjs", ["check"]); assert.equal(r.status, 0, JSON.stringify(r.stdout));
 });

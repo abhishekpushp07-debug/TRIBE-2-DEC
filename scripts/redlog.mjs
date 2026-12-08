@@ -8,7 +8,9 @@ import { join } from "node:path";
 const root = process.env.GATE_ROOT || process.cwd();
 const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-const blob = (rev, p) => { try { return rev ? git("rev-parse", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? git("hash-object", p).trim() : null; } catch { return null; } };
+// A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
+// argument back (seen with "[id]" paths in P006), which must not count as a version of the file.
+const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? git("hash-object", "--", p).trim() : null; return v && /^[0-9a-f]{40}$/.test(v) ? v : null; } catch { return null; } };
 export function judge(out, code) {
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
