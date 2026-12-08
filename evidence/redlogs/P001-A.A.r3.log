@@ -1,0 +1,97 @@
+✔ R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded (479.494592ms)
+✔ R1 an unknown flag or --json with --md exits 2 with a usage line (335.515356ms)
+✔ R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file (347.131323ms)
+✔ R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit (366.176547ms)
+✔ R2 no cgroup files: the limits are not measured, never no limit (673.548144ms)
+✔ R2 machine facts match an independent read of the same machine (160.378819ms)
+✔ R3 a tool that fails or prints no version has a null version and never shows its output (293.428979ms)
+✔ R3 every required tool is reported, and a present tool has a real path (299.653621ms)
+✖ R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline (126.555333ms)
+✖ R4 a missing curl marks every probe as not run (83.934709ms)
+✖ R5 canary values in the environment never appear in the output, even when tools and the proxy fail (127.545344ms)
+✖ R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty (456.073196ms)
+✔ R7 every row is labelled measured, documented or not measured, and documented facts need their platform (477.202668ms)
+✔ R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match (329.948497ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 10
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4664.471581
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:267:1
+✖ R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline (126.555333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:281:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:308:1
+✖ R4 a missing curl marks every probe as not run (83.934709ms)
+  AssertionError [ERR_ASSERTION]: exit code 1 for 
+  
+  1 !== 0
+  
+      at facts (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:34:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:309:13)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:325:1
+✖ R5 canary values in the environment never appear in the output, even when tools and the proxy fail (127.545344ms)
+  AssertionError [ERR_ASSERTION]: exit code for JSON
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:334:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:346:1
+✖ R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty (456.073196ms)
+  AssertionError [ERR_ASSERTION]: exit code 1
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A3/scripts/test/p001-platform-facts.test.mjs:356:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

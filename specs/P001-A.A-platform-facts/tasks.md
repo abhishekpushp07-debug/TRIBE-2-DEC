@@ -20,4 +20,24 @@ Version 2, from the review (every task starts from a failing test):
 - [x] T019 [US1] Simplify pass (D15, D16): lines and complexity before and after in `evidence/P001-A.A/simplify.txt`.
 - [x] T020 [US1] Capture `facts.json` with network, render `facts.md` with `--from`; re-run the Maven probe with its command in `maven-probe.txt`.
 - [x] T021 [US1] Correct D-157, D-158, D-159, C-004 and the report; add D-163; note `scripts/cpu-quota.mjs` for P001-A.C in `HANDOFF.md`.
-- [ ] T022 [US1] Converge against spec and plan; harness before and after; independent review again.
+- [x] T022 [US1] Converge against spec and plan; harness before and after; independent review again: failed (3 lenses, 49 findings in all). Version 3 below.
+
+Version 3, from the second review (every code change starts from a failing test, recorded with `scripts/redlog.mjs`):
+- [x] T023 [US1] Spec, plan and tasks version 3: `specs/P001-A.A-platform-facts/spec.md`, `plan.md`, `tasks.md`.
+- [x] T024 [US1] Tests: the `FACTS_HOSTS` file holds the deadline and the hosts (`scripts/test/p001-platform-facts.test.mjs`); red log `evidence/redlogs/P001-A.A.r3.{json,log}` against version 2.
+- [ ] T025 [US1] Read the deadline from the `FACTS_HOSTS` file and remove `FACTS_DEADLINE_SECONDS` (`scripts/p001/platform-facts.mjs`).
+- [ ] T026 [US1] Tests: every other new or changed test of spec version 3, one temporary root removed in `after()` (`scripts/test/p001-platform-facts.test.mjs`); red log `evidence/redlogs/P001-A.A.r4.{json,log}` against version 2 with the new seam.
+- [ ] T027 [US1] R1: `--json` removed, an empty `--from` refused, a saved file without `facts` and `part4` lists refused (`scripts/p001/platform-facts.mjs`).
+- [ ] T028 [US1] R2: limits named by file base name and level; CPUs from `Cpus_allowed_list`; a cgroup walk that ends and skips malformed lines; the disk assumption written down (`scripts/p001/platform-facts.mjs`).
+- [ ] T029 [US1] R3: tools as data rows with five value kinds; the Docker daemon by its socket or `dockerd`; Chromium in Playwright's default folder; versions from standard output only (`scripts/p001/platform-facts.mjs`).
+- [ ] T030 [US1] R4: `curl -q` first; curl's documented exit-code meanings and "other error"; probes skipped by the deadline labelled not measured (`scripts/p001/platform-facts.mjs`).
+- [ ] T031 [US1] R5 and R7: env rows say only whether a variable is set; no documented network row; the persistence row cites the public documentation; Part 4 from the typed values, with "present, version unknown" (`scripts/p001/platform-facts.mjs`).
+- [ ] T032 [US1] D15 and D16: `// @ts-check` and JSDoc types, the value union with one exhaustive switch, one GiB formatter and one limit formatter (`scripts/p001/platform-facts.mjs`, `scripts/test/p001-platform-facts.test.mjs`).
+- [ ] T033 [US1] The guard for a cgroup outside its mount, test-first: version 3 written without it, red log `evidence/redlogs/P001-A.A.r5.{json,log}`, then the guard (`scripts/p001/platform-facts.mjs`).
+- [ ] T034 [US1] Simplify pass: `evidence/P001-A.A/simplify.txt`, with `simplify-before-v2.mjs` (version 2 as committed) and `simplify-v3-first-green.mjs`; version 2's numbers corrected.
+- [ ] T035 [US1] Lint and type check: `evidence/P001-A.A/lint.txt` (ESLint with complexity 10 and max-depth 3; `tsc --strict --checkJs`).
+- [ ] T036 [US1] Planted defects: `evidence/P001-A.A/mutations.py` extended (every old defect, every reviewed survivor, one or more per new or changed requirement); `evidence/P001-A.A/mutations.txt`.
+- [ ] T037 [US1] Evidence: `evidence/P001-A.A/facts.json` (one run with network) and `facts.md` (`--from`); `maven-probe.sh` with `curl -q` and a new `maven-probe.txt`; no `<scratch>` path or cgroup identifier left in this pocket's evidence.
+- [ ] T038 [US1] Harness layer before (75c1b25) and after: `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log`.
+- [ ] T039 [US1] Records for the orchestrator to merge (`<scratch>/rework-A3/proposals.md`): D-157, D-158 and D-159 corrected, D-NEW-1 (test seams), D-NEW-2 (lint thresholds), the report section, HANDOFF and NOTES lines.
+- [ ] T040 [US1] Converge against spec, plan and every review finding; independent review of version 3.

@@ -43,9 +43,10 @@ function row(f, id) {
   assert.ok(r, `no row ${id}`);
   return r;
 }
-function hostsFile(list) {
+// The FACTS_HOSTS test seam: one JSON file with the deadline for all probes and the hosts to probe.
+function hostsFile(list, deadlineSeconds = 60) {
   const p = join(temp("hosts"), "hosts.json");
-  writeFileSync(p, JSON.stringify(list));
+  writeFileSync(p, JSON.stringify({ deadlineSeconds, hosts: list }));
   return p;
 }
 // A fake /proc: mountinfo lines that mount fixture folders, the process's cgroup lines, and the limit files.
@@ -273,9 +274,9 @@ test("R4 probes record three statuses, answered attempts, a median time, fixed c
     { name: "tls", url: `https://127.0.0.1:${refused}/`, purpose: "nothing listens" },
     { name: "nxdomain", url: "http://host.invalid/", purpose: "no such host" },
     { name: "hang", url: `${base}/hang?t=r4`, purpose: "never answers" },
-  ]);
+  ], 3);
   const t0 = Date.now();
-  const r = await run([], { ...NO_PROXY, FACTS_HOSTS: hosts, FACTS_DEADLINE_SECONDS: "3" });
+  const r = await run([], { ...NO_PROXY, FACTS_HOSTS: hosts });
   const took = (Date.now() - t0) / 1000;
   assert.equal(r.code, 0);
   const f = JSON.parse(r.stdout);
