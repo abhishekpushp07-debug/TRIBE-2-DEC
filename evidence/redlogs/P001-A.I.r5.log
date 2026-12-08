@@ -1,0 +1,165 @@
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK (94.900574ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (32.281178ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (49.76932ms)
+✖ R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing (39.590597ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (20.31906ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (3.661782ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (19.335535ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (144.391583ms)
+✖ R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner (64.607717ms)
+✖ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (38.722618ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (33.194045ms)
+✖ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (42.03919ms)
+✖ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (15.616019ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2084.049412ms)
+✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0) is refused with exit 6 and left as it was (82.183528ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 10
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2848.770811
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:158:1
+✖ R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing (39.590597ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      4,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  +     'android-sdk: download failed: http://127.0.0.1:45055/tools.zip\n',
+  +   'curl: (22) The requested URL returned error: 404\n'
+  -     'android-sdk: download failed: http://127.0.0.1:45055/tools.zip (curl exit 22)\n',
+  -   ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3/scripts/test/p001-android-sdk.test.mjs:167:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 4, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: download failed: http://127.0.0.1:45055/tools.zip\n', 'curl: (22) The requested URL returned error: 404\n' ],
+    expected: [ 4, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: download failed: http://127.0.0.1:45055/tools.zip (curl exit 22)\n', '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:213:1
+✖ R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner (64.607717ms)
+  AssertionError [ERR_ASSERTION]: exit 0
+      at TestContext.<anonymous> (file://<scratch>/wt-I3/scripts/test/p001-android-sdk.test.mjs:227:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\ncanary-curlrc file://<scratch>/rework-I3/tmp/p001%20sdk%20$(false)%20'-j25dU2/tools.zip\nandroid-sdk: downloading android-cli\ncanary-curlrc file://<scratch>/rework-I3/tmp/p001%20sdk%20$(false)%20'-j25dU2/served/android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: installed (<scratch>/rework-I3/tmp/p001 sdk $(false) '-j25dU2/sdk)\n* Uses proxy env variable no_proxy == 'canary-no-proxy.invalid'\n* Uses proxy env variable all_proxy == '<canary proxy URL>'\n{ [1222 bytes data]\n* Closing connection\n* Uses proxy env variable no_proxy == 'canary-no-proxy.invalid'\n* Uses proxy env variable all_proxy == '<canary proxy URL>'\n{ [20 bytes data]\n* Closing connection\n-Dcanary.second=canary-second-line\n-Dcanary.second=canary-second-line\n-Dcanary.second=canary-second-line\nUnpacking embedded installation...\n",
+    expected: /canary|Picked up/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:231:1
+✖ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (38.722618ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android",
+        "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android",
+  +     "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/home/.cache",
+  +     "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/home/.config",
+  +     "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/home/.local/share",
+  -     "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android/.cache",
+  -     "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android/.config",
+  -     "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android/.local/share",
+        'yes',
+        '--no-metrics',
+        "--sdk=<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk",
+        'sdk',
+        'install',
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3/scripts/test/p001-android-sdk.test.mjs:238:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/home/.cache", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/home/.config", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/home/.local/share", 'yes', '--no-metrics', "--sdk=<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk", 'sdk', 'install', 'platform-tools', 'platforms;android-37.2', 'build-tools;36.0.0' ] ],
+    expected: [ [ "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android/.cache", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android/.config", "<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk/.android/.local/share", 'yes', '--no-metrics', "--sdk=<scratch>/rework-I3/tmp/p001 sdk $(false) '-e3fQnt/sdk", 'sdk', 'install', 'platform-tools', 'platforms;android-37.2', 'build-tools;36.0.0' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:253:1
+✖ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (42.03919ms)
+  AssertionError [ERR_ASSERTION]: android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0
+  android-sdk: the Android CLI failed (exit 7)
+  android-sdk: installed (<scratch>/rework-I3/tmp/p001 sdk $(false) '-fBt9OU/sdk)
+  -Dcanary.second=canary-second-line
+  -Dcanary.second=canary-second-line
+  -Dcanary.second=canary-second-line
+  Unpacking embedded installation...
+  
+  
+  0 !== 5
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3/scripts/test/p001-android-sdk.test.mjs:257:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 5,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:261:1
+✖ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (15.616019ms)
+  AssertionError [ERR_ASSERTION]: [["--check"],{}]
+  + actual - expected
+  
+    [
+  +   1,
+  +   "android-sdk: missing in <scratch>/rework-I3/tmp/p001 sdk $(false) '-CcE0oH/sdk: cmdline-tools;latest android-cli;1.1.17123800 platform-tools platforms;android-37.2 build-tools;36.0.0\n",
+  -   2,
+      '',
+  -   'usage: bash scripts/p001/android-sdk.sh\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3/scripts/test/p001-android-sdk.test.mjs:267:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, "android-sdk: missing in <scratch>/rework-I3/tmp/p001 sdk $(false) '-CcE0oH/sdk: cmdline-tools;latest android-cli;1.1.17123800 platform-tools platforms;android-37.2 build-tools;36.0.0\n", '' ],
+    expected: [ 2, '', 'usage: bash scripts/p001/android-sdk.sh\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
