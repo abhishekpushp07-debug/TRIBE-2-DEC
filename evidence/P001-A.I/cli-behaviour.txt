@@ -36,3 +36,16 @@ ls: cannot access '<tmp>/sdk/platforms': No such file or directory
 $ cd <sdk>/.android && du -s --apparent-size --block-size=1M bin cli/bundles
 65	bin
 216	cli/bundles
+
+## 4. What the launcher (command-line tools 24.0's bin/android) downloads when no CLI is in place: the unpinned latest, with no checksum (2026-12-08T12:13:53Z)
+# The launcher names one download URL, in which it puts the platform (linux_x86_64); it names no .sha256 file; the
+# METADATA file it reads for the version holds only the version and a timestamp, no checksum.
+$ strings -n 6 <sdk>/cmdline-tools/latest/bin/android | grep -o -E 'version=[0-9.]+'
+version=1.0.15498356
+$ strings -n 6 <sdk>/cmdline-tools/latest/bin/android | grep -o -E '.{0,12}https://dl\.google\.com/[A-Za-z0-9_./-]*'
+linux_x86_64https://dl.google.com/android/cli/latest//android-cliANDROID_USER_HOMEFailed
+$ strings -n 6 <sdk>/cmdline-tools/latest/bin/android | grep -c -F '.sha256'
+0
+$ curl -fsSL https://dl.google.com/android/cli/latest/linux_x86_64/METADATA
+version=1.1.17123800
+timestamp=1796411083
