@@ -23,6 +23,7 @@ Labels: [measured] means run here; [inferred] means derived from measured number
   - `package.json`;
   - a core `tsconfig.json` and `storage.ts` (`evidence/gate-caught-p006*.json`).
 - Each was reverted or moved, red-logged and redone (V-51).
+- A fresh-clone `make verify` passes in 100 seconds [measured], including the Expo app's install, its core tests and its lints (`clone-verify.log`).
 
 | Pocket | Status | Evidence |
 |---|---|---|
