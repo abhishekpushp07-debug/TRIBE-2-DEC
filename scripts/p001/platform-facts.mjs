@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // P001-A.A: the build platform's facts, measured without writing anything (specs/P001-A.A-platform-facts/spec.md).
 // Usage: node scripts/p001/platform-facts.mjs [--json | --md] [--no-network] | --md --from <facts.json>
-// Test-only overrides: FACTS_PROC (a fake /proc), FACTS_HOSTS (a JSON list of probes), FACTS_DEADLINE_SECONDS.
+// Test-only overrides: FACTS_PROC (a fake /proc), FACTS_HOSTS (a JSON file: {"deadlineSeconds": n, "hosts": [...]}).
 import { spawn } from "node:child_process";
 import { accessSync, constants, existsSync, readFileSync, readdirSync, realpathSync, statSync, statfsSync } from "node:fs";
 import os from "node:os";
@@ -176,9 +176,9 @@ const median = (xs) => {
   return s.length === 0 ? null : s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 };
 async function probes(network) {
-  const hosts = process.env.FACTS_HOSTS ? JSON.parse(readFileSync(process.env.FACTS_HOSTS, "utf8")) : HOSTS;
-  const curl = which("curl"), deadline = Date.now() + 1000 * Number(process.env.FACTS_DEADLINE_SECONDS || 120), rows = [];
-  for (const { name, url, purpose } of hosts) {
+  const seam = process.env.FACTS_HOSTS ? JSON.parse(readFileSync(process.env.FACTS_HOSTS, "utf8")) : { deadlineSeconds: 120, hosts: HOSTS };
+  const curl = which("curl"), deadline = Date.now() + 1000 * seam.deadlineSeconds, rows = [];
+  for (const { name, url, purpose } of seam.hosts) {
     const fact = `${new URL(url).protocol.slice(0, -1).toUpperCase()} ${name}: ${purpose}`;
     const why = !network ? "not run: --no-network" : !curl ? "not run: curl not found" : null;
     if (why) { rows.push(row(`probe.${name}`, "probe", fact, { url, attempts: [], answered: 0, medianSeconds: null }, "not measured", "curl", why)); continue; }

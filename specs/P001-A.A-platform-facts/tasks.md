@@ -25,7 +25,7 @@ Version 2, from the review (every task starts from a failing test):
 Version 3, from the second review (every code change starts from a failing test, recorded with `scripts/redlog.mjs`):
 - [x] T023 [US1] Spec, plan and tasks version 3: `specs/P001-A.A-platform-facts/spec.md`, `plan.md`, `tasks.md`.
 - [x] T024 [US1] Tests: the `FACTS_HOSTS` file holds the deadline and the hosts (`scripts/test/p001-platform-facts.test.mjs`); red log `evidence/redlogs/P001-A.A.r3.{json,log}` against version 2.
-- [ ] T025 [US1] Read the deadline from the `FACTS_HOSTS` file and remove `FACTS_DEADLINE_SECONDS` (`scripts/p001/platform-facts.mjs`).
+- [x] T025 [US1] Read the deadline from the `FACTS_HOSTS` file and remove `FACTS_DEADLINE_SECONDS` (`scripts/p001/platform-facts.mjs`).
 - [ ] T026 [US1] Tests: every other new or changed test of spec version 3, one temporary root removed in `after()` (`scripts/test/p001-platform-facts.test.mjs`); red log `evidence/redlogs/P001-A.A.r4.{json,log}` against version 2 with the new seam.
 - [ ] T027 [US1] R1: `--json` removed, an empty `--from` refused, a saved file without `facts` and `part4` lists refused (`scripts/p001/platform-facts.mjs`).
 - [ ] T028 [US1] R2: limits named by file base name and level; CPUs from `Cpus_allowed_list`; a cgroup walk that ends and skips malformed lines; the disk assumption written down (`scripts/p001/platform-facts.mjs`).
