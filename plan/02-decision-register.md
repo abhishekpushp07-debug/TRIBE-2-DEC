@@ -83,3 +83,10 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   3. AGP 9.5.3 needs Gradle 9, so the Gradle wrapper is generated in an empty folder with the machine's Gradle 8.14.3 and copied in.
 - **Choice:** these versions, a Gradle version catalogue, the wrapper with its SHA-256 pinned, and Maven Central through Google's mirror (D-158). minSdk and targetSdk are decided in P006 from Indian device data; the spike used minSdk 26 and targetSdk 37.
 - **Undo:** change the version catalogue.
+
+## D-163 · The tests-first gate, from P001-A on
+- **Status:** decided, 2026-12-08.
+- **Evidence (measured):** the first build's gate is in this repository with its own tests (`scripts/gate.mjs`, `scripts/redlog.mjs`, `scripts/test/gate.test.mjs`; first-build decisions D-145 and V-38). P001-A.A version 1 shows why it is needed: its network-probe red run was made by putting old code back after the new code was written (independent review, `reports/P001-A.md`).
+- **Choice:** `gate.config.json` names phase `P001-A`, base `a627e97` (the commit the gate was adopted at) and the ledger `evidence/redlogs`. From that commit, every production file that is added or changed needs a red log recorded by `scripts/redlog.mjs` before it changes; the recorder accepts only an assertion failure. `apps/android/` joins the production paths. Each later phase sets its own base first (V-39).
+- **Disclosed:** files committed before the base (P001-A.A version 1, `scripts/p001/android-sdk.sh` of P001-A.I, `scripts/progress.py` of P001-A.PROG) were written without the gate. Each one's next change needs a red log first.
+- **Undo:** move the base to a later commit, only by a new decision.

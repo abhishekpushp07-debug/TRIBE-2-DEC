@@ -1,0 +1,703 @@
+TAP version 13
+# Subtest: R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded
+not ok 1 - R1 JSON by default, Markdown with --md, both from one run with --from, and the command is recorded
+  ---
+  duration_ms: 1560.78112
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:101:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    + actual - expected
+    
+    + undefined
+    - 'node scripts/p001/platform-facts.mjs --no-network'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'node scripts/p001/platform-facts.mjs --no-network'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:103:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: R1 an unknown flag or --json with --md exits 2 with a usage line
+not ok 2 - R1 an unknown flag or --json with --md exits 2 with a usage line
+  ---
+  duration_ms: 10395.007109
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:120:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    exit code for --bogus
+    
+    0 !== 2
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 2
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:123:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file
+not ok 3 - R2 cgroup v1: the smallest memory limit up the tree and the CPU quota, each with its file
+  ---
+  duration_ms: 1561.173415
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:129:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    row (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:41:13)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:141:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit
+not ok 4 - R2 cgroup v2: memory.max and cpu.max up the tree, with max meaning no limit
+  ---
+  duration_ms: 1562.404068
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:156:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    row (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:41:13)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:163:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R2 no cgroup files: the limits are not measured, never no limit
+not ok 5 - R2 no cgroup files: the limits are not measured, never no limit
+  ---
+  duration_ms: 1706.241271
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:175:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    row (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:41:13)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:181:18)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R2 machine facts match an independent read of the same machine
+not ok 6 - R2 machine facts match an independent read of the same machine
+  ---
+  duration_ms: 1382.212071
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:191:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    row (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:41:13)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:194:16)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R3 a tool that fails or prints no version has a null version and never shows its output
+not ok 7 - R3 a tool that fails or prints no version has a null version and never shows its output
+  ---
+  duration_ms: 873.781745
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:211:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    row (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:41:13)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:222:15)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R3 every required tool is reported, and a present tool has a real path
+not ok 8 - R3 every required tool is reported, and a present tool has a real path
+  ---
+  duration_ms: 1447.016873
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:234:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:239:17)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline
+not ok 9 - R4 probes record three statuses, answered attempts, a median time, fixed curl error names and a deadline
+  ---
+  duration_ms: 10855.011321
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:261:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    row (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:41:13)
+    probe (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:277:27)
+    field (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:278:32)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:279:20)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R4 a missing curl marks every probe as not run
+not ok 10 - R4 a missing curl marks every probe as not run
+  ---
+  duration_ms: 95.375398
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:302:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:304:18)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R5 canary values in the environment never appear in the output, even when tools and the proxy fail
+not ok 11 - R5 canary values in the environment never appear in the output, even when tools and the proxy fail
+  ---
+  duration_ms: 1092.525698
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:319:1'
+  failureType: 'testCodeFailure'
+  error: 'JSON output contains CANARY'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:330:14)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty
+not ok 12 - R6 a full run writes nothing: no file is created or changed, and empty home and temp folders stay empty
+  ---
+  duration_ms: 16886.46561
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:340:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    files were written
+    + actual - expected
+    
+    + [
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0a36813b.rv9H09',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0a36813b',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/b157030d.q19Vim',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/b157030d',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d3e74874.uITCuW',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d3e74874',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8b0c431c.huYcG5',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8b0c431c',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/63603c46.5dLcVP',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/63603c46',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db28dc50.a9daqc',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db28dc50',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3f47a252.ughuU9',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3f47a252',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3589c277.UCnAAU',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3589c277',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/06af8e02.29yGX3',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/06af8e02',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7a789379.MmtnAR',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7a789379',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3c611c41.8LtTpl',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3c611c41',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c68f8f52.UcOCDd',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c68f8f52',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cb0847a6.a6j0CG',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cb0847a6',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2b01864e.l7PtX0',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2b01864e',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/064d7bdb.beYhPU',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/064d7bdb',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aee1b21a.sROjGh',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aee1b21a',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d7a9f2a2.Etb8mX',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d7a9f2a2',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fe2ddb7b.bopcwg',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fe2ddb7b',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9a50f356.HDEzgR',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9a50f356',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f2dcf679.gE0cp7',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f2dcf679',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7913fa26.sXO8aY',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7913fa26',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e1704ec2.TUUeLG',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e1704ec2',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/994512a9.rBQdqg',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/994512a9',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f91c31ff.1JWua4',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f91c31ff',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/55805291.VrQHJM',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/55805291',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d652ee40.j6O0xQ',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d652ee40',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9ab38d60.MWDF3H',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9ab38d60',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a28b1ea0.U3Ge9k',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a28b1ea0',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d4c1f752.hNasnp',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d4c1f752',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/6b02ee9c.NzNGgW',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/6b02ee9c',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a169140f.8jTPII',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a169140f',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2d642a1e.xmQ8W0',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2d642a1e',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3faedec5.gBVllO',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3faedec5',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/16a326d5.pkfYGr',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/16a326d5',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/258ea5bd.CHYIwE',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/258ea5bd',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/44cbc467.f7UCAE',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/44cbc467',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d9d1b20f.6HBbVn',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d9d1b20f',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0b6962d8.EVWG8G',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0b6962d8',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7cfdf87d.GqPAEs',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7cfdf87d',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7b55a02.tt2BbW',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7b55a02',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c71e7f83.BuywBb',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c71e7f83',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/75956a46.GKh4k2',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/75956a46',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/228c1fd9.LgLz2P',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/228c1fd9',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db22f85.DXDXdv',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db22f85',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1862ed08.YDAaF7',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1862ed08',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db2f515.VbKRLt',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db2f515',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db704291.SyYpJl',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db704291',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aec34c9c.de8vv9',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aec34c9c',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a1c06396.lbMTOH',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a1c06396',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/5c41ad2e.PlXj6N',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/5c41ad2e',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8bc5d17c.BkGbfF',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8bc5d17c',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/03b52bd3.G9FMQb',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/03b52bd3',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/df566db7.NZr1dX',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/df566db7',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1138a08e.nQQq4H',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1138a08e',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7b59d7ce.tIxp7w',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7b59d7ce',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fda5540a.WiIhpg',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fda5540a',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/065d6cb6.dfjFeL',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/065d6cb6',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/855c7392.SKXeKm',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/855c7392',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2862fe50.EQcjqn',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2862fe50',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7918315b.lczB3j',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7918315b',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d8b9cfb3.3NrONe',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d8b9cfb3',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/661e461c.dYXtkm',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/661e461c',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3098f18a.f28GRN',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3098f18a',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/41ecd343.T8gwzF',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/41ecd343',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/717fbf13.jhnmLr',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/717fbf13',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7fb085a.cJpnru',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7fb085a',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cc7b87fd.tHfk0O',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cc7b87fd',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/216e6889.e22ixV',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/216e6889',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e06be497.DtrBj5',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e06be497',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.LOCK',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.BLOB',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.MAP',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a038cd8b.9Xnu1C',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a038cd8b',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/92051789.y5loBI',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/92051789',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7c2d5c5d.gjpTI8',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7c2d5c5d',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f1d3b913.IgWcwo',
+    +   '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f1d3b913',
+    +   '/proc/self/coredump_filter',
+    +   '29789',
+    +   '/tmp/hsperfdata_root/29789',
+    +   '29807',
+    +   '/tmp/hsperfdata_root/29807',
+    +   '29828',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64/libnative-platform.so.lock',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64/libnative-platform.so',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi/1.18',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi/1.18/linux64',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi/1.18/linux64/libjansi.so',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5/libnative-platform-curses.so.lock',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5/libnative-platform-curses.so',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6/libnative-platform-curses.so.lock',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6/libnative-platform-curses.so',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/notifications',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/notifications/8.14.3',
+    +   '/tmp/facts-r6-GsDQGW/gradle_user_home/notifications/8.14.3/release-features.rendered',
+    +   '/tmp/hsperfdata_root/29828',
+    +   '29880',
+    +   '/tmp/hsperfdata_root/29880',
+    +   '29865',
+    +   '/tmp/jansi-2.4.2-a1b0b544e2506924-libjansi.so.lck',
+    +   '/tmp/jansi-2.4.2-a1b0b544e2506924-libjansi.so',
+    +   '/tmp/hsperfdata_root/29865'
+    + ]
+    - []
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+  actual:
+    0: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache'
+    1: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0'
+    2: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0a36813b.rv9H09'
+    3: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0a36813b'
+    4: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/b157030d.q19Vim'
+    5: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/b157030d'
+    6: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d3e74874.uITCuW'
+    7: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d3e74874'
+    8: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8b0c431c.huYcG5'
+    9: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8b0c431c'
+    10: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/63603c46.5dLcVP'
+    11: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/63603c46'
+    12: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db28dc50.a9daqc'
+    13: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db28dc50'
+    14: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3f47a252.ughuU9'
+    15: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3f47a252'
+    16: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3589c277.UCnAAU'
+    17: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3589c277'
+    18: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/06af8e02.29yGX3'
+    19: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/06af8e02'
+    20: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7a789379.MmtnAR'
+    21: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7a789379'
+    22: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3c611c41.8LtTpl'
+    23: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3c611c41'
+    24: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c68f8f52.UcOCDd'
+    25: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c68f8f52'
+    26: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cb0847a6.a6j0CG'
+    27: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cb0847a6'
+    28: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2b01864e.l7PtX0'
+    29: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2b01864e'
+    30: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/064d7bdb.beYhPU'
+    31: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/064d7bdb'
+    32: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aee1b21a.sROjGh'
+    33: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aee1b21a'
+    34: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d7a9f2a2.Etb8mX'
+    35: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d7a9f2a2'
+    36: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fe2ddb7b.bopcwg'
+    37: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fe2ddb7b'
+    38: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9a50f356.HDEzgR'
+    39: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9a50f356'
+    40: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f2dcf679.gE0cp7'
+    41: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f2dcf679'
+    42: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7913fa26.sXO8aY'
+    43: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7913fa26'
+    44: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e1704ec2.TUUeLG'
+    45: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e1704ec2'
+    46: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/994512a9.rBQdqg'
+    47: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/994512a9'
+    48: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f91c31ff.1JWua4'
+    49: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f91c31ff'
+    50: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/55805291.VrQHJM'
+    51: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/55805291'
+    52: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d652ee40.j6O0xQ'
+    53: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d652ee40'
+    54: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9ab38d60.MWDF3H'
+    55: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/9ab38d60'
+    56: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a28b1ea0.U3Ge9k'
+    57: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a28b1ea0'
+    58: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d4c1f752.hNasnp'
+    59: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d4c1f752'
+    60: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/6b02ee9c.NzNGgW'
+    61: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/6b02ee9c'
+    62: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a169140f.8jTPII'
+    63: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a169140f'
+    64: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2d642a1e.xmQ8W0'
+    65: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2d642a1e'
+    66: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3faedec5.gBVllO'
+    67: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3faedec5'
+    68: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/16a326d5.pkfYGr'
+    69: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/16a326d5'
+    70: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/258ea5bd.CHYIwE'
+    71: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/258ea5bd'
+    72: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/44cbc467.f7UCAE'
+    73: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/44cbc467'
+    74: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d9d1b20f.6HBbVn'
+    75: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d9d1b20f'
+    76: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0b6962d8.EVWG8G'
+    77: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/0b6962d8'
+    78: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7cfdf87d.GqPAEs'
+    79: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7cfdf87d'
+    80: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7b55a02.tt2BbW'
+    81: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7b55a02'
+    82: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c71e7f83.BuywBb'
+    83: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c71e7f83'
+    84: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/75956a46.GKh4k2'
+    85: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/75956a46'
+    86: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/228c1fd9.LgLz2P'
+    87: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/228c1fd9'
+    88: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db22f85.DXDXdv'
+    89: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db22f85'
+    90: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1862ed08.YDAaF7'
+    91: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1862ed08'
+    92: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db2f515.VbKRLt'
+    93: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7db2f515'
+    94: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db704291.SyYpJl'
+    95: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/db704291'
+    96: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aec34c9c.de8vv9'
+    97: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/aec34c9c'
+    98: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a1c06396.lbMTOH'
+    99: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a1c06396'
+    100: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/5c41ad2e.PlXj6N'
+    101: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/5c41ad2e'
+    102: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8bc5d17c.BkGbfF'
+    103: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/8bc5d17c'
+    104: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/03b52bd3.G9FMQb'
+    105: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/03b52bd3'
+    106: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/df566db7.NZr1dX'
+    107: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/df566db7'
+    108: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1138a08e.nQQq4H'
+    109: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/1138a08e'
+    110: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7b59d7ce.tIxp7w'
+    111: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7b59d7ce'
+    112: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fda5540a.WiIhpg'
+    113: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/fda5540a'
+    114: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/065d6cb6.dfjFeL'
+    115: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/065d6cb6'
+    116: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/855c7392.SKXeKm'
+    117: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/855c7392'
+    118: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2862fe50.EQcjqn'
+    119: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/2862fe50'
+    120: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7918315b.lczB3j'
+    121: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7918315b'
+    122: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d8b9cfb3.3NrONe'
+    123: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/d8b9cfb3'
+    124: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/661e461c.dYXtkm'
+    125: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/661e461c'
+    126: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3098f18a.f28GRN'
+    127: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/3098f18a'
+    128: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/41ecd343.T8gwzF'
+    129: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/41ecd343'
+    130: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/717fbf13.jhnmLr'
+    131: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/717fbf13'
+    132: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7fb085a.cJpnru'
+    133: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/c7fb085a'
+    134: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cc7b87fd.tHfk0O'
+    135: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/cc7b87fd'
+    136: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/216e6889.e22ixV'
+    137: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/216e6889'
+    138: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e06be497.DtrBj5'
+    139: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/e06be497'
+    140: '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0'
+    141: '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57'
+    142: '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.LOCK'
+    143: '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.BLOB'
+    144: '/tmp/facts-r6-GsDQGW/tmpdir/v8-compile-cache-0/12.4.254.21-node.57/zSoptzSnode-toolszSnode_moduleszSyarnzSbinzSyarn.js.MAP'
+    145: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a038cd8b.9Xnu1C'
+    146: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/a038cd8b'
+    147: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/92051789.y5loBI'
+    148: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/92051789'
+    149: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7c2d5c5d.gjpTI8'
+    150: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/7c2d5c5d'
+    151: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f1d3b913.IgWcwo'
+    152: '/tmp/facts-r6-GsDQGW/tmpdir/node-compile-cache/v22.23.5-x64-9de703df-0/f1d3b913'
+    153: '/proc/self/coredump_filter'
+    154: '29789'
+    155: '/tmp/hsperfdata_root/29789'
+    156: '29807'
+    157: '/tmp/hsperfdata_root/29807'
+    158: '29828'
+    159: '/tmp/facts-r6-GsDQGW/gradle_user_home/native'
+    160: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac'
+    161: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64'
+    162: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64/libnative-platform.so.lock'
+    163: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64/libnative-platform.so'
+    164: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi'
+    165: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi/1.18'
+    166: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi/1.18/linux64'
+    167: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/jansi/1.18/linux64/libjansi.so'
+    168: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5'
+    169: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5/libnative-platform-curses.so.lock'
+    170: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses5/libnative-platform-curses.so'
+    171: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6'
+    172: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6/libnative-platform-curses.so.lock'
+    173: '/tmp/facts-r6-GsDQGW/gradle_user_home/native/1def1411415f61bf3af743bc5b6707747c0891f09f0c88961ee8f79bc544acac/linux-amd64-ncurses6/libnative-platform-curses.so'
+    174: '/tmp/facts-r6-GsDQGW/gradle_user_home/notifications'
+    175: '/tmp/facts-r6-GsDQGW/gradle_user_home/notifications/8.14.3'
+    176: '/tmp/facts-r6-GsDQGW/gradle_user_home/notifications/8.14.3/release-features.rendered'
+    177: '/tmp/hsperfdata_root/29828'
+    178: '29880'
+    179: '/tmp/hsperfdata_root/29880'
+    180: '29865'
+    181: '/tmp/jansi-2.4.2-a1b0b544e2506924-libjansi.so.lck'
+    182: '/tmp/jansi-2.4.2-a1b0b544e2506924-libjansi.so'
+    183: '/tmp/hsperfdata_root/29865'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:355:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R7 every row is labelled measured, documented or not measured, and documented facts need their platform
+not ok 13 - R7 every row is labelled measured, documented or not measured, and documented facts need their platform
+  ---
+  duration_ms: 3260.933247
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:359:1'
+  failureType: 'testCodeFailure'
+  error: 'the output has no list of facts'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    rowsOf (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:37:10)
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:363:21)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match
+not ok 14 - R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match
+  ---
+  duration_ms: 1635.348415
+  type: 'test'
+  location: '/home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:383:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'CPU architecture',
+    -   'CPUs shown by nproc',
+    -   'cgroup version',
+    -   'CPU quota',
+    -   'Memory limit',
+    -   'What persists',
+    -   'Disk',
+    -   'PostgreSQL',
+    -   '/dev/kvm',
+    -   'FFmpeg'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'CPU architecture'
+    1: 'CPUs shown by nproc'
+    2: 'cgroup version'
+    3: 'CPU quota'
+    4: 'Memory limit'
+    5: 'What persists'
+    6: 'Disk'
+    7: 'PostgreSQL'
+    8: '/dev/kvm'
+    9: 'FFmpeg'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/user/tribe-2-dec/scripts/test/p001-platform-facts.test.mjs:386:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 0
+# fail 14
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 54384.851048

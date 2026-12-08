@@ -1,0 +1,25 @@
+{
+ "pocket": "P001-A.A.r2",
+ "recorded_at": "2026-12-08T08:42:14.839Z",
+ "head": "a627e97db97d3840868825d804c0525fed6945a5",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M gate.config.json",
+  " M plan/02-decision-register.md",
+  " M scripts/test/p001-platform-facts.test.mjs",
+  " M specs/P001-A.A-platform-facts/spec.md",
+  "?? plan/maps/",
+  "?? specs/P001-A.A-platform-facts/plan.md",
+  "?? specs/P001-A.A-platform-facts/tasks.md"
+ ],
+ "command": "node --test scripts/test/p001-platform-facts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/platform-facts.mjs",
+   "at_base": "c7189adad8c4227b703ff4e63672286eafc95c7a",
+   "at_record": "c7189adad8c4227b703ff4e63672286eafc95c7a"
+  }
+ ],
+ "log": "P001-A.A.r2.log"
+}

@@ -1,7 +1,8 @@
 {
- "phase": "P007",
- "base": "f31d81180242f0b54e2cc711bcba3a4958a53523",
+ "phase": "P001-A",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
  "production": [
+  "apps/android/",
   "apps/api/src/",
   "apps/issuer/src/",
   "apps/shim/",
@@ -25,5 +26,5 @@
   "scripts/gate.mjs",
   "scripts/redlog.mjs"
  ],
- "ledger": "memory/product/try/P007/evidence/redlogs"
+ "ledger": "evidence/redlogs"
 }
