@@ -102,14 +102,12 @@ function machine() {
 /** @typedef {{ controllers: string[], path: string }} Own */
 /** The cgroup mounts in mountinfo text; a line without all its fields is skipped. @param {string} text @returns {Mount[]} */
 function mountsOf(text) {
-  /** @param {string} s */
-  const unescape = (s) => s.replace(/\\(\d{3})/g, (_, o) => String.fromCharCode(parseInt(o, 8)));
   return text.split("\n").flatMap((line) => {
     const [left = "", right = ""] = line.split(" - ");
     // A line with a mount point has a root before it; a line with options has a source before them.
     const [, , , root = "", at] = left.split(" "), [type, , options] = right.split(" ");
     if (at === undefined || options === undefined) return [];
-    return type === "cgroup" || type === "cgroup2" ? [{ type, root: unescape(root), at: resolve(unescape(at)), controllers: options.split(",") }] : [];
+    return type === "cgroup" || type === "cgroup2" ? [{ type, root, at: resolve(at), controllers: options.split(",") }] : [];
   });
 }
 /** The process's cgroups, from lines "id:controllers:path"; a line with fewer fields is skipped. @param {string} text @returns {Own[]} */
@@ -380,7 +378,6 @@ const plainHere = (v, same) => (v === null ? UNKNOWN : { here: String(v), same: 
 const limitHere = (l, guide) => (l.kind === "not measured" ? UNKNOWN : { here: limitText(l), same: yes(l.kind === "limit" && l.amount === guide) });
 /** @param {Tool} t @param {(version: string) => boolean} guide @returns {Here} */
 function toolHere(t, guide) {
-  if (t.kind === "absent") return { here: "absent", same: "no" };
   return t.version === null ? { here: "present, version unknown", same: "not measured" } : { here: t.version, same: yes(guide(t.version)) };
 }
 /**
@@ -490,7 +487,7 @@ if (opts.from === undefined) {
   const f = await measure(args, !opts["no-network"]);
   process.stdout.write(opts.md ? markdown(f) : `${JSON.stringify(f, null, 2)}\n`);
 } else {
-  const run = opts.md && !opts["no-network"] ? saved(opts.from) : null;
+  const run = saved(opts.from);
   if (!run) usage();
   process.stdout.write(markdown(run));
 }
