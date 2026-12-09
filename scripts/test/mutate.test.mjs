@@ -39,6 +39,9 @@ test("mutate: a defect a test catches is caught", () => {
   const d = fixture();
   expectRun(mutate(d, [minus]), 0, 1, 1, []);
   assert.equal(source(d), SRC);
+  // A plain script prints its failed assertion on stderr, which is read too.
+  const script = [process.execPath, "--input-type=module", "-e", 'import assert from "node:assert/strict"; import { add } from "./add.mjs"; assert.equal(add(2, 3), 5);'];
+  expectRun(mutate(d, [minus], { test: script }), 0, 1, 1, []);
 });
 
 test("mutate: a defect no test catches survives", () => {
