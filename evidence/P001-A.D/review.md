@@ -237,9 +237,9 @@ Lines over every committed file of the pocket (specs/P001-A.D and evidence/P001-
 
 | Lens | Finding | Type | Answer |
 |---|---|---|---|
-| spec a 0 (major) | the reports stop at 2a7ab77 and leave out review.md | breaks R6 (CLAUDE.md:293) | every step and every committed file is counted above; the report section and line say all files 415 to 589 |
+| spec a 0 (major) | the reports stop at 2a7ab77 and leave out review.md | breaks R6 (CLAUDE.md:293) | every step and every committed file is counted above; the report section and line count every step and every committed file, to the last commit |
 | spec a 1, spec b 1, reproduce a 0, reproduce b 0, facts a 0, facts b 0, break a 0, break b 0 | 'builder files 242' beside 363 | breaks R6 | the builder files are 242 at fb54ad2 and 245 since; the report line no longer pairs them with 363 |
-| spec b 0 | the before and after lines can hash empty input unseen | refuted for the committed run | the two checks above show the run hashed real input; a later re-run must check the same |
-| reproduce b 1 | D-NEW-1's growth to 1,112 words is not recorded | breaks R6 | the report section gives 1,040, 1,107 and 1,112 words by step |
+| spec b 0 | the before and after lines can hash empty input unseen | left as is, said plainly | the check's producers can still fail unseen; it is not changed because the committed run's hashes are real (the two checks above), and any re-run must repeat those two checks |
+| reproduce b 1 | D-NEW-1's growth to 1,112 words is not recorded | breaks R6 | the report section gives D-NEW-1's words by the saved copy each count is made from, to the current text |
 | break a 1 | first lines name 5384101 for lines committed in fd81ba5 | breaks D-170 | both first lines name fd81ba5 as where the guard line was committed |
 | break b 1 | postgres.txt:23 names the checkout's folder | refuted | no written rule masks it (the rules mask the scratch root, UUIDs, hostnames and the network set-up), and tribe's A logs already print it |
