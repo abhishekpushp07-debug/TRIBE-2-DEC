@@ -14,7 +14,7 @@
 ## The exact next pocket
 1. `P001-A.PROG` version 4: apply `prog4-wip.patch` on a branch from `tribe`, build test-first from `briefs/PROG4.txt`, merge, re-record A, I and PROG with `record`.
 2. Finish A version 4 and I version 3 from their briefs; an independent review of each (typed findings, D-172); then `mark <id> done`.
-3. Sign-in design (OA-07), then `P001-A.LINT`, B version 3, S4, the maps index (D-192).
+3. Sign-in design (OA-07), then `P001-A.LINT`, B version 3, S4.
 
 ## Owner actions waiting
 - OA-07 answered (8 Dec): mobile number and PIN, forgot PIN; OTP by SMS before launch, pipeline built now. OA-08: later. Phones OA-02 and OA-03. Also OA-01, OA-04 to OA-06. See `OWNER-ACTIONS.md`.
@@ -25,4 +25,4 @@
 - Android: `bash scripts/p001/android-sdk.sh`. Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
 - Maven Central rate-limits this container; Gradle uses Google's mirror first and verifies checksums (D-158).
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next`, then paste its 6 lines unchanged.
-- Books by page: `pdftotext -f N -l M <pdf> -`. Deep-read maps: `plan/maps/` (second-hand notes; D-192).
+- Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).

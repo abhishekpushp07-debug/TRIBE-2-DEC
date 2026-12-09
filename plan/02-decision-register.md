@@ -2,7 +2,7 @@
 
 Every technical and visual decision is recorded here (CLAUDE.md section 8), with the options, the evidence, the choice, the reason, and how to undo it.
 
-- **Numbering continues** from the first build's register, which ends at D-153: `memory/product/plan/02-decision-register.md` (Emergent era, D-01 to D-153). Those entries are reference only where CLAUDE.md changes the platform or stack; `plan/maps/guide/core.md` marks each D-122 to D-153 as still valid, superseded, or needing a new decision.
+- **Numbering continues** from the first build's register, which ends at D-153: `memory/product/plan/02-decision-register.md` (Emergent era, D-01 to D-153). Those entries are reference only where CLAUDE.md changes the platform or stack; `plan/maps/guide/core.md` at bab9f46 (section 5) marks each D-122 to D-153 as still valid, superseded, or needing a new decision.
 - **Labels:** every piece of evidence is `measured` (a command and its output in the repository), `documented` (a vendor or platform document, with the link), or `inferred` (reasoning from measured or documented facts).
 - **Status:** `decided` (in force) · `planned` (decided, applies from a named pocket) · `superseded` (by the entry named).
 
@@ -32,9 +32,9 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Status:** decided, 2026-12-08. Also recorded as conflict C-001.
 - **Options:** (a) CLAUDE.md section 10 step 5: read only CLAUDE.md, the books README, START-HERE and the guide's contents; (b) the owner's message of 8 Dec: "Sab padho deep me" (read everything deeply).
 - **Evidence:** the order of truth puts the owner's own messages first (CLAUDE.md section 0).
-- **Choice:** (b), done without flooding the builder's context: parallel reader agents read every page of the four books, every guide part and phase, the first build's code and the legacy app, and write maps to `plan/maps/`. Each later pocket still reads lean (CLAUDE.md section 7): its map entry first, then the exact pages.
+- **Choice:** (b), done without flooding the builder's context: parallel reader agents read every page of the four books, every guide part and phase, the first build's code and the legacy app, and write maps to `plan/maps/` (history keeps them at bab9f46). Each later pocket still reads lean (CLAUDE.md section 7): its map entry first, then the exact pages.
 - **Reason:** the owner asked for it, and a verified map prevents mistakes in 200 phases.
-- **Undo:** delete `plan/maps/`; nothing else depends on it.
+- **Undo:** delete `plan/maps/` (D-178 did; history keeps them at bab9f46); nothing else depends on it.
 
 ## D-157 · The build platform is a Claude Code cloud container (P001-A.A facts)
 - **Status:** decided, 2026-12-08; evidence corrected twice the same day after the independent reviews of P001-A.A (version 1 missed the cgroup v1 memory limit; version 2 published a cgroup identifier, took the CPU count from a call that applies the CPU quota, and labelled a network policy "documented" that no reader could check).
@@ -387,14 +387,14 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Evidence (measured):**
   - The map test grew from 100 to 189 lines and reads the frozen commit dc64176.
   - D-MAP is cited, but no register records it (evidence/simplicity-audit/refute-process/notes.md:31-33).
-  - plan/maps is 30 files, 6.2 MB and 18,054 lines, and git does not track it (`?? plan/maps/`).
+  - plan/maps is 30 files, 6.2 MB and 18,054 lines, and git does not track it (`?? plan/maps/`; D-192 committed it later, and history keeps it at bab9f46).
 - **Options:** (a) keep `plan/repo-map.md` with its permanent test, and commit the 30 map files (6.2 MB); (b) move the Lightness list into the register, delete the map after P001-A.S4, and commit a short feature-to-pages index.
 - **Choice:**
   - Take the map test out of `test:harness` now.
   - Move the Lightness list (plan/repo-map.md:63-80) into one register entry.
   - D-MAP (P001-A.B version 2's snapshot rule) is dropped together with the test; it was never recorded.
   - Delete plan/repo-map.md after S4 merges.
-  - For plan/maps: commit a feature-to-pages index of about 111 lines, move the checked conflict candidates into conflicts.md, and do not commit the summaries. D-156's own undo is to delete them.
+  - For plan/maps (history keeps it at bab9f46): commit a feature-to-pages index of about 111 lines, move the checked conflict candidates into conflicts.md, and do not commit the summaries. D-156's own undo is to delete them.
 - **Reason:** the map test reads a frozen commit and guards nothing current; the map summaries are second-hand and outside the order of truth, while the guide names the exact book pages.
 - **Undo:** restore from git.
 
@@ -419,7 +419,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - KMP brings quirks (plan/02-decision-register.md:110, :113).
   - The owner asked for an Android app (CLAUDE.md:36); iOS comes later (CLAUDE.md:474).
   - Android's Baseline Profile template module holds both the generator and the benchmarks (developer.android.com, fetched 2026-12-08).
-  - In the maps, KMP pulls in SQLDelight, Ktor and a twin reducer (plan/maps/books/C-B.md:24, G-S.md:910).
+  - In KMP, the books' phone client would pull in SQLDelight, Ktor and a twin reducer (inferred): it keeps an Expo SQLite journal beside the web's IndexedDB store, with "A shared TypeScript reducer" (set C Eng p147), and uses NetInfo and TanStack Query (set G Eng p152).
 - **Options:** (a) Kotlin Multiplatform with `shared/`, `androidApp`, `baselineprofile` and `macrobenchmark` (the D-162 spike); (b) one `:app` module and one `:baselineprofile` test module.
 - **Choice:**
   - `:app` and one `com.android.test` module, `:baselineprofile`.
@@ -441,7 +441,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - All three production topics only insert audit rows (apps/worker/src/a02.ts:15-18).
   - 577 formatted lines and 76 branches in the worker (`evidence/simplicity-audit/REPORT.md` section 5).
   - 13 worker and outbox config keys (packages/policy/src/config.ts).
-  - The books' "one API and one worker" was written for three TypeScript apps (plan/maps/books/G-front-back.md:331).
+  - The books' "One deployable API and one worker" was written for three TypeScript apps (set G Eng p003).
 - **Options:** (a) a separate worker with its own queue, and the outbox for every effect after a commit; (b) one API process, local effects in the command's transaction, the outbox only from the first remote supplier call.
 - **Choice:**
   - The worker package, `platform.jobs` and the heartbeats go.
@@ -498,7 +498,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Evidence (measured):**
   - Importers: 0 for contracts, 2 API files for validators, and API tests plus one worker test for fixtures.
   - The pipeline is 585 formatted lines, while the 7 surviving operations are 347 lines of YAML (evidence/simplicity-audit/refute-product/contract-estimate.yaml).
-  - The generator is response-only with `as T` (first-build-audit.md:267).
+  - The generator is response-only with `as T` (packages/contracts/scripts/lib.mjs:27-28, :36).
   - draft_probes (0005:80-86) and `_spine_probe` (db/test-migrations 9001-9003) are test stand-ins.
 - **Options:** (a) four workspace packages, a code-first contract plus hand-written JSON schemas, a generated TypeScript client and a runtime `/api/openapi.json`; (b) the packages folded into `apps/api`, one schema source chosen by a D1 spike, and the committed contract checked by `git diff`.
 - **Choice:**
@@ -519,7 +519,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - auth_transactions (0005:32), auth_tx_open (0005:139) and auth_tx_consume (0005:153).
   - 6 issuer config keys (config.ts:28-33).
   - Today the age verdict rides in a custom ID-token claim (auth.ts:31, :84-85).
-  - The books decide age in A03, where "unknown is never adult" (plan/maps/books/C-A.md:41, :44-48).
+  - The books decide age in A03, where "a missing value is never adult" (set C Eng p063).
 - **Options:** (a) a generic OIDC issuer (Keycloak in the books) with an issuer test double; (b) Sign in with Google through Android Credential Manager, the API verifying the ID token with a one-time nonce.
 - **Choice:**
   - Android Credential Manager returns a Google ID token.
@@ -535,9 +535,9 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Evidence (measured):**
   - The maps name about 20 adapters (evidence/simplicity-audit/cut-product/working-notes.md:32-33).
   - Cloudflare is a backup, and the confirmation test compares it with Mux (CLAUDE.md:259-260).
-  - Books E11 rejects hosted viewer analytics (plan/maps/books/C-E.md:207).
+  - Books E11 rejects hosted viewer analytics (set C Eng p664).
   - Exodus has no Mux signature.
-  - The books name IVS and MediaMTX (C-D1.md:185, G-M.md:169), and Cashfree (C-C.md:345, :513).
+  - The books name IVS and MediaMTX (set C Eng p470, set G Eng p672), and Cashfree (set C Eng p332, p338, p356).
 - **Options:** (a) one adapter per supplier (about 20 named in the books), Cloudflare Stream as a second video implementation, and the Mux Data SDK; (b) one file per capability, one supplier each until a measurement asks for two.
 - **Choice:**
   - One file each for video, live, payments, store billing, identity and storage. Each exports supplier-neutral `kind` unions.
@@ -554,9 +554,9 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-187 · Drafts: one encrypted file per draft
 - **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); P006-A.1K and P012 (B01) carry it.
 - **Evidence (from the books):**
-  - "private drafts in encrypted local storage with platform-protected keys" (plan/maps/books/G-S.md:548).
-  - "disable durable drafts if encryption init or transaction recovery fails" (G-S.md:559).
-  - "no merged document" (C-B.md:21).
+  - "private drafts in encrypted local storage with platform-protected keys" (set G Eng p152).
+  - "Disable durable drafts independently if encryption initialization or transaction recovery fails" (set G Eng p151).
+  - "no merged document" (set C Eng p151).
 - **Options:** (a) the books' operation journal with twin reducers; (b) one AES-GCM file per draft with an AndroidKeyStore key, saved by a whole-draft PUT.
 - **Choice:**
   - A draft is saved with a whole-draft PUT that carries If-Match and an Idempotency-Key.
@@ -570,12 +570,12 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`).
 - **Evidence:**
   - The books' services and where they are named:
-    - Keycloak (plan/maps/books/C-A.md:30);
-    - Zammad (C-C.md:237);
-    - Alertmanager (C-G1.md:47);
-    - OpenTelemetry (C-G2.md:64);
-    - ClickHouse (C-B.md:239-240);
-    - tusd (C-B.md:61, against CLAUDE.md:262).
+    - Keycloak (set C Eng p056);
+    - Zammad (set C Eng p380);
+    - Alertmanager (set C Eng p772);
+    - OpenTelemetry (set C Eng p876);
+    - ClickHouse (set C Eng p258);
+    - tusd (set C Eng p170, against CLAUDE.md:262).
   - The media workers and the rest: evidence/simplicity-audit/cut-product/working-notes.md:34-36.
   - Exodus lists Crashlytics (27) and Firebase Analytics (49).
   - CLAUDE.md:178 (metric 13: Play vitals) and :182 (metric 17: zero trackers).
@@ -594,7 +594,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`); the first pocket with a browser page carries it.
 - **Evidence (measured):**
   - The maps name 25 routes, about 10 of them phone features (evidence/simplicity-audit/cut-product/web-routes.txt; CLAUDE.md:474).
-  - `clubs/[handle]` must open from a share link without signing in (plan/maps/books/C-F.md:46-47).
+  - `clubs/[handle]` must open from a share link without signing in (set C Product p689, Eng p689).
 - **Options:** (a) the books' 25 web routes in Next.js from the start; (b) about 16 routes that a browser requires, a static site first.
 - **Choice:**
   - About 16 routes:
@@ -648,15 +648,15 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-192 · On pause, the deep-read maps are committed (amends D-178)
 - **Status:** decided, 2026-12-08, by the orchestrator (CLAUDE.md D13) when the owner paused the session ("safely pause karna hai", 8 Dec 2026). It amends D-178's "do not commit the summaries" until D-178's index is done.
 - **Evidence (measured):**
-  - plan/maps is 30 files and 18,054 lines, untracked; the register cites it 12 times, conflicts.md 2 times and the simplicity audit 25 times (`grep -c plan/maps`).
+  - plan/maps is 30 files and 18,054 lines, untracked (this entry commits it; history keeps it at bab9f46); the register cites it 12 times, conflicts.md 2 times and the simplicity audit 25 times (`grep -c plan/maps`).
   - The session container is temporary: untracked files are lost when it is reclaimed, and the deep read took many agent-hours that the owner's usage would pay again.
   - The four books the maps summarise are already tracked in `docs/books/`.
-  - `node scripts/scan-logs.mjs plan/maps` reports 10 hits, all false: the books' own fixture addresses on reserved test domains (`example.test`, `example.invalid`, `calendar.example`, `calendar.try.example`) and one microsecond range read as a card number.
+  - `node scripts/scan-logs.mjs plan/maps` reports 10 hits (the same on the tree at bab9f46), all false: the books' own fixture addresses on reserved test domains (`example.test`, `example.invalid`, `calendar.example`, `calendar.try.example`) and one microsecond range read as a card number.
   - The maps index and the conflict check were stopped half-way; their raw outputs are in `evidence/paused-2026-12-08/maps-synthesis/`.
 - **Options:** (a) keep the maps untracked and read again after the pause; (b) commit them now, as second-hand reader notes outside the order of truth, and finish D-178 later.
-- **Choice:** (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/conflicts.md`, turn every `plan/maps` citation into a book page or guide line, then delete `plan/maps/` from the tree (history keeps it).
+- **Choice:** (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/conflicts.md`, turn every `plan/maps` citation into a book page or guide line, then delete `plan/maps/` from the tree (history keeps it at bab9f46).
 - **Reason:** reading again would spend the owner's usage twice, and 39 citations would point at nothing; the books themselves are already public in this repository.
-- **Undo:** `git rm -r plan/maps` (D-178's choice).
+- **Undo:** `git rm -r plan/maps` (D-178's choice; the maps fold ran it, and history keeps plan/maps at bab9f46).
 
 ## D-193 · The lucid look: galaxy at the back, content brightest, liquid glass controls
 - **Status:** decided, 2026-12-08, by the orchestrator at the owner's request during the pause: "Glassy design elements aur bi diya hua hai. Sabko ache se dekhna . Fir decide krna lucid aesthetic UI kaisa ho. Appeling hona chiye aankhon ko sophisticated lage. Beautiful pretty". P006 builds it; everything else stays paused.

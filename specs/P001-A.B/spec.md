@@ -56,4 +56,4 @@ Test files: `scripts/test/p001-verify-steps.test.mjs` (R4, against fixture check
 ## Assumptions
 
 - `make`, `npm` and `yarn` are installed (P001-A.A facts); `npm ci` and `yarn install` reach their registries (unrestricted network, D-157).
-- The first build's audit (`plan/maps/guide/first-build-audit.md`) is the starting point for the map; every row is re-checked against the files before it is written.
+- The first build's audit (`plan/maps/guide/first-build-audit.md` at bab9f46) is the starting point for the map; every row is re-checked against the files before it is written.
