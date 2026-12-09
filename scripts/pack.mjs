@@ -26,12 +26,14 @@ const excerpt = ({ path, lines: range }) => {
 };
 // "<rev>..<rev>" or "<rev>..<rev> -- <path> …"; no argument may start with "-" (it would be an option).
 const DIFF = /^(\S+\.\.\S+)(?: -- (\S+(?: \S+)*))?$/;
-const GIT = ["-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--src-prefix=a/", "--dst-prefix=b/"];
+const GIT = ["-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", "-U3", "--inter-hunk-context=0", "--no-renames", "-O/dev/null"];
+// user and system git settings must not change the bytes (R39)
+const ENV = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
 const gitDiff = (arg) => {
   const m = typeof arg === "string" ? DIFF.exec(arg) : null;
   const args = m && [m[1], ...(m[2]?.split(" ") ?? [])];
   if (!args || args.some((a) => a.startsWith("-"))) fail(`bad diff ${JSON.stringify(arg)}: want <rev>..<rev> [-- <path> …]`);
-  const r = spawnSync("git", [...GIT, args[0], "--", ...args.slice(1)], { encoding: "utf8", maxBuffer: 1 << 28 });
+  const r = spawnSync("git", [...GIT, args[0], "--", ...args.slice(1)], { encoding: "utf8", maxBuffer: 1 << 28, env: ENV });
   return r.status === 0 ? r.stdout : fail(`git diff ${arg} failed`);
 };
 
@@ -52,6 +54,8 @@ const shape = {
   diff: [isStr, "a string"], tests: [isStr, "a string"], lens: [isStr, "a string"],
 };
 for (const [key, [ok, want]] of Object.entries(shape)) if (key in job && !ok(job[key])) fail(`${key} must be ${want}`);
+// a detail item is a literal section number, never a pattern (R39)
+for (const n of job.detail ?? []) if (typeof n !== "string" || !/^\d+(\.\d+)*$/.test(n)) fail(`detail item ${JSON.stringify(n)} must be a section number like "2" or "1.1"`);
 
 const parts = [];
 const add = (name, body) => body && parts.push([name, body.trimEnd()]);
