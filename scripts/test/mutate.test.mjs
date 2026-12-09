@@ -1,8 +1,9 @@
 // P001-A.GP R17 (D-173): scripts/mutate.mjs plants each defect, runs the tests with a timeout, counts a catch only when an
-// assertion fails, and restores the file after every run.
+// assertion fails, and restores the file after every run, and after SIGINT or SIGTERM too.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -98,4 +99,27 @@ test("mutate: the file is restored after every run", () => {
   expectRun(mutate(d, [minus]), 0, 1, 1, []);
   assert.equal(source(d), SRC);
   assert.deepEqual(readdirSync(d).sort(), files);
+});
+
+test("mutate: a signal restores the file", async () => {
+  for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) {
+    const d = fixture();
+    // The test command beats every 20 ms for 20 s: the runner waits on it, with the defect planted, when the signal comes.
+    const slow = [process.execPath, "-e", 'const fs = require("node:fs"); setInterval(() => fs.appendFileSync("beat.txt", "."), 20); setTimeout(() => process.exit(0), 20000);'];
+    writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: slow, timeout_s: 60, defects: [minus] }));
+    const runner = spawn(process.execPath, [MUTATE, "defects.json"], { cwd: d, stdio: "ignore" }), exited = once(runner, "exit");
+    const beat = () => (existsSync(join(d, "beat.txt")) ? statSync(join(d, "beat.txt")).size : 0);
+    for (let i = 0; i < 500 && !beat(); i++) await sleep(20);
+    assert.ok(beat() > 0, "the slow test never started");
+    assert.notEqual(source(d), SRC);
+    runner.kill(signal);
+    const [status] = await exited;
+    assert.equal(status, code, `${signal} gives exit ${code}`);
+    assert.equal(source(d), SRC);
+    // No backup is left, and an interrupted run writes no evidence.
+    assert.deepEqual(readdirSync(d).sort(), ["add.mjs", "add.test.mjs", "beat.txt", "defects.json"]);
+    // The slow test's process group was stopped with the runner: it beats no more.
+    const before = beat(); await sleep(300);
+    assert.equal(beat(), before);
+  }
 });
