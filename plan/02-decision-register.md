@@ -920,3 +920,22 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** it saves about 7,400 tokens on every turn of every read-only agent, and the reviewer still gets the rules it needs, by section, in its pack.
 - **Undo:** workflow scripts drop `agentType: 'Explore'`; delete `.claude/agents/lean-worker.md`.
+
+## D-204 · God's Plan: one rulebook of 100 rules, and $10,000 for the whole build (GODS-PLAN.md)
+- **Status:** decided, 2026-12-10, by the orchestrator as CTO, on the owner's order of 9 Dec, 23:46 IST (order of truth 1), verbatim: "तो final एक guide बनाओ। पहले ऐसे मत करो, जल्दबाज़ी मत करो। 100 और rules का, जिसमें मेरे diamond, ruby, सारे rules भी हों, but proper। मतलब, मेरी भी गलती है कि मैंने तुमको ज़्यादा ही कह दिया, तो तुमने सब कुछ में opus लगा के बार-बार जो भी कर दिया। ऐसा कुछ करो जो हमारा पूरा project $10,000 में बन जाए। जो बीत गया, उसको भूल जाओ, समझ रहा? Give your best। मुझे लगता है कि overview अगर ऊपर 5.5 करें और 30% काम और 70% काम student 5.5 करे, और तुम बहुत सारे rules and regulation लगा दो, तो बार-बार बिना मतलब का काम ना करना पड़े, बार-बार पढ़ना ना पड़े। हर कुछ का एक summary हो। मतलब, तुम better कर सकते हो, तो शायद हम लोग इसको कर सकते हैं $10,000 में, but Ruby नियम याद है ना: quality नहीं गिरना चाहिए। Best guide बनाओ, take your time, don't rush. अभी सिर्फ guide बनाना और कुछ मत करना। guide bna kr save kr lo. 100 rules - naam do gods plan sare rules isi ke ho ge pdf mujhe bi dena yaad kea diya krunga"
+- **Evidence:**
+  - [measured] D-202: $2,974 over 8 and 9 Dec, 99% on Opus 5.5.
+  - [measured] D-199: Sonnet 5.5 found none of the known findings on a review lens, so every reviewer stays Opus 5.5.
+  - [measured] `ROADMAP-100.md`: 111 features, 7 foundation units, 9 wave gates, 1 launch phase.
+  - [inferred] Rule 22's prices and Rule 21's caps ($8,740, and $1,260 in reserve).
+  - One Opus review (Rule 75): 8 major points, all fixed in place.
+- **What changes:**
+  - `GODS-PLAN.md` is the one rulebook; `docs/GODS-PLAN.pdf` is the owner's copy. Rules 1 to 18 are the owner's rules; Annex A holds the owner's words.
+  - The build costs at most $10,000 of model usage from 10 Dec 2026 (Rule 19). Quality still wins (Rules 1 and 20).
+  - Opus 5.5 is the head, Sonnet 5.5 the hands (Rules 29 to 37). The owner's words of 9 Dec amend "coded by Opus 5.5 everywhere" (CLAUDE.md section 1.1).
+  - Annex B lists the older lines that give way; they are edited in place when work resumes.
+  - Other work is paused by the same order; unmerged work is kept in `evidence/paused-2026-12-10/`.
+- **Options:** (a) separate rule files plus a budget; (b) one rulebook above them all.
+- **Choice:** (b).
+- **Reason:** the owner asked for one guide that holds every rule. One file is read once, and the drift between rule files, which caused repeated work, ends.
+- **Undo:** delete `GODS-PLAN.md`, `docs/GODS-PLAN.pdf`, CLAUDE.md section 12.5 and the pointers in `AGENTS.md` and `plan/03-cost-plan.md`.

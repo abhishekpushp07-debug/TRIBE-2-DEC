@@ -2,6 +2,8 @@
 
 Every rule for this repository is in [CLAUDE.md](CLAUDE.md). Read it before any change. Where the two files differ, CLAUDE.md wins.
 
+The one rulebook above it is [GODS-PLAN.md](GODS-PLAN.md): 100 rules (D-204). Read it first. Where it and CLAUDE.md differ, GODS-PLAN.md wins.
+
 The owner's simplicity rules, verbatim (Diamond Rules 15 and 16 in CLAUDE.md section 1.1; how they are enforced: section 1.2, D15 and D16):
 
 > 15. simplicity first: minimum code, any overengineering shows at a glance

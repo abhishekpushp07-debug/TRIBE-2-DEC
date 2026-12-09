@@ -1,5 +1,7 @@
 # The cost plan: the best platform for the fewest credits (D-202)
 
+> Since 10 Dec 2026, `GODS-PLAN.md` (D-204) is the one rulebook. Where this file differs from it, God's Plan wins: its Rules 21 and 22 replace K7 and section 5, and its Rules 68 to 70 replace the reviewer models of K4 and K5. The measurements in section 1 stand.
+
 The owner's order of 9 Dec 2026 is in D-202, verbatim. In short: build the best platform for the lowest cost, with no drop in quality, and stop other work until this plan exists. This file is that plan. It is above CLAUDE.md section 12.3 (lean mode), which it keeps and sharpens. It never overrides RG1 (quality first) or a Diamond Rule.
 
 ## 1. Where the money went (measured)

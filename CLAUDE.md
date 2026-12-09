@@ -538,3 +538,8 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 ### 12.4 The cost plan (D-202)
 - `plan/03-cost-plan.md` is how every session spends credits: ten rules, K1 to K10. It sits under RG1 and the Diamond Rules, and above 12.3, which it keeps and sharpens.
 - Before any workflow: build the agents' context packs (K3), name each agent's model and turn cap (K4), and check the unit's budget in `plan/cost-ledger.csv` (K7). After it: add its cost to that file with `scripts/cost-report.py`.
+
+### 12.5 God's Plan (D-204)
+- `GODS-PLAN.md` is the one rulebook: 100 rules, with the owner's own rules first (Rules 1 to 18) and the owner's words verbatim in its Annex A. Every session reads it first. `docs/GODS-PLAN.pdf` is the owner's copy.
+- Where this file, `plan/03-cost-plan.md` or any other file differs from it, God's Plan wins. Only the owner's own words stand above it (its Rule 97).
+- Its Annex B lists the lines of this file that give way. They are edited in place as the first step when work resumes; until then, read them together with Annex B.
