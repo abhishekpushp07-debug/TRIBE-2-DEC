@@ -1,0 +1,20 @@
+$ node --test --test-reporter=spec scripts/test/budget.test.mjs
+✔ cost-report: a model with no price stops the report (133.612443ms)
+✔ cost-report: --since takes a time (153.233061ms)
+✔ cost-report: a unit:job description names the unit and the job (26.839749ms)
+✔ budget: log appends one row per unit, model and job (188.869345ms)
+✔ budget: a typical ordinary unit is $52 (38.480567ms)
+✔ budget: a typical crucial unit is $80 (42.327996ms)
+✔ budget: an untagged task line is refused (40.770185ms)
+✔ budget: caps match the plan's table (70.030132ms)
+✔ budget: the forecast scales remaining targets by the measured ratio (159.834292ms)
+✔ budget: share counts checked head and hands tasks (50.599615ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 981.401675
+exit code: 0
