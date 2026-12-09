@@ -13,6 +13,7 @@ set -euo pipefail
 
 [ "$#" = 0 ] || { echo "usage: bash scripts/p001/android-sdk.sh" >&2; exit 2; }
 SDK="${ANDROID_HOME:-${HOME:?set HOME or ANDROID_HOME}/android-sdk}"
+[[ "$SDK" == /* ]] || SDK="$PWD/$SDK"   # so that no command reads a first character - as an option
 ZIP_NAME="commandlinetools-linux-17093898_latest.zip"   # command-line tools 24.0
 ZIP_URL="https://dl.google.com/android/repository/$ZIP_NAME"
 ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69652"
@@ -41,7 +42,7 @@ fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refus
 }
 
 for p in "$SDK" "$SDK/cmdline-tools" "$CLI_HOME" "$CLI_HOME/bin"; do [ -d "$p" ] || vacant "$p" "is not a folder"; done
-[ -f "$CLI_HOME/bin/android-cli" ] || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"
+{ [ -f "$CLI_HOME/bin/android-cli" ] && [ ! -L "$CLI_HOME/bin/android-cli" ]; } || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"
 mkdir -p "$SDK"
 exec 9< "$SDK"; flock 9   # lock the SDK folder itself, which writes nothing: a second install waits, then finds it done
 todo="$(missing)"
