@@ -4,7 +4,7 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 
 ## Planted set
 - The draft's rules catch 119 of 119 planted cases: planted.txt:9-16; 3 are for dropped rules: tools/expected.json:46-48, :386-388, :668-670 at 1395554.
-- 51 of 54 agent-pattern files: planted.txt:18-37; tsc flags t44 of the 3 misses: planted.txt:32-35, :56-60.
+- 51 of 54 agent-pattern files: planted.txt:18-37; tsc flags t44, one of the misses: planted.txt:32-35, :56-60.
 - No bad file caught only by a dropped rule: planted.txt:39-54. 58 of the 80 hand-configured entries fire on no own line: own.txt:53-105.
 - max-statements flags t05-fnlen.ok.ts: planted.txt:30.
 
@@ -24,7 +24,7 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 ## Operands, parameters, length
 - expression-complexity counts operators (4 operands pass at 3, 5 fail): probes.txt:5-14; PLR0916 counts operands: probes.txt:38-41.
 - expression-complexity 2 adds no hit: own.txt:142-148. max-params 2 takes hits from 2 to 10: own.txt:150-175; PLR0913 from 4 to 6: own.txt:177-185.
-- Formatted functions over 40, 50 and 80 lines: own.txt:205-249. 5 of the 6 test files over 250 lines, no callbacks nested past 3: own.txt:251-265; the seventh file in TESTS, p001-android-sdk.canaries.mjs, has no function (own.txt:361) and two tests import it (own.txt:388-391).
+- Formatted functions over 40, 50 and 80 lines: own.txt:205-249. 5 test files over 250 lines, no callbacks nested past 3: own.txt:251-265; the other file in TESTS, p001-android-sdk.canaries.mjs, has no function (own.txt:361) and two tests import it (own.txt:388-391).
 
 ## Format
 - prettier at 100 takes own JS at the measured commits from 1,651 to 2,897 lines: own.txt:23-49. ruff format at 100: measurements.txt:53-58.
@@ -40,14 +40,14 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 - merge --no-ff and pre-merge-commit: measurements.txt:60-76. A linked worktree's own failing hook: probes.txt:203-207.
 - Session start folder: repo.txt:84-86. .claude holds skills/ only; core.hooksPath unset: repo.txt:88-93.
 - Edit hook exits 0 outside CLAUDE_PROJECT_DIR, 2 inside: probes.txt:209-214; no worktree inside the clone: repo.txt:95-98.
-- node_modules in tribe and 16 of its 20 other worktrees, and the old install: repo.txt:95-127. Tools on PATH: repo.txt:129-136.
+- Every node_modules link in tribe and its worktrees resolves to one old install: repo.txt:95-127. Tools on PATH: repo.txt:129-136.
 - npx --no-install queries the registry: measurements.txt:78-96. 177 MB and 32 GB: repo.txt:138-163. 33 of 40 direct: repo.txt:165-167.
 
 ## TS
 - Node 24 runs a `.ts` test with JUnit: measurements.txt:113-117; Node 22.23.5: probes.txt:142-145.
 - tsc 5.9.3 needs `"type": "module"`; erasableSyntaxOnly and an enum: measurements.txt:119-132.
-- The 3 `.js` files under the root package.json are ESM: repo.txt:171-181. ESLint loads a `.ts` formatter and plugin: probes.txt:147-151.
-- progress.py:205 and :256 at f9d6da7: repo.txt:183-188. 5 JSDoc casts, in S4's files: own.txt:53-63.
+- The tracked `.js` files under the root package.json are ESM: repo.txt:171-181. ESLint loads a `.ts` formatter and plugin: probes.txt:147-151.
+- progress.py:205 and :256 at f9d6da7: repo.txt:183-188. At the base, JSDoc casts only in S4's files: own.txt:53-63.
 - experimentalDecorators: apps/api/tsconfig.json:2, repo.txt:190-192. lizard and `.mts`: probes.txt:153-167.
 
 ## Boundaries, knip, jscpd, Kotlin

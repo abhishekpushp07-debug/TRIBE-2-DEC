@@ -10,7 +10,7 @@ The fix rebuilt the branch from 479408d: 1395554 (scripts and inputs), de79257 (
 | lens | # | severity | type | resolution | commit |
 |---|---|---|---|---|---|
 | facts | 1 | major | breaks | CLAUDE.md section 9 check 6: the entry says "knip 6.53.0, given own-file entry and project patterns, still reads inherited files and exits 1 at bab9f46 (38 unlisted dependencies, all in db/, frontend/ and legacy/, and 2 unused devDependencies in the root package.json)" (proposals change 15); index.md cites own.txt:394-396, :397-435, :436-438; own.txt:386's heading no longer says "scoped"; the brief.md:437 open issue gives the same text | 1395554, de79257, proposals |
-| facts | 2 | major | breaks | check 6: the entry names bab9f46, af68284, f75ebc2, f9d6da7 and d4ed0ff once as "the measured commits" and uses that phrase for each count made there (change 4); own.sh pins them, and own.txt:3 lists them for its folder tips/ (index.md:3 cites own.txt:5-23); no claim calls them branch tips | 1395554, de79257, proposals |
+| facts | 2 | major | breaks | check 6: the entry names bab9f46, af68284, f75ebc2, f9d6da7 and d4ed0ff once as "the measured commits" in place of "the tips" (change 4); own.sh pins them, and own.txt:3 lists them for its folder tips/ (index.md:3 cites own.txt:5-23); no claim calls them branch tips. Corrected at the convergence re-review: change 4 left several counts without their set; its facts 1 answer adds the phrase to them | 1395554, de79257, proposals |
 | facts | 3 | minor | breaks | check 6: "5 of the 6 test files exceed 250 lines" (change 6); canaries.mjs has no function and two tests import it (own.txt:361, :388-391) | de79257, proposals |
 | facts | 4 | minor | breaks | check 6: repo.sh re-run at 1395554 (15:36 UTC): "node_modules in tribe and 16 of its 20 other worktrees resolves to one old install" (change 9; repo.txt:95-118) | de79257, proposals |
 | facts | 5 | minor | breaks | CLAUDE.md section 9 labels and M15: "tsc flags one of the 3 misses; the other 2 are left to the review questions [inferred: M12]" (change 2; planted.txt:32-35, :56-60) | de79257, proposals |
@@ -39,3 +39,18 @@ $ git ls-tree -r -l 4cc0e4f -- evidence/P001-A.LINT/lab | awk '{n++; s+=$4} END 
 362 files, 352633 bytes
 $ git ls-tree -r -l 1395554 -- evidence/P001-A.LINT/lab | awk '{n++; s+=$4} END {print n " files, " s " bytes"}'
 344 files, 206592 bytes
+
+## Convergence re-review (9 Dec, at 8094ca5)
+
+facts: pass-with-fixes (2). break it: pass-with-fixes (3). simplicity: pass-with-fixes (1). "change" numbers are the proposals' section 2.
+
+| lens | # | severity | type | resolution | commit |
+|---|---|---|---|---|---|
+| facts | 1 | major | breaks | CLAUDE.md:437-439 check 6: "at the measured commits:" heads the own counts of entry :23, :24 and :29, after each line's probe, fixture and bab9f46 clauses (changes 4, 26); lizard's timing names them (change 20); the ShellCheck clause says "on bab9f46's shell" (change 27); facts 2's row above and the report are corrected | this commit, proposals |
+| facts | 2 | major | breaks | CLAUDE.md:438-439 and register :6: each [documented] fact follows its page, all re-read on 9 Dec 2026 (no page shows a last-updated date); "(rules.md records them)" cut; the pre-merge-commit fact moves to [measured] (measurements.txt:69-71); "This repository" is [measured] with register lines; the Evidence header defines all three labels (changes 23, 25, 28-30) | proposals |
+| break it | 1 | minor | breaks | check 6: "every node_modules link in tribe and its worktrees resolves to one old install" in the entry, the brief issue and index.md (change 9) | this commit, proposals |
+| break it | 2 | minor | breaks | brief decision 3: Choice 5 reads "when the release asset's published checksum is read and matches (D-159)"; the open issue is gone (change 31) | proposals |
+| break it | 3 | minor | cut | rule 16: the report's Hygiene bullet and "; gate ok" are cut; decisions 3 and 4 already require both checks before every commit | proposals |
+| simplicity | 1 | minor | breaks | CLAUDE.md:370, :398: every number of the entry and index.md is printed on a line it cites: "from 1,651 to 2,897 lines", "0.251 s at load average 3.58", no worktree count, and hand counts of listed lines cut (changes 2, 6, 7, 9, 13, 14, 19, 20, 24, 26, 27, 32; index.md:7, :27, :43, :49, :50) | this commit, proposals |
+
+Counts: 5 breaks, 1 cut; none new, none refuted.
