@@ -99,7 +99,7 @@ Version 3f (9 Dec 2026), after the re-review of version 3e (at 83fd573: 4 minor 
 - [x] T085 [US1] Tests first: every run in the fixture folder; R11 adds a link to a regular file at `.android/bin/android-cli`; `R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder`: `scripts/test/p001-android-sdk.test.mjs`.
 - [x] T086 [US1] Red run against version 3e, before the script changes: `evidence/redlogs/P001-A.I.r11.json`, `evidence/redlogs/P001-A.I.r11.log`.
 - [x] T087 [US1] The guard at `.android/bin/android-cli` refuses a link; a relative SDK path is made absolute: `scripts/p001/android-sdk.sh`; unit tests green.
-- [ ] T088 [US1] Simplify pass, with its numbers before and after: `evidence/P001-A.I/lint.txt`.
+- [x] T088 [US1] Simplify pass, with its numbers before and after: `evidence/P001-A.I/lint.txt`.
 - [ ] T089 [US1] Planted defects, one per change (the `-L` half dropped; the relative path not made absolute), and the whole list again: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt`.
 - [ ] T090 [US1] Lint, strict types and the sizes: `evidence/P001-A.I/lint.txt`; the unit tests with no network and no SDK visible at version 3f's final code commit, the commit on the first line: `evidence/P001-A.I/unit-green-isolated.log`; the integration test once at that commit: `evidence/P001-A.I/integration-green.log`.
 - [ ] T091 [US1] Harness layer at the final code commit: `evidence/P001-A.I/suite-after-harness.log`; the 4 findings typed in a sixth table, and the fifth table's answer to break it 0 corrected: `evidence/P001-A.I/review.md`; the register text, the report line and the HANDOFF lines handed to the orchestrator.

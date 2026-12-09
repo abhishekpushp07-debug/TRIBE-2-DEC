@@ -34,6 +34,10 @@ missing() {   # one line per pinned item that is not installed; a package counts
   [ "$(sha256sum 2>/dev/null < "$CLI_HOME/bin/android-cli" | cut -d' ' -f1)" = "$CLI_SHA256" ] || echo "android-cli;$CLI_VERSION"
   for p in "${PACKAGES[@]}"; do grep -qsF "path=\"$p\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done
 }
+preflight() {   # R11, before anything is made: each folder a folder (a link to one counts), the CLI a file but no link
+  for p in "$SDK" "$SDK/cmdline-tools" "$CLI_HOME" "$CLI_HOME/bin"; do [ -d "$p" ] || vacant "$p" "is not a folder"; done
+  { [ -f "$CLI_HOME/bin/android-cli" ] && [ ! -L "$CLI_HOME/bin/android-cli" ]; } || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"
+}
 fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refuse a mismatch before the file is used
   say "downloading $4"   # curl reads no config file (-q) and prints nothing (-s); the script names the URL itself
   curl -q -fsL -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }
@@ -41,8 +45,7 @@ fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refus
   [ "$got" = "$3" ] || { say "checksum mismatch for $4 (expected $3, got $got); refused"; exit 3; }
 }
 
-for p in "$SDK" "$SDK/cmdline-tools" "$CLI_HOME" "$CLI_HOME/bin"; do [ -d "$p" ] || vacant "$p" "is not a folder"; done
-{ [ -f "$CLI_HOME/bin/android-cli" ] && [ ! -L "$CLI_HOME/bin/android-cli" ]; } || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"
+preflight
 mkdir -p "$SDK"
 exec 9< "$SDK"; flock 9   # lock the SDK folder itself, which writes nothing: a second install waits, then finds it done
 todo="$(missing)"
