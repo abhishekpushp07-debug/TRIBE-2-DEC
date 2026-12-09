@@ -1,0 +1,24 @@
+# Lint is the law (D-NEW-LINT). Making this check required on the main branch is an owner action.
+name: lint
+on: [push, pull_request]
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: pipx install ruff==0.17.6 && pipx install mypy==2.4.1 && pipx install shfmt-py==4.3.0
+      - name: ShellCheck 0.12.0, release asset checked by SHA-256 (D-159)
+        run: |
+          curl -fsSLo sc.tar.xz https://github.com/koalaman/shellcheck/releases/download/v0.12.0/shellcheck-v0.12.0.linux.x86_64.tar.xz
+          echo "28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754  sc.tar.xz" | sha256sum -c -
+          tar -xJf sc.tar.xz && sudo install shellcheck-v0.12.0/shellcheck /usr/local/bin/
+      - run: make lint
+      - name: The skip and debt lists only shrink
+        if: github.event_name == 'pull_request'
+        run: test -z "$(git diff -U0 origin/${{ github.base_ref }} -- scripts/lint/skip.txt scripts/lint/debt.txt | grep '^+[^+]')"
+      - name: No gate is switched off
+        run: "! git grep -nE 'ignoreFailures|failOnSeverity|abortOnError *= *false|noInlineConfig: false' -- '*.kts' '*.mjs' '*.yml' ':!.github/'"

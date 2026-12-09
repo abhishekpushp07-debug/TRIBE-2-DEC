@@ -1,0 +1,10 @@
+{
+  "//": "The lint project for this project's own JavaScript (D-NEW-LINT). A new own file outside include fails ESLint's project service until it is added.",
+  "compilerOptions": {
+    "target": "ES2024", "lib": ["ES2024"], "module": "nodenext", "moduleResolution": "nodenext", "types": ["node"],
+    "allowJs": true, "checkJs": true, "noEmit": true, "skipLibCheck": true,
+    "strict": true, "noUncheckedIndexedAccess": true, "exactOptionalPropertyTypes": true,
+    "noImplicitOverride": true, "noFallthroughCasesInSwitch": true, "noImplicitReturns": true, "allowUnreachableCode": false
+  },
+  "include": ["eslint.config.mjs", "scripts/lint/*.mjs", "scripts/verify-steps.mjs", "scripts/p001/*.mjs", "scripts/test/p001-*.test.mjs"]
+}

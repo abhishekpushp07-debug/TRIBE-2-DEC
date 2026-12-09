@@ -1,0 +1,5 @@
+{
+  "entry": ["eslint.config.mjs", "scripts/verify-steps.mjs", "scripts/test/p001-*.mjs"],
+  "project": ["eslint.config.mjs", "scripts/verify-steps.mjs", "scripts/test/p001-*.mjs"],
+  "ignoreWorkspaces": ["apps/api", "apps/worker", "packages/validators", "packages/policy", "packages/fixtures", "packages/contracts"]
+}

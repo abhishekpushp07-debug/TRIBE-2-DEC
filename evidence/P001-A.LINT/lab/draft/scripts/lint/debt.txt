@@ -1,0 +1,11 @@
+scripts/progress.py P001-A.PROG
+scripts/test/p001-progress.test.mjs P001-A.PROG
+scripts/verify-steps.mjs P001-A.B
+scripts/test/p001-verify-steps.test.mjs P001-A.B
+scripts/test/p001-repo-map.test.mjs P001-A.B
+scripts/p001/platform-facts.mjs P001-A.A
+scripts/test/p001-platform-facts.test.mjs P001-A.A
+scripts/p001/android-sdk.sh P001-A.I
+scripts/test/p001-android-sdk.test.mjs P001-A.I
+scripts/p001/compare-steps.mjs P001-A.S4
+scripts/test/p001-legacy-move.test.mjs P001-A.S4

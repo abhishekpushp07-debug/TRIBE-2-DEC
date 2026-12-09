@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Lint is the law (D-NEW-LINT): the commit fails when `make lint` fails. Once per clone: git config core.hooksPath .githooks
+exec make -s lint
