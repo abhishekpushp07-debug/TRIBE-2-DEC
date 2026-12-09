@@ -1,0 +1,219 @@
+$ bash scripts/p001/platform-facts.sh   # at 83cc3ad, from the worktree root with the default PATH (Node 22 first); exit code 0; this first line was added afterwards
+## machine
+
+$ date -u +%FT%TZ
+2026-12-09T09:12:09Z
+
+$ uname -srm
+Linux 6.18.44-fc-v1422 x86_64
+
+$ nproc
+4
+
+$ nproc --all
+4
+
+$ grep -m1 "model name" /proc/cpuinfo
+model name	: Intel(R) Xeon(R) Processor @ 2.30GHz
+
+$ grep MemTotal /proc/meminfo
+MemTotal:       16473380 kB
+
+$ df -B1 --output=target,size,avail / /home/user /tmp
+Mounted on    1B-blocks       Avail
+/          270553174016 42845245440
+/          270553174016 42845245440
+/          270553174016 42845245440
+
+$ grep PRETTY_NAME /etc/os-release
+PRETTY_NAME="Ubuntu 24.04.5 LTS"
+
+$ ls -l /dev/kvm
+(exit 2)
+
+## cgroup: mount points and types (cgroup is v1, cgroup2 is v2); each limit from this process's own cgroup up to its mount, own first
+
+$ awk '/ - cgroup2? / {print $5, $(NF-2)}' /proc/self/mountinfo
+/sys/fs/cgroup/cpu cgroup
+/sys/fs/cgroup/cpuacct cgroup
+/sys/fs/cgroup/cpuset cgroup
+/sys/fs/cgroup/memory cgroup
+/sys/fs/cgroup/devices cgroup
+/sys/fs/cgroup/freezer cgroup
+/sys/fs/cgroup/blkio cgroup
+/sys/fs/cgroup/pids cgroup
+/sys/fs/cgroup/systemd cgroup
+/sys/fs/cgroup/unified cgroup2
+
+$ while IFS=: read -r _ c p; do for f in memory.limit_in_bytes cpu.cfs_quota_us cpu.cfs_period_us memory.max cpu.max; do
+  m=/sys/fs/cgroup/$c; d=$m${p%/}; [ -r "$d/$f" ] || continue
+  printf "%s:" "$c/$f"; while printf " %s" "$(cat "$d/$f" || echo -)"; [ "$d" != "$m" ]; do d=${d%/*}; done; echo
+done; done < /proc/self/cgroup
+memory/memory.limit_in_bytes: 14338428928 9223372036854771712 9223372036854771712 9223372036854771712
+cpu/cpu.cfs_quota_us: -1
+cpu/cpu.cfs_period_us: 100000
+
+## tools: JVM tools and dockerd are located, never started; npm, yarn and pnpm are read from their package.json, never run
+
+$ command -v node && node --version
+/opt/node22/bin/node
+v22.23.5
+
+$ command -v /opt/node24/bin/node && /opt/node24/bin/node --version
+/opt/node24/bin/node
+v24.22.3
+
+$ command -v python3 && python3 --version
+/usr/local/bin/python3
+Python 3.13.18
+
+$ command -v git && git --version
+/usr/bin/git
+git version 2.43.0
+
+$ command -v gh && gh --version
+/usr/local/bin/gh
+gh version 2.89.0 (2026-03-26)
+https://github.com/cli/cli/releases/tag/v2.89.0
+
+$ command -v psql && psql --version
+/usr/bin/psql
+psql (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+$ command -v docker && docker --version
+/usr/bin/docker
+Docker version 29.9.3, build 5457199
+
+$ command -v /usr/lib/postgresql/16/bin/postgres && /usr/lib/postgresql/16/bin/postgres --version
+/usr/lib/postgresql/16/bin/postgres
+postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+$ command -v curl && curl -q --version
+/usr/bin/curl
+curl 8.5.0 (x86_64-pc-linux-gnu) libcurl/8.5.0 OpenSSL/3.0.13 zlib/1.3 brotli/1.1.0 zstd/1.5.5 libidn2/2.3.7 libpsl/0.21.2 (+libidn2/2.3.7) libssh/0.10.6/openssl/zlib nghttp2/1.59.0 librtmp/2.3 OpenLDAP/2.6.10
+Release-Date: 2023-12-06, security patched: 8.5.0-2ubuntu10.16
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+
+$ command -v ffmpeg && ffmpeg -version
+/usr/bin/ffmpeg
+ffmpeg version 6.1.1-3ubuntu5 Copyright (c) 2000-2023 the FFmpeg developers
+built with gcc 13 (Ubuntu 13.2.0-23ubuntu3)
+configuration: --prefix=/usr --extra-version=3ubuntu5 --toolchain=hardened --libdir=/usr/lib/x86_64-linux-gnu --incdir=/usr/include/x86_64-linux-gnu --arch=amd64 --enable-gpl --disable-stripping --disable-omx --enable-gnutls --enable-libaom --enable-libass --enable-libbs2b --enable-libcaca --enable-libcdio --enable-libcodec2 --enable-libdav1d --enable-libflite --enable-libfontconfig --enable-libfreetype --enable-libfribidi --enable-libglslang --enable-libgme --enable-libgsm --enable-libharfbuzz --enable-libmp3lame --enable-libmysofa --enable-libopenjpeg --enable-libopenmpt --enable-libopus --enable-librubberband --enable-libshine --enable-libsnappy --enable-libsoxr --enable-libspeex --enable-libtheora --enable-libtwolame --enable-libvidstab --enable-libvorbis --enable-libvpx --enable-libwebp --enable-libx265 --enable-libxml2 --enable-libxvid --enable-libzimg --enable-openal --enable-opencl --enable-opengl --disable-sndio --enable-libvpl --disable-libmfx --enable-libdc1394 --enable-libdrm --enable-libiec61883 --enable-chromaprint --enable-frei0r --enable-ladspa --enable-libbluray --enable-libjack --enable-libpulse --enable-librabbitmq --enable-librist --enable-libsrt --enable-libssh --enable-libsvtav1 --enable-libx264 --enable-libzmq --enable-libzvbi --enable-lv2 --enable-sdl2 --enable-libplacebo --enable-librav1e --enable-pocketsphinx --enable-librsvg --enable-libjxl --enable-shared
+libavutil      58. 29.100 / 58. 29.100
+libavcodec     60. 31.102 / 60. 31.102
+libavformat    60. 16.100 / 60. 16.100
+libavdevice    60.  3.100 / 60.  3.100
+libavfilter     9. 12.100 /  9. 12.100
+libswscale      7.  5.100 /  7.  5.100
+libswresample   4. 12.100 /  4. 12.100
+libpostproc    57.  3.100 / 57.  3.100
+
+$ p=$(readlink -f "$(command -v npm)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name === "npm" ? j.version : "package.json of " + j.name' "${p%/*/*}/package.json"
+/opt/node22/lib/node_modules/npm/bin/npm-cli.js
+10.9.9
+
+$ p=$(readlink -f "$(command -v yarn)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name === "yarn" ? j.version : "package.json of " + j.name' "${p%/*/*}/package.json"
+/opt/node-tools/node_modules/yarn/bin/yarn.js
+1.22.22
+
+$ p=$(readlink -f "$(command -v pnpm)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name === "pnpm" ? j.version : "package.json of " + j.name' "${p%/*/*}/package.json"
+/opt/node-tools/node_modules/pnpm/bin/pnpm.cjs
+10.28.0
+
+$ readlink -f "$(command -v java)"
+/usr/lib/jvm/java-21-openjdk-amd64/bin/java
+
+$ readlink -f "$(command -v javac)"
+/usr/lib/jvm/java-21-openjdk-amd64/bin/javac
+
+$ readlink -f "$(command -v gradle)"
+/opt/gradle-8.14.3/bin/gradle
+
+$ readlink -f "$(command -v mvn)"
+/opt/apache-maven-3.9.11/bin/mvn
+
+$ readlink -f "$(command -v kotlinc)"
+(exit 1)
+
+$ readlink -f "$(command -v dockerd)"
+/usr/bin/dockerd
+
+$ p=$(readlink -f "$(command -v java)") && grep JAVA_VERSION= "${p%/*/*}/release"
+JAVA_VERSION="21.0.13.1"
+
+$ grep -H Pkg.Revision "${ANDROID_HOME:-$HOME/android-sdk}"/{cmdline-tools/latest,platform-tools}/source.properties
+/root/android-sdk/cmdline-tools/latest/source.properties:Pkg.Revision=24.0
+/root/android-sdk/platform-tools/source.properties:Pkg.Revision=37.0.3
+
+$ ls -d "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"/chromium-*/chrome-*/
+/opt/pw-browsers/chromium-1243/chrome-linux64/
+
+$ ls -l /var/run/docker.sock
+(exit 2)
+
+## environment: set or not set, never a value (a variable set to an empty value is set)
+ANDROID_HOME: not set
+JAVA_HOME: set
+GRADLE_USER_HOME: not set
+DATABASE_URL: not set
+CI: not set
+CLAUDE_CODE_REMOTE: set
+
+## network: every host the build downloads from; 3 attempts per URL, first byte only: URL, HTTP status, curl's exit code, seconds; the section is killed at 120 s
+
+$ probe() { for u; do for _ in 1 2 3; do curl -q -o /dev/null -L -r 0-0 --max-time 10 -w "%{url} %{http_code} %{exitcode} %{time_total}\n" "$u"; done; done; }
+probe https://registry.npmjs.org/-/ping https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml \
+  https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml \
+  https://maven.google.com/androidx/core/core/maven-metadata.xml https://dl.google.com/android/repository/repository2-3.xml \
+  https://services.gradle.org/distributions/gradle-9.9.3-bin.zip \
+  https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml \
+  https://github.com/ https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip https://api.github.com/ \
+  https://registry-1.docker.io/v2/ "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull" \
+  https://archive.ubuntu.com/ubuntu/dists/noble/Release https://pypi.org/simple/ \
+  https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz
+https://registry.npmjs.org/-/ping 200 0 0.098303
+https://registry.npmjs.org/-/ping 200 0 0.102897
+https://registry.npmjs.org/-/ping 200 0 0.106364
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.088201
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 429 0 0.285949
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 429 0 0.063808
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.075135
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.079317
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.135114
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.104552
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.188292
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.229117
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.093536
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.049358
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.097799
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.323179
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.308944
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.222394
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.078976
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.088116
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.083526
+https://github.com/ 400 0 0.024918
+https://github.com/ 400 0 0.023353
+https://github.com/ 400 0 0.145127
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.455131
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.121028
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.100126
+https://api.github.com/ 200 0 0.024021
+https://api.github.com/ 200 0 0.026498
+https://api.github.com/ 200 0 0.024602
+https://registry-1.docker.io/v2/ 401 0 0.225963
+https://registry-1.docker.io/v2/ 401 0 0.110138
+https://registry-1.docker.io/v2/ 401 0 0.117461
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.093420
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.085332
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.105582
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.802577
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.481472
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.375838
+https://pypi.org/simple/ 206 0 0.074952
+https://pypi.org/simple/ 206 0 0.077755
+https://pypi.org/simple/ 206 0 0.049471
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.077425
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.100727
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.053795
