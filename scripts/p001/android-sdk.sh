@@ -2,8 +2,8 @@
 # P001-A.I: install the Android SDK for native builds on a fresh x86-64 Linux machine (decision D-161). Idempotent; every
 # download is checked against a pinned checksum before it is used; it writes only inside the SDK folder, except two
 # things the CLI writes (spec R7): its JVM's empty /tmp/hsperfdata_<user> folder, made when it is missing, and its
-# repository-index files in java.io.tmpdir (/tmp unless -Djava.io.tmpdir is set), removed before it exits; that folder
-# must be writable, or the install exits 5.
+# repository index, repo-index<digits>.tmp and .tmp.part in java.io.tmpdir (/tmp unless -Djava.io.tmpdir is set; TMPDIR
+# does not move it), removed before it exits; that folder must be writable, or the install exits 5.
 #   bash scripts/p001/android-sdk.sh   install what is missing into $ANDROID_HOME (default $HOME/android-sdk)
 # Exits: 0 installed, 1 neither HOME nor ANDROID_HOME is set, 2 usage (it takes no arguments), 3 checksum mismatch,
 # 4 download failed, 5 the CLI failed or did not install a package, 6 a folder this script did not install is in the way.
