@@ -35,4 +35,4 @@ Phase P001-A, pocket added by the head. Changes a screen: no. Base: tribe at 2e7
 
 ## Out of scope, and success
 - Out: P007's own work (the dependency, the preview), `scripts/planted.mjs`, the gate, red logs, mutation runner.
-- Success: each new test red first (`evidence/redlogs/P001-A.SUITE.r1`..`r12`; killing tests r13..r15 against a planted defect); `node scripts/suite.mjs` exits 0 with exactly the two known-red items, here and in a fresh clone (`evidence/P001-A.SUITE/suite.txt`).
+- Success: each new test red first (`evidence/redlogs/P001-A.SUITE.r1`..`r12`; killing tests r13..r15 against a planted defect); `node scripts/suite.mjs` exits 0 with exactly the two known-red items, here (`evidence/P001-A.SUITE/suite.txt`) and in a fresh clone (`suite-clone.txt`).

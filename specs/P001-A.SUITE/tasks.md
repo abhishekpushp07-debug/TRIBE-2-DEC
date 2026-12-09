@@ -18,4 +18,4 @@
 - [x] T14 F4: write the across-files lint test (`r11`, covers `scripts/mobile-lint.mjs`); collect keys from every code file.
 - [x] T15 F6: write the `make test` test (`r12`, covers `package.json`); `test:harness` runs `node scripts/suite.mjs`.
 - [x] T16 F5: plant each defect, write its test and run it red (`r13` first failure only, `r14` no exit clause, `r15` another default browser folder), then put the code back.
-- [x] T17 `node scripts/suite.mjs` exits 0 here and in a fresh clone; save `evidence/P001-A.SUITE/suite.txt`. Note `scripts/rollback-legacy.sh` for P001-A.S4.
+- [x] T17 `node scripts/suite.mjs` exits 0 here and in a fresh clone; save `evidence/P001-A.SUITE/suite.txt` and `suite-clone.txt`. Note `scripts/rollback-legacy.sh` for P001-A.S4.
