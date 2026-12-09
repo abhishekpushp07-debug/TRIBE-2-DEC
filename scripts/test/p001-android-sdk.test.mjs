@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.I version 3e: the Android SDK installer against fixture SDK folders and a stub Android CLI. No network: every
+// P001-A.I version 3f: the Android SDK installer against fixture SDK folders and a stub Android CLI. No network: every
 // proxy variable points at a .invalid host, and each run uses a copy of the script in the fixture folder whose download
 // URLs point at a .invalid host unless the test points them at fixture files or a local HTTP server. Every run ends
 // within TIMEOUT, so a held lock fails a test instead of hanging it; every run is checked for writes beside the SDK
@@ -107,8 +107,8 @@ function served(/** @type {Fixture} */ fx, /** @type {{ cli?: string } & StubOpt
     CLI_URL: url(put(join(fx.dir, "served", "android-cli"), cli)), CLI_SHA256: digest("sha256", CLI_BYTES) });
 }
 
-/** Runs a script with the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist, then `extra` (undefined
- * removes a variable). What is checked outside the SDK folder (R7): a missing TMPDIR catches a download folder in
+/** Runs a script in the fixture's folder with the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist,
+ * then `extra` (undefined removes a variable). What is checked outside the SDK folder (R7): a missing TMPDIR catches a download folder in
  * TMPDIR; outside(), taken before and after every run, catches anything made beside the SDK folder or in HOME, even
  * when it is removed again, except on the one run whose SDK folder is made in HOME (R1's default), which must change
  * HOME: its test checks HOME's entries instead. It does not block this process, so the local server can answer and two
@@ -120,7 +120,7 @@ async function run(/** @type {string} */ script, /** @type {Fixture} */ fx, /** 
   const start = Date.now();
   const env = { PATH: process.env.PATH, LANG: "C.UTF-8", TMPDIR: join(fx.dir, "no-tmp"), HOME: fx.home, ANDROID_HOME: fx.sdk, ...CANARIES, ...extra };
   const before = outside(fx);
-  const p = spawn("bash", [script, ...args], { env });
+  const p = spawn("bash", [script, ...args], { env, cwd: fx.dir });
   setTimeout(() => { p.kill(); p.stdout.destroy(); p.stderr.destroy(); }, TIMEOUT).unref();
   const read = (/** @type {import("node:stream").Readable} */ s) => text(s).catch(() => "(closed at TIMEOUT)");
   const [[status], stdout, stderr] = await Promise.all([once(p, "close"), read(p.stdout), read(p.stderr)]);
@@ -144,7 +144,7 @@ const installs = (/** @type {string} */ sdk) =>
   `android-sdk: downloading ${ZIP}\nandroid-sdk: downloading android-cli\n${INSTALLING}\nandroid-sdk: installed (${sdk})\n`;
 
 /** Puts one thing at `at`, in place of anything there: "a regular file", "a folder", "a FIFO", "a link to nowhere", "a
- * link to a folder" (to a folder beside it, named "a folder"), or else a cmdline-tools/latest at that revision, with the
+ * link to a folder" or "a link to a regular file" (to one beside it, named "a folder" or "a regular file"), or else a cmdline-tools/latest at that revision, with the
  * stub as its launcher, so that only its source.properties tells it from version 24.0 (R3). */
 function place(/** @type {Fixture} */ fx, /** @type {string} */ at, /** @type {string} */ kind) {
   rmSync(at, { recursive: true, force: true });
@@ -153,9 +153,10 @@ function place(/** @type {Fixture} */ fx, /** @type {string} */ at, /** @type {s
   else if (kind === "a folder") mkdirSync(at);
   else if (kind === "a FIFO") assert.equal(spawnSync("mkfifo", [at]).status, 0, "mkfifo makes the FIFO");
   else if (kind === "a link to nowhere") symlinkSync("nowhere", at);
-  else if (kind === "a link to a folder") {
-    mkdirSync(join(dirname(at), "a folder"));
-    symlinkSync("a folder", at);
+  else if (kind.startsWith("a link to ")) {
+    const target = kind.slice("a link to ".length);
+    place(fx, join(dirname(at), target), target);
+    symlinkSync(target, at);
   } else {
     put(join(at, "source.properties"), `Pkg.Revision=${kind}\n`);
     put(join(at, "bin", "android"), stub(fx), 0o755);
@@ -214,6 +215,14 @@ test("R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installe
   const r = await run(served(fx), { ...fx, sdk }, { ANDROID_HOME: undefined });
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, installs(sdk), UNPACKING]);
   assert.deepEqual(readdirSync(fx.home).sort(), [".curlrc", "android-sdk"], "HOME holds only its .curlrc and the SDK folder");
+});
+
+test("R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder", async (t) => {
+  const fx = fixture(t);
+  const sdk = join(fx.dir, "-sdk");  // relative to the run's folder, the fixture's (run())
+  mkdirSync(sdk);
+  const r = await run(served(fx), { ...fx, sdk }, { ANDROID_HOME: "-sdk" });
+  assert.deepEqual([r.status, r.stdout, r.stderr], [0, installs(sdk), UNPACKING]);
 });
 
 test("R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME", async (t) => {
@@ -318,7 +327,7 @@ test("R11 anything in the way is refused with exit 6 before any download and lef
     ...["23.0", "24.1", "2.0", "24.0.1", "2400", "a link to nowhere"].map((kind) => ({ path: "cmdline-tools/latest", kind, what: "is not command-line tools 24.0" })),
     ...["", "cmdline-tools", ".android", ".android/bin"].flatMap((path) =>
       ["a regular file", "a link to nowhere", "a FIFO"].map((kind) => ({ path, kind, what: "is not a folder" }))),
-    ...["a folder", "a link to a folder", "a link to nowhere", "a FIFO"].map((kind) => ({ path: ".android/bin/android-cli", kind, what: "is not a regular file" })),
+    ...["a folder", "a link to a folder", "a link to a regular file", "a link to nowhere", "a FIFO"].map((kind) => ({ path: ".android/bin/android-cli", kind, what: "is not a regular file" })),
   ];
   /** @type {unknown[]} */
   const got = [];
