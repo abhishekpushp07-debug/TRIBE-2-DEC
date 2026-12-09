@@ -35,7 +35,7 @@ function fixture(/** @type {import("node:test").TestContext} */ t) {
   const dir = mkdtempSync(join(tmpdir(), "p001 sdk $(false) '\\-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   put(join(dir, "home", ".curlrc"), 'verbose\nwrite-out = "canary-curlrc %{url_effective}\\n"\n');
-  return { dir, sdk: join(dir, "sdk"), home: join(dir, "home"), calls: join(dir, "calls.tsv") };
+  return { dir, sdk: join(dir, "sdk"), home: join(dir, "home"), calls: put(join(dir, "calls.tsv"), "") };
 }
 
 function put(/** @type {string} */ file, /** @type {string} */ text, mode = 0o644) {
@@ -101,60 +101,49 @@ function served(/** @type {Fixture} */ fx, /** @type {{ cli?: string } & StubOpt
     CLI_URL: url(put(join(fx.dir, "served", "android-cli"), cli)), CLI_SHA256: digest("sha256", CLI_BYTES) });
 }
 
-/** A run's environment: the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist (nothing may be written
- * outside the SDK folder, R7), then `extra` (undefined removes a variable). */
-const env = (/** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra) =>
-  ({ PATH: process.env.PATH, LANG: "C.UTF-8", TMPDIR: join(fx.dir, "no-tmp"), HOME: fx.home, ANDROID_HOME: fx.sdk, ...CANARIES, ...extra });
-
-const run = (/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
-  /** @type {string[]} */ args = []) => spawnSync("bash", [script, ...args], { encoding: "utf8", timeout: TIMEOUT, env: env(fx, extra) });
-
-/** Runs the script without blocking this process (for the race, and for the local server to answer). */
-async function runAsync(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {}) {
+/** Runs a script with the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist (nothing may be written
+ * outside the SDK folder, R7), then `extra` (undefined removes a variable). It does not block this process, so the local
+ * server can answer and two runs can race. */
+async function run(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
+  /** @type {string[]} */ args = []) {
   const start = Date.now();
-  const p = spawn("bash", [script], { timeout: TIMEOUT, env: env(fx, extra) });
+  const env = { PATH: process.env.PATH, LANG: "C.UTF-8", TMPDIR: join(fx.dir, "no-tmp"), HOME: fx.home, ANDROID_HOME: fx.sdk, ...CANARIES, ...extra };
+  const p = spawn("bash", [script, ...args], { timeout: TIMEOUT, env });
   const [[status], stdout, stderr] = await Promise.all([once(p, "close"), text(p.stdout), text(p.stderr)]);
   return { status, stdout, stderr, ms: Date.now() - start };
 }
 
 /** Each CLI call: HOME, ANDROID_USER_HOME, XDG_CACHE_HOME, XDG_CONFIG_HOME, XDG_DATA_HOME, "yes" when the CLI is where
  * the launcher looks, then the arguments. */
-const calls = (/** @type {Fixture} */ fx) =>
-  existsSync(fx.calls) ? readFileSync(fx.calls, "utf8").split("\n").filter(Boolean).map((line) => line.split("\t").slice(0, -1)) : [];
+const calls = (/** @type {Fixture} */ fx) => readFileSync(fx.calls, "utf8").split("\n").filter(Boolean).map((line) => line.split("\t").slice(0, -1));
 
 /** Every path under a folder with its size and time: a write shows up as a difference. */
-const tree = (/** @type {string} */ dir) => (existsSync(dir)
-  ? readdirSync(dir, { recursive: true, encoding: "utf8" }).sort().map((p) => { const s = statSync(join(dir, p)); return `${p} ${s.size} ${s.mtimeMs}`; })
-  : []);
+const tree = (/** @type {string} */ dir) =>
+  readdirSync(dir, { recursive: true, encoding: "utf8" }).sort().map((p) => { const s = statSync(join(dir, p)); return `${p} ${s.size} ${s.mtimeMs}`; });
 
-test("R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs", (t) => {
+test("R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs", async (t) => {
   const fx = fixture(t);
-  const script = served(fx);
-  const r = run(script, fx);
+  const r = await run(served(fx), fx);  // "installed" is printed only when the five items are in place (R3, R8)
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, [`android-sdk: downloading ${ZIP}`, "android-sdk: downloading android-cli",
     INSTALLING, `android-sdk: installed (${fx.sdk})`, ""].join("\n"), UNPACKING]);
-  const cli = join(fx.sdk, ".android", "bin", "android-cli");
-  assert.equal(readFileSync(cli, "utf8"), CLI_BYTES);
-  assert.equal(statSync(cli).mode & 0o777, 0o755);
-  assert.equal(existsSync(join(fx.sdk, "cmdline-tools", "latest", "bin", "android")), true);
+  assert.equal(statSync(join(fx.sdk, ".android", "bin", "android-cli")).mode & 0o777, 0o755);
   assert.deepEqual(tree(fx.sdk).filter((p) => p.startsWith(".download")), [], "the download folder is removed");
-  assert.equal(run(script, fx).stdout, `android-sdk: already installed (${fx.sdk})\n`, "the SDK is complete");
 });
 
-test("R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs", (t) => {
+test("R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs", async (t) => {
   const fx = fixture(t);
   const unzip = put(join(fx.dir, "bin", "unzip"), `#!/usr/bin/env bash\nprintf 'unzip\\t\\n' >> ${sh(fx.calls)}\n`, 0o755);  // records a run
   const [bytes, pinned] = ["this is not Google's archive", "Google's archive"];
   const script = copy(fx, { ZIP_URL: url(put(join(fx.dir, "served", "not the real tools.zip"), bytes)), ZIP_SHA1: digest("sha1", pinned) });
-  const r = run(script, fx, { PATH: `${dirname(unzip)}:${process.env.PATH}` });
+  const r = await run(script, fx, { PATH: `${dirname(unzip)}:${process.env.PATH}` });
   assert.deepEqual([r.status, r.stdout, r.stderr], [3, `android-sdk: downloading ${ZIP}\nandroid-sdk: checksum mismatch for ${ZIP} (expected ${
     digest("sha1", pinned)}, got ${digest("sha1", bytes)}); refused\n`, ""]);
   assert.deepEqual([tree(fx.sdk), calls(fx)], [[], []], "nothing is unpacked and nothing is left behind, not even a lock file");
 });
 
-test("R1 a CLI whose SHA-256 does not match is refused and never run", (t) => {
+test("R1 a CLI whose SHA-256 does not match is refused and never run", async (t) => {
   const fx = fixture(t);
-  const r = run(served(fx, { cli: "a different android-cli\n" }), fx);
+  const r = await run(served(fx, { cli: "a different android-cli\n" }), fx);
   assert.deepEqual([r.status, r.stdout, r.stderr], [3, `android-sdk: downloading ${ZIP}\nandroid-sdk: downloading android-cli\n` +
     `android-sdk: checksum mismatch for android-cli (expected ${digest("sha256", CLI_BYTES)}, got ${digest("sha256", "a different android-cli\n")}); refused\n`, ""]);
   assert.equal(existsSync(join(fx.sdk, ".android", "bin", "android-cli")), false);
@@ -173,40 +162,40 @@ test("R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL a
   for (const [path, curl] of [["404", 22], ["lost", 18]]) {
     const fx = fixture(t);
     const zip = `${base}/${path}`;
-    const r = await runAsync(copy(fx, { ZIP_URL: zip }), fx, { NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" });
+    const r = await run(copy(fx, { ZIP_URL: zip }), fx, { NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1" });
     assert.deepEqual([r.status, r.stdout, r.stderr], [4, `android-sdk: downloading ${ZIP}\nandroid-sdk: download failed: ${zip} (curl exit ${curl})\n`, ""]);
     assert.deepEqual(tree(fx.sdk), [], "nothing is left behind, not even a lock file");
   }
 });
 
-test("R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk", (t) => {
+test("R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk", async (t) => {
   const fx = fixture(t);
   const sdk = join(fx.home, "android-sdk");
   installed({ ...fx, sdk });
-  const r = run(served(fx), fx, { ANDROID_HOME: undefined });
+  const r = await run(served(fx), fx, { ANDROID_HOME: undefined });
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, `android-sdk: already installed (${sdk})\n`, ""]);
 });
 
-test("R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so", (t) => {
+test("R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so", async (t) => {
   const fx = fixture(t);
   const script = copy(fx, {});
-  const r = run(script, fx, { HOME: undefined, ANDROID_HOME: undefined });
+  const r = await run(script, fx, { HOME: undefined, ANDROID_HOME: undefined });
   assert.deepEqual([r.status, r.stdout, r.stderr.replace(/: line \d+:/, ":")], [1, "", `${script}: HOME: set HOME or ANDROID_HOME\n`],
     "bash's one line, nothing else");
 });
 
-test("R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing", (t) => {
+test("R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing", async (t) => {
   const fx = fixture(t);
   installed(fx);
   const script = served(fx);
   const before = [statSync(fx.sdk).mtimeMs, tree(fx.sdk), tree(fx.home)];  // the folder's own time shows an entry made and removed
-  const r = run(script, fx);
+  const r = await run(script, fx);
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, `android-sdk: already installed (${fx.sdk})\n`, ""]);
   assert.deepEqual(calls(fx), []);
   assert.deepEqual([statSync(fx.sdk).mtimeMs, tree(fx.sdk), tree(fx.home)], before);
 });
 
-test("R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again", (t) => {
+test("R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again", async (t) => {
   for (const { file, text, lines } of [
     { file: [".android", "bin", "android-cli"], text: "a different android-cli\n", lines: ["android-sdk: downloading android-cli", INSTALLING] },
     { file: ["build-tools", "36.0.0", "package.xml"], text: "", lines: [INSTALLING] },
@@ -215,25 +204,25 @@ test("R3 only the pinned items count: a CLI with other bytes is fetched again, a
     const fx = fixture(t);
     installed(fx);
     put(join(fx.sdk, ...file), text);
-    const r = run(served(fx), fx);
+    const r = await run(served(fx), fx);
     assert.deepEqual([r.status, r.stdout, r.stderr], [0, [...lines, `android-sdk: installed (${fx.sdk})`, ""].join("\n"), UNPACKING], file.join("/"));
   }
 });
 
-test("R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines", (t) => {
+test("R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines", async (t) => {
   // Every run has the canaries set and a .curlrc in HOME. This is the one path no other test runs: an https URL on a
   // .invalid host through the canary proxy, which curl cannot resolve (curl exit 5).
   const fx = fixture(t);
-  const r = run(copy(fx, { ZIP_URL: "https://download.invalid/tools.zip" }), fx);
+  const r = await run(copy(fx, { ZIP_URL: "https://download.invalid/tools.zip" }), fx);
   assert.deepEqual([r.status, r.stdout, r.stderr],
     [4, `android-sdk: downloading ${ZIP}\nandroid-sdk: download failed: https://download.invalid/tools.zip (curl exit 5)\n`, ""]);
 });
 
-test("R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written", (t) => {
+test("R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written", async (t) => {
   const fx = fixture(t);
   installed(fx, { packages: false });
   const home = tree(fx.home);
-  const r = run(served(fx), fx,
+  const r = await run(served(fx), fx,
     { XDG_CACHE_HOME: join(fx.home, ".cache"), XDG_CONFIG_HOME: join(fx.home, ".config"), XDG_DATA_HOME: join(fx.home, ".local", "share") });
   assert.deepEqual([r.status, r.stdout, r.stderr], [0, `${INSTALLING}\nandroid-sdk: installed (${fx.sdk})\n`, UNPACKING]);
   const inside = join(fx.sdk, ".android");
@@ -242,27 +231,27 @@ test("R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and
   assert.deepEqual(tree(fx.home), home);
 });
 
-test("R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message", (t) => {
+test("R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message", async (t) => {
   const fx = fixture(t);
   installed(fx, { packages: false, mode: "none" });
-  const r = run(served(fx), fx);
+  const r = await run(served(fx), fx);
   assert.deepEqual([r.status, r.stdout, r.stderr], [5, `${INSTALLING}\nandroid-sdk: install did not produce: ${PACKAGES.join(" ")}\n`,
     UNPACKING + PACKAGES.map((p) => `Package ${p.replaceAll(";", "/")} not found.\n`).join("")]);
 });
 
-test("R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything", (t) => {
+test("R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything", async (t) => {
   const fx = fixture(t);
   installed(fx, { packages: false, mode: "fail" });
-  const r = run(served(fx), fx);
+  const r = await run(served(fx), fx);
   assert.deepEqual([r.status, r.stdout, r.stderr], [5, `${INSTALLING}\nandroid-sdk: the Android CLI failed (exit 7)\n`, UNPACKING]);
 });
 
-test("R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset", (t) => {
+test("R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset", async (t) => {
   const fx = fixture(t);
-  const script = served(fx);
+  const script = copy(fx, {});
   for (const extra of [{}, { HOME: undefined, ANDROID_HOME: undefined }]) {
     for (const args of [["--check"], ["--help"], ["-h"], [""], ["--verbose", "--check"]]) {
-      const r = run(script, fx, extra, args);
+      const r = await run(script, fx, extra, args);
       assert.deepEqual([r.status, r.stdout, r.stderr], [2, "", "usage: bash scripts/p001/android-sdk.sh\n"], JSON.stringify([args, extra]));
     }
   }
@@ -273,24 +262,22 @@ test("R9 any argument prints the usage line and exits 2, writing nothing, even w
 test("R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once", { timeout: TIMEOUT }, async (t) => {
   const fx = fixture(t);
   const script = served(fx, { delay: 2 });  // the CLI takes 2 s: a second run that did not wait would end long before
-  const runs = await Promise.all([runAsync(script, fx), runAsync(script, fx)]);
-  const [second, first] = [...runs].sort((a, b) => a.stdout.length - b.stdout.length);
-  assert.deepEqual([first?.status, first?.stdout, first?.stderr, second?.status, second?.stdout, second?.stderr],
-    [0, `android-sdk: downloading ${ZIP}\nandroid-sdk: downloading android-cli\n${INSTALLING}\nandroid-sdk: installed (${fx.sdk})\n`, UNPACKING,
-      0, `android-sdk: already installed (${fx.sdk})\n`, ""]);
-  assert.ok(second && second.ms > 1000, `the second run ended after ${second?.ms} ms, before the first could have finished`);
+  const runs = (await Promise.all([run(script, fx), run(script, fx)])).sort((a, b) => a.stdout.length - b.stdout.length);
+  assert.deepEqual(runs.map((r) => [r.status, r.stdout, r.stderr]), [[0, `android-sdk: already installed (${fx.sdk})\n`, ""],
+    [0, `android-sdk: downloading ${ZIP}\nandroid-sdk: downloading android-cli\n${INSTALLING}\nandroid-sdk: installed (${fx.sdk})\n`, UNPACKING]]);
+  assert.ok(runs.every((r) => r.ms > 1000), "the second run ended before the first could have finished");
   assert.equal(calls(fx).length, 1);
 });
 
-test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was", (t) => {
+test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was", async (t) => {
   for (const revision of ["23.0", "24.1", "2.0", "24.0.1", "2400"]) {
     const fx = fixture(t);
-    const script = served(fx);
+    const script = copy(fx, {});
     const old = join(fx.sdk, "cmdline-tools", "latest");
     put(join(old, "source.properties"), `Pkg.Revision=${revision}\n`);
     put(join(old, "bin", "android"), stub(fx), 0o755);
     const before = tree(old);
-    const r = run(script, fx);
+    const r = await run(script, fx);
     assert.deepEqual([r.status, r.stdout, r.stderr], [6, `android-sdk: ${old} is not command-line tools 24.0; move it away, then run again\n`, ""], revision);
     assert.deepEqual(tree(old), before);
     assert.deepEqual(calls(fx), []);

@@ -30,7 +30,7 @@ missing() {   # one line per pinned item that is not installed; a package counts
 }
 fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refuse a mismatch before the file is used
   say "downloading $4"   # curl reads no config file (-q) and prints nothing (-s); the script names the URL itself
-  curl -q -fsL --retry 3 -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }
+  curl -q -fsL -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }
   local got; got="$("$2sum" < "$work/$4" | cut -d' ' -f1)"
   [ "$got" = "$3" ] || { say "checksum mismatch for $4 (expected $3, got $got); refused"; exit 3; }
 }
