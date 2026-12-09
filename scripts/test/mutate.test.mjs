@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -225,8 +225,15 @@ test("mutate: --restore puts back only a planted file inside the root", () => {
   r = restore();
   assert.equal(r.status, 2); assert.match(r.stderr, /add\.mjs/);
   assert.equal(source(d), `${PLANTED}// newer work\n`); assert.equal(existsSync(manifest), true);
-  // With the file as planted, --restore puts it back and removes the lock; the next run works.
+  // A copy that is not the original, and a lock with no readable manifest, are refused too, changing nothing.
   writeFileSync(join(d, "add.mjs"), PLANTED);
+  const copy = join(lock, "copies", "add.mjs"), original = readFileSync(copy, "utf8");
+  writeFileSync(copy, "export const add = () => 0;\n"); r = restore();
+  assert.equal(r.status, 2); assert.match(r.stderr, /copy of add\.mjs/); assert.equal(source(d), PLANTED);
+  writeFileSync(copy, original); rmSync(manifest); r = restore();
+  assert.equal(r.status, 2); assert.match(r.stderr, /manifest/); assert.equal(source(d), PLANTED);
+  // With the file as planted, --restore puts it back and removes the lock; the next run works.
+  writeFileSync(manifest, JSON.stringify({ files }));
   r = restore();
   assert.equal(r.status, 0, r.stderr); assert.equal(source(d), SRC); assert.equal(existsSync(lock), false);
   expectRun(mutate(d, [minus]), 0, 1, 1, []);

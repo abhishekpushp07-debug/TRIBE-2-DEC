@@ -197,9 +197,11 @@ test("gate: a defects list never run fails the gate", () => {
   // A list with no evidence folder of its id, and a file that is not even a list, are named; other files are not lists.
   put(d, "specs/PX/defects/PX.b.json", JSON.stringify({ id: "PX.b", test: ["node"], timeout_s: 9, defects: [] }));
   put(d, "specs/PY/defects/bad.json", "{"); put(d, "specs/PY/defects/notes.md", "not a list\n");
+  // An id that is not a plain name never ran either, even when it leads to someone else's evidence.
+  put(d, "specs/PY/defects/escape.json", JSON.stringify({ id: "../evidence/PX.a", test: ["node"], timeout_s: 9, defects: [] }));
   const r = gate(d);
   assert.equal(r.status, 1);
-  assert.deepEqual(r.problems, ["specs/PX/defects/PX.b.json: never run", "specs/PY/defects/bad.json: never run"]);
+  assert.deepEqual(r.problems, ["specs/PX/defects/PX.b.json: never run", "specs/PY/defects/bad.json: never run", "specs/PY/defects/escape.json: never run"]);
 });
 
 test("gate: a leftover .mutate-backup fails the gate", () => {
