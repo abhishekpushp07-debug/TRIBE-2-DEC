@@ -43,10 +43,10 @@ This pocket measures the build platform again: one script prints each command an
 
 ## Tests
 
-Test file: `scripts/test/p001-platform-facts.test.mjs`. Each run starts from the repository root with fresh HOME, CURL_HOME and TMPDIR folders. Every run uses `--no-network` except R10's, which is bare, with a fake curl and a fake timeout first on PATH: no test uses the network or waits for it. A test changes only PATH (fake tools first), HOME, CURL_HOME and TMPDIR, plus the canary variables R3 plants. One temporary root, removed when the file ends. Every assertion is given only true or false and a fixed message, so a failing test never prints output it searched (review 4's break#1). R2's lists are tested where a review showed a defect surviving: the machine commands in order and the `Pkg.Revision` read in R2's test, and the tools that R4, R5, R6, R9 and R10 locate or run in theirs; the other tool lines are read in `facts.txt`, where `facts.md` and D-157 cite each one.
+Test file: `scripts/test/p001-platform-facts.test.mjs`. Each run starts from the repository root with fresh HOME, CURL_HOME and TMPDIR folders. Every run uses `--no-network` except R10's, which is bare, with a fake curl and a fake timeout first on PATH: no test uses the network or waits for it. A test changes only PATH (fake tools first), HOME, CURL_HOME and TMPDIR, plus the canary variables R3 plants. One temporary root, removed when the file ends. Every assertion is given only true or false and a fixed message, so a failing test never prints output it searched (review 4's break#1). Every item R2 lists is tested: the machine commands in order and the tool commands in R2's test, except the tools that R4, R5, R6, R9 and R10 locate or run, which their own tests check.
 
 - `R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output`
-- `R2 the four sections in order, the machine commands as listed, the Android SDK's Pkg.Revision read, and --no-network prints the network command without running it`
+- `R2 the four sections in order, the machine commands as listed, the tools no other test checks, and --no-network prints the network command without running it`
 - `R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error`
 - `R4 java, gradle, mvn, kotlinc and dockerd are located, never started, and Java's version is read from its release file`
 - `R5 npm, yarn and pnpm are never run: each line is the name and version from the package.json two folders above the command`

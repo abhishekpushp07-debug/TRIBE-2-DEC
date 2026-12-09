@@ -37,12 +37,14 @@ test("R1 any argument other than --no-network exits 2 with the usage line on sta
   }
 });
 
-test("R2 the four sections in order, the machine commands as listed, the Android SDK's Pkg.Revision read, and --no-network prints the network command without running it", () => {
+test("R2 the four sections in order, the machine commands as listed, the tools no other test checks, and --no-network prints the network command without running it", () => {
   const r = run(["--no-network"]);
   const machine = ["date -u +%FT%TZ", "uname -srm", "nproc", "nproc --all", "grep MemTotal /proc/meminfo", "df -B1 --output=target,size,avail / /home/user /tmp", "grep PRETTY_NAME /etc/os-release", "ls -l /dev/kvm"];
+  const tools = ["node", "/opt/node24/bin/node", "python3", "gh", "psql", "docker"].map((t) => `$ command -v ${t} && ${t} --version`).concat("$ command -v ffmpeg && ffmpeg -version",
+    '$ grep -H Pkg.Revision "${ANDROID_HOME:-$HOME/android-sdk}"/{cmdline-tools/latest,platform-tools}/source.properties', '$ ls -d "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"/chromium-*/chrome-*/', "$ ls -l /var/run/docker.sock");
   assert.ok(isDeepStrictEqual(r.out.match(/^## \w+/gm), ["## machine", "## cgroup", "## tools", "## network"]), "the sections are not machine, cgroup, tools and network, in that order");
   assert.ok(isDeepStrictEqual(r.out.slice(0, r.out.indexOf("\n## cgroup")).split("\n").filter((l) => l.startsWith("$ ")), machine.map((c) => `$ ${c}`)), "the machine section does not print the listed commands in order");
-  assert.ok(r.lines.includes('$ grep -H Pkg.Revision "${ANDROID_HOME:-$HOME/android-sdk}"/{cmdline-tools/latest,platform-tools}/source.properties'), "the Android SDK's Pkg.Revision lines are not read");
+  assert.ok(tools.every((l) => r.lines.includes(l)) && /^\$ command -v \/usr\/lib\/postgresql\/.+\/bin\/postgres && /m.test(r.out), "a tool that R2 lists is not read");
   assert.ok(r.code === 0 && /## network[^\n]*\n+\$ [^\n]*curl -q[\s\S]*\n\(not run: --no-network\)\n$/.test(r.out), "--no-network does not print the network command without running it");
 });
 
