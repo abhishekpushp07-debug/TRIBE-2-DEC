@@ -61,7 +61,7 @@ File `scripts/test/p001-android-sdk.integration.mjs` holds one test, "I1 from ze
 
 ## Success
 - The unit tests are red against version 2 where version 3 changes the behaviour (`evidence/redlogs/P001-A.I.r5.log`), and against version 3 where version 3c changes it (`evidence/redlogs/P001-A.I.r7.log`: the terms' link and the revision compared as text; `evidence/redlogs/P001-A.I.r8.log`: a backslash in the SDK's path), against version 3c where version 3d changes it (`evidence/redlogs/P001-A.I.r9.log`) and against version 3d where version 3e changes it (`evidence/redlogs/P001-A.I.r10.log`: anything in the way, R11), each recorded before the script changed; green against version 3c, with no network and no SDK on the machine (`evidence/P001-A.I/unit-green-isolated.log`: a new network namespace with only loopback up, HOME and ANDROID_HOME unset, `/root` hidden behind an empty tmpfs).
-- The integration test is green against version 3c (`evidence/P001-A.I/integration-green.log`, one run at the final commit).
+- The integration test is green against version 3e (`evidence/P001-A.I/integration-green.log`, one run at the final code commit 7721f90).
 - Every planted defect is caught (`evidence/P001-A.I/mutations.txt`); the second and third reviews' findings are answered one by one (`evidence/P001-A.I/review.md`).
 - Both APKs exist; the install and build logs, the build times, the APK sizes and the commands that produced them are in `evidence/P001-A.I/`.
 
