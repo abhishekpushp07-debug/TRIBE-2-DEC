@@ -30,15 +30,7 @@ Counts: 14 breaks, 2 cuts; none new, none refuted.
 
 ## Net change
 
-The reviewed commits stay in this clone's reflog, not in tribe.
-$ git diff --shortstat 479408d 3df4ba3
- 8 files changed, 1208 insertions(+)
-$ git diff --shortstat 479408d c20701e
- 8 files changed, 1217 insertions(+)
-$ git ls-tree -r -l 4cc0e4f -- evidence/P001-A.LINT/lab | awk '{n++; s+=$4} END {print n " files, " s " bytes"}'
-362 files, 352633 bytes
-$ git ls-tree -r -l 1395554 -- evidence/P001-A.LINT/lab | awk '{n++; s+=$4} END {print n " files, " s " bytes"}'
-344 files, 206592 bytes
+The reviewed commits 4cc0e4f and 3df4ba3 stayed in the builder's clone and are not merged; their sizes, which backed no claim, were cut (third re-review, simplicity a 0).
 
 ## Convergence re-review (9 Dec, at 8094ca5)
 
@@ -54,3 +46,17 @@ facts: pass-with-fixes (2). break it: pass-with-fixes (3). simplicity: pass-with
 | simplicity | 1 | minor | breaks | CLAUDE.md:370, :398: every number of the entry and index.md is printed on a line it cites: "from 1,651 to 2,897 lines", "0.251 s at load average 3.58", no worktree count, and hand counts of listed lines cut (changes 2, 6, 7, 9, 13, 14, 19, 20, 24, 26, 27, 32; index.md:7, :27, :43, :49, :50) | this commit, proposals |
 
 Counts: 5 breaks, 1 cut; none new, none refuted.
+
+## Third convergence re-review (9 Dec, at 21d935f): 10 minor, answered by the orchestrator
+
+| Lens | Finding | Type | Answer |
+|---|---|---|---|
+| facts a 0 | 'CCN 11' names lizard's metric | breaks D-170 | now 'ESLint complexity 11' |
+| facts a 1 | the 4 no-regex-spaces findings are uncited | breaks D-170 | cites the B baseline's lint run, plan/repo-map.md:88 |
+| facts a 2 | versions with no page or date | breaks D-170 | Konsist, llm-core, slop and shfmt-py marked not verified; max-params' default not verified |
+| facts a 3 | P006-A.1B is 'Fresh Expo app' in the ledger | breaks D-170 | cites D-180's Status, register :416, and names the ledger title |
+| facts a 4, facts b 1 | 'the other file in TESTS' | breaks D-170 | the other two files, integration.mjs (own.txt:42, :253) and canaries.mjs |
+| facts b 0 | paths relative to the lab folder | breaks D-170 | full paths |
+| facts b 2 | 'are ESM' | breaks D-170 | 'use ESM syntax'; no root type field, Node 24's syntax detection |
+| simplicity a 0 | Net change sizes back no claim | cut | cut to one line naming the commits |
+| break b 0 | machine install paths and scratch sub-folder names in raw outputs | refuted | no written rule masks them: the rules mask the scratch root, UUIDs, hostnames and the network set-up, and the raw outputs stay as printed (D-170) |

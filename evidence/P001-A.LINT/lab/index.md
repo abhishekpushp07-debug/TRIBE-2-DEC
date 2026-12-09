@@ -3,7 +3,7 @@
 Each output's line 1 names its script's commit (1395554, the scripts' commit; `git show 1395554:<path>` restores it) and path; each command follows after `$ `. `<scratch>` is the session's scratch folder, `<repo>` the tribe clone, `<tmp>` a script's `mktemp -d` folder, `<start>` the folder the session started in. The base is 502ef28's 7 own JS files plus S4's 2 at d4ed0ff; the measured commits, which run/own.sh pins, are tribe bab9f46, A v4 af68284, I v3 f75ebc2, PROG v4 f9d6da7 and S4 d4ed0ff (own.txt:5-23). Claims are the entry's evidence lines as proposed for commit.
 
 ## Planted set
-- The draft's rules catch 119 of 119 planted cases: planted.txt:9-16; 3 are for dropped rules: tools/expected.json:46-48, :386-388, :668-670 at 1395554.
+- The draft's rules catch 119 of 119 planted cases: planted.txt:9-16; 3 are for dropped rules: evidence/P001-A.LINT/lab/tools/expected.json:46-48, :386-388, :668-670 at 1395554.
 - 51 of 54 agent-pattern files: planted.txt:18-37; tsc flags t44, one of the misses: planted.txt:32-35, :56-60.
 - No bad file caught only by a dropped rule: planted.txt:39-54. 58 of the 80 hand-configured entries fire on no own line: own.txt:53-105.
 - max-statements flags t05-fnlen.ok.ts: planted.txt:30.
@@ -15,7 +15,7 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 - 874 skip lines become 10 folder lines and 101 file lines: repo.txt:44-61; 550 of them sit under the four folders Step 4 moves: repo.txt:48, 52, 55, 58 (bab9f46 has 550 lintable files there: repo.txt:63-65); the move goes under legacy/: CLAUDE.md:479 (inferred).
 
 ## Counting
-- complexity 'modified' 8 passes the 10-case switch: probes.txt:5-14 (t.ts lines 2-14 in probes/ts8 at 1395554).
+- complexity 'modified' 8 passes the 10-case switch: probes.txt:5-14 (evidence/P001-A.LINT/lab/probes/ts8/t.ts lines 2-14 at 1395554).
 - C901 scores 1 plus each case but `case _`; 7 cases pass at 8, 8 fail: probes.txt:16-27. mypy flags the missing variant: probes.txt:29-36.
 - The 6-variant match with assert_never under the draft's numbers, at C901 8, and at C901 8 with PLR0912 and PLR0911 off: measurements.txt:3-24.
 - complexity 8 and 10 flag only verify-steps.mjs:23 (11): own.txt:130-140; cognitive complexity adds nothing: own.txt:109-134.
@@ -24,7 +24,7 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 ## Operands, parameters, length
 - expression-complexity counts operators (4 operands pass at 3, 5 fail): probes.txt:5-14; PLR0916 counts operands: probes.txt:38-41.
 - expression-complexity 2 adds no hit: own.txt:142-148. max-params 2 takes hits from 2 to 10: own.txt:150-175; PLR0913 from 4 to 6: own.txt:177-185.
-- Formatted functions over 40, 50 and 80 lines: own.txt:205-249. 5 test files over 250 lines, no callbacks nested past 3: own.txt:251-265; the other file in TESTS, p001-android-sdk.canaries.mjs, has no function (own.txt:361) and two tests import it (own.txt:388-391).
+- Formatted functions over 40, 50 and 80 lines: own.txt:205-249. 5 test files over 250 lines, no callbacks nested past 3: own.txt:251-265; the other two files in TESTS are under 250 lines: p001-android-sdk.integration.mjs has 71 (own.txt:42, :253), and p001-android-sdk.canaries.mjs has no function (own.txt:361) and two tests import it (own.txt:388-391).
 
 ## Format
 - prettier at 100 takes own JS at the measured commits from 1,651 to 2,897 lines: own.txt:23-49. ruff format at 100: measurements.txt:53-58.
@@ -46,7 +46,7 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 ## TS
 - Node 24 runs a `.ts` test with JUnit: measurements.txt:113-117; Node 22.23.5: probes.txt:142-145.
 - tsc 5.9.3 needs `"type": "module"`; erasableSyntaxOnly and an enum: measurements.txt:119-132.
-- The tracked `.js` files under the root package.json are ESM: repo.txt:171-181. ESLint loads a `.ts` formatter and plugin: probes.txt:147-151.
+- The tracked `.js` files under the root package.json use ESM syntax: repo.txt:171-181; the root package.json sets no "type", so Node 24 runs them as ESM by its syntax detection. ESLint loads a `.ts` formatter and plugin: probes.txt:147-151.
 - progress.py:205 and :256 at f9d6da7: repo.txt:183-188. At the base, JSDoc casts only in S4's files: own.txt:53-63.
 - experimentalDecorators: apps/api/tsconfig.json:2, repo.txt:190-192. lizard and `.mts`: probes.txt:153-167.
 
