@@ -1,0 +1,14 @@
+# Plan
+- Files:
+  - `scripts/crucial.mjs` (R1–R4, R6): Node, no dependency.
+  - `plan/crucial-paths.txt` (R1 and the first list).
+  - `scripts/gate.mjs` (R5): one call, the same fail-closed shape as the card check.
+  - `scripts/test/crucial.test.mjs` and `scripts/test/gate.test.mjs`.
+  - `specs/P001-A.CRUCIAL/defects/crucial.json`.
+- Matching: a pattern becomes an anchored regular expression. `**` becomes "any characters", `*` becomes "any characters but `/`", every other character is literal, and a trailing `/` matches the folder's prefix. No glob library.
+- Git calls: `git -c core.quotePath=false` with `--no-renames`, `--no-ext-diff` and `-z` output, so that paths with spaces or non-ASCII letters are read whole. The environment drops user and system config (R6).
+- Blame: `git blame --porcelain -- <file>` on the working tree; commit 0000000… means uncommitted. One ancestry test per distinct commit, cached.
+- Order: start after gp-tools (round 2) merges into `tribe`, because R5 changes `scripts/gate.mjs`. Branch `gp-crucial2` from that `tribe`.
+- Slices: 1 crucial (the whole pocket).
+- Review: the crucial-slice review of Rule 42, then a check of the fix diff by 3 reviewers (Rule 70).
+- Skills: test-driven-development, lean-context.
