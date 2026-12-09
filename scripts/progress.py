@@ -2,7 +2,8 @@
 """The owner's honest percent from plan/progress.csv, with checks 1 to 4 (CLAUDE.md; D-165 to D-167, narrowed by D-191).
 
 Commands: add, status [--json], mark, record, update; the spec is specs/P001-A.PROG/spec.md. Exit codes: 0 fine, 1 a check
-fails, 2 refused, 4 record's XML looks secret or was not scanned; otherwise record exits as its command did (124 at its timeout).
+fails, 2 refused, 4 record's run looks secret or was not scanned, 143 stopped by SIGTERM; otherwise record exits as its command did
+(124 at the timeout).
 """
 import argparse
 import csv
@@ -19,7 +20,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 from collections import Counter
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -31,7 +32,7 @@ LEDGER, PROGRESS_MD, PHASES = "plan/progress.csv", "PROGRESS.md", "memory/produc
 SCANNER = Path(__file__).resolve().parent / "scan-logs.mjs"
 FIELDS = ["id", "title", "status", "commit"]
 STATUSES = ("todo", "doing", "done", "blocked")
-TIMEOUT = 3600
+TIMEOUT = 3600  # record's and the re-check's one timeout, in seconds
 ID = re.compile(r"P\d{3}-[AB]\.[A-Za-z0-9]+")
 POCKET = re.compile(r"^- \*\*([0-9]?[A-Z])\.\*\*\s*(?:\*\*(.+?)[.:]?\*\*)?", re.M)  # a guide pocket and its bold title
 RUN_TITLE = re.compile(r"(\S+: )?(Converge|Evidence and close|Speed and lightness)")
@@ -98,7 +99,7 @@ def one_line(words: str) -> str:
 
 
 def text(path: Path) -> str:
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 
 
 def empty(folder: Path) -> None:
@@ -124,7 +125,7 @@ def guide(root: Path) -> dict[str, str]:
 
 
 def valid(rows: list[Row], pockets: dict[str, str]) -> list[Row]:
-    """The total cannot shrink: every guide and prove pocket has a row, and every row is a known pocket with a known status."""
+    """Every guide and prove pocket has a row, and every row is a known pocket with a known status."""
     phases, count = {p[:4] for p in pockets}, Counter(r.id for r in rows)
     problems = [f"bad {r.id!r}" for r in rows if not ID.fullmatch(r.id) or r.id[:4] not in phases or r.status not in STATUSES]
     problems += [f"repeated {pid!r}" for pid, n in count.items() if n > 1]
@@ -137,8 +138,9 @@ def valid(rows: list[Row], pockets: dict[str, str]) -> list[Row]:
 def load(root: Path) -> list[Row]:
     with (root / LEDGER).open(encoding="utf-8", newline="") as fh:
         records = list(csv.reader(fh))
-    if not records or records[0] != FIELDS or any(len(r) != len(FIELDS) for r in records[1:]):
-        raise Refused(f"{LEDGER}: the header and every row must be {','.join(FIELDS)}")
+    widths = [f": row {n}" for n, r in enumerate(records, 1) if len(r) != len(FIELDS)]
+    if not records or records[0] != FIELDS or widths:
+        raise Refused(f"{LEDGER}: the header and every row must be {','.join(FIELDS)}" + "".join(widths[:1]))
     return valid([Row(*r) for r in records[1:]], guide(root))
 
 
@@ -149,10 +151,10 @@ def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
         fcntl.flock(lock, fcntl.LOCK_EX)
         rows = load(root)
         edit(rows)
-        path = root / LEDGER
+        path, lines = root / LEDGER, [[r.id, r.title, r.status, r.commit] for r in valid(rows, guide(root))]
         fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".progress.", suffix=".tmp")
         with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
-            csv.writer(fh, lineterminator="\n").writerows([FIELDS, *([r.id, r.title, r.status, r.commit] for r in valid(rows, guide(root)))])
+            csv.writer(fh, lineterminator="\n").writerows([FIELDS, *lines])
         os.chmod(tmp, path.stat().st_mode & 0o7777)
         os.replace(tmp, path)
     return rows
@@ -162,24 +164,27 @@ def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
 
 @contextmanager
 def worktree(root: Path) -> Iterator[Path]:
-    """A detached worktree of HEAD, so only committed files exist; the checkout's node_modules is linked; always removed."""
+    """A detached worktree of HEAD, so only committed files exist, with the main checkout's node_modules linked (it sits beside
+    git's common directory, so any worktree finds it); always removed."""
+    modules = (root / git(root, "rev-parse", "--git-common-dir")).parent / "node_modules"
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp) / "head"
         git(root, "worktree", "add", "--detach", "--quiet", str(tree), "HEAD")
         try:
-            if (root / "node_modules").exists():
-                (tree / "node_modules").symlink_to(root / "node_modules")
+            if modules.exists():
+                (tree / "node_modules").symlink_to(modules)
             yield tree
         finally:
             git(root, "worktree", "remove", "--force", str(tree))
 
 
 def history(root: Path) -> dict[str, list[str]]:
-    """Every commit in HEAD's history that changed evidence/ or specs/, newest first, with all the files it changed."""
+    """Every commit in HEAD's history that changed evidence/ or specs/, newest first, with all the files it changed. -z gives
+    every name verbatim: git would quote a name with a non-ASCII byte, a quote, a backslash or a control character."""
     if git(root, "rev-parse", "--is-shallow-repository") == "true":
         raise Refused("a shallow clone cannot show the history that check 1 needs: run git fetch --unshallow")
-    log = git(root, "log", "--full-history", "--full-diff", "--format=%x00%H", "--name-only", "HEAD", "--", "evidence", "specs")
-    return {lines[0]: [f for f in lines[1:] if f] for lines in (block.strip("\n").split("\n") for block in log.split("\0")[1:])}
+    log = git(root, "log", "-z", "--full-history", "--full-diff", "--format=%x00%H", "--name-only", "HEAD", "--", "evidence", "specs")
+    return {h: [f for f in files.split("\0") if f] for h, _, files in (b.partition("\0\n") for b in log.strip("\0").split("\0\0"))}
 
 
 def coded(log: dict[str, list[str]]) -> set[str]:
@@ -187,11 +192,14 @@ def coded(log: dict[str, list[str]]) -> set[str]:
     return {m[1] for files in log.values() if any(f.startswith(CODE) for f in files) for f in files if (m := OWN.match(f))}
 
 
-def kind(row: Row, pockets: dict[str, str], code_ids: set[str]) -> Kind:
-    """D-167. A guide pocket's title comes from the guide, so a ledger edit cannot change its kind."""
+def kind(tree: Path, row: Row, pockets: dict[str, str], code_ids: set[str]) -> Kind:
+    """D-167. A guide pocket's title comes from the guide, so a ledger edit cannot change its kind; a committed spec that names a
+    test makes a code pocket, so code and spec committed apart cannot make a document."""
     if row.id in code_ids:
         return "code"
-    return "run" if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)) else "doc"
+    if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)):
+        return "run"
+    return "code" if spec_tests(tree / f"specs/{row.id}/spec.md") else "doc"
 
 
 def proof(k: Kind, pid: str) -> tuple[str, ...]:
@@ -202,7 +210,7 @@ def whitelisted(command: str, pid: str) -> bool:
     """D-166's whitelist, with the XML destination narrowed to the pocket's own folder."""
     xml = rf"evidence/{re.escape(pid)}/tests/[\w.-]+\.xml"
     return re.fullmatch(rf"(PATH=/opt/node24/bin:\$PATH )?node --test( --test-reporter=(spec|junit)| --test-reporter-destination=(stdout|{xml})"
-                        r"| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.m?js)+", command) is not None
+                        r"| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.mjs)+", command) is not None
 
 
 def recorded(tree: Path, pid: str) -> tuple[str, int]:
@@ -253,7 +261,7 @@ def run_problems(tree: Path, pid: str, command: str, code: int) -> list[str]:
             case verdict:
                 assert_never(verdict)
     listed = spec_tests(tree / f"specs/{pid}/spec.md")
-    files = [word for word in command.split() if word.endswith((".test.js", ".test.mjs"))]
+    files = [word for word in command.split() if word.endswith(".test.mjs")]
     problems += [] if listed else [f"check 3: specs/{pid}/spec.md names no test"]
     problems += [f"check 3: `{name}` is not a passed test case" for name in listed if name not in found]
     problems += [f"check 3: {f} is not committed" for f in files if not (tree / f).is_file()]
@@ -287,7 +295,7 @@ def summarize(root: Path, rows: list[Row]) -> tuple[dict[str, list[str]], list[s
     code_ids = coded(log)
     with worktree(root) as tree:
         for row in (r for r in rows if r.status == "done"):
-            k = kind(row, pockets, code_ids)
+            k = kind(tree, row, pockets, code_ids)
             if found := problems_of(tree, row, k, log):
                 failing[row.id] = found
             else:
@@ -303,8 +311,8 @@ def status_line(done: int, total: int, bp: int, at: datetime) -> str:
 # ---------------------------------------------------------------- record and check 4
 
 def run(command: str, cwd: Path, timeout: int) -> tuple[int, str]:
-    """bash -c with only PATH and a fresh HOME, in its own process group, which the timeout kills whole. Its stdin is
-    /dev/null: bash reads its startup files when stdin is a socket, and a parent's pipes can be sockets."""
+    """bash -c with only PATH and a fresh HOME, in its own process group, which is killed whole at the timeout and whenever the run
+    ends, so no process outlives it. Its stdin is /dev/null: bash reads its startup files when stdin is a socket."""
     with tempfile.TemporaryDirectory() as home:
         p = subprocess.Popen(["bash", "-c", command], cwd=cwd, env={"PATH": os.environ.get("PATH", ""), "HOME": home},
                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
@@ -313,6 +321,9 @@ def run(command: str, cwd: Path, timeout: int) -> tuple[int, str]:
         except subprocess.TimeoutExpired:
             os.killpg(p.pid, signal.SIGKILL)
             return 124, p.communicate()[0].decode("utf-8", "replace")
+        finally:
+            with suppress(ProcessLookupError):
+                os.killpg(p.pid, signal.SIGKILL)
     return p.returncode, out.decode("utf-8", "replace")
 
 
@@ -331,6 +342,7 @@ def clean(output: str) -> bool:
 def recheck(root: Path, pid: str) -> list[str]:
     with worktree(root) as tree:
         command = recorded(tree, pid)[0]
+        empty(tree / f"evidence/{pid}/tests")  # a re-run that writes nothing cannot pass on the committed XML
         return run_problems(tree, pid, command, run(command, tree, TIMEOUT)[0])
 
 
@@ -357,9 +369,9 @@ def cmd_mark(root: Path, a: argparse.Namespace) -> int:
     row, commit = find(load(root), a.id), ""
     if a.status == "done":
         log = history(root)
-        k = kind(row, guide(root), coded(log))
-        commit = next((h for h, files in log.items() if any(f.startswith(proof(k, row.id)) for f in files)), "")
         with worktree(root) as tree:
+            k = kind(tree, row, guide(root), coded(log))
+            commit = next((h for h, files in log.items() if any(f.startswith(proof(k, row.id)) for f in files)), "")
             found = problems_of(tree, Row(row.id, row.title, "done", commit), k, log)
         if found:
             print(*(f"{row.id}: {p}" for p in found), f"{row.id}: not marked done", sep="\n")
@@ -377,13 +389,19 @@ def cmd_record(root: Path, a: argparse.Namespace) -> int:
     find(load(root), a.id)
     if not whitelisted(a.command, a.id):
         raise Refused("record runs only a command that fully matches the whitelist (D-166), with its XML in its own evidence/<id>/tests/")
+    if git(root, "status", "--porcelain", "--untracked-files=all", "--", ".", f":(exclude)evidence/{a.id}/tests"):
+        raise Refused(f"record runs only committed code: commit or remove every change outside evidence/{a.id}/tests/ first")
     tests = root / f"evidence/{a.id}/tests"
     empty(tests)
     start = now()
-    code, out = run(a.command, root, a.timeout)
-    if not clean("".join(text(p) for p in sorted(tests.iterdir()))):
+    code, out = run(a.command, root, TIMEOUT)
+    for xml in tests.rglob("*.xml"):  # D-NEW-1: no machine name, no absolute path
+        body = re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml))
+        xml.write_text(re.sub(r' file="([^"]*)"', lambda m: f' file="{os.path.relpath(m[1], root)}"', body), encoding="utf-8")
+    if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):
         empty(tests)
-        print("record refused: the XML holds secret-looking or personal data, or the scanner did not run; nothing saved", file=sys.stderr)
+        print("record refused: the run printed or saved secret-looking or personal data, or the scanner did not run; nothing saved",
+              file=sys.stderr)
         return 4
     (tests / "run.txt").write_text(f"$ {a.command}\nstarted {start:%Y-%m-%d %H:%M} IST\nexit code: {code}\n", encoding="utf-8")
     print(out, end="")
@@ -397,7 +415,10 @@ def previous(root: Path) -> Entry | None:
         return None
     try:
         meta = json.loads(m[1])
-        return Entry(datetime.fromisoformat(meta["at"]), int(meta["bp"]), int(meta["total"]), [str(p) for p in meta["done"]])
+        at, bp, total, done = datetime.strptime(meta["at"], "%Y-%m-%dT%H:%M%z"), meta["bp"], meta["total"], meta["done"]
+        if not (type(bp) is int and type(total) is int and type(done) is list and all(type(p) is str for p in done)):
+            raise ValueError("bp and total must be integers and done a list of ids")
+        return Entry(at, bp, total, done)
     except (ValueError, KeyError, TypeError) as e:
         raise Refused(f"{PROGRESS_MD}: the newest progress comment cannot be read ({e!r})") from e
 
@@ -419,18 +440,20 @@ def cmd_update(root: Path, a: argparse.Namespace) -> int:
     failing, verified, pool = summarize(root, rows)
     picked = random.sample(pool, min(3, len(pool)))
     failed = {pid: found for pid in picked if (found := recheck(root, pid))}
-    back = [r.id for r in rows if r.id in failing or r.id in failed]
+    back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []
 
-    def move_back(fresh: list[Row]) -> None:  # only rows still done: a mark made during the re-check is kept
+    def move_back(fresh: list[Row]) -> None:  # only rows unchanged since the read: a mark made during the re-check is kept
         for r in fresh:
-            r.status = "doing" if r.id in back and r.status == "done" else r.status
+            if r.status == "done" and back.get(r.id) == r.commit:
+                r.status = "doing"
+                moved.append(r.id)
     total = len(write(root, move_back))
     done = [p for p in verified if p not in failed]
     bp, n = len(done) * 10000 // total, len(picked)
     lines = [status_line(len(done), total, bp, at), since(prev, at, bp, done, total),
              f"Abhi chal raha: {one_line(a.now) or 'kuch nahi'}", f"Atka hua: {one_line(a.blocked) or 'kuch nahi'}",
              f"Jaanch: {n} random done pocket{'s' * (n != 1)} dobara test kiye: {n - len(failed)}/{n} pass"
-             + (" · wapas doing: " + ", ".join(back)) * bool(back), f"Agla: {one_line(a.next) or 'tay nahi'}"]
+             + (" · wapas doing: " + ", ".join(moved)) * bool(moved), f"Agla: {one_line(a.next) or 'tay nahi'}"]
     meta = json.dumps({"at": at.isoformat(timespec="minutes"), "bp": bp, "total": total, "done": done}, separators=(",", ":"))
     old = re.sub(r"^<!-- progress .* -->\n", "", text(root / PROGRESS_MD) or "# PROGRESS\n\n", flags=re.M)
     heading = re.search(r"^## ", old, re.M)
@@ -456,16 +479,16 @@ def main() -> int:
     p.add_argument("id")
     p.add_argument("status", choices=STATUSES)
     p.set_defaults(fn=cmd_mark)
-    p = sub.add_parser("record", usage="scripts/progress.py record <id> [--timeout <s>] -- <command>")
+    p = sub.add_parser("record", usage="scripts/progress.py record <id> -- <command>")
     p.add_argument("id")
     p.add_argument("command")
-    p.add_argument("--timeout", type=int, default=TIMEOUT)
     p.set_defaults(fn=cmd_record)
     p = sub.add_parser("update")
     for option in ("--now", "--blocked", "--next"):
         p.add_argument(option, default="")
     p.set_defaults(fn=cmd_update)
     a = ap.parse_args()
+    signal.signal(signal.SIGTERM, lambda sig, _frame: sys.exit(128 + sig))  # the finally blocks kill the run and remove its worktree
     try:
         code: int = a.fn(a.root.resolve(), a)
     except (Refused, OSError, subprocess.CalledProcessError) as e:
