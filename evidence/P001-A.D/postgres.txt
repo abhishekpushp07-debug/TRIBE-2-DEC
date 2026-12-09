@@ -1,0 +1,297 @@
+# made at 1e5090a (branch pocket-D); each command was run once by bash from the repository root, in this order; the output is unedited except that the scratch folder's path is written <scratch>
+# R1 · installed here
+$ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
+2026-12-09 12:09 UTC
+4
+1.21 1.09 1.08 2/266 30800
+$ /usr/lib/postgresql/16/bin/postgres --version
+postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+$ dpkg-query -W postgresql-16 postgresql-client-16 postgresql-common
+postgresql-16	16.15-0ubuntu0.24.04.1
+postgresql-client-16	16.15-0ubuntu0.24.04.1
+postgresql-common	257build1.1
+$ zcat /usr/share/doc/postgresql-16/changelog.Debian.gz | head -1
+postgresql-16 (16.15-0ubuntu0.24.04.1) noble-security; urgency=medium
+$ pg_lsclusters
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5432 down   postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+$ ls /usr/share/postgresql/16/extension | grep -E '^(pg_stat_statements|btree_gist)\.control$'
+btree_gist.control
+pg_stat_statements.control
+$ git grep -n -i 'create extension' -- db apps; echo "exit $?"
+exit 1
+$ git grep -c 'default gen_random_uuid()' -- db/migrations
+db/migrations/0003_command_spine.sql:4
+db/migrations/0005_accounts.sql:5
+db/migrations/0006_a02_effects.sql:1
+
+# R2 · the data dir
+$ runuser -u postgres -- test -x /home/user/tribe-2-dec; echo "exit $?"
+exit 0
+$ runuser -u postgres -- test -x <scratch>; echo "exit $?"
+exit 1
+$ git check-ignore -v .pgdata/ .pgdata-app.env
+.gitignore:104:/.pgdata/	.pgdata/
+.gitignore:105:/.pgdata-app.env	.pgdata-app.env
+
+# R3 · before: apt sources and lists, packages, clusters; new empty folders
+$ ls /etc/apt/sources.list.d /var/lib/apt/lists
+/etc/apt/sources.list.d:
+docker.list
+ubuntu.sources
+
+/var/lib/apt/lists:
+auxfiles
+partial
+$ dpkg-query -W postgresql-16 postgresql-client-16 postgresql-common postgresql-client-common libpq5 postgresql-18 postgresql-client-18 liburing2; echo "exit $?"
+dpkg-query: no packages found matching postgresql-18
+dpkg-query: no packages found matching postgresql-client-18
+dpkg-query: no packages found matching liburing2
+libpq5:amd64	16.15-0ubuntu0.24.04.1
+postgresql-16	16.15-0ubuntu0.24.04.1
+postgresql-client-16	16.15-0ubuntu0.24.04.1
+postgresql-client-common	257build1.1
+postgresql-common	257build1.1
+exit 1
+$ mkdir <scratch>/dl <scratch>/upd <scratch>/ctl <scratch>/xc <scratch>/x18 <scratch>/gpg && chmod 700 <scratch>/gpg && ls -A <scratch>/dl <scratch>/upd <scratch>/ctl <scratch>/xc <scratch>/x18 <scratch>/gpg
+<scratch>/ctl:
+
+<scratch>/dl:
+
+<scratch>/gpg:
+
+<scratch>/upd:
+
+<scratch>/x18:
+
+<scratch>/xc:
+
+# R3 · fetch the key and the indexes (curl: bytes, seconds, URL)
+$ cat /proc/loadavg
+1.21 1.09 1.08 2/261 30847
+$ cd <scratch>/dl && for p in pgdg.asc=https://www.postgresql.org/media/keys/ACCC4CF8.asc pgdg-InRelease=https://apt.postgresql.org/pub/repos/apt/dists/noble-pgdg/InRelease pgdg-Packages.gz=https://apt.postgresql.org/pub/repos/apt/dists/noble-pgdg/main/binary-amd64/Packages.gz noble-InRelease=http://archive.ubuntu.com/ubuntu/dists/noble/InRelease noble-main-Packages.xz=http://archive.ubuntu.com/ubuntu/dists/noble/main/binary-amd64/Packages.xz; do curl -fsS -o "${p%%=*}" -w '%{size_download} %{time_total} %{url_effective}\n' "${p#*=}"; done | tee fetch.txt
+4812 0.715396 https://www.postgresql.org/media/keys/ACCC4CF8.asc
+188743 0.475139 https://apt.postgresql.org/pub/repos/apt/dists/noble-pgdg/InRelease
+1632023 0.150596 https://apt.postgresql.org/pub/repos/apt/dists/noble-pgdg/main/binary-amd64/Packages.gz
+255850 1.410368 http://archive.ubuntu.com/ubuntu/dists/noble/InRelease
+1401160 6.064730 http://archive.ubuntu.com/ubuntu/dists/noble/main/binary-amd64/Packages.xz
+
+# R3 · the key equals the one postgresql.org publishes; each InRelease verifies; each index matches its InRelease
+$ cd <scratch>/dl && gpg --homedir <scratch>/gpg --show-keys pgdg.asc && cmp pgdg.asc /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc && echo "same bytes as the key file of the installed postgresql-common"
+gpg: keybox '<scratch>/gpg/pubring.kbx' created
+pub   rsa4096 2011-10-13 [SC]
+      B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+uid                      PostgreSQL Debian Repository
+
+same bytes as the key file of the installed postgresql-common
+$ cd <scratch>/dl && gpg --homedir <scratch>/gpg --dearmor -o <scratch>/gpg/pgdg.gpg pgdg.asc && gpgv --status-fd 1 --keyring <scratch>/gpg/pgdg.gpg pgdg-InRelease 2>/dev/null | grep -E '^\[GNUPG:\] (GOODSIG|VALIDSIG|BADSIG|ERRSIG)' | cut -d' ' -f1-4; echo "gpgv exit ${PIPESTATUS[0]}"; grep -E '^(Date|Valid-Until):' pgdg-InRelease
+[GNUPG:] GOODSIG 7FCC7D46ACCC4CF8 PostgreSQL
+[GNUPG:] VALIDSIG B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8 2026-12-05
+gpgv exit 0
+Date: Sat, 05 Dec 2026 13:28:19 UTC
+$ cd <scratch>/dl && gpgv --status-fd 1 --keyring /usr/share/keyrings/ubuntu-archive-keyring.gpg noble-InRelease 2>/dev/null | grep -E '^\[GNUPG:\] (GOODSIG|VALIDSIG|BADSIG|ERRSIG)' | cut -d' ' -f1-4; echo "gpgv exit ${PIPESTATUS[0]}"
+[GNUPG:] GOODSIG 871920D1991BC93C Ubuntu
+[GNUPG:] VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2024-04-25
+gpgv exit 0
+$ cd <scratch>/dl && { awk '/^SHA256:/{x=1;next} /^[^ ]/{x=0} x && $3=="main/binary-amd64/Packages.gz"{print $1"  pgdg-Packages.gz"}' pgdg-InRelease; awk '/^SHA256:/{x=1;next} /^[^ ]/{x=0} x && $3=="main/binary-amd64/Packages.xz"{print $1"  noble-main-Packages.xz"}' noble-InRelease; } | sha256sum -c && gzip -dc pgdg-Packages.gz > pgdg-Packages && xz -dc noble-main-Packages.xz > noble-main-Packages
+pgdg-Packages.gz: OK
+noble-main-Packages.xz: OK
+
+# R3 · the newest version of each package an install without recommended packages fetches from PGDG, and their dependencies here
+$ cd <scratch>/dl && awk -v RS= -F'\n' '{delete k; for(i=1;i<=NF;i++){j=index($i,": "); if(j) k[substr($i,1,j-1)]=substr($i,j+2)}} k["Package"]~/^(postgresql-18|postgresql-client-18|libpq5|postgresql-common|postgresql-client-common)$/{print k["Package"], k["Version"], k["Filename"]}' pgdg-Packages | sort -k1,1 -k2,2V | awk '{last[$1]=$0} END {for (p in last) print last[p]}' | sort | tee newest.txt
+libpq5 19.0-2.pgdg24.04+1 pool/main/p/postgresql-19/libpq5_19.0-2.pgdg24.04+1_amd64.deb
+postgresql-18 18.7-1.pgdg24.04+5 pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg24.04+5_amd64.deb
+postgresql-client-18 18.7-1.pgdg24.04+5 pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg24.04+5_amd64.deb
+postgresql-client-common 297.pgdg24.04+1 pool/main/p/postgresql-common/postgresql-client-common_297.pgdg24.04+1_all.deb
+postgresql-common 297.pgdg24.04+1 pool/main/p/postgresql-common/postgresql-common_297.pgdg24.04+1_all.deb
+$ cd <scratch>/dl && awk -v RS= -F'\n' 'FNR==NR{for(i=1;i<=NF;i++){split($i,a," "); v[a[1]]=a[2]} next} {delete k; for(i=1;i<=NF;i++){j=index($i,": "); if(j) k[substr($i,1,j-1)]=substr($i,j+2)}} k["Package"] in v && v[k["Package"]]==k["Version"] {print k["Package"] ": " k["Pre-Depends"] (k["Pre-Depends"] ? ", " : "") k["Depends"]}' newest.txt pgdg-Packages | tee deps.txt
+libpq5: libc6 (>= 2.38), libgssapi-krb5-2 (>= 1.17), libldap2 (>= 2.6.2), libssl3t64 (>= 3.0.0)
+postgresql-18: locales | locales-all, postgresql-client-18 (= 18.7-1.pgdg24.04+5), postgresql-common (>= 275~), ssl-cert, tzdata, debconf (>= 0.5) | debconf-2.0, libc6 (>= 2.38), libgssapi-krb5-2 (>= 1.14+dfsg), libicu74 (>= 74.1-1~), libldap2 (>= 2.6.2), liblz4-1 (>= 0.0~r130), libnuma1 (>= 2.0.11), libpam0g (>= 0.99.7.1), libpq5 (>= 17~~), libselinux1 (>= 3.1~), libssl3t64 (>= 3.0.0), libsystemd0, liburing2 (>= 2.5), libuuid1 (>= 2.16), libxml2 (>= 2.7.4), libxslt1.1 (>= 1.1.25), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)
+postgresql-client-18: libpq5 (>= 18.7), postgresql-client-common (>= 182~), sensible-utils, libc6 (>= 2.38), liblz4-1 (>= 0.0~r127), libreadline8t64 (>= 6.0), libssl3t64 (>= 3.0.0), libzstd1 (>= 1.5.5), zlib1g (>= 1:1.1.4)
+postgresql-client-common: netbase, perl:any
+postgresql-common: init-system-helpers (>= 1.54~), debconf (>= 0.5.00) | debconf-2.0, libjson-perl, systemd | systemd-standalone-sysusers | systemd-sysusers, systemd | systemd-standalone-tmpfiles | systemd-tmpfiles, sysvinit-utils (>= 3.05-4~) | lsb-base, postgresql-client-common (= 297.pgdg24.04+1), ssl-cert (>= 1.0.11), ucf, perl:any
+$ cd <scratch>/dl && cut -d: -f2- deps.txt | tr ',' '\n' | sed -E 's/^ +//; s/[ (].*//; s/:any$//' | grep -v '^$' | sort -u | grep -v -x -F -f <(cut -d' ' -f1 newest.txt) | xargs dpkg-query -W -f='${Package} ${db:Status-Abbrev}${Version}\n' 2>&1
+dpkg-query: no packages found matching liburing2
+debconf ii 1.5.86ubuntu1
+init-system-helpers ii 1.66ubuntu1
+libc6 ii 2.39-0ubuntu8.12
+libgssapi-krb5-2 ii 1.20.1-6ubuntu2.10
+libicu74 ii 74.2-1ubuntu3.1
+libjson-perl ii 4.10000-1
+libldap2 ii 2.6.10+dfsg-0ubuntu0.24.04.1
+liblz4-1 ii 1.9.4-1build1.1
+libnuma1 ii 2.0.18-1ubuntu0.24.04.1
+libpam0g ii 1.5.3-5ubuntu5.7
+libreadline8t64 ii 8.2-4build1
+libselinux1 ii 3.5-2ubuntu2.1
+libssl3t64 ii 3.0.13-0ubuntu3.16
+libsystemd0 ii 255.4-1ubuntu8.18
+libuuid1 ii 2.39.3-9ubuntu6.6
+libxml2 ii 2.9.14+dfsg-1.3ubuntu3.10
+libxslt1.1 ii 1.1.39-0exp1ubuntu0.24.04.3
+libzstd1 ii 1.5.5+dfsg2-2build1.1
+locales ii 2.39-0ubuntu8.12
+netbase ii 6.4
+perl ii 5.38.2-3.2ubuntu0.7
+sensible-utils ii 0.0.22
+ssl-cert ii 1.1.2ubuntu1
+systemd ii 255.4-1ubuntu8.18
+sysvinit-utils ii 3.08-6ubuntu3
+tzdata ii 2026e-0ubuntu0.24.04.1
+ucf ii 3.0043+nmu1
+zlib1g ii 1:1.3.dfsg-3.1ubuntu2.3
+$ cd <scratch>/dl && awk -v RS= -F'\n' '{delete k; for(i=1;i<=NF;i++){j=index($i,": "); if(j) k[substr($i,1,j-1)]=substr($i,j+2)}} k["Package"]=="liburing2"{print k["Package"], k["Version"], k["Filename"]}' noble-main-Packages | tee newest-ubuntu.txt
+liburing2 2.5-1build1 pool/main/libu/liburing/liburing2_2.5-1build1_amd64.deb
+
+# R3 · fetch the .deb files (curl: bytes, seconds, URL)
+$ cat /proc/loadavg
+1.09 1.07 1.07 2/267 31872
+$ cd <scratch>/dl && for f in $(cut -d' ' -f3 newest.txt); do curl -fsS -O -w '%{size_download} %{time_total} %{url_effective}\n' "https://apt.postgresql.org/pub/repos/apt/$f"; done | tee -a fetch.txt; curl -fsS -O -w '%{size_download} %{time_total} %{url_effective}\n' "http://archive.ubuntu.com/ubuntu/$(cut -d' ' -f3 newest-ubuntu.txt)" | tee -a fetch.txt
+261612 0.173182 https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-19/libpq5_19.0-2.pgdg24.04+1_amd64.deb
+7657644 0.206457 https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-18_18.7-1.pgdg24.04+5_amd64.deb
+2118696 0.124366 https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-18/postgresql-client-18_18.7-1.pgdg24.04+5_amd64.deb
+48992 0.167838 https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-common/postgresql-client-common_297.pgdg24.04+1_all.deb
+108180 0.125760 https://apt.postgresql.org/pub/repos/apt/pool/main/p/postgresql-common/postgresql-common_297.pgdg24.04+1_all.deb
+21092 0.416907 http://archive.ubuntu.com/ubuntu/pool/main/libu/liburing/liburing2_2.5-1build1_amd64.deb
+
+# R3 · each .deb matches its verified index
+$ cd <scratch>/dl && awk -v RS= -F'\n' -v debs="$(ls *.deb | tr '\n' ' ')" 'BEGIN{n=split(debs,d," "); for(i=1;i<=n;i++) want[d[i]]=1} {delete k; for(i=1;i<=NF;i++){j=index($i,": "); if(j) k[substr($i,1,j-1)]=substr($i,j+2)}} {m=split(k["Filename"],p,"/"); if (p[m] in want) print k["SHA256"] "  " p[m]}' pgdg-Packages noble-main-Packages > SHA256SUMS && sha256sum -c SHA256SUMS
+libpq5_19.0-2.pgdg24.04+1_amd64.deb: OK
+postgresql-18_18.7-1.pgdg24.04+5_amd64.deb: OK
+postgresql-client-18_18.7-1.pgdg24.04+5_amd64.deb: OK
+postgresql-client-common_297.pgdg24.04+1_all.deb: OK
+postgresql-common_297.pgdg24.04+1_all.deb: OK
+liburing2_2.5-1build1_amd64.deb: OK
+
+# R3 · the maintainer scripts, read before any install (CLAUDE.md:61-63)
+$ cd <scratch>/dl && for d in *.deb; do mkdir <scratch>/ctl/${d%%_*} && dpkg-deb -e "$d" <scratch>/ctl/${d%%_*}; done && cd <scratch>/ctl && for p in *; do echo "$p: $(ls $p | tr '\n' ' ')"; done
+libpq5: control md5sums shlibs symbols triggers 
+liburing2: control md5sums shlibs symbols triggers 
+postgresql-18: control md5sums postinst postrm preinst prerm templates 
+postgresql-client-18: control md5sums postinst prerm 
+postgresql-client-common: conffiles control md5sums postinst postrm preinst prerm 
+postgresql-common: conffiles config control md5sums postinst postrm preinst prerm templates triggers 
+$ cd <scratch>/ctl && grep -c -E 'curl|wget|https?://' */preinst */postinst */prerm */postrm */config 2>/dev/null
+postgresql-18/preinst:0
+postgresql-client-common/preinst:0
+postgresql-common/preinst:0
+postgresql-18/postinst:0
+postgresql-client-18/postinst:0
+postgresql-client-common/postinst:0
+postgresql-common/postinst:0
+postgresql-18/prerm:0
+postgresql-client-18/prerm:0
+postgresql-client-common/prerm:0
+postgresql-common/prerm:0
+postgresql-18/postrm:0
+postgresql-client-common/postrm:0
+postgresql-common/postrm:0
+postgresql-common/config:0
+$ cd <scratch>/ctl && grep -n -E 'configure_version' postgresql-18/postinst; dpkg-deb -x <scratch>/dl/postgresql-client-common_*.deb <scratch>/xc && grep -n -E 'other cluster|ls /etc/postgresql|create_main_cluster|pg_createcluster -u|invoke-rc.d postgresql start' <scratch>/xc/usr/share/postgresql-common/maintscripts-functions
+10:    configure_version $VERSION "$2"
+81:create_main_cluster() {
+87:    # Skip if any other cluster already exists
+88:    [ "$(ls /etc/postgresql/*/*/postgresql.conf 2>/dev/null)" ] && return 0
+95:    create=$(pg_conftool /etc/postgresql-common/createcluster.conf show -bs create_main_cluster || :)
+99:    pg_createcluster -u postgres --no-status $VERSION main ||
+123:    create_main_cluster "$VERSION" "$2"
+132:    invoke-rc.d postgresql start $VERSION # systemd: argument ignored, starts all versions
+$ cat /usr/sbin/policy-rc.d; ls -d /run/systemd/system; echo "exit $?"
+#!/bin/sh
+exit 101
+ls: cannot access '/run/systemd/system': No such file or directory
+exit 2
+
+# R3 · extract the server and run its version check
+$ cat /proc/loadavg
+1.09 1.07 1.07 1/261 31961
+$ cd <scratch>/x18 && TIMEFORMAT='%R s to extract the two packages'; time (dpkg-deb -x <scratch>/dl/postgresql-18_*.deb . && dpkg-deb -x <scratch>/dl/liburing2_*.deb .)
+0.469 s to extract the two packages
+$ <scratch>/x18/usr/lib/postgresql/18/bin/postgres --version; echo "exit $?"
+<scratch>/x18/usr/lib/postgresql/18/bin/postgres: error while loading shared libraries: liburing.so.2: cannot open shared object file: No such file or directory
+exit 127
+$ LD_LIBRARY_PATH=<scratch>/x18/usr/lib/x86_64-linux-gnu <scratch>/x18/usr/lib/postgresql/18/bin/postgres --version; echo "exit $?"
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+exit 0
+$ ls <scratch>/x18/usr/share/postgresql/18/extension | grep -E '^(pg_stat_statements|btree_gist)\.control$'
+btree_gist.control
+pg_stat_statements.control
+
+# R3 · totals, computed from fetch.txt
+$ awk '{split($3,u,"/"); n[u[3]]++; b[u[3]]+=$1; t[u[3]]+=$2} END {for (h in n) printf "%s: %d files, %d bytes, %.3f s\n", h, n[h], b[h], t[h]}' <scratch>/dl/fetch.txt | sort; awk '{b+=$1; t+=$2} END {printf "all: %d files, %d bytes, %.3f s\n", NR, b, t}' <scratch>/dl/fetch.txt
+apt.postgresql.org: 7 files, 12015890 bytes, 1.423 s
+archive.ubuntu.com: 3 files, 1678102 bytes, 7.892 s
+www.postgresql.org: 1 files, 4812 bytes, 0.715 s
+all: 11 files, 13698804 bytes, 10.031 s
+$ stat -c '%s %n' <scratch>/dl/*.deb | awk '{s+=$1} END {print s " bytes in " NR " .deb files"}'
+10216216 bytes in 6 .deb files
+
+# R3 · what apt-get update fetches here first (its lists are empty): the same files, into a new empty folder (curl: bytes, seconds, URL)
+$ grep -E '^(URIs|Suites|Components):' /etc/apt/sources.list.d/ubuntu.sources; cat /etc/apt/sources.list.d/docker.list; apt-config dump | grep -E '^Acquire::(CompressionTypes::Order::|Languages::)'
+URIs: http://archive.ubuntu.com/ubuntu/
+Suites: noble noble-updates noble-backports
+Components: main universe restricted multiverse
+URIs: http://security.ubuntu.com/ubuntu/
+Suites: noble-security
+Components: main universe restricted multiverse
+deb [arch=amd64 signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu   noble stable
+Acquire::CompressionTypes::Order:: "gz";
+Acquire::Languages:: "none";
+$ cat /proc/loadavg
+1.09 1.07 1.07 1/261 31993
+$ cd <scratch>/upd && for s in noble noble-updates noble-backports noble-security; do h=archive.ubuntu.com; [ $s = noble-security ] && h=security.ubuntu.com; curl -fsS -o $s-InRelease -w '%{size_download} %{time_total} %{url_effective}\n' http://$h/ubuntu/dists/$s/InRelease; for c in main restricted universe multiverse; do curl -fsS -o $s-$c-Packages.gz -w '%{size_download} %{time_total} %{url_effective}\n' http://$h/ubuntu/dists/$s/$c/binary-amd64/Packages.gz; done; done | tee update.txt; for f in InRelease stable/binary-amd64/Packages.gz; do curl -fsS -o docker-$(basename $f) -w '%{size_download} %{time_total} %{url_effective}\n' https://download.docker.com/linux/ubuntu/dists/noble/$f; done | tee -a update.txt
+255850 0.862648 http://archive.ubuntu.com/ubuntu/dists/noble/InRelease
+1808488 2.304863 http://archive.ubuntu.com/ubuntu/dists/noble/main/binary-amd64/Packages.gz
+117405 0.418479 http://archive.ubuntu.com/ubuntu/dists/noble/restricted/binary-amd64/Packages.gz
+19315644 72.165785 http://archive.ubuntu.com/ubuntu/dists/noble/universe/binary-amd64/Packages.gz
+331072 1.828334 http://archive.ubuntu.com/ubuntu/dists/noble/multiverse/binary-amd64/Packages.gz
+126125 1.156022 http://archive.ubuntu.com/ubuntu/dists/noble-updates/InRelease
+1914997 1.238926 http://archive.ubuntu.com/ubuntu/dists/noble-updates/main/binary-amd64/Packages.gz
+2565056 11.862474 http://archive.ubuntu.com/ubuntu/dists/noble-updates/restricted/binary-amd64/Packages.gz
+2233329 0.538138 http://archive.ubuntu.com/ubuntu/dists/noble-updates/universe/binary-amd64/Packages.gz
+61195 0.440461 http://archive.ubuntu.com/ubuntu/dists/noble-updates/multiverse/binary-amd64/Packages.gz
+126173 0.561859 http://archive.ubuntu.com/ubuntu/dists/noble-backports/InRelease
+49046 0.663369 http://archive.ubuntu.com/ubuntu/dists/noble-backports/main/binary-amd64/Packages.gz
+20 0.208948 http://archive.ubuntu.com/ubuntu/dists/noble-backports/restricted/binary-amd64/Packages.gz
+36287 0.357324 http://archive.ubuntu.com/ubuntu/dists/noble-backports/universe/binary-amd64/Packages.gz
+669 0.217343 http://archive.ubuntu.com/ubuntu/dists/noble-backports/multiverse/binary-amd64/Packages.gz
+126127 0.653035 http://security.ubuntu.com/ubuntu/dists/noble-security/InRelease
+1612428 7.886069 http://security.ubuntu.com/ubuntu/dists/noble-security/main/binary-amd64/Packages.gz
+2442400 9.942425 http://security.ubuntu.com/ubuntu/dists/noble-security/restricted/binary-amd64/Packages.gz
+1632161 0.718478 http://security.ubuntu.com/ubuntu/dists/noble-security/universe/binary-amd64/Packages.gz
+68438 0.668373 http://security.ubuntu.com/ubuntu/dists/noble-security/multiverse/binary-amd64/Packages.gz
+48475 0.262923 https://download.docker.com/linux/ubuntu/dists/noble/InRelease
+92209 0.309888 https://download.docker.com/linux/ubuntu/dists/noble/stable/binary-amd64/Packages.gz
+$ awk '{split($3,u,"/"); n[u[3]]++; b[u[3]]+=$1; t[u[3]]+=$2} END {for (h in n) printf "%s: %d files, %d bytes, %.3f s\n", h, n[h], b[h], t[h]}' <scratch>/upd/update.txt | sort; awk '{b+=$1; t+=$2} END {printf "apt-get update: %d files, %d bytes, %.3f s\n", NR, b, t}' <scratch>/upd/update.txt
+archive.ubuntu.com: 15 files, 28941356 bytes, 94.825 s
+download.docker.com: 2 files, 140684 bytes, 0.573 s
+security.ubuntu.com: 5 files, 5881554 bytes, 19.868 s
+apt-get update: 22 files, 34963594 bytes, 115.266 s
+$ cat <scratch>/upd/update.txt <(grep -E 'apt\.postgresql\.org|liburing2' <scratch>/dl/fetch.txt) | awk '{b+=$1; t+=$2} END {printf "a real install downloads about %d bytes in about %.1f s (apt-get update plus the PGDG index and the six .deb files above)\n", b, t}'
+a real install downloads about 47000576 bytes in about 117.1 s (apt-get update plus the PGDG index and the six .deb files above)
+
+# R3 · after: nothing changed
+$ ls /etc/apt/sources.list.d /var/lib/apt/lists
+/etc/apt/sources.list.d:
+docker.list
+ubuntu.sources
+
+/var/lib/apt/lists:
+auxfiles
+partial
+$ dpkg-query -W postgresql-16 postgresql-client-16 postgresql-common postgresql-client-common libpq5 postgresql-18 postgresql-client-18 liburing2; echo "exit $?"
+dpkg-query: no packages found matching postgresql-18
+dpkg-query: no packages found matching postgresql-client-18
+dpkg-query: no packages found matching liburing2
+libpq5:amd64	16.15-0ubuntu0.24.04.1
+postgresql-16	16.15-0ubuntu0.24.04.1
+postgresql-client-16	16.15-0ubuntu0.24.04.1
+postgresql-client-common	257build1.1
+postgresql-common	257build1.1
+exit 1
+$ pg_lsclusters
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5432 down   postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+$ date -u '+%Y-%m-%d %H:%M UTC'; cat /proc/loadavg
+2026-12-09 12:11 UTC
+1.11 0.98 1.03 1/240 11846
