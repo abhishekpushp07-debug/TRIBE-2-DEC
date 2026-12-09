@@ -907,3 +907,16 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** the cost comes from repetition, wandering agents and heavy documents, not from the quality bar. (b) removes those and keeps every check that finds defects: tests first, lint, the gate, mutation testing, and three Opus reviewers per lens on crucial code (RG1). (c) would risk quality. Escapes found by later gates are logged, and a kind of review that lets two through gets stronger again.
 - **Undo:** delete plan/03-cost-plan.md, plan/cost-ledger.csv, scripts/cost-report.py, its test, its red log and evidence, the P001-A.COST ledger row and CLAUDE.md section 12.4; P001's spikes go back to their own pockets (D-195).
+
+## D-203 · The fixed context floor: read-only jobs run as Explore agents (D-202 K3)
+- **Status:** decided, 2026-12-09, by the orchestrator (D13), under D-202 K3.
+- **Evidence (measured, 9 Dec, one-turn probe agents on Sonnet 5.5 told to reply "OK" with no tool call; first-call context from each transcript's token counts):** general-purpose 59,474 tokens; Explore (no CLAUDE.md, no edit tools) 52,104. A custom agent type written during a session is not offered until a new session starts ("Agent type 'lean-worker' not found").
+- **What changes:**
+  - Reviewers, skeptics and readers run as Explore agents (`agentType: 'Explore'` in workflow scripts). Their pack carries the CLAUDE.md sections they need (K3), because Explore does not load CLAUDE.md.
+  - Builders and fixers stay general-purpose: they edit files.
+  - `.claude/agents/lean-worker.md` (core file and shell tools only) is committed, for sessions that start in this repository. The first such session measures its floor and records it here.
+  - The rest of the floor (about 52,000 tokens) is the harness's own prompt and the account's connectors. The levers that remain are fewer turns and fewer agents (K3, K5).
+- **Options:** (a) keep every agent general-purpose; (b) Explore for read-only jobs, with the rules in the pack.
+- **Choice:** (b).
+- **Reason:** it saves about 7,400 tokens on every turn of every read-only agent, and the reviewer still gets the rules it needs, by section, in its pack.
+- **Undo:** workflow scripts drop `agentType: 'Explore'`; delete `.claude/agents/lean-worker.md`.
