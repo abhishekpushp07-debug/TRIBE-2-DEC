@@ -25,7 +25,7 @@ Exit codes of `scripts/p001/android-sdk.sh`: 0 done; 1 HOME and ANDROID_HOME bot
 - **R8. Install checked.** If the CLI exits non-zero, the install exits 5 at once and names the CLI's exit code, even when every package is in place (fail closed). If it exits 0, the install checks again with R3 and, if anything is missing, exits 5 naming every missing item: the CLI exits 0 for an unknown package (`evidence/P001-A.I/cli-behaviour.txt`, part 2), so its exit code alone proves nothing.
 - **R9. Usage.** The script takes no argument. Any argument prints `usage: bash scripts/p001/android-sdk.sh` on stderr and exits 2, before anything else is looked at (so also with HOME and ANDROID_HOME unset), downloading and writing nothing.
 - **R10. Races.** Two installs into the same SDK are serialised by a lock on the SDK folder itself (`flock`, which writes nothing): the second waits until the first ends, then finds the SDK complete and prints `android-sdk: already installed (<sdk>)`; both exit 0 and the CLI runs once.
-- **R11. Foreign folders.** A `cmdline-tools/latest` whose `source.properties` does not say exactly `Pkg.Revision=24.0` (another SDK's, at 23.0, 24.1, 2.0, 24.0.1 or 2400) is never deleted or changed: the install refuses with exit 6 and names it.
+- **R11. Foreign folders.** A `cmdline-tools/latest` whose `source.properties` does not say exactly `Pkg.Revision=24.0` (another SDK's, at 23.0, 24.1, 2.0, 24.0.1 or 2400, or a link to nowhere), or a file named `cmdline-tools` where that folder belongs, is never deleted or changed: the install refuses with exit 6, before any download, with one line that names `<sdk>/cmdline-tools/latest`.
 
 ## Out of scope
 - Running the app (no emulator here: no `/dev/kvm`) and benchmarks (P006-B onward, on real phones).
@@ -52,7 +52,7 @@ Test file: `scripts/test/p001-android-sdk.test.mjs`. It builds its own fixture S
 - `R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything`
 - `R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset`
 - `R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once`
-- `R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was`
+- `R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere, or a file named cmdline-tools, is refused with exit 6 before any download and left as it was`
 
 ## Integration test (opt-in)
 File `scripts/test/p001-android-sdk.integration.mjs` holds one test, "I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics". It downloads the real archive, CLI and packages into a temporary HOME and ANDROID_HOME (XDG_CACHE_HOME, XDG_CONFIG_HOME and XDG_DATA_HOME inside that HOME; a two-line canary appended to JAVA_TOOL_OPTIONS), compares the script's stdout whole (the terms' link included), looks in the output for every part of 8 or more characters of the values of the variables in `scripts/test/p001-android-sdk.canaries.mjs` (split at spaces, newlines and `:`, `/`, `@`, `=`, `,` and `;`, after the SDK's own path is taken out of the output), and registers no test unless `ANDROID_SDK_INTEGRATION=1`:

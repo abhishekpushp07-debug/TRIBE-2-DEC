@@ -279,7 +279,7 @@ test("R10 of two installs racing into one SDK the second waits for the first, th
   assert.equal(calls(fx).length, 1);
 });
 
-test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was", async (t) => {
+test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere, or a file named cmdline-tools, is refused with exit 6 before any download and left as it was", async (t) => {
   // So are a link to nowhere at cmdline-tools/latest and a file named cmdline-tools, before any download: a recording
   // curl is first on PATH.
   for (const name of ["23.0", "24.1", "2.0", "24.0.1", "2400", "a link to nowhere", "a file named cmdline-tools"]) {
