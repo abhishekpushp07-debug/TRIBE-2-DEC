@@ -1,33 +1,105 @@
-# P001-A.PROG planted defects (version 2): 29 of 29 caught. Each line: one defect, the whole test file run with node --test --test-reporter=spec (scripts/test/p001-progress.test.mjs), then restored.
-# Run on a copy of scripts/progress.py, scripts/scan-logs.mjs, the test file and this script (same relative paths), so the repository stayed usable during the run.
-# An earlier run, before the last R6 case was added, caught 28 of 29: "check 3: the spec reporter's pass line not required" survived, so R6 gained the spec-reporter case (a line that only contains the name).
-CAUGHT   pass 10 fail 2  percent: rounded instead of floored  <- R2 the percent has two decimals and is never rou; R8 update re-runs done pockets and moves a faili
-CAUGHT   pass 11 fail 1  ledger: may lose guide pockets  <- R3 a ledger missing a guide pocket, repeating an
-CAUGHT   pass 11 fail 1  ledger: an added pocket sorted to the end, not after its phase's guide pockets  <- R1 seed adds one row per guide pocket and four p
-CAUGHT   pass 11 fail 1  add: a duplicate id or an unknown phase accepted  <- R1 seed adds one row per guide pocket and four p
-CAUGHT   pass 11 fail 1  check 1: a commit from another branch accepted  <- R4 check 1: an unknown commit, or one that touch
-CAUGHT   pass 11 fail 1  check 1: a commit that touches other folders accepted  <- R4 check 1: an unknown commit, or one that touch
-CAUGHT   pass 11 fail 1  check 2: read from the working tree, not from HEAD  <- R5 check 2: a warning, no pass, no command line,
-CAUGHT   pass  8 fail 4  check 2: the cat-file reader loses a byte between answers  <- R2 the percent has two decimals and is never rou; R6 check 3: a spec-named test that is missing, s; R8 update re-runs done pockets and moves a faili; R9 update puts a six-line entry with IST time at
-CAUGHT   pass 11 fail 1  check 2: the command line not required  <- R5 check 2: a warning, no pass, no command line,
-CAUGHT   pass 11 fail 1  check 2: a non-zero exit code accepted  <- R5 check 2: a missing tests.txt, a non-zero exit
-CAUGHT   pass 11 fail 1  check 2: TAP summary not read  <- R5 check 2: a missing tests.txt, a non-zero exit
-CAUGHT   pass 11 fail 1  check 2: a run with no passing test accepted  <- R5 check 2: a warning, no pass, no command line,
-CAUGHT   pass 11 fail 1  check 2: warnings ignored  <- R5 check 2: a warning, no pass, no command line,
-CAUGHT   pass 11 fail 1  check 2: TAP warnings ignored  <- R5 check 2: a warning, no pass, no command line,
-CAUGHT   pass 11 fail 1  check 2: JVM Picked up lines accepted  <- R5 check 2: a warning, no pass, no command line,
-CAUGHT   pass 11 fail 1  check 2: a missing screenshot accepted  <- R5 check 2: a pocket that changes a screen needs
-CAUGHT   pass 11 fail 1  check 3: skipped tests in test files ignored  <- R6 check 3: a spec-named test that is missing, s
-CAUGHT   pass 11 fail 1  check 3: the spec reporter's pass line not required  <- R6 check 3: a spec-named test that is missing, s
-CAUGHT   pass 11 fail 1  check 3: in TAP, a longer name counts as the spec's name  <- R6 check 3: a spec-named test that is missing, s
-CAUGHT   pass 11 fail 1  check 3: a spec-named test absent from the run accepted  <- R6 check 3: a spec-named test that is missing, s
-CAUGHT   pass 11 fail 1  check 3: a missing spec not reported  <- R7 mark refuses done unless checks 1 to 3 pass
-CAUGHT   pass 11 fail 1  check 3: a spec that names no test accepted  <- R6 check 3: a spec-named test that is missing, s
-CAUGHT   pass  7 fail 5  mark: done without checks  <- R5 check 2: a missing tests.txt, a non-zero exit; R5 check 2: a pocket that changes a screen needs; R5 check 2: a warning, no pass, no command line,; R6 check 3: a spec-named test that is missing, s; R7 mark refuses done unless checks 1 to 3 pass
-CAUGHT   pass 11 fail 1  record: JVM Picked up lines kept  <- R10 record keeps the command, the output and the
-CAUGHT   pass 11 fail 1  record: no secret scan  <- R10 record keeps the command, the output and the
-CAUGHT   pass 11 fail 1  update: a failed re-check not acted on  <- R8 update re-runs done pockets and moves a faili
-CAUGHT   pass 11 fail 1  update: failing pockets not moved back to doing  <- R8 update re-runs done pockets and moves a faili
-CAUGHT   pass 11 fail 1  update: the pockets done since the last update not named  <- R9 update puts a six-line entry with IST time at
-CAUGHT   pass 11 fail 1  update: a changed total not reported  <- R9 update puts a six-line entry with IST time at
-restored: ℹ pass 12 ℹ fail 0
+# evidence/P001-A.PROG/mutations.txt: P001-A.PROG version 4, planted defects, 87 of 87 caught (D-173). Made with
+#   $ python3 evidence/P001-A.PROG/mutations.py <output file>
+# from the root of a throwaway git worktree of commit f9d6da7 under <scratch> (removed afterwards: the runner edits the script in place),
+# Node v24.22.3 first on PATH, NODE_TEST_CONTEXT unset, HOME and TMPDIR empty scratch folders; started 2026-12-09T12:18:55Z, ended 2026-12-09T13:21:23Z (UTC).
+# The files, as in f9d6da7: scripts/progress.py (blob fa1b584e1b901322e5f39ce8121049b09a1563dc), scripts/test/p001-progress.test.mjs
+# (blob eaa7136ae1edf2350b5daed12d042ef884bccdc9), evidence/P001-A.PROG/mutations.py (blob 011b5e40a586175e3e9a8537cdf1ada8c83b203e).
+# For each defect the runner changes the script, runs the whole test file with Node's JUnit reporter and restores the script. A line:
+# CAUGHT when a test failed on an assertion (AssertionError or ERR_ASSERTION in its failure, read from the run's XML), else SURVIVED;
+# the run's passed and failed tests; [the requirement the defect breaks, or "review" for a survivor a review of version 2 showed]; the
+# defect; after "<-" the first 60 characters of each test that failed on an assertion. "restored" is the whole file on the restored script.
+# Earlier runs, replaced by this one: a fast screen (scratch only: each defect against its own requirement's tests only) had nine
+# survivors. Seven got their assertions and are listed (T035, red log P001-A.PROG.r11); "re-check: document and run pockets re-run too"
+# is caught by R4's test in this run; "re-check: its own timeout, not record's" (60 seconds instead of TIMEOUT) is not listed: no test
+# re-runs a pocket for longer than a minute, and update has no timeout option (plan: no option without a user). It is an open issue.
+# A full run at 004aa45, stopped, showed R5's merge case making no merge (T036, red log r12); a full run at 9520397 caught 86 of 87:
+# a ledger read before the lock was caught only when six parallel marks raced (T037, red log r13).
+CAUGHT   pass 18 fail  1  [R1] ledger: another header accepted  <- R1 the ledger is id,title,status,commit and a pocket's spec 
+CAUGHT   pass  4 fail 15  [R1] ledger: written with a fifth column  <- R1 the ledger is id,title,status,commit and a pocket's spec ; R2 a ledger that would shrink the total, repeats or bends an; R3 the percent counts only checked done pockets and is floor; R4 the kind is computed: code needs its tests, run its linke; R6 check 2: only a run whose XML passed counts; a failure wi; R6 check 2: run.txt must hold a whitelisted command, its sta; R7 check 3: every listed test is a passed test case by exact; R8 mark sets done only when the checks pass, with the newest; R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check runs in a fresh worktree of HEAD with node_; R10 the re-check applies checks 2 and 3 to the re-run: a run; R11 update writes six lines at the top of PROGRESS.md, the s; R11 update refuses a damaged progress comment before writing; R12 concurrent marks are all kept, a mark waits for the lock; R12 a mark made while update re-checks is kept, and a pocket
+CAUGHT   pass 18 fail  1  [R2] ledger: a bent id accepted  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] ledger: a missing guide or prove pocket accepted  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] ledger: a repeated id accepted  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] ledger: an unknown status accepted  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] ledger: an unknown phase accepted  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] ledger: a row with five fields read as four  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] add: the title keeps its line breaks  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R2] add: the new row not checked  <- R2 a ledger that would shrink the total, repeats or bends an
+CAUGHT   pass 18 fail  1  [R3] percent: rounded, not floored  <- R3 the percent counts only checked done pockets and is floor
+CAUGHT   pass 16 fail  3  [R3] status: exit 0 while a pocket fails  <- R3 the percent counts only checked done pockets and is floor; R5 check 1: a commit outside HEAD's history, a ref name, a s; R6 check 2: only a run whose XML passed counts; a failure wi
+CAUGHT   pass 18 fail  1  [R3] status --json: no failing pockets  <- R3 the percent counts only checked done pockets and is floor
+CAUGHT   pass 11 fail  8  [R3] percent: a done pocket counts without its checks  <- R3 the percent counts only checked done pockets and is floor; R4 the kind is computed: code needs its tests, run its linke; R5 check 1: a commit outside HEAD's history, a ref name, a s; R6 check 2: only a run whose XML passed counts; a failure wi; R6 check 2: run.txt must hold a whitelisted command, its sta; R7 check 3: every listed test is a passed test case by exact; R10 update re-runs 3 random done code pockets at HEAD and mo; R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [R3] status: counts without thousands separators  <- R3 the percent counts only checked done pockets and is floor
+CAUGHT   pass 18 fail  1  [R4] kind: a guide pocket's title read from the ledger  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R4] kind: a prove pocket is a document  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R4] kind: a red log does not make a code pocket  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R4] kind: every pocket with a commit is a code pocket  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R4] run pocket: its output need not be linked  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R4] run pocket: its output need not exist at HEAD  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R5] check 1: a commit outside HEAD's history counts  <- R5 check 1: a commit outside HEAD's history, a ref name, a s
+CAUGHT   pass 18 fail  1  [R5] check 1: a short hash counts  <- R5 check 1: a commit outside HEAD's history, a ref name, a s
+CAUGHT   pass 18 fail  1  [R5] check 1: a commit off the proof path counts  <- R5 check 1: a commit outside HEAD's history, a ref name, a s
+CAUGHT   pass 18 fail  1  [R5] check 1: a shallow clone is read  <- R5 check 1: a commit outside HEAD's history, a ref name, a s
+CAUGHT   pass 17 fail  2  [R5] check 1: a code pocket's proof is its whole evidence folder  <- R4 the kind is computed: code needs its tests, run its linke; R5 check 1: a commit outside HEAD's history, a ref name, a s
+CAUGHT   pass 18 fail  1  [R5] check 1: a doc pocket's evidence folder does not count  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R5] check 1: a commit that came in through a merge left out (no --full-history)  <- R5 check 1: a commit outside HEAD's history, a ref name, a s
+CAUGHT   pass 18 fail  1  [R6] judge: a failure without an assertion counts as an assertion failure  <- R6 check 2: only a run whose XML passed counts; a failure wi
+CAUGHT   pass 17 fail  2  [R6] judge: a skipped or todo test passes  <- R6 check 2: only a run whose XML passed counts; a failure wi; R10 the re-check applies checks 2 and 3 to the re-run: a run
+CAUGHT   pass 17 fail  2  [R6] judge: a failed test passes  <- R6 check 2: only a run whose XML passed counts; a failure wi; R8 mark sets done only when the checks pass, with the newest
+CAUGHT   pass 18 fail  1  [R6] judge: an XML without a test case passes  <- R6 check 2: only a run whose XML passed counts; a failure wi
+CAUGHT   pass 18 fail  1  [R6] check 2: a non-zero exit code accepted  <- R6 check 2: run.txt must hold a whitelisted command, its sta
+CAUGHT   pass 18 fail  1  [R6] check 2: run.txt's command not checked against the whitelist  <- R6 check 2: run.txt must hold a whitelisted command, its sta
+CAUGHT   pass 18 fail  1  [R6] check 2: run.txt's start time not required  <- R6 check 2: run.txt must hold a whitelisted command, its sta
+CAUGHT   pass 16 fail  3  [R6] checks 1 to 3: read from the working tree, not from HEAD  <- R6 check 2: run.txt must hold a whitelisted command, its sta; R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check runs in a fresh worktree of HEAD with node_
+CAUGHT   pass 18 fail  1  [R7] check 3: a longer test name counts  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass  6 fail 13  [R7] check 3: names read from the whole spec, not its Tests section  <- R1 the ledger is id,title,status,commit and a pocket's spec ; R3 the percent counts only checked done pockets and is floor; R5 check 1: a commit outside HEAD's history, a ref name, a s; R6 check 2: only a run whose XML passed counts; a failure wi; R6 check 2: run.txt must hold a whitelisted command, its sta; R7 check 3: every listed test is a passed test case by exact; R8 mark sets done only when the checks pass, with the newest; R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check runs in a fresh worktree of HEAD with node_; R10 the re-check applies checks 2 and 3 to the re-run: a run; R11 update writes six lines at the top of PROGRESS.md, the s; R11 update refuses a damaged progress comment before writing; R12 a mark made while update re-checks is kept, and a pocket
+CAUGHT   pass 18 fail  1  [R7] check 3: only - bullets name tests  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [R7] check 3: only the first name of a list item  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [R7] check 3: a test with subtests counts as a test case  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [review] check 3: the expectFailure marker allowed  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [R7] check 3: the todo marker allowed  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [review] check 3: a marker given as an option allowed  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [R7] check 3: a test file missing at HEAD accepted  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 18 fail  1  [R7] check 3: a spec that names no test accepted  <- R7 check 3: every listed test is a passed test case by exact
+CAUGHT   pass 16 fail  3  [R8] mark: done without the checks  <- R4 the kind is computed: code needs its tests, run its linke; R7 check 3: every listed test is a passed test case by exact; R8 mark sets done only when the checks pass, with the newest
+CAUGHT   pass 18 fail  1  [R8] mark: the oldest proof commit, not the newest  <- R8 mark sets done only when the checks pass, with the newest
+CAUGHT   pass 18 fail  1  [R8] mark: another status clears the commit  <- R8 mark sets done only when the checks pass, with the newest
+CAUGHT   pass 18 fail  1  [R9] record: a forged command runs  <- R9 record refuses a forged command or an unknown pocket and 
+CAUGHT   pass 18 fail  1  [R9] record: the XML may go to another pocket's folder  <- R9 record refuses a forged command or an unknown pocket and 
+CAUGHT   pass 18 fail  1  [R9] record: an unknown pocket recorded  <- R9 record refuses a forged command or an unknown pocket and 
+CAUGHT   pass 18 fail  1  [R9] record: the whole environment reaches the command  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: the caller's HOME reaches the command  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: stdin left open, so bash may read its startup files  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: no secret scan  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: a scanner that starts and fails counts as clean  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: the printed output scanned instead of the XML  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [review] record: a scanner that cannot start counts as clean  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: the folder not emptied before the run  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: a refused run's XML kept  <- R9 record saves the XML and run.txt, gives the command only 
+CAUGHT   pass 18 fail  1  [R9] record: the timeout kills bash only  <- R9 record kills the whole process group at its timeout
+CAUGHT   pass  5 fail 14  [R9] record: run.txt without the start time  <- R1 the ledger is id,title,status,commit and a pocket's spec ; R3 the percent counts only checked done pockets and is floor; R5 check 1: a commit outside HEAD's history, a ref name, a s; R6 check 2: only a run whose XML passed counts; a failure wi; R6 check 2: run.txt must hold a whitelisted command, its sta; R7 check 3: every listed test is a passed test case by exact; R8 mark sets done only when the checks pass, with the newest; R9 record saves the XML and run.txt, gives the command only ; R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check runs in a fresh worktree of HEAD with node_; R10 the re-check applies checks 2 and 3 to the re-run: a run; R11 update writes six lines at the top of PROGRESS.md, the s; R11 update refuses a damaged progress comment before writing; R12 a mark made while update re-checks is kept, and a pocket
+CAUGHT   pass 18 fail  1  [review] re-check: only the exit code read  <- R10 the re-check applies checks 2 and 3 to the re-run: a run
+CAUGHT   pass 17 fail  2  [review] re-check: run in the working tree, not a worktree of HEAD  <- R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check runs in a fresh worktree of HEAD with node_
+CAUGHT   pass 18 fail  1  [review] re-check: every done code pocket, not 3  <- R10 update re-runs 3 random done code pockets at HEAD and mo
+CAUGHT   pass 18 fail  1  [R10] re-check: document and run pockets re-run too  <- R4 the kind is computed: code needs its tests, run its linke
+CAUGHT   pass 18 fail  1  [R10] re-check: the first 3, not 3 at random  <- R10 update re-runs 3 random done code pockets at HEAD and mo
+CAUGHT   pass 16 fail  3  [R10] update: a failed re-check not moved back  <- R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check runs in a fresh worktree of HEAD with node_; R10 the re-check applies checks 2 and 3 to the re-run: a run
+CAUGHT   pass 16 fail  3  [review] update: a pocket failing its checks not moved back  <- R4 the kind is computed: code needs its tests, run its linke; R10 update re-runs 3 random done code pockets at HEAD and mo; R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [R10] re-check: node_modules not linked  <- R10 the re-check runs in a fresh worktree of HEAD with node_
+CAUGHT   pass 18 fail  1  [R10] re-check: the worktree left registered  <- R10 the re-check runs in a fresh worktree of HEAD with node_
+CAUGHT   pass 18 fail  1  [R11] update: the entry at the end of PROGRESS.md  <- R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 17 fail  2  [R11] update: the status line not first  <- R10 update re-runs 3 random done code pockets at HEAD and mo; R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [R11] update: the pockets done since the last update not named  <- R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [R11] update: a changed total not reported  <- R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [R11] update: older machine comments kept  <- R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass  7 fail 12  [R11] update: times in UTC  <- R1 the ledger is id,title,status,commit and a pocket's spec ; R2 a ledger that would shrink the total, repeats or bends an; R3 the percent counts only checked done pockets and is floor; R4 the kind is computed: code needs its tests, run its linke; R5 check 1: a commit outside HEAD's history, a ref name, a s; R6 check 2: only a run whose XML passed counts; a failure wi; R6 check 2: run.txt must hold a whitelisted command, its sta; R7 check 3: every listed test is a passed test case by exact; R9 record saves the XML and run.txt, gives the command only ; R10 update re-runs 3 random done code pockets at HEAD and mo; R10 the re-check applies checks 2 and 3 to the re-run: a run; R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [R11] update: a damaged comment read as no comment  <- R11 update refuses a damaged progress comment before writing
+CAUGHT   pass 18 fail  1  [R11] update: the comment read after the ledger is written  <- R11 update refuses a damaged progress comment before writing
+CAUGHT   pass 18 fail  1  [R11] update: a text option keeps its line breaks  <- R11 update writes six lines at the top of PROGRESS.md, the s
+CAUGHT   pass 18 fail  1  [review] lock: none  <- R12 concurrent marks are all kept, a mark waits for the lock
+CAUGHT   pass 18 fail  1  [R12] lock: in the worktree's own git directory, not the common one  <- R12 concurrent marks are all kept, a mark waits for the lock
+CAUGHT   pass 18 fail  1  [R12] lock: the ledger read before the lock  <- R12 concurrent marks are all kept, a mark waits for the lock
+CAUGHT   pass 18 fail  1  [R12] lock: the ledger's mode not kept  <- R12 concurrent marks are all kept, a mark waits for the lock
+CAUGHT   pass 18 fail  1  [R12] update: a pocket that left done during the re-check moved back  <- R12 a mark made while update re-checks is kept, and a pocket
+CAUGHT   pass 18 fail  1  [R12] update: the lock held through the re-check  <- R12 a mark made while update re-checks is kept, and a pocket
+restored: pass 19 fail 0
+87 of 87 caught

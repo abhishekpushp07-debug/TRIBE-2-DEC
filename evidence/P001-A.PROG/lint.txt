@@ -1,0 +1,182 @@
+# evidence/P001-A.PROG/lint.txt: the lint and type checks of P001-A.PROG version 4, and its simplify numbers (D-177: they are here and in the
+# report line; there is no simplify.txt). Made 2026-12-09T13:22:30Z at commit f9d6da7, from the worktree root, v24.22.3 first on PATH,
+# NODE_TEST_CONTEXT unset; ruff 0.16.9, mypy 2.3.1, Python 3.13.18. The files checked, as in that commit:
+#   scripts/progress.py (blob fa1b584e1b901322e5f39ce8121049b09a1563dc)
+#   scripts/test/p001-progress.test.mjs (blob eaa7136ae1edf2350b5daed12d042ef884bccdc9)
+#   evidence/P001-A.PROG/mutations.py (blob 011b5e40a586175e3e9a8537cdf1ada8c83b203e)
+# Each command follows "$ ", then its whole output (standard error included), then its exit code. Part 4's greps exit 1 because they
+# find nothing; part 5 exits 1 on purpose: it lists every function above complexity 1, the meter of D15 and D16. The earlier versions measured in part 7 are written to a temporary folder <tmp>.
+
+== 1. Python: mypy --strict, and ruff ANN and C901 (highest complexity allowed 10), on the script and the planted-defect runner
+
+$ python3 -m mypy --strict scripts/progress.py evidence/P001-A.PROG/mutations.py
+Success: no issues found in 2 source files
+exit 0
+
+$ /root/.local/bin/ruff check --isolated --select ANN,C901 --config 'lint.mccabe.max-complexity=10' scripts/progress.py evidence/P001-A.PROG/mutations.py
+All checks passed!
+exit 0
+
+== 2. The test file: tsc in strict mode (// @ts-check, JSDoc types, no type-assertion casts)
+
+$ npx tsc --noEmit --allowJs --checkJs --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-progress.test.mjs
+exit 0
+
+== 3. The test file: ESLint with the repository's config (npm run lint covers scripts/), plus complexity 10 and depth 3
+
+$ npx eslint --max-warnings 0 --rule '{"complexity":["error",10],"max-depth":["error",3]}' scripts/test/p001-progress.test.mjs
+exit 0
+
+== 4. The test file holds no skip, todo, only or expectFailure marker: the script's own check 3 regex, and scripts/suite-check.mjs's file rules
+
+$ grep -c -E '\b(skip|todo|only|expectFailure)\s*[(:]' scripts/test/p001-progress.test.mjs
+0
+exit 1
+
+$ grep -c -E '\b(test|it|describe)\.(only|skip|todo)\(|\{\s*(only|skip|todo):\s*(true|["'\''])' scripts/test/p001-progress.test.mjs
+0
+exit 1
+
+== 5. Per-function complexity of the script (simplify meter): every function above 1
+
+# version 2 (78acc99, the starting commit):
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise <tmp>/progress-78acc99.py
+<tmp>/progress-78acc99.py:83:5: C901 `guide` is too complex (6 > 1)
+<tmp>/progress-78acc99.py:101:5: C901 `expected` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:114:5: C901 `read_ledger` is too complex (5 > 1)
+<tmp>/progress-78acc99.py:128:5: C901 `validate` is too complex (9 > 1)
+<tmp>/progress-78acc99.py:172:5: C901 `row_of` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:190:9: C901 `read` is too complex (4 > 1)
+<tmp>/progress-78acc99.py:213:9: C901 `tests` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:221:5: C901 `run_problems` is too complex (10 > 1)
+<tmp>/progress-78acc99.py:255:5: C901 `is_skipped` is too complex (4 > 1)
+<tmp>/progress-78acc99.py:265:5: C901 `passed` is too complex (3 > 1)
+<tmp>/progress-78acc99.py:275:5: C901 `test_problems` is too complex (3 > 1)
+<tmp>/progress-78acc99.py:289:5: C901 `commit_problems` is too complex (5 > 1)
+<tmp>/progress-78acc99.py:303:5: C901 `verify` is too complex (5 > 1)
+<tmp>/progress-78acc99.py:339:5: C901 `run_command` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:363:5: C901 `cmd_add` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:374:5: C901 `cmd_status` is too complex (3 > 1)
+<tmp>/progress-78acc99.py:391:5: C901 `cmd_mark` is too complex (3 > 1)
+<tmp>/progress-78acc99.py:409:5: C901 `secret_hits` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:421:5: C901 `cmd_record` is too complex (4 > 1)
+<tmp>/progress-78acc99.py:449:5: C901 `recheck` is too complex (3 > 1)
+<tmp>/progress-78acc99.py:467:5: C901 `check_line` is too complex (2 > 1)
+<tmp>/progress-78acc99.py:479:5: C901 `since_line` is too complex (3 > 1)
+<tmp>/progress-78acc99.py:518:5: C901 `cmd_update` is too complex (4 > 1)
+<tmp>/progress-78acc99.py:567:5: C901 `main` is too complex (3 > 1)
+Found 24 errors.
+exit 1
+
+# version 4 at its first green run (ac8277b, before the simplify pass):
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise <tmp>/progress-ac8277b.py
+<tmp>/progress-ac8277b.py:120:5: C901 `find` is too complex (3 > 1)
+<tmp>/progress-ac8277b.py:129:5: C901 `guide` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:139:5: C901 `valid` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:150:5: C901 `load` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:183:5: C901 `worktree` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:196:5: C901 `history` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:209:5: C901 `kind` is too complex (3 > 1)
+<tmp>/progress-ac8277b.py:235:5: C901 `judge` is too complex (8 > 1)
+<tmp>/progress-ac8277b.py:264:5: C901 `run_problems` is too complex (5 > 1)
+<tmp>/progress-ac8277b.py:287:5: C901 `problems_of` is too complex (6 > 1)
+<tmp>/progress-ac8277b.py:309:5: C901 `summarize` is too complex (3 > 1)
+<tmp>/progress-ac8277b.py:329:5: C901 `run` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:343:5: C901 `clean` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:370:5: C901 `cmd_status` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:381:5: C901 `cmd_mark` is too complex (4 > 1)
+<tmp>/progress-ac8277b.py:401:5: C901 `cmd_record` is too complex (3 > 1)
+<tmp>/progress-ac8277b.py:418:5: C901 `previous` is too complex (3 > 1)
+<tmp>/progress-ac8277b.py:430:5: C901 `since` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:441:5: C901 `cmd_update` is too complex (3 > 1)
+<tmp>/progress-ac8277b.py:449:9: C901 `move_back` is too complex (2 > 1)
+<tmp>/progress-ac8277b.py:469:5: C901 `main` is too complex (3 > 1)
+Found 21 errors.
+exit 1
+
+# version 4 now:
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise scripts/progress.py
+scripts/progress.py:109:5: C901 `find` is too complex (2 > 1)
+scripts/progress.py:117:5: C901 `guide` is too complex (2 > 1)
+scripts/progress.py:126:5: C901 `valid` is too complex (2 > 1)
+scripts/progress.py:137:5: C901 `load` is too complex (2 > 1)
+scripts/progress.py:164:5: C901 `worktree` is too complex (2 > 1)
+scripts/progress.py:177:5: C901 `history` is too complex (2 > 1)
+scripts/progress.py:190:5: C901 `kind` is too complex (2 > 1)
+scripts/progress.py:214:5: C901 `judge` is too complex (7 > 1)
+scripts/progress.py:241:5: C901 `run_problems` is too complex (5 > 1)
+scripts/progress.py:263:5: C901 `problems_of` is too complex (6 > 1)
+scripts/progress.py:284:5: C901 `summarize` is too complex (3 > 1)
+scripts/progress.py:305:5: C901 `run` is too complex (2 > 1)
+scripts/progress.py:319:5: C901 `clean` is too complex (2 > 1)
+scripts/progress.py:345:5: C901 `cmd_status` is too complex (2 > 1)
+scripts/progress.py:356:5: C901 `cmd_mark` is too complex (4 > 1)
+scripts/progress.py:376:5: C901 `cmd_record` is too complex (3 > 1)
+scripts/progress.py:393:5: C901 `previous` is too complex (3 > 1)
+scripts/progress.py:405:5: C901 `since` is too complex (2 > 1)
+scripts/progress.py:416:5: C901 `cmd_update` is too complex (3 > 1)
+scripts/progress.py:424:9: C901 `move_back` is too complex (2 > 1)
+scripts/progress.py:444:5: C901 `main` is too complex (3 > 1)
+Found 21 errors.
+exit 1
+
+== 6. Per-function complexity of the test file: every function above 1
+
+# version 2 (78acc99), read from standard input under the same file name, so the repository's ESLint config applies:
+$ git show 78acc99:scripts/test/p001-progress.test.mjs | npx eslint --stdin --stdin-filename scripts/test/p001-progress.test.mjs --rule '{"complexity":["warn",1]}' | grep -o 'complexity of [0-9]*' | sort | uniq -c
+      1 complexity of 10
+      2 complexity of 2
+      2 complexity of 3
+      2 complexity of 4
+exit 0
+
+# version 4 now:
+$ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-progress.test.mjs | grep -o 'complexity of [0-9]*' | sort | uniq -c
+     16 complexity of 2
+      5 complexity of 3
+      2 complexity of 4
+      2 complexity of 5
+exit 0
+
+== 7. Sizes: code lines (no blank or comment-only line) and decision points, before and after
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-78acc99.py | wc -l
+483
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-ac8277b.py | wc -l
+400
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' scripts/progress.py | wc -l
+379
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-78acc99.test.mjs | wc -l
+296
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' scripts/test/p001-progress.test.mjs | wc -l
+525
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-78acc99.py
+{"file": "<tmp>/progress-78acc99.py", "decision_points": 195, "functions": 46}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-ac8277b.py
+{"file": "<tmp>/progress-ac8277b.py", "decision_points": 134, "functions": 39}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py scripts/progress.py
+{"file": "scripts/progress.py", "decision_points": 134, "functions": 38}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-78acc99.test.mjs
+{"file":"<tmp>/p001-progress-78acc99.test.mjs","decision_points":21,"functions":44}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs scripts/test/p001-progress.test.mjs
+{"file":"scripts/test/p001-progress.test.mjs","decision_points":40,"functions":66}
+exit 0
+
