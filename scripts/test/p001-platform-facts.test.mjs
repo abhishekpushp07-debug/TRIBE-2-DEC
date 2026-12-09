@@ -59,7 +59,7 @@ test("R2 the four sections in order, the machine commands as listed, the tools n
 
 test("R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error", () => {
   const r = run(["--no-network"], { ...canaries, PATH: noisy() });
-  assert.ok(r.lines.includes("99"), "the tool that writes its environment to standard error did not run");
+  assert.ok(["99", "(exit 5)", "(exit 7)"].every((l) => r.lines.includes(l)), "a fake that writes its environment to standard error did not run");
   assert.ok(!r.all.includes("CANARY-"), "a secret-bearing value is printed");
 });
 
@@ -125,10 +125,12 @@ test("R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 
   const r = run([], { ...canaries, ...dirs, PATH: pathWith({ curl: [join(folder(), "curl"), 'env >&2\nprintf "%s\\n" "curl $*"'], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
   const calls = r.lines.filter((l) => l.startsWith("curl "));
   const probe = "curl -q -o /dev/null -L -r 0-0 --max-time 10 -w %{url} %{http_code} %{exitcode} %{time_total}\\n https://";
-  assert.ok(r.code === 0 && calls.length === 40 && !r.all.includes("CANARY-"), "a bare run does not read curl's version and probe 13 URLs 3 times each, or prints curl's standard error or a secret-bearing value");
+  assert.ok(r.code === 0 && calls.length === 40, "a bare run does not read curl's version and probe 13 URLs 3 times each");
+  assert.ok(!r.all.includes("CANARY-"), "a bare run prints curl's standard error or a secret-bearing value");
   assert.ok(isDeepStrictEqual(snapshot(dirs), [[], [], []]), "a bare run writes in HOME, CURL_HOME or TMPDIR");
   assert.ok(calls.every((l) => l.startsWith("curl -q ")), "a curl call does not start with -q");
   assert.ok(calls.slice(1).every((l) => l.startsWith(probe) && !l.slice(probe.length).includes(" ")), "a probe does not follow redirects, ask for the first byte within 10 s and print the URL, status, exit code and time, or gives curl anything after its URL");
   assert.ok(["maven-central.storage-download.googleapis.com", "github.com"].every((h) => calls.some((l) => l.includes(` https://${h}/`))), "Google's Maven Central mirror (D-158) or GitHub's release downloads (D-159) are not probed");
-  assert.ok(isDeepStrictEqual(readFileSync(log, "utf8").split("\n").filter((d) => d !== "" && d !== "20"), ["120"]) && r.out.includes("killed at 120 s\n\n$ probe() { "), "the network section is not killed after 120 s, as its header says, or another command not after 20 s, or a bare run does not print the network command");
+  assert.ok(isDeepStrictEqual(readFileSync(log, "utf8").split("\n").filter((d) => d !== "" && d !== "20"), ["120"]) , "the network section is not killed after 120 s, or another command not after 20 s");
+  assert.ok(r.out.includes("killed at 120 s\n\n$ probe() { "), "the network section's header does not name 120 s, or a bare run does not print the network command after it");
 });
