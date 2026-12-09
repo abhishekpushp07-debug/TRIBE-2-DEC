@@ -29,7 +29,7 @@ SCANNER = Path(__file__).resolve().parent / "scan-logs.mjs"
 PHASES_DIR = "memory/product/TRIBE-BUILD-GUIDE/phases"
 LEDGER = "plan/progress.csv"
 PROGRESS_MD = "PROGRESS.md"
-FIELDS = ["id", "phase", "title", "status", "commit", "evidence"]
+FIELDS = ["id", "title", "status", "commit"]
 STATUSES = ("todo", "doing", "done", "blocked")
 PROVE = ("Benchmark run", "Design gate", "Independent review", "Device regression")    # the prove pockets B.1 to B.4
 POCKET = re.compile(r"^- \*\*([0-9]?[A-Z])\.\*\*\s*(.*)$")       # a pocket line in a guide phase file
@@ -108,7 +108,7 @@ def expected(phases):
 
 
 def new_row(pid, title):
-    return dict(id=pid, phase=pid.split(".")[0], title=title, status="todo", commit="", evidence="")
+    return dict(id=pid, title=title, status="todo", commit="")
 
 
 def read_ledger(root):
@@ -138,8 +138,6 @@ def validate(rows, phases, complete=True):
         seen.add(pid)
         if m.group(1) not in phases:
             problems.append(f"{pid}: phase {m.group(1)} is not in the guide")
-        if r["phase"] != f"{m.group(1)}-{m.group(2)}":
-            problems.append(f"{pid}: the phase column says {r['phase']!r}")
         if r["status"] not in STATUSES:
             problems.append(f"{pid} has unknown status {r['status']!r} (allowed: {', '.join(STATUSES)})")
     missing = [pid for pid, _ in expected(phases) if pid not in seen] if complete else []
@@ -165,7 +163,7 @@ def write_ledger(root, rows, phases):
     with tmp.open("w", newline="", encoding="utf-8") as fh:
         out = csv.DictWriter(fh, FIELDS, lineterminator="\n")
         out.writeheader()
-        out.writerows(sorted(rows, key=lambda r: (r["phase"], rank.get(r["id"], len(rank)))))
+        out.writerows(sorted(rows, key=lambda r: (r["id"].split(".")[0], rank.get(r["id"], len(rank)))))
     tmp.replace(path)
 
 
@@ -295,8 +293,8 @@ def commit_problems(root, pid, commit):
     if git(root, "merge-base", "--is-ancestor", commit, "HEAD").returncode:
         return [f"check 1: commit {commit[:12]} is not in the current branch's history"]
     files = git(root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", commit).stdout.splitlines()
-    if not any(f.startswith((f"evidence/{pid}/", f"specs/{pid}-", f"previews/{pid}/")) for f in files):
-        return [f"check 1: commit {commit[:12]} touches none of evidence/{pid}/, specs/{pid}-*/, previews/{pid}/"]
+    if not any(f.startswith((f"evidence/{pid}/", f"specs/{pid}/", f"previews/{pid}/")) for f in files):
+        return [f"check 1: commit {commit[:12]} touches none of evidence/{pid}/, specs/{pid}/, previews/{pid}/"]
     return []
 
 
@@ -304,14 +302,12 @@ def verify(root, head, row):
     """Checks 1 to 3 for a pocket claimed done. Returns the problems; none means it counts."""
     pid = row["id"]
     problems = commit_problems(root, pid, row["commit"].strip())
-    if row["evidence"] != f"evidence/{pid}/":
-        problems.append(f"check 2: the evidence column must say evidence/{pid}/")
     run = head.text(f"evidence/{pid}/tests.txt")
     problems += [f"check 2: {p}" for p in run_problems(run)] if run is not None else [
         f"check 2: evidence/{pid}/tests.txt is not committed"]
-    specs = [f for f in head.under("specs/") if re.fullmatch(rf"specs/{re.escape(pid)}-[^/]+/spec\.md", f)]
+    specs = [f for f in head.under("specs/") if re.fullmatch(rf"specs/{re.escape(pid)}/spec\.md", f)]
     if len(specs) != 1:
-        return problems + [f"check 3: expected one committed spec at specs/{pid}-*/spec.md, found {len(specs)}"]
+        return problems + [f"check 3: expected one committed spec at specs/{pid}/spec.md, found {len(specs)}"]
     spec = head.text(specs[0])
     screen = re.search(r"^Changes a screen:\s*yes\b", spec, re.I | re.M)
     if screen and not any(map(IMAGE.search, head.under(f"previews/{pid}/"))):
@@ -394,7 +390,7 @@ def cmd_mark(root, args):
     if args.status == "done":
         commit = args.commit or git(root, "log", "-1", "--format=%H", "--", f"evidence/{args.id}/").stdout.strip()
         full = git(root, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}").stdout.strip() if commit else ""
-        candidate = dict(row, status="done", commit=full or commit, evidence=f"evidence/{args.id}/")
+        candidate = dict(row, status="done", commit=full or commit)
         problems = verify(root, Head(root), candidate)
         if problems:
             print("\n".join(f"{args.id}: {p}" for p in problems + ["not marked done"]), file=sys.stderr)
@@ -426,6 +422,7 @@ def cmd_record(root, args):
     if not command.strip():
         raise Refused("no command given after --")
     head = git(root, "rev-parse", "--short=7", "HEAD").stdout.strip() or "no commit yet"
+    (root / "evidence" / args.id / "tests").mkdir(parents=True, exist_ok=True)   # the JUnit XML destination
     code, output = run_command(root, command, args.timeout)
     kept = [line for line in output.splitlines() if not line.startswith("Picked up ")]
     text = "\n".join([f"$ {command}",
