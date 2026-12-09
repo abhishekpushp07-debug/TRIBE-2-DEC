@@ -1,30 +1,68 @@
-// P001-A.GP R17, R19 (D-173): the one planted-defect runner. Run it from the repository root:
+// P001-A.GP R17, R19-R21 (D-173): the one planted-defect runner. Run it from the repository root:
 //   node scripts/mutate.mjs <defects.json>   → evidence/<id>/mutations.json, printed as one JSON line
-// The list is { id, test: [command…], timeout_s, defects: [{ id, file, find, replace, covers }] }. A bad list (not JSON, outside
-// the root, a bad id, command or timeout, a defect without a unique id, a file inside the root, a find, a replace or covers, or
-// a find text that does not occur exactly once, counted overlapping) is refused (exit 2) before anything is planted, and so is
-// a red baseline: the command must pass once on the unplanted tree. Each defect is planted alone; the test command runs with
-// the timeout, which kills its whole process group, and the defect is caught only when judge() of redlog.mjs sees an assertion
-// fail. The file is copied aside before each plant, put back after each run and checked by its blob; a crashed runner leaves
-// the copy behind and the next start puts it back. Exit 1 when any defect survived. SIGINT or SIGTERM stops the test's process
-// group, puts the file back and exits 130 or 143, with no evidence written.
+//   node scripts/mutate.mjs --restore        → after an interrupted run, puts back the file it left planted
+// The list is { id, test: [command…], timeout_s, defects: [{ id, file, find, replace, covers }] }. A run takes .mutate-backup as
+// its lock and is refused (exit 2) while it exists. A bad list (not JSON, outside the root, a bad id, command or timeout, a
+// defect without a unique id, a file inside the root, a find, a replace or covers, or a find text that does not occur exactly
+// once, counted overlapping) is refused (exit 2) before anything is planted, and so is a red baseline: the command must pass
+// once on the unplanted tree. Each defect is planted alone; the test command runs with the timeout, which kills its whole
+// process group, and the defect is caught only when judge() of redlog.mjs sees an assertion fail. The file is copied aside
+// and noted in the manifest before each plant, put back after each run and checked by its blob; nothing is restored at start.
+// Exit 1 when any defect survived. SIGINT or SIGTERM stops the test's process group, puts the file back and exits 130 or 143,
+// with no evidence written.
 import { execFileSync, spawn } from "node:child_process";
-import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { judge } from "./redlog.mjs";
 
-const root = process.cwd(), bak = join(root, ".mutate-backup");
+const root = process.cwd(), bak = join(root, ".mutate-backup"), manifest = join(bak, "manifest.json");
 const blob = (file) => execFileSync("git", ["hash-object", "--", file], { cwd: root, encoding: "utf8" }).trim();
-const fail = (msg) => { console.error(msg); process.exit(2); };
-// Each entry of the backup folder is named after its file's path, encoded.
-const putBack = () => { for (const n of existsSync(bak) ? readdirSync(bak) : []) copyFileSync(join(bak, n), join(root, decodeURIComponent(n))); };
-let child = null, planted = null;  // the test command now running; the planted file and its blob before the plant
-// Puts the planted file back and checks it by its blob; the copy is removed only when the file is whole again.
+// The blob that content would have as the file at path (git applies that path's attributes).
+const blobAs = (path, content) => execFileSync("git", ["hash-object", "--stdin", `--path=${path}`], { cwd: root, input: content, encoding: "utf8" }).trim();
+let child = null, planted = null, locked = false;  // the test command now running; the planted file; whether this run holds the lock
+// Exits 2 with the message; a run that holds the lock with nothing planted gives it back first.
+const fail = (msg) => { if (locked && !planted) rmSync(bak, { recursive: true, force: true }); console.error(msg); process.exit(2); };
+// The lock (R20) is .mutate-backup, made by an exclusive mkdir. Its manifest names the planted file with its original and
+// planted blobs, and copies/ holds the original, named after its path, encoded.
+const copyOf = (path) => join(bak, "copies", encodeURIComponent(path));
+const note = (files) => writeFileSync(manifest, JSON.stringify({ files }));
+function lock() {
+  try { mkdirSync(bak); } catch (e) {
+    if (e.code === "EEXIST") fail("refused: .mutate-backup exists: a mutation run is going, or was interrupted; then run node scripts/mutate.mjs --restore");
+    throw e;
+  }
+  locked = true; mkdirSync(join(bak, "copies")); note([]);
+}
+// Copies the file aside, notes it in the manifest, then plants the defect.
+function plant(d) {
+  const was = readFileSync(join(root, d.file), "utf8"), at = was.indexOf(d.find), now = was.slice(0, at) + d.replace + was.slice(at + d.find.length);
+  copyFileSync(join(root, d.file), copyOf(d.file));
+  planted = { path: d.file, original: blob(d.file), planted: blobAs(d.file, now) };
+  note([planted]); writeFileSync(join(root, d.file), now);
+}
+// Puts the planted file back and checks it by its blob; when it is not whole again, the lock and its manifest stay.
 function restore() {
-  putBack();
-  if (blob(planted.file) !== planted.before) fail(`${planted.file} is not restored; its copy stays in ${bak}`);
-  rmSync(bak, { recursive: true }); planted = null;
+  const { path, original } = planted;
+  try { copyFileSync(copyOf(path), join(root, path)); } catch {}
+  if (blob(path) !== original) fail(`${path} is not restored; .mutate-backup stays: see node scripts/mutate.mjs --restore`);
+  planted = null; note([]); rmSync(copyOf(path));
+}
+// --restore (R20), after an interrupted run: puts each planted file back from its copy, only when its path lies inside the root
+// and its blob is still the planted one (and its copy is the original); otherwise it refuses (exit 2) and changes nothing.
+function recover() {
+  if (!existsSync(bak)) { console.log("nothing to restore"); return; }
+  let files = null; try { files = JSON.parse(readFileSync(manifest, "utf8")).files; } catch {}
+  if (!Array.isArray(files)) fail("refused: .mutate-backup has no readable manifest; check the files by hand, then remove .mutate-backup");
+  for (const f of files) {
+    const path = inside(f?.path), copy = copyOf(String(f?.path));
+    if (!path) fail(`refused: ${f?.path} is outside the root; nothing is restored`);
+    if (!isFile(path) || blob(path) !== f.planted) fail(`refused: ${path} is not as planted (it changed since); nothing is restored, check it by hand`);
+    if (!existsSync(copy) || blobAs(path, readFileSync(copy)) !== f.original) fail(`refused: the copy of ${path} is missing or not its original; nothing is restored`);
+  }
+  for (const f of files) copyFileSync(copyOf(f.path), join(root, inside(f.path)));
+  rmSync(bak, { recursive: true });
+  console.log(`restored: ${files.map((f) => f.path).join(", ") || "nothing was planted"}`);
 }
 // The test leads its own process group, so Ctrl-C does not reach it: the runner stops it, restores the file and exits as a
 // shell would after the signal (128 + its number).
@@ -32,6 +70,7 @@ for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) process.on(sig
   if (child) try { process.kill(-child.pid, "SIGKILL"); } catch {}
   if (planted) restore();
   if (outDir) rmSync(outDir, { recursive: true, force: true });
+  if (locked) rmSync(bak, { recursive: true, force: true });
   console.error(`stopped by ${signal}; the file is restored and no evidence is written`);
   process.exit(code);
 });
@@ -72,7 +111,6 @@ const text = (v) => typeof v === "string" && v !== "";
 const isFile = (f) => statSync(join(root, f), { throwIfNoEntry: false })?.isFile();
 // A bad list is refused (exit 2) before anything is planted; each defect's file comes back relative to the root.
 function readList(path) {
-  if (!path) fail("usage: node scripts/mutate.mjs <defects.json>");
   let list = null; try { list = JSON.parse(readFileSync(path, "utf8")); } catch {}
   if (!list || typeof list !== "object") fail(`refused: ${path} is missing, unreadable or not JSON`);
   const file = inside(path);  // the evidence names the list by its path from the root, so the gate can check it
@@ -96,7 +134,9 @@ function readList(path) {
   return { ...list, defects, file };
 }
 
-putBack(); rmSync(bak, { recursive: true, force: true });
+if (process.argv[2] === "--restore") { recover(); process.exit(0); }
+if (!process.argv[2]) fail("usage: node scripts/mutate.mjs <defects.json> | --restore");
+lock();
 const list = readList(process.argv[2]);
 // The evidence binds what it proves (R21): the list, its blob and the command, and the blob of every file the command names
 // and every planted file.
@@ -106,17 +146,15 @@ for (const f of list.test.map(inside)) if (f && isFile(f)) result.blobs[f] = blo
 const base = await run(list.test, list.timeout_s);
 if (base.timedOut || base.code !== 0) fail(`refused: the baseline is red: on the unplanted tree the test command ${base.timedOut ? `timed out after ${list.timeout_s} s` : `exited ${base.code}`}; nothing was planted`);
 for (const d of list.defects) {
-  const path = join(root, d.file), before = blob(d.file);
-  mkdirSync(bak); copyFileSync(path, join(bak, encodeURIComponent(d.file))); planted = { file: d.file, before };
-  const was = readFileSync(path, "utf8"), at = was.indexOf(d.find);
-  writeFileSync(path, was.slice(0, at) + d.replace + was.slice(at + d.find.length));
+  result.blobs[d.file] = blob(d.file);
+  plant(d);
   const { out, code, timedOut } = await run(list.test, list.timeout_s);
   restore();
   const why = timedOut ? `timed out after ${list.timeout_s} s` : judge(out, code);
   if (why) result.survived.push(d.id); else result.caught++;
-  result.blobs[d.file] = before;
   console.error(`${d.id}: ${why ? `survived, ${why}` : "caught"}`);
 }
+rmSync(bak, { recursive: true }); locked = false;
 const dir = join(root, "evidence", list.id), json = JSON.stringify(result);
 mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, "mutations.json"), json); console.log(json);
 process.exitCode = result.survived.length ? 1 : 0;

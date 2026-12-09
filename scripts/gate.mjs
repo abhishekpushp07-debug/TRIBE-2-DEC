@@ -32,6 +32,8 @@ for (const [cmd, kind] of [["check", "false card"], ["stale", "stale card"]]) {
   if (r.status === 1 && items.length && items.every((l) => l.startsWith("specs/"))) problems.push(...items.map((l) => `${kind}: ${l}`));
   else if (r.status !== 0) problems.push(`scripts/summaries.mjs ${cmd} failed (exit ${r.status ?? r.signal}): ${items.find((l) => /Error\b/.test(l)) ?? r.error?.message ?? "no message"}`);
 }
+// A mutation run holds .mutate-backup while it runs (R20); one left behind may mean a file is still planted.
+if (existsSync(join(root, ".mutate-backup"))) problems.push("a mutation run was interrupted; run node scripts/mutate.mjs --restore");
 // Mutation evidence (R17, R21): each evidence/<id>/mutations.json must match its defects list and every file it tested, and
 // list no survivor; a folder without mutations.json holds other evidence. Each specs/*/defects/*.json must have been run.
 const ls = (p) => (existsSync(join(root, p)) ? readdirSync(join(root, p)).sort() : []);
