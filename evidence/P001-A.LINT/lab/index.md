@@ -46,7 +46,7 @@ Each output's line 1 names its script's commit (1395554, the scripts' commit; `g
 ## TS
 - Node 24 runs a `.ts` test with JUnit: measurements.txt:113-117; Node 22.23.5: probes.txt:142-145.
 - tsc 5.9.3 needs `"type": "module"`; erasableSyntaxOnly and an enum: measurements.txt:119-132.
-- The tracked `.js` files under the root package.json use ESM syntax: repo.txt:171-181; the root package.json sets no "type", so Node 24 runs them as ESM by its syntax detection. ESLint loads a `.ts` formatter and plugin: probes.txt:147-151.
+- The tracked `.js` files under the root package.json use ESM syntax (one import or export line each): repo.txt:171-181. ESLint loads a `.ts` formatter and plugin: probes.txt:147-151.
 - progress.py:205 and :256 at f9d6da7: repo.txt:183-188. At the base, JSDoc casts only in S4's files: own.txt:53-63.
 - experimentalDecorators: apps/api/tsconfig.json:2, repo.txt:190-192. lizard and `.mts`: probes.txt:153-167.
 
