@@ -1,0 +1,38 @@
+# made at 68d02de (branch pocket-D); each command was run once by `bash -o pipefail -c` from the repository root, in this order; the output is unedited except that the scratch folder's path is written <scratch>
+# the harness layer (Node 24) at the commit this pocket started from and at its evidence commit, both in this worktree; then passing and failing tests compared by name
+$ git status --porcelain | wc -l; git rev-parse --short HEAD
+0
+68d02de
+$ cat /proc/loadavg; git checkout -q --detach 5f2fd50 && PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs > <scratch>/5f2fd50.log 2>&1; echo "exit $?"; git checkout -q pocket-D && git rev-parse --short HEAD && grep -E '^ℹ (tests|pass|fail|skipped|todo) ' <scratch>/5f2fd50.log
+1.16 1.71 1.68 2/246 3576
+exit 1
+68d02de
+ℹ tests 85
+ℹ pass 79
+ℹ fail 6
+ℹ skipped 0
+ℹ todo 0
+$ cat /proc/loadavg; PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs > <scratch>/68d02de.log 2>&1; echo "exit $?"; grep -E '^ℹ (tests|pass|fail|skipped|todo) ' <scratch>/68d02de.log
+1.28 1.65 1.66 1/324 16678
+exit 1
+ℹ tests 85
+ℹ pass 79
+ℹ fail 6
+ℹ skipped 0
+ℹ todo 0
+$ cd <scratch> && for c in 5f2fd50 68d02de; do sed -n 's/^✔ \(.*\) ([0-9.]*ms)$/\1/p' $c.log | sort > $c.pass; sed -n '/^✖ failing tests:/,$p' $c.log | sed -n 's/^✖ \(.*\) ([0-9.]*ms)$/\1/p' | sort > $c.fail; done; wc -l *.pass *.fail; echo "passing at 5f2fd50 and not at 68d02de: $(comm -23 5f2fd50.pass 68d02de.pass | wc -l)"; diff 5f2fd50.fail 68d02de.fail && echo "the same failing names:" && cat 68d02de.fail
+   79 5f2fd50.pass
+   79 68d02de.pass
+    6 5f2fd50.fail
+    6 68d02de.fail
+  170 total
+passing at 5f2fd50 and not at 68d02de: 0
+the same failing names:
+A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file
+D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58
+D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes
+E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client
+X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught
+scripts/test/p007-issuer.test.mjs
+$ git status --porcelain | wc -l
+0
