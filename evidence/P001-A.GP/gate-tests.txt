@@ -1,0 +1,41 @@
+$ node --test --test-reporter=spec scripts/test/gate.test.mjs
+✔ M a red log that is only an import error is rejected (417.698659ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (401.404276ms)
+✔ redlog: the log holds no machine path (355.745925ms)
+✔ B the gate passes when the covered file is created after its red log (567.178685ms)
+✔ B the gate fails and names a covered file that was written before its red log (513.533855ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (318.529965ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (707.66258ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (382.384108ms)
+✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (613.738111ms)
+✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (573.987852ms)
+✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (544.774629ms)
+✔ gate: a stale card fails the gate (680.683917ms)
+✔ gate: a false card fails the gate (636.126963ms)
+✔ gate: stale or survived mutation evidence fails the gate (540.489846ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7351.246195
+
+$ node --test --test-reporter=spec scripts/test/mutate.test.mjs
+✔ mutate: a defect a test catches is caught (248.30795ms)
+✔ mutate: a defect no test catches survives (180.531507ms)
+✔ mutate: a timeout is not a catch (1390.668648ms)
+✔ mutate: a setup error is not a catch (143.622787ms)
+✔ mutate: a find that matches 0 or 2 times is refused (105.849823ms)
+✔ mutate: the file is restored after every run (721.316899ms)
+✔ mutate: a signal restores the file (836.50394ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3699.039323
+
