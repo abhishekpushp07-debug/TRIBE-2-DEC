@@ -529,7 +529,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 - The measurements and the cost per pocket go in D-199 and the entries that amend it; a measured loss of quality on a kind of Sonnet work moves that kind back to Opus.
 
 ### 12.3 Lean mode (D-199, after the owner's cost message of 9 Dec)
-- A unit gets one review, at Converge, by Opus 5.5 reviewers only (GODS-PLAN.md Rules 68 to 70); blockers and majors are fixed test-first and each fix is checked once (Rules 73 to 75).
+- A unit gets one review, at Converge, by Opus 5.5 reviewers only (GODS-PLAN.md Rules 68 to 70); blockers and majors are fixed test-first and each fix is checked once (Rules 73 to 75); after the fixes, three reviewers review the fix diff of crucial pockets and the code it touches (Rule 70).
 - A blocker or major finding still stops the merge until it is fixed. Minor findings left open go to the pocket's open-issues list, not to new rounds.
 - Rule documents get no more review rounds: a change to them is checked by code (the gate, line counts, a grep for each cite) and by one reviewer.
 - The cost of each pocket is measured from its agents' token counts and reported to the owner.

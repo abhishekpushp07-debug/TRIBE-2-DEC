@@ -84,7 +84,7 @@ Write each conflict in `plan/conflicts.md` with the rule that wins and why. Neve
 
 ## How a session starts
 
-1. Print which model is running. If it is not Opus 5.5, say so in the first line, so the owner can switch it, and keep working (never ask: D-198).
+1. Print which model is running. If it is not Opus 5.5, say so in the first line, so the owner can switch it, and keep working (never ask: D-198): the session itself only reads and checks; every spec, plan, architecture, crucial pocket and review goes to an Opus 5.5 agent, and other code to the builder Rules 32 and 33 name.
 2. Read `GODS-PLAN.md`, `HANDOFF.md` and `plan/MAP.md` (when it exists).
 3. Check the repository against them before any change (Rule 99).
 

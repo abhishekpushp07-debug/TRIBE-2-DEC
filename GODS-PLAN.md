@@ -146,9 +146,9 @@ Two numbers here are measured: a capped Opus review of one document on a pack us
 
 ## Part C · Who does what: the head and the hands (Rules 29 to 37)
 
-**Rule 29 · The head is Opus 5.5.** It orchestrates. It writes every spec, plan, task list, contract and decision. It builds every crucial pocket. It does every review, skeptic check, ruling and merge decision.
+**Rule 29 · The head is Opus 5.5.** It orchestrates. It writes every spec, plan, task list, contract and decision. It builds every crucial pocket, and the hardest other pockets that the band of Rule 32 needs. It does every review, skeptic check, ruling and merge decision.
 
-**Rule 30 · The hands are Sonnet 5.5.** Sonnet builds the non-crucial pockets from exact tasks, tests first. It reads sources and writes their briefs. It writes cards and report lines from saved evidence. It makes mechanical edits from exact text.
+**Rule 30 · The hands are Sonnet 5.5.** Sonnet builds the non-crucial pockets that Rule 32 does not give to the head, from exact tasks, tests first. It reads sources and writes their briefs. It writes cards and report lines from saved evidence. It makes mechanical edits from exact text.
 
 **Rule 31 · "Crucial" is decided per pocket.** A pocket is crucial when its files touch money, sign-in, permissions, deletion, security, a migration, a shared contract or a supplier adapter. The release gates are crucial too. The unit's plan lists its crucial pockets, so only they pay the crucial price.
 
@@ -467,19 +467,23 @@ These are copied by code from `CLAUDE.md`, the build guide and the owner's messa
 
 > Start following the gods plan. Give your best and build me the world's most efficient, ultra-powerful, ultra-capable, ultra-modern, ultra-aesthetic platform for my needs. It should be perfect.
 
+### A11 · Modules that can be white-labelled (10 Dec 2026)
+
+> Ek chota sa request hai jab  classplus and only fans ke.modules banana toh uske modules ek copy ko alag se bi save rkhna including live classes , courses , videos , live room , one on one live room , selling courses. Taki hum coaching ko bi unka white branding krke bech paye and mera ek.project hai jeelive.ai usme integrate kr paye. But यह एकदम last priority है, मतलब easily possible हो तो ठीक, नहीं तो no worries. हमारा एकमात्र priority है God's plan and the guide. You know everything, right? You are the best.
+
 ---
 
 ## Annex B · What this plan changes in older files
 
 Since 10 Dec 2026 the old `CLAUDE.md` is `docs/CLAUDE-DETAIL.md`, with the same line numbers, so older citations still resolve; the new `CLAUDE.md` is short (Rule 45). The lines below were edited in place, one line for one line. Wherever the detail still differs from this plan, this plan wins.
 
-- `CLAUDE.md` section 1.1, first line ("coded by Opus 5.5 everywhere"), and section 3 (the Builder paragraph): the owner's words of 9 Dec (Annex A8) set the split of Rules 29 to 32. Opus 5.5 still writes every spec and every crucial line, and reviews everything.
-- `CLAUDE.md` sections 12.2 and 12.3, and `plan/03-cost-plan.md` K4 and K5: every reviewer is Opus 5.5 (Rules 68 to 70), because Sonnet failed the review measurement (D-199). Sonnet builds non-crucial pockets after its trial (Rule 33).
+- `CLAUDE.md` section 3 (the Builder paragraph, lines 211 and 213): the owner's words of 9 and 10 Dec (Annex A6, A8 and A9) set the split of Rules 29 to 32. Opus 5.5 still writes every spec and every crucial line, and reviews everything. Section 1.1's first line ("coded by Opus 5.5 everywhere") is the owner's words and is never edited; it gives way to the newer words (Rule 97).
+- `CLAUDE.md` sections 12.2 and 12.3, and `plan/03-cost-plan.md` K4 and K5: every reviewer is Opus 5.5 (Rules 68 to 70), because Sonnet failed the review measurement (D-199). Sonnet builds the other pockets after its trial (Rules 32 and 33).
 - `CLAUDE.md` section 4, step 1: work does not wait for the owner to see a restatement (Rule 51).
 - `CLAUDE.md` section 4, step 7: the review happens once per unit, at Converge, in slices of 400 changed production lines with their tests. Crucial pockets are reviewed then, under Rule 70, and no longer one by one as they are built (Rule 68).
 - `plan/03-cost-plan.md` K7 and section 5: the targets and the estimate become Rules 21 and 22.
-- `CLAUDE-DETAIL.md` lines 3 and 532, and `plan/03-cost-plan.md` section 4, step 4: the same changes, edited in place.
-- Not edited, and given way to: the detail's order of truth in section 0 (Rule 97 wins), its first-session steps in section 10 (Rules 99 and the first steps above), and lean mode and the cost plan in 12.3 and 12.4 (Parts B to D).
+- `CLAUDE-DETAIL.md` lines 1, 3 and 532, and `plan/03-cost-plan.md` section 4, step 4: the same changes, edited in place.
+- Not edited, and given way to: the detail's order of truth in section 0 (Rule 97 wins), its first-session steps in section 10 (Rules 99 and the first steps above), the rest of lean mode in 12.3, and the cost plan in 12.4 (Parts B to D).
 - Everything else in `CLAUDE-DETAIL.md` (the stack, the engineering rules, the benchmark table, the design source, the report formats) stays as the detail under these rules.
 
 *The PDF of this plan is rendered from this file (Markdown to HTML, printed by headless Chromium) and saved as `docs/GODS-PLAN.pdf`.*

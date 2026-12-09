@@ -48,7 +48,7 @@ Source: every model call in this project's orchestrator session, 8 and 9 Dec 202
 - Crucial pockets: three Opus 5.5 reviewers on each of two lenses, correctness and attack and abuse, each on the context pack (GODS-PLAN.md Rule 70).
 - Then one Opus fix round answers everything.
 - For every unit, each blocker or major fix is checked by one Opus agent against its finding and the code it touches before merge.
-- A unit that touches money, sign-in, security or deletion always gets a second review after the fix round (CLAUDE.md 12.3): 3 Opus reviewers per lens, on the fix diff and the code it touches.
+- Crucial pockets get a second review after the fixes (GODS-PLAN.md Rule 70): three Opus 5.5 reviewers on the fix diff and the code it touches.
 - Minor findings that are left go to the unit's open-issues list. They never start a new round.
 
 **K6. Short documents.**
@@ -108,4 +108,4 @@ Source: every model call in this project's orchestrator session, 8 and 9 Dec 202
 
 ## 5. What the whole build should cost: see GODS-PLAN.md Rules 21 and 22
 
-Replaced by GODS-PLAN.md Rules 21 and 22: $10,000 for the whole build, wave caps that add up to $8,866 with $1,134 in reserve, and a target per unit that code computes.
+Replaced by GODS-PLAN.md Rules 21 and 22: $10,000 for the whole build, wave caps that add up to $8,922 with $1,078 in reserve, and a target per unit that code computes.
