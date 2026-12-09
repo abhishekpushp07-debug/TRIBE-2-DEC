@@ -1,11 +1,10 @@
 // P001-A.GP R17 (D-173): the one planted-defect runner. Run it from the repository root:
 //   node scripts/mutate.mjs <defects.json>   → evidence/<id>/mutations.json, printed as one JSON line
-// The list is { id, test: [command…], timeout_s, defects: [{ id, file, find, replace, covers }] }. Each find text must occur
-// exactly once in its file, or the whole list is refused (exit 2) before anything is planted. Each defect is planted alone and
-// the test command runs with the timeout; when it runs out, the command's whole process group is killed. A defect is caught
-// only when judge() of redlog.mjs sees an assertion fail. The file is copied aside before each plant, put back after each run
-// and checked by its blob; a runner that crashed leaves the copy behind, and the next start puts it back. Exit 1 when any
-// defect survived.
+// The list is { id, test: [command…], timeout_s, defects: [{ id, file, find, replace, covers }] }; a find text that does not
+// occur exactly once refuses the whole list (exit 2) before anything is planted. Each defect is planted alone; the test command
+// runs with the timeout, which kills its whole process group, and the defect is caught only when judge() of redlog.mjs sees an
+// assertion fail. The file is copied aside before each plant, put back after each run and checked by its blob; a crashed
+// runner leaves the copy behind and the next start puts it back. Exit 1 when any defect survived.
 import { execFileSync, spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -21,11 +20,11 @@ function run(command, timeout_s) {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;  // a nested node --test must report on its own
   return new Promise((resolve) => {
     const c = spawn(command[0], command.slice(1), { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "", timedOut = false;
-    c.stdout.on("data", (b) => { out += b; }); c.stderr.on("data", (b) => { out += b; });
-    c.on("error", (e) => { out += e; });
+    let out = "", err = "", timedOut = false;  // judged as stdout then stderr, as redlog.mjs does
+    c.stdout.setEncoding("utf8").on("data", (b) => { out += b; }); c.stderr.setEncoding("utf8").on("data", (b) => { err += b; });
+    c.on("error", (e) => { err += e; });
     const t = setTimeout(() => { timedOut = true; try { process.kill(-c.pid, "SIGKILL"); } catch {} }, timeout_s * 1000);
-    c.on("close", (code) => { clearTimeout(t); resolve({ out, code, timedOut }); });
+    c.on("close", (code) => { clearTimeout(t); resolve({ out: out + err, code, timedOut }); });
   });
 }
 
@@ -36,11 +35,10 @@ for (const d of list.defects) {
   const n = d.find && existsSync(join(root, d.file)) ? readFileSync(join(root, d.file), "utf8").split(d.find).length - 1 : 0;
   if (n !== 1) fail(`refused: defect ${d.id}: its find text occurs ${n} times in ${d.file}, not once`);
 }
-const result = { planted: 0, caught: 0, survived: [], blobs: {} };
+const result = { planted: list.defects.length, caught: 0, survived: [], blobs: {} };
 for (const d of list.defects) {
   const path = join(root, d.file), before = blob(d.file);
-  mkdirSync(bak); copyFileSync(path, join(bak, encodeURIComponent(d.file)));
-  writeFileSync(path, readFileSync(path, "utf8").split(d.find).join(d.replace)); result.planted++;
+  mkdirSync(bak); copyFileSync(path, join(bak, encodeURIComponent(d.file))); writeFileSync(path, readFileSync(path, "utf8").split(d.find).join(d.replace));
   const { out, code, timedOut } = await run(list.test, list.timeout_s);
   putBack();
   if (blob(d.file) !== before) fail(`${d.file} is not restored; its copy stays in ${bak}`);
@@ -50,7 +48,6 @@ for (const d of list.defects) {
   result.blobs[d.file] = before;
   console.error(`${d.id}: ${why ? `survived, ${why}` : "caught"}`);
 }
-const json = JSON.stringify(result);
-mkdirSync(join(root, "evidence", list.id), { recursive: true }); writeFileSync(join(root, "evidence", list.id, "mutations.json"), json);
-console.log(json);
+const dir = join(root, "evidence", list.id), json = JSON.stringify(result);
+mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, "mutations.json"), json); console.log(json);
 process.exitCode = result.survived.length ? 1 : 0;
