@@ -1,0 +1,118 @@
+{
+ "id": "P001-A.GP.mut-gate",
+ "test": [
+  "/opt/node24/bin/node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/gate.test.mjs",
+  "scripts/test/mutate.test.mjs"
+ ],
+ "timeout_s": 300,
+ "defects": [
+  {
+   "id": "gate-summaries-line-prefix",
+   "file": "scripts/gate.mjs",
+   "find": "items.every((l) => l.startsWith(\"specs/\"))",
+   "replace": "true",
+   "covers": "R16"
+  },
+  {
+   "id": "gate-summaries-silent-exit-1",
+   "file": "scripts/gate.mjs",
+   "find": "r.status === 1 && items.length && ",
+   "replace": "r.status === 1 && ",
+   "covers": "R16"
+  },
+  {
+   "id": "gate-no-stale-call",
+   "file": "scripts/gate.mjs",
+   "find": ", [\"stale\", \"stale card\"]",
+   "replace": "",
+   "covers": "R16"
+  },
+  {
+   "id": "gate-evidence-without-blobs",
+   "file": "scripts/gate.mjs",
+   "find": " || !m.blobs || typeof m.blobs !== \"object\"",
+   "replace": "",
+   "covers": "R17"
+  },
+  {
+   "id": "gate-problems-unsorted",
+   "file": "scripts/gate.mjs",
+   "find": "[...changed].sort()",
+   "replace": "[...changed]",
+   "covers": "R16"
+  },
+  {
+   "id": "mask-shortest-first",
+   "file": "scripts/redlog.mjs",
+   "find": "b[0].length - a[0].length",
+   "replace": "a[0].length - b[0].length",
+   "covers": "R17"
+  },
+  {
+   "id": "mask-resolved-root",
+   "file": "scripts/redlog.mjs",
+   "find": "[realpathSync(root), \"<repo>\"], ",
+   "replace": "",
+   "covers": "R17"
+  },
+  {
+   "id": "judge-no-test-ran",
+   "file": "scripts/redlog.mjs",
+   "find": "/^ℹ tests 0$/m.test(out)",
+   "replace": "false",
+   "covers": "R17"
+  },
+  {
+   "id": "judge-syntax-error",
+   "file": "scripts/redlog.mjs",
+   "find": "|SyntaxError|ReferenceError",
+   "replace": "|ReferenceError",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-find-exactly-once",
+   "file": "scripts/mutate.mjs",
+   "find": "n !== 1",
+   "replace": "n < 1",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-hash-check",
+   "file": "scripts/mutate.mjs",
+   "find": "if (blob(planted.file) !== planted.before) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-kill-group",
+   "file": "scripts/mutate.mjs",
+   "find": "timedOut = true; try { process.kill(-c.pid",
+   "replace": "timedOut = true; try { process.kill(c.pid",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-sigterm-code",
+   "file": "scripts/mutate.mjs",
+   "find": "[\"SIGTERM\", 143]",
+   "replace": "[\"SIGTERM\", 142]",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-signal-restore",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (planted) restore();\n  console.error(`stopped",
+   "replace": "  console.error(`stopped",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-start-restore",
+   "file": "scripts/mutate.mjs",
+   "find": "putBack(); rmSync(bak, { recursive: true, force: true });",
+   "replace": "rmSync(bak, { recursive: true, force: true });",
+   "covers": "R17"
+  }
+ ]
+}

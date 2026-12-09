@@ -3,9 +3,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync } from "node:fs";
+import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { judge } from "../redlog.mjs";
 const S = join(import.meta.dirname, "..");
 // Fixture commits carry fixed dates, so a card's age against its files is known.
 const on = (date) => ({ ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
@@ -149,4 +150,65 @@ test("gate: stale or survived mutation evidence fails the gate", () => {
     "evidence/PX.c/mutations.json: survived: d2",
     "evidence/PX.d/mutations.json: not mutation evidence (no survived list and blobs)",
   ]);
+});
+
+test("gate: a summaries crash fails the gate", () => {
+  const { d } = repo();
+  const gone = (script) => { writeFileSync(join(d, "scripts", "summaries.mjs"), script); const r = gate(d); return r; };
+  // an exit code other than 0 or 1, a silent exit 1, and a missing script: each command's failure is a problem naming it
+  for (const [script, exit] of [["process.exit(7);\n", 7], ["process.exit(1);\n", 1]]) {
+    const r = gone(script);
+    assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
+    assert.deepEqual(r.problems, [`scripts/summaries.mjs check failed (exit ${exit}): no message`, `scripts/summaries.mjs stale failed (exit ${exit}): no message`]);
+  }
+  rmSync(join(d, "scripts", "summaries.mjs"));
+  const r = gate(d);
+  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
+  assert.equal(r.problems.length, 2);
+  assert.match(r.problems[0], /^scripts\/summaries\.mjs check failed \(exit 1\): Error/);
+  assert.match(r.problems[1], /^scripts\/summaries\.mjs stale failed \(exit 1\): Error/);
+});
+
+test("gate: summaries lines that do not start with specs/ are a failure, not false cards", () => {
+  const { d } = repo();
+  writeFileSync(join(d, "scripts", "summaries.mjs"), 'console.error("something odd");\nprocess.exit(1);\n');
+  const r = gate(d);
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.problems, ["scripts/summaries.mjs check failed (exit 1): no message", "scripts/summaries.mjs stale failed (exit 1): no message"]);
+});
+
+test("gate: production files without a red log are named in sorted order", () => {
+  const { d } = repo();
+  writeFileSync(join(d, "src", "z.ts"), "export const z = 1;\n"); commit(d, "2026-03-01T10:00:00Z");
+  writeFileSync(join(d, "src", "a.ts"), "export const a = 1;\n");
+  const r = gate(d);
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.problems.map((p) => p.split(":")[0]), ["src/a.ts", "src/z.ts"]);
+});
+
+test("gate: a file without a blobs list is not mutation evidence", () => {
+  const { d } = repo();
+  put(d, "evidence/PX.e/mutations.json", JSON.stringify({ planted: 1, caught: 1, survived: [] })); commit(d, "2026-03-01T10:00:00Z");
+  const r = gate(d);
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.problems, ["evidence/PX.e/mutations.json: not mutation evidence (no survived list and blobs)"]);
+});
+
+test("redlog: the log masks a root reached through a link", () => {
+  const { d } = repo(); const link = `${d}-link`; symlinkSync(d, link);
+  // The test prints its working directory, which the OS reports as the resolved root, while the runner holds the link.
+  const cmd = failing(d, "link.test.mjs", 'test("t", () => assert.equal(process.cwd(), ""));');
+  const r = spawnSync(process.execPath, [join(S, "redlog.mjs"), "record", "PX-L", "--covers", "src/new.ts", "--", "bash", "-c", cmd], { cwd: link, encoding: "utf8", env: { ...process.env, GATE_ROOT: link } });
+  assert.equal(r.status, 0, r.stderr);
+  const log = readFileSync(join(d, "redlogs", "PX-L.log"), "utf8");
+  assert.match(log, /<repo>/);
+  assert.equal(log.includes(d), false); assert.equal(log.includes("<tmp>/gate-"), false);
+});
+
+test("redlog: judge refuses an empty run and a syntax error even when an assertion is printed", () => {
+  const assertion = "AssertionError [ERR_ASSERTION]: x\n";
+  assert.match(judge(`ℹ tests 0\n${assertion}`, 1), /no test ran/);
+  assert.match(judge(`SyntaxError: bad\n${assertion}`, 1), /import or setup/);
+  assert.match(judge(assertion, 0), /passed/);
+  assert.equal(judge(`ℹ tests 1\n${assertion}`, 1), null);
 });

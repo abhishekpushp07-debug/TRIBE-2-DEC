@@ -123,3 +123,12 @@ test("mutate: a signal restores the file", async () => {
     assert.equal(beat(), before);
   }
 });
+
+test("mutate: a file that cannot be restored stops the runner", () => {
+  const d = fixture();
+  // The test command removes the backup, so the planted file cannot be put back: the runner says so and writes no evidence.
+  const r = mutate(d, [minus], { test: [process.execPath, "-e", 'require("node:fs").rmSync(".mutate-backup", { recursive: true })'] });
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /add\.mjs is not restored/);
+  assert.equal(r.ev, null);
+});
