@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
+import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { judge } from "../redlog.mjs";
@@ -276,5 +276,45 @@ test("redlog: judge refuses a missing module even when an assertion is printed",
   const assertion = "AssertionError [ERR_ASSERTION]: x\n";
   assert.match(judge(`Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/x/y.mjs'\n${assertion}`, 1), /import or setup/);
   assert.match(judge(`  Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'z'\n${assertion}`, 1), /import or setup/);
-  assert.equal(judge(`ℹ tests 1\nnot an Error [ERR_MODULE_NOT_FOUNDX]\n${assertion}`, 1), null);
+  // The (?!\w) lookahead: a line that only starts like a setup error's name is not one.
+  assert.equal(judge(`ℹ tests 1\nℹ fail 1\nSyntaxErrorX: not a syntax error\n${assertion}`, 1), null);
+});
+
+test("redlog: judge counts only an assertion at the start of a line", () => {
+  // A3-3: a passing test whose name holds an assertion's words, and a test that crashes on a TypeError, are no assertion failure.
+  const crash = (name) => `✔ ${name} (0.5ms)\n✖ parse (0.2ms)\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 1\n\n✖ failing tests:\n\ntest at add.test.mjs:5:1\n✖ parse (0.2ms)\n  TypeError [Error]: s.nope is not a function\n`;
+  for (const name of ["add rejects strings with ERR_ASSERTION", "add throws AssertionError [ERR_ASSERTION] on a string", "Error [ERR_ASSERTION] and AssertionError: in a name"]) {
+    assert.match(judge(crash(name), 1), /no assertion failed/, name);
+  }
+  // The same run failing on an assertion is accepted, and each of the three forms counts at a line's start, after whitespace.
+  assert.equal(judge(crash("t").replace("TypeError [Error]: s.nope is not a function", "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"), 1), null);
+  for (const line of ["AssertionError [ERR_ASSERTION]: x", "  AssertionError: x", "\tError [ERR_ASSERTION]: x"]) assert.equal(judge(`ℹ tests 1\nℹ fail 1\n${line}\n`, 1), null, line);
+  // A summary, spec or TAP, must show a test that ran and failed.
+  for (const summary of ["ℹ tests 1\nℹ fail 0", "# tests 1\n# fail 0", "# tests 0\n# fail 1"]) {
+    assert.match(judge(`${summary}\nAssertionError [ERR_ASSERTION]: printed by a passing test\n`, 1), /summary/, summary);
+  }
+  // With no summary at all (a plain script, not node:test), an assertion line is enough: the summary rule applies only when one is present.
+  assert.equal(judge("AssertionError [ERR_ASSERTION]: echoed\n", 1), null);
+});
+
+test("redlog: judge accepts a TAP assertion failure", () => {
+  // The form of the red logs P001-A.A.r2 and P001-A.PROG.r2 (node --test with no reporter named): the assertion shows only as
+  // YAML lines under a "not ok" line.
+  const tap = (code, verdict = "not ok") => `TAP version 13\n# Subtest: t\n${verdict} 1 - t\n  ---\n  duration_ms: 1.2\n  failureType: 'testCodeFailure'\n  error: 'Expected values to be strictly equal'\n${code}\n  name: 'AssertionError'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 0\n# fail 1\n`;
+  assert.equal(judge(tap("  code: 'ERR_ASSERTION'"), 1), null);
+  assert.equal(judge(tap("  code: ERR_ASSERTION"), 1), null);
+  // Without a "not ok" line, with the code only inside another line, or with another code, it is no assertion failure.
+  assert.match(judge(tap("  code: 'ERR_ASSERTION'", "ok"), 1), /no assertion failed/);
+  assert.match(judge(tap("  detail: \"got code: 'ERR_ASSERTION'\""), 1), /no assertion failed/);
+  assert.match(judge(tap("  code: 'ERR_INVALID_ARG_TYPE'"), 1), /no assertion failed/);
+});
+
+test("redlog: judge accepts every committed red log", () => {
+  // The judge may grow stricter, but never so strict that a red log already in the ledger would be refused.
+  const ledger = join(S, "..", "evidence", "redlogs"), entries = readdirSync(ledger).filter((n) => n.endsWith(".json"));
+  assert.ok(entries.length >= 23);
+  for (const n of entries) {
+    const e = JSON.parse(readFileSync(join(ledger, n), "utf8"));
+    assert.equal(judge(readFileSync(join(ledger, e.log), "utf8"), e.exit_code), null, e.log);
+  }
 });
