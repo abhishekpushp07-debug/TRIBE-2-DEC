@@ -185,3 +185,45 @@ test("budget: share counts checked head and hands tasks", () => {
   assert.match(r.stdout, /claude-opus-5-5 \$130 \(65%\)/);
   assert.match(r.stdout, /claude-sonnet-5-5 \$70 \(35%\)/);
 });
+
+test("budget: log keeps cents", () => {
+  const root = repo({ "plan/cost-ledger.csv": LEDGER_HEAD });
+  const dir = transcript([["a", "A02:build one", [call("m1", "claude-sonnet-5-5", { output_tokens: 1230 }, "2026-12-10T10:00:00Z")]]]);
+  const r = budget(root, "log", "--dir", dir, "--since", "2026-12-09T18:30:00Z", "--until", "2026-12-11T00:00:00Z");
+  assert.equal(r.status, 0, r.stderr);
+  const row = readFileSync(join(root, "plan/cost-ledger.csv"), "utf8").trim().split("\n")[1].split(",");
+  assert.equal(row[5], "0.0123");
+});
+
+test("budget: one crucial slice adds the fix-diff reviews", () => {
+  const r = budget(repo(), "target", unitDir(0, 0, "0 ordinary, 1 crucial"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /\$34\.50$/m); // 21 + 1.5 * (6 + 3)
+});
+
+test("budget: caps prints wave 9", () => {
+  const r = budget(repo(), "caps");
+  assert.match(r.stdout, /^wave 9 \$0$/m);
+  assert.match(spawnSync("python3", ["scripts/budget.py", "caps"], { encoding: "utf8" }).stdout, /^wave 9 \$[\d,]+$/m);
+});
+
+test("budget: a forecast of exactly $10,000 exits 0", () => {
+  // targets with nothing done: P001 52 + A02 80 + A03 52 + P019 70 + P100 150 + W0-tools 410 = 814
+  const at = (spent) => budget(repo({ "plan/cost-ledger.csv": LEDGER_HEAD + `2026-12-10,A02,claude-opus-5-5,build,1,${spent},w\n` }), "forecast");
+  const edge = at("9186");
+  assert.match(edge.stdout, /forecast \$10,000 /);
+  assert.equal(edge.status, 0);
+  assert.equal(at("9186.01").status, 3);
+});
+
+test("budget: share band edges", () => {
+  const at = (heads, tok) => budget(repo({
+    "specs/P001-X/tasks.md": [...Array(heads)].map((_, i) => `- [X] T${i} [head] a`).concat([...Array(25 - heads)].map((_, i) => `- [X] T${i + 99} [hands] b`)).join("\n") + "\n",
+    "plan/cost-ledger.csv": LEDGER_HEAD + `2026-12-10,A02,claude-opus-5-5,build,${tok},30,w\n2026-12-10,A02,claude-sonnet-5-5,build,${1000 - tok},70,w\n`,
+  }), "share").stdout;
+  for (const [heads, tok, pct] of [[7, 280, 28], [8, 320, 32]]) {
+    const out = at(heads, tok);
+    assert.match(out, new RegExp(`built tasks: head ${heads} of 25 \\(${pct}%\\)$`, "m"));
+    assert.match(out, new RegExp(`builder tokens: head ${tok} of 1,000 \\(${pct}%\\)$`, "m"));
+  }
+});

@@ -1,14 +1,21 @@
-✔ summaries: map has one line per unit (291.256367ms)
-✔ summaries: map rolls up pocket status (60.351297ms)
-✔ summaries: index has one line per decision (82.841459ms)
-✔ summaries: check names each false item (375.130418ms)
-✔ summaries: a card older than its code is stale (577.90005ms)
-✔ summaries: preview lists the newest screens (1815.314042ms)
-ℹ tests 6
+$ node --test --test-reporter=spec scripts/test/summaries.test.mjs
+✔ summaries: map has one line per unit (299.381613ms)
+✔ summaries: map rolls up pocket status (54.222257ms)
+✔ summaries: index has one line per decision (88.932713ms)
+✔ summaries: check names each false item (367.745201ms)
+✔ summaries: a card older than its code is stale (561.343885ms)
+✔ summaries: preview lists the newest screens (1742.336788ms)
+✔ summaries: map gives P006's units their own cards (64.034462ms)
+✔ summaries: check skips a glob in backticks (106.61905ms)
+✔ summaries: check reads an extension of one to five letters (169.440801ms)
+✔ summaries: check reads a Tests line (58.91959ms)
+✔ summaries: check matches a decision id as a whole word (54.832637ms)
+✔ summaries: a card committed with its file is not stale (141.044031ms)
+ℹ tests 12
 ℹ suites 0
-ℹ pass 6
+ℹ pass 12
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3281.644649
+ℹ duration_ms 3788.420585

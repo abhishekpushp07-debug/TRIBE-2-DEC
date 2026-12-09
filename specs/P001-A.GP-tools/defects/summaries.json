@@ -1,0 +1,96 @@
+{
+ "id": "P001-A.GP.mut-summaries",
+ "test": [
+  "/opt/node24/bin/node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/summaries.test.mjs"
+ ],
+ "timeout_s": 180,
+ "defects": [
+  {
+   "id": "roll-done-is-not-doing",
+   "file": "scripts/summaries.mjs",
+   "find": "s.some((x) => x === \"doing\" || x === \"done\")",
+   "replace": "s.some((x) => x === \"doing\")",
+   "covers": "R11"
+  },
+  {
+   "id": "pocket-first-second-unit",
+   "file": "scripts/summaries.mjs",
+   "find": "String(i + 1)",
+   "replace": "String(i)",
+   "covers": "R11"
+  },
+  {
+   "id": "b-pocket-every-unit",
+   "file": "scripts/summaries.mjs",
+   "find": "part === \"B\" || own.length === 1",
+   "replace": "own.length === 1",
+   "covers": "R11"
+  },
+  {
+   "id": "p006-card-path",
+   "file": "scripts/summaries.mjs",
+   "find": "u.id.slice(4)",
+   "replace": "u.id.slice(5)",
+   "covers": "R11"
+  },
+  {
+   "id": "check-card-limit",
+   "file": "scripts/summaries.mjs",
+   "find": "lines(text).length > max)",
+   "replace": "lines(text).length >= max)",
+   "covers": "R13"
+  },
+  {
+   "id": "path-star-excluded",
+   "file": "scripts/summaries.mjs",
+   "find": "!s.includes(\"*\") && ",
+   "replace": "",
+   "covers": "R13"
+  },
+  {
+   "id": "path-extension-length",
+   "file": "scripts/summaries.mjs",
+   "find": "{1,5}",
+   "replace": "{1,6}",
+   "covers": "R13"
+  },
+  {
+   "id": "test-line-plural",
+   "file": "scripts/summaries.mjs",
+   "find": "Tests?:",
+   "replace": "Test:",
+   "covers": "R13"
+  },
+  {
+   "id": "whole-word-id",
+   "file": "scripts/summaries.mjs",
+   "find": "\\\\b${id}\\\\b",
+   "replace": "${id}",
+   "covers": "R13"
+  },
+  {
+   "id": "stale-equal-time",
+   "file": "scripts/summaries.mjs",
+   "find": "ct(p) > at",
+   "replace": "ct(p) >= at",
+   "covers": "R14"
+  },
+  {
+   "id": "newest-build",
+   "file": "scripts/summaries.mjs",
+   "find": "b.date.localeCompare(a.date)",
+   "replace": "a.date.localeCompare(b.date)",
+   "covers": "R15"
+  },
+  {
+   "id": "choice-cut",
+   "file": "scripts/summaries.mjs",
+   "find": "slice(0, 120)",
+   "replace": "slice(0, 121)",
+   "covers": "R12"
+  }
+ ]
+}

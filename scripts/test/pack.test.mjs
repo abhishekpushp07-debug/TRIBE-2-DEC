@@ -152,7 +152,58 @@ test("pack: an oversize pack is refused with its parts", () => {
   const size = Buffer.byteLength(ok.text);
   writeFileSync(join(d, "fill.txt"), "y".repeat(75000 - size - "# tests\n".length - 2));
   const edge = pack(d, { task: "t", tests: "fill.txt" }, "edge.md");
+  assert.equal(edge.status, 0, edge.stderr);
+  assert.notEqual(edge.text, null, "a pack of exactly 25,000 tokens is written");
   assert.equal(Math.ceil(Buffer.byteLength(edge.text) / 3), 25000);
   assert.equal(edge.status, 0, edge.stderr);
   assert.match(edge.stdout, /25000/);
+});
+
+test("pack: a detail number matches whole", () => {
+  const d = fixture();
+  writeFileSync(join(d, "docs", "CLAUDE-DETAIL.md"), "# D\n## 10. Ten\nten body\n## 1.5 Half\nhalf body\n## 1. One\none body\n");
+  const one = section(pack(d, { task: "t", detail: ["1"] }).text, "detail");
+  assert.equal(one.trim(), "## 1. One\none body");
+});
+
+test("pack: a one-line range is allowed", () => {
+  const d = fixture();
+  const r = pack(d, { task: "t", files: [{ path: "src/a.js", lines: "2-2" }] });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.text.includes("## src/a.js 2-2\nl2\n"));
+});
+
+test("pack: a range past the last line is refused", () => {
+  const d = fixture();
+  const r = pack(d, { task: "t", files: [{ path: "src/a.js", lines: "1-6" }] });
+  assert.equal(r.status, 2); assert.match(r.stderr, /1-6/); assert.equal(r.text, null);
+});
+
+test("pack: diff comes before tests", () => {
+  const d = fixture();
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });
+  git("init", "-q"); git("add", "src"); git("commit", "-qm", "one");
+  writeFileSync(join(d, "src", "a.js"), "l1\nCHANGED\nl3\nl4\nl5\n"); git("commit", "-qam", "two");
+  const r = pack(d, { task: "t", diff: "HEAD~1..HEAD", tests: "out.txt" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.text.indexOf("# diff\n") > -1 && r.text.indexOf("# diff\n") < r.text.indexOf("# tests\n"));
+});
+
+test("pack: cards are separated by one blank line", () => {
+  const d = fixture();
+  writeFileSync(join(d, "card2.md"), "CARD two\n");
+  const r = pack(d, { task: "t", cards: ["card.md", "card2.md"] });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(r.text.includes("## card.md\nCARD one\n\n\n## card2.md\nCARD two\n"));
+});
+
+test("pack: parts are separated by one blank line", () => {
+  const d = fixture();
+  assert.equal(pack(d, { task: "t", lens: "L" }).text, "# task\nt\n\n# lens\nL\n");
+});
+
+test("pack: a file excerpt opens with its range", () => {
+  const d = fixture();
+  const r = pack(d, { task: "t", files: [{ path: "src/a.js", lines: "2-3" }] });
+  assert.ok(r.text.includes("## src/a.js 2-3\nl2\nl3\n"));
 });

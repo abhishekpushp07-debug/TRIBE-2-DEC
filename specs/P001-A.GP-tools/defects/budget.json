@@ -1,0 +1,97 @@
+{
+ "id": "P001-A.GP.mut-budget",
+ "test": [
+  "/opt/node24/bin/node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/budget.test.mjs",
+  "scripts/test/cost-report.test.mjs"
+ ],
+ "timeout_s": 120,
+ "defects": [
+  {
+   "id": "log-refuse-boundary",
+   "file": "scripts/budget.py",
+   "find": "when(o.since) < when(m.group(2))",
+   "replace": "when(o.since) <= when(m.group(2))",
+   "covers": "R4"
+  },
+  {
+   "id": "log-round-dollars",
+   "file": "scripts/budget.py",
+   "find": "round(r['dollars'], 4)",
+   "replace": "round(r['dollars'], 0)",
+   "covers": "R4"
+  },
+  {
+   "id": "target-fix-diff-any-crucial",
+   "file": "scripts/budget.py",
+   "find": "(3 if crucial else 0)",
+   "replace": "(3 if crucial > 1 else 0)",
+   "covers": "R5"
+  },
+  {
+   "id": "target-crucial-reviews",
+   "file": "scripts/budget.py",
+   "find": "6 * crucial",
+   "replace": "5 * crucial",
+   "covers": "R5"
+  },
+  {
+   "id": "price-1h-write",
+   "file": "scripts/cost-report.py",
+   "find": "hour * 2 * p[0]",
+   "replace": "hour * p[0]",
+   "covers": "R1"
+  },
+  {
+   "id": "skip-zero-token-calls",
+   "file": "scripts/cost-report.py",
+   "find": "and tokens(c[1])]",
+   "replace": "]",
+   "covers": "R1"
+  },
+  {
+   "id": "since-inclusive",
+   "file": "scripts/cost-report.py",
+   "find": "lo <= c[2] < hi",
+   "replace": "lo < c[2] < hi",
+   "covers": "R2"
+  },
+  {
+   "id": "ist-offset",
+   "file": "scripts/cost-report.py",
+   "find": "dt.timedelta(hours=5, minutes=30)",
+   "replace": "dt.timedelta(hours=5, minutes=0)",
+   "covers": "R2"
+  },
+  {
+   "id": "caps-last-wave",
+   "file": "scripts/budget.py",
+   "find": "range(10)",
+   "replace": "range(9)",
+   "covers": "R6"
+  },
+  {
+   "id": "forecast-start-date",
+   "file": "scripts/budget.py",
+   "find": "START = '2026-12-10'",
+   "replace": "START = '2026-12-11'",
+   "covers": "R7"
+  },
+  {
+   "id": "forecast-cap-boundary",
+   "file": "scripts/budget.py",
+   "find": "total > 10000",
+   "replace": "total >= 10000",
+   "covers": "R7"
+  },
+  {
+   "id": "share-band-edges",
+   "file": "scripts/budget.py",
+   "find": "28 <= pct <= 32",
+   "replace": "28 < pct < 32",
+   "covers": "R8"
+  }
+ ]
+}

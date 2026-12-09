@@ -172,3 +172,48 @@ test("summaries: preview lists the newest screens", () => {
   assert.doesNotMatch(text, /none yet/);
   assert.equal(run(d, "preview", "x").status, 2);
 });
+
+test("summaries: map gives P006's units their own cards", () => {
+  const d = mapRepo();
+  put(d, "specs/P006-1/CARD.md", "card\n"); put(d, "specs/P006-2/CARD.md", "card\n");
+  assert.equal(run(d, "map").status, 0);
+  const r = rows(readFileSync(join(d, "plan/MAP.md"), "utf8"));
+  assert.equal(r.find((c) => c[0] === "P006-1")[4], "specs/P006-1/CARD.md");
+  assert.equal(r.find((c) => c[0] === "P006-2")[4], "specs/P006-2/CARD.md");
+});
+
+function oneCard(lines, register = "## D-001 · One\n- **Choice:** (a)\n") {
+  const d = repo();
+  put(d, "plan/02-decision-register.md", register); put(d, "specs/c/CARD.md", ["# Card", ...lines, ""].join("\n"));
+  const r = run(d, "check", "specs/c/CARD.md");
+  return { status: r.status, out: r.stdout + r.stderr };
+}
+
+test("summaries: check skips a glob in backticks", () => {
+  assert.equal(oneCard(["`src/*.js` and `docs/**`"]).status, 0);
+  assert.equal(oneCard(["`src/gone.js`"]).status, 1);
+});
+
+test("summaries: check reads an extension of one to five letters", () => {
+  assert.equal(oneCard(["`x.abcdef`"]).status, 0); // six letters: not a path
+  const one = oneCard(["`z.c`"]); assert.equal(one.status, 1); assert.match(one.out, /z\.c/);
+  const five = oneCard(["`y.abcde`"]); assert.equal(five.status, 1); assert.match(five.out, /y\.abcde/);
+});
+
+test("summaries: check reads a Tests line", () => {
+  const r = oneCard(['Tests: "no such plural test"']);
+  assert.equal(r.status, 1); assert.match(r.out, /no such plural test/);
+});
+
+test("summaries: check matches a decision id as a whole word", () => {
+  const r = oneCard(["D-001"], "## D-0011 · Other\n- **Choice:** (a)\n");
+  assert.equal(r.status, 1); assert.match(r.out, /unknown D-001/);
+});
+
+test("summaries: a card committed with its file is not stale", () => {
+  const d = repo();
+  put(d, "scripts/a.mjs", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs`\n");
+  commit(d, "2026-03-01T10:00:00Z");
+  const r = run(d, "stale");
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+});
