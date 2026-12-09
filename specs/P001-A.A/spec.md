@@ -31,7 +31,7 @@ This pocket measures the build platform again: one script prints each command an
   - No path from `/proc/self/cgroup` (it holds a sandbox identifier) and no UUID is printed, and nothing is computed from the path: no level, no minimum.
 - **R8. Environment rows** for ANDROID_HOME, JAVA_HOME, GRADLE_USER_HOME, DATABASE_URL, CI and CLAUDE_CODE_REMOTE say `set` or `not set`, never a value; a variable set to an empty value is `set`.
 - **R9. A hung tool cannot hang the run.** Every command outside the network section is killed with its whole process group after 20 s; its line then shows `(exit 137)`, and the run goes on.
-- **R10. Network.** One section probes every host the build downloads from: npm; Maven Central and Google's mirror of it (D-158); Google Maven; the Android SDK repository; the Gradle distribution and plugin portal; GitHub pages, release downloads and the API; Docker Hub's registry and tokens; the Ubuntu archive; PyPI and its downloads. Each URL gets 3 attempts with `curl -q`, first byte only and redirects followed, each printed as the URL, the HTTP status, curl's exit code and the time in seconds. The whole section is killed at 120 s, as its header says. Tests never use the network: R10 is read in `evidence/P001-A.A/facts.txt`, and its `-q` is held by R6's test, which reads every printed curl command.
+- **R10. Network.** One section probes every host the build downloads from: npm; Maven Central and Google's mirror of it (D-158); Google Maven; the Android SDK repository; the Gradle distribution and plugin portal; GitHub pages, release downloads and the API; Docker Hub's registry and tokens; the Ubuntu archive; PyPI and its downloads. Each URL gets 3 attempts with `curl -q`, first byte only (`-r 0-0`) and redirects followed (`-L`), each printed as the URL, the HTTP status, curl's exit code and the time in seconds. The whole section is killed at 120 s, as its header says. Tests never use the network: R10's results are read in `evidence/P001-A.A/facts.txt`; the printed probe command is what a run executes, so the R10 test reads it for `-L` and `-r 0-0`, and R6's test reads every printed curl command for `-q`.
 
 ## Out of scope
 
@@ -54,11 +54,12 @@ Test file: `scripts/test/p001-platform-facts.test.mjs`. Every run uses `--no-net
 - `R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears`
 - `R8 environment rows say set or not set, and a variable set to an empty value is set`
 - `R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end`
+- `R10 the printed probe command follows redirects and asks for the first byte only`
 
 ## How success is measured
 
-- Every test is red before the script exists, recorded with `scripts/redlog.mjs` (`evidence/redlogs/P001-A.A.r7`), each on an assertion of its own, then green.
-- Planted defects (`evidence/P001-A.A/mutations.py`): at least one per requirement R1 to R9, and every defect a reviewer showed surviving that the new code can still have; all caught on an assertion.
+- Every test is red before the script exists, recorded with `scripts/redlog.mjs` (`evidence/redlogs/P001-A.A.r7`), each on an assertion of its own, then green. The R10 test came later, when the third review's surviving defects (removing `-L` or `-r 0-0`) were checked against version 4: red with both deleted from the probe command (`evidence/redlogs/P001-A.A.r8`), then green with them back.
+- Planted defects (`evidence/P001-A.A/mutations.py`): at least one per requirement R1 to R10, and every defect a reviewer showed surviving that the new code can still have; all caught on an assertion.
 - `evidence/P001-A.A/facts.txt` holds one real run with network, its command and commit on line 1; `facts.md` cites its lines. Neither holds a cgroup path, a UUID, a secret or a scratch path.
 - shellcheck passes on the script; the test file passes `tsc --strict` (with `--noUncheckedIndexedAccess --exactOptionalPropertyTypes`) and ESLint with complexity at most 10 and nesting depth at most 3.
 - The inherited harness layer has the same failures before and after.

@@ -108,3 +108,7 @@ test("R9 a tool that hangs is killed with its process group after 20 s, and the 
   assert.ok(seconds >= 20 && seconds < 60, `the run took ${seconds} s`);
   assert.match(r.out, /\(not run: --no-network\)\n$/, "the run did not go on to the end");
 });
+
+test("R10 the printed probe command follows redirects and asks for the first byte only", () => {
+  assert.match(run(["--no-network"]).out, /\bcurl -q -o \/dev\/null -L -r 0-0 /, "a probe does not follow redirects, or asks for more than the first byte");
+});
