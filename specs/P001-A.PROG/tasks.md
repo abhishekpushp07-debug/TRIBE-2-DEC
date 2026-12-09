@@ -14,10 +14,11 @@ Version 2 (Node 22 prints TAP when its output is not a terminal; found while rec
 - [x] T015 [US1] Independent review of version 2: failed (58 findings); version 3 was replaced by version 4 (D-166).
 
 Version 4 (D-165, D-166, D-167, narrowed by D-191; the simplicity audit). The paused build's T016 to T024 are replaced by these:
-- [ ] T025 [US1] Spec version 4 (R1 to R12, 19 tests by exact name), this plan and these tasks: `specs/P001-A.PROG/spec.md`, `plan.md`, `tasks.md`.
-- [ ] T026 [US1] Rewrite `scripts/test/p001-progress.test.mjs` (19 tests); record red log `P001-A.PROG.r7` (R1) against version 2: `evidence/redlogs/P001-A.PROG.r7.json`, `.log`. The paused red log r6 is not kept: its tests changed.
-- [ ] T027 [US1] `scripts/progress.py` (version 2) reads and writes four columns, finds the spec at `specs/<id>/spec.md` and creates `evidence/<id>/tests/` before a run; move `plan/progress.csv` to four columns in the same commit; save the check in `evidence/P001-A.PROG/ledger-migration.txt`.
-- [ ] T028 [US1] Record red log `P001-A.PROG.r8` (all 19 tests) against T027: `evidence/redlogs/P001-A.PROG.r8.json`, `.log`.
+- [x] T025 [US1] Spec version 4 (R1 to R12, 19 tests by exact name), this plan and these tasks: `specs/P001-A.PROG/spec.md`, `plan.md`, `tasks.md`.
+- [x] T026 [US1] Rewrite `scripts/test/p001-progress.test.mjs` (19 tests); record red log `P001-A.PROG.r7` (R1) against version 2: `evidence/redlogs/P001-A.PROG.r7.json`, `.log`. The paused red log r6 is not kept: its tests changed.
+- [x] T027 [US1] `scripts/progress.py` (version 2) reads and writes four columns, finds the spec at `specs/<id>/spec.md` and creates `evidence/<id>/tests/` before a run; move `plan/progress.csv` to four columns in the same commit; save the check in `evidence/P001-A.PROG/ledger-migration.txt`.
+- [x] T028 [US1] Record red log `P001-A.PROG.r8` (all 19 tests) against T027: `evidence/redlogs/P001-A.PROG.r8.json`, `.log`.
+- [x] T034 [US1] Correct the five tests that version 4's first run showed too weak: R2's five-field row had four fields; R4 a run pocket whose linked output is gone at HEAD; R7 a `todo` marker, and a backticked list item outside `## Tests` in every fixture spec; R8 another status keeps the commit; R9 the XML is scanned without the spec reporter too, and a scanner that cannot start. Record red log `P001-A.PROG.r9` against T027 before version 4 lands.
 - [ ] T029 [US1] Write version 4 of `scripts/progress.py` from the sketch; green.
 - [ ] T030 [US1] Simplify pass: code lines and per-function complexity before and after; `mypy --strict`, ruff `ANN` and `C901`, `tsc --strict`, ESLint: `evidence/P001-A.PROG/lint.txt`.
 - [ ] T031 [US1] Planted defects, at least one per requirement plus the review's survivors: `evidence/P001-A.PROG/mutations.py`, `mutations.txt`.

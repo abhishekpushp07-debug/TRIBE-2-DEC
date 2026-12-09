@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 const SCRIPT = join(import.meta.dirname, "..", "progress.py");
 const AT = "2026-12-08T14:00:00+05:30";
 // Built, so that this file holds none of the markers that R7 and scripts/suite-check.mjs refuse in a test file.
-const SKIP = "sk" + "ip", ONLY = "on" + "ly", EXPECT_FAILURE = "expect" + "Failure";
+const SKIP = "sk" + "ip", TODO = "to" + "do", ONLY = "on" + "ly", EXPECT_FAILURE = "expect" + "Failure";
 
 /** The caller's environment without git's, the test runner's and colour variables, so that no child reaches another repository. */
 const baseEnv = () => Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GIT_|NODE_TEST_CONTEXT$|FORCE_COLOR$|NO_COLOR$)/.test(k)));
@@ -84,12 +84,12 @@ const repoTest = (name, body) => test(name, async () => {
 const cmd = (id, file = `scripts/test/${id}.test.mjs`) =>
   `node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/${id}/tests/node.xml ${file}`;
 /**
- * A code pocket: its spec listing its tests, its test file, a recorded run, one commit.
+ * A code pocket: its spec (a list of files, then the list of its tests), its test file, a recorded run, one commit.
  * @param {string} dir @param {string} id @param {{ names?: string[], listed?: string[], head?: string, body?: string }} [o]
  */
 const pocket = (dir, id, o = {}) => {
   const names = o.names ?? [`R1 ${id} works`];
-  put(dir, `specs/${id}/spec.md`, `# ${id}\n\n## Tests\n\n${(o.listed ?? names).map((n) => `- \`${n}\``).join("\n")}\n`);
+  put(dir, `specs/${id}/spec.md`, `# ${id}\n\n## Files\n\n- \`scripts/test/${id}.test.mjs\`\n\n## Tests\n\n${(o.listed ?? names).map((n) => `- \`${n}\``).join("\n")}\n`);
   put(dir, `scripts/test/${id}.test.mjs`, `import { test } from "node:test";\nimport assert from "node:assert/strict";\n${o.head ?? ""}\n`
     + names.map((n) => `test(${JSON.stringify(n)}, async (t) => { ${o.body ?? "assert.ok(true);"} });\n`).join(""));
   const rec = py(dir, ["record", id, "--", cmd(id)]);
@@ -119,7 +119,7 @@ repoTest("R2 a ledger that would shrink the total, repeats or bends an id, or ho
     { text: csv.replace(/^P002-A\.1B,.*\n/m, ""), why: /missing 'P002-A\.1B'/ }, { text: csv.replace(/^P001-B\.2,.*\n/m, ""), why: /missing 'P001-B\.2'/ },
     { text: csv + "P001-A.A,Read the facts again,todo,\n", why: /repeated 'P001-A\.A'/ },
     { text: csv.replace("Resource budget,todo", "Resource budget,finished"), why: /bad 'P001-A\.C'/ },
-    { text: csv + "P009-A.X,No such phase,todo,\n", why: /bad 'P009-A\.X'/ }, { text: csv + "P001-A.Y,A row,with,five fields\n", why: /id,title,status,commit/ }]) {
+    { text: csv + "P009-A.X,No such phase,todo,\n", why: /bad 'P009-A\.X'/ }, { text: csv + "P001-A.Y,A row,with,five,fields\n", why: /id,title,status,commit/ }]) {
     put(dir, "plan/progress.csv", text);
     const r = py(dir, ["status"]);
     assert.equal(r.code, 2, r.out);
@@ -181,6 +181,9 @@ repoTest("R4 the kind is computed: code needs its tests, run its linked output, 
     assert.ok(r.out.includes(`${id}: check 1: `) && r.out.includes(`changed evidence/${id}/tests/\n`), r.out);
   }
   assert.equal(first(py(dir, ["status"]).out), line("26.66", 4, 15));
+  rmSync(join(dir, "evidence/P001-B.1"), { recursive: true });
+  commit(dir);
+  assert.match(py(dir, ["status"]).out, /^P001-B\.1: check 2: evidence\/P001-B\.1\/ must be committed/m, "the linked output is gone at HEAD");
 });
 
 repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused", (dir) => {
@@ -272,7 +275,8 @@ repoTest("R7 check 3: every listed test is a passed test case by exact name, in 
   assert.equal(r.code, 0, r.out);
   const file = "scripts/test/P002-A.1A.test.mjs", good = read(dir, file);
   for (const edit of [good.replace("async (t) =>", `{ timeout: 1000, ${SKIP}: true }, async (t) =>`), good.replace("async (t) => {", `async (t) => { t.${SKIP}();`),
-    good.replace("async (t) =>", `{ ${EXPECT_FAILURE}: true }, async (t) =>`), good.replace("\ntest(", `\ntest.${ONLY}(`)]) {
+    good.replace("async (t) =>", `{ ${EXPECT_FAILURE}: true }, async (t) =>`), good.replace("\ntest(", `\ntest.${ONLY}(`),
+    good.replace("\ntest(", `\ntest.${TODO}(`)]) {
     put(dir, file, edit);
     commit(dir);
     r = py(dir, ["status"]);
@@ -301,9 +305,9 @@ repoTest("R8 mark sets done only when the checks pass, with the newest proof com
   assert.equal(r.code, 0, r.out);
   assert.equal(row(dir, "P001-A.A"), `P001-A.A,Read the facts,done,${sha}`);
   for (const status of ["doing", "blocked", "todo"]) {
-    r = py(dir, ["mark", "P001-B.1", status]);
+    r = py(dir, ["mark", "P001-A.A", status]);
     assert.equal(r.code, 0, r.out);
-    assert.equal(row(dir, "P001-B.1"), `P001-B.1,Benchmark run,${status},`);
+    assert.equal(row(dir, "P001-A.A"), `P001-A.A,Read the facts,${status},${sha}`, "the commit is kept");
   }
   assert.equal(py(dir, ["mark", "P001-A.A", "finished"]).code, 2);
   assert.equal(py(dir, ["mark", "P009-A.Q", "doing"]).code, 2);
@@ -351,19 +355,20 @@ repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a
   assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.A/tests")).sort(), ["node.xml", "run.txt"], "record starts from an empty folder");
   assert.equal(read(dir, "evidence/P001-A.A/tests/run.txt"), `$ ${command}\nstarted 2026-12-08 14:00 IST\nexit code: 0\n`);
   assert.match(read(dir, "evidence/P001-A.A/tests/node.xml"), /<testcase name="R1 env"/);
-  // a planted secret in a test's name reaches the XML and the output: nothing is saved, and the value is never printed
+  // a planted secret in a test's name reaches the XML, with or without the spec reporter: nothing is saved, and the value is never printed
   put(dir, "scripts/test/leak.test.mjs", `import { test } from "node:test";\ntest(${JSON.stringify("R1 api" + "_key=" + "Q".repeat(20))}, () => {});\n`);
   commit(dir);
-  let bad = py(dir, ["record", "P001-A.B", "--", cmd("P001-A.B", "scripts/test/leak.test.mjs")]);
-  assert.equal(bad.code, 4, bad.out);
-  assert.doesNotMatch(bad.out, /QQQQQQQQ/);
-  assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.B/tests")), [], "nothing is saved");
-  // a scanner that cannot run counts as a hit
-  put(dir, "scratch/bin/node", "#!/bin/sh\nexit 1\n");
-  chmodSync(join(dir, "scratch/bin/node"), 0o755);
-  bad = py(dir, ["record", "P001-A.C", "--", cmd("P001-A.C", "scripts/test/env.test.mjs")], { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH}` });
-  assert.equal(bad.code, 4, bad.out);
-  assert.equal(existsSync(join(dir, "evidence/P001-A.C/tests/run.txt")), false);
+  for (const leak of [cmd("P001-A.B", "scripts/test/leak.test.mjs"), cmd("P001-A.B", "scripts/test/leak.test.mjs").replace(/ --test-reporter=spec \S+/, "")]) {
+    const bad = py(dir, ["record", "P001-A.B", "--", leak]);
+    assert.equal(bad.code, 4, bad.out);
+    assert.doesNotMatch(bad.out, /QQQQQQQQ/);
+    assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.B/tests")), [], "nothing is saved");
+  }
+  // a scanner that cannot start counts as a hit: the command finds node through its PATH prefix, the scanner finds none
+  const noNode = (process.env.PATH ?? "").split(":").filter((d) => !existsSync(join(d, "node"))).join(":");
+  const blind = py(dir, ["record", "P001-A.C", "--", command.replaceAll("P001-A.A", "P001-A.C")], { PATH: noNode });
+  assert.equal(blind.code, 4, blind.out);
+  assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.C/tests")), [], "the run's XML is removed");
 });
 
 repoTest("R9 record kills the whole process group at its timeout", (dir) => {
