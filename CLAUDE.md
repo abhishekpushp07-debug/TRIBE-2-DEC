@@ -14,7 +14,7 @@ This file is `CLAUDE.md` at the root of the repository, on branch `tribe`. Claud
 Two product lines never move: **no adult or explicit content**, and **no paid private chat or direct messages**. The pilot is 18+ only.
 
 **Order of truth.** When two sources disagree, the higher one wins:
-1. The owner's Diamond Rules (section 1) and the owner's own messages in this session.
+1. The owner's Ruby Gold Rules (section 12), above everything else; then the owner's Diamond Rules (section 1) and the owner's own messages in this session.
 2. The two V3 book sets, used together as `docs/books/README.md` describes:
    - set G (ChatGPT): 180 units and the 36-step plan;
    - set C (Claude): 111 features with tests, screens and founder checks.
@@ -30,7 +30,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 ## 1. Diamond Rules
 
-### 1.1 The owner's words (verbatim; nothing in this file may weaken them; rules 17 onward are in section 11, at the end, so no line of this file moves)
+### 1.1 The owner's words (verbatim; nothing in this file may weaken them; rules 17 onward are in section 11, and the Ruby Gold Rules, above all of them, in section 12, at the end, so no line of this file moves)
 
 > I am trying to build an Android app, and I want my code to be coded by Opus 5.5 everywhere.
 >
@@ -502,3 +502,35 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 - Lean context (section 7) and the Spec Kit flow (section 4) are always on. They save credits, but a perfect result comes first: never drop a check, a test or a review to save credits.
 - The bar is the world's best, worldwide: Tribe must beat YouTube, Instagram and OnlyFans on every parameter, and Classplus on the features Tribe shares with it (section 2). Nothing in the design may assume one country where a worldwide audience would need it changed later (phone numbers, time zones, languages, currencies, media delivery); the first market stays India, as planned (Bangalore hosting, section 3; SMS under India's DLT rules, D-196 and OA-09), and phone numbers are stored with their country code (E.164, D-198).
 - New owner rules are appended here, and a decision that edits this file or the guide changes lines in place or appends, so no cited line moves (D-198).
+
+---
+
+## 12. The owner's Ruby Gold Rules (above the Diamond Rules and the golden rules; appended so no cited line moves)
+
+### 12.1 The owner's words (verbatim)
+
+> Added by the owner, 9 Dec 2026:
+>
+> 1. 1st priority is quality
+> 2. If possible then you can use sonnet 5.5 for works where it doesnt risk quality for subagents.
+>
+> "Add these two as ruby gold rules  means never ever break rule 1 and rule 2 only if follows rule. Ruby gold rules are above than fiamond and gold rules."
+
+### 12.2 How they are enforced
+
+**RG1. Quality first, never broken.** When quality meets anything else (speed, credits, the plan's order, a skill, any lower rule), quality wins. Nothing that lowers quality is done, whatever it saves, and every lower rule is read so that it serves quality.
+- Every lens of a review runs as at least two independent reviewers, and three for units that touch money, sign-in, permissions or deletion (section 4, :287) and for the release gates; their findings are answered together. One reviewer alone found under half of the known findings (D-199).
+
+**RG2. Sonnet 5.5 for subagents only where quality cannot drop (only under RG1).** The owner set the split the same evening (D-199):
+- Opus 5.5 does the crucial jobs, about 30%: architecture, designs, specs, production code and tests, answers to findings, rulings, skeptic checks and merge decisions; and every review of a unit that touches money, sign-in, permissions, deletion or security, and of the release gates, with three reviewers per lens.
+- Sonnet 5.5 does the rest, about 70%: every other review lens, with at least two reviewers per lens, and all reading (exploring, fact checks, reproducing evidence, mechanical edits from exact text).
+- A blocker or major finding from Sonnet is checked by an Opus skeptic before a fix round acts on it, and the Opus fix round reads the whole diff it answers, so Sonnet's work always gets a second look.
+- Haiku is not used. Where a saved skill advises another model (lean-context, spec-kit), this split decides.
+- The measurements and the cost per pocket go in D-199 and the entries that amend it; a measured loss of quality on a kind of Sonnet work moves that kind back to Opus.
+
+### 12.3 Lean mode (D-199, after the owner's cost message of 9 Dec)
+- A pocket gets one review round: at most two lenses, reviewed as RG2 says, then one Opus fix round, then it merges. A second review runs only for money, sign-in, security or deletion.
+- A blocker or major finding still stops the merge until it is fixed. Minor findings left open go to the pocket's open-issues list, not to new rounds.
+- Rule documents get no more review rounds: a change to them is checked by code (the gate, line counts, a grep for each cite) and by one reviewer.
+- The cost of each pocket is measured from its agents' token counts and reported to the owner.
+- Pockets are grouped into features, and a thin working app (sign-in, a video course, live) comes first.

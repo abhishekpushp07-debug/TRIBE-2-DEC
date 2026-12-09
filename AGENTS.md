@@ -15,3 +15,9 @@ The owner's rules of 9 Dec 2026, verbatim (Diamond Rules 17 to 19 in CLAUDE.md s
 > 18. And lean context और specs को तो ज़रूरी use करो। वो तो बहुत ज़रूरी है। तब ना कम credit खर्च होगा मेरा और perfect बनेगा। But important credit से ज्यादा important है perfect बनाना worldwide. Worldwide समझते हो?
 >
 > 19. मेरा expectation है better than YouTube and Instagram and OnlyFans at all parameters. समझ में आ रही है बात? This is very important. This is very important. Add these to the golden and diamond roll too.
+
+The owner's Ruby Gold Rules of 9 Dec 2026, verbatim, above the Diamond Rules and the golden rules (CLAUDE.md section 12; how they are enforced: section 12.2, RG1 and RG2):
+
+> 1. 1st priority is quality
+>
+> 2. If possible then you can use sonnet 5.5 for works where it doesnt risk quality for subagents.

@@ -19624,3 +19624,8 @@ The owner chose to build from zero in a new project. That repository remains a w
 > "And Claude में मैंने बहुत सारे skills भी save किए हैं। ज़रूरत पड़ने पे जिन skills की ज़रूरत पड़े, वो use करो। And lean context और specs को तो ज़रूरी use करो। वो तो बहुत ज़रूरी है। तब ना कम credit खर्च होगा मेरा और perfect बनेगा। But important credit से ज्यादा important है perfect बनाना worldwide. Worldwide समझते हो? मेरा expectation है better than YouTube and Instagram and OnlyFans at all parameters. समझ में आ रही है बात? This is very important. This is very important. Add these to the golden and diamond roll too."
 
 Rule 13, as the owner tightened it on 9 Dec 2026 ("Never ask me anything"; CLAUDE.md D13; D-198): the owner is never asked anything, so Part 6's visit list collects no questions. Every decision is taken and recorded in `plan/02-decision-register.md`; what only the owner can do waits as a ready-to-sign sheet in `OWNER-ACTIONS.md`.
+
+## The owner's Ruby Gold Rules (above the golden rules and the Diamond rules)
+
+> Added by the owner, 9 Dec 2026 (CLAUDE.md section 12; D-199):
+> "1. 1st priority is quality 2. If possible then you can use sonnet 5.5 for works where it doesnt risk quality for subagents. Add these two as ruby gold rules  means never ever break rule 1 and rule 2 only if follows rule. Ruby gold rules are above than fiamond and gold rules."
