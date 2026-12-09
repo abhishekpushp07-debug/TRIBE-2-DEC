@@ -2,8 +2,19 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-09 21:29 IST
+<!-- progress {"at":"2026-12-09T21:29+05:30","bp":0,"total":3730,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 21:29 IST
+Pichhle 3 ghante (18:29 IST se): +0.00% (0 pockets)
+Abhi chal raha: D-198 (rules 17-19; OnlyFans aur Classplus bhi rival) ka doosra review chal raha; uske baad maps merge, phir D-198 aur Ruby Gold Rules (D-199) commit. Review/fix chal rahe: I v3e, A v4d, PROG v4, D v3, retired notes G-U (doosra review), lint lab (doosra review). Naap: lean-context se 15% sasta, quality same; Sonnet ne 9 me 0 galti pakdi, isliye review sirf sabse taakatwar model par
+Atka hua: kuch nahi (owner ke kaam baad me: OA-08 hosting, OA-09 asli SMS; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: maps merge (104 asli takraav register me), D-198 aur D-199 commit, phir RIV pocket (OnlyFans/Classplus metrics); D merge ho to E (install script)
+```
+
 ## 2026-12-09 18:29 IST
-<!-- progress {"at":"2026-12-09T18:29+05:30","bp":0,"total":3730,"done":[]} -->
+<!-- progress {"at":"2026-12-09T18:29+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:29 IST
 Pichhle 2 ghante 59 min (15:30 IST se): +0.00% (0 pockets)
