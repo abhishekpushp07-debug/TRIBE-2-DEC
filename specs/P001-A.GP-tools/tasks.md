@@ -5,4 +5,4 @@
 - [X] T004 [hands] GP3 tests for R9-R10 in scripts/test/pack.test.mjs, red log, then scripts/pack.mjs
 - [X] T005 [hands] GP4 tests for R11-R15 in scripts/test/summaries.test.mjs, red log, then scripts/summaries.mjs
 - [X] T006 [head] GP5 tests for R16 in scripts/test/gate.test.mjs, red log, then scripts/gate.mjs
-- [ ] T007 [hands] defect lists for GP2, GP3 and GP4 in specs/P001-A.GP-tools/defects/*.json; mutate.mjs run on each, evidence saved
+- [X] T007 [hands] defect lists for GP2, GP3 and GP4 in specs/P001-A.GP-tools/defects/*.json; mutate.mjs run on each, evidence saved
