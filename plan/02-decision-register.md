@@ -656,7 +656,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Options:** (a) keep the maps untracked and read again after the pause; (b) commit them now, as second-hand reader notes outside the order of truth, and finish D-178 later.
 - **Choice:** (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/conflicts.md`, turn every `plan/maps` citation into a book page or guide line, then delete `plan/maps/` from the tree (history keeps it at bab9f46).
 - **Reason:** reading again would spend the owner's usage twice, and 39 citations would point at nothing; the books themselves are already public in this repository.
-- **Undo:** `git rm -r plan/maps` (D-178's choice; the maps fold ran it on the tree at bab9f46).
+- **Undo:** `git rm -r plan/maps` (D-178's choice; the maps fold ran it, and history keeps plan/maps at bab9f46).
 
 ## D-193 · The lucid look: galaxy at the back, content brightest, liquid glass controls
 - **Status:** decided, 2026-12-08, by the orchestrator at the owner's request during the pause: "Glassy design elements aur bi diya hua hai. Sabko ache se dekhna . Fir decide krna lucid aesthetic UI kaisa ho. Appeling hona chiye aankhon ko sophisticated lage. Beautiful pretty". P006 builds it; everything else stays paused.
