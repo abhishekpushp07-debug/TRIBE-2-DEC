@@ -11,6 +11,7 @@ No tables, no endpoints, no screens. One read-only shell script, its test, the c
 | `evidence/redlogs/P001-A.A.r9.{json,log}` | Red: R2, R5 and R10 against version 4's script, recorded before the script changes. |
 | `evidence/redlogs/P001-A.A.r10.{json,log}` | Red: R10 (13 URLs) against version 4c's script, recorded before the API root is cut. |
 | `evidence/redlogs/P001-A.A.r11.{json,log}` | Red: R10's canaries against version 4d's script with one planted line (the network command prints every proxy-named variable), as 4e ruling 1 asks; the script is restored before the commit. |
+| `evidence/redlogs/P001-A.A.r12.{json,log}` | Red: the same plant, recorded again after R10's canary check got an assertion of its own (2169432), so that the red run shows that check failing alone; the script is restored before the commit. |
 | `evidence/P001-A.A/facts.txt` | One real run with network of the script (unchanged since 3ca4490), made again in version 4e; line 1 is the command and the commit. |
 | `evidence/P001-A.A/facts.md` | By hand, with `facts.txt`'s new line numbers. Persistence: "not verified", D-157's documented sentence, P001-A.E. Chromium: measured on both sides. |
 | `evidence/P001-A.A/review.md` | Review 4's 41 findings, one row each, typed with D-172's three types and the orchestrator's rulings; review 3's rows retyped (in 4d, a row typed cut that reported a defect is typed by the requirement it broke); the tests named by pointer to the spec. Version 4d adds the 4c re-review's 15 findings, and 4e the 4d re-review's 9. |
