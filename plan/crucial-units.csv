@@ -1,0 +1,119 @@
+unit,wave,crucial,reason
+P001,W0,no,
+P002,W0,yes,shared contracts and errors
+P003,W0,yes,migrations and row security
+P004,W0,yes,idempotency and the outbox (money path)
+P005,W0,no,
+P006-1,W0,no,
+P006-2,W0,no,
+A02,W1,yes,sign-in
+G16,W1,yes,security: the audit trail
+A03,W1,yes,permissions: age and eligibility
+A04,W1,no,
+A06,W1,yes,permissions: privacy controls
+A05,W1,no,
+B01,W1,no,
+B04,W1,yes,supplier adapter: uploads
+B05,W1,no,
+B07,W1,yes,security: quarantine
+B08,W1,yes,supplier adapter: conversion
+B09,W1,no,
+G14,W1,yes,sign-in: devices and sessions
+C01,W2,yes,money and permissions
+C02,W2,yes,money: prices
+C04,W2,yes,money: checkout
+C06,W2,yes,permissions: access grants
+C05,W2,yes,money: receipts
+C08,W2,yes,money: payables
+C12,W2,yes,money: reconciliation
+B13,W2,no,
+B11,W2,no,
+A01,W2,no,
+G23,W2,yes,release gate
+G10,W3,yes,permissions: consent
+G09,W3,yes,permissions: blocking
+D03,W3,no,
+D02,W3,no,
+D18,W3,no,
+D04,W3,no,
+D07,W3,yes,money: enrolment
+B10,W3,no,
+B06,W3,no,
+A07,W3,no,
+A10,W3,no,
+D05,W4,no,
+D06,W4,yes,money: seats and waitlists
+D08,W4,no,
+D09,W4,no,
+D10,W4,yes,supplier adapter: live rooms
+D12,W4,no,
+D13,W4,no,
+D14,W4,yes,permissions: live moderation
+D15,W4,no,
+D16,W4,yes,permissions: recording consent
+D17,W4,no,
+D21,W4,no,
+C09,W5,yes,money: payouts
+C10,W5,yes,money: refunds
+C11,W5,yes,money: disputes
+C15,W5,yes,money: corrections
+C13,W5,yes,money: statements and fees
+C14,W5,yes,money: spending limits
+D23,W5,yes,money: cancellations
+G15,W5,yes,permissions: admin access
+G01,W5,no,
+G17,W5,no,
+G02,W5,yes,security: evidence
+G04,W5,no,
+G05,W5,no,
+G03,W5,yes,security: urgent escalation
+G08,W5,yes,security: minors
+E01,W6,no,
+E02,W6,no,
+B12,W6,no,
+E08,W6,no,
+C03,W6,yes,money: sales
+E05,W6,yes,money: paid boundaries
+E03,W6,no,
+E07,W6,no,
+E06,W6,no,
+E04,W6,no,
+E09,W6,no,
+E10,W6,no,
+E11,W6,no,
+D11,W7,yes,supplier adapter: broadcasts
+F01,W7,yes,money: memberships
+F09,W7,no,
+C07,W7,yes,money: renewals
+F03,W7,yes,money: joining
+B03,W7,no,
+F04,W7,yes,permissions: members-only
+F05,W7,yes,money: paid videos
+F07,W7,no,
+F06,W7,yes,permissions: members live
+F08,W7,no,
+F02,W7,yes,permissions: members channels
+F10,W7,no,
+G06,W8,yes,deletion: takedowns
+G07,W8,no,
+G24,W8,no,
+G11,W8,yes,permissions: data access and export
+G12,W8,yes,deletion: retention
+G13,W8,yes,sign-in: takeover
+G18,W8,no,
+G19,W8,yes,release gate: emergency switches
+G20,W8,yes,release gate: launch readiness
+G21,W8,no,
+G22,W8,yes,deletion and migration: backup and restore
+A08,W9,no,
+A09,W9,no,
+A11,W9,no,
+A12,W9,no,
+B02,W9,yes,permissions: camera
+B14,W9,yes,deletion: corrections
+B15,W9,no,
+D01,W9,no,
+D19,W9,yes,permissions: private submissions
+D20,W9,no,
+D22,W9,no,
+D24,W9,no,

@@ -9,7 +9,7 @@ The guide is in my GitHub repo at memory/product/TRIBE-BUILD-GUIDE/. The zip TRI
    - very small, perfect pockets;
    - never rush;
    - never stop work in the guise of a question;
-   - ask me only when I visit, and keep the questions in VISIT-LIST.md with a default.
+   - never ask me anything: decide, record the decision in the register, and keep owner-only steps as ready-to-sign sheets in OWNER-ACTIONS.md (D-198).
    Copy these rules into every memory file you write, so that every fork reads them first.
 3) Build Android first (Expo React Native) on NestJS + one worker + PostgreSQL, exactly as the books say.
    Do the 100 phases in order (Part 9). In each phase, do every pocket A–Z in order (Part 10), tests first.

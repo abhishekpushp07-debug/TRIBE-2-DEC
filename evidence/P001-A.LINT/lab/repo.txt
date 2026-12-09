@@ -1,0 +1,192 @@
+Made at 1395554 by evidence/P001-A.LINT/lab/run/repo.sh (git show 1395554:evidence/P001-A.LINT/lab/run/repo.sh), 2026-12-09 15:36 UTC; <tmp> is the script's mktemp -d folder.
+$ REPO=<repo> START=<start> INSTALL=<scratch>/lintlab/verify-ts/node_modules bash evidence/P001-A.LINT/lab/run/repo.sh
+== 1. The lab's base and the draft's lists
+
+$ cd "$REPO" && git rev-list --count 502ef28..bab9f46 && git merge-base --is-ancestor be7e996 bab9f46 && git log --no-walk --format="%h %s" be7e996 && git show --stat --format= be7e996 -- scripts/p001
+64
+be7e996 P001-A.A version 4: the script, 43 lines of bash, replaces platform-facts.mjs
+ scripts/p001/platform-facts.mjs | 496 ----------------------------------------
+ scripts/p001/platform-facts.sh  |  43 ++++
+ 2 files changed, 43 insertions(+), 496 deletions(-)
+[exit 0]
+
+$ cd "$REPO" && L=$(git ls-tree -r --name-only bab9f46 | grep -E "$LINTABLE" | grep -vxFf <(cut -d" " -f1 $LISTS)) && printf "%s\n" "$L" && printf "%s\n" "$L" | wc -l && printf "%s\n" "$L" | grep -c "^evidence/"
+eslint.config.mjs
+evidence/P001-A.A/simplify-before-v2.mjs
+evidence/P001-A.I/android-sdk.pre-simplify.sh
+evidence/P001-A.I/catalog-versions.py
+evidence/P001-A.I/counts.sh
+evidence/P001-A.I/mutations.py
+evidence/P001-A.I/shmetrics.sh
+evidence/paused-2026-12-08/workflows/pocket-build.js
+evidence/paused-2026-12-08/workflows/pocket-review.js
+evidence/paused-2026-12-08/workflows/signin-decision.js
+evidence/simplicity-audit/cut-product/branches.cjs
+evidence/simplicity-audit/cut-tooling/eslint/branches.mjs
+evidence/simplicity-audit/cut-tooling/pybranches.py
+evidence/simplicity-audit/cut-tooling/sketch/gate.mjs
+evidence/simplicity-audit/cut-tooling/sketch/mutate.mjs
+evidence/simplicity-audit/cut-tooling/sketch/platform-facts.sh
+evidence/simplicity-audit/cut-tooling/sketch/progress.py
+evidence/simplicity-audit/cut-tooling/sketch/scan-logs.mjs
+evidence/simplicity-audit/cut-tooling/sketch/verify-steps.mjs
+scripts/p001/platform-facts.sh
+scripts/test/p001-android-sdk.canaries.mjs
+scripts/test/p001-android-sdk.integration.mjs
+22
+18
+[exit 0]
+
+$ cd "$REPO" && git ls-tree -r --name-only bab9f46 evidence | grep -cE "\.(ts|tsx|mts|cts|js|mjs|cjs|py|sh|kt|kts)$"
+34
+[exit 0]
+
+$ S="$H/draft/scripts/lint/skip.txt" && wc -l < "$S" && cut -d/ -f1 "$S" | sort | uniq -c && awk -F/ "\$1 ~ /^(apps|db|packages|scripts)\$/ { n++; next } { d[\$1] } END { print length(d) \" folder lines + \" n \" file lines = \" length(d) + n }" "$S"
+874
+      3 .emergent
+     29 apps
+    443 backend
+      7 db
+     34 docs
+     12 evidence
+     59 frontend
+    143 legacy
+      4 memory
+     35 mobile
+     23 packages
+     42 scripts
+     13 test_reports
+     27 tests
+10 folder lines + 101 file lines = 111
+[exit 0]
+
+$ cd "$REPO" && git ls-tree -r --name-only bab9f46 backend frontend mobile test_reports | grep -cE "$LINTABLE"
+550
+[exit 0]
+
+$ cd "$H/draft" && find . -type f ! -name skip.txt ! -name debt.txt | sort | xargs wc -l
+   16 ./.claude/settings.json
+    3 ./.githooks/pre-commit
+   24 ./.github/workflows/lint.yml
+    2 ./.shellcheckrc
+  119 ./eslint.config.mjs
+   21 ./lint.mk
+   43 ./pyproject.lint.toml
+   47 ./scripts/lint/agent-format.mjs
+   27 ./scripts/lint/budget.sh
+   28 ./scripts/lint/local-plugin.mjs
+   10 ./tsconfig.json
+  340 total
+[exit 0]
+
+== 2. Where sessions and checkouts sit, and what they hold
+
+$ test "$(git -C "$START" rev-parse --path-format=absolute --git-common-dir)" = "$(git -C "$REPO" rev-parse --path-format=absolute --git-common-dir)" && echo "start folder: the tribe clone" || echo "start folder: another repository"
+start folder: another repository
+[exit 0]
+
+$ git -C "$REPO" ls-tree --name-only bab9f46 .claude/
+.claude/skills
+[exit 0]
+
+$ git -C "$REPO" config --get core.hooksPath
+[exit 1]
+
+$ git -C "$REPO" worktree list --porcelain | grep -c "^worktree " && git -C "$REPO" worktree list --porcelain | grep -c "^worktree $REPO/"
+21
+0
+[exit 1]
+
+$ git -C "$REPO" worktree list --porcelain | sed -n "s/^worktree //p" | while read -r d; do [ -L "$d/node_modules" ] && printf "%s -> %s\n" "$d" "$(readlink "$d/node_modules")"; done; true
+<repo> -> <scratch>/b-baseline/node_modules
+<scratch>/ab-I3d -> <scratch>/b-baseline/node_modules
+<scratch>/ab/run-A3/wt -> <scratch>/b-baseline/node_modules
+<scratch>/lintlab/wt -> <scratch>/b-baseline/node_modules
+<scratch>/review-A4d/break/wt -> <repo>/node_modules
+<scratch>/review-A4d/wt -> <scratch>/b-baseline/node_modules
+<scratch>/review-PROG4/factcheck/mut -> <scratch>/b-baseline/node_modules
+<scratch>/review-PROG4/factcheck/wt -> <scratch>/b-baseline/node_modules
+<scratch>/review-PROG4/simplicity/wt -> <scratch>/b-baseline/node_modules
+<scratch>/suite-base -> <scratch>/b-baseline/node_modules
+<scratch>/wt-A4b -> <scratch>/b-baseline/node_modules
+<scratch>/wt-I3b -> <scratch>/b-baseline/node_modules
+<scratch>/wt-PROG4b -> <scratch>/b-baseline/node_modules
+<scratch>/wt-S4 -> <scratch>/b-baseline/node_modules
+<scratch>/wt-lintlab -> <scratch>/b-baseline/node_modules
+<scratch>/wt-maps2 -> <scratch>/b-baseline/node_modules
+<scratch>/wt-retired1 -> <scratch>/b-baseline/node_modules
+[exit 0]
+
+$ T=$(readlink -f "$REPO/node_modules") && node -p "require(\"$T/eslint/package.json\").version" && for p in eslint-plugin-sonarjs eslint-plugin-unicorn eslint-plugin-import-x jscpd prettier; do [ -e "$T/$p" ] && echo "$p: present" || echo "$p: missing"; done
+9.39.5
+eslint-plugin-sonarjs: missing
+eslint-plugin-unicorn: missing
+eslint-plugin-import-x: missing
+jscpd: missing
+prettier: missing
+[exit 0]
+
+$ for t in ruff mypy shellcheck shfmt lizard jscpd; do command -v $t > /dev/null && echo "$t: $($t --version | head -n 1)" || echo "$t: missing"; done
+ruff: ruff 0.16.9
+mypy: mypy 2.3.1 (compiled: yes)
+shellcheck: missing
+shfmt: missing
+lizard: missing
+jscpd: missing
+[exit 0]
+
+$ cat "$INSTALL/../package.json" && du -sh "$INSTALL" | cut -f1 && df -h --output=avail "$REPO" | tail -n 1
+{
+  "name": "lintlab-verify-ts",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@eslint-community/eslint-plugin-eslint-comments": "4.8.1",
+    "@eslint/js": "10.0.1",
+    "dependency-cruiser": "18.9.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-boundaries": "7.4.5",
+    "eslint-plugin-import-x": "4.19.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "eslint-plugin-unicorn": "80.0.0",
+    "globals": "17.15.0",
+    "jscpd": "5.4.3",
+    "knip": "6.53.0"
+  },
+  "dependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "5.9.3"
+  }
+}
+177M
+  32G
+[exit 0]
+
+$ git -C "$REPO" log --first-parent -40 --format=%p bab9f46 | awk "NF == 1" | wc -l
+33
+[exit 0]
+
+== 3. Lines the entry cites
+
+$ cd "$REPO" && git ls-tree -r --name-only bab9f46 | grep "\.js$" | while read -r f; do d=$(dirname "$f"); while [ "$d" != . ] && ! git cat-file -e "bab9f46:$d/package.json" 2> /dev/null; do d=$(dirname "$d"); done; [ "$d" = . ] && echo "$f"; done
+evidence/paused-2026-12-08/workflows/pocket-build.js
+evidence/paused-2026-12-08/workflows/pocket-review.js
+evidence/paused-2026-12-08/workflows/signin-decision.js
+[exit 1]
+
+$ cd "$REPO" && git grep -c -E "^(import|export) " bab9f46 -- "evidence/paused-2026-12-08/workflows/*.js"; git grep -c "require(" bab9f46 -- "evidence/paused-2026-12-08/workflows/*.js"
+bab9f46:evidence/paused-2026-12-08/workflows/pocket-build.js:1
+bab9f46:evidence/paused-2026-12-08/workflows/pocket-review.js:1
+bab9f46:evidence/paused-2026-12-08/workflows/signin-decision.js:1
+[exit 1]
+
+$ cd "$REPO" && git rev-parse 9520397:scripts/progress.py f9d6da7:scripts/progress.py && git show f9d6da7:scripts/progress.py | sed -n "205p;256p"
+fa1b584e1b901322e5f39ce8121049b09a1563dc
+fa1b584e1b901322e5f39ce8121049b09a1563dc
+                        r"| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.m?js)+", command) is not None
+    files = [word for word in command.split() if word.endswith((".test.js", ".test.mjs"))]
+[exit 0]
+
+$ git -C "$REPO" show bab9f46:apps/api/tsconfig.json | grep -n experimentalDecorators
+2:  "compilerOptions": { "rootDir": ".", "outDir": "dist", "experimentalDecorators": true, "emitDecoratorMetadata": true },
+[exit 0]

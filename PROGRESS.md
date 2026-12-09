@@ -2,8 +2,63 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-10 03:09 IST
+<!-- progress {"at":"2026-12-10T03:09+05:30","bp":0,"total":3732,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 03:09 IST
+Pichhle 2 ghante 57 min (00:12 IST se): +0.00% (0 pockets)
+Abhi chal raha: W0-tools: 12 Opus reviews done (C 6, O1 2, O2 2, S 2); crucial fixes F8-F10 by Opus; suite fixes done, being checked
+Atka hua: kuch nahi
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: O1/O2 fixes (Sonnet), 3 reviewers on the crucial fix diff, then merge tools + suite into tribe
+```
+
+## 2026-12-10 00:12 IST
+<!-- progress {"at":"2026-12-10T00:12+05:30","bp":0,"total":3732} -->
+```text
+PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 00:12 IST
+Pichhle 2 ghante 43 min (21:29 IST se): +0.00% (0 pockets) · total badla: 3,730 → 3,732 (naye pockets jude, isliye percent ghat sakta hai)
+Abhi chal raha: God's Plan (D-204): the one rulebook of 100 rules, reviewed once, saved with its PDF
+Atka hua: nothing; all other work is paused by the owner's order until the owner says go
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: on the owner's word: put God's Plan in force (wave 0), then the Sonnet trials, then finish P001
+```
+
+## 2026-12-09 21:29 IST
+<!-- progress {"at":"2026-12-09T21:29+05:30","bp":0,"total":3730} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 21:29 IST
+Pichhle 3 ghante (18:29 IST se): +0.00% (0 pockets)
+Abhi chal raha: D-198 (rules 17-19; OnlyFans aur Classplus bhi rival) ka doosra review chal raha; uske baad maps merge, phir D-198 aur Ruby Gold Rules (D-199) commit. Review/fix chal rahe: I v3e, A v4d, PROG v4, D v3, retired notes G-U (doosra review), lint lab (doosra review). Naap: lean-context se 15% sasta, quality same; Sonnet ne 9 me 0 galti pakdi, isliye review sirf sabse taakatwar model par
+Atka hua: kuch nahi (owner ke kaam baad me: OA-08 hosting, OA-09 asli SMS; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: maps merge (104 asli takraav register me), D-198 aur D-199 commit, phir RIV pocket (OnlyFans/Classplus metrics); D merge ho to E (install script)
+```
+
+## 2026-12-09 18:29 IST
+<!-- progress {"at":"2026-12-09T18:29+05:30","bp":0,"total":3730} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:29 IST
+Pichhle 2 ghante 59 min (15:30 IST se): +0.00% (0 pockets)
+Abhi chal raha: D-195 commit hua (C se Z: 9 rahe, 6 badle, 8 band). A v4 aur I v3 ke review aaye (41-41 findings); I v3c ka fix pura (28 theek, 12 kate; 15/15 test, 89/89 galtiyan pakdi), uska chhota re-review chal raha; A v4c ka fix chal raha. Pocket D (PostgreSQL version) ban raha. Maps ke 104 asli takraav register me ja rahe. Sign-in design pura (3 review), register me ja raha. PROG v4 aur lint faisle chal rahe
+Atka hua: kuch nahi (OA-08 hosting baad me; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: I v3c merge; A v4c re-review aur merge; PROG v4 review aur merge, phir A, I, PROG naye record se; D merge, phir E; B v3, mutate.mjs (P005-A.X), gate trims (P005-A.M), LINT; C jab machine khali ho
+```
+
+## 2026-12-09 15:30 IST
+<!-- progress {"at":"2026-12-09T15:30+05:30","bp":0,"total":3730} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:30 IST
+Pichhle 18 ghante 31 min (20:59 IST se): +0.00% (0 pockets)
+Abhi chal raha: A v4 aur I v3 ka bacha kaam pura (A: 10/10 test, 27/27 galtiyan pakdi; I: 15/15 test, 69/69); dono ka independent review chal raha (5 nazariye). PROG v4 builder kaam par. Lint ke 20 faisle 3 judge parakh rahe. Sign-in design, maps index aur C se Z ka plan chal rahe
+Atka hua: kuch nahi (OA-08 hosting baad me; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: PROG v4 ka review aur merge; phir A, I, PROG naye record se; phir B v3, mutate.mjs (P005-A.X), gate trims (P005-A.M), LINT, S4
+```
+
 ## 2026-12-08 20:59 IST
-<!-- progress {"at":"2026-12-08T20:59+05:30","bp":0,"total":3730,"done":[]} -->
+<!-- progress {"at":"2026-12-08T20:59+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 20:59 IST
 Pichhle 1 ghanta 8 min (19:51 IST se): +0.00% (0 pockets)
