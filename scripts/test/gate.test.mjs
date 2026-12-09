@@ -212,3 +212,10 @@ test("redlog: judge refuses an empty run and a syntax error even when an asserti
   assert.match(judge(assertion, 0), /passed/);
   assert.equal(judge(`ℹ tests 1\n${assertion}`, 1), null);
 });
+
+test("redlog: judge refuses a missing module even when an assertion is printed", () => {
+  const assertion = "AssertionError [ERR_ASSERTION]: x\n";
+  assert.match(judge(`Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/x/y.mjs'\n${assertion}`, 1), /import or setup/);
+  assert.match(judge(`  Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'z'\n${assertion}`, 1), /import or setup/);
+  assert.equal(judge(`ℹ tests 1\nnot an Error [ERR_MODULE_NOT_FOUNDX]\n${assertion}`, 1), null);
+});
