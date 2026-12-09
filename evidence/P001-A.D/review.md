@@ -1,4 +1,4 @@
-# made at 2a7ab77, edited at 0cc2cf3 and d9e577d (branch pocket-D): the independent reviews of P001-A.D at ff980f5 and at fb54ad2, and each finding's answer, typed as D-172 (amended by D-197) and CLAUDE.md:293 say; file:line citations point at the files at 0cc2cf3. "proposals": the four texts the orchestrator merges (the register entry, the conflicts row, OA-05's line, the report section), not committed here.
+# made at 2a7ab77, edited at 0cc2cf3, d9e577d and after fd81ba5, where the guards and the net change's last commands were run again (branch pocket-D): the independent reviews of P001-A.D at ff980f5 and at fb54ad2, and each finding's answer, typed as D-172 (amended by D-197) and CLAUDE.md:293 say; file:line citations point at the files at 0cc2cf3. "proposals": the four texts the orchestrator merges (the register entry, the conflicts row, OA-05's line, the report section), not committed here.
 
 ## Lenses
 
@@ -57,12 +57,12 @@ Planted defects: none in code, since a doc pocket has none; R6's grep runs below
 
 | lens | index | severity | type | resolution | commit |
 |---|---|---|---|---|---|
-| spec conformance | 0 | major | breaks | R6 (CLAUDE.md:291, :293; D-177): the report line gives "simplify 379 to 415 lines, reworks to 242 and 245"; the summary gives the simplify pass (379 lines at 323995b, 415 at abcc3ae; D-NEW-1 1,562 words before it, 1,282 at ff980f5) and each rework (242 lines and 1,040 words at fb54ad2; 245 and 1,107 at 2a7ab77), as R6 now asks; the first review's spec conformance 1 row is corrected; every number below names its step and commit | 20b039f, 5a175cb, proposals |
+| spec conformance | 0 | major | breaks | R6 (CLAUDE.md:291, :293; D-177): the report line gives "simplify 379 to 415 lines; reworks -135, +83 to 363 (builder files 242)"; the summary gives the simplify pass (379 lines at 323995b, 415 at abcc3ae; D-NEW-1 1,562 words before it, 1,282 at ff980f5) and each rework's net change over the files its shortstat covers, -135 lines, then +83, 415 to 363, with the four builder files (242 at fb54ad2, 245 at 2a7ab77) and D-NEW-1 (1,040 and 1,107 words) named as such (corrected after the third review's spec conformance 0), as R6 now asks; the first review's spec conformance 1 row is corrected; every number below names its step and commit | 20b039f, 5a175cb, proposals |
 | spec conformance | 1 | major | breaks | R4: D-NEW-1's Cost of 18 gives a real install's time, the setup script and download plus about 1 to 3 s to unpack and configure: about 13 to 51 s [inferred from postgres.txt:51-66, the 0.472 s extraction at :143 and the maintainer scripts at :120-129], the time following apt's fetch rate, which varies between runs; the first review's break it 2 row is corrected | cd870d7, 5a175cb, proposals |
 | spec conformance | 2 | minor | breaks | How success is measured (CLAUDE.md:437-440): the parenthetical is cut, so no sentence gives the load as the times' cause | 20b039f |
 | spec conformance | 3 | minor | breaks | D8 (CLAUDE.md:89; D-168): suite.txt:116 gives each failing name's pocket, from plan/progress.csv, the register and reports/P001-A.md at tribe 479408d: P005-A.U for "X planted failures ..." (D-175 drops planted.mjs and its test), "not known yet" for the other five (CLAUDE.md:440); the summary says the same | 2a7ab77, proposals |
 | spec conformance | 4 | minor | breaks | R5: placements by text only: OA-05's line is named by its own text, the register entry goes at the end, the conflicts row at the end of the table, the report section at the end; no line number places a text | proposals |
-| reproduce | 0 | major | breaks | How success is measured and R4 (CLAUDE.md:437-440): the load is no longer a cause (20b039f); D-NEW-1 and the summary give the bytes per new container, 36.8 and 10.2 MB [measured], the seconds only beside the rate apt printed, and a real install's time as an inference (as spec conformance 1); R3 still records the load, as a fact beside each time, not as a cause; the first review's rows reproduce 6 and simplicity 4 are corrected | 20b039f, cd870d7, 5a175cb, proposals |
+| reproduce | 0 | major | breaks | How success is measured and R4 (CLAUDE.md:437-440): the load is no longer a cause (20b039f); D-NEW-1 and the summary give the bytes per new container, 36.8 and 10.2 MB [measured], the seconds only beside the rate apt printed, and a real install's time as an inference from the three runs (as spec conformance 1; the summary's tie restored after the third review's reproduce 1); R3 still records the load, as a fact beside each time, not as a cause; the first review's rows reproduce 6 and simplicity 4 are corrected | 20b039f, cd870d7, 5a175cb, proposals |
 | reproduce | 1 | minor | breaks | R5: as spec conformance 4 | proposals |
 | reproduce | 2 | minor | breaks | R3: the JIT install set prints postgresql-18-jit, 9962784 bytes, and libllvm19, 28737618 (postgres.txt:107-108), re-run in new empty folders; D-NEW-1 gives both | cd870d7, proposals |
 | reproduce | 3 | minor | breaks | D8: as spec conformance 3 | 2a7ab77, proposals |
@@ -72,8 +72,8 @@ Planted defects: none in code, since a doc pocket has none; R6's grep runs below
 | fact check | 3 | minor | breaks | as spec conformance 2 | 20b039f |
 | fact check | 4 | minor | breaks | R4: as spec conformance 1 | cd870d7, 5a175cb, proposals |
 | fact check | 5 | minor | breaks | R5: as spec conformance 4 | proposals |
-| break it | 0 | major | breaks | R3: postgres.txt:39 exits 1 unless dpkg -V finds 0 changed postgresql-common files and the keyring holds only B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8, before the setup script runs (:51); below, every check that guards a later step stops the run on a planted failure, this one on five; R3 says so of every such check (0cc2cf3) | cd870d7, 5a175cb, 0cc2cf3 |
-| break it | 1 | major | breaks | How success is measured and R6 (D8): suite.txt:1 says the run stops at the first non-zero exit; :3 stops it unless this checkout is clean; :6 runs the harness at 5f2fd50 in a new detached worktree under <scratch> and removes it, so this checkout never changes | 2a7ab77, 5a175cb |
+| break it | 0 | major | breaks | R3: postgres.txt:39 exits 1 unless dpkg -V runs and finds 0 changed postgresql-common files (the third review's reproduce 0) and the keyring holds only B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8, before the setup script runs (:51); below, every check that guards a later step stops the run on a planted failure, this one on five; R3 says so of every such check (0cc2cf3) | cd870d7, 5a175cb, 0cc2cf3, fd81ba5 |
+| break it | 1 | major | breaks | How success is measured and R6 (D8): suite.txt:1 says the run stops at the first non-zero exit; :3 stops it unless git status runs and finds this checkout clean (the third review's reproduce 0); :6 runs the harness at 5f2fd50 in a new detached worktree under <scratch> and removes it, so this checkout never changes | 2a7ab77, 5a175cb, fd81ba5 |
 | break it | 2 | minor | breaks | R5: as spec conformance 4 | proposals |
 | break it | 3 | minor | breaks | R6: the grep takes `[_:.]prox[y]` and bounds an address by `(^\|[ =/@("])` and `([ /:)"]\|$)`; the planted copy adds apt's `Acquire::http::Prox[y]`, git's `http.prox[y]`, curl's "Connected to host (IP) port N" and a quoted "IP:port": 8 of 8 planted lines counted, 0 in the pocket's files and the proposals (below) | 5a175cb |
 | break it | 4 | minor | breaks | D8: as spec conformance 3 | 2a7ab77, proposals |
@@ -107,27 +107,55 @@ evidence/P001-A.D/suite.txt:0
 exit 1
 $ mkdir <scratch>/plant3 && cp evidence/P001-A.D/postgres.txt <scratch>/plant3/ && printf ' /tm%s/x\n 10.0.0.%d:3128\n %08d-abcd-abcd-abcd-abcdabcdabcd\n http_prox%s=x\nAcquire::http::Prox%s "http://egress.example:8080";\nhttp.prox%s=http://egress.example:8080\n* Connected to egress.example (192.0.2.%d) port 8080\n{"prox%s":"192.0.2.%d:8080"}\n' p 1 0 y y y 7 y 7 >> <scratch>/plant3/postgres.txt && grep -c -i -E '/tm[p]/|scratchpa[d]|[_:.]prox[y]|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|(^|[ =/@("])([0-9]{1,3}\.){3}[0-9]{1,3}(:[0-9]+)?([ /:)"]|$)' <scratch>/plant3/postgres.txt
 8
+Run again at fd81ba5 (the third review's spec conformance 0): the files the shortstats cover (the four builder files and suite.txt) at each step's commits, the second rework's change per file, and R6's checks on the files and the proposals as they now are.
+$ for c in ff980f5 eed94c2 fb54ad2 2a7ab77 5384101 fd81ba5; do echo "$c $(git ls-tree -r --name-only $c -- specs/P001-A.D evidence/P001-A.D/postgres.txt evidence/P001-A.D/suite.txt | while read f; do git show $c:$f; done | wc -l)"; done; git diff --numstat fb54ad2 2a7ab77 -- specs/P001-A.D evidence/P001-A.D
+ff980f5 415
+eed94c2 280
+fb54ad2 280
+2a7ab77 363
+5384101 363
+fd81ba5 363
+30	28	evidence/P001-A.D/postgres.txt
+95	15	evidence/P001-A.D/suite.txt
+1	0	specs/P001-A.D/plan.md
+8	8	specs/P001-A.D/spec.md
+$ PATH=/opt/node24/bin:$PATH node scripts/scan-logs.mjs specs/P001-A.D/*.md evidence/P001-A.D/*.txt <scratch>/proposals.md
+{"logs_clean":true,"hits":[],"total":0,"skipped":[]}
+$ grep -c -i -E '/tm[p]/|scratchpa[d]|[_:.]prox[y]|\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b|(^|[ =/@("])([0-9]{1,3}\.){3}[0-9]{1,3}(:[0-9]+)?([ /:)"]|$)' specs/P001-A.D/*.md evidence/P001-A.D/*.txt <scratch>/proposals.md; echo "exit $?"
+specs/P001-A.D/plan.md:0
+specs/P001-A.D/spec.md:0
+specs/P001-A.D/tasks.md:0
+evidence/P001-A.D/postgres.txt:0
+evidence/P001-A.D/suite.txt:0
+<scratch>/proposals.md:0
+exit 1
 
 ## Guards: each check stops the run when it fails
 
 Every check in the evidence that guards a later step, run as committed (read from its file with sed) on a planted failure; a non-zero exit stops the run (postgres.txt:1, suite.txt:1). Before and after, the four system lines of postgres.txt:32 and :155.
-- postgres.txt:39, before the setup script runs as root (:51): a changed postgresql-common file, the gpg folder already there, no keyring, another key, extra keys.
+- postgres.txt:39, before the setup script runs as root (:51): dpkg -V fails, a changed postgresql-common file, the gpg folder already there, no keyring, another key, extra keys; the real check passes.
 - postgres.txt:47, new empty apt folders for the runs (:51): apt1 already there.
 - postgres.txt:51, the setup script's `apt-get update`, whose signature checks guard the download: the script with another key.
-- postgres.txt:51, the download, whose hash checks guard the extraction and `postgres --version` (:141): a wrong hash for liburing2 in the index.
+- postgres.txt:51, the download, whose hash checks guard the extraction and `postgres --version` (:141): a wrong hash for liburing2 in the index; the query for the install set fails.
 - postgres.txt:111, new folders for the maintainer-script reads (:118, :120) and the extraction (:141): ctl already there.
-- suite.txt:3, a clean checkout for the harness at the evidence commit (:15): an untracked file.
+- suite.txt:3, a clean checkout for the harness at the evidence commit (:15): git status fails, an untracked file; a clean checkout passes.
 - suite.txt:6, new folders for the harness at 5f2fd50: tmp already there, base already there.
-$ d=<scratch>/guard && mkdir $d && bash -o pipefail -c "$(sed -n '32s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")"
+$ d=<scratch>/guard4 && mkdir $d && bash -o pipefail -c "$(sed -n '32s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")"
 b5a5d3c37ba3b000c446815217f23e7c34da3f32ffc6c2863a4587f1829291df  -
 fbd604ed453c9493f6e95a0b1741c1da20015a2920329009dff6099c922365fc  -
 auxfiles partial
 638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
-$ d=<scratch>/guard/g1 && mkdir $d $d/bin && printf '#!/bin/sh\necho "??5??????   /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh"\n' > $d/bin/dpkg && chmod +x $d/bin/dpkg && k=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg && u=/usr/share/keyrings/ubuntu-archive-keyring.gpg && cat $k $u > $d/extra.gpg && l=$(sed -n '39s/^\$ //p' evidence/P001-A.D/postgres.txt) && for p in changed-file gpg-folder-there no-keyring other-key extra-keys; do mkdir $d/$p && P=$PATH && K=$k && case $p in changed-file) P=$d/bin:$PATH;; gpg-folder-there) mkdir $d/$p/gpg;; no-keyring) K=$d/none.gpg;; other-key) K=$u;; extra-keys) K=$d/extra.gpg;; esac && PATH=$P bash -o pipefail -c "$(printf '%s' "$l" | sed "s#<scr[a]tch>#$d/$p#g; s#$k#$K#")"; echo "$p: exit $?"; done
+$ d=<scratch>/guard4/g1 && mkdir $d $d/bin $d/fail && printf '#!/bin/sh\necho "??5??????   /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh"\n' > $d/bin/dpkg && printf '#!/bin/sh\necho "dpkg: error: planted failure" >&2\nexit 2\n' > $d/fail/dpkg && chmod +x $d/bin/dpkg $d/fail/dpkg && k=/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg && u=/usr/share/keyrings/ubuntu-archive-keyring.gpg && cat $k $u > $d/extra.gpg && l=$(sed -n '39s/^\$ //p' evidence/P001-A.D/postgres.txt) && for p in real dpkg-fails changed-file gpg-folder-there no-keyring other-key extra-keys; do mkdir $d/$p && P=$PATH && K=$k && case $p in real) ;; dpkg-fails) P=$d/fail:$PATH;; changed-file) P=$d/bin:$PATH;; gpg-folder-there) mkdir $d/$p/gpg;; no-keyring) K=$d/none.gpg;; other-key) K=$u;; extra-keys) K=$d/extra.gpg;; esac && PATH=$P bash -o pipefail -c "$(printf '%s' "$l" | sed "s#<scr[a]tch>#$d/$p#g; s#$k#$K#")"; echo "$p: exit $?"; done
+postgresql-common files changed since install: 0
+B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+real: exit 0
+dpkg: error: planted failure
+postgresql-common files changed since install: 
+dpkg-fails: exit 1
 postgresql-common files changed since install: 1
 changed-file: exit 1
 postgresql-common files changed since install: 0
-mkdir: cannot create directory ‘<scratch>/guard/g1/gpg-folder-there/gpg’: File exists
+mkdir: cannot create directory '<scratch>/guard4/g1/gpg-folder-there/gpg': File exists
 gpg-folder-there: exit 1
 postgresql-common files changed since install: 0
 no-keyring: exit 1
@@ -135,43 +163,54 @@ postgresql-common files changed since install: 0
 other-key: exit 1
 postgresql-common files changed since install: 0
 extra-keys: exit 1
-$ d=<scratch>/guard/g2 && mkdir $d $d/apt1 && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")"; echo "apt1 already there: exit $?"
-mkdir: cannot create directory ‘<scratch>/guard/g2/apt1’: File exists
+$ d=<scratch>/guard4/g2 && mkdir $d $d/apt1 && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")"; echo "apt1 already there: exit $?"
+mkdir: cannot create directory '<scratch>/guard4/g2/apt1': File exists
 apt1 already there: exit 1
-$ d=<scratch>/guard/g3 && mkdir $d && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")" > /dev/null && sed 's#^KEYRING="/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg"$#KEYRING="/usr/share/keyrings/ubuntu-archive-keyring.gpg"#' /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh > $d/pgdg.sh && chmod +x $d/pgdg.sh && diff /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh $d/pgdg.sh; bash -o pipefail -c "$(sed -n '51s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g; s#/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh#$d/pgdg.sh#")"; echo "the setup script with another key: exit $?"
+$ d=<scratch>/guard4/g3 && mkdir $d && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")" > /dev/null && sed 's#^KEYRING="/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg"$#KEYRING="/usr/share/keyrings/ubuntu-archive-keyring.gpg"#' /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh > $d/pgdg.sh && chmod +x $d/pgdg.sh && diff /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh $d/pgdg.sh; bash -o pipefail -c "$(sed -n '51s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g; s#/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh#$d/pgdg.sh#")"; echo "the setup script with another key: exit $?"
 135c135
 < KEYRING="/usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg"
 ---
 > KEYRING="/usr/share/keyrings/ubuntu-archive-keyring.gpg"
-4.69 3.47 3.03 8/404 6767
-Err:2 https://apt.postgresql.org/pub/repos/apt noble-pgdg InRelease
+0.14 0.27 0.55 1/354 30555
+Err:5 https://apt.postgresql.org/pub/repos/apt noble-pgdg InRelease
 W: GPG error: https://apt.postgresql.org/pub/repos/apt noble-pgdg InRelease: The following signatures couldn't be verified because the public key is not available: NO_PUBKEY 7FCC7D46ACCC4CF8
 E: The repository 'https://apt.postgresql.org/pub/repos/apt noble-pgdg InRelease' is not signed.
-run 1, setup script: 15.835 s
+run 1, setup script: 10.043 s
 the setup script with another key: exit 100
-$ d=<scratch>/guard/g4 && mkdir $d && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")" > /dev/null && l=$(sed -n '51s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g; s/^for i in 1 2 3; do //; s/; done$//") && bash -o pipefail -c "i=1; ${l%%; cd *}" && f=$(ls $d/apt1/state/lists/*_noble_main_binary-amd64_Packages.lz4) && /usr/lib/apt/apt-helper cat-file $f | sed '/^Package: liburing2$/,/^$/s/^SHA256: .*/SHA256: 0000000000000000000000000000000000000000000000000000000000000000/' > ${f%.lz4} && rm $f && bash -o pipefail -c "i=1; ${l%%; cat *}; cd ${l#*; cd }"; echo "a wrong hash for liburing2 in the index: exit $?"
-5.63 3.74 3.12 14/369 10992
-Fetched 36.8 MB in 8s (4754 kB/s)
-run 1, setup script: 9.767 s
-Err:3 http://archive.ubuntu.com/ubuntu noble/main amd64 liburing2 amd64 2.5-1build1
-Fetched 10.2 MB in 0s (24.6 MB/s)
+$ d=<scratch>/guard4/g4 && mkdir $d && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")" > /dev/null && l=$(sed -n '51s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g; s/^for i in 1 2 3; do //; s/; done$//") && bash -o pipefail -c "i=1; ${l%%; cd *}" && f=$(ls $d/apt1/state/lists/*_noble_main_binary-amd64_Packages.lz4) && /usr/lib/apt/apt-helper cat-file $f | sed '/^Package: liburing2$/,/^$/s/^SHA256: .*/SHA256: 0000000000000000000000000000000000000000000000000000000000000000/' > ${f%.lz4} && rm $f && bash -o pipefail -c "i=1; ${l%%; cat *}; cd ${l#*; cd }"; echo "a wrong hash for liburing2 in the index: exit $?"
+0.12 0.26 0.55 1/336 31205
+Fetched 36.8 MB in 9s (3985 kB/s)
+run 1, setup script: 10.542 s
+Err:1 http://archive.ubuntu.com/ubuntu noble/main amd64 liburing2 amd64 2.5-1build1
+Fetched 10.2 MB in 1s (20.0 MB/s)
 E: Failed to fetch http://archive.ubuntu.com/ubuntu/pool/main/libu/liburing/liburing2_2.5-1build1_amd64.deb  Hash Sum mismatch
-run 1, download: 3.248 s
+run 1, download: 2.197 s
 a wrong hash for liburing2 in the index: exit 100
-$ d=<scratch>/guard/g5 && mkdir -p $d/apt1/ctl && bash -o pipefail -c "$(sed -n '111s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")"; echo "ctl already there: exit $?"
-mkdir: cannot create directory ‘ctl’: File exists
+$ d=<scratch>/guard4/g5 && mkdir -p $d/apt1/ctl && bash -o pipefail -c "$(sed -n '111s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")"; echo "ctl already there: exit $?"
+mkdir: cannot create directory 'ctl': File exists
 ctl already there: exit 1
-$ d=<scratch>/guard/s1 && git worktree add -q --detach $d 2a7ab77 && touch $d/planted && (cd $d && bash -o pipefail -c "$(sed -n '3s/^\$ //p' evidence/P001-A.D/suite.txt)"); echo "an untracked file: exit $?"; git worktree remove --force $d
+$ d=<scratch>/guard4/g6 && mkdir -p $d/bin && bash -o pipefail -c "$(sed -n '47s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g")" > /dev/null && printf '#!/bin/sh\n[ "$1" = install ] && { echo "E: planted failure" >&2; exit 100; }\nexec /usr/bin/apt-get "$@"\n' > $d/bin/apt-get && chmod +x $d/bin/apt-get && l=$(sed -n '51s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#$d#g; s/^for i in 1 2 3; do //; s/; done$//") && PATH=$d/bin:$PATH bash -o pipefail -c "i=1; ${l%%; cat *}; cd ${l#*; cd }"; echo "the install-set query fails: exit $?"
+E: planted failure
+E: Handler silently failed
+run 1, download: 0.023 s
+the install-set query fails: exit 100
+$ d=<scratch>/guard4/s1 && git worktree add -q --detach $d fd81ba5 && mkdir $d.bin && printf '#!/bin/sh\n[ "$1" = status ] && { echo "fatal: planted failure" >&2; exit 128; }\nexec /usr/bin/git "$@"\n' > $d.bin/git && chmod +x $d.bin/git && l=$(sed -n '3s/^\$ //p' evidence/P001-A.D/suite.txt) && (cd $d && bash -o pipefail -c "$l"; echo "clean: exit $?"; PATH=$d.bin:$PATH bash -o pipefail -c "$l"; echo "git status fails: exit $?"; touch planted && bash -o pipefail -c "$l"; echo "an untracked file: exit $?"); git worktree remove --force $d
+changed files in this checkout: 0
+fd81ba5
+clean: exit 0
+fatal: planted failure
+changed files in this checkout: 
+git status fails: exit 1
 changed files in this checkout: 1
 an untracked file: exit 1
-$ d=<scratch>/guard/s2 && mkdir -p $d/tmp $d/x/base && touch $d/x/base/f && for p in tmp-there base-there; do case $p in tmp-there) e=$d;; base-there) e=$d/x;; esac; bash -o pipefail -c "$(sed -n '6s/^\$ //p' evidence/P001-A.D/suite.txt | sed "s#<scr[a]tch>#$e#g")"; echo "$p: exit $?"; done
-5.73 3.85 3.17 7/401 15068
-mkdir: cannot create directory ‘<scratch>/guard/s2/tmp’: File exists
+$ d=<scratch>/guard4/s2 && mkdir -p $d/tmp $d/x/base && touch $d/x/base/f && for p in tmp-there base-there; do case $p in tmp-there) e=$d;; base-there) e=$d/x;; esac; bash -o pipefail -c "$(sed -n '6s/^\$ //p' evidence/P001-A.D/suite.txt | sed "s#<scr[a]tch>#$e#g")"; echo "$p: exit $?"; done
+0.17 0.26 0.54 2/334 32303
+mkdir: cannot create directory '<scratch>/guard4/s2/tmp': File exists
 tmp-there: exit 1
-5.73 3.85 3.17 6/403 15081
-fatal: '<scratch>/guard/s2/x/base' already exists
+0.17 0.26 0.54 2/334 32312
+fatal: '<scratch>/guard4/s2/x/base' already exists
 base-there: exit 128
-$ bash -o pipefail -c "$(sed -n '155s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#<scratch>/guard#g")"
+$ bash -o pipefail -c "$(sed -n '155s/^\$ //p' evidence/P001-A.D/postgres.txt | sed "s#<scr[a]tch>#<scratch>/guard4#g")"
 the same as before
-2026-12-09 15:59 UTC
-5.73 3.85 3.17 6/395 15114
+2026-12-09 17:13 UTC
+0.17 0.26 0.54 2/331 32336
