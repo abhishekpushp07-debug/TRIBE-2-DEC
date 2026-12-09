@@ -1,580 +1,502 @@
 #!/usr/bin/env python3
-"""P001-A.PROG: the build's progress in percent, from the ledger plan/progress.csv (CLAUDE.md, the owner's rule of 8 Dec 2026).
+"""The owner's honest percent (CLAUDE.md, the progress rule), version 4: D-165, D-166 and D-167, narrowed by D-191.
 
-Commands: seed, add, status, mark, record, update (`python3 scripts/progress.py -h`).
-The percent is floor(done x 10000 / total) / 100: two decimals, never rounded up. Only this script's output is ever reported.
-Anti-hallucination checks: (1) the ledger's commit exists, is in this branch's history and touches the pocket's own folders;
-(2) evidence/<id>/tests.txt holds the command, a pass and exit code 0, plus committed images in previews/<id>/ when the spec
-says it changes a screen; (3) every test named in the spec exists, is not skipped and passed in that run; (4) `update`
-re-runs 3 random done pockets. Evidence, specs and tests count only when committed: they are read at HEAD.
-Exit codes: 0 fine; 1 a pocket fails a check (status, mark); 2 bad input or an invalid ledger; 4 record refused the output;
-otherwise `record` exits with its command's code.
+Commands: add, status [--json], mark, record, update. The ledger is plan/progress.csv (id,title,status,commit).
+A pocket counts as done when its status is done and the checks of its computed kind pass: check 1 for every kind, the linked
+output for a run pocket, checks 2 and 3 on Node's JUnit XML for a code pocket. update also re-runs 3 random done code pockets
+in a fresh worktree of HEAD (check 4). Exit codes: 0 fine, 1 a check fails, 2 refused, 4 record found secret-looking output;
+otherwise record exits as its command did, and 124 at its timeout.
 """
 import argparse
 import csv
+import fcntl
 import json
 import os
 import random
 import re
-import shlex
+import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import xml.etree.ElementTree as ET
+from collections import Counter
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
+from typing import Literal, assert_never
 from zoneinfo import ZoneInfo
 
 IST = ZoneInfo("Asia/Kolkata")
+LEDGER, PROGRESS_MD, PHASES = "plan/progress.csv", "PROGRESS.md", "memory/product/TRIBE-BUILD-GUIDE/phases"
 SCANNER = Path(__file__).resolve().parent / "scan-logs.mjs"
-PHASES_DIR = "memory/product/TRIBE-BUILD-GUIDE/phases"
-LEDGER = "plan/progress.csv"
-PROGRESS_MD = "PROGRESS.md"
 FIELDS = ["id", "title", "status", "commit"]
 STATUSES = ("todo", "doing", "done", "blocked")
-PROVE = ("Benchmark run", "Design gate", "Independent review", "Device regression")    # the prove pockets B.1 to B.4
-POCKET = re.compile(r"^- \*\*([0-9]?[A-Z])\.\*\*\s*(.*)$")       # a pocket line in a guide phase file
-FEATURE = re.compile(r"^### (\S+) · ")                            # "### C13 · Creator statements and fees"
-ID = re.compile(r"^(P\d{3})-([AB])\.([A-Za-z0-9]+)$")
-TEST_FILE = re.compile(r"(\.test\.(mjs|cjs|js|ts|tsx)|Tests?\.kt|(^|/)test_[^/]*\.py|_test\.py)$")
-SKIPPED = re.compile(r"\b(test|it|describe)\.(skip|todo)\(|\{\s*(skip|todo):\s*(true|[\"'])|@Ignore\b|@Disabled\b"
-                     r"|@pytest\.mark\.skip|\bx(it|test|describe)\(")
-WARNING = re.compile(r"^(# )?\(node:\d+\) \[?\w*Warning|^\s*(# )?(Warning|DeprecationWarning|ExperimentalWarning):")  # TAP adds "# "
-PASS_MARK = re.compile(r"^BUILD SUCCESSFUL|\b[1-9]\d* passed\b", re.M)          # Gradle, pytest
-IMAGE = re.compile(r"\.(png|webp|jpe?g)$", re.I)
-PROGRESS_HEADER = ("# PROGRESS\n\nThe newest update is first. Every percent here is the output of "
-                   "`python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). "
-                   "Ledger: `plan/progress.csv`.\n")
+TIMEOUT = 3600
+ID = re.compile(r"P\d{3}-[AB]\.[A-Za-z0-9]+")
+POCKET = re.compile(r"^- \*\*([0-9]?[A-Z])\.\*\*\s*(?:\*\*(.+?)[.:]?\*\*)?", re.M)  # a guide pocket and its bold title
+RUN_TITLE = re.compile(r"(\S+: )?(Converge|Evidence and close|Speed and lightness)")
+OWN = re.compile(r"(?:evidence/redlogs/|evidence/|specs/)(P\d{3}-[AB]\.[A-Za-z0-9]+)[./]")  # the pocket a path belongs to
+CODE = ("apps/", "packages/", "db/", "scripts/", "evidence/redlogs/")  # a red log exists only for production code (D-163)
+RUN_TXT = re.compile(r"\$ (.+)\nstarted \d{4}-\d\d-\d\d \d\d:\d\d IST\nexit code: (-?\d+)\n")
+MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*[(:]")  # until P001-A.LINT's ESLint rules run in CI (D-176)
+Kind = Literal["code", "run", "doc"]
+PROOF: dict[Kind, tuple[str, ...]] = {"code": ("evidence/{}/tests/",), "run": ("evidence/{}/",), "doc": ("specs/{}/", "evidence/{}/")}
 
 
 class Refused(Exception):
-    """Bad input or an invalid ledger: exit code 2."""
+    """Exit 2: an input that cannot be trusted; nothing is written."""
 
 
-def now():
-    fixed = os.environ.get("PROGRESS_NOW")             # tests only: a fixed clock
+@dataclass
+class Row:
+    id: str
+    title: str
+    status: str
+    commit: str
+
+
+@dataclass(frozen=True)
+class Passed:
+    names: frozenset[str]
+
+
+@dataclass(frozen=True)
+class Failed:
+    names: list[str]
+
+
+@dataclass(frozen=True)
+class Rejected:
+    why: str
+
+
+Verdict = Passed | Failed | Rejected
+
+
+@dataclass
+class Summary:
+    failing: dict[str, list[str]]
+    verified: list[str]
+    pool: list[str]  # the verified code pockets, which check 4 picks from
+
+
+@dataclass(frozen=True)
+class Entry:
+    at: datetime
+    bp: int
+    total: int
+    done: list[str]
+
+
+def git(root: Path, *args: str) -> str:
+    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def now() -> datetime:
+    fixed = os.environ.get("PROGRESS_NOW")  # the tests fix the clock
     return datetime.fromisoformat(fixed).astimezone(IST) if fixed else datetime.now(IST)
 
 
-def git(root, *args):
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
-
-
-def pct(bp):
-    """Basis points (hundredths of a percent) as '12.34'."""
+def pct(bp: int) -> str:
     return f"{bp // 100}.{bp % 100:02d}"
 
 
-def basis_points(done, total):
-    return done * 10000 // total if total else 0
+def one_line(words: str) -> str:
+    return " ".join(words.split())
 
 
-def one_line(text):
-    return " ".join(str(text).split())
+def text(path: Path) -> str:
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def empty(folder: Path) -> None:
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+
+
+def find(rows: list[Row], pid: str) -> Row:
+    for row in rows:
+        if row.id == pid:
+            return row
+    raise Refused(f"{pid} is not in {LEDGER}")
 
 
 # ---------------------------------------------------------------- the guide and the ledger
 
-def title_of(rest):
-    bold = re.match(r"\*\*(.+?)\*\*", rest.strip())
-    title = bold.group(1) if bold else re.split(r"(?<=[.:])\s", rest.strip(), maxsplit=1)[0]
-    return title.replace("`", "").strip().rstrip(".:").strip()[:120]
+def guide(root: Path) -> dict[str, str]:
+    """Every guide pocket with its bold title, and the 4 prove pockets of each phase."""
+    pockets: dict[str, str] = {}
+    for f in sorted((root / PHASES).glob("P[0-9][0-9][0-9].md")):
+        before = f.read_text(encoding="utf-8").split("## Done means proven")[0]
+        pockets |= {f"{f.stem}-A.{m[1]}": m[2] or "" for m in POCKET.finditer(before)}
+        pockets |= {f"{f.stem}-B.{n}": "" for n in range(1, 5)}
+    return pockets
 
 
-def guide(root):
-    """{'P001': [(label, title), ...]} in file order: lines `- **A.**` or `- **1A.**` before 'Done means proven'."""
-    folder = root / PHASES_DIR
-    if not folder.is_dir():
-        raise Refused(f"no guide phases at {PHASES_DIR}")
-    phases = {}
-    for f in sorted(folder.glob("P[0-9][0-9][0-9].md")):
-        text = re.split(r"^## Done means proven", f.read_text(encoding="utf-8"), maxsplit=1, flags=re.M)[0]
-        pockets, feature = [], ""
-        for line in text.splitlines():
-            if m := FEATURE.match(line):
-                feature = m.group(1) + ": "
-            elif m := POCKET.match(line):
-                pockets.append((m.group(1), feature + title_of(m.group(2))))
-        phases[f.stem] = pockets
-    return phases
-
-
-def expected(phases):
-    """[(id, title)] in guide order: each phase's build pockets, then its 4 prove pockets."""
-    rows = []
-    for p, pockets in phases.items():
-        rows += [(f"{p}-A.{label}", title) for label, title in pockets]
-        rows += [(f"{p}-B.{n}", title) for n, title in enumerate(PROVE, 1)]
+def valid(rows: list[Row], pockets: dict[str, str]) -> list[Row]:
+    """The total cannot shrink: every guide and prove pocket has a row, and every row is a known pocket with a known status."""
+    phases, count = {p[:4] for p in pockets}, Counter(r.id for r in rows)
+    problems = [f"bad {r.id!r}" for r in rows if not ID.fullmatch(r.id) or r.id[:4] not in phases or r.status not in STATUSES]
+    problems += [f"repeated {pid!r}" for pid, n in count.items() if n > 1]
+    problems += [f"missing {pid!r}" for pid in pockets if pid not in count]
+    if problems:
+        raise Refused(f"{LEDGER}: " + "; ".join(problems[:10]))
     return rows
 
 
-def new_row(pid, title):
-    return dict(id=pid, title=title, status="todo", commit="")
+def load(root: Path) -> list[Row]:
+    with (root / LEDGER).open(encoding="utf-8", newline="") as fh:
+        records = list(csv.reader(fh))
+    if not records or records[0] != FIELDS or any(len(r) != len(FIELDS) for r in records[1:]):
+        raise Refused(f"{LEDGER}: the header and every row must be {','.join(FIELDS)}")
+    return valid([Row(*r) for r in records[1:]], guide(root))
 
 
-def read_ledger(root):
-    path = root / LEDGER
-    if not path.exists():
-        raise Refused(f"no ledger at {LEDGER}; run: python3 scripts/progress.py seed")
-    with path.open(newline="", encoding="utf-8") as fh:
-        header, *records = list(csv.reader(fh)) or [[]]
-    if header != FIELDS:
-        raise Refused(f"{LEDGER}: the header must be {','.join(FIELDS)}")
-    for n, rec in enumerate(records, start=2):
-        if rec and len(rec) != len(FIELDS):
-            raise Refused(f"{LEDGER} line {n}: {len(rec)} fields, expected {len(FIELDS)}")
-    return [dict(zip(FIELDS, rec, strict=True)) for rec in records if rec]
+@contextmanager
+def locked(root: Path) -> Iterator[None]:
+    """One writer at a time in every worktree of the repository: the lock file is in git's common directory."""
+    with open(root / git(root, "rev-parse", "--git-common-dir") / "progress.lock", "a") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
 
 
-def validate(rows, phases, complete=True):
-    """The total cannot shrink: every guide and prove pocket has a row, ids are unique, statuses are known."""
-    problems, seen = [], set()
-    for r in rows:
-        pid, m = r["id"], ID.match(r["id"])
-        if not m:
-            problems.append(f"bad id {pid!r} (expected like P001-A.A, P050-A.1A or P001-B.1)")
-            continue
-        if pid in seen:
-            problems.append(f"duplicate id {pid}")
-        seen.add(pid)
-        if m.group(1) not in phases:
-            problems.append(f"{pid}: phase {m.group(1)} is not in the guide")
-        if r["status"] not in STATUSES:
-            problems.append(f"{pid} has unknown status {r['status']!r} (allowed: {', '.join(STATUSES)})")
-    missing = [pid for pid, _ in expected(phases) if pid not in seen] if complete else []
-    if missing:
-        problems.append(f"{len(missing)} guide or prove pocket(s) missing, so the total would shrink: "
-                        f"{', '.join(missing[:10])}{' …' if len(missing) > 10 else ''}")
-    if problems:
-        raise Refused(f"the ledger {LEDGER} must be valid:\n  " + "\n  ".join(problems))
+def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
+    """Re-read the ledger under the lock, edit it, and move a checked copy into place with the ledger's mode."""
+    with locked(root):
+        rows = load(root)
+        edit(rows)
+        path = root / LEDGER
+        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".progress.", suffix=".tmp")
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
+            csv.writer(fh, lineterminator="\n").writerows([FIELDS, *([r.id, r.title, r.status, r.commit] for r in valid(rows, guide(root)))])
+        os.chmod(tmp, path.stat().st_mode & 0o7777)
+        os.replace(tmp, path)
+    return rows
 
 
-def load(root):
-    phases, rows = guide(root), read_ledger(root)
-    validate(rows, phases)
-    return phases, rows
+# ---------------------------------------------------------------- checks 1 to 3, read from a worktree of HEAD
+
+@contextmanager
+def worktree(root: Path) -> Iterator[Path]:
+    """A detached worktree of HEAD, so only committed files exist; the checkout's node_modules is linked; always removed."""
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp) / "head"
+        git(root, "worktree", "add", "--detach", "--quiet", str(tree), "HEAD")
+        try:
+            if (root / "node_modules").exists():
+                (tree / "node_modules").symlink_to(root / "node_modules")
+            yield tree
+        finally:
+            git(root, "worktree", "remove", "--force", str(tree))
 
 
-def write_ledger(root, rows, phases):
-    """In guide order: in each phase half (A, then B), its guide pockets, then the pockets added to it, as added."""
-    rank = {pid: n for n, (pid, _) in enumerate(expected(phases))}
-    path = root / LEDGER
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
-    with tmp.open("w", newline="", encoding="utf-8") as fh:
-        out = csv.DictWriter(fh, FIELDS, lineterminator="\n")
-        out.writeheader()
-        out.writerows(sorted(rows, key=lambda r: (r["id"].split(".")[0], rank.get(r["id"], len(rank)))))
-    tmp.replace(path)
+def history(root: Path) -> dict[str, list[str]]:
+    """Every commit in HEAD's history that changed evidence/ or specs/, newest first, with all the files it changed."""
+    if git(root, "rev-parse", "--is-shallow-repository") == "true":
+        raise Refused("a shallow clone cannot show the history that check 1 needs: run git fetch --unshallow")
+    log = git(root, "log", "--full-history", "--full-diff", "--format=%x00%H", "--name-only", "HEAD", "--", "evidence", "specs")
+    return {lines[0]: [f for f in lines[1:] if f] for lines in (block.strip("\n").split("\n") for block in log.split("\0")[1:])}
 
 
-def row_of(rows, pid):
-    row = next((r for r in rows if r["id"] == pid), None)
-    if row is None:
-        raise Refused(f"{pid} is not in the ledger")
-    return row
+def coded(log: dict[str, list[str]]) -> set[str]:
+    """The pockets with a commit that changed one of their own paths and production code or a red log."""
+    return {m[1] for files in log.values() if any(f.startswith(CODE) for f in files) for f in files if (m := OWN.match(f))}
 
 
-# ---------------------------------------------------------------- checks 1 to 3, on what is committed at HEAD
-
-class Head:
-    """The files of the commit HEAD points to, read once per run."""
-
-    def __init__(self, root):
-        self.root, self.texts, self.test_texts = root, {}, None
-        ls = git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD")
-        self.files = [f for f in ls.stdout.split("\0") if f] if ls.returncode == 0 else []
-        self.committed = set(self.files)
-
-    def read(self, paths):
-        """{path: text, or None when it is not committed}; one `git cat-file --batch` for the paths not read yet."""
-        todo = [p for p in paths if p not in self.texts]
-        self.texts.update(dict.fromkeys(todo))
-        todo = [p for p in todo if p in self.committed]
-        if todo:
-            out = subprocess.run(["git", "-C", str(self.root), "cat-file", "--batch"], capture_output=True, check=False,
-                                 input="".join(f"HEAD:{p}\n" for p in todo).encode()).stdout
-            i = 0
-            for p in todo:                             # each answer: "<oid> <type> <size>\n<content>\n" or "<name> missing\n"
-                nl = out.index(b"\n", i)
-                size, i = out[i:nl].rsplit(b" ", 1)[-1], nl + 1
-                if size.isdigit():
-                    self.texts[p] = out[i:i + int(size)].decode("utf-8", "replace")
-                    i += int(size) + 1
-        return {p: self.texts[p] for p in paths}
-
-    def text(self, path):
-        return self.read([path])[path]
-
-    def under(self, prefix):
-        return [f for f in self.files if f.startswith(prefix)]
-
-    def tests(self):
-        """The committed test files, outside memory/, legacy/ and node_modules/."""
-        if self.test_texts is None:
-            self.test_texts = self.read([f for f in self.files if TEST_FILE.search(f)
-                                         and not f.startswith(("memory/", "legacy/")) and "node_modules/" not in f])
-        return self.test_texts
+def kind(row: Row, pockets: dict[str, str], coded: set[str]) -> Kind:
+    """D-167. A guide pocket's title comes from the guide, so a ledger edit cannot change its kind."""
+    if row.id in coded:
+        return "code"
+    if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)):
+        return "run"
+    return "doc"
 
 
-def run_problems(run):
-    """Check 2 on a saved run: the command first, `exit code: 0` last, a pass, nothing failed, skipped or warned."""
-    lines = run.rstrip("\n").splitlines() or [""]
-    problems = [] if lines[0].startswith("$ ") else ["tests.txt must start with the command, as `$ <command>`"]
-    code = re.fullmatch(r"exit code: (-?\d+)", lines[-1].strip())
-    if not code:
-        problems.append("tests.txt must end with `exit code: <n>`")
-    elif code.group(1) != "0":
-        problems.append(f"the run ended with exit code {code.group(1)}")
-    body = "\n".join(lines[1:-1])
-    node = re.search(r"^(ℹ|#) tests \d+", body, re.M)  # node's test runner: "ℹ" in its spec reporter, "#" in TAP
-    if node:
-        for kind in ("fail", "skipped", "todo", "cancelled"):
-            n = sum(map(int, re.findall(rf"^{node.group(1)} {kind} (\d+)$", body, re.M)))
-            if n:
-                problems.append(f"the run shows {kind} {n}")
-        if not re.search(rf"^{node.group(1)} pass [1-9]", body, re.M):
-            problems.append("the run shows no passing test")
-    elif not PASS_MARK.search(body):
-        problems.append("the run shows no pass (node's `ℹ pass N`, Gradle's `BUILD SUCCESSFUL` or `N passed`)")
-    warnings = sum(1 for line in lines if WARNING.search(line))
-    if warnings:
-        problems.append(f"the run printed {warnings} warning(s)")
-    if any(line.startswith("Picked up ") for line in lines):
-        problems.append("the run still holds JVM `Picked up` lines")
-    return problems
+def proof(k: Kind, pid: str) -> tuple[str, ...]:
+    return tuple(path.format(pid) for path in PROOF[k])
 
 
-def spec_tests(spec):
-    """The test names listed as `- \\`name\\`` in the spec's '## Tests' section."""
-    section = re.search(r"^## Tests\s*$(.*?)(?=^## |\Z)", spec, re.M | re.S)
-    return re.findall(r"^\s*- `([^`]+)`", section.group(1), re.M) if section else []
+def whitelisted(command: str, pid: str) -> bool:
+    """D-166's whitelist, with the XML destination narrowed to the pocket's own folder."""
+    xml = rf"evidence/{re.escape(pid)}/tests/[\w.-]+\.xml"
+    return re.fullmatch(rf"(PATH=/opt/node24/bin:\$PATH )?node --test( --test-reporter=(spec|junit)| --test-reporter-destination=(stdout|{xml})"
+                        r"| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.m?js)+", command) is not None
 
 
-def is_skipped(lines, i):
-    """A skip marker on the test's own line, or on the blank or annotation lines just above it."""
-    while True:
-        if SKIPPED.search(lines[i]):
-            return True
-        i -= 1
-        if i < 0 or lines[i].strip() and not lines[i].strip().startswith("@"):
-            return False
+def recorded(tree: Path, pid: str) -> tuple[str, int]:
+    """run.txt's command and exit code, or ("", -1) when it is not the three lines that record writes."""
+    m = RUN_TXT.fullmatch(text(tree / f"evidence/{pid}/tests/run.txt"))
+    return (m[1], int(m[2])) if m and whitelisted(m[1], pid) else ("", -1)
 
 
-def passed(run, name):
-    """The test's own pass line: `✔ <name> (<time>)` in node's spec reporter, `ok <n> - <name>` in TAP (no SKIP or
-    TODO after it), otherwise a line naming it without FAIL, ✖ or SKIP (Gradle, pytest)."""
-    if re.search(r"^ℹ tests \d+", run, re.M):
-        return re.search(rf"^\s*✔ {re.escape(name)} \(", run, re.M) is not None
-    if re.search(r"^# tests \d+", run, re.M):
-        return re.search(rf"^\s*ok \d+ - {re.escape(name)}$", run, re.M) is not None
-    return any(name in line and not re.search(r"FAIL|✖|SKIP", line) for line in run.splitlines()[1:])
+def judge(xml: Path) -> Verdict:
+    """Node's JUnit XML (D-165, D-191): a test fails only on an assertion; any other failure, a skip or a todo refuses the run."""
+    try:
+        cases = list(ET.parse(xml).getroot().iter("testcase"))
+    except OSError:
+        return Rejected("it is missing")
+    except ET.ParseError:
+        return Rejected("it is not JUnit XML")
+    failed = []
+    for case in cases:
+        name, failure = case.get("name", ""), case.find("failure")
+        if case.find("skipped") is not None:
+            return Rejected(f"`{name}` was skipped or left to do")
+        if failure is not None and not re.search("AssertionError|ERR_ASSERTION", failure.text or ""):
+            return Rejected(f"`{name}` failed without an assertion ({failure.get('type')})")
+        if failure is not None:
+            failed.append(name)
+    if not cases:
+        return Rejected("it holds no test case")
+    return Failed(failed) if failed else Passed(frozenset(case.get("name", "") for case in cases))
 
 
-def test_problems(head, pid, run, name):
-    """Check 3 for one test the spec names: it is in a committed test file, not skipped there, and passed in the run."""
-    quoted = (f'"{name}"', f"'{name}'", f"`{name}`")
-    found = [(path, lines, i) for path, text in head.tests().items() if text and name in text
-             for lines in [text.splitlines()] for i, line in enumerate(lines) if any(q in line for q in quoted)]
-    if not found:
-        return [f"check 3: `{name}` is in no committed test file"]
-    skipped = sorted({path for path, lines, i in found if is_skipped(lines, i)})
-    problems = [f"check 3: `{name}` is skipped or disabled in {', '.join(skipped)}"] if skipped else []
-    if run is not None and not passed(run, name):
-        problems.append(f"check 3: `{name}` did not pass in evidence/{pid}/tests.txt")
-    return problems
+def spec_tests(spec: Path) -> list[str]:
+    """Every backticked name in the list items of the spec's ## Tests section."""
+    section = re.search(r"^## Tests\n(.*?)(?=^## |\Z)", text(spec), re.M | re.S)
+    items = re.findall(r"^\s*(?:[-*+]|\d+\.) .*", section[1] if section else "", re.M)
+    return [name for item in items for name in re.findall(r"`([^`]+)`", item)]
 
 
-def commit_problems(root, pid, commit):
-    """Check 1: the commit exists, is in the current branch's history and touches the pocket's own folders."""
-    if not commit:
-        return [f"check 1: no commit is recorded (mark takes the last one that touched evidence/{pid}/)"]
-    if git(root, "cat-file", "-e", f"{commit}^{{commit}}").returncode:
-        return [f"check 1: commit {commit[:12]} is not in this repository"]
-    if git(root, "merge-base", "--is-ancestor", commit, "HEAD").returncode:
-        return [f"check 1: commit {commit[:12]} is not in the current branch's history"]
-    files = git(root, "diff-tree", "--root", "--no-commit-id", "--name-only", "-r", commit).stdout.splitlines()
-    if not any(f.startswith((f"evidence/{pid}/", f"specs/{pid}/", f"previews/{pid}/")) for f in files):
-        return [f"check 1: commit {commit[:12]} touches none of evidence/{pid}/, specs/{pid}/, previews/{pid}/"]
-    return []
+def run_problems(tree: Path, pid: str, command: str, code: int) -> list[str]:
+    """Checks 2 and 3 on one run: its exit code, the judge on each XML it names, the spec's names, its test files."""
+    found: set[str] = set()
+    problems = [f"check 2: the run exited with {code}"] if code else []
+    xmls = re.findall(r"--test-reporter-destination=(evidence/\S+\.xml)", command)
+    for xml in xmls:
+        match judge(tree / xml):
+            case Passed(names):
+                found |= names
+            case Failed(names):
+                problems.append(f"check 2: {xml} failed on an assertion: " + ", ".join(f"`{n}`" for n in names))
+            case Rejected(why):
+                problems.append(f"check 2: {xml} is refused: {why}")
+            case verdict:
+                assert_never(verdict)
+    listed = spec_tests(tree / f"specs/{pid}/spec.md")
+    files = [word for word in command.split() if word.endswith((".test.js", ".test.mjs"))]
+    problems += [] if listed else [f"check 3: specs/{pid}/spec.md names no test"]
+    problems += [f"check 3: `{name}` is not a passed test case" for name in listed if name not in found]
+    problems += [f"check 3: {f} is not committed" for f in files if not (tree / f).is_file()]
+    return problems + [f"check 3: {f} holds a skip, todo, only or expectFailure marker" for f in files if MARKER.search(text(tree / f))]
 
 
-def verify(root, head, row):
-    """Checks 1 to 3 for a pocket claimed done. Returns the problems; none means it counts."""
-    pid = row["id"]
-    problems = commit_problems(root, pid, row["commit"].strip())
-    run = head.text(f"evidence/{pid}/tests.txt")
-    problems += [f"check 2: {p}" for p in run_problems(run)] if run is not None else [
-        f"check 2: evidence/{pid}/tests.txt is not committed"]
-    specs = [f for f in head.under("specs/") if re.fullmatch(rf"specs/{re.escape(pid)}/spec\.md", f)]
-    if len(specs) != 1:
-        return problems + [f"check 3: expected one committed spec at specs/{pid}/spec.md, found {len(specs)}"]
-    spec = head.text(specs[0])
-    screen = re.search(r"^Changes a screen:\s*yes\b", spec, re.I | re.M)
-    if screen and not any(map(IMAGE.search, head.under(f"previews/{pid}/"))):
-        problems.append(f"check 2: the spec says it changes a screen, but previews/{pid}/ holds no committed image")
-    listed = spec_tests(spec)
-    if not listed:
-        problems.append(f"check 3: {specs[0]} names no test in its '## Tests' section")
-    return problems + [p for name in listed for p in test_problems(head, pid, run, name)]
+def problems_of(tree: Path, row: Row, k: Kind, log: dict[str, list[str]]) -> list[str]:
+    """Checks 1 to 3 of a pocket marked done, as its kind needs them."""
+    paths = proof(k, row.id)
+    if not any(f.startswith(paths) for f in log.get(row.commit, [])):
+        return [f"check 1: {row.commit!r} is not the full hash of a commit in HEAD's history that changed {' or '.join(paths)}"]
+    phase = row.id.split(".")[0]
+    match k:
+        case "code":
+            command, code = recorded(tree, row.id)
+            if not command:
+                return [f"check 2: evidence/{row.id}/tests/run.txt is not `$ <whitelisted command>`, `started <date> <time> IST`, `exit code: <n>`"]
+            return run_problems(tree, row.id, command, code)
+        case "run":
+            linked = f"evidence/{row.id}/" in text(tree / f"reports/{phase}.md") + text(tree / f"gates/{phase}.md")
+            return [] if linked and (tree / f"evidence/{row.id}").is_dir() else [
+                f"check 2: evidence/{row.id}/ must be committed and named in reports/{phase}.md or gates/{phase}.md"]
+        case "doc":
+            return []
+        case _:
+            assert_never(k)
 
 
-def summarize(root, rows):
-    """The pockets claimed done that pass checks 1 to 3 (verified), those that do not (failing), and the percent."""
-    head = Head(root)
-    checked = [(r["id"], verify(root, head, r)) for r in rows if r["status"] == "done"]
-    verified = [pid for pid, problems in checked if not problems]
-    return {"head": head, "total": len(rows), "verified": verified, "bp": basis_points(len(verified), len(rows)),
-            "failing": [(pid, problems) for pid, problems in checked if problems],
-            "counts": {k: sum(r["status"] == k for r in rows) for k in STATUSES}}
+def summarize(root: Path, rows: list[Row]) -> Summary:
+    log, pockets = history(root), guide(root)
+    s = Summary({}, [], [])
+    with worktree(root) as tree:
+        for row in (r for r in rows if r.status == "done"):
+            k = kind(row, pockets, coded(log))
+            if found := problems_of(tree, row, k, log):
+                s.failing[row.id] = found
+            else:
+                s.verified.append(row.id)
+                s.pool += [row.id] if k == "code" else []
+    return s
 
 
-def progress_line(done, total, bp, at):
+def status_line(done: int, total: int, bp: int, at: datetime) -> str:
     return f"PROGRESS {pct(bp)}%  ({done:,} / {total:,} pockets)   scripts/progress.py at {at:%H:%M} IST"
 
 
-def run_command(root, command, timeout):
-    """Run a saved test command in the repository, stdout and stderr together, in the order they were written."""
-    env = {k: v for k, v in os.environ.items() if k != "NODE_TEST_CONTEXT"}   # a test runner's own context is not passed on
-    try:
-        p = subprocess.run(["bash", "-c", command], cwd=root, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                           timeout=timeout, check=False)
-        return p.returncode, p.stdout.decode("utf-8", "replace")
-    except subprocess.TimeoutExpired as e:
-        return 124, (e.stdout or b"").decode("utf-8", "replace") + f"\n(timed out after {timeout} s)\n"
+# ---------------------------------------------------------------- record and check 4
+
+def run(command: str, cwd: Path, timeout: int) -> tuple[int, str]:
+    """bash -c with only PATH and a fresh HOME, in its own process group, which the timeout kills whole. Its stdin is
+    /dev/null: bash reads its startup files when stdin is a socket, and a parent's pipes can be sockets."""
+    with tempfile.TemporaryDirectory() as home:
+        p = subprocess.Popen(["bash", "-c", command], cwd=cwd, env={"PATH": os.environ.get("PATH", ""), "HOME": home},
+                             stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, start_new_session=True)
+        try:
+            out = p.communicate(timeout=timeout)[0]
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            return 124, p.communicate()[0].decode("utf-8", "replace")
+    return p.returncode, out.decode("utf-8", "replace")
+
+
+def clean(output: str) -> bool:
+    """scripts/scan-logs.mjs finds no secret or personal data, in a .txt copy because it reads no .xml file. A scanner that
+    fails or cannot start counts as a hit: a command can find node through its PATH prefix where the scanner finds none."""
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf-8") as fh:
+        fh.write(output)
+        fh.flush()
+        try:
+            return subprocess.run(["node", str(SCANNER), fh.name], capture_output=True, check=False).returncode == 0
+        except OSError:
+            return False
+
+
+def recheck(root: Path, pid: str) -> list[str]:
+    """Check 4: the recorded command again, in a fresh worktree of HEAD, then checks 2 and 3 on that run."""
+    with worktree(root) as tree:
+        command = recorded(tree, pid)[0]
+        return run_problems(tree, pid, command, run(command, tree, TIMEOUT)[0])
 
 
 # ---------------------------------------------------------------- commands
 
-def cmd_seed(root, args):
-    phases = guide(root)
-    rows = read_ledger(root) if (root / LEDGER).exists() else []
-    validate(rows, phases, complete=False)
-    have = {r["id"] for r in rows}
-    added = [new_row(pid, title) for pid, title in expected(phases) if pid not in have]
-    write_ledger(root, rows + added, phases)
-    print(f"seed: added {len(added)} rows ({len(rows) + len(added):,} pockets in all)")
+def cmd_add(root: Path, a: argparse.Namespace) -> int:
+    rows = write(root, lambda rows: rows.append(Row(a.id, one_line(a.title), "todo", "")))
+    print(f"added {a.id} ({len(rows):,} pockets in all; the percent can go down)")
     return 0
 
 
-def cmd_add(root, args):
-    phases, rows = load(root)
-    if not one_line(args.title):
-        raise Refused("a title is needed")
-    rows.append(new_row(args.id, one_line(args.title)))
-    validate(rows, phases)                             # refuses a bad id, an id already there and a phase not in the guide
-    write_ledger(root, rows, phases)
-    print(f"added {args.id} ({len(rows):,} pockets in all; the percent can go down)")
-    return 0
+def cmd_status(root: Path, a: argparse.Namespace) -> int:
+    rows = load(root)
+    s = summarize(root, rows)
+    bp = len(s.verified) * 10000 // len(rows)
+    if a.json:
+        print(json.dumps({"percent": pct(bp), "done": len(s.verified), "total": len(rows), "failing": s.failing}, indent=1))
+    else:
+        print(status_line(len(s.verified), len(rows), bp, now()), *(f"{p}: {x}" for p, xs in s.failing.items() for x in xs), sep="\n")
+    return 1 if s.failing else 0
 
 
-def cmd_status(root, args):
-    _, rows = load(root)
-    at, s = now(), summarize(root, rows)
-    if args.json:
-        print(json.dumps({"percent": pct(s["bp"]), "done": len(s["verified"]), "total": s["total"],
-                          "at": at.isoformat(timespec="minutes"), "counts": s["counts"], "verified": s["verified"],
-                          "failing": [{"id": i, "problems": p} for i, p in s["failing"]]}, indent=1, ensure_ascii=False))
-        return 1 if s["failing"] else 0
-    c = s["counts"]
-    print(progress_line(len(s["verified"]), s["total"], s["bp"], at))
-    print(f"done (verified) {len(s['verified']):,} · claimed done but failing a check {len(s['failing']):,} · "
-          f"doing {c['doing']:,} · todo {c['todo']:,} · blocked {c['blocked']:,}")
-    for pid, problems in s["failing"]:
-        print("\n".join(f"{pid}: {p}" for p in problems))
-    return 1 if s["failing"] else 0
-
-
-def cmd_mark(root, args):
-    phases, rows = load(root)
-    row = row_of(rows, args.id)
-    if args.status == "done":
-        commit = args.commit or git(root, "log", "-1", "--format=%H", "--", f"evidence/{args.id}/").stdout.strip()
-        full = git(root, "rev-parse", "--verify", "--quiet", f"{commit}^{{commit}}").stdout.strip() if commit else ""
-        candidate = dict(row, status="done", commit=full or commit)
-        problems = verify(root, Head(root), candidate)
-        if problems:
-            print("\n".join(f"{args.id}: {p}" for p in problems + ["not marked done"]), file=sys.stderr)
+def cmd_mark(root: Path, a: argparse.Namespace) -> int:
+    row, commit = find(load(root), a.id), ""
+    if a.status == "done":
+        log = history(root)
+        k = kind(row, guide(root), coded(log))
+        commit = next((h for h, files in log.items() if any(f.startswith(proof(k, row.id)) for f in files)), "")
+        with worktree(root) as tree:
+            found = problems_of(tree, Row(row.id, row.title, "done", commit), k, log)
+        if found:
+            print(*(f"{row.id}: {p}" for p in found), f"{row.id}: not marked done", sep="\n")
             return 1
-        row.update(candidate)
-    row["status"] = args.status
-    write_ledger(root, rows, phases)
-    print(f"{args.id}: {args.status}" + (f" (commit {row['commit'][:12]})" if args.status == "done" else ""))
+
+    def edit(rows: list[Row]) -> None:
+        r = find(rows, a.id)
+        r.status, r.commit = a.status, commit or r.commit
+    write(root, edit)
+    print(f"{a.id}: {a.status}")
     return 0
 
 
-def secret_hits(text):
-    """What scripts/scan-logs.mjs finds in the text (secrets, personal data); a scanner that cannot run is a hit too."""
-    with tempfile.TemporaryDirectory() as tmp:
-        path = Path(tmp) / "tests.txt"
-        path.write_text(text, encoding="utf-8")
-        try:
-            scan = subprocess.run(["node", str(SCANNER), str(path)], capture_output=True, text=True, check=False)
-            return [] if scan.returncode == 0 else [h.replace(str(path), "tests.txt") for h in json.loads(scan.stdout)["hits"]]
-        except (OSError, ValueError, KeyError):
-            return ["the scanner could not run, so the output was not scanned"]
-
-
-def cmd_record(root, args):
-    if not ID.match(args.id):
-        raise Refused(f"bad id {args.id!r}")
-    row_of(read_ledger(root), args.id)
-    command = args.command[0] if len(args.command) == 1 else shlex.join(args.command)
-    if not command.strip():
-        raise Refused("no command given after --")
-    head = git(root, "rev-parse", "--short=7", "HEAD").stdout.strip() or "no commit yet"
-    (root / "evidence" / args.id / "tests").mkdir(parents=True, exist_ok=True)   # the JUnit XML destination
-    code, output = run_command(root, command, args.timeout)
-    kept = [line for line in output.splitlines() if not line.startswith("Picked up ")]
-    text = "\n".join([f"$ {command}",
-                      f"# recorded {now():%Y-%m-%d %H:%M} IST at {head} by scripts/progress.py record; lines starting with "
-                      "\"Picked up \" (the JVM's proxy banner) are left out, nothing else (NOTES.md)",
-                      *kept, f"exit code: {code}"]) + "\n"
-    hits = secret_hits(text)
-    if hits:
-        print(f"record refused: the output holds secret-looking or personal data; nothing saved ({len(hits)} hit(s))",
-              *["  " + h for h in hits[:10]], sep="\n", file=sys.stderr)
+def cmd_record(root: Path, a: argparse.Namespace) -> int:
+    find(load(root), a.id)
+    if not whitelisted(a.command, a.id):
+        raise Refused("record runs only a command that fully matches the whitelist (D-166), with its XML in its own evidence/<id>/tests/")
+    tests = root / f"evidence/{a.id}/tests"
+    empty(tests)
+    start = now()
+    code, out = run(a.command, root, a.timeout)
+    if not clean("".join(text(p) for p in sorted(tests.iterdir()))):
+        empty(tests)
+        print("record refused: the XML holds secret-looking or personal data, or the scanner did not run; nothing saved", file=sys.stderr)
         return 4
-    folder = root / "evidence" / args.id
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "tests.txt").write_text(text, encoding="utf-8")
-    print(f"recorded evidence/{args.id}/tests.txt (exit code {code})", *["  " + line for line in kept[-10:]], sep="\n")
+    (tests / "run.txt").write_text(f"$ {a.command}\nstarted {start:%Y-%m-%d %H:%M} IST\nexit code: {code}\n", encoding="utf-8")
+    print(out, end="")
     return code
 
 
-# ---------------------------------------------------------------- update: check 4 and the entry in PROGRESS.md
-
-def recheck(root, head, pool, seed, timeout):
-    """Check 4: run the saved command of 3 random done pockets again. Returns (picked, failed)."""
-    rng = random.Random(seed) if seed is not None else random.SystemRandom()
-    picked, failed = rng.sample(pool, min(3, len(pool))), []
-    for pid in picked:
-        command = head.text(f"evidence/{pid}/tests.txt").splitlines()[0][2:]
-        code, output = run_command(root, command, timeout)
-        if code:
-            failed.append(pid)
-            shown = [x for x in output.splitlines() if x.lstrip().startswith(("✖", "not ok")) or "FAILED" in x][:10]
-            print(f"{pid}: re-check failed (exit code {code}): {command}", *["  " + x for x in shown], sep="\n", file=sys.stderr)
-    return picked, failed
+def previous(root: Path) -> Entry | None:
+    """The newest entry's machine comment, which the next update compares against; a damaged one is refused."""
+    m = re.search(r"^<!-- progress (.*) -->$", text(root / PROGRESS_MD), re.M)
+    if not m:
+        return None
+    try:
+        meta = json.loads(m[1])
+        return Entry(datetime.fromisoformat(meta["at"]), int(meta["bp"]), int(meta["total"]), [str(p) for p in meta["done"]])
+    except (ValueError, KeyError, TypeError) as e:
+        raise Refused(f"{PROGRESS_MD}: the newest progress comment cannot be read ({e!r})") from e
 
 
-def names(ids):
-    return ", ".join(ids[:8]) + (f" aur {len(ids) - 8}" if len(ids) > 8 else "")
-
-
-def check_line(done, picked, failed, moved):
-    """Line 5: what checks 1 to 4 found."""
-    n = len(picked)
-    if not n:
-        line = "Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi"
-    else:
-        lead = "3 random done pockets" if done >= 3 else f"sabhi {n} done pocket{'' if n == 1 else 's'}"
-        line = f"Jaanch: {lead} dobara test kiye: {n - len(failed)}/{n} pass"
-        line += f" (fail, wapas doing: {', '.join(failed)})" if failed else ""
-    return line + (f" · check fail, wapas doing: {names(moved)}" if moved else "")
-
-
-def since_line(prev, at, bp, done_ids, total):
-    """Line 2: the time since the last update, the change in percent, the pockets done since then, a changed total."""
+def since(prev: Entry | None, at: datetime, bp: int, done: list[str], total: int) -> str:
     if prev is None:
-        return "Pichhle 3 ghante: yeh pehla update hai, isse pehle ka record nahi"
-    then = datetime.fromisoformat(prev["at"]).astimezone(IST)
-    h, m = divmod(max(0, int((at - then).total_seconds() // 60)), 60)
-    span = " ".join([f"{h} {'ghanta' if h == 1 else 'ghante'}"] * bool(h) + [f"{m} min"] * bool(m or not h))
-    before = set(prev.get("done", []))
-    new, lost = [p for p in done_ids if p not in before], sorted(before - set(done_ids))
-    delta = bp - prev["bp"]
-    text = (f"Pichhle {span} ({then:%H:%M} IST se): {'+' if delta >= 0 else '-'}{pct(abs(delta))}% "
-            f"({len(new)} pocket{'' if len(new) == 1 else 's'})")
-    text += ": " + names(new) if new else ""
-    text += " · wapas doing: " + names(lost) if lost else ""
-    if prev["total"] != total:
-        why = "naye pockets jude, isliye percent ghat sakta hai" if total > prev["total"] else "pockets kam hue"
-        text += f" · total badla: {prev['total']:,} → {total:,} ({why})"
-    return text
+        return "Pichhle 3 ghante: yeh pehla update hai"
+    h, m = divmod(int((at - prev.at).total_seconds()) // 60, 60)
+    new, lost = [p for p in done if p not in prev.done], [p for p in prev.done if p not in done]
+    line = (f"Pichhle {h} ghante {m} min ({prev.at.astimezone(IST):%H:%M} IST se): {'+' if bp >= prev.bp else '-'}{pct(abs(bp - prev.bp))}% "
+            f"({len(new)} pocket{'s' * (len(new) != 1)})")
+    line += (": " + ", ".join(new)) * bool(new) + (" · wapas doing: " + ", ".join(lost)) * bool(lost)
+    return line + (f" · total badla: {prev.total:,} → {total:,}" if prev.total != total else "")
 
 
-def previous_entry(root):
-    path = root / PROGRESS_MD
-    m = path.exists() and re.search(r"^<!-- progress (\{.*?\}) -->$", path.read_text(encoding="utf-8"), re.M)
-    return json.loads(m.group(1)) if m else None
+def cmd_update(root: Path, a: argparse.Namespace) -> int:
+    at, prev = now(), previous(root)  # a damaged comment is refused before anything is written
+    rows = load(root)
+    s = summarize(root, rows)
+    picked = random.sample(s.pool, min(3, len(s.pool)))
+    failed = {pid: found for pid in picked if (found := recheck(root, pid))}
+    back = [r.id for r in rows if r.id in s.failing or r.id in failed]
 
-
-def write_progress(root, at, lines, meta):
-    path = root / PROGRESS_MD
-    old = path.read_text(encoding="utf-8") if path.exists() else PROGRESS_HEADER
-    # Only the newest entry keeps the list of done pockets (the next update compares against it).
-    old = re.sub(r"^<!-- progress (\{.*?\}) -->$",
-                 lambda m: "<!-- progress " + json.dumps({k: v for k, v in json.loads(m.group(1)).items() if k != "done"},
-                                                         separators=(",", ":")) + " -->", old, count=1, flags=re.M)
-    entry = (f"## {at:%Y-%m-%d %H:%M} IST\n<!-- progress {json.dumps(meta, separators=(',', ':'))} -->\n"
-             "```text\n" + "\n".join(lines) + "\n```\n")
-    head, sep, rest = old.partition("\n## ")
-    path.write_text(head.rstrip("\n") + "\n\n" + entry + ("\n## " + rest if sep else ""), encoding="utf-8")
-
-
-def cmd_update(root, args):
-    phases, rows = load(root)
-    at, s = now(), summarize(root, rows)
-    moved = [pid for pid, _ in s["failing"]]          # claimed done, but a check fails: back to doing
-    for pid, problems in s["failing"]:
-        print("\n".join(f"{pid}: {p}" for p in problems), file=sys.stderr)
-    picked, failed = recheck(root, s["head"], sorted(s["verified"]), args.seed, args.timeout)
-    for pid in moved + failed:
-        row_of(rows, pid)["status"] = "doing"
-    if moved or failed:
-        write_ledger(root, rows, phases)
-    done_ids = [p for p in s["verified"] if p not in failed]
-    bp = basis_points(len(done_ids), s["total"])
-    lines = [progress_line(len(done_ids), s["total"], bp, at),
-             since_line(previous_entry(root), at, bp, done_ids, s["total"]),
-             f"Abhi chal raha: {one_line(args.now) or 'kuch nahi'}",
-             f"Atka hua: {one_line(args.blocked) or 'kuch nahi'}",
-             check_line(len(s["verified"]), picked, failed, moved),
-             f"Agla: {one_line(args.next) or 'tay nahi'}"]
-    write_progress(root, at, lines, {"at": at.isoformat(timespec="minutes"), "bp": bp, "total": s["total"], "done": done_ids})
-    print(*lines, f"(written at the top of {PROGRESS_MD})", sep="\n")
+    def move_back(fresh: list[Row]) -> None:  # only rows still done: a mark made during the re-check is kept
+        for r in fresh:
+            r.status = "doing" if r.id in back and r.status == "done" else r.status
+    total = len(write(root, move_back))
+    done = [p for p in s.verified if p not in failed]
+    bp, n = len(done) * 10000 // total, len(picked)
+    lines = [status_line(len(done), total, bp, at), since(prev, at, bp, done, total),
+             f"Abhi chal raha: {one_line(a.now) or 'kuch nahi'}", f"Atka hua: {one_line(a.blocked) or 'kuch nahi'}",
+             f"Jaanch: {n} random done pocket{'s' * (n != 1)} dobara test kiye: {n - len(failed)}/{n} pass"
+             + (" · wapas doing: " + ", ".join(back)) * bool(back), f"Agla: {one_line(a.next) or 'tay nahi'}"]
+    meta = json.dumps({"at": at.isoformat(timespec="minutes"), "bp": bp, "total": total, "done": done}, separators=(",", ":"))
+    old = re.sub(r"^<!-- progress .* -->\n", "", text(root / PROGRESS_MD) or "# PROGRESS\n\n", flags=re.M)
+    heading = re.search(r"^## ", old, re.M)
+    cut = heading.start() if heading else len(old)
+    entry = f"## {at:%Y-%m-%d %H:%M} IST\n<!-- progress {meta} -->\n```text\n" + "\n".join(lines) + "\n```\n"
+    (root / PROGRESS_MD).write_text(old[:cut] + entry + ("\n" + old[cut:]) * bool(heading), encoding="utf-8")
+    print(*lines, *(f"{p}: {x}" for p, xs in s.failing.items() for x in xs), *(f"{p}: re-check: {x}" for p, xs in failed.items() for x in xs), sep="\n")
     return 0
 
 
-def parser():
-    ap = argparse.ArgumentParser(prog="scripts/progress.py", description="Progress in percent, from plan/progress.csv.")
-    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]), help="the repository (default: this one)")
+def main() -> int:
+    ap = argparse.ArgumentParser(prog="scripts/progress.py", description="The owner's honest percent, with checks 1 to 4.")
+    ap.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1], help="the repository (the tests use fixtures)")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("seed", help="add a row for every guide and prove pocket that has none")
-    p = sub.add_parser("add", help="add a pocket found by a converge step (the total grows)")
+    p = sub.add_parser("add")
     p.add_argument("id")
     p.add_argument("--title", required=True)
-    sub.add_parser("status", help="the percent; read-only").add_argument("--json", action="store_true")
-    p = sub.add_parser("mark", help="set a status; done needs checks 1-3")
+    p.set_defaults(fn=cmd_add)
+    p = sub.add_parser("status")
+    p.add_argument("--json", action="store_true")
+    p.set_defaults(fn=cmd_status)
+    p = sub.add_parser("mark")
     p.add_argument("id")
     p.add_argument("status", choices=STATUSES)
-    p.add_argument("--commit", help="default: the last commit that touched evidence/<id>/")
-    p = sub.add_parser("record", help="run a pocket's tests: record <id> -- <command>; exits with the command's code")
+    p.set_defaults(fn=cmd_mark)
+    p = sub.add_parser("record", usage="scripts/progress.py record <id> [--timeout <s>] -- <command>")
     p.add_argument("id")
-    p.add_argument("--timeout", type=int, default=3600)
-    p = sub.add_parser("update", help="checks 1-4 and the 6-line entry at the top of PROGRESS.md")
-    p.add_argument("--now", default="", help="what is running now")
-    p.add_argument("--blocked", default="", help="what is stuck (empty: kuch nahi)")
-    p.add_argument("--next", default="", help="the next pocket")
-    p.add_argument("--seed", type=int, help="tests only: a fixed choice of pockets to re-check")
-    p.add_argument("--timeout", type=int, default=3600)
-    return ap
-
-
-def main(argv=None):
-    argv = list(sys.argv[1:] if argv is None else argv)
-    cut = argv.index("--") if "--" in argv else len(argv)       # only `record` takes a command, after --
-    args = parser().parse_args(argv[:cut])
-    args.command = argv[cut + 1:]
+    p.add_argument("command")
+    p.add_argument("--timeout", type=int, default=TIMEOUT)
+    p.set_defaults(fn=cmd_record)
+    p = sub.add_parser("update")
+    for option in ("--now", "--blocked", "--next"):
+        p.add_argument(option, default="")
+    p.set_defaults(fn=cmd_update)
+    a = ap.parse_args()
     try:
-        if (args.cmd == "record") != bool(args.command):
-            raise Refused("record needs the test command after --, and only record takes one")
-        commands = {"seed": cmd_seed, "add": cmd_add, "status": cmd_status, "mark": cmd_mark, "record": cmd_record,
-                    "update": cmd_update}
-        return commands[args.cmd](Path(args.root).resolve(), args)
-    except Refused as e:
-        print(f"progress: {e}", file=sys.stderr)
+        code: int = a.fn(a.root.resolve(), a)
+    except (Refused, OSError, subprocess.CalledProcessError) as e:
+        print(f"progress: refused: {e}", file=sys.stderr)
         return 2
+    return code
 
 
 if __name__ == "__main__":

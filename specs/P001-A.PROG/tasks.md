@@ -19,7 +19,7 @@ Version 4 (D-165, D-166, D-167, narrowed by D-191; the simplicity audit). The pa
 - [x] T027 [US1] `scripts/progress.py` (version 2) reads and writes four columns, finds the spec at `specs/<id>/spec.md` and creates `evidence/<id>/tests/` before a run; move `plan/progress.csv` to four columns in the same commit; save the check in `evidence/P001-A.PROG/ledger-migration.txt`.
 - [x] T028 [US1] Record red log `P001-A.PROG.r8` (all 19 tests) against T027: `evidence/redlogs/P001-A.PROG.r8.json`, `.log`.
 - [x] T034 [US1] Correct the five tests that version 4's first run showed too weak: R2's five-field row had four fields; R4 a run pocket whose linked output is gone at HEAD; R7 a `todo` marker, and a backticked list item outside `## Tests` in every fixture spec; R8 another status keeps the commit; R9 the XML is scanned without the spec reporter too, and a scanner that cannot start. Record red log `P001-A.PROG.r9` against T027 before version 4 lands.
-- [ ] T029 [US1] Write version 4 of `scripts/progress.py` from the sketch; green.
+- [x] T029 [US1] Write version 4 of `scripts/progress.py` from the sketch; green.
 - [ ] T030 [US1] Simplify pass: code lines and per-function complexity before and after; `mypy --strict`, ruff `ANN` and `C901`, `tsc --strict`, ESLint: `evidence/P001-A.PROG/lint.txt`.
 - [ ] T031 [US1] Planted defects, at least one per requirement plus the review's survivors: `evidence/P001-A.PROG/mutations.py`, `mutations.txt`.
 - [ ] T032 [US1] Harness before and after: `evidence/P001-A.PROG/suite-before-harness.log`, `suite-after-harness.log`; delete version 2's `red.log` and `simplify.txt` (D-170, D-177).
