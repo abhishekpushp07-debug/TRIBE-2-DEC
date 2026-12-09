@@ -1,0 +1,96 @@
+{
+ "id": "P001-A.GP.pack",
+ "test": [
+  "/opt/node24/bin/node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/pack.test.mjs"
+ ],
+ "timeout_s": 120,
+ "defects": [
+  {
+   "id": "rule-ends-at-rule-line",
+   "file": "scripts/pack.mjs",
+   "find": " || l === \"---\"",
+   "replace": "",
+   "covers": "R9"
+  },
+  {
+   "id": "detail-number-whole",
+   "file": "scripts/pack.mjs",
+   "find": "(\\\\s|$)",
+   "replace": "",
+   "covers": "R9"
+  },
+  {
+   "id": "detail-ends-at-same-level",
+   "file": "scripts/pack.mjs",
+   "find": "<= level",
+   "replace": "< level",
+   "covers": "R9"
+  },
+  {
+   "id": "range-single-line",
+   "file": "scripts/pack.mjs",
+   "find": "+a > +b",
+   "replace": "+a >= +b",
+   "covers": "R9"
+  },
+  {
+   "id": "range-trailing-newline",
+   "file": "scripts/pack.mjs",
+   "find": "ls.length - (ls.at(-1) === \"\" ? 1 : 0)",
+   "replace": "ls.length",
+   "covers": "R9"
+  },
+  {
+   "id": "part-order-diff-tests",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.diff) add(\"diff\", gitDiff(job.diff));\nif (job.tests) add(\"tests\", read(job.tests));",
+   "replace": "if (job.tests) add(\"tests\", read(job.tests));\nif (job.diff) add(\"diff\", gitDiff(job.diff));",
+   "covers": "R9"
+  },
+  {
+   "id": "cards-separator",
+   "file": "scripts/pack.mjs",
+   "find": "`## ${p}\\n${read(p)}`).join(\"\\n\\n\")",
+   "replace": "`## ${p}\\n${read(p)}`).join(\"\\n\")",
+   "covers": "R9"
+  },
+  {
+   "id": "parts-blank-line",
+   "file": "scripts/pack.mjs",
+   "find": "${body}\\n`).join(\"\\n\")",
+   "replace": "${body}\\n`).join(\"\")",
+   "covers": "R9"
+  },
+  {
+   "id": "excerpt-header-range",
+   "file": "scripts/pack.mjs",
+   "find": "`## ${path} ${range}\\n",
+   "replace": "`## ${path}\\n",
+   "covers": "R9"
+  },
+  {
+   "id": "cut-trailing-blanks",
+   "file": "scripts/pack.mjs",
+   "find": ".join(\"\\n\").trimEnd(); };",
+   "replace": ".join(\"\\n\"); };",
+   "covers": "R9"
+  },
+  {
+   "id": "cap-boundary",
+   "file": "scripts/pack.mjs",
+   "find": "total > CAP",
+   "replace": "total >= CAP",
+   "covers": "R10"
+  },
+  {
+   "id": "tokens-round-up",
+   "file": "scripts/pack.mjs",
+   "find": "Math.ceil(",
+   "replace": "Math.floor(",
+   "covers": "R10"
+  }
+ ]
+}
