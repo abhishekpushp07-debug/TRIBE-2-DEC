@@ -8,7 +8,9 @@
 # beside the SDK folder or in HOME made only while downloading or unpacking; R11's old -f form and -e; the HOME
 # check's pass side), then version 3e's checks (each path R11 guards, each kind of thing in the way), then version
 # 3d's list with its three R11 defects rewritten for vacant, then version 3c's (the third review's survivors and
-# version 3c's checks, then version 3's: the second review's survivors, then one or more per requirement). Every
+# version 3c's checks, then version 3's: the second review's survivors, then one or more per requirement). Version 3f
+# puts the re-review of version 3e's two changes first: a link to a regular file at android-cli let through (the -L
+# half dropped), and a relative SDK path left relative, taken from HOME or made absolute when it already is. Every
 # defect is a plain string, found once and replaced. The pins' values are not planted: the tests run copies of the
 # script whose pins point at fixtures, and a wrong pin fails closed on a real install (exit 3 or 4).
 import re
@@ -35,9 +37,13 @@ PKG_LOOP = '  for p in "${PACKAGES[@]}"; do grep -qsF "path=\\"$p\\"" "$SDK/${p/
 VACANT = '{ [ ! -e "$1" ] && [ ! -L "$1" ]; } || { say "$1 $2; move it away, then run again"; exit 6; }'
 FOLDERS = ('for p in "$SDK" "$SDK/cmdline-tools" "$CLI_HOME" "$CLI_HOME/bin"; do [ -d "$p" ] || '
            'vacant "$p" "is not a folder"; done')
-CLI_FILE = '[ -f "$CLI_HOME/bin/android-cli" ] || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"'
+CLI_FILE_3E = '[ -f "$CLI_HOME/bin/android-cli" ] || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"'
+CLI_FILE = CLI_FILE_3E.replace('[ -f "$CLI_HOME/bin/android-cli" ]',
+                               '{ [ -f "$CLI_HOME/bin/android-cli" ] && [ ! -L "$CLI_HOME/bin/android-cli" ]; }')
+ABSOLUTE = '[[ "$SDK" == /* ]] || SDK="$PWD/$SDK"'
 NO_TOOLS = 'vacant "$TOOLS" "is not command-line tools 24.0"'
 MAKE_SDK = 'mkdir -p "$SDK"\n'
+PREFLIGHT = 'preflight\n' + MAKE_SDK
 OLD_F = '[ ! -f "$SDK/cmdline-tools" ] || vacant "$SDK/cmdline-tools" "is not a folder"'   # 3d's test
 UNZIP = 'unzip -q "$work/$ZIP_NAME" -d "$work"'
 FOREIGN_3D = '[ ! -f "$SDK/cmdline-tools" ]; } ||'   # version 3d's R11 guard, at 317cf0d
@@ -71,6 +77,11 @@ CLI_RUN = ('HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" XDG_CACHE_HOME="$CLI_
            f'XDG_CONFIG_HOME="$CLI_HOME/.config" \\\n  XDG_DATA_HOME="$CLI_HOME/.local/share" {CALL} \\\n  {OUTPUT}')
 AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
 M: list[tuple[str, str, str]] = [
+    # The re-review of version 3e: spec 0 (R11), break a 0 and break b 0 (R1); each side of the new lines.
+    ("R11 a link to a regular file at android-cli passes (the -L half dropped; spec 0)", CLI_FILE, CLI_FILE_3E),
+    ("R1 a relative SDK path left relative: a first - read as an option (break a 0, break b 0)", ABSOLUTE, ":"),
+    ("R1 a relative SDK path taken from HOME, not the working folder", ABSOLUTE, ABSOLUTE.replace("$PWD", "$HOME")),
+    ("R1 an absolute SDK path prefixed with the working folder too", ABSOLUTE, 'SDK="$PWD/$SDK"'),
     # The re-review of version 3d's survivors: the writes of spec conformance 0; R11's old -f form (break it 0) and -e
     # (break it 1, spec conformance 2); the HOME check's pass side (ruling 3). AT_317CF0D runs them on version 3d.
     *WRITES,
@@ -88,8 +99,7 @@ M: list[tuple[str, str, str]] = [
     ("R11 .android/bin not checked", FOLDERS, FOLDERS.replace(' "$CLI_HOME/bin"', "")),
     ("R11 android-cli not checked", CLI_FILE + "\n", ""),
     ("R11 anything at android-cli counts (-e for -f)", CLI_FILE, CLI_FILE.replace("[ -f ", "[ -e ")),
-    ("R11 checked after the SDK folder is made", f"{FOLDERS}\n{CLI_FILE}\n{MAKE_SDK}",
-     f"{MAKE_SDK}{FOLDERS}\n{CLI_FILE}\n"),
+    ("R11 checked after the SDK folder is made", PREFLIGHT, MAKE_SDK + "preflight\n"),
     ("R11 cmdline-tools/latest not checked", f"  {NO_TOOLS}\n", ""),
     ("R11 the refusal line without the path", VACANT, VACANT.replace('say "$1 $2;', 'say "$2;')),
     ("R11 the refusal line without what it is not", VACANT, VACANT.replace('say "$1 $2;', 'say "$1;')),
