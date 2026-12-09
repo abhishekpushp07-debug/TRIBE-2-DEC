@@ -103,10 +103,12 @@ function served(/** @type {Fixture} */ fx, /** @type {{ cli?: string } & StubOpt
     CLI_URL: url(put(join(fx.dir, "served", "android-cli"), cli)), CLI_SHA256: digest("sha256", CLI_BYTES) });
 }
 
-/** Runs a script with the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist (a download folder made in
- * TMPDIR fails the run, R7), then `extra` (undefined removes a variable). It does not block this process, so the local
- * server can answer and two runs can race. At TIMEOUT it kills bash and closes the pipes, as spawnSync does, so a child
- * that keeps them open (a held lock, a stray process) makes the run fail instead of hanging the test. */
+/** Runs a script with the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist, then `extra` (undefined
+ * removes a variable). What is checked outside the SDK folder (R7): a missing TMPDIR catches a download folder in
+ * TMPDIR; the outside() snapshot of the R2 and R7 tests catches anything made beside the SDK folder or in HOME, even
+ * when it is removed again. It does not block this process, so the local server can answer and two runs can race. At
+ * TIMEOUT it kills bash and closes the pipes, as spawnSync does, so a child that keeps them open (a held lock, a stray
+ * process) makes the run fail instead of hanging the test. */
 async function run(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
   /** @type {string[]} */ args = []) {
   const start = Date.now();
@@ -125,8 +127,7 @@ const calls = (/** @type {Fixture} */ fx) => readFileSync(fx.calls, "utf8").spli
 const tree = (/** @type {string} */ dir) =>
   readdirSync(dir, { recursive: true, encoding: "utf8" }).sort().map((p) => { const s = lstatSync(join(dir, p)); return `${p} ${s.size} ${s.mtimeMs}`; });
 
-/** The times of the folder that holds the SDK folder and of HOME, and every path under HOME: anything made beside the
- * SDK folder or in HOME changes them, even when it is removed again (R2, R7). */
+/** The times of the folder that holds the SDK folder and of HOME, and every path under HOME (R2, R7; see run()). */
 const outside = (/** @type {Fixture} */ fx) => [statSync(fx.dir).mtimeMs, statSync(fx.home).mtimeMs, tree(fx.home)];
 
 test("R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs", async (t) => {
