@@ -269,7 +269,7 @@ test("redlog: judge refuses an empty run and a syntax error even when an asserti
   assert.match(judge(`ℹ tests 0\n${assertion}`, 1), /no test ran/);
   assert.match(judge(`SyntaxError: bad\n${assertion}`, 1), /import or setup/);
   assert.match(judge(assertion, 0), /passed/);
-  assert.equal(judge(`ℹ tests 1\n${assertion}`, 1), null);
+  assert.equal(judge(`ℹ tests 1\nℹ fail 1\n${assertion}`, 1), null);
 });
 
 test("redlog: judge refuses a missing module even when an assertion is printed", () => {

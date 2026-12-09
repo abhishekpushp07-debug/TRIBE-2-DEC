@@ -15,11 +15,18 @@ const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "-
 // Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
 const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
   .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
+// R22: an assertion counts only at the start of a line (after whitespace), or in TAP form as a "not ok" line with an
+// ERR_ASSERTION code line; a node:test summary, spec or TAP, when there is one, must show a test that ran and failed.
 export function judge(out, code) {
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
   if (/^\s*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
-  if (!/AssertionError|ERR_ASSERTION/.test(out)) return "no assertion failed (setup error?)";
+  const asserted = /^\s*(AssertionError \[ERR_ASSERTION\]|AssertionError:|Error \[ERR_ASSERTION\])/m.test(out)
+    || (/^not ok/m.test(out) && /^\s*code: ('ERR_ASSERTION'|ERR_ASSERTION(?!\w))/m.test(out));
+  if (!asserted) return "no assertion failed (setup error?)";
+  const count = (word) => [...out.matchAll(new RegExp(`^(?:ℹ|#) ${word} (\\d+)$`, "gm"))].map((m) => Number(m[1]));
+  const tests = count("tests"), fail = count("fail");
+  if ((tests.length || fail.length) && !(Math.max(0, ...tests) >= 1 && Math.max(0, ...fail) >= 1)) return "the test summary shows no test that ran and failed";
   return null;
 }
 // The command line runs only when this file is the entry point: scripts/mutate.mjs imports judge() from it.
