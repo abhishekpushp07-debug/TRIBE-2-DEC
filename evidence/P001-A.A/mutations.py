@@ -20,7 +20,7 @@ Verdict = Literal["CAUGHT", "SURVIVED", "NO ASSERTION"]
 
 # (name, requirement, [(old, new), ...]). "review 3" names a defect the third review showed surviving (or a protection
 # it showed untested), in version 4's form; "review 2" the second review's; "review 4" the fourth's, and "ruling" a
-# defect the orchestrator's rulings on review 4 named.
+# defect the orchestrator's rulings on review 4 named; "converge" one that version 4c's converge check found surviving.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("R1: any single argument accepted", "R1", [("0: | 1:--no-network)", "0: | 1:*)")]),
     ("R1: the usage line on standard output", "R1", [('[--no-network]" >&2; exit 2', '[--no-network]"; exit 2')]),
@@ -73,6 +73,8 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("review 3, spec#5: the network deadline 1200 s", "R10", [("deadline=120;", "deadline=1200;")]),
     ("review 4, fact#0: the header says 120 s, the deadline applied is 60 s", "R10",
      [("deadline=120;", "deadline=60;"), ("killed at $deadline s", "killed at 120 s")]),
+    ("converge (review 4, fact#0 the other way): the header says 60 s, the deadline applied is 120 s", "R10",
+     [("killed at $deadline s", "killed at 60 s")]),
     ("review 2 (review 4, reproduce#0): the deadline counted per host", "R10",
      [('then show "$net" "$deadline"', 'then show "$net" 0'), ("do curl -q -o /dev/null", "do timeout -s KILL 120 curl -q -o /dev/null")]),
     ("review 3, spec#5, and ruling 1: Google's Maven Central mirror swapped for another host", "R10",

@@ -122,5 +122,5 @@ test("R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 and a 
   assert.ok(calls.every((l) => l.startsWith("curl -q ")), "a curl call does not start with -q");
   assert.ok(calls.slice(1).every((l) => l.startsWith(probe)), "a probe does not follow redirects, ask for the first byte within 10 s, or print the URL, status, exit code and time");
   assert.ok(calls.some((l) => l.includes(" https://maven-central.storage-download.googleapis.com/")), "Google's Maven Central mirror (D-158) is not probed");
-  assert.ok(isDeepStrictEqual(readFileSync(log, "utf8").split("\n").filter((d) => d !== "" && d !== "20"), ["120"]), "the network section is not killed after 120 s, or another command not after 20 s");
+  assert.ok(isDeepStrictEqual(readFileSync(log, "utf8").split("\n").filter((d) => d !== "" && d !== "20"), ["120"]) && r.out.includes("killed at 120 s\n"), "the network section is not killed after 120 s, as its header says, or another command not after 20 s");
 });
