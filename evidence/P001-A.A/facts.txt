@@ -1,8 +1,8 @@
-$ bash scripts/p001/platform-facts.sh   # at b24aeac (the script as committed in 3ca4490), from the worktree root with the default PATH (Node 22 first); exit code 0; this first line was added afterwards
+$ bash scripts/p001/platform-facts.sh   # at 07a6af4 (the script as committed in 3ca4490), from the worktree root with the default PATH (Node 22 first); exit code 0; this first line was added afterwards
 ## machine
 
 $ date -u +%FT%TZ
-2026-12-09T14:43:44Z
+2026-12-09T17:16:19Z
 
 $ uname -srm
 Linux 6.18.44-fc-v1422 x86_64
@@ -18,9 +18,9 @@ MemTotal:       16473380 kB
 
 $ df -B1 --output=target,size,avail / /home/user /tmp
 Mounted on    1B-blocks       Avail
-/          270553174016 34351329280
-/          270553174016 34351329280
-/          270553174016 34351329280
+/          270553174016 31264124928
+/          270553174016 31264124928
+/          270553174016 31264124928
 
 $ grep PRETTY_NAME /etc/os-release
 PRETTY_NAME="Ubuntu 24.04.5 LTS"
@@ -158,42 +158,42 @@ probe https://registry.npmjs.org/-/ping https://repo.maven.apache.org/maven2/org
   https://registry-1.docker.io/v2/ "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull" \
   https://archive.ubuntu.com/ubuntu/dists/noble/Release https://pypi.org/simple/ \
   https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz
-https://registry.npmjs.org/-/ping 200 0 0.116321
-https://registry.npmjs.org/-/ping 200 0 0.115803
-https://registry.npmjs.org/-/ping 200 0 0.097136
-https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.081937
-https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 429 0 0.315473
-https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.086144
-https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.292787
-https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.063413
-https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.082103
-https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.160247
-https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.230787
-https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.165183
-https://dl.google.com/android/repository/repository2-3.xml 206 0 0.101327
-https://dl.google.com/android/repository/repository2-3.xml 206 0 0.053940
-https://dl.google.com/android/repository/repository2-3.xml 206 0 0.111069
-https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.586310
-https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.363394
-https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.201899
-https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.105889
-https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.096117
-https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.112170
-https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.341839
-https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.244545
-https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.128251
-https://registry-1.docker.io/v2/ 401 0 0.182016
-https://registry-1.docker.io/v2/ 401 0 0.111419
-https://registry-1.docker.io/v2/ 401 0 0.128996
-https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.143785
-https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.140762
-https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.122563
-https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.169836
-https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.344303
-https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.340767
-https://pypi.org/simple/ 206 0 0.089251
-https://pypi.org/simple/ 206 0 0.069175
-https://pypi.org/simple/ 206 0 0.043085
-https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.129827
-https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.067603
-https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.092554
+https://registry.npmjs.org/-/ping 200 0 0.113091
+https://registry.npmjs.org/-/ping 200 0 0.131755
+https://registry.npmjs.org/-/ping 200 0 0.106004
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.367459
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.511472
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.087584
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.069084
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.054720
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.077053
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.136831
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.133278
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.129530
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.141708
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.095190
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.088453
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.407858
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.388953
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.191556
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.120090
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.084541
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.122272
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.171573
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.095647
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.118197
+https://registry-1.docker.io/v2/ 401 0 0.108058
+https://registry-1.docker.io/v2/ 401 0 0.115622
+https://registry-1.docker.io/v2/ 401 0 0.107388
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.099589
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.100949
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.093381
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.477170
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.438667
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.369792
+https://pypi.org/simple/ 206 0 0.045525
+https://pypi.org/simple/ 206 0 0.050740
+https://pypi.org/simple/ 206 0 0.060593
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.075866
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.075586
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.055331
