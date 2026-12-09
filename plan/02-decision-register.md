@@ -984,20 +984,13 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 ## D-208 · How crucial work is found, split and kept with Opus 5.5 (the owner's order of 10 Dec)
 - **Status:** decided, 2026-12-10, on the owner's words (order of truth 2), verbatim: "The great work: follow God's plan with 28% to 32% of Opus and the rest by Sonet. Opus will do the crucial work. That is very important. It shouldn't happen that normal work is being done by Opus and tough and crucial work is done by Sonet. No. 28% to 32% of the whole project is very crucial, so Opus must do that crucial work. Now, how to find those pockets? How to find the place over there? Maybe one pocket can also contain both of the works. That is very important."
 - **Evidence:**
-  - [measured] `plan/crucial-units.csv` marks 57 of 118 units crucial. Rule 22's counts put 31.9% of building tasks with the head.
-  - [measured] W0-tools follows this order. The head built the gate, the mutation runner, the red-log judge and the suite reporter, and fixed their review findings. The hands built the budget, pack and summaries tools. `budget.py share` printed head 2 of 7 tasks (29%).
-  - [inferred] Marking only whole units leaves the owner's question open, because one pocket can hold both kinds of work.
+  - [measured] `plan/crucial-units.csv` marks 57 of 118 units crucial; by Rule 22's counts the head builds 31.9%.
+  - [measured] W0-tools was planned before this test. Under it, budget, cost-report, summaries and the defect lists are crucial. The hands built them as Rule 33 trials under full review; the head owns them from round 2.
 - **What changes:**
-  - `plan/crucial-test.md` is the written test the head applies to every task line. It holds 10 kinds of crucial change and the ordinary kinds.
-  - A mixed pocket is split along file lines: the head's core first, then the hands' shell against it. A task that cannot be split is crucial.
-  - Crucial work never moves to the hands. When it passes 32%, cores are split more finely.
-  - A new pocket, P001-A.CRUCIAL (head-built, because it is gate code), adds `plan/crucial-paths.txt` and a gate check. The check refuses any commit whose trailer names Sonnet 5.5 and that changes a crucial path, and any task line without a `[head]` or `[hands]` tag.
-- **Options:**
-  - (a) units only, as now;
-  - (b) a written test per task, file-line splits and a gate check;
-  - (c) the head builds every pocket of a crucial unit.
+  - `plan/crucial-test.md` decides each pocket: 12 crucial kinds and 4 tags (`[head]`, `[head-band]`, `[hands]`, `[overview]`). One task line is one pocket.
+  - A mixed pocket is split into a crucial core pocket and an ordinary shell pocket, so Rules 29 to 32 stay as written.
+  - Pocket P001-A.CRUCIAL adds `plan/crucial-paths.txt` and a gate check: no hands commit changes a listed path, and every new task line carries one tag that agrees with the list.
+- **Options:** (a) whole units only; (b) a test per pocket, core and shell splits, and a gate check; (c) the head builds every pocket of a crucial unit.
 - **Choice:** (b).
-- **Reason:**
-  - (b) answers the owner's question at the level where the work happens, keeps the band, and is checked by code (Rule 40).
-  - (c) would push the head far past 32%.
-- **Undo:** drop the gate check and the test file. Tasks keep their tags.
+- **Reason:** (b) answers the question where the work happens and is checked by code (Rule 60). (c) would push the head far past 32%.
+- **Undo:** drop the check and the list. The tags stay.
