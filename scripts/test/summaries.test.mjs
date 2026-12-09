@@ -95,7 +95,7 @@ test("summaries: index has one line per decision", () => {
   assert.equal(lines.length, 3);
   assert.equal(lines[0], "- D-001 · First thing · (b), do it.");
   assert.equal(lines[1], `- D-002 · Second thing · ${"x".repeat(120)}`);
-  assert.equal(lines[2], "- D-003 · No choice yet · ");
+  assert.equal(lines[2], "- D-003 · No choice yet ·");
   assert.equal(run(d, "index", "x").status, 2);
 });
 
@@ -103,17 +103,17 @@ test("summaries: check names each false item", () => {
   const d = repo();
   put(d, "plan/02-decision-register.md", "## D-001 · One\n- **Choice:** (a)\n");
   put(d, "plan/conflicts.md", "C-001 is here\n");
-  put(d, "scripts/a.mjs", "x\n"); put(d, "scripts/test/a.test.mjs", 'test("real name", () => {});\n');
+  put(d, "a.json", "{}\n"); put(d, "scripts/a.mjs", "x\n"); put(d, "scripts/test/a.test.mjs", 'test("real name", () => {});\n');
   const body = (extra) => ["# Card", "`scripts/a.mjs:3-4` and `a.json` and `a b/c` and `https://x/y`", 'Tests: "real name"', "D-001 C-001", ...extra, ""].join("\n");
   put(d, "specs/ok/CARD.md", body([]));
   assert.equal(run(d, "check").status, 0);
   assert.equal(run(d, "check", "specs/ok/CARD.md").status, 0);
-  put(d, "specs/bad/CARD.md", body(["`src/gone.js` `docs/gone.md:7`", 'Test: "no such test" "real name"', "D-999 and C-777"]));
+  put(d, "specs/bad/CARD.md", body(["`src/gone.js` `docs/gone.md:7` `b.json`", 'Test: "no such test" "real name"', "D-999 and C-777"]));
   const r = run(d, "check");
   assert.equal(r.status, 1);
   const out = r.stdout + r.stderr;
-  for (const item of ["src/gone.js", "docs/gone.md", "no such test", "D-999", "C-777", "a.json"]) assert.match(out, new RegExp(item.replace(".", "\\.")));
-  assert.doesNotMatch(out, /scripts\/a\.mjs|real name|D-001|C-001|a b|https/);
+  for (const item of ["src/gone.js", "docs/gone.md", "no such test", "D-999", "C-777", "b.json"]) assert.match(out, new RegExp(item.replace(".", "\\.")));
+  assert.doesNotMatch(out, /scripts\/a\.mjs|real name|D-001|C-001|a b|https|a\.json/);
   assert.equal(run(d, "check", "specs/ok/CARD.md").status, 0); // named card only
   // length: 31 lines fails a card, 30 passes; 61 fails a brief, 60 passes
   const n = (k) => Array.from({ length: k }, (_, i) => `l${i}`).join("\n") + "\n";
