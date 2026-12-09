@@ -80,6 +80,26 @@ test("mutate: a timeout is not a catch", async () => {
   assert.ok(before > 0); assert.equal(beat(), before);
 });
 
+test("mutate: a grandchild holding stdout does not delay the restore", () => {
+  const d = fixture();
+  // The command starts a grandchild in a session of its own, which holds stdout and stderr for 30 s, records its pid, and then
+  // fails its assertion at once when the defect is planted (it passes on the baseline).
+  writeFileSync(join(d, "hold.mjs"), [
+    'import { spawn } from "node:child_process"; import { appendFileSync } from "node:fs"; import assert from "node:assert/strict"; import { add } from "./add.mjs";',
+    'const g = spawn(process.execPath, ["-e", "setTimeout(() => {}, 30000)"], { detached: true, stdio: ["ignore", "inherit", "inherit"] });',
+    'appendFileSync("pids.txt", `${g.pid}\\n`); g.unref();',
+    "assert.equal(add(2, 3), 5);", ""].join("\n"));
+  const t0 = Date.now();
+  try {
+    expectRun(mutate(d, [minus], { test: [process.execPath, "hold.mjs"], timeout_s: 20 }), 0, 1, 1, [], ["add.mjs", "hold.mjs"]);
+    // The run ended when the command exited: neither the grandchild's 30 s nor the 20 s timeout held it, and the file is back.
+    assert.ok(Date.now() - t0 < 10000, `the run took ${Date.now() - t0} ms`);
+    assert.equal(source(d), SRC);
+  } finally {
+    for (const pid of readFileSync(join(d, "pids.txt"), "utf8").split("\n").filter(Boolean)) try { process.kill(Number(pid), "SIGKILL"); } catch {}
+  }
+});
+
 test("mutate: a red baseline is refused", () => {
   // A command that fails on the unplanted tree would "catch" every defect: the list is refused before anything is planted.
   // The first command records the add.mjs it saw, so it ran once, on the unplanted file; the second times out.
