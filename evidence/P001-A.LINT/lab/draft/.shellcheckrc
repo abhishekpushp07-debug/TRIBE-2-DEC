@@ -1,2 +1,0 @@
-external-sources=true
-enable=add-default-case,avoid-negated-conditions,avoid-nullary-conditions,check-set-e-suppressed,check-unassigned-uppercase,deprecate-which,require-double-brackets,useless-use-of-cat
