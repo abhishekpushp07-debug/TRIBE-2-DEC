@@ -103,7 +103,7 @@ Source: every model call in this project's orchestrator session, 8 and 9 Dec 202
 1. Measure and cut the fixed context floor (K3, last bullet).
 2. Pilot on the three stopped fix rounds (A version 4e, PROG version 4c, I version 3f). Their uncommitted work is saved as patches. For each: one Opus builder on a context pack with the saved patch and its rulings; then the code checks; then one Opus agent checks each fix against its finding and the code it touches (three per lens where the unit is crucial); then merge. No full new round.
 3. B version 3, then the P001 close (K9).
-4. P002 with K1 to K7 in full. Its measured cost resets the targets in K7.
+4. P002 under God's Plan in full. Its measured cost re-fits Rules 21 and 22 (GODS-PLAN.md).
 5. Report each unit's cost to the owner with its report line.
 
 ## 5. What the whole build should cost: see GODS-PLAN.md Rules 21 and 22

@@ -92,7 +92,7 @@ Write each conflict in `plan/conflicts.md` with the rule that wins and why. Neve
 
 - Node 24: `PATH=/opt/node24/bin:$PATH` (the default is 22). Pass `--test-reporter=spec` to `node --test`.
 - Push: `git -c push.negotiate=true push origin tribe`.
-- Before a commit: delete log lines that start `Picked up `, run `node scripts/scan-logs.mjs <files>`, grep for scratch paths and UUIDs, and run `node scripts/gate.mjs check`.
+- Before a commit: delete log lines that start `Picked up `, run `node scripts/scan-logs.mjs <files>`, run `bash scripts/secret-scan.sh`, grep for scratch paths and UUIDs, and run `node scripts/gate.mjs check`.
 - Android notes (SDK, Gradle homes, mirrors): `HANDOFF.md`, "How to work here".
 - Progress: `python3 scripts/progress.py status`.
 - Never kill a process by pattern (no `pkill -f`, no `killall`); stop only a process id you started.

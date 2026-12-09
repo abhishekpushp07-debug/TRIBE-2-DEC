@@ -22,7 +22,7 @@
   7. Video, live aur payment kiraye pe: Mux, LiveKit, Razorpay.
 - **Aap kaise use karein:** har naye session mein ye PDF dein, ya likhein "God's Plan follow karo". Koi rule toot-ta dikhe to rule number bol dein. Roz ke kaam ke liye session ka model Opus 5.5 rakhein.
 - **Aapke kaam:** sirf `OWNER-ACTIONS.md` ki ready-to-sign sheets (accounts, payment, phones).
-- **Imaandari:** $10,000 ki table abhi andaaze se bani hai: 118 features aur 9 gates apne target par $8,866, aur $1,134 bachat (reserve) mein. Wave 0 aur wave 1 ke baad asli naap se theek hogi. Har unit ke baad forecast niklega; $10,000 ke paar dikhe to aapko agli report mein number aur wajah milegi. Har report mein kharcha dikhega.
+- **Imaandari:** $10,000 ki table abhi andaaze se bani hai: 118 features aur 9 gates apne target par $8,922, aur $1,078 bachat (reserve) mein. Wave 0 aur wave 1 ke baad asli naap se theek hogi. Har unit ke baad forecast niklega; $10,000 ke paar dikhe to aapko agli report mein number aur wajah milegi. Har report mein kharcha dikhega.
 
 ---
 
@@ -86,13 +86,13 @@
 
 **Rule 20 · The budget never buys a quality cut.** When the budget collides with a test, check, review or reviewer count that these rules require, the method changes: a smaller pack, fewer turns, better batching, a new tool. If no method fits, quality is kept, the overrun is recorded, and the owner is told the number in the next report.
 
-**Rule 21 · Each wave has a cap.** The caps below add up to $8,866, and $1,134 is held in reserve (Rule 25). Each cap is a count: the wave's units from the roadmap, at the typical targets of Rule 22 ($52 for an ordinary unit, $80 for a unit with crucial pockets, $70 for the wave's gate). Which units have crucial pockets is a first reading of the roadmap's feature names [inferred]. Code re-computes the caps from the units' own plans and from measured costs, once after wave 0 and once after wave 1. The $10,000 total does not move, and the reserve is never moved into a cap. If the re-computed caps pass $8,866, Rule 24 applies before the next wave starts.
+**Rule 21 · Each wave has a cap.** The caps below add up to $8,922, and $1,078 is held in reserve (Rule 25). Each cap is a count: the wave's units from the roadmap, at the typical targets of Rule 22 ($52 for an ordinary unit, $80 for a unit with crucial pockets, $70 for the wave's gate). Which units have crucial pockets is a first reading of the roadmap's feature names, kept in `plan/crucial-units.csv` (57 of 118) [inferred]. Code re-computes the caps from the units' own plans and from measured costs, once after wave 0 and once after wave 1. The $10,000 total does not move, and the reserve is never moved into a cap. If the re-computed caps pass $8,922, Rule 24 applies before the next wave starts.
 
 | Wave | Guide phases | Units: with crucial pockets + ordinary | Cap |
 |---|---|---|---|
 | 0 · Foundation, and the tools this plan needs | P001 to P006 | 3 + 4, and $410 for the tools, trials and measurements | $858 |
-| 1 · Accounts and the first video | P007 to P019 | 7 + 6, and the gate | $942 |
-| 2 · The paywall and the ledger | P020 to P029 | 7 + 4, and the gate | $838 |
+| 1 · Accounts and the first video | P007 to P019 | 8 + 5, and the gate | $970 |
+| 2 · The paywall and the ledger | P020 to P029 | 8 + 3, and the gate | $866 |
 | 3 · Classes: a recorded course | P030 to P037 | 3 + 8, and the gate | $726 |
 | 4 · Classes: live batches | P038 to P046 | 4 + 8, and the gate | $806 |
 | 5 · Money out, money back, and the reviewers | P047 to P057 | 11 + 4, and the gate | $1,158 |
@@ -101,7 +101,7 @@
 | 8 · Safety, privacy and release | P077 to P086 | 7 + 4, and the gate | $838 |
 | 9 · The finish list | P087 to P099 | 3 + 9, and the gate | $778 |
 | Launch | P100 | the launch unit | $150 |
-| Reserve | | | $1,134 |
+| Reserve | | | $1,078 |
 | **Total** | | 118 feature units, 9 gates, 1 launch | **$10,000** |
 
 **Rule 22 · Each unit has a target and a stop switch.** Before a unit's build starts, code computes its target from its `tasks.md` and its planned slices, at these prices:
@@ -134,7 +134,7 @@ Two numbers here are measured: a capped Opus review of one document on a pack us
 
 **Rule 24 · A forecast after every unit.** Code computes it: the amount spent so far, plus every remaining unit at its target, scaled by how measured costs have compared with targets so far. Every report prints it. If it passes $10,000, the method levers come first (Rules 26, 42 to 48 and 57), then the order of work (Rule 28), and the owner is told the forecast and its cause in the next report.
 
-**Rule 25 · The reserve is for defects only.** The $1,134 reserve pays for escapes, benchmark gaps and rework that these rules require. Every use is a ledger line with its reason. It never pays for a method that wandered.
+**Rule 25 · The reserve is for defects only.** The $1,078 reserve pays for escapes, benchmark gaps and rework that these rules require. Every use is a ledger line with its reason. It never pays for a method that wandered.
 
 **Rule 26 · Waste is never paid for.** Never: a second agent repeating what one did; a re-run to get a different answer; a review round that hunts minor wording; a document about a document; reading a source that has a current summary; an agent waiting on a long command; an experiment that no decision needs.
 
@@ -471,13 +471,15 @@ These are copied by code from `CLAUDE.md`, the build guide and the owner's messa
 
 ## Annex B · What this plan changes in older files
 
-Until these lines are edited in place (first step above), this plan wins wherever they differ.
+Since 10 Dec 2026 the old `CLAUDE.md` is `docs/CLAUDE-DETAIL.md`, with the same line numbers, so older citations still resolve; the new `CLAUDE.md` is short (Rule 45). The lines below were edited in place, one line for one line. Wherever the detail still differs from this plan, this plan wins.
 
 - `CLAUDE.md` section 1.1, first line ("coded by Opus 5.5 everywhere"), and section 3 (the Builder paragraph): the owner's words of 9 Dec (Annex A8) set the split of Rules 29 to 32. Opus 5.5 still writes every spec and every crucial line, and reviews everything.
 - `CLAUDE.md` sections 12.2 and 12.3, and `plan/03-cost-plan.md` K4 and K5: every reviewer is Opus 5.5 (Rules 68 to 70), because Sonnet failed the review measurement (D-199). Sonnet builds non-crucial pockets after its trial (Rule 33).
 - `CLAUDE.md` section 4, step 1: work does not wait for the owner to see a restatement (Rule 51).
 - `CLAUDE.md` section 4, step 7: the review happens once per unit, at Converge, in slices of 400 changed production lines with their tests. Crucial pockets are reviewed then, under Rule 70, and no longer one by one as they are built (Rule 68).
 - `plan/03-cost-plan.md` K7 and section 5: the targets and the estimate become Rules 21 and 22.
-- Everything else in `CLAUDE.md` (the stack, the engineering rules, the benchmark table, the design source, the report formats) stays as the detail under these rules.
+- `CLAUDE-DETAIL.md` lines 3 and 532, and `plan/03-cost-plan.md` section 4, step 4: the same changes, edited in place.
+- Not edited, and given way to: the detail's order of truth in section 0 (Rule 97 wins), its first-session steps in section 10 (Rules 99 and the first steps above), and lean mode and the cost plan in 12.3 and 12.4 (Parts B to D).
+- Everything else in `CLAUDE-DETAIL.md` (the stack, the engineering rules, the benchmark table, the design source, the report formats) stays as the detail under these rules.
 
 *The PDF of this plan is rendered from this file (Markdown to HTML, printed by headless Chromium) and saved as `docs/GODS-PLAN.pdf`.*

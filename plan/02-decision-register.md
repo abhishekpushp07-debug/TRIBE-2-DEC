@@ -944,13 +944,27 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Status:** decided, 2026-12-10, on the owner's words (order of truth 2; Rule 100), verbatim: "Most important work (min 28% max 32% will be done by opus 5.5 and rest of the work by sonnet 5.5)". Then, starting the work: "Start following the gods plan. Give your best and build me the world's most efficient, ultra-powerful, ultra-capable, ultra-modern, ultra-aesthetic platform for my needs. It should be perfect."
 - **Evidence:**
   - [inferred] At version 1's targets Opus built about 23% of the pockets (55 units with crucial pockets, 10 of their 20 pockets each).
-  - [computed] With 3 head-built pockets in each of the 63 ordinary units, the share is 31.3%.
+  - [computed] With 3 head-built pockets in each of the 61 ordinary units, the share is 31.9%.
   - [measured] D-199: Sonnet does not review.
 - **What changes:**
   - Rule 32 sets the band, counted in pockets built over the whole build, with tokens and dollars printed beside it. The head's overview (specs, reviews, rulings, the orchestrator) is on top of the band.
-  - An ordinary unit's target rises from $50 to $52. Caps $8,866, reserve $1,134.
+  - An ordinary unit's target rises from $50 to $52. With the first list of crucial units (`plan/crucial-units.csv`, 57 of 118): caps $8,922, reserve $1,078, Opus share 31.9% [computed].
   - Annex A9 and A10 hold the owner's words. This is version 2 of the plan and of its PDF.
 - **Options:** (a) the band over all model work, reviews included; (b) the band over the building work, with the overview on top.
 - **Choice:** (b).
 - **Reason:** (a) would move most reviews to Sonnet, which found none of the known findings (D-199), and so break Ruby 1. The owner was told reading (b) on 10 Dec ("Opus code ka 28–32% likhega, plan aur review uske upar se karega") and then said go.
 - **Undo:** restore Rules 21, 22 and 32 and the summary from version 1 (commit 61d6f2d).
+
+## D-206 · CLAUDE.md becomes the always-on core; the old text is docs/CLAUDE-DETAIL.md with the same line numbers (GODS-PLAN.md Rule 45, Annex B)
+- **Status:** decided, 2026-12-10, by the orchestrator, under God's Plan Rule 45 and its first step.
+- **Evidence:**
+  - [measured] D-203: a general-purpose agent starts with 59,474 tokens and an Explore agent with 52,104; most of the gap is CLAUDE.md, then 545 lines, read on every turn [inferred].
+  - [measured] The repository holds 464 citations of the form `CLAUDE.md:NN`.
+- **What changes:**
+  - `CLAUDE.md` is 116 lines: the owner's words verbatim, the rulebook pointer, the model split, how a session starts, how to work here, the safety lines, and where the detail lives.
+  - `docs/CLAUDE-DETAIL.md` is the old `CLAUDE.md`. Its line 1 says what it is now; 10 other lines are edited in place, one line for one line (Annex B), and no line that quotes the owner changed.
+  - `AGENTS.md` points to `GODS-PLAN.md` first. Superseded lines of `plan/03-cost-plan.md` point to the rules that replace them.
+- **Options:** (a) split the old file into topic files; (b) keep it whole as one detail file with the same line numbers.
+- **Choice:** (b).
+- **Reason:** every old citation still resolves, packs quote the detail by section number, and nothing is rewritten twice.
+- **Undo:** restore `CLAUDE.md` from `docs/CLAUDE-DETAIL.md` at the merge's parent, and delete the detail file.

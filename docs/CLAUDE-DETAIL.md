@@ -1,6 +1,6 @@
 # TRIBE: Master Build Prompt (version 3, 8 Dec 2026) (the detail of the rules up to 9 Dec 2026: GODS-PLAN.md wins wherever they differ, and its Annex B lists where; citations of CLAUDE.md:NN or CLAUDE.md section N made before 10 Dec 2026 point here)
 
-This file is `CLAUDE.md` at the root of the repository, on branch `tribe`. Claude Code reads it at the start of every session.
+This file was `CLAUDE.md` until 10 Dec 2026. It is now the detail under GODS-PLAN.md: packs quote it by section, and the short `CLAUDE.md` is what Claude Code reads at the start of every session.
 
 ---
 
@@ -529,7 +529,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 - The measurements and the cost per pocket go in D-199 and the entries that amend it; a measured loss of quality on a kind of Sonnet work moves that kind back to Opus.
 
 ### 12.3 Lean mode (D-199, after the owner's cost message of 9 Dec)
-- A pocket gets one review round: at most two lenses, reviewed as RG2 says, then one Opus fix round, then it merges. A second review runs only for money, sign-in, security or deletion.
+- A unit gets one review, at Converge, by Opus 5.5 reviewers only (GODS-PLAN.md Rules 68 to 70); blockers and majors are fixed test-first and each fix is checked once (Rules 73 to 75).
 - A blocker or major finding still stops the merge until it is fixed. Minor findings left open go to the pocket's open-issues list, not to new rounds.
 - Rule documents get no more review rounds: a change to them is checked by code (the gate, line counts, a grep for each cite) and by one reviewer.
 - The cost of each pocket is measured from its agents' token counts and reported to the owner.
