@@ -176,13 +176,61 @@ test("mutate: the file is restored after every run", () => {
   expectRun(mutate(d, [minus, unused, rename]), 1, 3, 1, ["unused", "rename"]);
   assert.equal(source(d), SRC);
   assert.deepEqual(readdirSync(d).sort(), files);
-  // A runner killed while its defect is planted restores the file when it next starts.
+});
+
+test("mutate: a second run is refused while the first holds the lock", async () => {
+  const d = fixture(); const B = "export const b = () => 2;\n"; writeFileSync(join(d, "b.mjs"), B);
+  // Run A's command, with its defect planted, waits for go.txt and then fails its assertion.
+  const waits = whenPlanted('fs.writeFileSync("waiting.txt", ""); setInterval(() => { if (fs.existsSync("go.txt")) require("node:assert").equal(1, 2); }, 20);');
+  writeFileSync(join(d, "a.json"), JSON.stringify({ id: "fa", test: waits, timeout_s: 30, defects: [minus] }));
+  writeFileSync(join(d, "b.json"), JSON.stringify({ id: "fb", test: [process.execPath, "-e", 'require("node:fs").writeFileSync("ran-b.txt", "")'], timeout_s: 30,
+    defects: [{ id: "three", file: "b.mjs", find: "=> 2", replace: "=> 3", covers: "b" }] }));
+  const runA = spawn(process.execPath, [MUTATE, "a.json"], { cwd: d, stdio: "ignore" }), exitedA = once(runA, "exit");
+  try {
+    for (let i = 0; i < 500 && !existsSync(join(d, "waiting.txt")); i++) await sleep(20);
+    assert.notEqual(source(d), SRC, "run A never planted its defect");
+    // Run B is refused at once: it plants nothing, runs nothing, writes no evidence, and leaves A's planted file and backup alone.
+    const b = spawnSync(process.execPath, [MUTATE, "b.json"], { cwd: d, encoding: "utf8" });
+    assert.equal(b.status, 2); assert.match(b.stderr, /node scripts\/mutate\.mjs --restore/);
+    assert.equal(readFileSync(join(d, "b.mjs"), "utf8"), B); assert.equal(existsSync(join(d, "ran-b.txt")), false); assert.equal(existsSync(join(d, "evidence", "fb")), false);
+    assert.notEqual(source(d), SRC);
+  } finally { writeFileSync(join(d, "go.txt"), ""); }
+  // A finishes as if B had never started.
+  const [status] = await exitedA;
+  assert.equal(status, 0); assert.equal(source(d), SRC); assert.equal(existsSync(join(d, ".mutate-backup")), false);
+  assert.equal(JSON.parse(readFileSync(join(d, "evidence", "fa", "mutations.json"), "utf8")).caught, 1);
+});
+
+test("mutate: --restore puts back only a planted file inside the root", () => {
+  const d = fixture(), PLANTED = SRC.replace("a + b", "a - b"), lock = join(d, ".mutate-backup"), manifest = join(lock, "manifest.json");
+  const restore = () => spawnSync(process.execPath, [MUTATE, "--restore"], { cwd: d, encoding: "utf8" });
+  // A runner killed while its defect is planted leaves the file planted, and its lock with a manifest of what it planted.
   const killed = mutate(d, [minus], { test: whenPlanted('process.kill(process.ppid, "SIGKILL");') });
-  assert.equal(killed.status, null);
-  assert.notEqual(source(d), SRC);
+  assert.equal(killed.status, null); assert.equal(source(d), PLANTED);
+  const files = [{ path: "add.mjs", original: BLOB, planted: hash(d, "add.mjs") }];
+  assert.ok(existsSync(manifest), "the killed run left no manifest");
+  assert.deepEqual(JSON.parse(readFileSync(manifest, "utf8")), { files });
+  // Nothing is restored at start: the next run is refused and names the recovery command.
+  const next = mutate(d, [minus]);
+  assert.equal(next.status, 2); assert.match(next.stderr, /node scripts\/mutate\.mjs --restore/); assert.equal(next.ev, null);
+  assert.equal(source(d), PLANTED);
+  // A path outside the root is refused, even as planted, and so is the whole manifest: nothing changes.
+  const outside = mkdtempSync(join(tmpdir(), "mutate-outside-")); writeFileSync(join(outside, "add.mjs"), PLANTED);
+  writeFileSync(manifest, JSON.stringify({ files: [...files, { path: `../${basename(outside)}/add.mjs`, original: BLOB, planted: files[0].planted }] }));
+  let r = restore();
+  assert.equal(r.status, 2); assert.match(r.stderr, /outside/);
+  assert.equal(source(d), PLANTED); assert.equal(readFileSync(join(outside, "add.mjs"), "utf8"), PLANTED);
+  // A file edited since the plant is not overwritten.
+  writeFileSync(manifest, JSON.stringify({ files })); writeFileSync(join(d, "add.mjs"), `${PLANTED}// newer work\n`);
+  r = restore();
+  assert.equal(r.status, 2); assert.match(r.stderr, /add\.mjs/);
+  assert.equal(source(d), `${PLANTED}// newer work\n`); assert.equal(existsSync(manifest), true);
+  // With the file as planted, --restore puts it back and removes the lock; the next run works.
+  writeFileSync(join(d, "add.mjs"), PLANTED);
+  r = restore();
+  assert.equal(r.status, 0, r.stderr); assert.equal(source(d), SRC); assert.equal(existsSync(lock), false);
   expectRun(mutate(d, [minus]), 0, 1, 1, []);
-  assert.equal(source(d), SRC);
-  assert.deepEqual(readdirSync(d).sort(), files);
+  assert.equal(restore().status, 0);  // nothing to restore
 });
 
 test("mutate: a signal restores the file", async () => {

@@ -202,6 +202,15 @@ test("gate: a defects list never run fails the gate", () => {
   assert.deepEqual(r.problems, ["specs/PX/defects/PX.b.json: never run", "specs/PY/defects/bad.json: never run"]);
 });
 
+test("gate: a leftover .mutate-backup fails the gate", () => {
+  const { d } = repo();
+  // A mutation run holds .mutate-backup while it runs; one left behind means a file may still be planted.
+  put(d, ".mutate-backup/manifest.json", JSON.stringify({ files: [] }));
+  const r = gate(d);
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.problems, ["a mutation run was interrupted; run node scripts/mutate.mjs --restore"]);
+});
+
 test("gate: a summaries crash fails the gate", () => {
   const { d } = repo();
   const gone = (script) => { writeFileSync(join(d, "scripts", "summaries.mjs"), script); const r = gate(d); return r; };
