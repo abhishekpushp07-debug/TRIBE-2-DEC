@@ -2,8 +2,10 @@
 # installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails
 # on an assertion (a crash or a timeout alone does not count).
 #   git worktree add --detach <dir> <commit>; python3 evidence/P001-A.I/mutations.py <dir> <out.txt>
-# Version 3: the second review's survivors come first. The pins' values are not planted: the tests run copies of the
-# script whose pins point at fixtures, and a wrong pin fails closed on a real install (exit 3 or 4).
+# Version 3c: the third review's survivors and version 3c's new checks come first, then version 3's list (the second
+# review's survivors, then one or more per requirement). Every defect is a plain string, found once and replaced. The
+# pins' values are not planted: the tests run copies of the script whose pins point at fixtures, and a wrong pin fails
+# closed on a real install (exit 3 or 4).
 import re
 import subprocess
 import sys
@@ -14,22 +16,64 @@ SCRIPT, TEST = "scripts/p001/android-sdk.sh", "scripts/test/p001-android-sdk.tes
 USAGE = '[ "$#" = 0 ] || { echo "usage: bash scripts/p001/android-sdk.sh" >&2; exit 2; }'
 SDK = 'SDK="${ANDROID_HOME:-${HOME:?set HOME or ANDROID_HOME}/android-sdk}"'
 PACKAGES = 'PACKAGES=("platform-tools" "platforms;android-37.2" "build-tools;36.0.0")'
-CURL = 'curl -q -fsL --retry 3 -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }'
+CURL = 'curl -q -fsL -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }'
+SUM = 'got="$("$2sum" < "$work/$4" | cut -d\' \' -f1)"'
 COMPARE = '[ "$got" = "$3" ] || {'
 MISMATCH = 'refused"; exit 3; }'
 LOCK = 'exec 9< "$SDK"; flock 9'
+LOCK_LINE = LOCK + "   # lock the SDK folder itself, which writes nothing: a second install waits, then finds it done"
 NOOP = '[ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }'
-TOOLS_OK = 'grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties"'
+WORK = 'work="$(mktemp -d "$SDK/.download.XXXXXX")"; trap \'rm -rf "$work"\' EXIT'
+TOOLS_OK = 'grep -qsxF "Pkg.Revision=24.0" "$TOOLS/source.properties"'
+CLI_OK = '[ "$(sha256sum 2>/dev/null < "$CLI_HOME/bin/android-cli" | cut -d\' \' -f1)" = "$CLI_SHA256" ]'
+PKG_LOOP = '  for p in "${PACKAGES[@]}"; do grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done\n'
 FOREIGN = '[ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }'
 ZIP_GET = ('fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"\n  unzip -q "$work/$ZIP_NAME" -d "$work"\n'
            '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"')
 CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
            '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"')
 INSTALLING = 'say "installing: ${PACKAGES[*]}"'
+TERMS = 'say "Android SDK terms of service and license agreement: https://developer.android.com/studio/terms"'
 CALL = '"$TOOLS/bin/android" --no-metrics --sdk="$SDK" sdk install "${PACKAGES[@]}"'
 OUTPUT = '>&2 2>/dev/null || { say "the Android CLI failed (exit $?)"; exit 5; }'
+CLI_RUN = ('HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" XDG_CACHE_HOME="$CLI_HOME/.cache" '
+           f'XDG_CONFIG_HOME="$CLI_HOME/.config" \\\n  XDG_DATA_HOME="$CLI_HOME/.local/share" {CALL} \\\n  {OUTPUT}')
 AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
-M: list[tuple[str, str | re.Pattern[str], str]] = [
+M: list[tuple[str, str, str]] = [
+    # The third review's survivors (break-it 0, 2 and 5; spec 2, 3, 4 and 8; reproduce 0): each passed every test at
+    # 4ff4671. Then version 3c's new checks: the SDK terms' link (R1) and a connection closed mid-download (R1).
+    ("a token's tail on stderr on the install path (break-it 2, P1)", INSTALLING,
+     INSTALLING + '; echo "android-sdk: using GitHub token ...${GITHUB_TOKEN: -5}" >&2'),
+    ("part of a secret key on stderr on the install path (break-it 2, P2)", INSTALLING,
+     INSTALLING + '; echo "aws: ${AWS_SECRET_ACCESS_KEY:7}" >&2'),
+    ("a token's tail on stderr when the CLI fails (break-it 2, P4)", OUTPUT,
+     OUTPUT.replace('{ say "the Android CLI failed (exit $?)"',
+                    '{ rc=$?; echo "token ...${GH_TOKEN: -5}" >&2; say "the Android CLI failed (exit $rc)"')),
+    ("the proxy password in capitals on stderr (break-it 2, P5)", INSTALLING,
+     INSTALLING + '; p="${HTTPS_PROXY#*://*:}"; p="${p%@*}"; echo "proxy auth ${p^^}" >&2'),
+    ("the archive unpacked before its checksum is compared (break-it 5, P6)", COMPARE,
+     'unzip -qo "$work/$4" -d "$work/pre" >/dev/null 2>&1 || true; ' + COMPARE),
+    ("part of a key on stderr on exit 3 (break-it 2, P7)", MISMATCH,
+     'refused"; echo "key ${AWS_ACCESS_KEY_ID:7}" >&2; exit 3; }'),
+    ("a token's tail in the exit-3 line (break-it 2, P8)", MISMATCH, 'refused ...${GH_TOKEN: -5}"; exit 3; }'),
+    ("the JVM options on stderr when the CLI installs nothing (spec 2)", AFTER,
+     AFTER.replace('"; exit 5; }', '"; echo "JAVA_TOOL_OPTIONS=${JAVA_TOOL_OPTIONS:-}" >&2; exit 5; }')),
+    ("a token on stderr when the CLI installs nothing (reproduce 0)", AFTER,
+     AFTER.replace('{ say "install', '{ echo "android-sdk: ${GH_TOKEN:-}" >&2; say "install')),
+    ("the download folder in TMPDIR (spec 3)", WORK, WORK.replace(' "$SDK/.download.XXXXXX"', "")),
+    ("the download folder made before the no-op check (spec 4)", f'todo="$(missing)"\n{NOOP}\n{WORK}\n',
+     f'{WORK}\ntodo="$(missing)"\n{NOOP}\n'),
+    ("the revision matched as a pattern, no -F (spec 8)", TOOLS_OK, TOOLS_OK.replace("-qsxF", "-qsx")),
+    ("the CLI's sum read with its file name (break-it 0)", CLI_OK,
+     '[ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d\' \' -f1)" = "$CLI_SHA256" ]'),
+    ("a download's sum read with its file name (break-it 0)", SUM, SUM.replace(" < ", " ")),
+    ("R1 the terms' link not printed", TERMS + "\n", ""),
+    ("R1 the terms' link printed on a no-op run too", NOOP, NOOP.replace("; exit 0; }", f"; {TERMS}; exit 0; }}")),
+    ("R1 the terms' link on stderr", TERMS, TERMS + " >&2"),
+    ("R1 the terms' link printed after the CLI ran", f"{TERMS}\n{CLI_RUN}", f"{CLI_RUN}\n{TERMS}"),
+    ("R1 the terms' link changed", "/studio/terms", "/studio"),
+    ("R1 a connection closed mid-download (curl exit 18) not a failed download", CURL,
+     CURL.replace(" || {", " || [ $? = 18 ] || {")),
     # The second review's survivors (findings spec 1, 2, 3 and 7; break-it 1, 2, 5, 6, 10 and 12).
     ("exit 4 prints the proxy and JVM options (spec 1, break-it 6)", 'curl exit $?)"',
      'curl exit $?) via ${HTTPS_PROXY:-} ${JAVA_TOOL_OPTIONS:-}"'),
@@ -86,13 +130,10 @@ M: list[tuple[str, str | re.Pattern[str], str]] = [
     # R3 only the pinned items count.
     ("R3 an empty package.xml counts", 'grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml"',
      '[ -f "$SDK/${p//;//}/package.xml" ]'),
-    ("R3 any CLI file counts (no SHA-256 check)",
-     '[ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d\' \' -f1)" = "$CLI_SHA256" ]',
-     '[ -f "$CLI_HOME/bin/android-cli" ]'),
+    ("R3 any CLI file counts (no SHA-256 check)", CLI_OK, '[ -f "$CLI_HOME/bin/android-cli" ]'),
     ("R3 any executable bin/android counts as the tools", TOOLS_OK, '[ -x "$TOOLS/bin/android" ]'),
-    ("R3 the revision matched as part of the line (no -x)", TOOLS_OK,
-     'grep -qs "Pkg.Revision=24.0" "$TOOLS/source.properties"'),
-    ("R3 the packages not checked", re.compile(r'^  for p in "\$\{PACKAGES\[@\]\}"; do .*\n', re.M), ""),
+    ("R3 the revision matched as part of the line (no -x)", TOOLS_OK, TOOLS_OK.replace("-qsxF", "-qsF")),
+    ("R3 the packages not checked", PKG_LOOP, ""),
     ("R3 build-tools pinned to 37.0.0 (version 1's pin)", PACKAGES, PACKAGES.replace("36.0.0", "37.0.0")),
     ("R3 platform-tools left out of the packages", PACKAGES, PACKAGES.replace('"platform-tools" ', "")),
     # R4 no secret, the CLI's own output on stderr.
@@ -132,9 +173,8 @@ M: list[tuple[str, str | re.Pattern[str], str]] = [
     ("R9 usage exits 1", USAGE, USAGE.replace("exit 2", "exit 1")),
     # R10 races.
     ("R10 no lock", LOCK, 'exec 9< "$SDK"'),
-    ("R10 the missing list worked out before the lock",
-     re.compile(r'^mkdir -p "\$SDK"\n(exec 9< .*)\ntodo="\$\(missing\)"\n', re.M),
-     'todo="$(missing)"\nmkdir -p "$SDK"\n\\1\n'),
+    ("R10 the missing list worked out before the lock", f'mkdir -p "$SDK"\n{LOCK_LINE}\ntodo="$(missing)"\n',
+     f'todo="$(missing)"\nmkdir -p "$SDK"\n{LOCK_LINE}\n'),
     # R11 foreign folders.
     ("R11 a foreign folder deleted and replaced", FOREIGN, 'rm -rf "$TOOLS"'),
     ("R11 a foreign folder moved aside without a word", FOREIGN, '[ ! -e "$TOOLS" ] || mv "$TOOLS" "$TOOLS.old"'),
@@ -142,10 +182,7 @@ M: list[tuple[str, str | re.Pattern[str], str]] = [
 ]
 
 
-def plant(text: str, old: str | re.Pattern[str], new: str) -> str:
-    if isinstance(old, re.Pattern):
-        assert len(old.findall(text)) == 1, f"pattern not found once: {old.pattern}"
-        return old.sub(new, text)
+def plant(text: str, old: str, new: str) -> str:
     assert text.count(old) == 1, f"not found once: {old[:80]}"
     return text.replace(old, new)
 
