@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.A version 4c: tests for scripts/p001/platform-facts.sh (specs/P001-A.A/spec.md). Each run starts from the repository
+// P001-A.A version 4d: tests for scripts/p001/platform-facts.sh (specs/P001-A.A/spec.md). Each run starts from the repository
 // root with fresh HOME, CURL_HOME and TMPDIR folders. Every assertion gets only true or false and a fixed message, so a failing
 // test never prints the output it searched.
 import assert from "node:assert/strict";
@@ -45,11 +45,11 @@ test("R2 the four sections in order, the machine commands as listed, the tools n
   assert.ok(isDeepStrictEqual(r.out.match(/^## \w+/gm), ["## machine", "## cgroup", "## tools", "## network"]), "the sections are not machine, cgroup, tools and network, in that order");
   assert.ok(isDeepStrictEqual(r.out.slice(0, r.out.indexOf("\n## cgroup")).split("\n").filter((l) => l.startsWith("$ ")), machine.map((c) => `$ ${c}`)), "the machine section does not print the listed commands in order");
   assert.ok(tools.every((l) => r.lines.includes(l)) && /^\$ command -v \/usr\/lib\/postgresql\/.+\/bin\/postgres && /m.test(r.out), "a tool that R2 lists is not read");
-  assert.ok(r.code === 0 && /## network[^\n]*\n+\$ [^\n]*curl -q[\s\S]*\n\(not run: --no-network\)\n$/.test(r.out), "--no-network does not print the network command without running it");
+  assert.ok(r.code === 0 && !r.lines.includes("(exit 0)") && /## network[^\n]*\n+\$ [^\n]*curl -q[\s\S]*\n\(not run: --no-network\)\n$/.test(r.out), "a command that exits 0 shows an exit line, or --no-network does not print the network command without running it");
 });
 
 test("R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error", () => {
-  const r = run(["--no-network"], { JAVA_TOOL_OPTIONS: "-Dx=CANARY-1", _JAVA_OPTIONS: "-Dx=CANARY-2", JDK_JAVA_OPTIONS: "-Dx=CANARY-3", CANARY_PASSWORD: "CANARY-4",
+  const r = run(["--no-network"], { ...Object.fromEntries(Object.keys(process.env).filter((k) => /proxy/i.test(k)).map((k) => [k, "CANARY-8"])), JAVA_TOOL_OPTIONS: "-Dx=CANARY-1", _JAVA_OPTIONS: "-Dx=CANARY-2", JDK_JAVA_OPTIONS: "-Dx=CANARY-3", CANARY_PASSWORD: "CANARY-4",
     CANARY_TOKEN: "CANARY-5", CANARY_KEY: "CANARY-6", DATABASE_URL: ["postgres://canary", "CANARY-7@db.invalid/a"].join(":"),
     PATH: pathWith({ nproc: [join(folder(), "nproc"), "env >&2\necho 99"] }) });
   assert.ok(r.lines.includes("99"), "the tool that writes its environment to standard error did not run");
@@ -96,7 +96,7 @@ test("R7 the cgroup mounts and each v1 limit file from this process's own cgroup
     for (; d.startsWith(mount); d = dirname(d)) values.push(readFileSync(join(d, f), "utf8").trim());
     return `${c}/${f}: ${values.join(" ")}`;
   });
-  assert.ok(r.lines.includes("/sys/fs/cgroup/memory cgroup"), "the memory controller's mount point is not printed with its type");
+  assert.ok(r.lines.includes("/sys/fs/cgroup/memory cgroup") && r.lines.some((l) => l.endsWith(" cgroup2")) === / - cgroup2 /.test(readFileSync("/proc/self/mountinfo", "utf8")), "a cgroup mount is not printed with its type");
   assert.ok(isDeepStrictEqual(r.lines.filter((l) => /^[\w,=]*\/[\w.]+: /.test(l)), limits), "a v1 limit is not printed from the process's own cgroup up to the mount, or a file that cannot be read is printed");
   // Path parts of 8 or more characters: identifiers are long, and a short part such as "user" can appear for other reasons.
   const parts = cgroup.split("\n").flatMap((l) => l.split(":").slice(2).join(":").split("/")).filter((s) => s.length >= 8);
@@ -113,14 +113,14 @@ test("R9 a tool that hangs is killed with its process group after 20 s, and the 
   assert.ok(/\(not run: --no-network\)\n$/.test(r.out), "the run did not go on to the end");
 });
 
-test("R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s", () => {
+test("R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s", () => {
   const log = join(folder(), "deadlines");
-  const r = run([], { PATH: pathWith({ curl: [join(folder(), "curl"), 'printf "%s\\n" "curl $*"'], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
+  const r = run([], { PATH: pathWith({ curl: [join(folder(), "curl"), 'printf "%s\\n" "curl $*"\necho stderr-of-curl >&2'], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
   const calls = r.lines.filter((l) => l.startsWith("curl "));
   const probe = "curl -q -o /dev/null -L -r 0-0 --max-time 10 -w %{url} %{http_code} %{exitcode} %{time_total}\\n https://";
-  assert.ok(r.code === 0 && calls.length === 43, "a bare run does not read curl's version and probe 14 URLs 3 times each");
+  assert.ok(r.code === 0 && calls.length === 40 && !r.all.includes("stderr-of-curl"), "a bare run does not read curl's version and probe 13 URLs 3 times each, or prints curl's standard error");
   assert.ok(calls.every((l) => l.startsWith("curl -q ")), "a curl call does not start with -q");
-  assert.ok(calls.slice(1).every((l) => l.startsWith(probe)), "a probe does not follow redirects, ask for the first byte within 10 s, or print the URL, status, exit code and time");
-  assert.ok(calls.some((l) => l.includes(" https://maven-central.storage-download.googleapis.com/")), "Google's Maven Central mirror (D-158) is not probed");
+  assert.ok(calls.slice(1).every((l) => l.startsWith(probe) && !l.slice(probe.length).includes(" ")), "a probe does not follow redirects, ask for the first byte within 10 s and print the URL, status, exit code and time, or gives curl anything after its URL");
+  assert.ok(["maven-central.storage-download.googleapis.com", "github.com"].every((h) => calls.some((l) => l.includes(` https://${h}/`))), "Google's Maven Central mirror (D-158) or GitHub's release downloads (D-159) are not probed");
   assert.ok(isDeepStrictEqual(readFileSync(log, "utf8").split("\n").filter((d) => d !== "" && d !== "20"), ["120"]) && r.out.includes("killed at 120 s\n"), "the network section is not killed after 120 s, as its header says, or another command not after 20 s");
 });

@@ -27,4 +27,16 @@ Version 4c (the answer to review 4; every code change starts from a failing test
 - [x] T062 [US1] Harness layer before (6534557) and after (24d962b): `evidence/P001-A.A/suite-before-harness.log` (86 tests, 7 fail), `suite-after-harness.log` (85 tests, the same 7 fail; this pocket's R8 test cut, its R2, R4, R5, R6, R7 and R10 tests renamed).
 - [x] T063 [US1] Records for the orchestrator: `<scratch>/scratchpad/rework-A4c/proposals.md` (not committed).
 - [x] T064 [US1] Converge: the code against the spec, the plan, the rulings and every finding. Found: a change to the network header's number alone passed all 9 tests at af68284; R10's test reads that number since 7b68f49, and the defect is the 52nd planted.
-- [ ] T065 [US1] Independent review of version 4c (D-172); `tests.txt` recorded after the merge.
+- [x] T065 [US1] Independent review of version 4c (D-172): the convergence re-review ran at 138c0f2 (4 lenses, 15 findings, typed in `evidence/P001-A.A/review.md`), which gives version 4d.
+
+Version 4d (the answer to the 4c re-review; a code change starts from a failing test, recorded with `scripts/redlog.mjs`; a test-only change has planted defects as its evidence, D-163):
+- [x] T066 [US1] Spec, plan and tasks version 4d: `specs/P001-A.A/spec.md` (R3's proxy address, R10's 13 URLs, the second exception), `plan.md`, `tasks.md`.
+- [x] T067 [US1] Tests in `scripts/test/p001-platform-facts.test.mjs`: R10 probes 13 URLs (red log `evidence/redlogs/P001-A.A.r10.{json,log}`, recorded against version 4c's `scripts/p001/platform-facts.sh`); test-only: R10's options after the URL, its two decision hosts and curl's standard error, R3's proxy canaries, R7's cgroup2 mount, R2's exit line.
+- [ ] T068 [US1] Script: the API root cut from `scripts/p001/platform-facts.sh`.
+- [ ] T069 [US1] Simplify pass: before and after numbers in `evidence/P001-A.A/lint.txt`.
+- [ ] T070 [US1] Planted defects: `evidence/P001-A.A/mutations.py` (the re-review's survivors), `evidence/P001-A.A/mutations.txt` (4d's plants against version 4c's tests, then every plant against 4d's).
+- [ ] T071 [US1] Evidence: `evidence/P001-A.A/facts.txt` (one real run with network), `facts.md`, `review.md` (15 findings typed; review 3's cut rows retyped), `review-v3.json` (statuses masked), `lint.txt`.
+- [ ] T072 [US1] Harness layer before (138c0f2) and after: `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log`.
+- [ ] T073 [US1] Records for the orchestrator: `<scratch>/scratchpad/rework-A4d/proposals.md` (not committed).
+- [ ] T074 [US1] Converge: the code against the spec, the plan, the rulings and every finding.
+- [ ] T075 [US1] Focused re-review of version 4d (D-172); `tests.txt` recorded after the merge.
