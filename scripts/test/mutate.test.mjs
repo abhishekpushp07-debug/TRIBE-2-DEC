@@ -234,25 +234,37 @@ test("mutate: --restore puts back only a planted file inside the root", () => {
 });
 
 test("mutate: a signal restores the file", async () => {
-  for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) {
-    const d = fixture();
-    // With the defect planted, the test command beats every 20 ms for 20 s: the runner waits on it when the signal comes.
-    const slow = whenPlanted('setInterval(() => fs.appendFileSync("beat.txt", "."), 20); setTimeout(() => process.exit(0), 20000);');
-    writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: slow, timeout_s: 60, defects: [minus] }));
+  // With the defect planted, slow.mjs starts a grandchild in its own process group that beats every 20 ms for 20 s, records
+  // both pids, and waits: the runner waits on it when the signal comes. Only a kill of the whole group stops the grandchild.
+  const slow = ['import { spawn } from "node:child_process"; import { appendFileSync, readFileSync } from "node:fs";',
+    'if (readFileSync("add.mjs", "utf8").includes("a - b")) {',
+    '  const g = spawn(process.execPath, ["-e", \'setInterval(() => require("node:fs").appendFileSync("beat.txt", "."), 20); setTimeout(() => process.exit(0), 20000);\'], { stdio: "ignore" });',
+    '  appendFileSync("pids.txt", `${process.pid}\\n${g.pid}\\n`); setTimeout(() => {}, 20000);', "}", ""].join("\n");
+  for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143], ["SIGHUP", 129], ["SIGQUIT", 131]]) {
+    const d = fixture(); writeFileSync(join(d, "slow.mjs"), slow);
+    writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "slow.mjs"], timeout_s: 60, defects: [minus] }));
     const runner = spawn(process.execPath, [MUTATE, "defects.json"], { cwd: d, stdio: "ignore" }), exited = once(runner, "exit");
     const beat = () => (existsSync(join(d, "beat.txt")) ? statSync(join(d, "beat.txt")).size : 0);
-    for (let i = 0; i < 500 && !beat(); i++) await sleep(20);
-    assert.ok(beat() > 0, "the slow test never started");
-    assert.notEqual(source(d), SRC);
-    runner.kill(signal);
-    const [status] = await exited;
-    assert.equal(status, code, `${signal} gives exit ${code}`);
-    assert.equal(source(d), SRC);
-    // No backup is left, and an interrupted run writes no evidence.
-    assert.deepEqual(readdirSync(d).sort(), ["add.mjs", "add.test.mjs", "beat.txt", "defects.json"]);
-    // The slow test's process group was stopped with the runner: it beats no more.
-    const before = beat(); await sleep(300);
-    assert.equal(beat(), before);
+    let stopped = false;
+    try {
+      for (let i = 0; i < 500 && !beat(); i++) await sleep(20);
+      assert.ok(beat() > 0, "the slow test never started");
+      assert.notEqual(source(d), SRC);
+      runner.kill(signal);
+      const [status] = await exited;
+      assert.equal(status, code, `${signal} gives exit ${code}`);
+      assert.equal(source(d), SRC);
+      // No lock is left, and an interrupted run writes no evidence.
+      assert.deepEqual(readdirSync(d).sort(), ["add.mjs", "add.test.mjs", "beat.txt", "defects.json", "pids.txt", "slow.mjs"]);
+      // The test's whole process group was stopped with the runner: the grandchild beats no more.
+      const before = beat(); await sleep(300);
+      assert.equal(beat(), before, `${signal}: the grandchild still beats`);
+      stopped = true;
+    } finally {
+      // After a failure, stop what the test started, by the pids it recorded.
+      if (!stopped) for (const pid of readFileSync(join(d, "pids.txt"), "utf8").split("\n").filter(Boolean)) try { process.kill(Number(pid), "SIGKILL"); } catch {}
+      if (!stopped) try { runner.kill("SIGKILL"); } catch {}
+    }
   }
 });
 
