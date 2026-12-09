@@ -144,9 +144,9 @@ const installs = (/** @type {string} */ sdk) =>
   `android-sdk: downloading ${ZIP}\nandroid-sdk: downloading android-cli\n${INSTALLING}\nandroid-sdk: installed (${sdk})\n`;
 
 /** Puts one thing at `at`, in place of anything there: "a regular file", "a folder", "a FIFO", "a link to nowhere", "a
- * link to a folder" (to a folder beside it, named "a folder"), or else a folder whose source.properties names that
- * revision. */
-function place(/** @type {string} */ at, /** @type {string} */ kind) {
+ * link to a folder" (to a folder beside it, named "a folder"), or else a cmdline-tools/latest at that revision, with the
+ * stub as its launcher, so that only its source.properties tells it from version 24.0 (R3). */
+function place(/** @type {Fixture} */ fx, /** @type {string} */ at, /** @type {string} */ kind) {
   rmSync(at, { recursive: true, force: true });
   mkdirSync(dirname(at), { recursive: true });
   if (kind === "a regular file") put(at, "not what the install puts here\n");
@@ -156,7 +156,10 @@ function place(/** @type {string} */ at, /** @type {string} */ kind) {
   else if (kind === "a link to a folder") {
     mkdirSync(join(dirname(at), "a folder"));
     symlinkSync("a folder", at);
-  } else put(join(at, "source.properties"), `Pkg.Revision=${kind}\n`);
+  } else {
+    put(join(at, "source.properties"), `Pkg.Revision=${kind}\n`);
+    put(join(at, "bin", "android"), stub(fx), 0o755);
+  }
 }
 
 test("R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs", async (t) => {
@@ -326,7 +329,7 @@ test("R11 anything in the way is refused with exit 6 before any download and lef
     const script = copy(fx, {});
     const curl = put(join(fx.dir, "bin", "curl"), `#!/usr/bin/env bash\nprintf 'curl\\t\\n' >> ${sh(fx.calls)}\n`, 0o755);  // records a download
     const at = join(fx.sdk, path);
-    place(at, kind);
+    place(fx, at, kind);
     const before = tree(dirname(at));
     const r = await run(script, fx, { PATH: `${dirname(curl)}:${process.env.PATH}` });
     got.push([path, kind, r.status, r.stdout, r.stderr, tree(dirname(at)), calls(fx)]);
@@ -339,7 +342,7 @@ test("R11 an empty cmdline-tools folder, or a link to a folder, is used as it is
   for (const kind of ["a folder", "a link to a folder"]) {
     const fx = fixture(t);
     const tools = join(fx.sdk, "cmdline-tools");
-    place(tools, kind);
+    place(fx, tools, kind);
     const r = await run(served(fx), fx);  // "installed": latest is in place and says 24.0 (R3)
     assert.deepEqual([r.status, r.stdout, r.stderr, lstatSync(tools).isSymbolicLink()],
       [0, installs(fx.sdk), UNPACKING, kind === "a link to a folder"], kind);
