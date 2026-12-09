@@ -48,7 +48,10 @@ Any pocket that edits a file listed in `plan/crucial-paths.txt` is crucial.
 - No crucial pocket ever moves to Sonnet to fit the band. If the crucial pockets alone pass 32%, quality wins (Rule 1), and the report says so.
 
 ## Checked by code (Rule 60)
-The gate runs `scripts/crucial.mjs` (pocket P001-A.CRUCIAL). It fails in three cases:
-- a commit signed by the hands changes a path in `plan/crucial-paths.txt`;
-- a new task line has no tag, or more than one;
-- a `[head]` line names an unlisted path, or a `[hands]` or `[head-band]` line names a listed one.
+The gate runs `scripts/crucial.mjs` (unit P001-A.CRUCIAL). It fails as R1 to R6 of that unit's spec say. In short, it fails when:
+- the list is missing or holds a bad line;
+- a commit signed by the hands changes a path in `plan/crucial-paths.txt`, including through a merge that keeps an old version;
+- a task line written or changed since the list began, a ticked box included, does not carry exactly one tag, or names no path in backticks, or names a path outside backticks;
+- a `[head]` line names an unlisted path outside `evidence/` and `specs/`, or a `[hands]` or `[head-band]` line names a listed one.
+
+Each crucial pocket lists its files, red logs and evidence in `plan/crucial-paths.txt` in the commit that writes its task line.

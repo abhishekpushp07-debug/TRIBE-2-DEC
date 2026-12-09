@@ -1,10 +1,10 @@
 # P001-A.CRUCIAL: crucial files stay with the head, checked by the gate (D-208)
 
-Rules served: GODS-PLAN.md Rules 29 to 33 (who builds what; the band; trials) and 60 (machines before models). Decision D-208 and `plan/crucial-test.md`. The whole pocket is crucial (kind 8, the proof system), so the head builds all of it.
+Rules served: GODS-PLAN.md Rules 29 to 33 (who builds what; the band; trials), 50 (each task line names its file paths) and 60 (machines before models). Decision D-208 and `plan/crucial-test.md`. The whole unit is crucial (kind 8, the proof system), so the head builds all of it.
 
-## What the orchestrator can do after this pocket
+## What the orchestrator can do after this unit
 1. Trust the gate, not memory, on one point: no commit signed by the hands has changed a crucial file.
-2. Trust that every task line written since D-208 carries one builder tag, and that the tag agrees with the crucial list.
+2. Trust that every task line written or changed since D-208 carries one builder tag, and that the tag agrees with the crucial list.
 
 ## Requirements (each with the test that proves it, by name)
 The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial.test.mjs`. Each test builds its own temporary repository.
@@ -12,9 +12,12 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
 - **R1 The list.** `plan/crucial-paths.txt` holds one entry per line. An entry is one of three things:
   - an exact path;
   - a folder ending in `/`, which covers everything under it;
-  - a pattern, in which `*` matches within one path segment and `**/` matches zero or more whole segments (so `a/**/b` matches `a/b` and `a/x/y/b`).
+  - a pattern. In a pattern:
+    - `*` matches within one path segment;
+    - `**/` matches zero or more whole segments, so `a/**/b` matches `a/b` and `a/x/y/b`;
+    - a final `**` matches everything under its folder, so `apps/**` matches `apps/x/y`.
 
-  How lines are read:
+  How the file is read:
   - A `\r` at the end of a line is dropped. `#` starts a comment line, and blank lines are ignored.
   - A line is refused, with its number named, if it starts with `/`, holds a `..` segment or a backslash, has a space at either end, or is `**` alone.
   - An entry that matches no tracked file is printed as a warning, not a failure, because a plan may list a file before it exists.
@@ -23,22 +26,22 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
   Tests:
   - "crucial: a bad list line fails the check";
   - "crucial: exact, folder and pattern entries match as written";
-  - "crucial: a/**/b matches a/b and a/x/y/b";
+  - "crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps";
   - "crucial: CRLF entries match and unmatched entries warn";
   - "crucial: a missing list fails the check".
 - **R2 The anchor.**
-  - The anchor is the oldest commit reachable from HEAD that added `plan/crucial-paths.txt`.
+  - The anchor is the oldest commit on HEAD's first-parent chain whose tree holds `plan/crucial-paths.txt`.
   - Every commit in `<anchor>..HEAD` is judged: every commit the anchor does not reach, including commits on branches forked before the anchor.
   - The list in force for a commit is the one at its first parent. If the first parent has no list, the anchor's list applies.
   - Tests:
     - "crucial: commits the anchor reaches are not judged";
     - "crucial: a hands commit on a branch forked before the anchor fails";
+    - "crucial: a list added on a side branch does not move the anchor";
     - "crucial: the list in force at the parent is used".
 - **R3 Hands commits.**
   - A hands commit is one whose message has a line that starts with `Co-Authored-By: Claude Sonnet` or `Co-Authored-By: Claude Haiku`, in any letter case.
-  - For an ordinary commit, every path it adds, changes or deletes against its first parent is judged, with renames off, so a rename shows both paths.
-  - For a merge, only the paths that differ from every parent are judged (`git diff-tree -c`).
-  - A hands commit fails if a judged path matches the list in force.
+  - **An ordinary commit:** every path it adds, changes or deletes against its first parent is judged, with renames off, so a rename shows both paths. It fails if a judged path matches the list in force.
+  - **A merge:** for each listed path, take the parents' merge base. For every parent whose version of the path differs from the base, the merge's version must equal that parent's. With more than one merge base, any listed path that differs between the merge and any parent fails.
   - Each failure names the short commit id, the path and the entry that matched. All failures are reported.
   - Tests:
     - "crucial: a hands commit to a crucial path fails";
@@ -50,25 +53,33 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "crucial: a hands rename out of a crucial path fails";
     - "crucial: a hands change to the list itself fails";
     - "crucial: trailers in any letter case, Sonnet or Haiku, are hands";
-    - "crucial: a hands merge of tribe that brings crucial changes passes".
+    - "crucial: a hands merge of tribe that brings crucial changes passes";
+    - "crucial: a hands merge that keeps an old crucial file fails".
 - **R4 Task lines carry one builder tag that agrees with the list.**
   - A task line is a line of a `specs/*/tasks.md` file that starts with `- [ ]`, `- [x]` or `- [X]`, then a space and a task id: `T` followed by digits.
   - Its tags are the bracket groups after the id, up to the first word that is not in brackets.
   - The line must carry exactly one of `[head]`, `[head-band]`, `[hands]` and `[overview]`.
-  - A builder line (any tag but `[overview]`) names at least one path in backticks:
-    - every backticked path on a `[head]` line matches the list, except paths under `evidence/` and `specs/`, which hold the pocket's proofs and documents;
-    - no backticked path on a `[hands]` or `[head-band]` line matches it.
-  - The rule applies to every line whose last change (by `git blame`) is in a commit the anchor does not reach, and to uncommitted lines.
+  - A path is a backticked text with no whitespace that either holds a `/` or names a tracked file (Rule 50: a task line names its files).
+  - A builder line (any tag but `[overview]`):
+    - names at least one path;
+    - has no word outside backticks that holds a `/`.
+  - The paths must agree with the tag:
+    - every path on a `[head]` line matches the list, except paths under `evidence/` and `specs/`, which hold the pocket's proofs and documents;
+    - no path on a `[hands]` or `[head-band]` line matches the list.
+  - The rule applies to every line whose last change (by `git blame`) is in a commit the anchor does not reach, and to uncommitted lines. Ticking a box is a change.
   - A failure names the file, the line number and the reason.
   - Tests:
     - "crucial: an untagged new task line fails";
     - "crucial: a task line with two builder tags fails";
     - "crucial: an old untagged task line is exempt";
+    - "crucial: an old untagged line fails once its box is ticked";
     - "crucial: an untagged line from a branch forked before the anchor fails";
     - "crucial: an uncommitted untagged task line fails";
     - "crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/";
     - "crucial: a [hands] task naming a crucial path fails";
-    - "crucial: a builder line with no backticked path fails".
+    - "crucial: a builder line with no path fails";
+    - "crucial: a path outside backticks fails";
+    - "crucial: a backticked command is not a path".
 - **R5 The gate runs the check and fails closed.**
   - `node scripts/gate.mjs check` runs `node scripts/crucial.mjs check`.
   - A non-zero exit, a crash or a missing script fails the gate, and the gate shows the check's message. Warnings are shown but do not fail.
@@ -76,36 +87,50 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "gate: a crucial-check failure fails the gate";
     - "gate: a crucial-check crash fails the gate";
     - "gate: a missing crucial script fails the gate".
-- **R6 Git reads ignore settings.**
-  - Every git call runs with `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1` and `GIT_NO_REPLACE_OBJECTS=1`, plus `-c blame.ignoreRevsFile=` and `--no-ext-diff`, through plumbing commands, with `-z` where paths are read.
-  - Then neither user settings, the repository's own config nor replace refs can hide a path or a line.
+- **R6 Git cannot be fooled.**
+  - Every git call runs with this environment: `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`.
+  - Every call also passes `-c blame.ignoreRevsFile=` and `--no-ext-diff`, with fixed options, and `-z` where paths are read.
+  - A shallow repository (`git rev-parse --is-shallow-repository`) fails the check.
   - Tests:
     - "crucial: user diff settings do not hide a path";
-    - "crucial: repo settings and replace refs do not hide a change".
+    - "crucial: repo settings and replace refs do not hide a change";
+    - "crucial: a graft file does not hide a commit";
+    - "crucial: a shallow clone fails the check".
 - **R7 The band reads the tags.**
   - `scripts/budget.py share` counts `[head]` and `[head-band]` lines as the head's pockets and `[hands]` lines as the hands'. It skips `[overview]`.
-  - `budget.py target` prices `[overview]` and `[head-band]` lines at the head's rate.
-  - Test: "budget: share skips overview lines and counts head-band as head".
+  - `budget.py target` prices `[head-band]` lines at the head's rate. It skips `[overview]`, because Rule 22 already counts the card and the reviews.
+  - Tests:
+    - "budget: share skips overview lines and counts head-band as head";
+    - "budget: target skips overview lines";
+    - "budget: target prices head-band at the head's rate".
 
-## The first list (T002 writes it; at least these paths)
-- **Rules and register:** `GODS-PLAN.md`, `CLAUDE.md`, `docs/CLAUDE-DETAIL.md`, `plan/02-decision-register.md`, `plan/conflicts.md`.
-- **The crucial test:** `plan/crucial-paths.txt`, `plan/crucial-test.md`, `plan/crucial-units.csv`.
-- **The gate and what it reads or runs:**
-  - `scripts/gate.mjs`, `gate.config.json`, `Makefile`, `package.json`, `package-lock.json`, `eslint.config.mjs`;
-  - `scripts/redlog.mjs`, `scripts/mutate.mjs`, `scripts/planted.mjs`, `scripts/summaries.mjs`, `scripts/crucial.mjs`, `scripts/suite.mjs`, `scripts/suite-events.mjs`, `scripts/suite-check.mjs`, `scripts/scan-logs.mjs`, `scripts/secret-scan.sh`, `scripts/scan-allowlist.json`, `scripts/numbers-lint.mjs`, `scripts/doubles.mjs`, `scripts/briefing-check.mjs`, `scripts/mobile-lint.mjs`;
-  - `packages/contracts/scripts/check.mjs`;
-  - `scripts/test/known-red.json`.
-- **Tests and defect lists of the files above:**
-  - each one's test file under `scripts/test/`;
-  - `specs/P001-A.GP-tools/defects/gate.json`, `budget.json`, `summaries.json`;
-  - `specs/P001-A.CRUCIAL/defects/`.
-- **Budget code:** `scripts/budget.py`, `scripts/cost-report.py`, `plan/cost-ledger.csv`.
-- **App code that exists today:**
-  - `db/migrations/`, `db/migrate.mjs`, `db/rehearse.mjs`, `db/lint.mjs`;
-  - `apps/api/src/auth.ts`, `apps/api/src/session.ts`, `apps/issuer/src/`;
-  - `packages/policy/src/`, `packages/contracts/`.
-- **Completing the list:** T002 also reads `scripts/gate.mjs`, the `Makefile` and the scripts in `package.json`, and adds any other file they read or run. It records how it found each one in `evidence/P001-A.CRUCIAL/list-derivation.txt`.
-- **Later units:** each new crucial pocket adds its own files in the commit that writes its task line.
+## The first list (T002 writes it)
+- **What counts:**
+  - "Read or run" means the program and config files that the gate, `make test`, lint and the scans load or execute. It does not mean the files they check.
+  - T002 classifies every tracked file under `scripts/`, `apps/`, `packages/`, `db/`, `plan/` and `docs/`, and at the root, by the twelve kinds of `plan/crucial-test.md`.
+  - Each file gets one line in `evidence/P001-A.CRUCIAL/list-derivation.txt`: the path, then its kind, or "ordinary" with a reason.
+- **At least these entries:**
+  - **Rules and register:** `GODS-PLAN.md`, `CLAUDE.md`, `AGENTS.md`, `docs/CLAUDE-DETAIL.md`, `plan/02-decision-register.md`, `plan/conflicts.md`, `plan/crucial-paths.txt`, `plan/crucial-test.md`, `plan/crucial-units.csv`.
+  - **Gate, build and config:** `scripts/gate.mjs`, `gate.config.json`, `Makefile`, `package.json`, `package-lock.json`, `tsconfig.base.json`, `eslint.config.mjs`.
+  - **Proof and scan scripts:**
+    - `scripts/redlog.mjs`, `scripts/mutate.mjs`, `scripts/planted.mjs`, `scripts/summaries.mjs`, `scripts/crucial.mjs`;
+    - `scripts/suite.mjs`, `scripts/suite-events.mjs`, `scripts/suite-check.mjs`;
+    - `scripts/scan-logs.mjs`, `scripts/secret-scan.sh`, `scripts/scan-allowlist.json`, `scripts/numbers-lint.mjs`, `scripts/doubles.mjs`, `scripts/briefing-check.mjs`, `scripts/mobile-lint.mjs`;
+    - `scripts/pg-bootstrap.sh`, `scripts/test-db.sh`, `packages/contracts/scripts/check.mjs`.
+  - **Budget code:** `scripts/budget.py`, `scripts/cost-report.py`, `plan/cost-ledger.csv`.
+  - **Their tests:**
+    - `scripts/test/gate.test.mjs`, `mutate.test.mjs`, `planted.test.mjs`, `evidence.test.mjs`, `tools.test.mjs`, `summaries.test.mjs`, `suite.test.mjs`, `mobile-lint.test.mjs`, `budget.test.mjs`, `cost-report.test.mjs`, `crucial.test.mjs`, `p001-verify-steps.test.mjs`, `p007-contract.test.mjs` and `p007-issuer.test.mjs`, each under `scripts/test/`;
+    - `scripts/test/known-red.json`.
+    - T002 adds any other test file that runs a listed script.
+  - **Defect lists:** `specs/P001-A.GP-tools/defects/gate.json`, `budget.json`, `summaries.json`, and `specs/P001-A.CRUCIAL/defects/`.
+  - **Crucial evidence:**
+    - `evidence/redlogs/P001-A.GP.r*`, `evidence/redlogs/P001-A.SUITE.*`, `evidence/redlogs/P001-A.CRUCIAL.*`;
+    - `evidence/P001-A.GP.mut-gate/`, `evidence/P001-A.GP.mut-budget/`, `evidence/P001-A.GP.mut-summaries/`;
+    - `evidence/P001-A.GP/gate-tests.txt`, `mutate-tests.txt`, `budget-tests.txt`, `summaries-tests.txt`;
+    - `evidence/P001-A.SUITE/`, `evidence/P001-A.CRUCIAL/`.
+  - **App code and its tests:** `apps/api/`, `apps/worker/`, `apps/issuer/`, `apps/shim/server.py`, `packages/policy/`, `packages/contracts/`, `packages/validators/`, `db/`.
+  - **Legacy folders, until S4 moves them:** `backend/`, `frontend/`, `mobile/`, `test_reports/`.
+- **Later units:** each new crucial pocket adds its own files, red logs and evidence in the commit that writes its task line.
 
 ## Out of scope
 - A hands commit that leaves out its trailer. The check trusts the trailer, and every hands brief requires it.
@@ -118,5 +143,4 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
 - On the real history the check passes, with no hands commit to a listed path since the anchor.
 
 ## Assumptions
-- [inferred] In a shallow clone, the oldest commit present shows every file as added, so it becomes the anchor. The check covers the commits that are present.
-- [inferred] Task lines from before D-208 are not retagged: they record who really built them.
+- [inferred] Task lines from before D-208 keep the tag they have, or none, until they are changed. They record who really built them.
