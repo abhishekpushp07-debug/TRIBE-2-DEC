@@ -329,7 +329,7 @@ This is the Spec Kit flow (lean preset), in this order. A spec unit is one guide
 ### Security
 - No secrets in code, logs, commits or chat.
 - **Where keys live.**
-  - Supplier keys (LiveKit, Mux, Razorpay) are declared by name in `.do/app.yaml` as `type: SECRET`, with no value. The owner pastes the value once in the DigitalOcean app settings, which store it encrypted.
+  - Supplier keys (LiveKit, Mux, Razorpay, the SMS sender's SMS_API_KEY), the sign-in pepper AUTH_PEPPER and the Play review login (REVIEW_PHONE, REVIEW_CODE) are declared by name in `.do/app.yaml` as `type: SECRET`, with no value. The owner pastes the value once in the DigitalOcean app settings, which store it encrypted. The API refuses to start without SMS_API_KEY or AUTH_PEPPER (D-196).
   - For work inside a Claude Code session, keys go in that environment's settings, never in a file.
   - `OWNER-ACTIONS.md` gives the owner the exact steps: which site, which button, which key name, and where to paste it.
 - Before every release, run ship-safety-check: a secret scan of the files and the git history, Semgrep, and a review by a second model.

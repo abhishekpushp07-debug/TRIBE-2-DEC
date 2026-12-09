@@ -11,9 +11,11 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 | OA-03 | Connect a phone over USB to a Claude Code session on your computer | P006-B, with OA-02 | open |
 | OA-04 | Choose the final Android package name | before the first Play Store upload | open |
 | OA-05 | Create the outside accounts, when their phase arrives | P013 onward | not yet needed |
-| OA-06 | Legal texts: terms, privacy, refunds, community rules | before any public release | not yet needed |
-| OA-07 | Question: sign-in only with Google on Android? (D-185) | P007 (sign-in) | answered 2026-12-08: no; mobile number plus PIN, forgot PIN, OTP before launch (see the sheet) |
-| OA-08 | Question: ready-to-sign hosting steps instead of the Deploy button? (D-190) | before the first deploy | open: the owner will decide later (2026-12-08) |
+| OA-06 | Legal texts: terms, privacy, refunds, community rules | before any public release; its sign-in items before anyone other than you signs in, even a shared preview (D-196) | not yet needed |
+| OA-07 | Question: sign-in only with Google on Android? (D-185) | P007 (sign-in) | answered 2026-12-08: no; mobile number plus PIN, forgot PIN, OTP before launch; designed in D-196 (2026-12-09) (see the sheet) |
+| OA-08 | Question: ready-to-sign hosting steps instead of the Deploy button? (D-190) | before the first deploy | open: deferred by the owner ("Baad me dekhte", 2026-12-08) |
+| OA-09 | Real SMS for sign-in codes: register the business for SMS (DLT), open an SMS supplier account, paste two keys (D-196) | the first time the app's server goes online, even as a preview (from P007 on); at the latest before the launch gate P100-A.J | not yet needed |
+| OA-10 | Play review sign-in: a review number, its PIN and a fixed review code (D-196) | the first Play release that Google reviews (P100-A.L) | not yet needed |
 
 ---
 
@@ -54,21 +56,22 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - Live rooms (live-class phases).
 - Payments: Razorpay test mode, and Google Play Console with a payments profile (P020 onward; Google Play Console costs $25 once).
 - No crash-reporting account: crashes come from Play Console's own reports (D-188).
+- Real SMS for sign-in codes (DLT registration and an SMS supplier): OA-09, before the app first goes online.
 
 ## OA-06 · Legal texts
 - **What:** terms of use, privacy policy, refund policy and community rules.
 - **Why owner-only:** legal text binds you (CLAUDE.md section 8).
 - **What the build can do:** prepare clearly marked drafts from the books for your lawyer to review.
+- **Sign-in (D-196):** needed before anyone other than you signs in (a live preview shared with others, or the launch): the privacy notice on the first sign-in screen, and consent (your lawyer chooses the legal basis: consent, s.6, or a legitimate use, s.7(a)); sign-in records kept 1 year from each event, and at least 180 days after an account is closed; automatic deletion of real data starts only when you approve it (CLAUDE.md:388); a Grievance Officer (a named person who answers complaints, whose name and contact are published); the SMS supplier's data-processing contract (it keeps the logs 1 year, then deletes them); the account-deletion web page Play asks for (built in P080 on the static site, D-189; you publish it); and a CERT-In Point of Contact (CERT-In is the government's cyber-security team; a break-in must be reported to it within 6 hours of noticing it). The full list and two questions for your lawyer: `docs/design/sign-in.md` section 16.
 - **If no answer:** no public release.
 
-## OA-07 · Sign-in: only "Sign in with Google" on Android? (answered)
-- **The owner's answer, verbatim (8 Dec 2026):** "Login bas mobile number pin banao forget pin. Otp launch se phle lagayenge pipeline bna lena". In English: sign-in is only a mobile number and a PIN that the user sets, with a forgot-PIN flow; OTP by SMS goes live before launch, and its pipeline is built now. This replaces D-185 (Google sign-in); the new register entry records the design.
-- **The question:** may Tribe's sign-in be only "Sign in with Google" on Android?
-- **What changes:** people without a Google account cannot join. The 18+ check moves to the separate age step (A03), because a Google sign-in does not carry the age.
-- **Why we ask:** a self-run sign-in service (the books' Keycloak) is about 3 times more code and one more service to run; Google's sign-in is the best existing service (CLAUDE.md section 3, D-185).
-- **If yes:** when the sign-in step arrives (P007), you create one Google sign-in client in your Google account; a sheet with the exact steps will be written then. It costs nothing.
-- **If no answer:** the sign-in pocket waits; everything else continues.
-- **Hinglish mein:** Kya Tribe mein sirf "Google se sign in" rakhein (Android par)? Jinke paas Google account nahi, woh join nahi kar payenge, aur 18+ ki jaanch alag age step mein hogi. Haan kaho, to sign-in wale step par aapko Google mein ek free sign-in client banana hoga (steps hum likh denge).
+## OA-07 · Sign-in: mobile number and PIN (answered)
+- **Your answer, verbatim (8 Dec 2026):** "Login bas mobile number pin banao forget pin. Otp launch se phle lagayenge pipeline bna lena". In English: sign-in is only a mobile number and a PIN that the user sets, with forgot PIN; OTP by SMS goes live before launch, and its pipeline is built now. This replaces D-185 (Google sign-in).
+- **What was decided from it (D-196, 9 Dec 2026):** the first screen says the pilot is 18+ and asks only for the mobile number. A new number gets an SMS code, passes the 18+ step, then creates a 6-digit PIN. On a phone already used for the account, only the PIN is needed; on any other phone, a code and then the PIN, and the number gets an SMS that a new phone signed in.
+- **Forgot PIN:** on a phone already used for the account, a code and a new PIN; anywhere else, "Find my work", which staff check (built in P081, before launch). Changing or resetting the PIN signs out every other phone and sends an SMS. No Google, no password, no email.
+- **OTP:** the pipeline is built now, with a test sender that never sends a real SMS. Real SMS is switched on after OA-09. Until then, from P007 on, the app's server cannot go online at all, not even as a preview for you, because every server now includes sign-in, which refuses to start without the SMS key, and no switch turns codes off. You can still open every screen in the test app's demo mode (sample data, no SMS).
+- **Nothing more to decide now.** Before any sign-in code is written, the session posts you a short summary of what it will build (CLAUDE.md:287). Sign-in code starts only after you have seen it; other work goes on meanwhile. The full design: `docs/design/sign-in.md`.
+- **Hinglish mein:** Aapke jawab par design taiyaar hai. Login: mobile number aur 6 digit ka PIN, jo user khud banata hai. Pehli screen par likha hoga ki pilot sirf 18+ ke liye hai. Naya number: SMS code, phir 18+ step, phir PIN. Wahi phone: sirf PIN. Naya phone: pehle code, phir PIN, aur number par SMS jaata hai ki naye phone par login hua. PIN bhool gaye: purane phone par code aur naya PIN; naye phone par "Find my work", jise staff check karega. PIN badalne ya reset karne par baaki sab phones se sign out ho jaata hai, aur ek SMS jaata hai. Google, password, email nahi. SMS ka poora pipeline abhi banega, test sender ke saath, jo kabhi asli SMS nahi bhejta. Asli SMS OA-09 ke baad chalu hoga; tab tak app online nahi jayega, par test app ke demo mode mein saari screens dekh sakte ho. Abhi aapko kuch nahi karna: sign-in ka code likhne se pehle hum aapko ek chhota summary dikhayenge.
 
 ## OA-08 · Hosting: ready-to-sign steps instead of the "Deploy" button? (question)
 - **The owner's answer so far, verbatim (8 Dec 2026):** "Baad me dekhte" (we will see later). It stays open until the first deploy.
@@ -77,4 +80,34 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **What changes for you:** instead of "click the button, click Create", you follow about five numbered steps here: sign up with Google, add a payment method, create the managed database, create the app from the repository's file `.do/app.yaml`, and paste the supplier keys. Every step will say exactly what to click.
 - **Cost:** the same as before; the database's price is shown before you confirm.
 - **If no answer:** nothing is deployed; building continues, and CLAUDE.md keeps the button's text until you answer.
+- **Added by D-196 (9 Dec 2026):** whichever way this is answered, from P007 on the app's server does not start without two secret values from OA-09 (SMS_API_KEY and AUTH_PEPPER), so the first deploy waits for OA-09. Two more come later with OA-10 (REVIEW_PHONE and REVIEW_CODE): paste both or neither.
 - **Hinglish mein:** DigitalOcean ka "Deploy" button sirf test database bana sakta hai, asli (paid, Bangalore) database nahi. Kya button ki jagah hum 5 chhote steps likh dein (har step mein kya click karna hai), jinse database aur app dono ban jaayein?
+
+## OA-09 · Real SMS for sign-in codes (before the app first goes online)
+- **Why:** sign-in sends its codes and notices by SMS (OA-07). In India, a business may send them only after registering on DLT, the phone companies' register of businesses that send SMS. It includes a physical check of the business and a biometric check of the person who signs for it (TRAI, 12 Feb 2025).
+- **Needed by:** the first time the app's server goes online, even as a preview (from P007 on), and at the latest before the launch gate P100-A.J. OA-06's sign-in items are needed by the same date.
+- **Steps:**
+  1. Choose the business that sends the messages: the same one that offers Tribe and that the privacy notice names [inferred]. If you have no company, Jio's DLT portal also accepts a sole proprietor (Exotel's guide).
+  2. Register it as a Principal Entity on one operator's DLT portal (suggested: Jio, whose price and sole-proprietor option are documented; Airtel, Vi and BSNL also work). This needs the two checks above and "linking of the entity with a unique mobile number". Then register one sender name (a header for Service messages, suffix -S) and the six message texts the session gives you (templates in category Service, in English and Hindi).
+  3. Open a prepaid account with the SMS supplier (suggested: MSG91). Complete its KYC, sign its data-processing contract (it keeps the logs 1 year, then deletes them; OA-06), and link it to your DLT registration. Turn off automatic top-up, set a low-balance alert to your email, and buy the smallest pack first; P100-A.SMS measures delivery on real phones before more is bought.
+  4. In the DigitalOcean app's settings, add two secret values (DigitalOcean calls them encrypted environment variables): SMS_API_KEY, the sending key from your SMS supplier's website (MSG91 calls it the Authkey); and AUTH_PEPPER, a long random secret that protects every PIN: 32 random bytes you make once on your own computer, for example with `openssl rand -base64 32` (the session gives the exact steps for your computer). Keep a copy of AUTH_PEPPER in your password manager: if it is lost or changed, every PIN stops working and everyone must reset by SMS. If both the pepper and the database leak, PINs can be guessed offline [inferred]. Never send either value in chat.
+  5. Tell the session the sender name and the template ids (the DLT portal shows one id for each approved message); they are not secret. When the session says sign-up works on real phones, sign up on your own phone with your own number and type the code you receive.
+  6. If a key leaks, tell the session at once. It changes the SMS key; for the pepper, it makes everyone reset their PIN by code, with a notice in the app. Report it to CERT-In "within 6 hours of noticing such incidents" (CERT-In Directions of 28 Apr 2022); from May 2027, also to the Data Protection Board within 72 hours, and to each person affected (DPDP Rules r.7).
+- **Cost:** DLT on Jio: about ₹5,900 to ₹7,000 a year with GST (guides differ; the portal shows the price before you pay). Each SMS: ₹0.18 to ₹0.25 plus 18 % GST, about 21 to 30 paise (msg91.com/in/pricing/otp). For example, 15,000 SMS in a month cost ₹3,300 + GST = ₹3,894 (sources: section 14 of the design).
+- **Time:** operator approval takes 3-5 business days (Jio, Vi), 5-7 (Airtel) and 5-10 (BSNL), per Exotel's guide; about 1 to 2 weeks in all [guessed]. Do not start much earlier: a sender name or message text unused for "ninety days" is switched off, so register close to the first send.
+- **If no answer:** nothing goes online. The build and its tests continue with the test sender, and you can see every screen in demo mode.
+- **Hinglish mein:** App online laane se pehle asli SMS chalu karna hoga; tab tak app online nahi jayega, par demo mode mein saari screens dekh sakte ho. Business ka DLT registration karein (SMS bhejne wale businesses ka register). SMS company (suggestion: MSG91) mein prepaid account kholein, bina auto top-up, aur sabse chhota pack lein. DigitalOcean mein do keys paste karein: SMS_API_KEY aur AUTH_PEPPER. AUTH_PEPPER password manager mein rakhein, chat mein kabhi na bhejein. Kharcha: DLT lagbhag ₹5,900-7,000 saal ka (GST ke saath); har SMS ₹0.18-0.25 + GST, yaani lagbhag 21-30 paise. Samay: 1-2 hafte. Key leak ho to turant session ko batayein; CERT-In ko 6 ghante mein report.
+
+## OA-10 · Play review sign-in (before the first reviewed release)
+- **Why:** Google's reviewers must be able to sign in, with details that are "accessible at all times, reusable, and valid regardless of user location" (support.google.com/googleplay/android-developer/answer/15748846). Tribe sends codes only to Indian numbers, so a reviewer abroad cannot receive one. The review login is one number and one fixed code.
+- **Needed by:** the first Play release that Google reviews (P100-A.L).
+- **Steps:**
+  1. Get a spare Indian SIM, used only for review.
+  2. After OA-09, when the session says sign-up works on real phones: sign up in Tribe with this SIM (the code arrives on it), pass the 18+ step and set its PIN. Put no real data in this account.
+  3. Choose a fixed 6-digit review code that is hard to guess: not a pattern like 123456 or 111111, and not one Tribe refuses as a PIN.
+  4. Paste REVIEW_PHONE (the number) and REVIEW_CODE as secret values in DigitalOcean, as in OA-09 step 4. Paste both or neither: the server does not start with only one.
+  5. In Play Console, open the app, then Monitor and improve > Policy and programs > App content; under "Sign-in details", click Start declaration (or Manage), then "+ Add new instructions", and enter the number, the code and the PIN (support.google.com/googleplay/android-developer/answer/9859455, read 9 Dec 2026). Write any note in English (Play asks for English).
+- **Security:** the code works only for that number; the PIN is still needed; every use writes an audit row, and the review SIM gets an SMS when a new phone signs in; the account holds no real data.
+- **Cost:** the SIM's plan only.
+- **If no answer:** the app cannot pass Play review. Nothing else waits.
+- **Hinglish mein:** Google ke reviewers ke paas Indian SIM nahi hota, isliye unke liye ek alag login chahiye. OA-09 ke baad, ek alag Indian SIM se Tribe mein sign up karein aur PIN banayein. Ek fixed 6 digit ka review code chunein (123456 jaisa aasaan nahi). Number aur code DigitalOcean mein secret ki tarah paste karein. Play Console mein number, code aur PIN bharein. Yeh code sirf us number par chalega, aur PIN phir bhi lagega.
