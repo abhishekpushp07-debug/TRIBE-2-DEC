@@ -280,7 +280,7 @@ test("R10 of two installs racing into one SDK the second waits for the first, th
 
 test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was", async (t) => {
   // So are a link to nowhere at cmdline-tools/latest and a file named cmdline-tools, before any download: a recording
-  // curl is first on PATH, and every case's run, the SDK folder after it and the calls are compared at once.
+  // curl is first on PATH.
   /** @type {[string, (old: string, fx: Fixture) => void][]} */
   const cases = ["23.0", "24.1", "2.0", "24.0.1", "2400"].map((revision) => [revision, (old, fx) => {
     put(join(old, "source.properties"), `Pkg.Revision=${revision}\n`);
@@ -288,7 +288,6 @@ test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2
   }]);
   cases.push(["a link to nowhere", (old) => { mkdirSync(dirname(old), { recursive: true }); symlinkSync(join(dirname(old), "nowhere"), old); }],
     ["a file named cmdline-tools", (old) => { put(dirname(old), "not a folder\n"); }]);
-  const runs = [], expected = [];
   for (const [name, make] of cases) {
     const fx = fixture(t);
     const script = copy(fx, {});
@@ -297,8 +296,7 @@ test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2
     make(old, fx);
     const before = tree(fx.sdk);
     const r = await run(script, fx, { PATH: `${dirname(curl)}:${process.env.PATH}` });
-    runs.push([name, r.status, r.stdout, r.stderr, tree(fx.sdk), calls(fx)]);
-    expected.push([name, 6, `android-sdk: ${old} is not command-line tools 24.0; move it away, then run again\n`, "", before, []]);
+    assert.deepEqual([r.status, r.stdout, r.stderr, tree(fx.sdk), calls(fx)],
+      [6, `android-sdk: ${old} is not command-line tools 24.0; move it away, then run again\n`, "", before, []], name);
   }
-  assert.deepEqual(runs, expected);
 });
