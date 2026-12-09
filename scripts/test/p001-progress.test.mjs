@@ -520,27 +520,29 @@ repoTest("R11 update refuses a damaged progress comment before writing anything"
 });
 
 repoTest("R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode", async (dir) => {
+  // a linked worktree shares the repository's lock: while another process holds it, mark waits, then reads the ledger afresh
+  const wt = join(dir, "scratch/wt");
+  git(dir, "worktree", "add", "-q", "--detach", wt, "HEAD");
+  const holder = spawn("python3", ["-c", "import fcntl, sys, time\nf = open(sys.argv[1], 'a')\nfcntl.flock(f, fcntl.LOCK_EX)\nprint('locked', flush=True)\ntime.sleep(5)",
+    join(dir, ".git/progress.lock")]);
+  await new Promise((resolve) => holder.stdout.once("data", resolve));
+  let released = 0;
+  holder.on("exit", () => { released = Date.now(); });
+  const marked = pyAsync(wt, ["mark", "P001-A.A", "doing"]);
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  assert.equal(read(wt, "plan/progress.csv"), LEDGER, "nothing is written while the lock is held");
+  put(wt, "plan/progress.csv", LEDGER.replace("P001-A.C,Resource budget,todo,", "P001-A.C,Resource budget,blocked,"));
+  const r = await marked;
+  assert.equal(r.code, 0, r.out);
+  assert.ok(released > 0 && released <= r.end, "mark finished after the lock was released");
+  assert.match(row(wt, "P001-A.A"), /,doing,$/);
+  assert.match(row(wt, "P001-A.C"), /,blocked,$/, "the lock holder's change, made while mark waited, is kept");
   chmodSync(join(dir, "plan/progress.csv"), 0o640);
   const ids = ["P001-A.A", "P001-A.B", "P001-A.C", "P002-A.1A", "P002-A.1B", "P002-A.2A"];
   const results = await Promise.all(ids.map((id) => pyAsync(dir, ["mark", id, "blocked"])));
   assert.deepEqual(results.map((r) => r.code), ids.map(() => 0), results.map((r) => r.out).join(""));
   for (const id of ids) assert.match(row(dir, id), /,blocked,$/);
   assert.equal(statSync(join(dir, "plan/progress.csv")).mode & 0o777, 0o640);
-  // a linked worktree shares the repository's lock: while another process holds it, mark waits
-  const wt = join(dir, "scratch/wt");
-  git(dir, "worktree", "add", "-q", "--detach", wt, "HEAD");
-  const holder = spawn("python3", ["-c", "import fcntl, sys, time\nf = open(sys.argv[1], 'a')\nfcntl.flock(f, fcntl.LOCK_EX)\nprint('locked', flush=True)\ntime.sleep(4)",
-    join(dir, ".git/progress.lock")]);
-  await new Promise((resolve) => holder.stdout.once("data", resolve));
-  let released = 0;
-  holder.on("exit", () => { released = Date.now(); });
-  const marked = pyAsync(wt, ["mark", "P001-A.A", "doing"]);
-  await new Promise((resolve) => setTimeout(resolve, 1500));
-  assert.equal(read(wt, "plan/progress.csv"), LEDGER, "nothing is written while the lock is held");
-  const r = await marked;
-  assert.equal(r.code, 0, r.out);
-  assert.ok(released > 0 && released <= r.end, "mark finished after the lock was released");
-  assert.match(row(wt, "P001-A.A"), /,doing,$/);
 });
 
 repoTest("R12 a mark made while update re-checks is kept, and a pocket that left done is left alone", async (dir) => {

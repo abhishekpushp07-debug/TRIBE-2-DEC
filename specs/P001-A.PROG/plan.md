@@ -9,7 +9,7 @@ No tables, no endpoints, no screens. One typed Python script with a CSV ledger, 
 | `scripts/progress.py` | Rewritten from `evidence/simplicity-audit/cut-tooling/sketch/progress.py`: commands `add`, `status`, `mark`, `record`, `update`; `seed` goes. Typed for `mypy --strict`. |
 | `scripts/test/p001-progress.test.mjs` | Rewritten: 19 tests (R1 to R12), each in a throwaway git repository with two small guide phases; `// @ts-check`. |
 | `plan/progress.csv` | Six columns to four (`id,title,status,commit`) in the commit whose code first reads four (T027); ids, titles, statuses and commits unchanged. |
-| `evidence/redlogs/P001-A.PROG.r7` to `.r12` | Red runs: r7 (R1) against version 2; r8 (all tests) and r9 (after five tests were corrected) against T027; r10 to r12 (assertions added for surviving planted defects) against version 4 with those defects planted. |
+| `evidence/redlogs/P001-A.PROG.r7` to `.r13` | Red runs: r7 (R1) against version 2; r8 (all tests) and r9 (after five tests were corrected) against T027; r10 to r13 (assertions added for surviving planted defects) against version 4 with those defects planted. |
 | `evidence/P001-A.PROG/` | `ledger-migration.txt`, `lint.txt`, `mutations.py` and `mutations.txt`, `suite-before-harness.log`, `suite-after-harness.log`. Version 2's `red.log` and `simplify.txt` go (D-170, D-177). `tests.txt` stays until the orchestrator records `tests/` from the main checkout after the merge and deletes it (D-165: `file=` must not hold a scratch path; D-191). |
 
 ## Design choices (simplest that meets the spec)
