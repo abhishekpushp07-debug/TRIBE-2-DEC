@@ -91,10 +91,9 @@ test("R7 the cgroup mounts and each v1 limit file from this process's own cgroup
   /** @type {[string, string][]} */
   const files = [["memory", "memory.limit_in_bytes"], ["cpu", "cpu.cfs_quota_us"], ["cpu", "cpu.cfs_period_us"]];
   const limits = files.map(([c, f]) => {
-    const values = [];
-    for (let d = `/sys/fs/cgroup/${c}${cgroup.match(new RegExp(`^\\d+:${c}:(.*)$`, "m"))?.[1] ?? ""}`.replace(/\/$/, ""); d.startsWith(`/sys/fs/cgroup/${c}`); d = dirname(d)) {
-      values.push(readFileSync(join(d, f), "utf8").trim());
-    }
+    const mount = join("/sys/fs/cgroup", c), values = [];
+    let d = join(mount, cgroup.match(new RegExp(`^\\d+:${c}:(.*)$`, "m"))?.[1] ?? "");
+    for (; d.startsWith(mount); d = dirname(d)) values.push(readFileSync(join(d, f), "utf8").trim());
     return `${c}/${f}: ${values.join(" ")}`;
   });
   assert.ok(r.lines.includes("/sys/fs/cgroup/memory cgroup"), "the memory controller's mount point is not printed with its type");
