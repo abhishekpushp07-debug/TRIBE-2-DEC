@@ -1,4 +1,4 @@
-# P001-A.A planted defects (version 4d). Each defect is one or more text replacements in scripts/p001/platform-facts.sh.
+# P001-A.A planted defects (version 4e). Each defect is one or more text replacements in scripts/p001/platform-facts.sh.
 # For each defect the script is changed, the whole test file runs, and the script is restored before the next defect.
 # CAUGHT means a test failed on an assertion (AssertionError or ERR_ASSERTION, as scripts/redlog.mjs judges a red run);
 # SURVIVED means every test passed; NO ASSERTION means the run failed some other way. Run it only in a throwaway git
@@ -21,7 +21,8 @@ Verdict = Literal["CAUGHT", "SURVIVED", "NO ASSERTION"]
 # (name, requirement, [(old, new), ...]). "review 3" names a defect the third review showed surviving (or a protection
 # it showed untested), in version 4's form; "review 2" the second review's; "review 4" the fourth's, and "ruling" a
 # defect the orchestrator's rulings on review 4 named; "converge" one that version 4c's converge check found surviving;
-# "re-review" one that the convergence re-review of version 4c showed surviving (its lens and finding, counted from 0).
+# "re-review" one that the convergence re-review of version 4c showed surviving (its lens and finding, counted from 0);
+# "4d re-review" one that the re-review of version 4d showed surviving, and "4e ruling n" the orchestrator's ruling on it.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("R1: any single argument accepted", "R1", [("0: | 1:--no-network)", "0: | 1:*)")]),
     ("R1: the usage line on standard output", "R1", [('[--no-network]" >&2; exit 2', '[--no-network]"; exit 2')]),
@@ -101,6 +102,22 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("re-review, break#0: standard error kept in the network section", "R2", [('then show "$net" "$deadline"', 'then show "$net 2>&1" "$deadline"')]),
     ("re-review, break#1: GitHub's release-download probe swapped for a second npm ping", "R10",
      [("https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip", "https://registry.npmjs.org/-/ping")]),
+    # Version 4e: the 4d re-review's survivors; version 4d's tests miss each (mutations.txt, run 1).
+    ("4d re-review, spec#0, and 4e ruling 1: the network command prints every proxy-named variable", "R3",
+     [("net='probe() { for u; do", """net='probe() { env | grep -i "^[^=]*proxy"; for u; do""")]),
+    ("4d re-review, spec#0, and 4e ruling 1: the network command prints the whole environment", "R3", [("net='probe() { for u; do", "net='probe() { env; for u; do")]),
+    ("4d re-review, break#0 a: every proxy-named variable printed before probe is defined", "R3",
+     [("net='probe() {", """net='env | grep -i "^[^=]*proxy"; probe() {""")]),
+    ("4d re-review, break#0 b: the whole environment printed before probe is defined", "R3", [("net='probe() {", "net='env; probe() {")]),
+    ("4d re-review, spec#1, and 4e ruling 2: standard error kept in the cgroup section alone", "R2",
+     [("exec 2>/dev/null\n", "exec 3>&2 2>/dev/null\n"), ('echo; echo "## cgroup:', 'exec 2>&3; echo; echo "## cgroup:'),
+      ('echo; echo "## tools:', 'exec 2>/dev/null; echo; echo "## tools:')]),
+    ("4d re-review, spec#2, and 4e ruling 3: every failing command shows (exit 137)", "R2", [('|| echo "(exit $?)"', '|| echo "(exit 137)"')]),
+    ("4d re-review, spec#3, and 4e ruling 1: the network command writes a file in TMPDIR", "R6", [("net='probe() { for u; do", """net='probe() { : > "$TMPDIR/probe"; for u; do""")]),
+    ("4d re-review, spec#4, and 4e ruling 1: a bare run runs the network command without printing it", "R2",
+     [('then show "$net" "$deadline"', 'then timeout -s KILL "$deadline" bash -c "$net"')]),
+    ("4d re-review, break#1 c: curl's standard error kept in a file in TMPDIR", "R2, R6", [('"$u"; done; done; }', '"$u" 2>>"$TMPDIR/curl.err"; done; done; }')]),
+    ("4d re-review, break#1 d: curl's standard error kept in a file in HOME", "R2, R6", [('"$u"; done; done; }', '"$u" 2>>"$HOME/.curl-errors"; done; done; }')]),
 ]
 
 
