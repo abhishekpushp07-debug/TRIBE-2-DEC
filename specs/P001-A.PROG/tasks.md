@@ -11,4 +11,15 @@ Version 2 (Node 22 prints TAP when its output is not a terminal; found while rec
 - [x] T012 [US1] Planted defects against the simplified script. Planning them showed untested checks: a warning in TAP is missed (red log `P001-A.PROG.r3`, then fixed), and no test covered a warning in the spec reporter, a run with no pass, a missing command line, a `Picked up` line, an uncommitted run, a spec that names no test or a missing spec. Tests added. The first run of 29 planted defects left one survivor (a spec-reporter line that only contains the name); R6 gained that case, and the final run catches 29 of 29 (`mutations.txt`).
 - [x] T013 [US1] Spec version 2 (R5, R6 and the test list), this plan and these tasks.
 - [x] T014 [US1] Record `tests.txt` (spec reporter, 12 of 12); harness after: 76 tests, 70 pass, the same 6 failures as at HEAD; commit.
-- [ ] T015 [US1] Independent review, then `mark P001-A.PROG done`.
+- [x] T015 [US1] Independent review of version 2: failed (58 findings); version 3 was replaced by version 4 (D-166).
+
+Version 4 (D-165, D-166, D-167, narrowed by D-191; the simplicity audit). The paused build's T016 to T024 are replaced by these:
+- [ ] T025 [US1] Spec version 4 (R1 to R12, 19 tests by exact name), this plan and these tasks: `specs/P001-A.PROG/spec.md`, `plan.md`, `tasks.md`.
+- [ ] T026 [US1] Rewrite `scripts/test/p001-progress.test.mjs` (19 tests); record red log `P001-A.PROG.r7` (R1) against version 2: `evidence/redlogs/P001-A.PROG.r7.json`, `.log`. The paused red log r6 is not kept: its tests changed.
+- [ ] T027 [US1] `scripts/progress.py` (version 2) reads and writes four columns, finds the spec at `specs/<id>/spec.md` and creates `evidence/<id>/tests/` before a run; move `plan/progress.csv` to four columns in the same commit; save the check in `evidence/P001-A.PROG/ledger-migration.txt`.
+- [ ] T028 [US1] Record red log `P001-A.PROG.r8` (all 19 tests) against T027: `evidence/redlogs/P001-A.PROG.r8.json`, `.log`.
+- [ ] T029 [US1] Write version 4 of `scripts/progress.py` from the sketch; green.
+- [ ] T030 [US1] Simplify pass: code lines and per-function complexity before and after; `mypy --strict`, ruff `ANN` and `C901`, `tsc --strict`, ESLint: `evidence/P001-A.PROG/lint.txt`.
+- [ ] T031 [US1] Planted defects, at least one per requirement plus the review's survivors: `evidence/P001-A.PROG/mutations.py`, `mutations.txt`.
+- [ ] T032 [US1] Harness before and after: `evidence/P001-A.PROG/suite-before-harness.log`, `suite-after-harness.log`; delete version 2's `red.log` and `simplify.txt` (D-170, D-177).
+- [ ] T033 [US1] After the merge, from the main checkout (full history, D-166): `record P001-A.PROG`, delete `tests.txt`, commit, independent review (D-172), then `mark P001-A.PROG done`.

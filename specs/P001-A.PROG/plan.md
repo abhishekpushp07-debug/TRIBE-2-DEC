@@ -1,22 +1,23 @@
-# P001-A.PROG · Plan (version 2)
+# P001-A.PROG · Plan (version 4)
 
-No tables, no endpoints, no screens. One script with a CSV ledger, its tests, its evidence. Version 1 (commit 639c36d) had no plan file; this plan covers both versions.
+No tables, no endpoints, no screens. One typed Python script with a CSV ledger, its node test, its evidence. Versions 1 and 2 are in git (`git show 78acc99:scripts/progress.py`); version 3 stays on its own branch.
 
 ## Files
 
 | File | Change |
 |---|---|
-| `scripts/progress.py` | Version 1: `seed`, `add`, `status`, `mark`, `record`, `update` and checks 1 to 4. Version 2: check 2 and check 3 read node's TAP output too, a TAP warning counts, and the simplify pass (one file, fewer and smaller functions). |
-| `scripts/test/p001-progress.test.mjs` | Version 1: 11 tests, each in a throwaway git repository with two small guide phases. Version 2: TAP cases in R5 and R6 (`makeDone` takes a reporter), a third R5 test (a warning in both reporters, no pass, no command line, a `Picked up` line, an uncommitted run), a spec that names no test (R6), a missing spec (R7). |
-| `evidence/redlogs/P001-A.PROG.r2.{json,log}`, `P001-A.PROG.r3.{json,log}` | The red runs before the TAP fixes, recorded by `scripts/redlog.mjs`. |
-| `evidence/P001-A.PROG/` | `tests.txt` (green, spec reporter), `mutations.py` and `mutations.txt` (planted defects), `simplify.txt` (lines and complexity before and after), suite logs before and after. Version 1's `red.log` stays. |
-| `plan/progress.csv`, `PROGRESS.md` | Written only by the script. |
+| `scripts/progress.py` | Rewritten from `evidence/simplicity-audit/cut-tooling/sketch/progress.py`: commands `add`, `status`, `mark`, `record`, `update`; `seed` goes. Typed for `mypy --strict`. |
+| `scripts/test/p001-progress.test.mjs` | Rewritten: 19 tests (R1 to R12), each in a throwaway git repository with two small guide phases; `// @ts-check`. |
+| `plan/progress.csv` | Six columns to four (`id,title,status,commit`) in the commit whose code first reads four (T018); ids, titles, statuses and commits unchanged. |
+| `evidence/redlogs/P001-A.PROG.r7`, `.r8` | Red runs: r7 (R1) against version 2, r8 (all tests) against T018. |
+| `evidence/P001-A.PROG/` | `ledger-migration.txt`, `lint.txt`, `mutations.py` and `mutations.txt`, `suite-before-harness.log`, `suite-after-harness.log`. Version 2's `red.log` and `simplify.txt` go (D-170, D-177). `tests.txt` stays until the orchestrator records `tests/` from the main checkout after the merge and deletes it (D-165: `file=` must not hold a scratch path; D-191). |
 
 ## Design choices (simplest that meets the spec)
 
-- One Python file with no dependencies beyond the standard library, so it runs wherever `python3` runs.
-- Files are read at HEAD with one `git cat-file --batch` per run (not one `git show` per file), so `status` stays fast with thousands of done pockets; a file that is not committed reads as missing.
-- The ledger order is one sort: by phase half (`P001-A`, `P001-B`, …), then by the guide's order, with added pockets after the guide's, in the order they were added.
-- `add` appends the row and runs the same validation as every other command, so a bad id, a duplicate or an unknown phase is refused by one rule.
-- `record` scans its output in a temporary folder before anything is written to `evidence/`, so a refused run leaves nothing behind.
-- A run's format is told by its summary line: `ℹ tests N` (node's spec reporter), `# tests N` (TAP); otherwise Gradle's `BUILD SUCCESSFUL` or pytest's `N passed`.
+- Checks 1 to 3 read a `git worktree add --detach` of HEAD: plain file reads, and only committed files exist there. Each re-check of `update` gets its own fresh worktree, so a re-run cannot see another's files.
+- One `git log --full-history --full-diff --name-only HEAD -- evidence specs` gives every commit's files: check 1, the kind and `mark`'s commit all come from it, in one git process.
+- The pocket's own paths are found from the path itself: `specs/<id>/`, `evidence/<id>/` and `evidence/redlogs/<id>.`, so the kind needs one pass over the history for all pockets.
+- One judge for Node's JUnit XML, with three verdicts (passed, failed on assertions, refused), a tagged union matched exhaustively; the kind is a `Literal` matched exhaustively.
+- `record` and the re-check share one runner: `bash -c` with `PATH` and a fresh `HOME` only, in a new session, so the timeout kills the whole process group.
+- Ledger writes: `flock` on `progress.lock` in git's common directory, held only around re-read and write; `mkstemp` in the same folder, mode copied, `os.replace`. Rows keep the order they are read in; nothing sorts the ledger.
+- No option without a user: `--root` (the tests run on fixtures), `--timeout` (record's timeout test), `--json`, `--now`, `--blocked`, `--next`, `--title`. `mark --commit`, `update --seed` and `update --timeout` go: the newest proof commit is always the right one, and the tests need no fixed random choice. `PROGRESS_NOW` fixes the clock for the tests.
