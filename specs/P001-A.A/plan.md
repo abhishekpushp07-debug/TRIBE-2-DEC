@@ -15,7 +15,7 @@ No tables, no endpoints, no screens. One read-only shell script, its test, the c
 | `evidence/P001-A.A/facts.md` | By hand: GUIDE Part 4's platform facts, this machine's value beside each, citing `facts.txt` lines, or "not measured". |
 | `evidence/P001-A.A/review.md` | The third review's 39 findings, one row each, typed (D-172). |
 | `evidence/P001-A.A/` (D-170) | Deleted: `version-1/`, `simplify-before-v2.mjs`, `facts.json`, `maven-probe.sh`; `maven-probe.txt` names the commit and path of the tool that made it. `simplify.txt` too: its numbers are in `lint.txt` and the report line (D-177). Replaced: `mutations.py`, `mutations.txt`, `lint.txt`, `suite-before-harness.log`, `suite-after-harness.log`. `tests.txt` is recorded after the merge. |
-| `<scratch>/rework-A4b/proposals.md` (not committed) | Register entries, the report line and HANDOFF lines for the orchestrator to merge. |
+| `<scratch>/scratchpad/rework-A4b/proposals.md` (not committed) | Register entries, the report line and HANDOFF lines for the orchestrator to merge. |
 
 ## Design choices (simplest that meets the spec)
 
