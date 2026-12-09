@@ -9,7 +9,8 @@
 // the copy behind and the next start puts it back. Exit 1 when any defect survived. SIGINT or SIGTERM stops the test's process
 // group, puts the file back and exits 130 or 143, with no evidence written.
 import { execFileSync, spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { judge } from "./redlog.mjs";
 
@@ -30,19 +31,30 @@ function restore() {
 for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) process.on(signal, () => {
   if (child) try { process.kill(-child.pid, "SIGKILL"); } catch {}
   if (planted) restore();
+  if (outDir) rmSync(outDir, { recursive: true, force: true });
   console.error(`stopped by ${signal}; the file is restored and no evidence is written`);
   process.exit(code);
 });
-// The command leads its own process group (detached), so a timeout kills it and every process it started.
+// The command leads its own process group (detached), so a timeout kills it and every process it started. The run ends when
+// the command exits, or at the timeout once its group is killed (R19). Its output goes to two files, not pipes, read when the
+// run ends: nothing is lost, and a grandchild that keeps them open (a detached one outlives its group) delays nothing.
+let outDir = null;  // the files of the run now going
 function run(command, timeout_s) {
   const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;  // a nested node --test must report on its own
+  outDir = mkdtempSync(join(tmpdir(), "mutate-run-"));
+  const files = ["stdout", "stderr"].map((n) => join(outDir, n)), fds = files.map((f) => openSync(f, "w"));
   return new Promise((resolve) => {
-    const c = child = spawn(command[0], command.slice(1), { cwd: root, env, detached: true, stdio: ["ignore", "pipe", "pipe"] });
-    let out = "", err = "", timedOut = false;  // judged as stdout then stderr, as redlog.mjs does
-    c.stdout.setEncoding("utf8").on("data", (b) => { out += b; }); c.stderr.setEncoding("utf8").on("data", (b) => { err += b; });
-    c.on("error", (e) => { err += e; });
-    const t = setTimeout(() => { timedOut = true; try { process.kill(-c.pid, "SIGKILL"); } catch {} }, timeout_s * 1000);
-    c.on("close", (code) => { child = null; clearTimeout(t); resolve({ out: out + err, code, timedOut }); });
+    let ended = false, timedOut = false, error = "", timer = null;
+    const end = (code) => {
+      if (ended) return; ended = true; child = null; clearTimeout(timer); fds.forEach((fd) => closeSync(fd));
+      const out = files.map((f) => readFileSync(f, "utf8")).join("") + error;  // judged as stdout then stderr, as redlog.mjs does
+      rmSync(outDir, { recursive: true, force: true }); outDir = null;
+      resolve({ out, code, timedOut });
+    };
+    const c = child = spawn(command[0], command.slice(1), { cwd: root, env, detached: true, stdio: ["ignore", fds[0], fds[1]] });
+    c.on("error", (e) => { error = String(e); end(null); });
+    c.on("exit", (code) => end(code));
+    timer = setTimeout(() => { timedOut = true; try { process.kill(-c.pid, "SIGKILL"); } catch {} end(null); }, timeout_s * 1000);
   });
 }
 
