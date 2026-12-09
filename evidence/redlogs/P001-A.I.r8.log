@@ -1,0 +1,344 @@
+✖ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (39.276906ms)
+✖ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (27.070627ms)
+✖ R1 a CLI whose SHA-256 does not match is refused and never run (34.420178ms)
+✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (66.800031ms)
+✖ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (43.831802ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (4.712032ms)
+✖ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (39.713697ms)
+✖ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (34.8749ms)
+✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (7043.861328ms)
+✖ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (51.728312ms)
+✖ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (40.33913ms)
+✖ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (37.807977ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (32.454546ms)
+✖ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (66.267904ms)
+✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (138.588856ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 5
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7784.748685
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:130:1
+✖ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (39.276906ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  -   0,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  +     'android-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected ea1dcda19e0c679da2cf2177c545cb52d34500ef, got \\ea1dcda19e0c679da2cf2177c545cb52d34500ef); refused\n',
+  +   ''
+  -     'android-sdk: downloading android-cli\n' +
+  -     'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     "android-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-qPWbzN/sdk)\n",
+  -   'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:134:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected ea1dcda19e0c679da2cf2177c545cb52d34500ef, got \\ea1dcda19e0c679da2cf2177c545cb52d34500ef); refused\n', '' ],
+    expected: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-qPWbzN/sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:144:1
+✖ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (27.070627ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      3,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  +     'android-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected 6a2fa271a86d02d1a27df40c7674ca15403bbc14, got \\b85445b85d00c4d124be5d33d0a21a153287f44e); refused\n',
+  -     'android-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected 6a2fa271a86d02d1a27df40c7674ca15403bbc14, got b85445b85d00c4d124be5d33d0a21a153287f44e); refused\n',
+      ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:150:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected 6a2fa271a86d02d1a27df40c7674ca15403bbc14, got \\b85445b85d00c4d124be5d33d0a21a153287f44e); refused\n', '' ],
+    expected: [ 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected 6a2fa271a86d02d1a27df40c7674ca15403bbc14, got b85445b85d00c4d124be5d33d0a21a153287f44e); refused\n', '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:155:1
+✖ R1 a CLI whose SHA-256 does not match is refused and never run (34.420178ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      3,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  +     'android-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected ba470eecbe2cf2e23b03ae11b9e9989a2e167fa7, got \\ba470eecbe2cf2e23b03ae11b9e9989a2e167fa7); refused\n',
+  -     'android-sdk: downloading android-cli\n' +
+  -     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got 83cd7b69fdc7d80d94c06a982fe65befc331991d8ca981556856d569437b4799); refused\n',
+      ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:158:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected ba470eecbe2cf2e23b03ae11b9e9989a2e167fa7, got \\ba470eecbe2cf2e23b03ae11b9e9989a2e167fa7); refused\n', '' ],
+    expected: [ 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got 83cd7b69fdc7d80d94c06a982fe65befc331991d8ca981556856d569437b4799); refused\n', '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:182:1
+✖ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (43.831802ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n',
+  -   0,
+  -   "android-sdk: already installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-d7bNEq/home/android-sdk)\n",
+      ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:187:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n', '' ],
+    expected: [ 0, "android-sdk: already installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-d7bNEq/home/android-sdk)\n", '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:198:1
+✖ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (39.713697ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n',
+  -   0,
+  -   "android-sdk: already installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-ek4KOR/sdk)\n",
+      ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:204:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n', '' ],
+    expected: [ 0, "android-sdk: already installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-ek4KOR/sdk)\n", '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:209:1
+✖ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (34.8749ms)
+  AssertionError [ERR_ASSERTION]: .android/bin/android-cli
+  + actual - expected
+  
+    [
+  +   3,
+  -   0,
+      'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n',
+  +   ''
+  -     'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     "android-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-4ChuEM/sdk)\n",
+  -   'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:219:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n', '' ],
+    expected: [ 0, "android-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-4ChuEM/sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:232:1
+✖ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (51.728312ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n',
+  +   ''
+  -   0,
+  -   'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     "android-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-icOTI5/sdk)\n",
+  -   'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:238:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n', '' ],
+    expected: [ 0, "android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-icOTI5/sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:245:1
+✖ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (40.33913ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n',
+  +   ''
+  -   5,
+  -   'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     'android-sdk: install did not produce: platform-tools platforms;android-37.2 build-tools;36.0.0\n',
+  -   'Unpacking embedded installation...\n' +
+  -     'Package platform-tools not found.\n' +
+  -     'Package platforms/android-37.2 not found.\n' +
+  -     'Package build-tools/36.0.0 not found.\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:249:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n', '' ],
+    expected: [ 5, 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: install did not produce: platform-tools platforms;android-37.2 build-tools;36.0.0\n', 'Unpacking embedded installation...\nPackage platform-tools not found.\nPackage platforms/android-37.2 not found.\nPackage build-tools/36.0.0 not found.\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:253:1
+✖ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (37.807977ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  +   'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n',
+  +   ''
+  -   5,
+  -   'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     'android-sdk: the Android CLI failed (exit 7)\n',
+  -   'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:257:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading android-cli\nandroid-sdk: checksum mismatch for android-cli (expected 54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4, got \\54a03978e0a76a174bc3031de5612d8cc2ef22b2df4d224aeba963b20244e1d4); refused\n', '' ],
+    expected: [ 5, 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: the Android CLI failed (exit 7)\n', 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:273:1
+✖ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (66.267904ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   3,
+  -   0,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  +     'android-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected b6584198a0db09dbf5dbcfc87b0c2d1782916371, got \\b6584198a0db09dbf5dbcfc87b0c2d1782916371); refused\n',
+  -     'android-sdk: downloading android-cli\n' +
+  -     'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     "android-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-Xkd27C/sdk)\n",
+  -   'Unpacking embedded installation...\n',
+  -   0,
+  -   "android-sdk: already installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-Xkd27C/sdk)\n",
+      '',
+  +   3,
+  +   'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  +     'android-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected b6584198a0db09dbf5dbcfc87b0c2d1782916371, got \\b6584198a0db09dbf5dbcfc87b0c2d1782916371); refused\n',
+  +   ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:278:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected b6584198a0db09dbf5dbcfc87b0c2d1782916371, got \\b6584198a0db09dbf5dbcfc87b0c2d1782916371); refused\n', '', 3, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: checksum mismatch for commandlinetools-linux-17093898_latest.zip (expected b6584198a0db09dbf5dbcfc87b0c2d1782916371, got \\b6584198a0db09dbf5dbcfc87b0c2d1782916371); refused\n', '' ],
+    expected: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-Xkd27C/sdk)\n", 'Unpacking embedded installation...\n', 0, "android-sdk: already installed (<scratch>/rework-I3c/tmp/r8/p001 sdk $(false) '\\-Xkd27C/sdk)\n", '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -29,10 +29,10 @@ const TIMEOUT = 120_000;
 /** @typedef {{ dir: string, sdk: string, home: string, calls: string }} Fixture */
 /** @typedef {{ mode?: "install" | "none" | "fail", delay?: number }} StubOptions */
 
-/** A fresh folder whose name holds a space, $(, ) and ', with a HOME that holds only a .curlrc (curl reads it only
+/** A fresh folder whose name holds a space, $(, ), ' and a backslash, with a HOME that holds only a .curlrc (curl reads it only
  * without -q: R4); removed after the test. */
 function fixture(/** @type {import("node:test").TestContext} */ t) {
-  const dir = mkdtempSync(join(tmpdir(), "p001 sdk $(false) '-"));
+  const dir = mkdtempSync(join(tmpdir(), "p001 sdk $(false) '\\-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   put(join(dir, "home", ".curlrc"), 'verbose\nwrite-out = "canary-curlrc %{url_effective}\\n"\n');
   return { dir, sdk: join(dir, "sdk"), home: join(dir, "home"), calls: join(dir, "calls.tsv") };
