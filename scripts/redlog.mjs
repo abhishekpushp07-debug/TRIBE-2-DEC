@@ -18,7 +18,7 @@ const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], 
 export function judge(out, code) {
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
-  if (/^\s*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)\b/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
+  if (/^\s*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
   if (!/AssertionError|ERR_ASSERTION/.test(out)) return "no assertion failed (setup error?)";
   return null;
 }
