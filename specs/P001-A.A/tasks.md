@@ -32,7 +32,7 @@ Version 4c (the answer to review 4; every code change starts from a failing test
 Version 4d (the answer to the 4c re-review; a code change starts from a failing test, recorded with `scripts/redlog.mjs`; a test-only change has planted defects as its evidence, D-163):
 - [x] T066 [US1] Spec, plan and tasks version 4d: `specs/P001-A.A/spec.md` (R3's proxy address, R10's 13 URLs, the second exception), `plan.md`, `tasks.md`.
 - [x] T067 [US1] Tests in `scripts/test/p001-platform-facts.test.mjs`: R10 probes 13 URLs (red log `evidence/redlogs/P001-A.A.r10.{json,log}`, recorded against version 4c's `scripts/p001/platform-facts.sh`); test-only: R10's options after the URL, its two decision hosts and curl's standard error, R3's proxy canaries, R7's cgroup2 mount, R2's exit line.
-- [ ] T068 [US1] Script: the API root cut from `scripts/p001/platform-facts.sh`.
+- [x] T068 [US1] Script: the API root cut from `scripts/p001/platform-facts.sh`.
 - [ ] T069 [US1] Simplify pass: before and after numbers in `evidence/P001-A.A/lint.txt`.
 - [ ] T070 [US1] Planted defects: `evidence/P001-A.A/mutations.py` (the re-review's survivors), `evidence/P001-A.A/mutations.txt` (4d's plants against version 4c's tests, then every plant against 4d's).
 - [ ] T071 [US1] Evidence: `evidence/P001-A.A/facts.txt` (one real run with network), `facts.md`, `review.md` (15 findings typed; review 3's cut rows retyped), `review-v3.json` (statuses masked), `lint.txt`.

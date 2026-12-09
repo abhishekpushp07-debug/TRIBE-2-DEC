@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# P001-A.A version 4c (D-169): this machine's platform facts as raw command output (specs/P001-A.A/spec.md, R1 to R7, R9, R10).
+# P001-A.A version 4d (D-169): this machine's platform facts as raw command output (specs/P001-A.A/spec.md, R1 to R7, R9, R10).
 #   bash scripts/p001/platform-facts.sh [--no-network]
 # Nothing is parsed or judged: evidence/P001-A.A/facts.md sets the output beside GUIDE Part 4 by hand.
 # shellcheck disable=SC2016  # the single-quoted commands are printed as written, then run by bash -c
@@ -34,7 +34,7 @@ probe https://registry.npmjs.org/-/ping https://repo.maven.apache.org/maven2/org
   https://maven.google.com/androidx/core/core/maven-metadata.xml https://dl.google.com/android/repository/repository2-3.xml \
   https://services.gradle.org/distributions/gradle-9.9.3-bin.zip \
   https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml \
-  https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip https://api.github.com/ \
+  https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip \
   https://registry-1.docker.io/v2/ "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull" \
   https://archive.ubuntu.com/ubuntu/dists/noble/Release https://pypi.org/simple/ \
   https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz'
