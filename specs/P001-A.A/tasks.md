@@ -36,7 +36,7 @@ Version 4d (the answer to the 4c re-review; a code change starts from a failing 
 - [x] T069 [US1] Simplify pass at 3ca4490: nothing cut, about 1.0 times; the numbers in `evidence/P001-A.A/lint.txt` part 6, what was tried in part 7.
 - [x] T070 [US1] Planted defects: `evidence/P001-A.A/mutations.py` (61: the re-review's nine survivors added), `evidence/P001-A.A/mutations.txt` (every plant against version 4c's tests, where the nine pass; then against 4d's, twice, the second with a space in TMPDIR's path: 61 of 61 caught in each).
 - [x] T071 [US1] Evidence: `evidence/P001-A.A/facts.txt` (one real run with network), `facts.md`, `review.md` (15 findings typed; review 3's 18 cut rows retyped), `review-v3.json` (statuses masked), `lint.txt`.
-- [ ] T072 [US1] Harness layer before (138c0f2) and after: `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log`.
-- [ ] T073 [US1] Records for the orchestrator: `<scratch>/scratchpad/rework-A4d/proposals.md` (not committed).
-- [ ] T074 [US1] Converge: the code against the spec, the plan, the rulings and every finding.
+- [x] T072 [US1] Harness layer before (138c0f2) and after (1aeb045): `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log`: 85 tests, 78 pass and the same 7 fail at both; this pocket's R10 test renamed (14 URLs to 13).
+- [x] T073 [US1] Records for the orchestrator: `<scratch>/scratchpad/rework-A4d/proposals.md` (not committed).
+- [x] T074 [US1] Converge: the code against the spec, the plan, the rulings and every finding. Found and fixed before their commits: the review.md row of reproduce#0 named the API root's measured status; no run had a space in TMPDIR's path, which review 4's break#3 row cites (run 3 added); two rows of plan.md's file table were inexact.
 - [ ] T075 [US1] Focused re-review of version 4d (D-172); `tests.txt` recorded after the merge.
