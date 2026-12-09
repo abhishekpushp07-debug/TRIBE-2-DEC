@@ -1,4 +1,4 @@
-# made at 20b039f (branch pocket-D); each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
+# made at 20b039f (branch pocket-D), :39-41 run again alone at 5384101 so that :39 also stops when dpkg -V fails; each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
 # R1 · installed here
 $ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
 2026-12-09 15:44 UTC
@@ -36,7 +36,7 @@ auxfiles partial
 638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
 
 # R3 · the image's PGDG setup script (read in full before running it) is the packaged one, and its keyring holds only the key postgresql.org publishes; if not, the run stops here
-$ n=$(dpkg -V postgresql-common | grep -c -v -E '^missing +/usr/share/(doc|man)/'); echo "postgresql-common files changed since install: $n"; test "$n" = 0 && mkdir -m 700 <scratch>/gpg && gpg --homedir <scratch>/gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | paste -sd' ' | grep -x B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+$ dpkg -V postgresql-common > <scratch>/dpkg-V.txt && n=$(grep -c -v -E '^missing +/usr/share/(doc|man)/' <scratch>/dpkg-V.txt); echo "postgresql-common files changed since install: $n"; test "$n" = 0 && mkdir -m 700 <scratch>/gpg && gpg --homedir <scratch>/gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | paste -sd' ' | grep -x B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 postgresql-common files changed since install: 0
 B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 

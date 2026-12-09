@@ -1,6 +1,6 @@
-# made at cd870d7 (branch pocket-D); each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
+# made at cd870d7 (branch pocket-D), :3-5 run again at 5384101 in a new detached worktree at cd870d7, removed after, so that :3 also stops when git status fails; each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
 # the harness layer (Node 24), its temporary files in <scratch>/tmp, at the commit this pocket started from, in a new detached worktree removed after its run, and at its evidence commit, in this checkout; then passing and failing tests compared by name
-$ n=$(git status --porcelain | wc -l); echo "changed files in this checkout: $n"; test "$n" = 0 && git rev-parse --short HEAD
+$ s=$(git status --porcelain) && n=$(printf '%s' "$s" | grep -c .); echo "changed files in this checkout: $n"; test "$n" = 0 && git rev-parse --short HEAD
 changed files in this checkout: 0
 cd870d7
 $ cat /proc/loadavg; mkdir <scratch>/tmp && git worktree add -q --detach <scratch>/base 5f2fd50 && (cd <scratch>/base && git rev-parse --short HEAD && { TMPDIR=<scratch>/tmp PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs > <scratch>/5f2fd50.log 2>&1; echo "exit $?"; }) && git worktree remove <scratch>/base && grep -E '^ℹ (tests|pass|fail|skipped|todo) ' <scratch>/5f2fd50.log
