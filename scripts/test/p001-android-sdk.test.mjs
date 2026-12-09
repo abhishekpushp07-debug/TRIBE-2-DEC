@@ -281,19 +281,19 @@ test("R10 of two installs racing into one SDK the second waits for the first, th
 test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was", async (t) => {
   // So are a link to nowhere at cmdline-tools/latest and a file named cmdline-tools, before any download: a recording
   // curl is first on PATH.
-  /** @type {[string, (old: string, fx: Fixture) => void][]} */
-  const cases = ["23.0", "24.1", "2.0", "24.0.1", "2400"].map((revision) => [revision, (old, fx) => {
-    put(join(old, "source.properties"), `Pkg.Revision=${revision}\n`);
-    put(join(old, "bin", "android"), stub(fx), 0o755);
-  }]);
-  cases.push(["a link to nowhere", (old) => { mkdirSync(dirname(old), { recursive: true }); symlinkSync(join(dirname(old), "nowhere"), old); }],
-    ["a file named cmdline-tools", (old) => { put(dirname(old), "not a folder\n"); }]);
-  for (const [name, make] of cases) {
+  for (const name of ["23.0", "24.1", "2.0", "24.0.1", "2400", "a link to nowhere", "a file named cmdline-tools"]) {
     const fx = fixture(t);
     const script = copy(fx, {});
     const curl = put(join(fx.dir, "bin", "curl"), `#!/usr/bin/env bash\nprintf 'curl\\t\\n' >> ${sh(fx.calls)}\n`, 0o755);  // records a download
     const old = join(fx.sdk, "cmdline-tools", "latest");
-    make(old, fx);
+    if (name === "a file named cmdline-tools") put(dirname(old), "not a folder\n");
+    else if (name === "a link to nowhere") {
+      mkdirSync(dirname(old), { recursive: true });
+      symlinkSync("nowhere", old);
+    } else {
+      put(join(old, "source.properties"), `Pkg.Revision=${name}\n`);
+      put(join(old, "bin", "android"), stub(fx), 0o755);
+    }
     const before = tree(fx.sdk);
     const r = await run(script, fx, { PATH: `${dirname(curl)}:${process.env.PATH}` });
     assert.deepEqual([r.status, r.stdout, r.stderr, tree(fx.sdk), calls(fx)],
