@@ -20,7 +20,7 @@ Version 4 (every code change starts from a failing test, recorded with `scripts/
 Version 4c (the answer to review 4; every code change starts from a failing test, recorded with `scripts/redlog.mjs`):
 - [x] T056 [US1] Spec, plan and tasks version 4c: `specs/P001-A.A/spec.md`, `plan.md`, `tasks.md`.
 - [x] T057 [US1] Tests: the 9 tests of the spec in `scripts/test/p001-platform-facts.test.mjs` (R8's test cut; R10's renamed: a bare run with a fake curl and a fake timeout); red log `evidence/redlogs/P001-A.A.r9.{json,log}`, recorded against version 4's `scripts/p001/platform-facts.sh`.
-- [ ] T058 [US1] Script: `scripts/p001/platform-facts.sh`, the smallest change that passes.
+- [x] T058 [US1] Script: `scripts/p001/platform-facts.sh`, the smallest change that passes.
 - [ ] T059 [US1] Simplify pass: before and after numbers in `evidence/P001-A.A/lint.txt` and the report line.
 - [ ] T060 [US1] Evidence: `evidence/P001-A.A/facts.txt` (one real run with network), `facts.md` (by hand), `review.md` (41 findings typed), `review-v3.json` (masked), `lint.txt`.
 - [ ] T061 [US1] Planted defects: `evidence/P001-A.A/mutations.py`, `evidence/P001-A.A/mutations.txt`.
