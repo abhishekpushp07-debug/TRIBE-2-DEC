@@ -172,6 +172,7 @@ test("gate: evidence that does not match its list fails the gate", () => {
   // Each case starts from that passing evidence and changes one thing.
   const cases = [
     [(d) => listed(d, "PX.a", "lib/a.mjs", [], { list_blob: undefined }), [`${f}: ${NOT_EVIDENCE}`]],
+    [(d) => listed(d, "PX.a", "lib/a.mjs", [], { blobs: undefined }), [`${f}: ${NOT_EVIDENCE}`]],
     [(d) => put(d, f, JSON.stringify({ planted: 15, caught: 0, survived: [], blobs: {} })), [`${f}: ${NOT_EVIDENCE}`]],
     [(d) => listed(d, "PX.a", "lib/a.mjs", [], { planted: 3, caught: 3 }), [`${f}: planted 3, but the list has 2 defects`]],
     [(d) => listed(d, "PX.a", "lib/a.mjs", [], { caught: 0 }), [`${f}: planted 2, but caught + survived is 0`]],

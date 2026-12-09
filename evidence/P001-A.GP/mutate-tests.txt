@@ -1,16 +1,24 @@
 $ node --test --test-reporter=spec scripts/test/mutate.test.mjs
-✔ mutate: a defect a test catches is caught (248.748494ms)
-✔ mutate: a defect no test catches survives (155.445961ms)
-✔ mutate: a timeout is not a catch (1364.853848ms)
-✔ mutate: a setup error is not a catch (152.620745ms)
-✔ mutate: a find that matches 0 or 2 times is refused (117.772434ms)
-✔ mutate: the file is restored after every run (548.732359ms)
-ℹ tests 6
+✔ mutate: a defect a test catches is caught (465.418899ms)
+✔ mutate: the evidence binds the list, the command and the files it read (155.434588ms)
+✔ mutate: a defect no test catches survives (306.545169ms)
+✔ mutate: a timeout is not a catch (1488.945137ms)
+✔ mutate: a grandchild holding stdout does not delay the restore (154.863746ms)
+✔ mutate: a red baseline is refused (630.385964ms)
+✔ mutate: a setup error is not a catch (288.032435ms)
+✔ mutate: a find that matches 0 or 2 times is refused (148.265515ms)
+✔ mutate: a bad list is refused before anything is planted (1472.970323ms)
+✔ mutate: the file is restored after every run (550.109545ms)
+✔ mutate: a second run is refused while the first holds the lock (218.986021ms)
+✔ mutate: --restore puts back only a planted file inside the root (777.866537ms)
+✔ mutate: a signal restores the file (2014.402001ms)
+✔ mutate: a file that cannot be restored stops the runner (136.747955ms)
+ℹ tests 14
 ℹ suites 0
-ℹ pass 6
+ℹ pass 14
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 2657.686116
+ℹ duration_ms 8887.859048
 exit code: 0
