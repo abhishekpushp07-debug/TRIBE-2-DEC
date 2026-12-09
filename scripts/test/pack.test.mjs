@@ -29,10 +29,10 @@ function fixture() {
   writeFileSync(join(dir, "out.txt"), "TESTS ok\n");
   return dir;
 }
-function pack(dir, job, out = "pack.md") {
+function pack(dir, job, out = "pack.md", env = process.env) {
   built(); rmSync(join(dir, out), { force: true });
   writeFileSync(join(dir, "job.json"), JSON.stringify(job));
-  const r = spawnSync("node", [PACK, "job.json", out], { cwd: dir, encoding: "utf8" });
+  const r = spawnSync("node", [PACK, "job.json", out], { cwd: dir, encoding: "utf8", env, timeout: 15000 });
   return { ...r, text: existsSync(join(dir, out)) ? readFileSync(join(dir, out), "utf8") : null };
 }
 const section = (text, name) => assert.notEqual(text, null, "the pack was not written") ?? text.split(new RegExp(`^# ${name}$`, "m"))[1]?.split(/^# (?:rules|detail|cards|task|files|diff|tests|lens)$/m)[0];
@@ -189,7 +189,7 @@ test("pack: diff comes before tests", () => {
   assert.ok(r.text.indexOf("# diff\n") > -1 && r.text.indexOf("# diff\n") < r.text.indexOf("# tests\n"));
 });
 
-test("pack: cards are separated by one blank line", () => {
+test("pack: cards are separated by two blank lines", () => {
   const d = fixture();
   writeFileSync(join(d, "card2.md"), "CARD two\n");
   const r = pack(d, { task: "t", cards: ["card.md", "card2.md"] });
@@ -206,4 +206,180 @@ test("pack: a file excerpt opens with its range", () => {
   const d = fixture();
   const r = pack(d, { task: "t", files: [{ path: "src/a.js", lines: "2-3" }] });
   assert.ok(r.text.includes("## src/a.js 2-3\nl2\nl3\n"));
+});
+
+// two commits in a fresh repository: src/a.js and src/b.js both change in the second
+function repo(d) {
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });
+  writeFileSync(join(d, "src", "b.js"), "b1\nb2\n");
+  git("init", "-q"); git("add", "src"); git("commit", "-qm", "one");
+  writeFileSync(join(d, "src", "a.js"), "l1\nCHANGED\nl3\nl4\nl5\n");
+  writeFileSync(join(d, "src", "b.js"), "b1\nBCHANGED\n");
+  git("commit", "-qam", "two");
+}
+
+test("pack: a diff can be restricted to paths", () => {
+  const d = fixture(); repo(d);
+  const one = pack(d, { task: "t", diff: "HEAD~1..HEAD -- src/a.js" });
+  assert.equal(one.status, 0, one.stderr);
+  const diff = section(one.text, "diff");
+  assert.match(diff, /^\+CHANGED$/m); assert.doesNotMatch(diff, /BCHANGED|b\.js/);
+  const two = pack(d, { task: "t", diff: "HEAD~1..HEAD -- src/a.js src/b.js" });
+  assert.match(section(two.text, "diff"), /^\+CHANGED$/m); assert.match(section(two.text, "diff"), /^\+BCHANGED$/m);
+  const all = pack(d, { task: "t", diff: "HEAD~1..HEAD" });
+  assert.match(section(all.text, "diff"), /^\+BCHANGED$/m);
+});
+
+test("pack: the diff ignores user git settings", () => {
+  const d = fixture(); repo(d);
+  const cfg = join(d, "gitconfig");
+  writeFileSync(cfg, "[color]\n\tui = always\n\tdiff = always\n[diff]\n\tnoprefix = true\n\tmnemonicPrefix = true\n\texternal = echo EXTERNAL\n");
+  const env = { ...process.env, GIT_CONFIG_GLOBAL: cfg, GIT_CONFIG_SYSTEM: "/dev/null", HOME: d, XDG_CONFIG_HOME: d };
+  const r = pack(d, { task: "t", diff: "HEAD~1..HEAD -- src/a.js" }, "pack.md", env);
+  assert.equal(r.status, 0, r.stderr);
+  const diff = section(r.text, "diff");
+  assert.doesNotMatch(diff, /\x1b/, "no colour codes");
+  assert.doesNotMatch(diff, /EXTERNAL/, "no external diff tool");
+  assert.match(diff, /^--- a\/src\/a\.js$/m); assert.match(diff, /^\+\+\+ b\/src\/a\.js$/m);
+  // the same bytes as with no user settings at all
+  const plain = pack(d, { task: "t", diff: "HEAD~1..HEAD -- src/a.js" }, "plain.md", { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null" });
+  assert.equal(r.text, plain.text);
+  // an option is not a revision or a path: nothing is run, nothing is written
+  for (const diff of ["--output=x", "--output=x HEAD~1..HEAD", "HEAD~1..HEAD --output=x", "HEAD~1..HEAD -- --output=x", "HEAD~1..HEAD -- src/a.js --output=x", "-x..HEAD", "HEAD~1..HEAD -- ", "HEAD~1..HEAD --", "HEAD~1", "", " HEAD~1..HEAD", "HEAD~1..HEAD  -- src/a.js"]) {
+    const bad = pack(d, { task: "t", diff }, "bad.md");
+    assert.equal(bad.status, 2, `${JSON.stringify(diff)}: ${bad.stderr}`); assert.equal(bad.text, null);
+    assert.equal(existsSync(join(d, "x")), false, `${JSON.stringify(diff)} wrote a file`);
+  }
+});
+
+test("pack: a bad job exits 2", () => {
+  const d = fixture(); repo(d);
+  const bad = [
+    null, [], "task", 7, true, {}, { task: "" }, { task: 5 }, { task: ["t"] },
+    { task: "t", rules: 42 }, { task: "t", rules: "1" }, { task: "t", rules: [0] }, { task: "t", rules: [-1] },
+    { task: "t", rules: [1.5] }, { task: "t", rules: ["1"] }, { task: "t", rules: [null] }, { task: "t", rules: null },
+    { task: "t", detail: "2" }, { task: "t", detail: 2 }, { task: "t", detail: null },
+    { task: "t", cards: "card.md" }, { task: "t", cards: [1] }, { task: "t", cards: [null] }, { task: "t", cards: null },
+    { task: "t", files: "src/a.js" }, { task: "t", files: [{ path: "src/a.js" }] }, { task: "t", files: [{ lines: "1-2" }] },
+    { task: "t", files: [{ path: "src/a.js", lines: 2 }] }, { task: "t", files: [{ path: "src/a.js", lines: ["2-3"] }] }, { task: "t", files: [{ path: 3, lines: "1-2" }] },
+    { task: "t", files: ["src/a.js"] }, { task: "t", files: [null] }, { task: "t", files: null },
+    { task: "t", diff: 5 }, { task: "t", diff: null }, { task: "t", tests: 5 }, { task: "t", lens: 5 },
+  ];
+  for (const job of bad) {
+    const r = pack(d, job, "bad.md");
+    assert.equal(r.status, 2, `${JSON.stringify(job)}: ${r.stderr}`); assert.equal(r.text, null);
+    assert.match(r.stderr, /^pack: /, "a message, not a stack trace");
+  }
+  // a job that is not an object is named so, whatever it holds
+  for (const job of [null, [], ["t"], "task", 7, true]) assert.match(pack(d, job, "bad.md").stderr, /^pack: the job must be an object/, JSON.stringify(job));
+  // numbers the plan really has are still refused unless they are positive integers
+  writeFileSync(join(d, "GODS-PLAN.md"), PLAN + "**Rule 0 · Zero.** Nothing.\n**Rule 1.5 · Half.** Half.\n");
+  for (const rules of [[0], [1.5], [1, 0]]) {
+    const r = pack(d, { task: "t", rules }, "bad.md");
+    assert.equal(r.status, 2, `${JSON.stringify(rules)}: ${r.stderr}`); assert.equal(r.text, null); assert.match(r.stderr, /^pack: rules must be/);
+  }
+  writeFileSync(join(d, "GODS-PLAN.md"), PLAN);
+  // the good forms of the same fields still work
+  const ok = pack(d, { task: "t", rules: [1], detail: ["2"], cards: ["card.md"], files: [{ path: "src/a.js", lines: "1-2" }], diff: "HEAD~1..HEAD", tests: "out.txt", lens: "L" }, "ok.md");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(pack(d, { task: "t", rules: [], detail: [], cards: [], files: [] }, "empty.md").text, "# task\nt\n");
+  // a job that is not JSON
+  writeFileSync(join(d, "job.json"), "{nope");
+  const r = spawnSync("node", [PACK, "job.json", "x.md"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 2);
+});
+
+test("pack: usage takes exactly two arguments", () => {
+  const d = fixture();
+  writeFileSync(join(d, "job.json"), JSON.stringify({ task: "t" }));
+  for (const args of [[], ["job.json"], ["job.json", "a.md", "b.md"], ["job.json", "a.md", ""]]) {
+    const r = spawnSync("node", [PACK, ...args], { cwd: d, encoding: "utf8" });
+    assert.equal(r.status, 2, `${args.length} arguments: ${r.stderr}`); assert.match(r.stderr, /usage/);
+    assert.equal(existsSync(join(d, "a.md")), false);
+  }
+  assert.equal(spawnSync("node", [PACK, "job.json", "a.md"], { cwd: d, encoding: "utf8" }).status, 0);
+  // an empty argument is not a path
+  assert.equal(spawnSync("node", [PACK, "job.json", ""], { cwd: d, encoding: "utf8" }).status, 2);
+});
+
+// a pack of exactly `bytes` bytes: the task part, then a tests part filled with `ch` (of `width` bytes each) and "x" to fit
+function sized(d, bytes, ch = "x") {
+  const base = Buffer.byteLength(pack(d, { task: "t" }, "base.md").text) + "\n# tests\n".length + 1;
+  const width = Buffer.byteLength(ch), n = Math.floor((bytes - base) / width);
+  writeFileSync(join(d, "fill.txt"), ch.repeat(n) + "x".repeat(bytes - base - n * width));
+  return pack(d, { task: "t", tests: "fill.txt" }, "sized.md");
+}
+
+test("pack: a non-ASCII pack is counted in bytes", () => {
+  const d = fixture();
+  // 40,000 euro signs are 40,000 characters but 120,000 bytes: 40,000 tokens
+  writeFileSync(join(d, "euro.txt"), "€".repeat(40000) + "\n");
+  const r = pack(d, { task: "t", tests: "euro.txt" }, "euro.md");
+  assert.equal(r.status, 2, r.stderr); assert.equal(r.text, null);
+  assert.match(r.stderr, /tests: 40000\n/); assert.match(r.stderr, /over 25000/);
+  // 26,667 tokens from 26,667 euro signs' worth of characters in 2-byte letters: é is 2 bytes
+  writeFileSync(join(d, "e.txt"), "é".repeat(40000) + "\n");
+  const e = pack(d, { task: "t", tests: "e.txt" }, "e.md");
+  assert.equal(e.status, 2); assert.match(e.stderr, /tests: 26667\n/);
+  // a pack just under the cap by characters and under by bytes is written, and its count is in bytes
+  const ok = sized(d, 74997, "é");
+  assert.equal(ok.status, 0, ok.stderr); assert.equal(Buffer.byteLength(ok.text), 74997);
+  assert.ok(ok.text.length < 74997, "the fixture is non-ASCII");
+  assert.match(ok.stdout, /: 24999 tokens\n/);
+});
+
+test("pack: a pack of 25,001 tokens is refused", () => {
+  const d = fixture();
+  for (const [bytes, status] of [[75000, 0], [75001, 2], [75002, 2], [75003, 2], [75004, 2]]) {
+    const r = sized(d, bytes);
+    assert.equal(Buffer.byteLength(r.text ?? "x".repeat(bytes)), bytes);
+    assert.equal(r.status, status, `${bytes} bytes: ${r.stderr}`);
+    if (status === 2) { assert.equal(r.text, null); assert.match(r.stderr, new RegExp(`${Math.ceil(bytes / 3)} tokens is over 25000`)); }
+    else assert.match(r.stdout, /: 25000 tokens\n/);
+  }
+});
+
+test("pack: trailing blank lines are trimmed from every part", () => {
+  const d = fixture();
+  writeFileSync(join(d, "card.md"), "CARD one\n\n\n"); writeFileSync(join(d, "out.txt"), "TESTS ok\n\n\n\n");
+  repo(d);
+  writeFileSync(join(d, "src", "blank.js"), "l1\nl2\n\n\nl5\n");
+  const r = pack(d, {
+    task: "t\n\n\n", lens: "L\n\n", rules: [1], detail: ["2"], cards: ["card.md"], tests: "out.txt",
+    files: [{ path: "src/blank.js", lines: "2-4" }], diff: "HEAD~1..HEAD -- src/b.js",
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.doesNotMatch(r.text, /\n\n\n/, "no part leaves a blank run behind");
+  assert.ok(r.text.includes("## src/blank.js 2-4\nl2\n\n# diff\n"), "the excerpt's trailing blank lines are trimmed");
+  assert.match(section(r.text, "rules"), /^\n\*\*Rule 1 · First\.\*\* Alpha line\.\nsecond line of one\.\n\n$/);
+  assert.ok(r.text.includes("CARD one\n\n# task\nt\n\n# files"), "card and task are trimmed");
+  assert.ok(r.text.endsWith("# tests\nTESTS ok\n\n# lens\nL\n"));
+});
+
+test("pack: a range of 0 or with stray text is refused", () => {
+  const d = fixture();
+  for (const lines of ["0-2", "0-0", "00-2", "x2-3", "2-3x", " 2-3", "2-3 ", "2-3\n", "2--3", "-2-3", "2", "2-", "-3", "a-b", "", "2–3"]) {
+    const r = pack(d, { task: "t", files: [{ path: "src/a.js", lines }] }, "r.md");
+    assert.equal(r.status, 2, `${JSON.stringify(lines)}: ${r.stderr}`); assert.equal(r.text, null);
+  }
+  // the whole file, and each end of it, is allowed
+  for (const lines of ["1-5", "1-1", "5-5", "01-02"]) {
+    const r = pack(d, { task: "t", files: [{ path: "src/a.js", lines }] }, "r.md");
+    assert.equal(r.status, 0, `${lines}: ${r.stderr}`);
+  }
+  // a file without a final newline: its last line counts
+  writeFileSync(join(d, "src", "n.js"), "a\nb");
+  assert.equal(pack(d, { task: "t", files: [{ path: "src/n.js", lines: "1-2" }] }).status, 0);
+  assert.equal(pack(d, { task: "t", files: [{ path: "src/n.js", lines: "1-3" }] }).status, 2);
+});
+
+test("pack: the parts come in the fixed order", () => {
+  const d = fixture(); repo(d);
+  const r = pack(d, {
+    lens: "L", tests: "out.txt", diff: "HEAD~1..HEAD", files: [{ path: "src/a.js", lines: "1-2" }], task: "T",
+    cards: ["card.md"], detail: ["2"], rules: [1],
+  });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual([...r.text.matchAll(/^# (rules|detail|cards|task|files|diff|tests|lens)$/gm)].map((m) => m[1]),
+    ["rules", "detail", "cards", "task", "files", "diff", "tests", "lens"]);
 });

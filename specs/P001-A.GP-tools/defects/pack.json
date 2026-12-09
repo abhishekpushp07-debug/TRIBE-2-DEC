@@ -1,7 +1,7 @@
 {
  "id": "P001-A.GP.mut-pack",
  "test": [
-  "/opt/node24/bin/node",
+  "node",
   "--test",
   "--test-reporter=spec",
   "scripts/test/pack.test.mjs"
@@ -46,8 +46,8 @@
   {
    "id": "part-order-diff-tests",
    "file": "scripts/pack.mjs",
-   "find": "if (job.diff) add(\"diff\", gitDiff(job.diff));\nif (job.tests) add(\"tests\", read(job.tests));",
-   "replace": "if (job.tests) add(\"tests\", read(job.tests));\nif (job.diff) add(\"diff\", gitDiff(job.diff));",
+   "find": "if (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));\nif (job.tests) add(\"tests\", read(job.tests));",
+   "replace": "if (job.tests) add(\"tests\", read(job.tests));\nif (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));",
    "covers": "R9"
   },
   {
@@ -91,6 +91,237 @@
    "find": "Math.ceil(",
    "replace": "Math.floor(",
    "covers": "R10"
+  },
+  {
+   "id": "byte-length-as-chars",
+   "file": "scripts/pack.mjs",
+   "find": "Buffer.byteLength(s)",
+   "replace": "s.length",
+   "covers": "R10"
+  },
+  {
+   "id": "add-trim-end",
+   "file": "scripts/pack.mjs",
+   "find": "[name, body.trimEnd()]",
+   "replace": "[name, body]",
+   "covers": "R9"
+  },
+  {
+   "id": "range-start-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "/^(\\d+)-(\\d+)$/",
+   "replace": "/(\\d+)-(\\d+)$/",
+   "covers": "R9"
+  },
+  {
+   "id": "range-end-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "/^(\\d+)-(\\d+)$/",
+   "replace": "/^(\\d+)-(\\d+)/",
+   "covers": "R9"
+  },
+  {
+   "id": "range-zero-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "+a < 1",
+   "replace": "+a < 0",
+   "covers": "R9"
+  },
+  {
+   "id": "range-last-line",
+   "file": "scripts/pack.mjs",
+   "find": "+b > ls.length",
+   "replace": "+b >= ls.length",
+   "covers": "R9"
+  },
+  {
+   "id": "cap-25010",
+   "file": "scripts/pack.mjs",
+   "find": "const CAP = 25000;",
+   "replace": "const CAP = 25010;",
+   "covers": "R10"
+  },
+  {
+   "id": "cap-25001",
+   "file": "scripts/pack.mjs",
+   "find": "total > CAP",
+   "replace": "total > CAP + 1",
+   "covers": "R10"
+  },
+  {
+   "id": "order-rules-after-detail",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.rules) { const ls = read(\"GODS-PLAN.md\").split(\"\\n\"); add(\"rules\", job.rules.map((n) => rule(ls, n)).join(\"\\n\\n\")); }\nif (job.detail) { const ls = read(\"docs/CLAUDE-DETAIL.md\").split(\"\\n\"); add(\"detail\", job.detail.map((n) => detail(ls, n)).join(\"\\n\\n\")); }",
+   "replace": "if (job.detail) { const ls = read(\"docs/CLAUDE-DETAIL.md\").split(\"\\n\"); add(\"detail\", job.detail.map((n) => detail(ls, n)).join(\"\\n\\n\")); }\nif (job.rules) { const ls = read(\"GODS-PLAN.md\").split(\"\\n\"); add(\"rules\", job.rules.map((n) => rule(ls, n)).join(\"\\n\\n\")); }",
+   "covers": "R9"
+  },
+  {
+   "id": "order-diff-before-files",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.files) add(\"files\", job.files.map(excerpt).join(\"\\n\\n\"));\nif (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));",
+   "replace": "if (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));\nif (job.files) add(\"files\", job.files.map(excerpt).join(\"\\n\\n\"));",
+   "covers": "R9"
+  },
+  {
+   "id": "order-diff-before-rules",
+   "file": "scripts/pack.mjs",
+   "find": "const parts = [];\nconst add = (name, body) => body && parts.push([name, body.trimEnd()]);\n",
+   "replace": "const parts = [];\nconst add = (name, body) => body && parts.push([name, body.trimEnd()]);\nif (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));\n",
+   "covers": "R9"
+  },
+  {
+   "id": "order-lens-before-tests",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.tests) add(\"tests\", read(job.tests));\nadd(\"lens\", job.lens);",
+   "replace": "add(\"lens\", job.lens);\nif (job.tests) add(\"tests\", read(job.tests));",
+   "covers": "R9"
+  },
+  {
+   "id": "order-task-before-cards",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.cards) add(\"cards\", job.cards.map((p) => `## ${p}\\n${read(p)}`).join(\"\\n\\n\"));\nadd(\"task\", job.task);",
+   "replace": "add(\"task\", job.task);\nif (job.cards) add(\"cards\", job.cards.map((p) => `## ${p}\\n${read(p)}`).join(\"\\n\\n\"));",
+   "covers": "R9"
+  },
+  {
+   "id": "diff-paths-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "\"--\", ...args.slice(1)]",
+   "replace": "\"--\"]",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-ext-diff-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-ext-diff\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-color-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-color\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-src-prefix-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "\"--src-prefix=a/\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-dst-prefix-dropped",
+   "file": "scripts/pack.mjs",
+   "find": ", \"--dst-prefix=b/\"]",
+   "replace": "]",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-option-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "args.some((a) => a.startsWith(\"-\"))",
+   "replace": "false",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-start-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "/^(\\S+\\.\\.",
+   "replace": "/(\\S+\\.\\.",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-end-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "))?$/;",
+   "replace": "))?/;",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-empty-skipped",
+   "file": "scripts/pack.mjs",
+   "find": "job.diff !== undefined",
+   "replace": "job.diff",
+   "covers": "R31"
+  },
+  {
+   "id": "usage-extra-argument",
+   "file": "scripts/pack.mjs",
+   "find": "args.length !== 2",
+   "replace": "args.length < 2",
+   "covers": "R31"
+  },
+  {
+   "id": "usage-empty-out",
+   "file": "scripts/pack.mjs",
+   "find": " || !args[1]",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "job-null-allowed",
+   "file": "scripts/pack.mjs",
+   "find": " || job === null",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "job-array-allowed",
+   "file": "scripts/pack.mjs",
+   "find": " || Array.isArray(job))",
+   "replace": ")",
+   "covers": "R31"
+  },
+  {
+   "id": "task-empty-allowed",
+   "file": "scripts/pack.mjs",
+   "find": " || job.task === \"\"",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "rules-zero-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "Number.isInteger(n) && n > 0",
+   "replace": "Number.isInteger(n) && n >= 0",
+   "covers": "R31"
+  },
+  {
+   "id": "rules-fraction-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "Number.isInteger(n) && n > 0",
+   "replace": "typeof n === \"number\" && n > 0",
+   "covers": "R31"
+  },
+  {
+   "id": "detail-shape-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": "(v) => Array.isArray(v), \"an array\"",
+   "replace": "() => true, \"an array\"",
+   "covers": "R31"
+  },
+  {
+   "id": "cards-shape-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": "list(v, isStr), \"an array of strings\"",
+   "replace": "Array.isArray(v), \"an array of strings\"",
+   "covers": "R31"
+  },
+  {
+   "id": "files-lines-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": " && isStr(f.path) && isStr(f.lines)",
+   "replace": " && isStr(f.path)",
+   "covers": "R31"
+  },
+  {
+   "id": "shape-null-skipped",
+   "file": "scripts/pack.mjs",
+   "find": "key in job &&",
+   "replace": "job[key] &&",
+   "covers": "R31"
   }
  ]
 }

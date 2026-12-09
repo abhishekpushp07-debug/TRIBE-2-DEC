@@ -1,0 +1,23 @@
+{
+ "pocket": "P001-A.GP.p2",
+ "recorded_at": "2026-12-09T22:07:05.350Z",
+ "head": "7f349604b5c6550d5460f3c92cf4fc9c6649047d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/pack.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.p1.json",
+  "?? evidence/redlogs/P001-A.GP.p1.log"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/pack.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pack.mjs",
+   "at_base": null,
+   "at_record": "f5cc91470e9592e690638389e4a70975cfa7fc08"
+  }
+ ],
+ "log": "P001-A.GP.p2.log"
+}

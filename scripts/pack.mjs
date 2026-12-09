@@ -24,16 +24,34 @@ const excerpt = ({ path, lines: range }) => {
   if (!a || +a < 1 || +a > +b || +b > ls.length - (ls.at(-1) === "" ? 1 : 0)) fail(`bad line range ${range} for ${path}`);
   return `## ${path} ${range}\n${ls.slice(a - 1, b).join("\n")}`;
 };
-const gitDiff = (range) => {
-  const r = spawnSync("git", ["diff", range], { encoding: "utf8", maxBuffer: 1 << 28 });
-  return r.status === 0 ? r.stdout.trimEnd() : fail(`git diff ${range} failed`);
+// "<rev>..<rev>" or "<rev>..<rev> -- <path> …"; no argument may start with "-" (it would be an option).
+const DIFF = /^(\S+\.\.\S+)(?: -- (\S+(?: \S+)*))?$/;
+const GIT = ["-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--src-prefix=a/", "--dst-prefix=b/"];
+const gitDiff = (arg) => {
+  const m = typeof arg === "string" ? DIFF.exec(arg) : null;
+  const args = m && [m[1], ...(m[2]?.split(" ") ?? [])];
+  if (!args || args.some((a) => a.startsWith("-"))) fail(`bad diff ${JSON.stringify(arg)}: want <rev>..<rev> [-- <path> …]`);
+  const r = spawnSync("git", [...GIT, args[0], "--", ...args.slice(1)], { encoding: "utf8", maxBuffer: 1 << 28 });
+  return r.status === 0 ? r.stdout : fail(`git diff ${arg} failed`);
 };
 
-const [jobPath, outPath] = process.argv.slice(2);
-if (!jobPath || !outPath) fail("usage: pack.mjs <job.json> <out.md>");
+const args = process.argv.slice(2);
+if (args.length !== 2 || !args[0] || !args[1]) fail("usage: pack.mjs <job.json> <out.md>");
+const [jobPath, outPath] = args;
 let job;
 try { job = JSON.parse(read(jobPath)); } catch { fail(`${jobPath} is not JSON`); }
-if (typeof job.task !== "string") fail("the job needs a task");
+const list = (v, ok) => Array.isArray(v) && v.every(ok);
+const isStr = (v) => typeof v === "string";
+if (typeof job !== "object" || job === null || Array.isArray(job)) fail("the job must be an object");
+if (typeof job.task !== "string" || job.task === "") fail("the job needs a task");
+const shape = {
+  rules: [(v) => list(v, (n) => Number.isInteger(n) && n > 0), "an array of positive integers"],
+  detail: [(v) => Array.isArray(v), "an array"],
+  cards: [(v) => list(v, isStr), "an array of strings"],
+  files: [(v) => list(v, (f) => typeof f === "object" && f !== null && isStr(f.path) && isStr(f.lines)), "an array of {path, lines}"],
+  diff: [isStr, "a string"], tests: [isStr, "a string"], lens: [isStr, "a string"],
+};
+for (const [key, [ok, want]] of Object.entries(shape)) if (key in job && !ok(job[key])) fail(`${key} must be ${want}`);
 
 const parts = [];
 const add = (name, body) => body && parts.push([name, body.trimEnd()]);
@@ -42,7 +60,7 @@ if (job.detail) { const ls = read("docs/CLAUDE-DETAIL.md").split("\n"); add("det
 if (job.cards) add("cards", job.cards.map((p) => `## ${p}\n${read(p)}`).join("\n\n"));
 add("task", job.task);
 if (job.files) add("files", job.files.map(excerpt).join("\n\n"));
-if (job.diff) add("diff", gitDiff(job.diff));
+if (job.diff !== undefined) add("diff", gitDiff(job.diff));
 if (job.tests) add("tests", read(job.tests));
 add("lens", job.lens);
 

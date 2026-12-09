@@ -1,1 +1,1 @@
-{"planted":12,"caught":12,"survived":[],"blobs":{"scripts/pack.mjs":"e035fdda77b2a8ade6dd49f4c57da48377a3b7e6"}}
+{"planted":45,"caught":45,"survived":[],"list":"specs/P001-A.GP-tools/defects/pack.json","list_blob":"9cda06a34aea17fe3843644b14b071e48baf44a5","test":["node","--test","--test-reporter=spec","scripts/test/pack.test.mjs"],"blobs":{"scripts/test/pack.test.mjs":"d61698aa971c05de5d56a45cc049b5cc5188522a","scripts/pack.mjs":"ba2db9fcb3e54058af5722ad3f44182c7d9b0ffb"}}
