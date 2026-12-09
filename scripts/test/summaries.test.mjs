@@ -1,0 +1,174 @@
+// R11-R15 (P001-A.GP-tools): scripts/summaries.mjs writes the map, the decisions index and the preview, and checks cards.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+
+const SUM = resolve("scripts/summaries.mjs");
+const ROADMAP = "memory/product/TRIBE-BUILD-GUIDE/ROADMAP-100.md";
+const built = () => assert.ok(existsSync(SUM), "scripts/summaries.mjs does not exist yet");
+const run = (dir, ...args) => { built(); return spawnSync("node", [SUM, ...args], { cwd: dir, encoding: "utf8" }); };
+const put = (dir, path, text) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), text); };
+const git = (dir, date, ...args) => spawnSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
+function commit(dir, date, msg = "c") { git(dir, date, "add", "-A"); const r = git(dir, date, "commit", "-q", "-m", msg); assert.equal(r.status, 0, r.stderr); }
+function repo() {
+  const dir = mkdtempSync(join(tmpdir(), "sum-"));
+  for (const a of [["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@example.invalid"]]) git(dir, "2026-01-01T00:00:00Z", ...a);
+  return dir;
+}
+
+const ROAD = [
+  "# Roadmap", "", "| phase | wave | kind | what | pockets |", "|---|---|---|---|---|",
+  "| [P001](phases/P001.md) | W0 Foundation | foundation | Preview proof | 26 |",
+  "| [P006](phases/P006.md) | W0 Foundation | foundation | Android app shell | 52 |",
+  "| [P007](phases/P007.md) | W1 Accounts | feature | A02 Sign-up | 26 |",
+  "| [P010](phases/P010.md) | W1 Accounts | feature | A04 Profile + A06 Public profile | 52 |",
+  "| [P019](phases/P019.md) | W1 Accounts | gate | Wave 1 gate | 26 |",
+  "| [P100](phases/P100.md) | Launch | launch | Launch readiness | 26 |", "",
+].join("\n");
+const CRUCIAL = "unit,wave,crucial,reason\nP001,W0,no,\nP006-1,W0,no,\nP006-2,W0,no,\nA02,W1,yes,\"sign-in, and recovery\"\nA04,W1,no,\nA06,W1,yes,x\n";
+const PROGRESS = [
+  "id,phase,title,status,commit,evidence",
+  "P001-A.A,P001-A,Read it,done,,", "P001-A.B,P001-A,\"Map, then measure\",todo,,",
+  "P006-A.1A,P006-A,One,done,,", "P006-A.2A,P006-A,Two,todo,,", "P006-B.1,P006-B,Close,done,,",
+  "P007-A.A,P007-A,\"Sign up,\nthen in\",done,,", "P007-A.B,P007-A,Next,blocked,,", "P007-B.1,P007-B,Close,done,,",
+  "P010-A.1A,P010-A,Profile,done,,", "P010-A.2A,P010-A,Public,todo,,", "P010-B.1,P010-B,Close,done,,", "",
+].join("\n");
+
+function mapRepo() {
+  const d = repo();
+  put(d, ROADMAP, ROAD); put(d, "plan/crucial-units.csv", CRUCIAL); put(d, "plan/progress.csv", PROGRESS);
+  put(d, "specs/P007-A02/CARD.md", "card\n"); put(d, "specs/P019/CARD.md", "card\n");
+  return d;
+}
+const rows = (text) => text.trim().split("\n").slice(2).map((l) => l.split("|").slice(1, -1).map((c) => c.trim()));
+
+test("summaries: map has one line per unit", () => {
+  const d = mapRepo();
+  const r = run(d, "map");
+  assert.equal(r.status, 0, r.stderr);
+  const text = readFileSync(join(d, "plan/MAP.md"), "utf8");
+  assert.equal(text.split("\n")[0], "| unit | wave | crucial | status | card |");
+  assert.deepEqual(rows(text).map((c) => c.slice(0, 3).join(" ")), [
+    "P001 W0 no", "P006-1 W0 no", "P006-2 W0 no", "A02 W1 yes", "A04 W1 no", "A06 W1 yes", "P019 W1 gate", "P100 Launch launch",
+  ]);
+  assert.equal(rows(text).find((c) => c[0] === "A02")[4], "specs/P007-A02/CARD.md");
+  assert.equal(rows(text).find((c) => c[0] === "P019")[4], "specs/P019/CARD.md");
+  assert.equal(rows(text).find((c) => c[0] === "A04")[4], "-");
+  // the real roadmap and CSVs (copied, so the repository is not touched): 128 lines
+  const real = repo();
+  for (const f of [ROADMAP, "plan/crucial-units.csv", "plan/progress.csv"]) { mkdirSync(dirname(join(real, f)), { recursive: true }); copyFileSync(f, join(real, f)); }
+  assert.equal(run(real, "map").status, 0);
+  const big = readFileSync(join(real, "plan/MAP.md"), "utf8");
+  assert.equal(big.split("\n")[0], "| unit | wave | crucial | status | card |");
+  assert.equal(rows(big).length, 128);
+  assert.deepEqual(rows(big).slice(0, 8).map((c) => c[0]), ["P001", "P002", "P003", "P004", "P005", "P006-1", "P006-2", "A02"]);
+  assert.equal(rows(big).at(-1)[0], "P100");
+  // wrong usage exits 2 and writes nothing
+  assert.equal(run(d, "nope").status, 2); assert.equal(run(d).status, 2); assert.equal(run(d, "map", "extra").status, 2);
+});
+
+test("summaries: map rolls up pocket status", () => {
+  const d = mapRepo();
+  assert.equal(run(d, "map").status, 0);
+  const st = Object.fromEntries(rows(readFileSync(join(d, "plan/MAP.md"), "utf8")).map((c) => [c[0], c[3]]));
+  assert.equal(st.P001, "doing");    // one done, one todo
+  assert.equal(st["P006-1"], "done"); // its own pocket and the B pocket are done
+  assert.equal(st["P006-2"], "doing"); // B pocket done, own pocket todo
+  assert.equal(st.A02, "blocked");   // one pocket blocked wins over done
+  assert.equal(st.A04, "done"); assert.equal(st.A06, "doing");
+  assert.equal(st.P019, "todo"); assert.equal(st.P100, "todo"); // no pockets
+});
+
+test("summaries: index has one line per decision", () => {
+  const d = repo();
+  const long = "x".repeat(200);
+  put(d, "plan/02-decision-register.md", [
+    "# Register", "", "## D-001 · First thing", "- **Status:** open", "- **Choice:** (b), do it.", "",
+    "## D-002 · Second thing", "- **Choice:** " + long, "", "## D-003 · No choice yet", "text", "",
+  ].join("\n"));
+  const r = run(d, "index");
+  assert.equal(r.status, 0, r.stderr);
+  const lines = readFileSync(join(d, "plan/decisions-index.md"), "utf8").trim().split("\n").filter((l) => l.startsWith("- D-"));
+  assert.equal(lines.length, 3);
+  assert.equal(lines[0], "- D-001 · First thing · (b), do it.");
+  assert.equal(lines[1], `- D-002 · Second thing · ${"x".repeat(120)}`);
+  assert.equal(lines[2], "- D-003 · No choice yet · ");
+  assert.equal(run(d, "index", "x").status, 2);
+});
+
+test("summaries: check names each false item", () => {
+  const d = repo();
+  put(d, "plan/02-decision-register.md", "## D-001 · One\n- **Choice:** (a)\n");
+  put(d, "plan/conflicts.md", "C-001 is here\n");
+  put(d, "scripts/a.mjs", "x\n"); put(d, "scripts/test/a.test.mjs", 'test("real name", () => {});\n');
+  const body = (extra) => ["# Card", "`scripts/a.mjs:3-4` and `a.json` and `a b/c` and `https://x/y`", 'Tests: "real name"', "D-001 C-001", ...extra, ""].join("\n");
+  put(d, "specs/ok/CARD.md", body([]));
+  assert.equal(run(d, "check").status, 0);
+  assert.equal(run(d, "check", "specs/ok/CARD.md").status, 0);
+  put(d, "specs/bad/CARD.md", body(["`src/gone.js` `docs/gone.md:7`", 'Test: "no such test" "real name"', "D-999 and C-777"]));
+  const r = run(d, "check");
+  assert.equal(r.status, 1);
+  const out = r.stdout + r.stderr;
+  for (const item of ["src/gone.js", "docs/gone.md", "no such test", "D-999", "C-777", "a.json"]) assert.match(out, new RegExp(item.replace(".", "\\.")));
+  assert.doesNotMatch(out, /scripts\/a\.mjs|real name|D-001|C-001|a b|https/);
+  assert.equal(run(d, "check", "specs/ok/CARD.md").status, 0); // named card only
+  // length: 31 lines fails a card, 30 passes; 61 fails a brief, 60 passes
+  const n = (k) => Array.from({ length: k }, (_, i) => `l${i}`).join("\n") + "\n";
+  for (const [file, ok, over] of [["CARD.md", 30, 31], ["brief.md", 60, 61]]) {
+    put(d, "specs/bad/CARD.md", "x\n"); put(d, "specs/bad/brief.md", "x\n");
+    put(d, `specs/bad/${file}`, n(ok)); assert.equal(run(d, "check").status, 0, `${file} at ${ok}`);
+    put(d, `specs/bad/${file}`, n(over)); const o = run(d, "check"); assert.equal(o.status, 1, `${file} at ${over}`);
+    assert.match(o.stdout + o.stderr, new RegExp(file));
+  }
+  assert.equal(run(d, "check", "specs/missing/CARD.md").status, 1); // an unreadable card is a false item
+});
+
+test("summaries: a card older than its code is stale", () => {
+  const d = repo();
+  put(d, "scripts/a.mjs", "1\n"); put(d, "scripts/b.mjs", "1\n");
+  commit(d, "2026-03-01T10:00:00Z");
+  put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs` `scripts/b.mjs`\n");
+  commit(d, "2026-03-02T10:00:00Z");
+  const fresh = run(d, "stale");
+  assert.equal(fresh.status, 0, fresh.stdout + fresh.stderr);
+  put(d, "scripts/b.mjs", "2\n");
+  commit(d, "2026-03-03T10:00:00Z");
+  const r = run(d, "stale");
+  assert.equal(r.status, 1);
+  assert.match(r.stdout + r.stderr, /specs\/p\/CARD\.md/); assert.match(r.stdout + r.stderr, /scripts\/b\.mjs/);
+  assert.doesNotMatch(r.stdout + r.stderr, /scripts\/a\.mjs/);
+  put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs` `scripts/b.mjs` again\n");
+  commit(d, "2026-03-04T10:00:00Z");
+  assert.equal(run(d, "stale").status, 0);
+  assert.equal(run(d, "stale", "x").status, 2);
+});
+
+test("summaries: preview lists the newest screens", () => {
+  const empty = repo();
+  put(empty, "README.md", "x\n"); commit(empty, "2026-01-02T00:00:00Z");
+  assert.equal(run(empty, "preview").status, 0);
+  const none = readFileSync(join(empty, "PREVIEW.md"), "utf8");
+  assert.equal((none.match(/none yet/g) ?? []).length, 2);
+  const d = repo();
+  for (let i = 1; i <= 14; i++) {
+    const n = String(i).padStart(2, "0");
+    put(d, `previews/P0${n}-A.C/shot${n}.png`, `img${n}`);
+    commit(d, `2026-02-${n}T10:00:00Z`);
+  }
+  put(d, "previews/notes.txt", "not an image"); commit(d, "2026-02-20T10:00:00Z");
+  put(d, "previews/builds.csv", "date,phase,path_or_link\n2026-02-05,P005,old.apk\n2026-02-09,P009,\"https://example.invalid/b,9\"\n2026-02-07,P007,mid.apk\n");
+  commit(d, "2026-02-21T10:00:00Z");
+  assert.equal(run(d, "preview").status, 0);
+  const text = readFileSync(join(d, "PREVIEW.md"), "utf8");
+  const shots = text.split("\n").filter((l) => /^- previews\//.test(l));
+  assert.equal(shots.length, 12);
+  assert.match(shots[0], /^- previews\/P014-A\.C\/shot14\.png .*P014-A\.C/);
+  assert.match(shots[11], /shot03\.png/);
+  assert.doesNotMatch(text, /shot01|shot02|notes\.txt/);
+  assert.match(text, /2026-02-09/); assert.match(text, /example\.invalid\/b,9/); assert.doesNotMatch(text, /old\.apk|mid\.apk/);
+  assert.doesNotMatch(text, /none yet/);
+  assert.equal(run(d, "preview", "x").status, 2);
+});
