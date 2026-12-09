@@ -40,6 +40,7 @@ Summaries (`scripts/summaries.mjs`; tests in `scripts/test/summaries.test.mjs`):
   - `stale` reads a card's files the same way as `check`, and compares `git log -1 --format=%ct` of each with the card's own.
   - With no `previews/` folder and no `previews/builds.csv`, `preview` writes both parts as "none yet".
   - Every command exits 2 on wrong usage. The commands touch only the file they write.
+  - Kept as built (GP4, 10 Dec): 128 means unit rows, under a header and a separator line; in a two-unit phase an A pocket that is neither `A.1…` nor `A.2…` belongs to no unit; a screen's pocket is its folder directly under `previews/` (else `-`), the demo build is the row with the latest date, and a screen line is `- path (pocket X, YYYY-MM-DD)`; `stale` reads cards only, `check` cards and briefs; a named card that does not exist is a false item; a decision without a Choice line gets an empty choice; a card fails at 31 lines, a brief at 61; the map test runs on copies in a temp folder.
 
 Gate (`scripts/gate.mjs`; tests in `scripts/test/gate.test.mjs`):
 - R16 The gate also fails on a false card (R13), a stale card (R14), and on mutation evidence (R17) whose recorded blobs differ from the files now, or that lists a survivor. Tests: "gate: a stale card fails the gate"; "gate: a false card fails the gate"; "gate: stale or survived mutation evidence fails the gate".
