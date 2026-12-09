@@ -24,7 +24,8 @@ const INSTALLING = `android-sdk: installing: ${PACKAGES.join(" ")}
 android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms`;
 const UNPACKING = "Unpacking embedded installation...\n";  // the stub CLI's stdout line, which the script puts on stderr
 const CLI_BYTES = "fixture android-cli\n";
-const NOWHERE = { ZIP_URL: "https://download.invalid/tools.zip", CLI_URL: "https://download.invalid/android-cli" };  // every copy's
+/** The download URLs of every copy whose test names no others: a .invalid host, which no run can reach. */
+const NOWHERE = { ZIP_URL: "https://download.invalid/tools.zip", CLI_URL: "https://download.invalid/android-cli" };
 const TIMEOUT = 120_000;
 
 /** @typedef {{ dir: string, sdk: string, home: string, calls: string }} Fixture */
@@ -280,8 +281,7 @@ test("R10 of two installs racing into one SDK the second waits for the first, th
 });
 
 test("R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere, or a file named cmdline-tools, is refused with exit 6 before any download and left as it was", async (t) => {
-  // So are a link to nowhere at cmdline-tools/latest and a file named cmdline-tools, before any download: a recording
-  // curl is first on PATH.
+  // A recording curl is first on PATH, so a download would show in calls().
   for (const name of ["23.0", "24.1", "2.0", "24.0.1", "2400", "a link to nowhere", "a file named cmdline-tools"]) {
     const fx = fixture(t);
     const script = copy(fx, {});
