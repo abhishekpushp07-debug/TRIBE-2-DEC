@@ -534,3 +534,7 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 - Rule documents get no more review rounds: a change to them is checked by code (the gate, line counts, a grep for each cite) and by one reviewer.
 - The cost of each pocket is measured from its agents' token counts and reported to the owner.
 - Pockets are grouped into features, and a thin working app (sign-in, a video course, live) comes first.
+
+### 12.4 The cost plan (D-202)
+- `plan/03-cost-plan.md` is how every session spends credits: ten rules, K1 to K10. It sits under RG1 and the Diamond Rules, and above 12.3, which it keeps and sharpens.
+- Before any workflow: build the agents' context packs (K3), name each agent's model and turn cap (K4), and check the unit's budget in `plan/cost-ledger.csv` (K7). After it: add its cost to that file with `scripts/cost-report.py`.

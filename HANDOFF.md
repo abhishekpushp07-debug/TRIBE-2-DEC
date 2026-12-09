@@ -7,10 +7,10 @@
 - Work branches in flight (local only until merged): `rework-A4b` at 0629576 (A version 4e), `rework-PROG4b` at dee1408 (PROG version 4c), `rework-I3b` at 40d23c4 (I version 3f). Each ends with one Opus fix round, then merges under lean mode (12.3).
 - `progress.py mark P001-A.D done` refuses a document pocket (no tests.txt; spec at specs/P001-A.D/); PROG version 4 decides the rule, then D is marked.
 
-## The exact next pocket
-1. Merge A 4e, PROG 4c and I 3f when their runs finish (no blocker or major open; minors to each open-issues list); fold their proposals; re-record A, I and PROG with `record`.
-2. Re-plan (lean mode): group the pockets into features; a thin working app first (sign-in, a video course, live), with the cost of each pocket measured and reported.
-3. Then E (install script, PostgreSQL 18), B version 3, P001-A.LINT 1a, S4.
+## The exact next pocket (plan/03-cost-plan.md section 4, D-202)
+1. Measure and cut the fixed context floor every subagent pays for (K3).
+2. Pilot: A 4e, PROG 4c and I 3f from their saved patches (the orchestrator's scratch `stopped-0010/`; if lost, from the branch tips above): one Opus builder each, code checks, one Opus check of each fix, merge.
+3. B version 3, then the P001 close (K9); then P002 under K1 to K7, with its cost in `plan/cost-ledger.csv`.
 
 ## Owner actions waiting
 - OA-07 answered (8 Dec): mobile number and PIN, forgot PIN; OTP by SMS before launch, pipeline built now. OA-08 decided (D-198). Phones OA-02 and OA-03. Also OA-01, OA-04 to OA-06. See `OWNER-ACTIONS.md`.
