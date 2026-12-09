@@ -213,12 +213,6 @@ def whitelisted(command: str, pid: str) -> bool:
                         r"| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.mjs)+", command) is not None
 
 
-def recorded(tree: Path, pid: str) -> tuple[str, int]:
-    """run.txt's command and exit code, or ("", -1) when it is not the three lines that record writes."""
-    m = RUN_TXT.fullmatch(text(tree / f"evidence/{pid}/tests/run.txt"))
-    return (m[1], int(m[2])) if m and whitelisted(m[1], pid) else ("", -1)
-
-
 def judge(xml: Path) -> Verdict:
     """Node's JUnit XML (D-165, D-191): a test fails only on an assertion; any other failure, a skip or a todo refuses the run."""
     try:
@@ -246,7 +240,15 @@ def spec_tests(spec: Path) -> list[str]:
     return [name for item in items for name in re.findall(r"`([^`]+)`", item)]
 
 
-def run_problems(tree: Path, pid: str, command: str, code: int) -> list[str]:
+def run_problems(tree: Path, pid: str, rerun: bool = False) -> list[str]:
+    """Checks 2 and 3 of the run that run.txt records, or (check 4, rerun) of a fresh run of its command in tree."""
+    m = RUN_TXT.fullmatch(text(tree / f"evidence/{pid}/tests/run.txt"))
+    if not m or not whitelisted(m[1], pid):
+        return [f"check 2: evidence/{pid}/tests/run.txt is not `$ <whitelisted command>`, `started <date> <time> IST`, `exit code: <n>`"]
+    command, code = m[1], int(m[2])
+    if rerun:
+        empty(tree / f"evidence/{pid}/tests")  # a re-run that writes nothing cannot pass on the committed XML
+        code = run(command, tree, TIMEOUT)[0]
     found: set[str] = set()
     problems = [f"check 2: the run exited with {code}"] if code else []
     xmls = re.findall(r"--test-reporter-destination=(evidence/\S+\.xml)", command)
@@ -275,10 +277,7 @@ def problems_of(tree: Path, row: Row, k: Kind, log: dict[str, list[str]]) -> lis
     phase = row.id.split(".")[0]
     match k:
         case "code":
-            command, code = recorded(tree, row.id)
-            if not command:
-                return [f"check 2: evidence/{row.id}/tests/run.txt is not `$ <whitelisted command>`, `started <date> <time> IST`, `exit code: <n>`"]
-            return run_problems(tree, row.id, command, code)
+            return run_problems(tree, row.id)
         case "run":
             linked = f"evidence/{row.id}/" in text(tree / f"reports/{phase}.md") + text(tree / f"gates/{phase}.md")
             return [] if linked and (tree / f"evidence/{row.id}").is_dir() else [
@@ -341,9 +340,7 @@ def clean(output: str) -> bool:
 
 def recheck(root: Path, pid: str) -> list[str]:
     with worktree(root) as tree:
-        command = recorded(tree, pid)[0]
-        empty(tree / f"evidence/{pid}/tests")  # a re-run that writes nothing cannot pass on the committed XML
-        return run_problems(tree, pid, command, run(command, tree, TIMEOUT)[0])
+        return run_problems(tree, pid, rerun=True)
 
 
 # ---------------------------------------------------------------- commands
@@ -456,10 +453,9 @@ def cmd_update(root: Path, a: argparse.Namespace) -> int:
              + (" · wapas doing: " + ", ".join(moved)) * bool(moved), f"Agla: {one_line(a.next) or 'tay nahi'}"]
     meta = json.dumps({"at": at.isoformat(timespec="minutes"), "bp": bp, "total": total, "done": done}, separators=(",", ":"))
     old = re.sub(r"^<!-- progress .* -->\n", "", text(root / PROGRESS_MD) or "# PROGRESS\n\n", flags=re.M)
-    heading = re.search(r"^## ", old, re.M)
-    cut = heading.start() if heading else len(old)
+    head, *rest = re.split(r"^(?=## )", old, maxsplit=1, flags=re.M)
     entry = f"## {at:%Y-%m-%d %H:%M} IST\n<!-- progress {meta} -->\n```text\n" + "\n".join(lines) + "\n```\n"
-    (root / PROGRESS_MD).write_text(old[:cut] + entry + ("\n" + old[cut:]) * bool(heading), encoding="utf-8")
+    (root / PROGRESS_MD).write_text(head + entry + "".join("\n" + r for r in rest), encoding="utf-8")
     print(*lines, *(f"{p}: {x}" for p, xs in failing.items() for x in xs), *(f"{p}: re-check: {x}" for p, xs in failed.items() for x in xs), sep="\n")
     return 0
 
@@ -471,26 +467,22 @@ def main() -> int:
     p = sub.add_parser("add")
     p.add_argument("id")
     p.add_argument("--title", required=True)
-    p.set_defaults(fn=cmd_add)
-    p = sub.add_parser("status")
-    p.add_argument("--json", action="store_true")
-    p.set_defaults(fn=cmd_status)
+    sub.add_parser("status").add_argument("--json", action="store_true")
     p = sub.add_parser("mark")
     p.add_argument("id")
     p.add_argument("status", choices=STATUSES)
-    p.set_defaults(fn=cmd_mark)
     p = sub.add_parser("record", usage="scripts/progress.py record <id> -- <command>")
     p.add_argument("id")
     p.add_argument("command")
-    p.set_defaults(fn=cmd_record)
     p = sub.add_parser("update")
     for option in ("--now", "--blocked", "--next"):
         p.add_argument(option, default="")
-    p.set_defaults(fn=cmd_update)
+    commands: dict[str, Callable[[Path, argparse.Namespace], int]] = {
+        "add": cmd_add, "status": cmd_status, "mark": cmd_mark, "record": cmd_record, "update": cmd_update}
     a = ap.parse_args()
     signal.signal(signal.SIGTERM, lambda sig, _frame: sys.exit(128 + sig))  # the finally blocks kill the run and remove its worktree
     try:
-        code: int = a.fn(a.root.resolve(), a)
+        code = commands[a.cmd](a.root.resolve(), a)
     except (Refused, OSError, subprocess.CalledProcessError) as e:
         print(f"progress: refused: {e}", file=sys.stderr)
         return 2
