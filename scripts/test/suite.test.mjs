@@ -1,4 +1,4 @@
-// P001-A.SUITE R1, R2, F1–F3, F5, F6 (Rule 62): scripts/suite.mjs runs a test folder and judges it from node's own test
+// P001-A.SUITE R1, R2, F1–F3, F5, F6, G2–G4 (Rule 62): scripts/suite.mjs runs a test folder and judges it from node's own test
 // events against the known-red list and the expected test names.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -120,13 +120,13 @@ test("F2 a listed name that did not run fails (a test that calls process.exit(0)
   const missing = run({ "a.test.mjs": pass("a ok") }, [], { flags: ["--no-build"] }); assert.equal(missing.code, 2, missing.out); assert.match(missing.raw, /test-names\.json/);
 });
 
-test("F2 --write-names writes each file's sorted full names, duplicates kept", () => {
-  const r = run({ "a.test.mjs": `${HEAD}test("z", () => {});\ndescribe("g", () => { it("y", () => {}); });\ntest("a", () => {});\ntest("a", () => {});\n`, "b.test.mjs": pass("b1") }, []);
+test("F2 --write-names writes each file's sorted full names", () => {
+  const r = run({ "a.test.mjs": `${HEAD}test("z", () => {});\ndescribe("g", () => { it("y", () => {}); });\ntest("a", () => {});\n`, "b.test.mjs": pass("b1") }, []);
   const f = join(r.d, "t", "test-names.json"); assert.ok(existsSync(f), `--write-names wrote t/test-names.json ${r.out}`); assert.equal(r.code, 0, r.out);
-  assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { "t/a.test.mjs": ["a", "a", "g › y", "z"], "t/b.test.mjs": ["b1"] });
+  assert.deepEqual(JSON.parse(readFileSync(f, "utf8")), { "t/a.test.mjs": ["a", "g › y", "z"], "t/b.test.mjs": ["b1"] });
 });
 
-test("F3 a known-red entry names its expected failure: the same test failing with another message, or a second same-named failure, is new", () => {
+test("F3 a known-red entry names its expected failure: the same test failing with another message is new, also beside a same-named failure with the expected message", () => {
   const other = run({ "b.test.mjs": `${HEAD}test("b breaks", () => assert.equal("new", "regression"));\n` }, [red("b breaks")]);
   assert.equal(other.code, 1, other.out); assert.deepEqual(other.j.new_failures, ["t/b.test.mjs › b breaks"]); assert.deepEqual(other.j.listed_not_failing, ["t/b.test.mjs › b breaks"]);
   const dup = run({ "b.test.mjs": `${fail("b breaks")}test("b breaks", () => assert.equal("new", "regression"));\n` }, [red("b breaks")]);
@@ -141,4 +141,35 @@ test("F5 every failure is read: of two failures in one file, only the first list
 test("F6 make test runs the harness layer through the reporter: npm run -s test:harness is node scripts/suite.mjs", () => {
   assert.equal(JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).scripts["test:harness"], "node scripts/suite.mjs");
   assert.match(readFileSync(join(ROOT, "Makefile"), "utf8").match(/^test:\n\t(.*)$/m)?.[1] ?? "", /npm run -s test:harness\b/);
+});
+
+// G1 to G4 (fix check of c556aa8..f9bf2d0).
+const preload = (body) => ({ root: { "pre.cjs": `if (process.execArgv.includes("--test") && !process.env.NODE_TEST_CONTEXT) process.on("exit", () => { ${body} });\n` }, env: (d) => ({ NODE_OPTIONS: `--require=${join(d, "pre.cjs")}` }) });
+
+test("G2 a known-red failure explains only node's exit code 1, and only when every failure is known: exit 3, or exit 1 beside a new failure, fails the reporter", () => {
+  const three = run({ "b.test.mjs": `${fail("b breaks")}test("ok", () => {});\n` }, [red("b breaks")], preload("process.exitCode = 3;"));
+  assert.equal(three.code, 1, three.out); assert.deepEqual(three.j.new_failures, [], three.out); assert.match(three.problems, /node exited 3/);
+  const mixed = run({ "b.test.mjs": `${fail("b breaks")}test("b also breaks", () => assert.equal(3, 4));\n` }, [red("b breaks")]);
+  assert.equal(mixed.code, 1, mixed.out); assert.match(mixed.problems, /node exited 1/);
+  const known = run({ "b.test.mjs": `${fail("b breaks")}test("ok", () => {});\n` }, [red("b breaks")]); assert.equal(known.code, 0, known.out);
+});
+
+test("G3 a full test path occurs at most once: a repeated path fails even when each failure matches the known-red entry, --write-names writes it once, and a names file listing a path twice is refused", () => {
+  const same = run({ "b.test.mjs": `${fail("b breaks")}test("b breaks", () => assert.equal(1, 2));\n` }, [red("b breaks")]);
+  assert.equal(same.code, 1, same.out); assert.match(same.problems, /^repeated full path.*: t\/b\.test\.mjs › b breaks$/m);
+  assert.deepEqual(JSON.parse(readFileSync(join(same.d, "t", "test-names.json"), "utf8")), { "t/b.test.mjs": ["b breaks"] });
+  const joined = run({ "b.test.mjs": `${HEAD}describe("old", () => { it("t", () => assert.equal(1, 2)); });\ntest("old › t", () => assert.equal(1, 2));\n` }, [red("old › t")]);
+  assert.equal(joined.code, 1, joined.out); assert.match(joined.problems, /^repeated full path.*: t\/b\.test\.mjs › old › t$/m);
+  const twice = run({ "a.test.mjs": pass("a ok") }, [], { names: { "t/a.test.mjs": ["a ok", "a ok"] } });
+  assert.equal(twice.code, 2, twice.out); assert.match(twice.raw, /lists? a path twice.*t\/a\.test\.mjs › a ok/);
+});
+
+test("G4 a test file deleted while its names are still listed gives \"did not run\" for each of its names", () => {
+  const r = run({ "a.test.mjs": pass("a ok") }, [], { names: { "t/a.test.mjs": ["a ok"], "t/gone.test.mjs": ["g › g2", "g1"] } });
+  assert.equal(r.code, 1, r.out); assert.deepEqual(r.j.problems, ["did not run: t/gone.test.mjs › g › g2", "did not run: t/gone.test.mjs › g1"]);
+});
+
+test("G4 a runner killed by a signal fails the reporter, even when every failure is known-red", () => {
+  const r = run({ "b.test.mjs": `${fail("b breaks")}test("ok", () => {});\n` }, [red("b breaks")], preload('process.kill(process.pid, "SIGKILL");'));
+  assert.equal(r.code, 1, r.out); assert.match(r.problems, /node exited SIGKILL/);
 });

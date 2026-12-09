@@ -19,3 +19,9 @@
 - [x] T15 F6: write the `make test` test (`r12`, covers `package.json`); `test:harness` runs `node scripts/suite.mjs`.
 - [x] T16 F5: plant each defect, write its test and run it red (`r13` first failure only, `r14` no exit clause, `r15` another default browser folder), then put the code back.
 - [x] T17 `node scripts/suite.mjs` exits 0 here and in a fresh clone; save `evidence/P001-A.SUITE/suite.txt` and `suite-clone.txt`. Note `scripts/rollback-legacy.sh` for P001-A.S4.
+
+## After the fix check of c556aa8..f9bf2d0
+- [x] T18 G1: write the two G1 lint tests (`r16`, covers `scripts/mobile-lint.mjs`); parse with typescript, else read line by line.
+- [x] T19 G2, G3: write the G2 test (`r17`) and the G3 test (`r18`), both covering `scripts/suite.mjs`; fix the exit rule and make paths unique; retitle F2 and F3.
+- [x] T20 G4: write the vanished-file and signal tests, each red against a planted defect (`r19`, `r20`), then put the code back.
+- [x] T21 Rewrite `scripts/test/test-names.json`; `node scripts/suite.mjs` exits 0 here and in a fresh clone; refresh `suite.txt` and `suite-clone.txt`.

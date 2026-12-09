@@ -1,8 +1,9 @@
-// P001-A.SUITE R1, R2, F1–F3 (Rule 62): run the harness suite and judge it against the known-red list and the expected test
+// P001-A.SUITE R1, R2, F1–F3, G2–G4 (Rule 62): run the harness suite and judge it against the known-red list and the expected test
 // names, so "add no new failure" is a machine check. The judgement reads node's own test events (scripts/suite-events.mjs,
 // written to a temporary file); the spec output on stdout is for people, and nothing printed can change the result.
-// Exit 0: every failure is listed with its expected message, every listed test failed that way, and exactly the expected
-// names ran. Exit 1: anything else, including a skipped or todo test or suite. Exit 2: the list, the names or the build.
+// Exit 0: every failure is listed with its expected message, every listed test failed that way, each full test path ran
+// once, and exactly the expected names ran. Exit 1: anything else, including a skipped or todo test or suite, or node
+// exiting other than 0, or 1 with every failure known. Exit 2: the list, the names or the build.
 //   node scripts/suite.mjs [--dir scripts/test] [--list <dir>/known-red.json] [--names <dir>/test-names.json] [--no-build] [--write-names]
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -41,16 +42,20 @@ const listed_not_failing = list.map((x) => key(x.file, x.test)).filter((k) => !k
 problems.push(...new_failures.map((k) => `new failure: ${k}`), ...listed_not_failing.map((k) => `listed in known-red but did not fail as expected (trim or fix the list): ${k}`));
 for (const x of rows) if (x.skip || x.todo) problems.push(`${x.skip ? "skipped" : "todo"}: ${full(x)}`);
 if (!tests.length) problems.push("no tests ran");
-if (r.signal || (r.status !== 0 && !known.length)) problems.push(`node exited ${r.status ?? r.signal} and no known-red failure explains it`);
-// Rule 62: the names that ran are exactly the committed ones, per file (duplicates count).
-const ran = {}; for (const x of tests) (ran[normalize(x.file)] ??= []).push(x.path.join(" › "));
-for (const f of Object.keys(ran)) ran[f].sort();
-if (argv.includes("--write-names")) writeFileSync(namesFile, `${JSON.stringify(Object.fromEntries(Object.keys(ran).sort().map((f) => [f, ran[f]])), null, 1)}\n`);
+// G2: node exits 1 when a test fails; that is explained only when every failure is known-red. Any other exit is not. A
+// signal needs no check of its own: spawnSync then gives status null, which is not 1.
+if (r.status !== 0 && !(r.status === 1 && known.length && !new_failures.length)) problems.push(`node exited ${r.status ?? r.signal}, which only exit 1 with every failure known-red explains`);
+// G3: a full path names one test or suite: a path that occurs twice in a run is a failure, whatever the results.
+const seen = new Map(); for (const x of rows) seen.set(full(x), (seen.get(full(x)) ?? 0) + 1);
+problems.push(...[...seen].filter(([, n]) => n > 1).map(([k]) => `repeated full path (a test path must be unique): ${k}`));
+// Rule 62: the names that ran are exactly the committed ones, per file, each once; a listed file that is gone did not run.
+const ran = {}; for (const x of tests) (ran[normalize(x.file)] ??= new Set()).add(x.path.join(" › "));
+if (argv.includes("--write-names")) writeFileSync(namesFile, `${JSON.stringify(Object.fromEntries(Object.keys(ran).sort().map((f) => [f, [...ran[f]].sort()])), null, 1)}\n`);
 let names; try { names = JSON.parse(readFileSync(namesFile, "utf8")); } catch (e) { stop(`test names ${namesFile} are not readable JSON (write them with --write-names): ${e.message}`); }
+for (const [f, list] of Object.entries(names)) for (const [i, n] of list.entries()) if (list.indexOf(n) !== i) stop(`test names ${namesFile} list a path twice (each path must be unique): ${key(f, n)}`);
 for (const f of new Set([...Object.keys(names), ...Object.keys(ran)])) {
-  const want = [...(names[f] ?? [])];
-  for (const n of ran[f] ?? []) { const i = want.indexOf(n); if (i >= 0) want.splice(i, 1); else problems.push(`not in test-names.json: ${key(f, n)}`); }
-  problems.push(...want.map((n) => `did not run: ${key(f, n)}`));
+  for (const n of ran[f] ?? []) if (!names[f]?.includes(n)) problems.push(`not in test-names.json: ${key(f, n)}`);
+  for (const n of names[f] ?? []) if (!ran[f]?.has(n)) problems.push(`did not run: ${key(f, n)}`);
 }
 console.log(JSON.stringify({ suite_ok: problems.length === 0, tests: tests.length, pass: tests.filter((x) => x.status === "pass" && !x.skip && !x.todo).length, fail: failures.length, known_red: list.length, new_failures, listed_not_failing, problems }));
 process.exit(problems.length ? 1 : 0);
