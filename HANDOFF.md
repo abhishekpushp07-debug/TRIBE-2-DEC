@@ -25,4 +25,4 @@
 - Android: `bash scripts/p001/android-sdk.sh`. Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
 - Maven Central rate-limits this container; Gradle uses Google's mirror first and verifies checksums (D-158).
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next`, then paste its 6 lines unchanged.
-- Books by page: `pdftotext -f N -l M <pdf> -`. Deep-read maps: `plan/maps/` (second-hand notes; D-192).
+- Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).

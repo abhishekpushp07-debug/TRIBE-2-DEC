@@ -1,3 +1,4 @@
+plan/maps citations in this file refer to the tree at bab9f46; D-178 removed the maps later.
 # cut-process working notes (simplicity audit, process abstractions) — 2026-12-08
 
 Repo /home/user/tribe-2-dec @ 502ef28 (branch tribe). Worktrees read-only. Scripts: classify.sh, classify2.sh, pocket_cost.py (this folder).

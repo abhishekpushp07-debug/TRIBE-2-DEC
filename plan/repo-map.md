@@ -4,7 +4,7 @@ What every top-level path is, and what happens to it. Mapped on 8 Dec 2026 at co
 
 - **Kind:** `engine` (the first build's server code and tooling), `emergent` (left by the Emergent pod or its tester), `legacy-app` (the old app), `claude` (the master prompt and skills), `docs` (plans, books, evidence), `config` (build and lint settings).
 - **Fate:** `keep` (in use as it is); `re-verify` (adopted only through a new pocket under the tests-first gate: a test first, a red log, then the smallest code, as `CLAUDE.md:289` and `CLAUDE.md:305` ask); `reference` (read for lessons, never built on); `retire` (removed once its replacement is proven, see the lightness list); `move-S4` (moved to `legacy/emergent-v1/` by pocket P001-A.S4, `CLAUDE.md:480`).
-- The detail behind the engine rows (every file read, defects with lines) is the first-build audit in `plan/maps/guide/first-build-audit.md`.
+- The detail behind the engine rows (every file read, defects with lines) is the first-build audit in `plan/maps/guide/first-build-audit.md` at bab9f46 (removed from the tree by the maps fold).
 
 ## Top-level paths
 

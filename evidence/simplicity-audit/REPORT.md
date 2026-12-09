@@ -1,3 +1,4 @@
+plan/maps citations in this file refer to the tree at bab9f46; D-178 removed the maps later.
 # Simplicity audit: decision-ready synthesis (owner rules 15 and 16)
 
 - Date 2026-12-08. Read-only: nothing in `/home/user/tribe-2-dec` or a worktree was changed.

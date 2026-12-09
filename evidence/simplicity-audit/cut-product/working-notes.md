@@ -1,3 +1,4 @@
+plan/maps citations in this file refer to the tree at bab9f46; D-178 removed the maps later.
 # cut-product working notes (read-only audit, repo /home/user/tribe-2-dec @ 502ef28, branch tribe)
 
 Scope: CLAUDE.md sections 0-5 and 8 (planned product architecture) + the first build's engine (apps/, packages/, db/), C-006.
