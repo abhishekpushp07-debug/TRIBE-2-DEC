@@ -1,5 +1,5 @@
 {
- "id": "P001-A.GP.pack",
+ "id": "P001-A.GP.mut-pack",
  "test": [
   "/opt/node24/bin/node",
   "--test",

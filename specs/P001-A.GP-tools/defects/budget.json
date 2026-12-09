@@ -1,5 +1,5 @@
 {
- "id": "P001-A.GP.budget",
+ "id": "P001-A.GP.mut-budget",
  "test": [
   "/opt/node24/bin/node",
   "--test",
