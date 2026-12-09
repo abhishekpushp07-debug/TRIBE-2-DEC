@@ -2,8 +2,19 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-09 18:29 IST
+<!-- progress {"at":"2026-12-09T18:29+05:30","bp":0,"total":3730,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:29 IST
+Pichhle 2 ghante 59 min (15:30 IST se): +0.00% (0 pockets)
+Abhi chal raha: D-195 commit hua (C se Z: 9 rahe, 6 badle, 8 band). A v4 aur I v3 ke review aaye (41-41 findings); I v3c ka fix pura (28 theek, 12 kate; 15/15 test, 89/89 galtiyan pakdi), uska chhota re-review chal raha; A v4c ka fix chal raha. Pocket D (PostgreSQL version) ban raha. Maps ke 104 asli takraav register me ja rahe. Sign-in design pura (3 review), register me ja raha. PROG v4 aur lint faisle chal rahe
+Atka hua: kuch nahi (OA-08 hosting baad me; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: I v3c merge; A v4c re-review aur merge; PROG v4 review aur merge, phir A, I, PROG naye record se; D merge, phir E; B v3, mutate.mjs (P005-A.X), gate trims (P005-A.M), LINT; C jab machine khali ho
+```
+
 ## 2026-12-09 15:30 IST
-<!-- progress {"at":"2026-12-09T15:30+05:30","bp":0,"total":3730,"done":[]} -->
+<!-- progress {"at":"2026-12-09T15:30+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:30 IST
 Pichhle 18 ghante 31 min (20:59 IST se): +0.00% (0 pockets)
