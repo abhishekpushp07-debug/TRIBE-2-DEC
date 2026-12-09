@@ -95,20 +95,20 @@ const OLD = "2026-12-08,all (session total),mixed,all,,1089,scripts/cost-report.
 
 test("budget: log appends one row per unit, model and job", () => {
   const root = repo({ "plan/cost-ledger.csv": LEDGER_HEAD + OLD });
-  const u = { output_tokens: 1e6 };
+  const u = { output_tokens: 1e6 }, T = "2026-12-10T10:00:00Z";
   const dir = transcript([
-    ["a", "A02:build one", [call("m1", "claude-sonnet-5-5", u), call("m2", "claude-sonnet-5-5", u)]],
-    ["b", "A02:review", [call("m3", "claude-opus-5-5", u)]],
-  ], [call("m4", "claude-opus-5-5", u)]);
+    ["a", "A02:build one", [call("m1", "claude-sonnet-5-5", u, T), call("m2", "claude-sonnet-5-5", u, T)]],
+    ["b", "A02:review", [call("m3", "claude-opus-5-5", u, T)]],
+  ], [call("m4", "claude-opus-5-5", u, T)]);
   const r = budget(root, "log", "--dir", dir, "--since", "2026-12-09T18:30:00Z", "--until", "2026-12-11T00:00:00Z");
   assert.equal(r.status, 0, r.stderr);
   const lines = readFileSync(join(root, "plan/cost-ledger.csv"), "utf8").trim().split("\n");
   assert.equal(lines[0], "date,unit,model,job,tokens,dollars,note");
   assert.equal(lines[1], OLD.trim()); // older rows untouched, tokens empty
   assert.equal(lines.length, 5);
-  assert.ok(lines.some((l) => l.startsWith("2026-12-09,A02,claude-sonnet-5-5,build,2000000,20")));
-  assert.ok(lines.some((l) => l.startsWith("2026-12-09,A02,claude-opus-5-5,review,1000000,20")));
-  assert.ok(lines.some((l) => l.startsWith("2026-12-09,orchestrator,claude-opus-5-5,")));
+  assert.ok(lines.some((l) => l.startsWith("2026-12-10,A02,claude-sonnet-5-5,build,2000000,20")));
+  assert.ok(lines.some((l) => l.startsWith("2026-12-10,A02,claude-opus-5-5,review,1000000,20")));
+  assert.ok(lines.some((l) => l.startsWith("2026-12-10,orchestrator,claude-opus-5-5,")));
   assert.match(lines[2], /2026-12-09T18:30:00Z/);
   // a window that starts before the end of the logged one is refused, and nothing is added
   const again = budget(root, "log", "--dir", dir, "--since", "2026-12-10T00:00:00Z", "--until", "2026-12-12T00:00:00Z");
@@ -142,11 +142,11 @@ test("budget: caps match the plan's table", () => {
   const r = budget(repo(), "caps");
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^wave 0 \$462$/m); // 1 ordinary + $410 tools
-  assert.match(r.stdout, /^wave 1 \$150$/m); // 1 crucial + the gate
+  assert.match(r.stdout, /^wave 1 \$202$/m); // 1 crucial + 1 ordinary + the gate
   assert.match(r.stdout, /^wave 2 \$0$/m);
   assert.match(r.stdout, /^launch \$150$/m);
-  assert.match(r.stdout, /^total \$762$/m);
-  assert.match(r.stdout, /^reserve \$9,238$/m);
+  assert.match(r.stdout, /^total \$814$/m);
+  assert.match(r.stdout, /^reserve \$9,186$/m);
   const real = spawnSync("python3", ["scripts/budget.py", "caps"], { encoding: "utf8" });
   assert.equal(real.status, 0, real.stderr);
   assert.match(real.stdout, /^wave 0 \$858$/m);

@@ -1,0 +1,130 @@
+"""Budget tools (GODS-PLAN.md Rules 21-24; spec R4-R8): log, target, caps, forecast, share.
+
+Usage: python3 scripts/budget.py log --dir <transcript dir> --since <time> --until <time> | target <unit dir> | caps | forecast | share
+BUDGET_ROOT overrides the repository root (tests use it).
+"""
+import argparse, csv, collections, glob, json, os, re, subprocess, sys
+from datetime import datetime, timezone
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.environ.get('BUDGET_ROOT') or os.path.dirname(HERE)
+LEDGER = os.path.join(ROOT, 'plan', 'cost-ledger.csv')
+FIELDS = ['date', 'unit', 'model', 'job', 'tokens', 'dollars', 'note']
+START = '2026-12-10'  # the count starts at 2026-12-09T18:30:00Z, 10 Dec in India
+
+def die(msg, code=2):
+    sys.exit(print(msg, file=sys.stderr) or code)
+
+def read(path):
+    return open(os.path.join(ROOT, path)).read() if os.path.exists(os.path.join(ROOT, path)) else ''
+
+def ledger():
+    return list(csv.DictReader(open(LEDGER)))
+
+def when(s):
+    t = datetime.fromisoformat(s.replace('Z', '+00:00'))
+    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+
+def money(x):
+    return f'{x:,.2f}'.removesuffix('.00')
+
+def log(o):
+    window = re.compile(r'window (\S+)\.\.(\S+)')
+    for r in ledger():
+        m = window.search(r['note'])
+        if m and when(o.since) < when(m.group(2)):
+            die(f'refused: the window starting {o.since} begins before {m.group(2)}, already logged')
+    p = subprocess.run([sys.executable, os.path.join(HERE, 'cost-report.py'), o.dir, '--json', '--since', o.since, '--until', o.until], capture_output=True, text=True)
+    if p.returncode:
+        die(p.stderr.strip(), p.returncode)
+    with open(LEDGER, 'a', newline='') as f:
+        w = csv.writer(f, lineterminator='\n')
+        for r in json.loads(p.stdout):
+            w.writerow([r['date'], r['unit'], r['model'], r['job'], r['tokens'], round(r['dollars'], 4), f'window {o.since}..{o.until}'])
+
+def target(d):
+    hands = head = 0
+    for line in open(os.path.join(d, 'tasks.md')):
+        m = re.match(r'\s*- \[[ xX]\] (T\d+)(.*)', line)
+        if m:
+            tag = re.search(r'\[(head|hands)\]', m.group(2))
+            if not tag:
+                die(f'untagged task line: {m.group(1)}')
+            head += tag.group(1) == 'head'; hands += tag.group(1) == 'hands'
+    s = re.search(r'Slices: (\d+) ordinary, (\d+) crucial', open(os.path.join(d, 'plan.md')).read())
+    if not s:
+        die('no "Slices: <n> ordinary, <n> crucial" line in plan.md')
+    ordinary, crucial = int(s.group(1)), int(s.group(2))
+    reviews = 2 * ordinary + 6 * crucial + (3 if crucial else 0)
+    return 0.7 * hands + 1.4 * head + 1.5 * reviews + 21
+
+def units():
+    """(id, wave number, default target) for every unit: the CSV's, the gates and launch of the roadmap, and W0-tools."""
+    out = [(r['unit'], int(r['wave'][1:]), 80 if r['crucial'] == 'yes' else 52) for r in csv.DictReader(open(os.path.join(ROOT, 'plan/crucial-units.csv')))]
+    for m in re.finditer(r'^\| \[(P\d+)\]\([^)]*\) \| (?:W(\d)|Launch)[^|]* \| (gate|launch) \|', read('memory/product/TRIBE-BUILD-GUIDE/ROADMAP-100.md'), re.M):
+        out.append((m.group(1), 10 if m.group(3) == 'launch' else int(m.group(2)), 150 if m.group(3) == 'launch' else 70))
+    return out + [('W0-tools', 0, 410)]
+
+def caps(o):
+    by = collections.Counter()
+    for _, wave, t in units():
+        by[wave] += t
+    for w in range(10):
+        print(f'wave {w} ${by[w]:,}')
+    print(f'launch ${by[10]:,}')
+    total = sum(by.values())
+    print(f'total ${total:,}\nreserve ${10000 - total:,}')
+
+def forecast(o):
+    rows = ledger()
+    spent = sum(float(r['dollars']) for r in rows if r['date'] >= START)
+    done = {m.group(1) for m in re.finditer(r'^\|\s*(\S+)\s*\|[^|]*\|[^|]*\|\s*done\s*\|', read('plan/MAP.md'), re.M)}
+    measured = collections.Counter()
+    for r in rows:
+        measured[r['unit']] += float(r['dollars'])
+    left = tgt_done = meas_done = 0
+    for u, _, default in units():
+        dirs = [d for d in glob.glob(os.path.join(ROOT, 'specs', f'*-{u}')) if all(os.path.exists(os.path.join(d, f)) for f in ('tasks.md', 'plan.md'))]
+        t = target(dirs[0]) if dirs else default
+        if u in done:
+            tgt_done += t; meas_done += measured[u]
+        else:
+            left += t
+    total = spent + left * (meas_done / tgt_done if tgt_done else 1)
+    print(f'forecast ${money(total)} (spent ${money(spent)}, left ${money(left)} at target)')
+    return 3 if total > 10000 else 0
+
+def share(o):
+    heads = hands = 0
+    for p in glob.glob(os.path.join(ROOT, 'specs', '*', 'tasks.md')):
+        for m in re.finditer(r'^\s*- \[[xX]\] .*\[(head|hands)\]', open(p).read(), re.M):
+            heads += m.group(1) == 'head'; hands += m.group(1) == 'hands'
+    rows = ledger()
+    build = [r for r in rows if r['job'] == 'build']
+    head_tok = sum(int(r['tokens']) for r in build if r['model'].startswith('claude-opus'))
+    all_tok = sum(int(r['tokens']) for r in build)
+    def line(name, a, b):
+        pct = 100 * a / b if b else 0
+        print(f'{name}: head {a:,} of {b:,} ({pct:.0f}%)' + ('' if 28 <= pct <= 32 else ' OUT'))
+    line('built tasks', heads, heads + hands)
+    line('builder tokens', head_tok, all_tok)
+    by = collections.Counter()
+    for r in rows:
+        by[r['model']] += float(r['dollars'])
+    total = sum(by.values()) or 1
+    print('dollars: ' + ', '.join(f'{k} ${v:,.0f} ({100 * v / total:.0f}%)' for k, v in by.most_common()))
+
+def main():
+    a = argparse.ArgumentParser(); s = a.add_subparsers(dest='cmd', required=True)
+    l = s.add_parser('log'); l.add_argument('--dir', required=True); l.add_argument('--since', required=True); l.add_argument('--until', required=True)
+    s.add_parser('target').add_argument('dir')
+    for c in ('caps', 'forecast', 'share'):
+        s.add_parser(c)
+    o = a.parse_args()
+    if o.cmd == 'target':
+        print(f'target ${target(o.dir):,.2f}')
+    else:
+        return globals()[o.cmd](o)
+
+if __name__ == '__main__':
+    sys.exit(main())
