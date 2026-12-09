@@ -180,7 +180,7 @@ test("gate: evidence that does not match its list fails the gate", () => {
     [(d) => put(d, "test/lib.test.mjs", "// gutted\n"), [`${f}: test/lib.test.mjs changed since the mutation run`]],
     [(d) => put(d, L, readFileSync(join(d, L), "utf8").replace("R1", "R2")), [`${f}: ${L} changed since the mutation run`]],
     [(d) => rmSync(join(d, L)), [`${f}: ${L} is gone`]],
-    [(d) => put(d, L, "{"), [`${f}: ${L} changed since the mutation run`, `${f}: ${L} is not a defects list`]],
+    [(d) => put(d, L, "{"), [`${f}: ${L} changed since the mutation run`, `${f}: ${L} is not a defects list`, `${L}: never run`]],
     // Evidence moved to a folder that is not its list's id: the list is then also never run.
     [(d) => renameSync(join(d, "evidence", "PX.a"), join(d, "evidence", "PX.b")), ["evidence/PX.b/mutations.json: the list's id is PX.a, not PX.b", `${L}: never run`]],
   ];

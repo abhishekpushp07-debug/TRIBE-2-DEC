@@ -32,16 +32,33 @@ for (const [cmd, kind] of [["check", "false card"], ["stale", "stale card"]]) {
   if (r.status === 1 && items.length && items.every((l) => l.startsWith("specs/"))) problems.push(...items.map((l) => `${kind}: ${l}`));
   else if (r.status !== 0) problems.push(`scripts/summaries.mjs ${cmd} failed (exit ${r.status ?? r.signal}): ${items.find((l) => /Error\b/.test(l)) ?? r.error?.message ?? "no message"}`);
 }
-// Mutation evidence (R17): each evidence/*/mutations.json must still match every file it tested, and list no survivor.
-const evidence = (existsSync(join(root, "evidence")) ? readdirSync(join(root, "evidence")).sort() : []).map((d) => `evidence/${d}/mutations.json`).filter((f) => existsSync(join(root, f)));
-for (const f of evidence) {
-  let m = null; try { m = JSON.parse(readFileSync(join(root, f), "utf8")); } catch {}
-  if (!Array.isArray(m?.survived) || !m.blobs || typeof m.blobs !== "object") { problems.push(`${f}: not mutation evidence (no survived list and blobs)`); continue; }
-  for (const [p, was] of Object.entries(m.blobs)) {
-    if (!statSync(join(root, p), { throwIfNoEntry: false })?.isFile()) problems.push(`${f}: ${p} is gone`);
-    else if (git("hash-object", "--", p).trim() !== was) problems.push(`${f}: ${p} changed since the mutation run`);
+// Mutation evidence (R17, R21): each evidence/<id>/mutations.json must match its defects list and every file it tested, and
+// list no survivor; a folder without mutations.json holds other evidence. Each specs/*/defects/*.json must have been run.
+const ls = (p) => (existsSync(join(root, p)) ? readdirSync(join(root, p)).sort() : []);
+const json = (p) => { try { return JSON.parse(readFileSync(join(root, p), "utf8")); } catch { return null; } };
+const isFile = (p) => statSync(join(root, p), { throwIfNoEntry: false })?.isFile();
+const stale = (p, was) => (!isFile(p) ? `${p} is gone` : git("hash-object", "--", p).trim() !== was ? `${p} changed since the mutation run` : null);
+for (const dir of ls("evidence").filter((d) => existsSync(join(root, "evidence", d, "mutations.json")))) {
+  const f = `evidence/${dir}/mutations.json`, m = json(f);
+  if (!(Number.isInteger(m?.planted) && Number.isInteger(m.caught) && Array.isArray(m.survived) && typeof m.list === "string"
+    && typeof m.list_blob === "string" && Array.isArray(m.test) && m.blobs && typeof m.blobs === "object")) {
+    problems.push(`${f}: not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)`); continue;
   }
-  if (m.survived.length) problems.push(`${f}: survived: ${m.survived.join(", ")}`);
+  const why = [...Object.entries(m.blobs), [m.list, m.list_blob]].map(([p, was]) => stale(p, was));
+  const list = isFile(m.list) ? json(m.list) : undefined;
+  if (list !== undefined && !Array.isArray(list?.defects)) why.push(`${m.list} is not a defects list`);
+  else if (list) {
+    if (list.id !== dir) why.push(`the list's id is ${list.id}, not ${dir}`);
+    if (m.planted !== list.defects.length) why.push(`planted ${m.planted}, but the list has ${list.defects.length} defects`);
+  }
+  if (m.planted !== m.caught + m.survived.length) why.push(`planted ${m.planted}, but caught + survived is ${m.caught + m.survived.length}`);
+  if (!Object.keys(m.blobs).length) why.push("no blobs");
+  if (m.survived.length) why.push(`survived: ${m.survived.join(", ")}`);
+  problems.push(...why.filter(Boolean).map((w) => `${f}: ${w}`));
+}
+for (const l of ls("specs").flatMap((s) => ls(`specs/${s}/defects`).filter((n) => n.endsWith(".json")).map((n) => `specs/${s}/defects/${n}`))) {
+  const id = json(l)?.id;
+  if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || !existsSync(join(root, "evidence", id, "mutations.json"))) problems.push(`${l}: never run`);
 }
 console.log(JSON.stringify({ gate_ok: problems.length === 0, phase: cfg.phase, red_logs: entries.length, production_files_changed: changed.size, problems }));
 process.exit(problems.length ? 1 : 0);

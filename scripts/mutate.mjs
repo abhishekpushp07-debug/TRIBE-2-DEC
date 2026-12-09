@@ -56,6 +56,7 @@ function inside(p) {
 // Occurrences are counted overlapping: "aa" occurs twice in "aaa".
 const count = (s, f) => { let n = 0; for (let i = s.indexOf(f); i >= 0; i = s.indexOf(f, i + 1)) n++; return n; };
 const text = (v) => typeof v === "string" && v !== "";
+const isFile = (f) => statSync(join(root, f), { throwIfNoEntry: false })?.isFile();
 // A bad list is refused (exit 2) before anything is planted; each defect's file comes back relative to the root.
 function readList(path) {
   if (!path) fail("usage: node scripts/mutate.mjs <defects.json>");
@@ -69,7 +70,7 @@ function readList(path) {
   const defects = list.defects.map((d, i) => {
     if (!text(d?.id) || ids.has(d.id)) fail(`refused: defect ${i + 1} needs a unique string "id"`);
     ids.add(d.id); const file = inside(d.file);
-    if (!file || !statSync(join(root, file), { throwIfNoEntry: false })?.isFile()) fail(`refused: defect ${d.id}: "file" must name an existing file inside the root`);
+    if (!file || !isFile(file)) fail(`refused: defect ${d.id}: "file" must name an existing file inside the root`);
     if (!text(d.find)) fail(`refused: defect ${d.id}: "find" must be a non-empty string`);
     if (typeof d.replace !== "string") fail(`refused: defect ${d.id}: "replace" must be a string`);
     if (!text(d.covers)) fail(`refused: defect ${d.id}: "covers" must be a non-empty string`);
@@ -82,7 +83,11 @@ function readList(path) {
 
 putBack(); rmSync(bak, { recursive: true, force: true });
 const list = readList(process.argv[2]);
-const result = { planted: list.defects.length, caught: 0, survived: [], blobs: {} };
+// The evidence binds what it proves (R21): the list, its blob and the command, and the blob of every file the command names
+// and every planted file.
+const listFile = relative(root, resolve(root, process.argv[2]));
+const result = { planted: list.defects.length, caught: 0, survived: [], list: listFile, list_blob: blob(listFile), test: list.test, blobs: {} };
+for (const f of list.test.map(inside)) if (f && isFile(f)) result.blobs[f] = blob(f);
 for (const d of list.defects) {
   const path = join(root, d.file), before = blob(d.file);
   mkdirSync(bak); copyFileSync(path, join(bak, encodeURIComponent(d.file))); planted = { file: d.file, before };
