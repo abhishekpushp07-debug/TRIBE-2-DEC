@@ -1,4 +1,3 @@
-plan/maps citations in this folder's files, including short map names such as books/C-A.md, C-A or core.md, refer to the tree at bab9f46; D-178 removed the maps later.
 # Deep-read maps: index
 
 These maps are reader notes on the build guide and the two V3 book sets. The owner asked for everything to be read deeply ("Sab padho deep me": conflict C-001, decision D-156). Reader agents wrote the maps on 8 Dec 2026; the files were finished between 07:47 and 09:46 UTC. Then `guide/CRITIC.md` (09:52 UTC) checked the ten guide maps. No critic has checked the book maps yet.

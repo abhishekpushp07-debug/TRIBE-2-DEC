@@ -1,4 +1,3 @@
-plan/maps citations in this file refer to the tree at bab9f46; D-178 removed the maps later.
 # refute-product working notes (skeptic for group cut-product; read-only on the repo @ 502ef28 and the worktrees)
 
 Nothing in /home/user/tribe-2-dec or any worktree was changed. Scratch PostgreSQL 16 cluster under ./pg (port 55871,

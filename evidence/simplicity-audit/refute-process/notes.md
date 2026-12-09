@@ -1,4 +1,3 @@
-plan/maps citations in this file refer to the tree at bab9f46; D-178 removed the maps later.
 # Skeptic notes: process abstractions (refute-process)
 
 Read-only. Repo /home/user/tribe-2-dec @ 502ef28 (branch tribe). Worktrees read-only.
