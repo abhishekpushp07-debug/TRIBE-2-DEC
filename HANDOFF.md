@@ -1,16 +1,15 @@
 # HANDOFF (read this first; check it against the repository, CLAUDE.md section 9)
 
 ## Where things stand (10 Dec 2026)
-- **Paused by the owner's order of the night of 9 Dec** ("अभी सिर्फ guide बनाना और कुछ मत करना"). Resume only on the owner's word.
-- `GODS-PLAN.md` (D-204) is the one rulebook: 100 rules, $10,000 for the whole build from 10 Dec, Opus 5.5 as the head and Sonnet 5.5 as the hands. Read it first. `docs/GODS-PLAN.pdf` is the owner's copy.
-- `tribe-2-dec`, branch `tribe`, public by the owner's choice (OA-01). Progress 0.00% (0 of 3,732 pockets verified done). Next ids: D-205, C-127.
-- Unmerged work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it): P001-A.A version 4e, PROG version 4c, I version 3f.
-- `progress.py mark P001-A.D done` refuses a document pocket (no tests.txt; spec at specs/P001-A.D/); PROG version 4 decides the rule, then D is marked.
+- Work resumed on the owner's word of 10 Dec (GODS-PLAN.md Annex A10). `GODS-PLAN.md` version 2 is the one rulebook (D-204, D-205): Opus 5.5 builds 28% to 32% of the code, Sonnet 5.5 the rest after its trial; every reviewer is Opus 5.5. `docs/GODS-PLAN.pdf` is the owner's copy.
+- `CLAUDE.md` is the 116-line always-on core; the old text is `docs/CLAUDE-DETAIL.md`, same line numbers, so old citations resolve (D-206). Classes, live rooms and course sales are built as one separable block (D-207).
+- Progress 0.00%; next ids D-208, C-127. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
+- In flight: unit P001-A.GP, the tools of God's Plan, on branch `gp-tools` (local until it merges): spec at `specs/P001-A.GP-tools/`, `plan/crucial-units.csv`.
 
-## The exact next step, when the owner says go (GODS-PLAN.md, "When work resumes")
-1. Put the plan in force: edit the Annex B lines, trim CLAUDE.md, build the tools (pack builder, summary generators, mutation runner, budget code), and measure the reviewer cap. `scripts/cost-report.py` needs a price for every model in use: it prices an unknown model as Opus 5.5.
-2. Run the Sonnet trials (Rule 33).
-3. Finish P001's open work from the kept patches (A, PROG and I, then B version 3), and close P001.
+## The exact next step (GODS-PLAN.md, "When work resumes")
+1. Finish P001-A.GP: mutation runner (head), budget, pack and summaries (Sonnet trials, Rule 33), gate checks (head); converge, one review (Rules 68 to 70), merge.
+2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
+3. Finish P001 from the kept patches (A, PROG and I, then B version 3), and close P001.
 4. P002 onward, in the order of Rule 28.
 
 ## Owner actions waiting

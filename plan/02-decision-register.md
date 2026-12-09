@@ -939,3 +939,44 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** the owner asked for one guide that holds every rule. One file is read once, and the drift between rule files, which caused repeated work, ends.
 - **Undo:** delete `GODS-PLAN.md`, `docs/GODS-PLAN.pdf`, CLAUDE.md section 12.5 and the pointers in `AGENTS.md` and `plan/03-cost-plan.md`.
+
+## D-205 · The owner's band: Opus 5.5 builds 28% to 32% of the code (God's Plan version 2: Rules 21, 22, 25, 29, 30, 32)
+- **Status:** decided, 2026-12-10, on the owner's words (order of truth 2; Rule 100), verbatim: "Most important work (min 28% max 32% will be done by opus 5.5 and rest of the work by sonnet 5.5)". Then, starting the work: "Start following the gods plan. Give your best and build me the world's most efficient, ultra-powerful, ultra-capable, ultra-modern, ultra-aesthetic platform for my needs. It should be perfect."
+- **Evidence:**
+  - [inferred] At version 1's targets Opus built about 23% of the pockets.
+  - [computed] With 3 head-built pockets in each of the 61 ordinary units and 10 in each of the 57 with crucial pockets (`plan/crucial-units.csv`), the share is 31.9%.
+  - [measured] D-199: Sonnet does not review.
+- **What changes:**
+  - Rule 32 sets the band, counted in pockets built over the whole build; the head's overview (specs, reviews, rulings) is on top. Rules 29 and 30 give the head the hardest other pockets the band needs.
+  - Rule 22: an ordinary unit's target rises from $50 to $52. Rules 21 and 25: caps $8,922, reserve $1,078.
+  - Annex A9 and A10 hold the owner's words. This is version 2 of the plan and of its PDF.
+- **Options:** (a) the band over all model work, reviews included; (b) the band over the building work, with the overview on top.
+- **Choice:** (b).
+- **Reason:** (a) would move most reviews to Sonnet, which found none of the known findings (D-199), and break Ruby 1. The owner was told reading (b) on 10 Dec ("Opus code ka 28–32% likhega, plan aur review uske upar se karega") and then said go.
+- **Undo:** restore Rules 21, 22, 25, 29, 30 and 32 and the summary from version 1 (commit 61d6f2d); Annex A9 and A10 stay.
+
+## D-206 · CLAUDE.md becomes the always-on core; the old text is docs/CLAUDE-DETAIL.md with the same line numbers (GODS-PLAN.md Rule 45, Annex B)
+- **Status:** decided, 2026-12-10, by the orchestrator, under God's Plan Rule 45 and its first step.
+- **Evidence:**
+  - [measured] D-203: a general-purpose agent starts with 59,474 tokens and an Explore agent with 52,104; most of the gap is CLAUDE.md, then 545 lines, read on every turn [inferred].
+  - [measured] The repository holds 485 citations of the form `CLAUDE.md:NN` (`git grep -hoE 'CLAUDE\.md:[0-9]+' tribe | wc -l`).
+- **What changes:**
+  - `CLAUDE.md` is 116 lines: the owner's words verbatim, the rulebook pointer, the model split, how a session starts, how to work here, the safety lines, and where the detail lives.
+  - `docs/CLAUDE-DETAIL.md` is the old `CLAUDE.md`. Its line 1 says what it is now; 9 other lines are edited in place, one line for one line (Annex B), and no line that quotes the owner changed.
+  - `AGENTS.md` points to `GODS-PLAN.md` first. Superseded lines of `plan/03-cost-plan.md` point to the rules that replace them.
+- **Options:** (a) split the old file into topic files; (b) keep it whole as one detail file with the same line numbers.
+- **Choice:** (b).
+- **Reason:** every old citation still resolves, packs quote the detail by section number, and nothing is rewritten twice.
+- **Undo:** restore `CLAUDE.md` from `docs/CLAUDE-DETAIL.md` at the merge's parent, and delete the detail file.
+
+## D-207 · Classes, live rooms and course sales are built as one separable block, ready to be white-labelled (the owner's request of 10 Dec, last priority)
+- **Status:** decided, 2026-12-10, on the owner's words (order of truth 2), verbatim: "Ek chota sa request hai jab  classplus and only fans ke.modules banana toh uske modules ek copy ko alag se bi save rkhna including live classes , courses , videos , live room , one on one live room , selling courses. Taki hum coaching ko bi unka white branding krke bech paye and mera ek.project hai jeelive.ai usme integrate kr paye. But यह एकदम last priority है, मतलब easily possible हो तो ठीक, नहीं तो no worries. हमारा एकमात्र priority है God's plan and the guide. You know everything, right? You are the best."
+- **Evidence:** [inferred] A second copy drifts: a fix made in one is lost in the other (Diamond Rules 15 and 16). A block with its own folders, its own API contract and brand settings costs only a boundary line in each unit's plan.
+- **What changes:**
+  - The units of courses, videos for courses, live classes and live rooms, one-to-one teaching rooms (D22, as a class, never a paid private chat: Rule 81), course sales, and the fan club's memberships and paid videos keep their code in their own folders. They import only contracts and adapters (Rule 78), never another Tribe feature, and read the brand (name, logo, colours) from settings.
+  - Each such unit's `plan.md` says so. Nothing extra is built now. A white-label product (several brands with their own sign-in and payments, or a jeelive.ai integration) is a separate project, costed when the owner asks.
+  - Annex A11 holds the owner's words.
+- **Options:** (a) keep a second copy of the modules; (b) one separable block.
+- **Choice:** (b).
+- **Reason:** the same reuse with no drift, at almost no cost now.
+- **Undo:** drop the boundary line from those units' plans.
