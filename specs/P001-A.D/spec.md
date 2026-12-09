@@ -21,9 +21,11 @@ OA-05's PostgreSQL line. No code changes.
 - **R1. Installed here** (`evidence/P001-A.D/postgres.txt`): `postgres --version`; `dpkg-query -W` for the server, the client and
   postgresql-common; the first line of the server package's changelog; `pg_lsclusters`; the control files of pg_stat_statements
   (scripts/pg-bootstrap.sh:73-74, :141) and btree_gist (set C, TRY_02_Engineering_V3, p. 422); a `git grep` showing that no migration
-  creates an extension, and the count of keys that default to the built-in `gen_random_uuid()`.
+  creates an extension, and the count of keys that default to the built-in `gen_random_uuid()`. From Ubuntu's indexes fetched in R3,
+  each verified: the postgresql-16 version and package sizes it ships now; the installed changelog searched for a CVE that
+  postgresql.org lists as fixed in 16.16.
 - **R2. The data dir:** whether the postgres user can reach the main checkout and the scratch folder (`runuser -u postgres -- test -x`),
-  and `git check-ignore -v .pgdata .pgdata-app.env`.
+  and `git check-ignore -v .pgdata/ .pgdata-app.env`.
 - **R3. PostgreSQL 18 with no change to the system:** no apt source added, no `apt-get install`, the 16 cluster untouched, each checked
   before and after. Into new empty scratch folders, timed by curl: the PGDG key, InRelease, Packages index and the .deb files of an
   install without recommended packages, and any dependency missing here from Ubuntu's archive with its own InRelease and index. The

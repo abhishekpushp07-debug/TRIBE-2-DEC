@@ -1,4 +1,4 @@
-# made at 1e5090a (branch pocket-D); each command was run once by bash from the repository root, in this order; the output is unedited except that the scratch folder's path is written <scratch>
+# made at 1e5090a (branch pocket-D), the last section at 323995b; each command was run once by bash from the repository root, in this order; the output is unedited except that the scratch folder's path is written <scratch>
 # R1 · installed here
 $ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
 2026-12-09 12:09 UTC
@@ -34,7 +34,7 @@ $ git check-ignore -v .pgdata/ .pgdata-app.env
 .gitignore:104:/.pgdata/	.pgdata/
 .gitignore:105:/.pgdata-app.env	.pgdata-app.env
 
-# R3 · before: apt sources and lists, packages, clusters; new empty folders
+# R3 · before (the cluster: pg_lsclusters in R1 above): apt sources and lists, packages; new empty folders
 $ ls /etc/apt/sources.list.d /var/lib/apt/lists
 /etc/apt/sources.list.d:
 docker.list
@@ -295,3 +295,37 @@ Ver Cluster Port Status Owner    Data directory              Log file
 $ date -u '+%Y-%m-%d %H:%M UTC'; cat /proc/loadavg
 2026-12-09 12:11 UTC
 1.11 0.98 1.03 1/240 11846
+
+# R1 · added at 323995b, after the run above: the postgresql-16 Ubuntu's archive carries now, from the indexes fetched above for apt-get update (each InRelease verified, each index matched to it); the installed changelog searched for a CVE that postgresql.org lists as fixed in 16.16
+$ cat /proc/loadavg
+1.56 1.03 0.95 1/284 30287
+$ cd <scratch>/upd && for s in noble noble-updates noble-security; do gpgv --status-fd 1 --keyring /usr/share/keyrings/ubuntu-archive-keyring.gpg $s-InRelease 2>/dev/null | grep -E '^\[GNUPG:\] (GOODSIG|VALIDSIG|BADSIG|ERRSIG)' | cut -d' ' -f1-4; echo "$s gpgv exit ${PIPESTATUS[0]}"; grep -m1 '^Date:' $s-InRelease; done
+[GNUPG:] GOODSIG 871920D1991BC93C Ubuntu
+[GNUPG:] VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2024-04-25
+noble gpgv exit 0
+Date: Thu, 25 Apr 2024 15:10:33 UTC
+[GNUPG:] GOODSIG 871920D1991BC93C Ubuntu
+[GNUPG:] VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09
+noble-updates gpgv exit 0
+Date: Wed, 09 Dec 2026  9:13:05 UTC
+[GNUPG:] GOODSIG 871920D1991BC93C Ubuntu
+[GNUPG:] VALIDSIG F6ECB3762474EDA9D21B7022871920D1991BC93C 2026-12-09
+noble-security gpgv exit 0
+Date: Wed, 09 Dec 2026 11:23:59 UTC
+$ cd <scratch>/upd && for s in noble noble-updates noble-security; do awk -v f=$s-main-Packages.gz '/^SHA256:/{x=1;next} /^[^ ]/{x=0} x && $3=="main/binary-amd64/Packages.gz"{print $1"  "f}' $s-InRelease; done | sha256sum -c
+noble-main-Packages.gz: OK
+noble-updates-main-Packages.gz: OK
+noble-security-main-Packages.gz: OK
+$ cd <scratch>/upd && for s in noble noble-updates noble-security; do zcat $s-main-Packages.gz | awk -v RS= -F'\n' -v s=$s '{delete k; for(i=1;i<=NF;i++){j=index($i,": "); if(j) k[substr($i,1,j-1)]=substr($i,j+2)}} k["Package"] ~ /^(postgresql-16|postgresql-client-16|libpq5)$/ {print s": "k["Package"], k["Version"], k["Size"], "bytes"}'; done
+noble: libpq5 16.2-1ubuntu4 138214 bytes
+noble: postgresql-16 16.2-1ubuntu4 15452168 bytes
+noble: postgresql-client-16 16.2-1ubuntu4 1268708 bytes
+noble-updates: libpq5 16.16-0ubuntu0.24.04.1 154610 bytes
+noble-updates: postgresql-16 16.16-0ubuntu0.24.04.1 15677940 bytes
+noble-updates: postgresql-client-16 16.16-0ubuntu0.24.04.1 1303328 bytes
+noble-security: libpq5 16.16-0ubuntu0.24.04.1 154610 bytes
+noble-security: postgresql-16 16.16-0ubuntu0.24.04.1 15677940 bytes
+noble-security: postgresql-client-16 16.16-0ubuntu0.24.04.1 1303328 bytes
+$ zcat /usr/share/doc/postgresql-16/changelog.Debian.gz | grep -c 'CVE-2026-120154'; echo "exit $?"
+0
+exit 1
