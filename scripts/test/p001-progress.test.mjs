@@ -216,14 +216,17 @@ repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash 
   put(dir, "plan/progress.csv", csv.replace("P001-A.A,Read the facts,todo,", `P001-A.A,Read the facts,done,${sha}`));
   assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
   commit(dir);
-  // a proof commit that came in through a merge whose result equals main's own copy is in the full history
+  // a proof commit that came in through a merge whose result equals main's own copy is in the full history; main's commit also
+  // changes another file, or both sides would make the same commit and nothing would be merged
   git(dir, "checkout", "-q", "-b", "twin");
   put(dir, "evidence/P001-A.A/tests/twin.txt", "twin\n");
   const twin = commit(dir);
   git(dir, "checkout", "-q", "main");
   put(dir, "evidence/P001-A.A/tests/twin.txt", "twin\n");
+  put(dir, "notes.md", "main's own copy\n");
   commit(dir);
   git(dir, "merge", "-q", "--no-ff", "-m", "merge twin", "twin");
+  assert.equal(git(dir, "rev-list", "--count", "--merges", "HEAD"), "1", "a merge was made");
   put(dir, "plan/progress.csv", csv.replace("P001-A.A,Read the facts,todo,", `P001-A.A,Read the facts,done,${twin}`));
   assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14), "the merged commit counts");
   git(dir, "clone", "-q", "--depth", "1", `file://${dir}`, join(dir, "scratch/shallow"));
