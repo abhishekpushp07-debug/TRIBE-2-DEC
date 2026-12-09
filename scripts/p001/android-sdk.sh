@@ -25,13 +25,13 @@ CLI_HOME="$SDK/.android"   # the CLI's HOME, ANDROID_USER_HOME and XDG folders: 
 say() { echo "android-sdk: $*"; }
 missing() {   # one line per pinned item that is not installed; a package counts when its package.xml names it
   grep -qsxF "Pkg.Revision=24.0" "$TOOLS/source.properties" || echo "cmdline-tools;latest"
-  [ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d' ' -f1)" = "$CLI_SHA256" ] || echo "android-cli;$CLI_VERSION"
+  [ "$(sha256sum 2>/dev/null < "$CLI_HOME/bin/android-cli" | cut -d' ' -f1)" = "$CLI_SHA256" ] || echo "android-cli;$CLI_VERSION"
   for p in "${PACKAGES[@]}"; do grep -qsF "path=\"$p\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done
 }
 fetch() {   # fetch <url> <sha1|sha256> <sum> <name>: download into $work, refuse a mismatch before the file is used
   say "downloading $4"   # curl reads no config file (-q) and prints nothing (-s); the script names the URL itself
   curl -q -fsL --retry 3 -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }
-  local got; got="$("$2sum" "$work/$4" | cut -d' ' -f1)"
+  local got; got="$("$2sum" < "$work/$4" | cut -d' ' -f1)"
   [ "$got" = "$3" ] || { say "checksum mismatch for $4 (expected $3, got $got); refused"; exit 3; }
 }
 
