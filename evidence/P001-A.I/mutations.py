@@ -1,12 +1,16 @@
 # P001-A.I planted defects: plant one defect at a time in a throwaway checkout (never this working tree), run the
 # installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails
-# on an assertion (a crash or a timeout alone does not count).
-#   git worktree add --detach <dir> <commit>; python3 evidence/P001-A.I/mutations.py <dir> <out.txt>
-# Version 3d: the re-review of version 3c's survivors come first (three writes beside the SDK folder or in HOME, and
-# the R11 cases), then version 3c's list (the third review's survivors and version 3c's checks, then version 3's: the
-# second review's survivors, then one or more per requirement). Every defect is a plain string, found once and
-# replaced. The pins' values are not planted: the tests run copies of the script whose pins point at fixtures, and a
-# wrong pin fails closed on a real install (exit 3 or 4).
+# on an assertion (a crash does not count; a run that hangs is ended by the tests' run() at its TIMEOUT with status
+# null, which fails its test's assertion).
+#   git worktree add --detach <dir> <commit>; python3 evidence/P001-A.I/mutations.py <dir> <out.txt> [317cf0d]
+# With 317cf0d (a checkout of that commit, version 3d) only AT_317CF0D is planted: the re-review of version 3d's
+# survivors, whose text is in that script too. Version 3e: the re-review of version 3d's survivors come first (writes
+# beside the SDK folder or in HOME made only while downloading or unpacking; R11's old -f form and -e; the HOME
+# check's pass side), then version 3e's checks (each path R11 guards, each kind of thing in the way), then version
+# 3d's list with its three R11 defects rewritten for vacant, then version 3c's (the third review's survivors and
+# version 3c's checks, then version 3's: the second review's survivors, then one or more per requirement). Every
+# defect is a plain string, found once and replaced. The pins' values are not planted: the tests run copies of the
+# script whose pins point at fixtures, and a wrong pin fails closed on a real install (exit 3 or 4).
 import re
 import subprocess
 import sys
@@ -28,8 +32,33 @@ WORK = 'work="$(mktemp -d "$SDK/.download.XXXXXX")"; trap \'rm -rf "$work"\' EXI
 TOOLS_OK = 'grep -qsxF "Pkg.Revision=24.0" "$TOOLS/source.properties"'
 CLI_OK = '[ "$(sha256sum 2>/dev/null < "$CLI_HOME/bin/android-cli" | cut -d\' \' -f1)" = "$CLI_SHA256" ]'
 PKG_LOOP = '  for p in "${PACKAGES[@]}"; do grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done\n'
-FOREIGN = ('{ [ ! -e "$TOOLS" ] && [ ! -L "$TOOLS" ] && [ ! -f "$SDK/cmdline-tools" ]; } ||\n'
-           '    { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }')
+VACANT = '{ [ ! -e "$1" ] && [ ! -L "$1" ]; } || { say "$1 $2; move it away, then run again"; exit 6; }'
+FOLDERS = ('for p in "$SDK" "$SDK/cmdline-tools" "$CLI_HOME" "$CLI_HOME/bin"; do [ -d "$p" ] || '
+           'vacant "$p" "is not a folder"; done')
+CLI_FILE = '[ -f "$CLI_HOME/bin/android-cli" ] || vacant "$CLI_HOME/bin/android-cli" "is not a regular file"'
+NO_TOOLS = 'vacant "$TOOLS" "is not command-line tools 24.0"'
+MAKE_SDK = 'mkdir -p "$SDK"\n'
+OLD_F = '[ ! -f "$SDK/cmdline-tools" ] || vacant "$SDK/cmdline-tools" "is not a folder"'   # 3d's test
+UNZIP = 'unzip -q "$work/$ZIP_NAME" -d "$work"'
+FOREIGN_3D = '[ ! -f "$SDK/cmdline-tools" ]; } ||'   # version 3d's R11 guard, at 317cf0d
+WRITES = [   # the re-review of version 3d, spec conformance 0: each write is made and removed in one step only
+    ("a download folder in HOME while downloading, removed (spec conformance 0)", CURL,
+     'd="$(mktemp -d "$HOME/.android-sdk-fetch.XXXXXX")"; rmdir "$d"; ' + CURL),
+    ("a download folder beside the SDK folder while downloading, removed (spec conformance 0)", CURL,
+     'd="$(mktemp -d "$SDK.fetch.XXXXXX")"; rmdir "$d"; ' + CURL),
+    ("a file in HOME while unpacking, removed (spec conformance 0)", UNZIP,
+     'touch "$HOME/.android-sdk-unpacking"; ' + UNZIP + '; rm "$HOME/.android-sdk-unpacking"'),
+    ("a file beside the SDK folder while unpacking, removed (spec conformance 0)", UNZIP,
+     'touch "$SDK.unpacking"; ' + UNZIP + '; rm "$SDK.unpacking"'),
+]
+HOME_NEEDED = ("R1 HOME needed even with ANDROID_HOME set (ruling 3)", SDK,
+               ': "${HOME:?set HOME or ANDROID_HOME}"\n' + SDK)
+AT_317CF0D: list[tuple[str, str, str]] = [
+    *WRITES,
+    ("R11 -e: every existing cmdline-tools refused, a folder too (break it 1, spec conformance 2)", FOREIGN_3D,
+     FOREIGN_3D.replace("-f", "-e")),
+    HOME_NEEDED,
+]
 ZIP_GET = ('fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"\n  unzip -q "$work/$ZIP_NAME" -d "$work"\n'
            '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"')
 CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
@@ -42,18 +71,44 @@ CLI_RUN = ('HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" XDG_CACHE_HOME="$CLI_
            f'XDG_CONFIG_HOME="$CLI_HOME/.config" \\\n  XDG_DATA_HOME="$CLI_HOME/.local/share" {CALL} \\\n  {OUTPUT}')
 AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
 M: list[tuple[str, str, str]] = [
+    # The re-review of version 3d's survivors: the writes of spec conformance 0; R11's old -f form (break it 0) and -e
+    # (break it 1, spec conformance 2); the HOME check's pass side (ruling 3). AT_317CF0D runs them on version 3d.
+    *WRITES,
+    ("R11 the old -f form: only a regular file named cmdline-tools refused (break it 0)", FOLDERS,
+     FOLDERS.replace(' "$SDK/cmdline-tools"', "") + f"\n{OLD_F}"),
+    ("R11 -e: every existing cmdline-tools refused, a folder too (break it 1, spec conformance 2)", FOLDERS,
+     FOLDERS.replace(' "$SDK/cmdline-tools"', "") + f"\n{OLD_F.replace('-f', '-e')}"),
+    HOME_NEEDED,
+    # Version 3e's checks: each path R11 guards, each kind of thing in the way, both sides of each guard.
+    ("R11 a link to a folder refused", FOLDERS, FOLDERS.replace('[ -d "$p" ]', '{ [ -d "$p" ] && [ ! -L "$p" ]; }')),
+    ("R11 a FIFO or a regular file passes (vacant sees only links)", VACANT, VACANT.replace('[ ! -e "$1" ] && ', "")),
+    ("R11 a regular file counts as a folder (-e for -d)", FOLDERS, FOLDERS.replace("[ -d ", "[ -e ")),
+    ("R11 the SDK folder not checked", FOLDERS, FOLDERS.replace('"$SDK" "$SDK/cmdline-tools"', '"$SDK/cmdline-tools"')),
+    ("R11 .android not checked", FOLDERS, FOLDERS.replace(' "$CLI_HOME" ', " ")),
+    ("R11 .android/bin not checked", FOLDERS, FOLDERS.replace(' "$CLI_HOME/bin"', "")),
+    ("R11 android-cli not checked", CLI_FILE + "\n", ""),
+    ("R11 anything at android-cli counts (-e for -f)", CLI_FILE, CLI_FILE.replace("[ -f ", "[ -e ")),
+    ("R11 checked after the SDK folder is made", f"{FOLDERS}\n{CLI_FILE}\n{MAKE_SDK}",
+     f"{MAKE_SDK}{FOLDERS}\n{CLI_FILE}\n"),
+    ("R11 cmdline-tools/latest not checked", f"  {NO_TOOLS}\n", ""),
+    ("R11 the refusal line without the path", VACANT, VACANT.replace('say "$1 $2;', 'say "$2;')),
+    ("R11 the refusal line without what it is not", VACANT, VACANT.replace('say "$1 $2;', 'say "$1;')),
+    ("R1 ANDROID_HOME needed (ruling 3)", SDK, 'SDK="${ANDROID_HOME:?set HOME or ANDROID_HOME}"'),
+    ("R1 the SDK folder not made when it is missing", MAKE_SDK, ""),
+    ("R9 no argument refused and one accepted", USAGE, USAGE.replace('[ "$#" = 0 ]', '[ "$#" = 1 ]')),
     # The re-review of version 3c's survivors (spec 0 and reproduce 0; break-it 1): each passed every test at f75ebc2.
+    # The three R11 defects are version 3d's, rewritten for vacant.
     ("a lock file beside the SDK folder (spec 0)", LOCK, 'exec 9> "$SDK.lock"; flock 9'),
     ("a download folder in HOME, removed at exit (spec 0, reproduce 0)", WORK,
      WORK.replace('"$SDK/.download.XXXXXX"', '"$HOME/.android-sdk-download.XXXXXX"')),
     ("a download folder beside the SDK folder, removed at exit (spec 0, reproduce 0)", WORK,
      WORK.replace('"$SDK/.download.XXXXXX"', '"$SDK.download.XXXXXX"')),
-    ("R11 a link to nowhere at cmdline-tools/latest passes the guard (break-it 1)", FOREIGN,
-     FOREIGN.replace(' && [ ! -L "$TOOLS" ]', "")),
-    ("R11 a file named cmdline-tools passes the guard (break-it 1)", FOREIGN,
-     FOREIGN.replace(' && [ ! -f "$SDK/cmdline-tools" ]', "")),
-    ("R11 the archive fetched, then refused (break-it 1)", 'say "$TOOLS is not',
-     'curl -q -fsL -o /dev/null "$ZIP_URL" || true; say "$TOOLS is not'),
+    ("R11 a link to nowhere at cmdline-tools/latest passes the guard (break-it 1)", VACANT,
+     VACANT.replace(' && [ ! -L "$1" ]', "")),
+    ("R11 a file named cmdline-tools passes the guard (break-it 1)", FOLDERS,
+     FOLDERS.replace(' "$SDK/cmdline-tools"', "")),
+    ("R11 the archive fetched, then refused (break-it 1)", NO_TOOLS,
+     'curl -q -fsL -o /dev/null "$ZIP_URL" || true; ' + NO_TOOLS),
     # The third review's survivors (break-it 0, 2 and 5; spec 2, 3, 4 and 8; reproduce 0): each passed every test at
     # 4ff4671. Then version 3c's new checks: the SDK terms' link (R1) and a connection closed mid-download (R1).
     ("a token's tail on stderr on the install path (break-it 2, P1)", INSTALLING,
@@ -189,11 +244,12 @@ M: list[tuple[str, str, str]] = [
     ("R10 no lock", LOCK, 'exec 9< "$SDK"'),
     ("R10 the missing list worked out before the lock", f'mkdir -p "$SDK"\n{LOCK_LINE}\ntodo="$(missing)"\n',
      f'todo="$(missing)"\nmkdir -p "$SDK"\n{LOCK_LINE}\n'),
-    # R11 foreign folders.
-    ("R11 a foreign folder deleted and replaced", FOREIGN, 'rm -rf "$TOOLS"'),
-    ("R11 a foreign folder moved aside without a word", FOREIGN, '[ ! -e "$TOOLS" ] || mv "$TOOLS" "$TOOLS.old"'),
-    ("R11 the refusal exits 0", FOREIGN, FOREIGN.replace("exit 6", "exit 0")),
+    # R11 nothing in the way is changed.
+    ("R11 a foreign folder deleted and replaced", NO_TOOLS, 'rm -rf "$TOOLS"'),
+    ("R11 a foreign folder moved aside without a word", NO_TOOLS, '[ ! -e "$TOOLS" ] || mv "$TOOLS" "$TOOLS.old"'),
+    ("R11 the refusal exits 0", VACANT, VACANT.replace("exit 6", "exit 0")),
 ]
+PLANTS = AT_317CF0D if sys.argv[3:] == ["317cf0d"] else M
 
 
 def plant(text: str, old: str, new: str) -> str:
@@ -213,7 +269,7 @@ def run() -> tuple[int, int, bool, list[str]]:
 lines = []
 target = ROOT / SCRIPT
 orig = target.read_text(encoding="utf-8")
-for name, old, new in M:
+for name, old, new in PLANTS:
     try:
         target.write_text(plant(orig, old, new), encoding="utf-8")
         passed, failed, asserted, failing = run()
@@ -225,7 +281,7 @@ for name, old, new in M:
 passed, failed = run()[:2]
 lines.append(f"restored: {TEST} pass {passed} fail {failed}")
 caught = sum(line.startswith("CAUGHT") for line in lines)
-header = (f"# P001-A.I planted defects: {caught} of {len(M)} caught. Each line: one defect planted in {SCRIPT} in a "
-          f"throwaway checkout, {TEST} run whole with node --test --test-reporter=spec, then restored.")
+header = (f"# P001-A.I planted defects: {caught} of {len(PLANTS)} caught. Each line: one defect planted in {SCRIPT} in "
+          f"a throwaway checkout, {TEST} run whole with node --test --test-reporter=spec, then restored.")
 Path(sys.argv[2]).write_text("\n".join([header, *lines]) + "\n", encoding="utf-8")
 print(lines[-1])

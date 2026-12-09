@@ -86,7 +86,7 @@ Version 3e (9 Dec 2026), after the re-review of version 3d (at 317cf0d: 8 findin
 - [x] T074 [US1] Tests first: every fixture holds an empty SDK folder and every run compares `outside()` (`run()`); R1 with ANDROID_HOME unset from zero; a run with HOME unset and ANDROID_HOME set; R11's refusals of a regular file, a link to nowhere and a FIFO where a folder belongs, and of anything but a regular file at `.android/bin/android-cli`, all cases compared at once; R11's pass test (an empty `cmdline-tools` folder, a link to a folder): `scripts/test/p001-android-sdk.test.mjs`.
 - [x] T075 [US1] Red run against version 3d, before the script changes: `evidence/redlogs/P001-A.I.r10.json`, `evidence/redlogs/P001-A.I.r10.log`.
 - [x] T076 [US1] `vacant` refuses anything in the way before the SDK folder is made, and before the tools are downloaded; the header's exit 6: `scripts/p001/android-sdk.sh`; unit tests green.
-- [ ] T077 [US1] Simplify pass, with its numbers before and after: `evidence/P001-A.I/lint.txt`.
+- [x] T077 [US1] Simplify pass, with its numbers before and after: `evidence/P001-A.I/lint.txt`.
 - [ ] T078 [US1] Planted defects: writes beside the SDK folder or in HOME made only while downloading or only while unpacking, each R11 case, both sides of every guard; the new ones also at 317cf0d: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt`.
 - [ ] T079 [US1] Lint, strict types and the sizes: `evidence/P001-A.I/lint.txt`; the unit tests 20 times, and the test that catches each new planted write 20 times with it: `evidence/P001-A.I/stability.log` (`r2-r7-stability.log` deleted).
 - [ ] T080 [US1] The integration test once at the final code commit: `evidence/P001-A.I/integration-green.log`.
