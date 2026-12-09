@@ -939,3 +939,18 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** the owner asked for one guide that holds every rule. One file is read once, and the drift between rule files, which caused repeated work, ends.
 - **Undo:** delete `GODS-PLAN.md`, `docs/GODS-PLAN.pdf`, CLAUDE.md section 12.5 and the pointers in `AGENTS.md` and `plan/03-cost-plan.md`.
+
+## D-205 · The owner's band: Opus 5.5 builds 28% to 32% of the code (God's Plan version 2, Rule 32)
+- **Status:** decided, 2026-12-10, on the owner's words (order of truth 2; Rule 100), verbatim: "Most important work (min 28% max 32% will be done by opus 5.5 and rest of the work by sonnet 5.5)". Then, starting the work: "Start following the gods plan. Give your best and build me the world's most efficient, ultra-powerful, ultra-capable, ultra-modern, ultra-aesthetic platform for my needs. It should be perfect."
+- **Evidence:**
+  - [inferred] At version 1's targets Opus built about 23% of the pockets (55 units with crucial pockets, 10 of their 20 pockets each).
+  - [computed] With 3 head-built pockets in each of the 63 ordinary units, the share is 31.3%.
+  - [measured] D-199: Sonnet does not review.
+- **What changes:**
+  - Rule 32 sets the band, counted in pockets built over the whole build, with tokens and dollars printed beside it. The head's overview (specs, reviews, rulings, the orchestrator) is on top of the band.
+  - An ordinary unit's target rises from $50 to $52. Caps $8,866, reserve $1,134.
+  - Annex A9 and A10 hold the owner's words. This is version 2 of the plan and of its PDF.
+- **Options:** (a) the band over all model work, reviews included; (b) the band over the building work, with the overview on top.
+- **Choice:** (b).
+- **Reason:** (a) would move most reviews to Sonnet, which found none of the known findings (D-199), and so break Ruby 1. The owner was told reading (b) on 10 Dec ("Opus code ka 28–32% likhega, plan aur review uske upar se karega") and then said go.
+- **Undo:** restore Rules 21, 22 and 32 and the summary from version 1 (commit 61d6f2d).

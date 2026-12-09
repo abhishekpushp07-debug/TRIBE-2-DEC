@@ -1,6 +1,6 @@
 # GOD'S PLAN
 
-**The one rulebook for building Tribe · 100 rules · version 1 · 10 Dec 2026**
+**The one rulebook for building Tribe · 100 rules · version 2 · 10 Dec 2026**
 
 **What this is.** Every rule for building Tribe, in one place. The owner's own rules come first (Rules 1 to 18), and nothing below them may weaken them. The other rules say how to build the best platform for at most $10,000 of model usage, with no drop in quality. Decision D-204 puts this plan in force.
 
@@ -14,7 +14,7 @@
 - **Vaada:** 10 Dec 2026 se poori app ka model kharcha $10,000 ke andar (Rule 19). Quality kabhi nahi giregi (Rule 1, Rule 20). Dono takrayein to quality jeetegi, aur aapko number agli report mein mil jayega.
 - **Kaise:**
   1. Opus 5.5 "dimaag" hai: plan, crucial code (paisa, sign-in, security) aur har review.
-  2. Sonnet 5.5 "haath" hai: banane ka lagbhag 70% kaam, exact task se, tests pehle. Opus crucial 30% banata hai, aur upar se poora overview karta hai. Sonnet ko har tarah ka kaam pehle trial pass karke milta hai.
+  2. Code ka 28% se 32% Opus 5.5 banata hai (saara crucial code, phir sabse mushkil hissa); baaki Sonnet 5.5 "haath" banata hai, exact task se, tests pehle. Opus upar se plan aur har review bhi karta hai. Sonnet ko har tarah ka kaam pehle trial pass karke milta hai.
   3. Machine ke checks (tests, lint, gate) free hain, isliye wo sabse pehle chalte hain.
   4. Har cheez ka chhota summary (card) hai. Koi agent wahi cheez dobara nahi padhega.
   5. Har unit ka ek hi review round. Crucial code ko phir bhi 3 Opus reviewer padhte hain.
@@ -22,7 +22,7 @@
   7. Video, live aur payment kiraye pe: Mux, LiveKit, Razorpay.
 - **Aap kaise use karein:** har naye session mein ye PDF dein, ya likhein "God's Plan follow karo". Koi rule toot-ta dikhe to rule number bol dein. Roz ke kaam ke liye session ka model Opus 5.5 rakhein.
 - **Aapke kaam:** sirf `OWNER-ACTIONS.md` ki ready-to-sign sheets (accounts, payment, phones).
-- **Imaandari:** $10,000 ki table abhi andaaze se bani hai: 118 features aur 9 gates apne target par $8,740, aur $1,260 bachat (reserve) mein. Wave 0 aur wave 1 ke baad asli naap se theek hogi. Har unit ke baad forecast niklega; $10,000 ke paar dikhe to aapko agli report mein number aur wajah milegi. Har report mein kharcha dikhega.
+- **Imaandari:** $10,000 ki table abhi andaaze se bani hai: 118 features aur 9 gates apne target par $8,866, aur $1,134 bachat (reserve) mein. Wave 0 aur wave 1 ke baad asli naap se theek hogi. Har unit ke baad forecast niklega; $10,000 ke paar dikhe to aapko agli report mein number aur wajah milegi. Har report mein kharcha dikhega.
 
 ---
 
@@ -86,22 +86,22 @@
 
 **Rule 20 · The budget never buys a quality cut.** When the budget collides with a test, check, review or reviewer count that these rules require, the method changes: a smaller pack, fewer turns, better batching, a new tool. If no method fits, quality is kept, the overrun is recorded, and the owner is told the number in the next report.
 
-**Rule 21 · Each wave has a cap.** The caps below add up to $8,740, and $1,260 is held in reserve (Rule 25). Each cap is a count: the wave's units from the roadmap, at the typical targets of Rule 22 ($50 for an ordinary unit, $80 for a unit with crucial pockets, $70 for the wave's gate). Which units have crucial pockets is a first reading of the roadmap's feature names [inferred]. Code re-computes the caps from the units' own plans and from measured costs, once after wave 0 and once after wave 1. The $10,000 total does not move, and the reserve is never moved into a cap. If the re-computed caps pass $8,740, Rule 24 applies before the next wave starts.
+**Rule 21 · Each wave has a cap.** The caps below add up to $8,866, and $1,134 is held in reserve (Rule 25). Each cap is a count: the wave's units from the roadmap, at the typical targets of Rule 22 ($52 for an ordinary unit, $80 for a unit with crucial pockets, $70 for the wave's gate). Which units have crucial pockets is a first reading of the roadmap's feature names [inferred]. Code re-computes the caps from the units' own plans and from measured costs, once after wave 0 and once after wave 1. The $10,000 total does not move, and the reserve is never moved into a cap. If the re-computed caps pass $8,866, Rule 24 applies before the next wave starts.
 
 | Wave | Guide phases | Units: with crucial pockets + ordinary | Cap |
 |---|---|---|---|
-| 0 · Foundation, and the tools this plan needs | P001 to P006 | 3 + 4, and $410 for the tools, trials and measurements | $850 |
-| 1 · Accounts and the first video | P007 to P019 | 7 + 6, and the gate | $930 |
-| 2 · The paywall and the ledger | P020 to P029 | 7 + 4, and the gate | $830 |
-| 3 · Classes: a recorded course | P030 to P037 | 3 + 8, and the gate | $710 |
-| 4 · Classes: live batches | P038 to P046 | 4 + 8, and the gate | $790 |
-| 5 · Money out, money back, and the reviewers | P047 to P057 | 11 + 4, and the gate | $1,150 |
-| 6 · Micro-drama | P058 to P066 | 2 + 11, and the gate | $780 |
-| 7 · Fan club | P067 to P076 | 8 + 5, and the gate | $960 |
-| 8 · Safety, privacy and release | P077 to P086 | 7 + 4, and the gate | $830 |
-| 9 · The finish list | P087 to P099 | 3 + 9, and the gate | $760 |
+| 0 · Foundation, and the tools this plan needs | P001 to P006 | 3 + 4, and $410 for the tools, trials and measurements | $858 |
+| 1 · Accounts and the first video | P007 to P019 | 7 + 6, and the gate | $942 |
+| 2 · The paywall and the ledger | P020 to P029 | 7 + 4, and the gate | $838 |
+| 3 · Classes: a recorded course | P030 to P037 | 3 + 8, and the gate | $726 |
+| 4 · Classes: live batches | P038 to P046 | 4 + 8, and the gate | $806 |
+| 5 · Money out, money back, and the reviewers | P047 to P057 | 11 + 4, and the gate | $1,158 |
+| 6 · Micro-drama | P058 to P066 | 2 + 11, and the gate | $802 |
+| 7 · Fan club | P067 to P076 | 8 + 5, and the gate | $970 |
+| 8 · Safety, privacy and release | P077 to P086 | 7 + 4, and the gate | $838 |
+| 9 · The finish list | P087 to P099 | 3 + 9, and the gate | $778 |
 | Launch | P100 | the launch unit | $150 |
-| Reserve | | | $1,260 |
+| Reserve | | | $1,134 |
 | **Total** | | 118 feature units, 9 gates, 1 launch | **$10,000** |
 
 **Rule 22 · Each unit has a target and a stop switch.** Before a unit's build starts, code computes its target from its `tasks.md` and its planned slices, at these prices:
@@ -111,15 +111,15 @@
 - one reviewer run: $1.50;
 - the unit's fixed work: $21 (the brief, the spec, the checks of fixes, converge, the card, and its shares of the Prove half and of the orchestrator).
 
-A typical ordinary unit comes to $50, a typical unit with crucial pockets to $80, and a wave gate to $70. At 1.5 times its target a unit stops; the orchestrator records why and changes the method (Rule 20). Other units go on.
+A typical ordinary unit comes to $52, a typical unit with crucial pockets to $80, and a wave gate to $70. At 1.5 times its target a unit stops; the orchestrator records why and changes the method (Rule 20). Other units go on.
 
-Where a typical ordinary unit's $50 goes [inferred]. It has 20 build pockets and about 2,000 changed production lines, so 5 review slices:
+Where a typical ordinary unit's $52 goes [inferred]. It has 20 build pockets, 3 of them built by the head to keep the band of Rule 32, and about 2,000 changed production lines, so 5 review slices:
 
 | Job | Who | Target |
 |---|---|---|
 | Brief from the sources | hands | $2 |
 | Spec, plan, tasks and contracts | head | $5 |
-| Building 20 pockets, tests first, at $0.70 | hands | $14 |
+| Building 20 pockets, tests first: 17 at $0.70 and 3 at $1.40 | hands and head | $16 |
 | Review: 5 slices, two reviewers each, at $1.50 | head | $15 |
 | Checks of the fixes | head | $4 |
 | Converge, card and report | hands | $2 |
@@ -134,7 +134,7 @@ Two numbers here are measured: a capped Opus review of one document on a pack us
 
 **Rule 24 · A forecast after every unit.** Code computes it: the amount spent so far, plus every remaining unit at its target, scaled by how measured costs have compared with targets so far. Every report prints it. If it passes $10,000, the method levers come first (Rules 26, 42 to 48 and 57), then the order of work (Rule 28), and the owner is told the forecast and its cause in the next report.
 
-**Rule 25 · The reserve is for defects only.** The $1,260 reserve pays for escapes, benchmark gaps and rework that these rules require. Every use is a ledger line with its reason. It never pays for a method that wandered.
+**Rule 25 · The reserve is for defects only.** The $1,134 reserve pays for escapes, benchmark gaps and rework that these rules require. Every use is a ledger line with its reason. It never pays for a method that wandered.
 
 **Rule 26 · Waste is never paid for.** Never: a second agent repeating what one did; a re-run to get a different answer; a review round that hunts minor wording; a document about a document; reading a source that has a current summary; an agent waiting on a long command; an experiment that no decision needs.
 
@@ -152,7 +152,7 @@ Two numbers here are measured: a capped Opus review of one document on a pack us
 
 **Rule 31 · "Crucial" is decided per pocket.** A pocket is crucial when its files touch money, sign-in, permissions, deletion, security, a migration, a shared contract or a supplier adapter. The release gates are crucial too. The unit's plan lists its crucial pockets, so only they pay the crucial price.
 
-**Rule 32 · The 30/70 mix is the owner's aim, reached only inside Ruby 2.** Of the building work, about 30% is done by Opus 5.5 (the crucial pockets) and about 70% by Sonnet 5.5. It is counted in pockets built, and in the tokens their builders wrote. The head's overview work (specs, reviews, rulings, the orchestrator) comes on top, and is reported beside the mix with the dollar split. The ledger prints all three for every wave, and a wave more than 10 points off says why in its gate report. Work moves to Sonnet only by passing its trial (Rule 33). No crucial job moves to Sonnet to improve the number.
+**Rule 32 · Opus 5.5 builds 28% to 32%; Sonnet 5.5 builds the rest.** *(Owner, 10 Dec 2026; Ruby 2)* Of the building work, at least 28% and at most 32% is done by Opus 5.5: every crucial pocket, then the hardest of the other pockets. Sonnet 5.5 builds the rest. The share is counted in pockets built, for the whole build so far; the tokens their builders wrote are printed beside it as a cross-check. The head's overview work (specs, reviews, rulings, the orchestrator) is on top of the band, not inside it, and the dollar split is printed beside it. The ledger prints all three after every unit. When the share leaves the band, the next units' plans bring it back: below 28%, Opus takes more of the hardest pockets; above 32%, more ordinary pockets go to Sonnet once their kind has passed its trial (Rule 33). No crucial pocket ever moves to Sonnet to fit the band. If the crucial pockets alone pass 32%, quality wins (Rule 1), and the report says so.
 
 **Rule 33 · Trial before trust.** A kind of work goes to Sonnet only after three real jobs of that kind passed a full check. Each job is reviewed by two independent Opus reviewers (Rule 69). Code jobs also have defects planted in them, which their own tests must catch (Rule 63; planted by hand until the runner exists). No job may show a blocker or major defect that the machine checks missed. The kinds, the jobs and the numbers are recorded in the register. Until a kind passes, Opus does it. Measured so far: on an open review lens, Sonnet found none of the known findings in three runs (D-199), so Sonnet does not review.
 
@@ -363,7 +363,7 @@ A conflict is written in `plan/conflicts.md` with the rule that wins and why. No
 
 ## When work resumes: the first steps
 
-Work is paused by the owner's order of the night of 9 Dec 2026 ("only the guide"). When the owner says go:
+The owner's order of the night of 9 Dec 2026 paused the work ("only the guide"). The owner said go on 10 Dec (Annex A10). The steps:
 
 1. **Put this plan in force** (inside wave 0's cap).
    - Edit in place the older lines listed in Annex B, and trim `CLAUDE.md` to its always-on core (Rule 45).
@@ -456,6 +456,16 @@ These are copied by code from `CLAUDE.md`, the build guide and the owner's messa
 > मुझे लगता है कि overview अगर ऊपर 5.5 करें और 30% काम और 70% काम student 5.5 करे, और तुम बहुत सारे rules and regulation लगा दो, तो बार-बार बिना मतलब का काम ना करना पड़े, बार-बार पढ़ना ना पड़े। हर कुछ का एक summary हो। मतलब, तुम better कर सकते हो, तो शायद हम लोग इसको कर सकते हैं $10,000 में, but Ruby नियम याद है ना: quality नहीं गिरना चाहिए।
 >
 > Best guide बनाओ, take your time, don't rush. अभी सिर्फ guide बनाना और कुछ मत करना। guide bna kr save kr lo. 100 rules - naam do gods plan sare rules isi ke ho ge pdf mujhe bi dena yaad kea diya krunga
+
+### A9 · The Opus band, 28% to 32% (10 Dec 2026)
+
+> "Tribe 3-hour progress update" naam ka scheduled task khud band kar dein, ya - band kro
+>
+> And github me kaise push hoga. Talk only. Also code kon sa part krega final kiye ? Most important work (min 28% max 32% will be done by opus 5.5 and rest of the work by sonnet 5.5)
+
+### A10 · Start (10 Dec 2026)
+
+> Start following the gods plan. Give your best and build me the world's most efficient, ultra-powerful, ultra-capable, ultra-modern, ultra-aesthetic platform for my needs. It should be perfect.
 
 ---
 
