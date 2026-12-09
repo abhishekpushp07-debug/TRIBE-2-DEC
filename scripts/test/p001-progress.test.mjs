@@ -342,7 +342,10 @@ repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /✔ R1 env/, "the spec reporter's output is shown");
   const env = JSON.parse(read(dir, "scratch/env.json") || "{}");
-  assert.deepEqual(Object.keys(env).filter((k) => !["NODE_TEST_CONTEXT", "NODE_TEST_WORKER_ID", "PWD", "SHLVL", "_"].includes(k)).sort(), ["HOME", "PATH"]);
+  // a count, so that a failure never prints the names of this machine's variables
+  assert.equal(Object.keys(env).filter((k) => !["HOME", "PATH", "NODE_TEST_CONTEXT", "NODE_TEST_WORKER_ID", "PWD", "SHLVL", "_"].includes(k)).length, 0,
+    "only PATH and a fresh HOME reach the command");
+  assert.ok(env.PATH && env.HOME, "PATH and HOME are set");
   assert.notEqual(env.HOME, process.env.HOME);
   assert.equal(existsSync(env.HOME), false, "the temporary HOME is gone afterwards");
   assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.A/tests")).sort(), ["node.xml", "run.txt"], "record starts from an empty folder");
@@ -409,27 +412,28 @@ repoTest("R10 the re-check runs in a fresh worktree of HEAD with node_modules li
   assert.ok(existsSync(join(dir, "node_modules/fixture-dep/index.js")), "the linked node_modules is kept");
 });
 
-repoTest("R10 the re-check applies checks 2 and 3 to the re-run: a hand-written XML or a runtime skip moves the pocket back", (dir) => {
+repoTest("R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip or a hand-written XML moves the pocket back", (dir) => {
+  // P002-A.1A: a later commit makes its test skip itself at run time, which no marker shows
+  let m = done(dir, "P002-A.1A");
+  assert.equal(m.code, 0, m.out);
+  const file = "scripts/test/P002-A.1A.test.mjs";
+  put(dir, file, read(dir, file).replace("assert.ok(true);", 'const how = "sk" + "ip"; t[how]();'));
+  commit(dir);
+  assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14), "checks 1 to 3 at HEAD pass");
+  let r = py(dir, ["update"]);
+  assert.match(r.out, /^Jaanch: 1 random done pocket dobara test kiye: 0\/1 pass · wapas doing: P002-A\.1A$/m);
+  assert.match(r.out, /^P002-A\.1A: re-check: check 2: evidence\/P002-A\.1A\/tests\/node\.xml is refused: `R1 P002-A\.1A works` was skipped or left to do$/m);
   // P001-A.C: run.txt names a passing file without the spec's test, and the XML that claims the test was typed by hand
   put(dir, "specs/P001-A.C/spec.md", "# P001-A.C\n\n## Tests\n\n- `R1 P001-A.C works`\n");
   put(dir, "scripts/test/other.test.mjs", 'import { test } from "node:test";\ntest("R1 other", () => {});\n');
   put(dir, "evidence/P001-A.C/tests/run.txt", `$ ${cmd("P001-A.C", "scripts/test/other.test.mjs")}\nstarted 2026-12-08 14:00 IST\nexit code: 0\n`);
   put(dir, "evidence/P001-A.C/tests/node.xml", '<?xml version="1.0" encoding="utf-8"?>\n<testsuites>\n<testcase name="R1 P001-A.C works"/>\n</testsuites>\n');
   commit(dir);
-  let m = py(dir, ["mark", "P001-A.C", "done"]);
+  m = py(dir, ["mark", "P001-A.C", "done"]);
   assert.equal(m.code, 0, m.out);
-  // P002-A.1A: a later commit makes its test skip itself at run time, which no marker shows
-  m = done(dir, "P002-A.1A");
-  assert.equal(m.code, 0, m.out);
-  const file = "scripts/test/P002-A.1A.test.mjs";
-  put(dir, file, read(dir, file).replace("assert.ok(true);", 'const how = "sk" + "ip"; t[how]();'));
-  commit(dir);
-  assert.equal(first(py(dir, ["status"]).out), line("14.28", 2, 14), "checks 1 to 3 at HEAD pass for both");
-  const r = py(dir, ["update"]);
-  assert.equal(r.code, 0, r.out);
-  assert.match(r.out, /^Jaanch: 2 random done pockets dobara test kiye: 0\/2 pass · wapas doing: P001-A\.C, P002-A\.1A$/m);
+  r = py(dir, ["update"]);
+  assert.match(r.out, /^Jaanch: 1 random done pocket dobara test kiye: 0\/1 pass · wapas doing: P001-A\.C$/m);
   assert.match(r.out, /^P001-A\.C: re-check: check 3: `R1 P001-A\.C works` is not a passed test case$/m);
-  assert.match(r.out, /^P002-A\.1A: re-check: check 2: evidence\/P002-A\.1A\/tests\/node\.xml is refused: `R1 P002-A\.1A works` was skipped or left to do$/m);
 });
 
 repoTest("R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update", (dir) => {
@@ -506,7 +510,7 @@ repoTest("R12 a mark made while update re-checks is kept, and a pocket that left
   assert.equal(m.code, 0, m.out);
   m = done(dir, "P001-A.B");
   assert.equal(m.code, 0, m.out);
-  rmSync(join(dir, "evidence/P001-A.B/tests/node.xml"));
+  rmSync(join(dir, "evidence/P001-A.B"), { recursive: true });
   commit(dir);
   rmSync(started);
   const update = pyAsync(dir, ["update"]);

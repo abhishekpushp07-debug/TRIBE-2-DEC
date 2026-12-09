@@ -62,7 +62,7 @@ Test file: `scripts/test/p001-progress.test.mjs`.
 - `R9 record kills the whole process group at its timeout`
 - `R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing`
 - `R10 the re-check runs in a fresh worktree of HEAD with node_modules linked, and removes it`
-- `R10 the re-check applies checks 2 and 3 to the re-run: a hand-written XML or a runtime skip moves the pocket back`
+- `R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip or a hand-written XML moves the pocket back`
 - `R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update`
 - `R11 update refuses a damaged progress comment before writing anything`
 - `R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode`
