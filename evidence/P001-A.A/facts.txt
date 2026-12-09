@@ -1,8 +1,8 @@
-$ bash scripts/p001/platform-facts.sh   # at 83cc3ad, from the worktree root with the default PATH (Node 22 first); exit code 0; this first line was added afterwards
+$ bash scripts/p001/platform-facts.sh   # at 51bf6f1 (the script as committed in 1d91ccc), from the worktree root with the default PATH (Node 22 first); exit code 0; this first line was added afterwards
 ## machine
 
 $ date -u +%FT%TZ
-2026-12-09T09:12:09Z
+2026-12-09T12:06:06Z
 
 $ uname -srm
 Linux 6.18.44-fc-v1422 x86_64
@@ -13,17 +13,14 @@ $ nproc
 $ nproc --all
 4
 
-$ grep -m1 "model name" /proc/cpuinfo
-model name	: Intel(R) Xeon(R) Processor @ 2.30GHz
-
 $ grep MemTotal /proc/meminfo
 MemTotal:       16473380 kB
 
 $ df -B1 --output=target,size,avail / /home/user /tmp
 Mounted on    1B-blocks       Avail
-/          270553174016 42845245440
-/          270553174016 42845245440
-/          270553174016 42845245440
+/          270553174016 39406821376
+/          270553174016 39406821376
+/          270553174016 39406821376
 
 $ grep PRETTY_NAME /etc/os-release
 PRETTY_NAME="Ubuntu 24.04.5 LTS"
@@ -109,23 +106,20 @@ libswscale      7.  5.100 /  7.  5.100
 libswresample   4. 12.100 /  4. 12.100
 libpostproc    57.  3.100 / 57.  3.100
 
-$ p=$(readlink -f "$(command -v npm)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name === "npm" ? j.version : "package.json of " + j.name' "${p%/*/*}/package.json"
+$ p=$(readlink -f "$(command -v npm)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name + " " + j.version' "${p%/*/*}/package.json"
 /opt/node22/lib/node_modules/npm/bin/npm-cli.js
-10.9.9
+npm 10.9.9
 
-$ p=$(readlink -f "$(command -v yarn)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name === "yarn" ? j.version : "package.json of " + j.name' "${p%/*/*}/package.json"
+$ p=$(readlink -f "$(command -v yarn)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name + " " + j.version' "${p%/*/*}/package.json"
 /opt/node-tools/node_modules/yarn/bin/yarn.js
-1.22.22
+yarn 1.22.22
 
-$ p=$(readlink -f "$(command -v pnpm)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name === "pnpm" ? j.version : "package.json of " + j.name' "${p%/*/*}/package.json"
+$ p=$(readlink -f "$(command -v pnpm)") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name + " " + j.version' "${p%/*/*}/package.json"
 /opt/node-tools/node_modules/pnpm/bin/pnpm.cjs
-10.28.0
+pnpm 10.28.0
 
 $ readlink -f "$(command -v java)"
 /usr/lib/jvm/java-21-openjdk-amd64/bin/java
-
-$ readlink -f "$(command -v javac)"
-/usr/lib/jvm/java-21-openjdk-amd64/bin/javac
 
 $ readlink -f "$(command -v gradle)"
 /opt/gradle-8.14.3/bin/gradle
@@ -152,14 +146,6 @@ $ ls -d "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"/chromium-*/chr
 $ ls -l /var/run/docker.sock
 (exit 2)
 
-## environment: set or not set, never a value (a variable set to an empty value is set)
-ANDROID_HOME: not set
-JAVA_HOME: set
-GRADLE_USER_HOME: not set
-DATABASE_URL: not set
-CI: not set
-CLAUDE_CODE_REMOTE: set
-
 ## network: every host the build downloads from; 3 attempts per URL, first byte only: URL, HTTP status, curl's exit code, seconds; the section is killed at 120 s
 
 $ probe() { for u; do for _ in 1 2 3; do curl -q -o /dev/null -L -r 0-0 --max-time 10 -w "%{url} %{http_code} %{exitcode} %{time_total}\n" "$u"; done; done; }
@@ -168,52 +154,49 @@ probe https://registry.npmjs.org/-/ping https://repo.maven.apache.org/maven2/org
   https://maven.google.com/androidx/core/core/maven-metadata.xml https://dl.google.com/android/repository/repository2-3.xml \
   https://services.gradle.org/distributions/gradle-9.9.3-bin.zip \
   https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml \
-  https://github.com/ https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip https://api.github.com/ \
+  https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip https://api.github.com/ \
   https://registry-1.docker.io/v2/ "https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull" \
   https://archive.ubuntu.com/ubuntu/dists/noble/Release https://pypi.org/simple/ \
   https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz
-https://registry.npmjs.org/-/ping 200 0 0.098303
-https://registry.npmjs.org/-/ping 200 0 0.102897
-https://registry.npmjs.org/-/ping 200 0 0.106364
-https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.088201
-https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 429 0 0.285949
-https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 429 0 0.063808
-https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.075135
-https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.079317
-https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.135114
-https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.104552
-https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.188292
-https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.229117
-https://dl.google.com/android/repository/repository2-3.xml 206 0 0.093536
-https://dl.google.com/android/repository/repository2-3.xml 206 0 0.049358
-https://dl.google.com/android/repository/repository2-3.xml 206 0 0.097799
-https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.323179
-https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.308944
-https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.222394
-https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.078976
-https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.088116
-https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.083526
-https://github.com/ 400 0 0.024918
-https://github.com/ 400 0 0.023353
-https://github.com/ 400 0 0.145127
-https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.455131
-https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.121028
-https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.100126
-https://api.github.com/ 200 0 0.024021
-https://api.github.com/ 200 0 0.026498
-https://api.github.com/ 200 0 0.024602
-https://registry-1.docker.io/v2/ 401 0 0.225963
-https://registry-1.docker.io/v2/ 401 0 0.110138
-https://registry-1.docker.io/v2/ 401 0 0.117461
-https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.093420
-https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.085332
-https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.105582
-https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.802577
-https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.481472
-https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.375838
-https://pypi.org/simple/ 206 0 0.074952
-https://pypi.org/simple/ 206 0 0.077755
-https://pypi.org/simple/ 206 0 0.049471
-https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.077425
-https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.100727
-https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.053795
+https://registry.npmjs.org/-/ping 200 0 0.120183
+https://registry.npmjs.org/-/ping 200 0 0.126325
+https://registry.npmjs.org/-/ping 200 0 0.114553
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.314194
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.302119
+https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 429 0 0.075257
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.085950
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.084033
+https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml 206 0 0.080996
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.128594
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.121864
+https://maven.google.com/androidx/core/core/maven-metadata.xml 206 0 0.115513
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.097640
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.091834
+https://dl.google.com/android/repository/repository2-3.xml 206 0 0.092687
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.335187
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.360505
+https://services.gradle.org/distributions/gradle-9.9.3-bin.zip 206 0 0.182863
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.095932
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.086926
+https://plugins.gradle.org/m2/org/jetbrains/kotlin/multiplatform/org.jetbrains.kotlin.multiplatform.gradle.plugin/maven-metadata.xml 206 0 0.097352
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.239411
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.111990
+https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip 206 0 0.101152
+https://api.github.com/ 200 0 0.026471
+https://api.github.com/ 200 0 0.021948
+https://api.github.com/ 200 0 0.022819
+https://registry-1.docker.io/v2/ 401 0 0.109502
+https://registry-1.docker.io/v2/ 401 0 0.114699
+https://registry-1.docker.io/v2/ 401 0 0.099140
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.104630
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.093788
+https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/alpine:pull 200 0 0.110106
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.470965
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.392692
+https://archive.ubuntu.com/ubuntu/dists/noble/Release 206 0 0.320424
+https://pypi.org/simple/ 206 0 0.056133
+https://pypi.org/simple/ 206 0 0.048923
+https://pypi.org/simple/ 206 0 0.054287
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.070479
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.062303
+https://files.pythonhosted.org/packages/source/r/requests/requests-2.32.3.tar.gz 206 0 0.071266
