@@ -6,7 +6,7 @@ Lines are cited at 479408d; "register" is plan/02-decision-register.md, and PNNN
 
 ## Requirements
 
-- **R1.** How `/api` reaches the API: P001-A.V records it (P001.md:76-77), prefix handling included, since the paths P002-A.E and P002-A.F build depend on it (P002.md:26-27) [inferred from R3's last fact]; P002-A.Y (P002.md:46) checks it first on a live server, at the first deploy, after OA-08 (D-195, register :710).
+- **R1.** How `/api` reaches the API: P001-A.V records it (P001.md:76-77), prefix handling included, since the path P002-A.E builds depends on it (P002.md:26) [inferred from R3's last fact]; P002-A.Y (P002.md:46) checks it first on a live server, at the first deploy, after OA-08 (D-195, register :710).
 - **R2.** The shim's jobs: PostgreSQL comes back by P001-A.E's command in the session (P001.md:37) and is the managed database on DigitalOcean (D-190, register :622); a PRE_DEPLOY job runs the migrations as `owner_migrator` (register :621); one API process leaves no child to start or guard (D-181, register :447; CLAUDE.md:226); restart and crash recovery are V's to record (P001.md:78-79); the shim fallback, P002-A.R, is retired (register :624).
 - **R3.** Facts handed to V (documented: DigitalOcean, "Reference for App Specification", https://docs.digitalocean.com/products/app-platform/reference/app-spec/, read 9 Dec 2026, page last verified 5 Nov 2026; raw output in evidence/P001-A.H/sources.txt):
   - a service's `http_port` defaults to 8080, and a `PORT` variable with its value is added when none is set;
