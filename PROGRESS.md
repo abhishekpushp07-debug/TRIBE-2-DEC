@@ -2,8 +2,19 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-09 15:30 IST
+<!-- progress {"at":"2026-12-09T15:30+05:30","bp":0,"total":3730,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:30 IST
+Pichhle 18 ghante 31 min (20:59 IST se): +0.00% (0 pockets)
+Abhi chal raha: A v4 aur I v3 ka bacha kaam pura (A: 10/10 test, 27/27 galtiyan pakdi; I: 15/15 test, 69/69); dono ka independent review chal raha (5 nazariye). PROG v4 builder kaam par. Lint ke 20 faisle 3 judge parakh rahe. Sign-in design, maps index aur C se Z ka plan chal rahe
+Atka hua: kuch nahi (OA-08 hosting baad me; asli phone wale benchmark: OA-02, OA-03)
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: PROG v4 ka review aur merge; phir A, I, PROG naye record se; phir B v3, mutate.mjs (P005-A.X), gate trims (P005-A.M), LINT, S4
+```
+
 ## 2026-12-08 20:59 IST
-<!-- progress {"at":"2026-12-08T20:59+05:30","bp":0,"total":3730,"done":[]} -->
+<!-- progress {"at":"2026-12-08T20:59+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 20:59 IST
 Pichhle 1 ghanta 8 min (19:51 IST se): +0.00% (0 pockets)
