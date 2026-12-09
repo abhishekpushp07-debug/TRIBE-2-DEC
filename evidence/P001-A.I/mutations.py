@@ -2,10 +2,11 @@
 # installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails
 # on an assertion (a crash or a timeout alone does not count).
 #   git worktree add --detach <dir> <commit>; python3 evidence/P001-A.I/mutations.py <dir> <out.txt>
-# Version 3c: the third review's survivors and version 3c's new checks come first, then version 3's list (the second
-# review's survivors, then one or more per requirement). Every defect is a plain string, found once and replaced. The
-# pins' values are not planted: the tests run copies of the script whose pins point at fixtures, and a wrong pin fails
-# closed on a real install (exit 3 or 4).
+# Version 3d: the re-review of version 3c's survivors come first (three writes beside the SDK folder or in HOME, and
+# the R11 cases), then version 3c's list (the third review's survivors and version 3c's checks, then version 3's: the
+# second review's survivors, then one or more per requirement). Every defect is a plain string, found once and
+# replaced. The pins' values are not planted: the tests run copies of the script whose pins point at fixtures, and a
+# wrong pin fails closed on a real install (exit 3 or 4).
 import re
 import subprocess
 import sys
@@ -27,7 +28,8 @@ WORK = 'work="$(mktemp -d "$SDK/.download.XXXXXX")"; trap \'rm -rf "$work"\' EXI
 TOOLS_OK = 'grep -qsxF "Pkg.Revision=24.0" "$TOOLS/source.properties"'
 CLI_OK = '[ "$(sha256sum 2>/dev/null < "$CLI_HOME/bin/android-cli" | cut -d\' \' -f1)" = "$CLI_SHA256" ]'
 PKG_LOOP = '  for p in "${PACKAGES[@]}"; do grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml" || echo "$p"; done\n'
-FOREIGN = '[ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }'
+FOREIGN = ('{ [ ! -e "$TOOLS" ] && [ ! -L "$TOOLS" ] && [ ! -f "$SDK/cmdline-tools" ]; } ||\n'
+           '    { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }')
 ZIP_GET = ('fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"\n  unzip -q "$work/$ZIP_NAME" -d "$work"\n'
            '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"')
 CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
@@ -40,6 +42,18 @@ CLI_RUN = ('HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" XDG_CACHE_HOME="$CLI_
            f'XDG_CONFIG_HOME="$CLI_HOME/.config" \\\n  XDG_DATA_HOME="$CLI_HOME/.local/share" {CALL} \\\n  {OUTPUT}')
 AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
 M: list[tuple[str, str, str]] = [
+    # The re-review of version 3c's survivors (spec 0 and reproduce 0; break-it 1): each passed every test at f75ebc2.
+    ("a lock file beside the SDK folder (spec 0)", LOCK, 'exec 9> "$SDK.lock"; flock 9'),
+    ("a download folder in HOME, removed at exit (spec 0, reproduce 0)", WORK,
+     WORK.replace('"$SDK/.download.XXXXXX"', '"$HOME/.android-sdk-download.XXXXXX"')),
+    ("a download folder beside the SDK folder, removed at exit (spec 0, reproduce 0)", WORK,
+     WORK.replace('"$SDK/.download.XXXXXX"', '"$SDK.download.XXXXXX"')),
+    ("R11 a link to nowhere at cmdline-tools/latest passes the guard (break-it 1)", FOREIGN,
+     FOREIGN.replace(' && [ ! -L "$TOOLS" ]', "")),
+    ("R11 a file named cmdline-tools passes the guard (break-it 1)", FOREIGN,
+     FOREIGN.replace(' && [ ! -f "$SDK/cmdline-tools" ]', "")),
+    ("R11 the archive fetched, then refused (break-it 1)", 'say "$TOOLS is not',
+     'curl -q -fsL -o /dev/null "$ZIP_URL" || true; say "$TOOLS is not'),
     # The third review's survivors (break-it 0, 2 and 5; spec 2, 3, 4 and 8; reproduce 0): each passed every test at
     # 4ff4671. Then version 3c's new checks: the SDK terms' link (R1) and a connection closed mid-download (R1).
     ("a token's tail on stderr on the install path (break-it 2, P1)", INSTALLING,
