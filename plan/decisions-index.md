@@ -1,0 +1,56 @@
+# Decisions index
+
+- D-154 · Where the work happens · (b). The repository was attached to the session with `add_repo`; commits are pushed to `tribe`. `Kktrealestate` is never
+- D-155 · Naming of phases, pockets and their files · (b).
+- D-156 · Read everything before building · (b), done without flooding the builder's context: parallel reader agents read every page of the four books, every guide
+- D-157 · The build platform is a Claude Code cloud container (P001-A.A facts) ·
+- D-158 · Maven Central through Google's mirror, with checksum verification · (b), with Gradle dependency verification (SHA-256 in `gradle/verification-metadata.xml`): an artifact whose checksum dif
+- D-159 · Tools published only on GitHub releases · prefer tools distributed through package registries (npm, Maven, Google Maven, PyPI, the Ubuntu archive). A tool publish
+- D-160 · Order of CLAUDE.md section 10 steps · P001-A.A (it only adds files) ran first, with the inherited harness layer as its baseline (45 tests: 39 pass, 6 fail). T
+- D-161 · Android SDK through the Android CLI, pinned and checked, metrics off · (c). `scripts/p001/android-sdk.sh` installs into `$ANDROID_HOME` (default `$HOME/android-sdk`): command-line tools 24.0
+- D-162 · The Android toolchain (versions) · (a): these versions, a Gradle version catalogue, the wrapper with its SHA-256 pinned, Maven Central through Google's mir
+- D-163 · The tests-first gate, from P001-A on · `gate.config.json` names phase `P001-A`, base `a627e97` (the commit the gate was adopted at) and the ledger `evidence/re
+- D-164 · Two test seams in `scripts/p001/platform-facts.mjs` · (c). `FACTS_PROC` (default `/proc`): `self/mountinfo`, `self/cgroup` and `self/status` are read under it. `FACTS_HOSTS`:
+- D-165 · Test evidence is the test runner's JUnit XML (Node 24 only) ·
+- D-166 · progress.py version 4: about 280 typed lines, and a 4-column ledger ·
+- D-167 · The done-check depends on the pocket's kind, and the script computes the kind · the kind is computed, never chosen:
+- D-168 · The full-suite proof compares test names, without verify-steps or compare-steps ·
+- D-169 · Platform facts are raw command output ·
+- D-170 · evidence/ holds outputs only ·
+- D-171 · A spec unit is one guide feature ·
+- D-172 · An independent review per unit, with a carve-out ·
+- D-173 · One planted-defect runner ·
+- D-174 · Gate trims, and one fixed base ·
+- D-175 · One scanner, pointed at this build's files ·
+- D-176 · "Lint is the law" gets a pocket: P001-A.LINT (new) ·
+- D-177 · Records: one report line per pocket, one session note, no BLOCKERS.md ·
+- D-178 · The repo map and the deep-read maps ·
+- D-179 · C-006: the first build's engine is reference only ·
+- D-180 · Android: one app module and one baseline-profile module (amends D-162) ·
+- D-181 · One server process; the outbox only for remote calls ·
+- D-182 · Sessions and idempotency ·
+- D-183 · Production code: no test code, about 8 config keys, a thin NestJS router, an IP limit on do-connecting-ip ·
+- D-184 · Contracts and packages ·
+- D-185 · Sign-in with a Google ID token (planned; the owner first) ·
+- D-186 · Suppliers: one file per capability ·
+- D-187 · Drafts: one encrypted file per draft ·
+- D-188 · No extra self-run services or trackers ·
+- D-189 · Web: only the pages a browser requires ·
+- D-190 · DigitalOcean: one API, one migration job, one database, one static site ·
+- D-191 · P001-A.PROG version 4: what it builds now, and what waits for its first user ·
+- D-192 · On pause, the deep-read maps are committed (amends D-178) · (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/con
+- D-193 · The lucid look: galaxy at the back, content brightest, liquid glass controls · (c), written as GALAXY-GLASS §2A. It refines §2's "never bounces": a lens or a knob may land with one overshoot of at mo
+- D-194 · Target load: 1 million concurrent users (the owner, 9 Dec 2026) · (b).
+- D-195 · P001-A pockets C to Z re-aimed · (b).
+- D-196 · Sign-in: a mobile number and a PIN the user sets, forgot PIN, codes by SMS (supersedes D-185) · (e).
+- D-197 · A finding shown wrong is answered "refuted", with its proof (amends D-172) · (b).
+- D-198 · The owner's rules of 9 Dec evening: saved skills, lean context and specs, the world's best against YouTube, Instagram and OnlyFans; measures against forgetting · (c).
+- D-199 · The owner's Ruby Gold Rules: quality first; Sonnet 5.5 for subagents only where quality cannot drop · (b) and (d), with the owner's split; (f).
+- D-200 · Lint is the law: one number per concern, one meter, no inline exceptions (P001-A.LINT) · (c), as 35 decisions, 1-20 and M1-M15.
+- D-201 · PostgreSQL 18 for the session, CI and DigitalOcean · (b), at the current minor: today 18.7 here, on `ubuntu-26.04` and at postgresql.org; DigitalOcean's is read with `select
+- D-202 · The cost plan: the best platform for the fewest credits (plan/03-cost-plan.md) · (b).
+- D-203 · The fixed context floor: read-only jobs run as Explore agents (D-202 K3) · (b).
+- D-204 · God's Plan: one rulebook of 100 rules, and $10,000 for the whole build (GODS-PLAN.md) · (b).
+- D-205 · The owner's band: Opus 5.5 builds 28% to 32% of the code (God's Plan version 2: Rules 21, 22, 25, 29, 30, 32) · (b).
+- D-206 · CLAUDE.md becomes the always-on core; the old text is docs/CLAUDE-DETAIL.md with the same line numbers (GODS-PLAN.md Rule 45, Annex B) · (b).
+- D-207 · Classes, live rooms and course sales are built as one separable block, ready to be white-labelled (the owner's request of 10 Dec, last priority) · (b).

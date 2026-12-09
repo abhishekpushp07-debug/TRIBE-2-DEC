@@ -1,0 +1,14 @@
+✔ summaries: map has one line per unit (291.256367ms)
+✔ summaries: map rolls up pocket status (60.351297ms)
+✔ summaries: index has one line per decision (82.841459ms)
+✔ summaries: check names each false item (375.130418ms)
+✔ summaries: a card older than its code is stale (577.90005ms)
+✔ summaries: preview lists the newest screens (1815.314042ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3281.644649
