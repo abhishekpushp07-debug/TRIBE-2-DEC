@@ -14,9 +14,9 @@ No tables, no endpoints, no screens. One read-only shell script, its test, the c
 | `evidence/P001-A.A/facts.md` | By hand, with `facts.txt`'s new line numbers. Persistence: "not verified", D-157's documented sentence, P001-A.E. Chromium: measured on both sides. |
 | `evidence/P001-A.A/review.md` | Review 4's 41 findings, one row each, typed with D-172's three types and the orchestrator's rulings; review 3's rows retyped (in 4d, a row typed cut that reported a defect is typed by the requirement it broke); the tests named by pointer to the spec. Version 4d adds the 4c re-review's 15 findings. |
 | `evidence/P001-A.A/review-v3.json` | Version 1's environment row and its mentions masked, variable and state (review 4's spec#6, reproduce#1, fact#4). Version 4 masked the network-policy text in it (f21879c); 4d masks the web root's and the API root's statuses. |
-| `evidence/P001-A.A/mutations.py`, `mutations.txt` | New plants for 4c and 4d added, plants for cut code removed, the rest unchanged (P005-A.X replaces the harness, D-173); run in a throwaway worktree, 4d's plants also against version 4c's tests. |
+| `evidence/P001-A.A/mutations.py`, `mutations.txt` | New plants for 4c and 4d added, plants for cut code removed, the rest unchanged (P005-A.X replaces the harness, D-173); run in a throwaway worktree: in 4d, every plant against version 4c's tests, then against 4d's, twice (the second with a space in TMPDIR's path). |
 | `evidence/P001-A.A/lint.txt` | Replaced: shellcheck, tsc, ESLint, mypy and ruff; the simplify numbers of version 4's pass, 4c's and 4d's, on files formatted by prettier at printWidth 100 (D-176). |
-| `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log` | Replaced: the harness at 138c0f2 (where 4d starts) and at the last code commit. |
+| `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log` | Replaced: the harness at 138c0f2 (where 4d starts) and at the commit before the logs' own, where the script and the tests are 3ca4490's. |
 | `evidence/P001-A.A/tests.txt` | Not touched: recorded after the merge. |
 | `<scratch>/scratchpad/rework-A4d/proposals.md` (not committed) | Register entries (D-NEW-1 and the amended D-157, D-158, D-159, D-164, D-169), the report section and HANDOFF lines for the orchestrator to merge. |
 

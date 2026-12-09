@@ -1,6 +1,6 @@
-# One line per defect: the verdict, [the requirements of specs/P001-A.A/spec.md it breaks], the defect, then after "<-" the tests that failed (each name cut at 70 characters). "review 2", "review 3" and "review 4" mark a defect taken from a finding of the second, third or fourth independent review (a defect it showed surviving, or a fault it found that the code must not have again); "ruling n" a defect the orchestrator's ruling n on review 4 named; "converge" the one that version 4c's converge check found surviving at af68284; "the A4 brief's decision 4" is the design that R7 replaced. Both runs use the same 52 defects.
-== Run 1: a plain temporary folder
-$ python3 evidence/P001-A.A/mutations.py <output file>   # at 7b68f49, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T12:39:53Z to 2026-12-09T13:04:20Z; exit code 0; this header and the last line were added afterwards
+# One line per defect: the verdict, [the requirements of specs/P001-A.A/spec.md it breaks], the defect, then after "<-" the tests that failed (each name cut at 70 characters). "review 2", "review 3" and "review 4" mark a defect taken from a finding of the second, third or fourth independent review (a defect it showed surviving, or a fault it found that the code must not have again); "ruling n" a defect the orchestrator's ruling n on review 4 named; "converge" the one that version 4c's converge check found surviving at af68284; "re-review, <lens>#<n>" one that the convergence re-review of version 4c showed surviving (its lens and finding, counted from 0); "the A4 brief's decision 4" is the design that R7 replaced. The three runs use the same 61 defects, version 4d's runner (b24aeac): run 1 against version 4c's tests and script, where the re-review's nine pass, as that review showed; runs 2 and 3 against version 4d's, where every defect is caught.
+== Run 1: version 4c's tests and script (138c0f2), before version 4d
+$ python3 evidence/P001-A.A/mutations.py <output file>   # at 138c0f2 with evidence/P001-A.A/mutations.py as committed in b24aeac, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T14:43:37Z to 2026-12-09T15:12:17Z; exit code 1 (the runner exits 1 when a defect is not caught); this header and the last line were added afterwards
 CAUGHT  [R1] R1: any single argument accepted  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: the usage line on standard output  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: exit 1 instead of 2  <- R1 any argument other than --no-network exits 2 with the usage line on
@@ -53,35 +53,44 @@ CAUGHT  [R10] review 4, break#0: the -w format cut to URL and status  <- R10 a b
 CAUGHT  [R1, R10] review 4, spec#1: a bare run refused with exit 2  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, spec#1: a bare run skips the probes  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, spec#1: a bare run probes without -L, the --no-network output unchanged  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-52 of 52 caught   (the runner's last line on the console)
+SURVIVED  [R10] re-review, spec#0: --max-time 100 after the URL  <- 
+SURVIVED  [R6, R10] re-review, spec#0: -K reads a curl config file after the URL  <- 
+SURVIVED  [R10] re-review, spec#0: --no-location after the URL  <- 
+SURVIVED  [R6, R10] re-review, spec#0: -c writes a cookie jar in HOME after the URL  <- 
+SURVIVED  [R3] re-review, spec#1: every variable whose name contains proxy printed with its value  <- 
+SURVIVED  [R7] re-review, spec#2 and break#2: the cgroup2 mounts not printed (v1 only)  <- 
+SURVIVED  [R2] re-review, spec#3: an exit line after every command, (exit 0) included  <- 
+SURVIVED  [R2] re-review, break#0: standard error kept in the network section  <- 
+SURVIVED  [R10] re-review, break#1: GitHub's release-download probe swapped for a second npm ping  <- 
+52 of 61 caught   (the runner's last line on the console)
 
-== Run 2: a temporary folder whose path has a space (review 4's break#3 a)
-$ python3 evidence/P001-A.A/mutations.py <output file>   # at 7b68f49, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder named "sp ace" under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T12:39:53Z to 2026-12-09T13:04:23Z; exit code 0; this header and the last line were added afterwards
+== Run 2: version 4d's tests and script (b24aeac)
+$ python3 evidence/P001-A.A/mutations.py <output file>   # at b24aeac, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T14:43:37Z to 2026-12-09T15:12:17Z; exit code 0; this header and the last line were added afterwards
 CAUGHT  [R1] R1: any single argument accepted  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: the usage line on standard output  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: exit 1 instead of 2  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R2] R2: the cgroup section's header missing  <- R2 the four sections in order, the machine commands as listed, the too
 CAUGHT  [R2] R2: --no-network leaves the network command out  <- R2 the four sections in order, the machine commands as listed, the too
 CAUGHT  [R2] R2: a failing command's exit code not shown  <- R9 a tool that hangs is killed with its process group after 20 s, and 
-CAUGHT  [R3] R3: standard error not dropped  <- R3 no value of a secret-bearing variable is printed, even when a tool 
+CAUGHT  [R3] R3: standard error not dropped  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R3 no value of a secret-bearing variable is printed, even when a tool 
 CAUGHT  [R4] R4: java started for its version  <- R4 java, gradle, mvn, kotlinc and dockerd are located, never started, 
 CAUGHT  [R4] R4: Java's version not read from its release file  <- R4 java, gradle, mvn, kotlinc and dockerd are located, never started, 
 CAUGHT  [R5] R5: npm, yarn and pnpm run for their version  <- R5 npm, yarn and pnpm are never run: each line is the name and version; R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
 CAUGHT  [R5] review 3, simplicity#3, and review 4, simplicity#4: R5's line without the package's name  <- R5 npm, yarn and pnpm are never run: each line is the name and version
 CAUGHT  [R5] review 2: npm's package.json read one folder too shallow  <- R5 npm, yarn and pnpm are never run: each line is the name and version
-CAUGHT  [R6] review 3, break#1 and spec#1: curl's version read without -q  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an; R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
-CAUGHT  [R6, R10] R6: a probe without -q  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an; R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R6] review 3, break#1 and spec#1: curl's version read without -q  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
+CAUGHT  [R6, R10] R6: a probe without -q  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R2 the four sections in order, the machine commands as listed, the too
 CAUGHT  [R6] R6: a file written in the temporary folder  <- R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
 CAUGHT  [R7] R7: a cgroup path printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
 CAUGHT  [R7] R7: only the mount point's limit (the A4 brief's decision 4)  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
 CAUGHT  [R7] R7: only the process's own cgroup, no parent  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
 CAUGHT  [R7] review 3, break#11 b: only the first /proc/self/cgroup line  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
 CAUGHT  [R7] R7: /proc/self/cgroup printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
-CAUGHT  [R9] review 3, break#10: the timeout sends TERM, not KILL  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
-CAUGHT  [R9] review 3, break#10: only the tool killed, not its process group  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
-CAUGHT  [R9] review 3, simplicity#3: 60 s instead of 20 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
-CAUGHT  [R10] review 3, break#3 c: redirects not followed  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 3, break#3 d: the whole file downloaded  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R9] review 3, break#10: the timeout sends TERM, not KILL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R9] review 3, break#10: only the tool killed, not its process group  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R9] review 3, simplicity#3: 60 s instead of 20 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R10] review 3, break#3 c: redirects not followed  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 3, break#3 d: the whole file downloaded  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R2] review 4, spec#3: the time not in UTC  <- R2 the four sections in order, the machine commands as listed, the too
 CAUGHT  [R2] review 4, break#5: uname -srm dropped  <- R2 the four sections in order, the machine commands as listed, the too
 CAUGHT  [R2] review 4, spec#3: /dev/kvm not listed  <- R2 the four sections in order, the machine commands as listed, the too
@@ -95,18 +104,92 @@ CAUGHT  [R4] review 4, break#3 b: dockerd not located  <- R4 java, gradle, mvn, 
 CAUGHT  [R7] review 4, spec#2 and break#2: the CPU quota not read  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
 CAUGHT  [R7] review 4, spec#2: the cgroup mounts not printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
 CAUGHT  [R7] review 4, spec#2: a file that cannot be read printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
-CAUGHT  [R9] review 4, break#4: each command killed after 45 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
-CAUGHT  [R10] ruling 1: the timeout fixed at 20 s, the network's included  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] ruling 1: the network deadline 12 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 3, spec#5: the network deadline 1200 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 4, fact#0: the header says 120 s, the deadline applied is 60 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] converge (review 4, fact#0 the other way): the header says 60 s, the deadline applied is 120 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 2 (review 4, reproduce#0): the deadline counted per host  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 3, spec#5, and ruling 1: Google's Maven Central mirror swapped for another host  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] ruling 1: the mirror's line deleted  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 4, break#0: 1 attempt per URL instead of 3  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 4, break#0: the -w format cut to URL and status  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R1, R10] review 4, spec#1: a bare run refused with exit 2  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 4, spec#1: a bare run skips the probes  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-CAUGHT  [R10] review 4, spec#1: a bare run probes without -L, the --no-network output unchanged  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-52 of 52 caught   (the runner's last line on the console)
+CAUGHT  [R9] review 4, break#4: each command killed after 45 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R10] ruling 1: the timeout fixed at 20 s, the network's included  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] ruling 1: the network deadline 12 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 3, spec#5: the network deadline 1200 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, fact#0: the header says 120 s, the deadline applied is 60 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] converge (review 4, fact#0 the other way): the header says 60 s, the deadline applied is 120 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 2 (review 4, reproduce#0): the deadline counted per host  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 3, spec#5, and ruling 1: Google's Maven Central mirror swapped for another host  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] ruling 1: the mirror's line deleted  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, break#0: 1 attempt per URL instead of 3  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, break#0: the -w format cut to URL and status  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R1, R10] review 4, spec#1: a bare run refused with exit 2  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, spec#1: a bare run skips the probes  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, spec#1: a bare run probes without -L, the --no-network output unchanged  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] re-review, spec#0: --max-time 100 after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R6, R10] re-review, spec#0: -K reads a curl config file after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] re-review, spec#0: --no-location after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R6, R10] re-review, spec#0: -c writes a cookie jar in HOME after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R3] re-review, spec#1: every variable whose name contains proxy printed with its value  <- R3 no value of a secret-bearing variable is printed, even when a tool 
+CAUGHT  [R7] re-review, spec#2 and break#2: the cgroup2 mounts not printed (v1 only)  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R2] re-review, spec#3: an exit line after every command, (exit 0) included  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] re-review, break#0: standard error kept in the network section  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] re-review, break#1: GitHub's release-download probe swapped for a second npm ping  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+61 of 61 caught   (the runner's last line on the console)
+
+== Run 3: version 4d's, with a temporary folder whose path has a space (review 4's break#3 a)
+$ python3 evidence/P001-A.A/mutations.py <output file>   # at b24aeac, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder named "sp ace" under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T14:50:27Z to 2026-12-09T15:18:48Z; exit code 0; this header and the last line were added afterwards
+CAUGHT  [R1] R1: any single argument accepted  <- R1 any argument other than --no-network exits 2 with the usage line on
+CAUGHT  [R1] R1: the usage line on standard output  <- R1 any argument other than --no-network exits 2 with the usage line on
+CAUGHT  [R1] R1: exit 1 instead of 2  <- R1 any argument other than --no-network exits 2 with the usage line on
+CAUGHT  [R2] R2: the cgroup section's header missing  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] R2: --no-network leaves the network command out  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] R2: a failing command's exit code not shown  <- R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R3] R3: standard error not dropped  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R3 no value of a secret-bearing variable is printed, even when a tool 
+CAUGHT  [R4] R4: java started for its version  <- R4 java, gradle, mvn, kotlinc and dockerd are located, never started, 
+CAUGHT  [R4] R4: Java's version not read from its release file  <- R4 java, gradle, mvn, kotlinc and dockerd are located, never started, 
+CAUGHT  [R5] R5: npm, yarn and pnpm run for their version  <- R5 npm, yarn and pnpm are never run: each line is the name and version; R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
+CAUGHT  [R5] review 3, simplicity#3, and review 4, simplicity#4: R5's line without the package's name  <- R5 npm, yarn and pnpm are never run: each line is the name and version
+CAUGHT  [R5] review 2: npm's package.json read one folder too shallow  <- R5 npm, yarn and pnpm are never run: each line is the name and version
+CAUGHT  [R6] review 3, break#1 and spec#1: curl's version read without -q  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
+CAUGHT  [R6, R10] R6: a probe without -q  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R6] R6: a file written in the temporary folder  <- R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as t
+CAUGHT  [R7] R7: a cgroup path printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R7] R7: only the mount point's limit (the A4 brief's decision 4)  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R7] R7: only the process's own cgroup, no parent  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R7] review 3, break#11 b: only the first /proc/self/cgroup line  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R7] R7: /proc/self/cgroup printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R9] review 3, break#10: the timeout sends TERM, not KILL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R9] review 3, break#10: only the tool killed, not its process group  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R9] review 3, simplicity#3: 60 s instead of 20 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R10] review 3, break#3 c: redirects not followed  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 3, break#3 d: the whole file downloaded  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R2] review 4, spec#3: the time not in UTC  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] review 4, break#5: uname -srm dropped  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] review 4, spec#3: /dev/kvm not listed  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] review 4, spec#3: the Android SDK's Pkg.Revision not read  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] ruling 5: gh not read  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] ruling 5: no PostgreSQL server read  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] ruling 5: ffmpeg not read  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] ruling 5: the Chromium folders not listed  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R3] review 4, break#5: standard error kept in the machine and cgroup sections  <- R3 no value of a secret-bearing variable is printed, even when a tool 
+CAUGHT  [R4] review 4, break#3 b: dockerd not located  <- R4 java, gradle, mvn, kotlinc and dockerd are located, never started, 
+CAUGHT  [R7] review 4, spec#2 and break#2: the CPU quota not read  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R7] review 4, spec#2: the cgroup mounts not printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R7] review 4, spec#2: a file that cannot be read printed  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R9] review 4, break#4: each command killed after 45 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an; R9 a tool that hangs is killed with its process group after 20 s, and 
+CAUGHT  [R10] ruling 1: the timeout fixed at 20 s, the network's included  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] ruling 1: the network deadline 12 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 3, spec#5: the network deadline 1200 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, fact#0: the header says 120 s, the deadline applied is 60 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] converge (review 4, fact#0 the other way): the header says 60 s, the deadline applied is 120 s  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 2 (review 4, reproduce#0): the deadline counted per host  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 3, spec#5, and ruling 1: Google's Maven Central mirror swapped for another host  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] ruling 1: the mirror's line deleted  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, break#0: 1 attempt per URL instead of 3  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, break#0: the -w format cut to URL and status  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R1, R10] review 4, spec#1: a bare run refused with exit 2  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, spec#1: a bare run skips the probes  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] review 4, spec#1: a bare run probes without -L, the --no-network output unchanged  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] re-review, spec#0: --max-time 100 after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R6, R10] re-review, spec#0: -K reads a curl config file after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] re-review, spec#0: --no-location after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R6, R10] re-review, spec#0: -c writes a cookie jar in HOME after the URL  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R3] re-review, spec#1: every variable whose name contains proxy printed with its value  <- R3 no value of a secret-bearing variable is printed, even when a tool 
+CAUGHT  [R7] re-review, spec#2 and break#2: the cgroup2 mounts not printed (v1 only)  <- R7 the cgroup mounts and each v1 limit file from this process's own cg
+CAUGHT  [R2] re-review, spec#3: an exit line after every command, (exit 0) included  <- R2 the four sections in order, the machine commands as listed, the too
+CAUGHT  [R2] re-review, break#0: standard error kept in the network section  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] re-review, break#1: GitHub's release-download probe swapped for a second npm ping  <- R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 an
+61 of 61 caught   (the runner's last line on the console)
