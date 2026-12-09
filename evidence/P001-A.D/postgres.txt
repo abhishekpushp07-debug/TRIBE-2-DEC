@@ -1,9 +1,9 @@
-# made at 6475a17 (branch pocket-D); each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
+# made at 20b039f (branch pocket-D); each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
 # R1 · installed here
 $ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
-2026-12-09 14:02 UTC
+2026-12-09 15:44 UTC
 4
-1.37 1.83 1.71 4/337 8044
+2.94 3.06 2.74 3/349 2312
 $ /usr/lib/postgresql/16/bin/postgres --version; dpkg-query -W postgresql-16 postgresql-client-16 postgresql-common; pg_lsclusters
 postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 postgresql-16	16.15-0ubuntu0.24.04.1
@@ -35,10 +35,10 @@ fbd604ed453c9493f6e95a0b1741c1da20015a2920329009dff6099c922365fc  -
 auxfiles partial
 638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
 
-# R3 · the image's PGDG setup script (read in full before running it) is the packaged one, and its key is the one postgresql.org publishes
-$ echo "postgresql-common files changed since install: $(dpkg -V postgresql-common | grep -c -v -E '^missing +/usr/share/(doc|man)/')"; mkdir -m 700 <scratch>/gpg && gpg --homedir <scratch>/gpg --show-keys /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg 2>/dev/null | sed -n 2p
+# R3 · the image's PGDG setup script (read in full before running it) is the packaged one, and its keyring holds only the key postgresql.org publishes; if not, the run stops here
+$ n=$(dpkg -V postgresql-common | grep -c -v -E '^missing +/usr/share/(doc|man)/'); echo "postgresql-common files changed since install: $n"; test "$n" = 0 && mkdir -m 700 <scratch>/gpg && gpg --homedir <scratch>/gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | paste -sd' ' | grep -x B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 postgresql-common files changed since install: 0
-      B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
 
 # R3 · apt with every path in new empty folders, the image's sources and its fetch settings
 $ cat /etc/apt/apt.conf.d/docker-gzip-indexes /etc/apt/apt.conf.d/docker-no-languages
@@ -49,21 +49,21 @@ Dir::Etc "<scratch>/apt1/etc/"; Dir::State "<scratch>/apt1/state/"; Dir::State::
 
 # R3 · three runs, one after another, each in its own folders: the setup script (its apt-get update, every signature and index hash checked by apt), then apt's download of the packages an install without recommended packages takes (each hash checked by apt)
 $ for i in 1 2 3; do export APT_CONFIG=<scratch>/apt$i/apt.conf; cat /proc/loadavg; TIMEFORMAT="run $i, setup script: %R s"; time (/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y -f <scratch>/apt$i/etc/sources.list.d/pgdg.sources 2>&1 | grep -E '^(Fetched|W:|E:|Err)') || exit; cd <scratch>/apt$i/debs && TIMEFORMAT="run $i, download: %R s"; time (apt-get download $(apt-get install -qq --print-uris --no-install-recommends postgresql-18 | cut -d' ' -f2 | cut -d_ -f1) 2>&1 | grep -E '^(Fetched|W:|E:|Err)') || exit; done
-1.37 1.83 1.71 3/339 8107
-Fetched 36.8 MB in 2s (19.6 MB/s)
-run 1, setup script: 3.665 s
-Fetched 10.2 MB in 1s (16.3 MB/s)
-run 1, download: 1.631 s
-1.50 1.85 1.71 4/337 9901
-Fetched 36.8 MB in 27s (1355 kB/s)
-run 2, setup script: 28.522 s
-Fetched 10.2 MB in 0s (38.0 MB/s)
-run 2, download: 1.215 s
-1.68 1.87 1.72 4/343 21886
-Fetched 36.8 MB in 30s (1219 kB/s)
-run 3, setup script: 31.437 s
-Fetched 10.2 MB in 1s (13.9 MB/s)
-run 3, download: 1.573 s
+2.94 3.06 2.74 2/349 2412
+Fetched 36.8 MB in 9s (3909 kB/s)
+run 1, setup script: 10.979 s
+Fetched 10.2 MB in 1s (17.4 MB/s)
+run 1, download: 1.435 s
+3.68 3.22 2.79 5/319 4281
+Fetched 36.8 MB in 30s (1230 kB/s)
+run 2, setup script: 31.241 s
+Fetched 10.2 MB in 1s (18.7 MB/s)
+run 2, download: 1.681 s
+3.42 3.20 2.80 3/353 14272
+Fetched 36.8 MB in 45s (824 kB/s)
+run 3, setup script: 45.935 s
+Fetched 10.2 MB in 0s (20.6 MB/s)
+run 3, download: 1.467 s
 $ cat <scratch>/apt1/etc/sources.list.d/pgdg.sources
 Types: deb
 URIs: https://apt.postgresql.org/pub/repos/apt
@@ -88,7 +88,7 @@ The following NEW packages will be installed:
   liburing2 postgresql-18 postgresql-client-18
 The following packages will be upgraded:
   libpq5 postgresql-client-common postgresql-common
-3 upgraded, 3 newly installed, 0 to remove and 113 not upgraded.
+3 upgraded, 3 newly installed, 0 to remove and 114 not upgraded.
 Need to get 10.2 MB of archives.
 After this operation, 48.9 MB of additional disk space will be used.
 liburing2_2.5-1build1_amd64.deb 21092
@@ -97,13 +97,15 @@ postgresql-client-common_297.pgdg24.04+1_all.deb 48992
 libpq5_19.0-2.pgdg24.04+1_amd64.deb 261612
 postgresql-client-18_18.7-1.pgdg24.04+5_amd64.deb 2118696
 postgresql-18_18.7-1.pgdg24.04+5_amd64.deb 7657644
-$ APT_CONFIG=<scratch>/apt1/apt.conf apt-get install --no-install-recommends --print-uris postgresql-18 postgresql-18-jit | sed -n '/^The following NEW/,/^Need to get/p'
+$ APT_CONFIG=<scratch>/apt1/apt.conf apt-get install --no-install-recommends --print-uris postgresql-18 postgresql-18-jit | sed -n -E "/^The following NEW/,/^Need to get/p; s/^'[^']*' ((libllvm19|postgresql-18-jit)_[^ ]+ [0-9]+) .*/\1/p"
 The following NEW packages will be installed:
   libllvm19 liburing2 postgresql-18 postgresql-18-jit postgresql-client-18
 The following packages will be upgraded:
   libpq5 postgresql-client-common postgresql-common
-3 upgraded, 5 newly installed, 0 to remove and 113 not upgraded.
+3 upgraded, 5 newly installed, 0 to remove and 114 not upgraded.
 Need to get 48.9 MB of archives.
+libllvm19_1%3a19.1.1-1ubuntu1~24.04.2_amd64.deb 28737618
+postgresql-18-jit_18.7-1.pgdg24.04+5_amd64.deb 9962784
 
 # R3 · the maintainer scripts, read before any install (CLAUDE.md:61-63)
 $ cd <scratch>/apt1 && mkdir ctl xc x18 && for d in debs/*.deb; do p=$(basename ${d%%_*}); mkdir ctl/$p && dpkg-deb -e $d ctl/$p && echo "$p: $(ls ctl/$p | paste -sd ' ')" || exit; done
@@ -137,8 +139,8 @@ postgresql-common: GPL-2+
 
 # R3 · extract the server and run its version check; the two extensions and JIT in 16 and in the extracted 18
 $ cat /proc/loadavg; cd <scratch>/apt1 && TIMEFORMAT='%R s to extract the two packages'; time (dpkg-deb -x debs/postgresql-18_*.deb x18 && dpkg-deb -x debs/liburing2_*.deb x18) && LD_LIBRARY_PATH=$PWD/x18/usr/lib/x86_64-linux-gnu x18/usr/lib/postgresql/18/bin/postgres --version
-1.87 1.90 1.74 1/277 31339
-0.478 s to extract the two packages
+2.84 3.04 2.77 1/366 25009
+0.472 s to extract the two packages
 postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
 $ ls /usr/share/postgresql/16/extension/{pg_stat_statements,btree_gist}.control <scratch>/apt1/x18/usr/share/postgresql/18/extension/{pg_stat_statements,btree_gist}.control /usr/lib/postgresql/16/lib/llvmjit.so <scratch>/apt1/x18/usr/lib/postgresql/18/lib/llvmjit.so; echo "exit $?"
 ls: cannot access '<scratch>/apt1/x18/usr/lib/postgresql/18/lib/llvmjit.so': No such file or directory
@@ -152,5 +154,5 @@ exit 2
 # R3 · after: the same four lines as before
 $ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; dpkg-query -W | sha256sum; ls -A /var/lib/apt/lists | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; } > <scratch>/after.txt && diff <scratch>/before.txt <scratch>/after.txt && echo "the same as before"; date -u '+%Y-%m-%d %H:%M UTC'; cat /proc/loadavg
 the same as before
-2026-12-09 14:03 UTC
-1.87 1.90 1.74 1/276 31365
+2026-12-09 15:45 UTC
+2.84 3.04 2.77 1/365 25041
