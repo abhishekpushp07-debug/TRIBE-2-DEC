@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
@@ -30,7 +30,7 @@ function fixture() {
   return dir;
 }
 function pack(dir, job, out = "pack.md") {
-  built();
+  built(); rmSync(join(dir, out), { force: true });
   writeFileSync(join(dir, "job.json"), JSON.stringify(job));
   const r = spawnSync("node", [PACK, "job.json", out], { cwd: dir, encoding: "utf8" });
   return { ...r, text: existsSync(join(dir, out)) ? readFileSync(join(dir, out), "utf8") : null };
@@ -59,7 +59,8 @@ test("pack: a rule is cut exactly", () => {
   // the real repository: rules 42 and 44 are in the pack byte for byte, and detail section 2
   const plan = readFileSync("GODS-PLAN.md", "utf8").split("\n");
   built();
-  const real = spawnSync("node", [PACK, "/dev/stdin", join(d, "real.md")], { encoding: "utf8", input: JSON.stringify({ task: "t", rules: [42, 44], detail: ["2"] }) });
+  writeFileSync(join(d, "real.json"), JSON.stringify({ task: "t", rules: [42, 44], detail: ["2"] }));
+  const real = spawnSync("node", [PACK, join(d, "real.json"), join(d, "real.md")], { encoding: "utf8" });
   assert.equal(real.status, 0, real.stderr);
   const text = readFileSync(join(d, "real.md"), "utf8");
   for (const n of [42, 44]) {
