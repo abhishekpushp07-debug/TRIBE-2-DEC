@@ -15,6 +15,17 @@ spec conformance: pass-with-fixes (2). facts (every file:line, decision id, coun
 | break | 2 | minor | breaks | D-195 (register :713, :718): R2 names P007-A.P, where the outbox engine and its 13 tests arrive (docs/design/sign-in.md:410), and so does the G section | 4e06a75, proposals |
 | break | 3 | minor | breaks | CLAUDE.md:438-439: R3's third test adds "the SMS sender's idempotency key: not verified, CLAUDE.md:439" | 4e06a75 |
 
+## Convergence re-review (9 Dec, at b6ce767)
+
+spec conformance: pass-with-fixes (1). facts: pass-with-fixes (3). break: pass-with-fixes (1). No blocker or major. The findings on the pass and on this note, answered by the orchestrator:
+
+| lens | # | severity | type | resolution | commit |
+|---|---|---|---|---|---|
+| spec conformance | 1 | minor | breaks | register :6, :713: no committed line says T waits; register :701 makes T's note a pointer that needs no number from F. D-NEW-1 drops its T evidence; T's 'depends on' cell stays '-' as D-195 committed it (proposals section 4 drops that bullet) | proposals |
+| facts | 1 | minor | breaks | register :714: M and T are not tied to each other's wait. M's restatement was posted on 9 Dec and is seen (D-198), and T's note is the pointer in register :701, so D-NEW-1's second pass writes and reviews both now | proposals |
+| facts | 2 | minor | breaks | CLAUDE.md:439: R3's third test now says what the repository answers (send() takes no key; the loop sends while the challenge is still 'sent', docs/design/sign-in.md:111-112, labelled [inferred]) and leaves only the supplier's own key not verified until OA-09; 254 to 282 words | this commit |
+| break | 1 | minor | breaks | as facts 1 | proposals |
+
 ## Net change
 
 Run from the repository root.

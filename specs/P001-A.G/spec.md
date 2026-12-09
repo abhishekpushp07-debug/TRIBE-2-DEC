@@ -11,5 +11,5 @@ Lines are cited at 479408d; "register" is plan/02-decision-register.md, and PNNN
 - **R3.** Three tests go with them, by intended name:
   - P004-A.J: `two loops race for one row behind a barrier with transaction ids recorded` (the barrier and the ids prove the overlap: memory/product/TRIBE-BUILD-GUIDE/GUIDE.md:501; more than one loop runs because API instances are stateless: D-194, register :684 [inferred]);
   - P004-A.K: `a row changed after the claim is re-read and its effect skipped`;
-  - P004-A.L: `a crash between the provider call and "done" gives one provider effect on re-run, through the idempotency key` (CLAUDE.md:314; set C p. 29: "Provider calls use the provider's own idempotency key where one exists."; the SMS sender's idempotency key: not verified, CLAUDE.md:439).
+  - P004-A.L: `a crash between the provider call and "done" gives one provider effect on re-run, through the idempotency key` (CLAUDE.md:314; set C p. 29: "Provider calls use the provider's own idempotency key where one exists."; send() takes no key and the outbox loop sends a code while its challenge is still 'sent', so a crash before "done" sends it again (docs/design/sign-in.md:111-112) [inferred]; the supplier's own key: not verified until OA-09, CLAUDE.md:439).
 - **R4.** No documented fact is handed on.

@@ -10,6 +10,12 @@ spec conformance: pass-with-fixes (2). facts (every file:line, decision id, coun
 |---|---|---|---|---|---|
 | facts | 1 | minor | breaks | D-184 (register :496, :510): R1 says only the path P002-A.E builds depends on the prefix handling (P002.md:26); P002-A.F, a committed contract with no runtime /api/openapi.json, is cut | 4e06a75 |
 
+## Convergence re-review (9 Dec, at b6ce767)
+
+| lens | # | severity | type | resolution | commit |
+|---|---|---|---|---|---|
+| facts | 3 | minor | breaks | register :6: the H summary in proposals.md now labels 'prefix handling included' [inferred], as R1 does | proposals |
+
 ## Net change
 
 Run from the repository root.
