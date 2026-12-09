@@ -36,16 +36,16 @@ Source: every model call in this project's orchestrator session, 8 and 9 Dec 202
 - Turn caps, written in the prompt: reviewer 25 turns, skeptic 10, reader 15, builder 80 per batch of tasks. An agent that hits its cap returns what it has and lists what it did not check; the review does not count until a fresh agent covers that list.
 - Cut the fixed context every agent pays for: turn off, for subagents, the MCP servers and skills this project does not use (project settings or a tool list per agent type), and give each agent only the tools its job needs. Measure the floor (`scripts/cost-report.py`, 10th-percentile first-call context) before and after, and record it in the register. CLAUDE.md sections an agent needs go in its pack; nothing is cut from the rules.
 
-**K4. Models by job (D-199, the owner's 30/70 split).**
-- Opus 5.5: specs, plans, architecture, production code and tests, fixes, rulings, skeptics, merges, and every review of crucial units.
+**K4. Models by job: now GODS-PLAN.md Rule 32 (Opus 5.5 builds 28% to 32% of the code) and Rules 68 to 70 (every reviewer is Opus 5.5).**
+- Opus 5.5: specs, plans, architecture, every crucial pocket and the hardest others (GODS-PLAN.md Rule 32), fixes, rulings, skeptics, merges, and every review (Rules 68 to 70).
 - Crucial units: money, sign-in, permissions, deletion, security, migrations, shared contracts, the release gates.
-- Sonnet 5.5: every other review lens, all reading, and mechanical edits from exact text.
+- Sonnet 5.5: the other pockets once their kind passes a trial (GODS-PLAN.md Rules 32 and 33), all reading, and mechanical edits from exact text. It never reviews (Rules 68 to 70; D-199).
 - Haiku is not used.
 
 **K5. One review round.**
-- A unit's diff is reviewed at Converge, and also at every 400 changed lines inside it. Two lenses: correctness and security for code; correctness and the owner's product bar for screens.
-- Non-crucial units: 2 Sonnet reviewers per lens. A blocker or major finding gets one Opus skeptic before anyone acts on it.
-- Crucial units: 3 Opus reviewers per lens (RG1), each on the context pack.
+- A unit's diff is reviewed once, at Converge, in slices of at most 400 changed production lines with their tests (GODS-PLAN.md Rule 68). The reviewers and lenses are those of Rules 69 and 70.
+- Ordinary slices: two independent Opus 5.5 reviewers (GODS-PLAN.md Rule 69). A blocker or major finding gets one Opus skeptic before anyone acts on it.
+- Crucial pockets: three Opus 5.5 reviewers on each of two lenses, correctness and attack and abuse, each on the context pack (GODS-PLAN.md Rule 70).
 - Then one Opus fix round answers everything.
 - For every unit, each blocker or major fix is checked by one Opus agent against its finding and the code it touches before merge.
 - A unit that touches money, sign-in, security or deletion always gets a second review after the fix round (CLAUDE.md 12.3): 3 Opus reviewers per lens, on the fix diff and the code it touches.
@@ -59,7 +59,7 @@ Source: every model call in this project's orchestrator session, 8 and 9 Dec 202
 - Measurements stay as committed command outputs.
 
 **K7. A budget per feature, and a stop switch.**
-- Targets at API list prices: $80 for an ordinary feature phase (A track plus its 4 gate pockets) and $150 for a crucial one. These are [inferred] from section 1 and are reset in the register after the first two phases are measured.
+- Targets: replaced by GODS-PLAN.md Rules 21 and 22 (a cap per wave, and a target per unit that code computes from its tasks and slices).
 - After every workflow, `scripts/cost-report.py`'s numbers for it go to `plan/cost-ledger.csv`: date, unit, model, job, dollars.
 - At 1.5 times the target, work on that unit stops. The orchestrator records why and re-scopes before going on.
 - Re-scoping changes the method (packs, caps, batching, models within RG2), never a requirement, a test, a review or a reviewer count that RG1, RG2 or CLAUDE.md section 4 requires. If the unit cannot finish at full quality within its budget, the budget is raised and the register records why.
@@ -106,6 +106,6 @@ Source: every model call in this project's orchestrator session, 8 and 9 Dec 202
 4. P002 with K1 to K7 in full. Its measured cost resets the targets in K7.
 5. Report each unit's cost to the owner with its report line.
 
-## 5. What the whole build should cost [inferred]
+## 5. What the whole build should cost: see GODS-PLAN.md Rules 21 and 22
 
-There are 100 phases. At the K7 targets, with about a fifth of them crucial, the build costs about $9,000 to $11,000 at API list prices. Today's habits would cost several times that. The real figure replaces this estimate after P002 and P003, and every report line carries its unit's measured cost.
+Replaced by GODS-PLAN.md Rules 21 and 22: $10,000 for the whole build, wave caps that add up to $8,866 with $1,134 in reserve, and a target per unit that code computes.
