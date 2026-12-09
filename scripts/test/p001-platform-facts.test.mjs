@@ -24,10 +24,7 @@ function pathWith(programs) {
   return `${bin}:${process.env.PATH}`;
 }
 /** Fakes, one in each section that runs a command with --no-network, that write their environment to standard error and exit with their section's code: nproc (machine) 3, awk (cgroup) 5, gh (tools) 7. */
-function noisy() {
-  const d = folder();
-  return pathWith({ nproc: [join(d, "nproc"), "env >&2\necho 99\nexit 3"], awk: [join(d, "awk"), "env >&2\nexit 5"], gh: [join(d, "gh"), "env >&2\nexit 7"] });
-}
+const noisy = () => pathWith({ nproc: [join(folder(), "nproc"), "env >&2\necho 99\nexit 3"], awk: [join(folder(), "awk"), "env >&2\nexit 5"], gh: [join(folder(), "gh"), "env >&2\nexit 7"] });
 /** R3's canaries: every proxy-named variable of the runner, the three JVM option strings, a password, a token, a key and a database URL. */
 const canaries = { ...Object.fromEntries(Object.keys(process.env).filter((k) => /proxy/i.test(k)).map((k) => [k, "CANARY-8"])), JAVA_TOOL_OPTIONS: "-Dx=CANARY-1", _JAVA_OPTIONS: "-Dx=CANARY-2",
   JDK_JAVA_OPTIONS: "-Dx=CANARY-3", CANARY_PASSWORD: "CANARY-4", CANARY_TOKEN: "CANARY-5", CANARY_KEY: "CANARY-6", DATABASE_URL: ["postgres://canary", "CANARY-7@db.invalid/a"].join(":") };
