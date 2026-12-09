@@ -27,9 +27,9 @@ OA-05's PostgreSQL line and the conflict with the guide's "15 or 16". No code ch
 - **R3. PostgreSQL 18 with no change to the system** (apt sources, packages, apt lists and the 16 cluster's files the same before and
   after): apt, with its paths in new empty scratch folders, runs the image's PGDG setup script (read first, CLAUDE.md:61-63; unchanged
   since install; its keyring holding only the key postgresql.org publishes) and downloads an install without recommended packages,
-  three times, with bytes, seconds and load; apt checks every signature and hash; every check stops the run when it fails. The
-  maintainer scripts and licences are read; the extracted server prints `postgres --version`; the size of the JIT package it
-  recommends is shown.
+  three times, with bytes, seconds and load; apt checks every signature and hash; every check that guards a later step stops the run
+  when it fails. The maintainer scripts and licences are read; the extracted server prints `postgres --version`; the size of the JIT
+  package it recommends is shown.
 - **R4. One register entry** (D-NEW-1 in the orchestrator's proposals, the register's format) picks one major for the session, CI and
   DigitalOcean, from 16 and 18 (17 named; 19 out if DigitalOcean does not offer it). It weighs, each with its source: D-194 and what
   each major gives this schema (PostgreSQL's release notes: which features matter here, which do not); the launch timeline against
