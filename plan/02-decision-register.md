@@ -275,7 +275,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Undo:** one spec folder per pocket.
 
 ## D-172 · An independent review per unit, with a carve-out
-- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). CLAUDE.md T13, step 7.
+- **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). CLAUDE.md T13, step 7. Amended by D-197 (a finding shown wrong is answered "refuted", with its proof).
 - **Evidence (measured):**
   - Every P001 review so far failed, and each rework grew the code: platform-facts went 174 → 278 → 496 lines and its test 77 → 425 → 890; the progress.py test went 324 → 1,182 (evidence/simplicity-audit/refute-process/notes.md:31).
   - 1,298 lines of review findings are untracked (evidence/simplicity-audit/refute-process/notes.md:36).
@@ -757,3 +757,16 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - The full design: docs/design/sign-in.md.
 - **Reason:** the owner decides what people see (order of truth 1). Binding phones keeps "mobile number + PIN" and stops PIN spraying: without a code on other phones, 10 guesses on each of 1,000,000 numbers would open about 65,000 accounts at the study's first-choice rate [inferred]. One PIN per account means a swapped SIM or a re-issued number alone opens nothing, and a code alone never resets a PIN (CP p58). Our own codes, behind one sender file, keep the supplier swappable (CLAUDE.md:248) at ₹0.18 to ₹0.25 per SMS. No identity service runs (D-190), and production cannot start without real SMS. The security (19 findings), compliance (11) and simplicity (14) reviews of 9 Dec 2026 cut what no rule required and added only what a cited rule requires (the design's section 12); every protection stays (CLAUDE.md:115).
 - **Undo:** D-185's Google design and the first build's OIDC path are in git. The down migration removes the PIN columns, otp_challenges, the sessions changes and the new recovery_requests columns.
+
+## D-197 · A finding shown wrong is answered "refuted", with its proof (amends D-172)
+- **Status:** decided, 2026-12-09, by the orchestrator, during the reviews of P001-A.A, P001-A.I and P001-A.PROG.
+- **Evidence (measured):**
+  - D-172's three types fit a finding that is right: it breaks R<n>, it asks for a new requirement, or it asks for a cut. A reviewer can also be wrong, and D-172 names no answer for that.
+  - Builders filled the gap with words a reader cannot check: the version 4 builder of P001-A.PROG typed 22 of its 68 answers "gone by design" and 1 "rejected". Its review table, `evidence/P001-A.PROG/review.md`, marks each retyped row.
+- **Options:** (a) keep three types, and answer a wrong finding "not needed, D15"; (b) a fourth answer, "refuted", given only with its proof.
+- **Choice:** (b).
+  - A "refuted" row carries its proof in the same row: a command and its output, a file:line, or a decision id with the sentence that settles the finding.
+  - Nothing is built or cut for a refuted finding.
+  - No other word is an answer. "Gone by design", "rejected" and the like are retyped before a review table is committed.
+- **Reason:** (a) would record a wrong finding as a valid request that is only not needed. A proof keeps the answer checkable, which is why D-172 commits the findings.
+- **Undo:** delete this entry and the amendment note in D-172's Status; refuted rows become "not needed, D15".
