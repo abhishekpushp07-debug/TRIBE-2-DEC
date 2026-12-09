@@ -1,5 +1,5 @@
-$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (commit e6eec7a, script and tests as at 99a86e2, 2026-12-09T09:34:32Z, v24.22.3; NODE_TEST_CONTEXT unset; TMPDIR=<scratch>/rework-I3b/int/tmp; JAVA_TOOL_OPTIONS had -Duser.home=<scratch>/rework-I3b/int/userhome and -Djava.io.tmpdir=<scratch>/rework-I3b/int/jtmp appended, its value not printed; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them)
-✔ I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics (13233.320088ms)
+$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (commit 983f1b1, script and tests as at a5ce2eb, 2026-12-09T12:01:19Z, v24.22.3; NODE_TEST_CONTEXT unset; TMPDIR=<scratch>/rework-I3c/int/tmp; JAVA_TOOL_OPTIONS had -Duser.home=<scratch>/rework-I3c/int/userhome and -Djava.io.tmpdir=<scratch>/rework-I3c/int/jtmp appended, its value not printed; run in a private mount namespace (unshare -m) whose /tmp was an empty tmpfs apart from the folder that holds <scratch>, bound back in; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them)
+✔ I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics (11313.957439ms)
 ℹ installed: cmdline-tools 24.0, platform-tools 37.0.3 (newest at install time), build-tools 36.0.0
 ℹ tests 1
 ℹ suites 0
@@ -8,12 +8,10 @@ $ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-report
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 13313.918396
-exit 0; real 13.353733246 s
-after the run, measured: entries in <scratch>/rework-I3b/int/userhome: 0, in .../int/jtmp: 0, in TMPDIR: 0;
-  paths newer than a marker made before the run, in /root/android-sdk /root/.android /root/.gradle /root/.java /root/.kotlin /root/.m2 /root/.cache/JNA: 0;
-  in /tmp outside the sessions' scratch folders (/tmp/claude-0): 2. Listed a second later: the session's own log files,
-  which other processes write all the time, and /tmp/hsperfdata_root, the folder of the JVM's performance-data file,
-  changed at 09:34:44 and empty after the run: the CLI's JVM adds its file there and removes it when it exits, and
-  java.io.tmpdir does not move it (measured afterwards: java -Djava.io.tmpdir=<scratch>/rework-I3b/jt -version changes
-  that folder's mtime and leaves <scratch>/rework-I3b/jt empty). R7: the JVM's own temporary files, removed at exit.
+ℹ duration_ms 11382.774479
+exit 0; real 11.424580025 s
+after the run, measured: in /tmp, apart from the folder that holds <scratch>, one entry: /tmp/hsperfdata_root, a folder
+  (mode 755) with 0 entries. The CLI's JVM creates that folder when it is missing and leaves it there, empty, whatever
+  java.io.tmpdir says; its performance-data file in it is removed when the JVM exits (R7). Entries in
+  <scratch>/rework-I3c/int/userhome: 0, in .../int/jtmp: 0, in TMPDIR: 0; paths newer than a marker made before the run, in
+  /root/android-sdk /root/.android /root/.gradle /root/.java /root/.kotlin /root/.m2 /root/.cache/JNA: 0.

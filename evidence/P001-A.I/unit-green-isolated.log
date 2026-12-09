@@ -1,5 +1,5 @@
-$ unshare -m -n bash -c 'python3 "$2" && mount -t tmpfs -o size=1m none /root && exec env -i PATH=/opt/node24/bin:/usr/bin:/bin TMPDIR="$0" bash -c "$1"' <scratch>/rework-I3b/tmp "$PROBES; node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs" <scratch>/rework-I3b/measure/lo-up.py   (commit e6eec7a, script and tests as at 99a86e2, 2026-12-09T09:34:06Z, v24.22.3; PROBES: the probe lines below; lo-up.py, below, raises the loopback interface and lists the interfaces with their state: this machine has no ip command)
-$ cat <scratch>/rework-I3b/measure/lo-up.py
+$ unshare -m -n bash -c 'python3 "$2" && mount -t tmpfs -o size=1m none /root && exec env -i PATH=/opt/node24/bin:/usr/bin:/bin TMPDIR="$0" bash -c "$1"' <scratch>/rework-I3c/tmp/iso "$PROBES; node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs" <scratch>/rework-I3c/measure/lo-up.py   (commit 983f1b1, script and tests as at a5ce2eb, 2026-12-09T11:59:57Z, v24.22.3; PROBES: the probe lines below; lo-up.py, below, raises the loopback interface and lists the interfaces with their state: this machine has no ip command)
+$ cat <scratch>/rework-I3c/measure/lo-up.py
 import fcntl, socket, struct
 s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 def flags(n: str) -> int:
@@ -12,21 +12,21 @@ probe: entries in /root: 0
 probe: names of the variables set: PATH PWD SHLVL TMPDIR _ 
 probe: curl: (6) Could not resolve host: dl.google.com
 probe: curl exit 6
-✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK (88.207169ms)
-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (30.666247ms)
-✔ R1 a CLI whose SHA-256 does not match is refused and never run (44.979748ms)
-✔ R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing (36.965063ms)
-✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (19.362067ms)
-✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (3.99093ms)
-✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (21.79733ms)
-✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (129.292474ms)
-✔ R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner (7229.598414ms)
-✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (50.523755ms)
-✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (42.207217ms)
-✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (39.503772ms)
-✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (33.535105ms)
-✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2088.134035ms)
-✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1) is refused with exit 6 and left as it was (92.703804ms)
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (98.407586ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (32.505483ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (55.966823ms)
+✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (69.830719ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (31.097193ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (4.968831ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (30.333614ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (155.754534ms)
+✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (24.645927ms)
+✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (42.122352ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (40.579693ms)
+✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (47.784897ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (27.026733ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2066.365345ms)
+✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (84.198433ms)
 ℹ tests 15
 ℹ suites 0
 ℹ pass 15
@@ -34,5 +34,5 @@ probe: curl exit 6
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 10033.128215
-exit 0; real 10.120125668 s
+ℹ duration_ms 2894.818261
+exit 0; real 2.990668341 s
