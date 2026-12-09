@@ -1,11 +1,8 @@
 #!/usr/bin/env python3
-"""The owner's honest percent (CLAUDE.md, the progress rule), version 4: D-165, D-166 and D-167, narrowed by D-191.
+"""The owner's honest percent from plan/progress.csv, with checks 1 to 4 (CLAUDE.md; D-165 to D-167, narrowed by D-191).
 
-Commands: add, status [--json], mark, record, update. The ledger is plan/progress.csv (id,title,status,commit).
-A pocket counts as done when its status is done and the checks of its computed kind pass: check 1 for every kind, the linked
-output for a run pocket, checks 2 and 3 on Node's JUnit XML for a code pocket. update also re-runs 3 random done code pockets
-in a fresh worktree of HEAD (check 4). Exit codes: 0 fine, 1 a check fails, 2 refused, 4 record found secret-looking output;
-otherwise record exits as its command did, and 124 at its timeout.
+Commands: add, status [--json], mark, record, update; the spec is specs/P001-A.PROG/spec.md. Exit codes: 0 fine, 1 a check
+fails, 2 refused, 4 record's XML looks secret or was not scanned; otherwise record exits as its command did (124 at its timeout).
 """
 import argparse
 import csv
@@ -43,7 +40,6 @@ CODE = ("apps/", "packages/", "db/", "scripts/", "evidence/redlogs/")  # a red l
 RUN_TXT = re.compile(r"\$ (.+)\nstarted \d{4}-\d\d-\d\d \d\d:\d\d IST\nexit code: (-?\d+)\n")
 MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*[(:]")  # until P001-A.LINT's ESLint rules run in CI (D-176)
 Kind = Literal["code", "run", "doc"]
-PROOF: dict[Kind, tuple[str, ...]] = {"code": ("evidence/{}/tests/",), "run": ("evidence/{}/",), "doc": ("specs/{}/", "evidence/{}/")}
 
 
 class Refused(Exception):
@@ -74,13 +70,6 @@ class Rejected:
 
 
 Verdict = Passed | Failed | Rejected
-
-
-@dataclass
-class Summary:
-    failing: dict[str, list[str]]
-    verified: list[str]
-    pool: list[str]  # the verified code pockets, which check 4 picks from
 
 
 @dataclass(frozen=True)
@@ -118,16 +107,14 @@ def empty(folder: Path) -> None:
 
 
 def find(rows: list[Row], pid: str) -> Row:
-    for row in rows:
-        if row.id == pid:
-            return row
+    if found := [r for r in rows if r.id == pid]:
+        return found[0]
     raise Refused(f"{pid} is not in {LEDGER}")
 
 
 # ---------------------------------------------------------------- the guide and the ledger
 
 def guide(root: Path) -> dict[str, str]:
-    """Every guide pocket with its bold title, and the 4 prove pockets of each phase."""
     pockets: dict[str, str] = {}
     for f in sorted((root / PHASES).glob("P[0-9][0-9][0-9].md")):
         before = f.read_text(encoding="utf-8").split("## Done means proven")[0]
@@ -155,17 +142,11 @@ def load(root: Path) -> list[Row]:
     return valid([Row(*r) for r in records[1:]], guide(root))
 
 
-@contextmanager
-def locked(root: Path) -> Iterator[None]:
-    """One writer at a time in every worktree of the repository: the lock file is in git's common directory."""
-    with open(root / git(root, "rev-parse", "--git-common-dir") / "progress.lock", "a") as fh:
-        fcntl.flock(fh, fcntl.LOCK_EX)
-        yield
-
-
 def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
-    """Re-read the ledger under the lock, edit it, and move a checked copy into place with the ledger's mode."""
-    with locked(root):
+    """Re-read the ledger under the lock, edit it, and move a checked copy into place with the ledger's mode. The lock file is in
+    git's common directory, so every worktree of the repository waits for the same lock."""
+    with open(root / git(root, "rev-parse", "--git-common-dir") / "progress.lock", "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
         rows = load(root)
         edit(rows)
         path = root / LEDGER
@@ -206,17 +187,15 @@ def coded(log: dict[str, list[str]]) -> set[str]:
     return {m[1] for files in log.values() if any(f.startswith(CODE) for f in files) for f in files if (m := OWN.match(f))}
 
 
-def kind(row: Row, pockets: dict[str, str], coded: set[str]) -> Kind:
+def kind(row: Row, pockets: dict[str, str], code_ids: set[str]) -> Kind:
     """D-167. A guide pocket's title comes from the guide, so a ledger edit cannot change its kind."""
-    if row.id in coded:
+    if row.id in code_ids:
         return "code"
-    if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)):
-        return "run"
-    return "doc"
+    return "run" if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)) else "doc"
 
 
 def proof(k: Kind, pid: str) -> tuple[str, ...]:
-    return tuple(path.format(pid) for path in PROOF[k])
+    return {"code": (f"evidence/{pid}/tests/",), "run": (f"evidence/{pid}/",), "doc": (f"specs/{pid}/", f"evidence/{pid}/")}[k]
 
 
 def whitelisted(command: str, pid: str) -> bool:
@@ -247,22 +226,19 @@ def judge(xml: Path) -> Verdict:
             return Rejected(f"`{name}` was skipped or left to do")
         if failure is not None and not re.search("AssertionError|ERR_ASSERTION", failure.text or ""):
             return Rejected(f"`{name}` failed without an assertion ({failure.get('type')})")
-        if failure is not None:
-            failed.append(name)
+        failed += [name] if failure is not None else []
     if not cases:
         return Rejected("it holds no test case")
     return Failed(failed) if failed else Passed(frozenset(case.get("name", "") for case in cases))
 
 
 def spec_tests(spec: Path) -> list[str]:
-    """Every backticked name in the list items of the spec's ## Tests section."""
     section = re.search(r"^## Tests\n(.*?)(?=^## |\Z)", text(spec), re.M | re.S)
     items = re.findall(r"^\s*(?:[-*+]|\d+\.) .*", section[1] if section else "", re.M)
     return [name for item in items for name in re.findall(r"`([^`]+)`", item)]
 
 
 def run_problems(tree: Path, pid: str, command: str, code: int) -> list[str]:
-    """Checks 2 and 3 on one run: its exit code, the judge on each XML it names, the spec's names, its test files."""
     found: set[str] = set()
     problems = [f"check 2: the run exited with {code}"] if code else []
     xmls = re.findall(r"--test-reporter-destination=(evidence/\S+\.xml)", command)
@@ -285,7 +261,6 @@ def run_problems(tree: Path, pid: str, command: str, code: int) -> list[str]:
 
 
 def problems_of(tree: Path, row: Row, k: Kind, log: dict[str, list[str]]) -> list[str]:
-    """Checks 1 to 3 of a pocket marked done, as its kind needs them."""
     paths = proof(k, row.id)
     if not any(f.startswith(paths) for f in log.get(row.commit, [])):
         return [f"check 1: {row.commit!r} is not the full hash of a commit in HEAD's history that changed {' or '.join(paths)}"]
@@ -306,18 +281,19 @@ def problems_of(tree: Path, row: Row, k: Kind, log: dict[str, list[str]]) -> lis
             assert_never(k)
 
 
-def summarize(root: Path, rows: list[Row]) -> Summary:
-    log, pockets = history(root), guide(root)
-    s = Summary({}, [], [])
+def summarize(root: Path, rows: list[Row]) -> tuple[dict[str, list[str]], list[str], list[str]]:
+    """The failing pockets with their problems, the verified ones, and the verified code pockets that check 4 picks from."""
+    log, pockets, failing, verified, pool = history(root), guide(root), {}, [], []
+    code_ids = coded(log)
     with worktree(root) as tree:
         for row in (r for r in rows if r.status == "done"):
-            k = kind(row, pockets, coded(log))
+            k = kind(row, pockets, code_ids)
             if found := problems_of(tree, row, k, log):
-                s.failing[row.id] = found
+                failing[row.id] = found
             else:
-                s.verified.append(row.id)
-                s.pool += [row.id] if k == "code" else []
-    return s
+                verified.append(row.id)
+                pool += [row.id] if k == "code" else []
+    return failing, verified, pool
 
 
 def status_line(done: int, total: int, bp: int, at: datetime) -> str:
@@ -353,7 +329,6 @@ def clean(output: str) -> bool:
 
 
 def recheck(root: Path, pid: str) -> list[str]:
-    """Check 4: the recorded command again, in a fresh worktree of HEAD, then checks 2 and 3 on that run."""
     with worktree(root) as tree:
         command = recorded(tree, pid)[0]
         return run_problems(tree, pid, command, run(command, tree, TIMEOUT)[0])
@@ -369,13 +344,13 @@ def cmd_add(root: Path, a: argparse.Namespace) -> int:
 
 def cmd_status(root: Path, a: argparse.Namespace) -> int:
     rows = load(root)
-    s = summarize(root, rows)
-    bp = len(s.verified) * 10000 // len(rows)
+    failing, verified, _ = summarize(root, rows)
+    bp = len(verified) * 10000 // len(rows)
     if a.json:
-        print(json.dumps({"percent": pct(bp), "done": len(s.verified), "total": len(rows), "failing": s.failing}, indent=1))
+        print(json.dumps({"percent": pct(bp), "done": len(verified), "total": len(rows), "failing": failing}, indent=1))
     else:
-        print(status_line(len(s.verified), len(rows), bp, now()), *(f"{p}: {x}" for p, xs in s.failing.items() for x in xs), sep="\n")
-    return 1 if s.failing else 0
+        print(status_line(len(verified), len(rows), bp, now()), *(f"{p}: {x}" for p, xs in failing.items() for x in xs), sep="\n")
+    return 1 if failing else 0
 
 
 def cmd_mark(root: Path, a: argparse.Namespace) -> int:
@@ -441,16 +416,16 @@ def since(prev: Entry | None, at: datetime, bp: int, done: list[str], total: int
 def cmd_update(root: Path, a: argparse.Namespace) -> int:
     at, prev = now(), previous(root)  # a damaged comment is refused before anything is written
     rows = load(root)
-    s = summarize(root, rows)
-    picked = random.sample(s.pool, min(3, len(s.pool)))
+    failing, verified, pool = summarize(root, rows)
+    picked = random.sample(pool, min(3, len(pool)))
     failed = {pid: found for pid in picked if (found := recheck(root, pid))}
-    back = [r.id for r in rows if r.id in s.failing or r.id in failed]
+    back = [r.id for r in rows if r.id in failing or r.id in failed]
 
     def move_back(fresh: list[Row]) -> None:  # only rows still done: a mark made during the re-check is kept
         for r in fresh:
             r.status = "doing" if r.id in back and r.status == "done" else r.status
     total = len(write(root, move_back))
-    done = [p for p in s.verified if p not in failed]
+    done = [p for p in verified if p not in failed]
     bp, n = len(done) * 10000 // total, len(picked)
     lines = [status_line(len(done), total, bp, at), since(prev, at, bp, done, total),
              f"Abhi chal raha: {one_line(a.now) or 'kuch nahi'}", f"Atka hua: {one_line(a.blocked) or 'kuch nahi'}",
@@ -462,7 +437,7 @@ def cmd_update(root: Path, a: argparse.Namespace) -> int:
     cut = heading.start() if heading else len(old)
     entry = f"## {at:%Y-%m-%d %H:%M} IST\n<!-- progress {meta} -->\n```text\n" + "\n".join(lines) + "\n```\n"
     (root / PROGRESS_MD).write_text(old[:cut] + entry + ("\n" + old[cut:]) * bool(heading), encoding="utf-8")
-    print(*lines, *(f"{p}: {x}" for p, xs in s.failing.items() for x in xs), *(f"{p}: re-check: {x}" for p, xs in failed.items() for x in xs), sep="\n")
+    print(*lines, *(f"{p}: {x}" for p, xs in failing.items() for x in xs), *(f"{p}: re-check: {x}" for p, xs in failed.items() for x in xs), sep="\n")
     return 0
 
 
