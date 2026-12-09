@@ -224,3 +224,22 @@ $ bash -o pipefail -c "$(sed -n '155s/^\$ //p' evidence/P001-A.D/postgres.txt | 
 the same as before
 2026-12-09 17:13 UTC
 0.17 0.26 0.54 2/331 32336
+
+## Fourth review (9 Dec, at 325b6a7): 1 major, 12 minor, answered by the orchestrator
+
+The before and after system lines (postgres.txt:32 and :155) put their producers inside pipes, so a failing producer would hash empty input. The committed run did not: no hash in the file is the hash of empty input, and the four lines after :32 are not empty.
+$ grep -c e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 evidence/P001-A.D/postgres.txt
+0
+$ sed -n '33,36p' evidence/P001-A.D/postgres.txt | grep -c '^$'
+0
+
+Lines over every committed file of the pocket (specs/P001-A.D and evidence/P001-A.D), by `git show <commit>:<file> | wc -l` summed: the spec, plan, tasks and evidence 415 at ff980f5, 280 at eed94c2, 363 at 2a7ab77, 363 at 325b6a7; review.md 0, 78 at fb54ad2, 177 at 5384101, 226 at 325b6a7; all files 415, 358, 441, 540, 589.
+
+| Lens | Finding | Type | Answer |
+|---|---|---|---|
+| spec a 0 (major) | the reports stop at 2a7ab77 and leave out review.md | breaks R6 (CLAUDE.md:293) | every step and every committed file is counted above; the report section and line say all files 415 to 589 |
+| spec a 1, spec b 1, reproduce a 0, reproduce b 0, facts a 0, facts b 0, break a 0, break b 0 | 'builder files 242' beside 363 | breaks R6 | the builder files are 242 at fb54ad2 and 245 since; the report line no longer pairs them with 363 |
+| spec b 0 | the before and after lines can hash empty input unseen | refuted for the committed run | the two checks above show the run hashed real input; a later re-run must check the same |
+| reproduce b 1 | D-NEW-1's growth to 1,112 words is not recorded | breaks R6 | the report section gives 1,040, 1,107 and 1,112 words by step |
+| break a 1 | first lines name 5384101 for lines committed in fd81ba5 | breaks D-170 | both first lines name fd81ba5 as where the guard line was committed |
+| break b 1 | postgres.txt:23 names the checkout's folder | refuted | no written rule masks it (the rules mask the scratch root, UUIDs, hostnames and the network set-up), and tribe's A logs already print it |

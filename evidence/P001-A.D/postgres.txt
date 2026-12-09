@@ -1,4 +1,4 @@
-# made at 20b039f (branch pocket-D), :39-41 run again alone at 5384101 so that :39 also stops when dpkg -V fails; each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
+# made at 20b039f (branch pocket-D), :39-41 run again alone at 5384101 with the guard line committed in fd81ba5, so that :39 also stops when dpkg -V fails; each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
 # R1 · installed here
 $ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
 2026-12-09 15:44 UTC
