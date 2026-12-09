@@ -27,7 +27,7 @@ D-196 (this design's register entry) records this design (9 Dec 2026) and supers
 ## 2. Flows
 
 ### 2.1 Number screen ("Sign in or sign up", CP p60)
-- The country code +91 is fixed.
+- The country code opens on +91; only country codes that have an SMS route are accepted, from one constant list in the API (D-183, :209): +91 alone at launch (D-198).
 - Above the field: "This pilot is for people aged 18 or older." (CP p65). CP p57 asks for this: "Explain the age requirement before collecting details."
 - Under the field, a short notice block in Hindi and English, with a link to the full notice. It says what is collected, why, for how long, and that an SMS supplier sends the codes. DPDP Rules 2025 r.3(a): the notice must "be presented and be understandable independently of any other information". Counsel writes the words (OA-06; section 16).
 - Visible without scrolling: "Using a shared phone?", "Find my work" and "Get help for someone under 18" (P056.md:194).
@@ -160,7 +160,7 @@ One migration. Row security is on and forced for every table (CLAUDE.md:312-313)
 
 ### accounts (CE p60's table, changed)
 - id.
-- phone: text, not null, unique; '+91' and 10 digits, checked.
+- phone: text, not null, unique; E.164 ('+', the country code, then the number, at most 15 digits), checked; the accepted country codes are one constant list in the API (D-183, :209): '+91' and 10 digits alone at launch (D-198).
 - pin_hash: text, not null. A PHC string: $argon2id$v=19$m=19456,t=2,p=1$salt$hash.
   - AUTH_PEPPER enters as Argon2's secret input, through HKDF with the label "pin". Node's documentation: the secret is "known as pepper in password hashing applications".
   - app_user has no grant on this column.
@@ -273,7 +273,7 @@ One migration. Row security is on and forced for every table (CLAUDE.md:312-313)
 - 6 digits, 10 minutes, accepted once. NIST §3.1.3.2: "the authentication SHALL be considered invalid unless completed within 10 minutes". ASVS 6.5.5.
 - Per bucket (the number, or (number, phone) for pin_reset) [guessed]: one code per 60 s; 5 codes a day; 10 wrong codes a day.
 - Per IP: 100 codes and recovery requests an hour [guessed]. IPv6 is counted per /64. The IP comes from do-connecting-ip (D-183). CGNAT can put many people behind one address, so the pilot measures this limit.
-- +91 numbers only [inferred: every SMS stays on the DLT domestic route].
+- Only country codes that have an SMS route, from one constant list in the API (D-183, :209): +91 alone at launch [inferred: every SMS stays on the DLT domestic route] (D-198).
 - No global ceiling. Prepaid supplier credit with no automatic top-up is the spending cap. OWASP API4:2023: "Configure spending limits for all service providers/API integrations. When setting spending limits is not possible, billing alerts should be configured instead."
 
 ### Sessions
@@ -299,7 +299,7 @@ One migration. Row security is on and forced for every table (CLAUDE.md:312-313)
 - **Re-issued numbers:** a code alone never opens or resets an account. "This number is new to me" goes to staff (CP p58).
 - **Money:** a payout-detail change soon after a pin.reset is held. CP p57: "requiring fresh checks before changes to payout details". CE p59: "A financial mutation checks the current generation and recent authentication online." P081 R1 (P081.md:30). P047 (C09) reads the latest pin.reset.
 - **Logs:** no PIN, code, device secret or token in logs, and numbers are masked. CE p58: "Redact codes and credentials from all logs." GE p159: "Exclude raw codes, access tokens, identity documents and recovery links from every trace and support export." CLAUDE.md:372.
-  - The redaction scanner (P005-A.T) drops the keys pin, newPin, currentPin, code, device and token, and masks runs of 6 digits and +91 numbers.
+  - The redaction scanner (P005-A.T) drops the keys pin, newPin, currentPin, code, device and token, and masks runs of 6 digits and phone numbers in E.164 form, whatever the country code (D-198).
   - The identity file logs only {kind, supplier status}. MSG91 takes the code in the request URL: "pass your own value in `otp`" (docs.msg91.com/otp/sendotp.md).
 - **Database:** row security is forced. SECURITY DEFINER functions are used only for the steps before a session exists (CLAUDE.md:312-313). Retries return the first result (CLAUDE.md:314).
 - **Age:** no default age (CE p65). The first build defaulted to 'adult' (db/migrations/0005_accounts.sql:174).

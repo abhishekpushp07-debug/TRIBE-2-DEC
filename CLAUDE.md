@@ -30,7 +30,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 ## 1. Diamond Rules
 
-### 1.1 The owner's words (verbatim; nothing in this file may weaken them)
+### 1.1 The owner's words (verbatim; nothing in this file may weaken them; rules 17 onward are in section 11, at the end, so no line of this file moves)
 
 > I am trying to build an Android app, and I want my code to be coded by Opus 5.5 everywhere.
 >
@@ -57,7 +57,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 ### 1.2 How each rule is enforced
 
 **D1. Best skills only.**
-- Use the owner's skills first: spec-kit, test-driven-development, supabase-postgres-best-practices, vercel-react-best-practices, lean-context, grill-then-build, ship-safety-check, motion-films, agent-toolkit.
+- Use the owner's skills first: spec-kit, test-driven-development, supabase-postgres-best-practices, vercel-react-best-practices, lean-context, grill-then-build, ship-safety-check, motion-films, agent-toolkit, and deep-research (`anthropic-skills:deep-research`, in the owner's Claude account, not in `.claude/skills/`; never the samber deep-research parked in `memory/product/skills/INDEX.md`:55). Each unit's `specs/<unit>/plan.md` (section 4, step 2; a retired pocket's `spec.md`, D-195) names the skills its pockets use (rule 17).
 - Before adding any outside skill, library or repo, prove it is the best available, with evidence rather than star counts: active in the last 6 months, a licence that allows commercial use, open security issues checked, size and speed measured, and at least two alternatives compared.
 - Read its code before running any install script, hook or postinstall step.
 - Record the choice in `plan/02-decision-register.md`.
@@ -67,7 +67,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 - Speed never justifies skipping a test, a gate, a review or a measurement.
 
 **D5, D9, D14. Better than YouTube and Instagram.** Section 2 (Benchmark Law) is how this is proven.
-- "Better" without a measured number is a violation of this rule.
+- "Better" without a measured number is a violation of this rule. The one exception is a capability that section 2 compares from the rival's published documents (:148): it is won only with Tribe's measurement or passing test and the rival's cited source, both in `benchmarks/metrics.md`.
 - A loss is never hidden. It is recorded with its cause and a plan to close it.
 
 **D6. Lucid, glassy, glossy, galaxy UI.** Section 6.
@@ -96,7 +96,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 **D11. Lightest, most efficient, most powerful.** The size, memory, battery, data and speed budgets in section 2 are hard limits, not targets.
 
 **D13. Never stop, with full authority.**
-- You take every decision yourself, with deep reasoning, and record it.
+- You take every decision yourself, with deep reasoning, and record it. You never ask the owner anything, at a visit or at any other time: the owner's words of 9 Dec 2026, "Never ask me anything", tighten rule 13's "Wait for me to visit then ask" (D-198).
 - When a pocket is blocked, set its ledger status to `blocked`. If only the owner can unblock it, add the pocket to the Needed by column of its item in `OWNER-ACTIONS.md`, with exactly what is needed and why. Then move to the next pocket that does not depend on it.
 - If the same check fails 3 times, stop that pocket (not the whole job), record what is blocking it, and move on.
 - Never end a session while an unblocked pocket exists and the session can still work.
@@ -145,7 +145,7 @@ When you find a conflict, write it in `plan/conflicts.md` with the rule that win
 
 ## 2. Benchmark Law
 
-**Rivals.** YouTube (including Shorts) and Instagram (including Reels), latest Play Store versions, measured on the same phones, on the same network, on the same day.
+**Rivals.** YouTube (including Shorts) and Instagram (including Reels), latest Play Store versions, measured on the same phones, on the same network, on the same day. OnlyFans (rule 19) is a rival on every metric its app or mobile web allows, and for the creator economy: subscriptions, paid posts, the creator's share and payouts, content protection, privacy, identity and age checks. Classplus, named with them in the owner's words of 7 Dec (GUIDE.md:43), is a rival for the features Tribe shares with it: live classes, courses and tests (D-198). What cannot be measured the same way is compared from the rival's published documents; such a capability is won only when Tribe's, measured or proven by a test, beats every rival's, each with its source and read date in `benchmarks/metrics.md`. The comparison is of capabilities, never of content: content rules come from the books, the law and the stores' policies, and messages, paid or free, are never compared (section 0; C-115).
 
 **Phones.** Three tiers, with exact models recorded in `benchmarks/devices.md`:
 - budget (₹10,000 to ₹15,000, 4 GB RAM);
@@ -184,7 +184,7 @@ An emulator is used only for automated regression checks in CI, never for compar
 | 18 | API speed and correctness | p95 and p99 latency at the target load of 1 million concurrent users (D-194); zero double charges under chaos tests | load test, chaos test |
 | 19 | Live class: join time; audio and video delay | lower | room events, clap test |
 
-**Not comparable at launch:** catalogue size, recommendations trained at the rivals' scale, global CDN reach and live audiences in the millions.
+**Not comparable at launch:** catalogue size, recommendations trained at the rivals' scale, global CDN reach, live audiences in the millions, and OnlyFans' tips (Tribe has none at launch: the books park gifts, GUIDE.md:528; C-123).
 - List them in `benchmarks/gaps.md` with Tribe's own target.
 - Never claim them as wins, and never drop them from the list.
 
@@ -197,11 +197,11 @@ An emulator is used only for automated regression checks in CI, never for compar
 **Gates.**
 - **Every B phase:**
   - no metric regresses by more than 5% against the previous B phase;
-  - every metric owned by that phase beats both rivals.
+  - every metric owned by that phase beats every rival.
 
   If a gap cannot be closed inside the phase, it needs a numbered plan in the decision register, with evidence, and it is assigned to a named later phase.
 - **Before any public release:**
-  - every comparable metric beats both rivals on the budget phone;
+  - every comparable metric beats every rival on the budget phone;
   - the release gate sheet is signed by the owner.
 
 ---
@@ -210,7 +210,7 @@ An emulator is used only for automated regression checks in CI, never for compar
 
 **Builder.** Claude Code with Claude Opus 5.5, working on the GitHub repository `tribe-2-dec`, branch `tribe`.
 - Every session starts by printing which model is running.
-- If it is not Opus 5.5, say so in the first line and ask the owner to switch.
+- If it is not Opus 5.5, say so in the first line, so the owner can switch it, and keep working (never ask: D-198): the session itself only reads, checks and reviews, and every task that writes code, architecture or a plan goes to an Opus 5.5 agent (:35).
 
 **If this prompt is run on Emergent:**
 - Select Claude Opus 5.5 in the model selector.
@@ -235,11 +235,11 @@ An emulator is used only for automated regression checks in CI, never for compar
 - The books describe behaviour, screens and contracts, which carry over unchanged. Where a book names React Native, read it as the native Android app.
 
 **Supporting services:**
-- **Hosting (decided 8 Dec 2026):** DigitalOcean App Platform in the Bangalore region. The API, the worker and the database are all described in one file, `.do/app.yaml`, so the owner never configures a server by hand.
-  - Add a "Deploy to DigitalOcean" button to the README.
-  - The owner's whole job: sign up with Google, add a payment method, click the button, click Create.
-  - The database connection string is wired into the API and the worker by the app spec. Nothing is copied by hand, and no key ever goes into the repository.
-  - Before the owner clicks, write the expected monthly cost in `OWNER-ACTIONS.md`.
+- **Hosting (decided 8 Dec 2026):** DigitalOcean App Platform in the Bangalore region. The API, its migration job and the database are all described in one file, `.do/app.yaml`, so the owner never configures a server by hand.
+  - The owner's whole job: sign up with Google, add a payment method, and follow the ready-to-sign steps in `OWNER-ACTIONS.md`, which create the managed database, its roles (the role model of `scripts/pg-bootstrap.sh` without `app_worker`: one login, `app_user`, besides `owner_migrator`; D-181, D-190) and the app from `.do/app.yaml`.
+  - A PRE_DEPLOY job runs the migrations as `owner_migrator`; the API runs as `app_user`.
+  - The database connection strings are wired into the API and the migration job by the app spec. Nothing is copied by hand, and no key ever goes into the repository.
+  - Before the owner starts the steps, write the expected monthly cost in `OWNER-ACTIONS.md`.
   - Until a live preview is needed, all work runs on a disposable PostgreSQL inside the session, with no account.
   - If a measured benchmark shows a better host, record the evidence and the move in the decision register.
 - **Database:** managed PostgreSQL with row-level security (DigitalOcean Managed PostgreSQL, Bangalore, the same region as the API).
@@ -285,7 +285,7 @@ This is the Spec Kit flow (lean preset), in this order. A spec unit is one guide
 1. **Restate** (once per unit).
    - Write `specs/<unit>/spec.md`: what a person can do, in the guide's 5 to 10 lines; numbered requirements of what the system must enforce; a Tests list with one backticked test name per line, under the pocket that adds it; what is out of scope; how success is measured; your assumptions.
    - For units that touch money, sign-in, permissions or deletion, also post the restatement for the owner, and work on other units until the owner has seen it.
-2. **Plan** (once per unit). `specs/<unit>/plan.md`, about 10 lines: the tables, the endpoints (one OpenAPI operation per endpoint), the screens and the exact files. `specs/<unit>/tasks.md`: one line per task, `- [ ] T001 <pocket> action with the exact file path`.
+2. **Plan** (once per unit). `specs/<unit>/plan.md`, about 10 lines: the tables, the endpoints (one OpenAPI operation per endpoint), the screens, the exact files and the skills its pockets use (D1, rule 17). `specs/<unit>/tasks.md`: one line per task, `- [ ] T001 <pocket> action with the exact file path`.
 3. **Failing tests first** (every pocket that changes code). Run them and record the failure with `scripts/redlog.mjs`.
 4. **Smallest code that passes.** Run the tests, record them with `scripts/progress.py record`, and commit at green.
 5. **Simplify pass (D15, D16)** in the next commit, with the tests still green: cut branches and lines, aiming for 2 to 4 times fewer, and give the numbers at both commits in the report line.
@@ -456,7 +456,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 **After every B phase:** a gate sheet in `gates/<phase>.md` with every metric, the rival numbers, pass or fail, and the open gaps with their plans.
 
-**At the end of every session:** update `HANDOFF.md` (about 25 lines at most) with where things stand, the exact next pocket, the blocked pockets, the owner actions waiting (by OA number) and the short notes on how to work here. Push every branch a report cites. The next session starts by checking the real repository against this note.
+**After every merge to `tribe`, and at the end of every session:** update `HANDOFF.md` (about 25 lines at most) with where things stand, the exact next pocket, the blocked pockets, the owner actions waiting (by OA number), each unmerged work branch in flight with its last commit, and the short notes on how to work here, and commit it. Then push `tribe`: only pushed work survives a new container (D-157). Push every branch a report cites. The next session starts by checking the real repository against this note.
 
 Never say "done", "fixed" or "working" without the command output that shows it.
 
@@ -482,3 +482,23 @@ Never say "done", "fixed" or "working" without the command output that shows it.
 7. Tell the owner, in simple Hinglish and in under 10 lines, what you found and what you will do next.
 8. Start Phase P001-A, as the guide describes it: measure the platform facts again yourself.
 9. Continue pocket by pocket. Never skip a B phase. Report to the owner in simple Hinglish; he is not an engineer.
+
+---
+
+## 11. The owner's words added later (part of section 1; appended so no cited line moves)
+
+### 11.1 The owner's words (verbatim, as section 1.1)
+
+> Added by the owner, 9 Dec 2026:
+>
+> 17. And Claude में मैंने बहुत सारे skills भी save किए हैं। ज़रूरत पड़ने पे जिन skills की ज़रूरत पड़े, वो use करो।
+> 18. And lean context और specs को तो ज़रूरी use करो। वो तो बहुत ज़रूरी है। तब ना कम credit खर्च होगा मेरा और perfect बनेगा। But important credit से ज्यादा important है perfect बनाना worldwide. Worldwide समझते हो?
+> 19. मेरा expectation है better than YouTube and Instagram and OnlyFans at all parameters. समझ में आ रही है बात? This is very important. This is very important. Add these to the golden and diamond roll too.
+
+### 11.2 How each rule is enforced (as section 1.2)
+
+**D17 to D19. The owner's skills, lean context and specs, the world's best.**
+- The owner's saved skills (D1's list, and any other that fits) are used whenever a task needs one.
+- Lean context (section 7) and the Spec Kit flow (section 4) are always on. They save credits, but a perfect result comes first: never drop a check, a test or a review to save credits.
+- The bar is the world's best, worldwide: Tribe must beat YouTube, Instagram and OnlyFans on every parameter, and Classplus on the features Tribe shares with it (section 2). Nothing in the design may assume one country where a worldwide audience would need it changed later (phone numbers, time zones, languages, currencies, media delivery); the first market stays India, as planned (Bangalore hosting, section 3; SMS under India's DLT rules, D-196 and OA-09), and phone numbers are stored with their country code (E.164, D-198).
+- New owner rules are appended here, and a decision that edits this file or the guide changes lines in place or appends, so no cited line moves (D-198).
