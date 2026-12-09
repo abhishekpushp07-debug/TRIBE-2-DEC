@@ -1,9 +1,9 @@
 // @ts-check
 // P001-A.I version 3c: the Android SDK installer against fixture SDK folders and a stub Android CLI. No network: every
 // proxy variable points at a .invalid host, and each run uses a copy of the script in the fixture folder; a run that
-// downloads gets fixture files, a local HTTP server or a .invalid host. Every run has a timeout, so a held lock fails a
-// test instead of hanging it, and every test compares the whole output of each run (R4: no part of a secret value can
-// pass unseen).
+// downloads gets fixture files, a local HTTP server or a .invalid host. Every run ends within TIMEOUT, so a held lock
+// fails a test instead of hanging it, and every test compares the whole output of each run (R4: no part of a secret
+// value can pass unseen).
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
@@ -29,8 +29,8 @@ const TIMEOUT = 120_000;
 /** @typedef {{ dir: string, sdk: string, home: string, calls: string }} Fixture */
 /** @typedef {{ mode?: "install" | "none" | "fail", delay?: number }} StubOptions */
 
-/** A fresh folder whose name holds a space, $(, ), ' and a backslash, with a HOME that holds only a .curlrc (curl reads it only
- * without -q: R4); removed after the test. */
+/** A fresh folder whose name holds a space, $(, ), ' and a backslash, with a HOME that holds only a .curlrc (curl
+ * reads it only without -q: R4) and an empty file for the CLI's calls; removed after the test. */
 function fixture(/** @type {import("node:test").TestContext} */ t) {
   const dir = mkdtempSync(join(tmpdir(), "p001 sdk $(false) '\\-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -77,7 +77,7 @@ function stub(/** @type {Fixture} */ fx, /** @type {StubOptions} */ { mode = "in
 /** Writes the tools (holding the stub) and the CLI into the fixture's SDK, and the packages unless `packages` is false. */
 function installed(/** @type {Fixture} */ fx, /** @type {{ packages?: boolean } & StubOptions} */ { packages = true, ...options } = {}) {
   put(join(fx.sdk, "cmdline-tools", "latest", "bin", "android"), stub(fx, options), 0o755);
-  put(join(fx.sdk, "cmdline-tools", "latest", "source.properties"), "Pkg.Revision=24.0\nPkg.Path=cmdline-tools;24.0\n");
+  put(join(fx.sdk, "cmdline-tools", "latest", "source.properties"), "Pkg.Revision=24.0\n");
   put(join(fx.sdk, ".android", "bin", "android-cli"), CLI_BYTES, 0o755);
   if (packages) for (const p of PACKAGES) put(join(fx.sdk, ...p.split(";"), "package.xml"), `<localPackage path="${p}"/>\n`);
 }
@@ -103,12 +103,14 @@ function served(/** @type {Fixture} */ fx, /** @type {{ cli?: string } & StubOpt
 
 /** Runs a script with the canaries, the fixture's HOME and SDK, a TMPDIR that does not exist (nothing may be written
  * outside the SDK folder, R7), then `extra` (undefined removes a variable). It does not block this process, so the local
- * server can answer and two runs can race. */
+ * server can answer and two runs can race. At TIMEOUT it kills bash and closes the pipes, as spawnSync does, so a child
+ * that keeps them open (a held lock, a stray process) makes the run fail instead of hanging the test. */
 async function run(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
   /** @type {string[]} */ args = []) {
   const start = Date.now();
   const env = { PATH: process.env.PATH, LANG: "C.UTF-8", TMPDIR: join(fx.dir, "no-tmp"), HOME: fx.home, ANDROID_HOME: fx.sdk, ...CANARIES, ...extra };
-  const p = spawn("bash", [script, ...args], { timeout: TIMEOUT, env });
+  const p = spawn("bash", [script, ...args], { env });
+  setTimeout(() => { p.kill(); p.stdout.destroy(); p.stderr.destroy(); }, TIMEOUT).unref();
   const [[status], stdout, stderr] = await Promise.all([once(p, "close"), text(p.stdout), text(p.stderr)]);
   return { status, stdout, stderr, ms: Date.now() - start };
 }
@@ -150,7 +152,7 @@ test("R1 a CLI whose SHA-256 does not match is refused and never run", async (t)
   assert.deepEqual(calls(fx), []);
 });
 
-test("R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing", { timeout: TIMEOUT }, async (t) => {
+test("R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing", async (t) => {
   // /404 answers 404; /lost sends 10 of 1000 bytes and closes the connection (CLAUDE.md section 4: a lost connection).
   const server = createServer((req, res) => req.url === "/404" ? res.writeHead(404).end()
     : res.writeHead(200, { "Content-Length": "1000" }).write("0123456789", () => res.destroy())).listen(0, "127.0.0.1");
@@ -259,7 +261,7 @@ test("R9 any argument prints the usage line and exits 2, writing nothing, even w
   assert.deepEqual(calls(fx), []);
 });
 
-test("R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once", { timeout: TIMEOUT }, async (t) => {
+test("R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once", async (t) => {
   const fx = fixture(t);
   const script = served(fx, { delay: 2 });  // the CLI takes 2 s: a second run that did not wait would end long before
   const runs = (await Promise.all([run(script, fx), run(script, fx)])).sort((a, b) => a.stdout.length - b.stdout.length);
