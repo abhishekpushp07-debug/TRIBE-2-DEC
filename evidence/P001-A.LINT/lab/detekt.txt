@@ -1,0 +1,23 @@
+Made by evidence/P001-A.LINT/lab/kotlin/run_detekt.sh, committed at 1395554 (git show 1395554:evidence/P001-A.LINT/lab/kotlin/run_detekt.sh), which takes V from the environment; run on 2026-12-08 at 14:03 UTC, before that commit, with V=<scratch>/lintlab/verify-kotlin written into the script; its log (logs/dk-final.log, 75,321 bytes) is cut to the lines the entry cites by the commands after the run, run on 2026-12-09 at 15:37 UTC.
+$ bash scripts/run_detekt.sh final -Pcfg=<scratch>/lintlab/verify-kotlin/detekt.yml
+
+$ grep -nE "^> Task :fixture:detekt|^Execution failed|^> Analysis failed|^BUILD" logs/dk-final.log
+2:> Task :fixture:detekt FAILED
+189:> Task :fixture:detektMain FAILED
+400:Execution failed for task ':fixture:detekt'.
+401:> Analysis failed with 142 issues.
+413:Execution failed for task ':fixture:detektMain'.
+414:> Analysis failed with 165 issues.
+423:BUILD FAILED in 4s
+[exit 0]
+
+$ awk '/^> Task :fixture:detekt / {t = "detekt"} /^> Task :fixture:detektMain / {t = "detektMain"} /^e: / {n[t]++} /^e: .*\[MagicNumber\]$/ {m[t]++} END {for (k in n) print k ": " n[k] " issues, " m[k] " MagicNumber"}' logs/dk-final.log
+detektMain: 165 issues, 64 MagicNumber
+detekt: 142 issues, 64 MagicNumber
+[exit 0]
+
+$ git show 1395554:evidence/P001-A.LINT/lab/kotlin/gk/fixture/build.gradle.kts | grep -n detektPlugins
+13:    "detektPlugins"("io.nlopez.compose.rules:detekt:0.6.10")
+14:    "detektPlugins"("dev.detekt:detekt-report-complexity:2.0.0-alpha.7")
+16:        "detektPlugins"("dev.detekt:detekt-rules-ktlint-wrapper:2.0.0-alpha.7")
+[exit 0]
