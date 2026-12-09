@@ -7,8 +7,14 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dirname, "..", "..");
 const git = (...a) => execFileSync("git", a, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
 
+// P001-A.SUITE R4: the tag was made on the earlier machine and never reached the shared repository, so the test reads the
+// commit it named from a tracked record; where the tag does exist, it must name the same commit.
 test("A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file", () => {
-  const tag = git("ls-tree", "-r", "legacy/tribe-21-final", "mobile").trim().split("\n").map((l) => { const [meta, path] = l.split("\t"); return [path.slice("mobile/".length), meta.split(" ")[2]]; });
+  const rec = join(ROOT, "legacy/tribe-21-final.json"); assert.ok(existsSync(rec), "legacy/tribe-21-final.json records the commit the tag names");
+  const { tag: name, commit } = JSON.parse(readFileSync(rec, "utf8")); assert.equal(name, "legacy/tribe-21-final"); assert.match(commit, /^[0-9a-f]{40}$/);
+  const tagged = spawnSync("git", ["rev-parse", "-q", "--verify", `${name}^{commit}`], { cwd: ROOT, encoding: "utf8" }).stdout.trim();
+  if (tagged) assert.equal(tagged, commit, "the tag and the record name the same commit");
+  const tag = git("ls-tree", "-r", commit, "mobile").trim().split("\n").map((l) => { const [meta, path] = l.split("\t"); return [path.slice("mobile/".length), meta.split(" ")[2]]; });
   assert.ok(tag.length > 100);
   const bad = tag.filter(([p, h]) => !existsSync(join(ROOT, "legacy/mobile", p)) || git("hash-object", join("legacy/mobile", p)).trim() !== h).map(([p]) => p);
   assert.deepEqual(bad, [], "every archived file matches the tag");

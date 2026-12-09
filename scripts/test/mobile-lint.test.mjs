@@ -21,3 +21,16 @@ test("E/G/O planted faults fail: a missing state's copy, a missing Hindi string,
   writeFileSync(join(d, "app/planted.tsx"), 'import { Pressable } from "react-native";\nimport { Button } from "../src/ui/kit";\nexport default function P() { fetch("/api/health"); return <><Pressable /><Button onPress={() => {}} /></>; }\n');
   const r = lint(d); assert.notEqual(r.code, 0); for (const k of ["demo.failed", "settings.language", "planted.tsx: raw Pressable", "planted.tsx: Button without label", "planted.tsx: fetch outside the typed client", "planted.tsx: no StateView"]) assert.match(r.out, new RegExp(k.replace(/[.()]/g, "\\$&")), k);
 });
+
+// P001-A.SUITE R3 (REQ-1507): session material lives only in the secure store. The rule follows the session keys, so a key
+// kept in a constant is fine when it reaches only the secure store, and a key handed to plain storage is caught anywhere.
+test("E/G/O planted session faults fail: a session key given to plain storage, as a literal, through a constant, or beside a secure-store call; a key in a constant used only through the secure store passes", () => {
+  const d = mkdtempSync(join(tmpdir(), "mlint-")); cpSync(join(APP, "app"), join(d, "app"), { recursive: true }); cpSync(join(APP, "src"), join(d, "src"), { recursive: true, filter: (p) => !p.includes("/dist") });
+  const plant = { ok: 'const KEY = "tribe.session.planted";\nexport async function keep(secure: any, v: string) { await secure.set(KEY, v); await secure.remove(KEY); return secure.get(KEY); }\n',
+    literal: 'export const leak = (kv: any, t: string) => kv.setItem("tribe.session.token", t);\n',
+    constant: 'const KEY = "tribe.session.token";\nexport const leak = (kv: any, t: string) => kv.setItem(KEY, t);\n',
+    mixed: 'export async function both(secure: any, kv: any) { const a = await secure.get("tribe.session.account"); await kv.setItem("tribe.session.token", a); }\n' };
+  for (const [k, s] of Object.entries(plant)) writeFileSync(join(d, "src", "core", `planted-${k}.ts`), s);
+  const r = lint(d); const j = JSON.parse(r.out.trim().split("\n").pop()); const flagged = j.problems.filter((p) => /session material outside the secure store/.test(p));
+  assert.deepEqual(flagged.sort(), ["constant", "literal", "mixed"].map((k) => `src/core/planted-${k}.ts: session material outside the secure store`), one(r.out));
+});

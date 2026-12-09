@@ -11,6 +11,15 @@ const en = JSON.parse(readFileSync(join(dir, "src/i18n/en.json"), "utf8")), hi =
 const at = (o, k) => k.split(".").reduce((x, p) => (x && typeof x === "object" ? x[p] : undefined), o);
 const leaves = (o, pre = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? leaves(v, `${pre}${k}.`) : [`${pre}${k}`]));
 const problems = []; let missingCopy = 0, missingHi = 0; const names = new Set();
+// P001-A.SUITE R3: a session key is a "tribe.session…" literal or a constant bound to one. Each use must be the key of a
+// secure-store call; anything else left after removing the bindings and those calls reaches other storage.
+const KEY = String.raw`["'\x60]tribe\.session[^"'\x60]*["'\x60]`, BIND = String.raw`\b(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*${KEY}`;
+function leaksSession(s) {
+  const bound = [...s.matchAll(new RegExp(BIND, "g"))].map((m) => m[1]);
+  const call = new RegExp(String.raw`secure\.(?:get|set|remove)\(\s*(?:${[KEY, ...bound.map((b) => `${b}\\b`)].join("|")})`, "g");
+  const rest = s.replace(new RegExp(BIND, "g"), "").replace(call, "");
+  return /tribe\.session/.test(rest) || bound.some((b) => new RegExp(`\\b${b}\\b`).test(rest));
+}
 const code = [...walk(join(dir, "app")), ...walk(join(dir, "src"))].filter((f) => /\.tsx?$/.test(f) && !/\.test\.ts$/.test(f));
 const screens = walk(join(dir, "app")).filter((f) => /\.tsx$/.test(f) && !/(_layout|\+html|\+not-found)\.tsx$/.test(f));
 for (const f of screens) { const s = readFileSync(f, "utf8"); const r = relative(dir, f);
@@ -25,6 +34,6 @@ for (const f of code) { const s = readFileSync(f, "utf8"); const r = relative(di
   for (const m of s.matchAll(/<Button\b([^>]*?)\/?>/gs)) if (!/\blabel=/.test(m[1])) problems.push(`${r}: Button without label`);
   if (r !== join("src", "api", "client.gen.ts") && /\bfetch\(/.test(s)) problems.push(`${r}: fetch outside the typed client`);
   if (r !== join("src", "platform", "kv.ts") && /@react-native-async-storage/.test(s)) problems.push(`${r}: plain storage outside src/platform/kv.ts`);
-  if (/tribe\.session/.test(s) && !/secure\.(get|set|remove)\("tribe\.session/.test(s)) problems.push(`${r}: session material outside the secure store`); }
+  if (leaksSession(s)) problems.push(`${r}: session material outside the secure store`); }
 console.log(JSON.stringify({ mobile_lint_ok: problems.length === 0, screens: screens.length, screen_names: [...names], missing_copy: missingCopy, missing_hi: missingHi, problems }));
 process.exit(problems.length ? 1 : 0);

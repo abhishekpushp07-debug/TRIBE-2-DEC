@@ -1,0 +1,153 @@
+# P001-A.SUITE end state: the reporter over the harness suite, after `npm ci`. Paths masked: <repo> is the worktree.
+$ PATH=/opt/node24/bin:$PATH node scripts/suite.mjs
+✔ prices every call once, 1-hour cache writes at twice the input price (48.107976ms)
+✔ --since drops earlier days (37.709267ms)
+✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (133.922165ms)
+✔ Q rehearsal report: up, down, up with row counts per table, as markdown (41.121008ms)
+✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (64.516475ms)
+✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (143.131622ms)
+✔ J test doubles only for paid providers: every double is marked, and the report lists them (75.387706ms)
+✔ L evidence pack: the six files for a feature, refusing a green log with failures (142.948696ms)
+✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (152.728834ms)
+✔ R founder check keeps the two columns apart: what to do, and what you should see (33.441205ms)
+✔ M a red log that is only an import error is rejected (348.408601ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (417.972249ms)
+✔ B the gate passes when the covered file is created after its red log (439.830179ms)
+✔ B the gate fails and names a covered file that was written before its red log (470.298459ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (244.586462ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (609.08044ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (224.641466ms)
+✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (471.06075ms)
+✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (412.977579ms)
+✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (427.981791ms)
+✔ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (43.494317ms)
+✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (45.774497ms)
+✔ E/G/O planted session faults fail: a session key given to plain storage, as a literal, through a constant, or beside a secure-store call; a key in a constant used only through the secure store passes (57.70897ms)
+✔ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (608.365715ms)
+✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (16.844764ms)
+✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.648578ms)
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.836172ms)
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK (131.474604ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (52.570375ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (63.026739ms)
+✔ R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing (59.533066ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (36.819211ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (4.8361ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (39.903565ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (182.54857ms)
+✔ R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner (7323.596392ms)
+✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (66.606227ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (47.162697ms)
+✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (44.978307ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (33.258554ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2090.386219ms)
+✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1) is refused with exit 6 and left as it was (140.352405ms)
+✔ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (19.732151ms)
+✔ R2 every section is present, and --no-network prints the network command without running it (524.641392ms)
+✔ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (411.717389ms)
+✔ R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file (436.321772ms)
+✔ R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used (421.87371ms)
+✔ R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were (469.253359ms)
+✔ R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears (473.081051ms)
+✔ R8 environment rows say set or not set, and a variable set to an empty value is set (451.26089ms)
+✔ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (20483.088261ms)
+✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (314.082438ms)
+✔ R2 the percent has two decimals and is never rounded up (1086.217006ms)
+✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (230.700028ms)
+✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (765.033389ms)
+✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (1796.569833ms)
+✔ R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count (1441.699146ms)
+✔ R5 check 2: a pocket that changes a screen needs images in previews (563.144754ms)
+✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (2033.888187ms)
+✔ R7 mark refuses done unless checks 1 to 3 pass (595.871368ms)
+✔ R8 update re-runs done pockets and moves a failing one back to doing (1373.478505ms)
+✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (1293.356128ms)
+✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (360.702177ms)
+✔ R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds (261.262127ms)
+✔ R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP (1352.964544ms)
+✔ R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted (4091.667547ms)
+✔ R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line (626.299393ms)
+✔ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (90.080815ms)
+✖ the preview serves the issuer double's discovery document and a working sign-in start (1.325318ms)
+✔ the issuer double refuses a production build (36.655971ms)
+✔ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1710.705984ms)
+✔ R1 the reporter builds first: tsc -b on the projects the harness reads; no node_modules or a failed build stops it with exit 2 before any test (242.378807ms)
+✔ R1 R2 a failure not on the known-red list makes the reporter exit 1 and is named; a clean run exits 0 (294.819129ms)
+✔ R2 a listed failure that still fails is accepted; a listed test that passes, or is in another file, makes the reporter exit 1 (489.590297ms)
+✔ R2 the list is refused when an entry lacks its owner or reason, or names a whole file (150.771116ms)
+✔ R2 a test file that fails to load is a new failure under its file name, and its listed tests count as not failing (169.469551ms)
+✔ R2 a skipped or todo test, a timed-out test, a failure whose name cannot be read, or a run with no tests makes the reporter exit 1 (1214.610754ms)
+✔ N suite-check: a skipped, todo or .only test fails verify (74.776435ms)
+✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (48.339589ms)
+✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (81.406219ms)
+✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (64.023666ms)
+✔ O strikes: the third failure of the same point writes one visit item (108.92286ms)
+✔ CPU quota: reads the cgroup quota and labels a throughput number with it (40.705328ms)
+✔ N suite-check names every failing test and counts warnings as failures (86.945495ms)
+✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (3.731257ms)
+✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.441007ms)
+✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (183.375426ms)
+✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (82.139132ms)
+✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (96.442462ms)
+✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (53.393542ms)
+✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (68.740206ms)
+✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (83.952616ms)
+✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (70.994747ms)
+✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (43.481064ms)
+✔ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (37358.435742ms)
+✔ H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium (4011.091558ms)
+ℹ tests 96
+ℹ suites 0
+ℹ pass 94
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60775.155269
+
+✖ failing tests:
+
+test at scripts/test/mobile-switch.test.mjs:43:1
+✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.836172ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '@react-native-community/netinfo',
+  +   'expo-crypto',
+      'i18next',
+      'react-i18next'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-switch.test.mjs:46:77)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '@react-native-community/netinfo', 'expo-crypto', 'i18next', 'react-i18next' ],
+    expected: [ '@react-native-community/netinfo', 'i18next', 'react-i18next' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p007-issuer.test.mjs:11:1
+✖ the preview serves the issuer double's discovery document and a working sign-in start (1.325318ms)
+  AssertionError [ERR_ASSERTION]: mobile/.env (untracked) names the running preview in EXPO_PUBLIC_BACKEND_URL
+      at TestContext.<anonymous> (file://<repo>/scripts/test/p007-issuer.test.mjs:12:47)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+{"suite_ok":true,"tests":96,"pass":94,"fail":2,"known_red":2,"new_failures":[],"listed_not_failing":[],"problems":[]}
+exit code: 0
