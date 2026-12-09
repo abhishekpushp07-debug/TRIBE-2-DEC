@@ -51,7 +51,7 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 
 ## OA-05 · Outside accounts (later)
 Each is needed only when its phase starts; a sheet with exact steps and prices will be written then. Until then every provider runs as a test double behind an adapter (guide Part 3).
-- Managed PostgreSQL in DigitalOcean's Bangalore region (D-190; how it is created depends on OA-08).
+- Managed PostgreSQL in DigitalOcean's Bangalore region, created at PostgreSQL 18, chosen by name rather than left to the default (D-190, D-201: the same major as the session and CI; upgrade by 7 May 2030; how it is created depends on OA-08).
 - Video upload, conversion and delivery (P013 to P017).
 - Live rooms (live-class phases).
 - Payments: Razorpay test mode, and Google Play Console with a payments profile (P020 onward; Google Play Console costs $25 once).
