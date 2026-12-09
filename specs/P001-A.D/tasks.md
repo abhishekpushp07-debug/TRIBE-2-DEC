@@ -1,0 +1,7 @@
+# P001-A.D · Tasks
+
+- [ ] T001 P001-A.D spec, plan and tasks: `specs/P001-A.D/spec.md`, `plan.md`, `tasks.md`
+- [ ] T002 P001-A.D R1 to R3 into `evidence/P001-A.D/postgres.txt`
+- [ ] T003 P001-A.D R4 to R6 into `<scratch>/proposals.md`: D-NEW-1, OA-05's line, D's report section and report line
+- [ ] T004 P001-A.D simplify pass on these files and the proposals; every requirement checked again
+- [ ] T005 P001-A.D (orchestrator) independent review into `evidence/P001-A.D/review.md`; merge; `scripts/progress.py mark`
