@@ -6,7 +6,7 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const MUTATE = join(import.meta.dirname, "..", "mutate.mjs");
@@ -22,16 +22,20 @@ function fixture() {
   writeFileSync(join(d, "add.mjs"), SRC); writeFileSync(join(d, "add.test.mjs"), TEST);
   return d;
 }
+const hash = (d, f) => execFileSync("git", ["hash-object", "--", f], { cwd: d, encoding: "utf8" }).trim();
 // Runs the runner in d on a list with id "fx"; returns its exit code, output and the evidence it wrote (null if none).
-function mutate(d, defects, more = {}) {
-  writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "--test", "--test-reporter=spec", "add.test.mjs"], timeout_s: 30, defects, ...more }));
-  const r = spawnSync(process.execPath, [MUTATE, "defects.json"], { cwd: d, encoding: "utf8" });
+function mutate(d, defects, more = {}, at = "defects.json") {
+  const list = { id: "fx", test: [process.execPath, "--test", "--test-reporter=spec", "add.test.mjs"], timeout_s: 30, defects, ...more };
+  mkdirSync(dirname(join(d, at)), { recursive: true }); writeFileSync(join(d, at), JSON.stringify(list));
+  const r = spawnSync(process.execPath, [MUTATE, at], { cwd: d, encoding: "utf8" });
   const p = join(d, "evidence", "fx", "mutations.json");
-  return { status: r.status, stdout: r.stdout, stderr: r.stderr, ev: existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null };
+  return { d, at, list, status: r.status, stdout: r.stdout, stderr: r.stderr, ev: existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null };
 }
-function expectRun(r, status, planted, caught, survived) {
+// The evidence names the list, its blob and the command, and holds the blob of each planted file and each test file it read.
+function expectRun(r, status, planted, caught, survived, files = ["add.mjs", "add.test.mjs"]) {
   assert.equal(r.status, status);
-  assert.deepEqual(r.ev, { planted, caught, survived, blobs: { "add.mjs": BLOB } });
+  assert.deepEqual(r.ev, { planted, caught, survived, list: r.at, list_blob: hash(r.d, r.at), test: r.list.test, blobs: Object.fromEntries(files.map((f) => [f, hash(r.d, f)])) });
+  assert.equal(r.ev.blobs["add.mjs"], BLOB);
   assert.equal(r.stdout, `${JSON.stringify(r.ev)}\n`);
 }
 const source = (d) => readFileSync(join(d, "add.mjs"), "utf8");
@@ -42,7 +46,16 @@ test("mutate: a defect a test catches is caught", () => {
   assert.equal(source(d), SRC);
   // A plain script prints its failed assertion on stderr, which is read too.
   const script = [process.execPath, "--input-type=module", "-e", 'import assert from "node:assert/strict"; import { add } from "./add.mjs"; assert.equal(add(2, 3), 5);'];
-  expectRun(mutate(d, [minus], { test: script }), 0, 1, 1, []);
+  expectRun(mutate(d, [minus], { test: script }), 0, 1, 1, [], ["add.mjs"]);
+});
+
+test("mutate: the evidence binds the list, the command and the files it read", () => {
+  const d = fixture(); mkdirSync(join(d, "lists"));
+  writeFileSync(join(d, "run.mjs"), 'import assert from "node:assert/strict"; import { add } from "./add.mjs"; assert.equal(add(2, 3), 5);\n');
+  // Each argument that names a file under the root is bound, however it is written; an option, a missing file, a folder and
+  // a file outside the root (node itself) are not.
+  const command = [process.execPath, "run.mjs", "./add.test.mjs", join(d, "add.mjs"), "--flag=x", "missing.mjs", ".", "lists"];
+  expectRun(mutate(d, [minus], { test: command }, "lists/fx.json"), 0, 1, 1, [], ["add.mjs", "run.mjs", "add.test.mjs"]);
 });
 
 test("mutate: a defect no test catches survives", () => {

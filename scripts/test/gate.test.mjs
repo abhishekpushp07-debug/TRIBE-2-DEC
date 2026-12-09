@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readFileSync, rmSync, symlinkSync } from "node:fs";
+import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { judge } from "../redlog.mjs";
@@ -131,25 +131,75 @@ test("gate: a false card fails the gate", () => {
   ]);
 });
 
-test("gate: stale or survived mutation evidence fails the gate", () => {
-  const { d } = repo();
-  for (const f of ["a", "b", "c"]) put(d, `lib/${f}.mjs`, `export const ${f} = 1;\n`);
+// A defects list with two defects on file, and the evidence scripts/mutate.mjs writes for it (R21); more changes the evidence.
+const NOT_EVIDENCE = "not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)";
+function listed(d, id, file, survived = [], more = {}) {
   const blob = (p) => execFileSync("git", ["hash-object", "--", p], { cwd: d, encoding: "utf8" }).trim();
-  // The shape scripts/mutate.mjs writes: { planted, caught, survived: [ids], blobs: { file: blob } }.
-  const evidence = (id, file, survived = []) => put(d, `evidence/${id}/mutations.json`, JSON.stringify({ planted: 2, caught: 2 - survived.length, survived, blobs: { [file]: blob(file) } }));
-  evidence("PX.a", "lib/a.mjs"); evidence("PX.b", "lib/b.mjs"); commit(d, "2026-03-01T10:00:00Z");
+  const list = `specs/PX/defects/${id}.json`, test = ["node", "--test", "test/lib.test.mjs"];
+  put(d, list, JSON.stringify({ id, test, timeout_s: 9, defects: [1, 2].map((n) => ({ id: `d${n}`, file, find: "1", replace: `${n + 1}`, covers: "R1" })) }));
+  put(d, `evidence/${id}/mutations.json`, JSON.stringify({ planted: 2, caught: 2 - survived.length, survived, list, list_blob: blob(list), test,
+    blobs: { [file]: blob(file), "test/lib.test.mjs": blob("test/lib.test.mjs") }, ...more }));
+}
+function libRepo(...files) {
+  const r = repo(); put(r.d, "test/lib.test.mjs", "// the tests of lib/\n");
+  for (const f of files) put(r.d, `lib/${f}.mjs`, `export const ${f} = 1;\n`);
+  return r;
+}
+
+test("gate: stale or survived mutation evidence fails the gate", () => {
+  const { d } = libRepo("a", "b", "c");
+  listed(d, "PX.a", "lib/a.mjs"); listed(d, "PX.b", "lib/b.mjs");
+  // A folder of other evidence, without mutations.json, is not mutation evidence and is not checked.
+  put(d, "evidence/PX.notes/tests.txt", "ok\n"); commit(d, "2026-03-01T10:00:00Z");
   // Evidence whose files are as they were tested, with no survivor, passes.
   assert.deepEqual(gate(d).problems, []);
   // A tested file changes, another is deleted, a new run lists a survivor, and one file is not evidence at all.
-  put(d, "lib/a.mjs", "export const a = 2;\n"); rmSync(join(d, "lib", "b.mjs")); evidence("PX.c", "lib/c.mjs", ["d2"]); put(d, "evidence/PX.d/mutations.json", "{");
+  put(d, "lib/a.mjs", "export const a = 2;\n"); rmSync(join(d, "lib", "b.mjs")); listed(d, "PX.c", "lib/c.mjs", ["d2"]); put(d, "evidence/PX.d/mutations.json", "{");
   const r = gate(d);
   assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
   assert.deepEqual(r.problems, [
     "evidence/PX.a/mutations.json: lib/a.mjs changed since the mutation run",
     "evidence/PX.b/mutations.json: lib/b.mjs is gone",
     "evidence/PX.c/mutations.json: survived: d2",
-    "evidence/PX.d/mutations.json: not mutation evidence (no survived list and blobs)",
+    `evidence/PX.d/mutations.json: ${NOT_EVIDENCE}`,
   ]);
+});
+
+test("gate: evidence that does not match its list fails the gate", () => {
+  const f = "evidence/PX.a/mutations.json", L = "specs/PX/defects/PX.a.json";
+  const ok = libRepo("a"); listed(ok.d, "PX.a", "lib/a.mjs"); commit(ok.d, "2026-03-01T10:00:00Z");
+  assert.deepEqual(gate(ok.d).problems, []);
+  // Each case starts from that passing evidence and changes one thing.
+  const cases = [
+    [(d) => listed(d, "PX.a", "lib/a.mjs", [], { list_blob: undefined }), [`${f}: ${NOT_EVIDENCE}`]],
+    [(d) => put(d, f, JSON.stringify({ planted: 15, caught: 0, survived: [], blobs: {} })), [`${f}: ${NOT_EVIDENCE}`]],
+    [(d) => listed(d, "PX.a", "lib/a.mjs", [], { planted: 3, caught: 3 }), [`${f}: planted 3, but the list has 2 defects`]],
+    [(d) => listed(d, "PX.a", "lib/a.mjs", [], { caught: 0 }), [`${f}: planted 2, but caught + survived is 0`]],
+    [(d) => listed(d, "PX.a", "lib/a.mjs", [], { blobs: {} }), [`${f}: no blobs`]],
+    // The tests were weakened after the run, or the list was edited, removed or broken.
+    [(d) => put(d, "test/lib.test.mjs", "// gutted\n"), [`${f}: test/lib.test.mjs changed since the mutation run`]],
+    [(d) => put(d, L, readFileSync(join(d, L), "utf8").replace("R1", "R2")), [`${f}: ${L} changed since the mutation run`]],
+    [(d) => rmSync(join(d, L)), [`${f}: ${L} is gone`]],
+    [(d) => put(d, L, "{"), [`${f}: ${L} changed since the mutation run`, `${f}: ${L} is not a defects list`]],
+    // Evidence moved to a folder that is not its list's id: the list is then also never run.
+    [(d) => renameSync(join(d, "evidence", "PX.a"), join(d, "evidence", "PX.b")), ["evidence/PX.b/mutations.json: the list's id is PX.a, not PX.b", `${L}: never run`]],
+  ];
+  for (const [change, problems] of cases) {
+    const { d } = libRepo("a"); listed(d, "PX.a", "lib/a.mjs"); commit(d, "2026-03-01T10:00:00Z");
+    change(d);
+    const r = gate(d);
+    assert.equal(r.status, 1); assert.deepEqual(r.problems, problems);
+  }
+});
+
+test("gate: a defects list never run fails the gate", () => {
+  const { d } = libRepo("a"); listed(d, "PX.a", "lib/a.mjs");
+  // A list with no evidence folder of its id, and a file that is not even a list, are named; other files are not lists.
+  put(d, "specs/PX/defects/PX.b.json", JSON.stringify({ id: "PX.b", test: ["node"], timeout_s: 9, defects: [] }));
+  put(d, "specs/PY/defects/bad.json", "{"); put(d, "specs/PY/defects/notes.md", "not a list\n");
+  const r = gate(d);
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.problems, ["specs/PX/defects/PX.b.json: never run", "specs/PY/defects/bad.json: never run"]);
 });
 
 test("gate: a summaries crash fails the gate", () => {
@@ -191,7 +241,7 @@ test("gate: a file without a blobs list is not mutation evidence", () => {
   put(d, "evidence/PX.e/mutations.json", JSON.stringify({ planted: 1, caught: 1, survived: [] })); commit(d, "2026-03-01T10:00:00Z");
   const r = gate(d);
   assert.equal(r.status, 1);
-  assert.deepEqual(r.problems, ["evidence/PX.e/mutations.json: not mutation evidence (no survived list and blobs)"]);
+  assert.deepEqual(r.problems, [`evidence/PX.e/mutations.json: ${NOT_EVIDENCE}`]);
 });
 
 test("redlog: the log masks a root reached through a link", () => {
