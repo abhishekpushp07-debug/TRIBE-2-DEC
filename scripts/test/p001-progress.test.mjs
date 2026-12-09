@@ -47,8 +47,9 @@ const ledger = (dir) => read(dir, "plan/progress.csv");
 const row = (dir, id) => ledger(dir).split("\n").find((l) => l.startsWith(id + ",")) ?? "";
 /** @param {string} out */
 const first = (out) => out.split("\n")[0];
-/** The status line. @param {string} pct @param {number} done @param {number} total */
-const line = (pct, done, total, at = "14:00") => `PROGRESS ${pct}%  (${done} / ${total} pockets)   scripts/progress.py at ${at} IST`;
+/** The status line, its counts with thousands separators. @param {string} pct @param {number} done @param {number} total */
+const line = (pct, done, total, at = "14:00") =>
+  `PROGRESS ${pct}%  (${done.toLocaleString("en-US")} / ${total.toLocaleString("en-US")} pockets)   scripts/progress.py at ${at} IST`;
 /** The lines of the newest entry in PROGRESS.md. @param {string} md */
 const top = (md) => (md.split("```text\n")[1] ?? "").split("\n```")[0]?.split("\n") ?? [];
 /** @param {() => boolean} ok */
@@ -143,14 +144,20 @@ repoTest("R3 the percent counts only checked done pockets and is floored to two 
   assert.match(r.out, /^P001-A\.C: check 1/m);
   const j = JSON.parse(py(dir, ["status", "--json"]).out);
   assert.deepEqual([j.percent, j.done, j.total, Object.keys(j.failing)], ["14.28", 2, 14, ["P001-A.C"]]);
+  put(dir, "plan/progress.csv", ledger(dir) + Array.from({ length: 1000 }, (_, i) => `P001-A.X${i},Added,todo,\n`).join(""));
+  assert.equal(first(py(dir, ["status"]).out), line("0.19", 2, 1014), "2 of 1,014 pockets");
 });
 
 repoTest("R4 the kind is computed: code needs its tests, run its linked output, doc only its commit", (dir) => {
-  // doc: P001-A.C keeps its document in its spec folder; a ledger title of Converge does not make a guide pocket a run pocket
+  // doc: P001-A.C keeps its document in its spec folder, P001-A.A in its evidence folder; a ledger title of Converge does not make
+  // a guide pocket a run pocket
   put(dir, "plan/progress.csv", ledger(dir).replace("Resource budget", "Converge"));
   put(dir, "specs/P001-A.C/budget.md", "# Budget\n");
+  put(dir, "evidence/P001-A.A/facts.md", "# Facts\n");
   commit(dir);
   let r = py(dir, ["mark", "P001-A.C", "done"]);
+  assert.equal(r.code, 0, r.out);
+  r = py(dir, ["mark", "P001-A.A", "done"]);
   assert.equal(r.code, 0, r.out);
   // run: a prove pocket, a guide Converge pocket renamed in the ledger, and an added Converge pocket need their output linked
   assert.equal(py(dir, ["add", "P002-A.S5", "--title", "C14: Converge"]).code, 0);
@@ -180,7 +187,7 @@ repoTest("R4 the kind is computed: code needs its tests, run its linked output, 
     assert.equal(r.code, 1, r.out);
     assert.ok(r.out.includes(`${id}: check 1: `) && r.out.includes(`changed evidence/${id}/tests/\n`), r.out);
   }
-  assert.equal(first(py(dir, ["status"]).out), line("26.66", 4, 15));
+  assert.equal(first(py(dir, ["status"]).out), line("33.33", 5, 15));
   rmSync(join(dir, "evidence/P001-B.1"), { recursive: true });
   commit(dir);
   assert.match(py(dir, ["status"]).out, /^P001-B\.1: check 2: evidence\/P001-B\.1\/ must be committed/m, "the linked output is gone at HEAD");
@@ -195,6 +202,7 @@ repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash 
   const side = commit(dir);
   git(dir, "checkout", "-q", "main");
   put(dir, "specs/P001-A.A/notes.md", "notes\n");
+  put(dir, "evidence/P001-A.A/notes.txt", "notes\n");
   put(dir, "scripts/test/P001-A.A.helper.mjs", "export {};\n");
   const off = commit(dir);
   const csv = ledger(dir);
@@ -208,6 +216,16 @@ repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash 
   put(dir, "plan/progress.csv", csv.replace("P001-A.A,Read the facts,todo,", `P001-A.A,Read the facts,done,${sha}`));
   assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
   commit(dir);
+  // a proof commit that came in through a merge whose result equals main's own copy is in the full history
+  git(dir, "checkout", "-q", "-b", "twin");
+  put(dir, "evidence/P001-A.A/tests/twin.txt", "twin\n");
+  const twin = commit(dir);
+  git(dir, "checkout", "-q", "main");
+  put(dir, "evidence/P001-A.A/tests/twin.txt", "twin\n");
+  commit(dir);
+  git(dir, "merge", "-q", "--no-ff", "-m", "merge twin", "twin");
+  put(dir, "plan/progress.csv", csv.replace("P001-A.A,Read the facts,todo,", `P001-A.A,Read the facts,done,${twin}`));
+  assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14), "the merged commit counts");
   git(dir, "clone", "-q", "--depth", "1", `file://${dir}`, join(dir, "scratch/shallow"));
   const r = py(join(dir, "scratch/shallow"), ["status"]);
   assert.equal(r.code, 2, r.out);
@@ -264,11 +282,11 @@ repoTest("R7 check 3: every listed test is a passed test case by exact name, in 
   assert.match(r.out, /check 3: `R2 short` is not a passed test case/);
   // every list item counts, whatever its bullet; a test that has subtests is not a test case
   pocket(dir, "P001-A.B", { names: ["R1 parent"], body: 'await t.test("R1 child", () => {});' });
-  put(dir, "specs/P001-A.B/spec.md", read(dir, "specs/P001-A.B/spec.md") + "* `R2 nobody wrote this`\n3. and `R3 nor this`\n");
+  put(dir, "specs/P001-A.B/spec.md", read(dir, "specs/P001-A.B/spec.md") + "* `R2 nobody wrote this`\n3. and `R3 nor this` or `R4 nor that`\n");
   commit(dir);
   r = py(dir, ["mark", "P001-A.B", "done"]);
   assert.equal(r.code, 1, r.out);
-  for (const name of ["R1 parent", "R2 nobody wrote this", "R3 nor this"]) assert.ok(r.out.includes(`check 3: \`${name}\` is not a passed test case`), r.out);
+  for (const name of ["R1 parent", "R2 nobody wrote this", "R3 nor this", "R4 nor that"]) assert.ok(r.out.includes(`check 3: \`${name}\` is not a passed test case`), r.out);
   r = done(dir, "P001-A.C", { listed: [] });
   assert.equal(r.code, 1, r.out);
   assert.match(r.out, /check 3: specs\/P001-A\.C\/spec\.md names no test/);
@@ -371,6 +389,10 @@ repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a
   const blind = py(dir, ["record", "P001-A.C", "--", command.replaceAll("P001-A.A", "P001-A.C")], { PATH: noNode });
   assert.equal(blind.code, 4, blind.out);
   assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.C/tests")), [], "the run's XML is removed");
+  // so does a scanner that starts and fails: node refuses an unknown option in NODE_OPTIONS (exit 9), which the command does not get
+  const broken = py(dir, ["record", "P001-A.C", "--", command.replaceAll("P001-A.A", "P001-A.C")], { NODE_OPTIONS: "--no-such-option" });
+  assert.equal(broken.code, 4, broken.out);
+  assert.deepEqual(readdirSync(join(dir, "evidence/P001-A.C/tests")), [], "the run's XML is removed");
 });
 
 repoTest("R9 record kills the whole process group at its timeout", (dir) => {
@@ -389,8 +411,16 @@ repoTest("R9 record kills the whole process group at its timeout", (dir) => {
 });
 
 repoTest("R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing", (dir) => {
-  const ids = ["P001-A.A", "P001-A.B", "P001-A.C", "P002-A.1A", "P002-A.1B"];
-  for (const id of ids) { const m = done(dir, id); assert.equal(m.code, 0, m.out); }
+  const ids = ["P001-A.A", "P001-A.B", "P001-A.C", "P002-A.1A", "P002-A.1B"], picks = join(dir, "scratch/picks.txt");
+  mkdirSync(join(dir, "scratch"));
+  for (const id of ids) {
+    const m = done(dir, id, { head: 'import { appendFileSync } from "node:fs";', body: `appendFileSync(${JSON.stringify(picks)}, "${id} "); assert.ok(true);` });
+    assert.equal(m.code, 0, m.out);
+  }
+  // the 3 are chosen at random: six updates do not all re-run the same 3 of the 5 (by chance they would once in 100,000 runs)
+  rmSync(picks);
+  for (let i = 0; i < 6; i++) assert.equal(py(dir, ["update"]).code, 0);
+  assert.ok(new Set(read(dir, "scratch/picks.txt").split(" ").filter(Boolean)).size > 3, read(dir, "scratch/picks.txt"));
   // P002-A.1B loses its XML at HEAD (check 2); the other four fail at HEAD but pass in the working tree
   rmSync(join(dir, "evidence/P002-A.1B/tests/node.xml"));
   const good = ids.map((id) => read(dir, `scripts/test/${id}.test.mjs`));
