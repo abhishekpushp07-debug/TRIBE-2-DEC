@@ -1,12 +1,13 @@
-// P001-A.GP R17 (D-173): the one planted-defect runner. Run it from the repository root:
+// P001-A.GP R17, R19 (D-173): the one planted-defect runner. Run it from the repository root:
 //   node scripts/mutate.mjs <defects.json>   → evidence/<id>/mutations.json, printed as one JSON line
-// The list is { id, test: [command…], timeout_s, defects: [{ id, file, find, replace, covers }] }; a bad list (R19: not JSON,
-// a bad id, command or timeout, a defect without a unique id, a file inside the root, a find, a replace or covers, or a find
-// text that does not occur exactly once, counted overlapping) is refused (exit 2) before anything is planted. Each defect is
-// planted alone; the test command runs with the timeout, which kills its whole process group, and the defect is caught only
-// when judge() of redlog.mjs sees an assertion fail. The file is copied aside before each plant, put back after each run and checked by its blob; a crashed
-// runner leaves the copy behind and the next start puts it back. Exit 1 when any defect survived. SIGINT or SIGTERM stops the
-// test's process group, puts the file back and exits 130 or 143, with no evidence written.
+// The list is { id, test: [command…], timeout_s, defects: [{ id, file, find, replace, covers }] }. A bad list (not JSON, outside
+// the root, a bad id, command or timeout, a defect without a unique id, a file inside the root, a find, a replace or covers, or
+// a find text that does not occur exactly once, counted overlapping) is refused (exit 2) before anything is planted, and so is
+// a red baseline: the command must pass once on the unplanted tree. Each defect is planted alone; the test command runs with
+// the timeout, which kills its whole process group, and the defect is caught only when judge() of redlog.mjs sees an assertion
+// fail. The file is copied aside before each plant, put back after each run and checked by its blob; a crashed runner leaves
+// the copy behind and the next start puts it back. Exit 1 when any defect survived. SIGINT or SIGTERM stops the test's process
+// group, puts the file back and exits 130 or 143, with no evidence written.
 import { execFileSync, spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -62,6 +63,8 @@ function readList(path) {
   if (!path) fail("usage: node scripts/mutate.mjs <defects.json>");
   let list = null; try { list = JSON.parse(readFileSync(path, "utf8")); } catch {}
   if (!list || typeof list !== "object") fail(`refused: ${path} is missing, unreadable or not JSON`);
+  const file = inside(path);  // the evidence names the list by its path from the root, so the gate can check it
+  if (!file) fail(`refused: ${path} is not inside the root`);
   if (typeof list.id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(list.id)) fail(`refused: the list's "id" must match ^[A-Za-z0-9][A-Za-z0-9._-]*$`);
   if (!Array.isArray(list.test) || !list.test.length || !list.test.every(text)) fail(`refused: "test" must be a non-empty array of non-empty strings`);
   if (typeof list.timeout_s !== "number" || !(list.timeout_s > 0)) fail(`refused: "timeout_s" must be a positive number`);
@@ -78,16 +81,18 @@ function readList(path) {
     if (n !== 1) fail(`refused: defect ${d.id}: its find text occurs ${n} times in ${file}, not once`);
     return { ...d, file };
   });
-  return { ...list, defects };
+  return { ...list, defects, file };
 }
 
 putBack(); rmSync(bak, { recursive: true, force: true });
 const list = readList(process.argv[2]);
 // The evidence binds what it proves (R21): the list, its blob and the command, and the blob of every file the command names
 // and every planted file.
-const listFile = relative(root, resolve(root, process.argv[2]));
-const result = { planted: list.defects.length, caught: 0, survived: [], list: listFile, list_blob: blob(listFile), test: list.test, blobs: {} };
+const result = { planted: list.defects.length, caught: 0, survived: [], list: list.file, list_blob: blob(list.file), test: list.test, blobs: {} };
 for (const f of list.test.map(inside)) if (f && isFile(f)) result.blobs[f] = blob(f);
+// The baseline (R19): the command must pass on the unplanted tree, or every defect would look caught.
+const base = await run(list.test, list.timeout_s);
+if (base.timedOut || base.code !== 0) fail(`refused: the baseline is red: on the unplanted tree the test command ${base.timedOut ? `timed out after ${list.timeout_s} s` : `exited ${base.code}`}; nothing was planted`);
 for (const d of list.defects) {
   const path = join(root, d.file), before = blob(d.file);
   mkdirSync(bak); copyFileSync(path, join(bak, encodeURIComponent(d.file))); planted = { file: d.file, before };
