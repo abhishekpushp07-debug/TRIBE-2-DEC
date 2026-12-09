@@ -994,3 +994,26 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** (b) answers the question where the work happens and is checked by code (Rule 60). (c) would push the head far past 32%.
 - **Undo:** drop the check and the list. The tags stay.
+
+## D-209 · `scripts/planted.mjs` is kept beside the mutation runner (GODS-PLAN.md Rule 63; spec P001-A.GP R18)
+- **Status:** decided, 2026-12-10, by the head.
+- **Evidence:** [measured] `planted.mjs` plants faults in the harness's own inputs: a secret, a bad log, a false number, a missing red log. It then runs the real tools and counts what slipped through. `mutate.mjs` plants defects in source code and runs a test command. The inputs, the oracle and the output are different, so folding one into the other would need two code paths behind one name.
+- **Options:** (a) fold `planted.mjs` into `mutate.mjs`; (b) keep it as the harness self-test and keep `mutate.mjs` as the one runner for code defects.
+- **Choice:** (b).
+- **Reason:** Rule 63 asks for one runner for every list of planted code defects, and `mutate.mjs` is that runner. `planted.mjs` tests the harness, not a unit's code.
+- **Undo:** move its faults into a defect list for `mutate.mjs`, then delete it.
+
+## D-210 · The Sonnet trial of the kind "tool script" did not pass; tool scripts stay with Opus 5.5 (Rule 33)
+- **Status:** decided, 2026-12-10, by the head, from the W0-tools reviews.
+- **Evidence:** [measured] The three trial jobs, each reviewed by two independent Opus reviewers with planted defects:
+  - budget (GP2): 2 majors the machine checks missed (a forecast of $0 when a unit is done; W0-tools never counted);
+  - pack (GP3): 1 major (a byte count was not tested);
+  - summaries (GP4): 4 majors (code fences hid paths; staleness was read from seconds; empty index choices; the doing state was untested).
+  - Planted defects that survived the builders' own tests: 5 of the first 12 in budget, then 9 of a reviewer's 10 more; 8 of the first 12 in pack.
+- **What changes:**
+  - Tool scripts are `[head-band]` (D-208) until a new trial of three jobs passes.
+  - A new trial gives the hands the reviewers' adversarial defects in the brief.
+  - The G12 pack fix (Sonnet, round 2) counts as that trial's first job, checked like the others.
+- **Options:** (a) keep giving tool scripts to Sonnet; (b) stop until a new trial passes.
+- **Choice:** (b), as Rule 33 says.
+- **Undo:** record a passed trial here.
