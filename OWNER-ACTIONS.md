@@ -6,7 +6,7 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 
 | ID | Action | Needed by | Status |
 |---|---|---|---|
-| OA-01 | Decide the repository's visibility | before any real configuration | open (public today, by the owner's choice) |
+| OA-01 | Decide the repository's visibility | before any real configuration, and before the first phone-app pre-release (P006-A.1S): a GitHub pre-release on a public repository is a public URL (CLAUDE.md:385, :448; C-020) | open (public today, by the owner's choice) |
 | OA-02 | Provide three benchmark phones (budget, mid, upper) | P006-B (first device benchmark); every device number and every B-phase win claim waits on it | open |
 | OA-03 | Connect a phone over USB to a Claude Code session on your computer | P006-B, with OA-02 | open |
 | OA-04 | Choose the final Android package name | before the first Play Store upload | open |
@@ -22,8 +22,9 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 - **Why it matters:** anyone can read the four books, the guide and every future file. Nothing secret is ever committed (CLAUDE.md section 5), so the risk is your plans and books, not passwords.
 - **Recommendation:** make it private before any real service is connected. Claude's GitHub App keeps working on a private repository.
 - **Steps:** GitHub → `tribe-2-dec` → Settings → General → Danger Zone → Change visibility → Private.
-- **Cost:** none.
-- **If no answer:** it stays public, and the build continues with no secrets in the repository.
+- **Cost:** none to change it. After the change, GitHub Actions runs on a private repository draw from the account's monthly included usage, and use beyond it is billed to the repository owner; standard runners on a public repository are free (GitHub Docs, GitHub Actions billing, https://docs.github.com/en/billing/concepts/product-billing/github-actions, read 9 Dec 2026; the amounts are not verified here). The expected monthly CI cost in rupees (runner minutes at GitHub's per-minute rate, plus artifact storage) is written here before you change it, as CLAUDE.md:242 and :258 ask before the owner pays for hosting or Mux.
+- **Until you answer:** no pre-release is published (C-020). The phone app's build still runs.
+- **If no answer:** it stays public, the build continues with no secrets in the repository, and no pre-release is published.
 
 ## OA-02 · Three benchmark phones
 - **Why:** Diamond Rules 5 and 14 need Tribe measured against YouTube and Instagram on real phones; an emulator never counts (CLAUDE.md section 2).
