@@ -1,21 +1,31 @@
 $ node --test --test-reporter=spec scripts/test/summaries.test.mjs
-✔ summaries: map has one line per unit (299.381613ms)
-✔ summaries: map rolls up pocket status (54.222257ms)
-✔ summaries: index has one line per decision (88.932713ms)
-✔ summaries: check names each false item (367.745201ms)
-✔ summaries: a card older than its code is stale (561.343885ms)
-✔ summaries: preview lists the newest screens (1742.336788ms)
-✔ summaries: map gives P006's units their own cards (64.034462ms)
-✔ summaries: check skips a glob in backticks (106.61905ms)
-✔ summaries: check reads an extension of one to five letters (169.440801ms)
-✔ summaries: check reads a Tests line (58.91959ms)
-✔ summaries: check matches a decision id as a whole word (54.832637ms)
-✔ summaries: a card committed with its file is not stale (141.044031ms)
-ℹ tests 12
+✔ summaries: map has one line per unit (251.279245ms)
+✔ summaries: map rolls up pocket status (54.656241ms)
+✔ summaries: index has one line per decision (96.170547ms)
+✔ summaries: check names each false item (379.780897ms)
+✔ summaries: a card older than its code is stale (556.67446ms)
+✔ summaries: preview lists the newest screens (1611.089426ms)
+✔ summaries: map gives P006's units their own cards (57.484818ms)
+✔ summaries: check skips a glob in backticks (102.248175ms)
+✔ summaries: check reads an extension of one to five letters (160.003596ms)
+✔ summaries: check reads a Tests line (47.765826ms)
+✔ summaries: check matches a decision id as a whole word (51.562583ms)
+✔ summaries: a card committed with its file is not stale (140.064446ms)
+✔ summaries: a code fence does not hide a false path (485.510221ms)
+✔ summaries: check works from a subfolder (119.71896ms)
+✔ summaries: a four-digit decision id is checked (163.668688ms)
+✔ summaries: a code commit in the same second is stale (281.193346ms)
+✔ summaries: a merged older branch is stale (410.653822ms)
+✔ summaries: a choice in sub-bullets is indexed (58.07914ms)
+✔ summaries: preview lists only committed screens, any name (394.286125ms)
+✔ summaries: an unknown command exits 2 (256.288596ms)
+✔ summaries: check reads test names from every test folder (55.719733ms)
+ℹ tests 21
 ℹ suites 0
-ℹ pass 12
+ℹ pass 21
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3788.420585
+ℹ duration_ms 5808.00663
+exit code: 0

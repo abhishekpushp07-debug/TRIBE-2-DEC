@@ -4,11 +4,12 @@ Usage: python3 scripts/budget.py log --dir <transcript dir> --since <time> --unt
 BUDGET_ROOT overrides the repository root (tests use it).
 """
 import argparse, csv, collections, glob, json, os, re, subprocess, sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.environ.get('BUDGET_ROOT') or os.path.dirname(HERE)
 LEDGER = os.path.join(ROOT, 'plan', 'cost-ledger.csv')
+LOCK = os.path.join(ROOT, 'plan', '.cost-ledger.lock')  # R24: held by one log at a time, made with O_EXCL; in .gitignore
 FIELDS = ['date', 'unit', 'model', 'job', 'tokens', 'dollars', 'note']
 START = '2026-12-10'  # the count starts at 2026-12-09T18:30:00Z, 10 Dec in India
 
@@ -23,32 +24,47 @@ def ledger():
     return list(csv.DictReader(open(LEDGER)))
 
 def when(s):
+    """A bare date is midnight in India (R26), as in cost-report.py; a time without a zone is UTC."""
     t = datetime.fromisoformat(s.replace('Z', '+00:00'))
-    return t if t.tzinfo else t.replace(tzinfo=timezone.utc)
+    return t if t.tzinfo else t.replace(tzinfo=timezone(timedelta(hours=5, minutes=30)) if re.fullmatch(r'\d{4}-\d{2}-\d{2}', s) else timezone.utc)
 
 def money(x):
     return f'{x:,.2f}'.removesuffix('.00')
 
 def log(o):
-    window = re.compile(r'window (\S+)\.\.(\S+)')
+    """R4, R24: under the lock, refuses a window that overlaps one logged for the same transcript folder, then appends."""
+    try:
+        os.close(os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+    except FileExistsError:
+        die('refused: another log holds plan/.cost-ledger.lock; if none is running, remove it')
+    try:
+        logged(o)
+    finally:
+        os.remove(LOCK)
+
+def logged(o):
+    name = os.path.basename(os.path.normpath(o.dir))  # the note names the folder, never its full path
+    window = re.compile(r'window (\S+)\.\.(\S+) dir (.+)$')
     for r in ledger():
         m = window.search(r['note'])
-        if m and when(o.since) < when(m.group(2)):
-            die(f'refused: the window starting {o.since} begins before {m.group(2)}, already logged')
+        if m and m.group(3) == name and when(o.since) < when(m.group(2)) and when(m.group(1)) < when(o.until):
+            die(f'refused: the window {o.since}..{o.until} overlaps {m.group(1)}..{m.group(2)}, already logged for {name}')
     p = subprocess.run([sys.executable, os.path.join(HERE, 'cost-report.py'), o.dir, '--json', '--since', o.since, '--until', o.until], capture_output=True, text=True)
     if p.returncode:
         die(p.stderr.strip(), p.returncode)
     with open(LEDGER, 'a', newline='') as f:
         w = csv.writer(f, lineterminator='\n')
         for r in json.loads(p.stdout):
-            w.writerow([r['date'], r['unit'], r['model'], r['job'], r['tokens'], round(r['dollars'], 4), f'window {o.since}..{o.until}'])
+            w.writerow([r['date'], r['unit'], r['model'], r['job'], r['tokens'], round(r['dollars'], 4), f'window {o.since}..{o.until} dir {name}'])
+
+TAG = r'\[(head|hands)\]'  # R26: target and share both read a task line's first tag
 
 def target(d):
     hands = head = 0
     for line in open(os.path.join(d, 'tasks.md')):
         m = re.match(r'\s*- \[[ xX]\] (T\d+)(.*)', line)
         if m:
-            tag = re.search(r'\[(head|hands)\]', m.group(2))
+            tag = re.search(TAG, m.group(2))
             if not tag:
                 die(f'untagged task line: {m.group(1)}')
             head += tag.group(1) == 'head'; hands += tag.group(1) == 'hands'
@@ -77,25 +93,33 @@ def caps(o):
     print(f'total ${total:,}\nreserve ${10000 - total:,}')
 
 def forecast(o):
+    """R7, R23: spent + the remaining units' targets times the ratio over done units with ledger rows + W0-tools' rest."""
     rows = ledger()
     spent = sum(float(r['dollars']) for r in rows if r['date'] >= START)
     done = {m.group(1) for m in re.finditer(r'^\|\s*(\S+)\s*\|[^|]*\|[^|]*\|\s*done\s*\|', read('plan/MAP.md'), re.M)}
-    left = tgt_done = meas_done = 0
+    left = tgt_done = meas_done = tools = 0; no_rows = []
     for u, _, default in units():
+        if u == 'W0-tools':  # never in the map and never in the ratio: what is left of its cap
+            tools = max(0, default - sum(float(r['dollars']) for r in rows if r['unit'] == u)); continue
         dirs = [d for d in glob.glob(os.path.join(ROOT, 'specs', f'*-{u}')) if all(os.path.exists(os.path.join(d, f)) for f in ('tasks.md', 'plan.md'))]
         t = target(dirs[0]) if dirs else default
-        if u in done:
-            tgt_done += t; meas_done += sum(float(r['dollars']) for r in rows if r['unit'] == u)
-        else:
+        mine = [float(r['dollars']) for r in rows if r['unit'] == u]
+        if u not in done:
             left += t
-    total = spent + left * (meas_done / tgt_done if tgt_done else 1)
-    print(f'forecast ${money(total)} (spent ${money(spent)}, left ${money(left)} at target)')
+        elif mine:
+            tgt_done += t; meas_done += sum(mine)
+        else:
+            no_rows.append(u)
+    total = spent + left * (meas_done / tgt_done if tgt_done else 1) + tools
+    print(f'forecast ${money(total)} (spent ${money(spent)}, left ${money(left + tools)} at target)')
+    if no_rows:
+        print(f'no ledger rows: {", ".join(no_rows)}', file=sys.stderr)
     return 3 if total > 10000 else 0
 
 def share(o):
     heads = hands = 0
     for p in glob.glob(os.path.join(ROOT, 'specs', '*', 'tasks.md')):
-        for m in re.finditer(r'^\s*- \[[xX]\] .*\[(head|hands)\]', open(p).read(), re.M):
+        for m in re.finditer(r'^\s*- \[[xX]\] .*?' + TAG, open(p).read(), re.M):
             heads += m.group(1) == 'head'; hands += m.group(1) == 'hands'
     rows = ledger()
     build = [r for r in rows if r['job'] == 'build']

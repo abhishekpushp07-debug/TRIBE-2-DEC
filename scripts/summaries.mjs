@@ -1,11 +1,14 @@
-// R11-R15 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
+// R11-R15, R27-R31 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
+// Every path, a named card's included, is a path from the repository root, wherever the command runs (R27).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 
 const usage = () => { console.error("usage: summaries.mjs map | index | check [card …] | stale | preview"); process.exit(2); };
 const read = (p) => readFileSync(p, "utf8");
 const lines = (text) => text.replace(/\n$/, "").split("\n");
-const ct = (path) => +spawnSync("git", ["log", "-1", "--format=%ct", "--", path], { encoding: "utf8" }).stdout.trim() || 0;
+const git = (...a) => spawnSync("git", a, { encoding: "utf8" }).stdout ?? "";
+const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
+if (top.status === 0) process.chdir(top.stdout.replace(/\n$/, ""));
 
 function csv(path) { // real CSV: quoted fields may hold commas, quotes ("") and newlines; rows are objects by column name
   const recs = []; let rec = [], f = "", q = false, s = read(path);
@@ -47,24 +50,47 @@ function map() {
   console.log(`plan/MAP.md: ${rows.length} units`);
 }
 
+// R29: a choice is collapsed to single spaces and cut at 120 characters (a space left at the cut goes). An empty Choice line's
+// choice is the first non-empty sub-bullet under it: the indented (or blank) lines up to the next unindented one.
+const clean = (s) => s.replace(/\s+/g, " ").trim().slice(0, 120).trimEnd();
+function subBullet(ls, j) {
+  for (let k = j + 1; k < ls.length && (/^\s/.test(ls[k]) || ls[k] === ""); k++) {
+    const b = /^\s+(?:[-*+]|\d+[.)])\s+(.*)$/.exec(ls[k]);
+    if (b && clean(b[1])) return clean(b[1]);
+  }
+  return "";
+}
+
 function index() {
   const out = [], ls = lines(read("plan/02-decision-register.md"));
   ls.forEach((l, i) => {
     const h = /^## (D-\d+)\s*[·:-]?\s*(.*)$/.exec(l);
     if (!h) return;
-    let choice = "";
+    let choice = "(no choice line)";
     for (let j = i + 1; j < ls.length && !ls[j].startsWith("## "); j++) {
       const c = /^[-*\s]*\*\*Choice:\*\*\s*(.*)$/.exec(ls[j]);
-      if (c) { choice = c[1].trim().slice(0, 120); break; }
+      if (c) { choice = clean(c[1]) || subBullet(ls, j) || "(empty choice)"; break; }
     }
-    out.push(`- ${h[1]} · ${h[2].trim()} · ${choice}`.trimEnd());
+    out.push(`- ${h[1]} · ${h[2].trim()} · ${choice}`);
   });
   writeFileSync("plan/decisions-index.md", ["# Decisions index", "", ...out, ""].join("\n"));
   console.log(`plan/decisions-index.md: ${out.length} decisions`);
 }
 
 const cards = (name) => readdirSync("specs", { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(`specs/${d.name}/${name}`)).map((d) => `specs/${d.name}/${name}`).sort();
-const pathsOf = (text) => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1].replace(/:\d+(-\d+)?$/, "")).filter((s) => !/\s/.test(s) && !s.includes("://") && !s.includes("*") && (s.includes("/") || /\.[A-Za-z]{1,5}$/.test(s)));
+// R27: the lines check and stale read: a fenced code block (``` or ~~~, closed by a fence of the same kind at least as long, or
+// else the card's end) is left out.
+function prose(text) {
+  let fence = null;
+  return text.split("\n").filter((l) => {
+    const f = /^ {0,3}(`{3,}|~{3,})/.exec(l)?.[1];
+    if (fence) { if (f && f[0] === fence[0] && f.length >= fence.length) fence = null; return false; }
+    if (f) fence = f;
+    return !f;
+  });
+}
+// A backtick span is paired within one line (R27).
+const pathsOf = (ls) => ls.flatMap((l) => [...l.matchAll(/`([^`]+)`/g)]).map((m) => m[1].replace(/:\d+(-\d+)?$/, "")).filter((s) => !/\s/.test(s) && !s.includes("://") && !s.includes("*") && (s.includes("/") || /\.[A-Za-z]{1,5}$/.test(s)));
 const testFiles = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => e.isFile() && !e.parentPath.split("/").includes("node_modules") && (e.name.includes(".test.") || e.name.startsWith("test_"))).map((e) => `${e.parentPath}/${e.name}`);
 
 function check(args) {
@@ -74,39 +100,40 @@ function check(args) {
   const bad = [];
   for (const f of files) {
     if (!existsSync(f)) { bad.push(`${f}: card not found`); continue; }
-    const text = read(f), max = f.endsWith("brief.md") ? 60 : 30;
+    const text = read(f), max = f.endsWith("brief.md") ? 60 : 30, body = prose(text);
     if (lines(text).length > max) bad.push(`${f}: ${lines(text).length} lines, more than ${max}`);
-    for (const p of pathsOf(text)) if (!existsSync(p)) bad.push(`${f}: path does not exist: ${p}`);
-    for (const l of text.split("\n")) for (const t of /\bTests?:(.*)$/.exec(l)?.[1].matchAll(/"([^"]+)"/g) ?? []) if (!corpus.includes(t[1])) bad.push(`${f}: no test named "${t[1]}"`);
-    for (const id of new Set(text.match(/\b[DC]-\d{3}\b/g) ?? [])) if (!new RegExp(`\\b${id}\\b`).test(register)) bad.push(`${f}: unknown ${id}`);
+    for (const p of pathsOf(body)) if (!existsSync(p)) bad.push(`${f}: path does not exist: ${p}`);
+    for (const l of body) for (const t of /\bTests?:(.*)$/.exec(l)?.[1].matchAll(/"([^"]+)"/g) ?? []) if (!corpus.includes(t[1])) bad.push(`${f}: no test named "${t[1]}"`);
+    for (const id of new Set(body.join("\n").match(/\b[DC]-\d{3,}\b/g) ?? [])) if (!new RegExp(`\\b${id}\\b`).test(register)) bad.push(`${f}: unknown ${id}`);
   }
   bad.forEach((b) => console.error(b));
   process.exit(bad.length ? 1 : 0);
 }
 
+// R28: a card is stale when a commit that is not in the history of the card's last commit touches one of its files.
 function stale() {
   const bad = [];
   for (const card of cards("CARD.md")) {
-    const at = ct(card);
-    if (at) for (const p of pathsOf(read(card))) if (existsSync(p) && ct(p) > at) bad.push(`${card}: older than ${p}`);
+    const at = git("log", "-1", "--format=%H", "--", card).trim();
+    if (at) for (const p of pathsOf(prose(read(card)))) if (existsSync(p) && git("rev-list", "-1", `${at}..HEAD`, "--", p).trim()) bad.push(`${card}: older than ${p}`);
   }
   bad.forEach((b) => console.error(b));
   process.exit(bad.length ? 1 : 0);
 }
 
+// R15, R30: the committed images (HEAD's tree, read with -z so no name is quoted), each dated by its last commit.
 function preview() {
-  const ls = (...a) => spawnSync("git", a, { encoding: "utf8" }).stdout.split("\n").filter(Boolean);
-  const day = (p) => spawnSync("git", ["log", "-1", "--format=%cs", "--", p], { encoding: "utf8" }).stdout.trim();
-  const shots = ls("ls-files", "previews").filter((p) => /\.(png|jpe?g|gif|webp)$/i.test(p)).map((p) => ({ p, t: ct(p) }))
+  const shots = git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", "previews/").split("\0").filter((p) => /\.(png|jpe?g|gif|webp)$/i.test(p))
+    .map((p) => { const [t, day] = git("log", "-1", "--format=%ct %cs", "--", p).trim().split(" "); return { p, t: +t, day }; })
     .sort((a, b) => b.t - a.t || a.p.localeCompare(b.p)).slice(0, 12)
-    .map(({ p }) => `- ${p} (pocket ${p.split("/").length > 2 ? p.split("/")[1] : "-"}, ${day(p)})`);
+    .map(({ p, day }) => `- ${p} (pocket ${p.split("/").length > 2 ? p.split("/")[1] : "-"}, ${day})`);
   const builds = existsSync("previews/builds.csv") ? csv("previews/builds.csv").sort((a, b) => b.date.localeCompare(a.date)) : [];
   const b = builds[0];
   writeFileSync("PREVIEW.md", ["# Preview", "", "## Newest screens", "", ...(shots.length ? shots : ["none yet"]), "", "## Newest demo build", "", b ? `${b.date} · ${b.phase} · ${b.path_or_link}` : "none yet", ""].join("\n"));
   console.log(`PREVIEW.md: ${shots.length} screens`);
 }
 
-const [cmd, ...rest] = process.argv.slice(2);
+const commands = { map, index, stale, preview }, [cmd, ...rest] = process.argv.slice(2);
 if (cmd === "check") check(rest);
-else if (rest.length || !{ map, index, stale, preview }[cmd]) usage();
-else ({ map, index, stale, preview })[cmd]();
+else if (rest.length || !Object.hasOwn(commands, cmd)) usage(); // R31: never a name from the prototype
+else commands[cmd]();

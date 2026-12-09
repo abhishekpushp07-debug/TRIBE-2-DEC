@@ -12,7 +12,7 @@ Rules served: GODS-PLAN.md Rules 21 to 24 and 32 (budget and band), 38 to 42 (su
 ## Requirements (each with the test that proves it, by name)
 Budget (`scripts/cost-report.py`, `scripts/budget.py`; tests in `scripts/test/budget.test.mjs`):
 - Units and dates (rulings of 10 Dec, Rule 35): a unit id is a `plan/crucial-units.csv` id (for example `A02`, `P002`, `P006-1`), a gate or launch phase id (`P019`, `P100`), or `W0-tools` for wave 0's tools, trials and measurements (target $410); agent descriptions start `<unit id>:<job>`. A ledger date is the date in India (IST). `plan/MAP.md` (R11) is the one place that says which units exist and which are done.
-- R1 Every model in use has its price, read from the claude-api skill's `shared/models.md` (Opus 5.5 $4/$20, cache read $0.20; Sonnet 5.5 $2/$10, cache read $0.10; Fable 5.2 $8/$40, cache read $0.20, 5-minute write $10, 1-hour write $16), cited in a comment; haiku stays for old logs. Prices are keyed by exact model id prefix (`claude-opus-5-5`, `claude-sonnet-5-5`, `claude-fable-5-2`, `claude-haiku`); a call with zero tokens (for example a `<synthetic>` entry) is skipped; any other model with tokens stops the report with exit 2 and its name; it is never priced as another model. `--json` prints the rows `{date, unit, model, job, tokens, dollars}`, tokens being output tokens. Test: "cost-report: a model with no price stops the report".
+- R1 Every model in use has its price, read from the claude-api skill's `shared/models.md` (Opus 5.5 $4/$20, cache read $0.20; Sonnet 5.5 $2/$10, cache read $0.10; Fable 5.2 $8/$40, cache read $0.20, 5-minute write $10, 1-hour write $16; Haiku 5.5 $0.10/$0.50, or $0.50/$2.50 for a prompt over 100K tokens), cited in a comment with the date read. Prices are keyed by the exact model id of each current model, one key per model (R25): a model id that only starts with or contains a key is not that model, and an older Haiku has no price; a call with zero tokens (for example a `<synthetic>` entry) is skipped; any other model with tokens stops the report with exit 2 and its name; it is never priced as another model. `--json` prints the rows `{date, unit, model, job, tokens, dollars}`, tokens being output tokens. Test: "cost-report: a model with no price stops the report".
 - R2 `--since` takes an ISO time in UTC as well as a date. God's Plan's count starts at 2026-12-09T18:30:00Z (10 Dec, IST). Test: "cost-report: --since takes a time".
 - R3 An agent whose description starts `<unit>:<job>` is costed to that unit and job; any other agent to unit `unassigned`; the session's own calls to unit `orchestrator`. Test: "cost-report: a unit:job description names the unit and the job".
 - R4 `budget.py log --since <time> --until <time>` runs `cost-report.py --json` for that window and appends one row per date, unit, model and job, with the window in the note; a window that starts before the end of a window already logged is refused (exit 2), so nothing is counted twice. It appends to `plan/cost-ledger.csv` with header `date,unit,model,job,tokens,dollars,note`; the two older rows stay readable with tokens empty. Test: "budget: log appends one row per unit, model and job".
@@ -56,6 +56,55 @@ Six reviewers of slice C (`scripts/mutate.mjs`, `scripts/gate.mjs`, `scripts/red
 - R21 Evidence binds what it proves (F3, F9, F10). `mutations.json` is `{ planted, caught, survived, list, list_blob, test, blobs }`: "list" is the list's path relative to the root, "list_blob" its blob, "test" the command, and "blobs" holds the planted files and every argument of the test command that names an existing file under the root. The gate checks each evidence file: it has those fields; planted equals the number of defects in the list at "list" and equals caught + survived.length; blobs is not empty; every blob matches the file now and list_blob matches the list now (otherwise the evidence is stale); the evidence folder's name equals the list's id. The gate also fails each `specs/*/defects/*.json` that has no `evidence/<id>/mutations.json`, naming it "never run". Every defects list runs "node" from PATH. Tests: "mutate: the evidence binds the list, the command and the files it read"; "gate: stale or survived mutation evidence fails the gate" (it also holds an evidence folder without `mutations.json`, which is not checked); "gate: evidence that does not match its list fails the gate"; "gate: a defects list never run fails the gate".
 - Kept as built (10 Dec, beyond the rulings): the command's output goes to two files, not pipes, read when the run ends, so nothing is lost and there is no pipe to wait on or destroy; the lock is taken before the list is checked, so a list is never checked against a tree another run has planted; a list outside the root is refused, since its evidence could not be checked; `--restore` also refuses, changing nothing, a missing manifest and a copy that is missing or not the original, and with no `.mutate-backup` it prints "nothing to restore" and exits 0; a defects list that is not JSON or has a bad id counts as never run.
 - R22 The judge (F8, amended 10 Dec; F9). An assertion counts when either (a) a line starts, after whitespace, with `AssertionError [ERR_ASSERTION]`, `AssertionError:` or `Error [ERR_ASSERTION]`, or (b) in TAP form, a line starts with `not ok` and a line starts, after whitespace, with `code: 'ERR_ASSERTION'` or `code: ERR_ASSERTION`. When a node:test summary is present (`ℹ tests N` and `ℹ fail N`, or `# tests N` and `# fail N`), it must show tests ≥ 1 and fail ≥ 1; with no summary at all (a plain script, not node:test), an assertion line alone is enough, since the summary rule applies only when one exists. The existing refusals stay: setup errors (a line that only starts like one, such as `SyntaxErrorX:`, is not one), tests 0, and exit 0. Every red log committed under `evidence/redlogs/` is still judged acceptable; the TAP rule keeps `P001-A.A.r2` and `P001-A.PROG.r2`. Tests: "redlog: judge counts only an assertion at the start of a line"; "redlog: judge accepts a TAP assertion failure"; "redlog: judge accepts every committed red log"; "redlog: judge refuses a missing module even when an assertion is printed".
+
+## Fixes after the review of 10 Dec: slices O1 and O2
+The head's rulings on the budget slice (O1: `scripts/budget.py`, `scripts/cost-report.py`) and the summaries part of slice O2 (`scripts/summaries.mjs`). R23 to R26 replace R1 to R8, and R27 to R31 replace R12 to R15 and their rulings, where they differ.
+- R23 Forecast (O1-1, B2-1, B2-2):
+  - The ratio is computed only over done units that have ledger rows: their actual spend divided by their targets. If there are none, the ratio is 1.
+  - A done unit with no ledger rows is left out of both sides and named in one note line, "no ledger rows: …".
+  - W0-tools is never in `plan/MAP.md`. Its remaining cost is max(0, $410 − its logged spend), and it never enters the ratio.
+  - Tests: "budget: a done unit without ledger rows stays out of the ratio"; "budget: W0-tools spend reduces what is left".
+- R24 Log (B2-3, B2-7, O1-3):
+  - The check and the append happen under one exclusive lock file, `plan/.cost-ledger.lock`, created with O_EXCL. If another log holds it, the log exits 2. The lock file is in `.gitignore`.
+  - A window is refused only when it overlaps a logged window for the same transcript folder.
+  - The note records the folder's base name only, never a full path: "window a..b dir <basename>".
+  - Tests: "budget: two logs at once append one row"; "budget: the same window from another folder is logged".
+- R25 Prices and units (B2-4, B2-6):
+  - Prices are keyed by exact model ids, one per current model, with prices read from the claude-api skill's `shared/models.md` table. The table's path is in a comment, with the date read.
+  - Any other model exits 2, as before. The bare Haiku prefix is dropped, and R1 says so.
+  - A unit from a description counts only when it is an id in `plan/crucial-units.csv`, a gate or launch phase id from the roadmap, or W0-tools. Anything else is "unassigned".
+  - Tests: "cost-report: an unknown unit id is unassigned"; "cost-report: each current model has its exact price".
+- R26 Dates and tags (B2-5, B2-8, O1-2):
+  - A bare date in `--since` or `--until` means midnight IST.
+  - target and share both use the first `[head]` or `[hands]` tag on a task line.
+  - Both read `[x]`, `[X]` and `[ ]` in any case.
+  - Tests: "cost-report: a bare date is midnight in India"; "budget: target and share read the same tag"; "budget: a lowercase x is done".
+- R27 Card reading (P2-1, P2-11):
+  - check and stale ignore fenced code blocks.
+  - A backtick span is paired within one line only.
+  - Paths are resolved from the repository root (`git rev-parse --show-toplevel`), not the current folder.
+  - IDs match `\b[DC]-\d{3,}\b`.
+  - Tests: "summaries: a code fence does not hide a false path"; "summaries: check works from a subfolder"; "summaries: a four-digit decision id is checked".
+- R28 Stale by ancestry (P2-2): a card is stale when `git rev-list <the card's last commit>..HEAD -- <file>` is non-empty for any of its files. Seconds are not compared.
+  - Tests: "summaries: a code commit in the same second is stale"; "summaries: a merged older branch is stale".
+- R29 Index choice (P2-3):
+  - If the **Choice:** line is empty after the label, the choice is the first non-empty sub-bullet under it.
+  - A decision with no Choice line gets "(no choice line)".
+  - Whitespace is collapsed, and the choice is cut at 120 characters.
+  - `plan/decisions-index.md` is regenerated. No line may end in an empty choice.
+  - Test: "summaries: a choice in sub-bullets is indexed".
+- R30 Preview from commits (O2-2, P2-7):
+  - Only committed files are listed.
+  - Dates come from each file's last commit.
+  - Non-ASCII names are listed: use -z or core.quotepath=false.
+  - Test: "summaries: preview lists only committed screens, any name".
+- R31, the summaries part (P2-10): summaries looks commands up with `Object.hasOwn`. Any other usage exits 2. Test: "summaries: an unknown command exits 2".
+- Killing tests (B2-9, P2-5, P2-6) for each defect the reviewers planted that survived; the reviewers' defects join `specs/P001-A.GP-tools/defects/budget.json` and `specs/P001-A.GP-tools/defects/summaries.json`, whose test commands run "node" from PATH, and each list is rerun until 0 defects survive.
+- Kept as built (10 Dec, beyond the rulings):
+  - Forecast: the "no ledger rows" note goes to stderr, so stdout stays R7's one line. W0-tools' rest is added unscaled and shown in "left"; its spend, like a done unit's measured cost, is every ledger row of the unit.
+  - Log: the lock is held for the whole log (check, report and append) and removed after it, a refusal included; a log that finds it held leaves it alone. Windows are half-open, so one that only touches a logged window is logged. The folder's name is its base name after any trailing slash; a logged note without "dir" (none exists) matches no folder.
+  - Prices: the current models are the current Opus, Sonnet, Fable and Haiku. The current Haiku's higher price applies when a call's input, cache reads and cache writes pass 100,000 tokens; its cache read is 0.1x input and its writes 1.25x and 2x, from the skill's `shared/prompt-caching.md`, since `shared/models.md` lists none. A description naming an unknown unit gets its job from its words, like any unassigned agent.
+  - summaries works from the repository root, so a named card is a path from the root. A fence is ``` or ~~~ (at most 3 spaces in), closed by the same kind at least as long, else by the card's end; fenced lines still count toward the length limit. An empty Choice line's sub-bullets are the indented or blank lines that follow it, bulleted with -, *, + or a number; with none, the choice is "(empty choice)"; a space left at the 120-character cut is dropped. A stale card's message stays "older than <file>". preview reads HEAD's tree with `git ls-tree -r -z`.
 
 ## Out of scope
 progress.py (P001-A.PROG version 4 owns it); the trials' register entries (the head writes them); any app code.

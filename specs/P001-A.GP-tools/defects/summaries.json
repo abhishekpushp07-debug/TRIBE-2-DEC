@@ -1,7 +1,7 @@
 {
  "id": "P001-A.GP.mut-summaries",
  "test": [
-  "/opt/node24/bin/node",
+  "node",
   "--test",
   "--test-reporter=spec",
   "scripts/test/summaries.test.mjs"
@@ -72,13 +72,6 @@
    "covers": "R13"
   },
   {
-   "id": "stale-equal-time",
-   "file": "scripts/summaries.mjs",
-   "find": "ct(p) > at",
-   "replace": "ct(p) >= at",
-   "covers": "R14"
-  },
-  {
    "id": "newest-build",
    "file": "scripts/summaries.mjs",
    "find": "b.date.localeCompare(a.date)",
@@ -91,6 +84,230 @@
    "find": "slice(0, 120)",
    "replace": "slice(0, 121)",
    "covers": "R12"
+  },
+  {
+   "id": "rev-roll-no-doing",
+   "file": "scripts/summaries.mjs",
+   "find": "x === \"doing\" || x === \"done\"",
+   "replace": "x === \"done\"",
+   "covers": "R11"
+  },
+  {
+   "id": "rev-index-no-heading-stop",
+   "file": "scripts/summaries.mjs",
+   "find": "j < ls.length && !ls[j].startsWith(\"## \")",
+   "replace": "j < ls.length",
+   "covers": "R29"
+  },
+  {
+   "id": "rev-preview-pocket-always",
+   "file": "scripts/summaries.mjs",
+   "find": "p.split(\"/\").length > 2 ? p.split(\"/\")[1] : \"-\"",
+   "replace": "p.split(\"/\")[1]",
+   "covers": "R15"
+  },
+  {
+   "id": "rev-preview-no-date",
+   "file": "scripts/summaries.mjs",
+   "find": ", ${day})`",
+   "replace": ")`",
+   "covers": "R15"
+  },
+  {
+   "id": "rev-csv-no-double-quote",
+   "file": "scripts/summaries.mjs",
+   "find": "else if (s[i + 1] === '\"') { f += '\"'; i++; } else q = false;",
+   "replace": "else q = false;",
+   "covers": "R11"
+  },
+  {
+   "id": "rev-tests-only-scripts-test",
+   "file": "scripts/summaries.mjs",
+   "find": "[\"scripts/test\", \"tests\", \"apps\", \"packages\", \"mobile\"]",
+   "replace": "[\"scripts/test\"]",
+   "covers": "R13"
+  },
+  {
+   "id": "rev-tests-no-test-prefix",
+   "file": "scripts/summaries.mjs",
+   "find": " || e.name.startsWith(\"test_\")",
+   "replace": "",
+   "covers": "R13"
+  },
+  {
+   "id": "rev-tests-node-modules",
+   "file": "scripts/summaries.mjs",
+   "find": "!e.parentPath.split(\"/\").includes(\"node_modules\") && ",
+   "replace": "",
+   "covers": "R13"
+  },
+  {
+   "id": "check-reads-fences",
+   "file": "scripts/summaries.mjs",
+   "find": "body = prose(text)",
+   "replace": "body = text.split(\"\\n\")",
+   "covers": "R27"
+  },
+  {
+   "id": "stale-reads-fences",
+   "file": "scripts/summaries.mjs",
+   "find": "pathsOf(prose(read(card)))",
+   "replace": "pathsOf(read(card).split(\"\\n\"))",
+   "covers": "R27"
+  },
+  {
+   "id": "fence-no-tilde",
+   "file": "scripts/summaries.mjs",
+   "find": "(`{3,}|~{3,})",
+   "replace": "(`{3,})",
+   "covers": "R27"
+  },
+  {
+   "id": "fence-closed-by-other-kind",
+   "file": "scripts/summaries.mjs",
+   "find": "f[0] === fence[0] && ",
+   "replace": "",
+   "covers": "R27"
+  },
+  {
+   "id": "fence-closed-by-shorter",
+   "file": "scripts/summaries.mjs",
+   "find": " && f.length >= fence.length",
+   "replace": "",
+   "covers": "R27"
+  },
+  {
+   "id": "backticks-across-lines",
+   "file": "scripts/summaries.mjs",
+   "find": "ls.flatMap((l) => [...l.matchAll(/`([^`]+)`/g)])",
+   "replace": "[...ls.join(\"\\n\").matchAll(/`([^`]+)`/g)]",
+   "covers": "R27"
+  },
+  {
+   "id": "paths-from-cwd",
+   "file": "scripts/summaries.mjs",
+   "find": "if (top.status === 0) process.chdir(",
+   "replace": "if (false) process.chdir(",
+   "covers": "R27"
+  },
+  {
+   "id": "ids-three-digits",
+   "file": "scripts/summaries.mjs",
+   "find": "\\b[DC]-\\d{3,}\\b",
+   "replace": "\\b[DC]-\\d{3}\\b",
+   "covers": "R27"
+  },
+  {
+   "id": "stale-includes-card-commit",
+   "file": "scripts/summaries.mjs",
+   "find": "`${at}..HEAD`",
+   "replace": "`${at}`",
+   "covers": "R28"
+  },
+  {
+   "id": "stale-never",
+   "file": "scripts/summaries.mjs",
+   "find": "`${at}..HEAD`",
+   "replace": "`HEAD..${at}`",
+   "covers": "R28"
+  },
+  {
+   "id": "no-choice-line-empty",
+   "file": "scripts/summaries.mjs",
+   "find": "let choice = \"(no choice line)\"",
+   "replace": "let choice = \"\"",
+   "covers": "R29"
+  },
+  {
+   "id": "empty-choice-empty",
+   "file": "scripts/summaries.mjs",
+   "find": " || \"(empty choice)\"",
+   "replace": "",
+   "covers": "R29"
+  },
+  {
+   "id": "no-sub-bullet",
+   "file": "scripts/summaries.mjs",
+   "find": "clean(c[1]) || subBullet(ls, j) ||",
+   "replace": "clean(c[1]) ||",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-no-stop",
+   "file": "scripts/summaries.mjs",
+   "find": "k < ls.length && (/^\\s/.test(ls[k]) || ls[k] === \"\")",
+   "replace": "k < ls.length",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-blank-stops",
+   "file": "scripts/summaries.mjs",
+   "find": " || ls[k] === \"\")",
+   "replace": ")",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-not-numbered",
+   "file": "scripts/summaries.mjs",
+   "find": "(?:[-*+]|\\d+[.)])",
+   "replace": "(?:[-*+])",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-empty-taken",
+   "file": "scripts/summaries.mjs",
+   "find": "if (b && clean(b[1]))",
+   "replace": "if (b)",
+   "covers": "R29"
+  },
+  {
+   "id": "choice-not-collapsed",
+   "file": "scripts/summaries.mjs",
+   "find": "s.replace(/\\s+/g, \" \").trim()",
+   "replace": "s.trim()",
+   "covers": "R29"
+  },
+  {
+   "id": "choice-cut-then-collapsed",
+   "file": "scripts/summaries.mjs",
+   "find": "s.replace(/\\s+/g, \" \").trim().slice(0, 120)",
+   "replace": "s.slice(0, 120).replace(/\\s+/g, \" \").trim()",
+   "covers": "R29"
+  },
+  {
+   "id": "choice-space-at-cut",
+   "file": "scripts/summaries.mjs",
+   "find": ".slice(0, 120).trimEnd()",
+   "replace": ".slice(0, 120)",
+   "covers": "R29"
+  },
+  {
+   "id": "preview-index-files",
+   "file": "scripts/summaries.mjs",
+   "find": "\"ls-tree\", \"-r\", \"-z\", \"--name-only\", \"HEAD\", \"--\", \"previews/\"",
+   "replace": "\"ls-files\", \"-z\", \"previews/\"",
+   "covers": "R30"
+  },
+  {
+   "id": "preview-no-z",
+   "file": "scripts/summaries.mjs",
+   "find": "\"-r\", \"-z\", \"--name-only\"",
+   "replace": "\"-r\", \"--name-only\"",
+   "covers": "R30"
+  },
+  {
+   "id": "preview-thirteen",
+   "file": "scripts/summaries.mjs",
+   "find": ").slice(0, 12)\n",
+   "replace": ").slice(0, 13)\n",
+   "covers": "R15"
+  },
+  {
+   "id": "commands-from-prototype",
+   "file": "scripts/summaries.mjs",
+   "find": "!Object.hasOwn(commands, cmd)",
+   "replace": "!commands[cmd]",
+   "covers": "R31"
   }
  ]
 }

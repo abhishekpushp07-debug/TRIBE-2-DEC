@@ -1,7 +1,7 @@
 {
  "id": "P001-A.GP.mut-budget",
  "test": [
-  "/opt/node24/bin/node",
+  "node",
   "--test",
   "--test-reporter=spec",
   "scripts/test/budget.test.mjs",
@@ -92,6 +92,286 @@
    "find": "28 <= pct <= 32",
    "replace": "28 < pct < 32",
    "covers": "R8"
+  },
+  {
+   "id": "rev-tokens-all",
+   "file": "scripts/cost-report.py",
+   "find": "c[1].get('output_tokens', 0), dollars",
+   "replace": "tokens(c[1]), dollars",
+   "covers": "R1"
+  },
+  {
+   "id": "rev-price-exact-to-substring",
+   "file": "scripts/cost-report.py",
+   "find": "model == k",
+   "replace": "k in model",
+   "covers": "R25"
+  },
+  {
+   "id": "rev-price-exact-to-prefix",
+   "file": "scripts/cost-report.py",
+   "find": "model == k",
+   "replace": "model.startswith(k)",
+   "covers": "R25"
+  },
+  {
+   "id": "rev-zero-check-cache-reads",
+   "file": "scripts/cost-report.py",
+   "find": "'output_tokens', 'cache_read_input_tokens', ",
+   "replace": "'output_tokens', ",
+   "covers": "R1"
+  },
+  {
+   "id": "rev-unit-phase",
+   "file": "scripts/cost-report.py",
+   "find": "|P\\d{3})",
+   "replace": ")",
+   "covers": "R25"
+  },
+  {
+   "id": "rev-unit-suffix",
+   "file": "scripts/cost-report.py",
+   "find": "(?:-\\d+)?",
+   "replace": "",
+   "covers": "R25"
+  },
+  {
+   "id": "rev-log-no-until",
+   "file": "scripts/budget.py",
+   "find": "'--since', o.since, '--until', o.until]",
+   "replace": "'--since', o.since]",
+   "covers": "R4"
+  },
+  {
+   "id": "rev-log-ignore-report-fail",
+   "file": "scripts/budget.py",
+   "find": "    if p.returncode:\n        die(p.stderr.strip(), p.returncode)\n",
+   "replace": "",
+   "covers": "R4"
+  },
+  {
+   "id": "rev-share-upper-x",
+   "file": "scripts/budget.py",
+   "find": "- \\[[xX]\\] .*?",
+   "replace": "- \\[X\\] .*?",
+   "covers": "R26"
+  },
+  {
+   "id": "rev-target-upper-x",
+   "file": "scripts/budget.py",
+   "find": "\\s*- \\[[ xX]\\] (T\\d+)",
+   "replace": "\\s*- \\[[ X]\\] (T\\d+)",
+   "covers": "R26"
+  },
+  {
+   "id": "forecast-done-no-rows-in-ratio",
+   "file": "scripts/budget.py",
+   "find": "        elif mine:\n",
+   "replace": "        elif True:\n",
+   "covers": "R23"
+  },
+  {
+   "id": "forecast-no-note",
+   "file": "scripts/budget.py",
+   "find": "    if no_rows:\n",
+   "replace": "    if False:\n",
+   "covers": "R23"
+  },
+  {
+   "id": "forecast-ratio-default",
+   "file": "scripts/budget.py",
+   "find": "if tgt_done else 1)",
+   "replace": "if tgt_done else 0)",
+   "covers": "R23"
+  },
+  {
+   "id": "w0-floor",
+   "file": "scripts/budget.py",
+   "find": "tools = max(0, default - sum(",
+   "replace": "tools = (0 + default - sum(",
+   "covers": "R23"
+  },
+  {
+   "id": "w0-scaled",
+   "file": "scripts/budget.py",
+   "find": "left * (meas_done / tgt_done if tgt_done else 1) + tools",
+   "replace": "(left + tools) * (meas_done / tgt_done if tgt_done else 1)",
+   "covers": "R23"
+  },
+  {
+   "id": "w0-in-map",
+   "file": "scripts/budget.py",
+   "find": "if u == 'W0-tools':",
+   "replace": "if u == 'W0-tools' and u not in done:",
+   "covers": "R23"
+  },
+  {
+   "id": "w0-spend-ignored",
+   "file": "scripts/budget.py",
+   "find": "default - sum(float(r['dollars']) for r in rows if r['unit'] == u)",
+   "replace": "default - 0 * sum(float(r['dollars']) for r in rows if r['unit'] == u)",
+   "covers": "R23"
+  },
+  {
+   "id": "forecast-left-shown",
+   "file": "scripts/budget.py",
+   "find": "left ${money(left + tools)} at target",
+   "replace": "left ${money(left)} at target",
+   "covers": "R23"
+  },
+  {
+   "id": "lock-not-exclusive",
+   "file": "scripts/budget.py",
+   "find": "os.O_CREAT | os.O_EXCL | os.O_WRONLY",
+   "replace": "os.O_CREAT | os.O_WRONLY",
+   "covers": "R24"
+  },
+  {
+   "id": "lock-kept",
+   "file": "scripts/budget.py",
+   "find": "    finally:\n        os.remove(LOCK)\n",
+   "replace": "    finally:\n        pass\n",
+   "covers": "R24"
+  },
+  {
+   "id": "lock-kept-on-refusal",
+   "file": "scripts/budget.py",
+   "find": "    try:\n        logged(o)\n    finally:\n        os.remove(LOCK)\n",
+   "replace": "    logged(o)\n    os.remove(LOCK)\n",
+   "covers": "R24"
+  },
+  {
+   "id": "window-any-folder",
+   "file": "scripts/budget.py",
+   "find": "m.group(3) == name and ",
+   "replace": "",
+   "covers": "R24"
+  },
+  {
+   "id": "window-starts-only",
+   "file": "scripts/budget.py",
+   "find": " and when(m.group(1)) < when(o.until)",
+   "replace": "",
+   "covers": "R24"
+  },
+  {
+   "id": "window-touch-overlaps",
+   "file": "scripts/budget.py",
+   "find": "when(m.group(1)) < when(o.until)",
+   "replace": "when(m.group(1)) <= when(o.until)",
+   "covers": "R24"
+  },
+  {
+   "id": "note-full-path",
+   "file": "scripts/budget.py",
+   "find": "dir {name}'])",
+   "replace": "dir {o.dir}'])",
+   "covers": "R24"
+  },
+  {
+   "id": "folder-trailing-slash",
+   "file": "scripts/budget.py",
+   "find": "os.path.basename(os.path.normpath(o.dir))",
+   "replace": "os.path.basename(o.dir)",
+   "covers": "R24"
+  },
+  {
+   "id": "unknown-unit-kept",
+   "file": "scripts/cost-report.py",
+   "find": "        if hit and hit.group(1) not in known:\n",
+   "replace": "        if False:\n",
+   "covers": "R25"
+  },
+  {
+   "id": "units-no-launch",
+   "file": "scripts/cost-report.py",
+   "find": "(?:gate|launch)",
+   "replace": "(?:gate)",
+   "covers": "R25"
+  },
+  {
+   "id": "units-no-csv",
+   "file": "scripts/cost-report.py",
+   "find": "return ids | set(",
+   "replace": "return set(",
+   "covers": "R25"
+  },
+  {
+   "id": "units-no-w0",
+   "file": "scripts/cost-report.py",
+   "find": " | {'W0-tools'}",
+   "replace": "",
+   "covers": "R25"
+  },
+  {
+   "id": "units-ignore-root",
+   "file": "scripts/cost-report.py",
+   "find": "ROOT = os.environ.get('BUDGET_ROOT') or ",
+   "replace": "ROOT = ",
+   "covers": "R25"
+  },
+  {
+   "id": "haiku-long-at-limit",
+   "file": "scripts/cost-report.py",
+   "find": ") > limit:",
+   "replace": ") >= limit:",
+   "covers": "R25"
+  },
+  {
+   "id": "haiku-prompt-no-cache-reads",
+   "file": "scripts/cost-report.py",
+   "find": "u.get('input_tokens', 0) + u.get('cache_read_input_tokens', 0) + ",
+   "replace": "u.get('input_tokens', 0) + ",
+   "covers": "R25"
+  },
+  {
+   "id": "haiku-prompt-no-cache-writes",
+   "file": "scripts/cost-report.py",
+   "find": " + u.get('cache_creation_input_tokens', 0) > limit",
+   "replace": " > limit",
+   "covers": "R25"
+  },
+  {
+   "id": "haiku-cache-read-price",
+   "file": "scripts/cost-report.py",
+   "find": "(0.10, 0.50, 0.01, 0.125)",
+   "replace": "(0.10, 0.50, 0.10, 0.125)",
+   "covers": "R25"
+  },
+  {
+   "id": "haiku-long-output-price",
+   "file": "scripts/cost-report.py",
+   "find": "(0.50, 2.50, 0.05, 0.625)",
+   "replace": "(0.50, 0.50, 0.05, 0.625)",
+   "covers": "R25"
+  },
+  {
+   "id": "bare-date-utc",
+   "file": "scripts/cost-report.py",
+   "find": "IST if re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', s) else dt.timezone.utc",
+   "replace": "dt.timezone.utc",
+   "covers": "R26"
+  },
+  {
+   "id": "naive-time-ist",
+   "file": "scripts/cost-report.py",
+   "find": "IST if re.fullmatch(",
+   "replace": "IST if re.match(",
+   "covers": "R26"
+  },
+  {
+   "id": "log-bare-date-utc",
+   "file": "scripts/budget.py",
+   "find": "timezone(timedelta(hours=5, minutes=30)) if re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', s) else timezone.utc",
+   "replace": "timezone.utc",
+   "covers": "R26"
+  },
+  {
+   "id": "share-last-tag",
+   "file": "scripts/budget.py",
+   "find": ".*?' + TAG",
+   "replace": ".*' + TAG",
+   "covers": "R26"
   }
  ]
 }

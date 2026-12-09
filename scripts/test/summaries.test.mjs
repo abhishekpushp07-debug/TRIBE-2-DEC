@@ -34,7 +34,7 @@ const PROGRESS = [
   "P001-A.A,P001-A,Read it,done,,", "P001-A.B,P001-A,\"Map, then measure\",todo,,",
   "P006-A.1A,P006-A,One,done,,", "P006-A.2A,P006-A,Two,todo,,", "P006-B.1,P006-B,Close,done,,",
   "P007-A.A,P007-A,\"Sign up,\nthen in\",done,,", "P007-A.B,P007-A,Next,blocked,,", "P007-B.1,P007-B,Close,done,,",
-  "P010-A.1A,P010-A,Profile,done,,", "P010-A.2A,P010-A,Public,todo,,", "P010-B.1,P010-B,Close,done,,", "",
+  "P010-A.1A,P010-A,Profile,done,,", "P010-A.2A,P010-A,Public,todo,,", "P010-B.1,P010-B,Close,done,,", "P100-A.A,P100-A,Ready,doing,,", "",
 ].join("\n");
 
 function mapRepo() {
@@ -79,7 +79,8 @@ test("summaries: map rolls up pocket status", () => {
   assert.equal(st["P006-2"], "doing"); // B pocket done, own pocket todo
   assert.equal(st.A02, "blocked");   // one pocket blocked wins over done
   assert.equal(st.A04, "done"); assert.equal(st.A06, "doing");
-  assert.equal(st.P019, "todo"); assert.equal(st.P100, "todo"); // no pockets
+  assert.equal(st.P019, "todo"); // no pockets
+  assert.equal(st.P100, "doing"); // its only pocket is doing
 });
 
 test("summaries: index has one line per decision", () => {
@@ -95,7 +96,7 @@ test("summaries: index has one line per decision", () => {
   assert.equal(lines.length, 3);
   assert.equal(lines[0], "- D-001 · First thing · (b), do it.");
   assert.equal(lines[1], `- D-002 · Second thing · ${"x".repeat(120)}`);
-  assert.equal(lines[2], "- D-003 · No choice yet ·");
+  assert.equal(lines[2], "- D-003 · No choice yet · (no choice line)"); // R29
   assert.equal(run(d, "index", "x").status, 2);
 });
 
@@ -159,16 +160,16 @@ test("summaries: preview lists the newest screens", () => {
     commit(d, `2026-02-${n}T10:00:00Z`);
   }
   put(d, "previews/notes.txt", "not an image"); commit(d, "2026-02-20T10:00:00Z");
-  put(d, "previews/builds.csv", "date,phase,path_or_link\n2026-02-05,P005,old.apk\n2026-02-09,P009,\"https://example.invalid/b,9\"\n2026-02-07,P007,mid.apk\n");
+  put(d, "previews/builds.csv", "date,phase,path_or_link\n2026-02-05,P005,old.apk\n2026-02-09,P009,\"https://example.invalid/b,9 \"\"q\"\"\"\n2026-02-07,P007,mid.apk\n");
   commit(d, "2026-02-21T10:00:00Z");
   assert.equal(run(d, "preview").status, 0);
   const text = readFileSync(join(d, "PREVIEW.md"), "utf8");
   const shots = text.split("\n").filter((l) => /^- previews\//.test(l));
   assert.equal(shots.length, 12);
-  assert.match(shots[0], /^- previews\/P014-A\.C\/shot14\.png .*P014-A\.C/);
+  assert.equal(shots[0], "- previews/P014-A.C/shot14.png (pocket P014-A.C, 2026-02-14)");
   assert.match(shots[11], /shot03\.png/);
   assert.doesNotMatch(text, /shot01|shot02|notes\.txt/);
-  assert.match(text, /2026-02-09/); assert.match(text, /example\.invalid\/b,9/); assert.doesNotMatch(text, /old\.apk|mid\.apk/);
+  assert.match(text, /^2026-02-09 · P009 · https:\/\/example\.invalid\/b,9 "q"$/m); assert.doesNotMatch(text, /old\.apk|mid\.apk/);
   assert.doesNotMatch(text, /none yet/);
   assert.equal(run(d, "preview", "x").status, 2);
 });
@@ -216,4 +217,135 @@ test("summaries: a card committed with its file is not stale", () => {
   commit(d, "2026-03-01T10:00:00Z");
   const r = run(d, "stale");
   assert.equal(r.status, 0, r.stdout + r.stderr);
+});
+
+// Fixes after the review of 10 Dec, slice O2 (R27 to R31), and the tests that kill the defects the reviewers planted (P2-5, P2-6).
+test("summaries: a code fence does not hide a false path", () => {
+  const r = oneCard(["```sh", "node `inside/fence.mjs` D-999", 'Test: "fenced test"', "```", "an odd ` backtick", "`src/gone.js` and `docs/gone.md`",
+    "~~~", "`tilde/fence.js`", "~~~", "D-998", "````", "```", "`inside/four.js`", "````", "```", "~~~", "`inside/after-tilde.js`", "```"]);
+  assert.equal(r.status, 1);
+  assert.match(r.out, /^specs\/c\/CARD\.md: path does not exist: src\/gone\.js$/m);
+  assert.match(r.out, /^specs\/c\/CARD\.md: path does not exist: docs\/gone\.md$/m);
+  assert.match(r.out, /^specs\/c\/CARD\.md: unknown D-998$/m);
+  assert.doesNotMatch(r.out, /inside|D-999|fenced test|tilde/); // a fence closes only with its own kind, at least as long
+  // an unclosed fence runs to the end of the card
+  assert.equal(oneCard(["```", "`src/gone.js`"]).status, 0);
+  // stale does not read a fence either
+  const d = repo();
+  put(d, "scripts/a.mjs", "1\n"); put(d, "scripts/b.mjs", "1\n"); put(d, "specs/p/CARD.md", "# Card\n```\n`scripts/a.mjs`\n```\n`scripts/b.mjs`\n");
+  commit(d, "2026-03-01T10:00:00Z");
+  put(d, "scripts/a.mjs", "2\n"); commit(d, "2026-03-02T10:00:00Z");
+  assert.equal(run(d, "stale").status, 0);
+  put(d, "scripts/b.mjs", "2\n"); commit(d, "2026-03-03T10:00:00Z");
+  assert.equal(run(d, "stale").status, 1);
+});
+
+test("summaries: check works from a subfolder", () => {
+  const d = repo();
+  put(d, "plan/02-decision-register.md", "## D-001 · One\n- **Choice:** (a)\n");
+  put(d, "a.json", "{}\n"); put(d, "scripts/a.mjs", "x\n"); put(d, "scripts/test/a.test.mjs", 'test("real name", () => {});\n');
+  put(d, "specs/c/CARD.md", '# Card\n`scripts/a.mjs` `a.json`\nTest: "real name"\nD-001\n');
+  const sub = join(d, "scripts", "test");
+  const ok = run(sub, "check");
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(run(sub, "check", "specs/c/CARD.md").status, 0); // a named card is a path from the root too
+  put(d, "specs/c/CARD.md", "# Card\n`scripts/gone.mjs`\n");
+  const bad = run(sub, "check");
+  assert.equal(bad.status, 1);
+  assert.equal(bad.stderr, "specs/c/CARD.md: path does not exist: scripts/gone.mjs\n");
+});
+
+test("summaries: a four-digit decision id is checked", () => {
+  const r = oneCard(["D-1234 and C-12345"]);
+  assert.equal(r.status, 1);
+  assert.match(r.out, /unknown D-1234$/m); assert.match(r.out, /unknown C-12345$/m);
+  assert.equal(oneCard(["D-1234"], "## D-1234 · Four digits\n- **Choice:** (a)\n").status, 0);
+  assert.equal(oneCard(["D-12"], "## D-001 · One\n").status, 0); // two digits: not an id
+});
+
+test("summaries: a code commit in the same second is stale", () => {
+  const d = repo(), T = "2026-03-01T10:00:00Z";
+  put(d, "scripts/a.mjs", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs`\n");
+  commit(d, T);
+  assert.equal(run(d, "stale").status, 0);
+  put(d, "scripts/a.mjs", "2\n"); commit(d, T);
+  const r = run(d, "stale");
+  assert.equal(r.status, 1);
+  assert.equal(r.stderr, "specs/p/CARD.md: older than scripts/a.mjs\n");
+});
+
+test("summaries: a merged older branch is stale", () => {
+  const d = repo();
+  put(d, "scripts/a.mjs", "1\n"); commit(d, "2026-03-01T10:00:00Z");
+  git(d, "2026-03-01T10:00:00Z", "branch", "side");
+  put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs`\n"); commit(d, "2026-03-03T10:00:00Z");
+  assert.equal(git(d, "2026-03-03T10:00:00Z", "checkout", "-q", "side").status, 0);
+  put(d, "scripts/a.mjs", "2\n"); commit(d, "2026-03-02T10:00:00Z"); // older than the card, but not in its history
+  assert.equal(git(d, "2026-03-03T10:00:00Z", "checkout", "-q", "-").status, 0);
+  const m = git(d, "2026-03-04T10:00:00Z", "merge", "-q", "--no-ff", "-m", "merge", "side");
+  assert.equal(m.status, 0, m.stderr);
+  const r = run(d, "stale");
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /^specs\/p\/CARD\.md: older than scripts\/a\.mjs$/m);
+});
+
+test("summaries: a choice in sub-bullets is indexed", () => {
+  const d = repo();
+  put(d, "plan/02-decision-register.md", [
+    "# Register", "",
+    "## D-005 · Empty", "- **Choice:**", "- **Reason:** none given", "  - a reason's sub-bullet", "",
+    "## D-001 · Sub-bullets", "- **Status:** decided", "- **Choice:**", "  -   ", "", "  - Take   the\tfirst  one.", "    - a deeper one", "  - Not this one.", "- **Reason:** r", "",
+    "## D-002 · No choice line", "- **Status:** open", "",
+    "## D-003 · Spaced", "- **Choice:**   (a)   spaced   out  ", "",
+    "## D-004 · Long", "- **Choice:**", "  1. a  " + "z".repeat(130), "",
+    "## D-006 · Cut at a space", "- **Choice:** " + "y".repeat(119) + " yy", "",
+  ].join("\n"));
+  assert.equal(run(d, "index").status, 0);
+  const lines = readFileSync(join(d, "plan/decisions-index.md"), "utf8").split("\n").filter((l) => l.startsWith("- D-"));
+  assert.deepEqual(lines, [
+    "- D-005 · Empty · (empty choice)",
+    "- D-001 · Sub-bullets · Take the first one.",
+    "- D-002 · No choice line · (no choice line)", // the next decision's choice is not this one's
+    "- D-003 · Spaced · (a) spaced out",
+    `- D-004 · Long · a ${"z".repeat(118)}`, // collapsed, then cut at 120
+    `- D-006 · Cut at a space · ${"y".repeat(119)}`, // a space left at the cut goes
+  ]);
+});
+
+test("summaries: preview lists only committed screens, any name", () => {
+  const d = repo();
+  put(d, "previews/P001-A.C/écran 1.png", "a"); commit(d, "2026-02-01T10:00:00Z");
+  put(d, "previews/top.png", "b"); commit(d, "2026-02-02T10:00:00Z");
+  put(d, "previews/P004-A.C/gone.png", "e"); commit(d, "2026-02-03T10:00:00Z");
+  assert.equal(git(d, "2026-02-04T10:00:00Z", "rm", "-q", "previews/P004-A.C/gone.png").status, 0); commit(d, "2026-02-04T10:00:00Z");
+  put(d, "previews/P002-A.C/staged.png", "c"); git(d, "2026-02-05T10:00:00Z", "add", "-A"); // staged, never committed
+  put(d, "previews/P003-A.C/untracked.png", "d");
+  const r = run(d, "preview");
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout, "PREVIEW.md: 2 screens\n");
+  assert.deepEqual(readFileSync(join(d, "PREVIEW.md"), "utf8").split("\n").filter((l) => l.startsWith("- ")), [
+    "- previews/top.png (pocket -, 2026-02-02)", "- previews/P001-A.C/écran 1.png (pocket P001-A.C, 2026-02-01)"]);
+});
+
+test("summaries: an unknown command exits 2", () => {
+  const d = mapRepo();
+  for (const cmd of ["toString", "constructor", "hasOwnProperty", "__proto__", "valueOf", "nope"]) {
+    const r = run(d, cmd);
+    assert.equal(r.status, 2, cmd); assert.match(r.stderr, /^usage: /, cmd);
+  }
+  assert.ok(!existsSync(join(d, "plan/MAP.md")));
+});
+
+test("summaries: check reads test names from every test folder", () => {
+  const d = repo();
+  put(d, "plan/02-decision-register.md", "## D-001 · One\n");
+  const held = { "scripts/test/a.test.mjs": "in scripts/test", "tests/b.test.ts": "in tests", "apps/api/c.test.ts": "in apps",
+    "packages/p/d.test.ts": "in packages", "mobile/src/e.test.tsx": "in mobile", "tests/py/test_api.py": "in a test_ file" };
+  const not = { "packages/p/node_modules/x/f.test.js": "in node_modules", "docs/g.test.md": "outside the folders", "tests/helper.js": "not a test file",
+    "apps/node_modules/h.test.js": "in a top node_modules" };
+  for (const [p, name] of Object.entries({ ...held, ...not })) put(d, p, `test("${name}")\n`);
+  put(d, "specs/c/CARD.md", ["# Card", ...[...Object.values(held), ...Object.values(not)].map((n) => `Test: "${n}"`), ""].join("\n"));
+  const r = run(d, "check");
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.stderr.trim().split("\n"), Object.values(not).map((n) => `specs/c/CARD.md: no test named "${n}"`));
 });

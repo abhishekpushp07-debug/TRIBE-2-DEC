@@ -1,0 +1,151 @@
+✖ cost-report: a model with no price stops the report (115.642917ms)
+✖ cost-report: an unknown unit id is unassigned (42.231558ms)
+✖ cost-report: each current model has its exact price (30.478466ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 257.084868
+
+✖ failing tests:
+
+test at scripts/test/budget.test.mjs:34:1
+✖ cost-report: a model with no price stops the report (115.642917ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:42:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:328:1
+✖ cost-report: an unknown unit id is unassigned (42.231558ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'A02',
+  +   'A02-1',
+      'P002',
+      'P006-1',
+  +   'P006-3',
+      'P019',
+  +   'P050',
+      'P100',
+      'W0-tools',
+  +   'Z99',
+      'unassigned'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:333:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [
+      'A02',        'A02-1',
+      'P002',       'P006-1',
+      'P006-3',     'P019',
+      'P050',       'P100',
+      'W0-tools',   'Z99',
+      'unassigned'
+    ],
+    expected: [ 'A02', 'P002', 'P006-1', 'P019', 'P100', 'W0-tools', 'unassigned' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:343:1
+✖ cost-report: each current model has its exact price (30.478466ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        '2026-11-01',
+        'claude-opus-5-5',
+        0.8,
+  ...
+        '2026-11-10',
+  +     'claude-haiku',
+  +     5.1,
+  -     'claude-haiku-5-5',
+  -     0.51,
+        1000000
+      ],
+      [
+        '2026-11-11',
+  +     'claude-haiku',
+  +     5.1,
+  -     'claude-haiku-5-5',
+  -     2.55,
+        1000000
+      ],
+      [
+        '2026-11-12',
+  +     'claude-haiku',
+  +     0.01,
+  -     'claude-haiku-5-5',
+  -     0.001,
+        0
+      ],
+      [
+        '2026-11-13',
+  +     'claude-haiku',
+  +     0.02,
+  -     'claude-haiku-5-5',
+  -     0.01,
+        0
+      ],
+      [
+        '2026-11-14',
+  +     'claude-haiku',
+  +     0.1,
+  -     'claude-haiku-5-5',
+  -     0.01,
+        0
+      ],
+      [
+        '2026-11-15',
+  +     'claude-haiku',
+  +     0.115,
+  -     'claude-haiku-5-5',
+  -     0.0575,
+        0
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:358:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ '2026-11-01', 'claude-opus-5-5', 0.8, 0 ], [ '2026-11-02', 'claude-opus-5-5', 20.4, 1000000 ], [ '2026-11-03', 'claude-opus-5-5', 0.2, 0 ], [ '2026-11-04', 'claude-opus-5-5', 5, 0 ], [ '2026-11-05', 'claude-sonnet-5-5', 12, 1000000 ], [ '2026-11-06', 'claude-sonnet-5-5', 0.1, 0 ], [ '2026-11-07', 'claude-sonnet-5-5', 4, 0 ], [ '2026-11-08', 'claude-fable-5-2', 48, 1000000 ], [ '2026-11-09', 'claude-fable-5-2', 0.2, 0 ], [ '2026-11-10', 'claude-haiku', 5.1, 1000000 ], [ '2026-11-11', 'claude-haiku', 5.1, 1000000 ], [ '2026-11-12', 'claude-haiku', 0.01, 0 ], [ '2026-11-13', 'claude-haiku', 0.02, 0 ], [ '2026-11-14', 'claude-haiku', 0.1, 0 ], [ '2026-11-15', 'claude-haiku', 0.115, 0 ] ],
+    expected: [ [ '2026-11-01', 'claude-opus-5-5', 0.8, 0 ], [ '2026-11-02', 'claude-opus-5-5', 20.4, 1000000 ], [ '2026-11-03', 'claude-opus-5-5', 0.2, 0 ], [ '2026-11-04', 'claude-opus-5-5', 5, 0 ], [ '2026-11-05', 'claude-sonnet-5-5', 12, 1000000 ], [ '2026-11-06', 'claude-sonnet-5-5', 0.1, 0 ], [ '2026-11-07', 'claude-sonnet-5-5', 4, 0 ], [ '2026-11-08', 'claude-fable-5-2', 48, 1000000 ], [ '2026-11-09', 'claude-fable-5-2', 0.2, 0 ], [ '2026-11-10', 'claude-haiku-5-5', 0.51, 1000000 ], [ '2026-11-11', 'claude-haiku-5-5', 2.55, 1000000 ], [ '2026-11-12', 'claude-haiku-5-5', 0.001, 0 ], [ '2026-11-13', 'claude-haiku-5-5', 0.01, 0 ], [ '2026-11-14', 'claude-haiku-5-5', 0.01, 0 ], [ '2026-11-15', 'claude-haiku-5-5', 0.0575, 0 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

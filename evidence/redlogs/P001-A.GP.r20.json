@@ -1,0 +1,32 @@
+{
+ "pocket": "P001-A.GP.r20",
+ "recorded_at": "2026-12-09T22:11:18.569Z",
+ "head": "7f349604b5c6550d5460f3c92cf4fc9c6649047d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M .gitignore",
+  " M scripts/budget.py",
+  " M scripts/cost-report.py",
+  " M scripts/test/budget.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r16.json",
+  "?? evidence/redlogs/P001-A.GP.r16.log",
+  "?? evidence/redlogs/P001-A.GP.r17.json",
+  "?? evidence/redlogs/P001-A.GP.r17.log",
+  "?? evidence/redlogs/P001-A.GP.r18.json",
+  "?? evidence/redlogs/P001-A.GP.r18.log",
+  "?? evidence/redlogs/P001-A.GP.r19.json",
+  "?? evidence/redlogs/P001-A.GP.r19.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=code fence does not hide|works from a subfolder|four-digit decision id scripts/test/summaries.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/summaries.mjs",
+   "at_base": null,
+   "at_record": "e0539a5c47e925dc639b0861021abb098cff528c"
+  }
+ ],
+ "log": "P001-A.GP.r20.log"
+}

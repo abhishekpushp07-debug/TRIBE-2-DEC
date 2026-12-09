@@ -3,7 +3,7 @@
 - D-154 · Where the work happens · (b). The repository was attached to the session with `add_repo`; commits are pushed to `tribe`. `Kktrealestate` is never
 - D-155 · Naming of phases, pockets and their files · (b).
 - D-156 · Read everything before building · (b), done without flooding the builder's context: parallel reader agents read every page of the four books, every guide
-- D-157 · The build platform is a Claude Code cloud container (P001-A.A facts) ·
+- D-157 · The build platform is a Claude Code cloud container (P001-A.A facts) · (no choice line)
 - D-158 · Maven Central through Google's mirror, with checksum verification · (b), with Gradle dependency verification (SHA-256 in `gradle/verification-metadata.xml`): an artifact whose checksum dif
 - D-159 · Tools published only on GitHub releases · prefer tools distributed through package registries (npm, Maven, Google Maven, PyPI, the Ubuntu archive). A tool publish
 - D-160 · Order of CLAUDE.md section 10 steps · P001-A.A (it only adds files) ran first, with the inherited harness layer as its baseline (45 tests: 39 pass, 6 fail). T
@@ -11,33 +11,33 @@
 - D-162 · The Android toolchain (versions) · (a): these versions, a Gradle version catalogue, the wrapper with its SHA-256 pinned, Maven Central through Google's mir
 - D-163 · The tests-first gate, from P001-A on · `gate.config.json` names phase `P001-A`, base `a627e97` (the commit the gate was adopted at) and the ledger `evidence/re
 - D-164 · Two test seams in `scripts/p001/platform-facts.mjs` · (c). `FACTS_PROC` (default `/proc`): `self/mountinfo`, `self/cgroup` and `self/status` are read under it. `FACTS_HOSTS`:
-- D-165 · Test evidence is the test runner's JUnit XML (Node 24 only) ·
-- D-166 · progress.py version 4: about 280 typed lines, and a 4-column ledger ·
+- D-165 · Test evidence is the test runner's JUnit XML (Node 24 only) · `evidence/<pocket>/tests/` holds the runner's XML, unedited, plus `run.txt` with the command, its start time and its exi
+- D-166 · progress.py version 4: about 280 typed lines, and a 4-column ledger · Rewrite from the sketch in typed Python, checked by mypy `--strict` and ruff `ANN` and `C901`.
 - D-167 · The done-check depends on the pocket's kind, and the script computes the kind · the kind is computed, never chosen:
-- D-168 · The full-suite proof compares test names, without verify-steps or compare-steps ·
-- D-169 · Platform facts are raw command output ·
-- D-170 · evidence/ holds outputs only ·
-- D-171 · A spec unit is one guide feature ·
-- D-172 · An independent review per unit, with a carve-out ·
-- D-173 · One planted-defect runner ·
-- D-174 · Gate trims, and one fixed base ·
-- D-175 · One scanner, pointed at this build's files ·
-- D-176 · "Lint is the law" gets a pocket: P001-A.LINT (new) ·
-- D-177 · Records: one report line per pocket, one session note, no BLOCKERS.md ·
-- D-178 · The repo map and the deep-read maps ·
-- D-179 · C-006: the first build's engine is reference only ·
-- D-180 · Android: one app module and one baseline-profile module (amends D-162) ·
-- D-181 · One server process; the outbox only for remote calls ·
-- D-182 · Sessions and idempotency ·
-- D-183 · Production code: no test code, about 8 config keys, a thin NestJS router, an IP limit on do-connecting-ip ·
-- D-184 · Contracts and packages ·
-- D-185 · Sign-in with a Google ID token (planned; the owner first) ·
-- D-186 · Suppliers: one file per capability ·
-- D-187 · Drafts: one encrypted file per draft ·
-- D-188 · No extra self-run services or trackers ·
-- D-189 · Web: only the pages a browser requires ·
-- D-190 · DigitalOcean: one API, one migration job, one database, one static site ·
-- D-191 · P001-A.PROG version 4: what it builds now, and what waits for its first user ·
+- D-168 · The full-suite proof compares test names, without verify-steps or compare-steps · Every test layer writes JUnit XML into `evidence/suite/<commit>/`. The `test` recipe loops over the layers instead of ch
+- D-169 · Platform facts are raw command output · A shell script of about 40 lines prints the facts. Versions come from package.json and the lock files, never from runnin
+- D-170 · evidence/ holds outputs only · Delete version-N folders, pre-simplify copies and one-off tools once their outputs are committed. Each output names the
+- D-171 · A spec unit is one guide feature · The unit key is the phase plus the feature code, for example `P007-A02`, or else the pocket id.
+- D-172 · An independent review per unit, with a carve-out · When: once per unit at Converge; at least every 400 changed lines inside a unit; and for every pocket that touches money
+- D-173 · One planted-defect runner · One runner, `scripts/mutate.mjs`, with a timeout on each run.
+- D-174 · Gate trims, and one fixed base · Drop `id()`.
+- D-175 · One scanner, pointed at this build's files · One scanner file. It reads git history and stdin, and matches:
+- D-176 · "Lint is the law" gets a pocket: P001-A.LINT (new) · A pre-commit hook and a CI workflow run:
+- D-177 · Records: one report line per pocket, one session note, no BLOCKERS.md · Reports: one line of at most 160 characters per pocket, plus a unit summary of at most 5 lines. `make numbers` checks th
+- D-178 · The repo map and the deep-read maps · Take the map test out of `test:harness` now.
+- D-179 · C-006: the first build's engine is reference only · P002 to P007 are rebuilt test-first.
+- D-180 · Android: one app module and one baseline-profile module (amends D-162) · `:app` and one `com.android.test` module, `:baselineprofile`.
+- D-181 · One server process; the outbox only for remote calls · The worker package, `platform.jobs` and the heartbeats go.
+- D-182 · Sessions and idempotency · Keep `app.session_epochs` and `epoch_ok()`.
+- D-183 · Production code: no test code, about 8 config keys, a thin NestJS router, an IP limit on do-connecting-ip · Tests build their own module. Production has no probe route, header or switch.
+- D-184 · Contracts and packages · Fold policy, validators and fixtures into `apps/api`.
+- D-185 · Sign-in with a Google ID token (planned; the owner first) · Android Credential Manager returns a Google ID token.
+- D-186 · Suppliers: one file per capability · One file each for video, live, payments, store billing, identity and storage. Each exports supplier-neutral `kind` union
+- D-187 · Drafts: one encrypted file per draft · A draft is saved with a whole-draft PUT that carries If-Match and an Idempotency-Key.
+- D-188 · No extra self-run services or trackers · None of these services until a measured need is recorded.
+- D-189 · Web: only the pages a browser requires · About 16 routes:
+- D-190 · DigitalOcean: one API, one migration job, one database, one static site · `.do/app.yaml` holds:
+- D-191 · P001-A.PROG version 4: what it builds now, and what waits for its first user · Node is the only runner: a test fails only on an assertion (AssertionError or ERR_ASSERTION in the failure body); any ot
 - D-192 · On pause, the deep-read maps are committed (amends D-178) · (b). On resume, D-178 continues: write the index of about 111 lines, move the checked conflict candidates into `plan/con
 - D-193 · The lucid look: galaxy at the back, content brightest, liquid glass controls · (c), written as GALAXY-GLASS §2A. It refines §2's "never bounces": a lens or a knob may land with one overshoot of at mo
 - D-194 · Target load: 1 million concurrent users (the owner, 9 Dec 2026) · (b).

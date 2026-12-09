@@ -20,6 +20,8 @@ node_modules/
 /coverage
 # a mutation run's lock, manifest and copies (scripts/mutate.mjs, P001-A.GP R20)
 .mutate-backup/
+# P001-A.GP R24: the cost ledger lock, held by one budget.py log at a time
+plan/.cost-ledger.lock
 
 # Next.js
 /.next/
