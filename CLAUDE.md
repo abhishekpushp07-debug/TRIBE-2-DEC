@@ -181,7 +181,7 @@ An emulator is used only for automated regression checks in CI, never for compar
 | 15 | Accessibility | full flows with TalkBack, 200% font size, WCAG 2.2 AA contrast | manual plus automated |
 | 16 | Language coverage | 100% of strings in Hindi and English | string audit |
 | 17 | Privacy | fewer permissions, zero third-party trackers | manifest audit, Exodus scan |
-| 18 | API speed and correctness | p95 and p99 latency at target load; zero double charges under chaos tests | load test, chaos test |
+| 18 | API speed and correctness | p95 and p99 latency at the target load of 1 million concurrent users (D-194); zero double charges under chaos tests | load test, chaos test |
 | 19 | Live class: join time; audio and video delay | lower | room events, clap test |
 
 **Not comparable at launch:** catalogue size, recommendations trained at the rivals' scale, global CDN reach and live audiences in the millions.

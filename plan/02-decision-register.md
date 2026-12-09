@@ -672,3 +672,20 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (c), written as GALAXY-GLASS §2A. It refines §2's "never bounces": a lens or a knob may land with one overshoot of at most 4 % of its travel (C-018).
 - **Reason:** Rule 6 asks for lucid, glassy, glossy and galaxy; the owner asks for appealing, sophisticated and beautiful. The kit looks sophisticated because of restraint: plain content, one accent, and glass only on the control that matters, each with one physical behaviour. The same restraint keeps the glass budget of CLAUDE.md section 6 (at most 2 live layers, 60 fps on the budget phone). The 10 directions of §3 are still built and scored on real phones; they now differ in galaxy, colour and type, and share these controls.
 - **Undo:** revert the commit; §2A, rows 8 and 9 of §1, and C-018 go.
+
+## D-194 · Target load: 1 million concurrent users (the owner, 9 Dec 2026)
+- **Status:** decided, 2026-12-09, by the owner's message (order of truth 1): "resume coding the worlds ost powerful platform which can handle 1 million concurrent users perfectly in all parameters and ways." The same message restates D12 and D13: "do not rush. it must be the perfect execution as per the plan", and "if you need to ask me a question move to the next pocket and if needed next phase but do not stop ever."
+- **What the target means** (the definition the load tests use):
+  - 1,000,000 signed-in users with the app open at the same moment, across the three products, at India's evening peak.
+  - Load model until the pilot measures the real one: [guessed] about 10 API requests per user per minute at peak (feed pages, playback links, access checks, likes, watch progress), so about 170,000 requests a second. Video and live bytes never pass through the API (Mux and LiveKit carry them, CLAUDE.md section 3), so this is control traffic.
+  - "Perfectly" is Benchmark Law metric 18 at that load: p95 and p99 latency inside the budgets the API phases set, zero double charges and zero lost writes under the chaos tests, and a waiting room (never an error page) when a burst passes the tested capacity (P084).
+- **Where it is built and proven:**
+  - Metric 18 names this target (CLAUDE.md section 2, `benchmarks/metrics.md`); every engine B phase measures toward it, and P084 (G20, high-traffic release readiness, k6 load lanes and edge admission) proves it.
+  - Every API pocket keeps what scale needs: stateless API instances, pooled connections with `SET LOCAL` only (section 5), index-backed reads, and no supplier call inside a user's request.
+  - Hosting: D-190's single API service and single database stand until a load test shows they cannot reach the target; that evidence and the move then go in this register (CLAUDE.md section 3). The published limits of App Platform and Managed PostgreSQL (instance counts, sizes, read-only nodes, connection pooling) are not verified yet; they are checked at their source, with links, before the first load test.
+  - The monthly cost at this load (API, database, Mux delivery and LiveKit) is written in `OWNER-ACTIONS.md` before any paid scale-up (owner-only, section 8).
+- **What it does not change:** one live audience of millions stays a recorded gap (`benchmarks/gaps.md`). The target counts every user across many rooms; the size of one room comes from the live-class phases.
+- **Options:** (a) treat scale as a launch concern for P084 only; (b) set the target now, so every engine pocket is designed for it and every B phase measures toward it.
+- **Choice:** (b).
+- **Reason:** scale is cheap to design in and expensive to retrofit: a stateful API, a supplier call inside a request or an unindexed read chosen now would cap the platform later. The target is measured, never claimed (Benchmark Law).
+- **Undo:** remove the target from metric 18; P084 keeps its own.

@@ -4,6 +4,7 @@
 - `tribe-2-dec`, branch `tribe`, public by the owner's choice (OA-01). Progress 0.00% (0 of 3,730 pockets done); 4 doing: A, B, I, PROG. Harness layer: 85 tests, 7 failures, all inherited.
 - Simplicity audit (owner's rules 15 and 16): D-165 to D-190, C-007 to C-017, CLAUDE.md trimmed. Sign-in: OA-07 answered, D-185 superseded. Pause: D-191, D-192.
 - Design (the owner's request during the pause, 8 Dec): the lucid look is D-193, written as `GALAXY-GLASS.md` §2A (liquid glass controls over the galaxy); P006 builds it.
+- Resumed 9 Dec on the owner's message; target load 1 million concurrent users (D-194, metric 18).
 - Stopped work is saved in `evidence/paused-2026-12-08/` (its README says how to resume each part); local branches and scratch do not survive the container.
   - `P001-A.A` version 4 (43-line raw-output script, D-169) merged at 59cdf32; evidence, review.md and its independent review remain.
   - `P001-A.I` version 3 (installer fixes) merged at 2de0b5a; the evidence clean-up patch, evidence, review.md and its review remain.

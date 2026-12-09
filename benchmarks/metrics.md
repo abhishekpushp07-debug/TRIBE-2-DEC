@@ -35,7 +35,7 @@ This table is CLAUDE.md section 2 (the Benchmark Law), kept complete. "Better" w
 | 15 | Accessibility | full flows with TalkBack, 200% font size, WCAG 2.2 AA contrast | manual plus automated | every screen phase | not measured | not measured | not measured | no app yet |
 | 16 | Language coverage | 100% of strings in Hindi and English | string audit | every screen phase | not measured | not measured | not measured | no app yet |
 | 17 | Privacy | fewer permissions, zero third-party trackers | manifest audit, Exodus scan | P006 onward | not measured | not measured | not measured | no app yet |
-| 18 | API speed and correctness | p95 and p99 latency at target load; zero double charges under chaos tests | load test, chaos test | P002 onward | not measured | not comparable | not comparable | engine phases |
+| 18 | API speed and correctness | p95 and p99 latency at the target load of 1 million concurrent users (D-194); zero double charges under chaos tests | load test, chaos test | P002 onward; the full target in P084 (G20) | not measured | not comparable | not comparable | engine phases |
 | 19 | Live class: join time; audio and video delay | lower | room events, clap test | live-class phases | not measured | not measured | not measured | no app yet |
 
 "Owning phases" is a first reading of the guide's roadmap; the complete ownership table comes from `plan/maps/guide/phase-plan-200.md` once it is checked, and this column is updated then.
