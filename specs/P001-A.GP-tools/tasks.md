@@ -1,5 +1,5 @@
 # Tasks (one line per task; [head] = Opus 5.5, [hands] = Sonnet 5.5)
-- [ ] T001 [head] GP6 tests for R17 in scripts/test/mutate.test.mjs, red log, then scripts/mutate.mjs; R18 choice returned
+- [X] T001 [head] GP6 tests for R17 in scripts/test/mutate.test.mjs, red log, then scripts/mutate.mjs; R18 choice returned
 - [ ] T002 [hands] GP2 tests for R1-R3 in scripts/test/budget.test.mjs, red log, then scripts/cost-report.py
 - [ ] T003 [hands] GP2 tests for R4-R8 in scripts/test/budget.test.mjs, red log, then scripts/budget.py and the plan/cost-ledger.csv header
 - [ ] T004 [hands] GP3 tests for R9-R10 in scripts/test/pack.test.mjs, red log, then scripts/pack.mjs

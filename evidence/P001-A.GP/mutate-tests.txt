@@ -1,0 +1,16 @@
+$ node --test --test-reporter=spec scripts/test/mutate.test.mjs
+✔ mutate: a defect a test catches is caught (248.748494ms)
+✔ mutate: a defect no test catches survives (155.445961ms)
+✔ mutate: a timeout is not a catch (1364.853848ms)
+✔ mutate: a setup error is not a catch (152.620745ms)
+✔ mutate: a find that matches 0 or 2 times is refused (117.772434ms)
+✔ mutate: the file is restored after every run (548.732359ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2657.686116
+exit code: 0
