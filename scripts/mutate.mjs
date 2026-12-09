@@ -8,11 +8,11 @@
 // once on the unplanted tree. Each defect is planted alone; the test command runs with the timeout, which kills its whole
 // process group, and the defect is caught only when judge() of redlog.mjs sees an assertion fail. The file is copied aside
 // and noted in the manifest before each plant, put back after each run and checked by its blob; nothing is restored at start.
-// Exit 1 when any defect survived. SIGINT or SIGTERM stops the test's process group, puts the file back and exits 130 or 143,
-// with no evidence written.
+// Exit 1 when any defect survived. SIGINT, SIGTERM, SIGHUP or SIGQUIT stops the test's process group, puts the file back and
+// exits 128 + the signal's number, with no evidence written.
 import { execFileSync, spawn } from "node:child_process";
 import { closeSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { constants, tmpdir } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { judge } from "./redlog.mjs";
 
@@ -64,15 +64,15 @@ function recover() {
   rmSync(bak, { recursive: true });
   console.log(`restored: ${files.map((f) => f.path).join(", ") || "nothing was planted"}`);
 }
-// The test leads its own process group, so Ctrl-C does not reach it: the runner stops it, restores the file and exits as a
-// shell would after the signal (128 + its number).
-for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) process.on(signal, () => {
+// The test leads its own process group, so Ctrl-C does not reach it: on SIGINT, SIGTERM, SIGHUP or SIGQUIT (R19) the runner
+// kills that group, restores the file, gives back the lock and exits as a shell would after the signal (128 + its number).
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT"]) process.on(signal, () => {
   if (child) try { process.kill(-child.pid, "SIGKILL"); } catch {}
   if (planted) restore();
   if (outDir) rmSync(outDir, { recursive: true, force: true });
   if (locked) rmSync(bak, { recursive: true, force: true });
   console.error(`stopped by ${signal}; the file is restored and no evidence is written`);
-  process.exit(code);
+  process.exit(128 + constants.signals[signal]);
 });
 // The command leads its own process group (detached), so a timeout kills it and every process it started. The run ends when
 // the command exits, or at the timeout once its group is killed (R19). Its output goes to two files, not pipes, read when the
