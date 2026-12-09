@@ -81,3 +81,52 @@ test("E/G/O G1 without typescript in the repo's node_modules the lint reads each
   const r = lint(plantAll(), script); const { j, flagged } = verdict(r);
   assert.deepEqual(flagged, expected(ALL_FLAGGED), one(r.out)); assert.equal(j.session_reader, "lines", one(r.out)); assert.equal(verdict(app).j.session_reader, "lines", one(app.out));
 });
+
+// P001-A.SUITE SN1 to SN5 (second fix check): the parser and the line reader give the same verdict on each planted file.
+// Keys are followed through re-exports under another name, so a plain barrel is no leak; comments never count; a call or a
+// constant wrapped over lines, and `as const`, are read as one statement.
+const SN_PLANT = { keys: F4_PLANT.keys,
+  nselement: 'import * as keys from "./planted-keys";\nexport const leak = (kv: any, t: string) => kv.setItem(keys["SESSION_TOKEN"], t);\n',
+  barrelalias: 'export { SESSION_TOKEN as TOKEN_ALIAS } from "./planted-keys";\n',
+  chain: 'import { TOKEN_ALIAS } from "./planted-barrelalias";\nexport const leak = (kv: any, t: string) => kv.setItem(TOKEN_ALIAS, t);\n',
+  barreltwice: 'export {\n  TOKEN_ALIAS as TOKEN_TWICE,\n} from "./planted-barrelalias";\n',
+  chaintwice: 'import { TOKEN_TWICE } from "./planted-barreltwice";\nexport const leak = (kv: any, t: string) => kv.setItem(TOKEN_TWICE, t);\n',
+  localexport: 'const LOCAL_KEY = "tribe.session.local";\nexport { LOCAL_KEY };\n',
+  chainlocal: 'import { LOCAL_KEY } from "./planted-localexport";\nexport const leak = (kv: any, t: string) => kv.setItem(LOCAL_KEY, t);\n',
+  defaultexport: 'const DEFAULT_KEY = "tribe.session.default";\nexport { DEFAULT_KEY as default };\n',
+  multialias: 'import {\n  SESSION_TOKEN as T2,\n} from "./planted-keys";\nexport const leak = (kv: any, t: string) => kv.setItem(T2, t);\n',
+  urlstring: 'export const leak = (kv: any, t: string) => { const u = "https://example.org"; kv.setItem("tribe.session.token", t + u); };\n',
+  blockthencode: 'export const leak = (kv: any, t: string) => { /* stored below */ kv.setItem("tribe.session.token", t); };\n',
+  barrel: 'export { SESSION_TOKEN } from "./planted-keys";\n',
+  barrelok: 'import { SESSION_TOKEN } from "./planted-barrel";\nexport const keep = (secure: any, v: string) => secure.set(SESSION_TOKEN, v);\n',
+  nselementok: 'import * as keys from "./planted-keys";\nexport const keep = (secure: any, v: string) => secure.set(keys["SESSION_TOKEN"], v);\n',
+  asconst: 'const KEY = "tribe.session.extra" as const;\nexport const keep = (secure: any, v: string) => secure.set(KEY, v);\n',
+  wrappedcall: 'import { SESSION_TOKEN } from "./planted-keys";\nexport async function keep(secure: any, v: string) {\n  await secure.set(\n    SESSION_TOKEN,\n    v,\n  );\n}\n',
+  wrappedconst: 'export const SESSION_LONG_NAME =\n  "tribe.session.pending.long";\nexport const keep = (secure: any, v: string) => secure.set(SESSION_LONG_NAME, v);\n',
+  comment: '// SESSION_TOKEN and "tribe.session.token" live only in the secure store\n/* kv.setItem(SESSION_TOKEN, t)\n   is never done */\nexport const nothing = 1;\n' };
+const SN_FLAGGED = ["blockthencode", "chain", "chainlocal", "chaintwice", "defaultexport", "multialias", "nselement", "urlstring"];
+const copyApp = () => { const d = mkdtempSync(join(tmpdir(), "mlint-")); cpSync(join(APP, "app"), join(d, "app"), { recursive: true }); cpSync(join(APP, "src"), join(d, "src"), { recursive: true, filter: (p) => !p.includes("/dist") }); return d; };
+
+test("E/G/O SN1 to SN4 both readers agree: keys[\"NAME\"], a key re-exported under another name (once or twice, or a local constant exported), an export as default, a multi-line aliased import and code beside a comment are flagged; a plain barrel, as const, a call or constant wrapped over lines and a comment pass", () => {
+  const d = copyApp(); for (const [k, s] of Object.entries(SN_PLANT)) writeFileSync(join(d, "src", "core", `planted-${k}.ts`), s);
+  for (const [script, reader] of [[undefined, "typescript"], [linesCopy(), "lines"]]) {
+    const r = lint(d, script); const { j, flagged } = verdict(r);
+    assert.deepEqual(flagged, expected(SN_FLAGGED), `${reader}: ${one(r.out)}`); assert.equal(j.session_reader, reader, one(r.out));
+  }
+});
+
+test("E/G/O SN5 the session rule reads every .ts, .tsx, .js and .jsx file under the app and every .json but package files and lockfiles; node_modules, build output, dot-folders and tests are skipped", () => {
+  const d = copyApp(); const leak = 'export const leak = (kv, t) => kv.setItem("tribe.session.token", t);\n';
+  const files = { "lib/planted-outside.ts": leak, "constants/planted-outkeys.ts": 'export const OUTSIDE_KEY = "tribe.session.outside";\n',
+    "src/core/planted-useoutside.ts": 'import { OUTSIDE_KEY } from "../../constants/planted-outkeys";\nexport const leak = (kv: any, t: string) => kv.setItem(OUTSIDE_KEY, t);\n',
+    "src/core/planted-js.js": leak, "src/ui/planted-jsx.jsx": 'export const Leak = ({ kv, t }) => { kv.setItem("tribe.session.token", t); return <div />; };\n',
+    "src/core/planted-config.json": '{ "token": "tribe.session.token" }\n',
+    "node_modules/x/leak.js": leak, "dist/leak.js": leak, "build/leak.js": leak, "web-build/leak.js": leak, ".expo/leak.ts": leak, "src/core/planted-fake.test.ts": leak,
+    "package.json": '{ "name": "x", "config": { "k": "tribe.session.token" } }\n', "package-lock.json": '{ "k": "tribe.session.token" }\n' };
+  for (const [f, s] of Object.entries(files)) { mkdirSync(join(d, f, ".."), { recursive: true }); writeFileSync(join(d, f), s); }
+  const want = ["lib/planted-outside.ts", "src/core/planted-config.json", "src/core/planted-js.js", "src/core/planted-useoutside.ts", "src/ui/planted-jsx.jsx"].map((f) => `${f}: session material outside the secure store`);
+  for (const [script, reader] of [[undefined, "typescript"], [linesCopy(), "lines"]]) {
+    const r = lint(d, script); const { j, flagged } = verdict(r);
+    assert.deepEqual(flagged, want, `${reader}: ${one(r.out)}`); assert.equal(j.session_reader, reader, one(r.out));
+  }
+});

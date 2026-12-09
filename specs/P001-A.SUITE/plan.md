@@ -10,7 +10,7 @@ No tables, endpoints or screens. Not crucial (harness only).
 | `package.json` | F6: `test:harness` (run by `make test`) is `node scripts/suite.mjs`. |
 | `scripts/test/known-red.json` | New: the failures owned by unfinished units, each with its expected message (F3). |
 | `scripts/test/suite.test.mjs` | New: R1, R2, F1 to F3, F5, F6, G2 to G4 against throwaway test folders. |
-| `scripts/mobile-lint.mjs`, `scripts/test/mobile-lint.test.mjs` | R3, F4, G1: the session rule follows keys across files, read by the TypeScript parser or line by line; planted cases. |
+| `scripts/mobile-lint.mjs`, `scripts/test/mobile-lint.test.mjs` | R3, F4, G1, SN1 to SN5: the session rule follows keys across files and re-exports, read by the TypeScript parser or line by line, over every source and .json file; planted cases. |
 | `legacy/tribe-21-final.json`, `scripts/test/mobile-switch.test.mjs` | R4: the recorded legacy commit; F3: the expo-crypto check as its own test. |
 | `scripts/ui-runner.mjs`, `scripts/test/ui.test.mjs` | R5: the installed chromium when Playwright's build is missing; F5: its default folder. |
 | `Makefile` | R6: `scans` creates `.run/`. |

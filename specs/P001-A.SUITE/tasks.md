@@ -25,3 +25,9 @@
 - [x] T19 G2, G3: write the G2 test (`r17`) and the G3 test (`r18`), both covering `scripts/suite.mjs`; fix the exit rule and make paths unique; retitle F2 and F3.
 - [x] T20 G4: write the vanished-file and signal tests, each red against a planted defect (`r19`, `r20`), then put the code back.
 - [x] T21 Rewrite `scripts/test/test-names.json`; `node scripts/suite.mjs` exits 0 here and in a fresh clone; refresh `suite.txt` and `suite-clone.txt`.
+
+## After the second fix check (SN1 to SN6)
+- [x] T22 SN1 to SN4: write `E/G/O SN1 to SN4 both readers agree …` (`r21`, covers `scripts/mobile-lint.mjs`); read `ns["NAME"]`, follow re-exports, drop comments, join wrapped statements, accept `as const`.
+- [x] T23 SN5: write `E/G/O SN5 …` (`r22`); read every source file and .json under the app.
+- [x] T24 Plant the two defects the second fix check left alive (line reader without multi-line aliases, `r23`; re-exports not followed, `r24`), see the SN1 to SN4 test fail, put the code back.
+- [x] T25 SN6: the lint's limits written into the spec (no code). Rewrite `test-names.json`; refresh `suite.txt` and `suite-clone.txt`.
