@@ -41,7 +41,8 @@ todo="$(missing)"
 [ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }
 work="$(mktemp -d "$SDK/.download.XXXXXX")"; trap 'rm -rf "$work"' EXIT
 if [[ "$todo" == *"cmdline-tools;latest"* ]]; then
-  [ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }
+  { [ ! -e "$TOOLS" ] && [ ! -L "$TOOLS" ] && [ ! -f "$SDK/cmdline-tools" ]; } ||
+    { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }
   fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"
   unzip -q "$work/$ZIP_NAME" -d "$work"
   mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"
