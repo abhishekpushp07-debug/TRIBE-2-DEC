@@ -23,8 +23,8 @@ Version 4c (the answer to review 4; every code change starts from a failing test
 - [x] T058 [US1] Script: `scripts/p001/platform-facts.sh`, the smallest change that passes.
 - [x] T059 [US1] Simplify pass: before and after numbers in `evidence/P001-A.A/lint.txt` and the report line.
 - [x] T060 [US1] Evidence: `evidence/P001-A.A/facts.txt` (one real run with network), `facts.md` (by hand), `review.md` (41 findings typed), `review-v3.json` (masked), `lint.txt`.
-- [x] T061 [US1] Planted defects: `evidence/P001-A.A/mutations.py` (51), `evidence/P001-A.A/mutations.txt` (51 of 51 caught in both runs, at 51bf6f1).
+- [x] T061 [US1] Planted defects: `evidence/P001-A.A/mutations.py` (52), `evidence/P001-A.A/mutations.txt` (52 of 52 caught in both runs, at 7b68f49).
 - [ ] T062 [US1] Harness layer before (6534557) and after: `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log`.
 - [ ] T063 [US1] Records for the orchestrator: `<scratch>/scratchpad/rework-A4c/proposals.md` (not committed).
-- [ ] T064 [US1] Converge: the code against the spec, the plan, the rulings and every finding.
+- [x] T064 [US1] Converge: the code against the spec, the plan, the rulings and every finding. Found: a change to the network header's number alone passed all 9 tests at af68284; R10's test reads that number since 7b68f49, and the defect is the 52nd planted.
 - [ ] T065 [US1] Independent review of version 4c (D-172); `tests.txt` recorded after the merge.

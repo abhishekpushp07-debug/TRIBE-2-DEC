@@ -1,6 +1,6 @@
-# One line per defect: the verdict, [the requirements of specs/P001-A.A/spec.md it breaks], the defect, then after "<-" the tests that failed (each name cut at 70 characters). "review 2", "review 3" and "review 4" mark a defect taken from a finding of the second, third or fourth independent review (a defect it showed surviving, or a fault it found that the code must not have again); "ruling n" a defect the orchestrator's ruling n on review 4 named; "the A4 brief's decision 4" is the design that R7 replaced. Both runs use the same 51 defects.
+# One line per defect: the verdict, [the requirements of specs/P001-A.A/spec.md it breaks], the defect, then after "<-" the tests that failed (each name cut at 70 characters). "review 2", "review 3" and "review 4" mark a defect taken from a finding of the second, third or fourth independent review (a defect it showed surviving, or a fault it found that the code must not have again); "ruling n" a defect the orchestrator's ruling n on review 4 named; "converge" the one that version 4c's converge check found surviving at af68284; "the A4 brief's decision 4" is the design that R7 replaced. Both runs use the same 52 defects.
 == Run 1: a plain temporary folder
-$ python3 evidence/P001-A.A/mutations.py <output file>   # at 51bf6f1, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T12:05:54Z to 2026-12-09T12:29:54Z; exit code 0; this header and the last line were added afterwards
+$ python3 evidence/P001-A.A/mutations.py <output file>   # at 7b68f49, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T12:39:53Z to 2026-12-09T13:04:20Z; exit code 0; this header and the last line were added afterwards
 CAUGHT  [R1] R1: any single argument accepted  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: the usage line on standard output  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: exit 1 instead of 2  <- R1 any argument other than --no-network exits 2 with the usage line on
@@ -44,6 +44,7 @@ CAUGHT  [R10] ruling 1: the timeout fixed at 20 s, the network's included  <- R1
 CAUGHT  [R10] ruling 1: the network deadline 12 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 3, spec#5: the network deadline 1200 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, fact#0: the header says 120 s, the deadline applied is 60 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] converge (review 4, fact#0 the other way): the header says 60 s, the deadline applied is 120 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 2 (review 4, reproduce#0): the deadline counted per host  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 3, spec#5, and ruling 1: Google's Maven Central mirror swapped for another host  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] ruling 1: the mirror's line deleted  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
@@ -52,10 +53,10 @@ CAUGHT  [R10] review 4, break#0: the -w format cut to URL and status  <- R10 a b
 CAUGHT  [R1, R10] review 4, spec#1: a bare run refused with exit 2  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, spec#1: a bare run skips the probes  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, spec#1: a bare run probes without -L, the --no-network output unchanged  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-51 of 51 caught   (the runner's last line on the console)
+52 of 52 caught   (the runner's last line on the console)
 
 == Run 2: a temporary folder whose path has a space (review 4's break#3 a)
-$ python3 evidence/P001-A.A/mutations.py <output file>   # at 51bf6f1, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder named "sp ace" under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T12:05:54Z to 2026-12-09T12:29:53Z; exit code 0; this header and the last line were added afterwards
+$ python3 evidence/P001-A.A/mutations.py <output file>   # at 7b68f49, in a throwaway git worktree of rework-A4b under <scratch> (detached, removed afterwards), Node v24.22.3 first on PATH, HOME set to an empty folder and TMPDIR to an empty folder named "sp ace" under <scratch> (both empty afterwards), NODE_TEST_CONTEXT unset; 2026-12-09T12:39:53Z to 2026-12-09T13:04:23Z; exit code 0; this header and the last line were added afterwards
 CAUGHT  [R1] R1: any single argument accepted  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: the usage line on standard output  <- R1 any argument other than --no-network exits 2 with the usage line on
 CAUGHT  [R1] R1: exit 1 instead of 2  <- R1 any argument other than --no-network exits 2 with the usage line on
@@ -99,6 +100,7 @@ CAUGHT  [R10] ruling 1: the timeout fixed at 20 s, the network's included  <- R1
 CAUGHT  [R10] ruling 1: the network deadline 12 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 3, spec#5: the network deadline 1200 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, fact#0: the header says 120 s, the deadline applied is 60 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
+CAUGHT  [R10] converge (review 4, fact#0 the other way): the header says 60 s, the deadline applied is 120 s  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 2 (review 4, reproduce#0): the deadline counted per host  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 3, spec#5, and ruling 1: Google's Maven Central mirror swapped for another host  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] ruling 1: the mirror's line deleted  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
@@ -107,4 +109,4 @@ CAUGHT  [R10] review 4, break#0: the -w format cut to URL and status  <- R10 a b
 CAUGHT  [R1, R10] review 4, spec#1: a bare run refused with exit 2  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, spec#1: a bare run skips the probes  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
 CAUGHT  [R10] review 4, spec#1: a bare run probes without -L, the --no-network output unchanged  <- R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 an
-51 of 51 caught   (the runner's last line on the console)
+52 of 52 caught   (the runner's last line on the console)
