@@ -178,7 +178,7 @@ test("R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so", (t) => 
   const fx = fixture(t);
   const r = run(SCRIPT, fx, { HOME: undefined, ANDROID_HOME: undefined });
   assert.equal(r.status, 1, r.stdout + r.stderr);
-  assert.match(r.stderr, /: HOME: set HOME or ANDROID_HOME\n$/);
+  assert.equal(r.stderr.replace(/: line \d+:/, ":"), `${SCRIPT}: HOME: set HOME or ANDROID_HOME\n`, "bash's one line, nothing else");
   assert.equal(r.stdout, "");
 });
 

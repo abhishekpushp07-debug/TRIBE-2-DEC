@@ -1,0 +1,50 @@
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK (90.226083ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked (32.24132ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (56.645778ms)
+✔ R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing (40.286459ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (24.153659ms)
+✖ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (6.865414ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (26.358735ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (180.421216ms)
+✔ R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner (7250.623054ms)
+✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (62.000971ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (53.032489ms)
+✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (48.660287ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (40.035994ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2106.888806ms)
+✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1) is refused with exit 6 and left as it was (120.241394ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10221.325627
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:177:1
+✖ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (6.865414ms)
+  AssertionError [ERR_ASSERTION]: bash's one line, nothing else
+  + actual - expected
+  
+  + 'android-sdk: canary-gh-token\n' +
+  +   '<scratch>/rework-I3b/rl-wt/scripts/p001/android-sdk.sh: HOME: set HOME or ANDROID_HOME\n'
+  - '<scratch>/rework-I3b/rl-wt/scripts/p001/android-sdk.sh: HOME: set HOME or ANDROID_HOME\n'
+  
+      at TestContext.<anonymous> (file://<scratch>/rework-I3b/rl-wt/scripts/test/p001-android-sdk.test.mjs:181:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'android-sdk: canary-gh-token\n<scratch>/rework-I3b/rl-wt/scripts/p001/android-sdk.sh: HOME: set HOME or ANDROID_HOME\n',
+    expected: '<scratch>/rework-I3b/rl-wt/scripts/p001/android-sdk.sh: HOME: set HOME or ANDROID_HOME\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
