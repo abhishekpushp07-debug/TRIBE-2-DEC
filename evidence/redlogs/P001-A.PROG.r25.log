@@ -1,0 +1,37 @@
+✖ R10 the re-check runs in a fresh worktree of HEAD with the main checkout's node_modules linked, and removes it (4767.87408ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4854.628028
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R10 the re-check runs in a fresh worktree of HEAD with the main checkout's node_modules linked, and removes it (4767.87408ms)
+  AssertionError [ERR_ASSERTION]: PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST
+  Pichhle 0 ghante 0 min (14:00 IST se): -7.14% (0 pockets) · wapas doing: P001-A.A
+  Abhi chal raha: kuch nahi
+  Atka hua: kuch nahi
+  Jaanch: 1 random done pocket dobara test kiye: 0/1 pass · wapas doing: P001-A.A
+  Agla: tay nahi
+  P001-A.A: re-check: check 2: the run exited with 1
+  P001-A.A: re-check: check 2: evidence/P001-A.A/tests/node.xml is refused: `scripts/test/P001-A.A.test.mjs` failed without an assertion (testCodeFailure)
+  P001-A.A: re-check: check 3: `R1 P001-A.A works` is not a passed test case
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:648:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST\nPichhle 0 ghante 0 min (14:00 IST se): -7.14% (0 pockets) · wapas doing: P001-A.A\nAbhi chal raha: kuch nahi\nAtka hua: kuch nahi\nJaanch: 1 random done pocket dobara test kiye: 0/1 pass · wapas doing: P001-A.A\nAgla: tay nahi\nP001-A.A: re-check: check 2: the run exited with 1\nP001-A.A: re-check: check 2: evidence/P001-A.A/tests/node.xml is refused: `scripts/test/P001-A.A.test.mjs` failed without an assertion (testCodeFailure)\nP001-A.A: re-check: check 3: `R1 P001-A.A works` is not a passed test case\n',
+    expected: /^Jaanch: 1 random done pocket dobara test kiye: 1\/1 pass$/m,
+    operator: 'match',
+    diff: 'simple'
+  }

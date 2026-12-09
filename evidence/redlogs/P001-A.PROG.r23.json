@@ -1,0 +1,41 @@
+{
+ "pocket": "P001-A.PROG.r23",
+ "recorded_at": "2026-12-09T17:33:57.066Z",
+ "head": "85a0055739c576f490404b08a36010bd4160db50",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "D  evidence/P001-A.PROG/tests.txt",
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md",
+  "?? evidence/redlogs/P001-A.PROG.r14.json",
+  "?? evidence/redlogs/P001-A.PROG.r14.log",
+  "?? evidence/redlogs/P001-A.PROG.r15.json",
+  "?? evidence/redlogs/P001-A.PROG.r15.log",
+  "?? evidence/redlogs/P001-A.PROG.r16.json",
+  "?? evidence/redlogs/P001-A.PROG.r16.log",
+  "?? evidence/redlogs/P001-A.PROG.r17.json",
+  "?? evidence/redlogs/P001-A.PROG.r17.log",
+  "?? evidence/redlogs/P001-A.PROG.r18.json",
+  "?? evidence/redlogs/P001-A.PROG.r18.log",
+  "?? evidence/redlogs/P001-A.PROG.r19.json",
+  "?? evidence/redlogs/P001-A.PROG.r19.log",
+  "?? evidence/redlogs/P001-A.PROG.r20.json",
+  "?? evidence/redlogs/P001-A.PROG.r20.log",
+  "?? evidence/redlogs/P001-A.PROG.r21.json",
+  "?? evidence/redlogs/P001-A.PROG.r21.log",
+  "?? evidence/redlogs/P001-A.PROG.r22.json",
+  "?? evidence/redlogs/P001-A.PROG.r22.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^R2 a ledger that drops scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "fa1b584e1b901322e5f39ce8121049b09a1563dc"
+  }
+ ],
+ "log": "P001-A.PROG.r23.log"
+}
