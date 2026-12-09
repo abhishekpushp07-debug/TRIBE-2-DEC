@@ -1,7 +1,7 @@
 # P001-A.I planted defects: 95 of 95 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
-# Run 1, version 3d's tests: at commit ea520b1 (script as at 76a47dd, tests as at ea520b1, this list as at 6989ee2) in a
-# throwaway git worktree (<scratch>/rework-I3d/wt-muta, removed afterwards), Node v24.22.3, 9 Dec 2026 from 14:16:30Z,
-# NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3d/tmp/muta, PATH=/opt/node24/bin:$PATH: real 5m15.7s. Command (the
+# Run 1, version 3d's tests: at commit 23b3000 (script as at 76a47dd, tests as at 23b3000, this list as at 6989ee2) in a
+# throwaway git worktree (<scratch>/rework-I3d/wt-muta, removed afterwards), Node v24.22.3, 9 Dec 2026 from 14:23:41Z,
+# NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3d/tmp/muta, PATH=/opt/node24/bin:$PATH: real 5m10.0s. Command (the
 # worktree's own copy of the runner): python3 <scratch>/rework-I3d/wt-muta/evidence/P001-A.I/mutations.py
 # <scratch>/rework-I3d/wt-muta <scratch>/rework-I3d/muta.txt
 # The first 6: the re-review of version 3c's survivors (spec 0 and reproduce 0: a lock file beside the SDK folder, a
@@ -105,9 +105,9 @@ CAUGHT   pass 14 fail 1  R11 a foreign folder deleted and replaced  <- R11 a cmd
 CAUGHT   pass 14 fail 1  R11 a foreign folder moved aside without a word  <- R11 a cmdline-tools/latest at another revisi
 CAUGHT   pass 14 fail 1  R11 the refusal exits 0  <- R11 a cmdline-tools/latest at another revisi
 restored: scripts/test/p001-android-sdk.test.mjs pass 15 fail 0
-# Run 2, version 3c's tests: the same 95 defects at the same commit, at the same time as run 1 (from 14:16:30Z), in a
+# Run 2, version 3c's tests: the same 95 defects at the same commit, at the same time as run 1 (from 14:23:41Z), in a
 # second throwaway worktree (<scratch>/rework-I3d/wt-mutb, removed afterwards) whose test file is version 3c's
-# (git checkout f75ebc2 -- scripts/test/p001-android-sdk.test.mjs), TMPDIR=<scratch>/rework-I3d/tmp/mutb: real 5m09.9s.
+# (git checkout f75ebc2 -- scripts/test/p001-android-sdk.test.mjs), TMPDIR=<scratch>/rework-I3d/tmp/mutb: real 5m06.1s.
 # Command: python3 <scratch>/rework-I3d/wt-mutb/evidence/P001-A.I/mutations.py <scratch>/rework-I3d/wt-mutb
 # <scratch>/rework-I3d/mutb.txt. 89 of 95 caught: the first 6 SURVIVED (each passes all 15 of version 3c's tests).
 # "R1 a refused download left behind (no trap)" and "R2 the lock is a file, written by every run" fail one test fewer
