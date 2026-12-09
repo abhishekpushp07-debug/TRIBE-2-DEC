@@ -2,14 +2,19 @@
 //   node scripts/redlog.mjs record <pocket> --covers <file> [<file> …] -- <test command …>
 // The command must fail with an assertion. A log that only shows an import, syntax or setup error is rejected, and so is a
 // passing run. The entry keeps the time, HEAD, the uncommitted files and each covered file's blob at the phase base and now.
+// The .log names no machine path: the repository root reads <repo> and the OS temp folder <tmp> (P001-A.GP).
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 const root = process.env.GATE_ROOT || process.cwd();
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 // A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
 // argument back (seen with "[id]" paths in P006), which must not count as a version of the file.
 const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? git("hash-object", "--", p).trim() : null; return v && /^[0-9a-f]{40}$/.test(v) ? v : null; } catch { return null; } };
+// Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
+const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
+  .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
 export function judge(out, code) {
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
@@ -32,6 +37,6 @@ if (import.meta.main && cmd === "record") {
   const entry = { pocket, recorded_at: new Date().toISOString(), head: git("rev-parse", "HEAD").trim(), base: cfg.base,
     uncommitted: git("status", "--porcelain").split("\n").filter(Boolean), command: command.join(" "), exit_code: r.status,
     covers: covers.map((p) => ({ path: p, at_base: blob(cfg.base, p), at_record: blob(null, p) })), log: `${pocket}.log` };
-  writeFileSync(join(dir, `${pocket}.log`), out); writeFileSync(join(dir, `${pocket}.json`), JSON.stringify(entry, null, 1));
+  writeFileSync(join(dir, `${pocket}.log`), mask(out)); writeFileSync(join(dir, `${pocket}.json`), JSON.stringify(entry, null, 1));
   console.log(JSON.stringify(entry));
 }
