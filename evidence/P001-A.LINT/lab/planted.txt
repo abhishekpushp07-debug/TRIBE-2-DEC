@@ -1,0 +1,60 @@
+Made at 1395554 by evidence/P001-A.LINT/lab/run/planted.sh (git show 1395554:evidence/P001-A.LINT/lab/run/planted.sh), 2026-12-09 15:36 UTC; <tmp> is the script's mktemp -d folder.
+$ N24=/opt/node24/bin/node NM=<scratch>/lintlab/tsjs/node_modules TMPDIR=<scratch>/lintlab-commit/work/tmp bash evidence/P001-A.LINT/lab/run/planted.sh
+
+$ node --version; node -p "[\"eslint\", \"@eslint/js\", \"typescript-eslint\", \"typescript\", \"eslint-plugin-sonarjs\", \"eslint-plugin-unicorn\", \"eslint-plugin-import-x\", \"globals\"].map((p) => p + \"@\" + require(\"./node_modules/\" + p + \"/package.json\").version).join(\" \")"
+v24.22.3
+eslint@10.16.0 @eslint/js@10.0.1 typescript-eslint@8.75.0 typescript@5.9.3 eslint-plugin-sonarjs@4.2.3 eslint-plugin-unicorn@80.0.0 eslint-plugin-import-x@4.19.0 globals@17.15.0
+[exit 0]
+
+== 1. The TS and JS planted cases: every expected rule fires (FIRED and ABSENT-OK lines left out)
+
+$ node node_modules/eslint/bin/eslint.js -f json -o planted.json zz-synth/planted
+[exit 1]
+
+$ node check.mjs planted.json | grep -v -e '^FIRED ' -e '^ABSENT-OK '
+SUMMARY expected-fired=119 missed=0 unexpected=0
+[exit 0]
+
+== 2. The agent-pattern files: each *.bad.* file must get a finding, each *.ok.* file none
+
+$ node node_modules/eslint/bin/eslint.js -f json -o agent.json zz-synth/agent/ts
+[exit 1]
+
+$ node badok.mjs agent.json | grep -c '^BAD-CAUGHT '
+51
+[exit 0]
+
+$ node badok.mjs agent.json | grep -v -e '^BAD-CAUGHT ' -e '^OK-CLEAN '
+OTHER apps/api/src/payments.ts :: 
+OTHER packages/contracts/src/index.ts :: 
+OK-FLAGGED t05-fnlen.ok.ts :: max-statements@1
+OK-FLAGGED t35-flagpair.ok.ts :: @typescript-eslint/consistent-type-definitions@2
+BAD-MISSED t38-narrate.bad.ts :: 
+BAD-MISSED t40-trivial.bad.ts :: 
+OK-FLAGGED t41-disable.ok.ts :: (no-inline-config)@1, @typescript-eslint/max-params@2
+BAD-MISSED t44-unreachable.bad.ts :: 
+SUMMARY bad=54 ok=43 failures=6
+[exit 0]
+
+== 3. Bad files caught by a rule the entry drops, with the rules that still catch them
+
+$ node -e '
+const drop = new Set(["sonarjs/cognitive-complexity", "max-statements", "unicorn/max-nested-calls"]);
+let only = 0;
+for (const f of require("./agent.json")) {
+  const name = f.filePath.replace(/.*\/agent\/ts\//, ""); if (!/\.bad\./.test(name)) continue;
+  const ids = [...new Set(f.messages.map((m) => m.ruleId ?? "(no rule id)"))], hit = ids.filter((r) => drop.has(r));
+  if (!hit.length) continue; const rest = ids.filter((r) => !drop.has(r)); if (!rest.length) only++;
+  console.log(name, "dropped:", hit.join(","), "still caught by:", rest.join(",") || "nothing");
+}
+console.log("bad files caught only by a dropped rule:", only);'
+t02-cognitive.bad.ts dropped: sonarjs/cognitive-complexity still caught by: max-depth
+t05-fnlen.bad.ts dropped: max-statements still caught by: max-lines-per-function
+bad files caught only by a dropped rule: 0
+[exit 0]
+
+== 4. The one TS miss that tsc covers: unreachable code under allowUnreachableCode false
+
+$ node node_modules/typescript/bin/tsc --noEmit --strict --allowUnreachableCode false --target es2022 --module nodenext zz-synth/agent/ts/t44-unreachable.bad.ts
+zz-synth/agent/ts/t44-unreachable.bad.ts(3,3): error TS7027: Unreachable code detected.
+[exit 2]
