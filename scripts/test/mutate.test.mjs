@@ -39,6 +39,8 @@ function expectRun(r, status, planted, caught, survived, files = ["add.mjs", "ad
   assert.equal(r.stdout, `${JSON.stringify(r.ev)}\n`);
 }
 const source = (d) => readFileSync(join(d, "add.mjs"), "utf8");
+// A command that does js only while the defect "minus" is planted, and passes otherwise (as on the baseline run).
+const whenPlanted = (js) => [process.execPath, "-e", `const fs = require("node:fs"); if (fs.readFileSync("add.mjs", "utf8").includes("a - b")) { ${js} }`];
 
 test("mutate: a defect a test catches is caught", () => {
   const d = fixture();
@@ -76,6 +78,20 @@ test("mutate: a timeout is not a catch", async () => {
   const beat = () => (existsSync(join(d, "beat.txt")) ? statSync(join(d, "beat.txt")).size : 0);
   const before = beat(); await sleep(300);
   assert.ok(before > 0); assert.equal(beat(), before);
+});
+
+test("mutate: a red baseline is refused", () => {
+  // A command that fails on the unplanted tree would "catch" every defect: the list is refused before anything is planted.
+  // The first command records the add.mjs it saw, so it ran once, on the unplanted file; the second times out.
+  const seen = [process.execPath, "-e", 'const fs = require("node:fs"); fs.appendFileSync("seen.txt", fs.readFileSync("add.mjs", "utf8")); console.log("AssertionError [ERR_ASSERTION]: always red"); process.exit(1);'];
+  const hang = [process.execPath, "-e", "setTimeout(() => {}, 20000)"];
+  for (const [test, timeout_s] of [[seen, 30], [hang, 0.5]]) {
+    const d = fixture(), r = mutate(d, [minus, unused], { test, timeout_s });
+    assert.equal(r.status, 2); assert.match(r.stderr, /the baseline is red/);
+    assert.equal(r.stdout, ""); assert.equal(r.ev, null);
+    assert.equal(source(d), SRC); assert.equal(existsSync(join(d, ".mutate-backup")), false);
+    if (test === seen) assert.equal(readFileSync(join(d, "seen.txt"), "utf8"), SRC);
+  }
 });
 
 test("mutate: a setup error is not a catch", () => {
@@ -118,11 +134,14 @@ test("mutate: a bad list is refused before anything is planted", () => {
     ...[undefined, ""].map((find) => [one({ find }), /"find"/]),
     ...[undefined, 5].map((replace) => [one({ replace }), /"replace"/]),
     [one({ covers: undefined }), /"covers"/],
+    // A good list outside the root: its evidence could not be checked against it.
+    ["<outside>", /not inside the root/],
   ];
   for (const [text, names] of cases) {
     const d = fixture(); mkdirSync(join(d, "sub")); symlinkSync(join(outside, "add.mjs"), join(d, "link.mjs"));
-    if (text === "<folder>") mkdirSync(join(d, "defects.json")); else if (text !== null) writeFileSync(join(d, "defects.json"), text);
-    const r = spawnSync(process.execPath, [MUTATE, "defects.json"], { cwd: d, encoding: "utf8" });
+    let at = "defects.json";
+    if (text === "<folder>") mkdirSync(join(d, at)); else if (text === "<outside>") writeFileSync(at = join(outside, at), list({})); else if (text !== null) writeFileSync(join(d, at), text);
+    const r = spawnSync(process.execPath, [MUTATE, at], { cwd: d, encoding: "utf8" });
     assert.equal(r.status, 2, `${text}: ${r.stderr}`);
     assert.match(r.stderr, names, text);
     assert.equal(r.stdout, "");
@@ -138,7 +157,7 @@ test("mutate: the file is restored after every run", () => {
   assert.equal(source(d), SRC);
   assert.deepEqual(readdirSync(d).sort(), files);
   // A runner killed while its defect is planted restores the file when it next starts.
-  const killed = mutate(d, [minus], { test: [process.execPath, "-e", 'process.kill(process.ppid, "SIGKILL")'] });
+  const killed = mutate(d, [minus], { test: whenPlanted('process.kill(process.ppid, "SIGKILL");') });
   assert.equal(killed.status, null);
   assert.notEqual(source(d), SRC);
   expectRun(mutate(d, [minus]), 0, 1, 1, []);
@@ -149,8 +168,8 @@ test("mutate: the file is restored after every run", () => {
 test("mutate: a signal restores the file", async () => {
   for (const [signal, code] of [["SIGINT", 130], ["SIGTERM", 143]]) {
     const d = fixture();
-    // The test command beats every 20 ms for 20 s: the runner waits on it, with the defect planted, when the signal comes.
-    const slow = [process.execPath, "-e", 'const fs = require("node:fs"); setInterval(() => fs.appendFileSync("beat.txt", "."), 20); setTimeout(() => process.exit(0), 20000);'];
+    // With the defect planted, the test command beats every 20 ms for 20 s: the runner waits on it when the signal comes.
+    const slow = whenPlanted('setInterval(() => fs.appendFileSync("beat.txt", "."), 20); setTimeout(() => process.exit(0), 20000);');
     writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: slow, timeout_s: 60, defects: [minus] }));
     const runner = spawn(process.execPath, [MUTATE, "defects.json"], { cwd: d, stdio: "ignore" }), exited = once(runner, "exit");
     const beat = () => (existsSync(join(d, "beat.txt")) ? statSync(join(d, "beat.txt")).size : 0);
@@ -172,7 +191,7 @@ test("mutate: a signal restores the file", async () => {
 test("mutate: a file that cannot be restored stops the runner", () => {
   const d = fixture();
   // The test command removes the backup, so the planted file cannot be put back: the runner says so and writes no evidence.
-  const r = mutate(d, [minus], { test: [process.execPath, "-e", 'require("node:fs").rmSync(".mutate-backup", { recursive: true })'] });
+  const r = mutate(d, [minus], { test: whenPlanted('fs.rmSync(".mutate-backup", { recursive: true });') });
   assert.equal(r.status, 2);
   assert.match(r.stderr, /add\.mjs is not restored/);
   assert.equal(r.ev, null);
