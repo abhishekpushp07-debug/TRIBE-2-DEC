@@ -1,0 +1,15 @@
+$ node --test --test-reporter=spec scripts/test/pack.test.mjs
+✔ pack: a rule is cut exactly (151.577103ms)
+✔ pack: a detail section is cut exactly (141.86718ms)
+✔ pack: the same job gives the same bytes (524.695471ms)
+✔ pack: the lens is last (137.250192ms)
+✔ pack: an oversize pack is refused with its parts (111.674983ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1136.862852
+exit code: 0
