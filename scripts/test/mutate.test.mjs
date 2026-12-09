@@ -4,9 +4,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const MUTATE = join(import.meta.dirname, "..", "mutate.mjs");
@@ -73,8 +73,9 @@ test("mutate: a setup error is not a catch", () => {
 });
 
 test("mutate: a find that matches 0 or 2 times is refused", () => {
-  for (const bad of [{ find: "a * b" }, { find: " => " }, { file: "gone.mjs" }]) {
-    const d = fixture();
+  // Occurrences are counted overlapping: "aa" occurs twice in "aaa".
+  for (const bad of [{ find: "a * b" }, { find: " => " }, { file: "gone.mjs" }, { file: "aaa.txt", find: "aa" }]) {
+    const d = fixture(); writeFileSync(join(d, "aaa.txt"), "aaa\n");
     // The good defect comes first: nothing is planted and the command never runs, because the list is checked first.
     const r = mutate(d, [minus, { ...minus, id: "bad", ...bad }], { test: [process.execPath, "-e", 'require("node:fs").writeFileSync("ran.txt", "")'] });
     assert.equal(r.status, 2);
@@ -83,6 +84,37 @@ test("mutate: a find that matches 0 or 2 times is refused", () => {
     assert.equal(r.ev, null);
     assert.equal(existsSync(join(d, "ran.txt")), false);
     assert.equal(source(d), SRC);
+  }
+});
+
+test("mutate: a bad list is refused before anything is planted", () => {
+  // The command would write ran.txt if it ever ran. Each case changes one field of a good list.
+  const ran = [process.execPath, "-e", 'require("node:fs").writeFileSync("ran.txt", "")'];
+  const list = (change) => JSON.stringify({ id: "fx", test: ran, timeout_s: 30, defects: [minus], ...change });
+  const one = (change) => list({ defects: [{ ...minus, ...change }] });
+  const outside = mkdtempSync(join(tmpdir(), "mutate-outside-")); writeFileSync(join(outside, "add.mjs"), SRC);
+  // [the list file's text (null: no file; "<folder>": a folder in its place), what the refusal names]
+  const cases = [
+    [null, /defects\.json/], ["<folder>", /defects\.json/], ["{", /defects\.json/],
+    ...[undefined, "", "PX/x", "../x", ".x", "a b", 7].map((id) => [list({ id }), /the list's "id"/]),
+    ...[undefined, "node --test", [], [""], [process.execPath, 1]].map((test) => [list({ test }), /"test"/]),
+    ...[undefined, 0, -1, "30"].map((timeout_s) => [list({ timeout_s }), /"timeout_s"/]),
+    ...[undefined, []].map((defects) => [list({ defects }), /"defects"/]),
+    ...[undefined, "", 5].map((id) => [one({ id }), /defect .*"id"/]), [list({ defects: [minus, { ...unused, id: "minus" }] }), /defect .*"id"/],
+    ...[undefined, "", "gone.mjs", "sub", "link.mjs", `../${basename(outside)}/add.mjs`, join(outside, "add.mjs")].map((file) => [one({ file }), /"file"/]),
+    ...[undefined, ""].map((find) => [one({ find }), /"find"/]),
+    ...[undefined, 5].map((replace) => [one({ replace }), /"replace"/]),
+    [one({ covers: undefined }), /"covers"/],
+  ];
+  for (const [text, names] of cases) {
+    const d = fixture(); mkdirSync(join(d, "sub")); symlinkSync(join(outside, "add.mjs"), join(d, "link.mjs"));
+    if (text === "<folder>") mkdirSync(join(d, "defects.json")); else if (text !== null) writeFileSync(join(d, "defects.json"), text);
+    const r = spawnSync(process.execPath, [MUTATE, "defects.json"], { cwd: d, encoding: "utf8" });
+    assert.equal(r.status, 2, `${text}: ${r.stderr}`);
+    assert.match(r.stderr, names, text);
+    assert.equal(r.stdout, "");
+    for (const f of ["ran.txt", "evidence", ".mutate-backup"]) assert.equal(existsSync(join(d, f)), false, `${text}: ${f}`);
+    assert.equal(source(d), SRC); assert.equal(readFileSync(join(outside, "add.mjs"), "utf8"), SRC);
   }
 });
 
