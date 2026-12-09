@@ -1,1 +1,1 @@
-plan/maps citations in this folder's files, including short map names such as books/C-A.md, C-A or core.md, refer to the tree at bab9f46; D-178 removed the maps later.
+plan/maps citations (including short map names such as books/C-A.md, C-A or core.md) and docs/books/CROSSWALK.md line numbers in this folder's files refer to the tree at bab9f46; D-178 removed the maps later, and the maps fold inserted the phase index into the crosswalk.
