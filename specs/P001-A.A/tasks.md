@@ -15,4 +15,4 @@ Version 4 (every code change starts from a failing test, recorded with `scripts/
 - [ ] T052 [US1] Converge: the code against the spec, the plan, the rework's decisions and every finding.
 - [ ] T053 [US1] Independent review of version 4 (D-172); `tests.txt` recorded after the merge.
 - [x] T054 [US1] Test: `R10 the printed probe command follows redirects and asks for the first byte only` in `scripts/test/p001-platform-facts.test.mjs` (the third review's surviving defects break#3 c and d still apply to version 4); `-L` and `-r 0-0` deleted from `scripts/p001/platform-facts.sh` so the test is red, red log `evidence/redlogs/P001-A.A.r8.{json,log}`.
-- [ ] T055 [US1] Script: `-L` and `-r 0-0` back in `scripts/p001/platform-facts.sh`; 10 of 10 pass.
+- [x] T055 [US1] Script: `-L` and `-r 0-0` back in `scripts/p001/platform-facts.sh`; 10 of 10 pass.

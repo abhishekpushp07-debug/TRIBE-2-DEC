@@ -30,7 +30,7 @@ show 'ls -l /var/run/docker.sock'
 echo; echo "## environment: set or not set, never a value (a variable set to an empty value is set)"
 for v in ANDROID_HOME JAVA_HOME GRADLE_USER_HOME DATABASE_URL CI CLAUDE_CODE_REMOTE; do s=${!v+set}; echo "$v: ${s:-not set}"; done
 echo; echo "## network: every host the build downloads from; 3 attempts per URL, first byte only: URL, HTTP status, curl's exit code, seconds; the section is killed at 120 s"
-net='probe() { for u; do for _ in 1 2 3; do curl -q -o /dev/null --max-time 10 -w "%{url} %{http_code} %{exitcode} %{time_total}\n" "$u"; done; done; }
+net='probe() { for u; do for _ in 1 2 3; do curl -q -o /dev/null -L -r 0-0 --max-time 10 -w "%{url} %{http_code} %{exitcode} %{time_total}\n" "$u"; done; done; }
 probe https://registry.npmjs.org/-/ping https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml \
   https://maven-central.storage-download.googleapis.com/maven2/org/jetbrains/kotlin/kotlin-stdlib/maven-metadata.xml \
   https://maven.google.com/androidx/core/core/maven-metadata.xml https://dl.google.com/android/repository/repository2-3.xml \
