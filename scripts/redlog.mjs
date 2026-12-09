@@ -6,7 +6,6 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const root = process.env.GATE_ROOT || process.cwd();
-const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
 // A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
 // argument back (seen with "[id]" paths in P006), which must not count as a version of the file.
@@ -18,8 +17,10 @@ export function judge(out, code) {
   if (!/AssertionError|ERR_ASSERTION/.test(out)) return "no assertion failed (setup error?)";
   return null;
 }
+// The command line runs only when this file is the entry point: scripts/mutate.mjs imports judge() from it.
 const [cmd, pocket, ...rest] = process.argv.slice(2);
-if (cmd === "record") {
+if (import.meta.main && cmd === "record") {
+  const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
   const sep = rest.indexOf("--"); const covers = rest.slice(rest.indexOf("--covers") + 1, sep); const command = rest.slice(sep + 1);
   if (!pocket || sep < 0 || !covers.length || !command.length) { console.error("usage: redlog.mjs record <pocket> --covers <files…> -- <command…>"); process.exit(2); }
   const dir = join(root, cfg.ledger); mkdirSync(dir, { recursive: true });

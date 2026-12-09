@@ -1,0 +1,98 @@
+// P001-A.GP R17 (D-173): scripts/mutate.mjs plants each defect, runs the tests with a timeout, counts a catch only when an
+// assertion fails, and restores the file after every run.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
+
+const MUTATE = join(import.meta.dirname, "..", "mutate.mjs");
+const SRC = "export const add = (a, b) => a + b;\nexport const unused = () => 1;\n";
+const TEST = 'import { test } from "node:test";\nimport assert from "node:assert/strict";\nimport { add } from "./add.mjs";\ntest("add", () => assert.equal(add(2, 3), 5));\n';
+const BLOB = execFileSync("git", ["hash-object", "--stdin"], { input: SRC, encoding: "utf8" }).trim();
+const minus = { id: "minus", file: "add.mjs", find: "a + b", replace: "a - b", covers: "add" };
+const unused = { id: "unused", file: "add.mjs", find: "() => 1", replace: "() => 2", covers: "unused" };
+const rename = { id: "rename", file: "add.mjs", find: "export const add", replace: "export const plus", covers: "add" };
+
+function fixture() {
+  const d = mkdtempSync(join(tmpdir(), "mutate-"));
+  writeFileSync(join(d, "add.mjs"), SRC); writeFileSync(join(d, "add.test.mjs"), TEST);
+  return d;
+}
+// Runs the runner in d on a list with id "fx"; returns its exit code, output and the evidence it wrote (null if none).
+function mutate(d, defects, more = {}) {
+  writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "--test", "--test-reporter=spec", "add.test.mjs"], timeout_s: 30, defects, ...more }));
+  const r = spawnSync(process.execPath, [MUTATE, "defects.json"], { cwd: d, encoding: "utf8" });
+  const p = join(d, "evidence", "fx", "mutations.json");
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr, ev: existsSync(p) ? JSON.parse(readFileSync(p, "utf8")) : null };
+}
+function expectRun(r, status, planted, caught, survived) {
+  assert.equal(r.status, status);
+  assert.deepEqual(r.ev, { planted, caught, survived, blobs: { "add.mjs": BLOB } });
+  assert.equal(r.stdout, `${JSON.stringify(r.ev)}\n`);
+}
+const source = (d) => readFileSync(join(d, "add.mjs"), "utf8");
+
+test("mutate: a defect a test catches is caught", () => {
+  const d = fixture();
+  expectRun(mutate(d, [minus]), 0, 1, 1, []);
+  assert.equal(source(d), SRC);
+});
+
+test("mutate: a defect no test catches survives", () => {
+  const d = fixture();
+  expectRun(mutate(d, [unused]), 1, 1, 0, ["unused"]);
+  assert.equal(source(d), SRC);
+});
+
+test("mutate: a timeout is not a catch", async () => {
+  const d = fixture();
+  // The defect prints an assertion line and fails its test at once, but its test process lives on for 30 s, beating every 20 ms.
+  const hang = { id: "hang", file: "add.mjs", find: "export const add = (a, b) => a + b;", covers: "add",
+    replace: 'import { appendFileSync } from "node:fs"; console.log("AssertionError [ERR_ASSERTION]: printed before the hang");\n'
+      + 'setInterval(() => appendFileSync("beat.txt", "."), 20); setTimeout(() => process.exit(0), 30000);\nexport const add = (a, b) => a - b;' };
+  expectRun(mutate(d, [hang], { timeout_s: 1 }), 1, 1, 0, ["hang"]);
+  assert.equal(source(d), SRC);
+  // The whole process group was killed: the test process, a grandchild of the runner, beats no more.
+  const beat = () => (existsSync(join(d, "beat.txt")) ? statSync(join(d, "beat.txt")).size : 0);
+  const before = beat(); await sleep(300);
+  assert.ok(before > 0); assert.equal(beat(), before);
+});
+
+test("mutate: a setup error is not a catch", () => {
+  const d = fixture();
+  // The test file no longer imports: the run fails, but not on an assertion.
+  expectRun(mutate(d, [rename]), 1, 1, 0, ["rename"]);
+  assert.equal(source(d), SRC);
+});
+
+test("mutate: a find that matches 0 or 2 times is refused", () => {
+  for (const bad of [{ find: "a * b" }, { find: " => " }, { file: "gone.mjs" }]) {
+    const d = fixture();
+    // The good defect comes first: nothing is planted and the command never runs, because the list is checked first.
+    const r = mutate(d, [minus, { ...minus, id: "bad", ...bad }], { test: [process.execPath, "-e", 'require("node:fs").writeFileSync("ran.txt", "")'] });
+    assert.equal(r.status, 2);
+    assert.match(r.stderr, /bad/);
+    assert.equal(r.stdout, "");
+    assert.equal(r.ev, null);
+    assert.equal(existsSync(join(d, "ran.txt")), false);
+    assert.equal(source(d), SRC);
+  }
+});
+
+test("mutate: the file is restored after every run", () => {
+  const d = fixture(); const files = ["add.mjs", "add.test.mjs", "defects.json", "evidence"];
+  // Three runs on one file: a defect left in place would make the next run fail on the assertion too.
+  expectRun(mutate(d, [minus, unused, rename]), 1, 3, 1, ["unused", "rename"]);
+  assert.equal(source(d), SRC);
+  assert.deepEqual(readdirSync(d).sort(), files);
+  // A runner killed while its defect is planted restores the file when it next starts.
+  const killed = mutate(d, [minus], { test: [process.execPath, "-e", 'process.kill(process.ppid, "SIGKILL")'] });
+  assert.equal(killed.status, null);
+  assert.notEqual(source(d), SRC);
+  expectRun(mutate(d, [minus]), 0, 1, 1, []);
+  assert.equal(source(d), SRC);
+  assert.deepEqual(readdirSync(d).sort(), files);
+});
