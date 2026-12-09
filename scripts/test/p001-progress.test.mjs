@@ -184,6 +184,8 @@ repoTest("R4 the kind is computed: code needs its tests, run its linked output, 
   rmSync(join(dir, "evidence/P001-B.1"), { recursive: true });
   commit(dir);
   assert.match(py(dir, ["status"]).out, /^P001-B\.1: check 2: evidence\/P001-B\.1\/ must be committed/m, "the linked output is gone at HEAD");
+  r = py(dir, ["update"]);
+  assert.match(r.out, /^Jaanch: 0 random done pockets dobara test kiye: 0\/0 pass · wapas doing: P001-B\.1$/m, "only code pockets are re-run");
 });
 
 repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused", (dir) => {
@@ -520,12 +522,13 @@ repoTest("R12 a mark made while update re-checks is kept, and a pocket that left
   rmSync(started);
   const update = pyAsync(dir, ["update"]);
   await waitFor(() => existsSync(started));
+  const t0 = Date.now();
   const marks = await Promise.all([pyAsync(dir, ["mark", "P001-A.C", "blocked"]), pyAsync(dir, ["mark", "P001-A.B", "blocked"])]);
   const u = await update;
   assert.equal(u.code, 0, u.out);
   for (const mark of marks) {
     assert.equal(mark.code, 0, mark.out);
-    assert.ok(mark.end < u.end, "a mark does not wait for the re-check");
+    assert.ok(mark.end - t0 < 3000, "a mark does not wait for the re-run, which takes 4 seconds");
   }
   assert.match(row(dir, "P001-A.C"), /,blocked,$/, "the mark made during the re-check is kept");
   assert.match(row(dir, "P001-A.B"), /,blocked,/, "P001-A.B fails check 2, but it left done during the re-check, so update leaves it alone");

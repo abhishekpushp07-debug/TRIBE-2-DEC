@@ -2,7 +2,7 @@
 
 Phase P001-A (Build). A pocket added by CLAUDE.md (the owner's progress rule of 8 Dec 2026), not by the guide (D-155).
 
-Version 4 (9 Dec 2026): rewritten from the simplicity audit's sketch under D-165, D-166 and D-167 as narrowed by D-191. Test evidence is Node's JUnit XML, the ledger has four columns, each pocket's kind is computed, and `seed` is gone (D16: the ledger exists). `add` stays: its next user is P001-A.LINT (D-176). Red logs: `evidence/redlogs/P001-A.PROG.r7` (R1, against version 2), `P001-A.PROG.r8` (every test, against version 2 reading four columns, task T028) and `P001-A.PROG.r9` (the same, after version 4's first run showed five tests too weak, task T034). The paused build's red log r6 was never committed and is replaced, because its tests changed. Version 3 (branch `rework-PROG3`) is replaced, not merged (D-166).
+Version 4 (9 Dec 2026): rewritten from the simplicity audit's sketch under D-165, D-166 and D-167 as narrowed by D-191. Test evidence is Node's JUnit XML, the ledger has four columns, each pocket's kind is computed, and `seed` is gone (D16: the ledger exists). `add` stays: its next user is P001-A.LINT (D-176). Red logs: `evidence/redlogs/P001-A.PROG.r7` (R1, against version 2), `P001-A.PROG.r8` (every test, against version 2 reading four columns, task T028), `P001-A.PROG.r9` (the same, after version 4's first run showed five tests too weak, task T034) and `P001-A.PROG.r10` (the assertions added to R4 and R12 for two planted defects that survived, failing against version 4 with those two defects planted, task T031). The paused build's red log r6 was never committed and is replaced, because its tests changed. Version 3 (branch `rework-PROG3`) is replaced, not merged (D-166).
 
 ## Restatement
 
@@ -70,7 +70,7 @@ Test file: `scripts/test/p001-progress.test.mjs`.
 
 ## How success is measured
 
-- Red first: R1 against version 2 (`P001-A.PROG.r7`); every test against version 2 reading four columns (`P001-A.PROG.r8`, and `P001-A.PROG.r9` after five tests were corrected), each failing on an assertion of its own requirement or shown to catch a planted defect (`evidence/P001-A.PROG/mutations.txt`).
+- Red first: R1 against version 2 (`P001-A.PROG.r7`); every test against version 2 reading four columns (`P001-A.PROG.r8`, and `P001-A.PROG.r9` after five tests were corrected), each failing on an assertion of its own requirement or shown to catch a planted defect (`evidence/P001-A.PROG/mutations.txt`; `P001-A.PROG.r10` for the two assertions added when planted defects survived).
 - Green under Node 24; `scripts/progress.py` passes `mypy --strict` and ruff `ANN` and `C901`, the test file passes `tsc --strict` and ESLint (`evidence/P001-A.PROG/lint.txt`).
 - Every planted defect is caught, at least one per requirement (`evidence/P001-A.PROG/mutations.txt`).
 - The harness layer keeps its inherited failures and gains none (`evidence/P001-A.PROG/suite-before-harness.log`, `suite-after-harness.log`).
