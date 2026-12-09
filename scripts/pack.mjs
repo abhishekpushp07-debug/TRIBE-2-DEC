@@ -5,7 +5,6 @@ import { spawnSync } from "node:child_process";
 const CAP = 25000;
 const fail = (msg) => { console.error(`pack: ${msg}`); process.exit(2); };
 const read = (path) => { try { return readFileSync(path, "utf8"); } catch { return fail(`cannot read ${path}`); } };
-const lines = (path) => read(path).split("\n");
 const cut = (ls, from, stop) => { let to = from + 1; while (to < ls.length && !stop(ls[to])) to++; return ls.slice(from, to).join("\n").trimEnd(); };
 
 const rule = (ls, n) => {
@@ -21,7 +20,7 @@ const detail = (ls, n) => {
 };
 const excerpt = ({ path, lines: range }) => {
   const [, a, b] = /^(\d+)-(\d+)$/.exec(range ?? "") ?? [];
-  const ls = lines(path);
+  const ls = read(path).split("\n");
   if (!a || +a < 1 || +a > +b || +b > ls.length - (ls.at(-1) === "" ? 1 : 0)) fail(`bad line range ${range} for ${path}`);
   return `## ${path} ${range}\n${ls.slice(a - 1, b).join("\n")}`;
 };
@@ -37,9 +36,9 @@ try { job = JSON.parse(read(jobPath)); } catch { fail(`${jobPath} is not JSON`);
 if (typeof job.task !== "string") fail("the job needs a task");
 
 const parts = [];
-const add = (name, body) => { if (body) parts.push([name, body.trimEnd()]); };
-if (job.rules) { const ls = lines("GODS-PLAN.md"); add("rules", job.rules.map((n) => rule(ls, n)).join("\n\n")); }
-if (job.detail) { const ls = lines("docs/CLAUDE-DETAIL.md"); add("detail", job.detail.map((n) => detail(ls, n)).join("\n\n")); }
+const add = (name, body) => body && parts.push([name, body.trimEnd()]);
+if (job.rules) { const ls = read("GODS-PLAN.md").split("\n"); add("rules", job.rules.map((n) => rule(ls, n)).join("\n\n")); }
+if (job.detail) { const ls = read("docs/CLAUDE-DETAIL.md").split("\n"); add("detail", job.detail.map((n) => detail(ls, n)).join("\n\n")); }
 if (job.cards) add("cards", job.cards.map((p) => `## ${p}\n${read(p)}`).join("\n\n"));
 add("task", job.task);
 if (job.files) add("files", job.files.map(excerpt).join("\n\n"));
