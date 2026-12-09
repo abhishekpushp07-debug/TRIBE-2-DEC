@@ -10,3 +10,12 @@
 - [x] T8 Read `mobile/.env` inside the preview test in `scripts/test/p007-issuer.test.mjs` (R7).
 - [x] T9 Two parts of `scripts/suite.mjs` had no test of their own (the build step; the guard for a failure it cannot read by name): each was taken out, its test written and run red (`r6`, `r7`), and the code put back.
 - [x] T10 Write `scripts/test/known-red.json` (two P007-A02 items); `node scripts/suite.mjs` exits 0; save `evidence/P001-A.SUITE/suite.txt` with paths masked.
+
+## After the review of 10 Dec
+- [x] T11 F1: write the F1 tests (red log `r8`, covers `scripts/suite.mjs`, `scripts/suite-events.mjs`); write `scripts/suite-events.mjs` and judge from its events.
+- [x] T12 F2: write the F2 tests (`r9`, covers `scripts/suite.mjs`, `scripts/test/test-names.json`); add `--write-names` and write `scripts/test/test-names.json`.
+- [x] T13 F3: write the F3 tests (`r10`, covers `scripts/suite.mjs`; recorded again because the first recording also covered `known-red.json`, which existed before it); split the mobile-switch D test; add `expect` to each entry.
+- [x] T14 F4: write the across-files lint test (`r11`, covers `scripts/mobile-lint.mjs`); collect keys from every code file.
+- [x] T15 F6: write the `make test` test (`r12`, covers `package.json`); `test:harness` runs `node scripts/suite.mjs`.
+- [x] T16 F5: plant each defect, write its test and run it red (`r13` first failure only, `r14` no exit clause, `r15` another default browser folder), then put the code back.
+- [x] T17 `node scripts/suite.mjs` exits 0 here and in a fresh clone; save `evidence/P001-A.SUITE/suite.txt`. Note `scripts/rollback-legacy.sh` for P001-A.S4.

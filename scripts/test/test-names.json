@@ -1,0 +1,141 @@
+{
+ "scripts/test/cost-report.test.mjs": [
+  "--since drops earlier days",
+  "prices every call once, 1-hour cache writes at twice the input price"
+ ],
+ "scripts/test/evidence.test.mjs": [
+  "J test doubles only for paid providers: every double is marked, and the report lists them",
+  "L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files",
+  "L evidence pack: the six files for a feature, refusing a green log with failures",
+  "P contract diff: added, removed and changed operations are listed; identical specs give an empty diff",
+  "Q rehearsal report: up, down, up with row counts per table, as markdown",
+  "R founder check keeps the two columns apart: what to do, and what you should see",
+  "R founder check: six steps, two phones and pass boxes, generated from a Product page",
+  "S tester briefing: at most 8 criteria per run, with seed facts and deviations"
+ ],
+ "scripts/test/gate.test.mjs": [
+  "B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log",
+  "B a deleted production file needs no red log (nothing was written), an added or edited one still does",
+  "B a later pocket may add a red log for a file an earlier pocket already brought under test-first",
+  "B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt",
+  "B the gate fails and names a covered file that was written before its red log",
+  "B the gate fails and names a production file changed since the phase base with no red log at all",
+  "B the gate passes when the covered file is created after its red log",
+  "M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes",
+  "M a red log that is only an import error is rejected",
+  "M an assertion red log is recorded with time, HEAD and the uncommitted files"
+ ],
+ "scripts/test/mobile-lint.test.mjs": [
+  "E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch",
+  "E/G/O planted session faults across files: an exported key used with plain storage in another file, an aliased or namespace import, and insecure.set are flagged; a typed constant and an imported key used only through the secure store pass",
+  "E/G/O planted session faults fail: a session key given to plain storage, as a literal, through a constant, or beside a secure-store call; a key in a constant used only through the secure store passes",
+  "E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client"
+ ],
+ "scripts/test/mobile-switch.test.mjs": [
+  "A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file",
+  "D package.json adds only i18next, react-i18next and NetInfo besides expo-crypto, pinned, on Expo SDK 58",
+  "D package.json does not add expo-crypto",
+  "D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json",
+  "S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify"
+ ],
+ "scripts/test/p001-android-sdk.test.mjs": [
+  "R1 a CLI whose SHA-256 does not match is refused and never run",
+  "R1 a download whose SHA-1 does not match is refused before anything is unpacked",
+  "R1 an HTTP 404 exits 4 with one line naming the URL and curl's exit code, and leaves nothing",
+  "R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK",
+  "R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk",
+  "R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so",
+  "R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once",
+  "R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1) is refused with exit 6 and left as it was",
+  "R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing",
+  "R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again",
+  "R4 on every path (exit 0, 3, 4, 5 and 6) the output holds no part of a secret value, no curl message and no JVM banner",
+  "R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written",
+  "R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything",
+  "R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message",
+  "R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset"
+ ],
+ "scripts/test/p001-platform-facts.test.mjs": [
+  "R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output",
+  "R2 every section is present, and --no-network prints the network command without running it",
+  "R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error",
+  "R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file",
+  "R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used",
+  "R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were",
+  "R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears",
+  "R8 environment rows say set or not set, and a variable set to an empty value is set",
+  "R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end"
+ ],
+ "scripts/test/p001-progress.test.mjs": [
+  "R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row",
+  "R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets",
+  "R2 the percent has two decimals and is never rounded up",
+  "R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused",
+  "R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count",
+  "R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count",
+  "R5 check 2: a pocket that changes a screen needs images in previews",
+  "R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count",
+  "R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count",
+  "R7 mark refuses done unless checks 1 to 3 pass",
+  "R8 update re-runs done pockets and moves a failing one back to doing",
+  "R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total"
+ ],
+ "scripts/test/p001-verify-steps.test.mjs": [
+  "R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted",
+  "R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line",
+  "R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds",
+  "R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP"
+ ],
+ "scripts/test/p007-contract.test.mjs": [
+  "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"
+ ],
+ "scripts/test/p007-issuer.test.mjs": [
+  "the issuer double refuses a production build",
+  "the preview serves the issuer double's discovery document and a working sign-in start"
+ ],
+ "scripts/test/planted.test.mjs": [
+  "X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught"
+ ],
+ "scripts/test/suite.test.mjs": [
+  "F1 a failing parent test or suite hook is a failure by name, even when its children pass",
+  "F1 a skipped or todo test or suite at any depth fails the reporter, by name",
+  "F1 node's non-zero exit with no known-red failure to explain it fails the reporter",
+  "F1 printed text cannot change the result: a fake summary or failing-tests header, or a child run's output, is ignored",
+  "F1 tests are keyed by file and full path: a same-named failure under another describe or parent test is new",
+  "F2 --write-names writes each file's sorted full names, duplicates kept",
+  "F2 a listed name that did not run fails (a test that calls process.exit(0) hides the rest), and so does a name that is not listed",
+  "F3 a known-red entry names its expected failure: the same test failing with another message, or a second same-named failure, is new",
+  "F5 every failure is read: of two failures in one file, only the first listed, the second is new",
+  "F6 make test runs the harness layer through the reporter: npm run -s test:harness is node scripts/suite.mjs",
+  "R1 R2 a failure not on the known-red list makes the reporter exit 1 and is named; a clean run exits 0",
+  "R1 the reporter builds first: tsc -b on the projects the harness reads; no node_modules or a failed build stops it with exit 2 before any test",
+  "R2 F3 the list is refused when an entry lacks its owner, reason or expected message, or names a whole file",
+  "R2 a listed failure that still fails is accepted; a listed test that passes, or is in another file, makes the reporter exit 1",
+  "R2 a skipped or todo test, a timed-out test, a failure with a line break in its name, or a run with no tests makes the reporter exit 1",
+  "R2 a test file that fails to load is a new failure under its file name, and its listed tests count as not failing"
+ ],
+ "scripts/test/tools.test.mjs": [
+  "B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all",
+  "CPU quota: reads the cgroup quota and labels a throughput number with it",
+  "K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line",
+  "N suite-check names every failing test and counts warnings as failures",
+  "N suite-check: a skipped, todo or .only test fails verify",
+  "O strikes: the third failure of the same point writes one visit item",
+  "O the third strike marks the pocket blocked: the strike output says so and status exits 1",
+  "REQ-1420 the performance meters stamp every line with the measured CPU quota",
+  "T scan-logs allowlist paths match however they are written (./relative or absolute)",
+  "T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets",
+  "T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped",
+  "T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are",
+  "T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is",
+  "T scan-logs: planted email, phone, token and signed link in a log are found and named",
+  "U secret-scan catches raw provider tokens, and never truncates the log it is written into",
+  "U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path",
+  "U secret-scan: a planted private key or provider-looking key in tracked files is found"
+ ],
+ "scripts/test/ui.test.mjs": [
+  "H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png",
+  "H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium",
+  "H/I with PLAYWRIGHT_BROWSERS_PATH unset and no Playwright build under HOME, the runner uses /opt/pw-browsers/chromium"
+ ]
+}

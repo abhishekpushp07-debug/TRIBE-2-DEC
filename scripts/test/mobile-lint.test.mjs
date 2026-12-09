@@ -34,3 +34,19 @@ test("E/G/O planted session faults fail: a session key given to plain storage, a
   const r = lint(d); const j = JSON.parse(r.out.trim().split("\n").pop()); const flagged = j.problems.filter((p) => /session material outside the secure store/.test(p));
   assert.deepEqual(flagged.sort(), ["constant", "literal", "mixed"].map((k) => `src/core/planted-${k}.ts: session material outside the secure store`), one(r.out));
 });
+
+// P001-A.SUITE F4 (review of 10 Dec): session keys are followed across files. A key constant exported by one file and handed
+// to plain storage in another is caught, under any import form; `insecure.` is not the secure store.
+test("E/G/O planted session faults across files: an exported key used with plain storage in another file, an aliased or namespace import, and insecure.set are flagged; a typed constant and an imported key used only through the secure store pass", () => {
+  const d = mkdtempSync(join(tmpdir(), "mlint-")); cpSync(join(APP, "app"), join(d, "app"), { recursive: true }); cpSync(join(APP, "src"), join(d, "src"), { recursive: true, filter: (p) => !p.includes("/dist") });
+  const plant = { keys: 'export const SESSION_TOKEN = "tribe.session.token";\nexport const SESSION_TYPED: string = "tribe.session.typed";\n',
+    leak: 'import { SESSION_TOKEN } from "./planted-keys";\nexport const leak = (kv: any, t: string) => kv.setItem(SESSION_TOKEN, t);\n',
+    alias: 'import { SESSION_TOKEN as K } from "./planted-keys";\nexport const leak = (kv: any, t: string) => kv.setItem(K, t);\n',
+    namespace: 'import * as keys from "./planted-keys";\nexport const leak = (kv: any, t: string) => kv.setItem(keys.SESSION_TOKEN, t);\n',
+    insecure: 'export const leak = (insecure: any, t: string) => insecure.set("tribe.session.token", t);\n',
+    safe: 'import { SESSION_TOKEN, SESSION_TYPED } from "./planted-keys";\nimport * as keys from "./planted-keys";\nexport async function keep(secure: any, v: string) { await secure.set(SESSION_TOKEN, v); await secure.remove(keys.SESSION_TOKEN); return secure.get(SESSION_TYPED); }\n',
+    typed: 'const KEY: string = "tribe.session.typed";\nexport async function keep(secure: any, v: string) { await secure.set(KEY, v); }\n' };
+  for (const [k, s] of Object.entries(plant)) writeFileSync(join(d, "src", "core", `planted-${k}.ts`), s);
+  const r = lint(d); const j = JSON.parse(r.out.trim().split("\n").pop()); const flagged = j.problems.filter((p) => /session material outside the secure store/.test(p));
+  assert.deepEqual(flagged.sort(), ["alias", "insecure", "leak", "namespace"].map((k) => `src/core/planted-${k}.ts: session material outside the secure store`), one(r.out));
+});

@@ -40,10 +40,17 @@ test("D the new app keeps the Android package com.emergent.tribecampus.iqrp7l an
   assert.ok(!existsSync(join(APP, "eas.json")), "no eas.json"); assert.match(JSON.parse(readFileSync(join(APP, "package.json"), "utf8")).dependencies.expo, /^~?58\./, "Expo SDK 58");
 });
 
-test("D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58", () => {
-  const APP = process.env.MOBILE_APP_DIR || join(ROOT, "mobile"); const d = JSON.parse(readFileSync(join(APP, "package.json"), "utf8")).dependencies;
-  const legacy = JSON.parse(readFileSync(join(ROOT, "legacy/mobile/package.json"), "utf8")).dependencies;
-  const added = Object.keys(d).filter((k) => !(k in legacy)).sort(); assert.deepEqual(added, ["@react-native-community/netinfo", "i18next", "react-i18next"]);
+// P001-A.SUITE F3: the expo-crypto check is its own test (known red, P007-A02), so the rest stays a test that must pass.
+// Together the two tests assert exactly what the single test did.
+const deps = () => { const APP = process.env.MOBILE_APP_DIR || join(ROOT, "mobile");
+  return [JSON.parse(readFileSync(join(APP, "package.json"), "utf8")).dependencies, JSON.parse(readFileSync(join(ROOT, "legacy/mobile/package.json"), "utf8")).dependencies]; };
+test("D package.json adds only i18next, react-i18next and NetInfo besides expo-crypto, pinned, on Expo SDK 58", () => {
+  const [d, legacy] = deps();
+  const added = Object.keys(d).filter((k) => !(k in legacy) && k !== "expo-crypto").sort(); assert.deepEqual(added, ["@react-native-community/netinfo", "i18next", "react-i18next"]);
   for (const k of ["i18next", "react-i18next"]) assert.match(d[k], /^\d+\.\d+\.\d+$/, `${k} pinned`);
   assert.equal(d.expo, legacy.expo, "the same Expo SDK as legacy");
+});
+
+test("D package.json does not add expo-crypto", () => {
+  const [d, legacy] = deps(); assert.ok(!("expo-crypto" in d) || "expo-crypto" in legacy, "mobile/package.json adds expo-crypto");
 });

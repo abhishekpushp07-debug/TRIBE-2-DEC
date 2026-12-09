@@ -11,16 +11,19 @@ const en = JSON.parse(readFileSync(join(dir, "src/i18n/en.json"), "utf8")), hi =
 const at = (o, k) => k.split(".").reduce((x, p) => (x && typeof x === "object" ? x[p] : undefined), o);
 const leaves = (o, pre = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? leaves(v, `${pre}${k}.`) : [`${pre}${k}`]));
 const problems = []; let missingCopy = 0, missingHi = 0; const names = new Set();
-// P001-A.SUITE R3: a session key is a "tribe.session…" literal or a constant bound to one. Each use must be the key of a
-// secure-store call; anything else left after removing the bindings and those calls reaches other storage.
-const KEY = String.raw`["'\x60]tribe\.session[^"'\x60]*["'\x60]`, BIND = String.raw`\b(?:const|let|var)\s+([A-Za-z_]\w*)\s*=\s*${KEY}`;
-function leaksSession(s) {
-  const bound = [...s.matchAll(new RegExp(BIND, "g"))].map((m) => m[1]);
-  const call = new RegExp(String.raw`secure\.(?:get|set|remove)\(\s*(?:${[KEY, ...bound.map((b) => `${b}\\b`)].join("|")})`, "g");
-  const rest = s.replace(new RegExp(BIND, "g"), "").replace(call, "");
-  return /tribe\.session/.test(rest) || bound.some((b) => new RegExp(`\\b${b}\\b`).test(rest));
-}
+// P001-A.SUITE R3, F4: a session key is a "tribe.session…" literal or a constant bound to one, in any code file; an
+// exported constant is a key in every file, also under an alias or as namespace.NAME. Each use must be the key of a
+// secure-store call (`insecure.` is not one); anything left after removing bindings, imports and those calls is a leak.
+const KEY = String.raw`["'\x60]tribe\.session[^"'\x60]*["'\x60]`, BIND = String.raw`\b(export\s+)?(?:const|let|var)\s+([A-Za-z_]\w*)\s*(?::[^=;]+)?=\s*${KEY}`;
 const code = [...walk(join(dir, "app")), ...walk(join(dir, "src"))].filter((f) => /\.tsx?$/.test(f) && !/\.test\.ts$/.test(f));
+const exported = new Set(code.flatMap((f) => [...readFileSync(f, "utf8").matchAll(new RegExp(BIND, "g"))].filter((m) => m[1]).map((m) => m[2])));
+function leaksSession(s) {
+  const keys = new Set([...s.matchAll(new RegExp(BIND, "g"))].map((m) => m[2]));
+  for (const n of exported) { keys.add(n); for (const m of s.matchAll(new RegExp(String.raw`\b${n}\s+as\s+([A-Za-z_]\w*)`, "g"))) keys.add(m[1]); }
+  const call = new RegExp(String.raw`\bsecure\.(?:get|set|remove)\(\s*(?:${[KEY, ...[...keys].map((n) => String.raw`(?:[A-Za-z_]\w*\.)?${n}\b`)].join("|")})`, "g");
+  const rest = s.replace(new RegExp(BIND, "g"), "").replace(/^\s*import\b[\s\S]*?\bfrom\s*["'][^"']*["'];?/gm, "").replace(call, "");
+  return /tribe\.session/.test(rest) || [...keys].some((n) => new RegExp(String.raw`\b${n}\b`).test(rest));
+}
 const screens = walk(join(dir, "app")).filter((f) => /\.tsx$/.test(f) && !/(_layout|\+html|\+not-found)\.tsx$/.test(f));
 for (const f of screens) { const s = readFileSync(f, "utf8"); const r = relative(dir, f);
   if (!s.includes("<StateView")) problems.push(`${r}: no StateView (every screen shows one of the five states)`);

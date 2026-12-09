@@ -1,12 +1,16 @@
-// P001-A.SUITE R1, R2 (Rule 62): run the harness suite and judge it against the known-red list, so "add no new failure"
-// is a machine check. Exit 0: every failure is listed and every listed test failed. Exit 1: a failure not listed, a listed
-// test that did not fail (trim the list), a skipped or todo test, or no tests. Exit 2: the list or the build is not usable.
-//   node scripts/suite.mjs [--dir scripts/test] [--list scripts/test/known-red.json] [--no-build]
+// P001-A.SUITE R1, R2, F1–F3 (Rule 62): run the harness suite and judge it against the known-red list and the expected test
+// names, so "add no new failure" is a machine check. The judgement reads node's own test events (scripts/suite-events.mjs,
+// written to a temporary file); the spec output on stdout is for people, and nothing printed can change the result.
+// Exit 0: every failure is listed with its expected message, every listed test failed that way, and exactly the expected
+// names ran. Exit 1: anything else, including a skipped or todo test or suite. Exit 2: the list, the names or the build.
+//   node scripts/suite.mjs [--dir scripts/test] [--list <dir>/known-red.json] [--names <dir>/test-names.json] [--no-build] [--write-names]
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, normalize } from "node:path";
+import { pathToFileURL } from "node:url";
 const argv = process.argv.slice(2); const opt = (k, d) => (argv.includes(k) ? argv[argv.indexOf(k) + 1] : d);
-const dir = opt("--dir", "scripts/test"), listFile = opt("--list", join(dir, "known-red.json"));
+const dir = opt("--dir", "scripts/test"), listFile = opt("--list", join(dir, "known-red.json")), namesFile = opt("--names", join(dir, "test-names.json"));
 const stop = (msg) => { console.error(`suite: ${msg}`); process.exit(2); };
 // The build output the harness reads: apps/api (p007-contract), apps/issuer (p007-issuer), packages/fixtures (planted).
 const BUILD = ["packages/fixtures", "apps/api", "apps/issuer"];
@@ -17,23 +21,36 @@ if (!argv.includes("--no-build")) {
 let list; try { list = JSON.parse(readFileSync(listFile, "utf8")); } catch (e) { stop(`known-red list ${listFile} is not readable JSON: ${e.message}`); }
 const key = (file, name) => `${normalize(file)} › ${name}`;
 for (const x of Array.isArray(list) ? list : [null]) {
-  if (!x || ![x.file, x.test, x.owner, x.reason].every((v) => typeof v === "string" && v.trim())) stop(`known-red entry needs file, test, owner and reason: ${JSON.stringify(x)}`);
+  if (!x || ![x.file, x.test, x.owner, x.reason, x.expect].every((v) => typeof v === "string" && v.trim())) stop(`known-red entry needs file, test, owner, reason and expect: ${JSON.stringify(x)}`);
   if (normalize(x.test) === normalize(x.file)) stop(`known-red entry names a whole file, not a test (a file that fails to load hides its tests): ${x.file}`);
 }
 const files = readdirSync(dir).filter((f) => f.endsWith(".test.mjs")).sort().map((f) => join(dir, f));
+const tmp = mkdtempSync(join(tmpdir(), "suite-")), events = join(tmp, "events.jsonl");
 const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
-const r = files.length ? spawnSync(process.execPath, ["--test", "--test-reporter=spec", ...files], { encoding: "utf8", env, maxBuffer: 256 << 20 }) : { stdout: "", stderr: "" };
-const out = `${r.stdout}${r.stderr}`; process.stdout.write(out);
-const count = (k) => Number(out.match(new RegExp(`^ℹ ${k} (\\d+)$`, "m"))?.[1] ?? 0);
-// Node lists every failed, timed-out or cancelled test at the end: "test at <file>:<line>:<col>", then "✖ <name> (<time>)".
-const tail = out.split(/^✖ failing tests:$/m)[1] ?? "", located = (tail.match(/^test at /gm) ?? []).length;
-const found = [...tail.matchAll(/^test at (.+?):\d+:\d+\n✖ (.+?) \(\d[\d.]*m?s\)$/gm)]; const failed = new Set(found.map((m) => key(m[1], m[2])));
-const listed = new Set(list.map((x) => key(x.file, x.test)));
-const new_failures = [...failed].filter((k) => !listed.has(k)), listed_not_failing = [...listed].filter((k) => !failed.has(k));
-const problems = [...new_failures.map((k) => `new failure: ${k}`), ...listed_not_failing.map((k) => `listed in known-red but did not fail (trim the list): ${k}`)];
-for (const k of ["skipped", "todo"]) if (count(k) > 0) problems.push(`${k} ${count(k)}`);
-if (count("tests") === 0) problems.push("no tests ran");
-// A failure that is not read by name (a name with a line break, or a new output format) must not pass as listed or absent.
-if (found.length < located || (count("fail") + count("cancelled") > 0 && !located)) problems.push("a failing test could not be read by name");
-console.log(JSON.stringify({ suite_ok: problems.length === 0, tests: count("tests"), pass: count("pass"), fail: count("fail"), known_red: list.length, new_failures, listed_not_failing, problems }));
+const r = files.length ? spawnSync(process.execPath, ["--test", "--test-reporter=spec", "--test-reporter-destination=stdout",
+  `--test-reporter=${pathToFileURL(join(import.meta.dirname, "suite-events.mjs"))}`, `--test-reporter-destination=${events}`, ...files], { encoding: "utf8", env, maxBuffer: 256 << 20 }) : { status: 0, stdout: "", stderr: "" };
+process.stdout.write(`${r.stdout}${r.stderr}`);
+const rows = existsSync(events) ? readFileSync(events, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; rmSync(tmp, { recursive: true, force: true });
+const full = (x) => key(x.file, x.path.join(" › "));
+const tests = rows.filter((x) => x.kind !== "suite"), problems = [];
+// A failure counts as known only when its test is listed and its message holds the entry's expected text. A parent that
+// fails only because a subtest failed adds nothing: the subtest is the failure.
+const failures = rows.filter((x) => x.status === "fail" && !x.todo && x.failureType !== "subtestsFailed"), known = [], new_failures = [];
+for (const f of failures) (list.some((x) => key(x.file, x.test) === full(f) && f.message.includes(x.expect)) ? known : new_failures).push(full(f));
+const listed_not_failing = list.map((x) => key(x.file, x.test)).filter((k) => !known.includes(k));
+problems.push(...new_failures.map((k) => `new failure: ${k}`), ...listed_not_failing.map((k) => `listed in known-red but did not fail as expected (trim or fix the list): ${k}`));
+for (const x of rows) if (x.skip || x.todo) problems.push(`${x.skip ? "skipped" : "todo"}: ${full(x)}`);
+if (!tests.length) problems.push("no tests ran");
+if (r.signal || (r.status !== 0 && !known.length)) problems.push(`node exited ${r.status ?? r.signal} and no known-red failure explains it`);
+// Rule 62: the names that ran are exactly the committed ones, per file (duplicates count).
+const ran = {}; for (const x of tests) (ran[normalize(x.file)] ??= []).push(x.path.join(" › "));
+for (const f of Object.keys(ran)) ran[f].sort();
+if (argv.includes("--write-names")) writeFileSync(namesFile, `${JSON.stringify(Object.fromEntries(Object.keys(ran).sort().map((f) => [f, ran[f]])), null, 1)}\n`);
+let names; try { names = JSON.parse(readFileSync(namesFile, "utf8")); } catch (e) { stop(`test names ${namesFile} are not readable JSON (write them with --write-names): ${e.message}`); }
+for (const f of new Set([...Object.keys(names), ...Object.keys(ran)])) {
+  const want = [...(names[f] ?? [])];
+  for (const n of ran[f] ?? []) { const i = want.indexOf(n); if (i >= 0) want.splice(i, 1); else problems.push(`not in test-names.json: ${key(f, n)}`); }
+  problems.push(...want.map((n) => `did not run: ${key(f, n)}`));
+}
+console.log(JSON.stringify({ suite_ok: problems.length === 0, tests: tests.length, pass: tests.filter((x) => x.status === "pass" && !x.skip && !x.todo).length, fail: failures.length, known_red: list.length, new_failures, listed_not_failing, problems }));
 process.exit(problems.length ? 1 : 0);
