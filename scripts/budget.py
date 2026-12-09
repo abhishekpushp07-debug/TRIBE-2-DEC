@@ -16,7 +16,8 @@ def die(msg, code=2):
     sys.exit(print(msg, file=sys.stderr) or code)
 
 def read(path):
-    return open(os.path.join(ROOT, path)).read() if os.path.exists(os.path.join(ROOT, path)) else ''
+    path = os.path.join(ROOT, path)
+    return open(path).read() if os.path.exists(path) else ''
 
 def ledger():
     return list(csv.DictReader(open(LEDGER)))
@@ -79,15 +80,12 @@ def forecast(o):
     rows = ledger()
     spent = sum(float(r['dollars']) for r in rows if r['date'] >= START)
     done = {m.group(1) for m in re.finditer(r'^\|\s*(\S+)\s*\|[^|]*\|[^|]*\|\s*done\s*\|', read('plan/MAP.md'), re.M)}
-    measured = collections.Counter()
-    for r in rows:
-        measured[r['unit']] += float(r['dollars'])
     left = tgt_done = meas_done = 0
     for u, _, default in units():
         dirs = [d for d in glob.glob(os.path.join(ROOT, 'specs', f'*-{u}')) if all(os.path.exists(os.path.join(d, f)) for f in ('tasks.md', 'plan.md'))]
         t = target(dirs[0]) if dirs else default
         if u in done:
-            tgt_done += t; meas_done += measured[u]
+            tgt_done += t; meas_done += sum(float(r['dollars']) for r in rows if r['unit'] == u)
         else:
             left += t
     total = spent + left * (meas_done / tgt_done if tgt_done else 1)
