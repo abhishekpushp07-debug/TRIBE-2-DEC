@@ -1,4 +1,4 @@
-# P001-A.A planted defects (version 4c). Each defect is one or more text replacements in scripts/p001/platform-facts.sh.
+# P001-A.A planted defects (version 4d). Each defect is one or more text replacements in scripts/p001/platform-facts.sh.
 # For each defect the script is changed, the whole test file runs, and the script is restored before the next defect.
 # CAUGHT means a test failed on an assertion (AssertionError or ERR_ASSERTION, as scripts/redlog.mjs judges a red run);
 # SURVIVED means every test passed; NO ASSERTION means the run failed some other way. Run it only in a throwaway git
@@ -20,7 +20,8 @@ Verdict = Literal["CAUGHT", "SURVIVED", "NO ASSERTION"]
 
 # (name, requirement, [(old, new), ...]). "review 3" names a defect the third review showed surviving (or a protection
 # it showed untested), in version 4's form; "review 2" the second review's; "review 4" the fourth's, and "ruling" a
-# defect the orchestrator's rulings on review 4 named; "converge" one that version 4c's converge check found surviving.
+# defect the orchestrator's rulings on review 4 named; "converge" one that version 4c's converge check found surviving;
+# "re-review" one that the convergence re-review of version 4c showed surviving (its lens and finding, counted from 0).
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("R1: any single argument accepted", "R1", [("0: | 1:--no-network)", "0: | 1:*)")]),
     ("R1: the usage line on standard output", "R1", [('[--no-network]" >&2; exit 2', '[--no-network]"; exit 2')]),
@@ -88,6 +89,18 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("review 4, spec#1: a bare run skips the probes", "R10", [("if [ $# = 0 ]; then", "if false; then")]),
     ("review 4, spec#1: a bare run probes without -L, the --no-network output unchanged", "R10",
      [('then show "$net" "$deadline"', 'then show "${net/ -L / }" "$deadline"')]),
+    # Version 4d: the re-review's survivors; version 4c's tests miss each (mutations.txt, run 1).
+    ("re-review, spec#0: --max-time 100 after the URL", "R10", [('"$u"; done; done; }', '"$u" --max-time 100; done; done; }')]),
+    ("re-review, spec#0: -K reads a curl config file after the URL", "R6, R10", [('"$u"; done; done; }', '"$u" -K "$HOME/.curlrc"; done; done; }')]),
+    ("re-review, spec#0: --no-location after the URL", "R10", [('"$u"; done; done; }', '"$u" --no-location; done; done; }')]),
+    ("re-review, spec#0: -c writes a cookie jar in HOME after the URL", "R6, R10", [('"$u"; done; done; }', '"$u" -c "$HOME/.jar"; done; done; }')]),
+    ("re-review, spec#1: every variable whose name contains proxy printed with its value", "R3",
+     [("show 'ls -l /var/run/docker.sock'\n", "show 'ls -l /var/run/docker.sock'\nshow \"env | grep -i '^[^=]*proxy'\"\n")]),
+    ("re-review, spec#2 and break#2: the cgroup2 mounts not printed (v1 only)", "R7", [("/ - cgroup2? /", "/ - cgroup /")]),
+    ("re-review, spec#3: an exit line after every command, (exit 0) included", "R2", [('bash -c "$1" || echo', 'bash -c "$1"; echo')]),
+    ("re-review, break#0: standard error kept in the network section", "R2", [('then show "$net" "$deadline"', 'then show "$net 2>&1" "$deadline"')]),
+    ("re-review, break#1: GitHub's release-download probe swapped for a second npm ping", "R10",
+     [("https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip", "https://registry.npmjs.org/-/ping")]),
 ]
 
 
