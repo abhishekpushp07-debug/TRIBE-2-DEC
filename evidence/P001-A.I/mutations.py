@@ -1,7 +1,9 @@
 # P001-A.I planted defects: plant one defect at a time in a throwaway checkout (never this working tree), run the
-# installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails.
+# installer's whole unit test file with node --test --test-reporter=spec, restore. A defect is caught when a test fails
+# on an assertion (a crash or a timeout alone does not count).
 #   git worktree add --detach <dir> <commit>; python3 evidence/P001-A.I/mutations.py <dir> <out.txt>
-# Version 1 had no planted defects; the reviewers' survivors of 8 Dec 2026 come first, cut for the version 2 script.
+# Version 3: the second review's survivors come first. The pins' values are not planted: the tests run copies of the
+# script whose pins point at fixtures, and a wrong pin fails closed on a real install (exit 3 or 4).
 import re
 import subprocess
 import sys
@@ -9,59 +11,62 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1]).resolve()
 SCRIPT, TEST = "scripts/p001/android-sdk.sh", "scripts/test/p001-android-sdk.test.mjs"
-TOKEN = "gh" + "p_" + "Planted0123456789planted0123456789"  # assembled here, so no token-shaped text sits in this file
+USAGE = '[ "$#" = 0 ] || { echo "usage: bash scripts/p001/android-sdk.sh" >&2; exit 2; }'
+SDK = 'SDK="${ANDROID_HOME:-${HOME:?set HOME or ANDROID_HOME}/android-sdk}"'
 PACKAGES = 'PACKAGES=("platform-tools" "platforms;android-37.2" "build-tools;36.0.0")'
-FILTER = "> >(grep -v -E '^(NOTE: )?Picked up ' >&2) 2>&1"
-INSTALLING = 'say "installing: ${PACKAGES[*]}"'
-NOOP = '[ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }'
-USAGE = 'echo "usage: bash scripts/p001/android-sdk.sh [--check]" >&2; exit 2'
-CHECK_MISSING = "say \"missing in $SDK: ${todo//$'\\n'/ }\"; exit 1"
-AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
-LOCK = 'exec 9< "$SDK"; flock 9'
-FOREIGN = '[ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }'
+CURL = 'curl -q -fsL --retry 3 -o "$work/$4" "$1" || { say "download failed: $1 (curl exit $?)"; exit 4; }'
 COMPARE = '[ "$got" = "$3" ] || {'
-CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
-           '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"')
+MISMATCH = 'refused"; exit 3; }'
+LOCK = 'exec 9< "$SDK"; flock 9'
+NOOP = '[ -n "$todo" ] || { say "already installed ($SDK)"; exit 0; }'
+TOOLS_OK = 'grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties"'
+FOREIGN = '[ ! -e "$TOOLS" ] || { say "$TOOLS is not command-line tools 24.0; move it away, then run again"; exit 6; }'
 ZIP_GET = ('fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"\n  unzip -q "$work/$ZIP_NAME" -d "$work"\n'
            '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"')
-M = [
-    # The reviewers' survivors of version 1 (findings: spec 4-6 and 13, break-it 1, 7-9 and 14, reproduce 4 and 11).
-    ("the JVM banner filter removed (break-it M1)", FILTER, "> >(cat >&2) 2>&1"),
-    ("--no-metrics removed (break-it M2)", '"$TOOLS/bin/android" --no-metrics --sdk', '"$TOOLS/bin/android" --sdk'),
-    ("--check ignores the packages (break-it M3, spec 4)",
-     re.compile(r'^  for p in "\$\{PACKAGES\[@\]\}"; do .*\n', re.M), ""),
-    ("the check after the install removed (break-it M4)", AFTER, ""),
-    ("JAVA_TOOL_OPTIONS printed on the install path (break-it M5)", INSTALLING,
-     'say "installing: ${PACKAGES[*]} with ${JAVA_TOOL_OPTIONS:-}"'),
-    ("a second run installs again (break-it M9, spec 6)", NOOP, '[ -n "$todo" ] || say "already installed ($SDK)"'),
-    ("the platform pinned to android-37.0 (spec 4)", PACKAGES, PACKAGES.replace("android-37.2", "android-37.0")),
-    ("the default SDK folder moved (spec 13)", "/android-sdk}\"", "/sdk-elsewhere}\""),
-    ("a token printed on the install path (reproduce 4)", INSTALLING, f'say "installing: ${{PACKAGES[*]}} {TOKEN}"'),
-    ("an empty package.xml counts as installed (break-it 9)", 'grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml"',
-     '[ -f "$SDK/${p//;//}/package.xml" ]'),
-    ("any executable bin/android counts as the tools (break-it 9)",
-     'grep -qsx "Pkg.Revision=24.0" "$TOOLS/source.properties"', '[ -x "$TOOLS/bin/android" ]'),
-    ("a foreign cmdline-tools/latest deleted and replaced (break-it 8)", FOREIGN, 'rm -rf "$TOOLS"'),
-    ("no lock (break-it 4)", LOCK, 'exec 9< "$SDK"'),
-    ("any argument starts an install (spec 14, break-it 7, reproduce 11)", f"0:|1:--check) ;; *) {USAGE} ;;", "*) ;;"),
-    ("HOME unset gives bash's own message (break-it 14)", "${HOME:?set HOME or ANDROID_HOME}", "${HOME}"),
-    ("curl's own exit code leaks (break-it 14)", '"$1" || { say "download failed: $1"; exit 4; }', '"$1"'),
-    # R1 install: pins, checksums, placement.
+CLI_GET = ('fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli\n'
+           '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"')
+INSTALLING = 'say "installing: ${PACKAGES[*]}"'
+CALL = '"$TOOLS/bin/android" --no-metrics --sdk="$SDK" sdk install "${PACKAGES[@]}"'
+OUTPUT = '>&2 2>/dev/null || { say "the Android CLI failed (exit $?)"; exit 5; }'
+AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
+M: list[tuple[str, str | re.Pattern[str], str]] = [
+    # The second review's survivors (findings spec 1, 2, 3 and 7; break-it 1, 2, 5, 6, 10 and 12).
+    ("exit 4 prints the proxy and JVM options (spec 1, break-it 6)", 'curl exit $?)"',
+     'curl exit $?) via ${HTTPS_PROXY:-} ${JAVA_TOOL_OPTIONS:-}"'),
+    ("exit 4 names the proxy, as the reviewer planted it (spec 1)", '(curl exit $?)"',
+     '(proxy: ${HTTPS_PROXY:-none})"'),
+    ("exit 3 prints two tokens (break-it 6)", MISMATCH, 'refused ${GH_TOKEN:-} ${AWS_SECRET_ACCESS_KEY:-}"; exit 3; }'),
+    ("exit 6 prints a token (break-it 6)", 'then run again"', 'then run again ${GITHUB_TOKEN:-}"'),
+    ("exit 5 prints the JVM options (break-it 6)", '(exit $?)"', '(exit $?) ${_JAVA_OPTIONS:-}"'),
+    ("a CLI that exits non-zero passes when it installed everything (spec 2)", OUTPUT,
+     '>&2 2>/dev/null || say "the Android CLI failed (exit $?)"'),
+    ("HOME and ANDROID_HOME unset exit 4 (spec 3)", SDK,
+     '[ -n "${ANDROID_HOME:-}${HOME:-}" ] || { echo "set HOME or ANDROID_HOME" >&2; exit 4; }\n'
+     'SDK="${ANDROID_HOME:-${HOME:-}/android-sdk}"'),
+    ("the HOME check before the usage check (spec 3)", f"{USAGE}\n{SDK}", f"{SDK}\n{USAGE}"),
+    ("--no-metrics after the packages (spec 7)", CALL,
+     '"$TOOLS/bin/android" --sdk="$SDK" sdk install "${PACKAGES[@]}" --no-metrics'),
+    ("the CLI's stderr through version 2's banner filter (break-it 1)", OUTPUT,
+     "> >(grep -v -E '^(NOTE: )?Picked up ' >&2) 2>&1 || { say \"the Android CLI failed (exit $?)\"; exit 5; }"),
+    ("curl prints its own errors, -S (break-it 2)", "curl -q -fsL", "curl -q -fsSL"),
+    ("curl reads the caller's .curlrc, no -q (break-it 2)", "curl -q -fsL", "curl -fsL"),
+    ("a lock that does not wait (break-it 5)", LOCK,
+     'exec 9< "$SDK"; flock -n 9 || { say "already installed ($SDK)"; exit 0; }'),
+    ("the CLI called without --sdk (break-it 10)", CALL,
+     '"$TOOLS/bin/android" --no-metrics sdk install "${PACKAGES[@]}"'),
+    ("curl without -f (break-it 12)", "curl -q -fsL", "curl -q -sL"),
+    ("any Pkg.Revision=2... counts as the tools (break-it 12)", TOOLS_OK,
+     'grep -qs "Pkg.Revision=2" "$TOOLS/source.properties"'),
+    # R1 install: checksums, placement, exits.
     ("R1 the archive's checksum not checked", COMPARE, '[ "$got" = "$3" ] || [ "$2" = sha1 ] || {'),
     ("R1 the CLI's checksum not checked", COMPARE, '[ "$got" = "$3" ] || [ "$2" = sha256 ] || {'),
-    ("R1 the archive's SHA-1 pin changed", 'ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69652"',
-     'ZIP_SHA1="004febf4fc1c08a429c3a8bb9811ce5b48c69653"'),
-    ("R1 the CLI's SHA-256 pin changed",
-     'CLI_SHA256="1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93f"',
-     'CLI_SHA256="1350e4f182015b833f5e9e80ca7cde8d14f9f6078d110d44fbef87b21556c93e"'),
-    ("R1 the CLI fetched from the unpinned latest URL", "/android/cli/$CLI_VERSION/", "/android/cli/latest/"),
-    ("R1 the CLI version pin changed", 'CLI_VERSION="1.1.17123800"', 'CLI_VERSION="1.0.15498356"'),
     ("R1 the archive unpacked before its checksum is checked", ZIP_GET,
-     'curl -fsSL -o "$work/$ZIP_NAME" "$ZIP_URL"; unzip -q "$work/$ZIP_NAME" -d "$work"\n'
+     'curl -q -fsL -o "$work/$ZIP_NAME" "$ZIP_URL"; unzip -q "$work/$ZIP_NAME" -d "$work"\n'
      '  mkdir -p "$SDK/cmdline-tools"; mv "$work/cmdline-tools" "$TOOLS"\n'
      '  fetch "$ZIP_URL" sha1 "$ZIP_SHA1" "$ZIP_NAME"'),
     ("R1 the CLI installed before its checksum is checked", CLI_GET,
-     'curl -fsSL -o "$work/android-cli" "$CLI_URL"; install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"\n'
+     'curl -q -fsL -o "$work/android-cli" "$CLI_URL"\n'
+     '  install -D -m 755 "$work/android-cli" "$CLI_HOME/bin/android-cli"\n'
      '  fetch "$CLI_URL" sha256 "$CLI_SHA256" android-cli'),
     ("R1 a refused download left behind (no trap)", "; trap 'rm -rf \"$work\"' EXIT", ""),
     ("R1 the CLI installed without the execute bit", "install -D -m 755", "install -D -m 644"),
@@ -69,55 +74,75 @@ M = [
      '"$work/android-cli" "$SDK/bin/android-cli"'),
     ("R1 the tools unpacked into the wrong folder", 'mv "$work/cmdline-tools" "$TOOLS"',
      'mv "$work/cmdline-tools" "$SDK/cmdline-tools/24.0"'),
-    ("R1 the mismatch exits 1, like a missing item", "exit 3; }", "exit 1; }"),
-    # R2 idempotent.
+    ("R1 a checksum mismatch exits 1", MISMATCH, 'refused"; exit 1; }'),
+    ("R1 a failed download exits 3", CURL, CURL.replace("exit 4", "exit 3")),
+    ("R1 a failed download without curl's exit code", " (curl exit $?)", ""),
+    ("R1 the default SDK folder moved", '/android-sdk}"', '/sdk-elsewhere}"'),
+    ("R1 HOME unset with another message", "${HOME:?set HOME or ANDROID_HOME}", "${HOME:?HOME is not set}"),
+    # R2 a no-op second run.
+    ("R2 a second run installs again", NOOP, '[ -n "$todo" ] || say "already installed ($SDK)"'),
     ("R2 the lock is a file, written by every run", LOCK, 'exec 9> "$SDK/.install.lock"; flock 9'),
     ("R2 the no-op message changed", 'say "already installed ($SDK)"', 'say "nothing to do ($SDK)"'),
-    # R3 check.
-    ("R3 --check names only the first missing item", CHECK_MISSING,
-     "say \"missing in $SDK: ${todo%%$'\\n'*}\"; exit 1"),
-    ("R3 --check exits 0 when something is missing", CHECK_MISSING, CHECK_MISSING.replace("exit 1", "exit 0")),
-    ("R3 --check creates the SDK folder", 'if [ "${1:-}" = --check ]; then',
-     'mkdir -p "$SDK"\nif [ "${1:-}" = --check ]; then'),
+    # R3 only the pinned items count.
+    ("R3 an empty package.xml counts", 'grep -qsF "path=\\"$p\\"" "$SDK/${p//;//}/package.xml"',
+     '[ -f "$SDK/${p//;//}/package.xml" ]'),
     ("R3 any CLI file counts (no SHA-256 check)",
      '[ "$(sha256sum "$CLI_HOME/bin/android-cli" 2>/dev/null | cut -d\' \' -f1)" = "$CLI_SHA256" ]',
      '[ -f "$CLI_HOME/bin/android-cli" ]'),
+    ("R3 any executable bin/android counts as the tools", TOOLS_OK, '[ -x "$TOOLS/bin/android" ]'),
+    ("R3 the revision matched as part of the line (no -x)", TOOLS_OK,
+     'grep -qs "Pkg.Revision=24.0" "$TOOLS/source.properties"'),
+    ("R3 the packages not checked", re.compile(r'^  for p in "\$\{PACKAGES\[@\]\}"; do .*\n', re.M), ""),
     ("R3 build-tools pinned to 37.0.0 (version 1's pin)", PACKAGES, PACKAGES.replace("36.0.0", "37.0.0")),
-    ("R3 platform-tools left out of the pins", PACKAGES, PACKAGES.replace('"platform-tools" ', "")),
-    # R4 no secret, the CLI's own output shown.
-    ("R4 the NOTE: banner kept", "'^(NOTE: )?Picked up '", "'^Picked up '"),
-    ("R4 all the CLI's output dropped", FILTER, "> /dev/null 2> /dev/null"),
-    ("R4 the CLI's stdout dropped (version 1's behaviour)", FILTER,
-     "> /dev/null 2> >(grep -v -E '^(NOTE: )?Picked up ' >&2)"),
-    ("R4 the CLI's output sent to stdout", FILTER, "> >(grep -v -E '^(NOTE: )?Picked up ') 2>&1"),
-    ("R4 the script's own lines sent to stderr", 'say() { echo "android-sdk: $*"; }',
+    ("R3 platform-tools left out of the packages", PACKAGES, PACKAGES.replace('"platform-tools" ', "")),
+    # R4 no secret, the CLI's own output on stderr.
+    ("R4 the CLI's stderr passed through", OUTPUT, OUTPUT.replace(">&2 2>/dev/null", ">&2")),
+    ("R4 the CLI's stdout dropped (version 1's behaviour)", OUTPUT,
+     OUTPUT.replace(">&2 2>/dev/null", ">/dev/null 2>&1")),
+    ("R4 the CLI's stdout on stdout", OUTPUT, OUTPUT.replace(">&2 2>/dev/null", "2>/dev/null")),
+    ("R4 the script's own lines on stderr", 'say() { echo "android-sdk: $*"; }',
      'say() { echo "android-sdk: $*" >&2; }'),
-    # R7 metrics off, files contained.
-    ("R7 the CLI runs with the caller's HOME", 'HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME"',
-     'ANDROID_USER_HOME="$CLI_HOME"'),
-    ("R7 the CLI runs without ANDROID_USER_HOME", 'HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME"', 'HOME="$CLI_HOME"'),
+    ("R4 exit 1 prints a token", SDK,
+     '[ -n "${ANDROID_HOME:-}${HOME:-}" ] || echo "android-sdk: ${GH_TOKEN:-}" >&2\n' + SDK),
+    ("R4 exit 2 prints a token", USAGE, USAGE.replace('android-sdk.sh"', 'android-sdk.sh ${GH_TOKEN:-}"')),
+    ("R4 curl not silent, no -s", "curl -q -fsL", "curl -q -fL"),
+    ("R4 JAVA_TOOL_OPTIONS printed on the install path", INSTALLING,
+     'say "installing: ${PACKAGES[*]} ${JAVA_TOOL_OPTIONS:-}"'),
+    # R7 metrics off, the CLI's files inside the SDK.
+    ("R7 --no-metrics removed", CALL, CALL.replace(" --no-metrics", "")),
+    ("R7 the CLI runs with the caller's HOME", 'HOME="$CLI_HOME" ANDROID_USER_HOME', "ANDROID_USER_HOME"),
+    ("R7 the CLI runs without ANDROID_USER_HOME", ' ANDROID_USER_HOME="$CLI_HOME"', ""),
+    ("R7 XDG_CACHE_HOME left to the caller", ' XDG_CACHE_HOME="$CLI_HOME/.cache"', ""),
+    ("R7 XDG_CONFIG_HOME left to the caller", ' XDG_CONFIG_HOME="$CLI_HOME/.config"', ""),
+    ("R7 XDG_DATA_HOME left to the caller", 'XDG_DATA_HOME="$CLI_HOME/.local/share" ', ""),
     ("R7 the CLI's home outside the SDK", 'CLI_HOME="$SDK/.android"', 'CLI_HOME="$HOME/.android"'),
-    # R8 install checked.
-    ("R8 a failing CLI not reported", '|| say "the Android CLI failed (exit $?)"', "|| true"),
-    ("R8 a failing CLI stops the script before the check", ' || say "the Android CLI failed (exit $?)"', ""),
+    ("R7 a file written into the caller's HOME", 'say "installed ($SDK)"',
+     'say "installed ($SDK)"; touch "$HOME/.android-sdk-done"'),
+    # R8 the install checked.
+    ("R8 the check after the install removed", AFTER, ""),
     ("R8 the check after the install exits 1", AFTER, AFTER.replace("exit 5", "exit 1")),
     ("R8 the check after the install names only the first item", AFTER,
-     "[ -z \"$todo\" ] || { say \"install did not produce: ${todo%%$'\\n'*}\"; exit 5; }"),
+     AFTER.replace("${todo//$'\\n'/ }", "${todo%%$'\\n'*}")),
+    ("R8 a failing CLI exits 1", OUTPUT, OUTPUT.replace("exit 5", "exit 1")),
+    ("R8 a failing CLI without its exit code", ' (exit $?)"', '"'),
     # R9 usage.
-    ("R9 usage printed on stdout", USAGE, 'echo "usage: bash scripts/p001/android-sdk.sh [--check]"; exit 2'),
-    ("R9 a second argument accepted", "0:|1:--check)", "0:|[0-9]:--check)"),
+    ("R9 any argument starts an install", f"{USAGE}\n", ""),
+    ("R9 --check accepted", '[ "$#" = 0 ] ||', '[ "$#" = 0 ] || [ "$1" = --check ] ||'),
+    ("R9 usage printed on stdout", USAGE, USAGE.replace(" >&2", "")),
     ("R9 usage exits 1", USAGE, USAGE.replace("exit 2", "exit 1")),
     # R10 races.
+    ("R10 no lock", LOCK, 'exec 9< "$SDK"'),
     ("R10 the missing list worked out before the lock",
      re.compile(r'^mkdir -p "\$SDK"\n(exec 9< .*)\ntodo="\$\(missing\)"\n', re.M),
      'todo="$(missing)"\nmkdir -p "$SDK"\n\\1\n'),
     # R11 foreign folders.
+    ("R11 a foreign folder deleted and replaced", FOREIGN, 'rm -rf "$TOOLS"'),
     ("R11 a foreign folder moved aside without a word", FOREIGN, '[ ! -e "$TOOLS" ] || mv "$TOOLS" "$TOOLS.old"'),
     ("R11 the refusal exits 0", FOREIGN, FOREIGN.replace("exit 6", "exit 0")),
 ]
 
 
-def plant(text: str, old: "str | re.Pattern[str]", new: str) -> str:
+def plant(text: str, old: str | re.Pattern[str], new: str) -> str:
     if isinstance(old, re.Pattern):
         assert len(old.findall(text)) == 1, f"pattern not found once: {old.pattern}"
         return old.sub(new, text)
@@ -125,13 +150,13 @@ def plant(text: str, old: "str | re.Pattern[str]", new: str) -> str:
     return text.replace(old, new)
 
 
-def run() -> tuple[int, int, list[str]]:
+def run() -> tuple[int, int, bool, list[str]]:
     r = subprocess.run(["node", "--test", "--test-reporter=spec", TEST], cwd=ROOT, capture_output=True, text=True,
                        timeout=600, check=False)
     counts = [re.search(rf"^ℹ {k} (\d+)$", r.stdout, re.M) for k in ("pass", "fail")]
     passed, failed = (int(c.group(1)) if c else -1 for c in counts)
     failing = sorted({line[2:].rsplit(" (", 1)[0][:44] for line in r.stdout.splitlines() if line.startswith("✖ R")})
-    return passed, failed, failing
+    return passed, failed, "ERR_ASSERTION" in r.stdout, failing
 
 
 lines = []
@@ -140,13 +165,13 @@ orig = target.read_text(encoding="utf-8")
 for name, old, new in M:
     try:
         target.write_text(plant(orig, old, new), encoding="utf-8")
-        passed, failed, failing = run()
+        passed, failed, asserted, failing = run()
     finally:
         target.write_text(orig, encoding="utf-8")
-    verdict = "CAUGHT  " if failed > 0 else "SURVIVED"
+    verdict = "CAUGHT  " if failed > 0 and asserted else "SURVIVED"
     lines.append(f"{verdict} pass {passed} fail {failed}  {name}  <- {'; '.join(failing)}")
     print(lines[-1], flush=True)
-passed, failed, _ = run()
+passed, failed = run()[:2]
 lines.append(f"restored: {TEST} pass {passed} fail {failed}")
 caught = sum(line.startswith("CAUGHT") for line in lines)
 header = (f"# P001-A.I planted defects: {caught} of {len(M)} caught. Each line: one defect planted in {SCRIPT} in a "
