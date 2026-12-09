@@ -980,3 +980,17 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** the same reuse with no drift, at almost no cost now.
 - **Undo:** drop the boundary line from those units' plans.
+
+## D-208 · How crucial work is found, split and kept with Opus 5.5 (the owner's order of 10 Dec)
+- **Status:** decided, 2026-12-10, on the owner's words (order of truth 2), verbatim: "The great work: follow God's plan with 28% to 32% of Opus and the rest by Sonet. Opus will do the crucial work. That is very important. It shouldn't happen that normal work is being done by Opus and tough and crucial work is done by Sonet. No. 28% to 32% of the whole project is very crucial, so Opus must do that crucial work. Now, how to find those pockets? How to find the place over there? Maybe one pocket can also contain both of the works. That is very important."
+- **Evidence:**
+  - [measured] `plan/crucial-units.csv` marks 57 of 118 units crucial; by Rule 22's counts the head builds 31.9%.
+  - [measured] W0-tools was planned before this test. Under it, budget, cost-report, summaries and the defect lists are crucial. The hands built them as Rule 33 trials under full review; the head owns them from round 2.
+- **What changes:**
+  - `plan/crucial-test.md` decides each pocket: 12 crucial kinds and 4 tags (`[head]`, `[head-band]`, `[hands]`, `[overview]`). One task line is one pocket.
+  - A mixed pocket is split into a crucial core pocket and an ordinary shell pocket, so Rules 29 to 32 stay as written.
+  - Pocket P001-A.CRUCIAL adds `plan/crucial-paths.txt` and a gate check: no hands commit changes a listed path, and every new task line carries one tag that agrees with the list.
+- **Options:** (a) whole units only; (b) a test per pocket, core and shell splits, and a gate check; (c) the head builds every pocket of a crucial unit.
+- **Choice:** (b).
+- **Reason:** (b) answers the question where the work happens and is checked by code (Rule 60). (c) would push the head far past 32%.
+- **Undo:** drop the check and the list. The tags stay.
