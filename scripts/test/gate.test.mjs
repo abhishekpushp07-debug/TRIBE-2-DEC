@@ -42,6 +42,16 @@ test("M an assertion red log is recorded with time, HEAD and the uncommitted fil
   assert.match(e.recorded_at, /^\d{4}-\d{2}-\d{2}T/); assert.match(e.head, /^[0-9a-f]{40}$/); assert.ok(e.uncommitted.some((l) => l.includes("notes.txt")));
   assert.deepEqual(e.covers, [{ path: "src/new.ts", at_base: null, at_record: null }]);
 });
+test("redlog: the log holds no machine path", () => {
+  const { d } = repo();
+  // The failing test prints the repository root and a path in the OS temp folder, as real test output does.
+  const cmd = failing(d, "path.test.mjs", 'import { tmpdir } from "node:os";\ntest("t", () => assert.equal(`${process.cwd()} ${tmpdir()}/x`, ""));');
+  const r = run(d, "redlog.mjs", ["record", "PX-P", "--covers", "src/new.ts", "--", "bash", "-c", cmd]); assert.equal(r.status, 0, r.stderr);
+  const log = readFileSync(join(d, "redlogs", "PX-P.log"), "utf8");
+  // The root is masked first, so a repository inside the temp folder reads <repo>, not <tmp>/…
+  assert.match(log, /<repo> <tmp>\/x/);
+  assert.equal(log.includes(d), false); assert.equal(log.includes(tmpdir()), false);
+});
 test("B the gate passes when the covered file is created after its red log", () => {
   const { d } = repo();
   assert.equal(run(d, "redlog.mjs", ["record", "PX-B", "--covers", "src/new.ts", "--", "bash", "-c", failing(d, "a.test.mjs", 'test("t", () => assert.equal(1, 2));')]).status, 0);
