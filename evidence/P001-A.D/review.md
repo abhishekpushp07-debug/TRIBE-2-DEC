@@ -1,9 +1,10 @@
-# made at 2a7ab77, edited at 0cc2cf3, d9e577d and after fd81ba5, where the guards and the net change's last commands were run again (branch pocket-D): the independent reviews of P001-A.D at ff980f5 and at fb54ad2, and each finding's answer, typed as D-172 (amended by D-197) and CLAUDE.md:293 say; file:line citations point at the files at 0cc2cf3. "proposals": the four texts the orchestrator merges (the register entry, the conflicts row, OA-05's line, the report section), not committed here.
+# made at 2a7ab77, edited at 0cc2cf3, d9e577d and after fd81ba5, where the guards and the net change's last commands were run again (branch pocket-D): the independent reviews of P001-A.D at ff980f5, at fb54ad2 and at 5384101, and each finding's answer, typed as D-172 (amended by D-197) and CLAUDE.md:293 say; file:line citations point at the files at 0cc2cf3. "proposals": the four texts the orchestrator merges (the register entry, the conflicts row, OA-05's line, the report section), not committed here.
 
 ## Lenses
 
 First review, at ff980f5: spec conformance: pass-with-fixes (12). reproduce: pass-with-fixes (7). facts: pass-with-fixes (9). simplicity (owner's rules 15 and 16: D15, D16), below "simplicity": pass-with-fixes (8). break it: pass-with-fixes (6).
 Second review, at fb54ad2, its findings numbered from 0: spec conformance: pass-with-fixes (5). reproduce: pass-with-fixes (4). fact check of the written document, below "fact check": pass-with-fixes (6). break it: pass-with-fixes (5).
+Third review, at 5384101, its findings numbered from 0: spec conformance (2 findings), reproduce (2); facts and break it did not run.
 Planted defects: none in code, since a doc pocket has none; R6's grep runs below on the files and on a planted copy, and every guarding check on a planted failure.
 
 ## First review's findings
@@ -77,6 +78,15 @@ Planted defects: none in code, since a doc pocket has none; R6's grep runs below
 | break it | 2 | minor | breaks | R5: as spec conformance 4 | proposals |
 | break it | 3 | minor | breaks | R6: the grep takes `[_:.]prox[y]` and bounds an address by `(^\|[ =/@("])` and `([ /:)"]\|$)`; the planted copy adds apt's `Acquire::http::Prox[y]`, git's `http.prox[y]`, curl's "Connected to host (IP) port N" and a quoted "IP:port": 8 of 8 planted lines counted, 0 in the pocket's files and the proposals (below) | 5a175cb |
 | break it | 4 | minor | breaks | D8: as spec conformance 3 | 2a7ab77, proposals |
+
+## Third review's findings
+
+| lens | index | severity | type | resolution | commit |
+|---|---|---|---|---|---|
+| spec conformance | 0 | major | breaks | R6 (CLAUDE.md:293): each rework's net change over all the files its shortstat covers: -135 lines, then +83 (+80 of them suite.txt's name lists), 415 to 363 (run again at fd81ba5, below); the four builder files' 242 and 245 are named as such in the same sentence; the report line gives "reworks -135, +83 to 363 (builder files 242)"; the summary and the second review's spec conformance 0 row are corrected | 845bf53, proposals |
+| spec conformance | 1 | minor | breaks | R4 and R6 (CLAUDE.md:437-438): ", both from PGDG" is cut from D-NEW-1's GitHub line, since neither readme names a source and nothing in Options, Choice or Reason relies on it | proposals |
+| reproduce | 0 | minor | breaks | R3: postgres.txt:39 writes dpkg -V's output to a file and counts only after dpkg -V exits 0; suite.txt:3 counts only after git status exits 0; both run again, with the same output, their files' first lines saying so; below, each stops when its command fails (exit 1) and passes on the real system and a clean checkout, and :51 stops when the install-set query fails (exit 100); the second review's break it 0 and 1 rows are corrected | fd81ba5, 845bf53 |
+| reproduce | 1 | minor | breaks | CLAUDE.md:437-440: summary line 2 reads "a real install about 13 to 51 s in the three committed runs, as apt's fetch rate varies [inferred from these runs]", as D-NEW-1 says; the second review's reproduce 0 row is corrected | 845bf53, proposals |
 
 ## Net change and R6's checks
 
