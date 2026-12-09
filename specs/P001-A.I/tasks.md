@@ -61,7 +61,7 @@ Version 3c (9 Dec 2026), after the third review (of version 3 at 4ff4671: 41 fin
 - [x] T053 [US1] Spec, plan and tasks version 3c: `specs/P001-A.I/spec.md`, `specs/P001-A.I/plan.md`, `specs/P001-A.I/tasks.md`.
 - [x] T054 [US1] Tests first: the terms' line, the revision 2400, the whole output of every run, the `.curlrc` canary in every HOME, a TMPDIR that does not exist, the recording `unzip`, a lost connection, the SDK folder's own time and the exit-1 run of a copy in `scripts/test/p001-android-sdk.test.mjs`; the terms' line and the part-by-part leak check in `scripts/test/p001-android-sdk.integration.mjs`; the header of `scripts/test/p001-android-sdk.canaries.mjs`.
 - [x] T055 [US1] Red run against version 3, before the script changes: `evidence/redlogs/P001-A.I.r7.json`, `evidence/redlogs/P001-A.I.r7.log`.
-- [ ] T056 [US1] The terms' line and the revision read as text (`grep -F`): `scripts/p001/android-sdk.sh`; unit tests green.
+- [x] T056 [US1] The terms' line and the revision read as text (`grep -F`): `scripts/p001/android-sdk.sh`; unit tests green.
 - [ ] T057 [US1] A backslash in the fixture folder's name: `scripts/test/p001-android-sdk.test.mjs`; red run against T056's script: `evidence/redlogs/P001-A.I.r8.json`, `evidence/redlogs/P001-A.I.r8.log`.
 - [ ] T058 [US1] Both checksums read from standard input: `scripts/p001/android-sdk.sh`; unit tests green.
 - [ ] T059 [US1] Simplify pass: curl without `--retry 3` in `scripts/p001/android-sdk.sh`; one async `run()`, `tree()` without its unused branch, R1 from zero without its two implied assertions, the R9 and R11 tests on `copy()` in `scripts/test/p001-android-sdk.test.mjs`; plain strings in `evidence/P001-A.I/mutations.py`; numbers and lint in `evidence/P001-A.I/lint.txt`.
