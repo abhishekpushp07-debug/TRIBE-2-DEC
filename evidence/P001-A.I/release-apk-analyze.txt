@@ -55,7 +55,7 @@ Dec 08, 2026 11:32:33 AM java.util.prefs.FileSystemPreferences setupUserRoot
 INFO: Created user preferences directory.
 exit 1
 
-# The same command with network (the environment's proxy settings), HOME, user.home and ANDROID_USER_HOME in a scratch folder <tmp2>
+# The same command with network, HOME, user.home and ANDROID_USER_HOME in a scratch folder <tmp2>
 # that held a copy of the pinned CLI; at first use it downloads a 60.1 MB optimization pack from the CLI's versioned URL.
 $ env HOME=<tmp2> ANDROID_USER_HOME=<tmp2>/.android JAVA_TOOL_OPTIONS="$JAVA_TOOL_OPTIONS -Duser.home=<tmp2>" <sdk>/cmdline-tools/latest/bin/android --no-metrics analyze <release.apk>
 exit 0

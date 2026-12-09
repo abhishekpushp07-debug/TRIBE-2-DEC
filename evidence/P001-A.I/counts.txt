@@ -1,4 +1,5 @@
 $ bash evidence/P001-A.I/counts.sh > evidence/P001-A.I/counts.txt   (commit c3f557c, 2026-12-08T12:03:27Z)
+# Its tool left evidence/ by decision D-170 and is kept by git: git show c3f557c:evidence/P001-A.I/counts.sh.
 
 ## Tests: unit tests in the file, test names in the spec, the opt-in integration test
 $ grep -c '^test(' scripts/test/p001-android-sdk.test.mjs
@@ -124,7 +125,7 @@ $ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/suite-after-harness.log | 
 $ diff <(sed -n '/^✖ failing tests:/,$p' evidence/P001-A.I/suite-before-harness.log | grep '^✖ [^f]' | sed -E 's/ \([0-9.]+ms\)$//' | sort) <(sed -n '/^✖ failing tests:/,$p' evidence/P001-A.I/suite-after-harness.log | grep '^✖ [^f]' | sed -E 's/ \([0-9.]+ms\)$//' | sort) && echo 'the same failing tests'
 the same failing tests
 
-## Version 1's harness layer (kept in version-1/)
+## Version 1's harness layer (version-1/, deleted by decision D-170 and kept by git: git show 68c4767:<path>)
 $ grep -E '^ℹ (tests|pass|fail) ' evidence/P001-A.I/version-1/suite-before-harness.log | tr '\n' ' '
 ℹ tests 45 ℹ pass 39 ℹ fail 6 
 
