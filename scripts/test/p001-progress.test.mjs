@@ -141,10 +141,13 @@ repoTest("R1 the ledger is id,title,status,commit and a pocket's spec and eviden
   assert.equal(r.code, 0, r.out);
   assert.equal(row(dir, "P001-A.A"), `P001-A.A,Read the facts,done,${sha}`);
   assert.equal(first(py(dir, ["status"]).out), line("7.14", 1, 14));
-  put(dir, "plan/progress.csv", ledger(dir).replace("id,title,status,commit", "id,phase,title,status,commit,evidence"));
-  r = py(dir, ["status"]);
-  assert.equal(r.code, 2, r.out);
-  assert.match(r.out, /id,title,status,commit/);
+  const csv = ledger(dir);
+  for (const header of ["id,phase,title,status,commit,evidence", "id,name,status,commit"]) {
+    put(dir, "plan/progress.csv", csv.replace("id,title,status,commit", header));
+    r = py(dir, ["status"]);
+    assert.equal(r.code, 2, `${header}: ${r.out}`);
+    assert.match(r.out, /id,title,status,commit/);
+  }
 });
 
 repoTest("R2 a ledger that drops a guide or prove pocket, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it", (dir) => {
