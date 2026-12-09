@@ -1,29 +1,39 @@
-# P001-A.PROG planted defects (version 4). Each defect is one or more text replacements in scripts/progress.py. For each one the
-# script is changed, the whole test file runs, and the script is restored before the next. CAUGHT means a test failed on an
-# assertion (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree: it edits the script in place.
-#   python3 evidence/P001-A.PROG/mutations.py --check        every replacement is found once and every mutant compiles
-#   python3 evidence/P001-A.PROG/mutations.py <output file>  run every defect and write one line per defect
+# P001-A.PROG planted defects (version 4c). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
+# (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
+# once, each in its own detached worktree of HEAD, and removes them afterwards.
+#   python3 evidence/P001-A.PROG/mutations.py --check                    every replacement is found once and every mutant compiles
+#   python3 evidence/P001-A.PROG/mutations.py [--jobs N] <output file>   run every defect and write one line per defect
 import os
+import queue
 import re
 import signal
 import subprocess
 import sys
 import tempfile
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / "scripts/progress.py"
+SCRIPT = "scripts/progress.py"
 TEST = "scripts/test/p001-progress.test.mjs"
 LOCK = 'open(root / git(root, "rev-parse", "--git-common-dir") / "progress.lock", "a")'
+SCAN = '    if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):'
+RERUN = "        code = run(command, tree, TIMEOUT)[0]\n"
+FINALLY = "        finally:\n            with suppress(ProcessLookupError):\n                os.killpg(p.pid, signal.SIGKILL)\n"
+BACK = "back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []"
 
-# (name, requirement, [(old, new), ...]); "review" marks a defect that a review of an earlier version showed surviving.
+# (name, requirement, [(old, new), ...]); "review" marks a defect that a review of an earlier version showed surviving, "review 4"
+# one that the first review of version 4 showed surviving (each is caught here by the test named in its line of mutations.txt).
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
-    ("ledger: another header accepted", "R1",
-     [("if not records or records[0] != FIELDS or any(", "if not records or any(")]),
+    ("ledger: another header accepted", "R1", [("if not records or records[0] != FIELDS or widths:", "if not records or widths:")]),
     ("ledger: written with a fifth column", "R1",
-     [("writerows([FIELDS, *([r.id, r.title, r.status, r.commit] for",
-       'writerows([FIELDS + ["evidence"], *([r.id, r.title, r.status, r.commit, ""] for')]),
+     [("lines = root / LEDGER, [[r.id, r.title, r.status, r.commit] for", 'lines = root / LEDGER, [[r.id, r.title, r.status, r.commit, ""] for'),
+      ("writerows([FIELDS, *lines])", 'writerows([FIELDS + ["evidence"], *lines])')]),
+    ("ledger: written sorted by id, not in the order read", "review 4",
+     [("for r in valid(rows, guide(root))]", "for r in sorted(valid(rows, guide(root)), key=lambda r: r.id)]")]),
     ("ledger: a bent id accepted", "R2", [("if not ID.fullmatch(r.id) or", "if not ID.match(r.id) or")]),
     ("ledger: a missing guide or prove pocket accepted", "R2",
      [('problems += [f"missing {pid!r}" for pid in pockets if pid not in count]', "problems += []")]),
@@ -31,24 +41,41 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("ledger: an unknown status accepted", "R2", [(" or r.status not in STATUSES]", "]")]),
     ("ledger: an unknown phase accepted", "R2", [(" or r.id[:4] not in phases or", " or")]),
     ("ledger: a row with five fields read as four", "R2",
-     [(" or any(len(r) != len(FIELDS) for r in records[1:])", ""), ("[Row(*r) for r in records[1:]]", "[Row(*r[:4]) for r in records[1:]]")]),
+     [("widths = [f\": row {n}\" for n, r in enumerate(records, 1) if len(r) != len(FIELDS)]", "widths: list[str] = []"),
+      ("[Row(*r) for r in records[1:]]", "[Row(*r[:4]) for r in records[1:]]")]),
+    ("ledger: a row with another number of fields not named", "review 4", [('"".join(widths[:1])', '""')]),
     ("add: the title keeps its line breaks", "R2", [("Row(a.id, one_line(a.title),", "Row(a.id, a.title,")]),
-    ("add: the new row not checked", "R2", [("for r in valid(rows, guide(root)))])", "for r in rows)])")]),
+    ("add: the new row not checked", "R2", [("for r in valid(rows, guide(root))]", "for r in rows]")]),
+    ("write: a refused edit leaves its temporary file", "review 4",
+     [("        path, lines = root / LEDGER, [[r.id, r.title, r.status, r.commit] for r in valid(rows, guide(root))]\n"
+       '        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".progress.", suffix=".tmp")\n',
+       '        path = root / LEDGER\n        fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".progress.", suffix=".tmp")\n'
+       "        lines = [[r.id, r.title, r.status, r.commit] for r in valid(rows, guide(root))]\n")]),
     ("percent: rounded, not floored", "R3",
      [("    bp = len(verified) * 10000 // len(rows)\n", "    bp = round(len(verified) * 10000 / len(rows))\n")]),
     ("status: exit 0 while a pocket fails", "R3", [("    return 1 if failing else 0", "    return 0")]),
     ("status --json: no failing pockets", "R3", [('"total": len(rows), "failing": failing}', '"total": len(rows), "failing": {}}')]),
+    ("status --json: the failing ids without their problems", "review 4",
+     [('"total": len(rows), "failing": failing}', '"total": len(rows), "failing": {p: [] for p in failing}}')]),
     ("percent: a done pocket counts without its checks", "R3",
      [("if found := problems_of(tree, row, k, log):", "if (found := problems_of(tree, row, k, log)) and False:")]),
     ("status: counts without thousands separators", "R3", [("({done:,} / {total:,} pockets)", "({done} / {total} pockets)")]),
     ("kind: a guide pocket's title read from the ledger", "R4", [("RUN_TITLE.fullmatch(pockets.get(row.id, row.title))", "RUN_TITLE.fullmatch(row.title)")]),
-    ("kind: a prove pocket is a document", "R4", [('return "run" if "-B." in row.id or RUN_TITLE', 'return "run" if RUN_TITLE')]),
+    ("kind: a prove pocket is a document", "R4", [('    if "-B." in row.id or RUN_TITLE', "    if RUN_TITLE")]),
+    ("kind: only Converge titles make a run pocket", "review 4",
+     [('RUN_TITLE = re.compile(r"(\\S+: )?(Converge|Evidence and close|Speed and lightness)")', 'RUN_TITLE = re.compile(r"(\\S+: )?(Converge)")')]),
     ("kind: a red log does not make a code pocket", "R4",
      [('CODE = ("apps/", "packages/", "db/", "scripts/", "evidence/redlogs/")', 'CODE = ("apps/", "packages/", "db/", "scripts/")')]),
     ("kind: every pocket with a commit is a code pocket", "R4",
      [("for files in log.values() if any(f.startswith(CODE) for f in files) for f", "for files in log.values() for f")]),
+    ("kind: a commit of the spec and scripts/ does not make a code pocket", "review 4",
+     [('OWN = re.compile(r"(?:evidence/redlogs/|evidence/|specs/)(', 'OWN = re.compile(r"(?:evidence/redlogs/|evidence/)(')]),
+    ("kind: code and spec committed apart make a document", "review 4",
+     [('    return "code" if spec_tests(tree / f"specs/{row.id}/spec.md") else "doc"', '    return "doc"')]),
+    ("kind: a non-ASCII name read quoted, as git log without -z gives it", "review 4",
+     [('{h: [f for f in files.split("\\0") if f]', "{h: [f if f.isascii() else f'\"{f}\"' for f in files.split(\"\\0\") if f]")]),
     ("run pocket: its output need not be linked", "R4", [('return [] if linked and (tree / f"evidence/{row.id}").is_dir() else [',
-                                                          "return [] if True else ["),]),
+                                                          "return [] if True else [")]),
     ("run pocket: its output need not exist at HEAD", "R4",
      [('return [] if linked and (tree / f"evidence/{row.id}").is_dir() else [', "return [] if linked else [")]),
     ("check 1: a commit outside HEAD's history counts", "R5", [('"--name-only", "HEAD", "--", "evidence"', '"--name-only", "--all", "--", "evidence"')]),
@@ -62,7 +89,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [('{"code": (f"evidence/{pid}/tests/",),', '{"code": (f"evidence/{pid}/",),')]),
     ("check 1: a doc pocket's evidence folder does not count", "R5", [('"doc": (f"specs/{pid}/", f"evidence/{pid}/")', '"doc": (f"specs/{pid}/",)')]),
     ("check 1: a commit that came in through a merge left out (no --full-history)", "R5",
-     [('git(root, "log", "--full-history", "--full-diff",', 'git(root, "log", "--full-diff",')]),
+     [('git(root, "log", "-z", "--full-history", "--full-diff",', 'git(root, "log", "-z", "--full-diff",')]),
     ("judge: a failure without an assertion counts as an assertion failure", "R6",
      [('if failure is not None and not re.search("AssertionError|ERR_ASSERTION", failure.text or ""):', "if False:")]),
     ("judge: a skipped or todo test passes", "R6", [('        if case.find("skipped") is not None:', "        if False:")]),
@@ -70,17 +97,18 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("judge: an XML without a test case passes", "R6", [('    if not cases:\n        return Rejected("it holds no test case")\n', "")]),
     ("check 2: a non-zero exit code accepted", "R6",
      [('problems = [f"check 2: the run exited with {code}"] if code else []', "problems: list[str] = []")]),
-    ("check 2: run.txt's command not checked against the whitelist", "R6",
-     [("return (m[1], int(m[2])) if m and whitelisted(m[1], pid) else", "return (m[1], int(m[2])) if m else")]),
+    ("check 2: run.txt's command not checked against the whitelist", "R6", [("    if not m or not whitelisted(m[1], pid):", "    if not m:")]),
     ("check 2: run.txt's start time not required", "R6",
      [(r'RUN_TXT = re.compile(r"\$ (.+)\nstarted \d{4}-\d\d-\d\d \d\d:\d\d IST\nexit code: (-?\d+)\n")',
        r'RUN_TXT = re.compile(r"\$ (.+)\n(?:started \d{4}-\d\d-\d\d \d\d:\d\d IST\n)?exit code: (-?\d+)\n")')]),
+    ("check 2: only the first XML of the command judged", "review 4", [("    for xml in xmls:\n", "    for xml in xmls[:1]:\n")]),
     ("checks 1 to 3: read from the working tree, not from HEAD", "R6", [("            yield tree\n", "            yield root\n")]),
     ("check 3: a longer test name counts", "R7",
      [("for name in listed if name not in found]", "for name in listed if not any(n.startswith(name) for n in found)]")]),
     ("check 3: names read from the whole spec, not its Tests section", "R7",
      [('items = re.findall(r"^\\s*(?:[-*+]|\\d+\\.) .*", section[1] if section else "", re.M)',
        'items = re.findall(r"^\\s*(?:[-*+]|\\d+\\.) .*", text(spec), re.M)')]),
+    ("check 3: the Tests section runs to the end of the spec", "review 4", [('(?=^## |\\Z)", text(spec)', '(?=\\Z)", text(spec)')]),
     ("check 3: only - bullets name tests", "R7", [('r"^\\s*(?:[-*+]|\\d+\\.) .*"', 'r"^\\s*- .*"')]),
     ("check 3: only the first name of a list item", "R7",
      [('return [name for item in items for name in re.findall(r"`([^`]+)`", item)]',
@@ -96,8 +124,13 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [(r'MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*[(:]")', r'MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*\(")')]),
     ("check 3: a test file missing at HEAD accepted", "R7",
      [('problems += [f"check 3: {f} is not committed" for f in files if not (tree / f).is_file()]', "problems += []")]),
+    ("check 3: only the first test file of the command read", "review 4",
+     [('files = [word for word in command.split() if word.endswith(".test.mjs")]',
+       'files = [word for word in command.split() if word.endswith(".test.mjs")][:1]')]),
     ("check 3: a spec that names no test accepted", "R7",
      [('problems += [] if listed else [f"check 3: specs/{pid}/spec.md names no test"]', "problems += []")]),
+    ("check 3: a test file that is not UTF-8 crashes the check", "review 4",
+     [('path.read_text(encoding="utf-8", errors="replace")', 'path.read_text(encoding="utf-8")')]),
     ("mark: done without the checks", "R8", [('        if found:\n            print(*(f"{row.id}: {p}"', '        if False:\n            print(*(f"{row.id}: {p}"')]),
     ("mark: the oldest proof commit, not the newest", "R8",
      [("commit = next((h for h, files in log.items() if", "commit = next((h for h, files in reversed(log.items()) if")]),
@@ -105,44 +138,66 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("record: a forged command runs", "R9", [("    if not whitelisted(a.command, a.id):\n", "    if False:\n")]),
     ("record: the XML may go to another pocket's folder", "R9",
      [('xml = rf"evidence/{re.escape(pid)}/tests/[\\w.-]+\\.xml"', 'xml = r"evidence/[\\w.-]+/tests/[\\w.-]+\\.xml"')]),
+    ("record: a .test.js file accepted", "review 4", [("(/[\\w-][\\w.-]*)*\\.test\\.mjs)+", "(/[\\w-][\\w.-]*)*\\.test\\.m?js)+")]),
+    ("record: --test-concurrency takes any word", "review 4", [('r"| --test-concurrency=\\d+|', 'r"| --test-concurrency=\\S+|')]),
     ("record: an unknown pocket recorded", "R9", [("    find(load(root), a.id)\n    if not whitelisted", "    load(root)\n    if not whitelisted")]),
+    ("record: a checkout with uncommitted changes recorded", "review 4",
+     [('    if git(root, "status", "--porcelain", "--untracked-files=all",', '    if False and git(root, "status", "--porcelain", "--untracked-files=all",')]),
+    ("record: an untracked file outside the tests folder ignored", "review 4", [('"--untracked-files=all", "--", "."', '"--untracked-files=no", "--", "."')]),
+    ("record: a stale file in the pocket's own tests folder refuses the run", "R9", [(', "--", ".", f":(exclude)evidence/{a.id}/tests")', ")")]),
     ("record: the whole environment reaches the command", "R9",
      [('env={"PATH": os.environ.get("PATH", ""), "HOME": home}', 'env={**os.environ, "HOME": home}')]),
     ("record: the caller's HOME reaches the command", "R9", [('"HOME": home},', '"HOME": os.environ.get("HOME", home)},')]),
     ("record: stdin left open, so bash may read its startup files", "R9", [("stdin=subprocess.DEVNULL, ", "")]),
-    ("record: no secret scan", "R9", [('    if not clean("".join(text(p) for p in sorted(tests.iterdir()))):', "    if False:")]),
+    ("record: no secret scan", "R9", [(SCAN, "    if False:")]),
     ("record: a scanner that starts and fails counts as clean", "R9",
      [("fh.name], capture_output=True, check=False).returncode == 0", "fh.name], capture_output=True, check=False).returncode != 1")]),
-    ("record: the printed output scanned instead of the XML", "R9",
-     [('    if not clean("".join(text(p) for p in sorted(tests.iterdir()))):', "    if not clean(out):")]),
+    ("record: only the printed output scanned, not the saved files", "R9", [(SCAN, "    if not clean(out):")]),
+    ("record: the printed output not scanned", "review 4", [(SCAN, '    if not clean("".join(text(p) for p in sorted(tests.rglob("*")))):')]),
+    ("record: a saved file in a subfolder not scanned", "review 4", [(SCAN, '    if not clean(out + "".join(text(p) for p in sorted(tests.glob("*")))):')]),
+    ("record: the output printed before the scan", "R9", [(SCAN, '    print(out, end="")\n' + SCAN)]),
     ("record: a scanner that cannot start counts as clean", "review", [("        except OSError:\n            return False", "        except OSError:\n            return True")]),
     ("record: the folder not emptied before the run", "R9",
      [("    empty(tests)\n    start = now()", "    tests.mkdir(parents=True, exist_ok=True)\n    start = now()")]),
     ("record: a refused run's XML kept", "R9", [('        empty(tests)\n        print("record refused', '        print("record refused')]),
-    ("record: the timeout kills bash only", "R9",
-     [('            os.killpg(p.pid, signal.SIGKILL)\n            return 124, p.communicate()[0].decode("utf-8", "replace")',
-       '            p.kill()\n            return 124, ""')]),
+    ("record: the machine's name kept in the XML", "review 4", [("""re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml))""", "text(xml)")]),
+    ("record: absolute file paths kept in the XML", "review 4",
+     [("""lambda m: f' file="{os.path.relpath(m[1], root)}"'""", """lambda m: f' file="{m[1]}"'""")]),
+    ("record: its own timeout, not TIMEOUT", "review 4", [("code, out = run(a.command, root, TIMEOUT)", "code, out = run(a.command, root, 3600)")]),
+    ("record: the timeout kills bash only, and nothing kills the group afterwards", "R9",
+     [('            os.killpg(p.pid, signal.SIGKILL)\n            return 124, p.communicate()[0].decode("utf-8", "replace")\n' + FINALLY,
+       '            p.kill()\n            return 124, ""\n')]),
+    ("run: the process group not killed when the run ends", "review 4", [(FINALLY, "")]),
+    ("SIGTERM: not turned into an exit, so no clean-up runs", "review 4",
+     [("    signal.signal(signal.SIGTERM, lambda sig, _frame: sys.exit(128 + sig))", "    pass")]),
     ("record: run.txt without the start time", "R9", [("started {start:%Y-%m-%d %H:%M} IST\\n", "")]),
     ("re-check: only the exit code read", "review",
-     [("        return run_problems(tree, pid, command, run(command, tree, TIMEOUT)[0])",
-       '        return [f"exit code {c}"] if (c := run(command, tree, TIMEOUT)[0]) else []')]),
+     [(RERUN, '        return [f"exit code {c}"] if (c := run(command, tree, TIMEOUT)[0]) else []\n')]),
+    ("re-check: no timeout at all", "review 4", [(RERUN, "        code = run(command, tree, None)[0]\n")]),
+    ("re-check: its own timeout of 60 s, not TIMEOUT", "review 4", [(RERUN, "        code = run(command, tree, 60)[0]\n")]),
+    ("re-check: the re-run's exit code ignored", "review 4", [(RERUN, "        run(command, tree, TIMEOUT)\n")]),
+    ("re-check: the committed XML judged when the re-run writes none", "review 4",
+     [('        empty(tree / f"evidence/{pid}/tests")  # a re-run', '        pass  # a re-run')]),
     ("re-check: run in the working tree, not a worktree of HEAD", "review",
-     [("    with worktree(root) as tree:\n        command = recorded(tree, pid)[0]", "    for tree in [root]:\n        command = recorded(tree, pid)[0]")]),
+     [("    with worktree(root) as tree:\n        return run_problems(tree, pid, rerun=True)",
+       "    for tree in [root]:\n        return run_problems(tree, pid, rerun=True)\n    return []")]),
     ("re-check: every done code pocket, not 3", "review", [("random.sample(pool, min(3, len(pool)))", "random.sample(pool, len(pool))")]),
     ("re-check: document and run pockets re-run too", "R10", [('pool += [row.id] if k == "code" else []', "pool += [row.id]")]),
     ("re-check: the first 3, not 3 at random", "R10", [("picked = random.sample(pool, min(3, len(pool)))", "picked = pool[:3]")]),
-    ("update: a failed re-check not moved back", "R10",
-     [("back = [r.id for r in rows if r.id in failing or r.id in failed]", "back = [r.id for r in rows if r.id in failing]")]),
-    ("update: a pocket failing its checks not moved back", "review",
-     [("back = [r.id for r in rows if r.id in failing or r.id in failed]", "back = [r.id for r in rows if r.id in failed]")]),
-    ("re-check: node_modules not linked", "R10",
-     [('            if (root / "node_modules").exists():\n                (tree / "node_modules").symlink_to(root / "node_modules")\n', "")]),
+    ("update: a failed re-check not moved back", "R10", [(BACK, BACK.replace(" or r.id in failed}", "}"))]),
+    ("update: a pocket failing its checks not moved back", "review", [(BACK, BACK.replace("if r.id in failing or r.id in failed}", "if r.id in failed}"))]),
+    ("re-check: node_modules not linked", "R10", [("            if modules.exists():\n                (tree / \"node_modules\").symlink_to(modules)\n", "")]),
+    ("re-check: node_modules linked from where update runs, not the main checkout", "review 4",
+     [('modules = (root / git(root, "rev-parse", "--git-common-dir")).parent / "node_modules"', 'modules = root / "node_modules"')]),
     ("re-check: the worktree left registered", "R10", [('            git(root, "worktree", "remove", "--force", str(tree))', "            pass")]),
-    ("update: the entry at the end of PROGRESS.md", "R11", [("    cut = heading.start() if heading else len(old)", "    cut = len(old)")]),
+    ("update: the comment's done keeps pockets whose re-check failed", "review 4", [('"total": total, "done": done}', '"total": total, "done": verified}')]),
+    ("update: the entry at the end of PROGRESS.md", "R11", [('    head, *rest = re.split(r"^(?=## )", old, maxsplit=1, flags=re.M)', "    head, rest = old, []")]),
     ("update: the status line not first", "R11",
      [("lines = [status_line(len(done), total, bp, at), since(prev, at, bp, done, total),",
        "lines = [since(prev, at, bp, done, total), status_line(len(done), total, bp, at),")]),
     ("update: the pockets done since the last update not named", "R11", [('    line += (": " + ", ".join(new)) * bool(new) + ', "    line += ")]),
+    ("update: the pockets no longer done since the last update not named", "review",
+     [(' + (" · wapas doing: " + ", ".join(lost)) * bool(lost)', "")]),
     ("update: a changed total not reported", "R11", [("if prev.total != total else", "if False else")]),
     ("update: older machine comments kept", "R11",
      [('old = re.sub(r"^<!-- progress .* -->\\n", "", text(root / PROGRESS_MD) or "# PROGRESS\\n\\n", flags=re.M)',
@@ -150,21 +205,33 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("update: times in UTC", "R11", [("datetime.fromisoformat(fixed).astimezone(IST)", 'datetime.fromisoformat(fixed).astimezone(ZoneInfo("UTC"))')]),
     ("update: a damaged comment read as no comment", "R11",
      [('        raise Refused(f"{PROGRESS_MD}: the newest progress comment cannot be read ({e!r})") from e', "        return None")]),
+    ("update: a comment time without its UTC offset read", "review 4",
+     [('datetime.strptime(meta["at"], "%Y-%m-%dT%H:%M%z")', 'datetime.fromisoformat(meta["at"])')]),
+    ("update: a comment's done that is not a list of ids read", "review 4",
+     [(" and type(done) is list and all(type(p) is str for p in done)):", "):")]),
+    ("update: a comment's bp or total that is not an integer read", "review 4",
+     [("if not (type(bp) is int and type(total) is int and ", "bp, total = int(bp), int(total)\n        if not (")]),
     ("update: the comment read after the ledger is written", "R11",
      [("    at, prev = now(), previous(root)", "    at, prev = now(), None"), ("since(prev, at, bp, done, total)", "since(previous(root), at, bp, done, total)")]),
-    ("update: a text option keeps its line breaks", "R11", [("f\"Abhi chal raha: {one_line(a.now) or 'kuch nahi'}\"", "f\"Abhi chal raha: {a.now or 'kuch nahi'}\"")]),
+    ("update: --now keeps its line breaks", "R11", [("f\"Abhi chal raha: {one_line(a.now) or 'kuch nahi'}\"", "f\"Abhi chal raha: {a.now or 'kuch nahi'}\"")]),
+    ("update: --blocked keeps its line breaks", "review 4", [("f\"Atka hua: {one_line(a.blocked) or 'kuch nahi'}\"", "f\"Atka hua: {a.blocked or 'kuch nahi'}\"")]),
+    ("update: --next keeps its line breaks", "review 4", [("f\"Agla: {one_line(a.next) or 'tay nahi'}\"", "f\"Agla: {a.next or 'tay nahi'}\"")]),
+    ("update: line 5 lists every failing row, not the rows it moved back", "review 4",
+     [('(" · wapas doing: " + ", ".join(moved)) * bool(moved)', '(" · wapas doing: " + ", ".join(back)) * bool(back)')]),
     ("lock: none", "review", [("        fcntl.flock(lock, fcntl.LOCK_EX)\n", "")]),
-    ("lock: in the worktree's own git directory, not the common one", "R12", [('"rev-parse", "--git-common-dir"', '"rev-parse", "--git-dir"')]),
+    ("lock: in the worktree's own git directory, not the common one", "R12", [(LOCK, LOCK.replace("--git-common-dir", "--git-dir"))]),
     ("lock: the ledger read before the lock", "R12",
      [(f"    with {LOCK} as lock:\n        fcntl.flock(lock, fcntl.LOCK_EX)\n        rows = load(root)",
        f"    rows = load(root)\n    with {LOCK} as lock:\n        fcntl.flock(lock, fcntl.LOCK_EX)")]),
     ("lock: the ledger's mode not kept", "R12", [("        os.chmod(tmp, path.stat().st_mode & 0o7777)\n", "")]),
     ("update: a pocket that left done during the re-check moved back", "R12",
-     [('r.status = "doing" if r.id in back and r.status == "done" else r.status', 'r.status = "doing" if r.id in back else r.status')]),
+     [('            if r.status == "done" and back.get(r.id) == r.commit:', "            if back.get(r.id) == r.commit:")]),
+    ("update: a pocket marked done again during the re-check moved back", "review 4",
+     [('            if r.status == "done" and back.get(r.id) == r.commit:', '            if r.status == "done" and r.id in back:')]),
     ("update: the lock held through the re-check", "R12",
      [("    rows = load(root)\n    failing, verified, pool = summarize(root, rows)",
        f"    held = {LOCK}\n    fcntl.flock(held, fcntl.LOCK_EX)\n    rows = load(root)\n    failing, verified, pool = summarize(root, rows)"),
-      ("    back = [r.id for r in rows if", "    held.close()\n    back = [r.id for r in rows if")]),
+      ("    " + BACK, "    held.close()\n    " + BACK)]),
 ]
 
 
@@ -184,12 +251,16 @@ def check(original: str) -> None:
     print(f"{len(M)} defects, each replacement found once, every mutant compiles")
 
 
-def run_tests() -> tuple[int, int, list[str]]:
-    """The whole test file, its process group killed after 20 minutes; the passed count, and the tests that failed on an assertion."""
+def git(*args: str) -> str:
+    return subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, check=True).stdout.strip()
+
+
+def run_tests(tree: Path) -> tuple[int, int, list[str]]:
+    """The whole test file in tree, its process group killed after 20 minutes; passed, failed, and the tests failed on an assertion."""
     env = {k: v for k, v in os.environ.items() if k != "NODE_TEST_CONTEXT"}
     with tempfile.TemporaryDirectory() as tmp:
         xml = Path(tmp) / "run.xml"
-        p = subprocess.Popen(["node", "--test", "--test-reporter=junit", f"--test-reporter-destination={xml}", TEST], cwd=ROOT, env=env,
+        p = subprocess.Popen(["node", "--test", "--test-reporter=junit", f"--test-reporter-destination={xml}", TEST], cwd=tree, env=env,
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
         try:
             p.wait(timeout=1200)
@@ -202,32 +273,60 @@ def run_tests() -> tuple[int, int, list[str]]:
             return 0, 0, []
     failures = [(c.get("name", ""), c.find("failure")) for c in cases]
     asserted = [n for n, f in failures if f is not None and re.search("AssertionError|ERR_ASSERTION", f.text or "")]
-    return sum(f is None for _, f in failures), len(cases) - sum(f is None for _, f in failures), asserted
+    passed = sum(f is None for _, f in failures)
+    return passed, len(cases) - passed, asserted
 
 
-def run_all(original: str, out_file: str) -> None:
-    lines = []
-    try:
-        for name, req, edits in M:
-            SCRIPT.write_text(mutant(original, edits), encoding="utf-8")
-            passed, failed, asserted = run_tests()
+def run_all(original: str, out_file: str, jobs: int) -> None:
+    """Every defect in its own detached worktree of HEAD (jobs at once), then the unchanged script in ROOT."""
+    if git("status", "--porcelain", "--", SCRIPT, TEST) or (ROOT / SCRIPT).read_text(encoding="utf-8") != original:
+        raise SystemExit(f"run at a commit: {SCRIPT} and {TEST} must be committed")
+    started = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    with tempfile.TemporaryDirectory() as tmp:
+        trees: queue.Queue[Path] = queue.Queue()
+        for i in range(jobs):
+            git("worktree", "add", "--detach", "--quiet", f"{tmp}/w{i}", "HEAD")
+            trees.put(Path(f"{tmp}/w{i}"))
+
+        def one(defect: tuple[str, str, list[tuple[str, str]]]) -> str:
+            name, req, edits = defect
+            tree = trees.get()
+            try:
+                (tree / SCRIPT).write_text(mutant(original, edits), encoding="utf-8")
+                passed, failed, asserted = run_tests(tree)
+            finally:
+                (tree / SCRIPT).write_text(original, encoding="utf-8")
+                trees.put(tree)
             verdict = "CAUGHT  " if asserted else "SURVIVED"
-            lines.append(f"{verdict} pass {passed:2} fail {failed:2}  [{req}] {name}  <- {'; '.join(n[:60] for n in asserted)}")
-            print(lines[-1], flush=True)
-    finally:
-        SCRIPT.write_text(original, encoding="utf-8")
-    passed, failed, _ = run_tests()
-    lines.append(f"restored: pass {passed} fail {failed}")
-    lines.append(f"{sum(line.startswith('CAUGHT') for line in lines)} of {len(M)} caught")
-    Path(out_file).write_text("\n".join(lines) + "\n", encoding="utf-8")
+            print(f"{verdict} {name}", flush=True)
+            return f"{verdict} pass {passed:2} fail {failed:2}  [{req}] {name}  <- {'; '.join(n[:60] for n in asserted)}"
+
+        try:
+            with ThreadPoolExecutor(jobs) as pool:
+                lines = list(pool.map(one, M))
+        finally:
+            for i in range(jobs):
+                git("worktree", "remove", "--force", f"{tmp}/w{i}")
+    passed, failed, _ = run_tests(ROOT)
+    caught = sum(line.startswith("CAUGHT") for line in lines)
+    head = [f"# Made with $ python3 evidence/P001-A.PROG/mutations.py --jobs {jobs} <output file>, at commit {git('rev-parse', '--short', 'HEAD')}"
+            f" ({SCRIPT} blob {git('rev-parse', 'HEAD:' + SCRIPT)[:12]}), started {started}. One line per defect: CAUGHT when a test",
+            "# failed on an assertion (the tests named after <-), with the run's pass and fail counts and the requirement it plants against",
+            "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did); then the",
+            "# unchanged script's run and the count."]
+    lines += [f"restored: pass {passed} fail {failed}", f"{caught} of {len(M)} caught"]
+    Path(out_file).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
     print("\n".join(lines[-2:]))
 
 
 if __name__ == "__main__":
-    source = SCRIPT.read_text(encoding="utf-8")
-    if sys.argv[1:] == ["--check"]:
+    source = (ROOT / SCRIPT).read_text(encoding="utf-8")
+    args = sys.argv[1:]
+    if args == ["--check"]:
         check(source)
-    elif len(sys.argv) == 2:
-        run_all(source, sys.argv[1])
+    elif len(args) == 3 and args[0] == "--jobs" and args[1].isdigit() and int(args[1]) > 0:
+        run_all(source, args[2], int(args[1]))
+    elif len(args) == 1:
+        run_all(source, args[0], 1)
     else:
-        raise SystemExit("usage: python3 evidence/P001-A.PROG/mutations.py --check | <output file>")
+        raise SystemExit("usage: python3 evidence/P001-A.PROG/mutations.py --check | [--jobs N] <output file>")
