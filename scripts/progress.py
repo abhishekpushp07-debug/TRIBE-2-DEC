@@ -49,6 +49,7 @@ OWN = re.compile(r"(?:evidence/redlogs/|evidence/|specs/)(P\d{3}-[AB]\.[A-Za-z0-
 CODE = ("apps/", "packages/", "db/", "scripts/", "evidence/redlogs/")  # a red log exists only for production code (D-163)
 RUN_TXT = re.compile(r"\$ (.+)\nstarted \d{4}-\d\d-\d\d \d\d:\d\d IST\nexit code: (-?\d+)\n")
 MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*[(:]")  # until P001-A.LINT's ESLint rules run in CI (D-176)
+SURROGATE = re.compile("[\ud800-\udfff]")  # what UTF-8 cannot encode: Python reads a byte of argv that is not UTF-8 as one
 Kind = Literal["code", "run", "doc"]
 
 
@@ -99,8 +100,8 @@ def raw(root: Path, *args: str, data: bytes | None = None) -> bytes:
 
 
 def git(root: Path, *args: str) -> str:
-    """git's output as text. A name that is not UTF-8 keeps its bytes as surrogates (PG18), which os.fsencode, and the script's
-    stdout and stderr (main()), write back as those bytes."""
+    """git's output as text. A name or path that is not UTF-8 keeps its bytes as surrogates (PG18), which os.fsencode, and the
+    script's stderr (main()), write back as those bytes: git's common directory, as a linked worktree's git gives it, included."""
     return raw(root, *args).decode(errors="surrogateescape").strip()
 
 
@@ -125,6 +126,20 @@ def one_line(words: str) -> str:
 
 def text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def replaced(path: Path, body: str) -> None:
+    """T076: body goes to a unique temporary file beside path, with path's mode (0644 for a new file), which os.replace moves into
+    place; so a write that fails leaves path as it was, and the temporary file is removed."""
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            fh.write(body)
+        os.chmod(tmp, path.stat().st_mode & 0o7777 if path.exists() else 0o644)
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
 
 
 def empty(folder: Path) -> None:
@@ -580,7 +595,7 @@ def cmd_update(root: Path, a: argparse.Namespace) -> int:
     old = re.sub(r"^<!-- progress .* -->\n", "", text(root / PROGRESS_MD) or "# PROGRESS\n\n", flags=re.M)
     head, *rest = re.split(r"^(?=## )", old, maxsplit=1, flags=re.M)
     entry = f"## {at:%Y-%m-%d %H:%M} IST\n<!-- progress {meta} -->\n```text\n" + "\n".join(lines) + "\n```\n"
-    (root / PROGRESS_MD).write_text(head + entry + "".join("\n" + r for r in rest), encoding="utf-8")
+    replaced(root / PROGRESS_MD, head + entry + "".join("\n" + r for r in rest))
     print(*lines, *(f"{p}: {x}" for p, xs in failing.items() for x in xs), *(f"{p}: re-check: {x}" for p, xs in failed.items() for x in xs), sep="\n")
     return 0
 
@@ -606,11 +621,13 @@ def main() -> int:
         "add": cmd_add, "status": cmd_status, "mark": cmd_mark, "record": cmd_record, "update": cmd_update}
     a = ap.parse_args()
     os.umask(0o022)  # PG14: git checks out and the run writes with the usual modes, whatever the caller's umask (an executable stays one)
-    for stream in (sys.stdout, sys.stderr):  # PG18: a name that is not UTF-8 is written back as its own bytes
-        if isinstance(stream, io.TextIOWrapper):
-            stream.reconfigure(errors="surrogateescape")
+    if isinstance(sys.stderr, io.TextIOWrapper):  # PG18: a refusal writes a name that is not UTF-8 as its bytes; stdout prints no name (T075)
+        sys.stderr.reconfigure(errors="surrogateescape")
     signal.signal(signal.SIGTERM, lambda sig, _frame: sys.exit(128 + sig))  # the finally blocks kill the run and remove its worktree
     try:
+        # T076: every argument but --root, a Path, must be UTF-8: the ledger and PROGRESS.md are, and a write of anything else fails
+        if bad := [k for k, v in vars(a).items() if isinstance(v, str) and SURROGATE.search(v)]:
+            raise Refused(f"{', '.join(bad)}: not UTF-8 text, which the ledger and {PROGRESS_MD} hold; nothing was written")
         code = commands[a.cmd](a.root.resolve(), a)
     except subprocess.CalledProcessError as e:  # git's own reason too, such as a hash it found wrong
         print(f"progress: refused: {e} git: {one_line(e.stderr.decode(errors='surrogateescape'))}", file=sys.stderr)
