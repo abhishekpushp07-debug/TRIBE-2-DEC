@@ -1,14 +1,19 @@
 // P001-A.GP GP2 (spec R1-R8): scripts/cost-report.py prices and names a session's calls; scripts/budget.py logs, targets, caps, forecasts and shares.
-import { test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const call = (id, model, usage, ts = "2026-12-09T10:00:00Z") =>
   JSON.stringify({ type: "assistant", timestamp: ts, message: { id, model, usage } });
-const tmp = () => mkdtempSync(join(tmpdir(), "budget-"));
+// R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
+// removed after its test, failed or not, and the last hook checks that none is left.
+const PREFIX = `gp-budget-${process.pid}-`, made = [];
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), PREFIX)); made.push(d); return d; };
+afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });
+after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PREFIX)), [], "the tool tests leave no temp folder"));
 const put = (file, text) => { mkdirSync(join(file, ".."), { recursive: true }); writeFileSync(file, text); };
 
 // A transcript folder named name: agents is a list of [name, description, call lines]; main is the session's own call lines.

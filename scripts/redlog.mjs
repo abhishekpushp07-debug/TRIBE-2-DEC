@@ -20,14 +20,17 @@ const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], 
 // is one. TAP (a "TAP version" line): a code ERR_ASSERTION line in the YAML block of a line that starts with "not ok" and has
 // no # TODO. Neither (a plain script): a line that starts, after whitespace, with an assertion error. A node:test summary,
 // spec or TAP, when there is one, must show a test that ran and failed.
+// R41: a test's name may hold "# TODO". In TAP a todo test's directive is the "# TODO" that is not escaped (TAP prints a name's
+// "#" as "\#"); in the spec reporter it is " # TODO" right after the "(…ms)" duration, with no parenthesis after it. The
+// failing-tests section is the last one: a test may print a line like its header.
 const ASSERTION = /^\s*(AssertionError \[ERR_ASSERTION\]|AssertionError:|Error \[ERR_ASSERTION\])/;
 const depth = (l) => /^\s*/.exec(l)[0].length;
 function asserted(out) {
-  const lines = out.split("\n"), section = lines.findIndex((l) => /^✖ failing tests:\s*$/.test(l)), mark = /^\s*[✔✖⚠﹣▶] /;
+  const lines = out.split("\n"), section = lines.findLastIndex((l) => /^✖ failing tests:\s*$/.test(l)), mark = /^\s*[✔✖⚠﹣▶] /;
   if (section < 0 && /^TAP version \d+$/m.test(out)) {
     let failing = false, yaml = false;
     for (const l of lines) {
-      if (/^\s*(not )?ok\b/.test(l)) { failing = /^\s*not ok\b/.test(l) && !/#\s*TODO\b/i.test(l); yaml = false; }
+      if (/^\s*(not )?ok\b/.test(l)) { failing = /^\s*not ok\b/.test(l) && !/(?<!\\)#\s*TODO\b/i.test(l); yaml = false; }
       else if (/^\s*---$/.test(l)) yaml = failing;
       else if (/^\s*\.\.\.$/.test(l)) failing = yaml = false;
       else if (yaml && /^\s*code: ('ERR_ASSERTION'|ERR_ASSERTION(?!\w))/.test(l)) return true;
@@ -38,15 +41,18 @@ function asserted(out) {
   const open = [];  // the test lines that hold the line being read, innermost last
   for (const l of lines.slice(section + 1)) {
     while (open.length && open.at(-1).depth >= depth(l)) open.pop();
-    if (mark.test(l)) open.push({ depth: depth(l), fails: /^\s*✖ /.test(l) && !/# TODO\b/.test(l) });
+    if (mark.test(l)) open.push({ depth: depth(l), fails: /^\s*✖ /.test(l) && !/ \(\d+(\.\d+)?ms\) # TODO\b[^()]*$/.test(l) });
     else if (open.at(-1)?.fails && ASSERTION.test(l)) return true;
   }
   return false;
 }
-export function judge(out, code) {
+// R40: colour codes (FORCE_COLOR) never change the verdict: they are stripped first.
+export function judge(coloured, code) {
+  const out = coloured.replace(/\x1b\[[0-9;]*m/g, "");
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
-  if (/^\s*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
+  // R41: [ \t]*, not \s*: in a multi-line pattern \s* runs on through every blank line after each line's start.
+  if (/^[ \t]*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
   if (!asserted(out)) return "no assertion failed (setup error?)";
   const count = (word) => [...out.matchAll(new RegExp(`^(?:ℹ|#) ${word} (\\d+)$`, "gm"))].map((m) => Number(m[1]));
   const tests = count("tests"), fail = count("fail");
@@ -61,7 +67,8 @@ if (import.meta.main && cmd === "record") {
   if (!pocket || sep < 0 || !covers.length || !command.length) { console.error("usage: redlog.mjs record <pocket> --covers <files…> -- <command…>"); process.exit(2); }
   const dir = join(root, cfg.ledger); mkdirSync(dir, { recursive: true });
   if (existsSync(join(dir, `${pocket}.json`))) { console.error(`rejected: ${pocket} already has a red log`); process.exit(1); }
-  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;  // a nested node --test must report on its own
+  // A nested node --test must report on its own, and without colour (R40).
+  const env = { ...process.env, NO_COLOR: "1" }; delete env.NODE_TEST_CONTEXT; delete env.FORCE_COLOR;
   const r = spawnSync(command[0], command.slice(1), { cwd: root, encoding: "utf8", env }); const out = `${r.stdout}${r.stderr}`;
   const why = judge(out, r.status);
   if (why) { console.error(`rejected: ${why}`); process.exit(1); }

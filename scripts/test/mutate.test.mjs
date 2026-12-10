@@ -1,15 +1,21 @@
 // P001-A.GP R17 (D-173): scripts/mutate.mjs plants each defect, runs the tests with a timeout, counts a catch only when an
 // assertion fails, and restores the file after every run, and after SIGINT or SIGTERM too.
-import { test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 
 const MUTATE = join(import.meta.dirname, "..", "mutate.mjs");
+// R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
+// removed after its test, failed or not, and the last hook checks that none is left.
+const PREFIX = `gp-mutate-${process.pid}-`, made = [];
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), PREFIX)); made.push(d); return d; };
+afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });
+after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PREFIX)), [], "the tool tests leave no temp folder"));
 const SRC = "export const add = (a, b) => a + b;\nexport const unused = () => 1;\n";
 const TEST = 'import { test } from "node:test";\nimport assert from "node:assert/strict";\nimport { add } from "./add.mjs";\ntest("add", () => assert.equal(add(2, 3), 5));\n';
 const BLOB = execFileSync("git", ["hash-object", "--stdin"], { input: SRC, encoding: "utf8" }).trim();
@@ -18,7 +24,7 @@ const unused = { id: "unused", file: "add.mjs", find: "() => 1", replace: "() =>
 const rename = { id: "rename", file: "add.mjs", find: "export const add", replace: "export const plus", covers: "add" };
 
 function fixture() {
-  const d = mkdtempSync(join(tmpdir(), "mutate-"));
+  const d = tmp();
   writeFileSync(join(d, "add.mjs"), SRC); writeFileSync(join(d, "add.test.mjs"), TEST);
   return d;
 }
@@ -74,8 +80,9 @@ test("mutate: a list whose test files cannot be bound is refused", () => {
     refused(mutate(fixture(), [minus], { test, binds }), /no argument of "test" names a file.*"binds"/);
   }
   // "binds" must be an array of existing files inside the root.
-  const outside = mkdtempSync(join(tmpdir(), "mutate-outside-")); writeFileSync(join(outside, "x.mjs"), "");
-  for (const binds of ["add.test.mjs", [""], ["gone.mjs"], ["."], [5], [join(outside, "x.mjs")]]) {
+  const outside = tmp(); writeFileSync(join(outside, "x.mjs"), "");
+  // R2c K7: null is not "absent"; R2t: every bind is checked, not only the first.
+  for (const binds of ["add.test.mjs", null, [""], ["gone.mjs"], ["add.mjs", "gone.mjs"], ["."], [5], [join(outside, "x.mjs")]]) {
     refused(mutate(fixture(), [minus], { test: [process.execPath, "-e", ran, "add.test.mjs"], binds }), /"binds" must be/);
   }
   // With "binds", the same commands run, and the evidence binds those files.
@@ -165,7 +172,7 @@ test("mutate: a bad list is refused before anything is planted", () => {
   const ran = [process.execPath, "-e", 'require("node:fs").writeFileSync("ran.txt", "")'];
   const list = (change) => JSON.stringify({ id: "fx", test: ran, timeout_s: 30, defects: [minus], ...change });
   const one = (change) => list({ defects: [{ ...minus, ...change }] });
-  const outside = mkdtempSync(join(tmpdir(), "mutate-outside-")); writeFileSync(join(outside, "add.mjs"), SRC);
+  const outside = tmp(); writeFileSync(join(outside, "add.mjs"), SRC);
   // [the list file's text (null: no file; "<folder>": a folder in its place), what the refusal names]
   const cases = [
     [null, /defects\.json/], ["<folder>", /defects\.json/], ["{", /defects\.json/],
@@ -239,7 +246,7 @@ test("mutate: --restore puts back only a planted file inside the root", () => {
   assert.equal(next.status, 2); assert.match(next.stderr, /node scripts\/mutate\.mjs --restore/); assert.equal(next.ev, null);
   assert.equal(source(d), PLANTED);
   // A path outside the root is refused, even as planted, and so is the whole manifest: nothing changes.
-  const outside = mkdtempSync(join(tmpdir(), "mutate-outside-")); writeFileSync(join(outside, "add.mjs"), PLANTED);
+  const outside = tmp(); writeFileSync(join(outside, "add.mjs"), PLANTED);
   writeFileSync(manifest, JSON.stringify({ files: [...files, { path: `../${basename(outside)}/add.mjs`, original: BLOB, planted: files[0].planted }] }));
   let r = restore();
   assert.equal(r.status, 2); assert.match(r.stderr, /outside/);
@@ -359,23 +366,26 @@ test("mutate: a suite that turns red during the run is refused", () => {
   assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /the baseline turned red during the run/);
   assert.equal(r.stdout, ""); assert.equal(r.ev, null);
   assert.equal(source(r.d), SRC); assert.equal(existsSync(join(r.d, ".mutate-backup")), false);
+  // R2t: a final run that times out says so. The command passes on its first two runs, then hangs.
+  const hangs = [process.execPath, "-e", 'const fs = require("node:fs"); fs.appendFileSync("n", "."); if (fs.readFileSync("n", "utf8").length > 2) setTimeout(() => {}, 20000);'];
+  refusedClean(mutate(fixture(), [minus], { test: hangs, binds: ["add.mjs"], timeout_s: 1 }), /baseline turned red during the run: .* times out after 1 s/);
 });
 
 test("mutate: no process or temp folder outlives the run", async () => {
   // fxC1 N7: every run of the command starts a process in its own group that beats every 20 ms for 20 s, records its pid,
   // and exits 0 at once. The runner's OS temp folder is a fresh one.
-  const d = fixture(), tmp = mkdtempSync(join(tmpdir(), "mutate-tmp-"));
+  const d = fixture(), osTmp = tmp();
   writeFileSync(join(d, "leave.mjs"), ['import { spawn } from "node:child_process"; import { appendFileSync } from "node:fs";',
     'const g = spawn(process.execPath, ["-e", \'setInterval(() => require("node:fs").appendFileSync("beat.txt", "."), 20); setTimeout(() => {}, 20000);\'], { stdio: "ignore" });',
     'appendFileSync("pids.txt", `${g.pid}\\n`); g.unref();', ""].join("\n"));
   const beat = () => (existsSync(join(d, "beat.txt")) ? statSync(join(d, "beat.txt")).size : 0);
   try {
-    expectRun(mutate(d, [unused], { test: [process.execPath, "leave.mjs"] }, "defects.json", [], { ...process.env, TMPDIR: tmp }), 1, 1, 0, ["unused"], ["add.mjs", "leave.mjs"]);
+    expectRun(mutate(d, [unused], { test: [process.execPath, "leave.mjs"] }, "defects.json", [], { ...process.env, TMPDIR: osTmp }), 1, 1, 0, ["unused"], ["add.mjs", "leave.mjs"]);
     // The process each run left in the command's group was killed with it: nothing beats any more.
     const before = beat(); await sleep(300);
     assert.equal(beat(), before, "a process the command left still beats");
     // Nothing was left in the OS temp folder.
-    assert.deepEqual(readdirSync(tmp), []);
+    assert.deepEqual(readdirSync(osTmp), []);
   } finally {
     for (const pid of readFileSync(join(d, "pids.txt"), "utf8").split("\n").filter(Boolean)) try { process.kill(Number(pid), "SIGKILL"); } catch {}
   }
@@ -402,19 +412,22 @@ test("mutate: output past the cap is refused and restored", () => {
   // At or under the cap, the run is as usual; the cap is at most 64 MiB, and any other argument is a usage error.
   expectRun(mutate(fixture(), [minus], loud, "defects.json", ["--max-output=5000"]), 1, 1, 0, ["minus"], ["add.mjs"]);
   expectRun(mutate(fixture(), [minus], loud, "defects.json", [`--max-output=${64 * 1024 * 1024}`]), 1, 1, 0, ["minus"], ["add.mjs"]);
-  for (const args of [[`--max-output=${64 * 1024 * 1024 + 1}`], ["--max-output=0"], ["--max-output=1e3"], ["--max-output"], ["--other"], ["--max-output=10", "x"]]) {
+  // R2t: the option is matched whole ("x--max-output=10" is no cap), and --restore takes no other argument.
+  for (const args of [[`--max-output=${64 * 1024 * 1024 + 1}`], ["--max-output=0"], ["--max-output=1e3"], ["--max-output"], ["--other"], ["--max-output=10", "x"], ["x--max-output=10"]]) {
     const r = mutate(fixture(), [minus], loud, "defects.json", args);
     refusedClean(r, /^usage: /m);
   }
+  const d = fixture(), extra = spawnSync(process.execPath, [MUTATE, "--restore", "x"], { cwd: d, encoding: "utf8" });
+  assert.equal(extra.status, 2, extra.stdout); assert.match(extra.stderr, /^usage: /m); assert.equal(extra.stdout, "");
 });
 
 test("mutate: a killed run leaves nothing outside .mutate-backup", () => {
   // fxC3 N3: the runner is killed while its defect is planted; its OS temp folder is a fresh one.
-  const d = fixture(), tmp = mkdtempSync(join(tmpdir(), "mutate-tmp-"));
-  const r = mutate(d, [minus], { test: whenPlanted('process.kill(process.ppid, "SIGKILL");'), binds: ["add.mjs"] }, "defects.json", [], { ...process.env, TMPDIR: tmp });
+  const d = fixture(), osTmp = tmp();
+  const r = mutate(d, [minus], { test: whenPlanted('process.kill(process.ppid, "SIGKILL");'), binds: ["add.mjs"] }, "defects.json", [], { ...process.env, TMPDIR: osTmp });
   assert.equal(r.signal, "SIGKILL");
   // Its output files are in the lock, not in the OS temp folder.
-  assert.deepEqual(readdirSync(tmp), []);
+  assert.deepEqual(readdirSync(osTmp), []);
   assert.deepEqual(readdirSync(join(d, ".mutate-backup")).sort(), ["copies", "manifest.json", "out"]);
   // --restore puts the file back and removes the lock with all it holds.
   const back = spawnSync(process.execPath, [MUTATE, "--restore"], { cwd: d, encoding: "utf8" });
@@ -446,4 +459,128 @@ test("mutate: a defect is planted exactly as written", () => {
   expectRun(mutate(d, [longer, shorter], { test: record, binds: ["add.mjs"] }), 1, 2, 0, ["longer", "shorter"], ["add.mjs"]);
   assert.deepEqual(readFileSync(join(d, "seen.json"), "utf8").trim().split("\n").map((l) => JSON.parse(l)),
     [SRC, SRC.replace("a + b", "a + b + 0"), "export const add = (a, b) => a + b;\n", SRC]);
+});
+
+// Fixes after the Rule 70 review of round 2 (R40, R42, R43).
+test("mutate: the test command runs without colour", () => {
+  // R2c K1: FORCE_COLOR in the runner's environment would colour the command's output, and colour codes once changed the
+  // judge's verdict. Every run of the command sees NO_COLOR=1 and no FORCE_COLOR.
+  const d = fixture(), seen = [process.execPath, "-e", 'require("node:fs").appendFileSync("env.txt", JSON.stringify([process.env.NO_COLOR ?? null, process.env.FORCE_COLOR ?? null]) + "\\n");'];
+  expectRun(mutate(d, [minus], { test: seen, binds: ["add.mjs"] }, "defects.json", [], { ...process.env, FORCE_COLOR: "1", NO_COLOR: "0" }), 1, 1, 0, ["minus"], ["add.mjs"]);
+  assert.deepEqual(readFileSync(join(d, "env.txt"), "utf8").trim().split("\n"), Array(3).fill('["1",null]'));
+});
+
+test("mutate: an error while taking the lock exits 2 and leaves nothing", () => {
+  // R2c K2: the lock is taken inside the main try. Here no file may grow past 0 bytes (ulimit -f 0, with SIGXFSZ ignored), so
+  // writing the lock's first manifest fails with EFBIG: the run exits 2 and leaves no lock and no manifest.
+  const d = fixture(); writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "--test", "add.test.mjs"], timeout_s: 30, defects: [minus] }));
+  const r = spawnSync("bash", ["-c", 'trap "" XFSZ; ulimit -f 0; exec "$0" "$@"', process.execPath, MUTATE, "defects.json"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /^refused: .*EFBIG/m);
+  assert.equal(existsSync(join(d, ".mutate-backup")), false); assert.equal(existsSync(join(d, "evidence")), false); assert.equal(source(d), SRC);
+});
+
+test("mutate: a closed output pipe does not leave a defect planted", async () => {
+  // R2a K9: the reader of the runner's output goes away, as with `2>&1 | head -c0`: every line the runner then writes fails
+  // with EPIPE. The runner ignores that, and the run ends as usual.
+  const d = fixture(), times = { ...minus, id: "times", replace: "a * b" };
+  writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "--test", "--test-reporter=spec", "add.test.mjs"], timeout_s: 30, defects: [minus, times] }));
+  const runner = spawn(process.execPath, [MUTATE, "defects.json"], { cwd: d, stdio: ["ignore", "pipe", "pipe"] }), exited = once(runner, "exit");
+  runner.stdout.destroy(); runner.stderr.destroy();
+  const [status] = await exited;
+  assert.equal(status, 0); assert.equal(source(d), SRC); assert.equal(existsSync(join(d, ".mutate-backup")), false);
+  const ev = JSON.parse(readFileSync(join(d, "evidence", "fx", "mutations.json"), "utf8"));
+  assert.deepEqual([ev.planted, ev.caught, ev.survived], [2, 2, []]);
+});
+
+test("mutate: an uncaught error goes through abort and exits 2", async () => {
+  // K9: an error thrown outside the main code, here in the SIGTERM handler: with the defect planted, the command deletes the
+  // planted file and the copy of its original, so putting it back throws. The runner exits 2 through abort(), not 1, and keeps
+  // the lock, whose manifest names the file, for --restore and the gate.
+  const d = fixture(), manifest = join(d, ".mutate-backup", "manifest.json");
+  writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", timeout_s: 30, defects: [minus], binds: ["add.mjs"],
+    test: whenPlanted('fs.rmSync("add.mjs"); fs.rmSync(".mutate-backup/copies", { recursive: true }); fs.writeFileSync("waiting.txt", ""); setTimeout(() => {}, 20000);') }));
+  const runner = spawn(process.execPath, [MUTATE, "defects.json"], { cwd: d, stdio: ["ignore", "ignore", "pipe"] }), exited = once(runner, "exit");
+  let err = ""; runner.stderr.on("data", (c) => { err += c; });
+  for (let i = 0; i < 500 && !existsSync(join(d, "waiting.txt")); i++) await sleep(20);
+  assert.ok(existsSync(join(d, "waiting.txt")), "the command never ran with the defect planted");
+  runner.kill("SIGTERM");
+  const [status] = await exited;
+  assert.equal(status, 2, err); assert.match(err, /^refused: [\s\S]*add\.mjs is still planted/m);
+  assert.equal(JSON.parse(readFileSync(manifest, "utf8")).files[0].path, "add.mjs");
+});
+
+test("mutate: --restore by another user during a run refuses", async () => {
+  // R2a K12: signal 0 to a process of another user fails with EPERM, and the old alive() read that as dead. The run is root's;
+  // --restore runs as uid 65534, from copies of the runner in the fixture, which that user may read. Without root, a second
+  // user cannot be run: the closest case is a lock whose manifest names pid 1, a process of another user.
+  const d = fixture(), lock = join(d, ".mutate-backup"), manifest = join(lock, "manifest.json"), root = process.getuid() === 0;
+  const tools = join(d, "tools"); mkdirSync(tools);
+  for (const f of ["mutate.mjs", "redlog.mjs"]) writeFileSync(join(tools, f), readFileSync(join(dirname(MUTATE), f)));
+  chmodSync(d, 0o755);
+  const restore = () => spawnSync(process.execPath, [join(tools, "mutate.mjs"), "--restore"], { cwd: d, encoding: "utf8", env: { ...process.env, HOME: d },
+    ...(root ? { uid: 65534, gid: 65534 } : {}) });
+  if (!root) {
+    mkdirSync(join(lock, "copies"), { recursive: true }); writeFileSync(manifest, JSON.stringify({ pid: 1, files: [] }));
+    const r = restore();
+    assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /run 1 .*in progress/); assert.ok(existsSync(manifest));
+    return;
+  }
+  writeFileSync(join(d, "wait.cjs"), 'const fs = require("node:fs"); if (fs.readFileSync("add.mjs", "utf8").includes("a - b")) { fs.writeFileSync("waiting.txt", ""); setInterval(() => { if (fs.existsSync("go.txt")) require("node:assert").equal(1, 2); }, 20); }\n');
+  writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "wait.cjs"], binds: ["add.mjs"], timeout_s: 30, defects: [minus] }));
+  const run = spawn(process.execPath, [MUTATE, "defects.json"], { cwd: d, stdio: "ignore" }), exited = once(run, "exit");
+  try {
+    for (let i = 0; i < 500 && !existsSync(join(d, "waiting.txt")); i++) await sleep(20);
+    assert.notEqual(source(d), SRC, "the run never planted its defect");
+    const before = readFileSync(manifest, "utf8"), r = restore();
+    assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, new RegExp(`run ${run.pid} .*in progress`));
+    assert.notEqual(source(d), SRC); assert.equal(readFileSync(manifest, "utf8"), before);
+  } finally { writeFileSync(join(d, "go.txt"), ""); }
+  const [status] = await exited;
+  assert.equal(status, 0); assert.equal(source(d), SRC); assert.equal(existsSync(lock), false);
+});
+
+test("mutate: a repository git refuses to read is refused", () => {
+  // R2a K13: only "not a git repository" means that nothing is tracked. git refuses to read a repository with a corrupt index,
+  // and (when the test runs as root) one owned by another user, which it calls dubious. A committed, crafted backup lies in
+  // it: --restore and a run refuse, and change nothing.
+  const STUB = "export const a = 0;\n", cases = [(d) => writeFileSync(join(d, ".git", "index"), "not an index\n")];
+  if (process.getuid() === 0) cases.push((d) => execFileSync("chown", ["-R", "65534:65534", d]));
+  for (const breakIt of cases) {
+    const d = tmp(), g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8" });
+    g("init", "-q"); writeFileSync(join(d, "old.mjs"), "export const a = 1;\n");
+    const blob = (args, input) => execFileSync("git", ["hash-object", ...args], { cwd: d, input, encoding: "utf8" }).trim();
+    mkdirSync(join(d, ".mutate-backup", "copies"), { recursive: true });
+    writeFileSync(join(d, ".mutate-backup", "manifest.json"), JSON.stringify({ files: [{ path: "old.mjs", original: blob(["--stdin"], STUB), planted: blob(["--", "old.mjs"]) }] }));
+    writeFileSync(join(d, ".mutate-backup", "copies", "old.mjs"), STUB);
+    writeFileSync(join(d, "defects.json"), JSON.stringify({ id: "fx", test: [process.execPath, "-e", "0", "old.mjs"], timeout_s: 9, defects: [{ id: "d", file: "old.mjs", find: "1", replace: "2", covers: "R" }] }));
+    g("add", "-A"); g("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "commit", "-qm", "crafted");
+    breakIt(d);
+    for (const args of [["--restore"], ["defects.json"]]) {
+      const r = spawnSync(process.execPath, [MUTATE, ...args], { cwd: d, encoding: "utf8" });
+      assert.equal(r.status, 2, `${args[0]}: ${r.stdout}${r.stderr}`); assert.match(r.stderr, /^refused: git cannot read this repository/m, args[0]);
+      assert.equal(readFileSync(join(d, "old.mjs"), "utf8"), "export const a = 1;\n", args[0]); assert.ok(existsSync(join(d, ".mutate-backup", "manifest.json")), args[0]);
+    }
+  }
+});
+
+test("mutate: a baseline that rewrites the file is refused at plant time", () => {
+  // R2a K14: the command rewrites add.mjs on the unplanted tree, as a formatter would, so the find text no longer occurs. The
+  // old runner planted at index -1, a garbled file whose run "caught" the defect. The find must occur once at plant time too.
+  const rewrite = [process.execPath, "-e", 'const fs = require("node:fs"), s = fs.readFileSync("add.mjs", "utf8"); fs.writeFileSync("add.mjs", s.replace("a + b", "b + a")); require("node:assert").equal(s.includes("a - b"), false);'];
+  const r = mutate(fixture(), [minus], { test: rewrite, binds: ["add.mjs"] });
+  assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /^refused: defect minus: its find text occurs 0 times in add\.mjs at plant time, not once/m);
+  assert.equal(r.ev, null); assert.equal(r.stdout, ""); assert.equal(existsSync(join(r.d, ".mutate-backup")), false);
+  assert.equal(source(r.d), SRC.replace("a + b", "b + a"));  // as the baseline left it, not garbled
+});
+
+test("mutate: output past the cap is stopped while it is written", () => {
+  // R2a K15: the cap was checked only after the command exited, so 200 MB was written under a 1 MB cap. With the defect
+  // planted, the command writes 8 KiB every millisecond, 16 MiB in all, then finished.txt; past the 64 KiB cap it is killed.
+  const flood = whenPlanted('let n = 0; const t = setInterval(() => { process.stdout.write("x".repeat(8192)); if (++n === 2048) { clearInterval(t); fs.writeFileSync("finished.txt", ""); } }, 1);');
+  const r = mutate(fixture(), [minus], { test: flood, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]);
+  refusedClean(r, /output passed 65536 bytes/);
+  assert.equal(existsSync(join(r.d, "finished.txt")), false, "the command wrote on to its end");
+  // Exactly at the cap is not past it, also while the command still runs: here every run writes 64 KiB, then waits.
+  const full = [process.execPath, "-e", 'process.stdout.write("x".repeat(65536)); setTimeout(() => {}, 300);'];
+  expectRun(mutate(fixture(), [minus], { test: full, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]), 1, 1, 0, ["minus"], ["add.mjs"]);
 });

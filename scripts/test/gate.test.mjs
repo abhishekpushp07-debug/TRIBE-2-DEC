@@ -1,19 +1,26 @@
 // P005 B/M (REQ-1409, REQ-1410, D-145): the tests-first gate, tested in a throwaway git repository.
 // P001-A.GP R16: the gate also fails on a false or stale card and on stale or survived mutation evidence.
-import { test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 import { judge } from "../redlog.mjs";
 const S = join(import.meta.dirname, "..");
+// R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
+// removed after its test, failed or not, and the last hook checks that none is left.
+const PREFIX = `gp-gate-${process.pid}-`, made = [];
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), PREFIX)); made.push(d); return d; };
+afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });
+after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PREFIX)), [], "the tool tests leave no temp folder"));
 // Fixture commits carry fixed dates, so a card's age against its files is known.
 const on = (date) => ({ ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
 const put = (d, p, text) => { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), text); };
 const commit = (d, date) => { for (const a of [["add", "-A"], ["commit", "-qm", date]]) execFileSync("git", a, { cwd: d, env: on(date) }); };
 function repo() {
-  const d = mkdtempSync(join(tmpdir(), "gate-")); const g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8", env: on("2026-01-01T00:00:00Z") });
+  const d = tmp(); const g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8", env: on("2026-01-01T00:00:00Z") });
   g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t");
   mkdirSync(join(d, "src")); mkdirSync(join(d, "test")); writeFileSync(join(d, "src", "old.ts"), "export const a = 1;\n");
   // The gate runs the repository's own scripts/summaries.mjs on its specs/ folder, so the fixture holds both.
@@ -208,9 +215,14 @@ test("gate: a defects list never run fails the gate", () => {
 // Fixes after the fix-diff review of 10 Dec, round 2 (R32 to R36).
 // The evidence a clean run of the list at path writes into evidence/<dir>/: as listed() does, for any list.
 function ranClean(d, path, dir) {
+  ranWith(d, path, dir, [...JSON.parse(readFileSync(join(d, path), "utf8")).defects.map((x) => x.file), "test/lib.test.mjs"]);
+}
+// The same, with the blobs of the files named, from the root, as scripts/mutate.mjs names them; a "test" that is not an array
+// (which scripts/mutate.mjs refuses) is written as ["node"].
+function ranWith(d, path, dir, files) {
   const blob = (p) => execFileSync("git", ["hash-object", "--", p], { cwd: d, encoding: "utf8" }).trim(), l = JSON.parse(readFileSync(join(d, path), "utf8"));
   put(d, `evidence/${dir}/mutations.json`, JSON.stringify({ planted: l.defects.length, caught: l.defects.length, survived: [], list: path, list_blob: blob(path),
-    test: l.test, blobs: Object.fromEntries([...l.defects.map((x) => x.file), "test/lib.test.mjs"].map((p) => [p, blob(p)])) }));
+    test: Array.isArray(l.test) ? l.test : ["node"], blobs: Object.fromEntries(files.map((p) => [p, blob(p)])) }));
 }
 
 test("gate: evidence from another list with the same id fails the gate", () => {
@@ -262,6 +274,39 @@ test("gate: evidence missing a test file's blob fails the gate", () => {
   }
 });
 
+// Killing tests for the plants the round-2 test-strength reviewer saw survive (R47, K16).
+test("gate: a path in a list counts however it is written", () => {
+  // R2t: the list names its defect's file as ./lib/a.mjs and binds ./test/h.mjs; the evidence names them from the root, as
+  // scripts/mutate.mjs writes it. A test argument that is a link to a file outside the root is not a file of the root: no blob.
+  const { d } = libRepo("a"), out = tmp(), L = "specs/PX/defects/PX.a.json";
+  writeFileSync(join(out, "x.mjs"), ""); symlinkSync(join(out, "x.mjs"), join(d, "test", "out.mjs")); put(d, "test/h.mjs", "// helper\n");
+  put(d, L, JSON.stringify({ id: "PX.a", test: ["node", "--test", "test/lib.test.mjs", "test/out.mjs"], binds: ["./test/h.mjs"], timeout_s: 9,
+    defects: [{ id: "d1", file: "./lib/a.mjs", find: "1", replace: "2", covers: "R1" }] }));
+  ranWith(d, L, "PX.a", ["lib/a.mjs", "test/lib.test.mjs", "test/h.mjs"]);
+  assert.deepEqual(gate(d).problems, []);
+});
+
+test("gate: a malformed list is a problem, not a crash", () => {
+  // R2t: a "test" that is not an array, and a defect that is null: the gate names a problem and still prints its line.
+  const f = "evidence/PX.a/mutations.json", L = "specs/PX/defects/PX.a.json", good = { id: "d1", file: "lib/a.mjs", find: "1", replace: "2", covers: "R1" };
+  for (const [change, problem] of [[{ test: "node --test test/lib.test.mjs" }, `${f}: its test is not the list's test`], [{ defects: [null, good] }, `${f}: no blob for undefined`]]) {
+    const { d } = libRepo("a");
+    put(d, L, JSON.stringify({ id: "PX.a", test: ["node", "--test", "test/lib.test.mjs"], timeout_s: 9, defects: [good], ...change }));
+    ranWith(d, L, "PX.a", ["lib/a.mjs", "test/lib.test.mjs"]);
+    const r = gate(d);
+    assert.equal(r.status, 1); assert.deepEqual(r.problems, [problem]);
+  }
+});
+
+test("gate: a list under specs/ outside a defects folder is not a defects list", () => {
+  // R2t: only specs/*/defects/*.json are defects lists, not any file under specs/.
+  const { d } = libRepo("a"), L = "specs/PX/PX.z.json";
+  put(d, L, JSON.stringify({ id: "PX.z", test: ["node", "--test", "test/lib.test.mjs"], timeout_s: 9, defects: [{ id: "d1", file: "lib/a.mjs", find: "1", replace: "2", covers: "R1" }] }));
+  ranWith(d, L, "PX.z", ["lib/a.mjs", "test/lib.test.mjs"]);
+  const r = gate(d);
+  assert.equal(r.status, 1); assert.deepEqual(r.problems, [`evidence/PX.z/mutations.json: its list ${L} is not one of the specs/*/defects/*.json files`]);
+});
+
 const LEFTOVER = "a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore";
 test("gate: a leftover .mutate-backup fails the gate", () => {
   const { d } = repo();
@@ -273,24 +318,29 @@ test("gate: a leftover .mutate-backup fails the gate", () => {
 });
 
 test("gate: a tracked .mutate-backup fails the gate", () => {
-  const { d, g } = repo(), M = join(S, "mutate.mjs");
-  // A crafted backup, committed: its manifest names src/old.ts as planted, and its "original" copy is a stub.
-  const blob = (args, input) => execFileSync("git", ["hash-object", ...args], { cwd: d, input, encoding: "utf8" }).trim(), STUB = "export const a = 0;\n";
-  put(d, ".mutate-backup/manifest.json", JSON.stringify({ files: [{ path: "src/old.ts", original: blob(["--stdin"], STUB), planted: blob(["--", "src/old.ts"]) }] }));
-  put(d, ".mutate-backup/copies/src%2Fold.ts", STUB);
-  put(d, "lists/PX.l.json", JSON.stringify({ id: "PX.l", test: ["node", "--test", "test/t.test.mjs"], timeout_s: 9, defects: [{ id: "d", file: "src/old.ts", find: "1", replace: "2", covers: "R1" }] }));
-  commit(d, "2026-03-01T10:00:00Z");
+  const M = join(S, "mutate.mjs"), STUB = "export const a = 0;\n";
   const TRACKED = "git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup";
-  assert.deepEqual(gate(d).problems, [LEFTOVER, TRACKED]);
-  // A run and --restore refuse it too, and change nothing.
-  for (const args of [["--restore"], ["lists/PX.l.json"]]) {
-    const r = spawnSync(process.execPath, [M, ...args], { cwd: d, encoding: "utf8" });
-    assert.equal(r.status, 2, args[0]); assert.match(r.stderr, /git tracks \.mutate-backup/, args[0]);
-    assert.equal(g("status", "--porcelain"), "", args[0]);
+  // A crafted backup, committed: its manifest names src/old.ts as planted, and its "original" copy is a stub. R2t: a copy
+  // committed alone, with no manifest, is tracked all the same.
+  for (const manifest of [true, false]) {
+    const { d, g } = repo(), blob = (args, input) => execFileSync("git", ["hash-object", ...args], { cwd: d, input, encoding: "utf8" }).trim();
+    if (manifest) put(d, ".mutate-backup/manifest.json", JSON.stringify({ files: [{ path: "src/old.ts", original: blob(["--stdin"], STUB), planted: blob(["--", "src/old.ts"]) }] }));
+    put(d, ".mutate-backup/copies/src%2Fold.ts", STUB);
+    put(d, "lists/PX.l.json", JSON.stringify({ id: "PX.l", test: ["node", "--test", "test/t.test.mjs"], timeout_s: 9, defects: [{ id: "d", file: "src/old.ts", find: "1", replace: "2", covers: "R1" }] }));
+    commit(d, "2026-03-01T10:00:00Z");
+    assert.deepEqual(gate(d).problems, [LEFTOVER, TRACKED], `manifest: ${manifest}`);
+    // A run and --restore refuse it too, and change nothing.
+    const refused = (args) => {
+      const r = spawnSync(process.execPath, [M, ...args], { cwd: d, encoding: "utf8" });
+      assert.equal(r.status, 2, `${args[0]}: ${r.stdout}`); assert.match(r.stderr, /git tracks \.mutate-backup/, args[0]);
+      assert.equal(g("status", "--porcelain").split("\n").filter((l) => !l.startsWith(" D .mutate-backup/")).join(""), "", args[0]);
+    };
+    for (const args of [["--restore"], ["lists/PX.l.json"]]) refused(args);
+    // Tracked but gone from the working tree, it still fails the gate, and --restore still refuses: git is asked first.
+    rmSync(join(d, ".mutate-backup"), { recursive: true });
+    assert.deepEqual(gate(d).problems, [TRACKED], `manifest: ${manifest}`);
+    refused(["--restore"]);
   }
-  // Tracked but gone from the working tree, it still fails the gate.
-  rmSync(join(d, ".mutate-backup"), { recursive: true });
-  assert.deepEqual(gate(d).problems, [TRACKED]);
 });
 
 test("gate: a summaries crash fails the gate", () => {
@@ -336,14 +386,14 @@ test("gate: a file without a blobs list is not mutation evidence", () => {
 });
 
 test("redlog: the log masks a root reached through a link", () => {
-  const { d } = repo(); const link = `${d}-link`; symlinkSync(d, link);
+  const { d } = repo(); const link = `${d}-link`; symlinkSync(d, link); made.push(link);
   // The test prints its working directory, which the OS reports as the resolved root, while the runner holds the link.
   const cmd = failing(d, "link.test.mjs", 'test("t", () => assert.equal(process.cwd(), ""));');
   const r = spawnSync(process.execPath, [join(S, "redlog.mjs"), "record", "PX-L", "--covers", "src/new.ts", "--", "bash", "-c", cmd], { cwd: link, encoding: "utf8", env: { ...process.env, GATE_ROOT: link } });
   assert.equal(r.status, 0, r.stderr);
   const log = readFileSync(join(d, "redlogs", "PX-L.log"), "utf8");
   assert.match(log, /<repo>/);
-  assert.equal(log.includes(d), false); assert.equal(log.includes("<tmp>/gate-"), false);
+  assert.equal(log.includes(d), false); assert.equal(log.includes(`<tmp>/${PREFIX}`), false);
 });
 
 test("redlog: judge refuses an empty run and a syntax error even when an assertion is printed", () => {
@@ -406,13 +456,16 @@ test("redlog: judge accepts every committed red log", () => {
   }
 });
 
-// Runs node --test on one file of tests with the reporter named, as redlog.mjs runs a command, and judges its output.
-function judged(body, reporter) {
-  const d = mkdtempSync(join(tmpdir(), "judge-")), env = { ...process.env }; delete env.NODE_TEST_CONTEXT;
+// Runs node --test on one file of tests with the reporter named, as redlog.mjs runs a command, with more environment when
+// given (a variable set to undefined is removed); ran() returns its output and exit code, judged() the judge's verdict.
+function ran(body, reporter, more = {}) {
+  const d = tmp(), env = { ...process.env, ...more }; delete env.NODE_TEST_CONTEXT;
+  for (const k of Object.keys(env)) if (env[k] === undefined) delete env[k];
   writeFileSync(join(d, "t.test.mjs"), `import { test } from "node:test"; import assert from "node:assert/strict";\n${body}\n`);
   const r = spawnSync(process.execPath, ["--test", `--test-reporter=${reporter}`, "t.test.mjs"], { cwd: d, encoding: "utf8", env });
-  return judge(`${r.stdout}${r.stderr}`, r.status);
+  return { out: `${r.stdout}${r.stderr}`, code: r.status };
 }
+const judged = (body, reporter, more) => { const { out, code } = ran(body, reporter, more); return judge(out, code); };
 const CRASHES = 'test("parse", () => { const s = 5; s.nope(); });';
 
 test("redlog: a todo test's assertion does not count", () => {
@@ -428,8 +481,9 @@ test("redlog: a todo test's assertion does not count", () => {
   for (const mark of ["⚠", "✖"]) assert.match(judge(section(mark), 1), /no assertion failed/, mark);
   assert.equal(judge(section("✖").replace(" # TODO", ""), 1), null);
   // Nested, an assertion belongs to its innermost test: a todo subtest's, under a failing parent, does not count.
-  const nested = (child) => `✖ parent (2ms)\n  ${child} (1ms)\n    AssertionError [ERR_ASSERTION]: x\nℹ tests 2\nℹ fail 1\n`;
-  for (const child of ["⚠ known gap", "✖ known gap"]) assert.match(judge(nested(`${child} # TODO`), 1), /no assertion failed/, child);
+  // The reporter prints the directive after the duration (R41).
+  const nested = (child, todo = "") => `✖ parent (2ms)\n  ${child} (1ms)${todo}\n    AssertionError [ERR_ASSERTION]: x\nℹ tests 2\nℹ fail 1\n`;
+  for (const child of ["⚠ known gap", "✖ known gap"]) assert.match(judge(nested(child, " # TODO"), 1), /no assertion failed/, child);
   assert.equal(judge(nested("✖ child"), 1), null);
   // A todo subtest in TAP, nested one level.
   const tap = (todo) => `TAP version 13\n# Subtest: s\n    # Subtest: known gap\n    not ok 1 - known gap${todo}\n      ---\n      code: 'ERR_ASSERTION'\n      ...\n    1..1\n`
@@ -439,6 +493,12 @@ test("redlog: a todo test's assertion does not count", () => {
 });
 
 test("redlog: a logged assertion in a passing test does not count", () => {
+  // R2t (K16): in TAP, a passing test's YAML block that holds the assertion's code, beside a test that crashed. The judge of
+  // 3898380, which paired any "not ok" line with any code line, counted it; this case comes first, so that judge fails here.
+  const yaml = "TAP version 13\n# Subtest: logs\nok 1 - logs\n  ---\n  duration_ms: 1.1\n  code: 'ERR_ASSERTION'\n  ...\n# Subtest: parse\nnot ok 2 - parse\n"
+    + "  ---\n  duration_ms: 0.2\n  failureType: 'testCodeFailure'\n  error: 's.nope is not a function'\n  code: 'ERR_TEST_FAILURE'\n  name: 'TypeError'\n  ...\n1..2\n# tests 2\n# pass 1\n# fail 1\n";
+  assert.match(judge(yaml, 1), /no assertion failed/);
+  assert.equal(judge(yaml.replace("code: 'ERR_TEST_FAILURE'", "code: 'ERR_ASSERTION'"), 1), null);  // the crash an assertion: counted
   // fxC1 N6, X2-5: a passing test catches an assertion and logs it, and the planted defect only crashes another test.
   for (const reporter of ["spec", "tap"]) for (const log of ["console.error(e)", "console.log(e)", 'console.log("  " + e.stack)']) {
     assert.match(judged(`test("logs", () => { try { assert.equal(1, 2); } catch (e) { ${log}; } });\n${CRASHES}`, reporter), /no assertion failed/, `${reporter}: ${log}`);
@@ -455,4 +515,67 @@ test("redlog: a logged assertion in a passing test does not count", () => {
   const tap = (line) => `TAP version 13\n# Subtest: t\n${line}\n  ---\n  code: 'ERR_ASSERTION'\n  ...\n1..1\n# tests 1\n# fail 1\n`;
   for (const line of ["ok 1 - prints not ok", "# not ok 1 - logged"]) assert.match(judge(tap(line), 1), /no assertion failed/, line);
   assert.equal(judge(tap("not ok 1 - t"), 1), null);
+  // R2t: a passing test whose name holds ✖ is not a failing test.
+  assert.match(judge("✔ prints ✖ on a failure (1ms)\n  AssertionError [ERR_ASSERTION]: logged\n✖ parse (1ms)\nℹ tests 2\nℹ fail 1\n", 1), /no assertion failed/);
+});
+
+// Fixes after the Rule 70 review of round 2 (R40, R41).
+test("redlog: colour codes do not change the verdict", () => {
+  // R2c K1: with FORCE_COLOR, each test line starts with a colour code, so no line read as a test line and the output was read
+  // as a plain script, where a logged assertion counts. A passing test logs one, and another test crashes.
+  const logs = `test("logs", () => console.log("AssertionError: logged, not failed"));\n${CRASHES}`, real = 'test("real", () => assert.equal(3, 4));';
+  for (const [body, verdict] of [[logs, /no assertion failed/], [real, null]]) {
+    const coloured = ran(body, "spec", { FORCE_COLOR: "1", NO_COLOR: undefined });
+    assert.match(coloured.out, /\x1b\[3\dm✖ /, "the output is in colour");
+    for (const v of [judge(coloured.out, coloured.code), judged(body, "spec", { FORCE_COLOR: undefined })]) if (verdict) assert.match(v, verdict); else assert.equal(v, null);
+  }
+  // A code with parameters, as other tools print it, is stripped too.
+  assert.match(judge("\x1b[1;32m✔ logs (1ms)\x1b[22;39m\nAssertionError: logged\n\x1b[1;31m✖ parse (1ms)\x1b[0m\nℹ tests 2\nℹ fail 1\n", 1), /no assertion failed/);
+  // redlog.mjs record runs the command with NO_COLOR=1 and without FORCE_COLOR: the test sees them so, and its log has no colour.
+  const { d } = repo();
+  failing(d, "env.test.mjs", 'import { writeFileSync } from "node:fs";\ntest("t", () => { writeFileSync("env.json", JSON.stringify([process.env.NO_COLOR ?? null, process.env.FORCE_COLOR ?? null])); assert.equal(1, 2); });');
+  // NO_COLOR is left unset here: under the mutation runner it is set already.
+  const cmd = [process.execPath, "--test", "--test-reporter=spec", "test/env.test.mjs"], env = { ...process.env, GATE_ROOT: d, FORCE_COLOR: "1" }; delete env.NO_COLOR;
+  const r = spawnSync(process.execPath, [join(S, "redlog.mjs"), "record", "PX-C", "--covers", "src/new.ts", "--", ...cmd], { cwd: d, encoding: "utf8", env });
+  assert.equal(r.status, 0, r.stderr);
+  assert.deepEqual(JSON.parse(readFileSync(join(d, "env.json"), "utf8")), ["1", null]);
+  assert.equal(readFileSync(join(d, "redlogs", "PX-C.log"), "utf8").includes("\x1b"), false);
+});
+
+test("redlog: a megabyte of blank lines is judged in under a second", () => {
+  // R2c K5: ^\s* in a multi-line pattern runs on through every blank line after each line's start: 0.3 MB of blank lines took
+  // 71 s. The judge runs in a child, stopped after 5 s.
+  const js = `import { judge } from ${JSON.stringify(pathToFileURL(join(S, "redlog.mjs")).href)};
+    const out = "\\n".repeat(1 << 20) + "AssertionError [ERR_ASSERTION]: x\\n", t = performance.now(), v = judge(out, 1);
+    console.log(JSON.stringify({ v, ms: performance.now() - t }));`;
+  const r = spawnSync(process.execPath, ["--input-type=module", "-e", js], { encoding: "utf8", timeout: 5000 });
+  assert.equal(r.signal, null, "the judge was still at work after 5 s");
+  const { v, ms } = JSON.parse(r.stdout);
+  assert.equal(v, null); assert.ok(ms < 1000, `${ms} ms`);
+  // The setup error's indent is spaces or tabs on its own line.
+  for (const indent of ["", "  ", "\t", " \t "]) assert.match(judge(`${indent}Error [ERR_MODULE_NOT_FOUND]: x\nAssertionError [ERR_ASSERTION]: y\n`, 1), /import or setup/, JSON.stringify(indent));
+  assert.equal(judge("\n\nAssertionError [ERR_ASSERTION]: y\n\n  \nnot a SyntaxError\n", 1), null);
+});
+
+test("redlog: a failing test named '# TODO' still counts", () => {
+  // R2c K6: a name may hold "# TODO". A todo test is marked after its name: in TAP by an unescaped "# TODO" (TAP prints a
+  // name's "#" as "\#"), in the spec reporter by " # TODO" right after the "(…ms)" duration.
+  for (const reporter of ["spec", "tap"]) for (const name of ["fix # TODO later", "x (1ms) # TODO", "y \\# TODO"]) {
+    assert.equal(judged(`test(${JSON.stringify(name)}, () => assert.equal(1, 2));\n${CRASHES}`, reporter), null, `${reporter}: ${name}`);
+  }
+  // A real todo test still does not count, with or without a reason.
+  for (const todo of ["true", '"a reason"']) assert.match(judged(`test("gap", { todo: ${todo} }, () => assert.equal(1, 2));\n${CRASHES}`, "tap"), /no assertion failed/, todo);
+  // The spec reporter's ✖ form for a todo test (older reporters print it so): the directive comes after the duration.
+  const spec = (line) => `${line}\n✖ parse (0.2ms)\nℹ tests 2\nℹ fail 1\n\n✖ failing tests:\n\ntest at t.test.mjs:3:1\n${line}\n  AssertionError [ERR_ASSERTION]: x\n`
+    + "\ntest at t.test.mjs:4:1\n✖ parse (0.2ms)\n  TypeError [Error]: s.nope is not a function\n";
+  for (const line of ["✖ gap (1ms) # TODO", "✖ gap (1.5ms) # TODO a reason"]) assert.match(judge(spec(line), 1), /no assertion failed/, line);
+  for (const line of ["✖ fix # TODO later (2ms)", "✖ x (1ms) # TODO (0.4ms)", "✖ gap (1ms) # TODOS (2ms)"]) assert.equal(judge(spec(line), 1), null, line);
+});
+
+test("redlog: a fake failing-tests section printed by a passing test does not count", () => {
+  // R2a K10: a passing test prints a "✖ failing tests:" section with an assertion in it, before the reporter's own section,
+  // and another test crashes. Only the last such section is the reporter's.
+  const fake = "\n✖ failing tests:\n\ntest at t.test.mjs:9:1\n✖ fake (1ms)\n  AssertionError [ERR_ASSERTION]: printed, not failed\n";
+  assert.match(judged(`test("prints", () => console.log(${JSON.stringify(fake)}));\n${CRASHES}`, "spec"), /no assertion failed/);
+  assert.equal(judged(`test("prints", () => console.log(${JSON.stringify(fake)}));\ntest("real", () => assert.equal(3, 4));`, "spec"), null);
 });

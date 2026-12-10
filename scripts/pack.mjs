@@ -26,9 +26,13 @@ const excerpt = ({ path, lines: range }) => {
 };
 // "<rev>..<rev>" or "<rev>..<rev> -- <path> …"; no argument may start with "-" (it would be an option).
 const DIFF = /^(\S+\.\.\S+)(?: -- (\S+(?: \S+)*))?$/;
-const GIT = ["-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--src-prefix=a/", "--dst-prefix=b/", "-U3", "--inter-hunk-context=0", "--no-renames", "-O/dev/null"];
-// user and system git settings must not change the bytes (R39)
-const ENV = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+// R45: attributes (a diff driver, a funcname, -diff, a textconv) and the repository's own settings must not change the bytes:
+// every file is diffed as text, with no textconv, no attributes file, and fixed blank-line, path-quoting and abbreviation output.
+const GIT = ["-c", "core.attributesFile=/dev/null", "-c", "diff.suppressBlankEmpty=false", "-c", "core.quotePath=true", "-c", "core.abbrev=12",
+  "-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--text", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "-U3", "--inter-hunk-context=0", "--no-renames", "-O/dev/null"];
+// user and system git settings must not change the bytes (R39); git sees only PATH, LC_ALL=C and these, so no other GIT_*
+// variable (GIT_DIFF_OPTS, GIT_CONFIG_COUNT, GIT_CONFIG_PARAMETERS) and no locale reaches it (R45)
+const ENV = { ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }), LC_ALL: "C", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_ATTR_NOSYSTEM: "1" };
 const gitDiff = (arg) => {
   const m = typeof arg === "string" ? DIFF.exec(arg) : null;
   const args = m && [m[1], ...(m[2]?.split(" ") ?? [])];

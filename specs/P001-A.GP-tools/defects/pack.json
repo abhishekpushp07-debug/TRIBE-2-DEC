@@ -406,6 +406,83 @@
    "find": "for (const n of job.detail ?? []) if (typeof n !== \"string\" || !/^\\d+(\\.\\d+)*$/.test(n)) fail(",
    "replace": "for (const n of job.detail ?? []) if (false) fail(",
    "covers": "R39"
+  },
+  {
+   "id": "git-attributes-file-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"core.attributesFile=/dev/null\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-suppress-blank-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"diff.suppressBlankEmpty=false\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-quote-path-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"core.quotePath=true\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-abbrev-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"core.abbrev=12\",\n  ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "diff-binary-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--text\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "diff-textconv-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-textconv\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-env-inherited",
+   "file": "scripts/pack.mjs",
+   "find": "{ ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }), ",
+   "replace": "{ ...process.env, ",
+   "covers": "R45"
+  },
+  {
+   "id": "git-path-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "{ PATH: process.env.PATH }",
+   "replace": "{}",
+   "covers": "R45"
+  },
+  {
+   "id": "git-locale-kept",
+   "file": "scripts/pack.mjs",
+   "find": "LC_ALL: \"C\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-attr-nosystem-dropped",
+   "file": "scripts/pack.mjs",
+   "find": ", GIT_ATTR_NOSYSTEM: \"1\"",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "pack-test-cleanup-removed",
+   "file": "scripts/test/pack.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
   }
  ]
 }

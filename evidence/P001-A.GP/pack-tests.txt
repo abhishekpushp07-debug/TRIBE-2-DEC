@@ -1,32 +1,35 @@
 $ node --test --test-reporter=spec scripts/test/pack.test.mjs
-✔ pack: a rule is cut exactly (147.969493ms)
-✔ pack: a detail section is cut exactly (137.773327ms)
-✔ pack: the same job gives the same bytes (507.470799ms)
-✔ pack: the lens is last (146.849482ms)
-✔ pack: an oversize pack is refused with its parts (95.962677ms)
-✔ pack: a detail number matches whole (32.675686ms)
-✔ pack: a one-line range is allowed (33.309798ms)
-✔ pack: a range past the last line is refused (27.712796ms)
-✔ pack: diff comes before tests (212.268448ms)
-✔ pack: cards are separated by two blank lines (35.924293ms)
-✔ pack: parts are separated by one blank line (32.719868ms)
-✔ pack: a file excerpt opens with its range (29.912654ms)
-✔ pack: a diff can be restricted to paths (287.920661ms)
-✔ pack: the diff ignores user git settings (686.292083ms)
-✔ pack: diff.context and orderFile do not change the bytes (551.98944ms)
-✔ pack: a detail item that is not a number exits 2 (725.189071ms)
-✔ pack: a bad job exits 2 (1916.490676ms)
-✔ pack: usage takes exactly two arguments (210.199217ms)
-✔ pack: a non-ASCII pack is counted in bytes (141.994695ms)
-✔ pack: a pack of 25,001 tokens is refused (339.825375ms)
-✔ pack: trailing blank lines are trimmed from every part (199.069275ms)
-✔ pack: a range of 0 or with stray text is refused (753.462182ms)
-✔ pack: the parts come in the fixed order (210.184803ms)
-ℹ tests 23
+✔ pack: a rule is cut exactly (194.669733ms)
+✔ pack: a detail section is cut exactly (167.177134ms)
+✔ pack: the same job gives the same bytes (680.063159ms)
+✔ pack: the lens is last (181.240358ms)
+✔ pack: an oversize pack is refused with its parts (145.264655ms)
+✔ pack: a detail number matches whole (46.780904ms)
+✔ pack: a one-line range is allowed (47.907993ms)
+✔ pack: a range past the last line is refused (42.824746ms)
+✔ pack: diff comes before tests (259.630533ms)
+✔ pack: cards are separated by two blank lines (48.707814ms)
+✔ pack: parts are separated by one blank line (49.813562ms)
+✔ pack: a file excerpt opens with its range (44.032902ms)
+✔ pack: a diff can be restricted to paths (322.670566ms)
+✔ pack: the diff ignores user git settings (817.059535ms)
+✔ pack: diff.context and orderFile do not change the bytes (729.244241ms)
+✔ pack: attributes, GIT_DIFF_OPTS and repository settings do not change the bytes (507.199679ms)
+✔ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (340.313785ms)
+✔ pack: a detail item that is not a number exits 2 (861.631478ms)
+✔ pack: a bad job exits 2 (2226.522911ms)
+✔ pack: usage takes exactly two arguments (214.525297ms)
+✔ pack: a non-ASCII pack is counted in bytes (172.761837ms)
+✔ pack: a pack of 25,001 tokens is refused (413.627679ms)
+✔ pack: trailing blank lines are trimmed from every part (225.323642ms)
+✔ pack: a range of 0 or with stray text is refused (947.031688ms)
+✔ pack: the parts come in the fixed order (239.472323ms)
+ℹ tests 25
 ℹ suites 0
-ℹ pass 23
+ℹ pass 25
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 7538.385908
+ℹ duration_ms 10102.746987
+exit code: 0

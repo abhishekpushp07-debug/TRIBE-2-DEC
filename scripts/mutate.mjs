@@ -1,4 +1,4 @@
-// P001-A.GP R17, R19-R21, R32-R36 (D-173): the one planted-defect runner. Run it from the repository root:
+// P001-A.GP R17, R19-R21, R32-R36, R40, R42, R43 (D-173): the one planted-defect runner. Run it from the repository root:
 //   node scripts/mutate.mjs <defects.json> [--max-output=<bytes>]   → evidence/<id>/mutations.json, printed as one JSON line
 //   node scripts/mutate.mjs --restore        → after an interrupted run, puts back the file it left planted
 // The list is { id, test: [command…], binds?: [files], timeout_s, defects: [{ id, file, find, replace, covers }] }. A run
@@ -6,14 +6,15 @@
 // (not JSON, outside the root, a bad id, command, binds or timeout, no file for the evidence to bind, a defect without a unique
 // id, a file inside the root, a find, a replace or covers, or a find text that does not occur exactly once, counted
 // overlapping) is refused (exit 2) before anything is planted, and so is a red baseline: the command must pass on the
-// unplanted tree before the first defect and after the last. Each defect is planted alone; the test command runs with the
-// timeout, and its whole process group is killed when it ends; the defect is caught only when judge() of redlog.mjs sees an
-// assertion fail. The file is copied aside and noted in the manifest before each plant, put back after each run and checked by
-// its blob; nothing is restored at start. Exit 1 when any defect survived; any error is exit 2, with the file put back.
+// unplanted tree before the first defect and after the last. Each defect is planted alone, and only when its find text still
+// occurs once; the test command runs without colour, with the timeout and the output cap, and its whole process group is killed
+// when it ends; the defect is caught only when judge() of redlog.mjs sees an assertion fail. The file is copied aside and noted
+// in the manifest before each plant, put back after each run and checked by its blob; nothing is restored at start. Exit 1
+// when any defect survived; any error, from taking the lock on and uncaught ones too, is exit 2, with the file put back.
 // SIGINT, SIGTERM, SIGHUP or SIGQUIT stops the test's process group, puts the file back and exits 128 + the signal's number,
 // with no evidence written.
-import { execFileSync, spawn } from "node:child_process";
-import { closeSync, copyFileSync, existsSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { closeSync, copyFileSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { constants } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { judge } from "./redlog.mjs";
@@ -33,13 +34,20 @@ const fail = (msg) => { if (locked && !planted) rmSync(bak, { recursive: true, f
 const copyOf = (path) => join(bak, "copies", encodeURIComponent(path));
 // The manifest also names the run by its pid (R33), from the moment the lock is taken: --restore never touches a live run.
 const note = (files) => writeFileSync(manifest, JSON.stringify({ pid: process.pid, files }));
-// Signal 0 only checks; a pid that names no process, or another user's (the run's pid reused), is no live run.
-const alive = (pid) => { try { return Number.isInteger(pid) && pid > 0 && process.kill(pid, 0); } catch { return false; } };
+// Signal 0 only checks; a pid that names no process is no live run. A process of another user (EPERM) is alive (R43): it may
+// be a run of that user, and --restore must not touch it.
+const alive = (pid) => {
+  if (!(Number.isInteger(pid) && pid > 0)) return false;
+  try { return process.kill(pid, 0); } catch (e) { return e.code === "EPERM"; }
+};
 // A backup that git tracks was never made by a run here, and --restore would put back whatever it holds (R33): a run and
-// --restore refuse it. Outside a git repository nothing is tracked.
+// --restore refuse it. Outside a git repository nothing is tracked; any other git error (a corrupt index, a repository git
+// does not trust) is refused (R43). git runs with LC_ALL=C, so its message is the English one.
 function untracked() {
-  let files = ""; try { files = execFileSync("git", ["ls-files", "--", ".mutate-backup"], { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }); } catch {}
-  if (files) fail("refused: git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup");
+  const r = spawnSync("git", ["ls-files", "--", ".mutate-backup"], { cwd: root, encoding: "utf8", env: { ...process.env, LC_ALL: "C" } });
+  if (r.status !== 0 && /not a git repository/.test(r.stderr ?? "")) return;
+  if (r.status !== 0) fail(`refused: git cannot read this repository: ${(r.stderr ?? "").split("\n").find(Boolean) ?? r.error?.message ?? `git ended by ${r.signal}`}`);
+  if (r.stdout) fail("refused: git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup");
 }
 function lock() {
   try { mkdirSync(bak); } catch (e) {
@@ -48,9 +56,12 @@ function lock() {
   }
   locked = true; mkdirSync(join(bak, "copies")); note([]); mkdirSync(outDir);
 }
-// Copies the file aside, notes it in the manifest, then plants the defect.
+// Copies the file aside, notes it in the manifest, then plants the defect. The find text must still occur once (R42): the
+// baseline, or an earlier run of the command, may have rewritten the file since the list was read.
 function plant(d) {
-  const was = readFileSync(join(root, d.file), "utf8"), at = was.indexOf(d.find), now = was.slice(0, at) + d.replace + was.slice(at + d.find.length);
+  const was = readFileSync(join(root, d.file), "utf8"), n = count(was, d.find);
+  if (n !== 1) throw new Error(`defect ${d.id}: its find text occurs ${n} times in ${d.file} at plant time, not once`);
+  const at = was.indexOf(d.find), now = was.slice(0, at) + d.replace + was.slice(at + d.find.length);
   copyFileSync(join(root, d.file), copyOf(d.file));
   planted = { path: d.file, original: blob(d.file), planted: blobAs(d.file, now) };
   note([planted]); writeFileSync(join(root, d.file), now);
@@ -95,13 +106,14 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT"]) process.on(sign
 // run ends: nothing is lost, and a grandchild that keeps them open (a detached one outlives its group) delays nothing. An
 // error while the run ends (the files gone, or past the cap) rejects, and the main code then puts the file back (R36).
 function run(command, timeout_s) {
-  const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;  // a nested node --test must report on its own
+  // A nested node --test must report on its own, and without colour (R40).
+  const env = { ...process.env, NO_COLOR: "1" }; delete env.NODE_TEST_CONTEXT; delete env.FORCE_COLOR;
   const files = ["stdout", "stderr"].map((n) => join(outDir, n)), fds = files.map((f) => openSync(f, "w"));
   return new Promise((resolve, reject) => {
-    let ended = false, timedOut = false, error = "", timer = null;
+    let ended = false, timedOut = false, error = "", timer = null, watch = null;
     // Whether the command exited or timed out, its whole group is killed: nothing it started outlives the run (R35).
     const end = (code) => {
-      if (ended) return; ended = true; child = null; clearTimeout(timer);
+      if (ended) return; ended = true; child = null; clearTimeout(timer); clearInterval(watch);
       try { process.kill(-c.pid, "SIGKILL"); } catch {}
       try {
         fds.forEach((fd) => closeSync(fd));
@@ -114,6 +126,9 @@ function run(command, timeout_s) {
     c.on("error", (e) => { error = String(e); end(null); });
     c.on("exit", (code) => end(code));
     timer = setTimeout(() => { timedOut = true; end(null); }, timeout_s * 1000);
+    // The cap holds while the command writes (R42): every 10 ms the two files are measured, and past the cap the run ends,
+    // its group killed, and end() rejects.
+    watch = setInterval(() => { if (fds.reduce((n, fd) => n + fstatSync(fd).size, 0) > maxOutput) end(null); }, 10);
   });
 }
 
@@ -155,7 +170,7 @@ function readList(path) {
     return { ...d, file };
   });
   // R32: the evidence binds the files the command reads: the arguments that name a file inside the root, and "binds".
-  const binds = list.binds ?? [];
+  const binds = Object.hasOwn(list, "binds") ? list.binds : [];  // present, it must be an array: null is refused (R42)
   if (!Array.isArray(binds) || !binds.every((b) => inside(b) && isFile(inside(b)))) fail(`refused: "binds" must be an array of existing files inside the root`);
   if (!binds.length && !list.test.some((a) => inside(a) && isFile(inside(a)))) fail(`refused: no argument of "test" names a file inside the root, and "binds" is empty: name the files the command reads in "binds"`);
   return { ...list, binds: binds.map(inside), defects, file };
@@ -167,14 +182,19 @@ function abort(e) {
   if (planted) try { restore(); } catch {}  // restore() exits 2 itself when the file is not whole again
   fail(`refused: ${e?.message ?? e}; no evidence is written${planted ? `; ${planted.path} is still planted: see node scripts/mutate.mjs --restore` : ""}`);
 }
+// R42: a closed stdout or stderr (its reader gone) is ignored, and any other uncaught error, a signal handler's too, goes
+// through abort(): no error leaves a defect planted.
+for (const stream of [process.stdout, process.stderr]) stream.on("error", () => {});
+process.on("uncaughtException", (e) => abort(e));
 
 const [arg, ...more] = process.argv.slice(2);
 if (arg === "--restore" && !more.length) { recover(); process.exit(0); }
 const cap = /^--max-output=([1-9]\d*)$/.exec(more[0] ?? "");
 if (!arg || more.length > 1 || (more.length && !(cap && Number(cap[1]) <= MAX_OUTPUT))) fail("usage: node scripts/mutate.mjs <defects.json> [--max-output=<bytes, at most 64 MiB>] | --restore");
 const maxOutput = cap ? Number(cap[1]) : MAX_OUTPUT;
-untracked(); lock();
+untracked();
 try {
+  lock();  // inside the try (R42): an error while the lock is taken exits 2 and leaves no lock behind
   const list = readList(arg);
   // The evidence binds what it proves (R21, R32): the list, its blob and the command, and the blob of every file the command
   // names, every file the list binds and every planted file.

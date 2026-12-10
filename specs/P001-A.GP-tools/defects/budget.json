@@ -386,6 +386,20 @@
    "find": "hour * 2 * p[0]",
    "replace": "hour * 2 * PRICE[k][0]",
    "covers": "R38"
+  },
+  {
+   "id": "budget-test-cleanup-removed",
+   "file": "scripts/test/budget.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
+  },
+  {
+   "id": "cost-test-cleanup-removed",
+   "file": "scripts/test/cost-report.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
   }
  ]
 }

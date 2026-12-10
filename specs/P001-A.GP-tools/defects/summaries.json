@@ -350,6 +350,27 @@
    "find": "\"rev-list\", \"-1\", ",
    "replace": "\"rev-list\", \"-1\", \"--no-merges\", ",
    "covers": "R37"
+  },
+  {
+   "id": "cards-crlf-split",
+   "file": "scripts/summaries.mjs",
+   "find": "text.split(/\\r?\\n/)",
+   "replace": "text.split(\"\\n\")",
+   "covers": "R44"
+  },
+  {
+   "id": "summaries-test-cleanup-removed",
+   "file": "scripts/test/summaries.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
+  },
+  {
+   "id": "r2t-s-opener-line-kept",
+   "file": "scripts/summaries.mjs",
+   "find": "    return !fence;\n",
+   "replace": "    return true;\n",
+   "covers": "R47"
   }
  ]
 }

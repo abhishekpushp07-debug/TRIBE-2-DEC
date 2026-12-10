@@ -1,12 +1,18 @@
 // R11-R15 (P001-A.GP-tools): scripts/summaries.mjs writes the map, the decisions index and the preview, and checks cards.
-import { test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, existsSync, copyFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 
 const SUM = resolve("scripts/summaries.mjs");
+// R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
+// removed after its test, failed or not, and the last hook checks that none is left.
+const PREFIX = `gp-sum-${process.pid}-`, made = [];
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), PREFIX)); made.push(d); return d; };
+afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });
+after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PREFIX)), [], "the tool tests leave no temp folder"));
 const ROADMAP = "memory/product/TRIBE-BUILD-GUIDE/ROADMAP-100.md";
 const built = () => assert.ok(existsSync(SUM), "scripts/summaries.mjs does not exist yet");
 const run = (dir, ...args) => { built(); return spawnSync("node", [SUM, ...args], { cwd: dir, encoding: "utf8" }); };
@@ -14,7 +20,7 @@ const put = (dir, path, text) => { mkdirSync(dirname(join(dir, path)), { recursi
 const git = (dir, date, ...args) => spawnSync("git", args, { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date } });
 function commit(dir, date, msg = "c") { git(dir, date, "add", "-A"); const r = git(dir, date, "commit", "-q", "-m", msg); assert.equal(r.status, 0, r.stderr); }
 function repo() {
-  const dir = mkdtempSync(join(tmpdir(), "sum-"));
+  const dir = tmp();
   for (const a of [["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@example.invalid"]]) git(dir, "2026-01-01T00:00:00Z", ...a);
   return dir;
 }
@@ -358,6 +364,8 @@ test("summaries: only a CommonMark fence opens or closes a code block", () => {
     "    ```", "`src/three.js`", "   ~~~ info with `backticks`", "`inside/c.js`", "   ~~~", "`src/four.js`", "```", "    ```", "`inside/d.js`", "```", "`src/five.js`"]);
   assert.equal(r.status, 1);
   assert.deepEqual(r.out.trim().split("\n"), ["one", "two", "three", "four", "five"].map((n) => `specs/c/CARD.md: path does not exist: src/${n}.js`));
+  // R2t (K16): an opener's line, info string and all, is inside the block.
+  for (const opener of ["~~~ `inside/e.js`", "```sh D-999"]) assert.equal(oneCard([opener, "x", opener.slice(0, 3)]).status, 0, opener);
 });
 
 test("summaries: a file changed only by a merge commit is stale", () => {
@@ -375,4 +383,16 @@ test("summaries: a file changed only by a merge commit is stale", () => {
   const r = run(d, "stale");
   assert.equal(r.status, 1);
   assert.equal(r.stderr, "specs/p/CARD.md: older than scripts/a.mjs\n");
+});
+
+// Fixes after the Rule 70 review of round 2 (R44).
+test("summaries: a CRLF card's fence closes", () => {
+  // R2c K3: a card saved with CRLF line ends. Its closing fence ended in \r, so it never closed, and the false path, test name
+  // and decision after it were hidden; the Tests line's name was not read either.
+  const d = repo();
+  put(d, "plan/02-decision-register.md", "## D-001 · One\n- **Choice:** (a)\n");
+  put(d, "specs/c/CARD.md", ["# Card", "```sh", "`inside/fence.js` D-998", "```", "`src/gone.js` D-999", 'Test: "a test nobody wrote"', ""].join("\r\n"));
+  const r = run(d, "check", "specs/c/CARD.md");
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.stderr.trim().split("\n"), ["specs/c/CARD.md: path does not exist: src/gone.js", 'specs/c/CARD.md: no test named "a test nobody wrote"', "specs/c/CARD.md: unknown D-999"]);
 });

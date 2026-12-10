@@ -1,12 +1,18 @@
 // R9, R10 (P001-A.GP-tools): scripts/pack.mjs builds one context pack from a JSON job.
-import { test } from "node:test";
+import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readdirSync, rmSync, writeFileSync, readFileSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
 const PACK = resolve("scripts/pack.mjs");
+// R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
+// removed after its test, failed or not, and the last hook checks that none is left.
+const PREFIX = `gp-pack-${process.pid}-`, made = [];
+const tmp = () => { const d = mkdtempSync(join(tmpdir(), PREFIX)); made.push(d); return d; };
+afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });
+after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PREFIX)), [], "the tool tests leave no temp folder"));
 const built = () => assert.ok(existsSync(PACK), "scripts/pack.mjs does not exist yet");
 const PLAN = [
   "# Plan", "", "---", "",
@@ -20,7 +26,7 @@ const DETAIL = [
 ].join("\n");
 
 function fixture() {
-  const dir = mkdtempSync(join(tmpdir(), "pack-"));
+  const dir = tmp();
   mkdirSync(join(dir, "docs")); mkdirSync(join(dir, "src"));
   writeFileSync(join(dir, "GODS-PLAN.md"), PLAN);
   writeFileSync(join(dir, "docs", "CLAUDE-DETAIL.md"), DETAIL);
@@ -271,7 +277,7 @@ test("pack: diff.context and orderFile do not change the bytes", () => {
   assert.equal(base.slice(base.indexOf("a/src/long.js")).match(/^@@ /gm).length, 2, "two hunks at three lines of context");
   assert.ok(base.indexOf("a/src/a.js") < base.indexOf("a/src/long.js"), "path order is git's own");
   assert.match(base, /^deleted file mode/m); assert.doesNotMatch(base, /rename from/, "no rename detection");
-  assert.match(base, /^index [0-9a-f]{7}\.\.[0-9a-f]{7} /m, "the default abbreviation");
+  assert.match(base, /^index [0-9a-f]{12}\.\.[0-9a-f]{12} /m, "twelve hex digits (R45)");
   // through the repository's own config, which GIT_CONFIG_GLOBAL does not reach
   const order = join(d, "order.txt"); writeFileSync(order, "src/long.js\nsrc/b.js\nsrc/a.js\n");
   for (const [k, v] of [["diff.context", "12"], ["diff.interHunkContext", "20"], ["diff.orderFile", order], ["diff.renames", "false"],
@@ -280,13 +286,62 @@ test("pack: diff.context and orderFile do not change the bytes", () => {
   assert.equal(local.status, 0, local.stderr);
   assert.equal(local.text, want.text, "repository settings must not change the bytes");
   // through a global and a system config file, which the job must not read
-  const cfg = join(d, "global.cfg"); writeFileSync(cfg, "[core]\n\tabbrev = 12\n[diff]\n\tcontext = 12\n\torderFile = " + order + "\n");
+  const cfg = join(d, "global.cfg"); writeFileSync(cfg, "[core]\n\tabbrev = 14\n[diff]\n\tcontext = 12\n\torderFile = " + order + "\n");
   const sys = join(d, "system.cfg"); writeFileSync(sys, "[core]\n\tabbrev = 13\n");
   git("config", "--remove-section", "diff"); git("config", "--remove-section", "color");
   const global = pack(d, job, "global.md", env({ GIT_CONFIG_GLOBAL: cfg, HOME: d, XDG_CONFIG_HOME: d }));
   assert.equal(global.text, want.text, "global settings must not change the bytes");
   const system = pack(d, job, "system.md", env({ GIT_CONFIG_SYSTEM: sys }));
   assert.equal(system.text, want.text, "system settings must not change the bytes");
+});
+
+// Fixes after the Rule 70 review of round 2 (R45).
+test("pack: attributes, GIT_DIFF_OPTS and repository settings do not change the bytes", () => {
+  // R2c K4, R2a K11: a diff driver named in the repository's attributes file, binary and textconv attributes in
+  // .git/info/attributes, the repository's own settings, and GIT_DIFF_OPTS, GIT_CONFIG_COUNT and GIT_CONFIG_PARAMETERS.
+  const d = fixture(); repo(d);
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });
+  const files = (v) => ({ "src/long.js": Array.from({ length: 30 }, (_, i) => (i === 15 ? `${v}15` : `n${i}`)).join("\n") + "\n",
+    "src/blank.js": `x1\n\n${v}3\nx4\n`, "src/\u00e9.js": `${v}e\n`, "src/bin.js": `k1\n${v}k2\n`, "src/tc.js": `t1\n${v}t2\n` });
+  for (const v of ["n", "N"]) { for (const [p, text] of Object.entries(files(v))) writeFileSync(join(d, p), text); git("add", "src"); git("commit", "-qm", v); }
+  const job = { task: "t", diff: "HEAD~1..HEAD" }, clean = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" };
+  for (const k of Object.keys(clean)) if (/^GIT_CONFIG_(COUNT|KEY_|VALUE_|PARAMETERS)/.test(k)) delete clean[k];
+  const want = pack(d, job, "clean.md", clean);
+  assert.equal(want.status, 0, want.stderr);
+  const diff = section(want.text, "diff");
+  // The bytes as git gives them with no settings: quoted paths, a blank context line as one space, a text diff of every file.
+  assert.match(diff, /^diff --git "a\/src\/\\303\\251\.js" "b\/src\/\\303\\251\.js"$/m);
+  assert.match(diff, /^-n3\n\+N3\n \nx4|^ x1\n \n-n3$/m);
+  assert.match(diff, /^-nk2\n\+Nk2$/m); assert.match(diff, /^-nt2\n\+Nt2$/m);
+  assert.match(diff, /^@@ -13,7 \+13,7 @@ n11$/m); assert.match(diff, /^index [0-9a-f]{12}\.\.[0-9a-f]{12} /m);
+  writeFileSync(join(d, "attrs"), "src/long.js diff=fn\n");
+  writeFileSync(join(d, ".git", "info", "attributes"), "src/bin.js -diff\nsrc/tc.js diff=tc\n");
+  for (const [k, v] of [["core.attributesFile", join(d, "attrs")], ["diff.fn.xfuncname", "^n[0-5]$"], ["diff.tc.textconv", "sed -e s/^/TC:/"],
+    ["diff.suppressBlankEmpty", "true"], ["core.quotePath", "false"], ["core.abbrev", "20"]]) git("config", k, v);
+  mkdirSync(join(d, "xdg", "git"), { recursive: true }); writeFileSync(join(d, "xdg", "git", "attributes"), "*.js -diff\n");
+  const env = { ...clean, GIT_DIFF_OPTS: "-u0", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "diff.context", GIT_CONFIG_VALUE_0: "0",
+    GIT_CONFIG_PARAMETERS: "'diff.noprefix'='true'", HOME: d, XDG_CONFIG_HOME: join(d, "xdg") };
+  const got = pack(d, job, "set.md", env);
+  assert.equal(got.status, 0, got.stderr);
+  assert.equal(got.text, want.text);
+});
+
+test("pack: git runs with only PATH, LC_ALL=C and the pack's own settings", () => {
+  // R45 (K4, K11): a git first on PATH notes the environment it is given, then runs the real git with it. It notes only what
+  // the check needs (how many other variables, the names of other GIT_ ones, and the values it expects), so that a failure
+  // never prints the environment's values.
+  const d = fixture(); repo(d);
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim(), bin = join(d, "bin"), seen = join(d, "git-env.json");
+  const PATH = `${bin}:${process.env.PATH}`, want = { LC_ALL: "C", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_ATTR_NOSYSTEM: "1" };
+  mkdirSync(bin);
+  writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const e = process.env, mine = ["PATH", ...${JSON.stringify(Object.keys(want))}], others = Object.keys(e).filter((k) => !mine.includes(k));`,
+    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)},`,
+    `  ...Object.fromEntries(mine.slice(1).map((k) => [k, e[k] ?? null])) }));`,
+    `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, process.argv.slice(2), { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
+  const r = pack(d, { task: "t", diff: "HEAD~1..HEAD" }, "pack.md", { ...process.env, PATH, GIT_DIFF_OPTS: "-u0", GIT_DIR: join(d, ".git"), HOME: d, LANG: "C.UTF-8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.ok(existsSync(seen), "the git first on PATH did not run: PATH did not reach git");
+  assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), { others: 0, git: [], path: true, ...want });
 });
 
 test("pack: a detail item that is not a number exits 2", () => {

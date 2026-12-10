@@ -146,6 +146,44 @@ Three reviewers of slice C's fix diff and one check of the O1 and O2 fixes repro
   - Red logs: P001-A.GP.p4, P001-A.GP.p5.
   - Built by the hands; the pack list catches 57 of 57.
 
+## Fixes after the Rule 70 review of round 2
+Three reviewers of the round-2 diff (correctness R2c, attack R2a, test strength R2t) reproduced their findings; the head's rulings K1 to K16 follow. R40 to R47 replace R16 to R39 where they differ. Each red log below failed on an assertion before its fix.
+- R40 Colour codes never change the judge's verdict (K1).
+  - judge() strips every `\x1b\[[0-9;]*m` code from the output before it reads it.
+  - `redlog.mjs record` and `mutate.mjs` run the command with NO_COLOR=1 and without FORCE_COLOR.
+  - Tests: "redlog: colour codes do not change the verdict"; "mutate: the test command runs without colour". Red log: P001-A.GP.r31.
+- R41 The judge reads each line as node:test prints it (K5, K6, K10).
+  - The setup-error pattern starts `^[ \t]*`, not `^\s*`, so it never runs on through blank lines (K5). Test: "redlog: a megabyte of blank lines is judged in under a second". Red log: P001-A.GP.r32.
+  - A todo test is told from a test whose name holds "# TODO" (K6). TAP: `(?<!\\)#\s*TODO\b`, since TAP prints a name's `#` as `\#`. Spec reporter: " # TODO" counts only right after the "(…ms)" duration, with no parenthesis after it. Test: "redlog: a failing test named '# TODO' still counts". Red log: P001-A.GP.r33. It was recorded by the fixed judge run from a copy outside the repository, because the judge of 5b44797 reads this test's own name as a todo (the K6 bug itself) and refuses the run. The test imported the repository's unfixed judge.
+  - The failing-tests section is the last "✖ failing tests:" line (K10). Test: "redlog: a fake failing-tests section printed by a passing test does not count". Red log: P001-A.GP.r34.
+- R42 No error leaves a defect planted or a lock behind (K2, K7, K9, K14, K15).
+  - lock() runs inside the main try: an error while the lock is taken exits 2 and leaves no lock and no manifest (K2). The test makes writing the first manifest fail with a file-size limit of 0. Test: "mutate: an error while taking the lock exits 2 and leaves nothing". Red log: P001-A.GP.r35.
+  - "binds", when present, must be an array, so `null` is refused with exit 2 (K7). Test: "mutate: a list whose test files cannot be bound is refused". Red log: P001-A.GP.r36.
+  - An error on stdout or stderr, such as a closed pipe, is ignored. Any other uncaught exception goes through abort(): the file is restored, the lock released, and the run exits 2 (K9). Tests: "mutate: a closed output pipe does not leave a defect planted"; "mutate: an uncaught error goes through abort and exits 2". Red log: P001-A.GP.r37.
+  - At plant time the find text must occur exactly once, or the run exits 2 after restoring (K14). Test: "mutate: a baseline that rewrites the file is refused at plant time". Red log: P001-A.GP.r40.
+  - The output cap is checked every 10 ms while the command runs. Past the cap, the group is killed, the file restored, and the run exits 2 (K15). Exactly at the cap is not past it, also while the command still runs. Test: "mutate: output past the cap is stopped while it is written". Red log: P001-A.GP.r41.
+- R43 A run of another user is alive, and a repository git cannot read is refused (K12, K13).
+  - alive() counts EPERM as alive, so `--restore` refuses while another user's run holds the lock (K12). A root test runs `--restore` as uid 65534; without root, a second user cannot be run, and the test uses the closest case, a manifest naming pid 1. Test: "mutate: --restore by another user during a run refuses". Red log: P001-A.GP.r38.
+  - untracked() runs git with LC_ALL=C. Only "not a git repository" means that nothing is tracked; any other git error, such as a corrupt index or a repository of another user, exits 2 (K13). LC_ALL=C has no defect, because this machine has no git translations. Test: "mutate: a repository git refuses to read is refused". Red log: P001-A.GP.r39.
+- R44 A CRLF card's fence closes (K3): the card checker splits a card on `\r?\n`. Test: "summaries: a CRLF card's fence closes". Red log: P001-A.GP.r42.
+- R45 Pack bytes ignore attributes, GIT_DIFF_OPTS and repository settings (K4, K11).
+  - git runs with only PATH, LC_ALL=C, GIT_CONFIG_GLOBAL=/dev/null, GIT_CONFIG_NOSYSTEM=1 and GIT_ATTR_NOSYSTEM=1. Every other variable is dropped: GIT_DIFF_OPTS, GIT_CONFIG_COUNT and GIT_CONFIG_PARAMETERS, HOME and XDG_CONFIG_HOME among them.
+  - The diff runs as `git -c core.attributesFile=/dev/null -c diff.suppressBlankEmpty=false -c core.quotePath=true -c core.abbrev=12 -c color.ui=never diff --no-ext-diff --no-color --text --no-textconv --src-prefix=a/ --dst-prefix=b/ -U3 --inter-hunk-context=0 --no-renames -O/dev/null`.
+  - Limit: a repository setting that none of these names still applies (for example diff.algorithm, or a diff driver's funcname from the repository's own `.gitattributes`).
+  - Tests: "pack: attributes, GIT_DIFF_OPTS and repository settings do not change the bytes"; "pack: git runs with only PATH, LC_ALL=C and the pack's own settings". Red log: P001-A.GP.r43.
+- R46 The tool tests leave no temp folder (K8).
+  - Each of the six tool test files (budget, cost-report, gate, mutate, pack and summaries) makes every fixture under one prefix of its own, `gp-<file>-<pid>-`, and removes it after its test, failed or not, in an afterEach hook.
+  - A last after() hook asserts that no entry with that prefix remains. The pid makes the check safe while other suites run alongside.
+  - Test: "the tool tests leave no temp folder". No red log, because no production file changes; in each file, a defect that removes the clean-up is caught.
+- R47 Killing tests for the round-2 plants that survived (K16).
+  - The reviewer's 15 non-equivalent survivors are killed in the unit's own test files. In the gate, a path counts however it is written (`./lib/a.mjs`, a bind `./test/h.mjs`, a test argument that links outside the root), a malformed list is a problem and not a crash, and a list under specs/ outside a defects folder is not a defects list. A tracked copy without a manifest is tracked, and `--restore` asks git first. In the runner, "x--max-output=10" and `--restore x` are usage errors, every bind is checked, and a final baseline that times out says so. In the judge, a passing test whose name holds ✖ is no failing test. In the card checker, an opener's info string is inside the block.
+  - Tests: "gate: a path in a list counts however it is written"; "gate: a malformed list is a problem, not a crash"; "gate: a list under specs/ outside a defects folder is not a defects list"; "gate: a tracked .mutate-backup fails the gate"; "mutate: output past the cap is refused and restored"; "mutate: a list whose test files cannot be bound is refused"; "mutate: a suite that turns red during the run is refused"; "redlog: a logged assertion in a passing test does not count"; "summaries: only a CommonMark fence opens or closes a code block".
+  - "redlog: a logged assertion in a passing test does not count" now opens with the TAP case where a passing test's YAML holds `code: 'ERR_ASSERTION'` beside a crashing `not ok`. It fails on the judge of 3898380. That run is recorded as red log P001-A.GP.r44, with that commit's `scripts/redlog.mjs` in place.
+  - The 17th plant, alive() without Number.isInteger, is left out as an equivalent mutant. For every manifest the runner writes (an integer pid) the two behave the same; they differ only on a hand-made manifest whose pid is a numeric string or `true`.
+- Mutation proof (R40 to R47): every new check's removal or weakening, and the reviewer's 16 non-equivalent plants, join `specs/P001-A.GP-tools/defects/gate.json`, `specs/P001-A.GP-tools/defects/summaries.json`, `specs/P001-A.GP-tools/defects/pack.json` and `specs/P001-A.GP-tools/defects/budget.json`. Each list is rerun until 0 survive.
+  - gate.json: 161 (41 new: 26 on R40 to R43 and R46, and 15 of the reviewer's plants). summaries.json: 52 (3 new, one of them the reviewer's). pack.json: 68 (11 new). budget.json: 56 (2 new, on R46). Five older defects of gate.json now find the round-3 text of the same check. One more, the main catch that rethrew instead of calling abort(), now exits 1 there: the uncaught-error handler of R42 sends a rethrown error through abort() as well.
+  - Two more mutants are left out as equivalent. lock() outside the try alone: the uncaught-error handler of R42 sends an error thrown there through abort() as well, so the run still exits 2 and leaves nothing; the defect that removes both is caught. The stdout error handler alone: the runner writes stdout once, through console.log, which ignores the error of its own write; the stderr one is caught.
+
 ## Out of scope
 progress.py (P001-A.PROG version 4 owns it); the trials' register entries (the head writes them); any app code.
 

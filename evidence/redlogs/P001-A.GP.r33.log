@@ -1,0 +1,32 @@
+✖ redlog: a failing test named '# TODO' still counts (169.361566ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 351.188856
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:558:1
+✖ redlog: a failing test named '# TODO' still counts (169.361566ms)
+  AssertionError [ERR_ASSERTION]: spec: fix # TODO later
+  + actual - expected
+  
+  + 'no assertion failed (setup error?)'
+  - null
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:562:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'no assertion failed (setup error?)',
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
