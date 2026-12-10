@@ -1,4 +1,4 @@
-# P001-A.PROG planted defects (version 4g). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# P001-A.PROG planted defects (version 4h). Each defect is one or more text replacements in scripts/progress.py. For each one a
 # copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
 # (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
 # once, each in its own detached worktree of HEAD, and removes them afterwards.
@@ -31,7 +31,13 @@ UNROOTED = 'return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root
 OUT = "        out = unrooted(unrooted(out, where), root)"
 XML = """xml.write_text(unrooted(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), where), root), encoding="utf-8")"""
 WORKTREE = "            unfiltered(tree)\n            exact(tree)\n"
-GIT = 'GIT = ("git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false")'
+GIT = ('GIT = ("git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.commitGraph=false",\n'
+       '       "-c", "core.attributesFile=/dev/null")')
+GIT_ENV = ('GIT_ENV = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",\n'
+           '           "GIT_ATTR_NOSYSTEM": "1"}')
+SOUND = '            sound(tree, "--no-walk", "HEAD")\n'
+LOG = '"--no-renames", "--root", "--no-show-signature", "--ignore-submodules=none",'
+ELIF = '        elif mode in ("100644", "100755") and os.path.isfile(path) and not os.path.islink(path):\n'
 FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a failed scan, an error or a SIGTERM leaves nothing unscanned behind\n"
        "            empty(tests)\n")
 
@@ -39,7 +45,11 @@ FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a fa
 # one that the first review of version 4 showed surviving, "review 4c" one that the fix check of version 4c planted (M1 to M16 in
 # its report; it showed all but M1 and M13 surviving), "review 4d" one that the fix check of version 4d planted (P1 to P12 in its
 # report; it showed P2, P4, P5, P7 and P9 surviving), "review 4f" one that the fix check of versions 4e and 4f planted (F1 to F9 in
-# its report; it showed F1, F2, F4 and F8 surviving). Each is caught here by the test named in its line of mutations.txt.
+# its report; it showed F1, F2, F4 and F8 surviving), "review 4g" one that the fix check of version 4g planted (Q1 to Q10 in its
+# report; it showed Q1 to Q6 surviving; its Q11 to Q13 are its spot-runs S1 to S3 of three defects listed here since version 4g:
+# 'git: an fsmonitor command run (no core.fsmonitor=false)', 'worktree of HEAD: a path not C-quoted for hash-object (a quote or a
+# line break in a name)' and 'worktree of HEAD: a missing file accepted (a sparse checkout)'). Each is caught here by the test named
+# in its line of mutations.txt.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("ledger: another header accepted", "R1", [("if not records or records[0] != FIELDS or widths:", "if not records or widths:")]),
     ("ledger: written with a fifth column", "R1",
@@ -296,7 +306,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("record: a file with a filter attribute accepted", "R9", [("    unfiltered(root)\n", "")]),
     ("worktree of HEAD: a file with a filter attribute accepted (checks 1 to 4)", "R10", [("            unfiltered(tree)\n", "")]),
     ("worktree of HEAD: refused before the try, so the worktree is left registered", "R10",
-     [("        try:\n            unfiltered(tree)\n", "        unfiltered(tree)\n        try:\n")]),
+     [("        try:\n" + SOUND + "            unfiltered(tree)\n", "        unfiltered(tree)\n        try:\n" + SOUND)]),
     ("filter: only the test files checked, not every tracked file", "R9",
      [('data=raw(root, "ls-files", "-z"))', 'data=raw(root, "ls-files", "-z", "--", "*.test.mjs"))')]),
     ("filter: an unset filter (-filter) refused too", "R9", [('not in (b"unspecified", b"unset")', '!= b"unspecified"')]),
@@ -365,7 +375,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     # version 4g: one defect per new rule of PG6 (every git call runs no hook or fsmonitor command and reads no replaced object)
     ("git: hooks run (no core.hooksPath=/dev/null)", "R9", [(GIT, GIT.replace(' "-c", "core.hooksPath=/dev/null",', ""))]),
     ("git: replaced objects read (neither --no-replace-objects nor GIT_NO_REPLACE_OBJECTS)", "R9",
-     [(GIT, GIT.replace(' "--no-replace-objects",', "")), ('env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}', "env=None")]),
+     [(GIT, GIT.replace(' "--no-replace-objects",', "")), (GIT_ENV, GIT_ENV.replace('"GIT_NO_REPLACE_OBJECTS": "1", ', ""))]),
     ("git: an fsmonitor command run (no core.fsmonitor=false)", "R9", [(GIT, GIT.replace(', "-c", "core.fsmonitor=false"', ""))]),
     # version 4g: one defect per new rule of PG7 (every file of HEAD in a worktree of HEAD is HEAD's blob byte for byte)
     ("worktree of HEAD: no byte check", "R10", [(WORKTREE, "            unfiltered(tree)\n")]),
@@ -383,7 +393,52 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [("""b'"' + b"".join(b"\\\\%03o" % c for c in name) + b'"\\n'""", 'name + b"\\n"')]),
     ("worktree of HEAD: the refusal names no file", "R10", [("{', '.join(n.decode(errors='replace') for n in bad[:3])}", "some files")]),
     ("worktree of HEAD: the byte check before the try, so the worktree is left registered", "R10",
-     [("        try:\n" + WORKTREE, "        exact(tree)\n        try:\n            unfiltered(tree)\n")]),
+     [("        try:\n" + SOUND + WORKTREE, "        exact(tree)\n        try:\n" + SOUND + "            unfiltered(tree)\n")]),
+    # version 4h: the fix check of version 4g planted Q1 to Q10 (review/PROGg plants-g.py); Q5 and Q10 re-texted, as a link's text is
+    # now hashed by hashed() and raw() builds its environment from GIT_ENV
+    ("the byte check skipped when the main checkout has node_modules (Q1)", "review 4g",
+     [(WORKTREE + "            if modules.exists():\n",
+       "            unfiltered(tree)\n            if not modules.exists():\n                exact(tree)\n            if modules.exists():\n")]),
+    ("an executable file of HEAD (100755) refused (Q2)", "review 4g", [(ELIF, ELIF.replace('mode in ("100644", "100755")', 'mode == "100644"'))]),
+    ("an executable file's bytes not compared (Q3)", "review 4g",
+     [(ELIF, '        elif mode == "100755" and os.path.isfile(path):\n            pass\n' + ELIF.replace('mode in ("100644", "100755")', 'mode == "100644"'))]),
+    ("a link's text always hashed as SHA-1 (a SHA-256 repository) (Q4)", "review 4g",
+     [('hashlib.new("sha1" if len(like) == 40 else "sha256",', 'hashlib.new("sha1",')]),
+    ("a link's text not compared (Q5)", "review 4g", [('bad += [] if hashed("blob", os.readlink(path), oid) == oid else [name]', "bad += []")]),
+    ("ls-tree's line split at every tab (a name with a tab crashes) (Q6)", "review 4g",
+     [('meta, name = entry.split(b"\\t", 1)', 'meta, name = entry.split(b"\\t")')]),
+    ("the byte check before the filter check (Q7)", "review 4g", [(WORKTREE, "            exact(tree)\n            unfiltered(tree)\n")]),
+    ("one file that differs accepted (Q8)", "review 4g",
+     [('    if bad:\n        raise Refused(f"a file of HEAD', '    if bad[1:]:\n        raise Refused(f"a file of HEAD')]),
+    ("files under evidence/ not byte-checked (Q9)", "review 4g",
+     [('        meta, name = entry.split(b"\\t", 1)\n', '        meta, name = entry.split(b"\\t", 1)\n        if name.startswith(b"evidence/"):\n            continue\n')]),
+    ("hooks, fsmonitor and replace flags and GIT_ENV only on git worktree calls (Q10)", "review 4g",
+     [('return subprocess.run([*GIT, "-C"', 'return subprocess.run([*(GIT if "worktree" in args else ("git",)), "-C"'),
+      ('if not k.startswith("GIT_")} | GIT_ENV', 'if not k.startswith("GIT_")} | (GIT_ENV if "worktree" in args else {})')]),
+    # version 4h: one defect per new rule of PG10 (no graft and no commit-graph is read)
+    ("git: grafts read (no GIT_GRAFT_FILE=/dev/null)", "R5", [(GIT_ENV, GIT_ENV.replace('"GIT_GRAFT_FILE": "/dev/null", ', ""))]),
+    ("git: a commit-graph read (no core.commitGraph=false)", "R5", [(GIT, GIT.replace(', "-c", "core.commitGraph=false"', ""))]),
+    # version 4h: one defect per new rule of PG11 (none of the caller's GIT_ variables, no system or global config or attributes)
+    ("git: the caller's GIT_ variables kept", "R9", [('{k: v for k, v in os.environ.items() if not k.startswith("GIT_")}', "dict(os.environ)")]),
+    ("git: system config read (no GIT_CONFIG_NOSYSTEM=1)", "R9", [(GIT_ENV, GIT_ENV.replace('"GIT_CONFIG_NOSYSTEM": "1", ', ""))]),
+    ("git: the caller's global config read (no GIT_CONFIG_GLOBAL=/dev/null)", "R9", [(GIT_ENV, GIT_ENV.replace('"GIT_CONFIG_GLOBAL": "/dev/null",', ""))]),
+    ("git: system attributes read (no GIT_ATTR_NOSYSTEM=1)", "R9", [(GIT_ENV, GIT_ENV.replace(',\n           "GIT_ATTR_NOSYSTEM": "1"}', "}"))]),
+    ("git: the caller's attributes file read (no core.attributesFile=/dev/null)", "R9",
+     [(GIT, GIT.replace(',\n       "-c", "core.attributesFile=/dev/null")', ")"))]),
+    # version 4h: one defect per new rule of PG12 (every commit and tree that a verdict reads hashes to its id)
+    ("objects: HEAD's commit and trees not hashed in a worktree of HEAD", "R10", [(SOUND + WORKTREE, WORKTREE)]),
+    ("objects: the history's commits and trees not hashed", "R5", [('    sound(root, "HEAD")\n', "")]),
+    ("objects: only commits hashed, no tree", "R10", [('"--filter=blob:none"', '"--filter=tree:0"')]),
+    ("objects: hashed as SHA-1 in a SHA-256 repository", "R10", [("hashed(kind, out[m.end():at - 1], oid)", "hashed(kind, out[m.end():at - 1], oid[:40])")]),
+    ("objects: hashed without their type", "R10", [("hashed(kind, out[m.end():at - 1], oid)", 'hashed("blob", out[m.end():at - 1], oid)')]),
+    ("objects: the refusal names no object", "R10", [("{', '.join(bad[:3]) or 'one git cannot read'}", "some objects")]),
+    # version 4h: one defect per guard that PG14's table added (the history's flags, the umask)
+    ("history: renames detected (no --no-renames)", "R4", [(LOG, LOG.replace('"--no-renames", ', ""))]),
+    ("history: the root commit's files hidden by log.showRoot (no --root)", "R4", [(LOG, LOG.replace('"--root", ', ""))]),
+    ("history: a signature check run by log.showSignature (no --no-show-signature)", "R4", [(LOG, LOG.replace('"--no-show-signature", ', ""))]),
+    ("history: a gitlink's change hidden by diff.ignoreSubmodules (no --ignore-submodules=none)", "R4",
+     [(LOG, LOG.replace(' "--ignore-submodules=none",', ""))]),
+    ("the caller's umask kept", "R9", [("    os.umask(0o022)", "    pass")]),
 ]
 
 
@@ -466,7 +521,8 @@ def run_all(original: str, out_file: str, jobs: int) -> None:
             "# failed on an assertion (the tests named after <-), with the run's pass and fail counts and the requirement it plants against",
             "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did; 'review 4c':",
             "# the fix check of version 4c planted it, M1 to M16; 'review 4d': the fix check of version 4d planted it, P1 to P12; 'review 4f':",
-            "# the fix check of versions 4e and 4f planted it, F1 to F9); then the unchanged script's run and the count."]
+            "# the fix check of versions 4e and 4f planted it, F1 to F9; 'review 4g': the fix check of version 4g planted it, Q1 to Q10);",
+            "# then the unchanged script's run and the count."]
     lines += [f"restored: pass {passed} fail {failed}", f"{caught} of {len(M)} caught"]
     Path(out_file).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
     print("\n".join(lines[-2:]))
