@@ -90,14 +90,16 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "gate: a crucial-check crash fails the gate";
     - "gate: a missing crucial script fails the gate".
 - **R6 Git cannot be fooled (amended 11 Dec by the head: the hardened practice of P001-A.GP and D-211).**
-  - Every git call goes through `scripts/hardened-git.mjs` (P001-A.GP R60, R65): the caller's `GIT_` variables are dropped; `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_ATTR_NOSYSTEM=1` are set; every call carries its `-c` settings (hooks, fsmonitor, attributes file, commit-graph, signatures, the graft advice). The check adds `-c blame.ignoreRevsFile=` to blame, `--no-ext-diff --no-renames` to every diff, and `-z` wherever paths are read.
+  - Every git call goes through `scripts/hardened-git.mjs` (P001-A.GP R60, R65): the caller's `GIT_` variables are dropped; `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_ATTR_NOSYSTEM=1` are set; every call carries its `-c` settings (hooks, fsmonitor, attributes file, commit-graph, signatures, the graft advice). The check adds `-c blame.ignoreRevsFile=` to blame, `--no-ext-diff --no-renames` to every diff, and `-z` wherever paths are read. [Builder, T005, measured on git 2.43: the `-c` value alone clears nothing, so blame also takes `--ignore-revs-file=`; row 10.]
   - A shallow clone is normal work (a cloud session clones 50 commits by default). The check needs the history from the anchor to HEAD: it passes in a shallow clone when the anchor is in the clone and no boundary commit (listed in the file `rev-parse --git-path shallow` names) is the anchor or comes after it; otherwise it fails, naming the fetch to run (`git fetch --deepen=<n>` or `--unshallow`).
   - The spec lists every git call of the check with its inputs outside HEAD and their guards, as P001-A.GP's table does (R65). Deliberate tampering with git's internals is a known limit (D-211).
   - Tests:
     - "crucial: user diff settings do not hide a path";
     - "crucial: repo settings and replace refs do not hide a change";
     - "crucial: a graft file does not hide a commit";
-    - "crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch".
+    - "crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch";
+    - "crucial: blame.ignoreRevsFile does not give a changed line to an older commit" (T005, red log P001-A.CRUCIAL.r4);
+    - "crucial: the caller's GIT_ variables reach neither a merge nor the shallow check" (T005).
 - **R7 The band reads the tags.**
   - `scripts/budget.py share` counts `[head]` and `[head-band]` lines as the head's pockets and `[hands]` lines as the hands'. It skips `[overview]`.
   - `budget.py target` prices `[head-band]` lines at the head's rate. It skips `[overview]`, because Rule 22 already counts the card and the reviews.
@@ -121,9 +123,31 @@ Every git call of `scripts/crucial.mjs check`, all through `scripts/hardened-git
 | 7 | `diff-tree -r -z --root --no-commit-id --name-only --no-renames --no-ext-diff --ignore-submodules=none <commit>` | every path an ordinary hands commit adds, changes or deletes against its first parent (a root commit against nothing) | `ignore = all` in `.gitmodules`, `submodule.<name>.ignore`, `diff.ignoreSubmodules`: flag `--ignore-submodules=none` (measured: `.gitmodules` alone hid a gitlink). `diff.renames`: diff-tree reads none (measured); `--no-renames` is kept as R6 asks. `diff.external`, GIT_EXTERNAL_DIFF: `--name-only` runs no driver; `--no-ext-diff` is kept as R6 asks. `diff.relative`: the check runs from the root, and plumbing reads none. `diff.orderFile`: order only. `core.quotePath`: `-z` (test: a path with a space and a non-ASCII letter). |
 | 8 | `merge-base --all --octopus <parents>` | the merge bases of a hands merge (exit 1: none) | As row 5. |
 | 9 | `ls-tree -r -z <commit>` | mode, type, id and path of every file of a hands merge, its parents and its one base | As P001-A.GP's row 3. |
-| 10 | `-c blame.ignoreRevsFile= blame --porcelain --no-textconv -- <tasks file>` | each line's last commit (all zeros: not committed) and its text | `blame.ignoreRevsFile`: flag (test). Textconv (`diff.<driver>.textconv` with a `diff=` attribute): `--no-textconv` (measured: blame applies textconv by default). Clean filters, eol conversion (`core.autocrlf`, `text` and `eol` attributes in `.gitattributes` or `.git/info/attributes`) and `core.worktree`: the byte check, blame's text lines must equal the file's bytes read in Node, else a failure that names the file (test: a clean filter). `diff.indentHeuristic`: blame reads it, but it can only move a line among lines of the same text: a new or changed line has text that no parent version has, so it stays with its commit. `diff.algorithm`: blame does not read it (measured: a bogus value passes). `i18n.logOutputEncoding`: porcelain prints its summaries unconverted (measured). `core.abbrev`, `blame.date`, `blame.showEmail`, `blame.blankBoundary`, `blame.showRoot`, `blame.coloring`, `blame.mark*`, `color.*`: cannot change, the porcelain bytes were the same with each set (measured). In a shallow clone, a boundary commit takes the lines older than it; row 5 makes every boundary older than the anchor, so those lines are exempt either way. |
+| 10 | `-c blame.ignoreRevsFile= blame --ignore-revs-file= --porcelain --no-textconv -- <tasks file>` | each line's last commit (all zeros: not committed) and its text | `blame.ignoreRevsFile`: flag `--ignore-revs-file=` (test). Measured: `-c blame.ignoreRevsFile=` alone clears nothing, since git reads the values in sorted order and the empty one comes first; the empty command-line value comes after them all and clears the list. A file named in the config that does not exist stops blame (exit 128), so the check fails closed. Textconv (`diff.<driver>.textconv` with a `diff=` attribute): `--no-textconv` (measured: blame applies textconv by default). Clean filters, eol conversion (`core.autocrlf`, `text` and `eol` attributes in `.gitattributes` or `.git/info/attributes`) and `core.worktree`: the byte check, blame's text lines must equal the file's bytes read in Node, else a failure that names the file (test: a clean filter). `diff.indentHeuristic`: blame reads it, but it can only move a line among lines of the same text: a new or changed line has text that no parent version has, so it stays with its commit. `diff.algorithm`: blame does not read it (measured: a bogus value passes). `i18n.logOutputEncoding`: porcelain prints its summaries unconverted (measured). `core.abbrev`, `blame.date`, `blame.showEmail`, `blame.blankBoundary`, `blame.showRoot`, `blame.coloring`, `blame.mark*`, `color.*`: cannot change, the porcelain bytes were the same with each set (measured). In a shallow clone, a boundary commit takes the lines older than it; row 5 makes every boundary older than the anchor, so those lines are exempt either way. |
 
 Known limits (D-211: deliberate tampering): a loose object rewritten under its own id, a forged shallow file, and a folder name that holds a newline.
+
+## Defect list (T005)
+- `specs/P001-A.CRUCIAL/defects/crucial.json`: 109 defects, 101 on `scripts/crucial.mjs` (every rule and branch of R1 to R4 and R6, the result line and the usage) and 8 on `scripts/budget.py` (R7); its test is `scripts/test/crucial.test.mjs` with `scripts/test/budget.test.mjs`, and it binds `scripts/hardened-git.mjs`. Evidence: `evidence/P001-A.CRUCIAL.mut-crucial/mutations.json`. The gate call (R5) joins the list with T003.
+- Tests added in T005 for defects the first tests let live (each found by reading the plants against the tests, the last by a trial run):
+  - "crucial: the anchor's list judges a commit whose first parent holds none";
+  - "crucial: a hands merge where both sides changed a crucial file differently fails";
+  - "crucial: a hands octopus merge is judged against the base of all its parents";
+  - "crucial: a CRLF task line is judged";
+  - "crucial: a git error stops the check";
+  - "crucial: any command but check is refused";
+  - "crucial: tags are case-sensitive, and a word with more than tags ends them";
+  - "crucial: the caller's GIT_ variables reach neither a merge nor the shallow check";
+  - "crucial: blame.ignoreRevsFile does not give a changed line to an older commit".
+- A real gap the plants found: with only `-c blame.ignoreRevsFile=`, a line that an ignored commit changed was given to the commit before it. The last test above failed on the code (red log P001-A.CRUCIAL.r4); blame now takes `--ignore-revs-file=` (row 10).
+- Not planted, because each is equivalent on every input the check can meet:
+  - dropping `-c blame.ignoreRevsFile=`: it clears nothing (row 10); it stays because R6 names it;
+  - dropping `--no-renames` from diff-tree: diff-tree finds renames only with `-M` and does not read `diff.renames` (measured);
+  - dropping `--no-ext-diff` from diff-tree: with `--name-only` no diff text is made, so no external diff runs;
+  - `.+` for `.*` in a final `**`: a tracked path never ends in `/`;
+  - `[^/]*` for `[^/]+` in a `**/` segment: a tracked path never holds an empty segment;
+  - dropping the sort of the shallow boundaries: git writes the shallow file sorted by id (measured);
+  - `${c.parents[0]}` for `${c.parents[0] ?? anchor}` in the list-in-force lookup: for a root commit `undefined:<list>` names nothing, so the anchor's list applies as before.
 
 ## The first list (T002 writes it)
 - **What counts:**
@@ -146,7 +170,7 @@ Known limits (D-211: deliberate tampering): a loose object rewritten under its o
   - **Defect lists:** `specs/P001-A.GP-tools/defects/gate.json`, `budget.json`, `summaries.json`, and `specs/P001-A.CRUCIAL/defects/`.
   - **Crucial evidence:**
     - `evidence/redlogs/P001-A.GP.r*`, `evidence/redlogs/P001-A.SUITE.*`, `evidence/redlogs/P001-A.CRUCIAL.*`;
-    - `evidence/P001-A.GP.mut-gate/`, `evidence/P001-A.GP.mut-budget/`, `evidence/P001-A.GP.mut-summaries/`;
+    - `evidence/P001-A.GP.mut-gate/`, `evidence/P001-A.GP.mut-budget/`, `evidence/P001-A.GP.mut-summaries/`, and `evidence/P001-A.CRUCIAL.mut-*/` (T005);
     - `evidence/P001-A.GP/gate-tests.txt`, `mutate-tests.txt`, `budget-tests.txt`, `summaries-tests.txt`;
     - `evidence/P001-A.SUITE/`, `evidence/P001-A.CRUCIAL/`.
   - **App code and its tests:** `apps/api/`, `apps/worker/`, `apps/issuer/`, `apps/shim/server.py`, `packages/policy/`, `packages/contracts/`, `packages/validators/`, `db/`.

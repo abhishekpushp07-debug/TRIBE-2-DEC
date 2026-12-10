@@ -1,0 +1,82 @@
+✔ crucial: a bad list line fails the check (112.272233ms)
+✔ crucial: exact, folder and pattern entries match as written (133.622424ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (121.3009ms)
+✔ crucial: CRLF entries match and unmatched entries warn (215.038542ms)
+✔ crucial: a missing list fails the check (69.799542ms)
+✔ crucial: commits the anchor reaches are not judged (118.478168ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (143.345385ms)
+✔ crucial: a list added on a side branch does not move the anchor (107.648001ms)
+✔ crucial: the list in force at the parent is used (138.632517ms)
+✔ crucial: a hands commit to a crucial path fails (115.554616ms)
+✔ crucial: the failure names the commit, the path and the entry (125.995993ms)
+✔ crucial: all failures are reported (126.178815ms)
+✔ crucial: a head commit to a crucial path passes (225.203851ms)
+✔ crucial: a hands commit to an ordinary path passes (119.738402ms)
+✔ crucial: a hands delete of a crucial path fails (123.111623ms)
+✔ crucial: a hands rename out of a crucial path fails (115.482242ms)
+✔ crucial: a hands change to the list itself fails (118.202102ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (132.723368ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (151.704616ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (255.995136ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (267.645443ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (124.313098ms)
+✔ crucial: an untagged new task line fails (104.558869ms)
+✔ crucial: a task line with two builder tags fails (102.128634ms)
+✔ crucial: an old untagged task line is exempt (105.903371ms)
+✔ crucial: an old untagged line fails once its box is ticked (107.323894ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (105.390316ms)
+✔ crucial: an uncommitted untagged task line fails (119.328596ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (140.441719ms)
+✔ crucial: a [hands] task naming a crucial path fails (99.475047ms)
+✔ crucial: a builder line with no path fails (104.109001ms)
+✔ crucial: a path outside backticks fails (98.789865ms)
+✔ crucial: a backticked command is not a path (99.775846ms)
+✔ crucial: user diff settings do not hide a path (121.508006ms)
+✔ crucial: repo settings and replace refs do not hide a change (158.873604ms)
+✔ crucial: a graft file does not hide a commit (180.504553ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (563.797152ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (110.110439ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (114.737861ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (276.268251ms)
+✔ crucial: a CRLF task line is judged (112.449933ms)
+✔ crucial: a git error stops the check (88.913851ms)
+✔ crucial: any command but check is refused (168.639307ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (117.95656ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (312.943607ms)
+✖ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (122.557795ms)
+ℹ tests 46
+ℹ suites 0
+ℹ pass 45
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6977.953402
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:543:1
+✖ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (122.557795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'specs/U/tasks.md:1: carries 0 builder tags, not one'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:548:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'specs/U/tasks.md:1: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

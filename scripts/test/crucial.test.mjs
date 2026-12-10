@@ -457,3 +457,93 @@ test("crucial: a shallow clone that holds the anchor's history passes, and one t
   expect(check(d), [`shallow clone: no commit here holds ${L}, so its anchor may be older than the clone; ${fetch}`]);
   expect(check(q.d), [`${L} is missing`]);
 });
+
+// T005: tests that kill the defects of specs/P001-A.CRUCIAL/defects/crucial.json the tests above let live.
+test("crucial: the anchor's list judges a commit whose first parent holds none", () => {
+  // s1 forks before the anchor. The anchor's list (a.txt and a bad line, named at the anchor) applies to it, not HEAD's (b.txt).
+  const r = repo([
+    ["r0", [], { "a.txt": "0\n", "b.txt": "0\n" }],
+    ["s1", ["r0"], { "a.txt": "1\n", "b.txt": "1\n" }, hands("s1")],
+    ["anchor", ["r0"], { [L]: "a.txt\n/bad\n" }],
+    ["m1", ["anchor", "s1"], { "a.txt": "1\n", "b.txt": "1\n" }],
+    ["l1", ["m1"], { [L]: "b.txt\n" }],
+  ]);
+  expect(check(r.d), [`${r.short("s1")}: ${L} at ${r.short("anchor")} line 2: starts with /`, by(r, "s1", "a.txt", "a.txt")]);
+});
+
+test("crucial: a hands merge where both sides changed a crucial file differently fails", () => {
+  const r = repo([
+    ["base", [], { [L]: "crucial/\n", "crucial/a.txt": "0\n" }],
+    ["x1", ["base"], { "crucial/a.txt": "1\n" }],
+    ["y1", ["base"], { "crucial/a.txt": "2\n" }],
+    ["m1", ["x1", "y1"], {}, hands("m1")],
+  ]);
+  expect(check(r.d), [merged(r, "m1", "crucial/a.txt", "crucial/")]);
+});
+
+test("crucial: a hands octopus merge is judged against the base of all its parents", () => {
+  // p1 changes f.txt; a1 and b1 grow from p1, c1 from base. The base of all three is base, so a1 and b1 changed f.txt and the
+  // merge keeps their version; the base of a1 with b1 and c1 merged would be p1, where only c1 changed it.
+  const commits = (keep) => [
+    ["base", [], { [L]: "crucial/\n", "crucial/f.txt": "0\n" }],
+    ["p1", ["base"], { "crucial/f.txt": "1\n" }],
+    ["a1", ["p1"], { "a.txt": "1\n" }],
+    ["b1", ["p1"], { "b.txt": "1\n" }],
+    ["c1", ["base"], { "c.txt": "1\n" }],
+    ["m1", ["a1", "b1", "c1"], { "b.txt": "1\n", "c.txt": "1\n", "crucial/f.txt": keep }, hands("m1")],
+  ];
+  expect(check(repo(commits("1\n")).d), []);
+  const r = repo(commits("0\n"));
+  expect(check(r.d), [merged(r, "m1", "crucial/f.txt", "crucial/")]);
+});
+
+test("crucial: a CRLF task line is judged", () => {
+  const c = check(tasks("", "- [ ] T1 untagged `scripts/x.mjs`\r\n- [ ] T2 [head] `scripts/x.mjs`\r\n").d);
+  expect(c, [untagged(1)]);
+  assert.equal(c.out, "crucial_ok false (1 commits judged, 2 task lines judged)");
+});
+
+test("crucial: a git error stops the check", () => {
+  // a shallow file that names a commit git does not have: merge-base exits 128, which is no answer
+  const r = repo([["anchor", [], { [L]: "a.txt\n", "a.txt": "0\n" }], ["d1", ["anchor"], { "a.txt": "1\n" }]]);
+  writeFileSync(join(r.d, ".git", "shallow"), `${"e".repeat(40)}\n`);
+  const c = check(r.d);
+  assert.equal(c.status, 1);
+  assert.equal(c.out, "");
+  assert.match(c.failures.join("\n"), /git merge-base failed: fatal: /);
+});
+
+test("crucial: any command but check is refused", () => {
+  const d = repo([["anchor", [], { [L]: "a.txt\n", "a.txt": "0\n" }]]).d;
+  for (const args of [[], ["run"], ["check", "extra"]]) {
+    const r = spawnSync(process.execPath, [SCRIPT, ...args], { cwd: d, encoding: "utf8" });
+    assert.equal(r.status, 2);
+    assert.equal(r.stderr, "usage: node scripts/crucial.mjs check\n");
+  }
+});
+
+test("crucial: tags are case-sensitive, and a word with more than tags ends them", () => {
+  const now = "- [ ] T1 [Head] `scripts/x.mjs`\n- [ ] T2 [head]x [hands] `docs/y.md`\n- [ ] T3 [P][head] `scripts/x.mjs`\n";
+  expect(check(tasks("", now).d), [untagged(1), untagged(2)]);
+});
+
+test("crucial: the caller's GIT_ variables reach neither a merge nor the shallow check", () => {
+  const other = repo([["o1", [], { [L]: "crucial/\n", "crucial/a.txt": "0\n" }]]);
+  const env = { GIT_DIR: join(other.d, ".git"), GIT_WORK_TREE: other.d };
+  const r = tribe({ "crucial/c.txt": "1\n" });
+  expect(check(r.d, env), [merged(r, "m1", "crucial/a.txt", "crucial/"), merged(r, "m1", "crucial/b.txt", "crucial/")]);
+  // depth 4 from d2 stops at r0, which is older than the anchor: merge-base answers in the clone, not in other
+  const s = repo([["q0", [], { "a.txt": "0\n" }], ["r0", ["q0"], { "a.txt": "1\n" }], ["anchor", ["r0"], { [L]: "a.txt\n" }], ["d1", ["anchor"], { "b.txt": "1\n" }], ["d2", ["d1"], { "b.txt": "2\n" }]]);
+  const d = join(tmp(), "c");
+  git(tmpdir(), ["clone", "-q", "--depth", "4", `file://${s.d}`, d]);
+  assert.equal(readFileSync(join(d, ".git", "shallow"), "utf8"), `${s.id("r0")}\n`);
+  expect(check(d, env), []);
+});
+
+test("crucial: blame.ignoreRevsFile does not give a changed line to an older commit", () => {
+  // now ticks an old untagged line; with now ignored, blame would give the line to old, which the anchor reaches
+  const r = tasks("- [ ] T1 old untagged line\n", "- [X] T1 old untagged line\n");
+  writeFileSync(join(r.d, ".git", "ignore-revs"), `${r.id("now")}\n`);
+  git(r.d, ["config", "blame.ignoreRevsFile", ".git/ignore-revs"]);
+  expect(check(r.d), [untagged(1)]);
+});

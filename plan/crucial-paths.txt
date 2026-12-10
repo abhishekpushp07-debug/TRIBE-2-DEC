@@ -104,6 +104,7 @@ evidence/P001-A.GP.mut-gate/
 evidence/P001-A.GP.mut-budget/
 evidence/P001-A.GP.mut-summaries/
 evidence/P001-A.SUITE.mut-*/
+evidence/P001-A.CRUCIAL.mut-*/
 evidence/P001-A.GP/gate-tests.txt
 evidence/P001-A.GP/mutate-tests.txt
 evidence/P001-A.GP/budget-tests.txt

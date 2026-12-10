@@ -105,7 +105,9 @@ blobsAt(files.map((f) => `HEAD:${f}`)).forEach((inHead, i) => {
   if (inHead) {
     const ids = [], seen = [];
     let at = null;
-    for (const l of git(["-c", "blame.ignoreRevsFile=", "blame", "--porcelain", "--no-textconv", "--", f]).split("\n")) {
+    // git keeps blame.ignoreRevsFile's values sorted, so the empty -c value is read first and clears nothing (git 2.43,
+    // measured); the empty --ignore-revs-file= comes after every config value and clears the list.
+    for (const l of git(["-c", "blame.ignoreRevsFile=", "blame", "--ignore-revs-file=", "--porcelain", "--no-textconv", "--", f]).split("\n")) {
       if (l.startsWith("\t")) { ids.push(at); seen.push(l.slice(1)); } else if (/^[0-9a-f]{40}([0-9a-f]{24})? \d+ \d+/.test(l)) at = l.slice(0, l.indexOf(" "));
     }
     // a clean filter, an eol rule or a work tree elsewhere would make blame read other lines than these bytes
