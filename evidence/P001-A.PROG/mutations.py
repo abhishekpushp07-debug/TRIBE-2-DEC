@@ -1,4 +1,4 @@
-# P001-A.PROG planted defects (version 4d). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# P001-A.PROG planted defects (version 4e). Each defect is one or more text replacements in scripts/progress.py. For each one a
 # copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
 # (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
 # once, each in its own detached worktree of HEAD, and removes them afterwards.
@@ -27,10 +27,14 @@ CHECKED = 'checked = (".", f":(exclude)evidence/{a.id}/tests")'
 TAGGED = ' or any(t.islower() or t == "S" for t in tags.values()):'
 LINKED = "    if any(os.path.relpath((root / f).resolve(), root) not in tags for f in test_files(a.command)):"
 BACK = "back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []"
+UNROOTED = 'return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "").replace(f"{root}/", "")'
+FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a failed scan, an error or a SIGTERM leaves nothing unscanned behind\n"
+       "            empty(tests)\n")
 
 # (name, requirement, [(old, new), ...]); "review" marks a defect that a review of an earlier version showed surviving, "review 4"
 # one that the first review of version 4 showed surviving, "review 4c" one that the fix check of version 4c planted (M1 to M16 in
-# its report; it showed all but M1 and M13 surviving). Each is caught here by the test named in its line of mutations.txt.
+# its report; it showed all but M1 and M13 surviving), "review 4d" one that the fix check of version 4d planted (P1 to P12 in its
+# report; it showed P2, P4, P5, P7 and P9 surviving). Each is caught here by the test named in its line of mutations.txt.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("ledger: another header accepted", "R1", [("if not records or records[0] != FIELDS or widths:", "if not records or widths:")]),
     ("ledger: written with a fifth column", "R1",
@@ -278,10 +282,45 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("update: a comment's done item that only starts with an id read", "R11", [("ID.fullmatch(p) for p in done", "ID.match(p) for p in done")]),
     ("record: nothing empties the tests folder of a run that was not saved", "R9", [("        if not saved:  # a hit", "        if False:  # a hit")]),
     ("record: the printed output keeps the repository's path", "R9", [("        out = unrooted(out, root)\n", "")]),
-    ("record: only file:// URLs made relative", "R9",
-     [('return words.replace(f"file://{root}/", "").replace(f"{root}/", "")', 'return words.replace(f"file://{root}/", "")')]),
+    ("record: only file:// URLs made relative", "R9", [(UNROOTED, 'return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "")')]),
     ("record: the plain path removed before the file:// URL", "R9",
-     [('return words.replace(f"file://{root}/", "").replace(f"{root}/", "")', 'return words.replace(f"{root}/", "").replace(f"file://{root}/", "")')]),
+     [(UNROOTED, 'return words.replace(f"{root}/", "").replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "")')]),
+    # version 4e: one defect per new rule (PG1, PG2)
+    ("record: the percent-encoded file URL not removed", "R9", [(UNROOTED, 'return words.replace(f"file://{root}/", "").replace(f"{root}/", "")')]),
+    ("record: the plain file:// URL not removed (a + that Node leaves and as_uri() encodes)", "R9",
+     [(UNROOTED, 'return words.replace(f"{root.as_uri()}/", "").replace(f"{root}/", "")')]),
+    ("record: a file with a filter attribute accepted", "R9", [("    unfiltered(root)\n", "")]),
+    ("worktree of HEAD: a file with a filter attribute accepted (checks 1 to 4)", "R10", [("            unfiltered(tree)\n", "")]),
+    ("worktree of HEAD: refused before the try, so the worktree is left registered", "R10",
+     [("        try:\n            unfiltered(tree)\n", "        unfiltered(tree)\n        try:\n")]),
+    ("filter: only the test files checked, not every tracked file", "R9",
+     [('["git", "-C", str(root), "ls-files", "-z"]', '["git", "-C", str(root), "ls-files", "-z", "--", "*.test.mjs"]')]),
+    ("filter: an unset filter (-filter) refused too", "R9", [('not in (b"unspecified", b"unset")', '!= b"unspecified"')]),
+    # version 4e: the fix check of version 4d planted P1 to P12, run with this file's runner (review/PROGd plants-d.py)
+    ("record: ls-files -t, so an assume-unchanged file shows H (P1)", "review 4d", [('git(root, "ls-files", "-v", "-z",', 'git(root, "ls-files", "-t", "-z",')]),
+    ("record: a file both assume-unchanged and skip-worktree (tag s) accepted (P2)", "review 4d",
+     [('any(t.islower() or t == "S" for', 'any(t == "h" or t == "S" for')]),
+    ("update: still read from the ledger before the re-check (P3)", "review 4d",
+     [('still = {r.id for r in fresh if r.status == "done"}', 'still = {r.id for r in rows if r.status == "done"}')]),
+    ("update: only blocked excluded, a pocket marked todo or doing during the re-check counted (P4)", "review 4d",
+     [('still = {r.id for r in fresh if r.status == "done"}', 'still = {r.id for r in fresh if r.status != "blocked"}')]),
+    ("update: total from the ledger read before the re-check (P5)", "review 4d", [("p in still], len(fresh)", "p in still], len(rows)")]),
+    ("record: the plain path removed without its slash (P6)", "review 4d", [('.replace(f"{root}/", "")', '.replace(f"{root}", "")')]),
+    ("record: only the first test file of the command checked to be tracked (P7)", "review 4d",
+     [("not in tags for f in test_files(a.command)):", "not in tags for f in test_files(a.command)[:1]):")]),
+    ("check 3: links not followed (absolute, not resolve) (P8)", "review 4d",
+     [("return (tree / f).resolve().is_relative_to(tree.resolve())", "return (tree / f).absolute().is_relative_to(tree)")]),
+    ("update: a done item read after strip(), so a trailing line break passes (P9)", "review 4d",
+     [("ID.fullmatch(p) for p in done", "ID.fullmatch(p.strip()) for p in done")]),
+    ("record: the clean-up catches Exception, not SIGTERM's SystemExit (P10)", "review 4d",
+     [(FIN, "        saved = True\n    except Exception:\n        empty(tests)\n        raise\n"),
+      ("                  file=sys.stderr)\n            return 4\n", "                  file=sys.stderr)\n            empty(tests)\n            return 4\n")]),
+    ("update: the comment's done drops failed but keeps a pocket blocked during the re-check (P11)", "review 4d",
+     [('"total": total, "done": done}', '"total": total, "done": [p for p in verified if p not in failed]}')]),
+    ("record: the XML cleaned of the root only in file attributes, not stack traces (P12)", "review 4d",
+     [("""xml.write_text(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), root), encoding="utf-8")""",
+       """xml.write_text(re.sub(r' file="([^"]*)"', lambda m: f' file="{unrooted(m[1], root)}"', re.sub(r' hostname="[^"]*"', ' hostname=""', """
+       """text(xml))), encoding="utf-8")""")]),
 ]
 
 
@@ -363,7 +402,8 @@ def run_all(original: str, out_file: str, jobs: int) -> None:
             f" ({SCRIPT} blob {git('rev-parse', 'HEAD:' + SCRIPT)[:12]}), started {started}. One line per defect: CAUGHT when a test",
             "# failed on an assertion (the tests named after <-), with the run's pass and fail counts and the requirement it plants against",
             "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did; 'review 4c':",
-            "# the fix check of version 4c planted it, M1 to M16); then the unchanged script's run and the count."]
+            "# the fix check of version 4c planted it, M1 to M16; 'review 4d': the fix check of version 4d planted it, P1 to P12); then the",
+            "# unchanged script's run and the count."]
     lines += [f"restored: pass {passed} fail {failed}", f"{caught} of {len(M)} caught"]
     Path(out_file).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
     print("\n".join(lines[-2:]))

@@ -694,6 +694,7 @@ repoTest("R9 record writes no machine name and only paths relative to the reposi
 });
 
 repoTest("R9 record: a failing run's stack trace names no machine path", (dir) => {
+  // the folder's + stays as it is in Node's file URL, though Python's as_uri() would encode it: the plain file:// form is removed too
   const { rec } = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);" });
   assert.equal(rec.code, 1, rec.out);
   const xml = read(dir, "evidence/P001-A.A/tests/node.xml");
@@ -702,7 +703,7 @@ repoTest("R9 record: a failing run's stack trace names no machine path", (dir) =
   assert.deepEqual(paths.map((p) => [xml.includes(p), rec.out.includes(p)]), paths.map(() => [false, false]),
     "neither the XML nor the printed output names the repository's own path");
   assert.match(xml, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "the stack names the test file relative to the repository");
-});
+}, "progress+");
 
 repoTest("R9 record: a repository path with a space or non-ASCII letters is masked", (dir) => {
   // Node's stack traces name a file by its URL, which percent-encodes the space and the letter é
