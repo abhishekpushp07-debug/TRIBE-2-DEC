@@ -247,6 +247,33 @@ The checker of the round-4 diff (R4) reproduced six findings, all from normal wo
 - R66 The cap test's tighter bound, and the checker's other plants. The output-cap test also runs a command that passes the cap as it starts (sh's printf of 64 KiB and one byte), then writes a mark 50 ms later; the run must stop before the mark. The 10 ms watch does; a 100 ms one cannot, since its first look comes at 100 ms (tick-100ms). The checker's hash-no-dashdash edits a `git hash-object` call that R63 removed: its find text occurs nowhere, so it is not planted. Test: "mutate: output past the cap is stopped while it is written". No red log: 8507034 passes it.
 - Mutation proof (R59 to R66): the removal or weakening of each new check, and 9 of the checker's 10 plants, join the lists (gate 223, pack 80, summaries 60; budget 56, unchanged), and each list is rerun at the final code. Round 4's hash-filtered and the checker's hash-no-dashdash edit the `git hash-object` call that R63 removed: their find text occurs nowhere, so both are retired.
 
+## Follow-ups after the last check of round 5 (N1 to N7)
+The last check of round 5 (10 Dec) found no blocker or major; under the convergence rule its seven minor findings F1 to F7 come here, one pocket, before P001 closes. All seven come from normal work (D-211). The rulings N1 to N7 follow.
+- R67 A shallow clone gives the same verdict as a full one, or refuses (N1, F1). A cloud session clones 50 commits by default, so a shallow clone is normal work and is not refused as such; a tool refuses only when its answer needs history the clone does not have.
+  - `stale` refuses a card whose last commit (row 12) is a boundary commit of the clone (listed in the file `rev-parse --git-path shallow` names): its real last commit may be older. The message names the card and says to fetch more history (`git fetch --deepen=<n>` or `--unshallow`).
+  - `redlog.mjs record` refuses when the base commit is not in the repository (`rev-parse --verify --quiet <base>^{commit}` fails), instead of writing `at_base: null`; a path that the base does not hold is still null.
+  - The gate already refuses when `ls-tree` cannot read the base (row 3); a test pins it.
+  - Tests: "summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise"; "redlog: a base the clone does not hold is refused, not recorded as null"; "gate: a base the clone does not hold fails the gate". Red log for the first two.
+- R68 A card's path outside the repository is not checked, and git's error names the failure (N2, F2).
+  - `stale` checks only the paths a card names that lie inside the root (after resolving `..`); an absolute path or one that leaves the root is skipped, as before round 5.
+  - Every call of the runner also carries `-c advice.graftFileDeprecated=false`, and the runner's error reports git's first line that starts with `fatal:` or `error:` (else its first line), never a hint.
+  - Tests: "summaries: a card that names /dev/null or ../x.md is not stale"; "tools: a failing git call reports git's fatal line, not a hint". Red log.
+- R69 The mode follows core.fileMode (N3, F3). Where the repository's `core.fileMode` is false (git sets it on a file system without exec bits), the gate takes a tracked path's mode from the index (`ls-files -s -z`), as git does, and a new path's from its kind (100644, or 120000 for a link). Where it is true or unset, R61 is unchanged. The setting is read once with `config --bool --get core.fileMode` (row 17).
+  - Tests: "gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change". Red log.
+- R70 Paths are bytes (N4, F4). The gate reads git's `-z` output as bytes, splits on NUL and passes each path to the file system as bytes; it decodes a path only to print it. A file whose name is not UTF-8 (Latin-1 `caf\xe9.ts`) is read, compared and reported like any other.
+  - Test: "gate: a production file whose name is not UTF-8 is read". Red log.
+- R71 A red log hashes a link as the gate does (N5, F5). `at_record` hashes a link's text from readlink, never the file it points to, through one reader that the gate and the red log share (in `scripts/hardened-git.mjs`).
+  - Test: "redlog: a covered link that did not change is not changed before its red log". Red log.
+- R72 Row 0 of the table names rows 2 and 10 (N6, F6): row 11 reads no error.
+- R73 Killing tests for the five plants that lived (N7, F7). No red log: each passes at the current code and fails with its plant, which joins its list.
+  - "gate: a file only its group may execute is 100644" (plant p1, any exec bit).
+  - "mutate: an interrupted plant in a file with non-ASCII text is restored by --restore" (p2, a header from the string's length, not its bytes).
+  - "gate: a folder replaced by a file is read, not a crash" (p3, ENOTDIR not absent).
+  - "gate: an ignore rule only in the default XDG ignore file still hides its file" (p5, /dev/null when no excludes file is set).
+  - "gate: a binary production file is hashed from its bytes" (p7, the file read as UTF-8).
+- Mutation proof (R67 to R73): the removal or weakening of each new check and the five plants join the lists (gate, mutate, redlog where a list covers it, summaries); each touched list is rerun at the final code, 0 survivors.
+- The table gains row 17 (`config --bool --get core.fileMode`, gate: the repository's own config, read on purpose; a wrong value can only make a path's mode come from the index, which git itself trusts there) and the shallow file in rows 3, 8 and 12.
+
 ## Git calls and their inputs (R65, M7)
 Every git call that `gate.mjs` (check), `mutate.mjs`, `redlog.mjs`, `pack.mjs` and `summaries.mjs` make, all through `scripts/hardened-git.mjs`; what of its output the tool parses; every input outside HEAD that could change that output; and that input's guard. A guard is one of: a flag (on the call, in the runner's arguments, or in its environment); plumbing with `-z` and an explicit format; the byte check (the gate reads files in Node, R50, R61, R63); a refusal; or "cannot change", with the reason. "Measured" means tried on git 2.43 in round 5. The next check reviews this table first.
 
