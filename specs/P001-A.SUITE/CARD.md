@@ -17,6 +17,6 @@
 **Rulings:** F1 to F6 (review of 10 Dec), G1 to G4 and SN1 to SN6 (fix checks), V1 to V4 (version 3), in `specs/P001-A.SUITE/spec.md`.
 **Open:**
 - The two known-red items belong to P007-A02. `scripts/rollback-legacy.sh` is noted for P001-A.S4.
-- SUITE follow-up pocket (S3's minors, review of 10 Dec): killing cases for `kind` without a type (a failing file-level `after` hook), .tsx or .jsx parsed as plain TS, and the join after `==`; the line reader's mention inside a quoted string; a thrown BigInt's message; and four plants that lived (the runner's stderr, a set call on secureCopy, a blank line inside a multi-line import, a second declarator's export).
+- SUITE follow-up pocket (S3's minors, review of 10 Dec): killing cases for `kind` without a type (a failing file-level `after` hook), .tsx or .jsx parsed as plain TS, and the join after `==`; the line reader's mention inside a quoted string; a thrown BigInt's message; a hook that throws a plain string (its cause read as text, fix check of 84172c5); and four plants that lived (the runner's stderr, a set call on secureCopy, a blank line inside a multi-line import, a second declarator's export).
 - Known limits: SN6, and an exit 2 after the run can still cut the printed output short through a pipe.
 **Cost:** see the cost ledger, plan/cost-ledger.csv.
