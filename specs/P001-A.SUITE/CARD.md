@@ -1,0 +1,21 @@
+# P001-A.SUITE · A harness suite a machine can judge (Rule 62: add no new failure)
+**Does:** `make test` runs the harness layer through `scripts/suite.mjs`. It builds what the harness reads, runs `node --test` on `scripts/test/*.test.mjs` and judges node's own events against the known-red list and the expected test names. `scripts/mobile-lint.mjs` follows session keys across files and re-exports, with the TypeScript parser or line by line. Five other harness items are fixed: the legacy commit, the browser fallback, `make scans` alone, the issuer test's .env read, and the build the harness needs.
+**Files and interface:**
+- `scripts/suite.mjs [--dir d] [--list f] [--names f] [--no-build] [--write-names]` prints the spec output and one JSON line. Exit 0: clean. Exit 1: a new failure, a listed test that did not fail as expected, a skip or todo, no tests, an exit code no known failure explains, a repeated path, or a name not listed or not run. Exit 2: the list, the names or the build. It sets its exit code, so a pipe gets all its output (V1).
+- `scripts/suite-events.mjs`: the node test reporter that writes one JSON line per test or suite.
+- `scripts/test/known-red.json` (two P007-A02 items, each with its expected message) and `scripts/test/test-names.json` (written by `--write-names`).
+- `scripts/mobile-lint.mjs <app>`: the session rule (R3, F4, G1, SN1 to SN5, V2 to V4); the output names the reader.
+- `legacy/tribe-21-final.json` (R4), `scripts/ui-runner.mjs` (R5), `Makefile` (R6), `scripts/test/p007-issuer.test.mjs` (R7), and `package.json` (`test:harness`, F6).
+**Tests:** `scripts/test/suite.test.mjs` and `scripts/test/mobile-lint.test.mjs`, with the R4 to R7 cases in their own files; red logs `evidence/redlogs/P001-A.SUITE.r1.json` to `evidence/redlogs/P001-A.SUITE.r28.json`.
+**Mutation evidence:**
+- `evidence/P001-A.SUITE.mut-suite/mutations.json`: 79 defects of `specs/P001-A.SUITE/defects/suite.json` on the reporter, its event reporter and `package.json`, all caught.
+- `evidence/P001-A.SUITE.mut-lint/mutations.json`: 80 defects of `specs/P001-A.SUITE/defects/lint.json` on the lint, all caught.
+- Equivalents left out, with reasons in `specs/P001-A.SUITE/spec.md`: 7 in the reporter and 4 in the lint.
+**Runs:** `evidence/P001-A.SUITE/suite-before.txt` (7 failing items at the base), `evidence/P001-A.SUITE/suite.txt` and `evidence/P001-A.SUITE/suite-clone.txt` (exit 0, exactly the two known-red items; the clone at d7c626c).
+**Decisions:** D-208 and D-210 (tags: tool scripts `[head-band]`, `Makefile`, `package.json` and the defect lists `[head]`), D-211.
+**Rulings:** F1 to F6 (review of 10 Dec), G1 to G4 and SN1 to SN6 (fix checks), V1 to V4 (version 3), in `specs/P001-A.SUITE/spec.md`.
+**Open:**
+- The two known-red items belong to P007-A02. `scripts/rollback-legacy.sh` is noted for P001-A.S4.
+- Known limits: SN6, and an exit 2 after the run can still cut the printed output short through a pipe.
+- P001-A.CRUCIAL's first list names `scripts/suite.mjs` and `scripts/mobile-lint.mjs`, which are tagged `[head-band]` here under D-210.
+**Cost:** see the cost ledger, plan/cost-ledger.csv.
