@@ -11,7 +11,7 @@
 - Matching: a pattern becomes an anchored regular expression. `**/` becomes "zero or more whole segments", a final `**` "anything below", `*` becomes "any characters but `/`", every other character is literal, and a trailing `/` matches the folder's prefix. No glob library.
 - Git calls: `rev-list`, `diff-tree`, `cat-file`, `merge-base` and `blame --porcelain`, with fixed options, `--no-renames`, `--no-ext-diff` and `-z` output, so that paths with spaces or non-ASCII letters are read whole; the settings of R6.
 - Blame: `git blame --porcelain -- <file>` on the working tree; commit 0000000… means uncommitted. One ancestry test per distinct commit, cached.
-- Order: start after gp-tools (round 2) merges into `tribe`, because R5 changes `scripts/gate.mjs`. Branch `gp-crucial2` from that `tribe`.
+- Order (amended 11 Dec): branch `gp-crucial2` from `tribe` at 553182d (gp-tools and gp-suite merged). T001, T002 and T004 first; T003 changes `scripts/gate.mjs` and `scripts/test/gate.test.mjs`, which branch `gp-fu` (P001-A.GP's follow-ups) also changes, so T003 waits until gp-fu merges into tribe, then tribe is merged into gp-crucial2 and T003 is built on it.
 - Slices: 0 ordinary, 1 crucial (the whole unit).
 - Review: the crucial review of Rule 70 (three reviewers on each of two lenses), then 3 reviewers on the fix diff.
 - Skills: test-driven-development, lean-context.

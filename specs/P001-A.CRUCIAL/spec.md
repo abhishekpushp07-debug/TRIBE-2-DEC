@@ -87,15 +87,15 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "gate: a crucial-check failure fails the gate";
     - "gate: a crucial-check crash fails the gate";
     - "gate: a missing crucial script fails the gate".
-- **R6 Git cannot be fooled.**
-  - Every git call runs with this environment: `GIT_CONFIG_GLOBAL=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`.
-  - Every call also passes `-c blame.ignoreRevsFile=` and `--no-ext-diff`, with fixed options, and `-z` where paths are read.
-  - A shallow repository (`git rev-parse --is-shallow-repository`) fails the check.
+- **R6 Git cannot be fooled (amended 11 Dec by the head: the hardened practice of P001-A.GP and D-211).**
+  - Every git call goes through `scripts/hardened-git.mjs` (P001-A.GP R60, R65): the caller's `GIT_` variables are dropped; `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_ATTR_NOSYSTEM=1` are set; every call carries its `-c` settings (hooks, fsmonitor, attributes file, commit-graph, signatures, the graft advice). The check adds `-c blame.ignoreRevsFile=` to blame, `--no-ext-diff --no-renames` to every diff, and `-z` wherever paths are read.
+  - A shallow clone is normal work (a cloud session clones 50 commits by default). The check needs the history from the anchor to HEAD: it passes in a shallow clone when the anchor is in the clone and no boundary commit (listed in the file `rev-parse --git-path shallow` names) is the anchor or comes after it; otherwise it fails, naming the fetch to run (`git fetch --deepen=<n>` or `--unshallow`).
+  - The spec lists every git call of the check with its inputs outside HEAD and their guards, as P001-A.GP's table does (R65). Deliberate tampering with git's internals is a known limit (D-211).
   - Tests:
     - "crucial: user diff settings do not hide a path";
     - "crucial: repo settings and replace refs do not hide a change";
     - "crucial: a graft file does not hide a commit";
-    - "crucial: a shallow clone fails the check".
+    - "crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch".
 - **R7 The band reads the tags.**
   - `scripts/budget.py share` counts `[head]` and `[head-band]` lines as the head's pockets and `[hands]` lines as the hands'. It skips `[overview]`.
   - `budget.py target` prices `[head-band]` lines at the head's rate. It skips `[overview]`, because Rule 22 already counts the card and the reviews.
