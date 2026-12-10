@@ -214,8 +214,8 @@
   {
    "id": "diff-dst-prefix-dropped",
    "file": "scripts/pack.mjs",
-   "find": ", \"--dst-prefix=b/\"]",
-   "replace": "]",
+   "find": "\"--dst-prefix=b/\", ",
+   "replace": "",
    "covers": "R31"
   },
   {
@@ -322,6 +322,90 @@
    "find": "key in job &&",
    "replace": "job[key] &&",
    "covers": "R31"
+  },
+  {
+   "id": "git-config-global-kept",
+   "file": "scripts/pack.mjs",
+   "find": "GIT_CONFIG_GLOBAL: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "git-config-nosystem-dropped",
+   "file": "scripts/pack.mjs",
+   "find": ", GIT_CONFIG_NOSYSTEM: \"1\"",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "git-env-not-passed",
+   "file": "scripts/pack.mjs",
+   "find": ", env: ENV }",
+   "replace": " }",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-context-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"-U3\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-inter-hunk-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--inter-hunk-context=0\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-renames-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-renames\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-orderfile-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": ", \"-O/dev/null\"]",
+   "replace": "]",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-regex-no-start",
+   "file": "scripts/pack.mjs",
+   "find": "/^\\d+(\\.\\d+)*$/",
+   "replace": "/\\d+(\\.\\d+)*$/",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-regex-no-end",
+   "file": "scripts/pack.mjs",
+   "find": "/^\\d+(\\.\\d+)*$/",
+   "replace": "/^\\d+(\\.\\d+)*/",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-regex-dot-any",
+   "file": "scripts/pack.mjs",
+   "find": "/^\\d+(\\.\\d+)*$/",
+   "replace": "/^\\d+(.\\d+)*$/",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-type-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": "typeof n !== \"string\" || ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-check-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "for (const n of job.detail ?? []) if (typeof n !== \"string\" || !/^\\d+(\\.\\d+)*$/.test(n)) fail(",
+   "replace": "for (const n of job.detail ?? []) if (false) fail(",
+   "covers": "R39"
   }
  ]
 }

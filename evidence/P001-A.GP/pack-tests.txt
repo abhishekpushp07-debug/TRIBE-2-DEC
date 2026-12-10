@@ -1,30 +1,32 @@
 $ node --test --test-reporter=spec scripts/test/pack.test.mjs
-✔ pack: a rule is cut exactly (151.022358ms)
-✔ pack: a detail section is cut exactly (141.158428ms)
-✔ pack: the same job gives the same bytes (518.598245ms)
-✔ pack: the lens is last (135.258282ms)
-✔ pack: an oversize pack is refused with its parts (108.424575ms)
-✔ pack: a detail number matches whole (32.216709ms)
-✔ pack: a one-line range is allowed (37.015746ms)
-✔ pack: a range past the last line is refused (34.990918ms)
-✔ pack: diff comes before tests (386.648121ms)
-✔ pack: cards are separated by two blank lines (36.010432ms)
-✔ pack: parts are separated by one blank line (35.260854ms)
-✔ pack: a file excerpt opens with its range (43.361678ms)
-✔ pack: a diff can be restricted to paths (282.515219ms)
-✔ pack: the diff ignores user git settings (674.952352ms)
-✔ pack: a bad job exits 2 (1884.541455ms)
-✔ pack: usage takes exactly two arguments (194.774784ms)
-✔ pack: a non-ASCII pack is counted in bytes (147.182996ms)
-✔ pack: a pack of 25,001 tokens is refused (365.931983ms)
-✔ pack: trailing blank lines are trimmed from every part (224.289391ms)
-✔ pack: a range of 0 or with stray text is refused (816.787992ms)
-✔ pack: the parts come in the fixed order (232.025619ms)
-ℹ tests 21
+✔ pack: a rule is cut exactly (147.969493ms)
+✔ pack: a detail section is cut exactly (137.773327ms)
+✔ pack: the same job gives the same bytes (507.470799ms)
+✔ pack: the lens is last (146.849482ms)
+✔ pack: an oversize pack is refused with its parts (95.962677ms)
+✔ pack: a detail number matches whole (32.675686ms)
+✔ pack: a one-line range is allowed (33.309798ms)
+✔ pack: a range past the last line is refused (27.712796ms)
+✔ pack: diff comes before tests (212.268448ms)
+✔ pack: cards are separated by two blank lines (35.924293ms)
+✔ pack: parts are separated by one blank line (32.719868ms)
+✔ pack: a file excerpt opens with its range (29.912654ms)
+✔ pack: a diff can be restricted to paths (287.920661ms)
+✔ pack: the diff ignores user git settings (686.292083ms)
+✔ pack: diff.context and orderFile do not change the bytes (551.98944ms)
+✔ pack: a detail item that is not a number exits 2 (725.189071ms)
+✔ pack: a bad job exits 2 (1916.490676ms)
+✔ pack: usage takes exactly two arguments (210.199217ms)
+✔ pack: a non-ASCII pack is counted in bytes (141.994695ms)
+✔ pack: a pack of 25,001 tokens is refused (339.825375ms)
+✔ pack: trailing blank lines are trimmed from every part (199.069275ms)
+✔ pack: a range of 0 or with stray text is refused (753.462182ms)
+✔ pack: the parts come in the fixed order (210.184803ms)
+ℹ tests 23
 ℹ suites 0
-ℹ pass 21
+ℹ pass 23
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 6561.043382
+ℹ duration_ms 7538.385908

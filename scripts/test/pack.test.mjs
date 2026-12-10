@@ -252,6 +252,56 @@ test("pack: the diff ignores user git settings", () => {
   }
 });
 
+test("pack: diff.context and orderFile do not change the bytes", () => {
+  const d = fixture(); repo(d);
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });
+  // a long file changed in two places 8 lines apart, so context and inter-hunk settings show in the bytes; c.js is renamed
+  const long = (x, y) => Array.from({ length: 30 }, (_, i) => (i === 9 ? x : i === 17 ? y : `n${i}`)).join("\n") + "\n";
+  writeFileSync(join(d, "src", "long.js"), long("o9", "o17"));
+  writeFileSync(join(d, "src", "c.js"), "c1\nc2\nc3\nc4\nc5\nc6\n");
+  git("add", "src"); git("commit", "-qm", "three");
+  writeFileSync(join(d, "src", "long.js"), long("N9", "N17"));
+  writeFileSync(join(d, "src", "a.js"), "l1\nCHANGED\nl3\nl4\nl5\nl6\n");
+  git("mv", "src/c.js", "src/e.js"); git("commit", "-qam", "four");
+  const job = { task: "t", diff: "HEAD~1..HEAD" };
+  const env = (more = {}) => { const e = { ...process.env, GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_SYSTEM: "/dev/null", ...more }; delete e.GIT_CONFIG_NOSYSTEM; return e; };
+  const want = pack(d, job, "clean.md", env());
+  assert.equal(want.status, 0, want.stderr);
+  const base = section(want.text, "diff");
+  assert.equal(base.slice(base.indexOf("a/src/long.js")).match(/^@@ /gm).length, 2, "two hunks at three lines of context");
+  assert.ok(base.indexOf("a/src/a.js") < base.indexOf("a/src/long.js"), "path order is git's own");
+  assert.match(base, /^deleted file mode/m); assert.doesNotMatch(base, /rename from/, "no rename detection");
+  assert.match(base, /^index [0-9a-f]{7}\.\.[0-9a-f]{7} /m, "the default abbreviation");
+  // through the repository's own config, which GIT_CONFIG_GLOBAL does not reach
+  const order = join(d, "order.txt"); writeFileSync(order, "src/long.js\nsrc/b.js\nsrc/a.js\n");
+  for (const [k, v] of [["diff.context", "12"], ["diff.interHunkContext", "20"], ["diff.orderFile", order], ["diff.renames", "false"],
+    ["color.diff", "always"], ["color.ui", "always"], ["diff.external", "echo EXTERNAL"], ["diff.noprefix", "true"], ["diff.mnemonicPrefix", "true"]]) git("config", k, v);
+  const local = pack(d, job, "local.md", env());
+  assert.equal(local.status, 0, local.stderr);
+  assert.equal(local.text, want.text, "repository settings must not change the bytes");
+  // through a global and a system config file, which the job must not read
+  const cfg = join(d, "global.cfg"); writeFileSync(cfg, "[core]\n\tabbrev = 12\n[diff]\n\tcontext = 12\n\torderFile = " + order + "\n");
+  const sys = join(d, "system.cfg"); writeFileSync(sys, "[core]\n\tabbrev = 13\n");
+  git("config", "--remove-section", "diff"); git("config", "--remove-section", "color");
+  const global = pack(d, job, "global.md", env({ GIT_CONFIG_GLOBAL: cfg, HOME: d, XDG_CONFIG_HOME: d }));
+  assert.equal(global.text, want.text, "global settings must not change the bytes");
+  const system = pack(d, job, "system.md", env({ GIT_CONFIG_SYSTEM: sys }));
+  assert.equal(system.text, want.text, "system settings must not change the bytes");
+});
+
+test("pack: a detail item that is not a number exits 2", () => {
+  const d = fixture();
+  for (const item of ["1.*", ".*", "1|2", "1.", ".1", "1..2", "a", "", " 1", "1 ", "1\n", "1.1x", "x1", "-1", 1, 1.5, null, true, ["1"], {}]) {
+    const r = pack(d, { task: "t", detail: ["2", item] }, "bad.md");
+    assert.equal(r.status, 2, `${JSON.stringify(item)}: ${r.stderr}`); assert.equal(r.text, null);
+    assert.match(r.stderr, /^pack: detail item /, "a message, not a stack trace");
+    assert.ok(r.stderr.includes(JSON.stringify(item)), `the message names ${JSON.stringify(item)}: ${r.stderr}`);
+  }
+  // literal section numbers still work
+  const ok = pack(d, { task: "t", detail: ["1", "1.1", "2.0.1"] }, "ok.md");
+  assert.equal(ok.status, 0, ok.stderr);
+});
+
 test("pack: a bad job exits 2", () => {
   const d = fixture(); repo(d);
   const bad = [

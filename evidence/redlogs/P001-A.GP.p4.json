@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.GP.p4",
+ "recorded_at": "2026-12-09T23:05:03.005Z",
+ "head": "389838062ed66870474a27d427d5eee3310d5462",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/pack.test.mjs"
+ ],
+ "command": "node --test scripts/test/pack.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pack.mjs",
+   "at_base": null,
+   "at_record": "ba2db9fcb3e54058af5722ad3f44182c7d9b0ffb"
+  }
+ ],
+ "log": "P001-A.GP.p4.log"
+}
