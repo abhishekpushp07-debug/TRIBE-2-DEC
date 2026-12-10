@@ -1,0 +1,64 @@
+✖ summaries: index has one line per decision (54.810086ms)
+✖ summaries: a choice in sub-bullets is indexed (49.552998ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 179.356535
+
+✖ failing tests:
+
+test at scripts/test/summaries.test.mjs:86:1
+✖ summaries: index has one line per decision (54.810086ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '- D-003 · No choice yet ·'
+  - '- D-003 · No choice yet · (no choice line)'
+                              ^
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:99:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '- D-003 · No choice yet ·',
+    expected: '- D-003 · No choice yet · (no choice line)',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/summaries.test.mjs:292:1
+✖ summaries: a choice in sub-bullets is indexed (49.552998ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '- D-005 · Empty ·',
+  +   '- D-001 · Sub-bullets ·',
+  +   '- D-002 · No choice line ·',
+  +   '- D-003 · Spaced · (a)   spaced   out',
+  +   '- D-004 · Long ·'
+  -   '- D-005 · Empty · (empty choice)',
+  -   '- D-001 · Sub-bullets · Take the first one.',
+  -   '- D-002 · No choice line · (no choice line)',
+  -   '- D-003 · Spaced · (a) spaced out',
+  -   '- D-004 · Long · a zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:304:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '- D-005 · Empty ·', '- D-001 · Sub-bullets ·', '- D-002 · No choice line ·', '- D-003 · Spaced · (a)   spaced   out', '- D-004 · Long ·' ],
+    expected: [ '- D-005 · Empty · (empty choice)', '- D-001 · Sub-bullets · Take the first one.', '- D-002 · No choice line · (no choice line)', '- D-003 · Spaced · (a) spaced out', '- D-004 · Long · a zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

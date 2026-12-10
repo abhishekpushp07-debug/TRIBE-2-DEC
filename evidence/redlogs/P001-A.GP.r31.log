@@ -1,0 +1,55 @@
+✖ redlog: colour codes do not change the verdict (271.189278ms)
+✖ mutate: the test command runs without colour (204.417443ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 426.989685
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:522:1
+✖ redlog: colour codes do not change the verdict (271.189278ms)
+  AssertionError [ERR_ASSERTION]: The "string" argument must be of type string. Received type object (null)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:529:129)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /no assertion failed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:465:1
+✖ mutate: the test command runs without colour (204.417443ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '["0","1"]',
+  +   '["0","1"]',
+  +   '["0","1"]'
+  -   '["1",null]',
+  -   '["1",null]',
+  -   '["1",null]'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:470:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '["0","1"]', '["0","1"]', '["0","1"]' ],
+    expected: [ '["1",null]', '["1",null]', '["1",null]' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

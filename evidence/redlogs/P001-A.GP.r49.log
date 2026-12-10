@@ -1,0 +1,100 @@
+✖ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (346.422602ms)
+✖ pack: a replace ref does not change the bytes (359.564666ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 906.723832
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:329:1
+✖ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (346.422602ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      GIT_ATTR_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_NOSYSTEM: '1',
+  +   GIT_GRAFT_FILE: null,
+  +   GIT_NO_REPLACE_OBJECTS: null,
+  -   GIT_GRAFT_FILE: '/dev/null',
+  -   GIT_NO_REPLACE_OBJECTS: '1',
+      LC_ALL: 'C',
+      args: [
+        '-c',
+  +     'core.attributesFile=/dev/null',
+  -     'core.fsmonitor=false',
+        '-c',
+  +     'diff.suppressBlankEmpty=false',
+  -     'core.hooksPath=/dev/null',
+        '-c',
+  +     'core.quotePath=true'
+  -     'core.attributesFile=/dev/null'
+      ],
+      git: [],
+      others: 0,
+      path: true
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:346:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { others: 0, git: [], path: true, args: [ '-c', 'core.attributesFile=/dev/null', '-c', 'diff.suppressBlankEmpty=false', '-c', 'core.quotePath=true' ], LC_ALL: 'C', GIT_NO_REPLACE_OBJECTS: null, GIT_GRAFT_FILE: null, GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1' },
+    expected: { others: 0, git: [], path: true, args: [ '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.attributesFile=/dev/null' ], LC_ALL: 'C', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:349:1
+✖ pack: a replace ref does not change the bytes (359.564666ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '# task\nt\n'
+  - '# task\n' +
+  -   't\n' +
+  -   '\n' +
+  -   '# diff\n' +
+  -   'diff --git a/src/a.js b/src/a.js\n' +
+  -   'index b8cb000a15a7..619294be91f8 100644\n' +
+  -   '--- a/src/a.js\n' +
+  -   '+++ b/src/a.js\n' +
+  -   '@@ -1,5 +1,5 @@\n' +
+  -   ' l1\n' +
+  -   '-l2\n' +
+  -   '+CHANGED\n' +
+  -   ' l3\n' +
+  -   ' l4\n' +
+  -   ' l5\n' +
+  -   'diff --git a/src/b.js b/src/b.js\n' +
+  -   'index 9b89cd566114..529c2bba2923 100644\n' +
+  -   '--- a/src/b.js\n' +
+  -   '+++ b/src/b.js\n' +
+  -   '@@ -1,2 +1,2 @@\n' +
+  -   ' b1\n' +
+  -   '-b2\n' +
+  -   '+BCHANGED\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:357:51)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# task\nt\n',
+    expected: '# task\nt\n\n# diff\ndiff --git a/src/a.js b/src/a.js\nindex b8cb000a15a7..619294be91f8 100644\n--- a/src/a.js\n+++ b/src/a.js\n@@ -1,5 +1,5 @@\n l1\n-l2\n+CHANGED\n l3\n l4\n l5\ndiff --git a/src/b.js b/src/b.js\nindex 9b89cd566114..529c2bba2923 100644\n--- a/src/b.js\n+++ b/src/b.js\n@@ -1,2 +1,2 @@\n b1\n-b2\n+BCHANGED\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

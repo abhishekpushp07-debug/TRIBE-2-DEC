@@ -1,0 +1,42 @@
+✔ pack: a rule is cut exactly (152.208333ms)
+✔ pack: a detail section is cut exactly (123.832466ms)
+✔ pack: the same job gives the same bytes (564.033155ms)
+✔ pack: the lens is last (151.524033ms)
+✔ pack: an oversize pack is refused with its parts (99.760285ms)
+✔ pack: a detail number matches whole (36.332902ms)
+✔ pack: a one-line range is allowed (35.08083ms)
+✔ pack: a range past the last line is refused (38.46623ms)
+✔ pack: diff comes before tests (213.262007ms)
+✔ pack: cards are separated by two blank lines (56.398863ms)
+✔ pack: parts are separated by one blank line (34.710268ms)
+✔ pack: a file excerpt opens with its range (40.087817ms)
+✔ pack: a diff can be restricted to paths (291.22465ms)
+✖ pack: the diff ignores user git settings (272.085662ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2184.885498
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:233:1
+✖ pack: the diff ignores user git settings (272.085662ms)
+  AssertionError [ERR_ASSERTION]: no external diff tool
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:242:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '\nEXTERNAL src/a.js <tmp>/git-blob-8w9boa/a.js b8cb000a15a7fc5e44750b59e867c859c6050a92 100644 <tmp>/git-blob-fJ1m5P/a.js 619294be91f86bd206c40f4d53faa73562eb9e03 100644\n',
+    expected: /EXTERNAL/,
+    operator: 'doesNotMatch',
+    diff: 'simple'
+  }

@@ -1,0 +1,432 @@
+{
+ "id": "P001-A.GP.mut-summaries",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/summaries.test.mjs"
+ ],
+ "timeout_s": 180,
+ "defects": [
+  {
+   "id": "roll-done-is-not-doing",
+   "file": "scripts/summaries.mjs",
+   "find": "s.some((x) => x === \"doing\" || x === \"done\")",
+   "replace": "s.some((x) => x === \"doing\")",
+   "covers": "R11"
+  },
+  {
+   "id": "pocket-first-second-unit",
+   "file": "scripts/summaries.mjs",
+   "find": "String(i + 1)",
+   "replace": "String(i)",
+   "covers": "R11"
+  },
+  {
+   "id": "b-pocket-every-unit",
+   "file": "scripts/summaries.mjs",
+   "find": "part === \"B\" || own.length === 1",
+   "replace": "own.length === 1",
+   "covers": "R11"
+  },
+  {
+   "id": "p006-card-path",
+   "file": "scripts/summaries.mjs",
+   "find": "u.id.slice(4)",
+   "replace": "u.id.slice(5)",
+   "covers": "R11"
+  },
+  {
+   "id": "check-card-limit",
+   "file": "scripts/summaries.mjs",
+   "find": "lines(text).length > max)",
+   "replace": "lines(text).length >= max)",
+   "covers": "R13"
+  },
+  {
+   "id": "path-star-excluded",
+   "file": "scripts/summaries.mjs",
+   "find": "!s.includes(\"*\") && ",
+   "replace": "",
+   "covers": "R13"
+  },
+  {
+   "id": "path-extension-length",
+   "file": "scripts/summaries.mjs",
+   "find": "{1,5}",
+   "replace": "{1,6}",
+   "covers": "R13"
+  },
+  {
+   "id": "test-line-plural",
+   "file": "scripts/summaries.mjs",
+   "find": "Tests?:",
+   "replace": "Test:",
+   "covers": "R13"
+  },
+  {
+   "id": "whole-word-id",
+   "file": "scripts/summaries.mjs",
+   "find": "\\\\b${id}\\\\b",
+   "replace": "${id}",
+   "covers": "R13"
+  },
+  {
+   "id": "newest-build",
+   "file": "scripts/summaries.mjs",
+   "find": "b.date.localeCompare(a.date)",
+   "replace": "a.date.localeCompare(b.date)",
+   "covers": "R15"
+  },
+  {
+   "id": "choice-cut",
+   "file": "scripts/summaries.mjs",
+   "find": "slice(0, 120)",
+   "replace": "slice(0, 121)",
+   "covers": "R12"
+  },
+  {
+   "id": "rev-roll-no-doing",
+   "file": "scripts/summaries.mjs",
+   "find": "x === \"doing\" || x === \"done\"",
+   "replace": "x === \"done\"",
+   "covers": "R11"
+  },
+  {
+   "id": "rev-index-no-heading-stop",
+   "file": "scripts/summaries.mjs",
+   "find": "j < ls.length && !ls[j].startsWith(\"## \")",
+   "replace": "j < ls.length",
+   "covers": "R29"
+  },
+  {
+   "id": "rev-preview-pocket-always",
+   "file": "scripts/summaries.mjs",
+   "find": "p.split(\"/\").length > 2 ? p.split(\"/\")[1] : \"-\"",
+   "replace": "p.split(\"/\")[1]",
+   "covers": "R15"
+  },
+  {
+   "id": "rev-preview-no-date",
+   "file": "scripts/summaries.mjs",
+   "find": ", ${day})`",
+   "replace": ")`",
+   "covers": "R15"
+  },
+  {
+   "id": "rev-csv-no-double-quote",
+   "file": "scripts/summaries.mjs",
+   "find": "else if (s[i + 1] === '\"') { f += '\"'; i++; } else q = false;",
+   "replace": "else q = false;",
+   "covers": "R11"
+  },
+  {
+   "id": "rev-tests-only-scripts-test",
+   "file": "scripts/summaries.mjs",
+   "find": "[\"scripts/test\", \"tests\", \"apps\", \"packages\", \"mobile\"]",
+   "replace": "[\"scripts/test\"]",
+   "covers": "R13"
+  },
+  {
+   "id": "rev-tests-no-test-prefix",
+   "file": "scripts/summaries.mjs",
+   "find": " || e.name.startsWith(\"test_\")",
+   "replace": "",
+   "covers": "R13"
+  },
+  {
+   "id": "rev-tests-node-modules",
+   "file": "scripts/summaries.mjs",
+   "find": "!e.parentPath.split(\"/\").includes(\"node_modules\") && ",
+   "replace": "",
+   "covers": "R13"
+  },
+  {
+   "id": "check-reads-fences",
+   "file": "scripts/summaries.mjs",
+   "find": "body = prose(text)",
+   "replace": "body = text.split(\"\\n\")",
+   "covers": "R27"
+  },
+  {
+   "id": "stale-reads-fences",
+   "file": "scripts/summaries.mjs",
+   "find": "pathsOf(prose(read(card)))",
+   "replace": "pathsOf(read(card).split(\"\\n\"))",
+   "covers": "R27"
+  },
+  {
+   "id": "fence-no-tilde",
+   "file": "scripts/summaries.mjs",
+   "find": "(`{3,}|~{3,})",
+   "replace": "(`{3,})",
+   "covers": "R27"
+  },
+  {
+   "id": "fence-closed-by-other-kind",
+   "file": "scripts/summaries.mjs",
+   "find": "f[0] === fence[0] && ",
+   "replace": "",
+   "covers": "R27"
+  },
+  {
+   "id": "fence-closed-by-shorter",
+   "file": "scripts/summaries.mjs",
+   "find": " && f.length >= fence.length",
+   "replace": "",
+   "covers": "R27"
+  },
+  {
+   "id": "backticks-across-lines",
+   "file": "scripts/summaries.mjs",
+   "find": "ls.flatMap((l) => [...l.matchAll(/`([^`]+)`/g)])",
+   "replace": "[...ls.join(\"\\n\").matchAll(/`([^`]+)`/g)]",
+   "covers": "R27"
+  },
+  {
+   "id": "paths-from-cwd",
+   "file": "scripts/summaries.mjs",
+   "find": "if (top.status === 0) process.chdir(",
+   "replace": "if (false) process.chdir(",
+   "covers": "R27"
+  },
+  {
+   "id": "ids-three-digits",
+   "file": "scripts/summaries.mjs",
+   "find": "\\b[DC]-\\d{3,}\\b",
+   "replace": "\\b[DC]-\\d{3}\\b",
+   "covers": "R27"
+  },
+  {
+   "id": "stale-includes-card-commit",
+   "file": "scripts/summaries.mjs",
+   "find": "`${at}..HEAD`",
+   "replace": "`${at}`",
+   "covers": "R28"
+  },
+  {
+   "id": "stale-never",
+   "file": "scripts/summaries.mjs",
+   "find": "`${at}..HEAD`",
+   "replace": "`HEAD..${at}`",
+   "covers": "R28"
+  },
+  {
+   "id": "no-choice-line-empty",
+   "file": "scripts/summaries.mjs",
+   "find": "let choice = \"(no choice line)\"",
+   "replace": "let choice = \"\"",
+   "covers": "R29"
+  },
+  {
+   "id": "empty-choice-empty",
+   "file": "scripts/summaries.mjs",
+   "find": " || \"(empty choice)\"",
+   "replace": "",
+   "covers": "R29"
+  },
+  {
+   "id": "no-sub-bullet",
+   "file": "scripts/summaries.mjs",
+   "find": "clean(c[1]) || subBullet(ls, j) ||",
+   "replace": "clean(c[1]) ||",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-no-stop",
+   "file": "scripts/summaries.mjs",
+   "find": "k < ls.length && (/^\\s/.test(ls[k]) || ls[k] === \"\")",
+   "replace": "k < ls.length",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-blank-stops",
+   "file": "scripts/summaries.mjs",
+   "find": " || ls[k] === \"\")",
+   "replace": ")",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-not-numbered",
+   "file": "scripts/summaries.mjs",
+   "find": "(?:[-*+]|\\d+[.)])",
+   "replace": "(?:[-*+])",
+   "covers": "R29"
+  },
+  {
+   "id": "sub-bullet-empty-taken",
+   "file": "scripts/summaries.mjs",
+   "find": "if (b && clean(b[1]))",
+   "replace": "if (b)",
+   "covers": "R29"
+  },
+  {
+   "id": "choice-not-collapsed",
+   "file": "scripts/summaries.mjs",
+   "find": "s.replace(/\\s+/g, \" \").trim()",
+   "replace": "s.trim()",
+   "covers": "R29"
+  },
+  {
+   "id": "choice-cut-then-collapsed",
+   "file": "scripts/summaries.mjs",
+   "find": "s.replace(/\\s+/g, \" \").trim().slice(0, 120)",
+   "replace": "s.slice(0, 120).replace(/\\s+/g, \" \").trim()",
+   "covers": "R29"
+  },
+  {
+   "id": "choice-space-at-cut",
+   "file": "scripts/summaries.mjs",
+   "find": ".slice(0, 120).trimEnd()",
+   "replace": ".slice(0, 120)",
+   "covers": "R29"
+  },
+  {
+   "id": "preview-index-files",
+   "file": "scripts/summaries.mjs",
+   "find": "\"ls-tree\", \"-r\", \"-z\", \"--name-only\", \"HEAD\", \"--\", \"previews/\"",
+   "replace": "\"ls-files\", \"-z\", \"previews/\"",
+   "covers": "R30"
+  },
+  {
+   "id": "preview-no-z",
+   "file": "scripts/summaries.mjs",
+   "find": "\"-r\", \"-z\", \"--name-only\"",
+   "replace": "\"-r\", \"--name-only\"",
+   "covers": "R30"
+  },
+  {
+   "id": "preview-thirteen",
+   "file": "scripts/summaries.mjs",
+   "find": ").slice(0, 12)\n",
+   "replace": ").slice(0, 13)\n",
+   "covers": "R15"
+  },
+  {
+   "id": "commands-from-prototype",
+   "file": "scripts/summaries.mjs",
+   "find": "!Object.hasOwn(commands, cmd)",
+   "replace": "!commands[cmd]",
+   "covers": "R31"
+  },
+  {
+   "id": "fence-opener-indent",
+   "file": "scripts/summaries.mjs",
+   "find": "/^ {0,3}(`{3,}(?!",
+   "replace": "/^ {0,4}(`{3,}(?!",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-closer-indent",
+   "file": "scripts/summaries.mjs",
+   "find": "/^ {0,3}(`{3,}|~{3,}) *$/",
+   "replace": "/^ {0,4}(`{3,}|~{3,}) *$/",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-closer-only-spaces",
+   "file": "scripts/summaries.mjs",
+   "find": "|~{3,}) *$/",
+   "replace": "|~{3,})/",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-opener-backtick-after",
+   "file": "scripts/summaries.mjs",
+   "find": "(?!.*`)",
+   "replace": "",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-opener-tilde",
+   "file": "scripts/summaries.mjs",
+   "find": "(?!.*`)|~{3,})/",
+   "replace": "(?!.*`))/",
+   "covers": "R37"
+  },
+  {
+   "id": "stale-merge-commits",
+   "file": "scripts/summaries.mjs",
+   "find": "\"rev-list\", \"-1\", ",
+   "replace": "\"rev-list\", \"-1\", \"--no-merges\", ",
+   "covers": "R37"
+  },
+  {
+   "id": "cards-crlf-split",
+   "file": "scripts/summaries.mjs",
+   "find": "text.split(/\\r?\\n/)",
+   "replace": "text.split(\"\\n\")",
+   "covers": "R44"
+  },
+  {
+   "id": "summaries-test-cleanup-removed",
+   "file": "scripts/test/summaries.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
+  },
+  {
+   "id": "r2t-s-opener-line-kept",
+   "file": "scripts/summaries.mjs",
+   "find": "    return !fence;\n",
+   "replace": "    return true;\n",
+   "covers": "R47"
+  },
+  {
+   "id": "l1-summaries-replace-objects",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_NO_REPLACE_OBJECTS: \"1\", ",
+   "replace": "",
+   "covers": "R53 L1"
+  },
+  {
+   "id": "l1-summaries-graft-file",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R53 L1"
+  },
+  {
+   "id": "r5-summaries-signature-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"log.showSignature=false\"]",
+   "replace": "]",
+   "covers": "R59 no signature check"
+  },
+  {
+   "id": "r5-summaries-failing-git-read",
+   "file": "scripts/summaries.mjs",
+   "find": "const git = (...a) => run(a);",
+   "replace": "const git = (...a) => spawnGit(a).stdout ?? \"\";",
+   "covers": "R59 a git that fails"
+  },
+  {
+   "id": "r5-stale-follows",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--no-follow\", \"--encoding=UTF-8\", \"--format=%H\"",
+   "replace": "\"--encoding=UTF-8\", \"--format=%H\"",
+   "covers": "R65 log.follow in stale"
+  },
+  {
+   "id": "r5-stale-encoding",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--encoding=UTF-8\", \"--format=%H\"",
+   "replace": "\"--format=%H\"",
+   "covers": "R65 i18n.logOutputEncoding in stale"
+  },
+  {
+   "id": "r5-preview-follows",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--no-follow\", \"--encoding=UTF-8\", \"--format=%ct %cs\"",
+   "replace": "\"--encoding=UTF-8\", \"--format=%ct %cs\"",
+   "covers": "R65 log.follow in preview"
+  },
+  {
+   "id": "r5-preview-encoding",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--encoding=UTF-8\", \"--format=%ct %cs\"",
+   "replace": "\"--format=%ct %cs\"",
+   "covers": "R65 i18n.logOutputEncoding in preview"
+  }
+ ]
+}

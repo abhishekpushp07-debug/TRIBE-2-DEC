@@ -1,0 +1,47 @@
+✖ mutate: --restore by another user during a run refuses (223.443485ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 30227.040865
+
+✖ failing tests:
+
+test at scripts/test/mutate.test.mjs:512:1
+✖ mutate: --restore by another user during a run refuses (223.443485ms)
+  AssertionError [ERR_ASSERTION]: node:fs:3210
+    binding.copyFile(
+            ^
+  
+  Error: EACCES: permission denied, copyfile '<tmp>/gp-mutate-19062-KLOKxZ/.mutate-backup/copies/add.mjs' -> '<tmp>/gp-mutate-19062-KLOKxZ/add.mjs'
+      at copyFileSync (node:fs:3210:11)
+      at recover (file://<tmp>/gp-mutate-19062-KLOKxZ/tools/mutate.mjs:80:26)
+      at file://<tmp>/gp-mutate-19062-KLOKxZ/tools/mutate.mjs:172:44
+      at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+      at async node:internal/modules/esm/loader:647:26
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+    errno: -13,
+    code: 'EACCES',
+    syscall: 'copyfile',
+    path: '<tmp>/gp-mutate-19062-KLOKxZ/.mutate-backup/copies/add.mjs',
+    dest: '<tmp>/gp-mutate-19062-KLOKxZ/add.mjs'
+  }
+  
+  Node.js v24.22.3
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:535:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,114 @@
+✖ pack: a rule is cut exactly (1.370118ms)
+✖ pack: a detail section is cut exactly (0.508966ms)
+✖ pack: the same job gives the same bytes (2.236868ms)
+✖ pack: the lens is last (0.923612ms)
+✖ pack: an oversize pack is refused with its parts (1.021058ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.943553
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:40:1
+✖ pack: a rule is cut exactly (1.370118ms)
+  AssertionError [ERR_ASSERTION]: scripts/pack.mjs does not exist yet
+      at built (file://<repo>/scripts/test/pack.test.mjs:10:28)
+      at pack (file://<repo>/scripts/test/pack.test.mjs:33:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:42:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:76:1
+✖ pack: a detail section is cut exactly (0.508966ms)
+  AssertionError [ERR_ASSERTION]: scripts/pack.mjs does not exist yet
+      at built (file://<repo>/scripts/test/pack.test.mjs:10:28)
+      at pack (file://<repo>/scripts/test/pack.test.mjs:33:3)
+      at get (file://<repo>/scripts/test/pack.test.mjs:78:30)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:79:23)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:90:1
+✖ pack: the same job gives the same bytes (2.236868ms)
+  AssertionError [ERR_ASSERTION]: scripts/pack.mjs does not exist yet
+      at built (file://<repo>/scripts/test/pack.test.mjs:10:28)
+      at pack (file://<repo>/scripts/test/pack.test.mjs:33:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:96:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:123:1
+✖ pack: the lens is last (0.923612ms)
+  AssertionError [ERR_ASSERTION]: scripts/pack.mjs does not exist yet
+      at built (file://<repo>/scripts/test/pack.test.mjs:10:28)
+      at pack (file://<repo>/scripts/test/pack.test.mjs:33:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:126:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:140:1
+✖ pack: an oversize pack is refused with its parts (1.021058ms)
+  AssertionError [ERR_ASSERTION]: scripts/pack.mjs does not exist yet
+      at built (file://<repo>/scripts/test/pack.test.mjs:10:28)
+      at pack (file://<repo>/scripts/test/pack.test.mjs:33:3)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:143:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,30 @@
+{
+ "pocket": "P001-A.GP.r31",
+ "recorded_at": "2026-12-10T02:14:34.648Z",
+ "head": "5b447975bcaf880c7ea853a19d66cb3881ba9e52",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/budget.test.mjs",
+  " M scripts/test/cost-report.test.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=colour codes do not change the verdict|the test command runs without colour scripts/test/gate.test.mjs scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/redlog.mjs",
+   "at_base": "16608b7f00c925fb1f5612cfd5419768dcc9aafa",
+   "at_record": "90951ed5d7beea05c81fec9b11cc1796308b770f"
+  },
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "ddf124c75f3c17523b91bafdb18a0eeea5d0d6eb"
+  }
+ ],
+ "log": "P001-A.GP.r31.log"
+}

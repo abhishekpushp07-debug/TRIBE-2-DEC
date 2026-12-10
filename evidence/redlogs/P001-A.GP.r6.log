@@ -1,0 +1,76 @@
+✔ M a red log that is only an import error is rejected (361.782724ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (377.969726ms)
+✖ redlog: the log holds no machine path (377.79805ms)
+✔ B the gate passes when the covered file is created after its red log (485.404016ms)
+✔ B the gate fails and names a covered file that was written before its red log (490.601611ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (314.969713ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (658.933226ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (324.323627ms)
+✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (528.073193ms)
+✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (503.408566ms)
+✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (802.98757ms)
+✔ gate: a stale card fails the gate (644.350995ms)
+✔ gate: a false card fails the gate (685.501251ms)
+✔ gate: stale or survived mutation evidence fails the gate (603.314907ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7259.685063
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:45:1
+✖ redlog: the log holds no machine path (377.79805ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /<repo> <tmp>\/x/. Input:
+  
+  '✖ t (2.302665ms)\n' +
+    'ℹ tests 1\n' +
+    'ℹ suites 0\n' +
+    'ℹ pass 0\n' +
+    'ℹ fail 1\n' +
+    'ℹ cancelled 0\n' +
+    'ℹ skipped 0\n' +
+    'ℹ todo 0\n' +
+    'ℹ duration_ms 83.851382\n' +
+    '\n' +
+    '✖ failing tests:\n' +
+    '\n' +
+    'test at test/path.test.mjs:3:1\n' +
+    '✖ t (2.302665ms)\n' +
+    '  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n' +
+    '  + actual - expected\n' +
+    '  \n' +
+    "  + '<tmp>/gate-fpRh42 <tmp>/x'\n" +
+    "  - ''\n" +
+    '  \n' +
+    '      at TestContext.<anonymous> (file://<tmp>/gate-fpRh42/test/path.test.mjs:3:24)\n' +
+    '      at Test.runInAsyncScope (node:async_hooks:227:14)\n' +
+    '      at Test.run (node:internal/test_runner/test:1402:25)\n' +
+    '      at Test.start (node:internal/test_runner/test:1262:17)\n' +
+    '      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n' +
+    '    generatedMessage: true,\n' +
+    "    code: 'ERR_ASSERTION',\n" +
+    "    actual: '<tmp>/gate-fpRh42 <tmp>/x',\n" +
+    "    expected: '',\n" +
+    "    operator: 'strictEqual',\n" +
+    "    diff: 'simple'\n" +
+    '  }\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:52:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "✖ t (2.302665ms)\nℹ tests 1\nℹ suites 0\nℹ pass 0\nℹ fail 1\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 83.851382\n\n✖ failing tests:\n\ntest at test/path.test.mjs:3:1\n✖ t (2.302665ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '<tmp>/gate-fpRh42 <tmp>/x'\n  - ''\n  \n      at TestContext.<anonymous> (file://<tmp>/gate-fpRh42/test/path.test.mjs:3:24)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '<tmp>/gate-fpRh42 <tmp>/x',\n    expected: '',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n",
+    expected: /<repo> <tmp>\/x/,
+    operator: 'match',
+    diff: 'simple'
+  }

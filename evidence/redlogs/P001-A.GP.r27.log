@@ -1,0 +1,46 @@
+✖ redlog: a todo test's assertion does not count (119.144326ms)
+✖ redlog: a logged assertion in a passing test does not count (99.969143ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 285.543288
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:413:1
+✖ redlog: a todo test's assertion does not count (119.144326ms)
+  AssertionError [ERR_ASSERTION]: spec
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:417:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /no assertion failed/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:432:1
+✖ redlog: a logged assertion in a passing test does not count (99.969143ms)
+  AssertionError [ERR_ASSERTION]: spec: console.error(e)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:435:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: /no assertion failed/,
+    operator: 'match',
+    diff: 'simple'
+  }

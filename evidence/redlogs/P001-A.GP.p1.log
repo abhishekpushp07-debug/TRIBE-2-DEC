@@ -1,0 +1,45 @@
+✔ pack: a rule is cut exactly (154.054601ms)
+✔ pack: a detail section is cut exactly (126.324592ms)
+✔ pack: the same job gives the same bytes (706.46064ms)
+✔ pack: the lens is last (143.245558ms)
+✔ pack: an oversize pack is refused with its parts (106.807634ms)
+✔ pack: a detail number matches whole (36.79694ms)
+✔ pack: a one-line range is allowed (30.968114ms)
+✔ pack: a range past the last line is refused (34.762068ms)
+✔ pack: diff comes before tests (204.012298ms)
+✔ pack: cards are separated by two blank lines (35.734387ms)
+✔ pack: parts are separated by one blank line (33.28435ms)
+✔ pack: a file excerpt opens with its range (35.203942ms)
+✖ pack: a diff can be restricted to paths (210.258919ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 12
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1937.179388
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:221:1
+✖ pack: a diff can be restricted to paths (210.258919ms)
+  AssertionError [ERR_ASSERTION]: pack: git diff HEAD~1..HEAD -- src/a.js failed
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:224:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -29,6 +29,7 @@ P001-A.S4,"Move backend, frontend, mobile and test_reports to legacy/emergent-v1
 P001-A.PROG,"Progress ledger and scripts/progress.py with the anti-hallucination checks (owner's rule, 8 Dec)",doing,
 P001-A.LINT,"Lint is the law: one number per concern, one meter, no inline exceptions (D-176, D-200)",todo,
 P001-A.COST,Cost per unit at API list prices: scripts/cost-report.py and plan/cost-ledger.csv (D-202),todo,
+P001-A.GP,"God's Plan tools: budget and band, packs, summaries and card checks, the mutation runner, the gate (D-204)",todo,
 P001-B.1,Benchmark run,todo,
 P001-B.2,Design gate,todo,
 P001-B.3,Independent review,todo,

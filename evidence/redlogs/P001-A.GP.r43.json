@@ -1,0 +1,49 @@
+{
+ "pocket": "P001-A.GP.r43",
+ "recorded_at": "2026-12-10T02:16:34.908Z",
+ "head": "5b447975bcaf880c7ea853a19d66cb3881ba9e52",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/budget.test.mjs",
+  " M scripts/test/cost-report.test.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r31.json",
+  "?? evidence/redlogs/P001-A.GP.r31.log",
+  "?? evidence/redlogs/P001-A.GP.r32.json",
+  "?? evidence/redlogs/P001-A.GP.r32.log",
+  "?? evidence/redlogs/P001-A.GP.r33.json",
+  "?? evidence/redlogs/P001-A.GP.r33.log",
+  "?? evidence/redlogs/P001-A.GP.r34.json",
+  "?? evidence/redlogs/P001-A.GP.r34.log",
+  "?? evidence/redlogs/P001-A.GP.r35.json",
+  "?? evidence/redlogs/P001-A.GP.r35.log",
+  "?? evidence/redlogs/P001-A.GP.r36.json",
+  "?? evidence/redlogs/P001-A.GP.r36.log",
+  "?? evidence/redlogs/P001-A.GP.r37.json",
+  "?? evidence/redlogs/P001-A.GP.r37.log",
+  "?? evidence/redlogs/P001-A.GP.r38.json",
+  "?? evidence/redlogs/P001-A.GP.r38.log",
+  "?? evidence/redlogs/P001-A.GP.r39.json",
+  "?? evidence/redlogs/P001-A.GP.r39.log",
+  "?? evidence/redlogs/P001-A.GP.r40.json",
+  "?? evidence/redlogs/P001-A.GP.r40.log",
+  "?? evidence/redlogs/P001-A.GP.r41.json",
+  "?? evidence/redlogs/P001-A.GP.r41.log",
+  "?? evidence/redlogs/P001-A.GP.r42.json",
+  "?? evidence/redlogs/P001-A.GP.r42.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=attributes, GIT_DIFF_OPTS|only PATH, LC_ALL=C|diff.context and orderFile scripts/test/pack.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pack.mjs",
+   "at_base": null,
+   "at_record": "e742ffbf219c620202d059717342b3324dae0304"
+  }
+ ],
+ "log": "P001-A.GP.r43.log"
+}
