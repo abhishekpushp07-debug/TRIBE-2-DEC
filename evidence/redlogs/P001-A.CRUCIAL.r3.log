@@ -1,0 +1,110 @@
+✔ cost-report: a model with no price stops the report (294.625875ms)
+✔ cost-report: --since takes a time (167.655881ms)
+✔ cost-report: a unit:job description names the unit and the job (42.773492ms)
+✔ budget: log appends one row per unit, model and job (207.512222ms)
+✔ budget: a typical ordinary unit is $52 (51.630892ms)
+✔ budget: a typical crucial unit is $80 (49.972053ms)
+✔ budget: an untagged task line is refused (45.754552ms)
+✔ budget: caps match the plan's table (90.399801ms)
+✔ budget: the forecast scales remaining targets by the measured ratio (181.301909ms)
+✔ budget: share counts checked head and hands tasks (59.043519ms)
+✔ budget: log keeps cents (101.763993ms)
+✔ budget: one crucial slice adds the fix-diff reviews (45.51642ms)
+✔ budget: caps prints wave 9 (98.790211ms)
+✔ budget: a forecast of exactly $10,000 exits 0 (88.953657ms)
+✔ budget: share band edges (97.094711ms)
+✔ budget: a done unit without ledger rows stays out of the ratio (145.891496ms)
+✔ budget: W0-tools spend reduces what is left (196.721205ms)
+✔ budget: two logs at once append one row (182.016292ms)
+✔ budget: the same window from another folder is logged (462.261756ms)
+✔ budget: a failed report logs nothing (93.8719ms)
+✔ cost-report: an unknown unit id is unassigned (122.256047ms)
+✔ cost-report: each current model has its exact price (230.087926ms)
+✔ cost-report: a bare date is midnight in India (345.821053ms)
+✔ budget: target and share read the same tag (98.180179ms)
+✔ budget: a lowercase x is done (139.551968ms)
+✔ budget: a time without a zone is UTC in a logged window (213.633141ms)
+✔ cost-report: the current Haiku's higher price covers 1-hour writes (40.060206ms)
+✖ budget: share skips overview lines and counts head-band as head (49.896215ms)
+✖ budget: target skips overview lines (52.548708ms)
+✖ budget: target prices head-band at the head's rate (45.707407ms)
+ℹ tests 30
+ℹ suites 0
+ℹ pass 27
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4216.116845
+
+✖ failing tests:
+
+test at scripts/test/budget.test.mjs:434:1
+✖ budget: share skips overview lines and counts head-band as head (49.896215ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^built tasks: head 2 of 4 \(50%\) OUT$/m. Input:
+  
+  'built tasks: head 1 of 4 (25%) OUT\n' +
+    'builder tokens: head 0 of 0 (0%) OUT\n' +
+    'dollars: \n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:441:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'built tasks: head 1 of 4 (25%) OUT\nbuilder tokens: head 0 of 0 (0%) OUT\ndollars: \n',
+    expected: /^built tasks: head 2 of 4 \(50%\) OUT$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:443:1
+✖ budget: target skips overview lines (52.548708ms)
+  AssertionError [ERR_ASSERTION]: untagged task line: T3
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:445:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:448:1
+✖ budget: target prices head-band at the head's rate (45.707407ms)
+  AssertionError [ERR_ASSERTION]: untagged task line: T1
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:450:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -425,3 +425,28 @@ test("cost-report: the current Haiku's higher price covers 1-hour writes", () =>
   const r = rows(transcript([], [call("m1", "claude-haiku-5-5", u)]));
   assert.deepEqual(r.map((x) => Math.round(x.dollars * 1e6) / 1e6), [0.15]); // $0.05 of input and $0.10 of 1-hour writes
 });
+
+// P001-A.CRUCIAL R7 (D-208): the band reads the four builder tags. [head-band] is the head's work; [overview] is not a
+// builder's task, so share and target skip it, even when its text names another tag.
+const unitOf = (lines) => {
+  const d = join(tmp(), "P900-X"); put(join(d, "tasks.md"), `# Tasks\n${lines}`); put(join(d, "plan.md"), "Slices: 0 ordinary, 0 crucial\n"); return d;
+};
+test("budget: share skips overview lines and counts head-band as head", () => {
+  const r = budget(repo({
+    "specs/P001-X/tasks.md": "- [X] T1 [head] a\n- [X] T2 [head-band] b\n- [X] T3 [hands] c\n- [X] T4 [overview] review the [hands] work\n",
+    "specs/P002-Y/tasks.md": "- [X] T1 [hands] a\n- [x] T2 [overview] the card\n- [ ] T3 [head-band] open\n",
+    "plan/cost-ledger.csv": LEDGER_HEAD,
+  }), "share");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^built tasks: head 2 of 4 \(50%\) OUT$/m);
+});
+test("budget: target skips overview lines", () => {
+  const r = budget(repo(), "target", unitOf("- [ ] T1 [head] a\n- [ ] T2 [overview] check the [hands] work\n- [X] T3 [overview] the card\n"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^target \$22\.40$/m); // 21 + one head task at 1.40
+});
+test("budget: target prices head-band at the head's rate", () => {
+  const r = budget(repo(), "target", unitOf("- [ ] T1 [head-band] a\n- [x] T2 [hands] b\n- [ ] T3 [head-band] check the [hands] work\n"));
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^target \$24\.50$/m); // 21 + 2 * 1.40 + 0.70
+});

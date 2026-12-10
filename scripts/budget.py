@@ -57,7 +57,8 @@ def logged(o):
         for r in json.loads(p.stdout):
             w.writerow([r['date'], r['unit'], r['model'], r['job'], r['tokens'], round(r['dollars'], 4), f'window {o.since}..{o.until} dir {name}'])
 
-TAG = r'\[(head|hands)\]'  # R26: target and share both read a task line's first tag
+TAG = r'\[(head|head-band|hands|overview)\]'  # R26: target and share both read a task line's first tag
+HEAD = ('head', 'head-band')  # P001-A.CRUCIAL R7 (D-208, D-210): the head's tags; an [overview] line counts for neither side
 
 def target(d):
     hands = head = 0
@@ -67,7 +68,7 @@ def target(d):
             tag = re.search(TAG, m.group(2))
             if not tag:
                 die(f'untagged task line: {m.group(1)}')
-            head += tag.group(1) == 'head'; hands += tag.group(1) == 'hands'
+            head += tag.group(1) in HEAD; hands += tag.group(1) == 'hands'  # [overview]: Rule 22 already counts the card and reviews
     s = re.search(r'Slices: (\d+) ordinary, (\d+) crucial', open(os.path.join(d, 'plan.md')).read())
     if not s:
         die('no "Slices: <n> ordinary, <n> crucial" line in plan.md')
@@ -120,7 +121,7 @@ def share(o):
     heads = hands = 0
     for p in glob.glob(os.path.join(ROOT, 'specs', '*', 'tasks.md')):
         for m in re.finditer(r'^\s*- \[[xX]\] .*?' + TAG, open(p).read(), re.M):
-            heads += m.group(1) == 'head'; hands += m.group(1) == 'hands'
+            heads += m.group(1) in HEAD; hands += m.group(1) == 'hands'
     rows = ledger()
     build = [r for r in rows if r['job'] == 'build']
     head_tok = sum(int(r['tokens']) for r in build if r['model'].startswith('claude-opus'))
