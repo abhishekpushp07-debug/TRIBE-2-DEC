@@ -1,4 +1,4 @@
-# P001-A.PROG planted defects (version 4h). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# P001-A.PROG planted defects (version 4i). Each defect is one or more text replacements in scripts/progress.py. For each one a
 # copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
 # (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
 # once, each in its own detached worktree of HEAD, and removes them afterwards.
@@ -30,13 +30,16 @@ BACK = "back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id i
 UNROOTED = 'return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "").replace(f"{root}/", "")'
 OUT = "        out = unrooted(unrooted(out, where), root)"
 XML = """xml.write_text(unrooted(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), where), root), encoding="utf-8")"""
-WORKTREE = "            unfiltered(tree)\n            exact(tree)\n"
+WORKTREE = "            unfiltered(tree)\n            exact(tree, head)\n"
 GIT = ('GIT = ("git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.commitGraph=false",\n'
        '       "-c", "core.attributesFile=/dev/null")')
 GIT_ENV = ('GIT_ENV = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",\n'
            '           "GIT_ATTR_NOSYSTEM": "1"}')
-SOUND = '            sound(tree, "--no-walk", "HEAD")\n'
+SOUND = '            sound(tree, "--no-walk", head)\n'
 LOG = '"--no-renames", "--root", "--no-show-signature", "--ignore-submodules=none",'
+RESOLVED = "    head = resolved(root)  # after the checks above, which compare the main checkout with its HEAD (PG16)\n"
+BAD = '        bad += [] if hashed(kind, out[m.end():at - 1], oid) == oid else [f"{oid} ({kind})"]'
+KEEP = 'if not k.startswith("GIT_")} | GIT_ENV'
 ELIF = '        elif mode in ("100644", "100755") and os.path.isfile(path) and not os.path.islink(path):\n'
 FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a failed scan, an error or a SIGTERM leaves nothing unscanned behind\n"
        "            empty(tests)\n")
@@ -48,8 +51,9 @@ FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a fa
 # its report; it showed F1, F2, F4 and F8 surviving), "review 4g" one that the fix check of version 4g planted (Q1 to Q10 in its
 # report; it showed Q1 to Q6 surviving; its Q11 to Q13 are its spot-runs S1 to S3 of three defects listed here since version 4g:
 # 'git: an fsmonitor command run (no core.fsmonitor=false)', 'worktree of HEAD: a path not C-quoted for hash-object (a quote or a
-# line break in a name)' and 'worktree of HEAD: a missing file accepted (a sparse checkout)'). Each is caught here by the test named
-# in its line of mutations.txt.
+# line break in a name)' and 'worktree of HEAD: a missing file accepted (a sparse checkout)'), "review 4h" one that the fix check of
+# version 4h planted (H1 to H10 in its report; it showed H1 to H5 surviving; H2 is not listed: it is equivalent, see below). Each is
+# caught here by the test named in its line of mutations.txt.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("ledger: another header accepted", "R1", [("if not records or records[0] != FIELDS or widths:", "if not records or widths:")]),
     ("ledger: written with a fifth column", "R1",
@@ -101,7 +105,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
                                                           "return [] if True else [")]),
     ("run pocket: its output need not exist at HEAD", "R4",
      [('return [] if linked and (tree / f"evidence/{row.id}").is_dir() else [', "return [] if linked else [")]),
-    ("check 1: a commit outside HEAD's history counts", "R5", [('"--name-only", "HEAD", "--", "evidence"', '"--name-only", "--all", "--", "evidence"')]),
+    ("check 1: a commit outside HEAD's history counts", "R5", [('"--name-only", head, "--", "evidence"', '"--name-only", "--all", "--", "evidence"')]),
     ("check 1: a short hash counts", "R5",
      [("for f in log.get(row.commit, [])):",
        "for f in next((fs for h, fs in log.items() if row.commit and h.startswith(row.commit)), [])):")]),
@@ -201,7 +205,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("re-check: the committed XML judged when the re-run writes none", "review 4",
      [('        empty(tree / f"evidence/{pid}/tests")  # a re-run', '        pass  # a re-run')]),
     ("re-check: run in the working tree, not a worktree of HEAD", "review",
-     [("    with worktree(root) as tree:\n        return run_problems(tree, pid, rerun=True)",
+     [("    with worktree(root, head) as tree:\n        return run_problems(tree, pid, rerun=True)",
        "    for tree in [root]:\n        return run_problems(tree, pid, rerun=True)\n    return []")]),
     ("re-check: every done code pocket, not 3", "review", [("random.sample(pool, min(3, len(pool)))", "random.sample(pool, len(pool))")]),
     ("re-check: document and run pockets re-run too", "R10", [('pool += [row.id] if k == "code" else []', "pool += [row.id]")]),
@@ -251,8 +255,8 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("update: a pocket marked done again during the re-check moved back", "review 4",
      [('            if r.status == "done" and back.get(r.id) == r.commit:', '            if r.status == "done" and r.id in back:')]),
     ("update: the lock held through the re-check", "R12",
-     [("    rows = load(root)\n    failing, verified, pool = summarize(root, rows)",
-       f"    held = {LOCK}\n    fcntl.flock(held, fcntl.LOCK_EX)\n    rows = load(root)\n    failing, verified, pool = summarize(root, rows)"),
+     [("    rows, head = load(root), resolved(root)\n    failing, verified, pool = summarize(root, rows, head)",
+       f"    held = {LOCK}\n    fcntl.flock(held, fcntl.LOCK_EX)\n    rows, head = load(root), resolved(root)\n    failing, verified, pool = summarize(root, rows, head)"),
       ("    " + BACK, "    held.close()\n    " + BACK)]),
     # version 4d: the fix check of version 4c planted M1 to M16
     ("load: a bad row numbered from the first data row (M1)", "review 4c",
@@ -263,7 +267,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
        '    if spec_tests(tree / f"specs/{row.id}/spec.md"):\n        return "code"\n'
        '    return "run" if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)) else "doc"\n')]),
     ("mark: kind reads the spec from the working tree (M3)", "review 4c",
-     [("k = kind(tree, row, guide(root), coded(log))", "k = kind(root, row, guide(root), coded(log))")]),
+     [("k = kind(tree, row, guide(tree), coded(log))", "k = kind(root, row, guide(tree), coded(log))")]),
     ("status/update: kind reads the spec from the working tree (M4)", "review 4c",
      [("k = kind(tree, row, pockets, code_ids)", "k = kind(root, row, pockets, code_ids)")]),
     ("record: all of evidence/<id>/ excluded from the clean check (M5)", "review 4c",
@@ -355,7 +359,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     # check now follows the filter check in worktree()
     ("unfiltered skips the last tracked file (off by one) (F1)", "review 4f", [("for i in range(0, len(found) - 2, 3)", "for i in range(0, len(found) - 4, 3)")]),
     ("worktree() checks the main checkout's attributes, not the worktree's (F2)", "review 4f",
-     [(WORKTREE, "            unfiltered(root)\n            exact(tree)\n")]),
+     [(WORKTREE, "            unfiltered(root)\n            exact(tree, head)\n")]),
     ("the percent-encoded URL removed without its slash (F3)", "review 4f", [('words.replace(f"{root.as_uri()}/", "")', 'words.replace(f"{root.as_uri()}", "")')]),
     ("the printed output masked with the worktree's path as given, not resolved, the XML still resolved (F4)", "review 4f",
      [(OUT, "        out = unrooted(unrooted(out, tree), root)")]),
@@ -364,7 +368,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
        '            [shutil.copy2(p, tests) for p in (tree / f"evidence/{a.id}/tests").iterdir() if p.is_file()]\n')]),
     ("worktree() checks filters only when node_modules is linked (F6)", "review 4f",
      [(WORKTREE + "            if modules.exists():\n                (tree",
-       "            exact(tree)\n            if modules.exists():\n                unfiltered(tree)\n                (tree")]),
+       "            exact(tree, head)\n            if modules.exists():\n                unfiltered(tree)\n                (tree")]),
     ("the worktree's tests folder removed but not re-made (F7)", "review 4f",
      [('            empty(tree / f"evidence/{a.id}/tests")\n', '            shutil.rmtree(tree / f"evidence/{a.id}/tests", ignore_errors=True)\n')]),
     ("a filter on a file under evidence/ (a committed XML) accepted (F8)", "review 4f",
@@ -381,8 +385,8 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("worktree of HEAD: no byte check", "R10", [(WORKTREE, "            unfiltered(tree)\n")]),
     ("worktree of HEAD: files hashed through their attributes (no --no-filters)", "R10",
      [('"hash-object", "--no-filters", "--stdin-paths"', '"hash-object", "--stdin-paths"')]),
-    ("worktree of HEAD: the byte check reads the main checkout, not the worktree", "R10", [(WORKTREE, "            unfiltered(tree)\n            exact(root)\n")]),
-    ("worktree of HEAD: the last file of ls-tree not checked (off by one)", "R10", [('"HEAD").split(b"\\0")[:-1]:', '"HEAD").split(b"\\0")[:-2]:')]),
+    ("worktree of HEAD: the byte check reads the main checkout, not the worktree", "R10", [(WORKTREE, "            unfiltered(tree)\n            exact(root, head)\n")]),
+    ("worktree of HEAD: the last file of ls-tree not checked (off by one)", "R10", [('head).split(b"\\0")[:-1]:', 'head).split(b"\\0")[:-2]:')]),
     ("worktree of HEAD: every link refused, its text not compared", "R10", [('        if mode == "120000" and os.path.islink(path):', "        if False:")]),
     ("worktree of HEAD: a link checked out as a file holding its text accepted", "R10",
      [('mode in ("100644", "100755") and', 'mode in ("100644", "100755", "120000") and')]),
@@ -391,14 +395,14 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [("            bad.append(name)\n", "            bad += [name] if os.path.lexists(path) else []\n")]),
     ("worktree of HEAD: a path not C-quoted for hash-object (a quote or a line break in a name)", "R10",
      [("""b'"' + b"".join(b"\\\\%03o" % c for c in name) + b'"\\n'""", 'name + b"\\n"')]),
-    ("worktree of HEAD: the refusal names no file", "R10", [("{', '.join(n.decode(errors='replace') for n in bad[:3])}", "some files")]),
+    ("worktree of HEAD: the refusal names no file", "R10", [("{', '.join(n.decode(errors='surrogateescape') for n in bad[:3])}", "some files")]),
     ("worktree of HEAD: the byte check before the try, so the worktree is left registered", "R10",
-     [("        try:\n" + SOUND + WORKTREE, "        exact(tree)\n        try:\n" + SOUND + "            unfiltered(tree)\n")]),
+     [("        try:\n" + SOUND + WORKTREE, "        exact(tree, head)\n        try:\n" + SOUND + "            unfiltered(tree)\n")]),
     # version 4h: the fix check of version 4g planted Q1 to Q10 (review/PROGg plants-g.py); Q5 and Q10 re-texted, as a link's text is
     # now hashed by hashed() and raw() builds its environment from GIT_ENV
     ("the byte check skipped when the main checkout has node_modules (Q1)", "review 4g",
      [(WORKTREE + "            if modules.exists():\n",
-       "            unfiltered(tree)\n            if not modules.exists():\n                exact(tree)\n            if modules.exists():\n")]),
+       "            unfiltered(tree)\n            if not modules.exists():\n                exact(tree, head)\n            if modules.exists():\n")]),
     ("an executable file of HEAD (100755) refused (Q2)", "review 4g", [(ELIF, ELIF.replace('mode in ("100644", "100755")', 'mode == "100644"'))]),
     ("an executable file's bytes not compared (Q3)", "review 4g",
      [(ELIF, '        elif mode == "100755" and os.path.isfile(path):\n            pass\n' + ELIF.replace('mode in ("100644", "100755")', 'mode == "100644"'))]),
@@ -407,7 +411,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("a link's text not compared (Q5)", "review 4g", [('bad += [] if hashed("blob", os.readlink(path), oid) == oid else [name]', "bad += []")]),
     ("ls-tree's line split at every tab (a name with a tab crashes) (Q6)", "review 4g",
      [('meta, name = entry.split(b"\\t", 1)', 'meta, name = entry.split(b"\\t")')]),
-    ("the byte check before the filter check (Q7)", "review 4g", [(WORKTREE, "            exact(tree)\n            unfiltered(tree)\n")]),
+    ("the byte check before the filter check (Q7)", "review 4g", [(WORKTREE, "            exact(tree, head)\n            unfiltered(tree)\n")]),
     ("one file that differs accepted (Q8)", "review 4g",
      [('    if bad:\n        raise Refused(f"a file of HEAD', '    if bad[1:]:\n        raise Refused(f"a file of HEAD')]),
     ("files under evidence/ not byte-checked (Q9)", "review 4g",
@@ -427,7 +431,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [(GIT, GIT.replace(',\n       "-c", "core.attributesFile=/dev/null")', ")"))]),
     # version 4h: one defect per new rule of PG12 (every commit and tree that a verdict reads hashes to its id)
     ("objects: HEAD's commit and trees not hashed in a worktree of HEAD", "R10", [(SOUND + WORKTREE, WORKTREE)]),
-    ("objects: the history's commits and trees not hashed", "R5", [('    sound(root, "HEAD")\n', "")]),
+    ("objects: the history's commits and trees not hashed", "R5", [('    sound(root, head)\n', "")]),
     ("objects: only commits hashed, no tree", "R10", [('"--filter=blob:none"', '"--filter=tree:0"')]),
     ("objects: hashed as SHA-1 in a SHA-256 repository", "R10", [("hashed(kind, out[m.end():at - 1], oid)", "hashed(kind, out[m.end():at - 1], oid[:40])")]),
     ("objects: hashed without their type", "R10", [("hashed(kind, out[m.end():at - 1], oid)", 'hashed("blob", out[m.end():at - 1], oid)')]),
@@ -439,6 +443,43 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("history: a gitlink's change hidden by diff.ignoreSubmodules (no --ignore-submodules=none)", "R4",
      [(LOG, LOG.replace(' "--ignore-submodules=none",', ""))]),
     ("the caller's umask kept", "R9", [("    os.umask(0o022)", "    pass")]),
+    # version 4i: the fix check of version 4h planted H1 to H10 (review/PROGh plants-h.py); H3 re-texted, as history() now walks HEAD's
+    # id. Its H2 ('in a worktree of HEAD, HEAD's commit not hashed, only its trees': sound(tree, "--no-walk", f"{head}^{{tree}}")) is
+    # not listed: it is equivalent on git 2.43, which checks the hash of a commit it peels or checks out (rev-parse --verify
+    # HEAD^{commit}, which every command now runs first, git worktree add and git ls-tree each refuse a rewritten HEAD commit, measured),
+    # so no test can fail on it; 'R10 record refuses HEAD's commit rewritten under its own id to name another tree, and names it' pins
+    # that refusal. Its spot-runs S1 to S3 are defects listed here since version 4h.
+    ("the last object cat-file prints not hashed (off by one) (H1)", "review 4h", [(BAD, BAD.replace("bad += [] if hashed", "bad += [] if at >= len(out) or hashed"))]),
+    ("the history's walk follows first parents only (H3)", "review 4h", [('    sound(root, head)\n', '    sound(root, "--first-parent", head)\n')]),
+    ("the caller's GIT_CONFIG_* variables kept (H4)", "review 4h", [(KEEP, 'if not k.startswith("GIT_") or k.startswith("GIT_CONFIG_")} | GIT_ENV')]),
+    ("the umask set for record only (H5)", "review 4h",
+     [("    os.umask(0o022)", "    pass"), ("    find(load(root), a.id)\n    if not whitelisted", "    os.umask(0o022)\n    find(load(root), a.id)\n    if not whitelisted")]),
+    ("one object that does not hash accepted (H6)", "review 4h", [("    if bad or at != len(out):", "    if bad[1:] or at != len(out):")]),
+    ("a commit that does not hash accepted, only trees refused (H7)", "review 4h", [(BAD, BAD + ' * (kind == "tree")')]),
+    ("the caller's GIT_GRAFT_FILE outranks GIT_ENV (H8)", "review 4h", [(KEEP, KEEP + ' | {k: v for k, v in os.environ.items() if k == "GIT_GRAFT_FILE"}')]),
+    ("subtrees not listed (tree:1), only commits and root trees hashed (H9)", "review 4h", [('"--filter=blob:none"', '"--filter=tree:1"')]),
+    ("cat-file's header read with a 40-digit id only (H10)", "review 4h", [('OBJECT = re.compile(rb"([0-9a-f]+) ', 'OBJECT = re.compile(rb"([0-9a-f]{40}) ')]),
+    # version 4i: one defect per new rule of PG15 (-- ends rev-list's revisions)
+    ("objects: rev-list's revisions not ended with -- (a path named like a revision)", "R4", [('"--filter=blob:none", *walk, "--")', '"--filter=blob:none", *walk)')]),
+    # version 4i: one defect per new rule of PG16 (HEAD resolved once per command, its id passed everywhere after)
+    ("history: git log reads HEAD by name, not the id resolved once", "R5", [('"--name-only", head, "--", "evidence"', '"--name-only", "HEAD", "--", "evidence"')]),
+    ("worktree of HEAD: checked out by HEAD's name, not the id resolved once", "R5",
+     [('"--detach", "--quiet", str(tree), head)', '"--detach", "--quiet", str(tree), "HEAD")')]),
+    ("update: each re-check resolves HEAD again", "R5", [("(found := recheck(root, pid, head))", "(found := recheck(root, pid, resolved(root)))")]),
+    ("record: HEAD resolved before the clean checks, which then compare the checkout with HEAD as it moved", "R5",
+     [(RESOLVED, ""), ("    unfiltered(root)\n    checked = ", "    head = resolved(root)\n    unfiltered(root)\n    checked = ")]),
+    # version 4i: one defect per new rule of PG17 (the kind reads guide titles from the worktree of HEAD)
+    ("kind: status and update read guide titles from the main checkout", "R4", [("        pockets = guide(tree)\n", "        pockets = guide(root)\n")]),
+    ("kind: mark reads guide titles from the main checkout", "R4", [("k = kind(tree, row, guide(tree), coded(log))", "k = kind(tree, row, guide(root), coded(log))")]),
+    # version 4i: one defect per new rule of PG18 (names read and written back with surrogateescape)
+    ("names: git's output decoded strictly (a name that is not UTF-8 crashes)", "R4",
+     [('return raw(root, *args).decode(errors="surrogateescape").strip()', "return raw(root, *args).decode().strip()")]),
+    ("names: a file with a filter named with errors=replace, not its bytes", "R4", [('found[i].decode(errors="surrogateescape")', 'found[i].decode(errors="replace")')]),
+    ("names: a file the byte check refuses named with errors=replace, not its bytes", "R4",
+     [("n.decode(errors='surrogateescape') for n in bad[:3]", "n.decode(errors='replace') for n in bad[:3]")]),
+    ("names: stdout and stderr write a name's surrogates as escapes, not its bytes", "R4", [('            stream.reconfigure(errors="surrogateescape")\n', "            pass\n")]),
+    # version 4i: git's reason in a refusal (a rewritten HEAD commit is refused by rev-parse, before sound() could name it)
+    ("a refusal by git gives no reason (its standard error dropped)", "R10", [(" git: {one_line(e.stderr.decode(errors='surrogateescape'))}", "")]),
 ]
 
 
@@ -521,7 +562,8 @@ def run_all(original: str, out_file: str, jobs: int) -> None:
             "# failed on an assertion (the tests named after <-), with the run's pass and fail counts and the requirement it plants against",
             "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did; 'review 4c':",
             "# the fix check of version 4c planted it, M1 to M16; 'review 4d': the fix check of version 4d planted it, P1 to P12; 'review 4f':",
-            "# the fix check of versions 4e and 4f planted it, F1 to F9; 'review 4g': the fix check of version 4g planted it, Q1 to Q10);",
+            "# the fix check of versions 4e and 4f planted it, F1 to F9; 'review 4g': the fix check of version 4g planted it, Q1 to Q10;",
+            "# 'review 4h': the fix check of version 4h planted it, H1 to H10, of which H2 is not listed, being equivalent);",
             "# then the unchanged script's run and the count."]
     lines += [f"restored: pass {passed} fail {failed}", f"{caught} of {len(M)} caught"]
     Path(out_file).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
