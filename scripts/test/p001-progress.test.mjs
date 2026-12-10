@@ -1,10 +1,10 @@
 // @ts-check
-// P001-A.PROG version 4e: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
+// P001-A.PROG version 4f: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -120,8 +120,8 @@ const cmd = (id, file = `scripts/test/${id}.test.mjs`) =>
   `node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/${id}/tests/node.xml ${file}`;
 /**
  * A code pocket: its spec (a list of files, the list of its tests, then a section whose list is not tests) and its test file, committed;
- * then a recorded run, committed. record runs only committed code.
- * @param {string} dir @param {string} id @param {{ names?: string[], listed?: string[], head?: string, body?: string, command?: string }} [o]
+ * then a recorded run, committed. record runs only committed code. env reaches record (TMPDIR places the run's worktree).
+ * @param {string} dir @param {string} id @param {{ names?: string[], listed?: string[], head?: string, body?: string, command?: string, env?: Record<string, string> }} [o]
  */
 const pocket = (dir, id, o = {}) => {
   const names = o.names ?? [`R1 ${id} works`];
@@ -130,7 +130,7 @@ const pocket = (dir, id, o = {}) => {
   put(dir, `scripts/test/${id}.test.mjs`, `import { test } from "node:test";\nimport assert from "node:assert/strict";\n${o.head ?? ""}\n`
     + names.map((n) => `test(${JSON.stringify(n)}, async (t) => { ${o.body ?? "assert.ok(true);"} });\n`).join(""));
   commit(dir);
-  const rec = py(dir, ["record", id, "--", o.command ?? cmd(id)]);
+  const rec = py(dir, ["record", id, "--", o.command ?? cmd(id)], o.env);
   return { rec, sha: commit(dir) };
 };
 /** @param {string} dir @param {string} id @param {Parameters<typeof pocket>[2]} [o] */
@@ -618,10 +618,40 @@ repoTest("R9 record: a file with a clean or smudge filter is refused", (dir) => 
   assert.match(back.out, /^Jaanch: 1 random done pocket dobara test kiye: 0\/1 pass · wapas doing: P001-A\.B$/m, back.out);
 });
 
+repoTest("R9 record: a change hidden by a stale index is not what record runs", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`;
+  const { rec } = pocket(dir, id, { body: "assert.equal(1, 2);" });
+  assert.equal(rec.code, 1, rec.out);
+  // the test is made to pass in the working tree with a change of the same size, and a clean filter that gives back the committed text
+  // hides it: git status reads the file through the filter and stores its new time and size in the index. The time is set a minute
+  // back, so that git never takes the entry for racily clean and reads the file again
+  const red = read(dir, f), green = red.replace("assert.equal(1, 2);", "assert.equal(1, 1);");
+  put(dir, "scratch/red.mjs", red);
+  git(dir, "config", "filter.hide.clean", `cat '${join(dir, "scratch/red.mjs")}'`);
+  put(dir, ".git/info/attributes", `${f} filter=hide\n`);
+  put(dir, f, green);
+  const past = new Date(Date.now() - 60000);
+  utimesSync(join(dir, f), past, past);
+  const filtered = git(dir, "status", "--porcelain");
+  // the filter is removed: no filter and no flag is set, and git status still trusts the stored time and size
+  rmSync(join(dir, ".git/info/attributes"));
+  assert.deepEqual([filtered, git(dir, "status", "--porcelain"), git(dir, "ls-files", "-v", "--", f), read(dir, f) === green], ["", "", `H ${f}`, true],
+    "the stale index hides the change from every check record makes");
+  // record runs a fresh worktree of HEAD, so it runs HEAD's failing test, not the working tree's passing one
+  const r = py(dir, ["record", id, "--", cmd(id)]);
+  assert.equal(r.code, 1, `the recorded run is HEAD's: ${r.out}`);
+  assert.equal(read(dir, `evidence/${id}/tests/run.txt`), `$ ${cmd(id)}\nstarted 2026-12-08 14:00 IST\nexit code: 1\n`);
+  assert.match(read(dir, `evidence/${id}/tests/node.xml`), /<testcase name="R1 P001-A\.A works"[^>]*>\s*<failure[^]*ERR_ASSERTION/);
+  assert.equal(read(dir, f), green, "the working tree is left as it was");
+});
+
 repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets", (dir) => {
+  // the run's worktree of HEAD has no scratch/ (it is ignored): the test writes into the repository's own
   put(dir, "scripts/test/env.test.mjs", 'import { test } from "node:test";\nimport { writeFileSync } from "node:fs";\n'
-    + 'test("R1 env", () => { writeFileSync("scratch/env.json", JSON.stringify(process.env)); });\n');
+    + `test("R1 env", () => { writeFileSync(${JSON.stringify(join(dir, "scratch/env.json"))}, JSON.stringify(process.env)); });\n`);
   put(dir, "scratch/.keep", "");
+  // a stale file committed in the tests folder, which is in the worktree of HEAD too, and one that is not committed
+  put(dir, "evidence/P001-A.A/tests/committed.xml", "a stale run, committed\n");
   commit(dir);
   put(dir, "evidence/P001-A.A/tests/old.xml", "a stale run\n");
   const command = "PATH=/opt/node24/bin:$PATH " + cmd("P001-A.A", "scripts/test/env.test.mjs");
@@ -694,8 +724,12 @@ repoTest("R9 record writes no machine name and only paths relative to the reposi
 });
 
 repoTest("R9 record: a failing run's stack trace names no machine path", (dir) => {
-  // the folder's + stays as it is in Node's file URL, though Python's as_uri() would encode it: the plain file:// form is removed too
-  const { rec } = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);" });
+  // the folder's + stays as it is in Node's file URL, though Python's as_uri() would encode it: the plain file:// form is removed too.
+  // The run's worktree is made in TMPDIR, here a link in the repository's scratch/, so its path holds the + too, and Node names its
+  // resolved path
+  mkdirSync(join(dir, "scratch/real"), { recursive: true });
+  symlinkSync(join(dir, "scratch/real"), join(dir, "scratch/tmp"));
+  const { rec } = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);", env: { TMPDIR: join(dir, "scratch/tmp") } });
   assert.equal(rec.code, 1, rec.out);
   const xml = read(dir, "evidence/P001-A.A/tests/node.xml");
   assert.match(xml, /AssertionError/);
@@ -706,8 +740,12 @@ repoTest("R9 record: a failing run's stack trace names no machine path", (dir) =
 }, "progress+");
 
 repoTest("R9 record: a repository path with a space or non-ASCII letters is masked", (dir) => {
-  // Node's stack traces name a file by its URL, which percent-encodes the space and the letter é
-  const { rec } = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);" });
+  // Node's stack traces name a file by its URL, which percent-encodes the space and the letter é. The run's worktree is made in TMPDIR,
+  // here the repository's scratch/, so its path holds them too; the failing assertion is made in the main checkout's node_modules, which
+  // is linked into the worktree, so the stack names the repository's own path as well
+  mkdirSync(join(dir, "scratch"));
+  put(dir, "node_modules/fixture-dep/index.js", 'import assert from "node:assert/strict";\nexport const same = (a, b) => assert.equal(a, b);\n');
+  const { rec } = pocket(dir, "P001-A.A", { head: 'import { same } from "fixture-dep";', body: "same(1, 2);", env: { TMPDIR: join(dir, "scratch") } });
   assert.equal(rec.code, 1, rec.out);
   const xml = read(dir, "evidence/P001-A.A/tests/node.xml");
   const forms = [...new Set([dir, realpathSync(dir)].flatMap((p) => [p, pathToFileURL(p).href, encodeURI(p)]))];
@@ -715,6 +753,8 @@ repoTest("R9 record: a repository path with a space or non-ASCII letters is mask
   assert.deepEqual(forms.map((p) => [xml.includes(p), rec.out.includes(p)]), forms.map(() => [false, false]),
     `neither the XML nor the printed output names the repository's path, plain or percent-encoded: ${forms.join(" ")}`);
   assert.match(xml, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "the stack names the test file relative to the repository");
+  assert.match(rec.out, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "so does the printed output");
+  assert.match(xml, /at [^\n]*\(node_modules\/fixture-dep\/index\.js:\d+:\d+\)/, "and the main checkout's node_modules, relative to the repository");
   assert.deepEqual([...new Set([...xml.matchAll(/ file="([^"]*)"/g)].map((m) => m[1]))], ["scripts/test/P001-A.A.test.mjs"], "every file attribute is relative");
 }, "progress é x-");
 
@@ -776,10 +816,15 @@ repoTest("R9 no process outlives its run: a test's background process, and a rec
 
 repoTest("R9 record: SIGTERM leaves no unscanned output", async (dir) => {
   mkdirSync(join(dir, "scratch"));
-  const nap = napFor(96), pid = join(dir, "scratch/term.pid");
+  const nap = napFor(96), pid = join(dir, "scratch/term.pid"), scanNap = napFor(97), scanPid = join(dir, "scratch/scan.pid");
   // the test saves a secret-looking file, then waits; record is stopped before it can scan anything
   put(dir, "scripts/test/slow.test.mjs", sleeper("R1 waits", nap, pid, `writeFileSync("evidence/P001-A.A/tests/notes.txt", ${JSON.stringify(SECRET)});`));
+  put(dir, "scripts/test/saves.test.mjs", 'import { test } from "node:test";\nimport { writeFileSync } from "node:fs";\n'
+    + `test("R1 saves", () => { writeFileSync("evidence/P001-A.B/tests/notes.txt", ${JSON.stringify(SECRET)}); });\n`);
   commit(dir);
+  // a node that only waits, found first by the scanner; the command finds the real node through its PATH prefix
+  put(dir, "scratch/bin/node", `#!/bin/sh\necho $$ > '${scanPid}'\nexec sleep ${scanNap}\n`);
+  chmodSync(join(dir, "scratch/bin/node"), 0o755);
   try {
     const rec = pyAsync(dir, ["record", "P001-A.A", "--", cmd("P001-A.A", "scripts/test/slow.test.mjs")]);
     await waitFor(() => ours(pidOf(pid), nap));
@@ -787,8 +832,18 @@ repoTest("R9 record: SIGTERM leaves no unscanned output", async (dir) => {
     const r = await rec;
     assert.deepEqual([r.code, readdirSync(join(dir, "evidence/P001-A.A/tests")), r.out.includes("QQQQQQQQ")], [143, [], false],
       "record exits 143 and leaves its tests folder empty");
+    // stopped while it scans: the run's files are in the pocket's tests folder by then, and the clean-up removes them
+    const scan = pyAsync(dir, ["record", "P001-A.B", "--", `PATH=/opt/node24/bin:$PATH ${cmd("P001-A.B", "scripts/test/saves.test.mjs")}`],
+      { env: { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH ?? ""}` } });
+    await waitFor(() => ours(pidOf(scanPid), scanNap));
+    const saved = readdirSync(join(dir, "evidence/P001-A.B/tests")).sort();
+    scan.child.kill("SIGTERM");
+    const s = await scan;
+    assert.deepEqual([saved, s.code, readdirSync(join(dir, "evidence/P001-A.B/tests")), s.out.includes("QQQQQQQQ")], [["node.xml", "notes.txt"], 143, [], false],
+      "record stopped during its scan exits 143 and leaves its tests folder empty");
   } finally {
     reap(pid, nap);
+    reap(scanPid, scanNap);
   }
 });
 
@@ -825,8 +880,12 @@ repoTest("R10 the re-check runs in a fresh worktree of HEAD with the main checko
   put(dir, "scratch/add.mjs", "export const add = (a, b) => a + b;\n");
   let m = done(dir, "P001-A.A", { head: 'import { one } from "fixture-dep";', body: "assert.equal(one, 1);" });
   assert.equal(m.code, 0, m.out);
+  // the ignored scratch/add.mjs is committed with P001-A.B's run (record runs a worktree of HEAD too), then removed from git, and stays
+  git(dir, "add", "-f", "scratch/add.mjs");
   m = done(dir, "P001-A.B", { head: 'import { add } from "../../scratch/add.mjs";', body: "assert.equal(add(1, 2), 3);" });
   assert.equal(m.code, 0, m.out);
+  git(dir, "rm", "-q", "--cached", "scratch/add.mjs");
+  commit(dir);
   let r = py(dir, ["update"]);
   assert.equal(r.code, 0, r.out);
   assert.match(r.out, /^Jaanch: 2 random done pockets dobara test kiye: 1\/2 pass · wapas doing: P001-A\.B$/m, "scratch/ is not committed");
