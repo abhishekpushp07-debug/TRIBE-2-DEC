@@ -108,8 +108,20 @@ def empty(folder: Path) -> None:
 
 
 def unrooted(words: str, root: Path) -> str:
-    """D-NEW-1, widened in version 4d: the repository's own path is removed, so a saved or printed path is relative to it."""
-    return words.replace(f"file://{root}/", "").replace(f"{root}/", "")
+    """D-NEW-1, widened in versions 4d and 4e: the repository's own path is removed, its percent-encoded file URL first (Node's stack
+    traces encode a space or a non-ASCII letter so), so a saved or printed path is relative to it."""
+    return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "").replace(f"{root}/", "")
+
+
+def unfiltered(root: Path) -> None:
+    """Refused when a tracked file has a filter attribute, from any attributes source: a clean filter can hide a change from git
+    status, and a smudge filter can check out in a worktree what HEAD does not hold. -z gives every name verbatim, as bytes."""
+    names = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
+    found = subprocess.run(["git", "-C", str(root), "check-attr", "-z", "--stdin", "filter"], input=names, capture_output=True,
+                           check=True).stdout.split(b"\0")
+    if hits := [found[i].decode(errors="replace") for i in range(0, len(found) - 2, 3) if found[i + 2] not in (b"unspecified", b"unset")]:
+        raise Refused(f"a clean or smudge filter can hide a change: remove the filter attribute of {', '.join(hits[:3])} from every "
+                      "attributes source (.gitattributes, .git/info/attributes, core.attributesFile)")
 
 
 def test_files(command: str) -> list[str]:
@@ -174,12 +186,13 @@ def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
 @contextmanager
 def worktree(root: Path) -> Iterator[Path]:
     """A detached worktree of HEAD, so only committed files exist, with the main checkout's node_modules linked (it sits beside
-    git's common directory, so any worktree finds it); always removed."""
+    git's common directory, so any worktree finds it); refused when a filter could have changed a file in it; always removed."""
     modules = (root / git(root, "rev-parse", "--git-common-dir")).parent / "node_modules"
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp) / "head"
         git(root, "worktree", "add", "--detach", "--quiet", str(tree), "HEAD")
         try:
+            unfiltered(tree)
             if modules.exists():
                 (tree / "node_modules").symlink_to(modules)
             yield tree
@@ -401,6 +414,7 @@ def cmd_record(root: Path, a: argparse.Namespace) -> int:
     find(load(root), a.id)
     if not whitelisted(a.command, a.id):
         raise Refused("record runs only a command that fully matches the whitelist (D-166), with its XML in its own evidence/<id>/tests/")
+    unfiltered(root)
     checked = (".", f":(exclude)evidence/{a.id}/tests")  # every file outside the pocket's own tests folder
     tags = {e[2:]: e[0] for e in git(root, "ls-files", "-v", "-z", "--", *checked).split("\0") if e}
     if git(root, "status", "--porcelain", "--untracked-files=all", "--", *checked) or any(t.islower() or t == "S" for t in tags.values()):
