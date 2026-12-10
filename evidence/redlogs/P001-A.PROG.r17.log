@@ -1,0 +1,34 @@
+✖ R10 the re-check's outcome is its own: a re-run that writes no XML, or outlives the timeout after writing one, moves the pocket back (753.335136ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 814.654626
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R10 the re-check's outcome is its own: a re-run that writes no XML, or outlives the timeout after writing one, moves the pocket back (753.335136ms)
+  AssertionError [ERR_ASSERTION]: PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST
+  Pichhle 3 ghante: yeh pehla update hai
+  Abhi chal raha: kuch nahi
+  Atka hua: kuch nahi
+  Jaanch: 2 random done pockets dobara test kiye: 2/2 pass
+  Agla: tay nahi
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:657:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST\nPichhle 3 ghante: yeh pehla update hai\nAbhi chal raha: kuch nahi\nAtka hua: kuch nahi\nJaanch: 2 random done pockets dobara test kiye: 2/2 pass\nAgla: tay nahi\n',
+    expected: /^Jaanch: 2 random done pockets dobara test kiye: 0\/2 pass · wapas doing: P001-A\.A, P001-A\.B$/m,
+    operator: 'match',
+    diff: 'simple'
+  }

@@ -1,0 +1,376 @@
+✖ R2 a ledger that drops a guide or prove pocket, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (1300.44589ms)
+✖ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (660.290077ms)
+✖ R4 a pocket whose committed spec names a test is a code pocket, even when its code and its spec were committed apart (468.839381ms)
+✖ R9 record refuses a forged command or an unknown pocket and runs nothing (2681.353846ms)
+✖ R9 record runs only committed code: a changed tracked file or an untracked file outside the pocket's tests folder is refused (640.554611ms)
+✖ R9 record scans every file the run saved, in any folder or encoding, and its printed output, and refuses a secret in any of them (1458.057449ms)
+✖ R9 record writes no machine name and only paths relative to the repository into the XML (395.924502ms)
+✖ R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update (2075.098305ms)
+✖ R11 update refuses a damaged progress comment before writing anything (1498.32735ms)
+✖ R11 update: a forged done item is refused (516.967806ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11787.674315
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R2 a ledger that drops a guide or prove pocket, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (1300.44589ms)
+  AssertionError [ERR_ASSERTION]: a row with three fields too: Traceback (most recent call last):
+    File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 518, in <module>
+      sys.exit(main())
+               ~~~~^^
+    File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 510, in main
+      code = commands[a.cmd](a.root.resolve(), a)
+    File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 370, in cmd_status
+      rows = load(root)
+    File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 153, in load
+      return valid([Row(*r) for r in records[1:]], guide(root))
+                    ~~~^^^^
+  TypeError: Row.__init__() missing 1 required positional argument: 'commit'
+  
+  + actual - expected
+  
+    [
+  +   1,
+  +   undefined
+  -   2,
+  -   'row 17'
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:190:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, undefined ],
+    expected: [ 2, 'row 17' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (660.290077ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /must be committed and named in reports\/P00\d-[AB]\.md or gates\/P00\d-[AB]\.md/. Input:
+  
+  "P001-B.1: check 1: '' is not the full hash of a commit in HEAD's history that changed evidence/P001-B.1/tests/\n" +
+    'P001-B.1: not marked done\n'
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:231:12
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "P001-B.1: check 1: '' is not the full hash of a commit in HEAD's history that changed evidence/P001-B.1/tests/\nP001-B.1: not marked done\n",
+    expected: /must be committed and named in reports\/P00\d-[AB]\.md or gates\/P00\d-[AB]\.md/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R4 a pocket whose committed spec names a test is a code pocket, even when its code and its spec were committed apart (468.839381ms)
+  AssertionError [ERR_ASSERTION]: mark reads the committed spec: P001-A.C: done
+  
+  
+  0 !== 1
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:277:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record refuses a forged command or an unknown pocket and runs nothing (2681.353846ms)
+  AssertionError [ERR_ASSERTION]: only a .test.mjs file is run, and record has no timeout option
+  + actual - expected
+  
+    [
+      2,
+  +   1,
+      2,
+  -   2
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:501:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 1, 2 ],
+    expected: [ 2, 2, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record runs only committed code: a changed tracked file or an untracked file outside the pocket's tests folder is refused (640.554611ms)
+  AssertionError [ERR_ASSERTION]: a changed test file and an untracked helper, in scripts/, in the pocket's evidence folder outside tests/ or elsewhere, are refused
+  + actual - expected
+  
+    [
+      2,
+      2,
+  +   0,
+      2,
+  -   2
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:526:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 2, 0, 2 ],
+    expected: [ 2, 2, 2, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record scans every file the run saved, in any folder or encoding, and its printed output, and refuses a secret in any of them (1458.057449ms)
+  AssertionError [ERR_ASSERTION]: a subfolder, a file that is not UTF-8, and the printed output of a passing and of a failing run: each refused, nothing saved or printed
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        4,
+        false,
+        0
+  ...
+      [
+  +     1,
+  +     true,
+  +     2
+  -     4,
+  -     false,
+  -     0
+      ]
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:608:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 4, false, 0 ], [ 4, false, 0 ], [ 4, false, 0 ], [ 1, true, 2 ] ],
+    expected: [ [ 4, false, 0 ], [ 4, false, 0 ], [ 4, false, 0 ], [ 4, false, 0 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record writes no machine name and only paths relative to the repository into the XML (395.924502ms)
+  AssertionError [ERR_ASSERTION]: b.xml: both suites keep an empty hostname
+  + actual - expected
+  
+    [
+  +   '<hostname>',
+  +   '<hostname>'
+  -   '',
+  -   ''
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:625:12
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ '<hostname>', '<hostname>' ],
+    expected: [ '', '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update (2075.098305ms)
+  AssertionError [ERR_ASSERTION]: ## 2026-12-08 20:10 IST
+  <!-- progress {"at":"2026-12-08T20:10+05:30","bp":666,"total":15,"done":["P001-A.B"]} -->
+  ```text
+  PROGRESS 6.66%  (1 / 15 pockets)   scripts/progress.py at 20:10 IST
+  Pichhle 3 ghante 0 min (17:10 IST se): +0.00% (0 pockets)
+  Abhi chal raha: kuch nahi
+  Atka hua: kuch nahi
+  Jaanch: 1 random done pocket dobara test kiye: 1/1 pass
+  Agla: tay nahi
+  ```
+  
+  ## 2026-12-08 17:10 IST
+  ```text
+  PROGRESS 6.66%  (1 / 15 pockets)   scripts/progress.py at 17:10 IST
+  Pichhle 3 ghante 10 min (14:00 IST se): -0.48% (1 pocket): P001-A.B · wapas doing: P001-A.A · total badla: 14 → 15
+  Abhi chal raha: kuch nahi
+  Atka hua: OA-02
+  Jaanch: 1 random done pocket dobara test kiye: 1/1 pass · wapas doing: P001-A.A
+  Agla: tay nahi
+  ```
+  
+  
+  ## 2026-12-08 14:00 IST
+  ```text
+  PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST
+  Pichhle 3 ghante: yeh pehla update hai
+  Abhi chal raha: P001-A.B: map
+  Atka hua: OA-02 waiting
+  Jaanch: 1 random done pocket dobara test kiye: 1/1 pass
+  Agla: P001-A.C then D
+  ```
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:847:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R11 update refuses a damaged progress comment before writing anything (1498.32735ms)
+  AssertionError [ERR_ASSERTION]: each damaged comment (a bad number, time, JSON or field, a time without its offset, a done that is not a list, a total or bp that is not a number, a comment that is not an object) is refused, and P001-A.A, failing check 2, stays done
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        2,
+        true,
+        true,
+  ...
+      [
+  +     0,
+  +     false,
+  +     false,
+  +     false
+  -     2,
+  -     true,
+  -     true,
+  -     true
+      ],
+      [
+  +     1,
+  +     false,
+  +     false,
+  -     2,
+        true,
+  -     true,
+  -     true
+      ]
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:863:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 0, false, false, false ], [ 1, false, false, true ] ],
+    expected: [ [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R11 update: a forged done item is refused (516.967806ms)
+  AssertionError [ERR_ASSERTION]: an item with a line break, a text that is not an id and a number are each refused before anything is written
+  + actual - expected
+  
+    [
+      [
+  +     0,
+  +     false,
+  -     2,
+        true,
+  +     false
+  -     true,
+  -     true
+      ],
+      [
+  +     0,
+  +     false,
+  -     2,
+        true,
+  +     false
+  -     true,
+  -     true
+      ],
+      [
+  +     1,
+  +     false,
+  -     2,
+        true,
+        true,
+  -     true
+      ]
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:904:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 0, false, true, false ], [ 0, false, true, false ], [ 1, false, true, true ] ],
+    expected: [ [ 2, true, true, true ], [ 2, true, true, true ], [ 2, true, true, true ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

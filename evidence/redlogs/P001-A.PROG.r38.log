@@ -1,0 +1,65 @@
+✖ R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs (3658.314429ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3794.997962
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:103:56
+✖ R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs (3658.314429ms)
+  AssertionError [ERR_ASSERTION]: record runs HEAD's failing test each time, mark refuses its run and status counts nothing
+  + actual - expected
+  
+    {
+      fsmonitor: [
+  +     0,
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+  -     1,
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      hook: [
+  +     0,
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+  -     1,
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      hooksPath: [
+  +     0,
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+  -     1,
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      replaced: [
+  +     0,
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+  -     1,
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:700:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:112:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { hook: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], hooksPath: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], replaced: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], fsmonitor: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ] },
+    expected: { hook: [ 1, 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST' ], hooksPath: [ 1, 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST' ], replaced: [ 1, 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST' ], fsmonitor: [ 1, 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

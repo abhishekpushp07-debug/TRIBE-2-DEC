@@ -1,0 +1,89 @@
+✖ R4 local config cannot change what the history lists: log.showRoot, log.showSignature, diff.renames, diff.ignoreSubmodules (3800.741865ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3920.649068
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R4 local config cannot change what the history lists: log.showRoot, log.showSignature, diff.renames, diff.ignoreSubmodules (3800.741865ms)
+  AssertionError [ERR_ASSERTION]: the two document pockets are done and the two code pockets refused without their tests, whatever the config says
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      noRenames: [
+        [
+          0,
+          ',Resource budget,done,ee1ce962559bb525cfa23097a9d014fd59e28cdd'
+        ],
+        [
+  +       1,
+  +       ',Map the template,todo,'
+  -       0,
+  -       ',Map the template,done,bc313e5954d27e302a40b4a11acfb24a13b346bc'
+        ],
+        [
+          1,
+          ',C13: Read and restate,todo,'
+        ],
+  ...
+        0,
+  +     0,
+        1,
+  -     1,
+        0
+      ],
+      renames: [
+        [
+          0,
+  ...
+        [
+  +       1,
+  +       ',Resource budget,todo,'
+  -       0,
+  -       ',Resource budget,done,ee1ce962559bb525cfa23097a9d014fd59e28cdd'
+        ],
+        [
+          0,
+          ',Map the template,done,bc313e5954d27e302a40b4a11acfb24a13b346bc'
+        ],
+  ...
+          0,
+  +       ',Read the facts,done,"a line a signature check printed'
+  -       ',Read the facts,done,7c41a9c0bcdab0a0a9d1fc0a91d0cbd48f7577af'
+        ]
+      ],
+      submodules: [
+        [
+          0,
+  ...
+        [
+  +       0,
+  +       ',C13: Read and restate,done,ee896daa0ba9e358e647c03e0b8f0ed1754d30dd'
+  -       1,
+  -       ',C13: Read and restate,todo,'
+        ],
+        [
+          0,
+          ',Read the facts,done,7c41a9c0bcdab0a0a9d1fc0a91d0cbd48f7577af'
+        ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:374:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { plain: [ 0, 0, 1, 0 ], showRoot: [ [Array], [Array], [Array], [Array] ], renames: [ [Array], [Array], [Array], [Array] ], noRenames: [ [Array], [Array], [Array], [Array] ], submodules: [ [Array], [Array], [Array], [Array] ], signature: [ [Array], [Array], [Array], [Array] ] },
+    expected: { plain: [ 0, 1, 1, 0 ], showRoot: [ [Array], [Array], [Array], [Array] ], renames: [ [Array], [Array], [Array], [Array] ], noRenames: [ [Array], [Array], [Array], [Array] ], submodules: [ [Array], [Array], [Array], [Array] ], signature: [ [Array], [Array], [Array], [Array] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

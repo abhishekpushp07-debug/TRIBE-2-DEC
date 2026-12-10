@@ -1,0 +1,54 @@
+✖ R5 check 1: a graft, in .git/info/grafts or GIT_GRAFT_FILE, or a commit-graph adds no commit to HEAD's history (989.62091ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1107.468831
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R5 check 1: a graft, in .git/info/grafts or GIT_GRAFT_FILE, or a commit-graph adds no commit to HEAD's history (989.62091ms)
+  AssertionError [ERR_ASSERTION]: git sees the side commit in HEAD's history each time, but mark refuses the pocket and status counts nothing
+  + actual - expected
+  
+    {
+      commitGraph: [
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST',
+        true
+      ],
+      graftFile: [
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST',
+        true
+      ],
+      grafts: [
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST',
+        true
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:445:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { grafts: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', true ], graftFile: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', true ], commitGraph: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', true ] },
+    expected: { grafts: [ 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST', true ], graftFile: [ 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST', true ], commitGraph: [ 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST', true ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

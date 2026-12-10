@@ -1,0 +1,71 @@
+✖ R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker (12079.547716ms)
+✖ R9 record scans every file the run saved, in any folder or encoding, and its printed output, and refuses a secret in any of them (727.20913ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12875.908096
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker (12079.547716ms)
+  AssertionError [ERR_ASSERTION]: the status line comes first
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:402:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: `Traceback (most recent call last):\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 478, in <module>\n    sys.exit(main())\n             ~~~~^^\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 470, in main\n    code: int = a.fn(a.root.resolve(), a)\n                ~~~~^^^^^^^^^^^^^^^^^^^^^\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 347, in cmd_status\n    failing, verified, _ = summarize(root, rows)\n                           ~~~~~~~~~^^^^^^^^^^^^\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 291, in summarize\n    if found := problems_of(tree, row, k, log):\n                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 273, in problems_of\n    return run_problems(tree, row.id, command, code)\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 260, in run_problems\n    return problems + [f"check 3: {f} holds a skip, todo, only or expectFailure marker" for f in files if MARKER.search(text(tree / f))]\n                                                                                                                        ~~~~^^^^^^^^^^\n  File "<scratch>/scratchpad/wt-PROG4b/scripts/progress.py", line 101, in text\n    return path.read_text(encoding="utf-8") if path.is_file() else ""\n           ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.13/pathlib/_local.py", line 546, in read_text\n    return PathBase.read_text(self, encoding, errors, newline)\n           ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "/usr/local/lib/python3.13/pathlib/_abc.py", line 633, in read_text\n    return f.read()\n           ~~~~~~^^\n  File "<frozen codecs>", line 325, in decode\nUnicodeDecodeError: 'utf-8' codec can't decode byte 0xe9 in position 145: invalid continuation byte\n`,
+    expected: /^PROGRESS 0\.00%/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record scans every file the run saved, in any folder or encoding, and its printed output, and refuses a secret in any of them (727.20913ms)
+  AssertionError [ERR_ASSERTION]: a subfolder, a file that is not UTF-8 and the printed output: each refused, nothing saved or printed
+  + actual - expected
+  
+    [
+      [
+  +     0,
+  -     4,
+        false,
+  +     3
+  -     0
+      ],
+      [
+  +     1,
+  -     4,
+        false,
+  +     2
+  -     0
+      ],
+      [
+  -     4,
+  -     false,
+        0,
+  +     true,
+  +     2
+      ]
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:529:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 0, false, 3 ], [ 1, false, 2 ], [ 0, true, 2 ] ],
+    expected: [ [ 4, false, 0 ], [ 4, false, 0 ], [ 4, false, 0 ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

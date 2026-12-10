@@ -1,0 +1,83 @@
+✖ R9 record and every worktree of HEAD refuse a checked-out file that is not HEAD's blob byte for byte (2372.407075ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2469.80567
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:103:56
+✖ R9 record and every worktree of HEAD refuse a checked-out file that is not HEAD's blob byte for byte (2372.407075ms)
+  AssertionError [ERR_ASSERTION]: each is refused, naming the file, nothing runs, and every worktree is removed
+  + actual - expected
+  
+    {
+      asFile: [
+  +     0,
+  +     undefined
+  -     2,
+  -     'docs/ledger.csv'
+      ],
+      eol: [
+  +     0,
+  +     undefined,
+  +     0,
+  +     undefined,
+  +     [
+  +       'node.xml',
+  +       'run.txt'
+  +     ]
+  -     2,
+  -     '.gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt',
+  -     2,
+  -     '.gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt',
+  -     []
+      ],
+      gitlink: [
+  +     0,
+  +     undefined
+  -     2,
+  -     'vendor/lib'
+      ],
+      ident: [
+  +     0,
+  +     undefined,
+  +     0,
+  +     undefined,
+  +     [
+  +       'node.xml',
+  +       'run.txt'
+  +     ]
+  -     2,
+  -     'scripts/test/P001-A.A.test.mjs',
+  -     2,
+  -     'scripts/test/P001-A.A.test.mjs',
+  -     []
+      ],
+      linked: 1,
+      sparse: [
+  +     0,
+  +     undefined
+  -     2,
+  -     'specs/P001-A.A/spec.md'
+      ],
+      worktrees: 1
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:742:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:112:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { ident: [ 0, undefined, 0, undefined, [Array] ], eol: [ 0, undefined, 0, undefined, [Array] ], linked: 1, asFile: [ 0, undefined ], sparse: [ 0, undefined ], gitlink: [ 0, undefined ], worktrees: 1 },
+    expected: { ident: [ 2, 'scripts/test/P001-A.A.test.mjs', 2, 'scripts/test/P001-A.A.test.mjs', [] ], eol: [ 2, '.gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt', 2, '.gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt', [] ], linked: 1, asFile: [ 2, 'docs/ledger.csv' ], sparse: [ 2, 'specs/P001-A.A/spec.md' ], gitlink: [ 2, 'vendor/lib' ], worktrees: 1 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

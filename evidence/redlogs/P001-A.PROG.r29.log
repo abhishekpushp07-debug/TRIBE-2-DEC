@@ -1,0 +1,46 @@
+✖ R7 record: a symlinked test file outside the tree is refused (273.008154ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 341.275872
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R7 record: a symlinked test file outside the tree is refused (273.008154ms)
+  AssertionError [ERR_ASSERTION]: record refuses it and runs nothing: ✔ R1 P001-A.A works (0.683286ms)
+  ℹ tests 1
+  ℹ suites 0
+  ℹ pass 1
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 61.161774
+  
+  + actual - expected
+  
+    [
+  +   0,
+  +   true
+  -   2,
+  -   false
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:432:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, true ],
+    expected: [ 2, false ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
