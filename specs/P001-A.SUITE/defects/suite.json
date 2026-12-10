@@ -1,0 +1,569 @@
+{
+ "id": "P001-A.SUITE.mut-suite",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/suite.test.mjs"
+ ],
+ "binds": [
+  "scripts/suite.mjs",
+  "scripts/suite-events.mjs"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "opt-ignores-dir",
+   "file": "scripts/suite.mjs",
+   "find": "const dir = opt(\"--dir\", \"scripts/test\")",
+   "replace": "const dir = \"scripts/test\"",
+   "covers": "R1 --dir"
+  },
+  {
+   "id": "list-default-outside-dir",
+   "file": "scripts/suite.mjs",
+   "find": "listFile = opt(\"--list\", join(dir, \"known-red.json\"))",
+   "replace": "listFile = opt(\"--list\", \"scripts/test/known-red.json\")",
+   "covers": "R2 the list in the test folder"
+  },
+  {
+   "id": "list-flag-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "listFile = opt(\"--list\", join(dir, \"known-red.json\"))",
+   "replace": "listFile = join(dir, \"known-red.json\")",
+   "covers": "R2 --list (V3)"
+  },
+  {
+   "id": "names-default-outside-dir",
+   "file": "scripts/suite.mjs",
+   "find": "namesFile = opt(\"--names\", join(dir, \"test-names.json\"))",
+   "replace": "namesFile = opt(\"--names\", \"scripts/test/test-names.json\")",
+   "covers": "F2 the names in the test folder"
+  },
+  {
+   "id": "names-flag-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "namesFile = opt(\"--names\", join(dir, \"test-names.json\"))",
+   "replace": "namesFile = join(dir, \"test-names.json\")",
+   "covers": "F2 --names (V3)"
+  },
+  {
+   "id": "stop-exits-1",
+   "file": "scripts/suite.mjs",
+   "find": "console.error(`suite: ${msg}`); process.exit(2);",
+   "replace": "console.error(`suite: ${msg}`); process.exit(1);",
+   "covers": "R1 R2 exit 2"
+  },
+  {
+   "id": "build-drops-fixtures",
+   "file": "scripts/suite.mjs",
+   "find": "const BUILD = [\"packages/fixtures\", \"apps/api\", \"apps/issuer\"];",
+   "replace": "const BUILD = [\"apps/api\", \"apps/issuer\"];",
+   "covers": "R1 the build"
+  },
+  {
+   "id": "build-on-no-build",
+   "file": "scripts/suite.mjs",
+   "find": "if (!argv.includes(\"--no-build\")) {",
+   "replace": "if (argv.includes(\"--no-build\")) {",
+   "covers": "R1 --no-build"
+  },
+  {
+   "id": "no-npm-ci-message",
+   "file": "scripts/suite.mjs",
+   "find": "if (!existsSync(tsc)) stop(\"node_modules is missing: run npm ci first\");",
+   "replace": "",
+   "covers": "R1 no node_modules"
+  },
+  {
+   "id": "build-fails-only-on-1",
+   "file": "scripts/suite.mjs",
+   "find": "if (b.status !== 0) stop(",
+   "replace": "if (b.status === 1) stop(",
+   "covers": "R1 a failed build (V3: exit 2, a signal)"
+  },
+  {
+   "id": "build-output-dropped",
+   "file": "scripts/suite.mjs",
+   "find": "):\\n${b.stdout}${b.stderr}`",
+   "replace": ")`",
+   "covers": "R1 the build's own output"
+  },
+  {
+   "id": "list-unreadable-empty",
+   "file": "scripts/suite.mjs",
+   "find": "catch (e) { stop(`known-red list ${listFile} is not readable JSON: ${e.message}`); }",
+   "replace": "catch (e) { list = []; }",
+   "covers": "R2 an unreadable list (V3)"
+  },
+  {
+   "id": "list-object-accepted",
+   "file": "scripts/suite.mjs",
+   "find": "Array.isArray(list) ? list : [null]",
+   "replace": "Array.isArray(list) ? list : []",
+   "covers": "R2 a list that is not an array (V3)"
+  },
+  {
+   "id": "entry-file-unchecked",
+   "file": "scripts/suite.mjs",
+   "find": "[x.file, x.test, x.owner, x.reason, x.expect]",
+   "replace": "[x.test, x.owner, x.reason, x.expect]",
+   "covers": "R2 F3 entry fields"
+  },
+  {
+   "id": "entry-test-unchecked",
+   "file": "scripts/suite.mjs",
+   "find": "[x.file, x.test, x.owner, x.reason, x.expect]",
+   "replace": "[x.file, x.owner, x.reason, x.expect]",
+   "covers": "R2 F3 entry fields (V3)"
+  },
+  {
+   "id": "entry-owner-unchecked",
+   "file": "scripts/suite.mjs",
+   "find": "[x.file, x.test, x.owner, x.reason, x.expect]",
+   "replace": "[x.file, x.test, x.reason, x.expect]",
+   "covers": "R2 F3 entry fields"
+  },
+  {
+   "id": "entry-reason-unchecked",
+   "file": "scripts/suite.mjs",
+   "find": "[x.file, x.test, x.owner, x.reason, x.expect]",
+   "replace": "[x.file, x.test, x.owner, x.expect]",
+   "covers": "R2 F3 entry fields"
+  },
+  {
+   "id": "entry-expect-unchecked",
+   "file": "scripts/suite.mjs",
+   "find": "[x.file, x.test, x.owner, x.reason, x.expect]",
+   "replace": "[x.file, x.test, x.owner, x.reason]",
+   "covers": "F3 expect"
+  },
+  {
+   "id": "entry-any-type",
+   "file": "scripts/suite.mjs",
+   "find": ".every((v) => typeof v === \"string\" && v.trim())",
+   "replace": ".every((v) => String(v ?? \"\").trim())",
+   "covers": "R2 F3 strings only (V3)"
+  },
+  {
+   "id": "entry-blank-accepted",
+   "file": "scripts/suite.mjs",
+   "find": ".every((v) => typeof v === \"string\" && v.trim())",
+   "replace": ".every((v) => typeof v === \"string\" && v)",
+   "covers": "R2 F3 blank fields"
+  },
+  {
+   "id": "whole-file-raw-compare",
+   "file": "scripts/suite.mjs",
+   "find": "if (normalize(x.test) === normalize(x.file)) stop(",
+   "replace": "if (x.test === x.file) stop(",
+   "covers": "R2 a whole file, however written (V3)"
+  },
+  {
+   "id": "whole-file-accepted",
+   "file": "scripts/suite.mjs",
+   "find": "if (normalize(x.test) === normalize(x.file)) stop(",
+   "replace": "if (false) stop(",
+   "covers": "R2 a whole file"
+  },
+  {
+   "id": "any-mjs-is-a-test",
+   "file": "scripts/suite.mjs",
+   "find": ".filter((f) => f.endsWith(\".test.mjs\"))",
+   "replace": ".filter((f) => f.endsWith(\".mjs\"))",
+   "covers": "R1 test files only (V3)"
+  },
+  {
+   "id": "key-not-normalized",
+   "file": "scripts/suite.mjs",
+   "find": "const key = (file, name) => `${normalize(file)} › ${name}`;",
+   "replace": "const key = (file, name) => `${file} › ${name}`;",
+   "covers": "R2 an entry's file however written (V3)"
+  },
+  {
+   "id": "context-kept",
+   "file": "scripts/suite.mjs",
+   "find": "const env = { ...process.env }; delete env.NODE_TEST_CONTEXT;",
+   "replace": "const env = { ...process.env };",
+   "covers": "F1 a run inside a test run (V3)"
+  },
+  {
+   "id": "no-spec-output",
+   "file": "scripts/suite.mjs",
+   "find": "[\"--test\", \"--test-reporter=spec\", \"--test-reporter-destination=stdout\",",
+   "replace": "[\"--test\",",
+   "covers": "R1 the spec output (V3)"
+  },
+  {
+   "id": "output-not-printed",
+   "file": "scripts/suite.mjs",
+   "find": "process.stdout.write(`${r.stdout}${r.stderr}`);",
+   "replace": "",
+   "covers": "R1 the spec output (V3)"
+  },
+  {
+   "id": "default-max-buffer",
+   "file": "scripts/suite.mjs",
+   "find": ", maxBuffer: 256 << 20 }",
+   "replace": " }",
+   "covers": "R1 a long output (V3)"
+  },
+  {
+   "id": "exit-forced",
+   "file": "scripts/suite.mjs",
+   "find": "process.exitCode = problems.length ? 1 : 0;",
+   "replace": "process.exit(problems.length ? 1 : 0);",
+   "covers": "R1 output whole through a pipe (V3, r25)"
+  },
+  {
+   "id": "no-files-status-1",
+   "file": "scripts/suite.mjs",
+   "find": ": { status: 0, stdout: \"\", stderr: \"\" };",
+   "replace": ": { status: 1, stdout: \"\", stderr: \"\" };",
+   "covers": "R2 no tests (V3)"
+  },
+  {
+   "id": "temp-folder-kept",
+   "file": "scripts/suite.mjs",
+   "find": "rmSync(tmp, { recursive: true, force: true });",
+   "replace": "",
+   "covers": "F1 the events file is removed (V3)"
+  },
+  {
+   "id": "events-unread",
+   "file": "scripts/suite.mjs",
+   "find": "const rows = existsSync(events) ? readFileSync(events, \"utf8\").split(\"\\n\").filter(Boolean).map((l) => JSON.parse(l)) : [];",
+   "replace": "const rows = [];",
+   "covers": "F1 events"
+  },
+  {
+   "id": "path-separator",
+   "file": "scripts/suite.mjs",
+   "find": "const full = (x) => key(x.file, x.path.join(\" › \"));",
+   "replace": "const full = (x) => key(x.file, x.path.join(\" / \"));",
+   "covers": "F1 full paths"
+  },
+  {
+   "id": "suites-are-tests",
+   "file": "scripts/suite.mjs",
+   "find": "const tests = rows.filter((x) => x.kind !== \"suite\")",
+   "replace": "const tests = rows",
+   "covers": "F2 tests, not suites"
+  },
+  {
+   "id": "failing-todo-is-new",
+   "file": "scripts/suite.mjs",
+   "find": "x.status === \"fail\" && !x.todo && x.failureType",
+   "replace": "x.status === \"fail\" && x.failureType",
+   "covers": "R2 a failing todo (V3)"
+  },
+  {
+   "id": "parent-of-failure-is-new",
+   "file": "scripts/suite.mjs",
+   "find": " && x.failureType !== \"subtestsFailed\"",
+   "replace": "",
+   "covers": "F1 a parent that fails only by its subtests"
+  },
+  {
+   "id": "message-unchecked",
+   "file": "scripts/suite.mjs",
+   "find": "key(x.file, x.test) === full(f) && f.message.includes(x.expect)",
+   "replace": "key(x.file, x.test) === full(f)",
+   "covers": "F3 expected message"
+  },
+  {
+   "id": "message-prefix-only",
+   "file": "scripts/suite.mjs",
+   "find": "f.message.includes(x.expect)",
+   "replace": "f.message.startsWith(x.expect)",
+   "covers": "F3 expected message within"
+  },
+  {
+   "id": "listed-by-path-only",
+   "file": "scripts/suite.mjs",
+   "find": ".filter((k) => !known.includes(k))",
+   "replace": ".filter((k) => !failures.map(full).includes(k))",
+   "covers": "F3 listed but failing otherwise"
+  },
+  {
+   "id": "listed-not-failing-unreported",
+   "file": "scripts/suite.mjs",
+   "find": ", ...listed_not_failing.map((k) => `listed in known-red but did not fail as expected (trim or fix the list): ${k}`)",
+   "replace": "",
+   "covers": "R2 trim the list"
+  },
+  {
+   "id": "new-failure-unreported",
+   "file": "scripts/suite.mjs",
+   "find": "...new_failures.map((k) => `new failure: ${k}`), ",
+   "replace": "",
+   "covers": "R1 a new failure is named (V3)"
+  },
+  {
+   "id": "skip-unreported",
+   "file": "scripts/suite.mjs",
+   "find": "if (x.skip || x.todo) problems.push",
+   "replace": "if (x.todo) problems.push",
+   "covers": "R2 F1 skipped"
+  },
+  {
+   "id": "todo-unreported",
+   "file": "scripts/suite.mjs",
+   "find": "if (x.skip || x.todo) problems.push",
+   "replace": "if (x.skip) problems.push",
+   "covers": "R2 F1 todo"
+  },
+  {
+   "id": "skipped-suite-unreported",
+   "file": "scripts/suite.mjs",
+   "find": "for (const x of rows) if (x.skip || x.todo)",
+   "replace": "for (const x of tests) if (x.skip || x.todo)",
+   "covers": "F1 a skipped suite"
+  },
+  {
+   "id": "no-tests-by-rows",
+   "file": "scripts/suite.mjs",
+   "find": "if (!tests.length) problems.push(\"no tests ran\");",
+   "replace": "if (!rows.length) problems.push(\"no tests ran\");",
+   "covers": "R2 only suites (V3)"
+  },
+  {
+   "id": "no-tests-accepted",
+   "file": "scripts/suite.mjs",
+   "find": "if (!tests.length) problems.push(\"no tests ran\");",
+   "replace": "",
+   "covers": "R2 no tests"
+  },
+  {
+   "id": "exit-1-unexplained",
+   "file": "scripts/suite.mjs",
+   "find": "if (r.status !== 0 && !(",
+   "replace": "if (r.status > 1 && !(",
+   "covers": "G2 exit 1 with no failure (V3)"
+  },
+  {
+   "id": "exit-1-without-known",
+   "file": "scripts/suite.mjs",
+   "find": "r.status === 1 && known.length && !new_failures.length",
+   "replace": "r.status === 1 && !new_failures.length",
+   "covers": "G2 exit 1 with no failure (V3)"
+  },
+  {
+   "id": "exit-1-beside-new",
+   "file": "scripts/suite.mjs",
+   "find": "r.status === 1 && known.length && !new_failures.length",
+   "replace": "r.status === 1 && known.length",
+   "covers": "G2 exit 1 beside a new failure"
+  },
+  {
+   "id": "exit-any-code",
+   "file": "scripts/suite.mjs",
+   "find": "r.status === 1 && known.length",
+   "replace": "r.status >= 1 && known.length",
+   "covers": "G2 exit 3"
+  },
+  {
+   "id": "exit-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "if (r.status !== 0 && !(",
+   "replace": "if (false && !(",
+   "covers": "F1 node's exit code"
+  },
+  {
+   "id": "signal-unnamed",
+   "file": "scripts/suite.mjs",
+   "find": "node exited ${r.status ?? r.signal}",
+   "replace": "node exited ${r.status}",
+   "covers": "G4 a signal"
+  },
+  {
+   "id": "repeat-twice-allowed",
+   "file": "scripts/suite.mjs",
+   "find": ".filter(([, n]) => n > 1)",
+   "replace": ".filter(([, n]) => n > 2)",
+   "covers": "G3 one path, one test"
+  },
+  {
+   "id": "repeat-tests-only",
+   "file": "scripts/suite.mjs",
+   "find": "const seen = new Map(); for (const x of rows)",
+   "replace": "const seen = new Map(); for (const x of tests)",
+   "covers": "G3 a repeated suite (V3)"
+  },
+  {
+   "id": "names-unsorted",
+   "file": "scripts/suite.mjs",
+   "find": "[...ran[f]].sort()",
+   "replace": "[...ran[f]]",
+   "covers": "F2 sorted names"
+  },
+  {
+   "id": "names-format",
+   "file": "scripts/suite.mjs",
+   "find": ", null, 1)}\\n`",
+   "replace": ")}\\n`",
+   "covers": "F2 the file's form (V3)"
+  },
+  {
+   "id": "write-names-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "if (argv.includes(\"--write-names\")) writeFileSync",
+   "replace": "if (false) writeFileSync",
+   "covers": "F2 --write-names"
+  },
+  {
+   "id": "names-unreadable-empty",
+   "file": "scripts/suite.mjs",
+   "find": "catch (e) { stop(`test names ${namesFile} are not readable JSON (write them with --write-names): ${e.message}`); }",
+   "replace": "catch (e) { names = {}; }",
+   "covers": "F2 no names file"
+  },
+  {
+   "id": "names-twice-accepted",
+   "file": "scripts/suite.mjs",
+   "find": "if (list.indexOf(n) !== i) stop(",
+   "replace": "if (false) stop(",
+   "covers": "G3 a names file listing a path twice"
+  },
+  {
+   "id": "names-unlisted-file-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "new Set([...Object.keys(names), ...Object.keys(ran)])",
+   "replace": "new Set(Object.keys(names))",
+   "covers": "F2 a file not listed (V3)"
+  },
+  {
+   "id": "names-gone-file-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "new Set([...Object.keys(names), ...Object.keys(ran)])",
+   "replace": "new Set(Object.keys(ran))",
+   "covers": "G4 a deleted file"
+  },
+  {
+   "id": "not-listed-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "if (!names[f]?.includes(n)) problems.push",
+   "replace": "if (false) problems.push",
+   "covers": "F2 a name not listed"
+  },
+  {
+   "id": "did-not-run-ignored",
+   "file": "scripts/suite.mjs",
+   "find": "if (!ran[f]?.has(n)) problems.push",
+   "replace": "if (false) problems.push",
+   "covers": "F2 a listed name that did not run"
+  },
+  {
+   "id": "pass-counts-skips",
+   "file": "scripts/suite.mjs",
+   "find": "tests.filter((x) => x.status === \"pass\" && !x.skip && !x.todo).length",
+   "replace": "tests.filter((x) => x.status === \"pass\").length",
+   "covers": "R1 the JSON line's counts (V3)"
+  },
+  {
+   "id": "fail-counts-new-only",
+   "file": "scripts/suite.mjs",
+   "find": "fail: failures.length",
+   "replace": "fail: new_failures.length",
+   "covers": "R1 the JSON line's counts (V3)"
+  },
+  {
+   "id": "known-red-counts-known",
+   "file": "scripts/suite.mjs",
+   "find": "known_red: list.length",
+   "replace": "known_red: known.length",
+   "covers": "R1 the JSON line's counts (V3)"
+  },
+  {
+   "id": "suite-ok-always",
+   "file": "scripts/suite.mjs",
+   "find": "suite_ok: problems.length === 0",
+   "replace": "suite_ok: true",
+   "covers": "R1 the JSON line"
+  },
+  {
+   "id": "exit-always-0",
+   "file": "scripts/suite.mjs",
+   "find": "process.exitCode = problems.length ? 1 : 0;",
+   "replace": "process.exitCode = 0;",
+   "covers": "R1 R2 exit 1"
+  },
+  {
+   "id": "start-ignored",
+   "file": "scripts/suite-events.mjs",
+   "find": "if (type !== \"test:start\" && type !== \"test:pass\" && type !== \"test:fail\") continue;",
+   "replace": "if (type !== \"test:pass\" && type !== \"test:fail\") continue;",
+   "covers": "F1 full paths"
+  },
+  {
+   "id": "file-absolute",
+   "file": "scripts/suite-events.mjs",
+   "find": "const file = data.file ? relative(process.cwd(), data.file) : \"\";",
+   "replace": "const file = data.file ?? \"\";",
+   "covers": "F1 the file, relative"
+  },
+  {
+   "id": "stack-not-cut",
+   "file": "scripts/suite-events.mjs",
+   "find": "stack.length = data.nesting; ",
+   "replace": "",
+   "covers": "F1 full paths"
+  },
+  {
+   "id": "file-failure-as-given",
+   "file": "scripts/suite-events.mjs",
+   "find": "const name = file && resolve(data.name) === resolve(file) ? file : data.name;",
+   "replace": "const name = data.name;",
+   "covers": "R2 a file's own failure, by its file (V3: an absolute folder)"
+  },
+  {
+   "id": "path-leaf-only",
+   "file": "scripts/suite-events.mjs",
+   "find": "path: [...stack.slice(0, data.nesting), name]",
+   "replace": "path: [name]",
+   "covers": "F1 full paths"
+  },
+  {
+   "id": "skip-by-truth",
+   "file": "scripts/suite-events.mjs",
+   "find": "skip: data.skip !== undefined && data.skip !== false",
+   "replace": "skip: Boolean(data.skip)",
+   "covers": "F1 a skip with an empty reason (V3)"
+  },
+  {
+   "id": "todo-by-truth",
+   "file": "scripts/suite-events.mjs",
+   "find": "todo: data.todo !== undefined && data.todo !== false",
+   "replace": "todo: Boolean(data.todo)",
+   "covers": "F1 a todo with an empty reason (V3)"
+  },
+  {
+   "id": "failure-type-dropped",
+   "file": "scripts/suite-events.mjs",
+   "find": "failureType: e?.failureType ?? \"\"",
+   "replace": "failureType: \"\"",
+   "covers": "F1 a parent that fails only by its subtests"
+  },
+  {
+   "id": "message-dropped",
+   "file": "scripts/suite-events.mjs",
+   "find": "const message = type === \"test:fail\" ? String(",
+   "replace": "const message = type === \"test:none\" ? String(",
+   "covers": "F3 the message"
+  },
+  {
+   "id": "pass-as-fail",
+   "file": "scripts/suite-events.mjs",
+   "find": "status: type === \"test:pass\" ? \"pass\" : \"fail\"",
+   "replace": "status: \"fail\"",
+   "covers": "F1 status"
+  },
+  {
+   "id": "harness-not-reporter",
+   "file": "package.json",
+   "find": "\"test:harness\": \"node scripts/suite.mjs\",",
+   "replace": "\"test:harness\": \"node --test scripts/test/\",",
+   "covers": "F6 make test"
+  }
+ ]
+}

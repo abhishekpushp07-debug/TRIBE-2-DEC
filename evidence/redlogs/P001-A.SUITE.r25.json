@@ -1,0 +1,21 @@
+{
+ "pocket": "P001-A.SUITE.r25",
+ "recorded_at": "2026-12-10T16:28:13.947Z",
+ "head": "0921d5d2d169b579e3f41857d33c6c0442e8290d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/mobile-lint.test.mjs",
+  " M scripts/test/suite.test.mjs",
+  " M specs/P001-A.SUITE/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^V3 a run that prints scripts/test/suite.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/suite.mjs",
+   "at_base": null,
+   "at_record": "3323045cd46ad26c80b0d08792759017f435a4ce"
+  }
+ ],
+ "log": "P001-A.SUITE.r25.log"
+}

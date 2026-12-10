@@ -58,4 +58,6 @@ for (const f of new Set([...Object.keys(names), ...Object.keys(ran)])) {
   for (const n of names[f] ?? []) if (!ran[f]?.has(n)) problems.push(`did not run: ${key(f, n)}`);
 }
 console.log(JSON.stringify({ suite_ok: problems.length === 0, tests: tests.length, pass: tests.filter((x) => x.status === "pass" && !x.skip && !x.todo).length, fail: failures.length, known_red: list.length, new_failures, listed_not_failing, problems }));
-process.exit(problems.length ? 1 : 0);
+// Version 3: the exit code is set, not forced. process.exit() would drop what a pipe (make test's tee) has not taken yet: past
+// 64 KiB of output, the rest and the JSON line were lost.
+process.exitCode = problems.length ? 1 : 0;

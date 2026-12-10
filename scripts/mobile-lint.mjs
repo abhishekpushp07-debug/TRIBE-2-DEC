@@ -13,13 +13,14 @@ const at = (o, k) => k.split(".").reduce((x, p) => (x && typeof x === "object" ?
 const leaves = (o, pre = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? leaves(v, `${pre}${k}.`) : [`${pre}${k}`]));
 const problems = []; let missingCopy = 0, missingHi = 0; const names = new Set();
 // P001-A.SUITE R3, F4, G1, SN1-SN5: a session key is a "tribe.session…" literal (a template too) or a constant bound to one
-// (`as const` allowed). An exported constant is a key in every file, also under an import alias, as ns.NAME or ns["NAME"], and
+// (`as const` and `satisfies` allowed). An exported constant is a key in every file, also under an import alias, as ns.NAME or ns["NAME"], and
 // under every name a re-export gives it (followed until no new name appears). Its one allowed use is the first argument of a
-// secure-store call (`secure.get/set/remove`, `x.secure.…`; `insecure.` is not one); any other use is a leak, and so is a key
+// secure-store call (`secure.get/set/remove`, `x.secure.…`, with `?.` too; `insecure.` is not one); any other use is a leak, and so is a key
 // literal in a .json file: keys live in code. Read: every .ts, .tsx, .js and .jsx file under the app but tests (they hold
 // fake stores), and every .json but package files and lockfiles; node_modules, build output and dot-folders are skipped.
 // With typescript in the repo's node_modules each file is parsed; without it the file is read line by line with comments
-// taken out, a statement wrapped over at most 5 more lines joined first. No pattern spans a file.
+// taken out, a statement wrapped over at most 5 more lines joined first. No pattern spans a file. In both readers a key is a
+// string that starts with tribe.session (version 3): text that only mentions it is not one.
 const SESSION = /^tribe\.session/, SECURE = new Set(["get", "set", "remove"]), SKIP = new Set(["node_modules", "dist", "build", "web-build"]);
 const tsDir = join(import.meta.dirname, "..", "node_modules", "typescript"), ts = existsSync(tsDir) ? createRequire(import.meta.url)(tsDir) : null;
 const tree = (d) => readdirSync(d).flatMap((f) => { const p = join(d, f); return !statSync(p).isDirectory() ? [p] : f.startsWith(".") || SKIP.has(f) ? [] : tree(p); });
@@ -31,7 +32,8 @@ const parsed = new Map(), KIND = { ".tsx": "TSX", ".jsx": "JSX", ".js": "JS" };
 const parse = (f) => { if (!parsed.has(f)) parsed.set(f, ts.createSourceFile(f, readFileSync(f, "utf8"), ts.ScriptTarget.Latest, true, ts.ScriptKind[KIND[extname(f)] ?? "TS"])); return parsed.get(f); };
 const visit = (n, fn) => { fn(n); ts.forEachChild(n, (c) => visit(c, fn)); };
 const isKeyText = (n) => (ts.isStringLiteralLike(n) && SESSION.test(n.text)) || (ts.isTemplateExpression(n) && SESSION.test(n.head.text));
-const unwrap = (e) => (e && ts.isAsExpression(e) ? unwrap(e.expression) : e);
+const wraps = (e) => ts.isAsExpression(e) || ts.isSatisfiesExpression(e);  // `as const`, `satisfies string` (version 3)
+const unwrap = (e) => (e && wraps(e) ? unwrap(e.expression) : e);
 const isBinding = (n) => ts.isVariableDeclaration(n) && ts.isIdentifier(n.name) && n.initializer !== undefined && isKeyText(unwrap(n.initializer));
 const isSecureCall = (c) => ts.isPropertyAccessExpression(c) && SECURE.has(c.name.text) && ((ts.isIdentifier(c.expression) && c.expression.text === "secure") || (ts.isPropertyAccessExpression(c.expression) && c.expression.name.text === "secure"));
 // An identifier that names a key without using it: a binding, an import, or a re-export (not one as default).
@@ -50,7 +52,7 @@ function leaksParsed(f, exported) {
   const { keys } = parsedKeys(f, exported); let leak = false;
   visit(parse(f), (n) => {
     let use = null;
-    if (isKeyText(n)) { let q = n; while (ts.isAsExpression(q.parent)) q = q.parent; use = isBinding(q.parent) && q.parent.initializer === q ? null : q; }
+    if (isKeyText(n)) { let q = n; while (wraps(q.parent)) q = q.parent; use = isBinding(q.parent) && q.parent.initializer === q ? null : q; }
     else if (ts.isPropertyAccessExpression(n) && exported.has(n.name.text)) use = n; // ns.NAME
     else if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) && exported.has(n.argumentExpression.text)) use = n; // ns["NAME"]
     else if (ts.isIdentifier(n) && keys.has(n.text) && !isNameSlot(n)) use = n;
@@ -91,7 +93,8 @@ function lineKeys(f, exported) {
   const keys = new Set(exported), out = new Set(), parts = []; let open = "";
   for (const l of statements(uncomment(readFileSync(f, "utf8").split("\n")))) {
     let kind = open, text = "";
-    if (open) { text = LIST_MID.test(l) ? l : (LIST_END.exec(l)?.[0] ?? ""); if (text !== l) open = ""; }
+    // A middle line keeps the list open; any other line ends it, also a } line that the end pattern takes whole (version 3).
+    if (open) { const mid = LIST_MID.test(l); text = mid ? l : (LIST_END.exec(l)?.[0] ?? ""); if (!mid) open = ""; }
     else if ((text = LIST_ONE.import.exec(l)?.[0] ?? "")) kind = "import";
     else if ((text = LIST_ONE.export.exec(l)?.[0] ?? "")) kind = "export";
     else { const m = LIST_OPEN.exec(l); if (m) { kind = open = m[1]; text = l; } }
@@ -105,8 +108,8 @@ function lineKeys(f, exported) {
 }
 function leaksByLines(f, exported) {
   const { keys, parts } = lineKeys(f, exported), names = [...keys].map((n) => String.raw`(?:[A-Za-z_]\w*\.)?${n}\b|[A-Za-z_]\w*\[\s*["']${n}["']\s*\]`);
-  const call = new RegExp(String.raw`\bsecure\.(?:get|set|remove)\(\s*(?:${[KEY, ...names].join("|")})`, "g");
-  return parts.map(({ rest }) => rest.replace(new RegExp(BIND, "g"), "").replace(call, "")).some((l) => /tribe\.session/.test(l) || [...keys].some((n) => new RegExp(String.raw`\b${n}\b`).test(l)));
+  const call = new RegExp(String.raw`\bsecure\??\.(?:get|set|remove)(?:\?\.)?\(\s*(?:${[KEY, ...names].join("|")})`, "g");
+  return parts.map(({ rest }) => rest.replace(new RegExp(BIND, "g"), "").replace(call, "")).some((l) => /["'\x60]tribe\.session/.test(l) || [...keys].some((n) => new RegExp(String.raw`\b${n}\b`).test(l)));
 }
 const exported = new Set();
 for (let size = -1; size !== exported.size;) { size = exported.size; for (const f of sources) for (const n of (ts ? parsedKeys : lineKeys)(f, exported).out) exported.add(n); }
