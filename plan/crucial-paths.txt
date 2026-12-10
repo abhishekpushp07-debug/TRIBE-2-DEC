@@ -1,0 +1,141 @@
+# The paths only the head changes (D-208; spec P001-A.CRUCIAL R1). scripts/crucial.mjs fails a commit signed by the hands
+# that changes one, and a task line whose paths disagree with its tag. One entry per line: an exact path; a folder that ends
+# in /, for everything under it; or a pattern, where * stays within one segment, **/ is any number of whole segments and a
+# final ** is everything below its folder. evidence/P001-A.CRUCIAL/list-derivation.txt classifies every tracked file under
+# scripts/, apps/, packages/, db/, plan/ and docs/ and at the root. Each new crucial pocket adds its files, red logs and
+# evidence here in the commit that writes its task line.
+
+# Rules and register
+GODS-PLAN.md
+CLAUDE.md
+AGENTS.md
+docs/CLAUDE-DETAIL.md
+docs/GODS-PLAN.pdf
+docs/books/
+docs/decisions/
+plan/02-decision-register.md
+plan/conflicts.md
+plan/crucial-paths.txt
+plan/crucial-test.md
+plan/crucial-units.csv
+
+# Gate, build and config (kind 11)
+.gitconfig
+.gitignore
+Makefile
+eslint.config.mjs
+gate.config.json
+package.json
+package-lock.json
+tsconfig.base.json
+
+# Proof and scan scripts (kind 8)
+scripts/gate.mjs
+scripts/hardened-git.mjs
+scripts/redlog.mjs
+scripts/mutate.mjs
+scripts/planted.mjs
+scripts/summaries.mjs
+scripts/crucial.mjs
+scripts/suite.mjs
+scripts/suite-events.mjs
+scripts/suite-check.mjs
+scripts/verify-steps.mjs
+scripts/evidence-pack.mjs
+scripts/contract-diff.mjs
+scripts/scan-logs.mjs
+scripts/secret-scan.sh
+scripts/scan-allowlist.json
+scripts/numbers-lint.mjs
+scripts/doubles.mjs
+scripts/briefing-check.mjs
+scripts/mobile-lint.mjs
+scripts/pg-bootstrap.sh
+scripts/test-db.sh
+packages/contracts/scripts/check.mjs
+
+# Budget code and the money it counts (kinds 8 and 1)
+scripts/budget.py
+scripts/cost-report.py
+plan/cost-ledger.csv
+plan/03-cost-plan.md
+
+# Data, security (kinds 3 and 9)
+scripts/restore-smoke.sh
+scripts/legacy-counts.py
+scripts/p001/android-sdk.sh
+
+# Their tests
+scripts/test/gate.test.mjs
+scripts/test/mutate.test.mjs
+scripts/test/planted.test.mjs
+scripts/test/evidence.test.mjs
+scripts/test/tools.test.mjs
+scripts/test/summaries.test.mjs
+scripts/test/suite.test.mjs
+scripts/test/mobile-lint.test.mjs
+scripts/test/budget.test.mjs
+scripts/test/cost-report.test.mjs
+scripts/test/crucial.test.mjs
+scripts/test/p001-verify-steps.test.mjs
+scripts/test/p007-contract.test.mjs
+scripts/test/p007-issuer.test.mjs
+scripts/test/p001-android-sdk.test.mjs
+scripts/test/p001-android-sdk.canaries.mjs
+scripts/test/p001-android-sdk.integration.mjs
+scripts/test/e2e/auth.e2e.mjs
+scripts/test/known-red.json
+
+# Defect lists
+specs/P001-A.GP-tools/defects/gate.json
+specs/P001-A.GP-tools/defects/budget.json
+specs/P001-A.GP-tools/defects/summaries.json
+specs/P001-A.SUITE/defects/
+specs/P001-A.CRUCIAL/defects/
+
+# Crucial evidence: red logs, mutation runs and test records
+evidence/redlogs/P001-A.GP.r*
+evidence/redlogs/P001-A.SUITE.*
+evidence/redlogs/P001-A.CRUCIAL.*
+evidence/redlogs/P001-A.B.*
+evidence/redlogs/P001-A.COST.*
+evidence/redlogs/P001-A.I.*
+evidence/P001-A.GP.mut-gate/
+evidence/P001-A.GP.mut-budget/
+evidence/P001-A.GP.mut-summaries/
+evidence/P001-A.SUITE.mut-*/
+evidence/P001-A.GP/gate-tests.txt
+evidence/P001-A.GP/mutate-tests.txt
+evidence/P001-A.GP/budget-tests.txt
+evidence/P001-A.GP/summaries-tests.txt
+evidence/P001-A.SUITE/
+evidence/P001-A.CRUCIAL/
+evidence/P001-A.B/
+evidence/P001-A.COST/
+evidence/P001-A.I/
+
+# App code and its tests
+apps/api/
+apps/worker/
+apps/issuer/
+apps/shim/server.py
+packages/policy/
+packages/contracts/
+packages/validators/
+packages/fixtures/
+db/
+
+# Policies and the release checklist (kinds 4 and 10)
+docs/policy/audience-policy.md
+docs/ops/deploy-checklist.md
+
+# Legacy, until S4 moves it, and the documents its gates read (kinds 3, 7, 8 and 9)
+backend/
+frontend/
+mobile/
+test_reports/
+docs/contracts/
+docs/events/
+docs/storage/
+docs/approvals/
+docs/evidence/
