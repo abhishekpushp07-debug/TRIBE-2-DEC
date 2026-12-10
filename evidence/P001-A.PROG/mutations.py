@@ -1,4 +1,4 @@
-# P001-A.PROG planted defects (version 4i). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# P001-A.PROG planted defects (version 4j). Each defect is one or more text replacements in scripts/progress.py. For each one a
 # copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
 # (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
 # once, each in its own detached worktree of HEAD, and removes them afterwards.
@@ -41,6 +41,8 @@ RESOLVED = "    head = resolved(root)  # after the checks above, which compare t
 BAD = '        bad += [] if hashed(kind, out[m.end():at - 1], oid) == oid else [f"{oid} ({kind})"]'
 KEEP = 'if not k.startswith("GIT_")} | GIT_ENV'
 ELIF = '        elif mode in ("100644", "100755") and os.path.isfile(path) and not os.path.islink(path):\n'
+CHECKED_ARGS = "if bad := [k for k, v in vars(a).items() if isinstance(v, str) and SURROGATE.search(v)]:"
+MODE = "        os.chmod(tmp, path.stat().st_mode & 0o7777 if path.exists() else 0o644)\n"
 FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a failed scan, an error or a SIGTERM leaves nothing unscanned behind\n"
        "            empty(tests)\n")
 
@@ -52,8 +54,9 @@ FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a fa
 # report; it showed Q1 to Q6 surviving; its Q11 to Q13 are its spot-runs S1 to S3 of three defects listed here since version 4g:
 # 'git: an fsmonitor command run (no core.fsmonitor=false)', 'worktree of HEAD: a path not C-quoted for hash-object (a quote or a
 # line break in a name)' and 'worktree of HEAD: a missing file accepted (a sparse checkout)'), "review 4h" one that the fix check of
-# version 4h planted (H1 to H10 in its report; it showed H1 to H5 surviving; H2 is not listed: it is equivalent, see below). Each is
-# caught here by the test named in its line of mutations.txt.
+# version 4h planted (H1 to H10 in its report; it showed H1 to H5 surviving; H2 is not listed: it is equivalent, see below), "review
+# 4i" one that the narrow check of version 4i planted (p1 to p11 in its plants; its findings name p6 and p5, tasks T074 and T075; p5 is
+# not listed, see below). Each is caught here by the test named in its line of mutations.txt.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("ledger: another header accepted", "R1", [("if not records or records[0] != FIELDS or widths:", "if not records or widths:")]),
     ("ledger: written with a fifth column", "R1",
@@ -477,9 +480,27 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("names: a file with a filter named with errors=replace, not its bytes", "R4", [('found[i].decode(errors="surrogateescape")', 'found[i].decode(errors="replace")')]),
     ("names: a file the byte check refuses named with errors=replace, not its bytes", "R4",
      [("n.decode(errors='surrogateescape') for n in bad[:3]", "n.decode(errors='replace') for n in bad[:3]")]),
-    ("names: stdout and stderr write a name's surrogates as escapes, not its bytes", "R4", [('            stream.reconfigure(errors="surrogateescape")\n', "            pass\n")]),
+    ("names: stderr writes a name's surrogates as escapes, not its bytes", "R4", [('        sys.stderr.reconfigure(errors="surrogateescape")\n', "        pass\n")]),
     # version 4i: git's reason in a refusal (a rewritten HEAD commit is refused by rev-parse, before sound() could name it)
     ("a refusal by git gives no reason (its standard error dropped)", "R10", [(" git: {one_line(e.stderr.decode(errors='surrogateescape'))}", "")]),
+    # version 4j: the narrow check of version 4i planted p1 to p11 (review/PROGi plant.py); p6 survived the whole test file and is T074.
+    # Its p5 ('main: stdout not reconfigured (stderr only)') is not listed: version 4j makes that the code (T075, a cut), since stdout
+    # prints no name; its p4 ('stderr not reconfigured') is the PG18 defect 'names: stderr writes ...' above.
+    ("git(): names and paths decoded with errors=replace, not surrogateescape (p6)", "review 4i",
+     [('return raw(root, *args).decode(errors="surrogateescape").strip()', 'return raw(root, *args).decode(errors="replace").strip()')]),
+    # version 4j: one defect per new rule of T076 (every argument but --root is UTF-8; PROGRESS.md through a temporary file and os.replace)
+    ("arguments: one that is not UTF-8 accepted (update fails part way, add leaves its temporary file)", "R11",
+     [(CHECKED_ARGS, "if bad := [k for k, v in vars(a).items() if False]:")]),
+    ("arguments: only update's text options checked (add's title is written)", "R11",
+     [(CHECKED_ARGS, CHECKED_ARGS.replace("isinstance(v, str)", 'k in ("now", "blocked", "next") and isinstance(v, str)'))]),
+    ("arguments: --root checked too (a repository path that is not UTF-8 refused)", "R11",
+     [(CHECKED_ARGS, CHECKED_ARGS.replace("isinstance(v, str) and SURROGATE.search(v)", "SURROGATE.search(str(v))"))]),
+    ("PROGRESS.md: written in place, not through a temporary file (a write that fails cuts it short)", "R11",
+     [('    replaced(root / PROGRESS_MD, head + entry + "".join("\\n" + r for r in rest))',
+       '    (root / PROGRESS_MD).write_text(head + entry + "".join("\\n" + r for r in rest), encoding="utf-8")')]),
+    ("PROGRESS.md: a write that fails leaves its temporary file", "R11", [("    except BaseException:\n        os.unlink(tmp)\n", "    except BaseException:\n")]),
+    ("PROGRESS.md: an existing file's mode not kept", "R11", [(MODE, MODE.replace("path.stat().st_mode & 0o7777 if path.exists() else 0o644", "0o644"))]),
+    ("PROGRESS.md: a new file made 0600 (mkstemp's mode)", "R11", [(MODE, MODE.replace("else 0o644", "else 0o600"))]),
 ]
 
 
@@ -563,7 +584,8 @@ def run_all(original: str, out_file: str, jobs: int) -> None:
             "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did; 'review 4c':",
             "# the fix check of version 4c planted it, M1 to M16; 'review 4d': the fix check of version 4d planted it, P1 to P12; 'review 4f':",
             "# the fix check of versions 4e and 4f planted it, F1 to F9; 'review 4g': the fix check of version 4g planted it, Q1 to Q10;",
-            "# 'review 4h': the fix check of version 4h planted it, H1 to H10, of which H2 is not listed, being equivalent);",
+            "# 'review 4h': the fix check of version 4h planted it, H1 to H10, of which H2 is not listed, being equivalent; 'review 4i':",
+            "# the narrow check of version 4i planted it, p6);",
             "# then the unchanged script's run and the count."]
     lines += [f"restored: pass {passed} fail {failed}", f"{caught} of {len(M)} caught"]
     Path(out_file).write_text("\n".join(head + lines) + "\n", encoding="utf-8")

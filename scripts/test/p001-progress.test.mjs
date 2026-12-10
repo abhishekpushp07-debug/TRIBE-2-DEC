@@ -1,11 +1,11 @@
 // @ts-check
-// P001-A.PROG version 4i: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
+// P001-A.PROG version 4j: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -455,6 +455,31 @@ repoTest("R4 a file name that is not UTF-8 is read and written back as its bytes
     entry: top(read(dir, "PROGRESS.md"))[0], filter: refusal("evidence/P001-A.B/* filter=hidden\n"), eol: refusal("evidence/P001-A.B/* text eol=crlf\n") },
   { record: 0, status: [0, line("7.14", 1, 14)], mark: 0, update: [0, line("14.28", 2, 14)], entry: line("14.28", 2, 14), filter: [2, true], eol: [2, true] },
   "the name is read verbatim, and a refusal that names it writes its bytes");
+});
+
+test("R4 a repository path that is not UTF-8 is read as its bytes: mark and status in the main checkout and in a linked worktree", () => {
+  const base = mkdtempSync(join(tmpdir(), "progress-")), plain = join(base, "repo"), linked = join(base, "linked");
+  try {
+    seed(plain);
+    assert.equal(done(plain, "P001-A.A").code, 0);
+    put(plain, "specs/P001-A.C/spec.md", "# Budget\n");
+    commit(plain);
+    // the main checkout's own path now ends in byte 0xE9 (Latin-1), which the shell passes as bytes (caf*); a linked worktree's git
+    // names git's common directory by that path, where mark takes its lock
+    renameSync(plain, Buffer.concat([Buffer.from(join(base, "caf")), Buffer.from([0xe9])]));
+    /** @param {string} script @param {...string} args */
+    const sh = (script, ...args) => spawnSync("sh", ["-c", script, "sh", base, ...args], { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: AT } });
+    assert.equal(sh('cd "$1"/caf* && exec git worktree add --quiet "$1/linked"').status, 0);
+    /** the script with --root the main checkout, as bytes @param {...string} args */
+    const inMain = (...args) => { const r = sh('b=$1 s=$2; shift 2; exec python3 "$s" --root "$b"/caf* "$@"', SCRIPT, ...args); return { code: r.status, out: r.stdout + r.stderr }; };
+    const marks = [inMain("mark", "P001-A.C", "done"), py(linked, ["mark", "P001-A.C", "done"])].map((r) => [r.code, r.out.trim()]);
+    const status = [inMain("status"), py(linked, ["status"])].map((r) => [r.code, first(r.out)]);
+    assert.deepEqual({ marks, status, ledger: row(linked, "P001-A.C").split(",")[2] },
+      { marks: [[0, "P001-A.C: done"], [0, "P001-A.C: done"]], status: [[0, line("14.28", 2, 14)], [0, line("14.28", 2, 14)]], ledger: "done" },
+      "git's common directory is found as its bytes, from the main checkout and from a linked worktree");
+  } finally {
+    rmSync(base, { recursive: true, force: true });
+  }
 });
 
 repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused", (dir) => {
@@ -1526,6 +1551,40 @@ repoTest("R11 update refuses a damaged progress comment before writing anything"
   assert.deepEqual(results, results.map(() => [2, true, true, true]),
     "each damaged comment (a bad number, time, JSON or field, a time without its offset, a done that is not a list, a total or bp that is not a number, "
     + "a comment that is not an object) is refused, and P001-A.A, failing check 2, stays done");
+});
+
+repoTest("R11 update refuses a text option that is not UTF-8 before anything is written, and add such a title", (dir) => {
+  assert.equal(py(dir, ["update"]).code, 0);
+  // P001-A.C marked done with a commit outside the history: update would move it back to doing
+  put(dir, "plan/progress.csv", ledger(dir).replace("P001-A.C,Resource budget,todo,", `P001-A.C,Resource budget,done,${"0".repeat(40)}`));
+  const md = read(dir, "PROGRESS.md"), csv = ledger(dir);
+  const temporary = () => [...readdirSync(dir), ...readdirSync(join(dir, "plan"))].filter((f) => f.endsWith(".tmp"));
+  const refused = [["update", "--now"], ["update", "--blocked"], ["update", "--next"], ["add", "P001-A.S4", "--title"]].map((args) => {
+    // the last argument ends in byte 0xE9 (Latin-1), which the shell passes as bytes
+    const r = spawnSync("sh", ["-c", 'exec python3 "$@" "$(printf "caf\\351")"', "sh", ...argv(dir, args)], { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: AT } });
+    return [r.status, r.stderr.includes(`refused: ${args[args.length - 1]?.slice(2)}: not UTF-8 text`), read(dir, "PROGRESS.md") === md, ledger(dir) === csv, temporary()];
+  });
+  const kept = py(dir, ["update", "--now", "café"], { PROGRESS_NOW: "2026-12-08T17:00:00+05:30" });
+  assert.deepEqual({ refused, kept: [kept.code, top(read(dir, "PROGRESS.md"))[2], row(dir, "P001-A.C").split(",")[2]] },
+    { refused: refused.map(() => [2, true, true, true, []]), kept: [0, "Abhi chal raha: café", "doing"] },
+    "each refusal names its argument and writes nothing: PROGRESS.md and the ledger keep their bytes and no temporary file is left; UTF-8 beyond ASCII is kept");
+});
+
+repoTest("R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was", (dir) => {
+  const path = join(dir, "PROGRESS.md");
+  assert.equal(py(dir, ["update"]).code, 0);
+  const made = statSync(path).mode & 0o777;
+  chmodSync(path, 0o640);
+  assert.equal(py(dir, ["update"], { PROGRESS_NOW: "2026-12-08T17:00:00+05:30" }).code, 0);
+  const kept = statSync(path).mode & 0o777;
+  // older entries past what a write may reach (ulimit -f 64: 32 KiB in dash's 512-byte blocks, 64 KiB in bash's), so the next write
+  // fails part way
+  const md = read(dir, "PROGRESS.md") + "\n## 2026-12-01 09:00 IST\n" + "an older line\n".repeat(8000);
+  put(dir, "PROGRESS.md", md);
+  const r = spawnSync("sh", ["-c", 'ulimit -f 64; exec python3 "$@"', "sh", ...argv(dir, ["update"])], { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: "2026-12-08T20:00:00+05:30" } });
+  assert.deepEqual({ made, kept, failed: [r.status, read(dir, "PROGRESS.md") === md, readdirSync(dir).filter((f) => f.endsWith(".tmp"))] },
+    { made: 0o644, kept: 0o640, failed: [2, true, []] },
+    "a new PROGRESS.md is 0644, an existing one keeps its mode, and a write that fails leaves PROGRESS.md as it was and no temporary file");
 });
 
 repoTest("R11 update: a pocket marked blocked during the re-check is not counted", async (dir) => {
