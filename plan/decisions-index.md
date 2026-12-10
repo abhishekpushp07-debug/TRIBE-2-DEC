@@ -54,3 +54,6 @@
 - D-205 · The owner's band: Opus 5.5 builds 28% to 32% of the code (God's Plan version 2: Rules 21, 22, 25, 29, 30, 32) · (b).
 - D-206 · CLAUDE.md becomes the always-on core; the old text is docs/CLAUDE-DETAIL.md with the same line numbers (GODS-PLAN.md Rule 45, Annex B) · (b).
 - D-207 · Classes, live rooms and course sales are built as one separable block, ready to be white-labelled (the owner's request of 10 Dec, last priority) · (b).
+- D-208 · How crucial work is found, split and kept with Opus 5.5 (the owner's order of 10 Dec) · (b).
+- D-209 · `scripts/planted.mjs` is kept beside the mutation runner (GODS-PLAN.md Rule 63; spec P001-A.GP R18) · (b).
+- D-210 · The Sonnet trial of the kind "tool script" did not pass; tool scripts stay with Opus 5.5 (Rule 33) · (b), as Rule 33 says.

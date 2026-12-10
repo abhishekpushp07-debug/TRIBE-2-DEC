@@ -139,6 +139,12 @@ Three reviewers of slice C's fix diff and one check of the O1 and O2 fixes repro
 - R37 Fences, a CommonMark subset (G10). An opener has up to 3 spaces of indent, then 3 or more backticks with no backtick after them on the line, or 3 or more tildes. A closer has up to 3 spaces of indent, then the opener's character at least as many times, and only spaces after. Killing tests: four spaces in is no fence; a file changed only by a merge commit makes its card stale (`rev-list` keeps merges). Tests: "summaries: only a CommonMark fence opens or closes a code block"; "summaries: a file changed only by a merge commit is stale".
 - R38 Budget killing tests (G11): a time without a zone is UTC when the log compares windows (budget.py's fullmatch); the current Haiku's higher price covers its 1-hour cache writes. Tests: "budget: a time without a zone is UTC in a logged window"; "cost-report: the current Haiku's higher price covers 1-hour writes".
 - Mutation proof (R32 to R38): the removal or weakening of each new check, and every plant the reviewers reported as surviving, join `specs/P001-A.GP-tools/defects/gate.json`, `specs/P001-A.GP-tools/defects/budget.json` and `specs/P001-A.GP-tools/defects/summaries.json`, and each list is rerun until 0 survive. One plant, the manifest not cleared after a restore, is an equivalent mutant and has no test.
+- R39 Pack bytes ignore user settings, and detail items are literal (G12; ON2, ON3).
+  - The diff runs git with GIT_CONFIG_GLOBAL=/dev/null and GIT_CONFIG_NOSYSTEM=1, and with `-U3 --inter-hunk-context=0 --no-renames -O/dev/null`.
+  - Every `detail` item must be a string that matches `^\d+(\.\d+)*$`. Otherwise the job exits 2, and the message names the item.
+  - Tests: "pack: diff.context and orderFile do not change the bytes"; "pack: a detail item that is not a number exits 2".
+  - Red logs: P001-A.GP.p4, P001-A.GP.p5.
+  - Built by the hands; the pack list catches 57 of 57.
 
 ## Out of scope
 progress.py (P001-A.PROG version 4 owns it); the trials' register entries (the head writes them); any app code.
