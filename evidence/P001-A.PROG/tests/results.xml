@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id" time="0.883927" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R2 a ledger that drops a guide or prove pocket, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it" time="1.250048" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json" time="1.342756" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 the kind is computed: code needs its tests, run its linked output, doc only its commit" time="2.536214" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 a pocket whose committed spec names a test is a code pocket, even when its code and its spec were committed apart" time="0.728787" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 the kind reads every file name verbatim: a code file with a non-ASCII name, or a commit of the spec and scripts/, makes a code pocket" time="0.313418" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 local config cannot change what the history lists: log.showRoot, log.showSignature, diff.renames, diff.ignoreSubmodules" time="3.309540" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 a path named like a revision changes no verdict: a committed file named HEAD, a stray one, a stray file named by HEAD's commit id" time="3.079099" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 the kind reads guide titles from HEAD's tree: an uncommitted edit of the guide changes no kind" time="0.472134" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 a file name that is not UTF-8 is read and written back as its bytes: record, status, mark and update give HEAD's verdict" time="1.668473" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R4 a repository path that is not UTF-8 is read as its bytes: mark and status in the main checkout and in a linked worktree" time="1.027106" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused" time="1.456546" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R5 check 1: a graft, in .git/info/grafts or GIT_GRAFT_FILE, or a commit-graph adds no commit to HEAD's history" time="0.809809" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R5 and R10 an object whose bytes do not hash to its id is refused: a rewritten tree of HEAD, a rewritten commit of its history" time="1.134272" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R5 HEAD is resolved once per command: a HEAD that moves to another branch after that changes no verdict" time="1.492863" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R5 the history refuses a commit of a merged side branch rewritten under its own id" time="0.372528" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not" time="2.194156" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R6 check 2: run.txt must hold a whitelisted command, its start time and exit code 0, with its XML committed" time="1.480186" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker" time="3.580640" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R7 record: a symlinked test file outside the tree is refused" time="0.270972" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R8 mark sets done only when the checks pass, with the newest proof commit, and other statuses as given" time="1.458598" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record refuses a forged command or an unknown pocket and runs nothing" time="2.640533" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record runs only committed code: a changed tracked file or an untracked file outside the pocket's tests folder is refused" time="0.771256" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: an assume-unchanged or skip-worktree file is refused" time="0.801005" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: a file with a clean or smudge filter is refused" time="2.440346" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: a change hidden by a stale index is not what record runs" time="0.690259" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs" time="2.801611" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record and every worktree of HEAD refuse a checked-out file that is not HEAD's blob byte for byte" time="1.979559" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index" time="2.220922" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 every git call runs with the script's own flags, environment and umask, so global config and attributes are not read" time="2.085198" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets" time="1.450077" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record scans every file the run saved, in any folder or encoding, and its printed output, and refuses a secret in any of them" time="1.253463" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record writes no machine name and only paths relative to the repository into the XML" time="0.357407" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: a failing run's stack trace names no machine path" time="0.663256" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: a repository path with a space or non-ASCII letters is masked" time="0.360217" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record kills the whole process group at its timeout" time="5.240516" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 no process outlives its run: a test's background process, and a record or update stopped by SIGTERM, leave nothing behind" time="1.355499" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R9 record: SIGTERM leaves no unscanned output" time="0.605944" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing" time="6.853539" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R10 the re-check runs in a fresh worktree of HEAD with the main checkout's node_modules linked, and removes it" time="1.766900" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R10 the re-check's outcome is its own: a re-run that writes no XML, or outlives the timeout after writing one, moves the pocket back" time="6.874746" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip or a hand-written XML moves the pocket back" time="1.563227" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R10 a worktree of HEAD refuses a tree rewritten under its own id that git lists last" time="0.523080" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R10 record refuses HEAD's commit rewritten under its own id to name another tree, and names it" time="0.485457" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update" time="2.150450" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R11 update refuses a damaged progress comment before writing anything" time="1.491967" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R11 update refuses a text option that is not UTF-8 before anything is written, and add such a title" time="0.616130" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was" time="0.449643" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R11 update: a pocket marked blocked during the re-check is not counted" time="1.612847" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R11 update: a forged done item is refused" time="0.695645" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode" time="5.287432" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R12 a mark made while update re-checks is kept, a new done included, and only the rows update moved back are listed" time="2.567808" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<testcase name="R12 update: a re-mark with the same commit is judged by the re-check" time="1.551857" classname="test" file="scripts/test/p001-progress.test.mjs"/>
+	<!-- tests 53 -->
+	<!-- suites 0 -->
+	<!-- pass 53 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 93165.997386 -->
+</testsuites>
