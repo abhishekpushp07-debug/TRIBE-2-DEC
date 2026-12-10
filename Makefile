@@ -34,6 +34,7 @@ numbers:
 	@node scripts/numbers-lint.mjs $$(ls memory/product/try/P0*/report.md | awk -F/ '$$4 >= "P005"')
 # P005 J, S, T, U: test doubles policy, tester briefings, log redaction, secrets (plus the scanners' own planted self-tests).
 scans:
+	@mkdir -p .run  # P001-A.SUITE R6: `make scans` alone, in a fresh checkout (`test` makes .run/ too)
 	@node scripts/doubles.mjs > /dev/null
 	@node scripts/briefing-check.mjs memory/product/try/tools/TESTER-BRIEFING.md $$(ls memory/product/try/P0*/briefing-*.md 2>/dev/null) > /dev/null
 	@node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/) > /dev/null || node scripts/scan-logs.mjs --allowlist scripts/scan-allowlist.json .run $$(ls -d memory/product/try/P0*/)

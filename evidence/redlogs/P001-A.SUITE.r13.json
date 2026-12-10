@@ -1,0 +1,38 @@
+{
+ "pocket": "P001-A.SUITE.r13",
+ "recorded_at": "2026-12-09T21:33:06.558Z",
+ "head": "c556aa80acc10f7d602594a814f4ca9f87a94807",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M package.json",
+  " M scripts/mobile-lint.mjs",
+  " M scripts/suite.mjs",
+  " M scripts/test/known-red.json",
+  " M scripts/test/mobile-lint.test.mjs",
+  " M scripts/test/mobile-switch.test.mjs",
+  " M scripts/test/suite.test.mjs",
+  " M scripts/test/ui.test.mjs",
+  "?? evidence/redlogs/P001-A.SUITE.r10.json",
+  "?? evidence/redlogs/P001-A.SUITE.r10.log",
+  "?? evidence/redlogs/P001-A.SUITE.r11.json",
+  "?? evidence/redlogs/P001-A.SUITE.r11.log",
+  "?? evidence/redlogs/P001-A.SUITE.r12.json",
+  "?? evidence/redlogs/P001-A.SUITE.r12.log",
+  "?? evidence/redlogs/P001-A.SUITE.r8.json",
+  "?? evidence/redlogs/P001-A.SUITE.r8.log",
+  "?? evidence/redlogs/P001-A.SUITE.r9.json",
+  "?? evidence/redlogs/P001-A.SUITE.r9.log",
+  "?? scripts/suite-events.mjs",
+  "?? scripts/test/test-names.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^F5 scripts/test/suite.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/suite.mjs",
+   "at_base": null,
+   "at_record": "ee32ce5b51d573a40fee11f24d78018d0118ef2c"
+  }
+ ],
+ "log": "P001-A.SUITE.r13.log"
+}

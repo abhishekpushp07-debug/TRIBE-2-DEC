@@ -1,0 +1,29 @@
+✖ H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium (677.584318ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 776.863465
+
+✖ failing tests:
+
+test at scripts/test/ui.test.mjs:30:1
+✖ H/I when Playwright's own browser build is missing, the runner uses the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium (677.584318ms)
+  AssertionError [ERR_ASSERTION]: "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nbrowserType.launch: Executable doesn't exist at /tmp/pw-4NEtPy/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new browser"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/ui.test.mjs:37:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

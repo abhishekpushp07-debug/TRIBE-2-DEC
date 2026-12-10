@@ -1,0 +1,78 @@
+✖ E/G/O G1 the parser flags a leak after a side-effect import, an import() call or a string holding from "x", and a key in a template; a multi-line import used only through the secure store passes (65.481149ms)
+✖ E/G/O G1 without typescript in the repo's node_modules the lint reads each line on its own, with the same verdicts: the app passes and every planted session fault is flagged (114.834392ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 247.098217
+
+✖ failing tests:
+
+test at scripts/test/mobile-lint.test.mjs:74:1
+✖ E/G/O G1 the parser flags a leak after a side-effect import, an import() call or a string holding from "x", and a key in a template; a multi-line import used only through the secure store passes (65.481149ms)
+  AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/planted-alias.ts: session material outside the secure store\",\"src/core/planted-constant.ts: session material outside the secure store\",\"src/core/planted-insecure.ts: session material outside the secure store\",\"src/core/planted-leak.ts: session material outside "
+  + actual - expected
+  
+    [
+      'src/core/planted-alias.ts: session material outside the secure store',
+      'src/core/planted-constant.ts: session material outside the secure store',
+  -   'src/core/planted-dynimport.ts: session material outside the secure store',
+      'src/core/planted-insecure.ts: session material outside the secure store',
+      'src/core/planted-leak.ts: session material outside the secure store',
+      'src/core/planted-literal.ts: session material outside the secure store',
+      'src/core/planted-mixed.ts: session material outside the secure store',
+      'src/core/planted-namespace.ts: session material outside the secure store',
+  -   'src/core/planted-sideimport.ts: session material outside the secure store',
+  -   'src/core/planted-strfrom.ts: session material outside the secure store',
+      'src/core/planted-template.ts: session material outside the secure store'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-lint.test.mjs:76:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/core/planted-alias.ts: session material outside the secure store', 'src/core/planted-constant.ts: session material outside the secure store', 'src/core/planted-insecure.ts: session material outside the secure store', 'src/core/planted-leak.ts: session material outside the secure store', 'src/core/planted-literal.ts: session material outside the secure store', 'src/core/planted-mixed.ts: session material outside the secure store', 'src/core/planted-namespace.ts: session material outside the secure store', 'src/core/planted-template.ts: session material outside the secure store' ],
+    expected: [ 'src/core/planted-alias.ts: session material outside the secure store', 'src/core/planted-constant.ts: session material outside the secure store', 'src/core/planted-dynimport.ts: session material outside the secure store', 'src/core/planted-insecure.ts: session material outside the secure store', 'src/core/planted-leak.ts: session material outside the secure store', 'src/core/planted-literal.ts: session material outside the secure store', 'src/core/planted-mixed.ts: session material outside the secure store', 'src/core/planted-namespace.ts: session material outside the secure store', 'src/core/planted-sideimport.ts: session material outside the secure store', 'src/core/planted-strfrom.ts: session material outside the secure store', 'src/core/planted-template.ts: session material outside the secure store' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mobile-lint.test.mjs:79:1
+✖ E/G/O G1 without typescript in the repo's node_modules the lint reads each line on its own, with the same verdicts: the app passes and every planted session fault is flagged (114.834392ms)
+  AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/planted-alias.ts: session material outside the secure store\",\"src/core/planted-constant.ts: session material outside the secure store\",\"src/core/planted-insecure.ts: session material outside the secure store\",\"src/core/planted-leak.ts: session material outside "
+  + actual - expected
+  
+    [
+      'src/core/planted-alias.ts: session material outside the secure store',
+      'src/core/planted-constant.ts: session material outside the secure store',
+  -   'src/core/planted-dynimport.ts: session material outside the secure store',
+      'src/core/planted-insecure.ts: session material outside the secure store',
+      'src/core/planted-leak.ts: session material outside the secure store',
+      'src/core/planted-literal.ts: session material outside the secure store',
+      'src/core/planted-mixed.ts: session material outside the secure store',
+      'src/core/planted-namespace.ts: session material outside the secure store',
+  -   'src/core/planted-sideimport.ts: session material outside the secure store',
+  -   'src/core/planted-strfrom.ts: session material outside the secure store',
+      'src/core/planted-template.ts: session material outside the secure store'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-lint.test.mjs:82:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/core/planted-alias.ts: session material outside the secure store', 'src/core/planted-constant.ts: session material outside the secure store', 'src/core/planted-insecure.ts: session material outside the secure store', 'src/core/planted-leak.ts: session material outside the secure store', 'src/core/planted-literal.ts: session material outside the secure store', 'src/core/planted-mixed.ts: session material outside the secure store', 'src/core/planted-namespace.ts: session material outside the secure store', 'src/core/planted-template.ts: session material outside the secure store' ],
+    expected: [ 'src/core/planted-alias.ts: session material outside the secure store', 'src/core/planted-constant.ts: session material outside the secure store', 'src/core/planted-dynimport.ts: session material outside the secure store', 'src/core/planted-insecure.ts: session material outside the secure store', 'src/core/planted-leak.ts: session material outside the secure store', 'src/core/planted-literal.ts: session material outside the secure store', 'src/core/planted-mixed.ts: session material outside the secure store', 'src/core/planted-namespace.ts: session material outside the secure store', 'src/core/planted-sideimport.ts: session material outside the secure store', 'src/core/planted-strfrom.ts: session material outside the secure store', 'src/core/planted-template.ts: session material outside the secure store' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,112 @@
+✖ R1 R2 a failure not on the known-red list makes the reporter exit 1 and is named; a clean run exits 0 (58.115561ms)
+✖ R2 a listed failure that still fails is accepted; a listed test that passes, or is in another file, makes the reporter exit 1 (35.783623ms)
+✖ R2 the list is refused when an entry lacks its owner or reason, or names a whole file (38.945658ms)
+✖ R2 a test file that fails to load is a new failure under its file name, and its listed tests count as not failing (31.443388ms)
+✖ R2 a skipped or todo test, a timed-out test, or a run with no tests makes the reporter exit 1 (41.524753ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.737169
+
+✖ failing tests:
+
+test at scripts/test/suite.test.mjs:24:1
+✖ R1 R2 a failure not on the known-red list makes the reporter exit 1 and is named; a clean run exits 0 (58.115561ms)
+  AssertionError [ERR_ASSERTION]: " (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.22.3\n"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:25:62)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:30:1
+✖ R2 a listed failure that still fails is accepted; a listed test that passes, or is in another file, makes the reporter exit 1 (35.783623ms)
+  AssertionError [ERR_ASSERTION]: " (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.22.3\n"
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:39:1
+✖ R2 the list is refused when an entry lacks its owner or reason, or names a whole file (38.945658ms)
+  AssertionError [ERR_ASSERTION]: {"file":"t/b.test.mjs","test":"b breaks","owner":"","reason":"unfinished product work"} " (node:internal/modules/cjs/loader:1564:15)\n    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)\n    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)\n    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)\n    at Module._load (node:internal/modules/cjs/loader:1341:5)\n    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)\n    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)\n    at node:internal/main/run_main_module:33:47 {\n  code: 'MODULE_NOT_FOUND',\n  requireStack: []\n}\n\nNode.js v24.22.3\n"
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:42:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:46:1
+✖ R2 a test file that fails to load is a new failure under its file name, and its listed tests count as not failing (31.443388ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + undefined
+  - [
+  -   't/b.test.mjs › t/b.test.mjs'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:49:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: [ 't/b.test.mjs › t/b.test.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:52:1
+✖ R2 a skipped or todo test, a timed-out test, or a run with no tests makes the reporter exit 1 (41.524753ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'join')
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:53:160)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7)

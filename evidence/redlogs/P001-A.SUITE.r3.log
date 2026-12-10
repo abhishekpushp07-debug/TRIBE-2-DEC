@@ -1,0 +1,27 @@
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (3.220782ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 100.217479
+
+✖ failing tests:
+
+test at scripts/test/mobile-switch.test.mjs:12:1
+✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (3.220782ms)
+  AssertionError [ERR_ASSERTION]: legacy/tribe-21-final.json records the commit the tag names
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-switch.test.mjs:13:64)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.SUITE.r21",
+ "recorded_at": "2026-12-09T22:58:07.835Z",
+ "head": "402a81640f9185d124f2fd941b7213713b3d1f2c",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/mobile-lint.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^E/G/O SN1 scripts/test/mobile-lint.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mobile-lint.mjs",
+   "at_base": "d8f5dfd528172d67b5e18a050e6a6fb9e3027dcc",
+   "at_record": "97be992b9dee4ad8fdad5d0864f629cb2c9e8af6"
+  }
+ ],
+ "log": "P001-A.SUITE.r21.log"
+}

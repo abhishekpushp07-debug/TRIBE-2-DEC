@@ -1,0 +1,49 @@
+✖ F2 a listed name that did not run fails (a test that calls process.exit(0) hides the rest), and so does a name that is not listed (195.871213ms)
+✖ F2 --write-names writes each file's sorted full names, duplicates kept (197.748203ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 465.086079
+
+✖ failing tests:
+
+test at scripts/test/suite.test.mjs:114:1
+✖ F2 a listed name that did not run fails (a test that calls process.exit(0) hides the rest), and so does a name that is not listed (195.871213ms)
+  AssertionError [ERR_ASSERTION]: "✔ t/b.test.mjs (69.087596ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 96.801154\n{\"suite_ok\":true,\"tests\":1,\"pass\":1,\"fail\":0,\"known_red\":0,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:116:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:123:1
+✖ F2 --write-names writes each file's sorted full names, duplicates kept (197.748203ms)
+  AssertionError [ERR_ASSERTION]: --write-names wrote t/test-names.json "✔ z (1.055717ms)\n▶ g\n  ✔ y (0.235275ms)\n✔ g (0.632529ms)\n✔ a (0.321513ms)\n✔ a (0.346003ms)\n✔ b1 (0.724124ms)\nℹ tests 5\nℹ suites 1\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 100.240789\n{\"suite_ok\":true,\"tests\":5,\"pass\":5,\"fail\":0,\"known_red\":0,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:125:55)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
