@@ -1,0 +1,1603 @@
+✖ crucial: a bad list line fails the check (64.335743ms)
+✖ crucial: exact, folder and pattern entries match as written (77.22869ms)
+✖ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (88.812586ms)
+✖ crucial: CRLF entries match and unmatched entries warn (69.822112ms)
+✖ crucial: a missing list fails the check (57.9569ms)
+✖ crucial: commits the anchor reaches are not judged (65.259106ms)
+✖ crucial: a hands commit on a branch forked before the anchor fails (96.506795ms)
+✖ crucial: a list added on a side branch does not move the anchor (68.838977ms)
+✖ crucial: the list in force at the parent is used (71.683016ms)
+✖ crucial: a hands commit to a crucial path fails (65.202976ms)
+✖ crucial: the failure names the commit, the path and the entry (67.485302ms)
+✖ crucial: all failures are reported (84.438252ms)
+✖ crucial: a head commit to a crucial path passes (66.572435ms)
+✖ crucial: a hands commit to an ordinary path passes (78.775477ms)
+✖ crucial: a hands delete of a crucial path fails (60.778587ms)
+✖ crucial: a hands rename out of a crucial path fails (80.183741ms)
+✖ crucial: a hands change to the list itself fails (70.101796ms)
+✖ crucial: trailers in any letter case, Sonnet or Haiku, are hands (78.107227ms)
+✖ crucial: a hands merge of tribe that brings crucial changes passes (76.082174ms)
+✖ crucial: a hands merge that keeps an old crucial file fails (102.857366ms)
+✖ crucial: a hands merge that changes a crucial file neither side changed fails (73.898912ms)
+✖ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (84.660535ms)
+✖ crucial: an untagged new task line fails (82.423652ms)
+✖ crucial: a task line with two builder tags fails (93.060558ms)
+✖ crucial: an old untagged task line is exempt (100.788551ms)
+✖ crucial: an old untagged line fails once its box is ticked (73.044518ms)
+✖ crucial: an untagged line from a branch forked before the anchor fails (72.007533ms)
+✖ crucial: an uncommitted untagged task line fails (73.655846ms)
+✖ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (69.863204ms)
+✖ crucial: a [hands] task naming a crucial path fails (57.540196ms)
+✖ crucial: a builder line with no path fails (73.998374ms)
+✖ crucial: a path outside backticks fails (62.845129ms)
+✖ crucial: a backticked command is not a path (65.533928ms)
+✖ crucial: user diff settings do not hide a path (108.063429ms)
+✖ crucial: repo settings and replace refs do not hide a change (97.275262ms)
+✖ crucial: a graft file does not hide a commit (69.325099ms)
+✖ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (119.176719ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 0
+ℹ fail 37
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3071.432333
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:68:1
+✖ crucial: a bad list line fails the check (64.335743ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'plan/crucial-paths.txt line 12: has a space at either end',
+  -   'plan/crucial-paths.txt line 13: holds a .. segment',
+  -   'plan/crucial-paths.txt line 3: starts with /',
+  -   'plan/crucial-paths.txt line 4: holds a .. segment',
+  -   'plan/crucial-paths.txt line 5: holds a backslash',
+  -   'plan/crucial-paths.txt line 6: has a space at either end',
+  -   'plan/crucial-paths.txt line 7: has a space at either end',
+  -   'plan/crucial-paths.txt line 8: has a space at either end',
+  -   'plan/crucial-paths.txt line 9: is ** alone'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:72:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'plan/crucial-paths.txt line 12: has a space at either end', 'plan/crucial-paths.txt line 13: holds a .. segment', 'plan/crucial-paths.txt line 3: starts with /', 'plan/crucial-paths.txt line 4: holds a .. segment', 'plan/crucial-paths.txt line 5: holds a backslash', 'plan/crucial-paths.txt line 6: has a space at either end', 'plan/crucial-paths.txt line 7: has a space at either end', 'plan/crucial-paths.txt line 8: has a space at either end', 'plan/crucial-paths.txt line 9: is ** alone' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:80:1
+✖ crucial: exact, folder and pattern entries match as written (77.22869ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '8877872: dot.txt matches dot.txt (a hands commit)',
+  -   '8877872: exact/a.txt matches exact/a.txt (a hands commit)',
+  -   '8877872: folder/x/y.txt matches folder/ (a hands commit)',
+  -   '8877872: pat/x.js matches pat/*.js (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:86:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '8877872: dot.txt matches dot.txt (a hands commit)', '8877872: exact/a.txt matches exact/a.txt (a hands commit)', '8877872: folder/x/y.txt matches folder/ (a hands commit)', '8877872: pat/x.js matches pat/*.js (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:89:1
+✖ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (88.812586ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '8bdb06f: a/b matches a/**/b (a hands commit)',
+  -   '8bdb06f: a/x/y/b matches a/**/b (a hands commit)',
+  -   '8bdb06f: apps/x matches apps/** (a hands commit)',
+  -   '8bdb06f: apps/x/y matches apps/** (a hands commit)',
+  -   '8bdb06f: q/r/z.txt matches **/z.txt (a hands commit)',
+  -   '8bdb06f: z.txt matches **/z.txt (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:95:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '8bdb06f: a/b matches a/**/b (a hands commit)', '8bdb06f: a/x/y/b matches a/**/b (a hands commit)', '8bdb06f: apps/x matches apps/** (a hands commit)', '8bdb06f: apps/x/y matches apps/** (a hands commit)', '8bdb06f: q/r/z.txt matches **/z.txt (a hands commit)', '8bdb06f: z.txt matches **/z.txt (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:101:1
+✖ crucial: CRLF entries match and unmatched entries warn (69.822112ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '7e26c38: crucial/a.txt matches crucial/a.txt (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:108:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '7e26c38: crucial/a.txt matches crucial/a.txt (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:116:1
+✖ crucial: a missing list fails the check (57.9569ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'plan/crucial-paths.txt is missing'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:118:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'plan/crucial-paths.txt is missing' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:123:1
+✖ crucial: commits the anchor reaches are not judged (65.259106ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:132:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:136:1
+✖ crucial: a hands commit on a branch forked before the anchor fails (96.506795ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '8cb13e1: crucial/b.txt matches crucial/ (a hands commit)',
+  -   'e864317: crucial/a.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:147:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '8cb13e1: crucial/b.txt matches crucial/ (a hands commit)', 'e864317: crucial/a.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:150:1
+✖ crucial: a list added on a side branch does not move the anchor (68.838977ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:161:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:165:1
+✖ crucial: the list in force at the parent is used (71.683016ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '71850cf: a.txt matches a.txt (a hands commit)',
+  -   '71850cf: plan/crucial-paths.txt at feb3ac9 line 2: starts with /',
+  -   'd2b836f: b.txt matches b.txt (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:176:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '71850cf: a.txt matches a.txt (a hands commit)', '71850cf: plan/crucial-paths.txt at feb3ac9 line 2: starts with /', 'd2b836f: b.txt matches b.txt (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:185:1
+✖ crucial: a hands commit to a crucial path fails (65.202976ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '66cae83: crucial/a.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:187:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '66cae83: crucial/a.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:190:1
+✖ crucial: the failure names the commit, the path and the entry (67.485302ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '  throw err;',
+  +   '  ^',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '}',
+  +   'Node.js v24.22.3'
+  -   'db80abc: scripts/x/y.mjs matches scripts/**/*.mjs (a hands commit)',
+  -   'db80abc: scripts/x/z.txt matches scripts/x/ (a hands commit)'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:197:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'node:internal/modules/cjs/loader:1568', '  throw err;', '  ^', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at node:internal/main/run_main_module:33:47 {', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '}', 'Node.js v24.22.3' ],
+    expected: [ 'db80abc: scripts/x/y.mjs matches scripts/**/*.mjs (a hands commit)', 'db80abc: scripts/x/z.txt matches scripts/x/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:202:1
+✖ crucial: all failures are reported (84.438252ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '6da71dc: crucial/a.txt matches crucial/ (a hands commit)',
+  -   '6da71dc: crucial/b.txt matches crucial/ (a hands commit)',
+  -   'fe0e60e: crucial/a.txt matches crucial/ (a hands commit)',
+  -   'fe0e60e: crucial/b.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:208:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '6da71dc: crucial/a.txt matches crucial/ (a hands commit)', '6da71dc: crucial/b.txt matches crucial/ (a hands commit)', 'fe0e60e: crucial/a.txt matches crucial/ (a hands commit)', 'fe0e60e: crucial/b.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:211:1
+✖ crucial: a head commit to a crucial path passes (66.572435ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:212:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:216:1
+✖ crucial: a hands commit to an ordinary path passes (78.775477ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:217:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:220:1
+✖ crucial: a hands delete of a crucial path fails (60.778587ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '5a6c1da: crucial/b.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:222:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '5a6c1da: crucial/b.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:225:1
+✖ crucial: a hands rename out of a crucial path fails (80.183741ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'ecacfda: crucial/a.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:227:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'ecacfda: crucial/a.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:230:1
+✖ crucial: a hands change to the list itself fails (70.101796ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'b69791c: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:235:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'b69791c: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:238:1
+✖ crucial: trailers in any letter case, Sonnet or Haiku, are hands (78.107227ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '231c0b7: crucial/h1.txt matches crucial/ (a hands commit)',
+  -   'd7c27bf: crucial/h3.txt matches crucial/ (a hands commit)',
+  -   'fe38bea: crucial/h2.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:251:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '231c0b7: crucial/h1.txt matches crucial/ (a hands commit)', 'd7c27bf: crucial/h3.txt matches crucial/ (a hands commit)', 'fe38bea: crucial/h2.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:262:1
+✖ crucial: a hands merge of tribe that brings crucial changes passes (76.082174ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:263:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:266:1
+✖ crucial: a hands merge that keeps an old crucial file fails (102.857366ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   "0204ade: crucial/a.txt matches crucial/ (a hands merge that does not keep each side's version)",
+  -   "0204ade: crucial/b.txt matches crucial/ (a hands merge that does not keep each side's version)"
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:268:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ "0204ade: crucial/a.txt matches crucial/ (a hands merge that does not keep each side's version)", "0204ade: crucial/b.txt matches crucial/ (a hands merge that does not keep each side's version)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:273:1
+✖ crucial: a hands merge that changes a crucial file neither side changed fails (73.898912ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   "424f5df: crucial/d.txt matches crucial/ (a hands merge that does not keep each side's version)"
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:277:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ "424f5df: crucial/d.txt matches crucial/ (a hands merge that does not keep each side's version)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:281:1
+✖ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (84.660535ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   "0613c85: crucial/c.txt matches crucial/ (a hands merge that does not keep each side's version)"
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:294:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ "0613c85: crucial/c.txt matches crucial/ (a hands merge that does not keep each side's version)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:307:1
+✖ crucial: an untagged new task line fails (82.423652ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one',
+  -   'specs/U/tasks.md:3: carries 0 builder tags, not one',
+  -   'specs/U/tasks.md:4: carries 0 builder tags, not one',
+  -   'specs/U/tasks.md:5: carries 0 builder tags, not one',
+  -   'specs/U/tasks.md:6: carries 0 builder tags, not one',
+  -   'specs/U/tasks.md:7: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:314:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:2: carries 0 builder tags, not one', 'specs/U/tasks.md:3: carries 0 builder tags, not one', 'specs/U/tasks.md:4: carries 0 builder tags, not one', 'specs/U/tasks.md:5: carries 0 builder tags, not one', 'specs/U/tasks.md:6: carries 0 builder tags, not one', 'specs/U/tasks.md:7: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:318:1
+✖ crucial: a task line with two builder tags fails (93.060558ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:1: carries 2 builder tags, not one',
+  -   'specs/U/tasks.md:2: carries 2 builder tags, not one',
+  -   'specs/U/tasks.md:3: carries 2 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:320:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:1: carries 2 builder tags, not one', 'specs/U/tasks.md:2: carries 2 builder tags, not one', 'specs/U/tasks.md:3: carries 2 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:323:1
+✖ crucial: an old untagged task line is exempt (100.788551ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:325:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:329:1
+✖ crucial: an old untagged line fails once its box is ticked (73.044518ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:1: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:331:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:1: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:334:1
+✖ crucial: an untagged line from a branch forked before the anchor fails (72.007533ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:342:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:345:1
+✖ crucial: an uncommitted untagged task line fails (73.655846ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:3: carries 0 builder tags, not one',
+  -   'specs/V/tasks.md:2: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:352:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:3: carries 0 builder tags, not one', 'specs/V/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:356:1
+✖ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (69.863204ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:1: [head] names docs/y.md, which no entry matches',
+  -   'specs/U/tasks.md:4: [head] names xevidence/a.txt, which no entry matches'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:358:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:1: [head] names docs/y.md, which no entry matches', 'specs/U/tasks.md:4: [head] names xevidence/a.txt, which no entry matches' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:361:1
+✖ crucial: a [hands] task naming a crucial path fails (57.540196ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:1: [hands] names scripts/x.mjs, which matches scripts/',
+  -   'specs/U/tasks.md:2: [head-band] names Makefile, which matches Makefile'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:363:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:1: [hands] names scripts/x.mjs, which matches scripts/', 'specs/U/tasks.md:2: [head-band] names Makefile, which matches Makefile' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:366:1
+✖ crucial: a builder line with no path fails (73.998374ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:1: names no path in backticks',
+  -   'specs/U/tasks.md:2: names no path in backticks',
+  -   'specs/U/tasks.md:4: names no path in backticks'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:369:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:1: names no path in backticks', 'specs/U/tasks.md:2: names no path in backticks', 'specs/U/tasks.md:4: names no path in backticks' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:372:1
+✖ crucial: a path outside backticks fails (62.845129ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:1: docs/z.md is a path outside backticks'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:374:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:1: docs/z.md is a path outside backticks' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:377:1
+✖ crucial: a backticked command is not a path (65.533928ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   'specs/U/tasks.md:2: names no path in backticks'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:379:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ 'specs/U/tasks.md:2: names no path in backticks' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:383:1
+✖ crucial: user diff settings do not hide a path (108.063429ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '3c89957: crucial/a.txt matches crucial/ (a hands commit)',
+  -   '3c89957: crucial/m matches crucial/ (a hands commit)',
+  -   '3c89957: crucial/naïve file.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:397:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '3c89957: crucial/a.txt matches crucial/ (a hands commit)', '3c89957: crucial/m matches crucial/ (a hands commit)', '3c89957: crucial/naïve file.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:400:1
+✖ crucial: repo settings and replace refs do not hide a change (97.275262ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '5969153: crucial/a.txt matches crucial/ (a hands commit)',
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one',
+  -   "specs/V/tasks.md: git blame does not read the file's bytes (a filter or an attribute changes them)"
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:420:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '5969153: crucial/a.txt matches crucial/ (a hands commit)', 'specs/U/tasks.md:2: carries 0 builder tags, not one', "specs/V/tasks.md: git blame does not read the file's bytes (a filter or an attribute changes them)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:423:1
+✖ crucial: a graft file does not hide a commit (69.325099ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  -   '26e1f71: crucial/a.txt matches crucial/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:431:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [ '26e1f71: crucial/a.txt matches crucial/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:435:1
+✖ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (119.176719ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '    at Module._load (node:internal/modules/cjs/loader:1341:5)',
+  +   '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)',
+  +   '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)',
+  +   '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)',
+  +   '    at node:internal/main/run_main_module:33:47 {',
+  +   '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)',
+  +   '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)',
+  +   '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)',
+  +   '  ^',
+  +   "  code: 'MODULE_NOT_FOUND',",
+  +   '  requireStack: []',
+  +   '  throw err;',
+  +   "Error: Cannot find module '<repo>/scripts/crucial.mjs'",
+  +   'Node.js v24.22.3',
+  +   'node:internal/modules/cjs/loader:1568',
+  +   '}'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:61:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:448:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '    at Module._load (node:internal/modules/cjs/loader:1341:5)', '    at Module._resolveFilename (node:internal/modules/cjs/loader:1564:15)', '    at Module.executeUserEntryPoint [as runMain] (node:internal/modules/run_main:154:5)', '    at defaultResolveImplForCJSLoading (node:internal/modules/cjs/loader:1142:10)', '    at node:internal/main/run_main_module:33:47 {', '    at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1169:12)', '    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)', '    at wrapResolveFilename (node:internal/modules/cjs/loader:1118:27)', '  ^', "  code: 'MODULE_NOT_FOUND',", '  requireStack: []', '  throw err;', "Error: Cannot find module '<repo>/scripts/crucial.mjs'", 'Node.js v24.22.3', 'node:internal/modules/cjs/loader:1568', '}' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
