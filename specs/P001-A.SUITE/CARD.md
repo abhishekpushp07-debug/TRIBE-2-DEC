@@ -10,12 +10,12 @@
 **Mutation evidence:**
 - `evidence/P001-A.SUITE.mut-suite/mutations.json`: 79 defects of `specs/P001-A.SUITE/defects/suite.json` on the reporter, its event reporter and `package.json`, all caught.
 - `evidence/P001-A.SUITE.mut-lint/mutations.json`: 80 defects of `specs/P001-A.SUITE/defects/lint.json` on the lint, all caught.
+- `evidence/P001-A.SUITE.mut-rest/mutations.json`: 5 defects of `specs/P001-A.SUITE/defects/rest.json` on the legacy record and the browser fallback (R4, R5), all caught; R6 and R7 rest on their red logs (reasons in the spec).
 - Equivalents left out, with reasons in `specs/P001-A.SUITE/spec.md`: 7 in the reporter and 4 in the lint.
 **Runs:** `evidence/P001-A.SUITE/suite-before.txt` (7 failing items at the base), `evidence/P001-A.SUITE/suite.txt` and `evidence/P001-A.SUITE/suite-clone.txt` (exit 0, exactly the two known-red items; the clone at d7c626c).
-**Decisions:** D-208 and D-210 (tags: tool scripts `[head-band]`, `Makefile`, `package.json` and the defect lists `[head]`), D-211.
+**Decisions:** D-208 and D-210, D-211. Tags (T34): the reporter, its event reporter, the lint, the known-red list, the issuer test, `Makefile`, `package.json` and the defect lists are `[head]` (CRUCIAL's first list, kind 8); the legacy record and the browser runner are `[head-band]`.
 **Rulings:** F1 to F6 (review of 10 Dec), G1 to G4 and SN1 to SN6 (fix checks), V1 to V4 (version 3), in `specs/P001-A.SUITE/spec.md`.
 **Open:**
 - The two known-red items belong to P007-A02. `scripts/rollback-legacy.sh` is noted for P001-A.S4.
 - Known limits: SN6, and an exit 2 after the run can still cut the printed output short through a pipe.
-- P001-A.CRUCIAL's first list names `scripts/suite.mjs` and `scripts/mobile-lint.mjs`, which are tagged `[head-band]` here under D-210.
 **Cost:** see the cost ledger, plan/cost-ledger.csv.
