@@ -2,7 +2,7 @@ id,title,status,commit
 P001-A.A,Read and re-measure the platform facts,doing,
 P001-A.B,Map the Emergent template,doing,
 P001-A.C,Resource budget,todo,
-P001-A.D,PostgreSQL install spike,todo,
+P001-A.D,PostgreSQL install spike,done,666fba62322b659a6738a142ed145b05a27fd443
 P001-A.E,PostgreSQL survives a restart,todo,
 P001-A.F,NestJS spike,todo,
 P001-A.G,Worker spike,todo,
