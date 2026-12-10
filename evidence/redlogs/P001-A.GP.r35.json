@@ -1,0 +1,31 @@
+{
+ "pocket": "P001-A.GP.r35",
+ "recorded_at": "2026-12-10T02:14:41.108Z",
+ "head": "5b447975bcaf880c7ea853a19d66cb3881ba9e52",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/budget.test.mjs",
+  " M scripts/test/cost-report.test.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r31.json",
+  "?? evidence/redlogs/P001-A.GP.r31.log",
+  "?? evidence/redlogs/P001-A.GP.r32.json",
+  "?? evidence/redlogs/P001-A.GP.r32.log",
+  "?? evidence/redlogs/P001-A.GP.r34.json",
+  "?? evidence/redlogs/P001-A.GP.r34.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=an error while taking the lock scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "ddf124c75f3c17523b91bafdb18a0eeea5d0d6eb"
+  }
+ ],
+ "log": "P001-A.GP.r35.log"
+}

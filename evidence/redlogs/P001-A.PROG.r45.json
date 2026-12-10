@@ -1,0 +1,32 @@
+{
+ "pocket": "P001-A.PROG.r45",
+ "recorded_at": "2026-12-10T08:53:59.079Z",
+ "head": "e3fdc52d3a676f1727d6354af042b38f4be3fb90",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md",
+  "?? evidence/redlogs/P001-A.PROG.r40.json",
+  "?? evidence/redlogs/P001-A.PROG.r40.log",
+  "?? evidence/redlogs/P001-A.PROG.r41.json",
+  "?? evidence/redlogs/P001-A.PROG.r41.log",
+  "?? evidence/redlogs/P001-A.PROG.r42.json",
+  "?? evidence/redlogs/P001-A.PROG.r42.log",
+  "?? evidence/redlogs/P001-A.PROG.r43.json",
+  "?? evidence/redlogs/P001-A.PROG.r43.log",
+  "?? evidence/redlogs/P001-A.PROG.r44.json",
+  "?? evidence/redlogs/P001-A.PROG.r44.log"
+ ],
+ "command": "node --test --test-name-pattern R4 local config cannot change what the history lists: log.showRoot, log.showSignature, diff.renames, diff.ignoreSubmodules scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "67378e853bd484272ea531ee7323fad4824c65fd"
+  }
+ ],
+ "log": "P001-A.PROG.r45.log"
+}

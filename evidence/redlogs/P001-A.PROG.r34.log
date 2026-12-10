@@ -1,0 +1,39 @@
+✖ R9 record runs only committed code: a changed tracked file or an untracked file outside the pocket's tests folder is refused (841.443435ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 927.090519
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record runs only committed code: a changed tracked file or an untracked file outside the pocket's tests folder is refused (841.443435ms)
+  AssertionError [ERR_ASSERTION]: a changed test file and an untracked helper, in scripts/, in the pocket's evidence folder outside tests/ or elsewhere, are refused
+  + actual - expected
+  
+    [
+      2,
+      2,
+  +   0,
+  +   0
+  -   2,
+  -   2
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:526:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, 2, 0, 0 ],
+    expected: [ 2, 2, 2, 2 ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

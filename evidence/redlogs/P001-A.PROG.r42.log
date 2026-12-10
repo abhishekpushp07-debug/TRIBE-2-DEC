@@ -1,0 +1,78 @@
+✖ R9 every git call runs with the script's own flags, environment and umask, so global config and attributes are not read (2327.815821ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2426.731801
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R9 every git call runs with the script's own flags, environment and umask, so global config and attributes are not read (2327.815821ms)
+  AssertionError [ERR_ASSERTION]: every git call has the script's flags and only its five GIT_ variables, no caller's config or attributes file is read, and the test's helper runs
+  + actual - expected
+  
+    {
+      attributes: [
+  +     2,
+  +     'progress: refused: a file of HEAD is not checked out as HEAD holds it: .gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt; remove what changed it at checkout (an ident, eol, text or working-tree-encoding attribute, core.autocrlf, core.symlinks, a sparse checkout) or the gitlink'
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      calls: true,
+      global: [
+  +     2,
+  +     'progress: refused: a file of HEAD is not checked out as HEAD holds it: .gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt; remove what changed it at checkout (an ident, eol, text or working-tree-encoding attribute, core.autocrlf, core.symlinks, a sparse checkout) or the gitlink'
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      masked: [
+  +     1,
+  +     'exit code: 1'
+  -     0,
+  -     'exit code: 0'
+      ],
+  +   odd: [
+  +     {
+  +       args: [
+  +         '--no-replace-objects',
+  +         '-c',
+  +         'core.hooksPath=/dev/null',
+  +         '-c',
+  +         'core.fsmonitor=false',
+  +         '-C',
+  +         '<tmp>/progress-219P4o',
+  +         'worktree',
+  +         'remove',
+  +         '--force'
+  +       ],
+  +       env: [
+  +         'GIT_AUTHOR_NAME=stray',
+  +         'GIT_DIR=<tmp>/progress-219P4o/.git',
+  +         'GIT_NO_REPLACE_OBJECTS=1'
+  +       ]
+  +     }
+  +   ],
+  -   odd: [],
+      spiedRuns: [
+        0,
+        'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:992:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { spiedRuns: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], calls: true, odd: [ [Object] ], global: [ 2, 'progress: refused: a file of HEAD is not checked out as HEAD holds it: .gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt; remove what changed it at checkout (an ident, eol, text or working-tree-encoding attribute, core.autocrlf, core.symlinks, a sparse checkout) or the gitlink' ], attributes: [ 2, 'progress: refused: a file of HEAD is not checked out as HEAD holds it: .gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt; remove what changed it at checkout (an ident, eol, text or working-tree-encoding attribute, core.autocrlf, core.symlinks, a sparse checkout) or the gitlink' ], masked: [ 1, 'exit code: 1' ] },
+    expected: { spiedRuns: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], calls: true, odd: [], global: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], attributes: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], masked: [ 0, 'exit code: 0' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

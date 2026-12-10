@@ -1,0 +1,27 @@
+✖ gate: a file that vanishes before it is read is absent (287.284358ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 473.843405
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:836:1
+✖ gate: a file that vanishes before it is read is absent (287.284358ms)
+  AssertionError [ERR_ASSERTION]: Error: git hash-object failed: fatal: could not open 'src/gone.ts' for reading: No such file or directory
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:848:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '',
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

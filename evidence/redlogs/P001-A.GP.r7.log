@@ -1,0 +1,35 @@
+✔ mutate: a defect a test catches is caught (301.530477ms)
+✔ mutate: a defect no test catches survives (181.415641ms)
+✔ mutate: a timeout is not a catch (1359.724564ms)
+✔ mutate: a setup error is not a catch (170.013626ms)
+✔ mutate: a find that matches 0 or 2 times is refused (135.191529ms)
+✔ mutate: the file is restored after every run (795.069721ms)
+✖ mutate: a signal restores the file (155.116838ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3169.817279
+
+✖ failing tests:
+
+test at scripts/test/mutate.test.mjs:104:1
+✖ mutate: a signal restores the file (155.116838ms)
+  AssertionError [ERR_ASSERTION]: SIGINT gives exit 130
+  
+  null !== 130
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:117:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 130,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,96 @@
+✔ pack: a rule is cut exactly (152.322086ms)
+✔ pack: a detail section is cut exactly (147.563902ms)
+✔ pack: the same job gives the same bytes (538.982844ms)
+✔ pack: the lens is last (133.628493ms)
+✔ pack: an oversize pack is refused with its parts (110.577381ms)
+✔ pack: a detail number matches whole (34.388462ms)
+✔ pack: a one-line range is allowed (38.893436ms)
+✔ pack: a range past the last line is refused (33.298258ms)
+✔ pack: diff comes before tests (481.678096ms)
+✔ pack: cards are separated by two blank lines (37.140772ms)
+✔ pack: parts are separated by one blank line (32.653466ms)
+✔ pack: a file excerpt opens with its range (34.601748ms)
+✔ pack: a diff can be restricted to paths (272.059664ms)
+✔ pack: the diff ignores user git settings (626.628788ms)
+✖ pack: diff.context and orderFile do not change the bytes (406.61846ms)
+✔ pack: a bad job exits 2 (1756.578085ms)
+✔ pack: usage takes exactly two arguments (199.444931ms)
+✔ pack: a non-ASCII pack is counted in bytes (135.50653ms)
+✔ pack: a pack of 25,001 tokens is refused (352.668714ms)
+✔ pack: trailing blank lines are trimmed from every part (200.228147ms)
+✔ pack: a range of 0 or with stray text is refused (741.9995ms)
+✔ pack: the parts come in the fixed order (200.881918ms)
+ℹ tests 22
+ℹ suites 0
+ℹ pass 21
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6734.154335
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:255:1
+✖ pack: diff.context and orderFile do not change the bytes (406.61846ms)
+  AssertionError [ERR_ASSERTION]: repository diff.context/orderFile must not change the bytes
+  + actual - expected
+  ... Skipped lines
+  
+    '# task\n' +
+      't\n' +
+      '\n' +
+      '# diff\n' +
+      'diff --git a/src/long.js b/src/long.js\n' +
+  ...
+      '+++ b/src/long.js\n' +
+  +   '@@ -1,30 +1,30 @@\n' +
+  +   ' n0\n' +
+  +   ' n1\n' +
+  +   ' n2\n' +
+  +   ' n3\n' +
+  +   ' n4\n' +
+  +   ' n5\n' +
+  -   '@@ -7,7 +7,7 @@ n5\n' +
+      ' n6\n' +
+      ' n7\n' +
+      ' n8\n' +
+      '-o9\n' +
+      '+N9\n' +
+  ...
+      ' n12\n' +
+  +   ' n13\n' +
+  -   '@@ -15,7 +15,7 @@ n13\n' +
+      ' n14\n' +
+      ' n15\n' +
+      ' n16\n' +
+      '-o17\n' +
+      '+N17\n' +
+      ' n18\n' +
+      ' n19\n' +
+  +   ' n20\n' +
+  +   ' n21\n' +
+  +   ' n22\n' +
+  +   ' n23\n' +
+  +   ' n24\n' +
+  +   ' n25\n' +
+  +   ' n26\n' +
+  +   ' n27\n' +
+  +   ' n28\n' +
+  +   ' n29\n'
+  -   ' n20\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:275:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '# task\nt\n\n# diff\ndiff --git a/src/long.js b/src/long.js\nindex 44efcae..4141fc9 100644\n--- a/src/long.js\n+++ b/src/long.js\n@@ -1,30 +1,30 @@\n n0\n n1\n n2\n n3\n n4\n n5\n n6\n n7\n n8\n-o9\n+N9\n n10\n n11\n n12\n n13\n n14\n n15\n n16\n-o17\n+N17\n n18\n n19\n n20\n n21\n n22\n n23\n n24\n n25\n n26\n n27\n n28\n n29\n',
+    expected: '# task\nt\n\n# diff\ndiff --git a/src/long.js b/src/long.js\nindex 44efcae..4141fc9 100644\n--- a/src/long.js\n+++ b/src/long.js\n@@ -7,7 +7,7 @@ n5\n n6\n n7\n n8\n-o9\n+N9\n n10\n n11\n n12\n@@ -15,7 +15,7 @@ n13\n n14\n n15\n n16\n-o17\n+N17\n n18\n n19\n n20\n',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

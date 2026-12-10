@@ -980,3 +980,55 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b).
 - **Reason:** the same reuse with no drift, at almost no cost now.
 - **Undo:** drop the boundary line from those units' plans.
+
+## D-208 · How crucial work is found, split and kept with Opus 5.5 (the owner's order of 10 Dec)
+- **Status:** decided, 2026-12-10, on the owner's words (order of truth 2), verbatim: "The great work: follow God's plan with 28% to 32% of Opus and the rest by Sonet. Opus will do the crucial work. That is very important. It shouldn't happen that normal work is being done by Opus and tough and crucial work is done by Sonet. No. 28% to 32% of the whole project is very crucial, so Opus must do that crucial work. Now, how to find those pockets? How to find the place over there? Maybe one pocket can also contain both of the works. That is very important."
+- **Evidence:**
+  - [measured] `plan/crucial-units.csv` marks 57 of 118 units crucial; by Rule 22's counts the head builds 31.9%.
+  - [measured] W0-tools was planned before this test. Under it, budget, cost-report, summaries and the defect lists are crucial. The hands built them as Rule 33 trials under full review; the head owns them from round 2.
+- **What changes:**
+  - `plan/crucial-test.md` decides each pocket: 12 crucial kinds and 4 tags (`[head]`, `[head-band]`, `[hands]`, `[overview]`). One task line is one pocket.
+  - A mixed pocket is split into a crucial core pocket and an ordinary shell pocket, so Rules 29 to 32 stay as written.
+  - Pocket P001-A.CRUCIAL adds `plan/crucial-paths.txt` and a gate check: no hands commit changes a listed path, and every new task line carries one tag that agrees with the list.
+- **Options:** (a) whole units only; (b) a test per pocket, core and shell splits, and a gate check; (c) the head builds every pocket of a crucial unit.
+- **Choice:** (b).
+- **Reason:** (b) answers the question where the work happens and is checked by code (Rule 60). (c) would push the head far past 32%.
+- **Undo:** drop the check and the list. The tags stay.
+
+## D-209 · `scripts/planted.mjs` is kept beside the mutation runner (GODS-PLAN.md Rule 63; spec P001-A.GP R18)
+- **Status:** decided, 2026-12-10, by the head.
+- **Evidence:** [measured] `planted.mjs` plants faults in the harness's own inputs: a secret, a bad log, a false number, a missing red log. It then runs the real tools and counts what slipped through. `mutate.mjs` plants defects in source code and runs a test command. The inputs, the oracle and the output are different, so folding one into the other would need two code paths behind one name.
+- **Options:** (a) fold `planted.mjs` into `mutate.mjs`; (b) keep it as the harness self-test and keep `mutate.mjs` as the one runner for code defects.
+- **Choice:** (b).
+- **Reason:** Rule 63 asks for one runner for every list of planted code defects, and `mutate.mjs` is that runner. `planted.mjs` tests the harness, not a unit's code.
+- **Undo:** move its faults into a defect list for `mutate.mjs`, then delete it.
+
+## D-210 · The Sonnet trial of the kind "tool script" did not pass; tool scripts stay with Opus 5.5 (Rule 33)
+- **Status:** decided, 2026-12-10, by the head, from the W0-tools reviews.
+- **Evidence:** [measured] The three trial jobs, each reviewed by two independent Opus reviewers with planted defects:
+  - budget (GP2): 2 majors the machine checks missed (a forecast of $0 when a unit is done; W0-tools never counted);
+  - pack (GP3): 1 major (a byte count was not tested);
+  - summaries (GP4): 4 majors (code fences hid paths; staleness was read from seconds; empty index choices; the doing state was untested).
+  - Planted defects that survived the builders' own tests: 5 of the first 12 in budget, then 9 of a reviewer's 10 more; 8 of the first 12 in pack.
+- **What changes:**
+  - Tool scripts are `[head-band]` (D-208) until a new trial of three jobs passes.
+  - A new trial gives the hands the reviewers' adversarial defects in the brief.
+  - The G12 pack fix (Sonnet, round 2) counts as that trial's first job, checked like the others.
+- **Options:** (a) keep giving tool scripts to Sonnet; (b) stop until a new trial passes.
+- **Choice:** (b), as Rule 33 says.
+- **Undo:** record a passed trial here.
+
+## D-211 · A fix check of a proof tool blocks a merge only for a finding that normal work can cause; deliberate tampering with git's internals is a known limit (Rules 70, 72)
+- **Status:** decided, 2026-12-10, by the head, after the owner asked on 10 Dec whether time was being wasted.
+- **Evidence:** [measured] Recent fix checks of the proof tools:
+  - progress.py: versions 4c to 4h.
+  - W0-tools: rounds 1 to 4.
+  - The checks of 4g and of round 3 found real holes that ordinary work can cause: a GIT_DIR or GIT_INDEX_FILE exported to a hook, a user's filter.
+  - They also found holes that need someone to tamper with git's internals on purpose: a graft file, a loose object rewritten under its own id.
+- **What changes:**
+  - The proof tools (gate, mutate, redlog, pack, summaries, progress.py) trust three things: the git binary, the interpreter and the bytes of HEAD. Everything else under .git, the caller's environment, and user or system config are untrusted. One hardened git runner, a byte check of the worktree and an object hash check neutralise them. Each tool's spec lists every git call with its guard.
+  - Once that list has been reviewed, a later fix check blocks a merge only for a finding that normal work can reproduce: a hook, an exported variable, a user's config, a crash, a race, or ordinary input. A finding that needs deliberate tampering with git's internals or with the tools themselves goes into the spec as a known limit, with its repro. It does not start a new round.
+  - Product code keeps the grades of Rule 72 unchanged.
+- **Options:** (a) a new round for every reproduced finding; (b) this boundary.
+- **Choice:** (b). Quality comes first, but the agents that write here are ours, and each extra round costs one to two hours of Opus.
+- **Undo:** delete this entry.

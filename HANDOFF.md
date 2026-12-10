@@ -3,13 +3,17 @@
 ## Where things stand (10 Dec 2026)
 - Work resumed on the owner's word of 10 Dec (GODS-PLAN.md Annex A10). `GODS-PLAN.md` version 2 is the one rulebook (D-204, D-205): Opus 5.5 builds 28% to 32% of the code, Sonnet 5.5 the rest after its trial; every reviewer is Opus 5.5. `docs/GODS-PLAN.pdf` is the owner's copy.
 - `CLAUDE.md` is the 116-line always-on core; the old text is `docs/CLAUDE-DETAIL.md`, same line numbers, so old citations resolve (D-206). Classes, live rooms and course sales are built as one separable block (D-207).
-- Progress 0.00%; next ids D-208, C-127. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
-- In flight: unit P001-A.GP, the tools of God's Plan, on branch `gp-tools` (local until it merges): spec at `specs/P001-A.GP-tools/`, `plan/crucial-units.csv`.
+- Progress 0.00%; next ids D-212, C-127. P001-A.PROG version 4 (`progress.py`; 254 of 254 planted defects caught) and P001-A.GP, the tools (all four defect lists caught), are merged; its follow-ups T074 to T076 and then T033 (record and mark) are open. D-208 (the crucial test: four tags), D-210 (tool scripts stay with Opus) and D-211 (a proof tool's fix check blocks only for findings normal work can cause) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
+- In flight (local branches; redo from the spec if a container is lost):
+  - `prog-fu`: P001-A.PROG's follow-ups T074 to T076 (version 4j), built by the head; T033 comes after them.
+  - `gp-suite`: unit P001-A.SUITE (a0814f9); version 3 (tribe merged in, D-208 tags, defect lists) is being built; then one check and merge.
+  - `rework-I3b` and `rework-A4b`: paused P001 pockets I and A.
+  - The spec of unit P001-A.CRUCIAL is on tribe; it is built after gp-tools and gp-suite merge.
 
 ## The exact next step (GODS-PLAN.md, "When work resumes")
-1. Finish P001-A.GP: mutation runner (head), budget, pack and summaries (Sonnet trials, Rule 33), gate checks (head); converge, one review (Rules 68 to 70), merge.
+1. P001-A.GP is merged (d70748b); its follow-ups F1 to F7 are open in its card. Next: finish and merge P001-A.SUITE, then build P001-A.CRUCIAL (head).
 2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
-3. Finish P001 from the kept patches (A, PROG and I, then B version 3), and close P001.
+3. Finish P001: PROG's T074 to T076 and T033, then I and A from the kept branches, then B version 3; close P001.
 4. P002 onward, in the order of Rule 28.
 
 ## Owner actions waiting

@@ -1,0 +1,111 @@
+✖ gate: a leftover .mutate-backup fails the gate (355.386895ms)
+✖ gate: a tracked .mutate-backup fails the gate (413.622477ms)
+✖ mutate: --restore puts back only a planted file inside the root (142.926648ms)
+✖ mutate: --restore refuses while the run is alive (134.151163ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 853.85552
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:266:1
+✖ gate: a leftover .mutate-backup fails the gate (355.386895ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'a mutation run was interrupted; run node scripts/mutate.mjs --restore'
+  -   'a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:272:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a mutation run was interrupted; run node scripts/mutate.mjs --restore' ],
+    expected: [ 'a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:275:1
+✖ gate: a tracked .mutate-backup fails the gate (413.622477ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'a mutation run was interrupted; run node scripts/mutate.mjs --restore'
+  -   'a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore',
+  -   'git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:284:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'a mutation run was interrupted; run node scripts/mutate.mjs --restore' ],
+    expected: [ 'a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore', 'git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:228:1
+✖ mutate: --restore puts back only a planted file inside the root (142.926648ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      files: [
+        {
+          original: '545a5bd9231bfc1cf2c7f995f8a94d152d642a75',
+          path: 'add.mjs',
+  ...
+      ],
+  -   pid: 15801
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:236:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { files: [ [Object] ] },
+    expected: { pid: 15801, files: [ [Object] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:267:1
+✖ mutate: --restore refuses while the run is alive (134.151163ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + '{"files":[{"path":"add.mjs","original":"545a5bd9231bfc1cf2c7f995f8a94d152d642a75","planted":"6b80c9f9700160adddf4b9383caead15d434f24b"}]}'
+  - '{"pid":15882,"files":[{"path":"add.mjs","original":"545a5bd9231bfc1cf2c7f995f8a94d152d642a75","planted":"6b80c9f9700160adddf4b9383caead15d434f24b"}]}'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:280:12)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '{"files":[{"path":"add.mjs","original":"545a5bd9231bfc1cf2c7f995f8a94d152d642a75","planted":"6b80c9f9700160adddf4b9383caead15d434f24b"}]}',
+    expected: '{"pid":15882,"files":[{"path":"add.mjs","original":"545a5bd9231bfc1cf2c7f995f8a94d152d642a75","planted":"6b80c9f9700160adddf4b9383caead15d434f24b"}]}',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

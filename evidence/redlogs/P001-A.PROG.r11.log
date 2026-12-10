@@ -1,0 +1,173 @@
+✔ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (572.57604ms)
+✔ R2 a ledger that would shrink the total, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (1028.680576ms)
+✖ R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json (965.094393ms)
+✖ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (224.520949ms)
+✖ R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused (683.474808ms)
+✔ R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not (1373.471677ms)
+✔ R6 check 2: run.txt must hold a whitelisted command, its start time and exit code 0, with its XML committed (1359.264703ms)
+✖ R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker (833.359388ms)
+✔ R8 mark sets done only when the checks pass, with the newest proof commit, and other statuses as given (1430.583515ms)
+✔ R9 record refuses a forged command or an unknown pocket and runs nothing (2327.483068ms)
+✖ R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets (1380.093254ms)
+✔ R9 record kills the whole process group at its timeout (5192.576361ms)
+✖ R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing (5518.337877ms)
+✔ R10 the re-check runs in a fresh worktree of HEAD with node_modules linked, and removes it (902.81039ms)
+✔ R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip or a hand-written XML moves the pocket back (987.263063ms)
+✔ R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update (1436.409665ms)
+✔ R11 update refuses a damaged progress comment before writing anything (911.535761ms)
+✔ R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode (4298.773399ms)
+✔ R12 a mark made while update re-checks is kept, and a pocket that left done is left alone (8937.968448ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 13
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 40452.808568
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json (965.094393ms)
+  AssertionError [ERR_ASSERTION]: 2 of 1,014 pockets
+  + actual - expected
+  
+  + 'PROGRESS 0.19%  (2 / 1014 pockets)   scripts/progress.py at 14:00 IST'
+  - 'PROGRESS 0.19%  (2 / 1,014 pockets)   scripts/progress.py at 14:00 IST'
+  
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:148:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PROGRESS 0.19%  (2 / 1014 pockets)   scripts/progress.py at 14:00 IST',
+    expected: 'PROGRESS 0.19%  (2 / 1,014 pockets)   scripts/progress.py at 14:00 IST',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (224.520949ms)
+  AssertionError [ERR_ASSERTION]: P001-A.A: check 1: '' is not the full hash of a commit in HEAD's history that changed specs/P001-A.A/
+  P001-A.A: not marked done
+  
+  
+  1 !== 0
+  
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:161:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused (683.474808ms)
+  AssertionError [ERR_ASSERTION]: aaf9756b18c7495a32f3feb536e0b2e1addbdf5a: PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST
+  
+  
+  0 !== 1
+  
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:212:12
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker (833.359388ms)
+  AssertionError [ERR_ASSERTION]: P001-A.B: check 3: `R1 parent` is not a passed test case
+  P001-A.B: check 3: `R2 nobody wrote this` is not a passed test case
+  P001-A.B: check 3: `R3 nor this` is not a passed test case
+  P001-A.B: not marked done
+  
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:289:98
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets (1380.093254ms)
+  AssertionError [ERR_ASSERTION]: ✔ R1 env (1.509181ms)
+  ℹ tests 1
+  ℹ suites 0
+  ℹ pass 1
+  ℹ fail 0
+  ℹ cancelled 0
+  ℹ skipped 0
+  ℹ todo 0
+  ℹ duration_ms 73.326503
+  
+  
+  0 !== 4
+  
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:394:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 4,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing (5518.337877ms)
+  AssertionError [ERR_ASSERTION]: P001-A.A P001-A.B P001-A.C P001-A.A P001-A.B P001-A.C P001-A.A P001-A.B P001-A.C P001-A.A P001-A.B P001-A.C P001-A.A P001-A.B P001-A.C P001-A.A P001-A.B P001-A.C 
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:423:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:78:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

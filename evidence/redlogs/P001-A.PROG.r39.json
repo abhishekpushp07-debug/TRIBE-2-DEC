@@ -1,0 +1,24 @@
+{
+ "pocket": "P001-A.PROG.r39",
+ "recorded_at": "2026-12-10T06:25:51.253Z",
+ "head": "2d9040c5f4d2e355887de54b7d40e82b0724f1da",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md",
+  "?? evidence/redlogs/P001-A.PROG.r38.json",
+  "?? evidence/redlogs/P001-A.PROG.r38.log"
+ ],
+ "command": "node --test --test-name-pattern R9 record and every worktree of HEAD refuse a checked-out file that is not HEAD's blob byte for byte scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "21cc63040d4949c0e06f3a550d935ac8694fd3f8"
+  }
+ ],
+ "log": "P001-A.PROG.r39.log"
+}

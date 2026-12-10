@@ -1,0 +1,54 @@
+✔ pack: a rule is cut exactly (156.298623ms)
+✔ pack: a detail section is cut exactly (140.546051ms)
+✔ pack: the same job gives the same bytes (519.596063ms)
+✔ pack: the lens is last (138.769457ms)
+✔ pack: an oversize pack is refused with its parts (99.169426ms)
+✔ pack: a detail number matches whole (35.93517ms)
+✔ pack: a one-line range is allowed (36.763238ms)
+✔ pack: a range past the last line is refused (32.517798ms)
+✔ pack: diff comes before tests (209.151264ms)
+✔ pack: cards are separated by two blank lines (33.537828ms)
+✔ pack: parts are separated by one blank line (33.077648ms)
+✔ pack: a file excerpt opens with its range (32.659052ms)
+✔ pack: a diff can be restricted to paths (284.572766ms)
+✔ pack: the diff ignores user git settings (617.444053ms)
+✔ pack: diff.context and orderFile do not change the bytes (499.604037ms)
+✖ pack: a detail item that is not a number exits 2 (36.757238ms)
+✔ pack: a bad job exits 2 (1827.761441ms)
+✔ pack: usage takes exactly two arguments (223.009691ms)
+✔ pack: a non-ASCII pack is counted in bytes (140.289436ms)
+✔ pack: a pack of 25,001 tokens is refused (333.852771ms)
+✔ pack: trailing blank lines are trimmed from every part (184.758084ms)
+✔ pack: a range of 0 or with stray text is refused (751.488689ms)
+✔ pack: the parts come in the fixed order (202.355944ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 22
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6644.190707
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:284:1
+✖ pack: a detail item that is not a number exits 2 (36.757238ms)
+  AssertionError [ERR_ASSERTION]: "1.*": 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:288:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

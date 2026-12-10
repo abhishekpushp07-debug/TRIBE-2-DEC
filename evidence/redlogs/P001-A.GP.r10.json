@@ -1,0 +1,25 @@
+{
+ "pocket": "P001-A.GP.r10",
+ "recorded_at": "2026-12-09T21:06:10.604Z",
+ "head": "7e4bc538b10eeb84329345352f75427ffb01ce04",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=evidence|never run scripts/test/gate.test.mjs scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "345e92d0076a946a92089330d824a70e8989809b"
+  },
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "ccdd697dfd699e49ab58cdf70a1f31ff8e5bbdd9"
+  }
+ ],
+ "log": "P001-A.GP.r10.log"
+}

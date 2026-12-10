@@ -1,0 +1,190 @@
+✖ mutate: a defect a test catches is caught (33.693541ms)
+✖ mutate: a defect no test catches survives (31.275551ms)
+✖ mutate: a timeout is not a catch (34.201113ms)
+✖ mutate: a setup error is not a catch (31.245226ms)
+✖ mutate: a find that matches 0 or 2 times is refused (29.892987ms)
+✖ mutate: the file is restored after every run (33.864713ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 0
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 267.064199
+
+✖ failing tests:
+
+test at scripts/test/mutate.test.mjs:38:1
+✖ mutate: a defect a test catches is caught (33.693541ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 0
+  
+      at expectRun (file://<repo>/scripts/test/mutate.test.mjs:32:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:40:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:44:1
+✖ mutate: a defect no test catches survives (31.275551ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   blobs: {
+  -     'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75'
+  -   },
+  -   caught: 0,
+  -   planted: 1,
+  -   survived: [
+  -     'unused'
+  -   ]
+  - }
+  
+      at expectRun (file://<repo>/scripts/test/mutate.test.mjs:33:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:46:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { planted: 1, caught: 0, survived: [ 'unused' ], blobs: { 'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:50:1
+✖ mutate: a timeout is not a catch (34.201113ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   blobs: {
+  -     'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75'
+  -   },
+  -   caught: 0,
+  -   planted: 1,
+  -   survived: [
+  -     'hang'
+  -   ]
+  - }
+  
+      at expectRun (file://<repo>/scripts/test/mutate.test.mjs:33:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:56:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { planted: 1, caught: 0, survived: [ 'hang' ], blobs: { 'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:64:1
+✖ mutate: a setup error is not a catch (31.245226ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   blobs: {
+  -     'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75'
+  -   },
+  -   caught: 0,
+  -   planted: 1,
+  -   survived: [
+  -     'rename'
+  -   ]
+  - }
+  
+      at expectRun (file://<repo>/scripts/test/mutate.test.mjs:33:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:67:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { planted: 1, caught: 0, survived: [ 'rename' ], blobs: { 'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:71:1
+✖ mutate: a find that matches 0 or 2 times is refused (29.892987ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:76:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:85:1
+✖ mutate: the file is restored after every run (33.864713ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + null
+  - {
+  -   blobs: {
+  -     'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75'
+  -   },
+  -   caught: 1,
+  -   planted: 3,
+  -   survived: [
+  -     'unused',
+  -     'rename'
+  -   ]
+  - }
+  
+      at expectRun (file://<repo>/scripts/test/mutate.test.mjs:33:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:88:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: { planted: 3, caught: 1, survived: [ 'unused', 'rename' ], blobs: { 'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
