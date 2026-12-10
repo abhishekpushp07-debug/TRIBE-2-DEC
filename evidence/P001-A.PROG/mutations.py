@@ -1,4 +1,4 @@
-# P001-A.PROG planted defects (version 4e). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# P001-A.PROG planted defects (version 4f). Each defect is one or more text replacements in scripts/progress.py. For each one a
 # copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
 # (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
 # once, each in its own detached worktree of HEAD, and removes them afterwards.
@@ -28,6 +28,8 @@ TAGGED = ' or any(t.islower() or t == "S" for t in tags.values()):'
 LINKED = "    if any(os.path.relpath((root / f).resolve(), root) not in tags for f in test_files(a.command)):"
 BACK = "back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []"
 UNROOTED = 'return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "").replace(f"{root}/", "")'
+OUT = "        out = unrooted(unrooted(out, where), root)"
+XML = """xml.write_text(unrooted(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), where), root), encoding="utf-8")"""
 FIN = ("        saved = True\n    finally:\n        if not saved:  # a hit, a failed scan, an error or a SIGTERM leaves nothing unscanned behind\n"
        "            empty(tests)\n")
 
@@ -169,9 +171,8 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("record: a refused run's XML kept", "R9", [("            return 4\n", "            saved = True\n            return 4\n")]),
     ("record: the machine's name kept in the XML", "review 4", [("""re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml))""", "text(xml)")]),
     ("record: absolute file paths kept in the XML", "review 4",
-     [("""xml.write_text(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), root), encoding="utf-8")""",
-       """xml.write_text(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), encoding="utf-8")""")]),
-    ("record: its own timeout, not TIMEOUT", "review 4", [("code, out = run(a.command, root, TIMEOUT)", "code, out = run(a.command, root, 3600)")]),
+     [(XML, """xml.write_text(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), encoding="utf-8")""")]),
+    ("record: its own timeout, not TIMEOUT", "review 4", [("code, out = run(a.command, tree, TIMEOUT)", "code, out = run(a.command, tree, 3600)")]),
     ("record: the timeout kills bash only, and nothing kills the group afterwards", "R9",
      [('            os.killpg(p.pid, signal.SIGKILL)\n            return 124, p.communicate()[0].decode("utf-8", "replace")\n' + FINALLY,
        '            p.kill()\n            return 124, ""\n')]),
@@ -281,7 +282,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [("for f in files if not (tree / f).is_file() or not inside(tree, f)]", "for f in files if not (tree / f).is_file()]")]),
     ("update: a comment's done item that only starts with an id read", "R11", [("ID.fullmatch(p) for p in done", "ID.match(p) for p in done")]),
     ("record: nothing empties the tests folder of a run that was not saved", "R9", [("        if not saved:  # a hit", "        if False:  # a hit")]),
-    ("record: the printed output keeps the repository's path", "R9", [("        out = unrooted(out, root)\n", "")]),
+    ("record: the printed output keeps the repository's path", "R9", [(OUT, "        out = out")]),
     ("record: only file:// URLs made relative", "R9", [(UNROOTED, 'return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "")')]),
     ("record: the plain path removed before the file:// URL", "R9",
      [(UNROOTED, 'return words.replace(f"{root}/", "").replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "")')]),
@@ -318,9 +319,25 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("update: the comment's done drops failed but keeps a pocket blocked during the re-check (P11)", "review 4d",
      [('"total": total, "done": done}', '"total": total, "done": [p for p in verified if p not in failed]}')]),
     ("record: the XML cleaned of the root only in file attributes, not stack traces (P12)", "review 4d",
-     [("""xml.write_text(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), root), encoding="utf-8")""",
-       """xml.write_text(re.sub(r' file="([^"]*)"', lambda m: f' file="{unrooted(m[1], root)}"', re.sub(r' hostname="[^"]*"', ' hostname=""', """
-       """text(xml))), encoding="utf-8")""")]),
+     [(XML, """xml.write_text(re.sub(r' file="([^"]*)"', lambda m: f' file="{unrooted(unrooted(m[1], where), root)}"', """
+            """re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml))), encoding="utf-8")""")]),
+    # version 4f: one defect per new rule (PG5: record runs a fresh worktree of HEAD)
+    ("record: the command run in the working tree, not in the worktree of HEAD", "R9",
+     [("code, out = run(a.command, tree, TIMEOUT)", "code, out = run(a.command, root, TIMEOUT)")]),
+    ("record: the worktree's tests folder not emptied, so HEAD's committed files are copied back", "R9",
+     [('            empty(tree / f"evidence/{a.id}/tests")\n', '            (tree / f"evidence/{a.id}/tests").mkdir(parents=True, exist_ok=True)\n')]),
+    ("record: the run's files not copied into the repository's tests folder", "R9",
+     [('            shutil.copytree(tree / f"evidence/{a.id}/tests", tests, dirs_exist_ok=True)\n', "")]),
+    ("record: only the run's XML copied, not every file it saved", "R9",
+     [('tests, dirs_exist_ok=True)', 'tests, dirs_exist_ok=True, ignore=lambda _, names: [n for n in names if not n.endswith(".xml")])')]),
+    ("record: the printed output keeps the worktree's path", "R9", [(OUT, "        out = unrooted(out, root)")]),
+    ("record: the XML keeps the worktree's path", "R9", [(XML, XML.replace("unrooted(unrooted(", "unrooted(").replace("text(xml)), where), root)", "text(xml)), root)"))]),
+    ("record: the printed output keeps the repository's own path (the main checkout's node_modules)", "R9", [(OUT, "        out = unrooted(out, where)")]),
+    ("record: the XML keeps the repository's own path (the main checkout's node_modules)", "R9",
+     [(XML, XML.replace("unrooted(unrooted(", "unrooted(").replace("text(xml)), where), root)", "text(xml)), where)"))]),
+    ("record: the repository's path removed before the worktree's", "R9",
+     [(OUT, "        out = unrooted(unrooted(out, root), where)"), (XML, XML.replace("where), root)", "root), where)"))]),
+    ("record: the worktree's path removed as given, not resolved (TMPDIR through a link)", "R9", [("            where = tree.resolve()\n", "            where = tree\n")]),
 ]
 
 
