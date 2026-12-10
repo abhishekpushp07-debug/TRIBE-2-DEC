@@ -108,8 +108,8 @@ def empty(folder: Path) -> None:
 
 
 def unrooted(words: str, root: Path) -> str:
-    """D-NEW-1, widened in versions 4d and 4e: the repository's own path is removed, its percent-encoded file URL first (Node's stack
-    traces encode a space or a non-ASCII letter so), so a saved or printed path is relative to it."""
+    """D-NEW-1, widened in versions 4d to 4f: root's own path (record's worktree, then the repository) is removed, its percent-encoded
+    file URL first (Node's stack traces encode a space or a non-ASCII letter so), so a saved or printed path is relative to it."""
     return words.replace(f"{root.as_uri()}/", "").replace(f"file://{root}/", "").replace(f"{root}/", "")
 
 
@@ -425,11 +425,15 @@ def cmd_record(root: Path, a: argparse.Namespace) -> int:
     tests, saved = root / f"evidence/{a.id}/tests", False
     empty(tests)
     try:
-        start = now()
-        code, out = run(a.command, root, TIMEOUT)
-        out = unrooted(out, root)
+        with worktree(root) as tree:  # PG5: the run sees only HEAD's files, whatever the index or the working tree say
+            empty(tree / f"evidence/{a.id}/tests")
+            start = now()
+            code, out = run(a.command, tree, TIMEOUT)
+            shutil.copytree(tree / f"evidence/{a.id}/tests", tests, dirs_exist_ok=True)
+            where = tree.resolve()
+        out = unrooted(unrooted(out, where), root)  # the worktree's paths, then the repository's (the main checkout's node_modules)
         for xml in tests.rglob("*.xml"):  # D-NEW-1: no machine name, no absolute path
-            xml.write_text(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), root), encoding="utf-8")
+            xml.write_text(unrooted(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), where), root), encoding="utf-8")
         if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):
             print("record refused: the run printed or saved secret-looking or personal data, or the scanner did not run; nothing saved",
                   file=sys.stderr)
