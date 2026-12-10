@@ -2,8 +2,18 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-10 20:41 IST
+<!-- progress {"at":"2026-12-10T20:41+05:30","bp":0,"total":3732,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 20:41 IST
+Pichhle 3 ghante 3 min (17:38 IST se): +0.00% (0 pockets)
+Abhi chal raha: P001-A.PROG version 4 MERGED into tribe: the progress counter, 6 Opus checks, 254 of 254 planted bugs caught, 50 of 50 tests; this report now comes from it. W0-tools round 5 by Opus: planted-bug runs going (gate 223, pack 80, summaries 60, budget 56)
+Atka hua: kuch nahi
+Jaanch: 0 random done pockets dobara test kiye: 0/0 pass
+Agla: Tools round-5 check -> merge tools + suite into tribe; PROG follow-ups T074-T076 and T033 (record + mark PROG done: first pocket); then I and A finish; close P001; then P001-A.CRUCIAL gate check (Opus)
+```
+
 ## 2026-12-10 17:38 IST
-<!-- progress {"at":"2026-12-10T17:38+05:30","bp":0,"total":3732,"done":[]} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 17:38 IST
 Pichhle 3 ghante 3 min (14:35 IST se): +0.00% (0 pockets)
@@ -14,7 +24,6 @@ Agla: Tools round-5 check -> merge tools + suite into tribe; PROG v4i narrow che
 ```
 
 ## 2026-12-10 14:35 IST
-<!-- progress {"at":"2026-12-10T14:35+05:30","bp":0,"total":3732} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 14:35 IST
 Pichhle 3 ghante 18 min (11:17 IST se): +0.00% (0 pockets)
@@ -25,7 +34,6 @@ Agla: Tools round-4 commit and check -> merge tools + suite into tribe; PROG v4h
 ```
 
 ## 2026-12-10 11:17 IST
-<!-- progress {"at":"2026-12-10T11:17+05:30","bp":0,"total":3732} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 11:17 IST
 Pichhle 4 ghante 32 min (06:45 IST se): +0.00% (0 pockets)
@@ -36,7 +44,6 @@ Agla: W0-tools round-3 check -> merge tools + suite into tribe; PROG final check
 ```
 
 ## 2026-12-10 06:45 IST
-<!-- progress {"at":"2026-12-10T06:45+05:30","bp":0,"total":3732} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 06:45 IST
 Pichhle 3 ghante 36 min (03:09 IST se): +0.00% (0 pockets)
@@ -47,7 +54,6 @@ Agla: W0-tools review -> merge tools + suite into tribe; then P001-A.CRUCIAL gat
 ```
 
 ## 2026-12-10 03:09 IST
-<!-- progress {"at":"2026-12-10T03:09+05:30","bp":0,"total":3732} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 03:09 IST
 Pichhle 2 ghante 57 min (00:12 IST se): +0.00% (0 pockets)
@@ -58,7 +64,6 @@ Agla: O1/O2 fixes (Sonnet), 3 reviewers on the crucial fix diff, then merge tool
 ```
 
 ## 2026-12-10 00:12 IST
-<!-- progress {"at":"2026-12-10T00:12+05:30","bp":0,"total":3732} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 00:12 IST
 Pichhle 2 ghante 43 min (21:29 IST se): +0.00% (0 pockets) · total badla: 3,730 → 3,732 (naye pockets jude, isliye percent ghat sakta hai)
@@ -69,7 +74,6 @@ Agla: on the owner's word: put God's Plan in force (wave 0), then the Sonnet tri
 ```
 
 ## 2026-12-09 21:29 IST
-<!-- progress {"at":"2026-12-09T21:29+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 21:29 IST
 Pichhle 3 ghante (18:29 IST se): +0.00% (0 pockets)
@@ -80,7 +84,6 @@ Agla: maps merge (104 asli takraav register me), D-198 aur D-199 commit, phir RI
 ```
 
 ## 2026-12-09 18:29 IST
-<!-- progress {"at":"2026-12-09T18:29+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:29 IST
 Pichhle 2 ghante 59 min (15:30 IST se): +0.00% (0 pockets)
@@ -91,7 +94,6 @@ Agla: I v3c merge; A v4c re-review aur merge; PROG v4 review aur merge, phir A, 
 ```
 
 ## 2026-12-09 15:30 IST
-<!-- progress {"at":"2026-12-09T15:30+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:30 IST
 Pichhle 18 ghante 31 min (20:59 IST se): +0.00% (0 pockets)
@@ -102,7 +104,6 @@ Agla: PROG v4 ka review aur merge; phir A, I, PROG naye record se; phir B v3, mu
 ```
 
 ## 2026-12-08 20:59 IST
-<!-- progress {"at":"2026-12-08T20:59+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 20:59 IST
 Pichhle 1 ghanta 8 min (19:51 IST se): +0.00% (0 pockets)
@@ -113,7 +114,6 @@ Agla: Resume par: P001-A.PROG v4 (D-191), phir A aur I ka baaki evidence aur ind
 ```
 
 ## 2026-12-08 19:51 IST
-<!-- progress {"at":"2026-12-08T19:51+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 19:51 IST
 Pichhle 1 ghanta 31 min (18:20 IST se): +0.00% (0 pockets)
@@ -124,7 +124,6 @@ Agla: Resume par: P001-A.PROG v4 (D-191), phir A aur I ka baaki evidence aur ind
 ```
 
 ## 2026-12-08 18:20 IST
-<!-- progress {"at":"2026-12-08T18:20+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 18:20 IST
 Pichhle 2 ghante 35 min (15:45 IST se): +0.00% (0 pockets)
@@ -135,7 +134,6 @@ Agla: A aur I review pass hone par done; phir PROG aur B merge + review; phir li
 ```
 
 ## 2026-12-08 15:45 IST
-<!-- progress {"at":"2026-12-08T15:45+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:45 IST
 Pichhle 1 ghanta 58 min (13:47 IST se): +0.00% (0 pockets)
@@ -146,7 +144,6 @@ Agla: P001-A.A version 3 (tests pehle), phir P001-A.PROG aur P001-A.I ke review 
 ```
 
 ## 2026-12-08 13:47 IST
-<!-- progress {"at":"2026-12-08T13:47+05:30","bp":0,"total":3730} -->
 ```text
 PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 13:47 IST
 Pichhle 3 ghante: yeh pehla update hai, isse pehle ka record nahi
