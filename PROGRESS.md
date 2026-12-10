@@ -2,8 +2,19 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-10 14:35 IST
+<!-- progress {"at":"2026-12-10T14:35+05:30","bp":0,"total":3732,"done":[]} -->
+```text
+PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 14:35 IST
+Pichhle 3 ghante 18 min (11:17 IST se): +0.00% (0 pockets)
+Abhi chal raha: W0-tools round 4 by Opus: all git calls through one hardened helper, byte-exact file checks; planted-bug runs: pack 72/72, summaries 54/54, budget 56/56 caught, gate list 129 of 197 so far, 0 survived. PROG v4h by Opus: threat model + a table of every git call with its guard, after the v4g check found 3 major holes (grafts, rewritten objects, inherited git settings)
+Atka hua: kuch nahi
+Jaanch: abhi koi done pocket nahi, dobara test karne ko kuch nahi
+Agla: Tools round-4 commit and check -> merge tools + suite into tribe; PROG v4h check -> merge PROG; then I and A finish; close P001; then P001-A.CRUCIAL gate check (Opus)
+```
+
 ## 2026-12-10 11:17 IST
-<!-- progress {"at":"2026-12-10T11:17+05:30","bp":0,"total":3732,"done":[]} -->
+<!-- progress {"at":"2026-12-10T11:17+05:30","bp":0,"total":3732} -->
 ```text
 PROGRESS 0.00%  (0 / 3,732 pockets)   scripts/progress.py at 11:17 IST
 Pichhle 4 ghante 32 min (06:45 IST se): +0.00% (0 pockets)
