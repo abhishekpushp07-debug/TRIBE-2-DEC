@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.PROG version 4d: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
+// P001-A.PROG version 4e: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -7,6 +7,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const SCRIPT = join(import.meta.dirname, "..", "progress.py");
 const AT = "2026-12-08T14:00:00+05:30";
@@ -95,9 +96,12 @@ const rows = (phase, pockets) => [...pockets, ...PROVE.map((t, i) => `${phase}-B
 const LEDGER = ["id,title,status,commit", ...rows("P001", ["P001-A.A,Read the facts", "P001-A.C,Resource budget", "P001-A.B,Map the template"]),
   ...rows("P002", ["P002-A.1A,C13: Read and restate", "P002-A.1B,C13: Build or adopt", "P002-A.2A,C14: Speed and lightness"])].join("\n") + "\n";
 
-/** A test in a fresh fixture repository, removed afterwards whatever happens. @param {string} name @param {(dir: string) => void | Promise<void>} body */
-const repoTest = (name, body) => test(name, async () => {
-  const dir = mkdtempSync(join(tmpdir(), "progress-"));
+/**
+ * A test in a fresh fixture repository, removed afterwards whatever happens.
+ * @param {string} name @param {(dir: string) => void | Promise<void>} body @param {string} [prefix] the start of its folder's name
+ */
+const repoTest = (name, body, prefix = "progress-") => test(name, async () => {
+  const dir = mkdtempSync(join(tmpdir(), prefix));
   try {
     put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P001.md", P001);
     put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P002.md", P002);
@@ -523,7 +527,11 @@ repoTest("R9 record runs only committed code: a changed tracked file or an untra
     codes.push(py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A", t)]).code);
     rmSync(join(dir, extra));
   }
-  assert.deepEqual(codes, [2, 2, 2, 2], "a changed test file and an untracked helper, in scripts/, in the pocket's evidence folder outside tests/ or elsewhere, are refused");
+  // a second test file in one command that git does not track (an ignored one, which git status does not show)
+  put(dir, "scratch/extra.test.mjs", 'import { test } from "node:test";\nimport { writeFileSync } from "node:fs";\ntest("R1 extra", () => { writeFileSync("pwned", ""); });\n');
+  codes.push(py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A", `${t} scratch/extra.test.mjs`)]).code);
+  assert.deepEqual(codes, [2, 2, 2, 2, 2], "a changed test file and an untracked helper, in scripts/, in the pocket's evidence folder outside tests/ or elsewhere, "
+    + "and an untracked second test file are refused");
   assert.equal(existsSync(join(dir, "pwned")), false, "nothing ran");
   // an ignored file, and a stale file in the pocket's own tests folder, which record empties, do not count
   put(dir, "scratch/notes.txt", "notes\n");
@@ -539,18 +547,75 @@ repoTest("R9 record: an assume-unchanged or skip-worktree file is refused", (dir
   const saved = read(dir, `evidence/${id}/tests/run.txt`);
   // the test is made to pass in the working tree only, and a flag hides that change from git status
   put(dir, f, read(dir, f).replace("assert.equal(1, 2);", "assert.ok(true);"));
-  const got = ["--assume-unchanged", "--skip-worktree"].map((flag) => {
-    git(dir, "update-index", flag, f);
+  const got = [["--assume-unchanged"], ["--skip-worktree"], ["--assume-unchanged", "--skip-worktree"]].map((flags) => {
+    for (const flag of flags) git(dir, "update-index", flag, f);
     const r = py(dir, ["record", id, "--", cmd(id)]);
-    git(dir, "update-index", flag.replace("--", "--no-"), f);
+    for (const flag of flags) git(dir, "update-index", flag.replace("--", "--no-"), f);
     return [r.code, /assume-unchanged or skip-worktree/.test(r.out)];
   });
-  assert.deepEqual(got, [[2, true], [2, true]], "both flags are refused");
+  assert.deepEqual(got, [[2, true], [2, true], [2, true]], "each flag, and both at once (git ls-files -v tags that s), are refused");
   assert.equal(read(dir, `evidence/${id}/tests/run.txt`), saved, "nothing ran");
   // a flag on any file record checks is refused, even on a file that is unchanged
   git(dir, "checkout", "-q", "--", f);
   git(dir, "update-index", "--assume-unchanged", "plan/progress.csv");
   assert.equal(py(dir, ["record", id, "--", cmd(id)]).code, 2);
+});
+
+repoTest("R9 record: a file with a clean or smudge filter is refused", (dir) => {
+  const a = "scripts/test/P001-A.A.test.mjs", b = "scripts/test/P001-A.B.test.mjs";
+  const failing = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);" });
+  assert.equal(failing.rec.code, 1, failing.rec.out);
+  assert.equal(done(dir, "P001-A.B").code, 0);
+  // from here on P001-A.B's test fails at HEAD; each filter's command gives back a saved copy of a file
+  const good = read(dir, b), red = read(dir, a), green = red.replace("assert.equal(1, 2);", "assert.equal(1, 1);");
+  put(dir, b, good.replace("assert.ok(true);", "assert.equal(1, 2);"));
+  commit(dir);
+  put(dir, "scratch/red.mjs", red);
+  put(dir, "scratch/good.mjs", good);
+  git(dir, "config", "filter.hide.clean", `cat '${join(dir, "scratch/red.mjs")}'`);
+  git(dir, "config", "filter.same.clean", "cat");
+  git(dir, "config", "filter.swap.smudge", `cat '${join(dir, "scratch/good.mjs")}'`);
+  const saved = read(dir, "evidence/P001-A.A/tests/run.txt");
+  const record = () => {
+    const r = py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A")]);
+    return [r.code, /filter/.test(r.out), read(dir, "evidence/P001-A.A/tests/run.txt") === saved];
+  };
+  // P001-A.A's test is made to pass in the working tree, with a change of the same size, and a clean filter that gives back the committed text hides
+  // that from git status: set in the repository's own attributes file, then in core.attributesFile; the file is restored after each
+  /** @param {() => void} set @param {() => void} unset */
+  const hidden = (set, unset) => {
+    put(dir, a, green);
+    set();
+    const got = [git(dir, "status", "--porcelain"), ...record()];
+    unset();
+    put(dir, a, red);
+    return [...got, git(dir, "status", "--porcelain")];
+  };
+  const own = hidden(() => put(dir, ".git/info/attributes", `${a} filter=hide\n`), () => rmSync(join(dir, ".git/info/attributes")));
+  put(dir, "scratch/attributes", `${a} filter=hide\n`);
+  const global = hidden(() => git(dir, "config", "core.attributesFile", join(dir, "scratch/attributes")), () => git(dir, "config", "--unset", "core.attributesFile"));
+  // a committed .gitattributes that sets a filter doing nothing on a file that is not a test: any filter is refused
+  put(dir, ".gitattributes", "plan/progress.csv filter=same\n");
+  commit(dir);
+  const committed = record();
+  assert.deepEqual({ own, global, committed }, { own: ["", 2, true, true, ""], global: ["", 2, true, true, ""], committed: [2, true, true] },
+    "a filter from any attributes source is refused, and nothing runs");
+  // -filter unsets the attribute: record runs the committed test, which fails
+  put(dir, ".gitattributes", "* -filter\n");
+  commit(dir);
+  const unset = py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A")]);
+  assert.equal(unset.code, 1, unset.out);
+  // a smudge filter would check out P001-A.B's passing test in every worktree of HEAD, the re-check's included: update and status refuse
+  const csv = ledger(dir);
+  put(dir, ".git/info/attributes", `${b} filter=swap\n`);
+  const u = py(dir, ["update"]), s = py(dir, ["status"]);
+  const trees = git(dir, "worktree", "list", "--porcelain").split("\n").filter((l) => l.startsWith("worktree ")).length;
+  assert.deepEqual([u.code, /filter/.test(u.out), ledger(dir) === csv, existsSync(join(dir, "PROGRESS.md")), trees, s.code, /filter/.test(s.out)],
+    [2, true, true, false, 1, 2, true], `update and status refuse, write nothing and remove the worktree: ${u.out}`);
+  // without the filter, the re-check runs HEAD's failing test and moves P001-A.B back
+  rmSync(join(dir, ".git/info/attributes"));
+  const back = py(dir, ["update"]);
+  assert.match(back.out, /^Jaanch: 1 random done pocket dobara test kiye: 0\/1 pass · wapas doing: P001-A\.B$/m, back.out);
 });
 
 repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets", (dir) => {
@@ -638,6 +703,19 @@ repoTest("R9 record: a failing run's stack trace names no machine path", (dir) =
     "neither the XML nor the printed output names the repository's own path");
   assert.match(xml, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "the stack names the test file relative to the repository");
 });
+
+repoTest("R9 record: a repository path with a space or non-ASCII letters is masked", (dir) => {
+  // Node's stack traces name a file by its URL, which percent-encodes the space and the letter é
+  const { rec } = pocket(dir, "P001-A.A", { body: "assert.equal(1, 2);" });
+  assert.equal(rec.code, 1, rec.out);
+  const xml = read(dir, "evidence/P001-A.A/tests/node.xml");
+  const forms = [...new Set([dir, realpathSync(dir)].flatMap((p) => [p, pathToFileURL(p).href, encodeURI(p)]))];
+  assert.ok(forms.some((p) => p.includes("%20")), forms.join(" "));
+  assert.deepEqual(forms.map((p) => [xml.includes(p), rec.out.includes(p)]), forms.map(() => [false, false]),
+    `neither the XML nor the printed output names the repository's path, plain or percent-encoded: ${forms.join(" ")}`);
+  assert.match(xml, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "the stack names the test file relative to the repository");
+  assert.deepEqual([...new Set([...xml.matchAll(/ file="([^"]*)"/g)].map((m) => m[1]))], ["scripts/test/P001-A.A.test.mjs"], "every file attribute is relative");
+}, "progress é x-");
 
 repoTest("R9 record kills the whole process group at its timeout", async (dir) => {
   mkdirSync(join(dir, "scratch"));
@@ -866,43 +944,47 @@ repoTest("R11 update refuses a damaged progress comment before writing anything"
 });
 
 repoTest("R11 update: a pocket marked blocked during the re-check is not counted", async (dir) => {
-  // P001-A.A's re-run waits until the test releases it; P001-A.C is a document pocket, verified and never re-run
+  // P001-A.A's re-run waits until the test releases it; P001-A.C and P001-A.B are document pockets, verified and never re-run
   const { started, release, hold } = holding(dir);
   const m = done(dir, "P001-A.A", hold);
   assert.equal(m.code, 0, m.out);
   put(dir, "specs/P001-A.C/budget.md", "# Budget\n");
+  put(dir, "specs/P001-A.B/map.md", "# Map\n");
   commit(dir);
-  assert.equal(py(dir, ["mark", "P001-A.C", "done"]).code, 0);
+  for (const id of ["P001-A.C", "P001-A.B"]) assert.equal(py(dir, ["mark", id, "done"]).code, 0);
   rmSync(started, { force: true });
   rmSync(release);
   const update = pyAsync(dir, ["update"]);
-  /** @type {{ code: number | null, out: string }} */
-  let blocked = { code: -1, out: "" };
+  /** @type {(number | null)[]} */
+  let codes = [];
   try {
     await waitFor(() => existsSync(started));
-    blocked = py(dir, ["mark", "P001-A.C", "blocked"]);
+    // during the re-check: P001-A.C is marked blocked, P001-A.B todo, and a pocket is added, so the total grows
+    codes = [["mark", "P001-A.C", "blocked"], ["mark", "P001-A.B", "todo"], ["add", "P001-A.S4", "--title", "Move the old folders"]].map((args) => py(dir, args).code);
   } finally {
     writeFileSync(release, "");
   }
   const u = await update;
   assert.equal(u.code, 0, u.out);
   const comment = JSON.parse(read(dir, "PROGRESS.md").match(/^<!-- progress (.*) -->$/m)?.[1] ?? "{}");
-  assert.deepEqual([blocked.code, first(u.out), comment.bp, comment.done, first(py(dir, ["status"]).out)],
-    [0, line("7.14", 1, 14), 714, ["P001-A.A"], line("7.14", 1, 14)], "line 1, the comment and status agree: P001-A.C is blocked");
+  const status = first(py(dir, ["status"]).out);
+  assert.equal(first(u.out), status, "line 1 equals what status says right after the update");
+  assert.deepEqual([codes, first(u.out), comment.bp, comment.total, comment.done], [[0, 0, 0], line("6.66", 1, 15), 666, 15, ["P001-A.A"]],
+    "line 1 and the comment count neither P001-A.C (blocked) nor P001-A.B (todo), out of 15 pockets");
   assert.match(row(dir, "P001-A.C"), /,blocked,/);
 });
 
 repoTest("R11 update: a forged done item is refused", (dir) => {
   assert.equal(py(dir, ["update"]).code, 0);
   const md = read(dir, "PROGRESS.md"), csv = ledger(dir);
-  const results = ['["P001-A.A\\nAgla: forged"]', '["anything at all"]', "[5]"].map((items) => {
+  const results = ['["P001-A.A\\nAgla: forged"]', '["P001-A.A\\n"]', '["anything at all"]', "[5]"].map((items) => {
     const forged = md.replace('"done":[]', `"done":${items}`);
     put(dir, "PROGRESS.md", forged);
     const r = py(dir, ["update"]);
     return [r.code, /PROGRESS\.md/.test(r.out), ledger(dir) === csv, read(dir, "PROGRESS.md") === forged];
   });
   assert.deepEqual(results, results.map(() => [2, true, true, true]),
-    "an item with a line break, a text that is not an id and a number are each refused before anything is written");
+    "an item with a line break, an id that ends in one, a text that is not an id and a number are each refused before anything is written");
   put(dir, "PROGRESS.md", md.replace('"done":[]', '"done":["P001-A.A"]'));
   const r = py(dir, ["update"]);
   assert.equal(r.code, 0, r.out);
