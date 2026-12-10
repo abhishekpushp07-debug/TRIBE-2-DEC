@@ -10,6 +10,258 @@
  "timeout_s": 300,
  "defects": [
   {
+   "id": "l1-no-replace-objects",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_NO_REPLACE_OBJECTS: \"1\", ",
+   "replace": "",
+   "covers": "R48 L1 (i)"
+  },
+  {
+   "id": "l1-graft-file-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R48 L1 (i)"
+  },
+  {
+   "id": "l1-system-config-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_NOSYSTEM: \"1\", ",
+   "replace": "",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-global-config-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_GLOBAL: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-system-attributes-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", GIT_ATTR_NOSYSTEM: \"1\" }",
+   "replace": " }",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-fsmonitor-runs",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.fsmonitor=false\", ",
+   "replace": "",
+   "covers": "R48 L1 (ii)"
+  },
+  {
+   "id": "l1-hooks-run",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.hooksPath=/dev/null\", ",
+   "replace": "",
+   "covers": "R48 R51 L1 (iv)"
+  },
+  {
+   "id": "l1-attributes-file-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.attributesFile=/dev/null\"",
+   "replace": "",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-caller-env-wins",
+   "file": "scripts/hardened-git.mjs",
+   "find": "env: { ...env, ...ENV }",
+   "replace": "env: { ...ENV, ...env }",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-failing-git-ignored",
+   "file": "scripts/hardened-git.mjs",
+   "find": "if (r.status !== 0) throw",
+   "replace": "if (r.status === null) throw",
+   "covers": "R48 R50"
+  },
+  {
+   "id": "l1-hash-filtered",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"hash-object\", \"--no-filters\", ",
+   "replace": "\"hash-object\", ",
+   "covers": "R49 L1 (iii)"
+  },
+  {
+   "id": "l1-redlog-hash-filtered",
+   "file": "scripts/redlog.mjs",
+   "find": "blobs(root, [p])[0]",
+   "replace": "git(\"hash-object\", \"--\", p).trim()",
+   "covers": "R49 L1 (iii)"
+  },
+  {
+   "id": "l1-mutate-hash-filtered",
+   "file": "scripts/mutate.mjs",
+   "find": "const blob = (file) => blobs(root, [file])[0];",
+   "replace": "const blob = (file) => spawnGit([\"hash-object\", \"--\", file], { cwd: root }).stdout.trim();",
+   "covers": "R49 L1"
+  },
+  {
+   "id": "l1-gate-index-unread",
+   "file": "scripts/gate.mjs",
+   "find": "...z(\"ls-files\", \"-z\"), ",
+   "replace": "",
+   "covers": "R50 L1 (ii) (iii)"
+  },
+  {
+   "id": "l1-gate-untracked-unread",
+   "file": "scripts/gate.mjs",
+   "find": ", ...z(\"ls-files\", \"-z\", \"--others\", \"--exclude-standard\")",
+   "replace": "",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-ignored-read",
+   "file": "scripts/gate.mjs",
+   "find": "\"--others\", \"--exclude-standard\"",
+   "replace": "\"--others\"",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-link-skipped",
+   "file": "scripts/gate.mjs",
+   "find": "s.isSymbolicLink() ? \"link\" : ",
+   "replace": "",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-link-followed",
+   "file": "scripts/gate.mjs",
+   "find": "const s = lstatSync(join(root, p));",
+   "replace": "const s = statSync(join(root, p));",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-link-text-unread",
+   "file": "scripts/gate.mjs",
+   "find": "blobOf(root, readlinkSync(join(root, p), \"buffer\"))",
+   "replace": "blobs(root, [p])[0]",
+   "covers": "R50"
+  },
+  {
+   "id": "l5-pid-integer-only",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (!(n > 0)) return false;",
+   "replace": "  if (!(Number.isInteger(pid) && pid > 0)) return false;",
+   "covers": "R56 L5"
+  },
+  {
+   "id": "l6-tap-setup-unread",
+   "file": "scripts/redlog.mjs",
+   "find": "\n    || /^[ \\t]*(name: '(SyntaxError|ReferenceError)'|code: '(ERR_)?MODULE_NOT_FOUND')/m.test(out)",
+   "replace": "",
+   "covers": "R57 L6"
+  },
+  {
+   "id": "l6-tap-module-code-only",
+   "file": "scripts/redlog.mjs",
+   "find": "code: '(ERR_)?MODULE_NOT_FOUND'",
+   "replace": "code: 'MODULE_NOT_FOUND'",
+   "covers": "R57 L6"
+  },
+  {
+   "id": "l6-tap-reference-unread",
+   "file": "scripts/redlog.mjs",
+   "find": "name: '(SyntaxError|ReferenceError)'",
+   "replace": "name: '(SyntaxError)'",
+   "covers": "R57 L6"
+  },
+  {
+   "id": "r3-plant-count-zero-only",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (n !== 1) throw new Error(",
+   "replace": "  if (n === 0) throw new Error(",
+   "covers": "R42 K14 R54 L2"
+  },
+  {
+   "id": "r3-watch-stdout-only",
+   "file": "scripts/mutate.mjs",
+   "find": "watch = setInterval(() => { if (fds.reduce((n, fd) => n + fstatSync(fd).size, 0) > maxOutput)",
+   "replace": "watch = setInterval(() => { if (fstatSync(fds[0]).size > maxOutput)",
+   "covers": "R42 K15 R55 L3"
+  },
+  {
+   "id": "r3-watch-every-second",
+   "file": "scripts/mutate.mjs",
+   "find": "> maxOutput) end(null); }, 10);",
+   "replace": "> maxOutput) end(null); }, 1000);",
+   "covers": "R42 K15 R55 L3"
+  },
+  {
+   "id": "r3-stream-error-once",
+   "file": "scripts/mutate.mjs",
+   "find": "stream.on(\"error\", () => {});",
+   "replace": "stream.once(\"error\", () => {});",
+   "covers": "R42 K9"
+  },
+  {
+   "id": "r3-uncaught-exit-2-no-restore",
+   "file": "scripts/mutate.mjs",
+   "find": "process.on(\"uncaughtException\", (e) => abort(e));",
+   "replace": "process.on(\"uncaughtException\", (e) => { console.error(`refused: ${e.message}`); process.exit(2); });",
+   "covers": "R42 K9"
+  },
+  {
+   "id": "r3-alive-esrch-too",
+   "file": "scripts/mutate.mjs",
+   "find": "return e.code === \"EPERM\";",
+   "replace": "return e.code === \"EPERM\" || e.code === \"ESRCH\";",
+   "covers": "R43 K12"
+  },
+  {
+   "id": "r3-colour-first-only",
+   "file": "scripts/redlog.mjs",
+   "find": "coloured.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
+   "replace": "coloured.replace(/\\x1b\\[[0-9;]*m/, \"\")",
+   "covers": "R40 K1"
+  },
+  {
+   "id": "r3-setup-check-coloured",
+   "file": "scripts/redlog.mjs",
+   "find": "|SyntaxError|ReferenceError)(?!\\w)/m.test(out)",
+   "replace": "|SyntaxError|ReferenceError)(?!\\w)/m.test(coloured)",
+   "covers": "R40 R41"
+  },
+  {
+   "id": "r3-summary-count-coloured",
+   "file": "scripts/redlog.mjs",
+   "find": "[...out.matchAll(new RegExp(",
+   "replace": "[...coloured.matchAll(new RegExp(",
+   "covers": "R40 R57 L4"
+  },
+  {
+   "id": "r3-spec-todo-integer-ms",
+   "file": "scripts/redlog.mjs",
+   "find": "/ \\(\\d+(\\.\\d+)?ms\\) # TODO\\b[^()]*$/",
+   "replace": "/ \\(\\d+ms\\) # TODO\\b[^()]*$/",
+   "covers": "R41 K6"
+  },
+  {
+   "id": "r3-tap-todo-case",
+   "file": "scripts/redlog.mjs",
+   "find": "(?<!\\\\)#\\s*TODO\\b/i.test(l)",
+   "replace": "(?<!\\\\)#\\s*TODO\\b/.test(l)",
+   "covers": "R41 K6 R57"
+  },
+  {
+   "id": "r3-untracked-any-status-error",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (r.status !== 0) fail(`refused: git cannot read",
+   "replace": "  if (r.status !== 0 && r.status !== 128) fail(`refused: git cannot read",
+   "covers": "R43 K13"
+  },
+  {
+   "id": "r3-fail-drops-foreign-lock",
+   "file": "scripts/mutate.mjs",
+   "find": "if (locked && !planted) rmSync(bak",
+   "replace": "if (!planted) rmSync(bak",
+   "covers": "R20 R33"
+  },
+  {
    "id": "gate-summaries-line-prefix",
    "file": "scripts/gate.mjs",
    "find": "items.every((l) => l.startsWith(\"specs/\"))",
@@ -180,7 +432,7 @@
   {
    "id": "restore-copy-original",
    "file": "scripts/mutate.mjs",
-   "find": "if (!existsSync(copy) || blobAs(path, readFileSync(copy)) !== f.original)",
+   "find": "if (!existsSync(copy) || blobOf(root, readFileSync(copy)) !== f.original)",
    "replace": "if (!existsSync(copy))",
    "covers": "R20"
   },
@@ -579,9 +831,9 @@
   {
    "id": "mutate-pid-positive",
    "file": "scripts/mutate.mjs",
-   "find": "(Number.isInteger(pid) && pid > 0))",
-   "replace": "(Number.isInteger(pid)))",
-   "covers": "R33"
+   "find": "  if (!(n > 0)) return false;\n",
+   "replace": "",
+   "covers": "R33 R56"
   },
   {
    "id": "mutate-run-tracked-backup",

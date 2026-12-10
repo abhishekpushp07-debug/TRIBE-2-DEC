@@ -332,16 +332,29 @@ test("pack: git runs with only PATH, LC_ALL=C and the pack's own settings", () =
   // never prints the environment's values.
   const d = fixture(); repo(d);
   const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim(), bin = join(d, "bin"), seen = join(d, "git-env.json");
-  const PATH = `${bin}:${process.env.PATH}`, want = { LC_ALL: "C", GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_ATTR_NOSYSTEM: "1" };
+  // R52 (R3 L1): the whitelist carries the five variables of the git runner, and git's first arguments are its three settings.
+  const PATH = `${bin}:${process.env.PATH}`, want = { LC_ALL: "C", GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" };
   mkdirSync(bin);
   writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const e = process.env, mine = ["PATH", ...${JSON.stringify(Object.keys(want))}], others = Object.keys(e).filter((k) => !mine.includes(k));`,
-    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)},`,
+    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 8),`,
     `  ...Object.fromEntries(mine.slice(1).map((k) => [k, e[k] ?? null])) }));`,
     `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, process.argv.slice(2), { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
   const r = pack(d, { task: "t", diff: "HEAD~1..HEAD" }, "pack.md", { ...process.env, PATH, GIT_DIFF_OPTS: "-u0", GIT_DIR: join(d, ".git"), HOME: d, LANG: "C.UTF-8" });
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(seen), "the git first on PATH did not run: PATH did not reach git");
-  assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), { others: 0, git: [], path: true, ...want });
+  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null"];
+  assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), { others: 0, git: [], path: true, args, ...want });
+});
+
+test("pack: a replace ref does not change the bytes", () => {
+  // R3 L1 (v), R52: `git replace HEAD~1 HEAD` made the range's first commit read as its last, so the diff was empty.
+  const d = fixture(); repo(d);
+  const job = { task: "t", diff: "HEAD~1..HEAD" }, want = pack(d, job, "want.md");
+  assert.equal(want.status, 0, want.stderr); assert.match(section(want.text, "diff"), /^\+CHANGED$/m);
+  const ids = spawnSync("git", ["rev-parse", "HEAD~1", "HEAD"], { cwd: d, encoding: "utf8" }).stdout.trim().split("\n");
+  assert.equal(spawnSync("git", ["replace", ...ids], { cwd: d }).status, 0);
+  const got = pack(d, job, "got.md");
+  assert.equal(got.status, 0, got.stderr); assert.equal(got.text, want.text);
 });
 
 test("pack: a detail item that is not a number exits 2", () => {

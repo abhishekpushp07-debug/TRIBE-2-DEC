@@ -1,13 +1,14 @@
 // R11-R15, R27-R31 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
 // Every path, a named card's included, is a path from the repository root, wherever the command runs (R27).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
+import { spawnGit } from "./hardened-git.mjs";
 
 const usage = () => { console.error("usage: summaries.mjs map | index | check [card …] | stale | preview"); process.exit(2); };
 const read = (p) => readFileSync(p, "utf8");
 const lines = (text) => text.replace(/\n$/, "").split("\n");
-const git = (...a) => spawnSync("git", a, { encoding: "utf8" }).stdout ?? "";
-const top = spawnSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" });
+// R48, R53: git runs only through the hardened runner, so no replace ref or graft changes what history says.
+const git = (...a) => spawnGit(a).stdout ?? "";
+const top = spawnGit(["rev-parse", "--show-toplevel"]);
 if (top.status === 0) process.chdir(top.stdout.replace(/\n$/, ""));
 
 function csv(path) { // real CSV: quoted fields may hold commas, quotes ("") and newlines; rows are objects by column name

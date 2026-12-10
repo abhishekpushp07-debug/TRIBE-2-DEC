@@ -1,17 +1,28 @@
 // P005 B (REQ-1409, D-145): the tests-first gate, run by `make verify`. Every production file changed since the phase base
 // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
 // P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence.
-import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { blobOf, blobs, git as run } from "./hardened-git.mjs";
 const root = process.env.GATE_ROOT || process.cwd();
 const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
-const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" });
+const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
 // src/testing/ is production code (the app imports it); only test/ folders, *.test.* files and build output are not.
 const isProd = (p) => cfg.production.some((x) => p.startsWith(x)) && !/(^|\/)test\/|\.test\.|(^|\/)dist\//.test(p);
-// Added or modified files only: a deleted file has no code that could predate its test (P006: the legacy app is replaced).
-const changed = new Set([...git("diff", "--name-only", "--diff-filter=d", cfg.base, "--").split("\n"),
-  ...git("status", "--porcelain", "-uall").split("\n").filter((l) => !/^( D|D )/.test(l)).map((l) => l.slice(3))].filter((p) => p && isProd(p) && existsSync(join(root, p))));
+// R50: what changed since the base is read from the bytes, never from git's view of the working tree (a diff against it, or
+// status), which an fsmonitor command, a clean filter, the index's stat cache or its assume-unchanged and skip-worktree bits
+// can hide a change from. The paths are those of the index and the untracked files that no ignore file hides (what a commit
+// can hold); a production path that is a file counts when its bytes, hashed with no filter (R49), are not the base's blob, and
+// a link when its text is not. A deleted file is not there: it has no code that could predate its test (P006: the legacy app
+// is replaced).
+const z = (...a) => git(...a).split("\0").filter(Boolean);
+const atBase = new Map(z("ls-tree", "-r", "-z", cfg.base).map((e) => [e.slice(e.indexOf("\t") + 1), e.split(/[ \t]/)[2]]));
+const kind = (p) => { try { const s = lstatSync(join(root, p)); return s.isSymbolicLink() ? "link" : s.isFile() ? "file" : null; } catch { return null; } };
+const paths = [...new Set([...z("ls-files", "-z"), ...z("ls-files", "-z", "--others", "--exclude-standard")])].filter(isProd);
+const files = paths.filter((p) => kind(p) === "file"), hashes = blobs(root, files);
+const now = [...files.map((p, i) => [p, hashes[i]]), ...paths.filter((p) => kind(p) === "link").map((p) => [p, blobOf(root, readlinkSync(join(root, p), "buffer"))])];
+const changed = new Set(now.filter(([p, b]) => b !== atBase.get(p)).map(([p]) => p));
 const entries = (existsSync(join(root, cfg.ledger)) ? readdirSync(join(root, cfg.ledger)) : []).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(root, cfg.ledger, f), "utf8")));
 const covered = new Map(); const problems = [];
 // The earliest red log of a file must see it untouched since the base; later pockets may add red logs for it.
@@ -51,7 +62,7 @@ function inside(p) {
   try { if (out(realpathSync(root), realpathSync(a))) return null; } catch {}  // a missing file has no real path
   return out(root, a) ? null : relative(root, a);
 }
-const stale = (p, was) => (!isFile(p) ? `${p} is gone` : git("hash-object", "--", p).trim() !== was ? `${p} changed since the mutation run` : null);
+const stale = (p, was) => (!isFile(p) ? `${p} is gone` : blobs(root, [p])[0] !== was ? `${p} changed since the mutation run` : null);  // R49
 for (const dir of ls("evidence").filter((d) => existsSync(join(root, "evidence", d, "mutations.json")))) {
   const f = `evidence/${dir}/mutations.json`, m = json(f);
   if (!(Number.isInteger(m?.planted) && Number.isInteger(m.caught) && Array.isArray(m.survived) && typeof m.list === "string"

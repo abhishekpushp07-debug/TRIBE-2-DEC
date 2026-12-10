@@ -371,6 +371,20 @@
    "find": "    return !fence;\n",
    "replace": "    return true;\n",
    "covers": "R47"
+  },
+  {
+   "id": "l1-summaries-replace-objects",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_NO_REPLACE_OBJECTS: \"1\", ",
+   "replace": "",
+   "covers": "R53 L1"
+  },
+  {
+   "id": "l1-summaries-graft-file",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R53 L1"
   }
  ]
 }

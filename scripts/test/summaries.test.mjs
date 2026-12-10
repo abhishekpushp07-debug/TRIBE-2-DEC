@@ -396,3 +396,19 @@ test("summaries: a CRLF card's fence closes", () => {
   assert.equal(r.status, 1);
   assert.deepEqual(r.stderr.trim().split("\n"), ["specs/c/CARD.md: path does not exist: src/gone.js", 'specs/c/CARD.md: no test named "a test nobody wrote"', "specs/c/CARD.md: unknown D-999"]);
 });
+
+// Fixes after the fix check of round 3 (R53).
+test("summaries: a replace ref or a graft does not hide a stale card", () => {
+  // R3 L1: HEAD with no parent seems to add every file, the card too, so the card's last commit looked newer than its file:
+  // `git replace --graft HEAD` and a line in .git/info/grafts each made a stale card fresh.
+  const d = repo(), T = "2026-03-03T10:00:00Z", want = [1, "specs/p/CARD.md: older than scripts/a.mjs\n"];
+  put(d, "scripts/a.mjs", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs`\n"); commit(d, "2026-03-01T10:00:00Z");
+  put(d, "scripts/a.mjs", "2\n"); commit(d, "2026-03-02T10:00:00Z");
+  const stale = () => { const r = run(d, "stale"); return [r.status, r.stderr]; };
+  assert.deepEqual(stale(), want);
+  const head = git(d, T, "rev-parse", "HEAD").stdout.trim();
+  assert.equal(git(d, T, "replace", "--graft", head).status, 0);
+  assert.deepEqual(stale(), want, "git replace --graft");
+  assert.equal(git(d, T, "replace", "-d", head).status, 0); writeFileSync(join(d, ".git", "info", "grafts"), `${head}\n`);
+  assert.deepEqual(stale(), want, ".git/info/grafts");
+});

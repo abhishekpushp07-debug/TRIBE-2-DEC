@@ -1,4 +1,4 @@
-// P001-A.GP R17, R19-R21, R32-R36, R40, R42, R43 (D-173): the one planted-defect runner. Run it from the repository root:
+// P001-A.GP R17, R19-R21, R32-R36, R40, R42, R43, R48, R49, R56 (D-173): the one planted-defect runner. Run it from the repository root:
 //   node scripts/mutate.mjs <defects.json> [--max-output=<bytes>]   → evidence/<id>/mutations.json, printed as one JSON line
 //   node scripts/mutate.mjs --restore        → after an interrupted run, puts back the file it left planted
 // The list is { id, test: [command…], binds?: [files], timeout_s, defects: [{ id, file, find, replace, covers }] }. A run
@@ -13,19 +13,20 @@
 // when any defect survived; any error, from taking the lock on and uncaught ones too, is exit 2, with the file put back.
 // SIGINT, SIGTERM, SIGHUP or SIGQUIT stops the test's process group, puts the file back and exits 128 + the signal's number,
 // with no evidence written.
-import { execFileSync, spawn, spawnSync } from "node:child_process";
+import { spawn } from "node:child_process";
 import { closeSync, copyFileSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { constants } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
+import { blobOf, blobs, spawnGit } from "./hardened-git.mjs";
 import { judge } from "./redlog.mjs";
 
 // The command's output goes to two files in the lock's out/, never to the OS temp folder (R36): a killed run leaves nothing
 // outside .mutate-backup. At most 64 MiB of it is read; --max-output sets a lower cap.
 const root = process.cwd(), bak = join(root, ".mutate-backup"), manifest = join(bak, "manifest.json"), outDir = join(bak, "out");
 const MAX_OUTPUT = 64 * 1024 * 1024;
-const blob = (file) => execFileSync("git", ["hash-object", "--", file], { cwd: root, encoding: "utf8" }).trim();
-// The blob that content would have as the file at path (git applies that path's attributes).
-const blobAs = (path, content) => execFileSync("git", ["hash-object", "--stdin", `--path=${path}`], { cwd: root, input: content, encoding: "utf8" }).trim();
+// R48, R49: git runs only through the hardened runner, and a blob is the hash of the bytes as they are, with no filter: of a
+// file, or of content (a planted text before it is written, a copy).
+const blob = (file) => blobs(root, [file])[0];
 let child = null, planted = null, locked = false;  // the test command now running; the planted file; whether this run holds the lock
 // Exits 2 with the message; a run that holds the lock with nothing planted gives it back first.
 const fail = (msg) => { if (locked && !planted) rmSync(bak, { recursive: true, force: true }); console.error(msg); process.exit(2); };
@@ -35,16 +36,19 @@ const copyOf = (path) => join(bak, "copies", encodeURIComponent(path));
 // The manifest also names the run by its pid (R33), from the moment the lock is taken: --restore never touches a live run.
 const note = (files) => writeFileSync(manifest, JSON.stringify({ pid: process.pid, files }));
 // Signal 0 only checks; a pid that names no process is no live run. A process of another user (EPERM) is alive (R43): it may
-// be a run of that user, and --restore must not touch it.
+// be a run of that user, and --restore must not touch it. R56 (L5): the pid is read with Number(), so a live run named by a
+// string is alive too; 0 and below name no run (signal 0 to them reaches a whole group), and process.kill refuses a
+// non-integer, which is no live run.
 const alive = (pid) => {
-  if (!(Number.isInteger(pid) && pid > 0)) return false;
-  try { return process.kill(pid, 0); } catch (e) { return e.code === "EPERM"; }
+  const n = Number(pid);
+  if (!(n > 0)) return false;
+  try { return process.kill(n, 0); } catch (e) { return e.code === "EPERM"; }
 };
 // A backup that git tracks was never made by a run here, and --restore would put back whatever it holds (R33): a run and
 // --restore refuse it. Outside a git repository nothing is tracked; any other git error (a corrupt index, a repository git
 // does not trust) is refused (R43). git runs with LC_ALL=C, so its message is the English one.
 function untracked() {
-  const r = spawnSync("git", ["ls-files", "--", ".mutate-backup"], { cwd: root, encoding: "utf8", env: { ...process.env, LC_ALL: "C" } });
+  const r = spawnGit(["ls-files", "--", ".mutate-backup"], { cwd: root, env: { ...process.env, LC_ALL: "C" } });
   if (r.status !== 0 && /not a git repository/.test(r.stderr ?? "")) return;
   if (r.status !== 0) fail(`refused: git cannot read this repository: ${(r.stderr ?? "").split("\n").find(Boolean) ?? r.error?.message ?? `git ended by ${r.signal}`}`);
   if (r.stdout) fail("refused: git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup");
@@ -63,7 +67,7 @@ function plant(d) {
   if (n !== 1) throw new Error(`defect ${d.id}: its find text occurs ${n} times in ${d.file} at plant time, not once`);
   const at = was.indexOf(d.find), now = was.slice(0, at) + d.replace + was.slice(at + d.find.length);
   copyFileSync(join(root, d.file), copyOf(d.file));
-  planted = { path: d.file, original: blob(d.file), planted: blobAs(d.file, now) };
+  planted = { path: d.file, original: blob(d.file), planted: blobOf(root, now) };
   note([planted]); writeFileSync(join(root, d.file), now);
 }
 // Puts the planted file back and checks it by its blob; when it is not whole again, the lock and its manifest stay.
@@ -86,7 +90,7 @@ function recover() {
     const path = inside(f?.path), copy = copyOf(String(f?.path));
     if (!path) fail(`refused: ${f?.path} is outside the root; nothing is restored`);
     if (!isFile(path) || blob(path) !== f.planted) fail(`refused: ${path} is not as planted (it changed since); nothing is restored, check it by hand`);
-    if (!existsSync(copy) || blobAs(path, readFileSync(copy)) !== f.original) fail(`refused: the copy of ${path} is missing or not its original; nothing is restored`);
+    if (!existsSync(copy) || blobOf(root, readFileSync(copy)) !== f.original) fail(`refused: the copy of ${path} is missing or not its original; nothing is restored`);
   }
   for (const f of files) copyFileSync(copyOf(f.path), join(root, inside(f.path)));
   rmSync(bak, { recursive: true });

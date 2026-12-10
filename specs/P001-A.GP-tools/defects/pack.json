@@ -325,23 +325,23 @@
   },
   {
    "id": "git-config-global-kept",
-   "file": "scripts/pack.mjs",
+   "file": "scripts/hardened-git.mjs",
    "find": "GIT_CONFIG_GLOBAL: \"/dev/null\", ",
    "replace": "",
-   "covers": "R39"
+   "covers": "R39 R48"
   },
   {
    "id": "git-config-nosystem-dropped",
-   "file": "scripts/pack.mjs",
-   "find": ", GIT_CONFIG_NOSYSTEM: \"1\"",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_NOSYSTEM: \"1\", ",
    "replace": "",
-   "covers": "R39"
+   "covers": "R39 R48"
   },
   {
    "id": "git-env-not-passed",
    "file": "scripts/pack.mjs",
-   "find": ", env: ENV }",
-   "replace": " }",
+   "find": ", { env: ENV })",
+   "replace": ")",
    "covers": "R39"
   },
   {
@@ -409,10 +409,10 @@
   },
   {
    "id": "git-attributes-file-kept",
-   "file": "scripts/pack.mjs",
-   "find": "\"-c\", \"core.attributesFile=/dev/null\", ",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.attributesFile=/dev/null\"",
    "replace": "",
-   "covers": "R45"
+   "covers": "R45 R48"
   },
   {
    "id": "git-suppress-blank-kept",
@@ -466,16 +466,16 @@
   {
    "id": "git-locale-kept",
    "file": "scripts/pack.mjs",
-   "find": "LC_ALL: \"C\", ",
-   "replace": "",
+   "find": ", LC_ALL: \"C\" };",
+   "replace": " };",
    "covers": "R45"
   },
   {
    "id": "git-attr-nosystem-dropped",
-   "file": "scripts/pack.mjs",
-   "find": ", GIT_ATTR_NOSYSTEM: \"1\"",
-   "replace": "",
-   "covers": "R45"
+   "file": "scripts/hardened-git.mjs",
+   "find": ", GIT_ATTR_NOSYSTEM: \"1\" }",
+   "replace": " }",
+   "covers": "R45 R48"
   },
   {
    "id": "pack-test-cleanup-removed",
@@ -483,6 +483,34 @@
    "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
    "replace": "afterEach(() => { made.splice(0); });",
    "covers": "R46"
+  },
+  {
+   "id": "l1-pack-replace-objects",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_NO_REPLACE_OBJECTS: \"1\", ",
+   "replace": "",
+   "covers": "R52 L1 (v)"
+  },
+  {
+   "id": "l1-pack-graft-file",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R52 L1"
+  },
+  {
+   "id": "l1-pack-fsmonitor",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.fsmonitor=false\", ",
+   "replace": "",
+   "covers": "R52 L1"
+  },
+  {
+   "id": "l1-pack-hooks",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.hooksPath=/dev/null\", ",
+   "replace": "",
+   "covers": "R52 L1"
   }
  ]
 }

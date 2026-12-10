@@ -515,7 +515,7 @@ test("mutate: --restore by another user during a run refuses", async () => {
   // user cannot be run: the closest case is a lock whose manifest names pid 1, a process of another user.
   const d = fixture(), lock = join(d, ".mutate-backup"), manifest = join(lock, "manifest.json"), root = process.getuid() === 0;
   const tools = join(d, "tools"); mkdirSync(tools);
-  for (const f of ["mutate.mjs", "redlog.mjs"]) writeFileSync(join(tools, f), readFileSync(join(dirname(MUTATE), f)));
+  for (const f of ["mutate.mjs", "redlog.mjs", "hardened-git.mjs"]) if (existsSync(join(dirname(MUTATE), f))) writeFileSync(join(tools, f), readFileSync(join(dirname(MUTATE), f)));
   chmodSync(d, 0o755);
   const restore = () => spawnSync(process.execPath, [join(tools, "mutate.mjs"), "--restore"], { cwd: d, encoding: "utf8", env: { ...process.env, HOME: d },
     ...(root ? { uid: 65534, gid: 65534 } : {}) });
@@ -574,13 +574,63 @@ test("mutate: a baseline that rewrites the file is refused at plant time", () =>
 });
 
 test("mutate: output past the cap is stopped while it is written", () => {
-  // R2a K15: the cap was checked only after the command exited, so 200 MB was written under a 1 MB cap. With the defect
-  // planted, the command writes 8 KiB every millisecond, 16 MiB in all, then finished.txt; past the 64 KiB cap it is killed.
-  const flood = whenPlanted('let n = 0; const t = setInterval(() => { process.stdout.write("x".repeat(8192)); if (++n === 2048) { clearInterval(t); fs.writeFileSync("finished.txt", ""); } }, 1);');
-  const r = mutate(fixture(), [minus], { test: flood, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]);
-  refusedClean(r, /output passed 65536 bytes/);
-  assert.equal(existsSync(join(r.d, "finished.txt")), false, "the command wrote on to its end");
+  // R2a K15: the cap was checked only after the command exited, so 200 MB was written under a 1 MB cap. R3 L3 (R55): with the
+  // defect planted, the command writes 2 KiB every millisecond, 8 MiB in all, then finished.txt, first to stdout, then to
+  // stderr. Past the 64 KiB cap it is killed: before its end, and with less than 4 times the cap written, so the cap is
+  // watched on both outputs, and often.
+  for (const fd of [1, 2]) {
+    const flood = whenPlanted(`let n = 0; const t = setInterval(() => { fs.writeSync(${fd}, "x".repeat(2048)); if (++n === 4096) { clearInterval(t); fs.writeFileSync("finished.txt", ""); } }, 1);`);
+    const r = mutate(fixture(), [minus], { test: flood, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]);
+    refusedClean(r, /output passed 65536 bytes/);
+    assert.equal(existsSync(join(r.d, "finished.txt")), false, `fd ${fd}: the command wrote on to its end`);
+    const size = Number(/output passed 65536 bytes \((\d+) bytes\)/.exec(r.stderr)?.[1]);
+    assert.ok(size < 4 * 65536, `fd ${fd}: ${size} bytes were written before the run stopped`);
+  }
   // Exactly at the cap is not past it, also while the command still runs: here every run writes 64 KiB, then waits.
   const full = [process.execPath, "-e", 'process.stdout.write("x".repeat(65536)); setTimeout(() => {}, 300);'];
   expectRun(mutate(fixture(), [minus], { test: full, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]), 1, 1, 0, ["minus"], ["add.mjs"]);
+});
+
+// Fixes after the fix check of round 3 (R54, R56).
+test("mutate: a find text that occurs twice at plant time is refused", () => {
+  // R3 L2 (R54): the baseline rewrites add.mjs so that "a + b" occurs twice; the defect is refused at plant time, exit 2, with
+  // the file as the baseline left it, and no evidence and no lock.
+  const twice = [process.execPath, "-e", 'const fs = require("node:fs"), s = fs.readFileSync("add.mjs", "utf8"); fs.writeFileSync("add.mjs", s.replace("() => 1", "() => a + b"));'];
+  const r = mutate(fixture(), [minus], { test: twice, binds: ["add.mjs"] });
+  assert.equal(r.status, 2, r.stderr); assert.match(r.stderr, /^refused: defect minus: its find text occurs 2 times in add\.mjs at plant time, not once/m);
+  assert.equal(r.ev, null); assert.equal(r.stdout, ""); assert.equal(existsSync(join(r.d, ".mutate-backup")), false);
+  assert.equal(source(r.d), SRC.replace("() => 1", "() => a + b"));
+});
+
+test("mutate: --restore refuses while a run whose pid is a string is alive", () => {
+  // R3 L5 (R56): alive() took only an integer pid, so a lock whose manifest named a live process by a string was restored
+  // over. It reads the pid with Number(): this test's own pid, written as a string, is a live run. A pid of 0 or -1, or one that
+  // is not a number, names no run, so --restore goes on.
+  const restore = (pid) => {
+    const d = fixture(), lock = join(d, ".mutate-backup");
+    mkdirSync(join(lock, "copies"), { recursive: true }); writeFileSync(join(lock, "manifest.json"), JSON.stringify({ pid, files: [] }));
+    return { ...spawnSync(process.execPath, [MUTATE, "--restore"], { cwd: d, encoding: "utf8" }), held: existsSync(lock) };
+  };
+  for (const pid of [String(process.pid), ` ${process.pid} `]) {
+    const r = restore(pid);
+    assert.equal(r.status, 2, `${JSON.stringify(pid)}: ${r.stdout}${r.stderr}`); assert.match(r.stderr, /in progress; nothing is restored/); assert.equal(r.held, true);
+  }
+  for (const pid of [0, -1, "0", "x", null]) {
+    const r = restore(pid);
+    assert.equal(r.status, 0, `${JSON.stringify(pid)}: ${r.stderr}`); assert.equal(r.stdout, "restored: nothing was planted\n"); assert.equal(r.held, false);
+  }
+});
+
+test("mutate: a blob is the file's bytes, with no filter", () => {
+  // R3 L1, R49: in a repository whose .git/info/attributes gives add.mjs a clean filter (here one that upper-cases), every blob
+  // the runner writes is the hash of the bytes as they are, as the gate hashes them: in the evidence and in the manifest.
+  const d = fixture(), g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8" });
+  g("init", "-q"); writeFileSync(join(d, ".git", "info", "attributes"), "add.mjs filter=up\n"); g("config", "filter.up.clean", "tr a-z A-Z");
+  const raw = (f) => execFileSync("git", ["hash-object", "--no-filters", "--", f], { cwd: d, encoding: "utf8" }).trim();
+  assert.notEqual(hash(d, "add.mjs"), raw("add.mjs"), "the filter changes git's hash of add.mjs");
+  const plant = 'if (require("node:fs").readFileSync("add.mjs", "utf8").includes("a - b")) require("node:fs").copyFileSync(".mutate-backup/manifest.json", "seen.json");';
+  const r = mutate(d, [minus], { test: [process.execPath, "-e", plant], binds: ["add.mjs"] });
+  assert.equal(r.status, 1, r.stderr); assert.deepEqual(r.ev.blobs, { "add.mjs": BLOB }); assert.equal(raw("add.mjs"), BLOB);
+  const { files: [seen] } = JSON.parse(readFileSync(join(d, "seen.json"), "utf8"));
+  assert.deepEqual(seen, { path: "add.mjs", original: BLOB, planted: execFileSync("git", ["hash-object", "--stdin"], { input: SRC.replace("a + b", "a - b"), encoding: "utf8" }).trim() });
 });

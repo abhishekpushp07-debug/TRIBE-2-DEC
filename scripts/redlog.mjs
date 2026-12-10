@@ -3,15 +3,17 @@
 // The command must fail with an assertion. A log that only shows an import, syntax or setup error is rejected, and so is a
 // passing run. The entry keeps the time, HEAD, the uncommitted files and each covered file's blob at the phase base and now.
 // The .log names no machine path: the repository root reads <repo> and the OS temp folder <tmp> (P001-A.GP).
-import { execFileSync, spawnSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { blobs, git as run } from "./hardened-git.mjs";
 const root = process.env.GATE_ROOT || process.cwd();
-const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
 // A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
-// argument back (seen with "[id]" paths in P006), which must not count as a version of the file.
-const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? git("hash-object", "--", p).trim() : null; return v && /^[0-9a-f]{40}$/.test(v) ? v : null; } catch { return null; } };
+// argument back (seen with "[id]" paths in P006), which must not count as a version of the file. A file now is hashed with
+// no filter (R49): its bytes, as the gate hashes them.
+const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? blobs(root, [p])[0] : null; return v && /^[0-9a-f]{40}$/.test(v) ? v : null; } catch { return null; } };
 // Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
 const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
   .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
@@ -52,7 +54,9 @@ export function judge(coloured, code) {
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
   // R41: [ \t]*, not \s*: in a multi-line pattern \s* runs on through every blank line after each line's start.
-  if (/^[ \t]*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
+  // R57 (L6): TAP prints the error in the YAML block: by its name, and a module not found by its code.
+  if (/^[ \t]*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)
+    || /^[ \t]*(name: '(SyntaxError|ReferenceError)'|code: '(ERR_)?MODULE_NOT_FOUND')/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
   if (!asserted(out)) return "no assertion failed (setup error?)";
   const count = (word) => [...out.matchAll(new RegExp(`^(?:ℹ|#) ${word} (\\d+)$`, "gm"))].map((m) => Number(m[1]));
   const tests = count("tests"), fail = count("fail");

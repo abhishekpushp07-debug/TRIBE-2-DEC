@@ -1,0 +1,39 @@
+{
+ "pocket": "P001-A.GP.r48",
+ "recorded_at": "2026-12-10T07:07:50.593Z",
+ "head": "f6bed77fd7b46674ab5d404771a8ba561d3d68b7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r45.json",
+  "?? evidence/redlogs/P001-A.GP.r45.log",
+  "?? evidence/redlogs/P001-A.GP.r46.json",
+  "?? evidence/redlogs/P001-A.GP.r46.log",
+  "?? evidence/redlogs/P001-A.GP.r47.json",
+  "?? evidence/redlogs/P001-A.GP.r47.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=tools: no git hook runs scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/hardened-git.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "5a8d057fd2f4862002495fbba678f1c742bbd333"
+  },
+  {
+   "path": "scripts/redlog.mjs",
+   "at_base": "16608b7f00c925fb1f5612cfd5419768dcc9aafa",
+   "at_record": "8459b4cc39bbbccd8545353fe624aa2638ec7de3"
+  }
+ ],
+ "log": "P001-A.GP.r48.log"
+}

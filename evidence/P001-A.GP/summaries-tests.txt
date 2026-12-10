@@ -1,34 +1,35 @@
 $ node --test --test-reporter=spec scripts/test/summaries.test.mjs
-✔ summaries: map has one line per unit (339.537283ms)
-✔ summaries: map rolls up pocket status (99.360593ms)
-✔ summaries: index has one line per decision (138.496738ms)
-✔ summaries: check names each false item (491.279249ms)
-✔ summaries: a card older than its code is stale (696.842599ms)
-✔ summaries: preview lists the newest screens (2100.029848ms)
-✔ summaries: map gives P006's units their own cards (81.043871ms)
-✔ summaries: check skips a glob in backticks (134.918377ms)
-✔ summaries: check reads an extension of one to five letters (216.422054ms)
-✔ summaries: check reads a Tests line (68.708135ms)
-✔ summaries: check matches a decision id as a whole word (71.912138ms)
-✔ summaries: a card committed with its file is not stale (163.68079ms)
-✔ summaries: a code fence does not hide a false path (553.487899ms)
-✔ summaries: check works from a subfolder (156.252486ms)
-✔ summaries: a four-digit decision id is checked (206.471531ms)
-✔ summaries: a code commit in the same second is stale (373.381715ms)
-✔ summaries: a merged older branch is stale (463.861113ms)
-✔ summaries: a choice in sub-bullets is indexed (74.07033ms)
-✔ summaries: preview lists only committed screens, any name (486.312933ms)
-✔ summaries: an unknown command exits 2 (349.005744ms)
-✔ summaries: check reads test names from every test folder (91.627856ms)
-✔ summaries: only a CommonMark fence opens or closes a code block (259.060309ms)
-✔ summaries: a file changed only by a merge commit is stale (525.959962ms)
-✔ summaries: a CRLF card's fence closes (75.994031ms)
-ℹ tests 24
+✔ summaries: map has one line per unit (392.17683ms)
+✔ summaries: map rolls up pocket status (71.080977ms)
+✔ summaries: index has one line per decision (123.129649ms)
+✔ summaries: check names each false item (560.589311ms)
+✔ summaries: a card older than its code is stale (686.56754ms)
+✔ summaries: preview lists the newest screens (1949.097505ms)
+✔ summaries: map gives P006's units their own cards (74.998065ms)
+✔ summaries: check skips a glob in backticks (152.158075ms)
+✔ summaries: check reads an extension of one to five letters (203.025352ms)
+✔ summaries: check reads a Tests line (62.153691ms)
+✔ summaries: check matches a decision id as a whole word (77.762822ms)
+✔ summaries: a card committed with its file is not stale (150.906953ms)
+✔ summaries: a code fence does not hide a false path (564.43172ms)
+✔ summaries: check works from a subfolder (203.497911ms)
+✔ summaries: a four-digit decision id is checked (269.671305ms)
+✔ summaries: a code commit in the same second is stale (367.656157ms)
+✔ summaries: a merged older branch is stale (552.126409ms)
+✔ summaries: a choice in sub-bullets is indexed (92.472312ms)
+✔ summaries: preview lists only committed screens, any name (591.415058ms)
+✔ summaries: an unknown command exits 2 (383.185365ms)
+✔ summaries: check reads test names from every test folder (102.384617ms)
+✔ summaries: only a CommonMark fence opens or closes a code block (488.99824ms)
+✔ summaries: a file changed only by a merge commit is stale (676.596401ms)
+✔ summaries: a CRLF card's fence closes (82.72735ms)
+✔ summaries: a replace ref or a graft does not hide a stale card (503.098524ms)
+ℹ tests 25
 ℹ suites 0
-ℹ pass 24
+ℹ pass 25
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 8383.093983
+ℹ duration_ms 9622.496305
 exit code: 0

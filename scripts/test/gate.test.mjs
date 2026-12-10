@@ -3,7 +3,7 @@
 import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -23,8 +23,10 @@ function repo() {
   const d = tmp(); const g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8", env: on("2026-01-01T00:00:00Z") });
   g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t");
   mkdirSync(join(d, "src")); mkdirSync(join(d, "test")); writeFileSync(join(d, "src", "old.ts"), "export const a = 1;\n");
-  // The gate runs the repository's own scripts/summaries.mjs on its specs/ folder, so the fixture holds both.
-  mkdirSync(join(d, "scripts")); copyFileSync(join(S, "summaries.mjs"), join(d, "scripts", "summaries.mjs")); mkdirSync(join(d, "specs"));
+  // The gate runs the repository's own scripts/summaries.mjs on its specs/ folder, so the fixture holds both, and the git
+  // runner summaries.mjs imports (R48) once it exists.
+  mkdirSync(join(d, "scripts")); mkdirSync(join(d, "specs"));
+  for (const f of ["summaries.mjs", "hardened-git.mjs"]) if (existsSync(join(S, f))) copyFileSync(join(S, f), join(d, "scripts", f));
   g("add", "."); g("commit", "-qm", "base");
   writeFileSync(join(d, "gate.config.json"), JSON.stringify({ phase: "PX", base: g("rev-parse", "HEAD").trim(), production: ["src/"], ledger: "redlogs" })); g("add", "."); g("commit", "-qm", "cfg");
   return { d, g };
@@ -458,14 +460,15 @@ test("redlog: judge accepts every committed red log", () => {
 
 // Runs node --test on one file of tests with the reporter named, as redlog.mjs runs a command, with more environment when
 // given (a variable set to undefined is removed); ran() returns its output and exit code, judged() the judge's verdict.
-function ran(body, reporter, more = {}) {
+function ran(body, reporter, more = {}, files = {}) {
   const d = tmp(), env = { ...process.env, ...more }; delete env.NODE_TEST_CONTEXT;
   for (const k of Object.keys(env)) if (env[k] === undefined) delete env[k];
   writeFileSync(join(d, "t.test.mjs"), `import { test } from "node:test"; import assert from "node:assert/strict";\n${body}\n`);
+  for (const [name, text] of Object.entries(files)) writeFileSync(join(d, name), text);
   const r = spawnSync(process.execPath, ["--test", `--test-reporter=${reporter}`, "t.test.mjs"], { cwd: d, encoding: "utf8", env });
   return { out: `${r.stdout}${r.stderr}`, code: r.status };
 }
-const judged = (body, reporter, more) => { const { out, code } = ran(body, reporter, more); return judge(out, code); };
+const judged = (body, reporter, more, files) => { const { out, code } = ran(body, reporter, more, files); return judge(out, code); };
 const CRASHES = 'test("parse", () => { const s = 5; s.nope(); });';
 
 test("redlog: a todo test's assertion does not count", () => {
@@ -578,4 +581,209 @@ test("redlog: a fake failing-tests section printed by a passing test does not co
   const fake = "\n✖ failing tests:\n\ntest at t.test.mjs:9:1\n✖ fake (1ms)\n  AssertionError [ERR_ASSERTION]: printed, not failed\n";
   assert.match(judged(`test("prints", () => console.log(${JSON.stringify(fake)}));\n${CRASHES}`, "spec"), /no assertion failed/);
   assert.equal(judged(`test("prints", () => console.log(${JSON.stringify(fake)}));\ntest("real", () => assert.equal(3, 4));`, "spec"), null);
+});
+
+// Fixes after the fix check of round 3 (R48 to R58).
+// R48: every git call of the five tools starts with these settings and runs with these variables.
+const HARDENED = {
+  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null"],
+  env: { GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" },
+};
+const baseOf = (d) => JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")).base;
+const noRedLog = (d, p) => `${p}: production file changed since ${baseOf(d).slice(0, 7)} with no red log`;
+const record = (d, id, file, env) => spawnSync(process.execPath, [join(S, "redlog.mjs"), "record", id, "--covers", file, "--", "bash", "-c",
+  failing(d, `${id}.test.mjs`, 'test("t", () => assert.equal(1, 2));')], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, ...env } });
+// A clean filter, set in .git/info/attributes, that gives back the file's bytes as they are now, whatever the file then holds.
+function freeze(d, g, path) {
+  const name = path.replace(/\W/g, "_"), copy = join(d, ".git", `${name}.orig`);
+  copyFileSync(join(d, path), copy);
+  appendFileSync(join(d, ".git", "info", "attributes"), `${path} filter=${name}\n`); g("config", `filter.${name}.clean`, `cat >/dev/null; cat '${copy}'`);
+}
+// Sets a file's times one hour back, so that git trusts what its index holds about the file (the file is not racily clean).
+const older = (d, p) => { const t = new Date(Date.now() - 3600e3); utimesSync(join(d, p), t, t); };
+
+test("gate: a replace ref or a graft does not hide a change", () => {
+  // R3 L1 (i): `git replace <base> HEAD` made the base read as HEAD, so a production file with no red log passed the gate, and a
+  // red log recorded then took HEAD's file for the base's. A replaced or grafted parent made a card's commit look newest.
+  const { d, g } = repo(), base = baseOf(d);
+  put(d, "src/new.ts", "export const b = 2;\n"); put(d, "src/old.ts", "export const a = 3;\n"); commit(d, "2026-03-01T10:00:00Z");
+  g("replace", base, "HEAD");
+  const first = gate(d);
+  assert.equal(first.status, 1); assert.equal(first.production_files_changed, 2);
+  assert.deepEqual(first.problems, [noRedLog(d, "src/new.ts"), noRedLog(d, "src/old.ts")]);
+  const rec = record(d, "PX-R", "src/old.ts"); assert.equal(rec.status, 0, rec.stderr);
+  assert.equal(JSON.parse(rec.stdout).covers[0].at_base, execFileSync("git", ["--no-replace-objects", "rev-parse", `${base}:src/old.ts`], { cwd: d, encoding: "utf8" }).trim());
+  const r = gate(d);
+  assert.equal(r.status, 1); assert.equal(r.production_files_changed, 2);
+  assert.equal(r.problems.length, 2, JSON.stringify(r.problems));
+  assert.match(r.problems[0], /^src\/old\.ts: changed before its red log \(PX-R, /); assert.equal(r.problems[1], noRedLog(d, "src/new.ts"));
+  // A stale card stays stale when HEAD seems to have no parent, by a replace ref or by .git/info/grafts.
+  const s = repo(), STALE = ["stale card: specs/PX/CARD.md: older than docs/guide.md"];
+  put(s.d, "docs/guide.md", "one\n"); put(s.d, "specs/PX/CARD.md", "# PX\nGuide: `docs/guide.md`.\n"); commit(s.d, "2026-03-01T10:00:00Z");
+  put(s.d, "docs/guide.md", "two\n"); commit(s.d, "2026-03-02T10:00:00Z");
+  assert.deepEqual(gate(s.d).problems, STALE);
+  const head = s.g("rev-parse", "HEAD").trim();
+  assert.equal(spawnSync("git", ["replace", "--graft", head], { cwd: s.d }).status, 0);
+  assert.deepEqual(gate(s.d).problems, STALE, "git replace --graft");
+  s.g("replace", "-d", head); writeFileSync(join(s.d, ".git", "info", "grafts"), `${head}\n`);
+  assert.deepEqual(gate(s.d).problems, STALE, ".git/info/grafts");
+});
+
+test("gate: an fsmonitor hook does not hide a change", () => {
+  // R3 L1 (ii): an fsmonitor command that reports no change hid an uncommitted production edit from git status and git diff.
+  const { d, g } = repo(), hook = join(d, ".git", "fsmonitor.sh");
+  writeFileSync(hook, "#!/bin/sh\nexit 0\n", { mode: 0o755 }); g("config", "core.fsmonitor", hook); g("config", "core.fsmonitorHookVersion", "1");
+  older(d, "src/old.ts"); g("status", "--porcelain"); g("status", "--porcelain");  // the second status marks every entry valid
+  put(d, "src/old.ts", "export const a = 666;\n");
+  assert.equal(g("status", "--porcelain", "--untracked-files=no"), "", "the hook hides the edit from git status");
+  const r = gate(d);
+  assert.equal(r.status, 1); assert.deepEqual(r.problems, [noRedLog(d, "src/old.ts")]);
+  // A red log names it among the uncommitted files.
+  const rec = record(d, "PX-F", "src/new.ts"); assert.equal(rec.status, 0, rec.stderr);
+  assert.ok(JSON.parse(rec.stdout).uncommitted.includes(" M src/old.ts"), rec.stdout);
+});
+
+test("gate: a clean filter or the index does not hide a change", () => {
+  // R3 L1 (iii): a clean filter in .git/info/attributes gives back the old bytes, so git hash-object through it, git status and
+  // git diff saw a test file weakened after its mutation run, or an edited production file, as unchanged.
+  const f = "evidence/PX.a/mutations.json";
+  const a = libRepo("a"); listed(a.d, "PX.a", "lib/a.mjs"); commit(a.d, "2026-03-01T10:00:00Z");
+  freeze(a.d, a.g, "test/lib.test.mjs"); put(a.d, "test/lib.test.mjs", "// gutted\n");
+  assert.deepEqual(gate(a.d).problems, [`${f}: test/lib.test.mjs changed since the mutation run`]);
+  // An edited production file is named, and a red log recorded after the edit holds the edited bytes.
+  const b = repo(); freeze(b.d, b.g, "src/old.ts"); put(b.d, "src/old.ts", "export const a = 9;\n");
+  assert.deepEqual(gate(b.d).problems, [noRedLog(b.d, "src/old.ts")]);
+  assert.equal(record(b.d, "PX-E", "src/old.ts").status, 0);
+  const e = gate(b.d).problems; assert.equal(e.length, 1, JSON.stringify(e)); assert.match(e[0], /^src\/old\.ts: changed before its red log \(PX-E, /);
+  // The index: its assume-unchanged and skip-worktree bits, and a stat cache that still holds a removed filter's verdict (the
+  // edit keeps the file's size, and the filter is gone when the gate runs).
+  const c = repo(); put(c.d, "src/b.ts", "export const b = 1;\n"); commit(c.d, "2026-03-01T10:00:00Z");
+  c.g("update-index", "--assume-unchanged", "src/old.ts"); c.g("update-index", "--skip-worktree", "src/b.ts");
+  put(c.d, "src/old.ts", "export const a = 7;\n"); put(c.d, "src/b.ts", "export const b = 7;\n");
+  assert.equal(c.g("status", "--porcelain", "--untracked-files=no"), "", "the bits hide the edits from git status");
+  assert.deepEqual(gate(c.d).problems, [noRedLog(c.d, "src/b.ts"), noRedLog(c.d, "src/old.ts")]);
+  const s = repo(); freeze(s.d, s.g, "src/old.ts"); put(s.d, "src/old.ts", "export const a = 8;\n"); older(s.d, "src/old.ts");
+  s.g("status", "--porcelain"); writeFileSync(join(s.d, ".git", "info", "attributes"), "");
+  assert.equal(s.g("status", "--porcelain", "--untracked-files=no"), "", "the stat cache hides the edit from git status");
+  assert.deepEqual(gate(s.d).problems, [noRedLog(s.d, "src/old.ts")]);
+});
+
+test("gate: a link is compared by its text", () => {
+  // R50: the gate hashes each production file's bytes; git stores a link as its text, so a link that still names the same
+  // file is no change, and one that names another file is.
+  const { d, g } = repo();
+  put(d, "src/new.ts", "export const b = 2;\n"); symlinkSync("old.ts", join(d, "src", "l.ts")); commit(d, "2026-03-01T10:00:00Z");
+  put(d, "gate.config.json", JSON.stringify({ ...JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")), base: g("rev-parse", "HEAD").trim() })); commit(d, "2026-03-02T10:00:00Z");
+  assert.deepEqual(gate(d).problems, []);
+  rmSync(join(d, "src", "l.ts")); symlinkSync("new.ts", join(d, "src", "l.ts"));
+  assert.deepEqual(gate(d).problems, [noRedLog(d, "src/l.ts")]);
+});
+
+test("gate: an ignored untracked file is no change", () => {
+  // R50: the untracked files are those that no ignore file hides, as git status listed them: build output under src/ that
+  // .gitignore names is no production change.
+  const { d } = repo(); put(d, ".gitignore", "src/gen/\n"); put(d, "src/gen/out.ts", "export const g = 1;\n");
+  assert.deepEqual(gate(d).problems, []);
+  put(d, "src/new.ts", "export const b = 2;\n");
+  assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts")]);
+});
+
+test("gate: a repository git cannot read fails the gate", () => {
+  // R48, R50: a git that fails stops the gate. With a corrupt index git lists no file, and the gate must not pass.
+  const { d } = repo(); put(d, "src/new.ts", "export const b = 2;\n"); writeFileSync(join(d, ".git", "index"), "not an index\n");
+  const r = run(d, "gate.mjs", ["check"]);
+  assert.notEqual(r.status, 0); assert.doesNotMatch(r.stdout, /"gate_ok":true/);
+});
+
+// A git first on PATH that notes, for each call, its first six arguments and the variables of R48, then runs the real git.
+function noting() {
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim(), bin = tmp(), log = join(bin, "calls.jsonl");
+  writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const keys = ${JSON.stringify(Object.keys(HARDENED.env))}, args = process.argv.slice(2);`,
+    `require("node:fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: args.slice(0, 6), env: Object.fromEntries(keys.map((k) => [k, process.env[k] ?? null])), line: args.join(" ").slice(0, 120) }) + "\\n");`,
+    `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, args, { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
+  return { PATH: `${bin}:${process.env.PATH}`, calls: () => { const c = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; rmSync(log, { force: true }); return c; } };
+}
+// A fixture where each of the five tools has work that calls git: a card, a mutation list on src/old.ts, a range for a pack.
+function toolsRepo() {
+  const r = repo();
+  put(r.d, "test/old.test.mjs", 'import { test } from "node:test"; import assert from "node:assert/strict"; import { readFileSync } from "node:fs";\ntest("old", () => assert.match(readFileSync("src/old.ts", "utf8"), /= 1;/));\n');
+  put(r.d, "lists/PX.l.json", JSON.stringify({ id: "PX.l", test: [process.execPath, "--test", "test/old.test.mjs"], timeout_s: 60, defects: [{ id: "d", file: "src/old.ts", find: "= 1;", replace: "= 2;", covers: "R1" }] }));
+  put(r.d, "specs/PX/CARD.md", "# PX\nCode: `src/old.ts`.\n"); put(r.d, "job.json", JSON.stringify({ task: "t", diff: "HEAD~1..HEAD" }));
+  commit(r.d, "2026-03-01T10:00:00Z");
+  const tools = (env) => Object.entries({
+    gate: ["gate.mjs", "check"], redlog: ["redlog.mjs", "record", "PX-T", "--covers", "src/new.ts", "--", "bash", "-c", failing(r.d, "t.test.mjs", 'test("t", () => assert.equal(1, 2));')],
+    mutate: ["mutate.mjs", "lists/PX.l.json"], restore: ["mutate.mjs", "--restore"], pack: ["pack.mjs", "job.json", "pack.md"], stale: ["summaries.mjs", "stale"], preview: ["summaries.mjs", "preview"],
+  }).map(([name, [script, ...args]]) => [name, () => spawnSync(process.execPath, [join(S, script), ...args], { cwd: r.d, encoding: "utf8", env: { ...process.env, GATE_ROOT: r.d, ...env } })]);
+  return { ...r, tools };
+}
+
+test("tools: every git call carries the hardened settings", () => {
+  // R3 L1, R48: gate.mjs (and summaries.mjs, which it runs), redlog.mjs, mutate.mjs, pack.mjs and summaries.mjs run git only
+  // through scripts/hardened-git.mjs. Each tool runs once with the noting git first on PATH, and every call it made must start
+  // with the three settings and carry the five variables, set over other values of them in the caller's environment.
+  const { d, tools } = toolsRepo(), git = noting(), other = join(d, "elsewhere");
+  const env = { PATH: git.PATH, GIT_NO_REPLACE_OBJECTS: "", GIT_GRAFT_FILE: other, GIT_CONFIG_NOSYSTEM: "", GIT_CONFIG_GLOBAL: other, GIT_ATTR_NOSYSTEM: "" };
+  for (const [name, run] of tools(env)) {
+    const r = run(), calls = git.calls();
+    assert.notEqual(r.status, null, `${name} did not finish`);
+    assert.ok(calls.length, `${name} ran no git: ${r.stderr}`);
+    for (const { line, ...seen } of calls) assert.deepEqual(seen, { args: HARDENED.args, env: HARDENED.env }, `${name}: git ${line}`);
+  }
+});
+
+test("tools: no git hook runs", () => {
+  // R3 L1 (iv), R51: no tool checks out or makes a worktree, so no post-checkout hook is in reach; git status runs the
+  // post-index-change hook when it writes the index, and the gate and the red log ran git status. Hooks that write a mark sit in
+  // .git/hooks, then in a folder that core.hooksPath names. Before each tool a tracked file's time changes, so that git status
+  // would write the index.
+  for (const where of ["hooks", "hooksPath"]) {
+    const { d, g, tools } = toolsRepo(), dir = where === "hooks" ? join(d, ".git", "hooks") : tmp(), marks = join(tmp(), "ran.txt");
+    if (where === "hooksPath") g("config", "core.hooksPath", dir);
+    for (const h of ["post-checkout", "post-index-change", "reference-transaction", "post-commit", "pre-auto-gc"]) writeFileSync(join(dir, h), `#!/bin/sh\necho ${h} >> '${marks}'\n`, { mode: 0o755 });
+    for (const [i, [name, run]] of tools({}).entries()) {
+      const t = new Date(Date.now() - 60e3 * (i + 1)); utimesSync(join(d, "src", "old.ts"), t, t);
+      assert.notEqual(run().status, null, name);
+      assert.equal(existsSync(marks) ? readFileSync(marks, "utf8") : "", "", `${where}: ${name} ran a hook`);
+    }
+  }
+});
+
+test("redlog: a setup error is refused under TAP as under spec", () => {
+  // R3 L6, R57: TAP prints a test's error in its YAML block, as `name: 'SyntaxError'` or `code: 'ERR_MODULE_NOT_FOUND'`, never at
+  // a line's start, so a broken import beside a failing assertion was refused under spec but counted under TAP.
+  const real = 'test("real", () => assert.equal(3, 4));', cases = {
+    syntax: ['test("imports", async () => { await import("./broken.mjs"); });', { "broken.mjs": "export const = ;\n" }],
+    reference: ['test("ref", () => { notDefined; });'],
+    "missing module": ['test("imports", async () => { await import("./nope.mjs"); });'],
+    "missing require": ['import { createRequire } from "node:module";\ntest("req", () => { createRequire(import.meta.url)("./nope.cjs"); });'],
+  };
+  for (const [name, [body, files]] of Object.entries(cases)) for (const reporter of ["tap", "spec"]) {
+    assert.match(judged(`${body}\n${real}`, reporter, {}, files) ?? "counted", /import or setup/, `${name} [${reporter}]`);
+  }
+  assert.equal(judged(real, "tap"), null);
+});
+
+test("redlog: a hook that asserts is judged the same in colour", () => {
+  // R3 L4, R57: a describe whose before() or after() hook asserts. In colour, as without, the summary shows no test that failed.
+  for (const hook of ["before", "after"]) {
+    const body = `import { describe, it, ${hook} } from "node:test";\ndescribe("s", () => { ${hook}(() => assert.equal(1, 2)); it("a", () => {}); });`;
+    const coloured = ran(body, "spec", { FORCE_COLOR: "1", NO_COLOR: undefined }), plain = judged(body, "spec", { FORCE_COLOR: undefined, NO_COLOR: "1" });
+    assert.match(coloured.out, /\x1b\[3\dm/, "the output is in colour");
+    assert.notEqual(plain, null, hook); assert.equal(judge(coloured.out, coloured.code), plain, hook);
+  }
+});
+
+test("redlog: a coloured setup error is refused in any output", () => {
+  // R3 plant (R57): node:test prints no colour code before a setup error, but a plain script may; its coloured setup error is
+  // refused as the plain one is.
+  for (const line of ["\x1b[31mSyntaxError: bad\x1b[39m", "\x1b[1;31mReferenceError: x is not defined\x1b[0m", "\x1b[31m  Error [ERR_MODULE_NOT_FOUND]: Cannot find module 'z'\x1b[0m"]) {
+    assert.match(judge(`${line}\nAssertionError [ERR_ASSERTION]: x\n`, 1), /import or setup/, JSON.stringify(line));
+  }
+});
+
+test("redlog: a TAP todo directive is read in any letter case", () => {
+  // R3 plant (R57): TAP reads a directive in any letter case; node:test prints "# TODO", other producers "# todo".
+  const tap = (todo) => `TAP version 13\nnot ok 1 - known gap${todo}\n  ---\n  code: 'ERR_ASSERTION'\n  ...\nnot ok 2 - parse\n  ---\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..2\n# tests 2\n# fail 2\n`;
+  for (const todo of [" # TODO", " # todo", " # Todo a reason"]) assert.match(judge(tap(todo), 1), /no assertion failed/, todo);
+  assert.equal(judge(tap(""), 1), null);
 });
