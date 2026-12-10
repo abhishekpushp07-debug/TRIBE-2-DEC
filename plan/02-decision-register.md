@@ -1017,3 +1017,18 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Options:** (a) keep giving tool scripts to Sonnet; (b) stop until a new trial passes.
 - **Choice:** (b), as Rule 33 says.
 - **Undo:** record a passed trial here.
+
+## D-211 · A fix check of a proof tool blocks a merge only for a finding that normal work can cause; deliberate tampering with git's internals is a known limit (Rules 70, 72)
+- **Status:** decided, 2026-12-10, by the head, after the owner asked on 10 Dec whether time was being wasted.
+- **Evidence:** [measured] Recent fix checks of the proof tools:
+  - progress.py: versions 4c to 4h.
+  - W0-tools: rounds 1 to 4.
+  - The checks of 4g and of round 3 found real holes that ordinary work can cause: a GIT_DIR or GIT_INDEX_FILE exported to a hook, a user's filter.
+  - They also found holes that need someone to tamper with git's internals on purpose: a graft file, a loose object rewritten under its own id.
+- **What changes:**
+  - The proof tools (gate, mutate, redlog, pack, summaries, progress.py) trust three things: the git binary, the interpreter and the bytes of HEAD. Everything else under .git, the caller's environment, and user or system config are untrusted. One hardened git runner, a byte check of the worktree and an object hash check neutralise them. Each tool's spec lists every git call with its guard.
+  - Once that list has been reviewed, a later fix check blocks a merge only for a finding that normal work can reproduce: a hook, an exported variable, a user's config, a crash, a race, or ordinary input. A finding that needs deliberate tampering with git's internals or with the tools themselves goes into the spec as a known limit, with its repro. It does not start a new round.
+  - Product code keeps the grades of Rule 72 unchanged.
+- **Options:** (a) a new round for every reproduced finding; (b) this boundary.
+- **Choice:** (b). Quality comes first, but the agents that write here are ours, and each extra round costs one to two hours of Opus.
+- **Undo:** delete this entry.
