@@ -1,13 +1,13 @@
-# evidence/P001-A.PROG/lint.txt: the lint and type checks of P001-A.PROG version 4c, and its simplify numbers (D-177: they are here and
-# in the report line). Made 2026-12-09T17:52:25Z at commit dee1408, from the worktree root, v24.22.3 first on PATH,
+# evidence/P001-A.PROG/lint.txt: the lint and type checks of P001-A.PROG version 4d, and its simplify numbers (D-177: they are here and
+# in the report line). Made 2026-12-10T00:47:15Z at commit 6682911, from the worktree root, v24.22.3 first on PATH,
 # NODE_TEST_CONTEXT unset; ruff 0.16.9, mypy 2.3.1, Python 3.13.18, prettier 3.8.1. Files checked, as in that commit:
-#   scripts/progress.py (blob 639fa9934e3f5906bdd0889808928ae219d8e738)
-#   scripts/test/p001-progress.test.mjs (blob fce35dbfdfc0275f85f0e2b1fdeaa5d1b2ffe743)
-#   evidence/P001-A.PROG/mutations.py (blob 024cb408e1828f4db4d53186f02b8a1157f763a5)
+#   scripts/progress.py (blob b2d805403b21200c3d1ca2cd34b0437f47077891)
+#   scripts/test/p001-progress.test.mjs (blob f336e099abe78e4c9e8d2627ade2e296eafd635b)
+#   evidence/P001-A.PROG/mutations.py (blob f4fb04e2e17709e7aec787ba530c5aee22bb878b)
 # Each command follows "$ ", then its whole output (standard error included), then its exit code. Part 4's greps exit 1 because they
 # find nothing; part 5 exits 1 on purpose: it lists every function above complexity 1, the meter of D15 and D16. Earlier versions are
-# written to a temporary folder <tmp> with git show: 85a0055 (version 4, where this round starts), dc5e27b (version 4c's first green
-# commit, before the simplify pass) and the audit's sketch (evidence/simplicity-audit/cut-tooling/sketch/progress.py).
+# written to a temporary folder <tmp> with git show: 85a0055 (version 4), dc5e27b (version 4c's first green commit, before its
+# simplify pass), 6bb3b7d (version 4c, where version 4d starts) and the audit's sketch (evidence/simplicity-audit/cut-tooling/sketch/progress.py).
 
 == 1. Python: mypy --strict, and ruff ANN and C901 (highest complexity allowed 10), on the script and the planted-defect runner
 
@@ -71,70 +71,72 @@ $ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1'
 Found 21 errors.
 exit 1
 
-$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise <tmp>/progress-dc5e27b.py
-<tmp>/progress-dc5e27b.py:110:5: C901 `find` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:118:5: C901 `guide` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:127:5: C901 `valid` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:138:5: C901 `load` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:166:5: C901 `worktree` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:181:5: C901 `history` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:195:5: C901 `kind` is too complex (3 > 1)
-<tmp>/progress-dc5e27b.py:222:5: C901 `judge` is too complex (7 > 1)
-<tmp>/progress-dc5e27b.py:249:5: C901 `run_problems` is too complex (5 > 1)
-<tmp>/progress-dc5e27b.py:271:5: C901 `problems_of` is too complex (6 > 1)
-<tmp>/progress-dc5e27b.py:292:5: C901 `summarize` is too complex (3 > 1)
-<tmp>/progress-dc5e27b.py:313:5: C901 `run` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:330:5: C901 `clean` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:357:5: C901 `cmd_status` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:368:5: C901 `cmd_mark` is too complex (4 > 1)
-<tmp>/progress-dc5e27b.py:388:5: C901 `cmd_record` is too complex (5 > 1)
-<tmp>/progress-dc5e27b.py:411:5: C901 `previous` is too complex (4 > 1)
-<tmp>/progress-dc5e27b.py:426:5: C901 `since` is too complex (2 > 1)
-<tmp>/progress-dc5e27b.py:437:5: C901 `cmd_update` is too complex (4 > 1)
-<tmp>/progress-dc5e27b.py:445:9: C901 `move_back` is too complex (3 > 1)
-<tmp>/progress-dc5e27b.py:467:5: C901 `main` is too complex (3 > 1)
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise <tmp>/progress-6bb3b7d.py
+<tmp>/progress-6bb3b7d.py:110:5: C901 `find` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:118:5: C901 `guide` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:127:5: C901 `valid` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:138:5: C901 `load` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:166:5: C901 `worktree` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:181:5: C901 `history` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:195:5: C901 `kind` is too complex (3 > 1)
+<tmp>/progress-6bb3b7d.py:216:5: C901 `judge` is too complex (7 > 1)
+<tmp>/progress-6bb3b7d.py:243:5: C901 `run_problems` is too complex (7 > 1)
+<tmp>/progress-6bb3b7d.py:273:5: C901 `problems_of` is too complex (5 > 1)
+<tmp>/progress-6bb3b7d.py:291:5: C901 `summarize` is too complex (3 > 1)
+<tmp>/progress-6bb3b7d.py:312:5: C901 `run` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:329:5: C901 `clean` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:354:5: C901 `cmd_status` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:365:5: C901 `cmd_mark` is too complex (4 > 1)
+<tmp>/progress-6bb3b7d.py:385:5: C901 `cmd_record` is too complex (5 > 1)
+<tmp>/progress-6bb3b7d.py:408:5: C901 `previous` is too complex (4 > 1)
+<tmp>/progress-6bb3b7d.py:423:5: C901 `since` is too complex (2 > 1)
+<tmp>/progress-6bb3b7d.py:434:5: C901 `cmd_update` is too complex (4 > 1)
+<tmp>/progress-6bb3b7d.py:442:9: C901 `move_back` is too complex (3 > 1)
+<tmp>/progress-6bb3b7d.py:463:5: C901 `main` is too complex (3 > 1)
 Found 21 errors.
 exit 1
 
 $ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise scripts/progress.py
-scripts/progress.py:110:5: C901 `find` is too complex (2 > 1)
-scripts/progress.py:118:5: C901 `guide` is too complex (2 > 1)
-scripts/progress.py:127:5: C901 `valid` is too complex (2 > 1)
-scripts/progress.py:138:5: C901 `load` is too complex (2 > 1)
-scripts/progress.py:166:5: C901 `worktree` is too complex (2 > 1)
-scripts/progress.py:181:5: C901 `history` is too complex (2 > 1)
-scripts/progress.py:195:5: C901 `kind` is too complex (3 > 1)
-scripts/progress.py:216:5: C901 `judge` is too complex (7 > 1)
-scripts/progress.py:243:5: C901 `run_problems` is too complex (7 > 1)
-scripts/progress.py:273:5: C901 `problems_of` is too complex (5 > 1)
-scripts/progress.py:291:5: C901 `summarize` is too complex (3 > 1)
-scripts/progress.py:312:5: C901 `run` is too complex (2 > 1)
-scripts/progress.py:329:5: C901 `clean` is too complex (2 > 1)
-scripts/progress.py:354:5: C901 `cmd_status` is too complex (2 > 1)
-scripts/progress.py:365:5: C901 `cmd_mark` is too complex (4 > 1)
-scripts/progress.py:385:5: C901 `cmd_record` is too complex (5 > 1)
-scripts/progress.py:408:5: C901 `previous` is too complex (4 > 1)
-scripts/progress.py:423:5: C901 `since` is too complex (2 > 1)
-scripts/progress.py:434:5: C901 `cmd_update` is too complex (4 > 1)
-scripts/progress.py:442:9: C901 `move_back` is too complex (3 > 1)
-scripts/progress.py:463:5: C901 `main` is too complex (3 > 1)
+scripts/progress.py:119:5: C901 `find` is too complex (2 > 1)
+scripts/progress.py:127:5: C901 `guide` is too complex (2 > 1)
+scripts/progress.py:136:5: C901 `valid` is too complex (2 > 1)
+scripts/progress.py:147:5: C901 `load` is too complex (2 > 1)
+scripts/progress.py:175:5: C901 `worktree` is too complex (2 > 1)
+scripts/progress.py:190:5: C901 `history` is too complex (2 > 1)
+scripts/progress.py:204:5: C901 `kind` is too complex (3 > 1)
+scripts/progress.py:225:5: C901 `judge` is too complex (7 > 1)
+scripts/progress.py:252:5: C901 `run_problems` is too complex (7 > 1)
+scripts/progress.py:288:5: C901 `problems_of` is too complex (5 > 1)
+scripts/progress.py:306:5: C901 `summarize` is too complex (3 > 1)
+scripts/progress.py:327:5: C901 `run` is too complex (2 > 1)
+scripts/progress.py:344:5: C901 `clean` is too complex (2 > 1)
+scripts/progress.py:369:5: C901 `cmd_status` is too complex (2 > 1)
+scripts/progress.py:380:5: C901 `cmd_mark` is too complex (4 > 1)
+scripts/progress.py:400:5: C901 `cmd_record` is too complex (7 > 1)
+scripts/progress.py:432:5: C901 `previous` is too complex (4 > 1)
+scripts/progress.py:447:5: C901 `since` is too complex (2 > 1)
+scripts/progress.py:458:5: C901 `cmd_update` is too complex (4 > 1)
+scripts/progress.py:466:9: C901 `move_back` is too complex (3 > 1)
+scripts/progress.py:488:5: C901 `main` is too complex (3 > 1)
 Found 21 errors.
 exit 1
 
 == 6. Per-function complexity of the test file (ESLint complexity at 1): every function above 1, counted by complexity
 
-$ git show 85a0055:scripts/test/p001-progress.test.mjs | npx eslint --stdin --stdin-filename scripts/test/p001-progress.test.mjs --rule '{"complexity":["warn",1]}' | grep -o 'complexity of [0-9]*' | sort | uniq -c
-     16 complexity of 2
-      5 complexity of 3
-      2 complexity of 4
-      2 complexity of 5
-exit 0
-
-$ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-progress.test.mjs | grep -o 'complexity of [0-9]*' | sort | uniq -c
+$ git show 6bb3b7d:scripts/test/p001-progress.test.mjs | npx eslint --stdin --stdin-filename scripts/test/p001-progress.test.mjs --rule '{"complexity":["warn",1]}' | grep -o 'complexity of [0-9]*' | sort | uniq -c
      22 complexity of 2
       3 complexity of 3
       5 complexity of 4
       1 complexity of 5
+      1 complexity of 6
+      2 complexity of 7
+exit 0
+
+$ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-progress.test.mjs | grep -o 'complexity of [0-9]*' | sort | uniq -c
+     26 complexity of 2
+      4 complexity of 3
+      4 complexity of 4
+      2 complexity of 5
       1 complexity of 6
       2 complexity of 7
 exit 0
@@ -166,12 +168,20 @@ $ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-d
 578
 exit 0
 
-$ grep -v -E '^\s*$|^\s*(#|//)' scripts/progress.py | wc -l
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-6bb3b7d.py | wc -l
 396
 exit 0
 
-$ /root/.local/bin/ruff format --isolated --line-length 100 - < scripts/progress.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-6bb3b7d.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
 577
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' scripts/progress.py | wc -l
+415
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < scripts/progress.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+602
 exit 0
 
 $ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-85a0055.test.mjs | wc -l
@@ -182,12 +192,20 @@ $ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs 
 983
 exit 0
 
-$ grep -v -E '^\s*$|^\s*(#|//)' scripts/test/p001-progress.test.mjs | wc -l
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-6bb3b7d.test.mjs | wc -l
 743
 exit 0
 
-$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < scripts/test/p001-progress.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-6bb3b7d.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
 1428
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' scripts/test/p001-progress.test.mjs | wc -l
+916
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < scripts/test/p001-progress.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+1721
 exit 0
 
 $ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/sketch.py
@@ -202,27 +220,32 @@ $ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-dc5
 {"file": "<tmp>/progress-dc5e27b.py", "decision_points": 142, "functions": 40}
 exit 0
 
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-6bb3b7d.py
+{"file": "<tmp>/progress-6bb3b7d.py", "decision_points": 142, "functions": 39}
+exit 0
+
 $ python3 evidence/simplicity-audit/cut-tooling/pybranches.py scripts/progress.py
-{"file": "scripts/progress.py", "decision_points": 142, "functions": 39}
+{"file": "scripts/progress.py", "decision_points": 155, "functions": 41}
 exit 0
 
 $ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-85a0055.test.mjs
 {"file":"<tmp>/p001-progress-85a0055.test.mjs","decision_points":40,"functions":66}
 exit 0
 
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-6bb3b7d.test.mjs
+{"file":"<tmp>/p001-progress-6bb3b7d.test.mjs","decision_points":64,"functions":101}
+exit 0
+
 $ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs scripts/test/p001-progress.test.mjs
-{"file":"scripts/test/p001-progress.test.mjs","decision_points":64,"functions":101}
+{"file":"scripts/test/p001-progress.test.mjs","decision_points":71,"functions":117}
 exit 0
 
 == 8. What was tried for the cut, which is under 2 times (CLAUDE.md D15), and why the pass stopped
 
-Tried: the review's five cuts, all kept with every test passing and every planted defect caught (mutations.txt): (e) in dc5e27b,
-and (a) recorded() folded into run_problems, (b) one typed command table, (c) one re.split for the PROGRESS.md entry, (d) a
-one-line status parser, in the simplify commit. The script went from dc5e27b's size to HEAD's in part 7 (about 1.02 times on raw
-lines). Not reached: the targets of the review of version 4, about 280 raw script lines and about 400 test lines, set against the
-audit's sketch (part 7, raw and formatted). Why it stopped: the sketch was written for version 4, before this round's rules; the
-lines added since 85a0055 are those rules (the kind from the committed spec and git log -z, the dirty-checkout refusal, the XML
-normalization of D-NEW-1, the scan of every saved file and of the printed output, the process group killed in a finally and SIGTERM
-turned into an exit, the re-check's own outcome, the strict progress comment, rows moved back only when unchanged), each with its
-tests and planted defects. A further cut would have to drop one of them, which the round's rulings require; none was taken.
+Version 4c (part 8 of its lint.txt, 8ef1778): the review's five cuts (a) to (e) were kept; the targets of about 280 raw script lines
+and about 400 test lines were not reached, because the lines added since 85a0055 are the rules of that round. Version 4d asked for no
+simplify pass: it adds the code of six rulings (PF1, PF4, PF5, PF6, PF8, PF9) to the script, seven tests and the assertions for the fix
+check's surviving planted defects to the test file; part 7 gives 6bb3b7d (version 4c) beside HEAD. Tried in this round: one helper for
+the two places that list a command's test files (test_files) and one for the two texts that lose the repository's path (unrooted), and
+one ls-files call that gives both the flags of PF4 and the tracked files of PF5. A further cut would drop a ruling; none was taken.
 
