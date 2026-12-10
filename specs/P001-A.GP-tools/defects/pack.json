@@ -368,8 +368,8 @@
   {
    "id": "diff-orderfile-unfixed",
    "file": "scripts/pack.mjs",
-   "find": ", \"-O/dev/null\"]",
-   "replace": "]",
+   "find": "\"--no-renames\", \"-O/dev/null\",",
+   "replace": "\"--no-renames\",",
    "covers": "R39"
   },
   {
@@ -511,6 +511,62 @@
    "find": "\"-c\", \"core.hooksPath=/dev/null\", ",
    "replace": "",
    "covers": "R52 L1"
+  },
+  {
+   "id": "r5-pack-signature-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"log.showSignature=false\"]",
+   "replace": "]",
+   "covers": "R59 the runner's arguments"
+  },
+  {
+   "id": "r5-pack-commit-graph-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.commitGraph=false\"",
+   "replace": "",
+   "covers": "R60 the runner's arguments"
+  },
+  {
+   "id": "r5-pack-attributes-from-worktree",
+   "file": "scripts/pack.mjs",
+   "find": "\"--attr-source=HEAD\", ",
+   "replace": "",
+   "covers": "R65 attributes from HEAD"
+  },
+  {
+   "id": "r5-pack-algorithm-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--diff-algorithm=myers\", ",
+   "replace": "",
+   "covers": "R65 diff.algorithm"
+  },
+  {
+   "id": "r5-pack-indent-heuristic-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--indent-heuristic\", ",
+   "replace": "",
+   "covers": "R65 diff.indentHeuristic"
+  },
+  {
+   "id": "r5-pack-relative-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-relative\", ",
+   "replace": "",
+   "covers": "R65 diff.relative"
+  },
+  {
+   "id": "r5-pack-submodules-ignored",
+   "file": "scripts/pack.mjs",
+   "find": "\"--ignore-submodules=none\", ",
+   "replace": "",
+   "covers": "R65 diff.ignoreSubmodules"
+  },
+  {
+   "id": "r5-pack-submodule-format-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": ", \"--submodule=short\"]",
+   "replace": "]",
+   "covers": "R65 diff.submodule"
   }
  ]
 }

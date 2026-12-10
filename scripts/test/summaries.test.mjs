@@ -412,3 +412,35 @@ test("summaries: a replace ref or a graft does not hide a stale card", () => {
   assert.equal(git(d, T, "replace", "-d", head).status, 0); writeFileSync(join(d, ".git", "info", "grafts"), `${head}\n`);
   assert.deepEqual(stale(), want, ".git/info/grafts");
 });
+
+// Fixes after the fix check of round 4 (R59, R65).
+test("summaries: log settings and a failing git do not hide a stale card", () => {
+  // R4 M1 (R59): with log.showSignature set, git log printed "No signature" before the card's commit, so stale read no commit
+  // and passed a stale card. R65 (M7): i18n.logOutputEncoding made log print UTF-16. The preview's dates must not move either.
+  const d = repo(), T = "2026-03-09T10:00:00Z";
+  put(d, "scripts/a.mjs", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs`\n"); put(d, "previews/s/a.png", "1"); commit(d, "2026-03-01T10:00:00Z");
+  put(d, "scripts/a.mjs", "2\n"); commit(d, "2026-03-02T10:00:00Z");
+  const look = (dir) => { const r = run(dir, "stale"), p = run(dir, "preview"); return [r.status, r.stderr, p.status, readFileSync(join(dir, "PREVIEW.md"), "utf8")]; };
+  const want = look(d);
+  assert.deepEqual(want.slice(0, 3), [1, "specs/p/CARD.md: older than scripts/a.mjs\n", 0]); assert.match(want[3], /^- previews\/s\/a\.png \(pocket s, 2026-03-01\)$/m);
+  for (const [k, v] of [["log.showSignature", "true"], ["i18n.logOutputEncoding", "UTF-16"]]) {
+    git(d, T, "config", k, v); assert.deepEqual(look(d), want, k); git(d, T, "config", "--unset", k);
+  }
+  // R65: log.follow. The card and a screen were changed alike on a side branch (5 Mar) and on the main line (3 Mar), after
+  // scripts/b.mjs (2 Mar); then the side branch was merged. The card's last commit is the main line's, so the card is not stale,
+  // and the screen's day is 3 Mar; log.follow took the side branch's commit.
+  const m = repo(), v2 = "# Card\n`scripts/b.mjs`\nv2\n";
+  put(m, "scripts/b.mjs", "1\n"); put(m, "specs/q/CARD.md", "# Card\n`scripts/b.mjs`\n"); put(m, "previews/t/b.png", "1"); commit(m, "2026-03-01T10:00:00Z");
+  assert.equal(git(m, T, "checkout", "-qb", "side").status, 0); put(m, "specs/q/CARD.md", v2); put(m, "previews/t/b.png", "2"); commit(m, "2026-03-05T10:00:00Z");
+  assert.equal(git(m, T, "checkout", "-q", "-").status, 0); put(m, "scripts/b.mjs", "2\n"); commit(m, "2026-03-02T10:00:00Z");
+  put(m, "specs/q/CARD.md", v2); put(m, "previews/t/b.png", "2"); commit(m, "2026-03-03T10:00:00Z");
+  assert.equal(git(m, "2026-03-06T10:00:00Z", "merge", "-q", "--no-edit", "side").status, 0);
+  const plain = look(m);
+  assert.deepEqual(plain.slice(0, 3), [0, "", 0]); assert.match(plain[3], /^- previews\/t\/b\.png \(pocket t, 2026-03-03\)$/m);
+  git(m, T, "config", "log.follow", "true"); assert.deepEqual(look(m), plain, "log.follow");
+  // A git that fails stops the command: every rev-list fails here.
+  const bin = tmp(), real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim();
+  writeFileSync(join(bin, "git"), `#!/bin/sh\nfor a in "$@"; do [ "$a" = rev-list ] && { echo "fatal: injected" >&2; exit 128; }; done\nexec '${real}' "$@"\n`, { mode: 0o755 });
+  const f = spawnSync("node", [SUM, "stale"], { cwd: d, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+  assert.notEqual(f.status, 0, f.stderr); assert.match(f.stderr, /git rev-list failed: fatal: injected/);
+});

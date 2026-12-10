@@ -68,23 +68,16 @@
   {
    "id": "l1-caller-env-wins",
    "file": "scripts/hardened-git.mjs",
-   "find": "env: { ...env, ...ENV }",
+   "find": "env: { ...withoutGit(env), ...ENV }",
    "replace": "env: { ...ENV, ...env }",
    "covers": "R48 L1"
   },
   {
    "id": "l1-failing-git-ignored",
    "file": "scripts/hardened-git.mjs",
-   "find": "if (r.status !== 0) throw",
-   "replace": "if (r.status === null) throw",
+   "find": "if (r.status !== 0) throw new Error(`git ${args[0]}",
+   "replace": "if (r.status === null) throw new Error(`git ${args[0]}",
    "covers": "R48 R50"
-  },
-  {
-   "id": "l1-hash-filtered",
-   "file": "scripts/hardened-git.mjs",
-   "find": "\"hash-object\", \"--no-filters\", ",
-   "replace": "\"hash-object\", ",
-   "covers": "R49 L1 (iii)"
   },
   {
    "id": "l1-redlog-hash-filtered",
@@ -110,8 +103,8 @@
   {
    "id": "l1-gate-untracked-unread",
    "file": "scripts/gate.mjs",
-   "find": ", ...z(\"ls-files\", \"-z\", \"--others\", \"--exclude-standard\")",
-   "replace": "",
+   "find": ", ...others])",
+   "replace": "])",
    "covers": "R50"
   },
   {
@@ -124,21 +117,21 @@
   {
    "id": "l1-gate-link-skipped",
    "file": "scripts/gate.mjs",
-   "find": "s.isSymbolicLink() ? \"link\" : ",
-   "replace": "",
+   "find": "return `120000 ${blobOf(root, readlinkSync(at, \"buffer\"))}`;",
+   "replace": "return null;",
    "covers": "R50"
   },
   {
    "id": "l1-gate-link-followed",
    "file": "scripts/gate.mjs",
-   "find": "const s = lstatSync(join(root, p));",
-   "replace": "const s = statSync(join(root, p));",
+   "find": "constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK",
+   "replace": "constants.O_RDONLY | constants.O_NONBLOCK",
    "covers": "R50"
   },
   {
    "id": "l1-gate-link-text-unread",
    "file": "scripts/gate.mjs",
-   "find": "blobOf(root, readlinkSync(join(root, p), \"buffer\"))",
+   "find": "blobOf(root, readlinkSync(at, \"buffer\"))",
    "replace": "blobs(root, [p])[0]",
    "covers": "R50"
   },
@@ -1125,8 +1118,8 @@
   {
    "id": "record-no-color-unset",
    "file": "scripts/redlog.mjs",
-   "find": "{ ...process.env, NO_COLOR: \"1\" }",
-   "replace": "{ ...process.env }",
+   "find": "{ ...withoutGit(process.env), NO_COLOR: \"1\" }",
+   "replace": "{ ...withoutGit(process.env) }",
    "covers": "R40"
   },
   {
@@ -1181,8 +1174,8 @@
   {
    "id": "mutate-no-color-unset",
    "file": "scripts/mutate.mjs",
-   "find": "{ ...process.env, NO_COLOR: \"1\" }",
-   "replace": "{ ...process.env }",
+   "find": "{ ...withoutGit(process.env), NO_COLOR: \"1\" }",
+   "replace": "{ ...withoutGit(process.env) }",
    "covers": "R40"
   },
   {
@@ -1387,6 +1380,195 @@
    "find": "fails: /^\\s*✖ /.test(l)",
    "replace": "fails: /✖ /.test(l)",
    "covers": "R47"
+  },
+  {
+   "id": "r4x-untracked-dirs-collapsed",
+   "file": "scripts/gate.mjs",
+   "find": "\"ls-files\", \"-z\", \"--others\", \"--exclude-standard\")",
+   "replace": "\"ls-files\", \"-z\", \"--others\", \"--directory\", \"--exclude-standard\")",
+   "covers": "R50 untracked files"
+  },
+  {
+   "id": "r4x-new-files-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "return now !== null && now !== atBase.get(p);",
+   "replace": "return now !== null && atBase.has(p) && now !== atBase.get(p);",
+   "covers": "R50 a file absent at base"
+  },
+  {
+   "id": "r4x-empty-file-skipped",
+   "file": "scripts/gate.mjs",
+   "find": "return s.isFile() ? `",
+   "replace": "return s.isFile() && s.size > 0 ? `",
+   "covers": "R50, R64 every file"
+  },
+  {
+   "id": "r4x-base-is-head",
+   "file": "scripts/gate.mjs",
+   "find": "z(\"ls-tree\", \"-r\", \"-z\", cfg.base)",
+   "replace": "z(\"ls-tree\", \"-r\", \"-z\", \"HEAD\")",
+   "covers": "R50 the base"
+  },
+  {
+   "id": "r4x-small-buffer",
+   "file": "scripts/hardened-git.mjs",
+   "find": "maxBuffer: 1 << 28",
+   "replace": "maxBuffer: 1 << 16",
+   "covers": "R48, R64 real repository size"
+  },
+  {
+   "id": "r4x-pid-zero-alive",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (!(n > 0)) return false;",
+   "replace": "  if (!(n >= 0)) return false;",
+   "covers": "R56 pid 0"
+  },
+  {
+   "id": "r4x-tick-100ms",
+   "file": "scripts/mutate.mjs",
+   "find": "> maxOutput) end(null); }, 10);",
+   "replace": "> maxOutput) end(null); }, 100);",
+   "covers": "R55, R66 often"
+  },
+  {
+   "id": "r4x-tap-cjs-module-unread",
+   "file": "scripts/redlog.mjs",
+   "find": "code: '(ERR_)?MODULE_NOT_FOUND'",
+   "replace": "code: 'ERR_MODULE_NOT_FOUND'",
+   "covers": "R57 TAP Cannot find module"
+  },
+  {
+   "id": "r4x-tap-yaml-unindented",
+   "file": "scripts/redlog.mjs",
+   "find": "/^[ \\t]*(name: '(SyntaxError",
+   "replace": "/^(name: '(SyntaxError",
+   "covers": "R57 TAP YAML is indented"
+  },
+  {
+   "id": "r5-signature-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"log.showSignature=false\"]",
+   "replace": "]",
+   "covers": "R59 no signature check"
+  },
+  {
+   "id": "r5-commit-graph-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.commitGraph=false\"",
+   "replace": "",
+   "covers": "R60 no commit-graph"
+  },
+  {
+   "id": "r5-caller-git-kept",
+   "file": "scripts/hardened-git.mjs",
+   "find": "env: { ...withoutGit(env), ...ENV }",
+   "replace": "env: { ...env, ...ENV }",
+   "covers": "R60 no caller GIT_ variable"
+  },
+  {
+   "id": "r5-mutate-test-git-env",
+   "file": "scripts/mutate.mjs",
+   "find": "const env = { ...withoutGit(process.env), NO_COLOR: \"1\" };",
+   "replace": "const env = { ...process.env, NO_COLOR: \"1\" };",
+   "covers": "R60 the test command's environment"
+  },
+  {
+   "id": "r5-redlog-test-git-env",
+   "file": "scripts/redlog.mjs",
+   "find": "const env = { ...withoutGit(process.env), NO_COLOR: \"1\" };",
+   "replace": "const env = { ...process.env, NO_COLOR: \"1\" };",
+   "covers": "R60 the red log command's environment"
+  },
+  {
+   "id": "r5-mode-not-compared",
+   "file": "scripts/gate.mjs",
+   "find": "return now !== null && now !== atBase.get(p);",
+   "replace": "return now !== null && now.slice(7) !== atBase.get(p)?.slice(7);",
+   "covers": "R61 mode and blob"
+  },
+  {
+   "id": "r5-exec-bit-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "s.mode & 0o100 ? \"100755\" : \"100644\"",
+   "replace": "\"100644\"",
+   "covers": "R61 100755"
+  },
+  {
+   "id": "r5-link-mode-as-file",
+   "file": "scripts/gate.mjs",
+   "find": "return `120000 ${",
+   "replace": "return `100644 ${",
+   "covers": "R61 120000"
+  },
+  {
+   "id": "r5-excludes-unread",
+   "file": "scripts/gate.mjs",
+   "find": "const excludes = excludesFile(root);",
+   "replace": "const excludes = null;",
+   "covers": "R62 the user's excludes file"
+  },
+  {
+   "id": "r5-excludes-global-unread",
+   "file": "scripts/hardened-git.mjs",
+   "find": ".filter(([k]) => !k.startsWith(\"GIT_CONFIG_\"))",
+   "replace": ".filter(() => true)",
+   "covers": "R62 the user's config"
+  },
+  {
+   "id": "r5-excludes-newline-kept",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"config\", \"-z\", \"--get\"",
+   "replace": "\"config\", \"--get\"",
+   "covers": "R62 config -z"
+  },
+  {
+   "id": "r5-excludes-unset-fails",
+   "file": "scripts/hardened-git.mjs",
+   "find": "if (r.status === 1) return null;",
+   "replace": "",
+   "covers": "R62 no excludes file"
+  },
+  {
+   "id": "r5-hash-header-dropped",
+   "file": "scripts/hardened-git.mjs",
+   "find": ".update(`blob ${b.length}\\0`)",
+   "replace": "",
+   "covers": "R63 blob header"
+  },
+  {
+   "id": "r5-format-always-sha1",
+   "file": "scripts/hardened-git.mjs",
+   "find": "createHash(format(cwd))",
+   "replace": "createHash(\"sha1\")",
+   "covers": "R63 object format"
+  },
+  {
+   "id": "r5-vanished-crashes",
+   "file": "scripts/gate.mjs",
+   "find": "if (gone(e)) return null; throw e; }",
+   "replace": "throw e; }",
+   "covers": "R63 a vanished file"
+  },
+  {
+   "id": "r5-gate-id-sha1-only",
+   "file": "scripts/gate.mjs",
+   "find": "/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v)",
+   "replace": "/^[0-9a-f]{40}$/.test(v)",
+   "covers": "R63 64 hex digits"
+  },
+  {
+   "id": "r5-redlog-id-sha1-only",
+   "file": "scripts/redlog.mjs",
+   "find": "/^[0-9a-f]{40}([0-9a-f]{24})?$/",
+   "replace": "/^[0-9a-f]{40}$/",
+   "covers": "R63 64 hex digits"
+  },
+  {
+   "id": "r5-worktree-unchecked",
+   "file": "scripts/gate.mjs",
+   "find": "if (realpathSync(top) !== realpathSync(root)) problems.push(",
+   "replace": "if (false) problems.push(",
+   "covers": "R65 core.worktree"
   }
  ]
 }

@@ -1,4 +1,4 @@
-// R9, R10 (P001-A.GP-tools): build one context pack from a JSON job. Usage: node scripts/pack.mjs <job.json> <out.md>
+// R9, R10, R65 (P001-A.GP-tools): build one context pack from a JSON job. Usage: node scripts/pack.mjs <job.json> <out.md>
 import { readFileSync, writeFileSync } from "node:fs";
 import { spawnGit } from "./hardened-git.mjs";
 
@@ -28,9 +28,11 @@ const excerpt = ({ path, lines: range }) => {
 const DIFF = /^(\S+\.\.\S+)(?: -- (\S+(?: \S+)*))?$/;
 // R45: attributes (a diff driver, a funcname, -diff, a textconv) and the repository's own settings must not change the bytes:
 // every file is diffed as text, with no textconv, and fixed blank-line, path-quoting and abbreviation output. The hardened
-// runner (R48) adds no attributes file, no hook, no fsmonitor and no replaced object.
-const GIT = ["-c", "diff.suppressBlankEmpty=false", "-c", "core.quotePath=true", "-c", "core.abbrev=12",
-  "-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--text", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "-U3", "--inter-hunk-context=0", "--no-renames", "-O/dev/null"];
+// runner (R48) adds no attributes file, no hook, no fsmonitor and no replaced object. R65 (M7): attributes come from HEAD's
+// .gitattributes, not the worktree's, and the algorithm, indent heuristic, relative paths and submodule output are fixed.
+const GIT = ["--attr-source=HEAD", "-c", "diff.suppressBlankEmpty=false", "-c", "core.quotePath=true", "-c", "core.abbrev=12",
+  "-c", "color.ui=never", "diff", "--no-ext-diff", "--no-color", "--text", "--no-textconv", "--src-prefix=a/", "--dst-prefix=b/", "-U3", "--inter-hunk-context=0", "--no-renames", "-O/dev/null",
+  "--diff-algorithm=myers", "--indent-heuristic", "--no-relative", "--ignore-submodules=none", "--submodule=short"];
 // user and system git settings must not change the bytes (R39); git sees only PATH, LC_ALL=C and the runner's five variables
 // (R48, R52), so no other GIT_* variable (GIT_DIFF_OPTS, GIT_CONFIG_COUNT, GIT_CONFIG_PARAMETERS) and no locale reaches it (R45)
 const ENV = { ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }), LC_ALL: "C" };

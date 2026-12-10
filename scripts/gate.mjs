@@ -1,10 +1,11 @@
 // P005 B (REQ-1409, D-145): the tests-first gate, run by `make verify`. Every production file changed since the phase base
 // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
-// P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence.
+// P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence;
+// R50, R61-R63, R65: it reads each changed path's mode and bytes itself and refuses a work tree git puts elsewhere.
 import { spawnSync } from "node:child_process";
-import { existsSync, lstatSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { blobOf, blobs, git as run } from "./hardened-git.mjs";
+import { blobOf, blobs, excludesFile, git as run } from "./hardened-git.mjs";
 const root = process.env.GATE_ROOT || process.cwd();
 const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
 const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
@@ -13,23 +14,40 @@ const isProd = (p) => cfg.production.some((x) => p.startsWith(x)) && !/(^|\/)tes
 // R50: what changed since the base is read from the bytes, never from git's view of the working tree (a diff against it, or
 // status), which an fsmonitor command, a clean filter, the index's stat cache or its assume-unchanged and skip-worktree bits
 // can hide a change from. The paths are those of the index and the untracked files that no ignore file hides (what a commit
-// can hold); a production path that is a file counts when its bytes, hashed with no filter (R49), are not the base's blob, and
-// a link when its text is not. A deleted file is not there: it has no code that could predate its test (P006: the legacy app
-// is replaced).
+// can hold); a production path counts when its mode or its blob is not the base's (R61). A deleted file is not there: it has no
+// code that could predate its test (P006: the legacy app is replaced).
 const z = (...a) => git(...a).split("\0").filter(Boolean);
-const atBase = new Map(z("ls-tree", "-r", "-z", cfg.base).map((e) => [e.slice(e.indexOf("\t") + 1), e.split(/[ \t]/)[2]]));
-const kind = (p) => { try { const s = lstatSync(join(root, p)); return s.isSymbolicLink() ? "link" : s.isFile() ? "file" : null; } catch { return null; } };
-const paths = [...new Set([...z("ls-files", "-z"), ...z("ls-files", "-z", "--others", "--exclude-standard")])].filter(isProd);
-const files = paths.filter((p) => kind(p) === "file"), hashes = blobs(root, files);
-const now = [...files.map((p, i) => [p, hashes[i]]), ...paths.filter((p) => kind(p) === "link").map((p) => [p, blobOf(root, readlinkSync(join(root, p), "buffer"))])];
-const changed = new Set(now.filter(([p, b]) => b !== atBase.get(p)).map(([p]) => p));
+// R65 (M7): git's work tree must be the root; a core.worktree that names another folder would list that folder's files.
+const top = git("rev-parse", "--show-toplevel").replace(/\n$/, "");
+const atBase = new Map(z("ls-tree", "-r", "-z", cfg.base).map((e) => { const t = e.indexOf("\t"), [mode, , id] = e.slice(0, t).split(" "); return [e.slice(t + 1), `${mode} ${id}`]; }));
+// R61, R63 (M3, M5): a path's mode and blob as git would record them, from one open that follows no link, so that its kind,
+// mode and bytes are those of one file: 120000 and its text for a link, 100755 for a file its owner may execute, else 100644.
+// A path that is gone by the time it is read (it vanished after the listing) is absent, as a deleted file is, and so is one
+// that is neither a file nor a link (a folder, or a fifo, which O_NONBLOCK opens without waiting).
+const gone = (e) => ["ENOENT", "ENOTDIR", "EINVAL"].includes(e.code);
+function entry(p) {
+  const at = join(root, p);
+  let fd;
+  try { fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); } catch (e) {
+    if (e.code !== "ELOOP") { if (gone(e)) return null; throw e; }
+    try { return `120000 ${blobOf(root, readlinkSync(at, "buffer"))}`; } catch (e2) { if (gone(e2)) return null; throw e2; }
+  }
+  try { const s = fstatSync(fd); return s.isFile() ? `${s.mode & 0o100 ? "100755" : "100644"} ${blobOf(root, readFileSync(fd))}` : null; } finally { closeSync(fd); }
+}
+// R62 (M4): the untracked files are listed with the user's excludes file, the one setting read from the user's config.
+const excludes = excludesFile(root);
+const others = z(...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "ls-files", "-z", "--others", "--exclude-standard");
+const paths = [...new Set([...z("ls-files", "-z"), ...others])].filter(isProd);
+const changed = new Set(paths.filter((p) => { const now = entry(p); return now !== null && now !== atBase.get(p); }));
 const entries = (existsSync(join(root, cfg.ledger)) ? readdirSync(join(root, cfg.ledger)) : []).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(root, cfg.ledger, f), "utf8")));
 const covered = new Map(); const problems = [];
+if (realpathSync(top) !== realpathSync(root)) problems.push(`git's work tree is ${top}, not the root: core.worktree names another folder`);
 // The earliest red log of a file must see it untouched since the base; later pockets may add red logs for it.
 // (Limit, V-38: this proves tests came first per file and per pocket, not per individual edit.)
 for (const e of [...entries].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))) for (const c of e.covers) {
   if ((cfg.exempt ?? []).includes(c.path)) continue;  // the gate's own root of trust: covered by the manual red log P005-B-manual
-  const id = (v) => (typeof v === "string" && /^[0-9a-f]{40}$/.test(v) ? v : null);  // older entries may hold a non-id for "absent"
+  // Older entries may hold a non-id for "absent"; an id has 40 hex digits, or 64 in a SHA-256 repository (R63).
+  const id = (v) => (typeof v === "string" && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null);
   // Absent when the red log was recorded (never written, or deleted first) also counts: whatever is there now came after it.
   if (!covered.has(c.path) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
   if (!covered.has(c.path)) covered.set(c.path, e.pocket);

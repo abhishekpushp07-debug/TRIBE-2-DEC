@@ -1,4 +1,4 @@
-// P001-A.GP R17, R19-R21, R32-R36, R40, R42, R43, R48, R49, R56 (D-173): the one planted-defect runner. Run it from the repository root:
+// P001-A.GP R17, R19-R21, R32-R36, R40, R42, R43, R48, R49, R56, R60 (D-173): the one planted-defect runner. Run it from the repository root:
 //   node scripts/mutate.mjs <defects.json> [--max-output=<bytes>]   → evidence/<id>/mutations.json, printed as one JSON line
 //   node scripts/mutate.mjs --restore        → after an interrupted run, puts back the file it left planted
 // The list is { id, test: [command…], binds?: [files], timeout_s, defects: [{ id, file, find, replace, covers }] }. A run
@@ -17,7 +17,7 @@ import { spawn } from "node:child_process";
 import { closeSync, copyFileSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { constants } from "node:os";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { blobOf, blobs, spawnGit } from "./hardened-git.mjs";
+import { blobOf, blobs, spawnGit, withoutGit } from "./hardened-git.mjs";
 import { judge } from "./redlog.mjs";
 
 // The command's output goes to two files in the lock's out/, never to the OS temp folder (R36): a killed run leaves nothing
@@ -110,8 +110,9 @@ for (const signal of ["SIGINT", "SIGTERM", "SIGHUP", "SIGQUIT"]) process.on(sign
 // run ends: nothing is lost, and a grandchild that keeps them open (a detached one outlives its group) delays nothing. An
 // error while the run ends (the files gone, or past the cap) rejects, and the main code then puts the file back (R36).
 function run(command, timeout_s) {
-  // A nested node --test must report on its own, and without colour (R40).
-  const env = { ...process.env, NO_COLOR: "1" }; delete env.NODE_TEST_CONTEXT; delete env.FORCE_COLOR;
+  // A nested node --test must report on its own, and without colour (R40); no GIT_ variable of the caller (a hook's GIT_DIR or
+  // GIT_INDEX_FILE) reaches the command, whose tests run git in their own repositories (R60).
+  const env = { ...withoutGit(process.env), NO_COLOR: "1" }; delete env.NODE_TEST_CONTEXT; delete env.FORCE_COLOR;
   const files = ["stdout", "stderr"].map((n) => join(outDir, n)), fds = files.map((f) => openSync(f, "w"));
   return new Promise((resolve, reject) => {
     let ended = false, timedOut = false, error = "", timer = null, watch = null;

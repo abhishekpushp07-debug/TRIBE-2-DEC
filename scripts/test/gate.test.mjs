@@ -3,7 +3,7 @@
 import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, copyFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, utimesSync } from "node:fs";
+import { appendFileSync, chmodSync, copyFileSync, existsSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync, utimesSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,9 +19,9 @@ after(() => assert.deepEqual(readdirSync(tmpdir()).filter((n) => n.startsWith(PR
 const on = (date) => ({ ...process.env, GIT_AUTHOR_DATE: date, GIT_COMMITTER_DATE: date });
 const put = (d, p, text) => { mkdirSync(dirname(join(d, p)), { recursive: true }); writeFileSync(join(d, p), text); };
 const commit = (d, date) => { for (const a of [["add", "-A"], ["commit", "-qm", date]]) execFileSync("git", a, { cwd: d, env: on(date) }); };
-function repo() {
+function repo(init = []) {
   const d = tmp(); const g = (...a) => execFileSync("git", a, { cwd: d, encoding: "utf8", env: on("2026-01-01T00:00:00Z") });
-  g("init", "-q"); g("config", "user.email", "t@t"); g("config", "user.name", "t");
+  g("init", "-q", ...init); g("config", "user.email", "t@t"); g("config", "user.name", "t");
   mkdirSync(join(d, "src")); mkdirSync(join(d, "test")); writeFileSync(join(d, "src", "old.ts"), "export const a = 1;\n");
   // The gate runs the repository's own scripts/summaries.mjs on its specs/ folder, so the fixture holds both, and the git
   // runner summaries.mjs imports (R48) once it exists.
@@ -34,8 +34,8 @@ function repo() {
 const run = (d, script, args) => spawnSync(process.execPath, [join(S, script), ...args], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d } });
 const failing = (d, name, body) => { writeFileSync(join(d, "test", name), `import { test } from "node:test"; import assert from "node:assert/strict";\n${body}\n`); return `node --test test/${name}`; };
 // The gate's exit code and its JSON line, whose shape stays as it was.
-function gate(d) {
-  const r = run(d, "gate.mjs", ["check"]); assert.ok(r.stdout, r.stderr); const out = JSON.parse(r.stdout);
+function gate(d, env = {}) {
+  const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, ...env } }); assert.ok(r.stdout, r.stderr); const out = JSON.parse(r.stdout);
   assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems"]);
   return { status: r.status, ...out };
 }
@@ -584,9 +584,10 @@ test("redlog: a fake failing-tests section printed by a passing test does not co
 });
 
 // Fixes after the fix check of round 3 (R48 to R58).
-// R48: every git call of the five tools starts with these settings and runs with these variables.
+// R48, R59, R60: every git call of the five tools starts with these settings and runs with these variables, and with no other
+// GIT_ variable.
 const HARDENED = {
-  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null"],
+  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"],
   env: { GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" },
 };
 const baseOf = (d) => JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")).base;
@@ -695,11 +696,12 @@ test("gate: a repository git cannot read fails the gate", () => {
   assert.notEqual(r.status, 0); assert.doesNotMatch(r.stdout, /"gate_ok":true/);
 });
 
-// A git first on PATH that notes, for each call, its first six arguments and the variables of R48, then runs the real git.
+// A git first on PATH that notes, for each call, its first arguments, the variables of R48 and the names of any other GIT_
+// variables (R60), then runs the real git.
 function noting() {
-  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim(), bin = tmp(), log = join(bin, "calls.jsonl");
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8" }).stdout.trim(), bin = tmp(), log = join(bin, "calls.jsonl"), n = HARDENED.args.length;
   writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const keys = ${JSON.stringify(Object.keys(HARDENED.env))}, args = process.argv.slice(2);`,
-    `require("node:fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: args.slice(0, 6), env: Object.fromEntries(keys.map((k) => [k, process.env[k] ?? null])), line: args.join(" ").slice(0, 120) }) + "\\n");`,
+    `require("node:fs").appendFileSync(${JSON.stringify(log)}, JSON.stringify({ args: args.slice(0, ${n}), env: Object.fromEntries(keys.map((k) => [k, process.env[k] ?? null])), others: Object.keys(process.env).filter((k) => k.startsWith("GIT_") && !keys.includes(k)).sort(), line: args.slice(${n}).join(" ").slice(0, 120) }) + "\\n");`,
     `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, args, { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
   return { PATH: `${bin}:${process.env.PATH}`, calls: () => { const c = existsSync(log) ? readFileSync(log, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l)) : []; rmSync(log, { force: true }); return c; } };
 }
@@ -720,14 +722,20 @@ function toolsRepo() {
 test("tools: every git call carries the hardened settings", () => {
   // R3 L1, R48: gate.mjs (and summaries.mjs, which it runs), redlog.mjs, mutate.mjs, pack.mjs and summaries.mjs run git only
   // through scripts/hardened-git.mjs. Each tool runs once with the noting git first on PATH, and every call it made must start
-  // with the three settings and carry the five variables, set over other values of them in the caller's environment.
+  // with the settings and carry the five variables, set over other values of them in the caller's environment. R4 M2 (R60): the
+  // caller's other GIT_ variables, which git exports to a hook, never reach git. R62: the one call that reads the user's config
+  // (for core.excludesFile) runs without the two variables that turn it off.
   const { d, tools } = toolsRepo(), git = noting(), other = join(d, "elsewhere");
-  const env = { PATH: git.PATH, GIT_NO_REPLACE_OBJECTS: "", GIT_GRAFT_FILE: other, GIT_CONFIG_NOSYSTEM: "", GIT_CONFIG_GLOBAL: other, GIT_ATTR_NOSYSTEM: "" };
+  const env = { PATH: git.PATH, GIT_NO_REPLACE_OBJECTS: "", GIT_GRAFT_FILE: other, GIT_CONFIG_NOSYSTEM: "", GIT_CONFIG_GLOBAL: other, GIT_ATTR_NOSYSTEM: "",
+    GIT_DIR: join(other, ".git"), GIT_WORK_TREE: other, GIT_INDEX_FILE: join(other, "index"), GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "core.worktree", GIT_CONFIG_VALUE_0: other };
+  const user = { ...HARDENED.env, GIT_CONFIG_NOSYSTEM: null, GIT_CONFIG_GLOBAL: null };
   for (const [name, run] of tools(env)) {
     const r = run(), calls = git.calls();
     assert.notEqual(r.status, null, `${name} did not finish`);
     assert.ok(calls.length, `${name} ran no git: ${r.stderr}`);
-    for (const { line, ...seen } of calls) assert.deepEqual(seen, { args: HARDENED.args, env: HARDENED.env }, `${name}: git ${line}`);
+    for (const { line, ...seen } of calls) {
+      assert.deepEqual(seen, { args: HARDENED.args, env: line === "config -z --get core.excludesFile" ? user : HARDENED.env, others: [] }, `${name}: git ${line}`);
+    }
   }
 });
 
@@ -786,4 +794,96 @@ test("redlog: a TAP todo directive is read in any letter case", () => {
   const tap = (todo) => `TAP version 13\nnot ok 1 - known gap${todo}\n  ---\n  code: 'ERR_ASSERTION'\n  ...\nnot ok 2 - parse\n  ---\n  code: 'ERR_TEST_FAILURE'\n  ...\n1..2\n# tests 2\n# fail 2\n`;
   for (const todo of [" # TODO", " # todo", " # Todo a reason"]) assert.match(judge(tap(todo), 1), /no assertion failed/, todo);
   assert.equal(judge(tap(""), 1), null);
+});
+
+// Fixes after the fix check of round 4 (R59 to R66).
+// The base moves to HEAD, so that files committed since are no change.
+const rebase = (d, g) => { put(d, "gate.config.json", JSON.stringify({ ...JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")), base: g("rev-parse", "HEAD").trim() })); commit(d, "2026-03-02T10:00:00Z"); };
+
+test("gate: a signature setting does not hide a stale card", () => {
+  // R4 M1 (R59): with log.showSignature set, git log printed "No signature" before the card's commit, so stale read no commit and
+  // the gate passed a stale card.
+  const s = repo();
+  put(s.d, "docs/guide.md", "one\n"); put(s.d, "specs/PX/CARD.md", "# PX\nGuide: `docs/guide.md`.\n"); commit(s.d, "2026-03-01T10:00:00Z");
+  put(s.d, "docs/guide.md", "two\n"); commit(s.d, "2026-03-02T10:00:00Z");
+  s.g("config", "log.showSignature", "true");
+  const r = gate(s.d);
+  assert.equal(r.status, 1); assert.deepEqual(r.problems, ["stale card: specs/PX/CARD.md: older than docs/guide.md"]);
+});
+
+test("gate: a mode change is a change", () => {
+  // R4 M3 (R61): the gate compared blobs only, so `chmod +x` on a production file, or a link replaced by a file that holds its
+  // text, was no change.
+  const { d, g } = repo();
+  put(d, "src/run.sh", "#!/bin/sh\n"); chmodSync(join(d, "src", "run.sh"), 0o755); symlinkSync("old.ts", join(d, "src", "l.ts"));
+  commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  assert.deepEqual(gate(d).problems, []);
+  chmodSync(join(d, "src", "old.ts"), 0o755); chmodSync(join(d, "src", "run.sh"), 0o644);
+  rmSync(join(d, "src", "l.ts")); writeFileSync(join(d, "src", "l.ts"), "old.ts");
+  assert.deepEqual(gate(d).problems, ["src/l.ts", "src/old.ts", "src/run.sh"].map((p) => noRedLog(d, p)));
+});
+
+test("gate: the user's excludes file hides only what it ignores", () => {
+  // R4 M4 (R62): the runner reads no global config, so a file that the user's excludes file ignores was a false change. Only
+  // that setting is taken from the user's config: their core.ignoreCase must not make .git/info/exclude's src/gen/ hide src/GEN/.
+  const { d } = repo(), home = tmp();
+  writeFileSync(join(home, ".gitconfig"), "[core]\n\texcludesFile = ~/ignore\n\tignoreCase = true\n"); writeFileSync(join(home, "ignore"), "src/config.local.ts\n");
+  writeFileSync(join(d, ".git", "info", "exclude"), "src/gen/\n");
+  put(d, "src/config.local.ts", "export const key = 1;\n"); put(d, "src/gen/a.ts", "export const g = 1;\n"); put(d, "src/GEN/x.ts", "export const x = 1;\n");
+  assert.deepEqual(gate(d, { HOME: home, XDG_CONFIG_HOME: join(home, ".config") }).problems, [noRedLog(d, "src/GEN/x.ts")]);
+});
+
+test("gate: a file that vanishes before it is read is absent", () => {
+  // R4 M5 (R63): a file removed between the gate's listing and its hash crashed the gate. A module loaded before the gate removes
+  // src/gone.ts at the gate's first look at it: right after a kind check (lstat), or right before an open, whichever comes first.
+  const { d } = repo(), target = join(d, "src", "gone.ts"), inject = join(tmp(), "inject.mjs");
+  put(d, "src/gone.ts", "export const g = 1;\n");
+  writeFileSync(inject, ['import fs from "node:fs"; import { syncBuiltinESMExports } from "node:module";',
+    `const target = ${JSON.stringify(target)}, { lstatSync, openSync } = fs; let done = false;`,
+    "const first = (p) => !done && String(p) === target && (done = true);",
+    "fs.lstatSync = (p, ...a) => { const s = lstatSync(p, ...a); if (first(p)) fs.unlinkSync(p); return s; };",
+    "fs.openSync = (p, ...a) => { if (first(p)) fs.unlinkSync(p); return openSync(p, ...a); };", "syncBuiltinESMExports();", ""].join("\n"));
+  const r = spawnSync(process.execPath, ["--import", pathToFileURL(inject).href, join(S, "gate.mjs"), "check"], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d } });
+  assert.equal(existsSync(target), false, "the gate never looked at src/gone.ts");
+  assert.ok(r.stdout, r.stderr.split("\n").find((l) => /^Error\b/.test(l)));
+  assert.deepEqual(JSON.parse(r.stdout).problems, []); assert.equal(r.status, 0);
+});
+
+test("gate: a SHA-256 repository is read in its own format", () => {
+  // R63: the red log and the gate read ids of 40 hex digits only, so in a SHA-256 repository a red log held no blob, and a file
+  // changed before its red log passed.
+  const { d } = repo(["--object-format=sha256"]);
+  put(d, "src/old.ts", "export const a = 2;\n");
+  const rec = record(d, "PX-S", "src/old.ts"); assert.equal(rec.status, 0, rec.stderr);
+  const [c] = JSON.parse(rec.stdout).covers;
+  assert.match(String(c.at_base), /^[0-9a-f]{64}$/); assert.match(String(c.at_record), /^[0-9a-f]{64}$/); assert.notEqual(c.at_base, c.at_record);
+  const r = gate(d);
+  assert.equal(r.status, 1); assert.equal(r.problems.length, 1, JSON.stringify(r.problems)); assert.match(r.problems[0], /^src\/old\.ts: changed before its red log \(PX-S, /);
+});
+
+test("gate: a work tree elsewhere fails the gate", () => {
+  // R65 (M7): core.worktree, a local setting, made git list another folder's untracked files, so a new production file in the
+  // root was not seen and the gate passed. The gate refuses when git's work tree is not its root.
+  const { d, g } = repo(), other = tmp(); mkdirSync(join(other, "specs"));
+  put(d, "src/new.ts", "export const b = 2;\n"); g("config", "core.worktree", other);
+  const r = gate(d);
+  assert.equal(r.status, 1); assert.deepEqual(r.problems, [`git's work tree is ${other}, not the root: core.worktree names another folder`]);
+});
+
+test("gate: an emptied production file is a change", () => {
+  // R4 M6 (R64): a file of no bytes is a file; emptied or new, it needs a red log as any edit does (empty-file-skipped).
+  const { d } = repo(); put(d, "src/old.ts", ""); put(d, "src/new.ts", "");
+  assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts"), noRedLog(d, "src/old.ts")]);
+});
+
+test("gate: git output over 64 KiB is read whole", () => {
+  // R4 M6 (R64): this repository's ls-tree output is over 300 KB, and a 64 KiB buffer crashed the real gate (small-buffer). Here
+  // the base holds 300 files with long names, so its ls-tree output passes 64 KiB.
+  const { d, g } = repo();
+  for (let i = 0; i < 300; i++) put(d, `docs/${"n".repeat(200)}-${i}.md`, `${i}\n`);
+  commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  assert.ok(g("ls-tree", "-r", "-z", baseOf(d)).length > 65536);
+  put(d, "src/new.ts", "export const b = 2;\n");
+  const r = gate(d);
+  assert.equal(r.production_files_changed, 1); assert.deepEqual(r.problems, [noRedLog(d, "src/new.ts")]);
 });

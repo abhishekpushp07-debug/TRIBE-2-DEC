@@ -1,13 +1,14 @@
-// R11-R15, R27-R31 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
+// R11-R15, R27-R31, R59, R65 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
 // Every path, a named card's included, is a path from the repository root, wherever the command runs (R27).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { spawnGit } from "./hardened-git.mjs";
+import { git as run, spawnGit } from "./hardened-git.mjs";
 
 const usage = () => { console.error("usage: summaries.mjs map | index | check [card …] | stale | preview"); process.exit(2); };
 const read = (p) => readFileSync(p, "utf8");
 const lines = (text) => text.replace(/\n$/, "").split("\n");
-// R48, R53: git runs only through the hardened runner, so no replace ref or graft changes what history says.
-const git = (...a) => spawnGit(a).stdout ?? "";
+// R48, R53: git runs only through the hardened runner, so no replace ref or graft changes what history says. R59 (M1): a git
+// that fails throws, and the command stops with its error; its output is never read as nothing.
+const git = (...a) => run(a);
 const top = spawnGit(["rev-parse", "--show-toplevel"]);
 if (top.status === 0) process.chdir(top.stdout.replace(/\n$/, ""));
 
@@ -119,7 +120,8 @@ function check(args) {
 function stale() {
   const bad = [];
   for (const card of cards("CARD.md")) {
-    const at = git("log", "-1", "--format=%H", "--", card).trim();
+    // R65 (M7): log.follow and i18n.logOutputEncoding must not change which commit is read, or how it is printed.
+    const at = git("log", "-1", "--no-follow", "--encoding=UTF-8", "--format=%H", "--", card).trim();
     if (at) for (const p of pathsOf(prose(read(card)))) if (existsSync(p) && git("rev-list", "-1", `${at}..HEAD`, "--", p).trim()) bad.push(`${card}: older than ${p}`);
   }
   bad.forEach((b) => console.error(b));
@@ -129,7 +131,7 @@ function stale() {
 // R15, R30: the committed images (HEAD's tree, read with -z so no name is quoted), each dated by its last commit.
 function preview() {
   const shots = git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", "previews/").split("\0").filter((p) => /\.(png|jpe?g|gif|webp)$/i.test(p))
-    .map((p) => { const [t, day] = git("log", "-1", "--format=%ct %cs", "--", p).trim().split(" "); return { p, t: +t, day }; })
+    .map((p) => { const [t, day] = git("log", "-1", "--no-follow", "--encoding=UTF-8", "--format=%ct %cs", "--", p).trim().split(" "); return { p, t: +t, day }; })
     .sort((a, b) => b.t - a.t || a.p.localeCompare(b.p)).slice(0, 12)
     .map(({ p, day }) => `- ${p} (pocket ${p.split("/").length > 2 ? p.split("/")[1] : "-"}, ${day})`);
   const builds = existsSync("previews/builds.csv") ? csv("previews/builds.csv").sort((a, b) => b.date.localeCompare(a.date)) : [];

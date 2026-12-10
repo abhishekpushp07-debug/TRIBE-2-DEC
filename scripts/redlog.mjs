@@ -7,13 +7,13 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { blobs, git as run } from "./hardened-git.mjs";
+import { blobs, git as run, withoutGit } from "./hardened-git.mjs";
 const root = process.env.GATE_ROOT || process.cwd();
 const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
 // A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
 // argument back (seen with "[id]" paths in P006), which must not count as a version of the file. A file now is hashed with
-// no filter (R49): its bytes, as the gate hashes them.
-const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? blobs(root, [p])[0] : null; return v && /^[0-9a-f]{40}$/.test(v) ? v : null; } catch { return null; } };
+// no filter (R49): its bytes, as the gate hashes them. An id has 40 hex digits, or 64 in a SHA-256 repository (R63).
+const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? blobs(root, [p])[0] : null; return v && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null; } catch { return null; } };
 // Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
 const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
   .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
@@ -71,8 +71,9 @@ if (import.meta.main && cmd === "record") {
   if (!pocket || sep < 0 || !covers.length || !command.length) { console.error("usage: redlog.mjs record <pocket> --covers <files…> -- <command…>"); process.exit(2); }
   const dir = join(root, cfg.ledger); mkdirSync(dir, { recursive: true });
   if (existsSync(join(dir, `${pocket}.json`))) { console.error(`rejected: ${pocket} already has a red log`); process.exit(1); }
-  // A nested node --test must report on its own, and without colour (R40).
-  const env = { ...process.env, NO_COLOR: "1" }; delete env.NODE_TEST_CONTEXT; delete env.FORCE_COLOR;
+  // A nested node --test must report on its own, and without colour (R40); no GIT_ variable of the caller (a hook's GIT_DIR or
+  // GIT_INDEX_FILE) reaches the command, whose tests run git in their own repositories (R60).
+  const env = { ...withoutGit(process.env), NO_COLOR: "1" }; delete env.NODE_TEST_CONTEXT; delete env.FORCE_COLOR;
   const r = spawnSync(command[0], command.slice(1), { cwd: root, encoding: "utf8", env }); const out = `${r.stdout}${r.stderr}`;
   const why = judge(out, r.status);
   if (why) { console.error(`rejected: ${why}`); process.exit(1); }

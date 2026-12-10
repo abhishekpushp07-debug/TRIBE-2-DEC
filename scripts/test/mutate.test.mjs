@@ -4,7 +4,7 @@ import { after, afterEach, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { once } from "node:events";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
@@ -589,6 +589,15 @@ test("mutate: output past the cap is stopped while it is written", () => {
   // Exactly at the cap is not past it, also while the command still runs: here every run writes 64 KiB, then waits.
   const full = [process.execPath, "-e", 'process.stdout.write("x".repeat(65536)); setTimeout(() => {}, 300);'];
   expectRun(mutate(fixture(), [minus], { test: full, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]), 1, 1, 0, ["minus"], ["add.mjs"]);
+  // R4 plant tick-100ms (R66): a command that passes the cap as it starts (sh's printf writes 64 KiB and one byte at once) and
+  // writes a mark 50 ms later is stopped before the mark. The watch looks every 10 ms from the start; one that looked every
+  // 100 ms would first look after the mark.
+  for (const fd of [1, 2]) {
+    const early = ["sh", "-c", `while read -r l; do case $l in *"a - b"*) p=1;; esac; done < add.mjs; [ -n "$p" ] || exit 0; printf "%65537s" x >&${fd}; sleep 0.05; : > late.txt; sleep 5`];
+    const r = mutate(fixture(), [minus], { test: early, binds: ["add.mjs"] }, "defects.json", ["--max-output=65536"]);
+    refusedClean(r, /output passed 65536 bytes/);
+    assert.equal(existsSync(join(r.d, "late.txt")), false, `fd ${fd}: the run went on 50 ms past the cap`);
+  }
 });
 
 // Fixes after the fix check of round 3 (R54, R56).
@@ -633,4 +642,46 @@ test("mutate: a blob is the file's bytes, with no filter", () => {
   assert.equal(r.status, 1, r.stderr); assert.deepEqual(r.ev.blobs, { "add.mjs": BLOB }); assert.equal(raw("add.mjs"), BLOB);
   const { files: [seen] } = JSON.parse(readFileSync(join(d, "seen.json"), "utf8"));
   assert.deepEqual(seen, { path: "add.mjs", original: BLOB, planted: execFileSync("git", ["hash-object", "--stdin"], { input: SRC.replace("a + b", "a - b"), encoding: "utf8" }).trim() });
+});
+
+// Fixes after the fix check of round 4 (R60).
+test("mutate: from a commit hook, the runner and the red log leave the user's repository alone", () => {
+  // R4 M2 (R60): git exports GIT_INDEX_FILE to a pre-commit hook, and GIT_DIR too in a linked worktree. The runner and the red log
+  // passed them on to the test command, whose fixtures then ran git in the user's repository: in the main worktree the baseline
+  // turned red and the commit failed; in a linked worktree the fixtures committed on the user's branch, replaced its index and
+  // ran the user's hook again. Here the hook of `git commit -a` runs a mutation run and a red log, whose tests each commit in a
+  // repository of their own.
+  const S = join(import.meta.dirname, "..");
+  for (const where of ["main worktree", "linked worktree"]) {
+    const u = tmp(), out = tmp(), log = join(out, "hook.log"), node = process.execPath, g = (cwd, ...a) => spawnSync("git", a, { cwd, encoding: "utf8" });
+    const own = (body) => ['import { test } from "node:test"; import assert from "node:assert/strict"; import { execFileSync } from "node:child_process";',
+      'import { mkdtempSync, writeFileSync } from "node:fs"; import { join } from "node:path"; import { add } from "./add.mjs";',
+      'test("add, in a repository of its own", () => {',
+      `  const d = mkdtempSync(join(${JSON.stringify(out)}, "fx-")), g = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });`,
+      '  g("init", "-q"); writeFileSync(join(d, "n.txt"), String(add(2, 3))); g("add", "n.txt"); g("commit", "-qm", "fixture");', `  ${body}`, "});", ""].join("\n");
+    writeFileSync(join(u, "add.mjs"), SRC); writeFileSync(join(u, "README.md"), "# readme\n");
+    writeFileSync(join(u, "add.test.mjs"), own('assert.equal(g("show", "HEAD:n.txt"), "5");')); writeFileSync(join(u, "red.test.mjs"), own('assert.equal(g("show", "HEAD:n.txt"), "6");'));
+    mkdirSync(join(u, "scripts")); for (const f of ["mutate.mjs", "redlog.mjs", "hardened-git.mjs"]) copyFileSync(join(S, f), join(u, "scripts", f));
+    writeFileSync(join(u, "one.json"), JSON.stringify({ id: "HK.one", test: [node, "--test", "--test-reporter=spec", "add.test.mjs"], timeout_s: 60, defects: [minus] }));
+    for (const a of [["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@t"], ["add", "-A"], ["commit", "-qm", "base"]]) g(u, ...a);
+    writeFileSync(join(u, "gate.config.json"), JSON.stringify({ phase: "PX", base: g(u, "rev-parse", "HEAD").stdout.trim(), production: ["add.mjs"], ledger: "redlogs" }));
+    for (const a of [["add", "-A"], ["commit", "-qm", "cfg"]]) g(u, ...a);
+    writeFileSync(join(u, ".git", "hooks", "pre-commit"), ["#!/bin/sh", `echo run >> '${log}'`,
+      `'${node}' scripts/mutate.mjs one.json > '${out}/mutate.out' 2>&1; echo "mutate $?" >> '${log}'`,
+      `'${node}' scripts/redlog.mjs record HK-r --covers add.mjs -- '${node}' --test --test-reporter=spec red.test.mjs > '${out}/redlog.out' 2>&1; echo "redlog $?" >> '${log}'`, "exit 0", ""].join("\n"), { mode: 0o755 });
+    const w = where === "main worktree" ? u : join(tmp(), "w");
+    if (w !== u) assert.equal(g(u, "worktree", "add", "-q", w, "-b", "wt").status, 0);
+    const before = g(w, "rev-parse", "HEAD").stdout.trim(), branches = g(u, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads").stdout;
+    writeFileSync(join(w, "README.md"), "# readme, edited\n");
+    const c = g(w, "commit", "-qam", "user's commit");
+    assert.equal(readFileSync(log, "utf8"), "run\nmutate 0\nredlog 0\n", `${where}: the hook ran once, and the runner and the red log exited 0`);
+    assert.equal(c.status, 0, `${where}: the commit failed`);
+    assert.equal(g(w, "log", "-1", "--format=%s").stdout, "user's commit\n");
+    assert.equal(g(w, "rev-parse", "HEAD~1").stdout.trim(), before, `${where}: a commit other than the user's is on the branch`);
+    assert.equal(g(u, "for-each-ref", "--format=%(refname) %(objectname)", "refs/heads").stdout.replace(g(w, "rev-parse", "HEAD").stdout.trim(), before), branches, `${where}: another branch moved`);
+    assert.equal(g(w, "diff", "--name-only", "HEAD~1", "HEAD").stdout, "README.md\n", `${where}: the commit holds more than the user's change`);
+    assert.equal(g(w, "status", "--porcelain", "--untracked-files=no").stdout, "", `${where}: the index is not the commit's`);
+    const ev = JSON.parse(readFileSync(join(w, "evidence", "HK.one", "mutations.json"), "utf8"));
+    assert.deepEqual([ev.caught, ev.survived], [1, []]); assert.ok(existsSync(join(w, "redlogs", "HK-r.json")), `${where}: no red log`);
+  }
 });

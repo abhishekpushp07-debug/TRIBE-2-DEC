@@ -336,13 +336,14 @@ test("pack: git runs with only PATH, LC_ALL=C and the pack's own settings", () =
   const PATH = `${bin}:${process.env.PATH}`, want = { LC_ALL: "C", GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" };
   mkdirSync(bin);
   writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const e = process.env, mine = ["PATH", ...${JSON.stringify(Object.keys(want))}], others = Object.keys(e).filter((k) => !mine.includes(k));`,
-    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 8),`,
+    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 12),`,
     `  ...Object.fromEntries(mine.slice(1).map((k) => [k, e[k] ?? null])) }));`,
     `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, process.argv.slice(2), { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
   const r = pack(d, { task: "t", diff: "HEAD~1..HEAD" }, "pack.md", { ...process.env, PATH, GIT_DIFF_OPTS: "-u0", GIT_DIR: join(d, ".git"), HOME: d, LANG: "C.UTF-8" });
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(seen), "the git first on PATH did not run: PATH did not reach git");
-  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null"];
+  // R59, R60: and no commit-graph or signature check.
+  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"];
   assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), { others: 0, git: [], path: true, args, ...want });
 });
 
@@ -500,4 +501,29 @@ test("pack: the parts come in the fixed order", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.deepEqual([...r.text.matchAll(/^# (rules|detail|cards|task|files|diff|tests|lens)$/gm)].map((m) => m[1]),
     ["rules", "detail", "cards", "task", "files", "diff", "tests", "lens"]);
+});
+
+// Fixes after the fix check of round 4 (R65).
+test("pack: diff settings and the worktree's attributes do not change the bytes", () => {
+  // R65 (M7): the repository's diff.algorithm, diff.indentHeuristic, diff.relative (with pack run from a subfolder),
+  // diff.ignoreSubmodules and diff.submodule, and a diff driver that the worktree's .gitattributes names, changed the bytes.
+  const d = fixture(); repo(d);
+  const git = (...a) => spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, encoding: "utf8" });
+  // Myers and histogram cut this change differently; so do the indent heuristic and its absence for i.txt.
+  const frob = (fib) => ["#include <stdio.h>", "", ...(fib ? ["int fib(int n)", "{", "    if(n > 2)", "    {", "        return fib(n-1) + fib(n-2);", "    }", "    return 1;", "}", ""] : []),
+    "// Frobs foo heartily", "int frobnitz(int foo)", "{", "    int i;", "    for(i = 0; i < 10; i++)", "    {", ...(fib ? [] : ['        printf("Your answer is: ");']), '        printf("%d\\n", foo);', "    }", "}", "",
+    ...(fib ? [] : ["int fact(int n)", "{", "    if(n > 1)", "    {", "        return fact(n-1) * n;", "    }", "    return 1;", "}", ""]), "int main(int argc, char **argv)", "{", `    frobnitz(${fib ? "fib" : "fact"}(10));`, "}", ""].join("\n");
+  const long = (x) => Array.from({ length: 30 }, (_, i) => (i === 20 ? x : `n${i}`)).join("\n") + "\n";
+  const two = (v, files) => { for (const [p, t] of Object.entries(files)) writeFileSync(join(d, p), t); git("add", "src"); git("update-index", "--add", "--cacheinfo", `160000,${v.repeat(40)},mod`); git("commit", "-qm", v); };
+  two("1", { "src/f.c": frob(false), "src/i.txt": "1\n2\na\n\nb\n3\n4\n", "src/long.js": long("n20") });
+  two("2", { "src/f.c": frob(true), "src/i.txt": "1\n2\na\n\nb\na\n\nb\n3\n4\n", "src/long.js": long("N20") });
+  const job = { task: "t", diff: "HEAD~1..HEAD" }, want = pack(d, job, "clean.md");
+  assert.equal(want.status, 0, want.stderr);
+  const diff = section(want.text, "diff");
+  assert.match(diff, /^-Subproject commit 1{40}\n\+Subproject commit 2{40}$/m); assert.match(diff, /^@@ -18,7 \+18,7 @@ n16$/m);
+  for (const [k, v] of [["diff.algorithm", "histogram"], ["diff.indentHeuristic", "false"], ["diff.relative", "true"], ["diff.ignoreSubmodules", "all"],
+    ["diff.submodule", "log"], ["diff.fn.xfuncname", "^n1[0-2]$"]]) git("config", k, v);
+  writeFileSync(join(d, ".gitattributes"), "*.js diff=fn\n"); mkdirSync(join(d, "sub")); writeFileSync(join(d, "sub", "job.json"), JSON.stringify(job));
+  const r = spawnSync("node", [PACK, "job.json", "got.md"], { cwd: join(d, "sub"), encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr); assert.equal(readFileSync(join(d, "sub", "got.md"), "utf8"), want.text);
 });

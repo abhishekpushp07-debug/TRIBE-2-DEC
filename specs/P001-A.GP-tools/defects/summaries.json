@@ -385,6 +385,48 @@
    "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
    "replace": "",
    "covers": "R53 L1"
+  },
+  {
+   "id": "r5-summaries-signature-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"log.showSignature=false\"]",
+   "replace": "]",
+   "covers": "R59 no signature check"
+  },
+  {
+   "id": "r5-summaries-failing-git-read",
+   "file": "scripts/summaries.mjs",
+   "find": "const git = (...a) => run(a);",
+   "replace": "const git = (...a) => spawnGit(a).stdout ?? \"\";",
+   "covers": "R59 a git that fails"
+  },
+  {
+   "id": "r5-stale-follows",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--no-follow\", \"--encoding=UTF-8\", \"--format=%H\"",
+   "replace": "\"--encoding=UTF-8\", \"--format=%H\"",
+   "covers": "R65 log.follow in stale"
+  },
+  {
+   "id": "r5-stale-encoding",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--encoding=UTF-8\", \"--format=%H\"",
+   "replace": "\"--format=%H\"",
+   "covers": "R65 i18n.logOutputEncoding in stale"
+  },
+  {
+   "id": "r5-preview-follows",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--no-follow\", \"--encoding=UTF-8\", \"--format=%ct %cs\"",
+   "replace": "\"--encoding=UTF-8\", \"--format=%ct %cs\"",
+   "covers": "R65 log.follow in preview"
+  },
+  {
+   "id": "r5-preview-encoding",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--encoding=UTF-8\", \"--format=%ct %cs\"",
+   "replace": "\"--format=%ct %cs\"",
+   "covers": "R65 i18n.logOutputEncoding in preview"
   }
  ]
 }
