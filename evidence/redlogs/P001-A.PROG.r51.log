@@ -1,0 +1,87 @@
+✖ R11 update refuses a text option that is not UTF-8 before anything is written, and add such a title (867.789513ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 957.391793
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R11 update refuses a text option that is not UTF-8 before anything is written, and add such a title (867.789513ms)
+  AssertionError [ERR_ASSERTION]: each refusal names its argument and writes nothing: PROGRESS.md and the ledger keep their bytes and no temporary file is left; UTF-8 beyond ASCII is kept
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      kept: [
+        0,
+        'Abhi chal raha: café',
+        'doing'
+  ...
+        [
+  +       1,
+  +       false,
+  +       false,
+  +       false,
+  -       2,
+  -       true,
+  -       true,
+  -       true,
+          []
+        ],
+        [
+  +       1,
+  +       false,
+  +       false,
+  +       false,
+  -       2,
+  -       true,
+  -       true,
+  -       true,
+          []
+        ],
+        [
+  +       1,
+  +       false,
+  +       false,
+  +       false,
+  -       2,
+  -       true,
+  -       true,
+  -       true,
+          []
+        ],
+        [
+  +       1,
+  +       false,
+  +       false,
+  +       false,
+  +       [
+  +         '.progress.q_trath2.tmp'
+  +       ]
+  -       2,
+  -       true,
+  -       true,
+  -       true,
+  -       []
+        ]
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-progfu/scripts/test/p001-progress.test.mjs:1568:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-progfu/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { refused: [ [Array], [Array], [Array], [Array] ], kept: [ 0, 'Abhi chal raha: café', 'doing' ] },
+    expected: { refused: [ [Array], [Array], [Array], [Array] ], kept: [ 0, 'Abhi chal raha: café', 'doing' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
