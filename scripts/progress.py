@@ -107,6 +107,15 @@ def empty(folder: Path) -> None:
     folder.mkdir(parents=True)
 
 
+def unrooted(words: str, root: Path) -> str:
+    """D-NEW-1, widened in version 4d: the repository's own path is removed, so a saved or printed path is relative to it."""
+    return words.replace(f"file://{root}/", "").replace(f"{root}/", "")
+
+
+def test_files(command: str) -> list[str]:
+    return [word for word in command.split() if word.endswith(".test.mjs")]
+
+
 def find(rows: list[Row], pid: str) -> Row:
     if found := [r for r in rows if r.id == pid]:
         return found[0]
@@ -263,11 +272,17 @@ def run_problems(tree: Path, pid: str, rerun: bool = False) -> list[str]:
             case verdict:
                 assert_never(verdict)
     listed = spec_tests(tree / f"specs/{pid}/spec.md")
-    files = [word for word in command.split() if word.endswith(".test.mjs")]
+    files = test_files(command)
     problems += [] if listed else [f"check 3: specs/{pid}/spec.md names no test"]
     problems += [f"check 3: `{name}` is not a passed test case" for name in listed if name not in found]
-    problems += [f"check 3: {f} is not committed" for f in files if not (tree / f).is_file()]
+    problems += [f"check 3: {f} is not committed" for f in files if not (tree / f).is_file() or not inside(tree, f)]
     return problems + [f"check 3: {f} holds a skip, todo, only or expectFailure marker" for f in files if MARKER.search(text(tree / f))]
+
+
+def inside(tree: Path, f: str) -> bool:
+    """A test file counts only if its path, every link followed, lies inside the tree: a link into node_modules (the main checkout's,
+    outside a worktree of HEAD) or out of the repository is not committed code."""
+    return (tree / f).resolve().is_relative_to(tree.resolve())
 
 
 def problems_of(tree: Path, row: Row, k: Kind, log: dict[str, list[str]]) -> list[str]:
@@ -386,21 +401,30 @@ def cmd_record(root: Path, a: argparse.Namespace) -> int:
     find(load(root), a.id)
     if not whitelisted(a.command, a.id):
         raise Refused("record runs only a command that fully matches the whitelist (D-166), with its XML in its own evidence/<id>/tests/")
-    if git(root, "status", "--porcelain", "--untracked-files=all", "--", ".", f":(exclude)evidence/{a.id}/tests"):
-        raise Refused(f"record runs only committed code: commit or remove every change outside evidence/{a.id}/tests/ first")
-    tests = root / f"evidence/{a.id}/tests"
+    checked = (".", f":(exclude)evidence/{a.id}/tests")  # every file outside the pocket's own tests folder
+    tags = {e[2:]: e[0] for e in git(root, "ls-files", "-v", "-z", "--", *checked).split("\0") if e}
+    if git(root, "status", "--porcelain", "--untracked-files=all", "--", *checked) or any(t.islower() or t == "S" for t in tags.values()):
+        raise Refused(f"record runs only committed code: commit or remove every change outside evidence/{a.id}/tests/, and clear every "
+                      "assume-unchanged or skip-worktree flag, first")
+    if any(os.path.relpath((root / f).resolve(), root) not in tags for f in test_files(a.command)):
+        raise Refused("record runs only committed test files: each one, every link followed, must be a file git tracks")
+    tests, saved = root / f"evidence/{a.id}/tests", False
     empty(tests)
-    start = now()
-    code, out = run(a.command, root, TIMEOUT)
-    for xml in tests.rglob("*.xml"):  # D-NEW-1: no machine name, no absolute path
-        body = re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml))
-        xml.write_text(re.sub(r' file="([^"]*)"', lambda m: f' file="{os.path.relpath(m[1], root)}"', body), encoding="utf-8")
-    if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):
-        empty(tests)
-        print("record refused: the run printed or saved secret-looking or personal data, or the scanner did not run; nothing saved",
-              file=sys.stderr)
-        return 4
-    (tests / "run.txt").write_text(f"$ {a.command}\nstarted {start:%Y-%m-%d %H:%M} IST\nexit code: {code}\n", encoding="utf-8")
+    try:
+        start = now()
+        code, out = run(a.command, root, TIMEOUT)
+        out = unrooted(out, root)
+        for xml in tests.rglob("*.xml"):  # D-NEW-1: no machine name, no absolute path
+            xml.write_text(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), root), encoding="utf-8")
+        if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):
+            print("record refused: the run printed or saved secret-looking or personal data, or the scanner did not run; nothing saved",
+                  file=sys.stderr)
+            return 4
+        (tests / "run.txt").write_text(f"$ {a.command}\nstarted {start:%Y-%m-%d %H:%M} IST\nexit code: {code}\n", encoding="utf-8")
+        saved = True
+    finally:
+        if not saved:  # a hit, a failed scan, an error or a SIGTERM leaves nothing unscanned behind
+            empty(tests)
     print(out, end="")
     return code
 
@@ -413,7 +437,7 @@ def previous(root: Path) -> Entry | None:
     try:
         meta = json.loads(m[1])
         at, bp, total, done = datetime.strptime(meta["at"], "%Y-%m-%dT%H:%M%z"), meta["bp"], meta["total"], meta["done"]
-        if not (type(bp) is int and type(total) is int and type(done) is list and all(type(p) is str for p in done)):
+        if not (type(bp) is int and type(total) is int and type(done) is list and all(type(p) is str and ID.fullmatch(p) for p in done)):
             raise ValueError("bp and total must be integers and done a list of ids")
         return Entry(at, bp, total, done)
     except (ValueError, KeyError, TypeError) as e:
@@ -444,8 +468,9 @@ def cmd_update(root: Path, a: argparse.Namespace) -> int:
             if r.status == "done" and back.get(r.id) == r.commit:
                 r.status = "doing"
                 moved.append(r.id)
-    total = len(write(root, move_back))
-    done = [p for p in verified if p not in failed]
+    fresh = write(root, move_back)
+    still = {r.id for r in fresh if r.status == "done"}  # a pocket marked blocked during the re-check is not counted
+    done, total = [p for p in verified if p not in failed and p in still], len(fresh)
     bp, n = len(done) * 10000 // total, len(picked)
     lines = [status_line(len(done), total, bp, at), since(prev, at, bp, done, total),
              f"Abhi chal raha: {one_line(a.now) or 'kuch nahi'}", f"Atka hua: {one_line(a.blocked) or 'kuch nahi'}",
