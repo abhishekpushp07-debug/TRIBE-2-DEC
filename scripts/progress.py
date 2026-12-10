@@ -34,10 +34,16 @@ SCANNER = Path(__file__).resolve().parent / "scan-logs.mjs"
 FIELDS = ["id", "title", "status", "commit"]
 STATUSES = ("todo", "doing", "done", "blocked")
 TIMEOUT = 3600  # record's and the re-check's one timeout, in seconds
-GIT = ("git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false")  # PG6: no hook, replaced object or fsmonitor
+# PG6, PG10, PG11: every git call reads no replaced object, graft, commit-graph, system or global config or attributes, and runs no
+# hook and no fsmonitor command; the caller's own GIT_ variables are dropped (raw())
+GIT = ("git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.commitGraph=false",
+       "-c", "core.attributesFile=/dev/null")
+GIT_ENV = {"GIT_NO_REPLACE_OBJECTS": "1", "GIT_GRAFT_FILE": "/dev/null", "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+           "GIT_ATTR_NOSYSTEM": "1"}
 ID = re.compile(r"P\d{3}-[AB]\.[A-Za-z0-9]+")
 POCKET = re.compile(r"^- \*\*([0-9]?[A-Z])\.\*\*\s*(?:\*\*(.+?)[.:]?\*\*)?", re.M)  # a guide pocket and its bold title
 RUN_TITLE = re.compile(r"(\S+: )?(Converge|Evidence and close|Speed and lightness)")
+OBJECT = re.compile(rb"([0-9a-f]+) ([a-z]+) (\d+)\n")  # a git cat-file --batch header: id, type, size
 OWN = re.compile(r"(?:evidence/redlogs/|evidence/|specs/)(P\d{3}-[AB]\.[A-Za-z0-9]+)[./]")  # the pocket a path belongs to
 CODE = ("apps/", "packages/", "db/", "scripts/", "evidence/redlogs/")  # a red log exists only for production code (D-163)
 RUN_TXT = re.compile(r"\$ (.+)\nstarted \d{4}-\d\d-\d\d \d\d:\d\d IST\nexit code: (-?\d+)\n")
@@ -84,10 +90,11 @@ class Entry:
 
 
 def raw(root: Path, *args: str, data: bytes | None = None) -> bytes:
-    """git in root, its output as bytes. PG6: every git call runs no hook (core.hooksPath), no fsmonitor command, and reads no
-    replaced object (also for the git processes it starts), so local state that HEAD does not hold cannot change what it does."""
-    return subprocess.run([*GIT, "-C", str(root), *args], input=data, capture_output=True, check=True,
-                          env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}).stdout
+    """git in root, its output as bytes. Every git call runs with GIT's flags and, of the caller's environment, none of its GIT_
+    variables (GIT_DIR, GIT_INDEX_FILE, GIT_GRAFT_FILE, GIT_CONFIG_*: PG11), only GIT_ENV, and git passes both on to the git processes
+    it starts; so local state that HEAD does not hold, or the caller's environment, cannot change what git does (PG6, PG10, PG11)."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")} | GIT_ENV
+    return subprocess.run([*GIT, "-C", str(root), *args], input=data, capture_output=True, check=True, env=env).stdout
 
 
 def git(root: Path, *args: str) -> str:
@@ -128,12 +135,27 @@ def unfiltered(root: Path) -> None:
     found = raw(root, "check-attr", "-z", "--stdin", "filter", data=raw(root, "ls-files", "-z")).split(b"\0")
     if hits := [found[i].decode(errors="replace") for i in range(0, len(found) - 2, 3) if found[i + 2] not in (b"unspecified", b"unset")]:
         raise Refused(f"a clean or smudge filter can hide a change: remove the filter attribute of {', '.join(hits[:3])} from every "
-                      "attributes source (.gitattributes, .git/info/attributes, core.attributesFile)")
+                      "attributes source git reads (.gitattributes, .git/info/attributes)")
 
 
-def blob(data: bytes, like: str) -> str:
-    """The id git gives data as a blob, in the hash that the object id like is in (SHA-1 or SHA-256)."""
-    return hashlib.new("sha1" if len(like) == 40 else "sha256", b"blob %d\0" % len(data) + data).hexdigest()
+def hashed(kind: str, data: bytes, like: str) -> str:
+    """The id git gives data as an object of kind (blob, tree, commit), in the hash that the object id like is in (SHA-1 or SHA-256)."""
+    return hashlib.new("sha1" if len(like) == 40 else "sha256", b"%s %d\0" % (kind.encode(), len(data)) + data).hexdigest()
+
+
+def sound(root: Path, *walk: str) -> None:
+    """PG12: refused unless every commit and tree that git rev-list lists for walk (HEAD with --no-walk: its commit and all its trees;
+    HEAD: every commit of its history and all their trees) hashes to its id, each read with one git cat-file --batch and hashed here.
+    git reads an object by its id and does not check its bytes, so a loose or packed object rewritten under its own id would change
+    what a worktree of HEAD holds or what history() lists. Blobs are left to exact(), which hashes each file of HEAD in the worktree."""
+    ids = raw(root, "rev-list", "--objects", "--no-object-names", "--filter=blob:none", *walk)
+    out, at, bad = raw(root, "cat-file", "--batch", data=ids), 0, []
+    while m := OBJECT.match(out, at):
+        oid, kind, at = m[1].decode(), m[2].decode(), m.end() + int(m[3]) + 1
+        bad += [] if hashed(kind, out[m.end():at - 1], oid) == oid else [f"{oid} ({kind})"]
+    if bad or at != len(out):
+        raise Refused(f"an object of HEAD's history does not hash to its id: {', '.join(bad[:3]) or 'one git cannot read'}; the local "
+                      "object store is damaged or was rewritten: run git fsck, or work from a fresh clone")
 
 
 def exact(tree: Path) -> None:
@@ -148,7 +170,7 @@ def exact(tree: Path) -> None:
         mode, _, oid = meta.decode().split()
         path = os.path.join(os.fsencode(tree), name)
         if mode == "120000" and os.path.islink(path):
-            bad += [] if blob(os.readlink(path), oid) == oid else [name]
+            bad += [] if hashed("blob", os.readlink(path), oid) == oid else [name]
         elif mode in ("100644", "100755") and os.path.isfile(path) and not os.path.islink(path):
             files[name] = oid
         else:
@@ -231,6 +253,7 @@ def worktree(root: Path) -> Iterator[Path]:
         tree = Path(tmp) / "head"
         git(root, "worktree", "add", "--detach", "--quiet", str(tree), "HEAD")
         try:
+            sound(tree, "--no-walk", "HEAD")
             unfiltered(tree)
             exact(tree)
             if modules.exists():
@@ -242,10 +265,14 @@ def worktree(root: Path) -> Iterator[Path]:
 
 def history(root: Path) -> dict[str, list[str]]:
     """Every commit in HEAD's history that changed evidence/ or specs/, newest first, with all the files it changed. -z gives
-    every name verbatim: git would quote a name with a non-ASCII byte, a quote, a backslash or a control character."""
+    every name verbatim: git would quote a name with a non-ASCII byte, a quote, a backslash or a control character. Every commit and
+    tree of the history must hash to its id (PG12), and the flags fix what local config could change: a rename lists both its names,
+    the root commit lists its files, no signature check prints a line or runs a program, a submodule's change is listed (PG14)."""
     if git(root, "rev-parse", "--is-shallow-repository") == "true":
         raise Refused("a shallow clone cannot show the history that check 1 needs: run git fetch --unshallow")
-    log = git(root, "log", "-z", "--full-history", "--full-diff", "--format=%x00%H", "--name-only", "HEAD", "--", "evidence", "specs")
+    sound(root, "HEAD")
+    log = git(root, "log", "-z", "--full-history", "--full-diff", "--no-renames", "--root", "--no-show-signature", "--ignore-submodules=none",
+              "--format=%x00%H", "--name-only", "HEAD", "--", "evidence", "specs")
     return {h: [f for f in files.split("\0") if f] for h, _, files in (b.partition("\0\n") for b in log.strip("\0").split("\0\0"))}
 
 
@@ -563,6 +590,7 @@ def main() -> int:
     commands: dict[str, Callable[[Path, argparse.Namespace], int]] = {
         "add": cmd_add, "status": cmd_status, "mark": cmd_mark, "record": cmd_record, "update": cmd_update}
     a = ap.parse_args()
+    os.umask(0o022)  # PG14: git checks out and the run writes with the usual modes, whatever the caller's umask (an executable stays one)
     signal.signal(signal.SIGTERM, lambda sig, _frame: sys.exit(128 + sig))  # the finally blocks kill the run and remove its worktree
     try:
         code = commands[a.cmd](a.root.resolve(), a)
