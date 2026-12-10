@@ -295,6 +295,7 @@
   "F2 --write-names writes each file's sorted full names",
   "F2 a listed name that did not run fails (a test that calls process.exit(0) hides the rest), and so does a name that is not listed",
   "F3 a known-red entry names its expected failure: the same test failing with another message is new, also beside a same-named failure with the expected message",
+  "F3 a known-red test that fails through its before hook is judged by the hook's own message, not node's wrapper",
   "F5 every failure is read: of two failures in one file, only the first listed, the second is new",
   "F6 make test runs the harness layer through the reporter: npm run -s test:harness is node scripts/suite.mjs",
   "G2 a known-red failure explains only node's exit code 1, and only when every failure is known: exit 3, or exit 1 beside a new failure, fails the reporter",

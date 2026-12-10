@@ -564,6 +564,13 @@
    "find": "\"test:harness\": \"node scripts/suite.mjs\",",
    "replace": "\"test:harness\": \"node --test scripts/test/\",",
    "covers": "F6 make test"
+  },
+  {
+   "id": "message-from-error-not-cause",
+   "file": "scripts/suite-events.mjs",
+   "find": "String((cause && typeof cause === \"object\" ? cause.message : cause) ?? e?.message ?? \"\")",
+   "replace": "String(e?.message ?? \"\")",
+   "covers": "F3 a failure through a before hook is judged by the hook's own message (S3)"
   }
  ]
 }

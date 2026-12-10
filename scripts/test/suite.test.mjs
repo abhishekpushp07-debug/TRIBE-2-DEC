@@ -160,6 +160,16 @@ test("F3 a known-red entry names its expected failure: the same test failing wit
   assert.equal(dup.code, 1, dup.out); assert.deepEqual(dup.j.new_failures, ["t/b.test.mjs › b breaks"]); assert.deepEqual(dup.j.listed_not_failing, []);
 });
 
+// S3 (last check of version 3): node gives a test that fails through its before hook the message "failed running before
+// hook"; the hook's own text is only in the cause, so the reporter must read the cause.
+test("F3 a known-red test that fails through its before hook is judged by the hook's own message, not node's wrapper", () => {
+  const body = `${HEAD.replace("after }", "after, before }")}before(() => { throw new Error("preview not running"); });\ntest("b breaks", () => {});\n`;
+  const r = run({ "b.test.mjs": body }, [red("b breaks", { expect: "preview not running" })]);
+  assert.equal(r.code, 0, r.out); assert.deepEqual(r.j.new_failures, [], r.out); assert.deepEqual(r.j.listed_not_failing, [], r.out);
+  const wrapper = run({ "b.test.mjs": body }, [red("b breaks", { expect: "before hook" })]);
+  assert.equal(wrapper.code, 1, wrapper.out); assert.deepEqual(wrapper.j.new_failures, ["t/b.test.mjs › b breaks"], wrapper.out);
+});
+
 test("F5 every failure is read: of two failures in one file, only the first listed, the second is new", () => {
   const r = run({ "b.test.mjs": `${fail("b breaks")}test("b also breaks", () => assert.equal(3, 4));\n` }, [red("b breaks")]);
   assert.equal(r.code, 1, r.out); assert.deepEqual(r.j.new_failures, ["t/b.test.mjs › b also breaks"]);
