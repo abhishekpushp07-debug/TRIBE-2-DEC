@@ -8,6 +8,7 @@ fails, 2 refused, 4 record's run looks secret or was not scanned, 143 stopped by
 import argparse
 import csv
 import fcntl
+import hashlib
 import json
 import os
 import random
@@ -33,6 +34,7 @@ SCANNER = Path(__file__).resolve().parent / "scan-logs.mjs"
 FIELDS = ["id", "title", "status", "commit"]
 STATUSES = ("todo", "doing", "done", "blocked")
 TIMEOUT = 3600  # record's and the re-check's one timeout, in seconds
+GIT = ("git", "--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false")  # PG6: no hook, replaced object or fsmonitor
 ID = re.compile(r"P\d{3}-[AB]\.[A-Za-z0-9]+")
 POCKET = re.compile(r"^- \*\*([0-9]?[A-Z])\.\*\*\s*(?:\*\*(.+?)[.:]?\*\*)?", re.M)  # a guide pocket and its bold title
 RUN_TITLE = re.compile(r"(\S+: )?(Converge|Evidence and close|Speed and lightness)")
@@ -81,8 +83,15 @@ class Entry:
     done: list[str]
 
 
+def raw(root: Path, *args: str, data: bytes | None = None) -> bytes:
+    """git in root, its output as bytes. PG6: every git call runs no hook (core.hooksPath), no fsmonitor command, and reads no
+    replaced object (also for the git processes it starts), so local state that HEAD does not hold cannot change what it does."""
+    return subprocess.run([*GIT, "-C", str(root), *args], input=data, capture_output=True, check=True,
+                          env={**os.environ, "GIT_NO_REPLACE_OBJECTS": "1"}).stdout
+
+
 def git(root: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
+    return raw(root, *args).decode().strip()
 
 
 def now() -> datetime:
@@ -116,12 +125,41 @@ def unrooted(words: str, root: Path) -> str:
 def unfiltered(root: Path) -> None:
     """Refused when a tracked file has a filter attribute, from any attributes source: a clean filter can hide a change from git
     status, and a smudge filter can check out in a worktree what HEAD does not hold. -z gives every name verbatim, as bytes."""
-    names = subprocess.run(["git", "-C", str(root), "ls-files", "-z"], capture_output=True, check=True).stdout
-    found = subprocess.run(["git", "-C", str(root), "check-attr", "-z", "--stdin", "filter"], input=names, capture_output=True,
-                           check=True).stdout.split(b"\0")
+    found = raw(root, "check-attr", "-z", "--stdin", "filter", data=raw(root, "ls-files", "-z")).split(b"\0")
     if hits := [found[i].decode(errors="replace") for i in range(0, len(found) - 2, 3) if found[i + 2] not in (b"unspecified", b"unset")]:
         raise Refused(f"a clean or smudge filter can hide a change: remove the filter attribute of {', '.join(hits[:3])} from every "
                       "attributes source (.gitattributes, .git/info/attributes, core.attributesFile)")
+
+
+def blob(data: bytes, like: str) -> str:
+    """The id git gives data as a blob, in the hash that the object id like is in (SHA-1 or SHA-256)."""
+    return hashlib.new("sha1" if len(like) == 40 else "sha256", b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def exact(tree: Path) -> None:
+    """PG7: refused unless every file of HEAD in the worktree tree is HEAD's blob byte for byte, whatever changed it at checkout (an
+    ident, eol, text or working-tree-encoding attribute, a setting such as core.autocrlf or core.symlinks, a sparse checkout). A file
+    is hashed with no filter, its path C-quoted so that any byte reads back verbatim; a link is compared by its text; a gitlink, whose
+    files HEAD does not hold, is refused. It runs before node_modules is linked and before any folder is emptied."""
+    files: dict[bytes, str] = {}
+    bad: list[bytes] = []
+    for entry in raw(tree, "ls-tree", "-r", "-z", "HEAD").split(b"\0")[:-1]:
+        meta, name = entry.split(b"\t", 1)
+        mode, _, oid = meta.decode().split()
+        path = os.path.join(os.fsencode(tree), name)
+        if mode == "120000" and os.path.islink(path):
+            bad += [] if blob(os.readlink(path), oid) == oid else [name]
+        elif mode in ("100644", "100755") and os.path.isfile(path) and not os.path.islink(path):
+            files[name] = oid
+        else:
+            bad.append(name)
+    quoted = b"".join(b'"' + b"".join(b"\\%03o" % c for c in name) + b'"\n' for name in files)
+    got = raw(tree, "hash-object", "--no-filters", "--stdin-paths", data=quoted).decode().split()
+    bad += [name for (name, oid), now in zip(files.items(), got, strict=True) if now != oid]
+    if bad:
+        raise Refused(f"a file of HEAD is not checked out as HEAD holds it: {', '.join(n.decode(errors='replace') for n in bad[:3])}; remove "
+                      "what changed it at checkout (an ident, eol, text or working-tree-encoding attribute, core.autocrlf, core.symlinks, "
+                      "a sparse checkout) or the gitlink")
 
 
 def test_files(command: str) -> list[str]:
@@ -186,13 +224,15 @@ def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
 @contextmanager
 def worktree(root: Path) -> Iterator[Path]:
     """A detached worktree of HEAD, so only committed files exist, with the main checkout's node_modules linked (it sits beside
-    git's common directory, so any worktree finds it); refused when a filter could have changed a file in it; always removed."""
+    git's common directory, so any worktree finds it); refused when a filter could have changed a file in it, or when a file of HEAD
+    in it is not HEAD's blob byte for byte (PG7); always removed."""
     modules = (root / git(root, "rev-parse", "--git-common-dir")).parent / "node_modules"
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp) / "head"
         git(root, "worktree", "add", "--detach", "--quiet", str(tree), "HEAD")
         try:
             unfiltered(tree)
+            exact(tree)
             if modules.exists():
                 (tree / "node_modules").symlink_to(modules)
             yield tree
