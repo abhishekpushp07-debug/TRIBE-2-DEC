@@ -1,0 +1,42 @@
+✖ R11 update: a pocket marked blocked during the re-check is not counted (1040.458118ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1115.317765
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R11 update: a pocket marked blocked during the re-check is not counted (1040.458118ms)
+  AssertionError [ERR_ASSERTION]: line 1, the comment and status agree: P001-A.C is blocked
+  + actual - expected
+  
+    [
+      0,
+  +   'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  +   1428,
+  -   'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -   714,
+      [
+        'P001-A.A',
+  +     'P001-A.C'
+      ],
+      'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:852:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST', 1428, [ 'P001-A.A', 'P001-A.C' ], 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ],
+    expected: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 714, [ 'P001-A.A' ], 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
