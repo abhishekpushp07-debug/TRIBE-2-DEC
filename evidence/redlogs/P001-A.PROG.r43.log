@@ -1,0 +1,46 @@
+✖ R9 record: a file with a clean or smudge filter is refused (1489.722563ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1599.538984
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R9 record: a file with a clean or smudge filter is refused (1489.722563ms)
+  AssertionError [ERR_ASSERTION]: a filter from any attributes source git reads is refused, the hidden change is refused as uncommitted, and nothing runs
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      committed: [
+        2,
+        'a clean or smudge filter',
+        true
+  ...
+        2,
+  +     'a clean or smudge filter',
+  -     'record runs only committed code',
+        true,
+        ''
+      ],
+      own: [
+        '',
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:746:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { own: [ '', 2, 'a clean or smudge filter', true, '' ], global: [ '', 2, 'a clean or smudge filter', true, '' ], committed: [ 2, 'a clean or smudge filter', true ] },
+    expected: { own: [ '', 2, 'a clean or smudge filter', true, '' ], global: [ '', 2, 'record runs only committed code', true, '' ], committed: [ 2, 'a clean or smudge filter', true ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

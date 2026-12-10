@@ -1,13 +1,15 @@
 // @ts-check
-// P001-A.PROG version 4g: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
+// P001-A.PROG version 4h: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { deflateSync } from "node:zlib";
 
 const SCRIPT = join(import.meta.dirname, "..", "progress.py");
 const AT = "2026-12-08T14:00:00+05:30";
@@ -96,6 +98,16 @@ const rows = (phase, pockets) => [...pockets, ...PROVE.map((t, i) => `${phase}-B
 const LEDGER = ["id,title,status,commit", ...rows("P001", ["P001-A.A,Read the facts", "P001-A.C,Resource budget", "P001-A.B,Map the template"]),
   ...rows("P002", ["P002-A.1A,C13: Read and restate", "P002-A.1B,C13: Build or adopt", "P002-A.2A,C14: Speed and lightness"])].join("\n") + "\n";
 
+/** The fixture: two guide phases, the ledger and .gitignore, committed in a new repository. @param {string} dir @param {...string} init */
+const seed = (dir, ...init) => {
+  put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P001.md", P001);
+  put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P002.md", P002);
+  put(dir, "plan/progress.csv", LEDGER);
+  put(dir, ".gitignore", "node_modules/\nscratch/\n");
+  git(dir, "init", "-q", "-b", "main", ...init);
+  commit(dir);
+};
+
 /**
  * A test in a fresh fixture repository, removed afterwards whatever happens.
  * @param {string} name @param {(dir: string) => void | Promise<void>} body @param {string} [prefix] the start of its folder's name
@@ -103,12 +115,7 @@ const LEDGER = ["id,title,status,commit", ...rows("P001", ["P001-A.A,Read the fa
 const repoTest = (name, body, prefix = "progress-") => test(name, async () => {
   const dir = mkdtempSync(join(tmpdir(), prefix));
   try {
-    put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P001.md", P001);
-    put(dir, "memory/product/TRIBE-BUILD-GUIDE/phases/P002.md", P002);
-    put(dir, "plan/progress.csv", LEDGER);
-    put(dir, ".gitignore", "node_modules/\nscratch/\n");
-    git(dir, "init", "-q", "-b", "main");
-    commit(dir);
+    seed(dir);
     await body(dir);
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -132,6 +139,31 @@ const pocket = (dir, id, o = {}) => {
   commit(dir);
   const rec = py(dir, ["record", id, "--", o.command ?? cmd(id)], o.env);
   return { rec, sha: commit(dir) };
+};
+/** The bytes of object id of kind. @param {string} dir @param {string} kind @param {string} id */
+const catFile = (dir, kind, id) => spawnSync("git", ["-C", dir, "cat-file", kind, id], { env: baseEnv() }).stdout;
+/**
+ * Writes body into the loose object file of id, under the same id, as a stray or hostile write could; git reads it without checking.
+ * @param {string} dir @param {string} kind @param {string} id @param {Buffer} body
+ */
+const rewrite = (dir, kind, id, body) => {
+  const file = join(dir, ".git/objects", id.slice(0, 2), id.slice(2));
+  rmSync(file);
+  writeFileSync(file, deflateSync(Buffer.concat([Buffer.from(`${kind} ${body.length}\0`), body])));
+};
+/**
+ * Names other as the second parent of commit in a commit-graph file, and writes its checksum again: git then reads that parent
+ * from the graph, not from the commit. @param {string} file @param {string} commit @param {string} other
+ */
+const addParent = (file, commit, other) => {
+  const b = readFileSync(file), size = b[5] === 1 ? 20 : 32, chunks = b[6] ?? 0;
+  /** where a chunk starts @param {string} id */
+  const at = (id) => Number(b.readBigUInt64BE(12 + 12 * [...Array(chunks).keys()].findIndex((i) => b.toString("latin1", 8 + 12 * i, 12 + 12 * i) === id)));
+  const ids = [...Array(b.readUInt32BE(at("OIDF") + 1020)).keys()].map((i) => b.toString("hex", at("OIDL") + size * i, at("OIDL") + size * (i + 1)));
+  b.writeUInt32BE(ids.indexOf(other), at("CDAT") + (size + 16) * ids.indexOf(commit) + size + 4);
+  createHash(size === 20 ? "sha1" : "sha256").update(b.subarray(0, b.length - size)).digest().copy(b, b.length - size);
+  chmodSync(file, 0o644);
+  writeFileSync(file, b);
 };
 /** @param {string} dir @param {string} id @param {Parameters<typeof pocket>[2]} [o] */
 const done = (dir, id, o) => { pocket(dir, id, o); return py(dir, ["mark", id, "done"]); };
@@ -301,6 +333,50 @@ repoTest("R4 the kind reads every file name verbatim: a code file with a non-ASC
   assert.deepEqual(got, [[1, true], [1, true]], "both are code pockets, refused without their tests");
 });
 
+repoTest("R4 local config cannot change what the history lists: log.showRoot, log.showSignature, diff.renames, diff.ignoreSubmodules", (dir) => {
+  // a new root commit holds P001-A.C's document (log.showRoot); P001-A.B's document came in by a rename from scripts/, so that commit
+  // changed scripts/ too and P001-A.B is a code pocket (diff.renames); P002-A.1A's document came with a gitlink under scripts/, so it
+  // is a code pocket too (diff.ignoreSubmodules); P001-A.A's document is in the newest commit, which carries a signature (log.showSignature)
+  git(dir, "checkout", "-q", "--orphan", "solo");
+  put(dir, "specs/P001-A.C/budget.md", "# Budget\n");
+  commit(dir);
+  put(dir, "scripts/template.md", "# Template\n\nmapped\n");
+  commit(dir);
+  mkdirSync(join(dir, "evidence/P001-A.B"), { recursive: true });
+  git(dir, "mv", "scripts/template.md", "evidence/P001-A.B/template.md");
+  commit(dir);
+  put(dir, "specs/P002-A.1A/notes.md", "notes\n");
+  git(dir, "add", "specs");
+  git(dir, "update-index", "--add", "--cacheinfo", `160000,${git(dir, "rev-parse", "HEAD")},scripts/vendor`);
+  git(dir, "commit", "-q", "-m", "a gitlink");
+  git(dir, "rm", "-q", "--cached", "scripts/vendor");
+  git(dir, "commit", "-q", "-m", "no gitlink");
+  put(dir, "evidence/P001-A.A/facts.md", "# Facts\n");
+  const text = catFile(dir, "commit", commit(dir)).toString("latin1");
+  const sig = "gpgsig -----BEGIN PGP SIGNATURE-----\n \n iQEzBAABCAAdFiEE\n -----END PGP SIGNATURE-----\n";
+  const signed = spawnSync("git", ["-C", dir, "hash-object", "-t", "commit", "-w", "--stdin"], { input: text.replace(/\n\n/, `\n${sig}\n`), encoding: "utf8", env: baseEnv() }).stdout.trim();
+  git(dir, "update-ref", "refs/heads/solo", signed);
+  const ran = join(dir, "scratch/gpg-ran");
+  put(dir, "scratch/gpg", `#!/bin/sh\necho ran >> '${ran}'\necho "a line a signature check printed" >&2\nexit 1\n`);
+  chmodSync(join(dir, "scratch/gpg"), 0o755);
+  /** each pocket's mark and the rest of its row afterwards, with these settings in .git/config; then the settings and the ledger
+   * restored @param {Record<string, string>} config */
+  const marks = (config) => {
+    for (const [k, v] of Object.entries(config)) git(dir, "config", k, v);
+    const got = ["P001-A.C", "P001-A.B", "P002-A.1A", "P001-A.A"].map((id) => [py(dir, ["mark", id, "done"]).code, row(dir, id).slice(id.length)]);
+    for (const k of Object.keys(config)) git(dir, "config", "--unset", k);
+    git(dir, "checkout", "--", "plan/progress.csv");
+    return got;
+  };
+  const plain = marks({}), got = { showRoot: marks({ "log.showRoot": "false" }), renames: marks({ "diff.renames": "true" }),
+    noRenames: marks({ "diff.renames": "false" }), submodules: marks({ "diff.ignoreSubmodules": "all" }),
+    signature: marks({ "log.showSignature": "true", "gpg.program": join(dir, "scratch/gpg") }) };
+  assert.deepEqual({ plain: plain.map(([code]) => code), ...got }, { plain: [0, 1, 1, 0], showRoot: plain, renames: plain, noRenames: plain,
+    submodules: plain, signature: plain },
+    "the two document pockets are done and the two code pockets refused without their tests, whatever the config says");
+  assert.equal(existsSync(ran), false, "no signature check ran a program");
+});
+
 repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused", (dir) => {
   const { sha } = pocket(dir, "P001-A.A");
   git(dir, "checkout", "-q", "-b", "side");
@@ -339,6 +415,71 @@ repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash 
   const r = py(join(dir, "scratch/shallow"), ["status"]);
   assert.equal(r.code, 2, r.out);
   assert.match(r.out, /shallow/);
+});
+
+repoTest("R5 check 1: a graft, in .git/info/grafts or GIT_GRAFT_FILE, or a commit-graph adds no commit to HEAD's history", (dir) => {
+  // P001-A.C's document is only on a side branch that was never merged; main moves on
+  const id = "P001-A.C";
+  git(dir, "checkout", "-q", "-b", "side");
+  put(dir, `specs/${id}/spec.md`, "# Budget\n\nonly on the side branch\n");
+  const side = commit(dir);
+  git(dir, "checkout", "-q", "main");
+  put(dir, "notes.md", "main moves on\n");
+  const head = commit(dir);
+  const graft = `${head} ${git(dir, "rev-parse", "HEAD~1")} ${side}\n`, graph = join(dir, ".git/objects/info/commit-graph");
+  put(dir, "scratch/grafts", graft);
+  /** mark and status while set's state holds, whether git itself then sees the side commit in HEAD's history, and the state and the
+   * ledger restored @param {() => void} set @param {() => void} unset @param {Record<string, string>} [env] */
+  const outcome = (set, unset, env = {}) => {
+    set();
+    const got = [py(dir, ["mark", id, "done"], env).code, first(py(dir, ["status"], env).out)];
+    const seen = spawnSync("git", ["-C", dir, "rev-list", "HEAD"], { encoding: "utf8", env: { ...baseEnv(), ...env } }).stdout.includes(side);
+    unset();
+    git(dir, "checkout", "--", "plan/progress.csv");
+    return [...got, seen];
+  };
+  const grafts = outcome(() => put(dir, ".git/info/grafts", graft), () => rmSync(join(dir, ".git/info/grafts")));
+  const graftFile = outcome(() => {}, () => {}, { GIT_GRAFT_FILE: join(dir, "scratch/grafts") });
+  const commitGraph = outcome(() => { git(dir, "commit-graph", "write", "--reachable"); addParent(graph, head, side); }, () => rmSync(graph));
+  const none = [1, line("0.00", 0, 14), true];
+  assert.deepEqual({ grafts, graftFile, commitGraph }, { grafts: none, graftFile: none, commitGraph: none },
+    "git sees the side commit in HEAD's history each time, but mark refuses the pocket and status counts nothing");
+});
+
+repoTest("R5 and R10 an object whose bytes do not hash to its id is refused: a rewritten tree of HEAD, a rewritten commit of its history", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`;
+  const { rec } = pocket(dir, id, { body: "assert.equal(1, 2);" });
+  assert.equal(rec.code, 1, rec.out);
+  // the loose tree of scripts/test rewritten under its own id to name a passing copy of HEAD's failing test; git status stays clean
+  put(dir, "scratch/green.mjs", read(dir, f).replace("assert.equal(1, 2);", "assert.equal(1, 1);"));
+  const green = git(dir, "hash-object", "-w", join(dir, "scratch/green.mjs")), red = git(dir, "rev-parse", `HEAD:${f}`);
+  const tree = git(dir, "rev-parse", "HEAD:scripts/test"), body = catFile(dir, "tree", tree);
+  rewrite(dir, "tree", tree, Buffer.from(body.toString("latin1").replace(Buffer.from(red, "hex").toString("latin1"), Buffer.from(green, "hex").toString("latin1")), "latin1"));
+  const clean = git(dir, "status", "--porcelain");
+  const r = py(dir, ["record", id, "--", cmd(id)]), s = py(dir, ["status"]);
+  rewrite(dir, "tree", tree, body);
+  git(dir, "checkout", "--", "evidence");
+  // a doc pocket whose document is only on a side branch; the loose commit before HEAD rewritten under its own id to add that commit
+  // as a second parent
+  git(dir, "checkout", "-q", "-b", "side");
+  put(dir, "specs/P001-A.C/spec.md", "# Budget\n\nonly on the side branch\n");
+  const side = commit(dir);
+  git(dir, "checkout", "-q", "main");
+  put(dir, "notes.md", "one\n");
+  const before = commit(dir);
+  put(dir, "notes.md", "two\n");
+  commit(dir);
+  const original = catFile(dir, "commit", before);
+  rewrite(dir, "commit", before, Buffer.from(original.toString("latin1").replace(/^(parent \w+\n)/m, `$1parent ${side}\n`), "latin1"));
+  const seen = git(dir, "rev-list", "HEAD").includes(side);
+  const m = py(dir, ["mark", "P001-A.C", "done"]), u = py(dir, ["update"]);
+  /** exit code and whether the refusal names the object @param {{ code: number | null, out: string }} run @param {string} what */
+  const named = (run, what) => [run.code, run.out.includes(`an object of HEAD's history does not hash to its id: ${what}`)];
+  assert.deepEqual({ clean, tree: [named(r, `${tree} (tree)`), named(s, `${tree} (tree)`)], seen, commit: [named(m, `${before} (commit)`), named(u, `${before} (commit)`)],
+    row: row(dir, "P001-A.C") }, { clean: "", tree: [[2, true], [2, true]], seen: true, commit: [[2, true], [2, true]], row: "P001-A.C,Resource budget,todo," },
+  "record, status, mark and update each refuse, naming the object, and nothing is written");
+  rewrite(dir, "commit", before, original);
+  assert.equal(py(dir, ["record", id, "--", cmd(id)]).code, 1, "restored, record runs HEAD's failing test");
 });
 
 repoTest("R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not", (dir) => {
@@ -577,12 +718,14 @@ repoTest("R9 record: a file with a clean or smudge filter is refused", (dir) => 
   git(dir, "config", "filter.same.clean", "cat");
   git(dir, "config", "filter.swap.smudge", `cat '${join(dir, "scratch/good.mjs")}'`);
   const saved = read(dir, "evidence/P001-A.A/tests/run.txt");
+  /** record's exit code, the refusal it gave, and whether the saved run is kept */
   const record = () => {
     const r = py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A")]);
-    return [r.code, /filter/.test(r.out), read(dir, "evidence/P001-A.A/tests/run.txt") === saved];
+    return [r.code, (r.out.match(/a clean or smudge filter|record runs only committed code/) ?? [""])[0], read(dir, "evidence/P001-A.A/tests/run.txt") === saved];
   };
   // P001-A.A's test is made to pass in the working tree, with a change of the same size, and a clean filter that gives back the committed text hides
-  // that from git status: set in the repository's own attributes file, then in core.attributesFile; the file is restored after each
+  // that from git status: set in the repository's own attributes file, then in core.attributesFile, which the script's git does not read
+  // (version 4h), so its git status shows the change; the file is restored after each
   /** @param {() => void} set @param {() => void} unset */
   const hidden = (set, unset) => {
     put(dir, a, green);
@@ -599,8 +742,9 @@ repoTest("R9 record: a file with a clean or smudge filter is refused", (dir) => 
   put(dir, ".gitattributes", "plan/progress.csv filter=same\n");
   commit(dir);
   const committed = record();
-  assert.deepEqual({ own, global, committed }, { own: ["", 2, true, true, ""], global: ["", 2, true, true, ""], committed: [2, true, true] },
-    "a filter from any attributes source is refused, and nothing runs");
+  const filter = "a clean or smudge filter";
+  assert.deepEqual({ own, global, committed }, { own: ["", 2, filter, true, ""], global: ["", 2, "record runs only committed code", true, ""],
+    committed: [2, filter, true] }, "a filter from any attributes source git reads is refused, the hidden change is refused as uncommitted, and nothing runs");
   // -filter unsets the attribute: record runs the committed test, which fails
   put(dir, ".gitattributes", "* -filter\n");
   commit(dir);
@@ -704,6 +848,11 @@ repoTest("R9 record: no hook, replaced object or fsmonitor command of the reposi
 
 repoTest("R9 record and every worktree of HEAD refuse a checked-out file that is not HEAD's blob byte for byte", (dir) => {
   const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`, tests = join(dir, `evidence/${id}/tests`);
+  // the main checkout has node_modules, which worktree() links only after the check; HEAD holds an executable and a name with a tab
+  put(dir, "node_modules/pkg/index.js", "export {};\n");
+  put(dir, "bin.sh", "#!/bin/sh\necho hi\n");
+  chmodSync(join(dir, "bin.sh"), 0o755);
+  put(dir, "docs/a\tb.md", "a tab\n");
   // HEAD's test fails: it passes only where git expanded $Id$ (an ident attribute) or wrote CRLF line ends (an eol attribute)
   const { rec } = pocket(dir, id, { head: 'import { readFileSync } from "node:fs";',
     body: 'assert.ok("$Id$" !== "$Id" + "$" || readFileSync(import.meta.filename, "latin1").includes("\\r\\n"));' });
@@ -721,12 +870,17 @@ repoTest("R9 record and every worktree of HEAD refuse a checked-out file that is
     git(dir, "checkout", "--", "evidence");
     return got;
   };
-  const ident = checkedOut(`${f} ident\n`), eol = checkedOut("* text eol=crlf\n");
+  // .gitignore is no text file here, so that a file under evidence/ is among the three the refusal names
+  const ident = checkedOut(`${f} ident\n`), eol = checkedOut("* text eol=crlf\n.gitignore -text\n");
   // a committed link is compared by its text, so record runs; with core.symlinks false git checks it out as a file that holds the text
-  mkdirSync(join(dir, "docs"));
   symlinkSync("../plan/progress.csv", join(dir, "docs/ledger.csv"));
   commit(dir);
   const linked = py(dir, ["record", id, "--", cmd(id)]).code;
+  // the link's blob rewritten under its own id to another target, so the checked-out link is not HEAD's
+  const link = git(dir, "rev-parse", "HEAD:docs/ledger.csv"), target = catFile(dir, "blob", link);
+  rewrite(dir, "blob", link, Buffer.from("../plan/elsewhere.csv"));
+  const linkText = status();
+  rewrite(dir, "blob", link, target);
   git(dir, "config", "core.symlinks", "false");
   const asFile = status();
   git(dir, "config", "--unset", "core.symlinks");
@@ -737,11 +891,109 @@ repoTest("R9 record and every worktree of HEAD refuse a checked-out file that is
   git(dir, "update-index", "--add", "--cacheinfo", `160000,${git(dir, "rev-parse", "HEAD")},vendor/lib`);
   git(dir, "commit", "-q", "-m", "a gitlink");
   const gitlink = status();
-  const crlf = ".gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt";
+  const crlf = "bin.sh, docs/a\tb.md, evidence/P001-A.A/tests/node.xml";
   const worktrees = git(dir, "worktree", "list", "--porcelain").split("\n").filter((l) => l.startsWith("worktree ")).length;
-  assert.deepEqual({ ident, eol, linked, asFile, sparse, gitlink, worktrees }, { ident: [2, f, 2, f, []], eol: [2, crlf, 2, crlf, []], linked: 1,
-    asFile: [2, "docs/ledger.csv"], sparse: [2, `specs/${id}/spec.md`], gitlink: [2, "vendor/lib"], worktrees: 1 },
-  "each is refused, naming the file, nothing runs, and every worktree is removed");
+  // a SHA-256 repository with a committed link: its objects and the link's text are hashed in SHA-256
+  const other = mkdtempSync(join(tmpdir(), "progress-sha256-"));
+  let sha256;
+  try {
+    seed(other, "--object-format=sha256");
+    mkdirSync(join(other, "docs"));
+    symlinkSync("../plan/progress.csv", join(other, "docs/ledger.csv"));
+    commit(other);
+    const s = py(other, ["status"]);
+    sha256 = [git(other, "rev-parse", "HEAD").length, s.code, first(s.out)];
+  } finally {
+    rmSync(other, { recursive: true, force: true });
+  }
+  assert.deepEqual({ ident, eol, linked, linkText, asFile, sparse, gitlink, worktrees, sha256 }, { ident: [2, f, 2, f, []], eol: [2, crlf, 2, crlf, []],
+    linked: 1, linkText: [2, "docs/ledger.csv"], asFile: [2, "docs/ledger.csv"], sparse: [2, `specs/${id}/spec.md`], gitlink: [2, "vendor/lib"],
+    worktrees: 1, sha256: [64, 0, line("0.00", 0, 14)] }, "each is refused, naming the file, nothing runs, and every worktree is removed");
+});
+
+repoTest("R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`;
+  assert.equal(done(dir, "P001-A.B").code, 0);
+  commit(dir);
+  const { rec } = pocket(dir, id, { body: "assert.equal(1, 2);" });
+  assert.equal(rec.code, 1, rec.out);
+  const other = mkdtempSync(join(tmpdir(), "progress-other-"));
+  try {
+    // a clone whose test of P001-A.A passes, recorded and committed there, named by GIT_DIR
+    const clone = join(other, "clone");
+    git(other, "clone", "-q", dir, clone);
+    put(clone, f, read(clone, f).replace("assert.equal(1, 2);", "assert.equal(1, 1);"));
+    commit(clone);
+    assert.equal(py(clone, ["record", id, "--", cmd(id)]).code, 0);
+    commit(clone);
+    const env = { GIT_DIR: join(clone, ".git") };
+    const viaClone = [py(dir, ["mark", id, "done"], env).code, first(py(dir, ["status"], env).out), first(py(dir, ["update"], env).out),
+      (read(dir, "PROGRESS.md").match(/PROGRESS [\d.]+%/) ?? [""])[0], row(dir, id)];
+    // an unrelated repository's GIT_DIR, as git exports it to a hook or an alias
+    const stray = join(other, "stray");
+    put(stray, "README.md", "another project\n");
+    git(stray, "init", "-q", "-b", "main");
+    commit(stray);
+    const csv = ledger(dir);
+    const viaStray = [first(py(dir, ["update"], { GIT_DIR: join(stray, ".git") }).out), ledger(dir) === csv,
+      git(stray, "worktree", "list", "--porcelain").split("\n").filter((l) => l.startsWith("worktree ")).length, git(stray, "status", "--porcelain")];
+    // GIT_INDEX_FILE names the main checkout's index: a staged change stays staged
+    put(dir, "notes.md", "staged\n");
+    git(dir, "add", "notes.md");
+    py(dir, ["status"], { GIT_INDEX_FILE: join(dir, ".git/index") });
+    const staged = git(dir, "diff", "--cached", "--name-only");
+    // status in a pre-commit hook of git commit -a, where git sets GIT_INDEX_FILE to the index the commit is made from
+    put(dir, ".git/hooks/pre-commit", `#!/bin/sh\nPROGRESS_NOW=${AT} python3 '${SCRIPT}' --root '${dir}' status >/dev/null 2>&1\nexit 0\n`);
+    chmodSync(join(dir, ".git/hooks/pre-commit"), 0o755);
+    put(dir, "notes.md", "staged, then changed\n");
+    const head = git(dir, "rev-parse", "HEAD");
+    git(dir, "commit", "-q", "-a", "-m", "notes");
+    const committed = [git(dir, "diff", "--name-only", head, "HEAD"), spawnSync("git", ["-C", dir, "show", "HEAD:notes.md"], { encoding: "utf8", env: baseEnv() }).stdout.trim()];
+    assert.deepEqual({ viaClone, viaStray, staged, committed }, {
+      viaClone: [1, line("7.14", 1, 14), line("7.14", 1, 14), "PROGRESS 7.14%", `${id},Read the facts,todo,`],
+      viaStray: [line("7.14", 1, 14), true, 1, ""], staged: "notes.md", committed: ["notes.md", "staged, then changed"] },
+    "each reads --root's own repository: HEAD's failing test is not counted, the done pocket stays done, and no index is changed");
+  } finally {
+    rmSync(other, { recursive: true, force: true });
+  }
+});
+
+repoTest("R9 every git call runs with the script's own flags, environment and umask, so global config and attributes are not read", (dir) => {
+  const id = "P001-A.A";
+  // the test runs a committed executable helper
+  put(dir, "scripts/test/helper.sh", "#!/bin/sh\nexit 0\n");
+  chmodSync(join(dir, "scripts/test/helper.sh"), 0o755);
+  const hold = { head: 'import { spawnSync } from "node:child_process";', body: 'assert.equal(spawnSync(import.meta.dirname + "/helper.sh").status, 0);' };
+  assert.equal(done(dir, id, hold).code, 0);
+  commit(dir);
+  // a git on PATH that writes down each call's arguments and GIT_ variables, then runs git
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8", env: baseEnv() }).stdout.trim(), calls = join(dir, "scratch/calls");
+  mkdirSync(calls, { recursive: true });
+  put(dir, "scratch/bin/git", `#!/bin/sh\nf=$(mktemp '${calls}/call.XXXXXX')\nprintf '%s\\n' "$@" > "$f.args"\nenv | grep '^GIT_' | sort > "$f.env"\nexec '${real}' "$@"\n`);
+  chmodSync(join(dir, "scratch/bin/git"), 0o755);
+  const spied = { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH}`, GIT_DIR: join(dir, ".git"), GIT_AUTHOR_NAME: "stray" };
+  const spiedRuns = [py(dir, ["record", id, "--", cmd(id)], spied).code, first(py(dir, ["update"], spied).out)];
+  git(dir, "checkout", "--", "evidence", "plan/progress.csv");
+  rmSync(join(dir, "PROGRESS.md"));
+  const seen = readdirSync(calls).filter((n) => n.endsWith(".args"))
+    .map((n) => ({ args: read(calls, n).split("\n").slice(0, 10), env: read(calls, n.replace(/args$/, "env")).trim().split("\n") }));
+  const flags = ["--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.commitGraph=false", "-c",
+    "core.attributesFile=/dev/null", "-C"];
+  const env = ["GIT_ATTR_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1", "GIT_GRAFT_FILE=/dev/null", "GIT_NO_REPLACE_OBJECTS=1"];
+  // the caller's own git config and attributes file (in HOME, or where XDG_CONFIG_HOME points) would check out CRLF line ends
+  const home = join(dir, "scratch/home");
+  put(home, ".gitconfig", "[core]\n\tautocrlf = true\n");
+  put(home, "xdg/git/attributes", "* text eol=crlf\n");
+  const global = py(dir, ["status"], { HOME: home, XDG_CONFIG_HOME: join(home, "nowhere") });
+  const attributes = py(dir, ["status"], { HOME: join(home, "nowhere"), XDG_CONFIG_HOME: join(home, "xdg") });
+  // a umask that leaves no one an executable bit
+  const masked = spawnSync("sh", ["-c", 'umask 177; exec python3 "$@"', "sh", ...argv(dir, ["record", id, "--", cmd(id)])],
+    { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: AT } });
+  const odd = seen.filter((c) => JSON.stringify(c.args) !== JSON.stringify(flags) || JSON.stringify(c.env) !== JSON.stringify(env));
+  assert.deepEqual({ spiedRuns, calls: seen.length > 10, odd: odd.slice(0, 1), global: [global.code, first(global.out)],
+    attributes: [attributes.code, first(attributes.out)], masked: [masked.status, read(dir, `evidence/${id}/tests/run.txt`).split("\n")[2]] },
+  { spiedRuns: [0, line("7.14", 1, 14)], calls: true, odd: [], global: [0, line("7.14", 1, 14)], attributes: [0, line("7.14", 1, 14)], masked: [0, "exit code: 0"] },
+  "every git call has the script's flags and only its five GIT_ variables, no caller's config or attributes file is read, and the test's helper runs");
 });
 
 repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets", (dir) => {

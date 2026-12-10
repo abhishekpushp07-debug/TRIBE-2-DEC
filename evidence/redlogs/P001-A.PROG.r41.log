@@ -1,0 +1,61 @@
+✖ R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index (2747.846424ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2856.338788
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index (2747.846424ms)
+  AssertionError [ERR_ASSERTION]: each reads --root's own repository: HEAD's failing test is not counted, the done pocket stays done, and no index is changed
+  + actual - expected
+  
+    {
+      committed: [
+  +     '',
+  +     ''
+  -     'notes.md',
+  -     'staged, then changed'
+      ],
+  +   staged: '',
+  -   staged: 'notes.md',
+      viaClone: [
+  +     0,
+  +     'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  +     'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  +     'PROGRESS 14.28%',
+  +     'P001-A.A,Read the facts,done,ee9707a000365004705339fb6f6ac3f955e7fa5e'
+  -     1,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     'PROGRESS 7.14%',
+  -     'P001-A.A,Read the facts,todo,'
+      ],
+      viaStray: [
+  +     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  +     false,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     true,
+        1,
+        ''
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:951:12
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { viaClone: [ 0, 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST', 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST', 'PROGRESS 14.28%', 'P001-A.A,Read the facts,done,ee9707a000365004705339fb6f6ac3f955e7fa5e' ], viaStray: [ 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST', false, 1, '' ], staged: '', committed: [ '', '' ] },
+    expected: { viaClone: [ 1, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 'PROGRESS 7.14%', 'P001-A.A,Read the facts,todo,' ], viaStray: [ 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', true, 1, '' ], staged: 'notes.md', committed: [ 'notes.md', 'staged, then changed' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
