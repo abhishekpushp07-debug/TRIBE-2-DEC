@@ -1,0 +1,46 @@
+✖ R4 the kind reads guide titles from HEAD's tree: an uncommitted edit of the guide changes no kind (790.899057ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 893.139149
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R4 the kind reads guide titles from HEAD's tree: an uncommitted edit of the guide changes no kind (790.899057ms)
+  AssertionError [ERR_ASSERTION]: the kind comes from HEAD's guide: uncommitted, the rename leaves a code pocket; committed, it makes a run pocket
+  + actual - expected
+  
+    {
+      committed: 0,
+      mark: [
+  +     0,
+  +     'P001-A.B: done'
+  -     1,
+  -     "P001-A.B: check 1: '' is not the full hash of a commit in HEAD's history that changed evidence/P001-A.B/tests/"
+      ],
+      status: [
+  +     0,
+  +     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+  -     1,
+  -     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:431:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { mark: [ 0, 'P001-A.B: done' ], status: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], committed: 0 },
+    expected: { mark: [ 1, "P001-A.B: check 1: '' is not the full hash of a commit in HEAD's history that changed evidence/P001-A.B/tests/" ], status: [ 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST' ], committed: 0 },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

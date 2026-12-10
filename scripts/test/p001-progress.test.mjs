@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.PROG version 4h: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
+// P001-A.PROG version 4i: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -377,6 +377,86 @@ repoTest("R4 local config cannot change what the history lists: log.showRoot, lo
   assert.equal(existsSync(ran), false, "no signature check ran a program");
 });
 
+repoTest("R4 a path named like a revision changes no verdict: a committed file named HEAD, a stray one, a stray file named by HEAD's commit id", (dir) => {
+  const id = "P001-A.A";
+  assert.equal(done(dir, id).code, 0);
+  commit(dir);
+  /** record, status, mark and update, each with HEAD's verdict expected; the checkout restored after each */
+  const runs = () => {
+    const r = py(dir, ["record", id, "--", cmd(id)]);
+    git(dir, "checkout", "--", "evidence");
+    const s = py(dir, ["status"]), m = py(dir, ["mark", id, "done"]), u = py(dir, ["update"]);
+    git(dir, "checkout", "--", "plan/progress.csv");
+    rmSync(join(dir, "PROGRESS.md"), { force: true });
+    return [r.code, s.code, first(s.out), m.code, u.code, first(u.out)];
+  };
+  // a file named HEAD at the top, committed, so the worktree of HEAD holds it too
+  put(dir, "HEAD", "a file that happens to be called HEAD\n");
+  commit(dir);
+  const committed = runs();
+  git(dir, "rm", "-q", "HEAD");
+  commit(dir);
+  // an ignored file named HEAD in the main checkout (git show > HEAD), then one named by HEAD's commit id
+  put(dir, ".git/info/exclude", "/HEAD\n");
+  put(dir, "HEAD", "git show > HEAD, by mistake\n");
+  const stray = runs();
+  rmSync(join(dir, "HEAD"));
+  const head = git(dir, "rev-parse", "HEAD");
+  put(dir, ".git/info/exclude", `/${head}\n`);
+  put(dir, head, "git show > <id>, by mistake\n");
+  const named = runs();
+  const verdict = [0, 0, line("7.14", 1, 14), 0, 0, line("7.14", 1, 14)];
+  assert.deepEqual({ committed, stray, named }, { committed: verdict, stray: verdict, named: verdict },
+    "record, status, mark and update give HEAD's verdict: `--` ends every rev-list's and log's revisions");
+});
+
+repoTest("R4 the kind reads guide titles from HEAD's tree: an uncommitted edit of the guide changes no kind", (dir) => {
+  const id = "P001-A.B", guidePath = "memory/product/TRIBE-BUILD-GUIDE/phases/P001.md";
+  // a code pocket by its committed spec, which names a test that has no recorded run; its evidence/ folder is committed and named in
+  // the phase report, so as a run pocket (Converge) it would be done
+  put(dir, `specs/${id}/spec.md`, `# ${id}\n\n## Tests\n\n- \`R1 ${id} works\`\n`);
+  commit(dir);
+  put(dir, `evidence/${id}/notes.md`, "notes\n");
+  put(dir, "reports/P001-A.md", `# P001\n\n- evidence/${id}/\n`);
+  const notes = commit(dir);
+  // the guide renamed in the main checkout only; the row marked done by hand, with the commit a run pocket would need
+  put(dir, guidePath, read(dir, guidePath).replace("**Map the template:**", "**Converge.**"));
+  const m = py(dir, ["mark", id, "done"]);
+  put(dir, "plan/progress.csv", ledger(dir).replace(/^P001-A\.B,.*$/m, `${id},Map the template,done,${notes}`));
+  const s = py(dir, ["status"]);
+  // committed, the new title makes a run pocket
+  git(dir, "checkout", "--", "plan/progress.csv");
+  commit(dir);
+  const c = py(dir, ["mark", id, "done"]);
+  assert.deepEqual({ mark: [m.code, first(m.out)], status: [s.code, first(s.out)], committed: c.code },
+    { mark: [1, `${id}: check 1: '' is not the full hash of a commit in HEAD's history that changed evidence/${id}/tests/`],
+      status: [1, line("0.00", 0, 14)], committed: 0 },
+    "the kind comes from HEAD's guide: uncommitted, the rename leaves a code pocket; committed, it makes a run pocket");
+});
+
+repoTest("R4 a file name that is not UTF-8 is read and written back as its bytes: record, status, mark and update give HEAD's verdict", (dir) => {
+  const name = Buffer.concat([Buffer.from("evidence/P001-A.B/"), Buffer.from([0x72, 0xe9, 0x73, 0x75, 0x6d, 0xe9, 0x2e, 0x6d, 0x64])]);  // Latin-1
+  assert.equal(done(dir, "P001-A.A").code, 0);
+  commit(dir);
+  mkdirSync(join(dir, "evidence/P001-A.B"), { recursive: true });
+  writeFileSync(Buffer.concat([Buffer.from(dir + "/"), name]), "notes\n");
+  put(dir, "specs/P001-A.C/spec.md", "# Budget\n");
+  commit(dir);
+  const r = py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A")]);
+  git(dir, "checkout", "--", "evidence");
+  const s = py(dir, ["status"]), m = py(dir, ["mark", "P001-A.C", "done"]), u = py(dir, ["update"]);
+  /** status's refusal while .git/info/attributes holds attrs, and whether it names the file in its own bytes @param {string} attrs */
+  const refusal = (attrs) => {
+    put(dir, ".git/info/attributes", attrs);
+    const run = spawnSync("python3", argv(dir, ["status"]), { env: { ...baseEnv(), PROGRESS_NOW: AT } });
+    return [run.status, run.stderr.includes(name)];
+  };
+  assert.deepEqual({ record: r.code, status: [s.code, first(s.out)], mark: m.code, update: [u.code, first(u.out)],
+    entry: top(read(dir, "PROGRESS.md"))[0], filter: refusal("evidence/P001-A.B/* filter=hidden\n"), eol: refusal("evidence/P001-A.B/* text eol=crlf\n") },
+  { record: 0, status: [0, line("7.14", 1, 14)], mark: 0, update: [0, line("14.28", 2, 14)], entry: line("14.28", 2, 14), filter: [2, true], eol: [2, true] },
+  "the name is read verbatim, and a refusal that names it writes its bytes");
+});
+
 repoTest("R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused", (dir) => {
   const { sha } = pocket(dir, "P001-A.A");
   git(dir, "checkout", "-q", "-b", "side");
@@ -480,6 +560,55 @@ repoTest("R5 and R10 an object whose bytes do not hash to its id is refused: a r
   "record, status, mark and update each refuse, naming the object, and nothing is written");
   rewrite(dir, "commit", before, original);
   assert.equal(py(dir, ["record", id, "--", cmd(id)]).code, 1, "restored, record runs HEAD's failing test");
+});
+
+repoTest("R5 HEAD is resolved once per command: a HEAD that moves to another branch after that changes no verdict", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`;
+  const { sha } = pocket(dir, id);
+  // B: from the commit before the run, with the test failing and no run recorded; alone it counts nothing
+  git(dir, "switch", "-q", "-c", "B", "HEAD~1");
+  put(dir, f, read(dir, f).replace("assert.ok(true);", "assert.ok(false);"));
+  commit(dir);
+  git(dir, "switch", "-q", "main");
+  assert.equal(py(dir, ["mark", id, "done"]).code, 0);
+  commit(dir);
+  // a git on PATH that, after the first call that names HEAD, moves HEAD to B, as a git switch in the main checkout could
+  const real = spawnSync("sh", ["-c", "command -v git"], { encoding: "utf8", env: baseEnv() }).stdout.trim(), moved = join(dir, "scratch/moved");
+  put(dir, "scratch/bin/git", `#!/bin/sh\n'${real}' "$@"\ns=$?\nfor a; do case $a in HEAD*) [ -e '${moved}' ] || { : > '${moved}'; `
+    + `'${real}' -C '${dir}' symbolic-ref HEAD refs/heads/B; } ;; esac; done\nexit $s\n`);
+  chmodSync(join(dir, "scratch/bin/git"), 0o755);
+  /** one command under that git, whether HEAD moved, and HEAD put back on main @param {string[]} args */
+  const once = (args) => {
+    const r = py(dir, args, { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH}` });
+    git(dir, "symbolic-ref", "HEAD", "refs/heads/main");
+    const flipped = existsSync(moved);
+    rmSync(moved, { force: true });
+    return { code: r.code, out: r.out, flipped };
+  };
+  const r = once(["record", id, "--", cmd(id)]);
+  git(dir, "checkout", "--", "evidence");
+  const s = once(["status"]), m = once(["mark", id, "done"]), mRow = row(dir, id), u = once(["update"]);
+  assert.deepEqual({ record: [r.code, r.flipped], status: [s.code, first(s.out), s.flipped], mark: [m.code, mRow, m.flipped],
+    update: [u.code, first(u.out), u.out.split("\n")[4], u.flipped] }, { record: [0, true], status: [0, line("7.14", 1, 14), true],
+    mark: [0, `${id},Read the facts,done,${sha}`, true],
+    update: [0, line("7.14", 1, 14), "Jaanch: 1 random done pocket dobara test kiye: 1/1 pass", true] },
+  "HEAD moved during each command, and each gives main's verdict: the history, the worktree and the re-check all read one commit");
+});
+
+repoTest("R5 the history refuses a commit of a merged side branch rewritten under its own id", (dir) => {
+  git(dir, "switch", "-q", "-c", "side");
+  put(dir, "notes.md", "side\n");
+  const side = commit(dir);
+  git(dir, "switch", "-q", "main");
+  put(dir, "specs/P001-A.C/spec.md", "# Budget\n");
+  commit(dir);
+  git(dir, "merge", "-q", "--no-ff", "-m", "merge side", "side");
+  assert.equal(first(py(dir, ["status"]).out), line("0.00", 0, 14));
+  const body = catFile(dir, "commit", side);
+  rewrite(dir, "commit", side, Buffer.from(body.toString("latin1").replace("\nfixture\n", "\nrewritten\n"), "latin1"));
+  const s = py(dir, ["status"]), m = py(dir, ["mark", "P001-A.C", "done"]);
+  assert.deepEqual([s.code, s.out.includes(`does not hash to its id: ${side} (commit)`), m.code, row(dir, "P001-A.C")],
+    [2, true, 2, "P001-A.C,Resource budget,todo,"], "status and mark refuse, naming the side branch's commit, and nothing is written");
 });
 
 repoTest("R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not", (dir) => {
@@ -971,10 +1100,12 @@ repoTest("R9 every git call runs with the script's own flags, environment and um
   mkdirSync(calls, { recursive: true });
   put(dir, "scratch/bin/git", `#!/bin/sh\nf=$(mktemp '${calls}/call.XXXXXX')\nprintf '%s\\n' "$@" > "$f.args"\nenv | grep '^GIT_' | sort > "$f.env"\nexec '${real}' "$@"\n`);
   chmodSync(join(dir, "scratch/bin/git"), 0o755);
-  const spied = { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH}`, GIT_DIR: join(dir, ".git"), GIT_AUTHOR_NAME: "stray" };
+  const spied = { PATH: `${join(dir, "scratch/bin")}:${process.env.PATH}`, GIT_DIR: join(dir, ".git"), GIT_AUTHOR_NAME: "stray",
+    // git exports -c settings to hooks and aliases in these; each would check out CRLF line ends
+    GIT_CONFIG_PARAMETERS: "'core.autocrlf'='true'", GIT_CONFIG_COUNT: "1", GIT_CONFIG_KEY_0: "core.autocrlf", GIT_CONFIG_VALUE_0: "true" };
   const spiedRuns = [py(dir, ["record", id, "--", cmd(id)], spied).code, first(py(dir, ["update"], spied).out)];
   git(dir, "checkout", "--", "evidence", "plan/progress.csv");
-  rmSync(join(dir, "PROGRESS.md"));
+  rmSync(join(dir, "PROGRESS.md"), { force: true });
   const seen = readdirSync(calls).filter((n) => n.endsWith(".args"))
     .map((n) => ({ args: read(calls, n).split("\n").slice(0, 10), env: read(calls, n.replace(/args$/, "env")).trim().split("\n") }));
   const flags = ["--no-replace-objects", "-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "core.commitGraph=false", "-c",
@@ -986,13 +1117,16 @@ repoTest("R9 every git call runs with the script's own flags, environment and um
   put(home, "xdg/git/attributes", "* text eol=crlf\n");
   const global = py(dir, ["status"], { HOME: home, XDG_CONFIG_HOME: join(home, "nowhere") });
   const attributes = py(dir, ["status"], { HOME: join(home, "nowhere"), XDG_CONFIG_HOME: join(home, "xdg") });
-  // a umask that leaves no one an executable bit
-  const masked = spawnSync("sh", ["-c", 'umask 177; exec python3 "$@"', "sh", ...argv(dir, ["record", id, "--", cmd(id)])],
-    { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: AT } });
+  // a umask that leaves no one an executable bit, for record and for update's re-check
+  /** @param {string[]} args */
+  const umasked = (args) => spawnSync("sh", ["-c", 'umask 177; exec python3 "$@"', "sh", ...argv(dir, args)], { encoding: "utf8", env: { ...baseEnv(), PROGRESS_NOW: AT } });
+  const masked = umasked(["record", id, "--", cmd(id)]), maskedUpdate = umasked(["update"]).stdout.split("\n");
   const odd = seen.filter((c) => JSON.stringify(c.args) !== JSON.stringify(flags) || JSON.stringify(c.env) !== JSON.stringify(env));
   assert.deepEqual({ spiedRuns, calls: seen.length > 10, odd: odd.slice(0, 1), global: [global.code, first(global.out)],
-    attributes: [attributes.code, first(attributes.out)], masked: [masked.status, read(dir, `evidence/${id}/tests/run.txt`).split("\n")[2]] },
-  { spiedRuns: [0, line("7.14", 1, 14)], calls: true, odd: [], global: [0, line("7.14", 1, 14)], attributes: [0, line("7.14", 1, 14)], masked: [0, "exit code: 0"] },
+    attributes: [attributes.code, first(attributes.out)], masked: [masked.status, read(dir, `evidence/${id}/tests/run.txt`).split("\n")[2]],
+    maskedUpdate: [maskedUpdate[0], maskedUpdate[4]] },
+  { spiedRuns: [0, line("7.14", 1, 14)], calls: true, odd: [], global: [0, line("7.14", 1, 14)], attributes: [0, line("7.14", 1, 14)], masked: [0, "exit code: 0"],
+    maskedUpdate: [line("7.14", 1, 14), "Jaanch: 1 random done pocket dobara test kiye: 1/1 pass"] },
   "every git call has the script's flags and only its five GIT_ variables, no caller's config or attributes file is read, and the test's helper runs");
 });
 
@@ -1315,6 +1449,33 @@ repoTest("R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip 
   r = py(dir, ["update"]);
   assert.match(r.out, /^Jaanch: 1 random done pocket dobara test kiye: 0\/1 pass · wapas doing: P001-A\.C$/m);
   assert.match(r.out, /^P001-A\.C: re-check: check 3: `R1 P001-A\.C works` is not a passed test case$/m);
+});
+
+repoTest("R10 a worktree of HEAD refuses a tree rewritten under its own id that git lists last", (dir) => {
+  const id = "P001-A.A";
+  pocket(dir, id);
+  // the last tree that rev-list lists for HEAD (specs/P001-A.A), its spec.md made executable under the same id
+  const last = git(dir, "rev-list", "--objects", "--no-object-names", "--filter=blob:none", "--no-walk", "HEAD", "--").split("\n").at(-1) ?? "";
+  const body = catFile(dir, "tree", last), changed = Buffer.from(body.toString("latin1").replace("100644 spec.md", "100755 spec.md"), "latin1");
+  rewrite(dir, "tree", last, changed);
+  const r = py(dir, ["record", id, "--", cmd(id)]);
+  assert.deepEqual([changed.equals(body), r.code, r.out.includes(`does not hash to its id: ${last} (tree)`)], [false, 2, true],
+    "record refuses, naming the tree");
+});
+
+repoTest("R10 record refuses HEAD's commit rewritten under its own id to name another tree, and names it", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`;
+  const { rec } = pocket(dir, id, { body: "assert.equal(1, 2);" });
+  assert.equal(rec.code, 1, rec.out);
+  // the checkout holds a passing test, staged, and HEAD's commit is rewritten to name that tree: git status stays clean
+  put(dir, f, read(dir, f).replace("assert.equal(1, 2);", "assert.equal(1, 1);"));
+  git(dir, "add", f);
+  const head = git(dir, "rev-parse", "HEAD"), body = catFile(dir, "commit", head);
+  rewrite(dir, "commit", head, Buffer.from(body.toString("latin1").replace(/^tree \w+/, `tree ${git(dir, "write-tree")}`), "latin1"));
+  const clean = git(dir, "status", "--porcelain");
+  const r = py(dir, ["record", id, "--", cmd(id)]);
+  // git checks the hash of the commit it peels HEAD to, before sound() would; the refusal gives git's reason
+  assert.deepEqual([clean, r.code, r.out.includes(`hash mismatch ${head}`)], ["", 2, true], "record refuses, naming HEAD's commit, rather than run the tree it names");
 });
 
 repoTest("R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update", (dir) => {
