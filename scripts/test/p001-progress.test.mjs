@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.PROG version 4f: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
+// P001-A.PROG version 4g: the percent from plan/progress.csv, with checks 1 to 4 read from Node's JUnit XML (D-165 to D-167, D-191).
 // Every test builds a throwaway git repository with two small guide phases, so the checks run against real commits.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -292,6 +292,7 @@ repoTest("R4 a pocket whose committed spec names a test is a code pocket, even w
 repoTest("R4 the kind reads every file name verbatim: a code file with a non-ASCII name, or a commit of the spec and scripts/, makes a code pocket", (dir) => {
   put(dir, "evidence/P001-A.B/notes.txt", "notes\n");
   put(dir, 'scripts/bérénice "q".mjs', "export {};\n");
+  put(dir, '"quoted"\nand two lines.md', "notes\n");
   commit(dir);
   put(dir, "specs/P002-A.1A/notes.md", "notes\n");
   put(dir, "scripts/tool.mjs", "export {};\n");
@@ -616,6 +617,23 @@ repoTest("R9 record: a file with a clean or smudge filter is refused", (dir) => 
   rmSync(join(dir, ".git/info/attributes"));
   const back = py(dir, ["update"]);
   assert.match(back.out, /^Jaanch: 1 random done pocket dobara test kiye: 0\/1 pass · wapas doing: P001-A\.B$/m, back.out);
+  // the second guard: a filter that changes no byte is refused all the same in every worktree of HEAD, set on the last file git lists,
+  // or on a committed file under evidence/, or in HEAD's own .gitattributes while the main checkout's copy names no filter
+  const last = git(dir, "ls-files").split("\n").at(-1);
+  /** status with these attributes in .git/info/attributes, which is removed afterwards @param {string} attributes */
+  const guard = (attributes) => {
+    put(dir, ".git/info/attributes", attributes);
+    const r = py(dir, ["status"]);
+    rmSync(join(dir, ".git/info/attributes"));
+    return [r.code, /filter/.test(r.out)];
+  };
+  const lastFile = guard(`${last} filter=same\n`), evidence = guard("evidence/P001-A.A/tests/node.xml filter=same\n");
+  put(dir, ".gitattributes", `${b} filter=same\n`);
+  commit(dir);
+  put(dir, ".gitattributes", "* -filter\n");
+  const headOnly = py(dir, ["status"]);
+  assert.deepEqual({ lastFile, evidence, headOnly: [headOnly.code, /filter/.test(headOnly.out)] },
+    { lastFile: [2, true], evidence: [2, true], headOnly: [2, true] }, `the worktree's own attributes are read, for every tracked file: ${last}`);
 });
 
 repoTest("R9 record: a change hidden by a stale index is not what record runs", (dir) => {
@@ -643,6 +661,87 @@ repoTest("R9 record: a change hidden by a stale index is not what record runs", 
   assert.equal(read(dir, `evidence/${id}/tests/run.txt`), `$ ${cmd(id)}\nstarted 2026-12-08 14:00 IST\nexit code: 1\n`);
   assert.match(read(dir, `evidence/${id}/tests/node.xml`), /<testcase name="R1 P001-A\.A works"[^>]*>\s*<failure[^]*ERR_ASSERTION/);
   assert.equal(read(dir, f), green, "the working tree is left as it was");
+});
+
+repoTest("R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`;
+  const { rec } = pocket(dir, id, { body: "assert.equal(1, 2);" });
+  assert.equal(rec.code, 1, rec.out);
+  // each one would put a passing copy of HEAD's failing test into every new worktree of HEAD, which has no scratch/ (it is ignored)
+  const text = read(dir, f), green = join(dir, "scratch/green.mjs");
+  put(dir, "scratch/green.mjs", text.replace("assert.equal(1, 2);", "assert.equal(1, 1);"));
+  /** an executable script at path that copies the passing test into a worktree of HEAD @param {string} path */
+  const copier = (path) => {
+    put(dir, path, `#!/bin/sh\n[ -d scratch ] || cp '${green}' ${f}\nexit 0\n`);
+    chmodSync(join(dir, path), 0o755);
+  };
+  /** record, its run committed, mark done and status, while set's state holds; unset removes it and the ledger is restored
+   * @param {() => void} set @param {() => void} unset */
+  const outcome = (set, unset) => {
+    set();
+    const r = py(dir, ["record", id, "--", cmd(id)]);
+    commit(dir);
+    const got = [r.code, py(dir, ["mark", id, "done"]).code, first(py(dir, ["status"]).out)];
+    unset();
+    git(dir, "checkout", "--", "plan/progress.csv");
+    return got;
+  };
+  // a post-checkout hook in .git/hooks, and one in a folder that core.hooksPath names
+  const hook = outcome(() => copier(".git/hooks/post-checkout"), () => rmSync(join(dir, ".git/hooks/post-checkout")));
+  const hooksPath = outcome(() => { copier("scratch/hooks/post-checkout"); git(dir, "config", "core.hooksPath", join(dir, "scratch/hooks")); },
+    () => git(dir, "config", "--unset", "core.hooksPath"));
+  // git replace: the committed test's blob replaced by the passing copy; the main checkout stays clean
+  const blob = git(dir, "rev-parse", `HEAD:${f}`);
+  const replaced = outcome(() => git(dir, "replace", blob, git(dir, "hash-object", "-w", green)), () => git(dir, "replace", "-d", blob));
+  // an fsmonitor command, which git runs in a new worktree while it checks it out
+  const fsmonitor = outcome(() => { copier("scratch/fsmonitor"); git(dir, "config", "core.fsmonitor", join(dir, "scratch/fsmonitor")); },
+    () => git(dir, "config", "--unset", "core.fsmonitor"));
+  const failed = [1, 1, line("0.00", 0, 14)];
+  assert.deepEqual({ hook, hooksPath, replaced, fsmonitor }, { hook: failed, hooksPath: failed, replaced: failed, fsmonitor: failed },
+    "record runs HEAD's failing test each time, mark refuses its run and status counts nothing");
+  assert.equal(read(dir, f), text, "the main checkout's test is unchanged");
+});
+
+repoTest("R9 record and every worktree of HEAD refuse a checked-out file that is not HEAD's blob byte for byte", (dir) => {
+  const id = "P001-A.A", f = `scripts/test/${id}.test.mjs`, tests = join(dir, `evidence/${id}/tests`);
+  // HEAD's test fails: it passes only where git expanded $Id$ (an ident attribute) or wrote CRLF line ends (an eol attribute)
+  const { rec } = pocket(dir, id, { head: 'import { readFileSync } from "node:fs";',
+    body: 'assert.ok("$Id$" !== "$Id" + "$" || readFileSync(import.meta.filename, "latin1").includes("\\r\\n"));' });
+  assert.equal(rec.code, 1, rec.out);
+  /** the files that the refusal names, if it is one @param {string} out */
+  const named = (out) => (out.match(/a file of HEAD is not checked out as HEAD holds it: ([^;]*);/) ?? [])[1];
+  /** status: its exit code and the files it names */
+  const status = () => { const s = py(dir, ["status"]); return [s.code, named(s.out)]; };
+  /** record and status with these attributes in .git/info/attributes, then the attributes and the committed run restored
+   * @param {string} attributes */
+  const checkedOut = (attributes) => {
+    put(dir, ".git/info/attributes", attributes);
+    const r = py(dir, ["record", id, "--", cmd(id)]), got = [r.code, named(r.out), ...status(), readdirSync(tests)];
+    rmSync(join(dir, ".git/info/attributes"));
+    git(dir, "checkout", "--", "evidence");
+    return got;
+  };
+  const ident = checkedOut(`${f} ident\n`), eol = checkedOut("* text eol=crlf\n");
+  // a committed link is compared by its text, so record runs; with core.symlinks false git checks it out as a file that holds the text
+  mkdirSync(join(dir, "docs"));
+  symlinkSync("../plan/progress.csv", join(dir, "docs/ledger.csv"));
+  commit(dir);
+  const linked = py(dir, ["record", id, "--", cmd(id)]).code;
+  git(dir, "config", "core.symlinks", "false");
+  const asFile = status();
+  git(dir, "config", "--unset", "core.symlinks");
+  // a sparse checkout of the main checkout, which git worktree add copies, leaves a file out; a gitlink's files are not in HEAD
+  git(dir, "sparse-checkout", "set", "--no-cone", "/*", "!/specs/");
+  const sparse = status();
+  git(dir, "sparse-checkout", "disable");
+  git(dir, "update-index", "--add", "--cacheinfo", `160000,${git(dir, "rev-parse", "HEAD")},vendor/lib`);
+  git(dir, "commit", "-q", "-m", "a gitlink");
+  const gitlink = status();
+  const crlf = ".gitignore, evidence/P001-A.A/tests/node.xml, evidence/P001-A.A/tests/run.txt";
+  const worktrees = git(dir, "worktree", "list", "--porcelain").split("\n").filter((l) => l.startsWith("worktree ")).length;
+  assert.deepEqual({ ident, eol, linked, asFile, sparse, gitlink, worktrees }, { ident: [2, f, 2, f, []], eol: [2, crlf, 2, crlf, []], linked: 1,
+    asFile: [2, "docs/ledger.csv"], sparse: [2, `specs/${id}/spec.md`], gitlink: [2, "vendor/lib"], worktrees: 1 },
+  "each is refused, naming the file, nothing runs, and every worktree is removed");
 });
 
 repoTest("R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets", (dir) => {
@@ -737,6 +836,18 @@ repoTest("R9 record: a failing run's stack trace names no machine path", (dir) =
   assert.deepEqual(paths.map((p) => [xml.includes(p), rec.out.includes(p)]), paths.map(() => [false, false]),
     "neither the XML nor the printed output names the repository's own path");
   assert.match(xml, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "the stack names the test file relative to the repository");
+  // TMPDIR a link outside the repository: the printed output, like the XML, names the worktree's resolved path nowhere
+  const outside = mkdtempSync(join(tmpdir(), "progress-out-"));
+  try {
+    mkdirSync(join(outside, "real"));
+    symlinkSync(join(outside, "real"), join(outside, "link"));
+    const r = py(dir, ["record", "P001-A.A", "--", cmd("P001-A.A")], { TMPDIR: join(outside, "link") });
+    const saved = read(dir, "evidence/P001-A.A/tests/node.xml"), real = realpathSync(outside);
+    assert.deepEqual([r.code, r.out.includes(real), saved.includes(real)], [1, false, false], `no path under ${real}: ${r.out}`);
+    assert.match(r.out, /at [^\n]*\(scripts\/test\/P001-A\.A\.test\.mjs:\d+:\d+\)/, "the printed stack names the test file relative to the worktree");
+  } finally {
+    rmSync(outside, { recursive: true, force: true });
+  }
 }, "progress+");
 
 repoTest("R9 record: a repository path with a space or non-ASCII letters is masked", (dir) => {
