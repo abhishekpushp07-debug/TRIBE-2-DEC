@@ -1,37 +1,39 @@
 $ node --test --test-reporter=spec scripts/test/budget.test.mjs scripts/test/cost-report.test.mjs
-✔ cost-report: a model with no price stops the report (222.145425ms)
-✔ cost-report: --since takes a time (168.920282ms)
-✔ cost-report: a unit:job description names the unit and the job (42.122684ms)
-✔ budget: log appends one row per unit, model and job (193.394312ms)
-✔ budget: a typical ordinary unit is $52 (34.882812ms)
-✔ budget: a typical crucial unit is $80 (41.268462ms)
-✔ budget: an untagged task line is refused (46.895156ms)
-✔ budget: caps match the plan's table (89.776838ms)
-✔ budget: the forecast scales remaining targets by the measured ratio (178.036679ms)
-✔ budget: share counts checked head and hands tasks (48.60944ms)
-✔ budget: log keeps cents (90.943068ms)
-✔ budget: one crucial slice adds the fix-diff reviews (42.764925ms)
-✔ budget: caps prints wave 9 (78.462293ms)
-✔ budget: a forecast of exactly $10,000 exits 0 (87.651294ms)
-✔ budget: share band edges (88.052367ms)
-✔ budget: a done unit without ledger rows stays out of the ratio (128.081155ms)
-✔ budget: W0-tools spend reduces what is left (172.822113ms)
-✔ budget: two logs at once append one row (161.670231ms)
-✔ budget: the same window from another folder is logged (427.274548ms)
-✔ budget: a failed report logs nothing (81.533386ms)
-✔ cost-report: an unknown unit id is unassigned (129.198364ms)
-✔ cost-report: each current model has its exact price (186.848264ms)
-✔ cost-report: a bare date is midnight in India (345.798632ms)
-✔ budget: target and share read the same tag (83.276323ms)
-✔ budget: a lowercase x is done (120.758558ms)
-✔ prices every call once, 1-hour cache writes at twice the input price (45.11529ms)
-✔ --since drops earlier days (37.612168ms)
-ℹ tests 27
+✔ cost-report: a model with no price stops the report (276.064245ms)
+✔ cost-report: --since takes a time (173.202908ms)
+✔ cost-report: a unit:job description names the unit and the job (46.047248ms)
+✔ budget: log appends one row per unit, model and job (240.095587ms)
+✔ budget: a typical ordinary unit is $52 (61.834974ms)
+✔ budget: a typical crucial unit is $80 (63.564613ms)
+✔ budget: an untagged task line is refused (69.032497ms)
+✔ budget: caps match the plan's table (122.48323ms)
+✔ budget: the forecast scales remaining targets by the measured ratio (201.051561ms)
+✔ budget: share counts checked head and hands tasks (64.000134ms)
+✔ budget: log keeps cents (86.921045ms)
+✔ budget: one crucial slice adds the fix-diff reviews (47.656222ms)
+✔ budget: caps prints wave 9 (120.655296ms)
+✔ budget: a forecast of exactly $10,000 exits 0 (99.184898ms)
+✔ budget: share band edges (104.639807ms)
+✔ budget: a done unit without ledger rows stays out of the ratio (156.866128ms)
+✔ budget: W0-tools spend reduces what is left (210.558652ms)
+✔ budget: two logs at once append one row (203.722492ms)
+✔ budget: the same window from another folder is logged (490.34941ms)
+✔ budget: a failed report logs nothing (87.910563ms)
+✔ cost-report: an unknown unit id is unassigned (151.945418ms)
+✔ cost-report: each current model has its exact price (205.160431ms)
+✔ cost-report: a bare date is midnight in India (399.209371ms)
+✔ budget: target and share read the same tag (91.969762ms)
+✔ budget: a lowercase x is done (147.616087ms)
+✔ budget: a time without a zone is UTC in a logged window (243.712907ms)
+✔ cost-report: the current Haiku's higher price covers 1-hour writes (45.095438ms)
+✔ prices every call once, 1-hour cache writes at twice the input price (70.989931ms)
+✔ --since drops earlier days (48.605894ms)
+ℹ tests 29
 ℹ suites 0
-ℹ pass 27
+ℹ pass 29
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 3367.61556
+ℹ duration_ms 4331.502974
 exit code: 0

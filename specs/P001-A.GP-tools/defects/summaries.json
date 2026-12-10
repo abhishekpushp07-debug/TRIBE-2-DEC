@@ -308,6 +308,48 @@
    "find": "!Object.hasOwn(commands, cmd)",
    "replace": "!commands[cmd]",
    "covers": "R31"
+  },
+  {
+   "id": "fence-opener-indent",
+   "file": "scripts/summaries.mjs",
+   "find": "/^ {0,3}(`{3,}(?!",
+   "replace": "/^ {0,4}(`{3,}(?!",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-closer-indent",
+   "file": "scripts/summaries.mjs",
+   "find": "/^ {0,3}(`{3,}|~{3,}) *$/",
+   "replace": "/^ {0,4}(`{3,}|~{3,}) *$/",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-closer-only-spaces",
+   "file": "scripts/summaries.mjs",
+   "find": "|~{3,}) *$/",
+   "replace": "|~{3,})/",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-opener-backtick-after",
+   "file": "scripts/summaries.mjs",
+   "find": "(?!.*`)",
+   "replace": "",
+   "covers": "R37"
+  },
+  {
+   "id": "fence-opener-tilde",
+   "file": "scripts/summaries.mjs",
+   "find": "(?!.*`)|~{3,})/",
+   "replace": "(?!.*`))/",
+   "covers": "R37"
+  },
+  {
+   "id": "stale-merge-commits",
+   "file": "scripts/summaries.mjs",
+   "find": "\"rev-list\", \"-1\", ",
+   "replace": "\"rev-list\", \"-1\", \"--no-merges\", ",
+   "covers": "R37"
   }
  ]
 }

@@ -372,6 +372,20 @@
    "find": ".*?' + TAG",
    "replace": ".*' + TAG",
    "covers": "R26"
+  },
+  {
+   "id": "log-naive-time-utc",
+   "file": "scripts/budget.py",
+   "find": "re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', s) else timezone.utc",
+   "replace": "re.match(r'\\d{4}-\\d{2}-\\d{2}', s) else timezone.utc",
+   "covers": "R38"
+  },
+  {
+   "id": "haiku-long-1h-write",
+   "file": "scripts/cost-report.py",
+   "find": "hour * 2 * p[0]",
+   "replace": "hour * 2 * PRICE[k][0]",
+   "covers": "R38"
   }
  ]
 }

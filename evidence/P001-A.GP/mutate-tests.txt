@@ -1,24 +1,34 @@
 $ node --test --test-reporter=spec scripts/test/mutate.test.mjs
-✔ mutate: a defect a test catches is caught (465.418899ms)
-✔ mutate: the evidence binds the list, the command and the files it read (155.434588ms)
-✔ mutate: a defect no test catches survives (306.545169ms)
-✔ mutate: a timeout is not a catch (1488.945137ms)
-✔ mutate: a grandchild holding stdout does not delay the restore (154.863746ms)
-✔ mutate: a red baseline is refused (630.385964ms)
-✔ mutate: a setup error is not a catch (288.032435ms)
-✔ mutate: a find that matches 0 or 2 times is refused (148.265515ms)
-✔ mutate: a bad list is refused before anything is planted (1472.970323ms)
-✔ mutate: the file is restored after every run (550.109545ms)
-✔ mutate: a second run is refused while the first holds the lock (218.986021ms)
-✔ mutate: --restore puts back only a planted file inside the root (777.866537ms)
-✔ mutate: a signal restores the file (2014.402001ms)
-✔ mutate: a file that cannot be restored stops the runner (136.747955ms)
-ℹ tests 14
+✔ mutate: a defect a test catches is caught (799.75987ms)
+✔ mutate: the evidence binds the list, the command and the files it read (281.437346ms)
+✔ mutate: a list whose test files cannot be bound is refused (1735.146726ms)
+✔ mutate: a defect no test catches survives (551.249117ms)
+✔ mutate: a timeout is not a catch (1686.225209ms)
+✔ mutate: a grandchild holding stdout does not delay the restore (332.026667ms)
+✔ mutate: a red baseline is refused (700.685122ms)
+✔ mutate: a setup error is not a catch (430.005915ms)
+✔ mutate: a find that matches 0 or 2 times is refused (194.668244ms)
+✔ mutate: a bad list is refused before anything is planted (1855.182622ms)
+✔ mutate: the file is restored after every run (645.427716ms)
+✔ mutate: a second run is refused while the first holds the lock (223.08956ms)
+✔ mutate: --restore puts back only a planted file inside the root (864.36347ms)
+✔ mutate: --restore refuses while the run is alive (222.864487ms)
+✔ mutate: a signal restores the file (1998.678495ms)
+✔ mutate: a file that cannot be restored stops the runner (142.858907ms)
+✔ mutate: a long inline script and a huge timeout are handled (940.093252ms)
+✔ mutate: a suite that turns red during the run is refused (207.869712ms)
+✔ mutate: no process or temp folder outlives the run (539.860431ms)
+✔ mutate: an error after planting restores the file and exits 2 (142.727344ms)
+✔ mutate: output past the cap is refused and restored (823.072105ms)
+✔ mutate: a killed run leaves nothing outside .mutate-backup (199.680152ms)
+✔ mutate: a failed restore keeps the lock and its manifest (211.513042ms)
+✔ mutate: a defect is planted exactly as written (281.359356ms)
+ℹ tests 24
 ℹ suites 0
-ℹ pass 14
+ℹ pass 24
 ℹ fail 0
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 8887.859048
+ℹ duration_ms 16113.772116
 exit code: 0

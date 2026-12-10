@@ -2,8 +2,8 @@
 // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
 // P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence.
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 const root = process.env.GATE_ROOT || process.cwd();
 const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
 const git = (...a) => execFileSync("git", a, { cwd: root, encoding: "utf8" });
@@ -32,13 +32,25 @@ for (const [cmd, kind] of [["check", "false card"], ["stale", "stale card"]]) {
   if (r.status === 1 && items.length && items.every((l) => l.startsWith("specs/"))) problems.push(...items.map((l) => `${kind}: ${l}`));
   else if (r.status !== 0) problems.push(`scripts/summaries.mjs ${cmd} failed (exit ${r.status ?? r.signal}): ${items.find((l) => /Error\b/.test(l)) ?? r.error?.message ?? "no message"}`);
 }
-// A mutation run holds .mutate-backup while it runs (R20); one left behind may mean a file is still planted.
-if (existsSync(join(root, ".mutate-backup"))) problems.push("a mutation run was interrupted; run node scripts/mutate.mjs --restore");
-// Mutation evidence (R17, R21): each evidence/<id>/mutations.json must match its defects list and every file it tested, and
-// list no survivor; a folder without mutations.json holds other evidence. Each specs/*/defects/*.json must have been run.
+// A mutation run holds .mutate-backup while it runs (R20, R33); one left behind may mean a file is still planted, and one
+// that git tracks was never a run's here: --restore would put back whatever it holds.
+if (existsSync(join(root, ".mutate-backup"))) problems.push("a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore");
+if (git("ls-files", "--", ".mutate-backup")) problems.push("git tracks .mutate-backup: a mutation backup is never committed; run git rm -r --cached .mutate-backup");
+// Mutation evidence (R17, R21, R32): each evidence/<id>/mutations.json must match its defects list, one of the
+// specs/*/defects/*.json files, and every file it tested, and list no survivor; a folder without mutations.json holds other
+// evidence. Each specs/*/defects/*.json must have been run, under an id no other list has.
 const ls = (p) => (existsSync(join(root, p)) ? readdirSync(join(root, p)).sort() : []);
 const json = (p) => { try { return JSON.parse(readFileSync(join(root, p), "utf8")); } catch { return null; } };
-const isFile = (p) => statSync(join(root, p), { throwIfNoEntry: false })?.isFile();
+const isFile = (p) => { try { return statSync(join(root, p)).isFile(); } catch { return false; } };  // any error: not a file (R35)
+const lists = ls("specs").flatMap((s) => ls(`specs/${s}/defects`).filter((n) => n.endsWith(".json")).map((n) => `specs/${s}/defects/${n}`));
+// The path from the root of p when it lies inside the root, also through links, as scripts/mutate.mjs names it; else null.
+function inside(p) {
+  const out = (from, to) => { const r = relative(from, to); return !r || r === ".." || r.startsWith(`..${sep}`) || isAbsolute(r); };
+  if (typeof p !== "string" || !p) return null;
+  const a = resolve(root, p);
+  try { if (out(realpathSync(root), realpathSync(a))) return null; } catch {}  // a missing file has no real path
+  return out(root, a) ? null : relative(root, a);
+}
 const stale = (p, was) => (!isFile(p) ? `${p} is gone` : git("hash-object", "--", p).trim() !== was ? `${p} changed since the mutation run` : null);
 for (const dir of ls("evidence").filter((d) => existsSync(join(root, "evidence", d, "mutations.json")))) {
   const f = `evidence/${dir}/mutations.json`, m = json(f);
@@ -48,19 +60,29 @@ for (const dir of ls("evidence").filter((d) => existsSync(join(root, "evidence",
   }
   const why = [...Object.entries(m.blobs), [m.list, m.list_blob]].map(([p, was]) => stale(p, was));
   const list = isFile(m.list) ? json(m.list) : undefined;
+  if (list !== undefined && !lists.includes(m.list)) why.push(`its list ${m.list} is not one of the specs/*/defects/*.json files`);
   if (list !== undefined && !Array.isArray(list?.defects)) why.push(`${m.list} is not a defects list`);
   else if (list) {
     if (list.id !== dir) why.push(`the list's id is ${list.id}, not ${dir}`);
     if (m.planted !== list.defects.length) why.push(`planted ${m.planted}, but the list has ${list.defects.length} defects`);
+    if (JSON.stringify(m.test) !== JSON.stringify(list.test)) why.push("its test is not the list's test");
+    // R32: the blobs cover each defect's file, each argument of the command that names a file, and each file the list binds.
+    const read = [...list.defects.map((x) => inside(x?.file) ?? x?.file), ...[list.binds ?? []].flat().map((p) => inside(p) ?? p),
+      ...(Array.isArray(list.test) ? list.test : []).map(inside).filter((p) => p && isFile(p))];
+    if (Object.keys(m.blobs).length) for (const p of new Set(read)) if (!Object.hasOwn(m.blobs, p)) why.push(`no blob for ${p}`);
   }
   if (m.planted !== m.caught + m.survived.length) why.push(`planted ${m.planted}, but caught + survived is ${m.caught + m.survived.length}`);
   if (!Object.keys(m.blobs).length) why.push("no blobs");
   if (m.survived.length) why.push(`survived: ${m.survived.join(", ")}`);
   problems.push(...why.filter(Boolean).map((w) => `${f}: ${w}`));
 }
-for (const l of ls("specs").flatMap((s) => ls(`specs/${s}/defects`).filter((n) => n.endsWith(".json")).map((n) => `specs/${s}/defects/${n}`))) {
-  const id = json(l)?.id;
+const ids = new Map();
+for (const l of lists) {
+  const id = json(l)?.id, at = `evidence/${id}/mutations.json`;
+  if (typeof id === "string" && ids.has(id)) problems.push(`${ids.get(id)} and ${l} have the same id ${id}`);
+  else if (typeof id === "string") ids.set(id, l);
   if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || !existsSync(join(root, "evidence", id, "mutations.json"))) problems.push(`${l}: never run`);
+  else if (typeof json(at)?.list === "string" && json(at).list !== l) problems.push(`${l}: never run: ${at} is the evidence of ${json(at).list}`);
 }
 console.log(JSON.stringify({ gate_ok: problems.length === 0, phase: cfg.phase, red_logs: entries.length, production_files_changed: changed.size, problems }));
 process.exit(problems.length ? 1 : 0);

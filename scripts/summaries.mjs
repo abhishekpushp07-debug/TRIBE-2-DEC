@@ -78,15 +78,19 @@ function index() {
 }
 
 const cards = (name) => readdirSync("specs", { withFileTypes: true }).filter((d) => d.isDirectory() && existsSync(`specs/${d.name}/${name}`)).map((d) => `specs/${d.name}/${name}`).sort();
-// R27: the lines check and stale read: a fenced code block (``` or ~~~, closed by a fence of the same kind at least as long, or
-// else the card's end) is left out.
+// R27, R37: the lines check and stale read: a fenced code block is left out, as CommonMark fences it. It opens with up to 3
+// spaces, then 3 or more backticks with no backtick after them, or 3 or more tildes; it closes with up to 3 spaces, the same
+// character at least as many times, and only spaces after; else it runs to the card's end.
 function prose(text) {
   let fence = null;
   return text.split("\n").filter((l) => {
-    const f = /^ {0,3}(`{3,}|~{3,})/.exec(l)?.[1];
-    if (fence) { if (f && f[0] === fence[0] && f.length >= fence.length) fence = null; return false; }
-    if (f) fence = f;
-    return !f;
+    if (fence) {
+      const f = /^ {0,3}(`{3,}|~{3,}) *$/.exec(l)?.[1];
+      if (f && f[0] === fence[0] && f.length >= fence.length) fence = null;
+      return false;
+    }
+    fence = /^ {0,3}(`{3,}(?!.*`)|~{3,})/.exec(l)?.[1] ?? null;
+    return !fence;
   });
 }
 // A backtick span is paired within one line (R27).

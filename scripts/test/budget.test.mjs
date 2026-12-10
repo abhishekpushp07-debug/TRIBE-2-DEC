@@ -401,3 +401,22 @@ test("budget: a lowercase x is done", () => {
   const bad = budget(repo(), "target", d);
   assert.equal(bad.status, 2); assert.match(bad.stderr, /T9/);
 });
+
+// Killing tests of the fix check of 10 Dec (R38, ON4).
+test("budget: a time without a zone is UTC in a logged window", () => {
+  // Only a bare date is midnight in India: a window that ends at 2026-12-10T12:00:00 ends at noon UTC, not at 06:30 UTC.
+  const root = repo({ "plan/cost-ledger.csv": LEDGER_HEAD });
+  const dir = transcript([], [call("m1", "claude-sonnet-5-5", { output_tokens: 1 }, "2026-12-10T10:00:00Z")]);
+  const log = (since, until) => budget(root, "log", "--dir", dir, "--since", since, "--until", until).status;
+  assert.equal(log("2026-12-10", "2026-12-10T12:00:00"), 0);
+  assert.equal(log("2026-12-10T08:00:00Z", "2026-12-10T09:00:00Z"), 2); // inside the logged window
+  assert.equal(log("2026-12-10T12:00:00Z", "2026-12-10T13:00:00Z"), 0); // just after it
+  assert.equal(ledgerOf(root).trim().split("\n").length, 2);
+});
+
+test("cost-report: the current Haiku's higher price covers 1-hour writes", () => {
+  // Past 100,000 prompt tokens the current Haiku's input costs $0.50 a million, so a 1-hour cache write costs 2 x $0.50.
+  const u = { input_tokens: 1e5, cache_creation_input_tokens: 1e5, cache_creation: { ephemeral_1h_input_tokens: 1e5 } };
+  const r = rows(transcript([], [call("m1", "claude-haiku-5-5", u)]));
+  assert.deepEqual(r.map((x) => Math.round(x.dollars * 1e6) / 1e6), [0.15]); // $0.05 of input and $0.10 of 1-hour writes
+});

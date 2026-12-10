@@ -349,3 +349,30 @@ test("summaries: check reads test names from every test folder", () => {
   assert.equal(r.status, 1);
   assert.deepEqual(r.stderr.trim().split("\n"), Object.values(not).map((n) => `specs/c/CARD.md: no test named "${n}"`));
 });
+
+// Fixes after the fix-diff review of 10 Dec, round 2 (R37): fences as CommonMark has them, and the killing tests of ON4.
+test("summaries: only a CommonMark fence opens or closes a code block", () => {
+  // ON1: backticks after an opener's three make it no fence; text after a closer's makes it no closer. Four spaces in is no
+  // fence, three is; a tilde fence's info may hold backticks; a closer may end in spaces.
+  const r = oneCard(["```make test``` runs", "`src/one.js`", "```", "`inside/a.js`", "``` not a closer", "`inside/b.js`", "```   ", "`src/two.js`",
+    "    ```", "`src/three.js`", "   ~~~ info with `backticks`", "`inside/c.js`", "   ~~~", "`src/four.js`", "```", "    ```", "`inside/d.js`", "```", "`src/five.js`"]);
+  assert.equal(r.status, 1);
+  assert.deepEqual(r.out.trim().split("\n"), ["one", "two", "three", "four", "five"].map((n) => `specs/c/CARD.md: path does not exist: src/${n}.js`));
+});
+
+test("summaries: a file changed only by a merge commit is stale", () => {
+  // ON4 P4: no commit since the card's touches scripts/a.mjs but the merge commit itself, which changes it while merging.
+  const d = repo(), T = "2026-03-02T10:00:00Z";
+  put(d, "scripts/a.mjs", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`scripts/a.mjs`\n"); commit(d, "2026-03-01T10:00:00Z");
+  assert.equal(git(d, T, "branch", "side").status, 0);
+  put(d, "main.txt", "main\n"); commit(d, T);
+  assert.equal(git(d, T, "checkout", "-q", "side").status, 0);
+  put(d, "side.txt", "side\n"); commit(d, T);
+  assert.equal(git(d, T, "checkout", "-q", "-").status, 0);
+  assert.equal(git(d, T, "merge", "-q", "--no-ff", "--no-commit", "side").status, 0);
+  put(d, "scripts/a.mjs", "2\n"); commit(d, T, "merge");
+  assert.equal(git(d, T, "rev-list", "--count", "--no-merges", "HEAD~1..HEAD", "--", "scripts/a.mjs").stdout.trim(), "0");
+  const r = run(d, "stale");
+  assert.equal(r.status, 1);
+  assert.equal(r.stderr, "specs/p/CARD.md: older than scripts/a.mjs\n");
+});

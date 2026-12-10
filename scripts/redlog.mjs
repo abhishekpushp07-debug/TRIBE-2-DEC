@@ -15,15 +15,39 @@ const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "-
 // Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
 const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
   .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
-// R22: an assertion counts only at the start of a line (after whitespace), or in TAP form as a "not ok" line with an
-// ERR_ASSERTION code line; a node:test summary, spec or TAP, when there is one, must show a test that ran and failed.
+// R22, R34: an assertion counts only where a failing test that is not todo reports it. Spec reporter: in the failure details
+// of a ✖ line without # TODO, that is the lines below it indented deeper, and only in the "✖ failing tests:" section when there
+// is one. TAP (a "TAP version" line): a code ERR_ASSERTION line in the YAML block of a line that starts with "not ok" and has
+// no # TODO. Neither (a plain script): a line that starts, after whitespace, with an assertion error. A node:test summary,
+// spec or TAP, when there is one, must show a test that ran and failed.
+const ASSERTION = /^\s*(AssertionError \[ERR_ASSERTION\]|AssertionError:|Error \[ERR_ASSERTION\])/;
+const depth = (l) => /^\s*/.exec(l)[0].length;
+function asserted(out) {
+  const lines = out.split("\n"), section = lines.findIndex((l) => /^✖ failing tests:\s*$/.test(l)), mark = /^\s*[✔✖⚠﹣▶] /;
+  if (section < 0 && /^TAP version \d+$/m.test(out)) {
+    let failing = false, yaml = false;
+    for (const l of lines) {
+      if (/^\s*(not )?ok\b/.test(l)) { failing = /^\s*not ok\b/.test(l) && !/#\s*TODO\b/i.test(l); yaml = false; }
+      else if (/^\s*---$/.test(l)) yaml = failing;
+      else if (/^\s*\.\.\.$/.test(l)) failing = yaml = false;
+      else if (yaml && /^\s*code: ('ERR_ASSERTION'|ERR_ASSERTION(?!\w))/.test(l)) return true;
+    }
+    return false;
+  }
+  if (section < 0 && !lines.some((l) => mark.test(l))) return lines.some((l) => ASSERTION.test(l));
+  const open = [];  // the test lines that hold the line being read, innermost last
+  for (const l of lines.slice(section + 1)) {
+    while (open.length && open.at(-1).depth >= depth(l)) open.pop();
+    if (mark.test(l)) open.push({ depth: depth(l), fails: /^\s*✖ /.test(l) && !/# TODO\b/.test(l) });
+    else if (open.at(-1)?.fails && ASSERTION.test(l)) return true;
+  }
+  return false;
+}
 export function judge(out, code) {
   if (code === 0) return "the command passed, so this is not a red log";
   if (/^ℹ tests 0$/m.test(out)) return "no test ran (setup error)";
   if (/^\s*(Error \[ERR_MODULE_NOT_FOUND\]|Error: Cannot find module|SyntaxError|ReferenceError)(?!\w)/m.test(out)) return "the failure is an import or setup error, not the intended assertion";
-  const asserted = /^\s*(AssertionError \[ERR_ASSERTION\]|AssertionError:|Error \[ERR_ASSERTION\])/m.test(out)
-    || (/^not ok/m.test(out) && /^\s*code: ('ERR_ASSERTION'|ERR_ASSERTION(?!\w))/m.test(out));
-  if (!asserted) return "no assertion failed (setup error?)";
+  if (!asserted(out)) return "no assertion failed (setup error?)";
   const count = (word) => [...out.matchAll(new RegExp(`^(?:ℹ|#) ${word} (\\d+)$`, "gm"))].map((m) => Number(m[1]));
   const tests = count("tests"), fail = count("fail");
   if ((tests.length || fail.length) && !(Math.max(0, ...tests) >= 1 && Math.max(0, ...fail) >= 1)) return "the test summary shows no test that ran and failed";
