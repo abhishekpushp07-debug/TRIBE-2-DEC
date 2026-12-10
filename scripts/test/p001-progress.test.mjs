@@ -854,12 +854,13 @@ repoTest("R9 record: a file with a clean or smudge filter is refused", (dir) => 
   };
   // P001-A.A's test is made to pass in the working tree, with a change of the same size, and a clean filter that gives back the committed text hides
   // that from git status: set in the repository's own attributes file, then in core.attributesFile, which the script's git does not read
-  // (version 4h), so its git status shows the change; the file is restored after each
+  // (version 4h), so its git status shows the change; the file is restored after each. This git status writes no index: a refresh
+  // through the filter, a clock tick after the write, would store the file's time and size as clean, the stale index of R9's own test
   /** @param {() => void} set @param {() => void} unset */
   const hidden = (set, unset) => {
     put(dir, a, green);
     set();
-    const got = [git(dir, "status", "--porcelain"), ...record()];
+    const got = [git(dir, "--no-optional-locks", "status", "--porcelain"), ...record()];
     unset();
     put(dir, a, red);
     return [...got, git(dir, "status", "--porcelain")];

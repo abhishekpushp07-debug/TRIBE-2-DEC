@@ -9,6 +9,7 @@ import argparse
 import csv
 import fcntl
 import hashlib
+import io
 import json
 import os
 import random
@@ -98,7 +99,15 @@ def raw(root: Path, *args: str, data: bytes | None = None) -> bytes:
 
 
 def git(root: Path, *args: str) -> str:
-    return raw(root, *args).decode().strip()
+    """git's output as text. A name that is not UTF-8 keeps its bytes as surrogates (PG18), which os.fsencode, and the script's
+    stdout and stderr (main()), write back as those bytes."""
+    return raw(root, *args).decode(errors="surrogateescape").strip()
+
+
+def resolved(root: Path) -> str:
+    """PG16: HEAD's commit id, read once per command; every later call names that id, never HEAD, so a HEAD that moves meanwhile (a
+    switch in the main checkout) changes nothing the command reads. git checks the hash of the commit it peels to."""
+    return git(root, "rev-parse", "--verify", "HEAD^{commit}")
 
 
 def now() -> datetime:
@@ -133,7 +142,7 @@ def unfiltered(root: Path) -> None:
     """Refused when a tracked file has a filter attribute, from any attributes source: a clean filter can hide a change from git
     status, and a smudge filter can check out in a worktree what HEAD does not hold. -z gives every name verbatim, as bytes."""
     found = raw(root, "check-attr", "-z", "--stdin", "filter", data=raw(root, "ls-files", "-z")).split(b"\0")
-    if hits := [found[i].decode(errors="replace") for i in range(0, len(found) - 2, 3) if found[i + 2] not in (b"unspecified", b"unset")]:
+    if hits := [found[i].decode(errors="surrogateescape") for i in range(0, len(found) - 2, 3) if found[i + 2] not in (b"unspecified", b"unset")]:
         raise Refused(f"a clean or smudge filter can hide a change: remove the filter attribute of {', '.join(hits[:3])} from every "
                       "attributes source git reads (.gitattributes, .git/info/attributes)")
 
@@ -144,11 +153,12 @@ def hashed(kind: str, data: bytes, like: str) -> str:
 
 
 def sound(root: Path, *walk: str) -> None:
-    """PG12: refused unless every commit and tree that git rev-list lists for walk (HEAD with --no-walk: its commit and all its trees;
-    HEAD: every commit of its history and all their trees) hashes to its id, each read with one git cat-file --batch and hashed here.
+    """PG12: refused unless every commit and tree that git rev-list lists for walk (HEAD's id with --no-walk: its commit and all its
+    trees; HEAD's id: every commit of its history and all their trees) hashes to its id, each read with one git cat-file --batch and
+    hashed here; -- ends the revisions, so a path named like one is not read as one (PG15).
     git reads an object by its id and does not check its bytes, so a loose or packed object rewritten under its own id would change
     what a worktree of HEAD holds or what history() lists. Blobs are left to exact(), which hashes each file of HEAD in the worktree."""
-    ids = raw(root, "rev-list", "--objects", "--no-object-names", "--filter=blob:none", *walk)
+    ids = raw(root, "rev-list", "--objects", "--no-object-names", "--filter=blob:none", *walk, "--")
     out, at, bad = raw(root, "cat-file", "--batch", data=ids), 0, []
     while m := OBJECT.match(out, at):
         oid, kind, at = m[1].decode(), m[2].decode(), m.end() + int(m[3]) + 1
@@ -158,14 +168,14 @@ def sound(root: Path, *walk: str) -> None:
                       "object store is damaged or was rewritten: run git fsck, or work from a fresh clone")
 
 
-def exact(tree: Path) -> None:
+def exact(tree: Path, head: str) -> None:
     """PG7: refused unless every file of HEAD in the worktree tree is HEAD's blob byte for byte, whatever changed it at checkout (an
     ident, eol, text or working-tree-encoding attribute, a setting such as core.autocrlf or core.symlinks, a sparse checkout). A file
     is hashed with no filter, its path C-quoted so that any byte reads back verbatim; a link is compared by its text; a gitlink, whose
     files HEAD does not hold, is refused. It runs before node_modules is linked and before any folder is emptied."""
     files: dict[bytes, str] = {}
     bad: list[bytes] = []
-    for entry in raw(tree, "ls-tree", "-r", "-z", "HEAD").split(b"\0")[:-1]:
+    for entry in raw(tree, "ls-tree", "-r", "-z", head).split(b"\0")[:-1]:
         meta, name = entry.split(b"\t", 1)
         mode, _, oid = meta.decode().split()
         path = os.path.join(os.fsencode(tree), name)
@@ -179,7 +189,7 @@ def exact(tree: Path) -> None:
     got = raw(tree, "hash-object", "--no-filters", "--stdin-paths", data=quoted).decode().split()
     bad += [name for (name, oid), now in zip(files.items(), got, strict=True) if now != oid]
     if bad:
-        raise Refused(f"a file of HEAD is not checked out as HEAD holds it: {', '.join(n.decode(errors='replace') for n in bad[:3])}; remove "
+        raise Refused(f"a file of HEAD is not checked out as HEAD holds it: {', '.join(n.decode(errors='surrogateescape') for n in bad[:3])}; remove "
                       "what changed it at checkout (an ident, eol, text or working-tree-encoding attribute, core.autocrlf, core.symlinks, "
                       "a sparse checkout) or the gitlink")
 
@@ -244,18 +254,18 @@ def write(root: Path, edit: Callable[[list[Row]], object]) -> list[Row]:
 # ---------------------------------------------------------------- checks 1 to 3, read from a worktree of HEAD
 
 @contextmanager
-def worktree(root: Path) -> Iterator[Path]:
-    """A detached worktree of HEAD, so only committed files exist, with the main checkout's node_modules linked (it sits beside
+def worktree(root: Path, head: str) -> Iterator[Path]:
+    """A detached worktree of HEAD's id head (PG16), so only committed files exist, with the main checkout's node_modules linked (it sits beside
     git's common directory, so any worktree finds it); refused when a filter could have changed a file in it, or when a file of HEAD
     in it is not HEAD's blob byte for byte (PG7); always removed."""
     modules = (root / git(root, "rev-parse", "--git-common-dir")).parent / "node_modules"
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp) / "head"
-        git(root, "worktree", "add", "--detach", "--quiet", str(tree), "HEAD")
+        git(root, "worktree", "add", "--detach", "--quiet", str(tree), head)
         try:
-            sound(tree, "--no-walk", "HEAD")
+            sound(tree, "--no-walk", head)
             unfiltered(tree)
-            exact(tree)
+            exact(tree, head)
             if modules.exists():
                 (tree / "node_modules").symlink_to(modules)
             yield tree
@@ -263,16 +273,17 @@ def worktree(root: Path) -> Iterator[Path]:
             git(root, "worktree", "remove", "--force", str(tree))
 
 
-def history(root: Path) -> dict[str, list[str]]:
+def history(root: Path, head: str) -> dict[str, list[str]]:
     """Every commit in HEAD's history that changed evidence/ or specs/, newest first, with all the files it changed. -z gives
-    every name verbatim: git would quote a name with a non-ASCII byte, a quote, a backslash or a control character. Every commit and
+    every name verbatim: git would quote a name with a non-ASCII byte, a quote, a backslash or a control character; a name that is not
+    UTF-8 is read with surrogateescape (PG18). head is HEAD's id, read once (PG16). Every commit and
     tree of the history must hash to its id (PG12), and the flags fix what local config could change: a rename lists both its names,
     the root commit lists its files, no signature check prints a line or runs a program, a submodule's change is listed (PG14)."""
     if git(root, "rev-parse", "--is-shallow-repository") == "true":
         raise Refused("a shallow clone cannot show the history that check 1 needs: run git fetch --unshallow")
-    sound(root, "HEAD")
+    sound(root, head)
     log = git(root, "log", "-z", "--full-history", "--full-diff", "--no-renames", "--root", "--no-show-signature", "--ignore-submodules=none",
-              "--format=%x00%H", "--name-only", "HEAD", "--", "evidence", "specs")
+              "--format=%x00%H", "--name-only", head, "--", "evidence", "specs")
     return {h: [f for f in files.split("\0") if f] for h, _, files in (b.partition("\0\n") for b in log.strip("\0").split("\0\0"))}
 
 
@@ -282,8 +293,9 @@ def coded(log: dict[str, list[str]]) -> set[str]:
 
 
 def kind(tree: Path, row: Row, pockets: dict[str, str], code_ids: set[str]) -> Kind:
-    """D-167. A guide pocket's title comes from the guide, so a ledger edit cannot change its kind; a committed spec that names a
-    test makes a code pocket, so code and spec committed apart cannot make a document."""
+    """D-167. A guide pocket's title comes from the guide in HEAD's tree (pockets is guide(tree), PG17), so neither a ledger edit nor
+    an uncommitted guide edit can change its kind; a committed spec that names a test makes a code pocket, so code and spec committed
+    apart cannot make a document."""
     if row.id in code_ids:
         return "code"
     if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)):
@@ -383,11 +395,12 @@ def problems_of(tree: Path, row: Row, k: Kind, log: dict[str, list[str]]) -> lis
             assert_never(k)
 
 
-def summarize(root: Path, rows: list[Row]) -> tuple[dict[str, list[str]], list[str], list[str]]:
+def summarize(root: Path, rows: list[Row], head: str) -> tuple[dict[str, list[str]], list[str], list[str]]:
     """The failing pockets with their problems, the verified ones, and the verified code pockets that check 4 picks from."""
-    log, pockets, failing, verified, pool = history(root), guide(root), {}, [], []
+    log, failing, verified, pool = history(root, head), {}, [], []
     code_ids = coded(log)
-    with worktree(root) as tree:
+    with worktree(root, head) as tree:
+        pockets = guide(tree)
         for row in (r for r in rows if r.status == "done"):
             k = kind(tree, row, pockets, code_ids)
             if found := problems_of(tree, row, k, log):
@@ -433,8 +446,8 @@ def clean(output: str) -> bool:
             return False
 
 
-def recheck(root: Path, pid: str) -> list[str]:
-    with worktree(root) as tree:
+def recheck(root: Path, pid: str, head: str) -> list[str]:
+    with worktree(root, head) as tree:
         return run_problems(tree, pid, rerun=True)
 
 
@@ -448,7 +461,7 @@ def cmd_add(root: Path, a: argparse.Namespace) -> int:
 
 def cmd_status(root: Path, a: argparse.Namespace) -> int:
     rows = load(root)
-    failing, verified, _ = summarize(root, rows)
+    failing, verified, _ = summarize(root, rows, resolved(root))
     bp = len(verified) * 10000 // len(rows)
     if a.json:
         print(json.dumps({"percent": pct(bp), "done": len(verified), "total": len(rows), "failing": failing}, indent=1))
@@ -460,9 +473,10 @@ def cmd_status(root: Path, a: argparse.Namespace) -> int:
 def cmd_mark(root: Path, a: argparse.Namespace) -> int:
     row, commit = find(load(root), a.id), ""
     if a.status == "done":
-        log = history(root)
-        with worktree(root) as tree:
-            k = kind(tree, row, guide(root), coded(log))
+        head = resolved(root)
+        log = history(root, head)
+        with worktree(root, head) as tree:
+            k = kind(tree, row, guide(tree), coded(log))
             commit = next((h for h, files in log.items() if any(f.startswith(proof(k, row.id)) for f in files)), "")
             found = problems_of(tree, Row(row.id, row.title, "done", commit), k, log)
         if found:
@@ -489,10 +503,11 @@ def cmd_record(root: Path, a: argparse.Namespace) -> int:
                       "assume-unchanged or skip-worktree flag, first")
     if any(os.path.relpath((root / f).resolve(), root) not in tags for f in test_files(a.command)):
         raise Refused("record runs only committed test files: each one, every link followed, must be a file git tracks")
+    head = resolved(root)  # after the checks above, which compare the main checkout with its HEAD (PG16)
     tests, saved = root / f"evidence/{a.id}/tests", False
     empty(tests)
     try:
-        with worktree(root) as tree:  # PG5: the run sees only HEAD's files, whatever the index or the working tree say
+        with worktree(root, head) as tree:  # PG5: the run sees only HEAD's files, whatever the index or the working tree say
             empty(tree / f"evidence/{a.id}/tests")
             start = now()
             code, out = run(a.command, tree, TIMEOUT)
@@ -542,10 +557,10 @@ def since(prev: Entry | None, at: datetime, bp: int, done: list[str], total: int
 
 def cmd_update(root: Path, a: argparse.Namespace) -> int:
     at, prev = now(), previous(root)  # a damaged comment is refused before anything is written
-    rows = load(root)
-    failing, verified, pool = summarize(root, rows)
+    rows, head = load(root), resolved(root)
+    failing, verified, pool = summarize(root, rows, head)
     picked = random.sample(pool, min(3, len(pool)))
-    failed = {pid: found for pid in picked if (found := recheck(root, pid))}
+    failed = {pid: found for pid in picked if (found := recheck(root, pid, head))}
     back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []
 
     def move_back(fresh: list[Row]) -> None:  # only rows unchanged since the read: a mark made during the re-check is kept
@@ -591,10 +606,16 @@ def main() -> int:
         "add": cmd_add, "status": cmd_status, "mark": cmd_mark, "record": cmd_record, "update": cmd_update}
     a = ap.parse_args()
     os.umask(0o022)  # PG14: git checks out and the run writes with the usual modes, whatever the caller's umask (an executable stays one)
+    for stream in (sys.stdout, sys.stderr):  # PG18: a name that is not UTF-8 is written back as its own bytes
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="surrogateescape")
     signal.signal(signal.SIGTERM, lambda sig, _frame: sys.exit(128 + sig))  # the finally blocks kill the run and remove its worktree
     try:
         code = commands[a.cmd](a.root.resolve(), a)
-    except (Refused, OSError, subprocess.CalledProcessError) as e:
+    except subprocess.CalledProcessError as e:  # git's own reason too, such as a hash it found wrong
+        print(f"progress: refused: {e} git: {one_line(e.stderr.decode(errors='surrogateescape'))}", file=sys.stderr)
+        return 2
+    except (Refused, OSError) as e:
         print(f"progress: refused: {e}", file=sys.stderr)
         return 2
     return code
