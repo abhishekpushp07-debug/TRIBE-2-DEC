@@ -1,4 +1,4 @@
-# P001-A.PROG planted defects (version 4c). Each defect is one or more text replacements in scripts/progress.py. For each one a
+# P001-A.PROG planted defects (version 4d). Each defect is one or more text replacements in scripts/progress.py. For each one a
 # copy of the script is changed, the whole test file runs, and the copy is restored. CAUGHT means a test failed on an assertion
 # (D-173), read from the run's own JUnit XML. Run it only in a throwaway git worktree at a commit: with --jobs N it runs N defects at
 # once, each in its own detached worktree of HEAD, and removes them afterwards.
@@ -20,13 +20,17 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = "scripts/progress.py"
 TEST = "scripts/test/p001-progress.test.mjs"
 LOCK = 'open(root / git(root, "rev-parse", "--git-common-dir") / "progress.lock", "a")'
-SCAN = '    if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):'
+SCAN = '        if not clean(out + "".join(text(p) for p in sorted(tests.rglob("*")))):'
 RERUN = "        code = run(command, tree, TIMEOUT)[0]\n"
 FINALLY = "        finally:\n            with suppress(ProcessLookupError):\n                os.killpg(p.pid, signal.SIGKILL)\n"
+CHECKED = 'checked = (".", f":(exclude)evidence/{a.id}/tests")'
+TAGGED = ' or any(t.islower() or t == "S" for t in tags.values()):'
+LINKED = "    if any(os.path.relpath((root / f).resolve(), root) not in tags for f in test_files(a.command)):"
 BACK = "back, moved = {r.id: r.commit for r in rows if r.id in failing or r.id in failed}, []"
 
 # (name, requirement, [(old, new), ...]); "review" marks a defect that a review of an earlier version showed surviving, "review 4"
-# one that the first review of version 4 showed surviving (each is caught here by the test named in its line of mutations.txt).
+# one that the first review of version 4 showed surviving, "review 4c" one that the fix check of version 4c planted (M1 to M16 in
+# its report; it showed all but M1 and M13 surviving). Each is caught here by the test named in its line of mutations.txt.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("ledger: another header accepted", "R1", [("if not records or records[0] != FIELDS or widths:", "if not records or widths:")]),
     ("ledger: written with a fifth column", "R1",
@@ -123,10 +127,9 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("check 3: a marker given as an option allowed", "review",
      [(r'MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*[(:]")', r'MARKER = re.compile(r"\b(skip|todo|only|expectFailure)\s*\(")')]),
     ("check 3: a test file missing at HEAD accepted", "R7",
-     [('problems += [f"check 3: {f} is not committed" for f in files if not (tree / f).is_file()]', "problems += []")]),
+     [("for f in files if not (tree / f).is_file() or not inside(tree, f)]", "for f in files if not inside(tree, f)]")]),
     ("check 3: only the first test file of the command read", "review 4",
-     [('files = [word for word in command.split() if word.endswith(".test.mjs")]',
-       'files = [word for word in command.split() if word.endswith(".test.mjs")][:1]')]),
+     [("    files = test_files(command)\n", "    files = test_files(command)[:1]\n")]),
     ("check 3: a spec that names no test accepted", "R7",
      [('problems += [] if listed else [f"check 3: specs/{pid}/spec.md names no test"]', "problems += []")]),
     ("check 3: a test file that is not UTF-8 crashes the check", "review 4",
@@ -143,26 +146,27 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("record: an unknown pocket recorded", "R9", [("    find(load(root), a.id)\n    if not whitelisted", "    load(root)\n    if not whitelisted")]),
     ("record: a checkout with uncommitted changes recorded", "review 4",
      [('    if git(root, "status", "--porcelain", "--untracked-files=all",', '    if False and git(root, "status", "--porcelain", "--untracked-files=all",')]),
-    ("record: an untracked file outside the tests folder ignored", "review 4", [('"--untracked-files=all", "--", "."', '"--untracked-files=no", "--", "."')]),
-    ("record: a stale file in the pocket's own tests folder refuses the run", "R9", [(', "--", ".", f":(exclude)evidence/{a.id}/tests")', ")")]),
+    ("record: an untracked file outside the tests folder ignored", "review 4", [('"--untracked-files=all", "--", *checked)', '"--untracked-files=no", "--", *checked)')]),
+    ("record: a stale file in the pocket's own tests folder refuses the run", "R9", [(CHECKED, 'checked = (".",)')]),
     ("record: the whole environment reaches the command", "R9",
      [('env={"PATH": os.environ.get("PATH", ""), "HOME": home}', 'env={**os.environ, "HOME": home}')]),
     ("record: the caller's HOME reaches the command", "R9", [('"HOME": home},', '"HOME": os.environ.get("HOME", home)},')]),
     ("record: stdin left open, so bash may read its startup files", "R9", [("stdin=subprocess.DEVNULL, ", "")]),
-    ("record: no secret scan", "R9", [(SCAN, "    if False:")]),
+    ("record: no secret scan", "R9", [(SCAN, "        if False:")]),
     ("record: a scanner that starts and fails counts as clean", "R9",
      [("fh.name], capture_output=True, check=False).returncode == 0", "fh.name], capture_output=True, check=False).returncode != 1")]),
-    ("record: only the printed output scanned, not the saved files", "R9", [(SCAN, "    if not clean(out):")]),
-    ("record: the printed output not scanned", "review 4", [(SCAN, '    if not clean("".join(text(p) for p in sorted(tests.rglob("*")))):')]),
-    ("record: a saved file in a subfolder not scanned", "review 4", [(SCAN, '    if not clean(out + "".join(text(p) for p in sorted(tests.glob("*")))):')]),
-    ("record: the output printed before the scan", "R9", [(SCAN, '    print(out, end="")\n' + SCAN)]),
+    ("record: only the printed output scanned, not the saved files", "R9", [(SCAN, "        if not clean(out):")]),
+    ("record: the printed output not scanned", "review 4", [(SCAN, '        if not clean("".join(text(p) for p in sorted(tests.rglob("*")))):')]),
+    ("record: a saved file in a subfolder not scanned", "review 4", [(SCAN, '        if not clean(out + "".join(text(p) for p in sorted(tests.glob("*")))):')]),
+    ("record: the output printed before the scan", "R9", [(SCAN, '        print(out, end="")\n' + SCAN)]),
     ("record: a scanner that cannot start counts as clean", "review", [("        except OSError:\n            return False", "        except OSError:\n            return True")]),
     ("record: the folder not emptied before the run", "R9",
-     [("    empty(tests)\n    start = now()", "    tests.mkdir(parents=True, exist_ok=True)\n    start = now()")]),
-    ("record: a refused run's XML kept", "R9", [('        empty(tests)\n        print("record refused', '        print("record refused')]),
+     [("    empty(tests)\n    try:\n", "    tests.mkdir(parents=True, exist_ok=True)\n    try:\n")]),
+    ("record: a refused run's XML kept", "R9", [("            return 4\n", "            saved = True\n            return 4\n")]),
     ("record: the machine's name kept in the XML", "review 4", [("""re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml))""", "text(xml)")]),
     ("record: absolute file paths kept in the XML", "review 4",
-     [("""lambda m: f' file="{os.path.relpath(m[1], root)}"'""", """lambda m: f' file="{m[1]}"'""")]),
+     [("""xml.write_text(unrooted(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), root), encoding="utf-8")""",
+       """xml.write_text(re.sub(r' hostname="[^"]*"', ' hostname=""', text(xml)), encoding="utf-8")""")]),
     ("record: its own timeout, not TIMEOUT", "review 4", [("code, out = run(a.command, root, TIMEOUT)", "code, out = run(a.command, root, 3600)")]),
     ("record: the timeout kills bash only, and nothing kills the group afterwards", "R9",
      [('            os.killpg(p.pid, signal.SIGKILL)\n            return 124, p.communicate()[0].decode("utf-8", "replace")\n' + FINALLY,
@@ -208,7 +212,7 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("update: a comment time without its UTC offset read", "review 4",
      [('datetime.strptime(meta["at"], "%Y-%m-%dT%H:%M%z")', 'datetime.fromisoformat(meta["at"])')]),
     ("update: a comment's done that is not a list of ids read", "review 4",
-     [(" and type(done) is list and all(type(p) is str for p in done)):", "):")]),
+     [(" and type(done) is list and all(type(p) is str and ID.fullmatch(p) for p in done)):", "):")]),
     ("update: a comment's bp or total that is not an integer read", "review 4",
      [("if not (type(bp) is int and type(total) is int and ", "bp, total = int(bp), int(total)\n        if not (")]),
     ("update: the comment read after the ledger is written", "R11",
@@ -232,6 +236,52 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [("    rows = load(root)\n    failing, verified, pool = summarize(root, rows)",
        f"    held = {LOCK}\n    fcntl.flock(held, fcntl.LOCK_EX)\n    rows = load(root)\n    failing, verified, pool = summarize(root, rows)"),
       ("    " + BACK, "    held.close()\n    " + BACK)]),
+    # version 4d: the fix check of version 4c planted M1 to M16
+    ("load: a bad row numbered from the first data row (M1)", "review 4c",
+     [("for n, r in enumerate(records, 1) if len(r) != len(FIELDS)]", "for n, r in enumerate(records[1:], 1) if len(r) != len(FIELDS)]")]),
+    ("kind: a spec naming a test beats the run kind (M2)", "review 4c",
+     [('    if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)):\n        return "run"\n'
+       '    return "code" if spec_tests(tree / f"specs/{row.id}/spec.md") else "doc"\n',
+       '    if spec_tests(tree / f"specs/{row.id}/spec.md"):\n        return "code"\n'
+       '    return "run" if "-B." in row.id or RUN_TITLE.fullmatch(pockets.get(row.id, row.title)) else "doc"\n')]),
+    ("mark: kind reads the spec from the working tree (M3)", "review 4c",
+     [("k = kind(tree, row, guide(root), coded(log))", "k = kind(root, row, guide(root), coded(log))")]),
+    ("status/update: kind reads the spec from the working tree (M4)", "review 4c",
+     [("k = kind(tree, row, pockets, code_ids)", "k = kind(root, row, pockets, code_ids)")]),
+    ("record: all of evidence/<id>/ excluded from the clean check (M5)", "review 4c",
+     [(CHECKED, 'checked = (".", f":(exclude)evidence/{a.id}")')]),
+    ("previous: done items not checked to be strings (M6)", "review 4c", [("all(type(p) is str and ID.fullmatch(p) for p in done)", "True")]),
+    ("previous: a boolean bp read as an integer (M7)", "review 4c", [("if not (type(bp) is int and", "if not (isinstance(bp, int) and")]),
+    ("previous: a comment that is not an object crashes (TypeError not refused) (M8)", "review 4c",
+     [("except (ValueError, KeyError, TypeError) as e:", "except (ValueError, KeyError) as e:")]),
+    ("update: PROGRESS.md split at every heading (M9)", "review 4c",
+     [('re.split(r"^(?=## )", old, maxsplit=1, flags=re.M)', 're.split(r"^(?=## )", old, flags=re.M)')]),
+    ("update: line 5 sorted, not in ledger order (M10)", "review 4c",
+     [('(" · wapas doing: " + ", ".join(moved)) * bool(moved)', '(" · wapas doing: " + ", ".join(sorted(moved))) * bool(moved)')]),
+    ("load: a row with fewer fields not refused (crash) (M11)", "review 4c",
+     [("enumerate(records, 1) if len(r) != len(FIELDS)]", "enumerate(records, 1) if len(r) > len(FIELDS)]")]),
+    ("whitelist: a .test.cjs file accepted (M12)", "review 4c", [("(/[\\w-][\\w.-]*)*\\.test\\.mjs)+", "(/[\\w-][\\w.-]*)*\\.test\\.[cm]js)+")]),
+    ("update: line 5 lists only re-check failures (M13)", "review 4c",
+     [("                moved.append(r.id)\n", "                moved.append(r.id) if r.id in failed else None\n")]),
+    ("record: only scripts/ checked for uncommitted changes (M14)", "review 4c", [(CHECKED, CHECKED.replace('(".",', '("scripts",'))]),
+    ("record: a failing run's printed output not scanned (M15)", "review 4c",
+     [(SCAN, SCAN.replace("clean(out + ", 'clean((out if code == 0 else "") + '))]),
+    ("record: only node.xml cleaned of hostname and paths (M16)", "review 4c", [('for xml in tests.rglob("*.xml"):', 'for xml in tests.glob("node.xml"):')]),
+    # version 4d: one defect per new rule (PF1, PF4 to PF6, PF8, PF9)
+    ("update: a pocket marked blocked during the re-check counted", "R11", [("if p not in failed and p in still]", "if p not in failed]")]),
+    ("record: an assume-unchanged or skip-worktree flag accepted", "R9", [(TAGGED, ":")]),
+    ("record: a skip-worktree flag accepted", "R9", [(TAGGED, TAGGED.replace(' or t == "S"', ""))]),
+    ("record: a test file that is not a tracked file run", "R9", [(LINKED, "    if False:")]),
+    ("record: a test file's links not followed", "R9", [("os.path.relpath((root / f).resolve(), root)", "os.path.relpath(root / f, root)")]),
+    ("check 3: a test file that links outside the tree counted", "R7",
+     [("for f in files if not (tree / f).is_file() or not inside(tree, f)]", "for f in files if not (tree / f).is_file()]")]),
+    ("update: a comment's done item that only starts with an id read", "R11", [("ID.fullmatch(p) for p in done", "ID.match(p) for p in done")]),
+    ("record: nothing empties the tests folder of a run that was not saved", "R9", [("        if not saved:  # a hit", "        if False:  # a hit")]),
+    ("record: the printed output keeps the repository's path", "R9", [("        out = unrooted(out, root)\n", "")]),
+    ("record: only file:// URLs made relative", "R9",
+     [('return words.replace(f"file://{root}/", "").replace(f"{root}/", "")', 'return words.replace(f"file://{root}/", "")')]),
+    ("record: the plain path removed before the file:// URL", "R9",
+     [('return words.replace(f"file://{root}/", "").replace(f"{root}/", "")', 'return words.replace(f"{root}/", "").replace(f"file://{root}/", "")')]),
 ]
 
 
@@ -312,8 +362,8 @@ def run_all(original: str, out_file: str, jobs: int) -> None:
     head = [f"# Made with $ python3 evidence/P001-A.PROG/mutations.py --jobs {jobs} <output file>, at commit {git('rev-parse', '--short', 'HEAD')}"
             f" ({SCRIPT} blob {git('rev-parse', 'HEAD:' + SCRIPT)[:12]}), started {started}. One line per defect: CAUGHT when a test",
             "# failed on an assertion (the tests named after <-), with the run's pass and fail counts and the requirement it plants against",
-            "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did); then the",
-            "# unchanged script's run and the count."]
+            "# ('review': a review of an earlier version showed it surviving; 'review 4': the first review of version 4 did; 'review 4c':",
+            "# the fix check of version 4c planted it, M1 to M16); then the unchanged script's run and the count."]
     lines += [f"restored: pass {passed} fail {failed}", f"{caught} of {len(M)} caught"]
     Path(out_file).write_text("\n".join(head + lines) + "\n", encoding="utf-8")
     print("\n".join(lines[-2:]))
