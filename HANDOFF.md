@@ -5,13 +5,10 @@
 - `CLAUDE.md` is the 116-line always-on core; the old text is `docs/CLAUDE-DETAIL.md`, same line numbers, so old citations resolve (D-206). Classes, live rooms and course sales are built as one separable block (D-207).
 - Progress 0.05% (2 of 3,733 pockets): P001-A.PROG (version 4j, 262 of 262 planted defects caught; its run recorded at HEAD) and P001-A.D are done (11 Dec). Next ids D-212, C-127. P001-A.GP (the tools) and P001-A.SUITE version 3 (defect lists suite 80, lint 80, rest 5) are merged. D-208 (four tags), D-210 (tool scripts stay with Opus) and D-211 (a proof tool's fix check blocks only for findings normal work can cause) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
 - Open follow-ups (minor, each one later pocket): P001-A.PROG T077 to T079; P001-A.SUITE's list in its card (S3's minors and the fix check's); P001-A.SUITE has no ledger row yet: add it once its spec's `## Tests` names every test exactly.
-- In flight (local branches; redo from the spec if a container is lost):
-  - `gp-fu`: P001-A.GP's follow-ups F1 to F7 (spec R67 to R73, tasks T008 to T015, 0f744d7), built by the head.
-  - `rework-I3b` and `rework-A4b`: paused P001 pockets I and A.
-  - The spec of unit P001-A.CRUCIAL is on tribe; it is built next (head).
+- PAUSED by the owner's order of 11 Dec 02:45 IST until Sunday 13 Dec, 2 pm IST. The two branches in flight are saved in `evidence/paused-2026-12-11/` (its README says how to put them back): `gp-fu` (P001-A.GP follow-ups F1 to F7) and `gp-crucial2` (P001-A.CRUCIAL part 1, reviewed by two of six reviewers: 1 blocker, 7 majors, rulings X1 to X8, fix pass mid-way). `rework-I3b` and `rework-A4b` (P001 pockets I and A) are in `evidence/paused-2026-12-10/`.
 
 ## The exact next step (GODS-PLAN.md, "When work resumes")
-1. Merge `gp-fu` after its one check; then build P001-A.CRUCIAL (head), branch from tribe, using the hardened git practice of `scripts/hardened-git.mjs`.
+1. Put back `gp-fu` and `gp-crucial2` from `evidence/paused-2026-12-11/`. Finish gp-fu (lists rerun, one check, merge); finish CRUCIAL's fix pass X1 to X8, run its four remaining reviewers (two lenses: correctness, evasion), then T003 (the gate call) after gp-fu merges, then merge.
 2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
 3. Finish P001: I and A from the kept branches, then B version 3; close P001.
 4. P002 onward, in the order of Rule 28.
