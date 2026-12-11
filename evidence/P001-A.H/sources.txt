@@ -1,0 +1,44 @@
+made at 479408d
+$ date -u +%F
+2026-12-09
+$ curl -sSL https://docs.digitalocean.com/products/app-platform/reference/app-spec/ | sed -e 's/<[^>]*>//g' | grep -o -E 'Last verified [0-9]+ [A-Z][a-z]+ [0-9]{4}|run command will listen\. Default: 8080|If there is not an environment variable with the name PORT[^.]*\.|(Array of Objects|String|Boolean)\. (\(Deprecated\) )?(A list of HTTP routes|An HTTP path prefix|An optional flag to preserve)[^.]*\.|For example, a component with path=/api will have requests to /api/list trimmed to /list\. If this value is true, the path will remain /api/list\.|Prefix-based match\. For example, /api will match[^.]*\.' | sort | uniq -c
+      3 Array of Objects. (Deprecated) A list of HTTP routes that should be routed to this component.
+      3 Boolean. (Deprecated) An optional flag to preserve the path that is forwarded to the backend service.
+      1 Boolean. An optional flag to preserve the path that is forwarded to the backend service.
+      4 For example, a component with path=/api will have requests to /api/list trimmed to /list. If this value is true, the path will remain /api/list.
+      1 If there is not an environment variable with the name PORT, one will be automatically added with its value set to the value of this field.
+      1 Last verified 5 Nov 2026
+      2 Prefix-based match. For example, /api will match /api, /api/, and any nested paths such as /api/v1/endpoint.
+      3 String. (Deprecated) An HTTP path prefix.
+      1 run command will listen. Default: 8080
+$ curl -sSL https://docs.digitalocean.com/products/app-platform/reference/app-spec/ | sed -e 's/<[^>]*>//g' | grep -n -E '^\s*(ingress|rules \(array\)|routes \(array\)|component|preserve_path_prefix)\s*$|^\s*Boolean\. (\(Deprecated\) )?An optional flag to preserve' | sed -e 's/ to preserve the path.*//' -e 's/\s*$//'
+575:        routes (array)
+582:        preserve_path_prefix
+584:        Boolean. (Deprecated) An optional flag
+968:        routes (array)
+975:        preserve_path_prefix
+977:        Boolean. (Deprecated) An optional flag
+1858:        routes (array)
+1865:        preserve_path_prefix
+1867:        Boolean. (Deprecated) An optional flag
+2196:        ingress
+2199:        rules (array)
+2238:        component
+2245:        preserve_path_prefix
+2247:        Boolean. An optional flag
+$ curl -sSL https://docs.digitalocean.com/products/app-platform/reference/app-spec/ | sed -e 's/<[^>]*>//g' | grep -A 6 -E '^ingress:'
+ingress:
+  rules:
+  - component:
+      name: api
+    match:
+      path:
+        prefix: /api
+--
+ingress:
+  rules:
+    - match: 
+        path:
+          prefix: /api
+      component:
+        name: web-service
