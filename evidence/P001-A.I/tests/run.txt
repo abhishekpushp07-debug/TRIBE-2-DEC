@@ -1,0 +1,3 @@
+$ PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/P001-A.I/tests/results.xml scripts/test/p001-android-sdk.test.mjs
+started 2026-12-11 23:44 IST
+exit code: 0
