@@ -58,3 +58,4 @@
 - D-209 · `scripts/planted.mjs` is kept beside the mutation runner (GODS-PLAN.md Rule 63; spec P001-A.GP R18) · (b).
 - D-210 · The Sonnet trial of the kind "tool script" did not pass; tool scripts stay with Opus 5.5 (Rule 33) · (b), as Rule 33 says.
 - D-211 · A fix check of a proof tool blocks a merge only for a finding that normal work can cause; deliberate tampering with git's internals is a known limit (Rules 70, 72) · (b). Quality comes first, but the agents that write here are ours, and each extra round costs one to two hours of Opus.
+- D-212 · The owner's pause of 11 Dec and resume the same day; the standing order is restated (quality first, cost second, never one for the other) · nothing in God's Plan changes. The work continues in the order of HANDOFF.md, one small pocket at a time, each in its ow
