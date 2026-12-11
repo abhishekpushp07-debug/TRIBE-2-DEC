@@ -23,11 +23,23 @@ function pathWith(programs) {
   }
   return `${bin}:${process.env.PATH}`;
 }
-/** Fakes, one in each section that runs a command with --no-network, that write their environment to standard error and exit with their section's code: nproc (machine) 3, awk (cgroup) 5, gh (tools) 7. */
-const noisy = () => pathWith({ nproc: [join(folder(), "nproc"), "env >&2\necho 99\nexit 3"], awk: [join(folder(), "awk"), "env >&2\nexit 5"], gh: [join(folder(), "gh"), "env >&2\nexit 7"] });
-/** R3's canaries: every proxy-named variable of the runner, the three JVM option strings, a password, a token, a key and a database URL. */
-const canaries = { ...Object.fromEntries(Object.keys(process.env).filter((k) => /proxy/i.test(k)).map((k) => [k, "CANARY-8"])), JAVA_TOOL_OPTIONS: "-Dx=CANARY-1", _JAVA_OPTIONS: "-Dx=CANARY-2",
+/** Fakes, one in each section that runs a command with --no-network, that write their environment to standard error and exit with their section's code: nproc (machine) 1, awk (cgroup) 5, gh (tools) 2; and a cat that fails the same way, so the cgroup section reads each limit as "-". */
+const noisy = () => pathWith({ nproc: [join(folder(), "nproc"), "env >&2\necho 99\nexit 1"], awk: [join(folder(), "awk"), "env >&2\nexit 5"], cat: [join(folder(), "cat"), "env >&2\nexit 1"],
+  gh: [join(folder(), "gh"), "env >&2\nexit 2"] });
+/** What noisy()'s fakes leave on standard output: nproc's, awk's and gh's exit lines, and a cgroup limit that cat cannot read. */
+const ran = [/^\$ nproc\n99\n\(exit 1\)$/m, /^\$ awk .+\n\(exit 5\)$/m, /^\$ command -v gh && gh --version\n.+\n\(exit 2\)$/m, /^[\w,=]*\/[\w.]+:( -)+$/m];
+/** R3's canaries: the eight proxy names, whichever this runner has, and every other proxy-named variable of the runner, the three JVM option strings, a password, a token, a key and a database URL. */
+const proxies = ["http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY", "no_proxy", "NO_PROXY"];
+const canaries = { ...Object.fromEntries(proxies.concat(Object.keys(process.env).filter((k) => /proxy/i.test(k))).map((k) => [k, "CANARY-8"])), JAVA_TOOL_OPTIONS: "-Dx=CANARY-1", _JAVA_OPTIONS: "-Dx=CANARY-2",
   JDK_JAVA_OPTIONS: "-Dx=CANARY-3", CANARY_PASSWORD: "CANARY-4", CANARY_TOKEN: "CANARY-5", CANARY_KEY: "CANARY-6", DATABASE_URL: ["postgres://canary", "CANARY-7@db.invalid/a"].join(":") };
+/** The tools section's commands, exactly; the PostgreSQL servers as bash expands their glob (the glob itself when none is installed). */
+const pg = "/usr/lib/postgresql", servers = existsSync(pg) ? readdirSync(pg).sort().map((v) => `${pg}/${v}/bin/postgres`).filter((p) => existsSync(p)) : [];
+const toolsSection = ["node", "/opt/node24/bin/node", "python3", "git", "gh", "psql", "docker", ...(servers.length ? servers : [`${pg}/*/bin/postgres`])].map((t) => `$ command -v ${t} && ${t} --version`)
+  .concat("$ command -v curl && curl -q --version", "$ command -v ffmpeg && ffmpeg -version",
+    ["npm", "yarn", "pnpm"].map((t) => `$ p=$(readlink -f "$(command -v ${t})") && echo "$p" && node -p 'const j = require(process.argv[1]); j.name + " " + j.version' "\${p%/*/*}/package.json"`),
+    ["java", "gradle", "mvn", "kotlinc", "dockerd"].map((t) => `$ readlink -f "$(command -v ${t})"`), '$ p=$(readlink -f "$(command -v java)") && grep JAVA_VERSION= "${p%/*/*}/release"',
+    '$ grep -H Pkg.Revision "${ANDROID_HOME:-$HOME/android-sdk}"/{cmdline-tools/latest,platform-tools}/source.properties', '$ ls -d "${PLAYWRIGHT_BROWSERS_PATH:-$HOME/.cache/ms-playwright}"/chromium-*/chrome-*/',
+    "$ ls -l /var/run/docker.sock");
 const homes = () => ({ HOME: folder(), CURL_HOME: folder(), TMPDIR: folder() });
 /** @param {Record<string, string>} dirs */
 const snapshot = (dirs) => Object.values(dirs).map((d) => readdirSync(d));
@@ -54,13 +66,17 @@ test("R2 the four sections in order, the machine commands as listed, the tools n
   assert.ok(isDeepStrictEqual(r.out.slice(0, r.out.indexOf("\n## cgroup")).split("\n").filter((l) => l.startsWith("$ ")), machine.map((c) => `$ ${c}`)), "the machine section does not print the listed commands in order");
   assert.ok(tools.every((l) => r.lines.includes(l)) && /^\$ command -v \/usr\/lib\/postgresql\/.+\/bin\/postgres && /m.test(r.out), "a tool that R2 lists is not read");
   assert.ok(r.code === 0 && !r.lines.includes("(exit 0)") && /## network[^\n]*\n+\$ [^\n]*curl -q[\s\S]*\n\(not run: --no-network\)\n$/.test(r.out), "a command that exits 0 shows an exit line, or --no-network does not print the network command without running it");
-  assert.ok([/^\$ nproc\n99\n\(exit 3\)$/m, /^\$ awk .+\n\(exit 5\)$/m, /^\$ command -v gh && gh --version\n.+\n\(exit 7\)$/m].every((e) => e.test(r.out)), "a failing command's exit line does not show its own exit code");
+  assert.ok(r.all === r.out, "the script writes to standard error");
+  assert.ok(!/^PATH=/m.test(r.out), "a fake's standard error is printed");
+  assert.ok(ran.every((e) => e.test(r.out)), "a failing command's exit line does not show its own exit code, or a cgroup limit that cannot be read is not printed as -");
 });
 
 test("R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error", () => {
   const r = run(["--no-network"], { ...canaries, PATH: noisy() });
-  assert.ok(["99", "(exit 5)", "(exit 7)"].every((l) => r.lines.includes(l)), "a fake that writes its environment to standard error did not run");
+  assert.ok(ran.every((e) => e.test(r.out)), "a fake that writes its environment to standard error did not run");
   assert.ok(!r.all.includes("CANARY-"), "a secret-bearing value is printed");
+  const tools = r.out.slice(r.out.indexOf("\n## tools"), r.out.indexOf("\n## network")).split("\n").filter((l) => l.startsWith("$ "));
+  assert.ok(isDeepStrictEqual(tools, toolsSection), "the tools section runs a command that is not listed, or leaves one out");
 });
 
 test("R4 java, gradle, mvn, kotlinc and dockerd are located, never started, and Java's version is read from its release file", () => {
@@ -121,16 +137,19 @@ test("R9 a tool that hangs is killed with its process group after 20 s, and the 
 });
 
 test("R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s", () => {
-  const log = join(folder(), "deadlines"), dirs = homes();
-  const r = run([], { ...canaries, ...dirs, PATH: pathWith({ curl: [join(folder(), "curl"), 'env >&2\nprintf "%s\\n" "curl $*"'], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
+  const log = join(folder(), "deadlines"), tmps = join(folder(), "tmpdirs"), dirs = homes();
+  const r = run([], { ...canaries, ...dirs, PATH: pathWith({ curl: [join(folder(), "curl"), `env >&2\necho "$TMPDIR" >> '${tmps}'\nprintf "%s\\n" "curl $*"`], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
   const calls = r.lines.filter((l) => l.startsWith("curl "));
   const probe = "curl -q -o /dev/null -L -r 0-0 --max-time 10 -w %{url} %{http_code} %{exitcode} %{time_total}\\n https://";
   assert.ok(r.code === 0 && calls.length === 40, "a bare run does not read curl's version and probe 13 URLs 3 times each");
   assert.ok(!r.all.includes("CANARY-"), "a bare run prints curl's standard error or a secret-bearing value");
   assert.ok(isDeepStrictEqual(snapshot(dirs), [[], [], []]), "a bare run writes in HOME, CURL_HOME or TMPDIR");
+  assert.ok(isDeepStrictEqual([...new Set(readFileSync(tmps, "utf8").split("\n").slice(0, -1))], [dirs.TMPDIR]), "curl does not run with the TMPDIR whose listing is checked");
   assert.ok(calls.every((l) => l.startsWith("curl -q ")), "a curl call does not start with -q");
   assert.ok(calls.slice(1).every((l) => l.startsWith(probe) && !l.slice(probe.length).includes(" ")), "a probe does not follow redirects, ask for the first byte within 10 s and print the URL, status, exit code and time, or gives curl anything after its URL");
   assert.ok(["maven-central.storage-download.googleapis.com", "github.com"].every((h) => calls.some((l) => l.includes(` https://${h}/`))), "Google's Maven Central mirror (D-158) or GitHub's release downloads (D-159) are not probed");
   assert.ok(isDeepStrictEqual(readFileSync(log, "utf8").split("\n").filter((d) => d !== "" && d !== "20"), ["120"]) , "the network section is not killed after 120 s, or another command not after 20 s");
   assert.ok(r.out.includes("killed at 120 s\n\n$ probe() { "), "the network section's header does not name 120 s, or a bare run does not print the network command after it");
+  const printed = r.out.slice(r.out.indexOf("\n$ probe() { "), r.out.indexOf("\ncurl -q -o "));
+  assert.ok(calls.slice(1).every((l) => printed.includes(l.slice(l.lastIndexOf(" ") + 1))), "the printed network command leaves out a URL it downloads from");
 });
