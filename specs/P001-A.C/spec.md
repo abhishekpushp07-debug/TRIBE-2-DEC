@@ -42,15 +42,16 @@ measured fact (a reviewer).
 | budget | session container | CI runner | DigitalOcean API instance | managed PostgreSQL |
 |---|---|---|---|---|
 | free disk | Avail, 26.53 GiB [measured]; no per-consumer budget | to read (TR3); first workflow pocket | to read (TR1); V and P002-A.Q | to read (TR2); R |
-| node_modules | 78450597 bytes [measured]; no budget | installed per run; TR3; P002-A.U | inside the built image; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there |
-| PostgreSQL data dir | none here [measured]; E measures 18's | per-run disposable cluster; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless (D-194, register :694) | the plan's storage; TR2; R, with the monthly cost before the owner's steps |
+| node_modules | 78450597 bytes [measured]; no budget | installed per run [inferred]; TR3; P002-A.U | inside the built image [inferred]; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there [inferred] |
+| PostgreSQL data dir | none here [measured]; E measures 18's | per-run disposable cluster [inferred]; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless [documented: D-194, register :693] | the plan's storage [inferred]; TR2; R, with the monthly cost before the owner's steps |
 | media scratch | retired | retired | retired: bytes never pass the API | retired |
 | RAM and CPU | the cgroup limit, 13.35 GiB, 5.98 GiB free at the median; 4 CPUs, no quota [measured] | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
 
 Owners and their lines: E, F, R and V are P001-A pockets (P001.md:37, :38; report table rows R and V in `reports/P001-A.md`,
 set by D-195); P002-A.Q writes the API's wiring with `.do/app.yaml` (D-220, register :1151-1153; D-190, :627-631); P002-A.U is
 the CI-style run on a fresh clone (P002.md:42); P002-A.Y is the first live check (P002.md:46); P006-A.1O is the first emulator
-call in CI (D-195; P006.md:34); P006-A.1B is the Kotlin app's Gradle build (D-220, :1155); P084 checks App Platform's and
+call in CI (D-195; P006.md:34); P001-A.S runs the first release build of the Android spike (report row S, which depends on I
+and C), so S's spec must carry the Gradle build's peak memory; P084 checks App Platform's and
 Managed PostgreSQL's published limits before the first load test (D-194, :694).
 
 Retired, with the decision or line that retires it:
@@ -59,7 +60,7 @@ Retired, with the decision or line that retires it:
   (docs/CLAUDE-DETAIL.md:262; D-188 :595; D-195 :702 retires K, L and M). The protection moves to P001-A.N (presigned direct upload)
   and P013-A.B (the first video pocket, D-195). FFmpeg stays a fixture tool for P013 and P016, sized per test.
 - Peak build memory and "how many heavy jobs share the limit" (the report table's row C): memory is measured where each process
-  is built (D-195's reason for T; P001.md:38): the API's RSS in F, the Gradle build's peak in P006-A.1B. C gives the headroom
+  is built (D-195's reason for T; P001.md:38): the API's RSS in F, the Gradle build's peak in P001-A.S (review F4). C gives the headroom
   (limit minus use, R3), not a job count.
 
 ## To read (each read, with its link and read date, by the pocket named)
@@ -84,7 +85,8 @@ Retired, with the decision or line that retires it:
   Used and Avail; 10 runs of a 256 MiB write with fsync into a new empty scratch folder, with Avail before, after and after the
   delete. Success: 10 rows; each row's drop and its difference from 268435456 bytes; Size minus Used minus Avail computed; the note
   says which number is the session's free disk, labelled measured for the drops and inferred for the reserve's meaning.
-- **R2. Disk per consumer** (same file, one run each: these sizes do not vary for one commit): the working tree at the start
+- **R2. Disk per consumer** (same file, one run each: the working tree and node_modules are fixed by the commit; the git directory varies with worktrees
+  and loose objects, and the folders in the home and scratch folders with the session's work): the working tree at the start
   commit without `.git` and node_modules; the git directory; every node_modules of `npm ci` at that commit with Node 24 (bytes,
   files and seconds; the seconds labelled one run); the session's scratch folder in all (`<scratch>`, every worktree and tool
   folder of the session); the Gradle home, the Android SDK folder and the npm cache in the home folder, read only; whether a
@@ -110,8 +112,13 @@ Retired, with the decision or line that retires it:
 
 ## Out of scope
 
-Reading TR1 to TR3 (their pockets); E's bootstrap and the 18 data dir; the Android build's memory (P006-A.1B); the API's memory
+Reading TR1 to TR3 (their pockets); E's bootstrap and the 18 data dir; the Android build's memory (P001-A.S); the API's memory
 (F); any CI workflow or `.do/app.yaml`; cleaning the scratch folder (the head's working area, cleaned by the head as a hygiene chore; ruling C1).
+
+## Known limit
+
+The block is a one-off measurement for this container: its CPU cgroup match assumes `cpu` and `cpuacct` are mounted apart, as
+here (review F8).
 
 ## Tests
 

@@ -42,38 +42,39 @@ du -sbc $(find . -name node_modules -type d -prune) | tail -1 | cut -f1; find . 
 echo '$ du -sb <scratch>; du -sb ~/.gradle ~/android-sdk ~/.npm'
 du -sb "$SCR" | cut -f1; du -sb "$HOME/.gradle" "$HOME/android-sdk" "$HOME/.npm" 2>&1 | sed "s#$HOME#~#"
 echo '$ cat /proc/loadavg   # start'; cut -d' ' -f1-3 /proc/loadavg
-echo '$ 10 runs, tab-separated: run, Avail before, after a 256 MiB write with fsync, after the delete, drop (bytes); cgroup usage, rss, cache, peak (KiB); MemAvailable kB'
+echo '$ 10 runs, tab-separated: run, Avail before, after a 256 MiB write with fsync, after the delete, drop (bytes); in KiB, each read by name: usage, total_rss, total_cache, total_inactive_file, working set (usage minus total_inactive_file), peak; MemAvailable kB'
 for i in $(seq 10); do
   sync; a=$(df -B1 --output=avail / | tail -1)
   dd if=/dev/zero of="$S/probe" bs=1M count=256 conv=fsync status=none; sync; b=$(df -B1 --output=avail / | tail -1)
   rm "$S/probe"; sync; c=$(df -B1 --output=avail / | tail -1)
-  m=$(awk '$1=="total_rss"||$1=="total_cache"{printf "%d\t", $2/1024}' "$MEM/memory.stat")
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s%s\t%s\n' "$i" "$a" "$b" "$c" "$((a-b))" "$(($(cat "$MEM/memory.usage_in_bytes")/1024))" "$m" \
-    "$(($(cat "$MEM/memory.max_usage_in_bytes")/1024))" "$(awk '/^MemAvailable/{print $2}' /proc/meminfo)"
+  u=$(cat "$MEM/memory.usage_in_bytes")
+  read -r rss cache inact < <(awk '$1=="total_rss"{r=$2} $1=="total_cache"{c=$2} $1=="total_inactive_file"{f=$2} END{print r, c, f}' "$MEM/memory.stat")
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$i" "$a" "$b" "$c" "$((a-b))" "$((u/1024))" "$((rss/1024))" "$((cache/1024))" \
+    "$((inact/1024))" "$(((u-inact)/1024))" "$(($(cat "$MEM/memory.max_usage_in_bytes")/1024))" "$(awk '/^MemAvailable/{print $2}' /proc/meminfo)"
 done
 echo '$ cat /proc/loadavg   # end'; cut -d' ' -f1-3 /proc/loadavg
 ```
 
 The memory figures of the 10 runs are in KiB and the fields are tab-separated because `node scripts/scan-logs.mjs` reads a
 10-digit byte count that starts with 6 to 9 as a phone number, and space-separated digit groups as a card number (the first run,
-9840dad, had 11 such hits). The output goes to `evidence/P001-A.C/resources.txt` unchanged; its first line names the commit the block ran at, as
+9840dad, had 11 such hits). Each memory field is read by its name in `memory.stat`: the block of b18f6d0 printed them in the
+file's order, so its "rss" column held total_cache and its "cache" column total_rss (review F1). The output goes to `evidence/P001-A.C/resources.txt` unchanged; its first line names the commit the block ran at, as
 P001-A.D's evidence does. The head's dry run of this block at bc6df97 took under a minute.
 
 ## Hygiene block (R6; before the evidence commit, on the staged files)
 
 ```bash
 git diff --cached --name-only -- evidence/P001-A.C specs/P001-A.C | xargs node scripts/scan-logs.mjs
-git diff --cached -U0 -- evidence/P001-A.C | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/tmp/|/home/|[Pp][Rr][Oo][Xx][Yy]=|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
+git diff --cached -U0 -- evidence/P001-A.C specs/P001-A.C | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|[Pp][Rr][Oo][Xx][Yy]=|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
 bash scripts/secret-scan.sh specs/P001-A.C evidence/P001-A.C
 ```
 
 ## What T003 writes (R4, R5)
 
 - The table's measured cells: Avail and the reserve (Size minus Used minus Avail), the drop's median and range against
-  268435456; each R2 consumer; the cgroup limit against D-157's; the headroom at the median usage. One open point is written as
-  measured, not explained away: MemAvailable and the cgroup's rss are both recorded as measured (the dry run showed about 1 GB
-  in use by the first and 5.9 GB by the second); the cgroup limit is the budget figure, and why the two differ is inferred only
-  (ruling C4).
+  268435456; each R2 consumer; the cgroup limit against D-157's; the headroom, the limit minus the working set (usage minus
+  total_inactive_file, the pages the kernel can reclaim) at the median, with rss and cache by name (review F1). The cgroup limit
+  is the budget figure (ruling C4).
 - TR4, if its page is reachable; the other to-read items stay as they are.
 - A simplify pass (D15, D16): lines of the spec before and after, kept for the report line.
 
