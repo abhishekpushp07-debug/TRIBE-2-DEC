@@ -1,0 +1,57 @@
+{
+ "id": "P001-A.E.mut-install",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/pg/p001-pg-install.test.mjs"
+ ],
+ "binds": [
+  "scripts/pg-install.sh"
+ ],
+ "timeout_s": 120,
+ "defects": [
+  {
+   "id": "present-check-skipped",
+   "file": "scripts/pg-install.sh",
+   "find": "if is18; then echo",
+   "replace": "if false; then echo",
+   "covers": "R1 with 18 present it calls neither apt nor the setup script"
+  },
+  {
+   "id": "dpkg-guard-dropped",
+   "file": "scripts/pg-install.sh",
+   "find": "if [ \"$changed\" != 0 ]; then",
+   "replace": "if false; then",
+   "covers": "R1 a changed setup script stops it"
+  },
+  {
+   "id": "setup-failure-ignored",
+   "file": "scripts/pg-install.sh",
+   "find": "\"$PGDG_SETUP\" -y",
+   "replace": "\"$PGDG_SETUP\" -y || true",
+   "covers": "R1 a failing setup script stops it before apt"
+  },
+  {
+   "id": "recommends-installed",
+   "file": "scripts/pg-install.sh",
+   "find": "install -y --no-install-recommends postgresql-18",
+   "replace": "install -y postgresql-18",
+   "covers": "R1 no recommended packages (no JIT, D-201)"
+  },
+  {
+   "id": "major-17",
+   "file": "scripts/pg-install.sh",
+   "find": "--no-install-recommends postgresql-18",
+   "replace": "--no-install-recommends postgresql-17",
+   "covers": "R1 the package is postgresql-18"
+  },
+  {
+   "id": "final-check-dropped",
+   "file": "scripts/pg-install.sh",
+   "find": "is18 || {",
+   "replace": "true || {",
+   "covers": "R1 no 18 binary after the install stops it non-zero"
+  }
+ ]
+}

@@ -36,27 +36,28 @@ Each command is a `$ ` line followed by its output (D-195). The first line names
 under `/var/tmp`, not the main checkout's, on a free port.
 
 ```bash
-B=/usr/lib/postgresql/18/bin; d=$(mktemp -d /var/tmp/p001-e-XXXXXX); p=$(node -e 's=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
-boot() { TIMEFORMAT=%R; { time PGDATA=$d/data PGPORT=$p PGAPP_ENV=$d/app.env bash scripts/pg-bootstrap.sh >/dev/null; } 2>&1; }
+B=/usr/lib/postgresql/18/bin; d=$(mktemp -d /var/tmp/p001-e-XXXXXX); chmod 755 $d; p=$(node -e 's=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
+boot() { local t0=$(date +%s%N); PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh >/dev/null || echo "bootstrap failed"; echo "scale=3; ($(date +%s%N) - $t0) / 1000000000" | bc; }
 sql() { runuser -u postgres -- $B/psql -h $d/data/run -p $p -U postgres -d tribe_dev -qAt -c "$1"; }
-gone() { while [ -n "$(for q in "$@"; do [ -d /proc/$q ] && echo $q; done)" ]; do sleep 0.05; done; }
+gone() { local t0=$(date +%s%N); while [ -n "$(for q in "$@"; do [ -d /proc/$q ] && echo $q; done)" ]; do sleep 0.05; done; echo "scale=3; ($(date +%s%N) - $t0) / 1000000000" | bc; }
 nproc; cat /proc/loadavg
 # K4, data side: 10 rebuilds from an empty folder; after the first, the size against Avail (R7)
-for i in $(seq 10); do [ -f $d/data/postmaster.pid ] && runuser -u postgres -- $B/pg_ctl -D $d/data -m immediate -w stop >/dev/null; rm -rf $d/data $d/app.env; echo "K4 run $i: $(boot) s"; [ $i = 1 ] && du -sb $d/data && df -B1 --output=avail $d | tail -1; done
+for i in $(seq 10); do [ -f $d/data/postmaster.pid ] && runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop >/dev/null; rm -rf $d/data $d/.pgdata-app.env; echo "K4 run $i: $(boot) s" | tee -a $d/times; [ $i = 1 ] && du -sb $d/data && df -B1 --output=avail $d | tail -1; done
 # R3: 10 runs with the server up
-for i in $(seq 10); do echo "no-op run $i: $(boot) s"; done
+for i in $(seq 10); do echo "no-op run $i: $(boot) s" | tee -a $d/times; done
 sql "create table e_probe(i int)"; cat /proc/loadavg
-for i in $(seq 10); do sql "insert into e_probe values ($i)"; PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh stop >/dev/null; echo "K1 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")"; done
-for i in $(seq 11 20); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); kill -KILL $m; gone $m; echo "K2 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")"; done
-for i in $(seq 21 30); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); all="$m $(cat /proc/$m/task/$m/children)"; kill -STOP $all; kill -KILL $all; gone $all; echo "K3 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")"; done
-cat /proc/loadavg; runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop; rm -rf $d
-# R7 after migrations: the main checkout's cluster after `make testdb`
-du -sb .pgdata; df -B1 --output=avail . | tail -1
+for i in $(seq 10); do sql "insert into e_probe values ($i)"; PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh stop >/dev/null; echo "K1 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")" | tee -a $d/times; done
+for i in $(seq 11 20); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); kill -KILL $m; r=$(gone $m); echo "K2 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i"), postmaster reaped after $r s" | tee -a $d/times; done
+for i in $(seq 21 30); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); all="$m $(cat /proc/$m/task/$m/children)"; kill -STOP $all; kill -KILL $all; r=$(gone $all); echo "K3 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i"), $(echo $all | wc -w) processes reaped after $r s" | tee -a $d/times >/dev/null; tail -1 $d/times; done
+cat /proc/loadavg; for k in K4 no-op K1 K2 K3; do grep "^$k run" $d/times | sed -E 's/^[^:]*: ([0-9.]+) s.*/\1/' | sort -n | awk -v k=$k '{a[NR]=$1} END {printf "%s: median %.3f s, max %.3f s, %d runs\n", k, (a[5]+a[6])/2, a[NR], NR}'; done
+runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop; rm -rf $d
 ```
 
-Each kind's median and maximum are computed from its 10 lines and written under them. K3's tool-call check is two calls: the first
+The last line of the block prints each kind's median and maximum; each loop line runs with no `set -e`. K3's tool-call check is two calls: the first
 runs `bash scripts/pg-bootstrap.sh`; the next runs `runuser -u postgres -- /usr/lib/postgresql/18/bin/pg_ctl -D .pgdata status`.
 Both are recorded with their times.
+R7 after migrations: in the main checkout, after `make testdb`, `du -sb .pgdata` and `df -B1 --output=avail .`, also in
+`restarts.txt`.
 
 ## Cost per pocket (D-213; Opus at list prices, estimates)
 
@@ -75,7 +76,7 @@ Both are recorded with their times.
 | T011 to T013 proposals, fold and merge, record and mark | overview | $6 |
 
 Total about $70, or $59 with no fix pass and check. The stop switch is at twice the estimate, $140 (D-213). Wall time: the restart
-file starts seven clusters (tens of seconds); the restart list's 15 defects take about 15 minutes, once.
+file starts seven clusters (tens of seconds); the restart list's 16 defects take about 15 minutes, once.
 
 ## Fold at the merge
 - Register: an entry only if a fact forces a decision; the next id is D-223 (D-221 is C's, D-222 the retired passes). D-223 records where the data dir

@@ -78,11 +78,6 @@ EOF
 else
   log "data dir already initialised (PG_VERSION $(cat "$PGDATA/PG_VERSION"))"
 fi
-if ! grep -q "^shared_preload_libraries = 'pg_stat_statements'" "$PGDATA/postgresql.conf"; then
-  log "enabling pg_stat_statements (P003 S)"
-  printf "shared_preload_libraries = 'pg_stat_statements'\npg_stat_statements.track = all\n" >> "$PGDATA/postgresql.conf"
-  as_pg "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1 && as_pg "$PGBIN/pg_ctl" -D "$PGDATA" -m fast -w restart -l "$PGDATA/server.log" >/dev/null
-fi
 as_pg mkdir -p "$PGSOCK"
 
 # 4. start if needed (a stale postmaster.pid after a kill is handled by pg_ctl and postgres)
@@ -130,16 +125,6 @@ if [ "$(psql_pg -c "select 1 from pg_database where datname='$APP_DB'")" != "1" 
   psql_pg -c "create database $APP_DB owner owner_migrator"
 fi
 psql_pg -c "alter database $APP_DB owner to owner_migrator"
-# P002's single dev role is retired: its objects move to owner_migrator (idempotent).
-for legacy_role in tribe_dev; do
-  if [ "$(psql_pg -c "select 1 from pg_roles where rolname='$legacy_role'")" = "1" ]; then
-    for d in $(psql_pg -c "select datname from pg_database where datallowconn and datname not in ('template1','postgres')"); do
-      psql_pg -d "$d" -c "reassign owned by $legacy_role to owner_migrator" -c "drop owned by $legacy_role"
-    done
-    [ "$(psql_pg -c "select 1 from pg_database where datname='tribe_test'")" = "1" ] && psql_pg -c "drop database tribe_test with (force)"
-    psql_pg -c "drop role $legacy_role" && log "retired role $legacy_role"
-  fi
-done
 psql_pg -d "$APP_DB" -c "create extension if not exists pg_stat_statements"
 psql_pg -d "$APP_DB" -c "grant pg_read_all_stats to owner_migrator"
 want="PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL"

@@ -150,6 +150,7 @@ Every defect must be caught (0 survivors). A defect that no test could catch is 
 `scripts/pg-bootstrap.sh`:
 - the missing-binary branch installs with apt again;
 - the default major is 16;
+- the reach check is skipped;
 - the start step is skipped when the server is down;
 - a leftover `postmaster.pid` counts as running;
 - the stop step does not stop;
