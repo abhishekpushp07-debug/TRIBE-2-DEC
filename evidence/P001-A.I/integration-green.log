@@ -1,5 +1,5 @@
-$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (commit 7721f90, the final code commit of P001-A.I version 3e: script as at bd3e0a7, integration test as at 4dffe71, canaries as at 23ec4b5; run in the branch's worktree at 7721f90, whose scripts/ had no uncommitted change (git diff --quiet 7721f90 -- scripts/); 2026-12-09T16:43:12Z, v24.22.3; NODE_TEST_CONTEXT unset; TMPDIR=<scratch>/rework-I3e/int/tmp; HOME=<scratch>/rework-I3e/int/home; GRADLE_USER_HOME=<scratch>/rework-I3e/int/gradle; JAVA_TOOL_OPTIONS had -Duser.home=<scratch>/rework-I3e/int/userhome and -Djava.io.tmpdir=<scratch>/rework-I3e/int/jtmp appended, its value not printed; run in a private mount namespace (unshare -m) whose /tmp was an empty tmpfs apart from the folder that holds <scratch>, bound back in; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them; an earlier run at 57d84e4, with the same three files, also passed, in 27.5 s: this log replaces its log)
-✔ I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics (14251.295425ms)
+$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (commit 40d23c4, whose script is as at 8e03dbf, the final code commit of P001-A.I version 3f; integration test as at 4dffe71, canaries as at 23ec4b5; run in the branch's worktree at 40d23c4, whose scripts/ had no uncommitted change (git diff --quiet HEAD -- scripts/); 2026-12-09T17:41:42Z, v24.22.3; NODE_TEST_CONTEXT unset; TMPDIR=<scratch>/rework-I3f/int/tmp; HOME=<scratch>/rework-I3f/int/home; GRADLE_USER_HOME=<scratch>/rework-I3f/int/gradle; JAVA_TOOL_OPTIONS had -Duser.home=<scratch>/rework-I3f/int/userhome and -Djava.io.tmpdir=<scratch>/rework-I3f/int/jtmp appended, its value not printed; run in a private mount namespace (unshare -m) whose /tmp was an empty tmpfs apart from the folder that holds <scratch>, bound back in; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them; this log replaces version 3e's, at 7721f90)
+✔ I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics (10524.386219ms)
 ℹ installed: cmdline-tools 24.0, platform-tools 37.0.3 (newest at install time), build-tools 36.0.0
 ℹ tests 1
 ℹ suites 0
@@ -8,11 +8,11 @@ $ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-report
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 14317.537776
-exit 0; real 14.360509316 s
+ℹ duration_ms 10592.730363
+exit 0; real 10.639754615 s
 after the run, measured: in /tmp, apart from the folder that holds <scratch>, one entry: /tmp/hsperfdata_root, a folder
   (mode 755) with 0 entries (before the run: none). The CLI's JVM creates that folder when it is missing and leaves it
   there, empty, whatever java.io.tmpdir says; its performance-data file in it is removed when the JVM exits (R7). Entries
-  in <scratch>/rework-I3e/int/userhome: 0, in .../int/jtmp: 0, in TMPDIR: 0, in HOME: 0, in GRADLE_USER_HOME: 0; paths
+  in <scratch>/rework-I3f/int/userhome: 0, in .../int/jtmp: 0, in TMPDIR: 0, in HOME: 0, in GRADLE_USER_HOME: 0; paths
   newer than a marker made before the run, in /root/android-sdk /root/.android /root/.gradle /root/.java /root/.kotlin
   /root/.m2 /root/.cache/JNA: 0.

@@ -1,5 +1,5 @@
-# P001-A.I version 3e: lint, strict types and the sizes, at commit 7721f90, the final code (script as at bd3e0a7, tests
-# as at 7721f90, mutations.py as at 57d84e4), 2026-12-09, run from the repository root. Tools: shellcheck 0.11.0, Node
+# P001-A.I version 3f: lint, strict types and the sizes, at commit 40d23c4, whose script and tests are as at 8e03dbf, the
+# final code (mutations.py as at 40d23c4), 2026-12-09, run from the repository root. Tools: shellcheck 0.11.0, Node
 # v24.22.3, ESLint v9.39.5 with the repository's eslint.config.mjs, TypeScript 5.9.3, ruff 0.16.9, mypy 2.3.1; for the
 # sizes only, shfmt v3.15.0 and prettier 3.10.2.
 # Each command: the line after "$", its output, its exit code (a pipeline's, with pipefail).
@@ -10,25 +10,26 @@ exit 0
 
 ## Shell: shellcheck -o all (every optional check too), findings counted by code, then those other than SC2250 and SC2292
 $ shellcheck -o all -f gcc scripts/p001/android-sdk.sh | grep -o 'SC[0-9]*' | sort | uniq -c
-     53 SC2250
-      9 SC2292
+     57 SC2250
+     10 SC2292
       2 SC2312
 exit 1
 
 $ shellcheck -o all -f gcc scripts/p001/android-sdk.sh | grep -v -e SC2250 -e SC2292
-scripts/p001/android-sdk.sh:33:8: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
-scripts/p001/android-sdk.sh:33:62: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+scripts/p001/android-sdk.sh:34:8: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+scripts/p001/android-sdk.sh:34:62: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
 exit 1
 
 ## Shell: code lines and complexity per function, limit 10 (the counter left evidence/ by D-170; run from git)
-$ git show 68c4767:evidence/P001-A.I/shmetrics.sh > <scratch>/rework-I3e/shmetrics.sh
+$ git show 68c4767:evidence/P001-A.I/shmetrics.sh > <scratch>/rework-I3f/shmetrics.sh
 exit 0
 
-$ bash <scratch>/rework-I3e/shmetrics.sh scripts/p001/android-sdk.sh
-code lines: 52
-  (top level)  complexity 10
+$ bash <scratch>/rework-I3f/shmetrics.sh scripts/p001/android-sdk.sh
+code lines: 56
+  (top level)  complexity 8
   fetch        complexity 3
   missing      complexity 5
+  preflight    complexity 5
   say          complexity 1
   vacant       complexity 3
 exit 0
@@ -54,12 +55,12 @@ $ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-android-sdk.te
   100:1    warning  Function 'served' has a complexity of 3. Maximum allowed is 1     complexity
   118:1    warning  Async function 'run' has a complexity of 4. Maximum allowed is 1  complexity
   149:1    warning  Function 'place' has a complexity of 6. Maximum allowed is 1      complexity
-  193:133  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
-  195:42   warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
-  241:164  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
-  290:125  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
-  314:366  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
-  341:125  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
+  194:133  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
+  196:42   warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+  250:164  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
+  299:125  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
+  323:366  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
+  350:125  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
 
 ✖ 17 problems (0 errors, 17 warnings)
 
@@ -102,71 +103,60 @@ script, prettier --no-config --print-width 100 for JavaScript (D-176: a line tar
 shmetrics.sh (above) on the committed shell script, whose top level counts as one function; for JavaScript,
 npx eslint --no-config-lookup --rule '{"complexity":["warn",0]}' -f json --stdin --stdin-filename <file> (functions
 only; module-level code is not counted). Total complexity is fns plus dec.
-Commits: 317cf0d is version 3d, where this round starts; 83fee94 holds the tests first (red log r10); bd3e0a7 is
-version 3e at green (vacant), before the simplify pass; de08ff0 is the simplify pass; 57d84e4 adds only mutations.py
-and a task line; 7721f90, the final code, gives R11's cmdline-tools/latest cases their launcher again, which de08ff0
-had taken out (below).
+Commits: 83fd573 is version 3e, where this round starts; 71b8ccd holds the tests first (red log r11); a52ce39 is
+version 3f at green, before the simplify pass; 8e03dbf is the simplify pass, the final code; 40d23c4 adds only
+mutations.py.
 
   commit   file                              lines  code  fns  dec  max
-  317cf0d  android-sdk.sh                       66    66    4   15   10
-  317cf0d  p001-android-sdk.test.mjs           303   456   41   22    5
-  317cf0d  p001-android-sdk.integration.mjs     47    61    6    4    2
-  317cf0d  p001-android-sdk.canaries.mjs        15    21    0    0    0
-  83fee94  android-sdk.sh                       66    66    4   15   10
-  83fee94  p001-android-sdk.test.mjs           349   488   50   27    6
-  83fee94  p001-android-sdk.integration.mjs     47    61    6    4    2
-  83fee94  p001-android-sdk.canaries.mjs        15    21    0    0    0
-  bd3e0a7  android-sdk.sh                       70    70    5   17   10
-  bd3e0a7  p001-android-sdk.test.mjs           349   488   50   27    6
-  bd3e0a7  p001-android-sdk.integration.mjs     47    61    6    4    2
-  bd3e0a7  p001-android-sdk.canaries.mjs        15    21    0    0    0
-  de08ff0  android-sdk.sh                       70    70    5   17   10
-  de08ff0  p001-android-sdk.test.mjs           347   485   50   27    6
-  de08ff0  p001-android-sdk.integration.mjs     47    61    6    4    2
-  de08ff0  p001-android-sdk.canaries.mjs        15    21    0    0    0
-  57d84e4  android-sdk.sh                       70    70    5   17   10
-  57d84e4  p001-android-sdk.test.mjs           347   485   50   27    6
-  57d84e4  p001-android-sdk.integration.mjs     47    61    6    4    2
-  57d84e4  p001-android-sdk.canaries.mjs        15    21    0    0    0
-  7721f90  android-sdk.sh                       70    70    5   17   10
-  7721f90  p001-android-sdk.test.mjs           350   488   50   27    6
-  7721f90  p001-android-sdk.integration.mjs     47    61    6    4    2
-  7721f90  p001-android-sdk.canaries.mjs        15    21    0    0    0
+  83fd573  android-sdk.sh                       70    70    5   17   10
+  83fd573  p001-android-sdk.test.mjs           350   488   50   27    6
+  83fd573  p001-android-sdk.integration.mjs     47    61    6    4    2
+  83fd573  p001-android-sdk.canaries.mjs        15    21    0    0    0
+  71b8ccd  android-sdk.sh                       70    70    5   17   10
+  71b8ccd  p001-android-sdk.test.mjs           359   498   51   27    6
+  71b8ccd  p001-android-sdk.integration.mjs     47    61    6    4    2
+  71b8ccd  p001-android-sdk.canaries.mjs        15    21    0    0    0
+  a52ce39  android-sdk.sh                       71    71    5   19   12
+  a52ce39  p001-android-sdk.test.mjs           359   498   51   27    6
+  a52ce39  p001-android-sdk.integration.mjs     47    61    6    4    2
+  a52ce39  p001-android-sdk.canaries.mjs        15    21    0    0    0
+  8e03dbf  android-sdk.sh                       74    74    6   19    8
+  8e03dbf  p001-android-sdk.test.mjs           359   498   51   27    6
+  8e03dbf  p001-android-sdk.integration.mjs     47    61    6    4    2
+  8e03dbf  p001-android-sdk.canaries.mjs        15    21    0    0    0
+  40d23c4  android-sdk.sh                       74    74    6   19    8
+  40d23c4  p001-android-sdk.test.mjs           359   498   51   27    6
+  40d23c4  p001-android-sdk.integration.mjs     47    61    6    4    2
+  40d23c4  p001-android-sdk.canaries.mjs        15    21    0    0    0
 
-The simplify pass, bd3e0a7 to 7721f90:
-- installer (scripts/p001/android-sdk.sh): unchanged, 70 code lines; total complexity 22 (17 decision points over 5
-  functions); highest 10, its top level, at the limit.
-- unit tests (p001-android-sdk.test.mjs): 488 code lines at both ends; total complexity 77 (50 functions, 27 decision
-  points); highest 6 (place()). de08ff0 cut 488 to 485 by leaving the stub launcher out of R11's cmdline-tools/latest
-  cases; with that, the planted defect "R3 any executable bin/android counts as the tools" passed all 16 tests (the
-  planted-defect run at 57d84e4: 116 of 117 caught), so 7721f90 puts the launcher back: simplicity never removes
-  protection (CLAUDE.md D15, D16).
-- integration test 61 and canary list 21 code lines, unchanged; all three test files 570 at both ends.
-This round, 317cf0d to 7721f90: installer 66 to 70 code lines, total complexity 19 to 22 (vacant() and the pre-flight
-loop: 4 to 5 functions, 15 to 17 decision points), highest 10 to 10; unit tests 456 to 488 code lines, total complexity
-63 to 77, highest 5 to 6 (the outside() check moved into run() for every run, the read-at-timeout guard, installs(),
-place() and the 22 R11 cases with their pass side).
-What was tried, for cuts under 2 times. Installer, measured on a copy of bd3e0a7's script with shfmt and shmetrics.sh:
-vacant() taking the test as its first argument (vacant -d <path> ..., vacant -f <path> ...), so the two "[ ... ] ||"
-before it go: 70 code lines (the same), total complexity 22 to 21, highest 10 to 8; not taken, because the
-cmdline-tools/latest call, which must refuse anything, then needs a test that is always false for a path (-z), a trick a
-reader has to decode. One refusal text for every path (dropping vacant()'s second argument): no line and no branch
-saved, since each argument sits on a line that stays, and R11's line would no longer say what the thing is not. Unit
-tests: place() without the stub launcher for the latest cases (488 to 485; taken in de08ff0, undone in 7721f90, above).
-Considered and not measured: R11's cases as subtests (adds a t.test wrapper per case, more lines, and changes the
-suite's test count) and the two R11 tests as one table (mixes a refusal and a passing install in one test and loses the
-pass side's own test name, which ruling 3 of version 3e asks for). Halving the tests would mean dropping tests or the
-whole-output comparisons the reviews asked for, and simplicity never removes protection. Version 3d's simplify pass and
-what it tried: git show 317cf0d:evidence/P001-A.I/lint.txt.
+The simplify pass, a52ce39 to 8e03dbf:
+- installer (scripts/p001/android-sdk.sh): 71 to 74 code lines; total complexity 24 to 25 (5 to 6 functions, 19
+  decision points at both ends); highest 12 to 8. a52ce39's two decision points (the relative path's test and the
+  guard's -L half) took the top level from 10 to 12, over the limit of 10; the two pre-flight lines move into
+  preflight(), called once, which brings the top level to 8 and preflight() to 5, at the cost of 3 lines (its first
+  line, its closing brace and the call). It cuts no branch: it is there for the limit.
+- unit tests (p001-android-sdk.test.mjs): unchanged, 498 code lines; total complexity 78 (51 functions, 27 decision
+  points); highest 6 (place()).
+- integration test 61 and canary list 21 code lines, unchanged.
+This round, 83fd573 to 8e03dbf: installer 70 to 74 code lines, total complexity 22 to 25, highest 10 to 8; unit tests
+488 to 498 code lines, total complexity 77 to 78, highest 6 to 6 (the new R1 test; place()'s two link kinds in one
+branch, which places the target beside the link, so the R11 case for a link to a regular file costs no branch).
+What was tried, for cuts under 2 times. Considered and not taken: the guard as one test, [ -f "$p" -a ! -L "$p" ],
+which shmetrics.sh would count as no decision point, but -a is not well defined (shellcheck SC2166) and the condition
+is the same; the absolute path without a branch, SDK="$(realpath -ms -- "$SDK")", which drops a trailing newline from
+the path and folds .. lexically (R1 promises whatever characters); -- on every command that takes the path, in place of
+the absolute path, which unzip does not accept and which would still hand the CLI a relative --sdk; a constant for
+"$CLI_HOME/bin/android-cli" (5 uses), one more line and no branch saved. Version 3e's simplify pass and what it tried:
+git show 83fd573:evidence/P001-A.I/lint.txt.
 
 ## Notes
 - shellcheck's default set is clean. The optional checks (-o all) find only SC2250 (braces around every variable),
-  SC2292 ([[ ]] instead of [ ]), both style options the default set leaves out, and SC2312 at line 33, a return value
+  SC2292 ([[ ]] instead of [ ]), both style options the default set leaves out, and SC2312 at line 34, a return value
   masked in a command substitution: missing() compares the CLI's SHA-256 with the pin, and a missing file must give an
-  empty sum (so the CLI counts as missing), not stop the script. vacant() and the pre-flight lines add 5 SC2250 and 1
-  SC2292 (48 and 8 at 317cf0d).
+  empty sum (so the CLI counts as missing), not stop the script. Version 3f's lines add 4 SC2250 and 1 SC2292 (53 and 9
+  at 83fd573).
 - Every function is within the limits (complexity at most 10, nesting depth at most 3). The highest are the shell
-  script's top level (10), the test helpers place() (6) and installed() (5) and, in mutations.py, 1: plant() does not
+  script's top level (8), the test helpers place() (6) and installed() (5) and, in mutations.py, 1: plant() does not
   branch (every defect is a plain string).
 - The three JavaScript files type-check with strict, noUncheckedIndexedAccess and exactOptionalPropertyTypes, and hold
   no JSDoc type-assertion cast (the grep counts /** @type {…} */ ( and finds none; exit 1 means no line matched).
