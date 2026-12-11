@@ -82,9 +82,9 @@
   {
    "id": "l1-redlog-hash-filtered",
    "file": "scripts/redlog.mjs",
-   "find": "blobs(root, [p])[0]",
+   "find": "entryOf(root, p)?.id",
    "replace": "git(\"hash-object\", \"--\", p).trim()",
-   "covers": "R49 L1 (iii)"
+   "covers": "R49 L1 (iii), R71 a link's text"
   },
   {
    "id": "l1-mutate-hash-filtered",
@@ -96,7 +96,7 @@
   {
    "id": "l1-gate-index-unread",
    "file": "scripts/gate.mjs",
-   "find": "...z(\"ls-files\", \"-z\"), ",
+   "find": "...index.keys(), ",
    "replace": "",
    "covers": "R50 L1 (ii) (iii)"
   },
@@ -116,23 +116,23 @@
   },
   {
    "id": "l1-gate-link-skipped",
-   "file": "scripts/gate.mjs",
-   "find": "return `120000 ${blobOf(root, readlinkSync(at, \"buffer\"))}`;",
+   "file": "scripts/hardened-git.mjs",
+   "find": "return { mode: \"120000\", id: blobOf(cwd, readlinkSync(at, \"buffer\")) };",
    "replace": "return null;",
    "covers": "R50"
   },
   {
    "id": "l1-gate-link-followed",
-   "file": "scripts/gate.mjs",
+   "file": "scripts/hardened-git.mjs",
    "find": "constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK",
    "replace": "constants.O_RDONLY | constants.O_NONBLOCK",
-   "covers": "R50"
+   "covers": "R50, R71 one reader"
   },
   {
    "id": "l1-gate-link-text-unread",
-   "file": "scripts/gate.mjs",
-   "find": "blobOf(root, readlinkSync(at, \"buffer\"))",
-   "replace": "blobs(root, [p])[0]",
+   "file": "scripts/hardened-git.mjs",
+   "find": "blobOf(cwd, readlinkSync(at, \"buffer\"))",
+   "replace": "blobs(cwd, [p])[0]",
    "covers": "R50"
   },
   {
@@ -1397,9 +1397,9 @@
   },
   {
    "id": "r4x-empty-file-skipped",
-   "file": "scripts/gate.mjs",
-   "find": "return s.isFile() ? `",
-   "replace": "return s.isFile() && s.size > 0 ? `",
+   "file": "scripts/hardened-git.mjs",
+   "find": "return s.isFile() ? {",
+   "replace": "return s.isFile() && s.size > 0 ? {",
    "covers": "R50, R64 every file"
   },
   {
@@ -1447,8 +1447,8 @@
   {
    "id": "r5-signature-shown",
    "file": "scripts/hardened-git.mjs",
-   "find": ", \"-c\", \"log.showSignature=false\"]",
-   "replace": "]",
+   "find": ", \"-c\", \"log.showSignature=false\",",
+   "replace": ",",
    "covers": "R59 no signature check"
   },
   {
@@ -1488,16 +1488,16 @@
   },
   {
    "id": "r5-exec-bit-ignored",
-   "file": "scripts/gate.mjs",
+   "file": "scripts/hardened-git.mjs",
    "find": "s.mode & 0o100 ? \"100755\" : \"100644\"",
    "replace": "\"100644\"",
    "covers": "R61 100755"
   },
   {
    "id": "r5-link-mode-as-file",
-   "file": "scripts/gate.mjs",
-   "find": "return `120000 ${",
-   "replace": "return `100644 ${",
+   "file": "scripts/hardened-git.mjs",
+   "find": "return { mode: \"120000\", id:",
+   "replace": "return { mode: \"100644\", id:",
    "covers": "R61 120000"
   },
   {
@@ -1544,7 +1544,7 @@
   },
   {
    "id": "r5-vanished-crashes",
-   "file": "scripts/gate.mjs",
+   "file": "scripts/hardened-git.mjs",
    "find": "if (gone(e)) return null; throw e; }",
    "replace": "throw e; }",
    "covers": "R63 a vanished file"
@@ -1569,6 +1569,174 @@
    "find": "if (realpathSync(top) !== realpathSync(root)) problems.push(",
    "replace": "if (false) problems.push(",
    "covers": "R65 core.worktree"
+  },
+  {
+   "id": "r6-redlog-base-unchecked",
+   "file": "scripts/redlog.mjs",
+   "find": "if (spawnGit([\"rev-parse\", \"--verify\", \"--quiet\", `${cfg.base}^{commit}`], { cwd: root }).status !== 0) {",
+   "replace": "if (false) {",
+   "covers": "R67 a base the clone lacks"
+  },
+  {
+   "id": "r6-graft-advice-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ",\n  \"-c\", \"advice.graftFileDeprecated=false\"]",
+   "replace": "]",
+   "covers": "R68 no graft advice"
+  },
+  {
+   "id": "r6-error-first-line",
+   "file": "scripts/hardened-git.mjs",
+   "find": "ls.find((l) => /^(fatal|error):/.test(l)) ?? ls[0]",
+   "replace": "ls[0]",
+   "covers": "R68 git's fatal line"
+  },
+  {
+   "id": "r6-error-fatal-only",
+   "file": "scripts/hardened-git.mjs",
+   "find": "/^(fatal|error):/",
+   "replace": "/^fatal:/",
+   "covers": "R68 an error: line"
+  },
+  {
+   "id": "r6-error-no-first-line",
+   "file": "scripts/hardened-git.mjs",
+   "find": " ?? ls[0] ?? ",
+   "replace": " ?? ",
+   "covers": "R68 else the first line"
+  },
+  {
+   "id": "r6-filemode-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "const fileMode = git(\"config\", \"--bool\", \"--default=true\", \"--get\", \"core.fileMode\").trim() !== \"false\";",
+   "replace": "const fileMode = true;",
+   "covers": "R69 core.fileMode false"
+  },
+  {
+   "id": "r6-filemode-unset-false",
+   "file": "scripts/gate.mjs",
+   "find": "\"--default=true\"",
+   "replace": "\"--default=false\"",
+   "covers": "R69 unset is true"
+  },
+  {
+   "id": "r6-filemode-always-index",
+   "file": "scripts/gate.mjs",
+   "find": "fileMode || e.mode === \"120000\" ?",
+   "replace": "e.mode === \"120000\" ?",
+   "covers": "R69 the file's mode where core.fileMode is true"
+  },
+  {
+   "id": "r6-filemode-link-from-index",
+   "file": "scripts/gate.mjs",
+   "find": "fileMode || e.mode === \"120000\" ?",
+   "replace": "fileMode ?",
+   "covers": "R69 a link is 120000"
+  },
+  {
+   "id": "r6-filemode-index-any-mode",
+   "file": "scripts/gate.mjs",
+   "find": "/^100(644|755)$/.test(was) ? was",
+   "replace": "was ? was",
+   "covers": "R69 only a file's index mode"
+  },
+  {
+   "id": "r6-filemode-new-from-file",
+   "file": "scripts/gate.mjs",
+   "find": ": \"100644\";\n  return `${m} ${e.id}`;",
+   "replace": ": e.mode;\n  return `${m} ${e.id}`;",
+   "covers": "R69 a new path is 100644"
+  },
+  {
+   "id": "r6-unmerged-first-stage",
+   "file": "scripts/gate.mjs",
+   "find": "!index.has(p) || stage === \"2\"",
+   "replace": "!index.has(p)",
+   "covers": "R69 stage 2 of an unmerged path"
+  },
+  {
+   "id": "r6-paths-utf8",
+   "file": "scripts/gate.mjs",
+   "find": "encoding: \"latin1\" })",
+   "replace": "encoding: \"utf8\" })",
+   "covers": "R70 paths are bytes"
+  },
+  {
+   "id": "r6-covers-not-bytes",
+   "file": "scripts/gate.mjs",
+   "find": "const p = bytes(c.path);",
+   "replace": "const p = c.path;",
+   "covers": "R70 a red log's path"
+  },
+  {
+   "id": "r6-prefix-not-bytes",
+   "file": "scripts/gate.mjs",
+   "find": "const production = cfg.production.map(bytes)",
+   "replace": "const production = cfg.production",
+   "covers": "R70 a production folder"
+  },
+  {
+   "id": "r6-exempt-not-bytes",
+   "file": "scripts/gate.mjs",
+   "find": "exempt = (cfg.exempt ?? []).map(bytes)",
+   "replace": "exempt = (cfg.exempt ?? [])",
+   "covers": "R70 an exempt path"
+  },
+  {
+   "id": "r6-name-not-decoded",
+   "file": "scripts/gate.mjs",
+   "find": "${shown(p)}: production file changed",
+   "replace": "${p}: production file changed",
+   "covers": "R70 printed as UTF-8"
+  },
+  {
+   "id": "r6-redlog-link-target",
+   "file": "scripts/redlog.mjs",
+   "find": "entryOf(root, p)?.id",
+   "replace": "entryOf(root, realpathSync(join(root, p)).slice(realpathSync(root).length + 1))?.id",
+   "covers": "R71 a link's text, not its target"
+  },
+  {
+   "id": "p1-any-exec-bit",
+   "file": "scripts/hardened-git.mjs",
+   "find": "s.mode & 0o100 ? \"100755\"",
+   "replace": "s.mode & 0o111 ? \"100755\"",
+   "covers": "R73 git takes the owner's exec bit only"
+  },
+  {
+   "id": "p2-header-string-length",
+   "file": "scripts/hardened-git.mjs",
+   "find": ".update(`blob ${b.length}\\0`)",
+   "replace": ".update(`blob ${data.length}\\0`)",
+   "covers": "R73 a header counts bytes"
+  },
+  {
+   "id": "p3-enotdir-crashes",
+   "file": "scripts/hardened-git.mjs",
+   "find": "[\"ENOENT\", \"ENOTDIR\", \"EINVAL\"]",
+   "replace": "[\"ENOENT\", \"EINVAL\"]",
+   "covers": "R73 a path under a file is absent"
+  },
+  {
+   "id": "p5-default-ignore-off",
+   "file": "scripts/gate.mjs",
+   "find": "const others = z(...(excludes ? [\"-c\", `core.excludesFile=${excludes}`] : [])",
+   "replace": "const others = z(...[\"-c\", `core.excludesFile=${excludes ?? \"/dev/null\"}`]",
+   "covers": "R73 the default excludes file"
+  },
+  {
+   "id": "p7-blobs-read-as-text",
+   "file": "scripts/hardened-git.mjs",
+   "find": "readFileSync(join(cwd, p))",
+   "replace": "readFileSync(join(cwd, p), \"utf8\")",
+   "covers": "R73 bytes as they are"
+  },
+  {
+   "id": "p7-entry-read-as-text",
+   "file": "scripts/hardened-git.mjs",
+   "find": "blobOf(cwd, readFileSync(fd))",
+   "replace": "blobOf(cwd, readFileSync(fd, \"utf8\"))",
+   "covers": "R73 bytes as they are"
   }
  ]
 }

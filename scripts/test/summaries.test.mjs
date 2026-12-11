@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, copyFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
 const SUM = resolve("scripts/summaries.mjs");
 // R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
@@ -443,4 +444,38 @@ test("summaries: log settings and a failing git do not hide a stale card", () =>
   writeFileSync(join(bin, "git"), `#!/bin/sh\nfor a in "$@"; do [ "$a" = rev-list ] && { echo "fatal: injected" >&2; exit 128; }; done\nexec '${real}' "$@"\n`, { mode: 0o755 });
   const f = spawnSync("node", [SUM, "stale"], { cwd: d, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
   assert.notEqual(f.status, 0, f.stderr); assert.match(f.stderr, /git rev-list failed: fatal: injected/);
+});
+
+// Follow-ups after the last check of round 5 (R67, R68).
+test("summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise", () => {
+  // R5 F1 (R67): a shallow clone's boundary commit seems to add every file it holds, so stale read it as the last commit of a card
+  // last changed before it, and passed a stale card. A cloud session clones 50 commits: such a card is refused, with what to
+  // fetch, and every other card gets the full clone's verdict.
+  const d = repo(), T = "2026-03-09T10:00:00Z";
+  put(d, "docs/p.md", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`docs/p.md`\n"); commit(d, "2026-03-01T10:00:00Z");
+  put(d, "docs/p.md", "2\n"); commit(d, "2026-03-02T10:00:00Z");
+  put(d, "README.md", "x\n"); commit(d, "2026-03-03T10:00:00Z");
+  for (const c of ["q", "r"]) { put(d, `docs/${c}.md`, "1\n"); put(d, `specs/${c}/CARD.md`, `# Card\n\`docs/${c}.md\`\n`); }
+  commit(d, "2026-03-04T10:00:00Z"); put(d, "docs/r.md", "2\n"); commit(d, "2026-03-05T10:00:00Z");
+  const stale = (dir) => { const r = run(dir, "stale"); return [r.status, r.stderr]; }, full = [1, "specs/p/CARD.md: older than docs/p.md\nspecs/r/CARD.md: older than docs/r.md\n"];
+  assert.deepEqual(stale(d), full);
+  const c = join(tmp(), "clone"); assert.equal(spawnSync("git", ["clone", "-q", "--depth=3", pathToFileURL(d).href, c]).status, 0);
+  const boundary = git(c, T, "rev-parse", "HEAD~2").stdout.trim();
+  assert.equal(readFileSync(join(c, ".git", "shallow"), "utf8"), `${boundary}\n`);
+  assert.deepEqual(stale(c), [1, `specs/p/CARD.md: its last commit ${boundary.slice(0, 12)} is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)\nspecs/r/CARD.md: older than docs/r.md\n`]);
+  assert.equal(git(c, T, "fetch", "-q", "--unshallow").status, 0); assert.deepEqual(stale(c), full);
+});
+
+test("summaries: a card that names /dev/null or ../x.md is not stale", () => {
+  // R5 F2 (R68): stale ran git on every existing path a card names, also outside the repository, where git fails, so a card that
+  // names /dev/null (as cards name /tmp, /proc or /dev/kvm) stopped stale and failed the gate. Only a path that lies inside the
+  // root once ".." is resolved is checked, from the root, as before round 5.
+  const top = tmp(), d = join(top, "r"), T = "2026-03-01T10:00:00Z"; mkdirSync(d);
+  for (const a of [["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@example.invalid"]]) git(d, T, ...a);
+  put(top, "x.md", "notes\n"); put(d, "scripts/a.mjs", "1\n");
+  put(d, "specs/p/CARD.md", "# Card\nTools set `core.hooksPath` to `/dev/null`; notes in `../x.md` and `../`; code in `../r/scripts/a.mjs`.\n"); commit(d, T);
+  const stale = () => { const r = run(d, "stale"); return [r.status, r.stderr]; };
+  assert.deepEqual(stale(), [0, ""]);
+  put(d, "scripts/a.mjs", "2\n"); commit(d, "2026-03-02T10:00:00Z");
+  assert.deepEqual(stale(), [1, "specs/p/CARD.md: older than ../r/scripts/a.mjs\n"]);
 });

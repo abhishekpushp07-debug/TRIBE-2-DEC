@@ -389,8 +389,8 @@
   {
    "id": "r5-summaries-signature-shown",
    "file": "scripts/hardened-git.mjs",
-   "find": ", \"-c\", \"log.showSignature=false\"]",
-   "replace": "]",
+   "find": ", \"-c\", \"log.showSignature=false\",",
+   "replace": ",",
    "covers": "R59 no signature check"
   },
   {
@@ -427,6 +427,34 @@
    "find": "\"--encoding=UTF-8\", \"--format=%ct %cs\"",
    "replace": "\"--format=%ct %cs\"",
    "covers": "R65 i18n.logOutputEncoding in preview"
+  },
+  {
+   "id": "r6-shallow-card-passed",
+   "file": "scripts/summaries.mjs",
+   "find": "if ((cut ??= boundaries()).has(at)) {",
+   "replace": "if (false) {",
+   "covers": "R67 a boundary commit"
+  },
+  {
+   "id": "r6-outside-path-checked",
+   "file": "scripts/summaries.mjs",
+   "find": "return r === \"..\" || r.startsWith(\"../\") ? null : r;",
+   "replace": "return p;",
+   "covers": "R68 a path outside the root"
+  },
+  {
+   "id": "r6-parent-dir-checked",
+   "file": "scripts/summaries.mjs",
+   "find": "r === \"..\" || r.startsWith",
+   "replace": "r.startsWith",
+   "covers": "R68 the root's parent"
+  },
+  {
+   "id": "r6-path-as-written",
+   "file": "scripts/summaries.mjs",
+   "find": "\"--\", q).trim()",
+   "replace": "\"--\", p).trim()",
+   "covers": "R68 a path from the root"
   }
  ]
 }

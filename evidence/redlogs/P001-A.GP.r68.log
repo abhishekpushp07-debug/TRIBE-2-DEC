@@ -1,0 +1,32 @@
+✖ redlog: a covered link that did not change is not changed before its red log (895.758053ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1185.381785
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:983:1
+✖ redlog: a covered link that did not change is not changed before its red log (895.758053ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'cc798ff50da9473effe8bdb31c8c120fe42b61e3'
+  - '236a6bbd987f81cd3fadc6f2f5ca9d88f151dc2d'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:988:104)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'cc798ff50da9473effe8bdb31c8c120fe42b61e3',
+    expected: '236a6bbd987f81cd3fadc6f2f5ca9d88f151dc2d',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
