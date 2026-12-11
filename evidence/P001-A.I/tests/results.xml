@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs" time="0.122671" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs" time="0.047662" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R1 a CLI whose SHA-256 does not match is refused and never run" time="0.088605" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing" time="0.107710" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installed from zero, and HOME holds nothing else" time="0.131361" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder" time="0.133717" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME" time="0.041152" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing" time="0.052051" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again" time="0.307122" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines" time="0.051602" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R7 the CLI runs once with exactly --no-metrics --sdk=&lt;sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written" time="0.093029" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message" time="0.075297" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything" time="0.066693" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset" time="0.037222" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once" time="2.140759" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere" time="0.502518" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<testcase name="R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it" time="0.285353" classname="test" file="scripts/test/p001-android-sdk.test.mjs"/>
+	<!-- tests 17 -->
+	<!-- suites 0 -->
+	<!-- pass 17 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 4381.552101 -->
+</testsuites>

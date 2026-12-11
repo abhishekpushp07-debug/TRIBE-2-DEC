@@ -1074,3 +1074,13 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Options:** (a) switch to `opusplan` or the advisor mode for the hands' work; (b) keep God's Plan, start Sonnet's share as soon as the boundary holds, and draw the boundary's threat line.
 - **Choice:** (b). It keeps an independent Opus review of every diff, which is the quality bar, and it reaches the article's saving through the band of D-208.
 - **Undo:** delete this entry.
+
+## D-215 · The owner's list of 43 open-source repos and the rea-video repo, sent on 11 Dec "only if useful": none is added to Tribe now; four go on a watch list for the units that may need them (Rules 1, 77, 80; D-214)
+- **Status:** decided, 2026-12-11, by the head. The owner sent a video's chapter list, "43 Free Repos You Can Sell" (Scrapling, Dify, OpenSEO, Metabase, Paperless-ngx, Invoice Ninja, Listmonk, WhisperX, Pipecat, Chatwoot, Twenty, Activepieces, Formbricks, Documenso, Uptime Kuma, Typebot, Frappe HR and others), and the repo JuneYaooo/rea-video, with these words, verbatim: "Dekho kuch kaam ho toh hi use krna. Full satisfy ho tog decision khud lo." and "Yha jakar bi dekh lena lekin decide tum krna mai bas random de rha."
+- **Evidence:**
+  - [read, the list] The video sells outcomes to small businesses: each repo is self-hosted and run for a client as a service (price reports, invoices, inboxes, surveys, camera alerts, fleet GPS). None of them is a part Tribe's plan is missing.
+  - [read, rea-video's README of 11 Dec] It breaks a video down shot by shot (filmed, AI-made or coded, and how to remake it) into a VIDEO.md file, as a Python tool run inside a coding agent. It analyses ads and clips for remakes; Tribe hosts and plays its creators' videos through Mux (Rule 77) and needs no such analysis.
+  - [from God's Plan and this register] Rule 77 rents the best engine for video, live and payments; every self-hosted server would add a machine to run, patch and watch. The books' privacy rules already rejected hosted viewer analytics and the trackers Exodus lists (E11, C-010).
+- **Choice:** nothing is added now. Work stays on God's Plan's order; a repo is never added because a list names it.
+- **Watch list:** if a later unit needs uptime checks, a support inbox, bulk email or admin dashboards, its spec weighs Uptime Kuma, Chatwoot, Listmonk or Metabase against a rented service then, by Rule 80's numbers and the privacy rules, and records the result in that unit. rea-video belongs to the owner's ad work, outside Tribe.
+- **Undo:** delete this entry.
