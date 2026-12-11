@@ -260,8 +260,8 @@
   {
    "id": "x26-case-sensitive",
    "file": "scripts/crucial.mjs",
-   "find": "\"(/|$)\" : \"$\"}`, \"i\");",
-   "replace": "\"(/|$)\" : \"$\"}`);",
+   "find": "\"(/|$)\" : \"$\"}`, \"iu\");",
+   "replace": "\"(/|$)\" : \"$\"}`, \"u\");",
    "covers": "R1 X26 entries match in any letter case (claude.md, Crit/a.txt)"
   },
   {
@@ -750,29 +750,29 @@
   {
    "id": "x2-list-not-crucial",
    "file": "scripts/crucial.mjs",
-   "find": "?? (always(p) ? { entry: p } : null)",
-   "replace": "?? null",
+   "find": "hit(own.flat(), p) ?? always(p);",
+   "replace": "hit(own.flat(), p);",
    "covers": "R3 X2 the list and the anchor file are crucial whatever the lists say"
   },
   {
    "id": "x2-anchor-file-not-crucial",
    "file": "scripts/crucial.mjs",
-   "find": "[LIST, ANCHOR].includes(",
-   "replace": "[LIST].includes(",
+   "find": "const ALWAYS = [LIST, ANCHOR].map(",
+   "replace": "const ALWAYS = [LIST].map(",
    "covers": "R3 X1 a hands commit that changes the anchor file fails"
   },
   {
    "id": "x2-list-file-not-crucial",
    "file": "scripts/crucial.mjs",
-   "find": "[LIST, ANCHOR].includes(",
-   "replace": "[ANCHOR].includes(",
+   "find": "const ALWAYS = [LIST, ANCHOR].map(",
+   "replace": "const ALWAYS = [ANCHOR].map(",
    "covers": "R3 X1 a hands commit that adds or changes the list fails"
   },
   {
    "id": "x26-always-case",
    "file": "scripts/crucial.mjs",
-   "find": ".includes(p.toLowerCase())",
-   "replace": ".includes(p)",
+   "find": "const always = (p) => hit(ALWAYS, p);",
+   "replace": "const always = (p) => ALWAYS.find((e) => e.entry === p);",
    "covers": "R3 X26 the list and the anchor file in any letter case"
   },
   {
@@ -813,8 +813,8 @@
   {
    "id": "r3-merge-passes",
    "file": "scripts/crucial.mjs",
-   "find": "if (!(want.length",
-   "replace": "if (false && !(want.length",
+   "find": "if (!(want.length ? want : [base.get(p)])",
+   "replace": "if (false && !(want.length ? want : [base.get(p)])",
    "covers": "R3 a hands merge that does not keep each side's version fails"
   },
   {
@@ -1065,7 +1065,7 @@
   {
    "id": "r4-old-lines-judged",
    "file": "scripts/crucial.mjs",
-   "find": "(!created.has(f) && !judged.has(who[k]))",
+   "find": "(!created.has(f) && !judged.has(who[k]) && !deleted.has(from[k]))",
    "replace": "(false)",
    "covers": "R4 a line the anchor reaches is exempt"
   },
@@ -1114,15 +1114,15 @@
   {
    "id": "x3-line-suffix-kept",
    "file": "scripts/crucial.mjs",
-   "find": "raw.replace(/:\\d+(-\\d+)?$/, \"\")",
+   "find": "raw.replace(/(?:#L\\d+(?:-L\\d+)?|:\\d+(?:-\\d+)?)+$/, \"\")",
    "replace": "raw",
    "covers": "R4 X3 a trailing :<line> is dropped before matching (C1-6)"
   },
   {
    "id": "x3-line-range-kept",
    "file": "scripts/crucial.mjs",
-   "find": "/:\\d+(-\\d+)?$/",
-   "replace": "/:\\d+$/",
+   "find": "|:\\d+(?:-\\d+)?)+$/",
+   "replace": "|:\\d+)+$/",
    "covers": "R4 X3 a trailing :<line>-<line> is dropped before matching"
   },
   {
@@ -1544,6 +1544,216 @@
    "find": "const isTracked = new Set(files),",
    "replace": "const isTracked = new Set(git([\"ls-files\", \"-z\"]).split(\"\\0\")),",
    "covers": "R4 X20 X33 a name staged but not committed is no path (C3 M18)"
+  },
+  {
+   "id": "x34-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "const entering = commits.filter((m) => m.parents.length > 1)",
+   "replace": "const entering = commits.filter((m) => false)",
+   "covers": "R3 X34 a hands commit is judged where a merge brings it into a line (A3-1)"
+  },
+  {
+   "id": "x34-hands-merges-only",
+   "file": "scripts/crucial.mjs",
+   "find": "const entering = commits.filter((m) => m.parents.length > 1)",
+   "replace": "const entering = commits.filter((m) => m.parents.length > 1 && m.hands)",
+   "covers": "R3 X34 whoever signed the merge"
+  },
+  {
+   "id": "x34-first-parent-only",
+   "file": "scripts/crucial.mjs",
+   "find": "m.parents.flatMap((pi, i) =>",
+   "replace": "m.parents.slice(0, 1).flatMap((pi, i) =>",
+   "covers": "R3 X34 into every parent's line, whichever parent comes first"
+  },
+  {
+   "id": "x34-anchor-list",
+   "file": "scripts/crucial.mjs",
+   "find": "listOf(atEntry[i] ?? anchorList)",
+   "replace": "listOf(anchorList)",
+   "covers": "R3 X34 the list at the parent the commit enters"
+  },
+  {
+   "id": "x34-head-list",
+   "file": "scripts/crucial.mjs",
+   "find": "listOf(atEntry[i] ?? anchorList)",
+   "replace": "listOf(listBlob)",
+   "covers": "R3 X34 not HEAD's list: listing a path later changes no verdict"
+  },
+  {
+   "id": "x34-own-history-too",
+   "file": "scripts/crucial.mjs",
+   "find": "k !== i), reach([pi]))]",
+   "replace": "k !== i))]",
+   "covers": "R3 X34 only what the merge brings in, not the parent's own history"
+  },
+  {
+   "id": "x34-errors-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "failures.push(...errors.map((e) => `${short(h.id)}: ${LIST} at ${short(atEntry[i] ? pi : anchor)} line ${e.n}: ${e.why}`));",
+   "replace": "",
+   "covers": "R3 X34 a bad line in the list where a hands commit enters fails it"
+  },
+  {
+   "id": "x34-own-failure-repeated",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!e || h.failed.has(p)) continue;",
+   "replace": "if (!e) continue;",
+   "covers": "R3 X34 a path the commit's own lists failed is not named again"
+  },
+  {
+   "id": "x34-merges-skipped",
+   "file": "scripts/crucial.mjs",
+   "find": "if (h.parents.length < 2) { fail(\"a hands commit\"); continue; }",
+   "replace": "if (h.parents.length < 2) fail(\"a hands commit\"); continue;",
+   "covers": "R3 X34 a hands merge brought in is judged too"
+  },
+  {
+   "id": "x34-no-base-skipped",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!h.bases.length) { fail(\"a hands merge of histories with no merge base\"); continue; }",
+   "replace": "",
+   "covers": "R3 X7 X34 a hands merge with no merge base brought in fails"
+  },
+  {
+   "id": "x34-base-rule-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": ".every((v) => v === h.mine.get(p))) fail(",
+   "replace": ".every((v) => v === h.mine.get(p))) void (",
+   "covers": "R3 X34 a hands merge brought in keeps each side's version"
+  },
+  {
+   "id": "x35-no-unicode-folding",
+   "file": "scripts/crucial.mjs",
+   "find": "\"(/|$)\" : \"$\"}`, \"iu\");",
+   "replace": "\"(/|$)\" : \"$\"}`, \"i\");",
+   "covers": "R1 X35 entries match under Unicode case folding (A3-2)"
+  },
+  {
+   "id": "x36-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "p === \"specs\" || /^specs\\/[^/]+$/.test(p)",
+   "replace": "false",
+   "covers": "R4 X36 a specs entry that is not a folder fails (A3-3)"
+  },
+  {
+   "id": "x36-specs-itself",
+   "file": "scripts/crucial.mjs",
+   "find": "p === \"specs\" || ",
+   "replace": "",
+   "covers": "R4 X36 a specs that is not a folder fails"
+  },
+  {
+   "id": "x36-entries",
+   "file": "scripts/crucial.mjs",
+   "find": "|| /^specs\\/[^/]+$/.test(p)",
+   "replace": "",
+   "covers": "R4 X36 a symlink, a file or a gitlink in specs fails"
+  },
+  {
+   "id": "x37-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": " && !deleted.has(from[k])",
+   "replace": "",
+   "covers": "R4 X37 a line from a path a judged commit deleted is judged (A3-4)"
+  },
+  {
+   "id": "x37-origin-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "else if (l.startsWith(\"filename \")) pathOf.set(at, (path = unquote(l.slice(9))));",
+   "replace": "",
+   "covers": "R4 X37 blame names each line's path"
+  },
+  {
+   "id": "x37-group-path-lost",
+   "file": "scripts/crucial.mjs",
+   "find": "path = pathOf.get((at = l.slice(0, l.indexOf(\" \"))))",
+   "replace": "at = l.slice(0, l.indexOf(\" \"))",
+   "covers": "R4 X37 a group without a filename keeps its commit's path"
+  },
+  {
+   "id": "x37-group-path-not-kept",
+   "file": "scripts/crucial.mjs",
+   "find": "pathOf.set(at, (path = unquote(l.slice(9))))",
+   "replace": "(path = unquote(l.slice(9)))",
+   "covers": "R4 X37 a commit's filename is kept for its later groups"
+  },
+  {
+   "id": "x37-unquoted",
+   "file": "scripts/crucial.mjs",
+   "find": "path = unquote(l.slice(9))",
+   "replace": "path = l.slice(9)",
+   "covers": "R4 X37 blame quotes a path that holds a LF or a non-ASCII byte"
+  },
+  {
+   "id": "x37-octal-as-decimal",
+   "file": "scripts/crucial.mjs",
+   "find": "i + 1, i + 4), 8)",
+   "replace": "i + 1, i + 4), 10)",
+   "covers": "R4 X37 a quoted byte is octal"
+  },
+  {
+   "id": "x37-letter-escape",
+   "file": "scripts/crucial.mjs",
+   "find": "n: 10, v: 11",
+   "replace": "v: 11",
+   "covers": "R4 X37 a quoted LF is \\n"
+  },
+  {
+   "id": "x37-deleted-without-parent",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!has[0][i] && has.slice(1).some((h) => h[i])) deleted.add(p);",
+   "replace": "if (!has[0][i]) deleted.add(p);",
+   "covers": "R4 X37 a commit deletes a path only if a parent has it"
+  },
+  {
+   "id": "x38-hash-kept",
+   "file": "scripts/crucial.mjs",
+   "find": "(?:#L\\d+(?:-L\\d+)?|",
+   "replace": "(?:",
+   "covers": "R4 X38 a trailing #L<n> is dropped before matching (A3-5)"
+  },
+  {
+   "id": "x38-hash-range-kept",
+   "file": "scripts/crucial.mjs",
+   "find": "#L\\d+(?:-L\\d+)?|",
+   "replace": "#L\\d+|",
+   "covers": "R4 X38 a trailing #L<n>-L<m> is dropped"
+  },
+  {
+   "id": "x38-one-group",
+   "file": "scripts/crucial.mjs",
+   "find": ":\\d+(?:-\\d+)?)+$/",
+   "replace": ":\\d+(?:-\\d+)?)$/",
+   "covers": "R4 X38 every trailing :<n> group is dropped"
+  },
+  {
+   "id": "x39-q11-any-object",
+   "file": "scripts/crucial.mjs",
+   "find": "found[n++]?.type === \"blob\"",
+   "replace": "!!found[n++]",
+   "covers": "R4 X23 X39 a folder at a tasks path in a parent is no tasks file (A3 Q11)"
+  },
+  {
+   "id": "x39-q12-modified",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--diff-filter=A\"",
+   "replace": "\"--diff-filter=AM\"",
+   "covers": "R3 X28 X39 a commit that changes a LF path it did not add passes (A3 Q12)"
+  },
+  {
+   "id": "x39-q13-del",
+   "file": "scripts/crucial.mjs",
+   "find": "c < 0x20 || c >= 0x7f ?",
+   "replace": "c < 0x20 || c > 0x7f ?",
+   "covers": "R3 X28 X39 git quotes DEL in octal (A3 Q13)"
+  },
+  {
+   "id": "x39-q14-control",
+   "file": "scripts/crucial.mjs",
+   "find": "const named = (p) => (/[\\x00-\\x1f\\x7f]/.test(p)",
+   "replace": "const named = (p) => (/[\\n\\r]/.test(p)",
+   "covers": "R3 X28 X39 a failure quotes ESC and every other control byte (A3 Q14)"
   },
   {
    "id": "x15-reader-dot",

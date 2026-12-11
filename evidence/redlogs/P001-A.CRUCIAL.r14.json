@@ -1,0 +1,26 @@
+{
+ "pocket": "P001-A.CRUCIAL.r14",
+ "recorded_at": "2026-12-11T17:45:41.450Z",
+ "head": "5135aa2637f8eb9f2dbfbe9cc1fc3d378b5f74ca",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M evidence/P001-A.CRUCIAL/list-derivation.txt",
+  "A  evidence/redlogs/P001-A.CRUCIAL.r13.json",
+  "A  evidence/redlogs/P001-A.CRUCIAL.r13.log",
+  " M scripts/crucial.mjs",
+  " M scripts/test/crucial.test.mjs",
+  " M specs/P001-A.CRUCIAL/defects/crucial.json",
+  " M specs/P001-A.CRUCIAL/plan.md",
+  " M specs/P001-A.CRUCIAL/spec.md"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/crucial.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/crucial.mjs",
+   "at_base": null,
+   "at_record": "605b83a435e66e614693ae30d5f12057c20bf4e7"
+  }
+ ],
+ "log": "P001-A.CRUCIAL.r14.log"
+}

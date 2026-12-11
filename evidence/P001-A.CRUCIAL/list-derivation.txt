@@ -47,7 +47,7 @@
 # list, matches it too.
 #
 # Check: each line marked with a kind matches an entry of plan/crucial-paths.txt and each "ordinary" line matches none
-# (0 mismatches, with the matcher of scripts/crucial.mjs). 4160 files: 2342 crucial, 1818 ordinary.
+# (0 mismatches, with the matcher of scripts/crucial.mjs). 4164 files: 2346 crucial, 1818 ordinary.
 
 .claude/agents/lean-worker.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
 .claude/skills/README.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
@@ -1975,6 +1975,10 @@ evidence/redlogs/P001-A.CRUCIAL.r11.json — kind 8 (the proof system): a red lo
 evidence/redlogs/P001-A.CRUCIAL.r11.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r12.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r12.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r13.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r13.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r14.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r14.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r3.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r3.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r4.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)

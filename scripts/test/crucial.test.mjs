@@ -76,6 +76,8 @@ function expect(c, failures) {
 }
 const by = (r, name, path, entry) => `${r.short(name)}: ${path} matches ${entry} (a hands commit)`;
 const merged = (r, name, path, entry) => `${r.short(name)}: ${path} matches ${entry} (a hands merge that does not keep each side's version)`;
+// X34: a hands commit judged where a merge brings it into a line
+const via = (r, name, path, entry, m) => `${r.short(name)}: ${path} matches ${entry} (a hands commit, merged by ${r.short(m)})`;
 
 // R1 The list.
 test("crucial: a bad list line fails the check", () => {
@@ -1028,7 +1030,8 @@ test("crucial: a hands merge keeps a listed path only as a parent that lists it 
     ["l1", ["base"], { [L]: "crit/\ncrit2/\n", "crit/a.txt": "1\n" }],
     ["m1", ["h1", "l1"], { [L]: "crit/\ncrit2/\n", "crit/a.txt": "1\n" }, hands("m1")],
   ]);
-  expect(check(r.d), [`${r.short("m1")}: crit2/x.txt matches crit2/ (a hands merge that does not keep the version of a parent that lists it)`]);
+  // X34: and h1 enters l1's line, which lists crit2/, through m1
+  expect(check(r.d), [`${r.short("m1")}: crit2/x.txt matches crit2/ (a hands merge that does not keep the version of a parent that lists it)`, via(r, "h1", "crit2/x.txt", "crit2/", "m1")]);
   // a hands merge of main that takes main's change to a listed file passes; one that changes only the file's mode fails
   const main = (files) => repo([
     ["base", [], { [L]: "crit/\n", "crit/a.txt": "0\n", "o.txt": "0\n" }],
@@ -1049,7 +1052,7 @@ test("crucial: entries match in any letter case", () => {
     ["c", ["h1"], { [T]: "- [ ] T1 [hands] `Crit/a.txt`\n- [ ] T2 [head] `CRIT/b.txt`\n- [ ] T3 [head] `Evidence/u/r.txt`\n" }],
   ]);
   expect(check(r.d), [
-    by(r, "h1", "claude.md", "CLAUDE.md"), by(r, "h1", "Crit/a.txt", "crit/"), by(r, "h1", "Plan/Crucial-Anchor.txt", "Plan/Crucial-Anchor.txt"),
+    by(r, "h1", "claude.md", "CLAUDE.md"), by(r, "h1", "Crit/a.txt", "crit/"), by(r, "h1", "Plan/Crucial-Anchor.txt", A),
     at(1, "[hands] names Crit/a.txt, which matches crit/"), at(3, "[head] names Evidence/u/r.txt, which no entry matches"),
   ]);
 });
@@ -1223,7 +1226,7 @@ test("crucial: a hands merge that keeps a mode change made before main listed th
     ["m1", ["anchor"], { [L]: "crit/\nx/\n" }],
     ["k2", ["k1", "m1"], { [L]: "crit/\nx/\n" }, hands("k2")],
   ]);
-  expect(check(r.d), [`${r.short("k2")}: x/a.sh matches x/ (a hands merge that does not keep the version of a parent that lists it)`]);
+  expect(check(r.d), [`${r.short("k2")}: x/a.sh matches x/ (a hands merge that does not keep the version of a parent that lists it)`, via(r, "k1", "x/a.sh", "x/", "k2")]);
 });
 
 // X30 (C3-3): a pin is from before D-208, off the anchor's line: one the anchor reaches, or one that reaches the anchor,
@@ -1292,4 +1295,205 @@ test("crucial: a name staged but not committed is no path", () => {
   writeFileSync(join(r.d, "foo"), "f\n");
   git(r.d, ["add", "foo"]);
   expect(check(r.d), []);
+});
+
+// The fourth fix pass (X34 to X39).
+// X34 (A3-1): a hands commit is judged where it enters a line too: for each judged merge, whoever signed it, and each of its
+// parents, every judged hands commit the merge brings into that parent's line is judged against the list at that parent.
+test("crucial: a hands commit on a pinned branch that a head merge brings into main is judged against main's list", () => {
+  const r = repo([
+    ["old", [], { "o.txt": "0\n" }],
+    ["p", ["old"], { "p.txt": "1\n" }],
+    ["anchor", ["old"], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["l1", ["anchor"], { [L]: "crit/\n.mcp.json\nscripts/*.py\n.claude/\n" }],
+    ["h", ["p"], { ".mcp.json": "{}\n", "scripts/json.py": "x\n", ".claude/settings.json": "{}\n" }, hands("h")],
+    ["m", ["l1", "h"], { ".mcp.json": "{}\n", "scripts/json.py": "x\n", ".claude/settings.json": "{}\n" }],
+  ]);
+  commit(r.d, { [A]: `${r.anchor}\n${PIN} ${r.id("p")}\n` });
+  expect(check(r.d), [via(r, "h", ".mcp.json", ".mcp.json", "m"), via(r, "h", "scripts/json.py", "scripts/*.py", "m"), via(r, "h", ".claude/settings.json", ".claude/", "m")]);
+});
+
+test("crucial: a hands branch forked from an older list fails when a head merge brings it in, whichever parent comes first", () => {
+  for (const parents of [["l1", "h"], ["h", "l1"]]) {
+    const r = repo([
+      ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+      ["h", ["anchor"], { ".mcp.json": "{}\n" }, hands("h")],
+      ["l1", ["anchor"], { [L]: "crit/\n.mcp.json\n" }],
+      ["m", parents, parents[0] === "l1" ? { ".mcp.json": "{}\n" } : { [L]: "crit/\n.mcp.json\n" }],
+    ]);
+    expect(check(r.d), [via(r, "h", ".mcp.json", ".mcp.json", "m")]);
+  }
+});
+
+test("crucial: a head merge of a hands branch that touches only ordinary paths passes, and listing them later changes nothing", () => {
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["h", ["anchor"], { "docs/x.md": "x\n" }, hands("h")],
+    ["l1", ["anchor"], { [L]: "crit/\n.mcp.json\n" }],
+    ["m", ["l1", "h"], { "docs/x.md": "x\n" }],
+  ]);
+  expect(check(r.d), []);
+  commit(r.d, { [L]: "crit/\n.mcp.json\ndocs/\n" });
+  expect(check(r.d), []);
+});
+
+test("crucial: a merge does not judge again a hands commit already in the line it enters", () => {
+  // h1 is in l's line before the head lists docs/; M brings s into l's line, and s's history holds h1 too: h1 enters no line
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "o.txt": "0\n" }],
+    ["h1", ["anchor"], { "docs/a.md": "a\n" }, hands("h1")],
+    ["l", ["h1"], { [L]: "crit/\ndocs/\n" }],
+    ["s", ["h1"], { "s.txt": "s\n" }],
+    ["M", ["l", "s"], { [L]: "crit/\ndocs/\n", "s.txt": "s\n" }],
+  ]);
+  expect(check(r.d), []);
+});
+
+test("crucial: a hands merge that a head merge brings in is judged against the list where it enters", () => {
+  // hm adds .mcp.json, which neither side has and neither side's list names; l1 lists it, then m brings hm in
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["s1", ["anchor"], { "o.txt": "1\n" }, hands("s1")],
+    ["s2", ["anchor"], { "p.txt": "1\n" }],
+    ["hm", ["s1", "s2"], { "p.txt": "1\n", ".mcp.json": "{}\n" }, hands("hm")],
+    ["l1", ["anchor"], { [L]: "crit/\n.mcp.json\n" }],
+    ["m", ["l1", "hm"], { "o.txt": "1\n", "p.txt": "1\n", ".mcp.json": "{}\n" }],
+  ]);
+  expect(check(r.d), [`${r.short("hm")}: .mcp.json matches .mcp.json (a hands merge that does not keep each side's version, merged by ${r.short("m")})`]);
+});
+
+test("crucial: a hands merge with no merge base that a head merge brings in fails on the paths listed where it enters", () => {
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["r0", [], { ".mcp.json": "{}\n" }],
+    ["hm", ["anchor", "r0"], { ".mcp.json": "{}\n" }, hands("hm")],
+    ["l1", ["anchor"], { [L]: "crit/\n.mcp.json\n" }],
+    ["m", ["l1", "hm"], { ".mcp.json": "{}\n" }],
+  ]);
+  const none = (p, e, by = "") => `${r.short("hm")}: ${p} matches ${e} (a hands merge of histories with no merge base${by})`;
+  expect(check(r.d), [none("crit/a.txt", "crit/"), none(L, L), none(".mcp.json", ".mcp.json", `, merged by ${r.short("m")}`)]);
+});
+
+test("crucial: a bad line in the list where a hands commit enters fails it", () => {
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["h", ["anchor"], { "docs/x.md": "x\n" }, hands("h")],
+    ["l1", ["anchor"], { [L]: "crit/\n/abs\n" }],
+    ["m", ["l1", "h"], { "docs/x.md": "x\n" }],
+    ["l2", ["m"], { [L]: "crit/\n" }],
+  ]);
+  expect(check(r.d), [`${r.short("h")}: ${L} at ${r.short("l1")} line 2: starts with /`]);
+});
+
+// X35 (A3-2): entries match under Unicode case folding: the long s (U+017F) folds to s, the Kelvin sign (U+212A) to k.
+test("crucial: entries match under Unicode case folding", () => {
+  const s = String.fromCodePoint(0x17f), k = String.fromCodePoint(0x212a);
+  const r = repo([
+    ["anchor", [], { [L]: "AGENTS.md\n.mcp.json\nMakefile\n", "o.txt": "0\n" }],
+    ["h", ["anchor"], { [`AGENT${s}.md`]: "e\n", [`.mcp.j${s}on`]: "{}\n", [`Ma${k}efile`]: "m\n", MaKefile: "m\n", [`plan/crucial-path${s}.txt`]: "x\n" }, hands("h")],
+  ]);
+  expect(check(r.d), [by(r, "h", `AGENT${s}.md`, "AGENTS.md"), by(r, "h", `.mcp.j${s}on`, ".mcp.json"), by(r, "h", "MaKefile", "Makefile"), by(r, "h", `Ma${k}efile`, "Makefile"), by(r, "h", `plan/crucial-path${s}.txt`, L)]);
+});
+
+// X36 (A3-3): every specs/<name> in HEAD is a folder; a symlink, a file or a gitlink there fails, naming it, and so does a
+// specs that is not a folder.
+test("crucial: a specs entry that is not a folder fails, naming it", () => {
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n", "legacy/x/tasks.md": "- [x] T1 [hands] `crit/a.txt`\n" }],
+    ["h", ["anchor"], { "specs/evil": { mode: "120000", text: "../legacy/x" }, "specs/note.md": "n\n", "specs/g": ["160000", "1".repeat(40)] }, hands("h")],
+  ]);
+  expect(check(r.d), ["specs/evil is not a folder", "specs/g is not a folder", "specs/note.md is not a folder"]);
+  expect(check(repo([["anchor", [], { [L]: "crit/\n", specs: "x\n" }]]).d), ["specs is not a folder"]);
+});
+
+// X37 (A3-4): a line whose blame origin is another path is judged when a judged commit deleted that path.
+test("crucial: old lines that a hands merge moves into an old tasks file by a rename are judged", () => {
+  // a deletes specs/new/tasks.md; M, a hands merge of m1 and a, appends the old file's lines to it and deletes the old file:
+  // blame gives them to o0 at specs/old/tasks.md, which M deleted
+  // the old file's name holds a LF and a non-ASCII letter, so blame quotes it
+  const old = "- [ ] T1 [hands] edit `scripts/gate.mjs`\n- [ ] T2 old untagged two\n- [ ] T3 old untagged three\n- [ ] T4 old untagged four\n- [ ] T5 old untagged five\n";
+  const nw = "- [ ] T9 [head] `specs/new/spec.md`\n", N = "specs/new/tasks.md", O = '"specs/old\\n\\303\\244/tasks.md"';
+  const r = repo([
+    ["o0", [], { [O]: old, [N]: nw }],
+    ["o", ["o0"], { [L]: "scripts/gate.mjs\n", "scripts/gate.mjs": "g\n" }],
+    ["a", ["o"], { [N]: null, "a.txt": "x\n" }, hands("a")],
+    ["m1", ["o"], { "b.txt": "y\n" }],
+    ["M", ["m1", "a"], { [N]: nw + old, [O]: null, "a.txt": "x\n" }, hands("M")],
+  ], "M", "o");
+  expect(check(r.d), [`${N}:2: [hands] names scripts/gate.mjs, which matches scripts/gate.mjs`, ...[3, 4, 5, 6].map((n) => `${N}:${n}: carries 0 builder tags, not one`)]);
+});
+
+test("crucial: a line's origin path holds in a blame group that does not repeat it", () => {
+  // M writes N as two of O's lines, o1's line, then the rest of O, and deletes O: blame gives o0's lines to O, but names O
+  // only in o0's first group (git prints a commit's filename again only when the commit is blamed at more than one path)
+  const O = "specs/old/tasks.md", N = "specs/new/tasks.md", nw = "- [ ] T9 [head] `specs/new/spec.md`\n";
+  const old = ["one", "two", "three", "four", "five", "six"].map((w, i) => `- [ ] T${i + 1} old untagged ${w}\n`);
+  const r = repo([
+    ["o0", [], { [O]: old.join("") }],
+    ["o1", ["o0"], { [N]: nw }],
+    ["anchor", ["o1"], { [L]: "crit/\n" }],
+    ["a", ["anchor"], { [N]: null, "a.txt": "x\n" }, hands("a")],
+    ["m1", ["anchor"], { "b.txt": "y\n" }],
+    ["M", ["m1", "a"], { [N]: [...old.slice(0, 2), nw, ...old.slice(2)].join(""), [O]: null, "a.txt": "x\n" }, hands("M")],
+  ]);
+  const at = (n) => `${N}:${n}: carries 0 builder tags, not one`;
+  expect(check(r.d), [1, 2, 4, 5, 6, 7].map(at));
+});
+
+test("crucial: lines a rename before the anchor brought into a tasks file stay exempt", () => {
+  const old = "# Tasks\n- [ ] T1 old untagged `scripts/x.mjs`\n";
+  const r = repo([
+    ["o0", [], { "specs/U/notes.md": old, "scripts/x.mjs": "x\n" }],
+    ["o1", ["o0"], { "specs/U/notes.md": null, [T]: old }],
+    ["anchor", ["o1"], { [L]: "scripts/\n" }],
+    ["c1", ["anchor"], { "o.txt": "1\n" }],
+  ]);
+  const c = check(r.d);
+  expect(c, []);
+  assert.equal(c.out, "crucial_ok true (2 commits judged, 0 task lines judged)");
+});
+
+test("crucial: an old file moved where a folder stood at a tasks path before the anchor is judged", () => {
+  const old = "- [ ] T1 old untagged one\n- [ ] T2 old untagged two\n";
+  const r = repo([
+    ["o0", [], { "specs/old/tasks.md": old, [`${T}/x.txt`]: "x\n" }],
+    ["anchor", ["o0"], { [L]: "crit/\n" }],
+    ["h", ["anchor"], { [`${T}/x.txt`]: null, "specs/old/tasks.md": null, [T]: old }, hands("h")],
+  ]);
+  expect(check(r.d), [untagged(1), untagged(2)]);
+});
+
+// X38 (A3-5): a task-line path drops a trailing #L<n> or #L<n>-L<m> and every trailing :<n> group before it is matched.
+test("crucial: a path with #L or several :<n> groups after it is matched without them", () => {
+  const c = check(tasks("", "- [ ] T1 [hands] tidy `scripts/x.mjs#L10`, `Makefile:10:5` and `Makefile#L1-L2`\n").d);
+  expect(c, [at(1, "[hands] names scripts/x.mjs#L10, which matches scripts/"), at(1, "[hands] names Makefile:10:5, which matches Makefile"), at(1, "[hands] names Makefile#L1-L2, which matches Makefile")]);
+});
+
+// X39 (A3 plants Q11, Q12, Q13, Q14).
+test("crucial: a tasks file a judged commit adds where its parent has a folder is created", () => {
+  // f0, before the anchor (the anchor merges it), holds a folder at T's path; c1 replaces it with T's old text; m merges c1
+  // into the anchor's line, whose T has that text, so blame gives the lines to o0 at T's own path: only X23 judges them,
+  // and only if a folder at T in c1's parent counts as no tasks file
+  const oldT = "# Tasks\n- [ ] T1 old untagged `scripts/x.mjs`\n";
+  const r = repo([
+    ["r0", [], { "x.txt": "0\n" }],
+    ["o0", ["r0"], { [T]: oldT }],
+    ["f0", ["r0"], { [`${T}/x.txt`]: "x\n" }],
+    ["anchor", ["o0", "f0"], { [`${T}/x.txt`]: null, [T]: oldT, [L]: "scripts/\n", "scripts/x.mjs": "x\n" }],
+    ["c1", ["f0"], { [`${T}/x.txt`]: null, [T]: oldT }],
+    ["m", ["anchor", "c1"], {}],
+  ]);
+  expect(check(r.d), [untagged(2)]);
+});
+
+test("crucial: a commit that changes a LF path it did not add passes", () => {
+  const lf = '"docs/p\\nq.md"', r = repo([["old", [], { [lf]: "p\n" }], ["anchor", ["old"], { [L]: "crit/\n" }], ["c", ["anchor"], { [lf]: "q\n" }]]);
+  expect(check(r.d), []);
+});
+
+test("crucial: a failure quotes ESC and DEL in a path as git does", () => {
+  const r = repo([["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }], ["h", ["anchor"], { "crit/d\x7fe.txt": "d\n", "crit/e\x1bf.txt": "e\n" }, hands("h")]]);
+  const [del, esc] = ['"crit/d\\177e.txt"', '"crit/e\\033f.txt"'];
+  assert.deepEqual(quotedByGit(r.d), [del, esc]);
+  expect(check(r.d), [`${r.short("h")}: ${del} matches crit/ (a hands commit)`, `${r.short("h")}: ${esc} matches crit/ (a hands commit)`]);
 });

@@ -41,14 +41,14 @@ const blobsAt = (specs) => objects(specs).map((o) => (o?.type === "blob" ? o.id 
 // normalized first (X3: // and /./ collapse, a leading ./ goes, .. resolves inside the root). An exact path, a folder ending
 // in / (the bare path and everything below it), or a pattern: * is any characters but /, a **/ segment is zero or more whole
 // segments, a final ** everything below its folder. The entry becomes an anchored regular expression that ignores letter case
-// (X26); every other character is literal.
+// (X26), Unicode case folding included (X35: the long s matches s, the Kelvin sign k); every other character is literal.
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function compile(entry) {
   const parts = entry.split("/"), folder = parts.at(-1) === "";
   if (folder) parts.pop();
   const last = parts.length - 1;
   const body = parts.map((p, i) => (p === "**" ? (i === last ? ".*" : "(?:[^/]+/)*") : p.split("*").map(literal).join("[^/]*") + (i === last ? "" : "/")));
-  return new RegExp(`^${body.join("")}${folder ? "(/|$)" : "$"}`, "i");
+  return new RegExp(`^${body.join("")}${folder ? "(/|$)" : "$"}`, "iu");
 }
 const outsideRoot = (p) => p === ".." || p.startsWith("../") || p.startsWith("/");
 function parse(text) {
@@ -64,8 +64,10 @@ function parse(text) {
   return { entries, errors };
 }
 const hit = (entries, path) => entries.find((e) => e.re.test(path));
-// The list and the anchor file are crucial paths whatever the lists say (X2), in any letter case (X26).
-const always = (p) => [LIST, ANCHOR].includes(p.toLowerCase());
+// The list and the anchor file are crucial paths whatever the lists say (X2), in any letter case (X26, X35): the entry that
+// matches p, or undefined.
+const ALWAYS = [LIST, ANCHOR].map((entry) => ({ entry, re: compile(entry) }));
+const always = (p) => hit(ALWAYS, p);
 // A commit's tree: path to "<mode> <type> <id>".
 const tree = (id) => new Map(z("ls-tree", "-r", "-z", id).map((e) => { const t = e.indexOf("\t"); return [e.slice(t + 1), e.slice(0, t)]; }));
 
@@ -154,12 +156,14 @@ for (const c of hands) {
     failures.push(...errors.map((e) => `${short(c.id)}: ${LIST} at ${short(blob ? p : anchor)} line ${e.n}: ${e.why}`));
     return entries;
   });
-  const match = (p) => hit(own.flat(), p) ?? (always(p) ? { entry: p } : null);
+  const match = (p) => hit(own.flat(), p) ?? always(p);
+  c.failed = new Set();
   if (c.parents.length < 2) {
     // every path it adds, changes or deletes against its first parent (a root against nothing), renames off
-    for (const p of z("diff-tree", "-r", "-z", "--root", "--no-commit-id", "--name-only", "--no-renames", "--no-ext-diff", "--ignore-submodules=none", c.id)) {
+    c.paths = z("diff-tree", "-r", "-z", "--root", "--no-commit-id", "--name-only", "--no-renames", "--no-ext-diff", "--ignore-submodules=none", c.id);
+    for (const p of c.paths) {
       const e = match(p);
-      if (e) failures.push(matches(c, p, e, "a hands commit"));
+      if (e) { failures.push(matches(c, p, e, "a hands commit")); c.failed.add(p); }
     }
     continue;
   }
@@ -168,8 +172,9 @@ for (const c of hands) {
   // X25: and its version (mode, type and id) is that of a parent whose own list matches the path.
   const bases = asks(["merge-base", "--all", "--octopus", ...c.parents]).stdout.split("\n").filter(Boolean);
   const mine = tree(c.id), sides = c.parents.map(tree), base = bases.length === 1 ? tree(bases[0]) : null;
-  for (const p of new Set([...mine.keys(), ...sides.flatMap((s) => [...s.keys()])])) {
-    const e = match(p), fail = (why) => failures.push(matches(c, p, e, `a hands merge ${why}`));
+  Object.assign(c, { bases, mine, sides, base, paths: [...new Set([...mine.keys(), ...sides.flatMap((s) => [...s.keys()])])] });
+  for (const p of c.paths) {
+    const e = match(p), fail = (why) => { failures.push(matches(c, p, e, `a hands merge ${why}`)); c.failed.add(p); };
     if (!e) continue;
     if (!bases.length) { fail("of histories with no merge base"); continue; }
     const want = sides.map((s) => s.get(p)).filter((v) => !base || v !== base.get(p));
@@ -178,11 +183,39 @@ for (const c of hands) {
   }
 }
 
+// X34: a hands commit is judged where it enters a line too. For each judged merge, whoever signed it, and each of its
+// parents, every judged hands commit in the merge's history and not in that parent's (the merge excluded) is judged against
+// the list at that parent (the anchor's where it has none), under R3's rules; a path its own lists already failed is not
+// named again. The judged set holds every judged ancestor of a judged commit, so the walk stays inside it.
+const byId = new Map(commits.map((c) => [c.id, c]));
+function reach(starts, stop = new Set()) {
+  const seen = new Set(), todo = [...starts];
+  while (todo.length) { const x = todo.pop(); if (!seen.has(x) && !stop.has(x) && byId.has(x)) { seen.add(x); todo.push(...byId.get(x).parents); } }
+  return seen;
+}
+const entering = commits.filter((m) => m.parents.length > 1).flatMap((m) => m.parents.flatMap((pi, i) =>
+  [...reach(m.parents.filter((_, k) => k !== i), reach([pi]))].map((id) => byId.get(id)).filter((h) => h.hands).map((h) => ({ h, m, pi }))));
+const atEntry = blobsAt(entering.map((x) => `${x.pi}:${LIST}`));
+entering.forEach(({ h, m, pi }, i) => {
+  const { entries, errors } = listOf(atEntry[i] ?? anchorList), by = `merged by ${short(m.id)}`;
+  failures.push(...errors.map((e) => `${short(h.id)}: ${LIST} at ${short(atEntry[i] ? pi : anchor)} line ${e.n}: ${e.why}`));
+  for (const p of h.paths) {
+    const e = hit(entries, p), fail = (why) => failures.push(matches(h, p, e, `${why}, ${by}`));
+    if (!e || h.failed.has(p)) continue;
+    if (h.parents.length < 2) { fail("a hands commit"); continue; }
+    if (!h.bases.length) { fail("a hands merge of histories with no merge base"); continue; }
+    const want = h.sides.map((s) => s.get(p)).filter((v) => !h.base || v !== h.base.get(p));
+    if (!(want.length ? want : [h.base.get(p)]).every((v) => v === h.mine.get(p))) fail("a hands merge that does not keep each side's version");
+  }
+});
+
 // R4: the tasks files are the paths specs/<unit>/tasks.md in HEAD (X20); one that is not a regular file fails (X13). A task
 // line whose last change (git blame of HEAD) is in a judged commit, or that is in a tasks file a judged commit created (added,
 // or renamed or copied there: X23), carries exactly one builder tag; a builder line names a path in backticks and none outside
 // them, and its paths agree with its tag. X15, X31: any line that holds a line break other than LF (one Python's splitlines()
 // knows) fails, whoever wrote it.
+// X36: every specs/<name> in HEAD is a folder, and so is specs: a symlink, a file or a gitlink there fails, named.
+for (const p of files.filter((p) => p === "specs" || /^specs\/[^/]+$/.test(p))) failures.push(`${named(p)} is not a folder`);
 const isTracked = new Set(files), tasks = [...new Set(files.map((p) => /^specs\/[^/]+\/tasks\.md(?=\/|$)/.exec(p)?.[0]).filter(Boolean))].sort();
 // X23: a judged commit creates a tasks file when it has a blob there and none of its parents does (a root has no parents)
 const owners = commits.map((c) => [c.id, ...c.parents]), found = objects(owners.flat().flatMap((x) => tasks.map((f) => `${x}:${f}`)));
@@ -192,16 +225,43 @@ for (const o of owners) {
   const has = o.map(() => tasks.map(() => found[n++]?.type === "blob"));
   tasks.forEach((f, i) => { if (has[0][i] && !has.slice(1).some((h) => h[i])) created.add(f); });
 }
-let lines = 0;
+// X37: blame names the path each line came from ("filename", quoted by git where a byte needs it); a line from another path
+// is judged when a judged commit deleted that path: it has no blob there and one of its parents has. Git prints a commit's
+// filename again only when the commit is blamed at more than one path, so a group without one keeps its commit's last.
+const UNESC = { a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, "\\": 92 };
+function unquote(q) {
+  if (!q.startsWith('"')) return q;
+  const b = Buffer.from(q.slice(1, -1)), out = [];
+  for (let i = 0; i < b.length; i++) {
+    const c = String.fromCharCode(b[i + 1]);
+    if (b[i] !== 92) out.push(b[i]);
+    else if (c in UNESC) { out.push(UNESC[c]); i++; }
+    else { out.push(parseInt(b.toString("latin1", i + 1, i + 4), 8)); i += 3; }
+  }
+  return Buffer.from(out).toString("utf8");
+}
+const blamed = [];
 for (const f of tasks) {
   if (!fileAt(f)) { failures.push(`${named(f)} is not a file`); continue; }
-  const who = [], rows = [];
-  let at = null;
+  const who = [], rows = [], from = [], pathOf = new Map();
+  let at = null, path = f;
   // git keeps blame.ignoreRevsFile's values sorted, so the empty -c value is read first and clears nothing (git 2.43,
   // measured); the empty --ignore-revs-file= comes after every config value and clears the list.
   for (const l of git(["-c", "blame.ignoreRevsFile=", "blame", "--ignore-revs-file=", "--porcelain", "--no-textconv", "HEAD", "--", f]).split("\n")) {
-    if (l.startsWith("\t")) { who.push(at); rows.push(l.slice(1)); } else if (/^[0-9a-f]{40}([0-9a-f]{24})? \d+ \d+/.test(l)) at = l.slice(0, l.indexOf(" "));
+    if (l.startsWith("\t")) { who.push(at); rows.push(l.slice(1)); from.push(path); } else if (l.startsWith("filename ")) pathOf.set(at, (path = unquote(l.slice(9))));
+    else if (/^[0-9a-f]{40}([0-9a-f]{24})? \d+ \d+/.test(l)) path = pathOf.get((at = l.slice(0, l.indexOf(" "))));
   }
+  blamed.push({ f, who, rows, from });
+}
+const origins = [...new Set(blamed.flatMap(({ f, from }) => from.filter((p) => p !== f)))], deleted = new Set();
+const had = objects(owners.flat().flatMap((x) => origins.map((p) => `${x}:${p}`)));
+n = 0;
+for (const o of owners) {
+  const has = o.map(() => origins.map(() => had[n++]?.type === "blob"));
+  origins.forEach((p, i) => { if (!has[0][i] && has.slice(1).some((h) => h[i])) deleted.add(p); });
+}
+let lines = 0;
+for (const { f, who, rows, from } of blamed) {
   rows.forEach((row, k) => {
     const fail = (why) => failures.push(`${named(f)}:${k + 1}: ${why}`);
     // a line ends at LF (a CR before it is dropped); a reader that also ends a line where Python's splitlines() does sees
@@ -209,7 +269,7 @@ for (const f of tasks) {
     if (/[\r\v\f\x1c-\x1e\x85\u2028\u2029]/.test(row.replace(/\r$/, ""))) return fail("holds a line break other than LF (a lone CR, VT, FF, FS, GS, RS, U+0085, U+2028 or U+2029)");
     // X5: scripts/task-lines.mjs reads the line, as scripts/budget.py does
     const t = taskLine(row);
-    if (!t || (!created.has(f) && !judged.has(who[k]))) return;
+    if (!t || (!created.has(f) && !judged.has(who[k]) && !deleted.has(from[k]))) return;
     lines++;
     const { rest, tags } = t, tag = tags[0];
     if (tags.length !== 1) return fail(`carries ${tags.length} builder tags, not one`);
@@ -217,7 +277,7 @@ for (const f of tasks) {
     // X3: a path in backticks loses a trailing :<line> or :<line>-<line> and is normalized before it is matched. X24: a word
     // is a path when it holds a /, names a file in HEAD or matches an entry.
     const paths = [...rest.matchAll(/`([^`]*)`/g)].map((x) => x[1]).filter((s) => !/\s/.test(s))
-      .map((raw) => ({ raw, p: posix.normalize(raw.replace(/:\d+(-\d+)?$/, "")) })).filter(({ raw, p }) => raw.includes("/") || isTracked.has(p) || hit(list.entries, p));
+      .map((raw) => ({ raw, p: posix.normalize(raw.replace(/(?:#L\d+(?:-L\d+)?|:\d+(?:-\d+)?)+$/, "")) })).filter(({ raw, p }) => raw.includes("/") || isTracked.has(p) || hit(list.entries, p));
     if (!paths.length) fail("names no path in backticks");
     for (const w of rest.replace(/`[^`]*`/g, " ").split(/\s+/)) if (w.includes("/")) fail(`${w} is a path outside backticks`);
     for (const { raw, p } of paths) {
@@ -229,6 +289,6 @@ for (const f of tasks) {
   });
 }
 
-for (const l of [...failures, ...warnings]) console.error(l);
+for (const l of [...new Set(failures), ...warnings]) console.error(l);
 console.log(`crucial_ok ${!failures.length} (${commits.length} commits judged, ${lines} task lines judged)`);
 process.exit(failures.length ? 1 : 0);
