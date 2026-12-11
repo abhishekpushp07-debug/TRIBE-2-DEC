@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.GP.r6",
+ "recorded_at": "2026-12-09T20:03:53.163Z",
+ "head": "dbe769efac42603aeff2d0ff364faf93ad58c6a0",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/redlog.mjs",
+   "at_base": "16608b7f00c925fb1f5612cfd5419768dcc9aafa",
+   "at_record": "fbaa203f704c683e96b4ef7472192f4e6c69ea6d"
+  }
+ ],
+ "log": "P001-A.GP.r6.log"
+}

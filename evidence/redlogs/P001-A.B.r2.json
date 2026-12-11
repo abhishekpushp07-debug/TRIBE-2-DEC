@@ -1,0 +1,28 @@
+{
+ "pocket": "P001-A.B.r2",
+ "recorded_at": "2026-12-11T22:24:33.773Z",
+ "head": "da736e1490439bf72253673da1a9b44b4f3dc533",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "D  evidence/P001-A.B/mutations.py",
+  "D  evidence/P001-A.B/mutations.txt",
+  "D  evidence/P001-A.B/red-map.log",
+  "D  evidence/P001-A.B/simplify.txt",
+  "D  evidence/P001-A.B/tests.txt",
+  "D  scripts/test/p001-verify-steps.test.mjs",
+  " M scripts/test/test-names.json",
+  "D  scripts/verify-steps.mjs",
+  "?? scripts/test/p001-make-test.test.mjs",
+  "?? specs/P001-A.B/defects/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-make-test.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "Makefile",
+   "at_base": "1ba15f41165850c29847b08611da1dd4034f0f55",
+   "at_record": "6f48838d882e3023789221e8d87967391573efcc"
+  }
+ ],
+ "log": "P001-A.B.r2.log"
+}

@@ -1,0 +1,579 @@
+{
+ "id": "P001-A.GP.mut-pack",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/pack.test.mjs"
+ ],
+ "timeout_s": 120,
+ "defects": [
+  {
+   "id": "rule-ends-at-rule-line",
+   "file": "scripts/pack.mjs",
+   "find": " || l === \"---\"",
+   "replace": "",
+   "covers": "R9"
+  },
+  {
+   "id": "detail-number-whole",
+   "file": "scripts/pack.mjs",
+   "find": "(\\\\s|$)",
+   "replace": "",
+   "covers": "R9"
+  },
+  {
+   "id": "detail-ends-at-same-level",
+   "file": "scripts/pack.mjs",
+   "find": "<= level",
+   "replace": "< level",
+   "covers": "R9"
+  },
+  {
+   "id": "range-single-line",
+   "file": "scripts/pack.mjs",
+   "find": "+a > +b",
+   "replace": "+a >= +b",
+   "covers": "R9"
+  },
+  {
+   "id": "range-trailing-newline",
+   "file": "scripts/pack.mjs",
+   "find": "ls.length - (ls.at(-1) === \"\" ? 1 : 0)",
+   "replace": "ls.length",
+   "covers": "R9"
+  },
+  {
+   "id": "part-order-diff-tests",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));\nif (job.tests) add(\"tests\", read(job.tests));",
+   "replace": "if (job.tests) add(\"tests\", read(job.tests));\nif (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));",
+   "covers": "R9"
+  },
+  {
+   "id": "cards-separator",
+   "file": "scripts/pack.mjs",
+   "find": "`## ${p}\\n${read(p)}`).join(\"\\n\\n\")",
+   "replace": "`## ${p}\\n${read(p)}`).join(\"\\n\")",
+   "covers": "R9"
+  },
+  {
+   "id": "parts-blank-line",
+   "file": "scripts/pack.mjs",
+   "find": "${body}\\n`).join(\"\\n\")",
+   "replace": "${body}\\n`).join(\"\")",
+   "covers": "R9"
+  },
+  {
+   "id": "excerpt-header-range",
+   "file": "scripts/pack.mjs",
+   "find": "`## ${path} ${range}\\n",
+   "replace": "`## ${path}\\n",
+   "covers": "R9"
+  },
+  {
+   "id": "cut-trailing-blanks",
+   "file": "scripts/pack.mjs",
+   "find": ".join(\"\\n\").trimEnd(); };",
+   "replace": ".join(\"\\n\"); };",
+   "covers": "R9"
+  },
+  {
+   "id": "cap-boundary",
+   "file": "scripts/pack.mjs",
+   "find": "total > CAP",
+   "replace": "total >= CAP",
+   "covers": "R10"
+  },
+  {
+   "id": "tokens-round-up",
+   "file": "scripts/pack.mjs",
+   "find": "Math.ceil(",
+   "replace": "Math.floor(",
+   "covers": "R10"
+  },
+  {
+   "id": "byte-length-as-chars",
+   "file": "scripts/pack.mjs",
+   "find": "Buffer.byteLength(s)",
+   "replace": "s.length",
+   "covers": "R10"
+  },
+  {
+   "id": "add-trim-end",
+   "file": "scripts/pack.mjs",
+   "find": "[name, body.trimEnd()]",
+   "replace": "[name, body]",
+   "covers": "R9"
+  },
+  {
+   "id": "range-start-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "/^(\\d+)-(\\d+)$/",
+   "replace": "/(\\d+)-(\\d+)$/",
+   "covers": "R9"
+  },
+  {
+   "id": "range-end-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "/^(\\d+)-(\\d+)$/",
+   "replace": "/^(\\d+)-(\\d+)/",
+   "covers": "R9"
+  },
+  {
+   "id": "range-zero-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "+a < 1",
+   "replace": "+a < 0",
+   "covers": "R9"
+  },
+  {
+   "id": "range-last-line",
+   "file": "scripts/pack.mjs",
+   "find": "+b > ls.length",
+   "replace": "+b >= ls.length",
+   "covers": "R9"
+  },
+  {
+   "id": "cap-25010",
+   "file": "scripts/pack.mjs",
+   "find": "const CAP = 25000;",
+   "replace": "const CAP = 25010;",
+   "covers": "R10"
+  },
+  {
+   "id": "cap-25001",
+   "file": "scripts/pack.mjs",
+   "find": "total > CAP",
+   "replace": "total > CAP + 1",
+   "covers": "R10"
+  },
+  {
+   "id": "order-rules-after-detail",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.rules) { const ls = read(\"GODS-PLAN.md\").split(\"\\n\"); add(\"rules\", job.rules.map((n) => rule(ls, n)).join(\"\\n\\n\")); }\nif (job.detail) { const ls = read(\"docs/CLAUDE-DETAIL.md\").split(\"\\n\"); add(\"detail\", job.detail.map((n) => detail(ls, n)).join(\"\\n\\n\")); }",
+   "replace": "if (job.detail) { const ls = read(\"docs/CLAUDE-DETAIL.md\").split(\"\\n\"); add(\"detail\", job.detail.map((n) => detail(ls, n)).join(\"\\n\\n\")); }\nif (job.rules) { const ls = read(\"GODS-PLAN.md\").split(\"\\n\"); add(\"rules\", job.rules.map((n) => rule(ls, n)).join(\"\\n\\n\")); }",
+   "covers": "R9"
+  },
+  {
+   "id": "order-diff-before-files",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.files) add(\"files\", job.files.map(excerpt).join(\"\\n\\n\"));\nif (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));",
+   "replace": "if (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));\nif (job.files) add(\"files\", job.files.map(excerpt).join(\"\\n\\n\"));",
+   "covers": "R9"
+  },
+  {
+   "id": "order-diff-before-rules",
+   "file": "scripts/pack.mjs",
+   "find": "const parts = [];\nconst add = (name, body) => body && parts.push([name, body.trimEnd()]);\n",
+   "replace": "const parts = [];\nconst add = (name, body) => body && parts.push([name, body.trimEnd()]);\nif (job.diff !== undefined) add(\"diff\", gitDiff(job.diff));\n",
+   "covers": "R9"
+  },
+  {
+   "id": "order-lens-before-tests",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.tests) add(\"tests\", read(job.tests));\nadd(\"lens\", job.lens);",
+   "replace": "add(\"lens\", job.lens);\nif (job.tests) add(\"tests\", read(job.tests));",
+   "covers": "R9"
+  },
+  {
+   "id": "order-task-before-cards",
+   "file": "scripts/pack.mjs",
+   "find": "if (job.cards) add(\"cards\", job.cards.map((p) => `## ${p}\\n${read(p)}`).join(\"\\n\\n\"));\nadd(\"task\", job.task);",
+   "replace": "add(\"task\", job.task);\nif (job.cards) add(\"cards\", job.cards.map((p) => `## ${p}\\n${read(p)}`).join(\"\\n\\n\"));",
+   "covers": "R9"
+  },
+  {
+   "id": "diff-paths-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "\"--\", ...args.slice(1)]",
+   "replace": "\"--\"]",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-ext-diff-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-ext-diff\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-color-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-color\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-src-prefix-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "\"--src-prefix=a/\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-dst-prefix-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "\"--dst-prefix=b/\", ",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-option-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "args.some((a) => a.startsWith(\"-\"))",
+   "replace": "false",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-start-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "/^(\\S+\\.\\.",
+   "replace": "/(\\S+\\.\\.",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-end-anchor",
+   "file": "scripts/pack.mjs",
+   "find": "))?$/;",
+   "replace": "))?/;",
+   "covers": "R31"
+  },
+  {
+   "id": "diff-empty-skipped",
+   "file": "scripts/pack.mjs",
+   "find": "job.diff !== undefined",
+   "replace": "job.diff",
+   "covers": "R31"
+  },
+  {
+   "id": "usage-extra-argument",
+   "file": "scripts/pack.mjs",
+   "find": "args.length !== 2",
+   "replace": "args.length < 2",
+   "covers": "R31"
+  },
+  {
+   "id": "usage-empty-out",
+   "file": "scripts/pack.mjs",
+   "find": " || !args[1]",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "job-null-allowed",
+   "file": "scripts/pack.mjs",
+   "find": " || job === null",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "job-array-allowed",
+   "file": "scripts/pack.mjs",
+   "find": " || Array.isArray(job))",
+   "replace": ")",
+   "covers": "R31"
+  },
+  {
+   "id": "task-empty-allowed",
+   "file": "scripts/pack.mjs",
+   "find": " || job.task === \"\"",
+   "replace": "",
+   "covers": "R31"
+  },
+  {
+   "id": "rules-zero-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "Number.isInteger(n) && n > 0",
+   "replace": "Number.isInteger(n) && n >= 0",
+   "covers": "R31"
+  },
+  {
+   "id": "rules-fraction-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "Number.isInteger(n) && n > 0",
+   "replace": "typeof n === \"number\" && n > 0",
+   "covers": "R31"
+  },
+  {
+   "id": "detail-shape-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": "(v) => Array.isArray(v), \"an array\"",
+   "replace": "() => true, \"an array\"",
+   "covers": "R31"
+  },
+  {
+   "id": "cards-shape-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": "list(v, isStr), \"an array of strings\"",
+   "replace": "Array.isArray(v), \"an array of strings\"",
+   "covers": "R31"
+  },
+  {
+   "id": "files-lines-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": " && isStr(f.path) && isStr(f.lines)",
+   "replace": " && isStr(f.path)",
+   "covers": "R31"
+  },
+  {
+   "id": "shape-null-skipped",
+   "file": "scripts/pack.mjs",
+   "find": "key in job &&",
+   "replace": "job[key] &&",
+   "covers": "R31"
+  },
+  {
+   "id": "git-config-global-kept",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_GLOBAL: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R39 R48"
+  },
+  {
+   "id": "git-config-nosystem-dropped",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_NOSYSTEM: \"1\", ",
+   "replace": "",
+   "covers": "R39 R48"
+  },
+  {
+   "id": "git-env-not-passed",
+   "file": "scripts/pack.mjs",
+   "find": ", { env: ENV })",
+   "replace": ")",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-context-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"-U3\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-inter-hunk-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--inter-hunk-context=0\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-renames-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-renames\", ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "diff-orderfile-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-renames\", \"-O/dev/null\",",
+   "replace": "\"--no-renames\",",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-regex-no-start",
+   "file": "scripts/pack.mjs",
+   "find": "/^\\d+(\\.\\d+)*$/",
+   "replace": "/\\d+(\\.\\d+)*$/",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-regex-no-end",
+   "file": "scripts/pack.mjs",
+   "find": "/^\\d+(\\.\\d+)*$/",
+   "replace": "/^\\d+(\\.\\d+)*/",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-regex-dot-any",
+   "file": "scripts/pack.mjs",
+   "find": "/^\\d+(\\.\\d+)*$/",
+   "replace": "/^\\d+(.\\d+)*$/",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-type-unchecked",
+   "file": "scripts/pack.mjs",
+   "find": "typeof n !== \"string\" || ",
+   "replace": "",
+   "covers": "R39"
+  },
+  {
+   "id": "detail-check-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "for (const n of job.detail ?? []) if (typeof n !== \"string\" || !/^\\d+(\\.\\d+)*$/.test(n)) fail(",
+   "replace": "for (const n of job.detail ?? []) if (false) fail(",
+   "covers": "R39"
+  },
+  {
+   "id": "git-attributes-file-kept",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.attributesFile=/dev/null\"",
+   "replace": "",
+   "covers": "R45 R48"
+  },
+  {
+   "id": "git-suppress-blank-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"diff.suppressBlankEmpty=false\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-quote-path-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"core.quotePath=true\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-abbrev-kept",
+   "file": "scripts/pack.mjs",
+   "find": "\"-c\", \"core.abbrev=12\",\n  ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "diff-binary-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--text\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "diff-textconv-allowed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-textconv\", ",
+   "replace": "",
+   "covers": "R45"
+  },
+  {
+   "id": "git-env-inherited",
+   "file": "scripts/pack.mjs",
+   "find": "{ ...(process.env.PATH === undefined ? {} : { PATH: process.env.PATH }), ",
+   "replace": "{ ...process.env, ",
+   "covers": "R45"
+  },
+  {
+   "id": "git-path-dropped",
+   "file": "scripts/pack.mjs",
+   "find": "{ PATH: process.env.PATH }",
+   "replace": "{}",
+   "covers": "R45"
+  },
+  {
+   "id": "git-locale-kept",
+   "file": "scripts/pack.mjs",
+   "find": ", LC_ALL: \"C\" };",
+   "replace": " };",
+   "covers": "R45"
+  },
+  {
+   "id": "git-attr-nosystem-dropped",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", GIT_ATTR_NOSYSTEM: \"1\" }",
+   "replace": " }",
+   "covers": "R45 R48"
+  },
+  {
+   "id": "pack-test-cleanup-removed",
+   "file": "scripts/test/pack.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
+  },
+  {
+   "id": "l1-pack-replace-objects",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_NO_REPLACE_OBJECTS: \"1\", ",
+   "replace": "",
+   "covers": "R52 L1 (v)"
+  },
+  {
+   "id": "l1-pack-graft-file",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R52 L1"
+  },
+  {
+   "id": "l1-pack-fsmonitor",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.fsmonitor=false\", ",
+   "replace": "",
+   "covers": "R52 L1"
+  },
+  {
+   "id": "l1-pack-hooks",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.hooksPath=/dev/null\", ",
+   "replace": "",
+   "covers": "R52 L1"
+  },
+  {
+   "id": "r5-pack-signature-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"log.showSignature=false\",",
+   "replace": ",",
+   "covers": "R59 the runner's arguments"
+  },
+  {
+   "id": "r5-pack-commit-graph-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.commitGraph=false\"",
+   "replace": "",
+   "covers": "R60 the runner's arguments"
+  },
+  {
+   "id": "r5-pack-attributes-from-worktree",
+   "file": "scripts/pack.mjs",
+   "find": "\"--attr-source=HEAD\", ",
+   "replace": "",
+   "covers": "R65 attributes from HEAD"
+  },
+  {
+   "id": "r5-pack-algorithm-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--diff-algorithm=myers\", ",
+   "replace": "",
+   "covers": "R65 diff.algorithm"
+  },
+  {
+   "id": "r5-pack-indent-heuristic-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--indent-heuristic\", ",
+   "replace": "",
+   "covers": "R65 diff.indentHeuristic"
+  },
+  {
+   "id": "r5-pack-relative-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": "\"--no-relative\", ",
+   "replace": "",
+   "covers": "R65 diff.relative"
+  },
+  {
+   "id": "r5-pack-submodules-ignored",
+   "file": "scripts/pack.mjs",
+   "find": "\"--ignore-submodules=none\", ",
+   "replace": "",
+   "covers": "R65 diff.ignoreSubmodules"
+  },
+  {
+   "id": "r5-pack-submodule-format-unfixed",
+   "file": "scripts/pack.mjs",
+   "find": ", \"--submodule=short\"]",
+   "replace": "]",
+   "covers": "R65 diff.submodule"
+  },
+  {
+   "id": "r6-pack-graft-advice-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ",\n  \"-c\", \"advice.graftFileDeprecated=false\"]",
+   "replace": "]",
+   "covers": "R68 no graft advice"
+  }
+ ]
+}

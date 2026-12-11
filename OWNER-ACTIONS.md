@@ -6,14 +6,14 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 
 | ID | Action | Needed by | Status |
 |---|---|---|---|
-| OA-01 | Decide the repository's visibility | before any real configuration, and before the first phone-app pre-release (P006-A.1S): a GitHub pre-release on a public repository is a public URL (CLAUDE.md:385, :448; C-020) | open (public today, by the owner's choice) |
+| OA-01 | Make the repository private (recommended; public today by the owner's choice, which stands; D-198) | before any real configuration, and before the first phone-app pre-release (P006-A.1S): a GitHub pre-release on a public repository is a public URL (CLAUDE.md:385, :448; C-020) | open: the owner's act whenever he wishes; nothing is asked |
 | OA-02 | Provide three benchmark phones (budget, mid, upper) | P006-B (first device benchmark); every device number and every B-phase win claim waits on it | open |
 | OA-03 | Connect a phone over USB to a Claude Code session on your computer | P006-B, with OA-02 | open |
-| OA-04 | Choose the final Android package name | before the first Play Store upload | open |
+| OA-04 | Sign the final Android package name (this sheet names one recommended ID before the first upload; D-198) | before the first Play Store upload | open |
 | OA-05 | Create the outside accounts, when their phase arrives | P013 onward | not yet needed |
 | OA-06 | Legal texts: terms, privacy, refunds, community rules | before any public release; its sign-in items before anyone other than you signs in, even a shared preview (D-196) | not yet needed |
 | OA-07 | Question: sign-in only with Google on Android? (D-185) | P007 (sign-in) | answered 2026-12-08: no; mobile number plus PIN, forgot PIN, OTP before launch; designed in D-196 (2026-12-09) (see the sheet) |
-| OA-08 | Question: ready-to-sign hosting steps instead of the Deploy button? (D-190) | before the first deploy | open: deferred by the owner ("Baad me dekhte", 2026-12-08) |
+| OA-08 | Hosting by ready-to-sign steps instead of the Deploy button (D-190; decided by D-198) | before the first deploy | decided 2026-12-09 without asking (D-198); the steps are written before the first deploy; not yet needed |
 | OA-09 | Real SMS for sign-in codes: register the business for SMS (DLT), open an SMS supplier account, paste two keys (D-196) | the first time the app's server goes online, even as a preview (from P007 on); at the latest before the launch gate P100-A.J | not yet needed |
 | OA-10 | Play review sign-in: a review number, its PIN and a fixed review code (D-196) | the first Play release that Google reviews (P100-A.L) | not yet needed |
 
@@ -25,8 +25,8 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 - **Recommendation:** make it private before any real service is connected. Claude's GitHub App keeps working on a private repository.
 - **Steps:** GitHub → `tribe-2-dec` → Settings → General → Danger Zone → Change visibility → Private.
 - **Cost:** none to change it. After the change, GitHub Actions runs on a private repository draw from the account's monthly included usage, and use beyond it is billed to the repository owner; standard runners on a public repository are free (GitHub Docs, GitHub Actions billing, https://docs.github.com/en/billing/concepts/product-billing/github-actions, read 9 Dec 2026; the amounts are not verified here). The expected monthly CI cost in rupees (runner minutes at GitHub's per-minute rate, plus artifact storage) is written here before you change it, as CLAUDE.md:242 and :258 ask before the owner pays for hosting or Mux.
-- **Until you answer:** no pre-release is published (C-020). The phone app's build still runs.
-- **If no answer:** it stays public, the build continues with no secrets in the repository, and no pre-release is published.
+- **Until it is private:** no pre-release is published (C-020). The phone app's build still runs.
+- **If it stays public:** the build continues with no secrets in the repository, and no pre-release is published.
 
 ## OA-02 · Three benchmark phones
 - **Why:** Diamond Rules 5 and 14 need Tribe measured against YouTube and Instagram on real phones; an emulator never counts (CLAUDE.md section 2).
@@ -46,12 +46,12 @@ Only the owner can do these (CLAUDE.md section 8). Each sheet says what, why, th
 ## OA-04 · The final Android package name
 - **Why:** the package name is the app's permanent ID on the Play Store (for example `com.example.tribe`). It can never change after the first Play Store build (CLAUDE.md section 8).
 - **Rules:** lowercase, dot-separated, and it starts with a domain you control, written backwards. If you own the domain `tribe.example`, the ID would start with `example.tribe`, for example `example.tribe.app`.
-- **Default until you decide:** development builds use a clearly temporary ID (`dev.tribe.app.debug`), which is never uploaded to the Play Store.
+- **Recommendation (D-198, never a question):** before the first Play Store upload, this sheet names one ready-to-sign ID (written backwards from a domain the owner controls; buying one is the owner's act), and the owner only signs it. Until then, development builds use a clearly temporary ID (`dev.tribe.app.debug`), which is never uploaded to the Play Store.
 - **If no answer:** nothing is uploaded; development continues.
 
 ## OA-05 · Outside accounts (later)
 Each is needed only when its phase starts; a sheet with exact steps and prices will be written then. Until then every provider runs as a test double behind an adapter (guide Part 3).
-- Managed PostgreSQL in DigitalOcean's Bangalore region (D-190; how it is created depends on OA-08).
+- Managed PostgreSQL in DigitalOcean's Bangalore region, created at PostgreSQL 18, chosen by name rather than left to the default (D-190, D-201: the same major as the session and CI; upgrade by 7 May 2030; how it is created depends on OA-08).
 - Video upload, conversion and delivery (P013 to P017).
 - Live rooms (live-class phases).
 - Payments: Razorpay test mode, and Google Play Console with a payments profile (P020 onward; Google Play Console costs $25 once).
@@ -73,15 +73,15 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - **Nothing more to decide now.** Before any sign-in code is written, the session posts you a short summary of what it will build (CLAUDE.md:287). Sign-in code starts only after you have seen it; other work goes on meanwhile. The full design: `docs/design/sign-in.md`.
 - **Hinglish mein:** Aapke jawab par design taiyaar hai. Login: mobile number aur 6 digit ka PIN, jo user khud banata hai. Pehli screen par likha hoga ki pilot sirf 18+ ke liye hai. Naya number: SMS code, phir 18+ step, phir PIN. Wahi phone: sirf PIN. Naya phone: pehle code, phir PIN, aur number par SMS jaata hai ki naye phone par login hua. PIN bhool gaye: purane phone par code aur naya PIN; naye phone par "Find my work", jise staff check karega. PIN badalne ya reset karne par baaki sab phones se sign out ho jaata hai, aur ek SMS jaata hai. Google, password, email nahi. SMS ka poora pipeline abhi banega, test sender ke saath, jo kabhi asli SMS nahi bhejta. Asli SMS OA-09 ke baad chalu hoga; tab tak app online nahi jayega, par test app ke demo mode mein saari screens dekh sakte ho. Abhi aapko kuch nahi karna: sign-in ka code likhne se pehle hum aapko ek chhota summary dikhayenge.
 
-## OA-08 · Hosting: ready-to-sign steps instead of the "Deploy" button? (question)
-- **The owner's answer so far, verbatim (8 Dec 2026):** "Baad me dekhte" (we will see later). It stays open until the first deploy.
-- **The question:** may we replace the "Deploy to DigitalOcean" button with short ready-to-sign steps in this file?
+## OA-08 · Hosting: ready-to-sign steps instead of the "Deploy" button (decided, D-198)
+- **The owner's answer so far, verbatim (8 Dec 2026):** "Baad me dekhte" (we will see later). Since the owner's message of 9 Dec 2026 ("Never ask me anything"), it is decided without asking (D-198).
+- **The decision (D-198):** the "Deploy to DigitalOcean" button is replaced by short ready-to-sign steps in this file, written before the first deploy.
 - **Why:** DigitalOcean's Deploy button can create only a test database ("Dev Databases"), not the paid managed database in Bangalore that we planned (DigitalOcean documentation, "add-deploy-do-button", read 8 Dec 2026; D-190).
-- **What changes for you:** instead of "click the button, click Create", you follow about five numbered steps here: sign up with Google, add a payment method, create the managed database, create the app from the repository's file `.do/app.yaml`, and paste the supplier keys. Every step will say exactly what to click.
+- **What changes for you:** instead of "click the button, click Create", you follow about five numbered steps here: sign up with Google, add a payment method, create the managed database and its two database logins (one for the app's updates, one for the app itself), create the app from the repository's file `.do/app.yaml`, and paste the supplier keys. Every step will say exactly what to click.
 - **Cost:** the same as before; the database's price is shown before you confirm.
-- **If no answer:** nothing is deployed; building continues, and CLAUDE.md keeps the button's text until you answer.
-- **Added by D-196 (9 Dec 2026):** whichever way this is answered, from P007 on the app's server does not start without two secret values from OA-09 (SMS_API_KEY and AUTH_PEPPER), so the first deploy waits for OA-09. Two more come later with OA-10 (REVIEW_PHONE and REVIEW_CODE): paste both or neither.
-- **Hinglish mein:** DigitalOcean ka "Deploy" button sirf test database bana sakta hai, asli (paid, Bangalore) database nahi. Kya button ki jagah hum 5 chhote steps likh dein (har step mein kya click karna hai), jinse database aur app dono ban jaayein?
+- **Until then:** nothing is deployed, and building continues.
+- **Added by D-196 (9 Dec 2026):** from P007 on, the app's server does not start without two secret values from OA-09 (SMS_API_KEY and AUTH_PEPPER), so the first deploy waits for OA-09. Two more come later with OA-10 (REVIEW_PHONE and REVIEW_CODE): paste both or neither.
+- **Hinglish mein:** DigitalOcean ka "Deploy" button sirf test database bana sakta hai, asli (paid, Bangalore) database nahi. Isliye button ki jagah 5 chhote steps likhe jayenge (har step mein kya click karna hai), jinse database, uske users aur app ban jaayein. Aapko kuch decide nahi karna; pehle deploy se pehle ye steps yahan honge.
 
 ## OA-09 · Real SMS for sign-in codes (before the app first goes online)
 - **Why:** sign-in sends its codes and notices by SMS (OA-07). In India, a business may send them only after registering on DLT, the phone companies' register of businesses that send SMS. It includes a physical check of the business and a biometric check of the person who signs for it (TRAI, 12 Feb 2025).

@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.GP.r5",
+ "recorded_at": "2026-12-09T20:02:13.121Z",
+ "head": "838ba335edc00cb849d4439240017398e3ac8fc1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d"
+  }
+ ],
+ "log": "P001-A.GP.r5.log"
+}

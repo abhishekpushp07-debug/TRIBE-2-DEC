@@ -1,0 +1,117 @@
+# P001-A.I version 3e: the unit test file 20 times at the final code, then 20 times with each of the four planted writes
+# of the re-review of version 3d (spec conformance 0: a download folder in HOME or beside the SDK folder, made and
+# removed while downloading; a file in HOME or beside the SDK folder, made and removed while unpacking), one node process
+# per run (ruling 1 of version 3e: the changed tests 20 times; run() changed, so every test changed).
+# Commit 7721f90 (script as at bd3e0a7, tests as at 7721f90; the four writes from mutations.py as at 57d84e4, its list
+# WRITES, planted one at a time as plain strings) in a throwaway git worktree (<scratch>/rework-I3e/wt-stab, removed
+# afterwards), Node v24.22.3, 9 Dec 2026 from 16:27:16Z to 16:33:01Z, NODE_TEST_CONTEXT unset,
+# TMPDIR=<scratch>/rework-I3e/tmp/stab, PATH=/opt/node24/bin:$PATH. Each run: node --test --test-reporter=spec
+# scripts/test/p001-android-sdk.test.mjs. The planted-defect run of mutations.txt (run 1) ran at the same time.
+# Each line: the plant, the run, the passing and failing tests, the file's duration, whether a failure is an assertion,
+# and the R numbers of the failing tests.
+# Result: no plant, 16 of 16 in 20 of 20 runs. Each write fails the same tests in 20 of 20 runs, always on an
+# assertion: while downloading, 8 tests (R1 from zero, SHA-1, SHA-256 and 404; R3; R4; R10; R11's pass test); while
+# unpacking, 4 (R1 from zero and SHA-256; R10; R11's pass test).
+load average (1, 5, 15 min) at start: 0.81 2.24 2.82
+no plant                                                   run 01: pass 16 fail 0 (3566 ms)
+no plant                                                   run 02: pass 16 fail 0 (3370 ms)
+no plant                                                   run 03: pass 16 fail 0 (3333 ms)
+no plant                                                   run 04: pass 16 fail 0 (3598 ms)
+no plant                                                   run 05: pass 16 fail 0 (3705 ms)
+no plant                                                   run 06: pass 16 fail 0 (3441 ms)
+no plant                                                   run 07: pass 16 fail 0 (3401 ms)
+no plant                                                   run 08: pass 16 fail 0 (3349 ms)
+no plant                                                   run 09: pass 16 fail 0 (3328 ms)
+no plant                                                   run 10: pass 16 fail 0 (3428 ms)
+no plant                                                   run 11: pass 16 fail 0 (3678 ms)
+no plant                                                   run 12: pass 16 fail 0 (3207 ms)
+no plant                                                   run 13: pass 16 fail 0 (3356 ms)
+no plant                                                   run 14: pass 16 fail 0 (3834 ms)
+no plant                                                   run 15: pass 16 fail 0 (3565 ms)
+no plant                                                   run 16: pass 16 fail 0 (3624 ms)
+no plant                                                   run 17: pass 16 fail 0 (3573 ms)
+no plant                                                   run 18: pass 16 fail 0 (3506 ms)
+no plant                                                   run 19: pass 16 fail 0 (3359 ms)
+no plant                                                   run 20: pass 16 fail 0 (3505 ms)
+a download folder in HOME while downloading                run 01: pass 8 fail 8 (3412 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 02: pass 8 fail 8 (3247 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 03: pass 8 fail 8 (3373 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 04: pass 8 fail 8 (3402 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 05: pass 8 fail 8 (3224 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 06: pass 8 fail 8 (3039 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 07: pass 8 fail 8 (3082 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 08: pass 8 fail 8 (3062 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 09: pass 8 fail 8 (3451 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 10: pass 8 fail 8 (3333 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 11: pass 8 fail 8 (3182 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 12: pass 8 fail 8 (3289 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 13: pass 8 fail 8 (3356 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 14: pass 8 fail 8 (3494 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 15: pass 8 fail 8 (3772 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 16: pass 8 fail 8 (3364 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 17: pass 8 fail 8 (3487 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 18: pass 8 fail 8 (3087 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 19: pass 8 fail 8 (3261 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder in HOME while downloading                run 20: pass 8 fail 8 (3266 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 01: pass 8 fail 8 (3353 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 02: pass 8 fail 8 (3251 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 03: pass 8 fail 8 (3115 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 04: pass 8 fail 8 (3064 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 05: pass 8 fail 8 (3092 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 06: pass 8 fail 8 (3295 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 07: pass 8 fail 8 (3618 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 08: pass 8 fail 8 (3888 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 09: pass 8 fail 8 (3499 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 10: pass 8 fail 8 (3351 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 11: pass 8 fail 8 (3484 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 12: pass 8 fail 8 (3168 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 13: pass 8 fail 8 (3063 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 14: pass 8 fail 8 (3243 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 15: pass 8 fail 8 (3304 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 16: pass 8 fail 8 (3215 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 17: pass 8 fail 8 (3148 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 18: pass 8 fail 8 (3249 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 19: pass 8 fail 8 (3251 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a download folder beside the SDK folder while downloading  run 20: pass 8 fail 8 (3349 ms, ERR_ASSERTION) failing: R1 R1 R1 R1 R3 R4 R10 R11
+a file in HOME while unpacking                             run 01: pass 12 fail 4 (3410 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 02: pass 12 fail 4 (3430 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 03: pass 12 fail 4 (3352 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 04: pass 12 fail 4 (3337 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 05: pass 12 fail 4 (3367 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 06: pass 12 fail 4 (3446 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 07: pass 12 fail 4 (3465 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 08: pass 12 fail 4 (3345 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 09: pass 12 fail 4 (3256 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 10: pass 12 fail 4 (3230 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 11: pass 12 fail 4 (3449 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 12: pass 12 fail 4 (3463 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 13: pass 12 fail 4 (3442 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 14: pass 12 fail 4 (3423 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 15: pass 12 fail 4 (3386 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 16: pass 12 fail 4 (3229 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 17: pass 12 fail 4 (3255 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 18: pass 12 fail 4 (3226 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 19: pass 12 fail 4 (3430 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file in HOME while unpacking                             run 20: pass 12 fail 4 (3337 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 01: pass 12 fail 4 (3354 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 02: pass 12 fail 4 (3704 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 03: pass 12 fail 4 (3581 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 04: pass 12 fail 4 (3332 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 05: pass 12 fail 4 (3247 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 06: pass 12 fail 4 (3266 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 07: pass 12 fail 4 (3361 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 08: pass 12 fail 4 (3362 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 09: pass 12 fail 4 (3351 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 10: pass 12 fail 4 (3514 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 11: pass 12 fail 4 (3345 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 12: pass 12 fail 4 (3364 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 13: pass 12 fail 4 (3525 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 14: pass 12 fail 4 (3411 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 15: pass 12 fail 4 (3489 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 16: pass 12 fail 4 (3567 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 17: pass 12 fail 4 (3496 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 18: pass 12 fail 4 (3266 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 19: pass 12 fail 4 (3235 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+a file beside the SDK folder while unpacking               run 20: pass 12 fail 4 (3223 ms, ERR_ASSERTION) failing: R1 R1 R10 R11
+status after: (end)
+load average (1, 5, 15 min) at end: 1.36 1.87 2.49

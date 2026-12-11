@@ -1,0 +1,86 @@
+✔ M a red log that is only an import error is rejected (348.459635ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (392.306057ms)
+✔ B the gate passes when the covered file is created after its red log (418.212306ms)
+✔ B the gate fails and names a covered file that was written before its red log (403.188313ms)
+✔ B the gate fails and names a production file changed since the phase base with no red log at all (281.863447ms)
+✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (569.937738ms)
+✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (248.131022ms)
+✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (410.907461ms)
+✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (451.916021ms)
+✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (394.98566ms)
+✖ gate: a stale card fails the gate (453.420737ms)
+✖ gate: a false card fails the gate (455.42317ms)
+✖ gate: stale or survived mutation evidence fails the gate (402.485372ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 10
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5309.35908
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:94:1
+✖ gate: a stale card fails the gate (453.420737ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:102:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:106:1
+✖ gate: a false card fails the gate (455.42317ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:115:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:123:1
+✖ gate: stale or survived mutation evidence fails the gate (402.485372ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:135:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

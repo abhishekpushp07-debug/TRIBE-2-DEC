@@ -1,0 +1,47 @@
+$ node --test --test-reporter=spec scripts/test/mutate.test.mjs
+✔ mutate: a defect a test catches is caught (725.12733ms)
+✔ mutate: the evidence binds the list, the command and the files it read (224.167458ms)
+✔ mutate: a list whose test files cannot be bound is refused (1730.025664ms)
+✔ mutate: a defect no test catches survives (567.697433ms)
+✔ mutate: a timeout is not a catch (1699.370341ms)
+✔ mutate: a grandchild holding stdout does not delay the restore (232.69714ms)
+✔ mutate: a red baseline is refused (670.337526ms)
+✔ mutate: a setup error is not a catch (455.404059ms)
+✔ mutate: a find that matches 0 or 2 times is refused (249.822408ms)
+✔ mutate: a bad list is refused before anything is planted (2335.290273ms)
+✔ mutate: the file is restored after every run (680.474685ms)
+✔ mutate: a second run is refused while the first holds the lock (316.457676ms)
+✔ mutate: --restore puts back only a planted file inside the root (1063.58785ms)
+✔ mutate: --restore refuses while the run is alive (248.887144ms)
+✔ mutate: a signal restores the file (2121.366701ms)
+✔ mutate: a file that cannot be restored stops the runner (177.773015ms)
+✔ mutate: a long inline script and a huge timeout are handled (883.418885ms)
+✔ mutate: a suite that turns red during the run is refused (1371.268812ms)
+✔ mutate: no process or temp folder outlives the run (532.019247ms)
+✔ mutate: an error after planting restores the file and exits 2 (175.980586ms)
+✔ mutate: output past the cap is refused and restored (978.456766ms)
+✔ mutate: a killed run leaves nothing outside .mutate-backup (178.567674ms)
+✔ mutate: a failed restore keeps the lock and its manifest (238.245838ms)
+✔ mutate: a defect is planted exactly as written (306.101567ms)
+✔ mutate: the test command runs without colour (248.69386ms)
+✔ mutate: an error while taking the lock exits 2 and leaves nothing (86.880754ms)
+✔ mutate: a closed output pipe does not leave a defect planted (603.50584ms)
+✔ mutate: an uncaught error goes through abort and exits 2 (158.619574ms)
+✔ mutate: --restore by another user during a run refuses (285.25985ms)
+✔ mutate: a repository git refuses to read is refused (342.717465ms)
+✔ mutate: a baseline that rewrites the file is refused at plant time (128.343862ms)
+✔ mutate: output past the cap is stopped while it is written (1654.216388ms)
+✔ mutate: a find text that occurs twice at plant time is refused (129.072542ms)
+✔ mutate: --restore refuses while a run whose pid is a string is alive (498.83564ms)
+✔ mutate: a blob is the file's bytes, with no filter (269.555162ms)
+✔ mutate: from a commit hook, the runner and the red log leave the user's repository alone (3377.585985ms)
+✔ mutate: an interrupted plant in a file with non-ASCII text is restored by --restore (286.190911ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 26414.196243
+exit code: 0

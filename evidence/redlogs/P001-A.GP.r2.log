@@ -1,0 +1,240 @@
+✖ cost-report: a model with no price stops the report (43.204854ms)
+✖ cost-report: --since takes a time (37.426683ms)
+✖ cost-report: a unit:job description names the unit and the job (36.993584ms)
+✖ budget: log appends one row per unit, model and job (17.082768ms)
+✖ budget: a typical ordinary unit is $52 (18.947981ms)
+✖ budget: a typical crucial unit is $80 (15.853945ms)
+✖ budget: an untagged task line is refused (17.117091ms)
+✖ budget: caps match the plan's table (18.06884ms)
+✖ budget: the forecast scales remaining targets by the measured ratio (17.131706ms)
+✖ budget: share counts checked head and hands tasks (13.54929ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 0
+ℹ fail 10
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 312.408143
+
+✖ failing tests:
+
+test at scripts/test/budget.test.mjs:34:1
+✖ cost-report: a model with no price stops the report (43.204854ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:37:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:50:1
+✖ cost-report: --since takes a time (37.426683ms)
+  AssertionError [ERR_ASSERTION]: usage: cost-report.py [-h] [--since SINCE] dir
+  cost-report.py: error: unrecognized arguments: --json
+  
+  
+  2 !== 0
+  
+      at rows (file://<repo>/scripts/test/budget.test.mjs:30:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:52:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:61:1
+✖ cost-report: a unit:job description names the unit and the job (36.993584ms)
+  AssertionError [ERR_ASSERTION]: usage: cost-report.py [-h] [--since SINCE] dir
+  cost-report.py: error: unrecognized arguments: --json
+  
+  
+  2 !== 0
+  
+      at rows (file://<repo>/scripts/test/budget.test.mjs:30:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:69:13)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:96:1
+✖ budget: log appends one row per unit, model and job (17.082768ms)
+  AssertionError [ERR_ASSERTION]: python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:104:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:125:1
+✖ budget: a typical ordinary unit is $52 (18.947981ms)
+  AssertionError [ERR_ASSERTION]: python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:127:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:130:1
+✖ budget: a typical crucial unit is $80 (15.853945ms)
+  AssertionError [ERR_ASSERTION]: python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:132:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:135:1
+✖ budget: an untagged task line is refused (17.117091ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /T99/. Input:
+  
+  "python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory\n"
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:138:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: "python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory\n",
+    expected: /T99/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:141:1
+✖ budget: caps match the plan's table (18.06884ms)
+  AssertionError [ERR_ASSERTION]: python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:143:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:157:1
+✖ budget: the forecast scales remaining targets by the measured ratio (17.131706ms)
+  AssertionError [ERR_ASSERTION]: python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:162:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:175:1
+✖ budget: share counts checked head and hands tasks (13.54929ms)
+  AssertionError [ERR_ASSERTION]: python3: can't open file '<repo>/scripts/budget.py': [Errno 2] No such file or directory
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:182:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

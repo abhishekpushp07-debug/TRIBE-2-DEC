@@ -1,0 +1,109 @@
+✖ tools: every git call carries the hardened settings (432.964717ms)
+✖ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (304.365531ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 655.535464
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:722:1
+✖ tools: every git call carries the hardened settings (432.964717ms)
+  AssertionError [ERR_ASSERTION]: gate: git 
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      args: [
+        '-c',
+        'core.fsmonitor=false',
+        '-c',
+  ...
+        'core.attributesFile=/dev/null',
+  +     'ls-tree',
+  +     '-r',
+  +     '-z',
+  +     '76d1cd2d4bed013a898c927b448a8819a3ff9abc'
+  -     '-c',
+  -     'core.commitGraph=false',
+  -     '-c',
+  -     'log.showSignature=false'
+      ],
+      env: {
+        GIT_ATTR_NOSYSTEM: '1',
+        GIT_CONFIG_GLOBAL: '/dev/null',
+        GIT_CONFIG_NOSYSTEM: '1',
+  ...
+      },
+  +   others: [
+  +     'GIT_ASKPASS',
+  +     'GIT_CONFIG_COUNT',
+  +     'GIT_CONFIG_KEY_0',
+  +     'GIT_CONFIG_KEY_1',
+  +     'GIT_CONFIG_KEY_2',
+  +     'GIT_CONFIG_VALUE_0',
+  +     'GIT_CONFIG_VALUE_1',
+  +     'GIT_CONFIG_VALUE_2',
+  +     'GIT_DIR',
+  +     'GIT_EDITOR',
+  +     'GIT_INDEX_FILE',
+  +     'GIT_SSL_CAINFO',
+  +     'GIT_TERMINAL_PROMPT',
+  +     'GIT_WORK_TREE'
+  +   ]
+  -   others: []
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:737:14)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { args: [ '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.attributesFile=/dev/null', 'ls-tree', '-r', '-z', '76d1cd2d4bed013a898c927b448a8819a3ff9abc' ], env: { GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1' }, others: [ 'GIT_ASKPASS', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_KEY_1', 'GIT_CONFIG_KEY_2', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_VALUE_1', 'GIT_CONFIG_VALUE_2', 'GIT_DIR', 'GIT_EDITOR', 'GIT_INDEX_FILE', 'GIT_SSL_CAINFO', 'GIT_TERMINAL_PROMPT', 'GIT_WORK_TREE' ] },
+    expected: { args: [ '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.attributesFile=/dev/null', '-c', 'core.commitGraph=false', '-c', 'log.showSignature=false' ], env: { GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1' }, others: [] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:329:1
+✖ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (304.365531ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      GIT_ATTR_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_GRAFT_FILE: '/dev/null',
+  ...
+        '-c',
+  +     'diff.suppressBlankEmpty=false',
+  -     'core.commitGraph=false',
+        '-c',
+  +     'core.quotePath=true'
+  -     'log.showSignature=false'
+      ],
+      git: [],
+      others: 0,
+      path: true
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:347:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { others: 0, git: [], path: true, args: [ '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.attributesFile=/dev/null', '-c', 'diff.suppressBlankEmpty=false', '-c', 'core.quotePath=true' ], LC_ALL: 'C', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1' },
+    expected: { others: 0, git: [], path: true, args: [ '-c', 'core.fsmonitor=false', '-c', 'core.hooksPath=/dev/null', '-c', 'core.attributesFile=/dev/null', '-c', 'core.commitGraph=false', '-c', 'log.showSignature=false' ], LC_ALL: 'C', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null', GIT_ATTR_NOSYSTEM: '1' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

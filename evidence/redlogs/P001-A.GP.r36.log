@@ -1,0 +1,32 @@
+✖ mutate: a list whose test files cannot be bound is refused (471.843763ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 629.378088
+
+✖ failing tests:
+
+test at scripts/test/mutate.test.mjs:70:1
+✖ mutate: a list whose test files cannot be bound is refused (471.843763ms)
+  AssertionError [ERR_ASSERTION]: minus: survived, the command passed, so this is not a red log
+  
+  
+  1 !== 2
+  
+      at refused (file://<repo>/scripts/test/mutate.test.mjs:73:12)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:86:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

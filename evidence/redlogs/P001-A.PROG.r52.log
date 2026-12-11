@@ -1,0 +1,41 @@
+✖ R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was (502.775888ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 615.875346
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was (502.775888ms)
+  AssertionError [ERR_ASSERTION]: a new PROGRESS.md is 0644, an existing one keeps its mode, and a write that fails leaves PROGRESS.md as it was and no temporary file
+  + actual - expected
+  
+    {
+      failed: [
+        2,
+  +     false,
+  -     true,
+        []
+      ],
+      kept: 416,
+      made: 420
+    }
+  
+      at file://<scratch>/scratchpad/wt-progfu/scripts/test/p001-progress.test.mjs:1585:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-progfu/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { made: 420, kept: 416, failed: [ 2, false, [] ] },
+    expected: { made: 420, kept: 416, failed: [ 2, true, [] ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

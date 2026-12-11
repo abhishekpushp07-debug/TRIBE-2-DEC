@@ -1,0 +1,29 @@
+{
+ "pocket": "P001-A.GP.r58",
+ "recorded_at": "2026-12-10T11:22:08.491Z",
+ "head": "8507034bc4fe7ff6a8e6da31e4f2482f078d60fd",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r55.json",
+  "?? evidence/redlogs/P001-A.GP.r55.log",
+  "?? evidence/redlogs/P001-A.GP.r56.json",
+  "?? evidence/redlogs/P001-A.GP.r56.log",
+  "?? evidence/redlogs/P001-A.GP.r57.json",
+  "?? evidence/redlogs/P001-A.GP.r57.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=a mode change is a change scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "264abfab05d234dec20aa2699d4203acf0254453"
+  }
+ ],
+ "log": "P001-A.GP.r58.log"
+}

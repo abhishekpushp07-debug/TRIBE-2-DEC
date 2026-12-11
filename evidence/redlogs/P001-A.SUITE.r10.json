@@ -1,0 +1,41 @@
+{
+ "pocket": "P001-A.SUITE.r10",
+ "recorded_at": "2026-12-09T21:33:27.004Z",
+ "head": "c556aa80acc10f7d602594a814f4ca9f87a94807",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M package.json",
+  " M scripts/mobile-lint.mjs",
+  " M scripts/test/known-red.json",
+  " M scripts/test/mobile-lint.test.mjs",
+  " M scripts/test/mobile-switch.test.mjs",
+  " M scripts/test/suite.test.mjs",
+  " M scripts/test/ui.test.mjs",
+  "?? evidence/redlogs/P001-A.SUITE.r11.json",
+  "?? evidence/redlogs/P001-A.SUITE.r11.log",
+  "?? evidence/redlogs/P001-A.SUITE.r12.json",
+  "?? evidence/redlogs/P001-A.SUITE.r12.log",
+  "?? evidence/redlogs/P001-A.SUITE.r13.json",
+  "?? evidence/redlogs/P001-A.SUITE.r13.log",
+  "?? evidence/redlogs/P001-A.SUITE.r14.json",
+  "?? evidence/redlogs/P001-A.SUITE.r14.log",
+  "?? evidence/redlogs/P001-A.SUITE.r15.json",
+  "?? evidence/redlogs/P001-A.SUITE.r15.log",
+  "?? evidence/redlogs/P001-A.SUITE.r8.json",
+  "?? evidence/redlogs/P001-A.SUITE.r8.log",
+  "?? evidence/redlogs/P001-A.SUITE.r9.json",
+  "?? evidence/redlogs/P001-A.SUITE.r9.log",
+  "?? scripts/suite-events.mjs",
+  "?? scripts/test/test-names.json"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=F3  scripts/test/suite.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/suite.mjs",
+   "at_base": null,
+   "at_record": "d7781b6cb5ed31fa0b700e51611f72e94d02c962"
+  }
+ ],
+ "log": "P001-A.SUITE.r10.log"
+}

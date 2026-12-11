@@ -1,0 +1,36 @@
+{
+ "pocket": "P001-A.GP.r49",
+ "recorded_at": "2026-12-10T07:07:51.672Z",
+ "head": "f6bed77fd7b46674ab5d404771a8ba561d3d68b7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r45.json",
+  "?? evidence/redlogs/P001-A.GP.r45.log",
+  "?? evidence/redlogs/P001-A.GP.r46.json",
+  "?? evidence/redlogs/P001-A.GP.r46.log",
+  "?? evidence/redlogs/P001-A.GP.r47.json",
+  "?? evidence/redlogs/P001-A.GP.r47.log",
+  "?? evidence/redlogs/P001-A.GP.r48.json",
+  "?? evidence/redlogs/P001-A.GP.r48.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=pack: a replace ref does not change the bytes|pack: git runs with only PATH scripts/test/pack.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/hardened-git.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/pack.mjs",
+   "at_base": null,
+   "at_record": "ae9f94520a84d55a91f7c075bddf6b29a8500836"
+  }
+ ],
+ "log": "P001-A.GP.r49.log"
+}

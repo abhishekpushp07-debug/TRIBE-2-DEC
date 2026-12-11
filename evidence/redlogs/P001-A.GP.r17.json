@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.GP.r17",
+ "recorded_at": "2026-12-09T22:08:30.647Z",
+ "head": "7f349604b5c6550d5460f3c92cf4fc9c6649047d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/budget.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r16.json",
+  "?? evidence/redlogs/P001-A.GP.r16.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=log appends one row|two logs at once|same window from another folder scripts/test/budget.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/budget.py",
+   "at_base": null,
+   "at_record": "1ebf4fde2772ba6f689d181d8f9c060d74e03dd5"
+  }
+ ],
+ "log": "P001-A.GP.r17.log"
+}

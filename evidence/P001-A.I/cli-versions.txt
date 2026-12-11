@@ -1,6 +1,6 @@
 # P001-A.I version 2: the Android CLI and sdkmanager versions, 2026-12-08T11:17:27Z. <sdk> is the SDK of install-1.log
 # (<scratch>/rework-I2/v2/sdk). Every command ran as: env -i PATH=/usr/bin:/bin HOME=<tmp>/home ANDROID_USER_HOME=<tmp>/home/.android
-# LANG=C.UTF-8 unshare -n <command>, so it has no network, no proxy or token variables, and writes only <tmp>, which held
+# LANG=C.UTF-8 unshare -n <command>, so it has no network and writes only <tmp>, which held
 # a copy of the pinned CLI (<tmp> = <scratch>/rework-I2/cliv, deleted afterwards). stdout and stderr are shown together.
 
 $ <sdk>/cmdline-tools/latest/bin/android --no-metrics --version

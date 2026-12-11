@@ -1,0 +1,55 @@
+{
+ "id": "P001-A.SUITE.mut-rest",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "--test-name-pattern=^A legacy/mobile is byte-identical",
+  "--test-name-pattern=^H/I when Playwright's own browser build is missing",
+  "--test-name-pattern=^H/I with PLAYWRIGHT_BROWSERS_PATH unset",
+  "scripts/test/mobile-switch.test.mjs",
+  "scripts/test/ui.test.mjs"
+ ],
+ "binds": [
+  "legacy/tribe-21-final.json",
+  "scripts/ui-runner.mjs"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "r4-commit-before-range",
+   "file": "legacy/tribe-21-final.json",
+   "find": "\"commit\": \"93f0056cf52c4bba76e68f53d9ee2093d22cbd7e\"",
+   "replace": "\"commit\": \"2b9a167dc310ba9520baf0cb9f28c09722a6d128\"",
+   "covers": "R4 the recorded commit must hold the same mobile/ tree as legacy/mobile (2b9a167 is the parent of 4012d13, another tree)"
+  },
+  {
+   "id": "r4-tag-renamed",
+   "file": "legacy/tribe-21-final.json",
+   "find": "\"tag\": \"legacy/tribe-21-final\"",
+   "replace": "\"tag\": \"legacy/tribe-21\"",
+   "covers": "R4 the record names the tag legacy/tribe-21-final"
+  },
+  {
+   "id": "r5-no-fallback",
+   "file": "scripts/ui-runner.mjs",
+   "find": "if (!/Executable doesn't exist/.test(String(e)) || !existsSync(installed)) throw e;",
+   "replace": "throw e;",
+   "covers": "R5 a missing Playwright build falls back to the installed chromium"
+  },
+  {
+   "id": "r5-other-default-folder",
+   "file": "scripts/ui-runner.mjs",
+   "find": "process.env.PLAYWRIGHT_BROWSERS_PATH || \"/opt/pw-browsers\"",
+   "replace": "process.env.PLAYWRIGHT_BROWSERS_PATH || \"/opt/pw-browser\"",
+   "covers": "R5 (F5) with the variable unset the default folder is /opt/pw-browsers"
+  },
+  {
+   "id": "r5-variable-ignored",
+   "file": "scripts/ui-runner.mjs",
+   "find": "process.env.PLAYWRIGHT_BROWSERS_PATH || \"/opt/pw-browsers\"",
+   "replace": "\"/nonexistent-browsers\"",
+   "covers": "R5 the folder named by $PLAYWRIGHT_BROWSERS_PATH is used"
+  }
+ ]
+}

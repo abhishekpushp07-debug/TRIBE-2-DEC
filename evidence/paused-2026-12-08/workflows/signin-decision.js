@@ -1,3 +1,4 @@
+// plan/maps citations in this file refer to the tree at bab9f46; D-178 removed the maps later.
 export const meta = {
   name: 'signin-decision',
   description: 'Turn the owner\'s sign-in answer (mobile number + PIN, forgot PIN, OTP pipeline now, real SMS before launch) into a checked decision',

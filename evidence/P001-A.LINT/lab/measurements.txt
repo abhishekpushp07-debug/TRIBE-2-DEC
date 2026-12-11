@@ -1,0 +1,156 @@
+Made at 1395554 by evidence/P001-A.LINT/lab/synth-check/measure.sh (git show 1395554:evidence/P001-A.LINT/lab/synth-check/measure.sh), 2026-12-09 15:36 UTC; <tmp> is the script's mktemp -d folder.
+$ REPO=<repo> N24=/opt/node24/bin/node NMT=<scratch>/lintlab/verify-ts/node_modules PY=<scratch>/lintlab/verify-py/venv/bin TMPDIR=<scratch>/lintlab-commit/work/tmp bash evidence/P001-A.LINT/lab/synth-check/measure.sh
+== 1. A 6-variant match ending in assert_never (m.py): the draft's Ruff config, then C901 8, then C901 8 with PLR0912 and PLR0911 off
+
+$ cp "$H/draft/pyproject.lint.toml" pyproject.toml && cp "$H/synth-check/m.py" . && "$PY/ruff" --version
+ruff 0.17.6
+[exit 0]
+
+$ "$PY/ruff" check --no-cache --config pyproject.toml --output-format concise m.py
+m.py:38:5: C901 `show` is too complex (7 > 6)
+m.py:38:5: PLR0912 Too many branches (7 > 6)
+m.py:38:5: PLR0911 Too many return statements (6 > 5)
+Found 3 errors.
+[exit 1]
+
+$ "$PY/ruff" check --no-cache --config pyproject.toml --config "lint.mccabe.max-complexity = 8" --output-format concise m.py
+m.py:38:5: PLR0912 Too many branches (7 > 6)
+m.py:38:5: PLR0911 Too many return statements (6 > 5)
+Found 2 errors.
+[exit 1]
+
+$ "$PY/ruff" check --no-cache --config pyproject.toml --config "lint.mccabe.max-complexity = 8" --ignore PLR0912,PLR0911 --output-format concise m.py
+All checks passed!
+[exit 0]
+
+== 2. PROG v4's progress.py (f9d6da7): the draft's Ruff config, then the aligned one (C901 8, max-args 3, PLR0912, PLR0911 and PLR0917 off)
+
+$ git -C "$REPO" show f9d6da7:scripts/progress.py > progress.py && "$PY/ruff" check --no-cache --config pyproject.toml --statistics progress.py
+7	FURB167	[*] regex-flag-alias
+1	C901   	[ ] complex-structure
+1	EXE001 	[ ] shebang-not-executable
+1	S314   	[ ] suspicious-xml-element-tree-usage
+1	PLR0913	[ ] too-many-arguments
+1	PLR0914	[ ] too-many-locals
+1	PLR0917	[ ] too-many-positional-arguments
+1	PLR0911	[ ] too-many-return-statements
+1	PLR0915	[ ] too-many-statements
+Found 15 errors.
+[*] 7 fixable with `--fix`.
+[exit 1]
+
+$ "$PY/ruff" check --no-cache --config pyproject.toml --config "lint.mccabe.max-complexity = 8" --config "lint.pylint.max-args = 3" --ignore PLR0912,PLR0911,PLR0917 --statistics progress.py
+7	FURB167	[*] regex-flag-alias
+4	PLR0913	[ ] too-many-arguments
+1	EXE001 	[ ] shebang-not-executable
+1	S314   	[ ] suspicious-xml-element-tree-usage
+1	PLR0914	[ ] too-many-locals
+1	PLR0915	[ ] too-many-statements
+Found 15 errors.
+[*] 7 fixable with `--fix`.
+[exit 1]
+
+== 3. Code lines (budget.sh's count: neither blank nor a comment) of D-166's sketch and PROG v4's progress.py, raw and after ruff format at 100
+
+$ for f in bab9f46:evidence/simplicity-audit/cut-tooling/sketch/progress.py f9d6da7:scripts/progress.py; do echo "$f raw: $(git -C "$REPO" show $f | grep -cvE "^[[:space:]]*(#|$)"), formatted: $(git -C "$REPO" show $f | "$PY/ruff" format --isolated --line-length 100 - | grep -cvE "^[[:space:]]*(#|$)")"; done
+bab9f46:evidence/simplicity-audit/cut-tooling/sketch/progress.py raw: 270, formatted: 420
+f9d6da7:scripts/progress.py raw: 379, formatted: 530
+[exit 0]
+
+== 4. git merge --no-ff with a failing pre-commit hook only, then with a pre-merge-commit hook
+
+$ git merge --no-ff -m merge feat
+Merge made by the 'ort' strategy.
+ b | 1 +
+ 1 file changed, 1 insertion(+)
+ create mode 100644 b
+[exit 0]
+
+$ git merge --no-ff -m merge2 feat
+pre-commit-ran
+Not committing merge; use 'git commit' to complete the merge.
+[exit 1]
+
+$ git --version
+git version 2.43.0
+[exit 0]
+
+== 5. The draft's tsc step (synth-check/fo/Makefile) when tsc cannot run
+
+$ cat "$H/synth-check/fo/Makefile" && npx --version && make -s -f "$H/synth-check/fo/Makefile"
+SHELL := /bin/bash
+DEBT := scripts/progress.py
+tsc-missing:
+	! npx --no-install tsc-does-not-exist -p tsconfig.json --pretty false | grep -v '^ ' | grep -v -F -e '//none' $(addprefix -e ,$(DEBT))
+	@echo "RESULT: the tsc step PASSED although tsc could not run"
+10.9.9
+npm error code E404
+npm error 404 Not Found - GET https://registry.npmjs.org/tsc-does-not-exist - Not found
+npm error 404
+npm error 404  'tsc-does-not-exist@*' is not in this registry.
+npm error 404
+npm error 404 Note that you can also install from a
+npm error 404 tarball, folder, http url, or git url.
+npm error A complete log of this run can be found in: <tmp>/npm/_logs/2026-12-09T15_37_00_481Z-debug-0.log
+RESULT: the tsc step PASSED although tsc could not run
+[exit 0]
+
+== 6. node:test expectFailure under Node 24
+
+$ "$N24" --version && "$N24" --test "$H/synth-check/xf/x.test.mjs"
+v24.22.3
+✔ fails but is expected (1.05587ms) # EXPECTED FAILURE
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 61.765958
+[exit 0]
+
+== 7. A .ts test under Node 24's type stripping; tsc 5.9.3 with and without a root type: module; an enum under erasableSyntaxOnly
+
+$ cp -r "$H/synth-check/ts24" ts && cd ts && ln -s "$NMT" node_modules && printf "{ \"type\": \"module\", \"private\": true }\n" > package.json && "$N24" --test --test-reporter=junit --test-reporter-destination=out.xml scripts/test/kinds.test.ts && grep -c "<testcase" out.xml
+1
+[exit 0]
+
+$ cd ts && "$N24" "$NMT/typescript/bin/tsc" --version && "$N24" "$NMT/typescript/bin/tsc" -p tsconfig.json
+Version 5.9.3
+[exit 0]
+
+$ cd ts && printf "{ \"private\": true }\n" > package.json && "$N24" "$NMT/typescript/bin/tsc" -p tsconfig.json
+scripts/kinds.ts(2,1): error TS1287: A top-level 'export' modifier cannot be used on value declarations in a CommonJS module when 'verbatimModuleSyntax' is enabled.
+scripts/test/kinds.test.ts(1,10): error TS1295: ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'. Adjust the 'type' field in the nearest 'package.json' to make this file an ECMAScript module, or adjust your 'verbatimModuleSyntax', 'module', and 'moduleResolution' settings in TypeScript.
+scripts/test/kinds.test.ts(2,8): error TS1295: ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'. Adjust the 'type' field in the nearest 'package.json' to make this file an ECMAScript module, or adjust your 'verbatimModuleSyntax', 'module', and 'moduleResolution' settings in TypeScript.
+scripts/test/kinds.test.ts(3,10): error TS1295: ECMAScript imports and exports cannot be written in a CommonJS file under 'verbatimModuleSyntax'. Adjust the 'type' field in the nearest 'package.json' to make this file an ECMAScript module, or adjust your 'verbatimModuleSyntax', 'module', and 'moduleResolution' settings in TypeScript.
+[exit 2]
+
+$ cd ts && printf "{ \"type\": \"module\", \"private\": true }\n" > package.json && printf "export enum E { A }\n" > scripts/e.ts && "$N24" "$NMT/typescript/bin/tsc" -p tsconfig.json
+scripts/e.ts(1,13): error TS1294: This syntax is not allowed when 'erasableSyntaxOnly' is enabled.
+[exit 2]
+
+== 8. ShellCheck 0.11.0 with the draft's rc file on bab9f46's own shell; then SC2312
+
+$ git -C "$REPO" show bab9f46:scripts/p001/android-sdk.sh > android-sdk.sh && git -C "$REPO" show bab9f46:scripts/p001/platform-facts.sh > platform-facts.sh && "$PY/shellcheck" --version
+ShellCheck - shell script analysis tool
+version: 0.11.0
+license: GNU General Public License, version 3
+website: https://www.shellcheck.net
+[exit 0]
+
+$ "$PY/shellcheck" --rcfile "$H/draft/.shellcheckrc" -f gcc android-sdk.sh platform-facts.sh
+android-sdk.sh:11:1: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+android-sdk.sh:27:3: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+android-sdk.sh:34:3: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+android-sdk.sh:40:1: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+android-sdk.sh:43:3: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+android-sdk.sh:59:1: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+platform-facts.sh:43:4: note: Prefer [[ ]] over [ ] for tests in Bash/Ksh/Busybox. [SC2292]
+[exit 1]
+
+$ "$PY/shellcheck" --rcfile "$H/draft/.shellcheckrc" -f gcc -o check-extra-masked-returns -i SC2312 android-sdk.sh platform-facts.sh
+android-sdk.sh:27:8: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+android-sdk.sh:27:60: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+[exit 1]

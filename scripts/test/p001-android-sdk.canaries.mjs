@@ -1,8 +1,9 @@
 // @ts-check
-// P001-A.I: the secret-bearing environment variables (spec R4), each with a canary value that says "canary" in every
-// line and every part. The unit tests run the installer with these values; the integration test checks the output
-// against the real values of the same names. The proxies point at a .invalid host, with a user and a password; the JVM
-// option variables have two lines, as a value set from a multi-line CI block can.
+// P001-A.I: the secret-bearing environment variables (spec R4), each with a canary value. The unit tests run the
+// installer with these values and compare the whole output of every run, so any part of a value is caught, in any
+// case; the integration test looks for every part of 8 or more characters of the real values of the same names. The
+// proxies point at a .invalid host, with a user and a password; the JVM option variables have two lines, as a value set
+// from a multi-line CI block can.
 const PROXY = "http://canary-user:canary-pass@canary-proxy.invalid:9";
 const JVM = "-Dcanary.first=canary-first-line\n-Dcanary.second=canary-second-line";
 export const CANARIES = {

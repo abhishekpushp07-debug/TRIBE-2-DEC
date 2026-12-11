@@ -1,0 +1,34 @@
+✖ E/G/O V3 both readers end a { list on its } line: an aliased import on the next line is an import, and a name on the } line is read (954.332389ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1123.95315
+
+✖ failing tests:
+
+test at scripts/test/mobile-lint.test.mjs:181:1
+✖ E/G/O V3 both readers end a { list on its } line: an aliased import on the next line is an import, and a name on the } line is read (954.332389ms)
+  AssertionError [ERR_ASSERTION]: lines: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"session_reader\":\"lines\",\"problems\":[\"src/core/planted-nextimport.ts: session material outside the secure store\",\"src/core/planted-nextleak.ts: session material outside the secure store\"]}\n"
+  + actual - expected
+  
+    [
+  +   'src/core/planted-nextimport.ts: session material outside the secure store',
+      'src/core/planted-nextleak.ts: session material outside the secure store'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-lint.test.mjs:185:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/core/planted-nextimport.ts: session material outside the secure store', 'src/core/planted-nextleak.ts: session material outside the secure store' ],
+    expected: [ 'src/core/planted-nextleak.ts: session material outside the secure store' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

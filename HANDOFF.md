@@ -1,28 +1,25 @@
 # HANDOFF (read this first; check it against the repository, CLAUDE.md section 9)
 
-## Where things stand (8 Dec 2026, 19:51 IST: paused by the owner until usage grows)
-- `tribe-2-dec`, branch `tribe`, public by the owner's choice (OA-01). Progress 0.00% (0 of 3,730 pockets done); 4 doing: A, B, I, PROG. Harness layer: 85 tests, 7 failures, all inherited.
-- Simplicity audit (owner's rules 15 and 16): D-165 to D-190, C-007 to C-017, CLAUDE.md trimmed. Sign-in: OA-07 answered, D-185 superseded. Pause: D-191, D-192.
-- Design (the owner's request during the pause, 8 Dec): the lucid look is D-193, written as `GALAXY-GLASS.md` §2A (liquid glass controls over the galaxy); P006 builds it.
-- Resumed 9 Dec on the owner's message; target load 1 million concurrent users (D-194, metric 18).
-- Stopped work is saved in `evidence/paused-2026-12-08/` (its README says how to resume each part); local branches and scratch do not survive the container.
-  - `P001-A.A` version 4 (43-line raw-output script, D-169) merged at 59cdf32; evidence, review.md and its independent review remain.
-  - `P001-A.I` version 3 (installer fixes) merged at 2de0b5a; the evidence clean-up patch, evidence, review.md and its review remain.
-  - `P001-A.PROG` version 4 (D-165 to D-167, D-191): only spec, tests and red log r6 exist, as a patch.
-  - `P001-A.B` version 3 (D-168, D-178) waits for PROG version 4; `P001-A.S4` after B; `P001-A.LINT` (D-176) from `lint-research/`.
+## Where things stand (12 Dec 2026)
+- Work resumed on the owner's word of 10 Dec (GODS-PLAN.md Annex A10). `GODS-PLAN.md` version 2 is the one rulebook (D-204, D-205): Opus 5.5 builds 28% to 32% of the code, Sonnet 5.5 the rest after its trial; every reviewer is Opus 5.5. `docs/GODS-PLAN.pdf` is the owner's copy.
+- `CLAUDE.md` is the 116-line always-on core; the old text is `docs/CLAUDE-DETAIL.md`, same line numbers, so old citations resolve (D-206). Classes, live rooms and course sales are built as one separable block (D-207).
+- Progress 0.16% (6 of 3,733 pockets): P001-A.PROG, P001-A.D, P001-A.I, P001-A.A, P001-A.B and P001-A.C are done. Next ids D-222, C-128. The app is dark only (D-218); the owner's 11 UI videos are in `GALAXY-GLASS.md` §12. P001-A.GP (the tools, with follow-ups F1 to F7) and P001-A.SUITE version 3 (defect lists suite 80, lint 80, rest 5) are merged. D-208 (four tags), D-210 (tool scripts stay with Opus), D-211 (a proof tool's fix check blocks only for findings normal work can cause), D-213 (adaptive reviews, smart expense) and D-214 (the band is judged on the finished build) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
+- Open follow-ups (minor, each one later pocket): P001-A.PROG T077 to T079; P001-A.SUITE's list in its card; P001-A.GP's G1 to G7 in its card; P001-A.SUITE has no ledger row yet: add it once its spec's `## Tests` names every test exactly.
+- The owner paused the work on 11 Dec 02:45 IST and resumed it the same day at 15:59 IST (D-212). `gp-fu` (P001-A.GP follow-ups) and `rework-I3b` (P001-A.I) are merged; `rework-A4b` (P001-A.A version 4e) is merged with D-216 and the amended D-157, D-158, D-159, D-164 and D-169. `gp-crucial2` (P001-A.CRUCIAL, the hands boundary) is in its fourth fix pass (rulings X34 to X39), the last round under D-214; its saved copy of 11 Dec is in `evidence/paused-2026-12-11/`.
 
-## The exact next pocket
-1. `P001-A.PROG` version 4: apply `prog4-wip.patch` on a branch from `tribe`, build test-first from `briefs/PROG4.txt`, merge, re-record A, I and PROG with `record`.
-2. Finish A version 4 and I version 3 from their briefs; an independent review of each (typed findings, D-172); then `mark <id> done`.
-3. Sign-in design (OA-07), then `P001-A.LINT`, B version 3, S4, the maps index (D-192).
+## The exact next step (GODS-PLAN.md, "When work resumes")
+1. Finish CRUCIAL: fix pass 4, one fresh reviewer per lens (correctness, evasion), then T003 (the gate call), then merge; ordinary pockets then go to Sonnet 5.5 as trial jobs, in this plan's order (D-214).
+2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
+3. P001: A, B, C, D, I and PROG are done (I T093 and A T086 merged); the rest of P001-A follows D-195's table, S4 with D-219's name proof.
+4. P002 onward, in the order of Rule 28.
 
 ## Owner actions waiting
-- OA-07 answered (8 Dec): mobile number and PIN, forgot PIN; OTP by SMS before launch, pipeline built now. OA-08: later. Phones OA-02 and OA-03. Also OA-01, OA-04 to OA-06. See `OWNER-ACTIONS.md`.
+- OA-07 answered (8 Dec): mobile number and PIN, forgot PIN; OTP by SMS before launch, pipeline built now. OA-08 decided (D-198). Phones OA-02 and OA-03. Also OA-01, OA-04 to OA-06. See `OWNER-ACTIONS.md`.
 
 ## How to work here
 - Node 24: `PATH=/opt/node24/bin:$PATH` (the default is 22); pass `--test-reporter=spec`. Push: `git -c push.negotiate=true push origin tribe`.
 - Before a commit: delete log lines that start `Picked up ` (the JVM's start-up banner), run `node scripts/scan-logs.mjs <files>`, grep for scratch paths and UUIDs, and run `node scripts/gate.mjs check`.
-- Android: `bash scripts/p001/android-sdk.sh`. Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
+- Android: `bash scripts/p001/android-sdk.sh` (it prints the SDK terms' link; the CLI leaves an empty `/tmp/hsperfdata_<user>` and needs a writable java.io.tmpdir, R7). Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
 - Maven Central rate-limits this container; Gradle uses Google's mirror first and verifies checksums (D-158).
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next`, then paste its 6 lines unchanged.
-- Books by page: `pdftotext -f N -l M <pdf> -`. Deep-read maps: `plan/maps/` (second-hand notes; D-192).
+- Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).

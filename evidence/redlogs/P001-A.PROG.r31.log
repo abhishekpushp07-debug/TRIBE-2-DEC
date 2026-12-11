@@ -1,0 +1,39 @@
+✖ R9 record: SIGTERM leaves no unscanned output (267.741864ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 337.279862
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 record: SIGTERM leaves no unscanned output (267.741864ms)
+  AssertionError [ERR_ASSERTION]: record exits 143 and leaves its tests folder empty
+  + actual - expected
+  
+    [
+      143,
+  +   [
+  +     'node.xml',
+  +     'notes.txt'
+  +   ],
+  -   [],
+      false
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:678:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 143, [ 'node.xml', 'notes.txt' ], false ],
+    expected: [ 143, [], false ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

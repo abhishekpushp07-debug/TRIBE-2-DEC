@@ -1,0 +1,32 @@
+{
+ "pocket": "P001-A.GP.r29",
+ "recorded_at": "2026-12-09T23:25:38.836Z",
+ "head": "389838062ed66870474a27d427d5eee3310d5462",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/gate.mjs",
+  " M scripts/mutate.mjs",
+  " M scripts/redlog.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r25.json",
+  "?? evidence/redlogs/P001-A.GP.r25.log",
+  "?? evidence/redlogs/P001-A.GP.r26.json",
+  "?? evidence/redlogs/P001-A.GP.r26.log",
+  "?? evidence/redlogs/P001-A.GP.r27.json",
+  "?? evidence/redlogs/P001-A.GP.r27.log",
+  "?? evidence/redlogs/P001-A.GP.r28.json",
+  "?? evidence/redlogs/P001-A.GP.r28.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=an error after planting restores|output past the cap|a killed run leaves nothing outside scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "54aded5ea9df01db9110a9fffa26e16144631169"
+  }
+ ],
+ "log": "P001-A.GP.r29.log"
+}

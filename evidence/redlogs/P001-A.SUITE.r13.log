@@ -1,0 +1,30 @@
+✖ F5 every failure is read: of two failures in one file, only the first listed, the second is new (164.435261ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 232.51093
+
+✖ failing tests:
+
+test at scripts/test/suite.test.mjs:136:1
+✖ F5 every failure is read: of two failures in one file, only the first listed, the second is new (164.435261ms)
+  AssertionError [ERR_ASSERTION]: "\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)\n      at Test.postRun (node:internal/test_runner/test:1542:19)\n      at Test.run (node:internal/test_runner/test:1467:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 3,\n    expected: 4,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n{\"suite_ok\":true,\"tests\":2,\"pass\":0,\"fail\":2,\"known_red\":1,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:138:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

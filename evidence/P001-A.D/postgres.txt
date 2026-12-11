@@ -1,0 +1,158 @@
+# made at 20b039f (branch pocket-D), :39-41 run again alone at 5384101 with the guard line committed in fd81ba5, so that :39 also stops when dpkg -V fails; each command was run once by `bash -o pipefail -c` from the repository root, in this order, and the run stops at the first command that exits non-zero; the output is unedited except that the scratch folder's path is written <scratch>
+# R1 · installed here
+$ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
+2026-12-09 15:44 UTC
+4
+2.94 3.06 2.74 3/349 2312
+$ /usr/lib/postgresql/16/bin/postgres --version; dpkg-query -W postgresql-16 postgresql-client-16 postgresql-common; pg_lsclusters
+postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+postgresql-16	16.15-0ubuntu0.24.04.1
+postgresql-client-16	16.15-0ubuntu0.24.04.1
+postgresql-common	257build1.1
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5432 down   postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+$ git grep -n -i 'create extension' -- db apps; echo "exit $?"
+exit 1
+$ git grep -h 'primary key default gen_random_uuid()' -- db/migrations | wc -l
+10
+$ zcat /usr/share/doc/postgresql-16/changelog.Debian.gz | grep -c 'CVE-2026-120154'; echo "exit $?"
+0
+exit 1
+
+# R2 · the data dir
+$ runuser -u postgres -- test -x /home/user/tribe-2-dec; echo "exit $?"
+exit 0
+$ runuser -u postgres -- test -x <scratch>; echo "exit $?"
+exit 1
+$ git check-ignore -v .pgdata/ .pgdata-app.env
+.gitignore:104:/.pgdata/	.pgdata/
+.gitignore:105:/.pgdata-app.env	.pgdata-app.env
+
+# R3 · before: the apt sources, every package, the apt lists, the 16 cluster's files
+$ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; dpkg-query -W | sha256sum; ls -A /var/lib/apt/lists | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; } | tee <scratch>/before.txt
+b5a5d3c37ba3b000c446815217f23e7c34da3f32ffc6c2863a4587f1829291df  -
+fbd604ed453c9493f6e95a0b1741c1da20015a2920329009dff6099c922365fc  -
+auxfiles partial
+638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
+
+# R3 · the image's PGDG setup script (read in full before running it) is the packaged one, and its keyring holds only the key postgresql.org publishes; if not, the run stops here
+$ dpkg -V postgresql-common > <scratch>/dpkg-V.txt && n=$(grep -c -v -E '^missing +/usr/share/(doc|man)/' <scratch>/dpkg-V.txt); echo "postgresql-common files changed since install: $n"; test "$n" = 0 && mkdir -m 700 <scratch>/gpg && gpg --homedir <scratch>/gpg --show-keys --with-colons /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg 2>/dev/null | awk -F: '$1=="fpr"{print $10}' | paste -sd' ' | grep -x B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+postgresql-common files changed since install: 0
+B97B0AFCAA1A47F044F244A07FCC7D46ACCC4CF8
+
+# R3 · apt with every path in new empty folders, the image's sources and its fetch settings
+$ cat /etc/apt/apt.conf.d/docker-gzip-indexes /etc/apt/apt.conf.d/docker-no-languages
+Acquire::GzipIndexes "true"; Acquire::CompressionTypes::Order:: "gz";
+Acquire::Languages "none";
+$ for i in 1 2 3; do d=<scratch>/apt$i; mkdir $d && mkdir -p $d/etc/sources.list.d $d/etc/apt.conf.d $d/etc/preferences.d $d/state/lists/partial $d/cache/archives/partial $d/log $d/debs && cp /etc/apt/sources.list $d/etc/ && cp /etc/apt/sources.list.d/* $d/etc/sources.list.d/ && printf 'Dir::Etc "%s/etc/"; Dir::State "%s/state/"; Dir::State::status "/var/lib/dpkg/status"; Dir::Cache "%s/cache/"; Dir::Log "%s/log/"; APT::Sandbox::User "root"; Acquire::GzipIndexes "true"; Acquire::CompressionTypes::Order:: "gz"; Acquire::Languages "none";\n' $d $d $d $d > $d/apt.conf || exit; done; cat <scratch>/apt1/apt.conf
+Dir::Etc "<scratch>/apt1/etc/"; Dir::State "<scratch>/apt1/state/"; Dir::State::status "/var/lib/dpkg/status"; Dir::Cache "<scratch>/apt1/cache/"; Dir::Log "<scratch>/apt1/log/"; APT::Sandbox::User "root"; Acquire::GzipIndexes "true"; Acquire::CompressionTypes::Order:: "gz"; Acquire::Languages "none";
+
+# R3 · three runs, one after another, each in its own folders: the setup script (its apt-get update, every signature and index hash checked by apt), then apt's download of the packages an install without recommended packages takes (each hash checked by apt)
+$ for i in 1 2 3; do export APT_CONFIG=<scratch>/apt$i/apt.conf; cat /proc/loadavg; TIMEFORMAT="run $i, setup script: %R s"; time (/usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y -f <scratch>/apt$i/etc/sources.list.d/pgdg.sources 2>&1 | grep -E '^(Fetched|W:|E:|Err)') || exit; cd <scratch>/apt$i/debs && TIMEFORMAT="run $i, download: %R s"; time (apt-get download $(apt-get install -qq --print-uris --no-install-recommends postgresql-18 | cut -d' ' -f2 | cut -d_ -f1) 2>&1 | grep -E '^(Fetched|W:|E:|Err)') || exit; done
+2.94 3.06 2.74 2/349 2412
+Fetched 36.8 MB in 9s (3909 kB/s)
+run 1, setup script: 10.979 s
+Fetched 10.2 MB in 1s (17.4 MB/s)
+run 1, download: 1.435 s
+3.68 3.22 2.79 5/319 4281
+Fetched 36.8 MB in 30s (1230 kB/s)
+run 2, setup script: 31.241 s
+Fetched 10.2 MB in 1s (18.7 MB/s)
+run 2, download: 1.681 s
+3.42 3.20 2.80 3/353 14272
+Fetched 36.8 MB in 45s (824 kB/s)
+run 3, setup script: 45.935 s
+Fetched 10.2 MB in 0s (20.6 MB/s)
+run 3, download: 1.467 s
+$ cat <scratch>/apt1/etc/sources.list.d/pgdg.sources
+Types: deb
+URIs: https://apt.postgresql.org/pub/repos/apt
+Suites: noble-pgdg
+Components: main
+Signed-By: /usr/share/postgresql-common/pgdg/apt.postgresql.org.gpg
+
+# R1 · the postgresql-16 versions in run 1's verified lists
+$ APT_CONFIG=<scratch>/apt1/apt.conf apt-cache madison postgresql-16
+postgresql-16 | 16.16-1.pgdg24.04+1 | https://apt.postgresql.org/pub/repos/apt noble-pgdg/main amd64 Packages
+postgresql-16 | 16.16-0ubuntu0.24.04.1 | http://archive.ubuntu.com/ubuntu noble-updates/main amd64 Packages
+postgresql-16 | 16.16-0ubuntu0.24.04.1 | http://security.ubuntu.com/ubuntu noble-security/main amd64 Packages
+postgresql-16 | 16.15-1.pgdg24.04+2 | https://apt.postgresql.org/pub/repos/apt noble-pgdg/main amd64 Packages
+postgresql-16 | 16.14-1.pgdg24.04+1 | https://apt.postgresql.org/pub/repos/apt noble-pgdg/main amd64 Packages
+postgresql-16 | 16.2-1ubuntu4 | http://archive.ubuntu.com/ubuntu noble/main amd64 Packages
+
+# R3 · run 1's install set, and the same with the JIT package that postgresql-18 recommends
+$ APT_CONFIG=<scratch>/apt1/apt.conf apt-get install --no-install-recommends --print-uris postgresql-18 | sed -n '/^Recommended/,$p' | sed -E "s/^'[^']*' ([^ ]+ [0-9]+) .*/\1/"
+Recommended packages:
+  postgresql-18-jit sysstat logrotate
+The following NEW packages will be installed:
+  liburing2 postgresql-18 postgresql-client-18
+The following packages will be upgraded:
+  libpq5 postgresql-client-common postgresql-common
+3 upgraded, 3 newly installed, 0 to remove and 114 not upgraded.
+Need to get 10.2 MB of archives.
+After this operation, 48.9 MB of additional disk space will be used.
+liburing2_2.5-1build1_amd64.deb 21092
+postgresql-common_297.pgdg24.04+1_all.deb 108180
+postgresql-client-common_297.pgdg24.04+1_all.deb 48992
+libpq5_19.0-2.pgdg24.04+1_amd64.deb 261612
+postgresql-client-18_18.7-1.pgdg24.04+5_amd64.deb 2118696
+postgresql-18_18.7-1.pgdg24.04+5_amd64.deb 7657644
+$ APT_CONFIG=<scratch>/apt1/apt.conf apt-get install --no-install-recommends --print-uris postgresql-18 postgresql-18-jit | sed -n -E "/^The following NEW/,/^Need to get/p; s/^'[^']*' ((libllvm19|postgresql-18-jit)_[^ ]+ [0-9]+) .*/\1/p"
+The following NEW packages will be installed:
+  libllvm19 liburing2 postgresql-18 postgresql-18-jit postgresql-client-18
+The following packages will be upgraded:
+  libpq5 postgresql-client-common postgresql-common
+3 upgraded, 5 newly installed, 0 to remove and 114 not upgraded.
+Need to get 48.9 MB of archives.
+libllvm19_1%3a19.1.1-1ubuntu1~24.04.2_amd64.deb 28737618
+postgresql-18-jit_18.7-1.pgdg24.04+5_amd64.deb 9962784
+
+# R3 · the maintainer scripts, read before any install (CLAUDE.md:61-63)
+$ cd <scratch>/apt1 && mkdir ctl xc x18 && for d in debs/*.deb; do p=$(basename ${d%%_*}); mkdir ctl/$p && dpkg-deb -e $d ctl/$p && echo "$p: $(ls ctl/$p | paste -sd ' ')" || exit; done
+libpq5: control md5sums shlibs symbols triggers
+liburing2: control md5sums shlibs symbols triggers
+postgresql-18: control md5sums postinst postrm preinst prerm templates
+postgresql-client-18: control md5sums postinst prerm
+postgresql-client-common: conffiles control md5sums postinst postrm preinst prerm
+postgresql-common: conffiles config control md5sums postinst postrm preinst prerm templates triggers
+$ cd <scratch>/apt1/ctl && grep -l -E 'curl|wget|https?://' */preinst */postinst */prerm */postrm */config; echo "maintainer scripts that fetch anything: grep exit $?"
+maintainer scripts that fetch anything: grep exit 1
+$ cd <scratch>/apt1 && grep -n 'configure_version' ctl/postgresql-18/postinst && dpkg-deb -x debs/postgresql-client-common_*.deb xc && grep -n -E '^create_main_cluster|other cluster|ls /etc/postgresql|invoke-rc.d postgresql start' xc/usr/share/postgresql-common/maintscripts-functions && cat /usr/sbin/policy-rc.d; ls -d /run/systemd/system; echo "exit $?"
+10:    configure_version $VERSION "$2"
+81:create_main_cluster() {
+87:    # Skip if any other cluster already exists
+88:    [ "$(ls /etc/postgresql/*/*/postgresql.conf 2>/dev/null)" ] && return 0
+132:    invoke-rc.d postgresql start $VERSION # systemd: argument ignored, starts all versions
+#!/bin/sh
+exit 101
+ls: cannot access '/run/systemd/system': No such file or directory
+exit 2
+
+# R3 · each package's licence, from its copyright file
+$ cd <scratch>/apt1/debs && for d in *.deb; do p=${d%%_*}; echo "$p: $(dpkg-deb --fsys-tarfile $d | tar -xO ./usr/share/doc/$p/copyright | sed -n 's/^License: *//p' | sort -u | paste -sd ';')" || exit; done
+libpq5: APACHE-2-LLVM-EXCEPTIONS;Apache-2.0;Apache-2.0 or BSL-1.0;BSD-2-clause;BSD-3-Clause;BSD-3-clause;BSL-1.0;Custom-Unicode;Custom-Whitley;Custom-pg_dump;Custom-regex;PostgreSQL;PostgreSQL and Custom-regex and Tcl;Tcl;double-metaphone
+liburing2: GPL-2 with Linux-syscall-note exception;GPL-2 with Linux-syscall-note exception or MIT;LGPL-2.1+;LGPL-2.1+ or MIT;MIT
+postgresql-18: BSD-2-clause;BSD-3-Clause;BSD-3-clause;Custom-Unicode;Custom-pg_dump;Custom-regex;PostgreSQL;PostgreSQL and Custom-regex and Tcl;Tcl;double-metaphone;nagaysau-ishii
+postgresql-client-18: BSD-2-clause;BSD-3-Clause;BSD-3-clause;Custom-Unicode;Custom-pg_dump;Custom-regex;PostgreSQL;PostgreSQL and Custom-regex and Tcl;Tcl;double-metaphone;nagaysau-ishii
+postgresql-client-common: GPL-2+
+postgresql-common: GPL-2+
+
+# R3 · extract the server and run its version check; the two extensions and JIT in 16 and in the extracted 18
+$ cat /proc/loadavg; cd <scratch>/apt1 && TIMEFORMAT='%R s to extract the two packages'; time (dpkg-deb -x debs/postgresql-18_*.deb x18 && dpkg-deb -x debs/liburing2_*.deb x18) && LD_LIBRARY_PATH=$PWD/x18/usr/lib/x86_64-linux-gnu x18/usr/lib/postgresql/18/bin/postgres --version
+2.84 3.04 2.77 1/366 25009
+0.472 s to extract the two packages
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+$ ls /usr/share/postgresql/16/extension/{pg_stat_statements,btree_gist}.control <scratch>/apt1/x18/usr/share/postgresql/18/extension/{pg_stat_statements,btree_gist}.control /usr/lib/postgresql/16/lib/llvmjit.so <scratch>/apt1/x18/usr/lib/postgresql/18/lib/llvmjit.so; echo "exit $?"
+ls: cannot access '<scratch>/apt1/x18/usr/lib/postgresql/18/lib/llvmjit.so': No such file or directory
+<scratch>/apt1/x18/usr/share/postgresql/18/extension/btree_gist.control
+<scratch>/apt1/x18/usr/share/postgresql/18/extension/pg_stat_statements.control
+/usr/lib/postgresql/16/lib/llvmjit.so
+/usr/share/postgresql/16/extension/btree_gist.control
+/usr/share/postgresql/16/extension/pg_stat_statements.control
+exit 2
+
+# R3 · after: the same four lines as before
+$ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; dpkg-query -W | sha256sum; ls -A /var/lib/apt/lists | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; } > <scratch>/after.txt && diff <scratch>/before.txt <scratch>/after.txt && echo "the same as before"; date -u '+%Y-%m-%d %H:%M UTC'; cat /proc/loadavg
+the same as before
+2026-12-09 15:45 UTC
+2.84 3.04 2.77 1/365 25041

@@ -1,0 +1,37 @@
+{
+ "pocket": "P001-A.GP.r62",
+ "recorded_at": "2026-12-10T11:22:11.600Z",
+ "head": "8507034bc4fe7ff6a8e6da31e4f2482f078d60fd",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r55.json",
+  "?? evidence/redlogs/P001-A.GP.r55.log",
+  "?? evidence/redlogs/P001-A.GP.r56.json",
+  "?? evidence/redlogs/P001-A.GP.r56.log",
+  "?? evidence/redlogs/P001-A.GP.r57.json",
+  "?? evidence/redlogs/P001-A.GP.r57.log",
+  "?? evidence/redlogs/P001-A.GP.r58.json",
+  "?? evidence/redlogs/P001-A.GP.r58.log",
+  "?? evidence/redlogs/P001-A.GP.r59.json",
+  "?? evidence/redlogs/P001-A.GP.r59.log",
+  "?? evidence/redlogs/P001-A.GP.r60.json",
+  "?? evidence/redlogs/P001-A.GP.r60.log",
+  "?? evidence/redlogs/P001-A.GP.r61.json",
+  "?? evidence/redlogs/P001-A.GP.r61.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=diff settings and the worktree scripts/test/pack.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pack.mjs",
+   "at_base": null,
+   "at_record": "eb733f127eb0567571946e763d4909f52f953734"
+  }
+ ],
+ "log": "P001-A.GP.r62.log"
+}

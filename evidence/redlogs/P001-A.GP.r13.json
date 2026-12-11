@@ -1,0 +1,25 @@
+{
+ "pocket": "P001-A.GP.r13",
+ "recorded_at": "2026-12-09T21:12:33.303Z",
+ "head": "ed0eb2bc38eec0bbeb8dda97ff5a4dab717282bd",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=holds the lock|--restore|leftover scripts/test/gate.test.mjs scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "eb3665e9dc51da44c0b5c88c31d2b82f9f84ca8e"
+  },
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "4308a3bf74670ef0574629e6759e0a96d90c7076"
+  }
+ ],
+ "log": "P001-A.GP.r13.log"
+}

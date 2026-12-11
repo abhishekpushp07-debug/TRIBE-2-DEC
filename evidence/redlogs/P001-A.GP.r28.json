@@ -1,0 +1,35 @@
+{
+ "pocket": "P001-A.GP.r28",
+ "recorded_at": "2026-12-09T23:24:25.600Z",
+ "head": "389838062ed66870474a27d427d5eee3310d5462",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/gate.mjs",
+  " M scripts/mutate.mjs",
+  " M scripts/redlog.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r25.json",
+  "?? evidence/redlogs/P001-A.GP.r25.log",
+  "?? evidence/redlogs/P001-A.GP.r26.json",
+  "?? evidence/redlogs/P001-A.GP.r26.log",
+  "?? evidence/redlogs/P001-A.GP.r27.json",
+  "?? evidence/redlogs/P001-A.GP.r27.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=a long inline script and a huge timeout|a suite that turns red during the run|no process or temp folder outlives scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "e6794bc78b0a3f99db3466136d4b12c3ac315697"
+  },
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "0acfd9f61679b6cbf4479f28afeb8a4ec403c4a1"
+  }
+ ],
+ "log": "P001-A.GP.r28.log"
+}

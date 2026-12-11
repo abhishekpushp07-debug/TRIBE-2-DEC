@@ -42,4 +42,5 @@ public class com.android.builder.core.ToolsRevisionUtils {
 Reading: MIN_BUILD_TOOLS_REV = Revision.parseRevision("36.0.0") and DEFAULT_BUILD_TOOLS_REVISION = MIN_BUILD_TOOLS_REV, so a module
 without buildToolsVersion builds with build-tools 36.0.0 (measured). MAX_RECOMMENDED_COMPILE_SDK_VERSION is AndroidVersion(37, 2).
 Version 1 installed build-tools;37.0.0, which the build never used; AGP then downloaded 36.0.0 itself during the cold build
-(version-1/build-debug-cold.log, lines 25-31). Version 2 pins build-tools;36.0.0.
+(lines 25-31 of version-1/build-debug-cold.log, deleted by decision D-170:
+`git show 68c4767:evidence/P001-A.I/version-1/build-debug-cold.log`). Version 2 pins build-tools;36.0.0.

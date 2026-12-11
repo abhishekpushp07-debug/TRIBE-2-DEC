@@ -2,7 +2,7 @@
 // touch, Android user agent), because the pod is arm64 without /dev/kvm (no emulator) and phones cannot reach it.
 // It captures <out>/<feature>/screens/<state>.png for every state, passing or not, and fails when the text is missing.
 //   node scripts/ui-runner.mjs --url <url> --feature <id> --state <kebab-name> --expect "<visible text>" [--out <dir>]
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 const a = {}; const argv = process.argv.slice(2); for (let i = 0; i < argv.length; i += 2) a[argv[i].replace(/^--/, "")] = argv[i + 1];
@@ -13,7 +13,13 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const viewport = { width: 390, height: 844 };
 const dir = join(a.out || "memory/product/try/evidence", a.feature, "screens"); mkdirSync(dir, { recursive: true });
 const shot = join(dir, `${a.state}.png`);
-const browser = await chromium.launch();
+// P001-A.SUITE R5: Playwright looks for its own browser build; a machine may have another build installed instead (here 1243
+// while Playwright 1.65.2 wants 1255). Then the chromium at $PLAYWRIGHT_BROWSERS_PATH/chromium is used, if there is one.
+const installed = join(process.env.PLAYWRIGHT_BROWSERS_PATH || "/opt/pw-browsers", "chromium");
+const browser = await chromium.launch().catch((e) => {
+  if (!/Executable doesn't exist/.test(String(e)) || !existsSync(installed)) throw e;
+  return chromium.launch({ executablePath: installed });
+});
 try {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: "en-IN", timezoneId: "Asia/Kolkata",
     userAgent: "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36" });

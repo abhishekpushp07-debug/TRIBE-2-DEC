@@ -1,0 +1,406 @@
+# evidence/P001-A.PROG/lint.txt: the lint and type checks of P001-A.PROG version 4j, and its simplify numbers (D-177: they are here and
+# in the report line). Made 2026-12-10T15:34:19Z at commit 7b01cb7, from the worktree root, v24.22.3 first on PATH,
+# NODE_TEST_CONTEXT unset; ruff 0.16.9, mypy 2.3.1, Python 3.13.18, prettier 3.8.1. Files checked, as in that commit:
+#   scripts/progress.py (blob 6a995d69954bdcafed929c776052647528e4c218)
+#   scripts/test/p001-progress.test.mjs (blob ecf53caf35d41a6e8d6b50926fb4a57ca79c84c0)
+#   evidence/P001-A.PROG/mutations.py (blob 27db748de05bf18cfb41ce1d741fc12ce80730a5)
+# Each command follows "$ ", then its whole output (standard error included), then its exit code. Part 4's greps exit 1 because they
+# find nothing; part 5 exits 1 on purpose: it lists every function above complexity 1, the meter of D15 and D16. Earlier versions are
+# written to a temporary folder <tmp> with git show: 85a0055 (version 4), dc5e27b (version 4c's first green commit, before its
+# simplify pass), 6bb3b7d (version 4c), 90934bc (version 4d),
+# 915c7a6 (version 4e), 2d9040c (version 4f), e3fdc52 (version 4g), 8bfc7ae (version 4h), a624f9e (version 4i, where version 4j
+# starts; merged as 4149902) and the audit's sketch
+# (evidence/simplicity-audit/cut-tooling/sketch/progress.py).
+
+== 1. Python: mypy --strict, and ruff ANN and C901 (highest complexity allowed 10), on the script and the planted-defect runner
+
+$ python3 -m mypy --strict scripts/progress.py evidence/P001-A.PROG/mutations.py
+Success: no issues found in 2 source files
+exit 0
+
+$ /root/.local/bin/ruff check --isolated --select ANN,C901 --config 'lint.mccabe.max-complexity=10' scripts/progress.py evidence/P001-A.PROG/mutations.py
+All checks passed!
+exit 0
+
+== 2. The test file: tsc in strict mode (// @ts-check, JSDoc types, no type-assertion casts)
+
+$ npx tsc --noEmit --allowJs --checkJs --strict --noUncheckedIndexedAccess --exactOptionalPropertyTypes --skipLibCheck --target es2023 --module nodenext --moduleResolution nodenext --types node scripts/test/p001-progress.test.mjs
+exit 0
+
+== 3. The test file: ESLint with the repository's config (npm run lint covers scripts/), plus complexity 10 and depth 3
+
+$ npx eslint --max-warnings 0 --rule '{"complexity":["error",10],"max-depth":["error",3]}' scripts/test/p001-progress.test.mjs
+exit 0
+
+== 4. The test file holds no skip, todo, only or expectFailure marker (the script's own check 3 regex, and scripts/suite-check.mjs's
+== file rules), and kills no process by pattern
+
+$ grep -c -E '\b(skip|todo|only|expectFailure)\s*[(:]' scripts/test/p001-progress.test.mjs
+0
+exit 1
+
+$ grep -c -E '\b(test|it|describe)\.(only|skip|todo)\(|\{\s*(only|skip|todo):\s*(true|["'\''])' scripts/test/p001-progress.test.mjs
+0
+exit 1
+
+$ grep -c -E 'pkill|pgrep|killall' scripts/test/p001-progress.test.mjs
+0
+exit 1
+
+== 5. Per-function complexity of the script (simplify meter, ruff C901 at 1): every function above 1
+
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise <tmp>/progress-85a0055.py
+<tmp>/progress-85a0055.py:109:5: C901 `find` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:117:5: C901 `guide` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:126:5: C901 `valid` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:137:5: C901 `load` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:164:5: C901 `worktree` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:177:5: C901 `history` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:190:5: C901 `kind` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:214:5: C901 `judge` is too complex (7 > 1)
+<tmp>/progress-85a0055.py:241:5: C901 `run_problems` is too complex (5 > 1)
+<tmp>/progress-85a0055.py:263:5: C901 `problems_of` is too complex (6 > 1)
+<tmp>/progress-85a0055.py:284:5: C901 `summarize` is too complex (3 > 1)
+<tmp>/progress-85a0055.py:305:5: C901 `run` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:319:5: C901 `clean` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:345:5: C901 `cmd_status` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:356:5: C901 `cmd_mark` is too complex (4 > 1)
+<tmp>/progress-85a0055.py:376:5: C901 `cmd_record` is too complex (3 > 1)
+<tmp>/progress-85a0055.py:393:5: C901 `previous` is too complex (3 > 1)
+<tmp>/progress-85a0055.py:405:5: C901 `since` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:416:5: C901 `cmd_update` is too complex (3 > 1)
+<tmp>/progress-85a0055.py:424:9: C901 `move_back` is too complex (2 > 1)
+<tmp>/progress-85a0055.py:444:5: C901 `main` is too complex (3 > 1)
+Found 21 errors.
+exit 1
+
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise <tmp>/progress-a624f9e.py
+<tmp>/progress-a624f9e.py:141:5: C901 `unfiltered` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:155:5: C901 `sound` is too complex (3 > 1)
+<tmp>/progress-a624f9e.py:171:5: C901 `exact` is too complex (5 > 1)
+<tmp>/progress-a624f9e.py:201:5: C901 `find` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:209:5: C901 `guide` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:218:5: C901 `valid` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:229:5: C901 `load` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:257:5: C901 `worktree` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:276:5: C901 `history` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:295:5: C901 `kind` is too complex (3 > 1)
+<tmp>/progress-a624f9e.py:317:5: C901 `judge` is too complex (7 > 1)
+<tmp>/progress-a624f9e.py:344:5: C901 `run_problems` is too complex (7 > 1)
+<tmp>/progress-a624f9e.py:380:5: C901 `problems_of` is too complex (5 > 1)
+<tmp>/progress-a624f9e.py:398:5: C901 `summarize` is too complex (3 > 1)
+<tmp>/progress-a624f9e.py:420:5: C901 `run` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:437:5: C901 `clean` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:462:5: C901 `cmd_status` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:473:5: C901 `cmd_mark` is too complex (4 > 1)
+<tmp>/progress-a624f9e.py:494:5: C901 `cmd_record` is too complex (7 > 1)
+<tmp>/progress-a624f9e.py:532:5: C901 `previous` is too complex (4 > 1)
+<tmp>/progress-a624f9e.py:547:5: C901 `since` is too complex (2 > 1)
+<tmp>/progress-a624f9e.py:558:5: C901 `cmd_update` is too complex (4 > 1)
+<tmp>/progress-a624f9e.py:566:9: C901 `move_back` is too complex (3 > 1)
+<tmp>/progress-a624f9e.py:588:5: C901 `main` is too complex (6 > 1)
+Found 24 errors.
+exit 1
+
+$ /root/.local/bin/ruff check --isolated --config 'lint.mccabe.max-complexity=1' --select C901 --output-format concise scripts/progress.py
+scripts/progress.py:131:5: C901 `replaced` is too complex (2 > 1)
+scripts/progress.py:156:5: C901 `unfiltered` is too complex (2 > 1)
+scripts/progress.py:170:5: C901 `sound` is too complex (3 > 1)
+scripts/progress.py:186:5: C901 `exact` is too complex (5 > 1)
+scripts/progress.py:216:5: C901 `find` is too complex (2 > 1)
+scripts/progress.py:224:5: C901 `guide` is too complex (2 > 1)
+scripts/progress.py:233:5: C901 `valid` is too complex (2 > 1)
+scripts/progress.py:244:5: C901 `load` is too complex (2 > 1)
+scripts/progress.py:272:5: C901 `worktree` is too complex (2 > 1)
+scripts/progress.py:291:5: C901 `history` is too complex (2 > 1)
+scripts/progress.py:310:5: C901 `kind` is too complex (3 > 1)
+scripts/progress.py:332:5: C901 `judge` is too complex (7 > 1)
+scripts/progress.py:359:5: C901 `run_problems` is too complex (7 > 1)
+scripts/progress.py:395:5: C901 `problems_of` is too complex (5 > 1)
+scripts/progress.py:413:5: C901 `summarize` is too complex (3 > 1)
+scripts/progress.py:435:5: C901 `run` is too complex (2 > 1)
+scripts/progress.py:452:5: C901 `clean` is too complex (2 > 1)
+scripts/progress.py:477:5: C901 `cmd_status` is too complex (2 > 1)
+scripts/progress.py:488:5: C901 `cmd_mark` is too complex (4 > 1)
+scripts/progress.py:509:5: C901 `cmd_record` is too complex (7 > 1)
+scripts/progress.py:547:5: C901 `previous` is too complex (4 > 1)
+scripts/progress.py:562:5: C901 `since` is too complex (2 > 1)
+scripts/progress.py:573:5: C901 `cmd_update` is too complex (4 > 1)
+scripts/progress.py:581:9: C901 `move_back` is too complex (3 > 1)
+scripts/progress.py:603:5: C901 `main` is too complex (6 > 1)
+Found 25 errors.
+exit 1
+
+== 6. Per-function complexity of the test file (ESLint complexity at 1): every function above 1, counted by complexity
+
+$ git show a624f9e:scripts/test/p001-progress.test.mjs | npx eslint --stdin --stdin-filename scripts/test/p001-progress.test.mjs --rule '{"complexity":["warn",1]}' | grep -o 'complexity of [0-9]*' | sort | uniq -c
+     34 complexity of 2
+      5 complexity of 3
+      6 complexity of 4
+      2 complexity of 5
+      1 complexity of 6
+      2 complexity of 7
+exit 0
+
+$ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-progress.test.mjs | grep -o 'complexity of [0-9]*' | sort | uniq -c
+     35 complexity of 2
+      5 complexity of 3
+      6 complexity of 4
+      2 complexity of 5
+      1 complexity of 6
+      2 complexity of 7
+exit 0
+
+== 7. Sizes, counted two ways: raw code lines (grep: no blank or comment-only line), and the same grep after formatting at width 100
+== (ruff format --line-length 100 for Python, prettier --print-width 100 for the test file); then decision points and functions
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/sketch.py | wc -l
+270
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/sketch.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+420
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-85a0055.py | wc -l
+379
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-85a0055.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+530
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-dc5e27b.py | wc -l
+402
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-dc5e27b.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+578
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-6bb3b7d.py | wc -l
+396
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-6bb3b7d.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+577
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-90934bc.py | wc -l
+415
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-90934bc.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+602
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-915c7a6.py | wc -l
+427
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-915c7a6.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+630
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-2d9040c.py | wc -l
+431
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-2d9040c.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+640
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-e3fdc52.py | wc -l
+465
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-e3fdc52.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+684
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-8bfc7ae.py | wc -l
+489
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-8bfc7ae.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+722
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/progress-a624f9e.py | wc -l
+508
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < <tmp>/progress-a624f9e.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+753
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' scripts/progress.py | wc -l
+522
+exit 0
+
+$ /root/.local/bin/ruff format --isolated --line-length 100 - < scripts/progress.py | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+768
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-85a0055.test.mjs | wc -l
+525
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-85a0055.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+983
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-6bb3b7d.test.mjs | wc -l
+743
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-6bb3b7d.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+1428
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-90934bc.test.mjs | wc -l
+916
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-90934bc.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+1721
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-915c7a6.test.mjs | wc -l
+986
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-915c7a6.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+1865
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-2d9040c.test.mjs | wc -l
+1030
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-2d9040c.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+1967
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-e3fdc52.test.mjs | wc -l
+1129
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-e3fdc52.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+2136
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-8bfc7ae.test.mjs | wc -l
+1355
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-8bfc7ae.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+2611
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' <tmp>/p001-progress-a624f9e.test.mjs | wc -l
+1497
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < <tmp>/p001-progress-a624f9e.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+2898
+exit 0
+
+$ grep -v -E '^\s*$|^\s*(#|//)' scripts/test/p001-progress.test.mjs | wc -l
+1547
+exit 0
+
+$ /opt/node22/bin/prettier --no-config --print-width 100 --stdin-filepath x.mjs < scripts/test/p001-progress.test.mjs | grep -v -E '^\s*$|^\s*(#|//)' | wc -l
+3028
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/sketch.py
+{"file": "<tmp>/sketch.py", "decision_points": 106, "functions": 28}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-85a0055.py
+{"file": "<tmp>/progress-85a0055.py", "decision_points": 134, "functions": 38}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-dc5e27b.py
+{"file": "<tmp>/progress-dc5e27b.py", "decision_points": 142, "functions": 40}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-6bb3b7d.py
+{"file": "<tmp>/progress-6bb3b7d.py", "decision_points": 142, "functions": 39}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-90934bc.py
+{"file": "<tmp>/progress-90934bc.py", "decision_points": 155, "functions": 41}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-915c7a6.py
+{"file": "<tmp>/progress-915c7a6.py", "decision_points": 158, "functions": 42}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-2d9040c.py
+{"file": "<tmp>/progress-2d9040c.py", "decision_points": 158, "functions": 42}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-e3fdc52.py
+{"file": "<tmp>/progress-e3fdc52.py", "decision_points": 172, "functions": 45}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-8bfc7ae.py
+{"file": "<tmp>/progress-8bfc7ae.py", "decision_points": 179, "functions": 46}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py <tmp>/progress-a624f9e.py
+{"file": "<tmp>/progress-a624f9e.py", "decision_points": 182, "functions": 47}
+exit 0
+
+$ python3 evidence/simplicity-audit/cut-tooling/pybranches.py scripts/progress.py
+{"file": "scripts/progress.py", "decision_points": 187, "functions": 48}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-85a0055.test.mjs
+{"file":"<tmp>/p001-progress-85a0055.test.mjs","decision_points":40,"functions":66}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-6bb3b7d.test.mjs
+{"file":"<tmp>/p001-progress-6bb3b7d.test.mjs","decision_points":64,"functions":101}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-90934bc.test.mjs
+{"file":"<tmp>/p001-progress-90934bc.test.mjs","decision_points":71,"functions":117}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-915c7a6.test.mjs
+{"file":"<tmp>/p001-progress-915c7a6.test.mjs","decision_points":75,"functions":132}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-2d9040c.test.mjs
+{"file":"<tmp>/p001-progress-2d9040c.test.mjs","decision_points":76,"functions":134}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-e3fdc52.test.mjs
+{"file":"<tmp>/p001-progress-e3fdc52.test.mjs","decision_points":77,"functions":151}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-8bfc7ae.test.mjs
+{"file":"<tmp>/p001-progress-8bfc7ae.test.mjs","decision_points":86,"functions":178}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs <tmp>/p001-progress-a624f9e.test.mjs
+{"file":"<tmp>/p001-progress-a624f9e.test.mjs","decision_points":87,"functions":189}
+exit 0
+
+$ node evidence/simplicity-audit/cut-tooling/eslint/branches.mjs scripts/test/p001-progress.test.mjs
+{"file":"scripts/test/p001-progress.test.mjs","decision_points":88,"functions":201}
+exit 0
+
+== 8. What was tried for the cut, which is under 2 times (CLAUDE.md D15), and why the pass stopped
+
+Version 4c (part 8 of its lint.txt, 8ef1778): the review's five cuts (a) to (e) were kept; the targets of about 280 raw script lines
+and about 400 test lines were not reached, because the lines added since 85a0055 are the rules of that round. Versions 4d to 4j asked
+for no simplify pass. Version 4j adds the code of two tasks (T076: one check in main() that every argument but --root is UTF-8, and
+one function, replaced(), that writes PROGRESS.md through a temporary file and os.replace) and makes one cut (T075: main() reconfigures
+only stderr, as stdout prints no name), with three tests; part 7 gives a624f9e (version 4i) beside HEAD. Tried in this round: the
+ledger's write() through replaced() too; it was left as it is, since its rows are checked before its temporary file exists and the
+change would only move lines. A further cut would drop a rule; none was taken.
+

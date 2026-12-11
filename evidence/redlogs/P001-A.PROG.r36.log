@@ -1,0 +1,49 @@
+✖ R9 record: a repository path with a space or non-ASCII letters is masked (400.064463ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 478.699221
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:103:56
+✖ R9 record: a repository path with a space or non-ASCII letters is masked (400.064463ms)
+  AssertionError [ERR_ASSERTION]: neither the XML nor the printed output names the repository's path, plain or percent-encoded: <tmp>/progress é x-20wFcY file://<tmp>/progress%20%C3%A9%20x-20wFcY <tmp>/progress%20%C3%A9%20x-20wFcY
+  + actual - expected
+  
+    [
+      [
+        false,
+        false
+      ],
+      [
+  +     true,
+  +     true
+  -     false,
+  -     false
+      ],
+      [
+  +     true,
+  +     true
+  -     false,
+  -     false
+      ]
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:714:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:112:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ [ false, false ], [ true, true ], [ true, true ] ],
+    expected: [ [ false, false ], [ false, false ], [ false, false ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

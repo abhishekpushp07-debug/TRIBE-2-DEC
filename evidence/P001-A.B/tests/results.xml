@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="R8 make test runs every layer after a failing one, keeps the whole output in .run/test-output.log and exits non-zero" time="3.068440" classname="test" file="scripts/test/p001-make-test.test.mjs"/>
+	<testcase name="R8 make test exits 0 when every layer passes" time="0.626396" classname="test" file="scripts/test/p001-make-test.test.mjs"/>
+	<!-- tests 2 -->
+	<!-- suites 0 -->
+	<!-- pass 2 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 3749.015774 -->
+</testsuites>
