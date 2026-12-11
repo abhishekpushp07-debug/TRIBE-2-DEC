@@ -7,3 +7,7 @@ spec conformance: pass-with-fixes (2). facts (every file:line, decision id, coun
 ## Findings on this note
 
 None.
+
+## Refresh at 8bf9486
+
+Checked against 8bf9486 as evidence/P001-A.G/review.md's refresh says: 18 claims: 3 decisions (D-195, D-157, D-184), 5 pockets (P001-A.V, P002-A.I, P006-A.1O, P002-A.Y, P006-B), 3 guide lines (P001.md:52, P002.md:30, P006.md:34), 3 owner actions (OA-01, OA-02, OA-03), 3 CLAUDE.md lines (:77-81, :227, :449) and H's R1. R3's documented facts were read on 9 Dec and are not re-read. 0 changed: D-195's line at :710 changed only for OA-08, which this note does not cite; D-157's :44 still has no emulator here and emulator runs on GitHub Actions runners.

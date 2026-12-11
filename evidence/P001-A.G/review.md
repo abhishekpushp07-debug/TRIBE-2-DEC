@@ -32,3 +32,14 @@ Run from the repository root.
 $ for c in 97dd7d2 4e06a75; do echo "$c $(git show $c:specs/P001-A.G/spec.md | LC_ALL=C wc -lw)"; done
 97dd7d2      15     248
 4e06a75      15     254
+
+## Refresh at 8bf9486
+
+tribe at 8bf9486 merged into retired-1 (D-196 to D-221, GODS-PLAN.md, CLAUDE.md split by D-206, P001-A.C's close). Each claim the note relies on or hands on was checked against 8bf9486 for supersession, amendment, renaming or retirement; the receiving pockets were checked against plan/progress.csv and the guide. The method, for all six notes:
+- The guide's phase files and the books are unchanged since 479408d (`git diff --quiet 479408d 8bf9486 -- memory/product/TRIBE-BUILD-GUIDE/phases docs/books/claude`), so every guide line and pocket purpose holds; every receiving pocket is in plan/progress.csv under the same id.
+- Each cited register line is in the register at 8bf9486 word for word, 8 or 9 lines lower, but four: D-157's :41 (evidence re-run on 9 Dec, FFmpeg still 6.1.1) and :44 (still no emulator here; it now points at docs/CLAUDE-DETAIL.md), D-188's :578 (tusd re-cited to set C, still rejected) and D-195's :710 (OA-08 decided by D-198; H's note changes).
+- Each cited CLAUDE.md line is the line of the same number in docs/CLAUDE-DETAIL.md at 8bf9486, byte for byte (D-206), and none is a line that GODS-PLAN.md Annex B edits (GODS-PLAN.md:483-495).
+- Tools, after the merge: `node scripts/gate.mjs check`, `node scripts/summaries.mjs stale` and `node scripts/summaries.mjs check` exit 0. progress.py takes a retired note as a doc pocket (its spec.md has no `## Tests`) and asks only for a commit that changed specs/<id>/ or evidence/<id>/. Nothing added.
+- D-NEW-1 (two review passes) is not in the register at 8bf9486; it stays a proposal for the fold.
+
+This note: 21 claims checked: 4 decisions (D-195, D-181, D-196, D-194), 5 receiving pockets (P002-A.L, P004-A.J, P004-A.K, P004-A.L, P007-A.P), 4 guide lines (P001.md:39, P002.md:33, P004.md:27-29, GUIDE.md:501), 1 owner action (OA-09), 4 CLAUDE.md lines (:226, :314, :316, :439), 2 places in docs/design/sign-in.md (:111-112, :410; both unchanged) and set C p. 29. 0 changed: D-198's amendment of D-196 (country codes, OA-08) leaves the SMS the first supplier call, and P007-A.P still carries the outbox engine (sign-in.md:410).
