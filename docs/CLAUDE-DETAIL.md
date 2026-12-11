@@ -342,7 +342,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 **Choosing the direction.**
 - Build all 10 directions as real screens (feed, player, class page, club page, paywall).
-- Score each one in `design/scorecard.md`: readability, 60 fps on the budget phone, tap under 100 ms, Hindi and English, dark and light, and beauty.
+- Score each one in `design/scorecard.md`: readability, 60 fps on the budget phone, tap under 100 ms, Hindi and English, the dark theme (the only one, D-218), and beauty.
 - Pick the best, with your reasons. The owner may override within 48 hours. Keep working in the meantime.
 
 **Glass costs speed on budget phones, so there is a hard budget:**
@@ -354,7 +354,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 
 **Rules for every screen:**
 - Screens are built only from Galaxy Glass components.
-- Every design gate checks: 60 fps, tap under 100 ms, Hindi and English, dark and light, and all three phone tiers.
+- Every design gate checks: 60 fps, tap under 100 ms, Hindi and English, the dark theme (D-218), and all three phone tiers.
 
 ---
 
@@ -442,7 +442,7 @@ The source is `GALAXY-GLASS.md`: 10 theme directions, 36 micro-interactions, 36 
 **Owner preview.** The owner is not an engineer. He judges the work by seeing it, so every report gives him something to look at.
 
 - **Screens, after every pocket that changes one:**
-  - Render every changed screen as images without an emulator (Compose screenshot tests with Roborazzi or Paparazzi): dark and light, Hindi and English, phone sizes small and large.
+  - Render every changed screen as images without an emulator (Compose screenshot tests with Roborazzi or Paparazzi): the dark theme (D-218), Hindi and English, phone sizes small and large.
   - Commit them as golden images in the screen's own test folder, owned by the feature that owns the screen, and link them in the report and in `PREVIEW.md`.
 - **A phone app, after every phase:**
   - A GitHub Actions workflow builds a debug APK and attaches it to a GitHub pre-release named after the phase (for example `P003-A`).

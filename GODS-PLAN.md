@@ -20,6 +20,7 @@
   5. Har unit ka ek hi review round. Crucial code ko phir bhi 3 Opus reviewer padhte hain.
   6. Har unit aur har wave ka budget hai, aur stop switch hai.
   7. Video, live aur payment kiraye pe: Mux, LiveKit, Razorpay.
+  8. App ka background hamesha dark rahega (aapka hukm, 12 Dec). Aapki 11 videos ka har element `GALAXY-GLASS.md` ke §12 mein likha hai: kaunsa element, kis screen aur kis component mein (Rule 7).
 - **Aap kaise use karein:** har naye session mein ye PDF dein, ya likhein "God's Plan follow karo". Koi rule toot-ta dikhe to rule number bol dein. Roz ke kaam ke liye session ka model Opus 5.5 rakhein.
 - **Aapke kaam:** sirf `OWNER-ACTIONS.md` ki ready-to-sign sheets (accounts, payment, phones).
 - **Imaandari:** $10,000 ki table abhi andaaze se bani hai: 118 features aur 9 gates apne target par $8,922, aur $1,078 bachat (reserve) mein. Wave 0 aur wave 1 ke baad asli naap se theek hogi. Har unit ke baad forecast niklega; $10,000 ke paar dikhe to aapko agli report mein number aur wajah milegi. Har report mein kharcha dikhega.
@@ -54,7 +55,7 @@
 
 **Rule 6 · Better than YouTube, Instagram and OnlyFans on every parameter.** *(Diamond 5, 9, 14, 19)* "Better" means a measured number under the Benchmark Law (Rules 88 to 92). Classplus is a rival on the features Tribe shares with it. A loss is never hidden: it is recorded with its cause and a plan to close it.
 
-**Rule 7 · Lucid, glassy, glossy, galaxy.** *(Diamond 6)* Every screen is built only from Galaxy Glass components and passes the design gate (Rule 92).
+**Rule 7 · Lucid, glassy, glossy, galaxy.** *(Diamond 6)* Every screen is built only from Galaxy Glass components and passes the design gate (Rule 92). The background is always dark: one theme, the galaxy behind the glass (Annex A12, D-218). The owner's reference videos of 12 Dec are read element by element in `GALAXY-GLASS.md` §12, which names the screen and the component where each element lives; a screen that has one of those elements builds it as §12 says.
 
 **Rule 8 · 200 phases.** *(Diamond 7)* Each of the guide's 100 phases has a Build half (A: its pockets) and a Prove half (B: the benchmark run, the design gate, an independent review and a device regression run). A B half builds no feature, and none is ever skipped.
 
@@ -323,7 +324,7 @@ The unit at a glance:
 
 **Rule 91 · Built for one million people at once.** The API's speed and correctness are tested at the target load of 1 million concurrent users, with zero double charges under chaos tests.
 
-**Rule 92 · The design gate.** Every screen proves 60 frames a second on the budget phone, a tap response under 100 ms, Hindi and English, dark and light, on all three phone tiers. Glass has a budget: at most two live blur layers, none over a playing video on the budget tier, and an automatic step-down where 60 frames a second is not proven.
+**Rule 92 · The design gate.** Every screen proves 60 frames a second on the budget phone, a tap response under 100 ms, Hindi and English, in the one dark theme (D-218), on all three phone tiers. Glass has a budget: at most two live blur layers, none over a playing video on the budget tier, and an automatic step-down where 60 frames a second is not proven.
 
 ---
 
@@ -471,6 +472,12 @@ These are copied by code from `CLAUDE.md`, the build guide and the owner's messa
 
 > Ek chota sa request hai jab  classplus and only fans ke.modules banana toh uske modules ek copy ko alag se bi save rkhna including live classes , courses , videos , live room , one on one live room , selling courses. Taki hum coaching ko bi unka white branding krke bech paye and mera ek.project hai jeelive.ai usme integrate kr paye. But यह एकदम last priority है, मतलब easily possible हो तो ठीक, नहीं तो no worries. हमारा एकमात्र priority है God's plan and the guide. You know everything, right? You are the best.
 
+### A12 · The UI reference videos and the dark background (12 Dec 2026)
+
+> Add these rules to.gods plan UI stage.I am giving you some videos study them ask your UI agent to study them and incorporate every elemnt at the right place.  .these videos in a beautiful way.  Our app is to be dark background . you make the guide, if you have made a guide,
+>
+> Add these too after studying.
+
 ---
 
 ## Annex B · What this plan changes in older files
@@ -483,6 +490,7 @@ Since 10 Dec 2026 the old `CLAUDE.md` is `docs/CLAUDE-DETAIL.md`, with the same 
 - `CLAUDE.md` section 4, step 7: the review happens once per unit, at Converge, in slices of 400 changed production lines with their tests. Crucial pockets are reviewed then, under Rule 70, and no longer one by one as they are built (Rule 68).
 - `plan/03-cost-plan.md` K7 and section 5: the targets and the estimate become Rules 21 and 22.
 - `CLAUDE-DETAIL.md` lines 1, 3 and 532, and `plan/03-cost-plan.md` section 4, step 4: the same changes, edited in place.
+- `CLAUDE-DETAIL.md` lines 345, 357 and 445, and `GALAXY-GLASS.md` §3, §4, §5 and §11: "dark and light" becomes dark only (Annex A12, D-218), edited in place. The build guide's other "dark and light" lines (`GUIDE.md`, ten phase files, their two generators under `try/tools/`, and the design-review skill) are not edited now: each reads "dark", and is corrected when its phase is re-aimed (C-127).
 - Not edited, and given way to: the detail's order of truth in section 0 (Rule 97 wins), its first-session steps in section 10 (Rules 99 and the first steps above), the rest of lean mode in 12.3, and the cost plan in 12.4 (Parts B to D).
 - Everything else in `CLAUDE-DETAIL.md` (the stack, the engineering rules, the benchmark table, the design source, the report formats) stays as the detail under these rules.
 
