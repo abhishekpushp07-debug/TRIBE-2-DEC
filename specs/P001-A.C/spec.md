@@ -20,15 +20,32 @@ checks (D15, D16). It changes no code.
 know which pocket reads each later place's size before it is needed (the builders of E, F, R, V, P002 and P006); re-run every
 measured fact (a reviewer).
 
-## The budget table (version 1: the aim; T003 fills the measured column)
+## Measured (`evidence/P001-A.C/resources.txt`: the plan's block at b18f6d0, 2026-12-11T22:58Z, 4 CPUs, load 1.89 to 1.98)
+
+- **Disk [measured]:** ext4 mounted with `resv_strict,resuid=65534,resgid=65534`; Size 270553174016 bytes, Used 45323345920,
+  Avail 28487176192 (26.53 GiB). Size minus Used minus Avail is 196742651904 bytes (183.23 GiB), held back for one other user
+  and not writable here [inferred from the options]. 10 writes of 268435456 bytes: Avail fell by 267714560 to 268697600, median
+  268218368, so within 720896 bytes of what was written. Avail is the session's free disk; Size misleads (ruling C2).
+- **Per consumer [measured]:** the working tree 82065412 bytes; the git directory 69770815; every node_modules of `npm ci`
+  78450597 in 7959 files (4.13 s, one run, the npm cache already there); the scratch folder 15362741449 (14.31 GiB, the largest:
+  54% of Avail); the Gradle home 2378945881; the Android SDK 759592614; the npm cache 511397524. PostgreSQL: only 16 in
+  `/usr/lib/postgresql`, and no `.pgdata`.
+- **Memory and CPU [measured]:** MemTotal 16473332 kB. The own memory cgroup's limit is 14338387968 bytes (13.35 GiB), 40960
+  bytes below D-157's 14338428928, stated, not corrected (ruling C4); it is the budget figure. In 10 samples the cgroup's usage
+  was 7693676 to 7730772 KiB (median 7727200, 7.37 GiB), its rss 5793780 to 5794008 KiB (5.53 GiB), its cache 61400 to 96632
+  KiB, its peak 8687856 KiB (8.29 GiB). Headroom at the median: 6275132 KiB (5.98 GiB). MemAvailable 15330308 to 15368708 kB,
+  so about 1.07 GiB in use by that count. Why the two counts differ is not known; one possibility is that the cgroup is charged
+  for processes outside this shell's view [inferred]. CPU quota -1 with period 100000: no quota.
+
+## The budget table
 
 | budget | session container | CI runner | DigitalOcean API instance | managed PostgreSQL |
 |---|---|---|---|---|
-| free disk | measured here (R1); the budget is `df` Avail, not Size (R1, R5) | to read (TR3); first workflow pocket | to read (TR1); V and P002-A.Q | to read (TR2); R |
-| node_modules | measured here (R2); no budget now | installed per run; TR3; P002-A.U | inside the built image; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there |
-| PostgreSQL data dir | none here (no 18 installed, no `.pgdata`); E measures it on 18 | per-run disposable cluster; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless (D-194, register :694) | the plan's storage; TR2; R, with the monthly cost before the owner's steps |
+| free disk | Avail, 26.53 GiB [measured]; no per-consumer budget | to read (TR3); first workflow pocket | to read (TR1); V and P002-A.Q | to read (TR2); R |
+| node_modules | 78450597 bytes [measured]; no budget | installed per run; TR3; P002-A.U | inside the built image; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there |
+| PostgreSQL data dir | none here [measured]; E measures 18's | per-run disposable cluster; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless (D-194, register :694) | the plan's storage; TR2; R, with the monthly cost before the owner's steps |
 | media scratch | retired | retired | retired: bytes never pass the API | retired |
-| RAM and CPU | measured here (R3); the budget is the own cgroup's limit (D-157 consequence 2, register :45) | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
+| RAM and CPU | the cgroup limit, 13.35 GiB, 5.98 GiB free at the median; 4 CPUs, no quota [measured] | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
 
 Owners and their lines: E, F, R and V are P001-A pockets (P001.md:37, :38; report table rows R and V in `reports/P001-A.md`,
 set by D-195); P002-A.Q writes the API's wiring with `.do/app.yaml` (D-220, register :1151-1153; D-190, :627-631); P002-A.U is
@@ -45,7 +62,7 @@ Retired, with the decision or line that retires it:
   is built (D-195's reason for T; P001.md:38): the API's RSS in F, the Gradle build's peak in P006-A.1B. C gives the headroom
   (limit minus use, R3), not a job count.
 
-## To read (documented facts not fetched in this pocket; each is read, with its link and read date, by the pocket named)
+## To read (each read, with its link and read date, by the pocket named)
 
 - **TR1.** App Platform instance sizes (vCPU, RAM) and build and image limits:
   https://docs.digitalocean.com/products/app-platform/details/pricing/ and
@@ -57,9 +74,9 @@ Retired, with the decision or line that retires it:
 - **TR3.** GitHub-hosted standard runners (CPU, RAM, SSD, for public and for private repositories):
   https://docs.github.com/en/actions/reference/runners/github-hosted-runners . D-201 read this page for the PostgreSQL in the
   images, not for sizes. By the first pocket that writes a workflow (P002-A.U, or P006-A.1O if U is retired).
-- **TR4.** Whether Claude Code on the web states a per-session disk or memory allowance:
-  https://code.claude.com/docs/en/claude-code-on-the-web . By T003, if the page is reachable; if not, R1's measured behaviour is
-  the record and the page stays here.
+- **TR4. Read** (documented, https://code.claude.com/docs/en/claude-code-on-the-web, read 11 Dec 2026): the page states no disk,
+  CPU or memory allowance for a session (the fetched page holds "disk" 0 times, and "memory" only in its scripts). The measured
+  behaviour above is the record.
 
 ## Requirements
 
@@ -108,6 +125,5 @@ table is labelled; the entry's choice and undo are explicit; the report line is 
 
 ## Assumptions
 
-The head's dry run at bc6df97 (11 Dec 2026, not committed, so not evidence) found the commands work here, that Avail fell by
-about the written size in each of 10 runs, and that the scratch folder was the largest consumer; T002 measures again and its file
-is the record.
+One session, measured once: Avail, the scratch folder and the cgroup's usage change with the session's work. Documents as read
+on 11 Dec 2026.
