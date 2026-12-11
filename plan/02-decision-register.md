@@ -727,6 +727,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** the owner's rules 15 and 16 (D15, D16): no pocket without a purpose today, and the smallest proof that answers its question. Every protection a retired pocket carried has a named later pocket with its tests (CLAUDE.md:115), except one Mux cannot give: a token replayed by another viewer plays until it expires, a gap C-019 records and bounds by the token's lifetime. Spikes as doc pockets keep check 4 honest and `scripts/` production-only, while their raw outputs stay committed.
 - **Undo:** set a retired row back to `todo` with a re-aimed spec; restore C-002's and C-014's cells and drop the two rows; bring a spike tool back with `git show <commit>:<path>`.
 - **Amended by D-221:** row C (P001-A.C) is "Resource budget: the limits where work runs": `df` Avail and the memory cgroup's limit are the budget; peak build memory moves to F and P001-A.S, the count of heavy jobs gives way to the headroom under the limit, and C no longer depends on I.
+- **Amended by D-222:** one review pass for all retired notes becomes two: G, H, J, K, L and U first (reviewed 9 Dec, refreshed at 8bf9486), then M and T.
 
 ## D-196 · Sign-in: a mobile number and a PIN the user sets, forgot PIN, codes by SMS (supersedes D-185)
 - **Status:** decided, 2026-12-09. The form is the owner's answer to OA-07 (order of truth 1, CLAUDE.md:16-17), verbatim (8 Dec 2026): "Login bas mobile number pin banao forget pin. Otp launch se phle lagayenge pipeline bna lena" (OWNER-ACTIONS.md:69). In English: sign-in is only a mobile number and a PIN the user sets, with forgot PIN; OTP by SMS goes live before launch, and its pipeline is built now. The details are technical, so the orchestrator decides them (CLAUDE.md section 8); the owner sees them in P007's restatement before any sign-in code is written (CLAUDE.md:287). Amended by D-198 (worldwide, D19): a number is stored with its country code (E.164); the screen opens on +91 and accepts only country codes that have an SMS route (India alone at launch); the Screens line (:746) and the design (`docs/design/sign-in.md`:30, :163, :276 and :302) change in place to match, and OA-08 is decided (D-198, never ask).
@@ -1174,3 +1175,15 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - Media scratch is retired in every place: no media byte passes the API (docs/CLAUDE-DETAIL.md:262; D-188, register :595; D-195, :702).
 - **Reason:** the largest consumer the guide names, node_modules, is 0.3% of Avail [inferred: 78450597 of 28579958784 bytes]; a budget that nothing checks is a pocket with no purpose today (D15, D16); a later place's size is a document fact, read where it is used, not guessed here.
 - **Undo:** add a number per consumer to this entry, with a check that reads it.
+
+## D-222 · Retired notes are reviewed in two passes (amends D-195)
+- **Status:** decided, 2026-12-09, by the orchestrator (CLAUDE.md D13), when the first six retired notes were written. It amends D-195's "one review pass covers all retired notes".
+- **Evidence (measured: file and line in this repository, at 479408d):**
+  - D-195 retires G, H, J, K, L, M, T and U, and one review pass covers all their notes (D-195's Choice).
+  - M waits for the owner: it posts its restatement, and work moves on until the owner has seen it (D-195's Choice; CLAUDE.md:287). When the first pass started, the restatement had been posted but not yet seen; D-198 records it as seen.
+  - T's note is a pointer: its start time and memory are measured where each process is built, and its device numbers come only from real phones (register :701). Writing it needs no number from F.
+  - The six other notes are written: `specs/P001-A.G/spec.md`, `.H`, `.J`, `.K`, `.L` and `.U`, at 97dd7d2.
+- **Options:** (a) one pass for all eight, so the six wait for M's restatement to be seen; (b) one pass per note, as each is written; (c) two passes: the six first, then M and T.
+- **Choice:** (c). Each pass is one independent review, with its typed findings in each `evidence/<id>/review.md` (D-172, as amended by D-197). The second pass writes and reviews M and T next: M's restatement is seen (D-198), and T's note is the pointer in register :701.
+- **Reason:** D13: work moves to the next pocket that does not depend on a blocked one (CLAUDE.md:100), and the six depended on nothing blocked. (b) costs a review per note; (c) costs one review more than D-195's one.
+- **Undo:** delete this entry and the "Amended by D-222" line after D-195's Undo; a retired note not yet reviewed then waits to be reviewed with the rest in one pass.

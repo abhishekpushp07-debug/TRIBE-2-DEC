@@ -68,3 +68,4 @@
 - D-219 · P001-A.B version 3 is cut to what has a user now: the full-suite XML, `names` and `comm` move to P001-A.S4, and the full-suite clause of check 3 waits for a pocket that needs it (amends D-168 and D-191) · (b).
 - D-220 · The template parts to remove, each once its replacement is proven (the Lightness list of plan/repo-map.md; D-178) · each part is removed only once its replacement is proven, by the pocket named. For the four folders of step 4, the proof
 - D-221 · Resource budget: the session's Avail and its memory cgroup's limit are the budget; no per-consumer budget; each later place's size is read by the pocket that first uses it (P001-A.C) · (b).
+- D-222 · Retired notes are reviewed in two passes (amends D-195) · (c). Each pass is one independent review, with its typed findings in each `evidence/<id>/review.md` (D-172, as amended b
