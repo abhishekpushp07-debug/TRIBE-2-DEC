@@ -1,4 +1,4 @@
-made at 4e06a75 (branch retired-1): the independent review of the first retired pass, over the six notes at 97dd7d2 and proposals.md, with each finding's answer typed as D-172 says (amended by D-197). Each note's review.md holds the findings on it; those on D-NEW-1 and row T are in evidence/P001-A.G/review.md. "proposals": the texts the orchestrator merges, not committed here.
+made at 4e06a75 (branch retired-1): the independent review of the first retired pass, over the six notes at 97dd7d2 and proposals.md, with each finding's answer typed as D-172 says (amended by D-197). Each note's review.md holds the findings on it; those on D-222 and row T are in evidence/P001-A.G/review.md. "proposals": the texts the orchestrator merges, not committed here.
 
 ## Lenses
 
