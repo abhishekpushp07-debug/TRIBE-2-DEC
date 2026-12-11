@@ -1,0 +1,26 @@
+{
+ "pocket": "P001-A.GP.r25",
+ "recorded_at": "2026-12-09T23:19:41.746Z",
+ "head": "389838062ed66870474a27d427d5eee3310d5462",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=evidence from another list with the same id|evidence missing a test file's blob|a list whose test files cannot be bound scripts/test/gate.test.mjs scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "d8facdfdaf562632af96f98d7d9dd774084d00c3"
+  },
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "e39b00f074f03b290baa90c7f03b5d9980043da3"
+  }
+ ],
+ "log": "P001-A.GP.r25.log"
+}

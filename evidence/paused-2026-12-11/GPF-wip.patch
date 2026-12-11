@@ -1,0 +1,1470 @@
+diff --git a/evidence/P001-A.GP.mut-pack/mutations.json b/evidence/P001-A.GP.mut-pack/mutations.json
+index 9b1d757..db80978 100644
+--- a/evidence/P001-A.GP.mut-pack/mutations.json
++++ b/evidence/P001-A.GP.mut-pack/mutations.json
+@@ -1 +1 @@
+-{"planted":80,"caught":80,"survived":[],"list":"specs/P001-A.GP-tools/defects/pack.json","list_blob":"0fabf9f69837c2141dcfd567c69c560ccc013424","test":["node","--test","--test-reporter=spec","scripts/test/pack.test.mjs"],"blobs":{"scripts/test/pack.test.mjs":"ecdc94eefb8e302b19bfd4af889c86936159d656","scripts/pack.mjs":"d3d7909bebbf62495b2a3e91b32580c74443aae6","scripts/hardened-git.mjs":"98becc435aa672465b24ad085a5dca21aa416e09"}}
+\ No newline at end of file
++{"planted":81,"caught":81,"survived":[],"list":"specs/P001-A.GP-tools/defects/pack.json","list_blob":"de46531584581ecf09b6399f5359fc92a43ca3f3","test":["node","--test","--test-reporter=spec","scripts/test/pack.test.mjs"],"blobs":{"scripts/test/pack.test.mjs":"9aebb63ca37e19ec6b0dc0752d693a05427a86ca","scripts/pack.mjs":"d3d7909bebbf62495b2a3e91b32580c74443aae6","scripts/hardened-git.mjs":"442235c750fca36253884a0277fe4a86a7c99e14"}}
+\ No newline at end of file
+diff --git a/evidence/P001-A.GP.mut-summaries/mutations.json b/evidence/P001-A.GP.mut-summaries/mutations.json
+index cdc511a..ea525d9 100644
+--- a/evidence/P001-A.GP.mut-summaries/mutations.json
++++ b/evidence/P001-A.GP.mut-summaries/mutations.json
+@@ -1 +1 @@
+-{"planted":60,"caught":60,"survived":[],"list":"specs/P001-A.GP-tools/defects/summaries.json","list_blob":"8986620058a2c10ffb395bd1725eacb6b372d8b6","test":["node","--test","--test-reporter=spec","scripts/test/summaries.test.mjs"],"blobs":{"scripts/test/summaries.test.mjs":"675f64060201c5ba464670585349e49b2c85223a","scripts/summaries.mjs":"ddc336496755cf8919c17dc52707c9eaee6d98d1","scripts/hardened-git.mjs":"98becc435aa672465b24ad085a5dca21aa416e09"}}
+\ No newline at end of file
++{"planted":64,"caught":64,"survived":[],"list":"specs/P001-A.GP-tools/defects/summaries.json","list_blob":"f4198dfeea9cb45f0263e472d392f4755d1b8dad","test":["node","--test","--test-reporter=spec","scripts/test/summaries.test.mjs"],"blobs":{"scripts/test/summaries.test.mjs":"6f026fc4178cbec305e0f480817893accb7b739f","scripts/summaries.mjs":"1cbac0d78cdf352f89462b9e64b873b4359de88f","scripts/hardened-git.mjs":"442235c750fca36253884a0277fe4a86a7c99e14"}}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.GP.r64.json b/evidence/redlogs/P001-A.GP.r64.json
+new file mode 100644
+index 0000000..a5b02fd
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r64.json
+@@ -0,0 +1,27 @@
++{
++ "pocket": "P001-A.GP.r64",
++ "recorded_at": "2026-12-10T18:01:48.754Z",
++ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
++ "base": "a627e97db97d3840868825d804c0525fed6945a5",
++ "uncommitted": [
++  " M scripts/test/gate.test.mjs",
++  " M scripts/test/mutate.test.mjs",
++  " M scripts/test/pack.test.mjs",
++  " M scripts/test/summaries.test.mjs"
++ ],
++ "command": "node --test --test-reporter=spec --test-name-pattern=shallow clone refuses|clone does not hold is refused scripts/test/summaries.test.mjs scripts/test/gate.test.mjs",
++ "exit_code": 1,
++ "covers": [
++  {
++   "path": "scripts/summaries.mjs",
++   "at_base": null,
++   "at_record": "ddc336496755cf8919c17dc52707c9eaee6d98d1"
++  },
++  {
++   "path": "scripts/redlog.mjs",
++   "at_base": "16608b7f00c925fb1f5612cfd5419768dcc9aafa",
++   "at_record": "bceb8f815924e967115617fc06b81e21994f0497"
++  }
++ ],
++ "log": "P001-A.GP.r64.log"
++}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.GP.r64.log b/evidence/redlogs/P001-A.GP.r64.log
+new file mode 100644
+index 0000000..dd30054
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r64.log
+@@ -0,0 +1,57 @@
++✖ redlog: a base the clone does not hold is refused, not recorded as null (1295.011081ms)
++✖ summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise (1164.776839ms)
++ℹ tests 2
++ℹ suites 0
++ℹ pass 0
++ℹ fail 2
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 1644.712602
++
++✖ failing tests:
++
++test at scripts/test/gate.test.mjs:908:1
++✖ redlog: a base the clone does not hold is refused, not recorded as null (1295.011081ms)
++  AssertionError [ERR_ASSERTION]: {"pocket":"PX-S","recorded_at":"2026-12-10T18:01:48.488Z","head":"d89fc437b9569865c64c373c96b0e82ebc13865e","base":"9dc2b3a7e72b67f58906583e04d892f9b3f0681c","uncommitted":["?? test/PX-S.test.mjs"],"command":"bash -c node --test test/PX-S.test.mjs","exit_code":1,"covers":[{"path":"src/old.ts","at_base":null,"at_record":"cc798ff50da9473effe8bdb31c8c120fe42b61e3"}],"log":"PX-S.log"}
++  
++  
++  0 !== 1
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:913:10)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: false,
++    code: 'ERR_ASSERTION',
++    actual: 0,
++    expected: 1,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
++
++test at scripts/test/summaries.test.mjs:450:1
++✖ summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise (1164.776839ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++  + actual - expected
++  
++    [
++      1,
++  +   'specs/r/CARD.md: older than docs/r.md\n'
++  -   'specs/p/CARD.md: its last commit 01a3d1b0f84a is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)\n' +
++  -     'specs/r/CARD.md: older than docs/r.md\n'
++    ]
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:465:10)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: [ 1, 'specs/r/CARD.md: older than docs/r.md\n' ],
++    expected: [ 1, 'specs/p/CARD.md: its last commit 01a3d1b0f84a is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)\nspecs/r/CARD.md: older than docs/r.md\n' ],
++    operator: 'deepStrictEqual',
++    diff: 'simple'
++  }
+diff --git a/evidence/redlogs/P001-A.GP.r65.json b/evidence/redlogs/P001-A.GP.r65.json
+new file mode 100644
+index 0000000..d61ff07
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r65.json
+@@ -0,0 +1,29 @@
++{
++ "pocket": "P001-A.GP.r65",
++ "recorded_at": "2026-12-10T18:01:49.581Z",
++ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
++ "base": "a627e97db97d3840868825d804c0525fed6945a5",
++ "uncommitted": [
++  " M scripts/test/gate.test.mjs",
++  " M scripts/test/mutate.test.mjs",
++  " M scripts/test/pack.test.mjs",
++  " M scripts/test/summaries.test.mjs",
++  "?? evidence/redlogs/P001-A.GP.r64.json",
++  "?? evidence/redlogs/P001-A.GP.r64.log"
++ ],
++ "command": "node --test --test-reporter=spec --test-name-pattern=names /dev/null or|fatal line, not a hint scripts/test/summaries.test.mjs scripts/test/gate.test.mjs",
++ "exit_code": 1,
++ "covers": [
++  {
++   "path": "scripts/summaries.mjs",
++   "at_base": null,
++   "at_record": "ddc336496755cf8919c17dc52707c9eaee6d98d1"
++  },
++  {
++   "path": "scripts/hardened-git.mjs",
++   "at_base": null,
++   "at_record": "98becc435aa672465b24ad085a5dca21aa416e09"
++  }
++ ],
++ "log": "P001-A.GP.r65.log"
++}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.GP.r65.log b/evidence/redlogs/P001-A.GP.r65.log
+new file mode 100644
+index 0000000..13b1b22
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r65.log
+@@ -0,0 +1,78 @@
++✖ tools: a failing git call reports git's fatal line, not a hint (342.006682ms)
++✖ summaries: a card that names /dev/null or ../x.md is not stale (331.744233ms)
++ℹ tests 2
++ℹ suites 0
++ℹ pass 0
++ℹ fail 2
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 634.928902
++
++✖ failing tests:
++
++test at scripts/test/gate.test.mjs:933:1
++✖ tools: a failing git call reports git's fatal line, not a hint (342.006682ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++  + actual - expected
++  
++    Comparison {
++  +   message: 'git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated'
++  -   message: /^git rev-list failed: fatal: \/dev\/null: '\/dev\/null' is outside repository/
++    }
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:937:10)
++      at async Test.run (node:internal/test_runner/test:1409:7)
++      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: Error: git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated
++        at git (file://<repo>/scripts/hardened-git.mjs:28:29)
++        at assert.throws.message (file://<repo>/scripts/test/gate.test.mjs:937:23)
++        at getActual (node:assert:611:5)
++        at strict.throws (node:assert:759:24)
++        at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:937:10)
++        at async Test.run (node:internal/test_runner/test:1409:7)
++        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
++    expected: { message: /^git rev-list failed: fatal: \/dev\/null: '\/dev\/null' is outside repository/ },
++    operator: 'throws',
++    diff: 'simple'
++  }
++
++test at scripts/test/summaries.test.mjs:469:1
++✖ summaries: a card that names /dev/null or ../x.md is not stale (331.744233ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++  + actual - expected
++  
++    [
++  +   1,
++  +   'file://<repo>/scripts/hardened-git.mjs:28\n' +
++  +     '  if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${r.stderr?.split("\\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);\n' +
++  +     '                            ^\n' +
++  +     '\n' +
++  +     'Error: git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated\n' +
++  +     '    at git (file://<repo>/scripts/hardened-git.mjs:28:29)\n' +
++  +     '    at git (file://<repo>/scripts/summaries.mjs:11:23)\n' +
++  +     '    at Object.stale (file://<repo>/scripts/summaries.mjs:125:78)\n' +
++  +     '    at file://<repo>/scripts/summaries.mjs:146:19\n' +
++  +     '    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n' +
++  +     '    at async node:internal/modules/esm/loader:647:26\n' +
++  +     '    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n' +
++  +     '\n' +
++  +     'Node.js v24.22.3\n'
++  -   0,
++  -   ''
++    ]
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:478:10)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: [ 1, 'file://<repo>/scripts/hardened-git.mjs:28\n  if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${r.stderr?.split("\\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);\n                            ^\n\nError: git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated\n    at git (file://<repo>/scripts/hardened-git.mjs:28:29)\n    at git (file://<repo>/scripts/summaries.mjs:11:23)\n    at Object.stale (file://<repo>/scripts/summaries.mjs:125:78)\n    at file://<repo>/scripts/summaries.mjs:146:19\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.3\n' ],
++    expected: [ 0, '' ],
++    operator: 'deepStrictEqual',
++    diff: 'simple'
++  }
+diff --git a/evidence/redlogs/P001-A.GP.r66.json b/evidence/redlogs/P001-A.GP.r66.json
+new file mode 100644
+index 0000000..0209650
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r66.json
+@@ -0,0 +1,26 @@
++{
++ "pocket": "P001-A.GP.r66",
++ "recorded_at": "2026-12-10T18:01:50.989Z",
++ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
++ "base": "a627e97db97d3840868825d804c0525fed6945a5",
++ "uncommitted": [
++  " M scripts/test/gate.test.mjs",
++  " M scripts/test/mutate.test.mjs",
++  " M scripts/test/pack.test.mjs",
++  " M scripts/test/summaries.test.mjs",
++  "?? evidence/redlogs/P001-A.GP.r64.json",
++  "?? evidence/redlogs/P001-A.GP.r64.log",
++  "?? evidence/redlogs/P001-A.GP.r65.json",
++  "?? evidence/redlogs/P001-A.GP.r65.log"
++ ],
++ "command": "node --test --test-reporter=spec --test-name-pattern=core.fileMode false scripts/test/gate.test.mjs",
++ "exit_code": 1,
++ "covers": [
++  {
++   "path": "scripts/gate.mjs",
++   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
++   "at_record": "ea9242583a776c9ac3d297d4b7f963a8d3aa8464"
++  }
++ ],
++ "log": "P001-A.GP.r66.log"
++}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.GP.r66.log b/evidence/redlogs/P001-A.GP.r66.log
+new file mode 100644
+index 0000000..ba52213
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r66.log
+@@ -0,0 +1,36 @@
++✖ gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change (974.90406ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 1206.241129
++
++✖ failing tests:
++
++test at scripts/test/gate.test.mjs:947:1
++✖ gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change (974.90406ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++  + actual - expected
++  
++    [
++  +   'src/c.ts: production file changed since 9fb4483 with no red log',
++  -   'src/b.ts: production file changed since 9fb4483 with no red log',
++      'src/l.ts: production file changed since 9fb4483 with no red log',
++  +   'src/old.ts: production file changed since 9fb4483 with no red log'
++    ]
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:958:10)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: [ 'src/c.ts: production file changed since 9fb4483 with no red log', 'src/l.ts: production file changed since 9fb4483 with no red log', 'src/old.ts: production file changed since 9fb4483 with no red log' ],
++    expected: [ 'src/b.ts: production file changed since 9fb4483 with no red log', 'src/l.ts: production file changed since 9fb4483 with no red log' ],
++    operator: 'deepStrictEqual',
++    diff: 'simple'
++  }
+diff --git a/evidence/redlogs/P001-A.GP.r67.json b/evidence/redlogs/P001-A.GP.r67.json
+new file mode 100644
+index 0000000..5bd4867
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r67.json
+@@ -0,0 +1,28 @@
++{
++ "pocket": "P001-A.GP.r67",
++ "recorded_at": "2026-12-10T18:01:52.661Z",
++ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
++ "base": "a627e97db97d3840868825d804c0525fed6945a5",
++ "uncommitted": [
++  " M scripts/test/gate.test.mjs",
++  " M scripts/test/mutate.test.mjs",
++  " M scripts/test/pack.test.mjs",
++  " M scripts/test/summaries.test.mjs",
++  "?? evidence/redlogs/P001-A.GP.r64.json",
++  "?? evidence/redlogs/P001-A.GP.r64.log",
++  "?? evidence/redlogs/P001-A.GP.r65.json",
++  "?? evidence/redlogs/P001-A.GP.r65.log",
++  "?? evidence/redlogs/P001-A.GP.r66.json",
++  "?? evidence/redlogs/P001-A.GP.r66.log"
++ ],
++ "command": "node --test --test-reporter=spec --test-name-pattern=name is not UTF-8 scripts/test/gate.test.mjs",
++ "exit_code": 1,
++ "covers": [
++  {
++   "path": "scripts/gate.mjs",
++   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
++   "at_record": "ea9242583a776c9ac3d297d4b7f963a8d3aa8464"
++  }
++ ],
++ "log": "P001-A.GP.r67.log"
++}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.GP.r67.log b/evidence/redlogs/P001-A.GP.r67.log
+new file mode 100644
+index 0000000..c75464d
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r67.log
+@@ -0,0 +1,30 @@
++✖ gate: a production file whose name is not UTF-8 is read (1291.769321ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 1489.645913
++
++✖ failing tests:
++
++test at scripts/test/gate.test.mjs:969:1
++✖ gate: a production file whose name is not UTF-8 is read (1291.769321ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++  
++  2 !== 3
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:980:10)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: 2,
++    expected: 3,
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
+diff --git a/evidence/redlogs/P001-A.GP.r68.json b/evidence/redlogs/P001-A.GP.r68.json
+new file mode 100644
+index 0000000..fff143f
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r68.json
+@@ -0,0 +1,35 @@
++{
++ "pocket": "P001-A.GP.r68",
++ "recorded_at": "2026-12-10T18:01:54.054Z",
++ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
++ "base": "a627e97db97d3840868825d804c0525fed6945a5",
++ "uncommitted": [
++  " M scripts/test/gate.test.mjs",
++  " M scripts/test/mutate.test.mjs",
++  " M scripts/test/pack.test.mjs",
++  " M scripts/test/summaries.test.mjs",
++  "?? evidence/redlogs/P001-A.GP.r64.json",
++  "?? evidence/redlogs/P001-A.GP.r64.log",
++  "?? evidence/redlogs/P001-A.GP.r65.json",
++  "?? evidence/redlogs/P001-A.GP.r65.log",
++  "?? evidence/redlogs/P001-A.GP.r66.json",
++  "?? evidence/redlogs/P001-A.GP.r66.log",
++  "?? evidence/redlogs/P001-A.GP.r67.json",
++  "?? evidence/redlogs/P001-A.GP.r67.log"
++ ],
++ "command": "node --test --test-reporter=spec --test-name-pattern=covered link that did not change scripts/test/gate.test.mjs",
++ "exit_code": 1,
++ "covers": [
++  {
++   "path": "scripts/redlog.mjs",
++   "at_base": "16608b7f00c925fb1f5612cfd5419768dcc9aafa",
++   "at_record": "bceb8f815924e967115617fc06b81e21994f0497"
++  },
++  {
++   "path": "scripts/hardened-git.mjs",
++   "at_base": null,
++   "at_record": "98becc435aa672465b24ad085a5dca21aa416e09"
++  }
++ ],
++ "log": "P001-A.GP.r68.log"
++}
+\ No newline at end of file
+diff --git a/evidence/redlogs/P001-A.GP.r68.log b/evidence/redlogs/P001-A.GP.r68.log
+new file mode 100644
+index 0000000..9ae6375
+--- /dev/null
++++ b/evidence/redlogs/P001-A.GP.r68.log
+@@ -0,0 +1,32 @@
++✖ redlog: a covered link that did not change is not changed before its red log (895.758053ms)
++ℹ tests 1
++ℹ suites 0
++ℹ pass 0
++ℹ fail 1
++ℹ cancelled 0
++ℹ skipped 0
++ℹ todo 0
++ℹ duration_ms 1185.381785
++
++✖ failing tests:
++
++test at scripts/test/gate.test.mjs:983:1
++✖ redlog: a covered link that did not change is not changed before its red log (895.758053ms)
++  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++  + actual - expected
++  
++  + 'cc798ff50da9473effe8bdb31c8c120fe42b61e3'
++  - '236a6bbd987f81cd3fadc6f2f5ca9d88f151dc2d'
++  
++      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:988:104)
++      at Test.runInAsyncScope (node:async_hooks:227:14)
++      at Test.run (node:internal/test_runner/test:1402:25)
++      at Test.start (node:internal/test_runner/test:1262:17)
++      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
++    generatedMessage: true,
++    code: 'ERR_ASSERTION',
++    actual: 'cc798ff50da9473effe8bdb31c8c120fe42b61e3',
++    expected: '236a6bbd987f81cd3fadc6f2f5ca9d88f151dc2d',
++    operator: 'strictEqual',
++    diff: 'simple'
++  }
+diff --git a/scripts/gate.mjs b/scripts/gate.mjs
+index ea92425..0db7848 100644
+--- a/scripts/gate.mjs
++++ b/scripts/gate.mjs
+@@ -1,43 +1,48 @@
+ // P005 B (REQ-1409, D-145): the tests-first gate, run by `make verify`. Every production file changed since the phase base
+ // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
+ // P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence;
+-// R50, R61-R63, R65: it reads each changed path's mode and bytes itself and refuses a work tree git puts elsewhere.
++// R50, R61-R63, R65, R69, R70: it reads each changed path's mode and bytes itself, as git would record them, with paths as bytes,
++// and refuses a work tree git puts elsewhere.
+ import { spawnSync } from "node:child_process";
+-import { closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
++import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
+ import { isAbsolute, join, relative, resolve, sep } from "node:path";
+-import { blobOf, blobs, excludesFile, git as run } from "./hardened-git.mjs";
++import { blobs, entryOf, excludesFile, git as run } from "./hardened-git.mjs";
+ const root = process.env.GATE_ROOT || process.cwd();
+ const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
+ const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
++// R70 (N4): a path is bytes, held as a string of one character per byte (latin1); a path from a file of the gate's (its config, a
++// red log) is turned into its UTF-8 bytes to be compared, and a path is decoded as UTF-8 only to be printed.
++const bytes = (s) => Buffer.from(s).toString("latin1"), shown = (p) => Buffer.from(p, "latin1").toString();
+ // src/testing/ is production code (the app imports it); only test/ folders, *.test.* files and build output are not.
+-const isProd = (p) => cfg.production.some((x) => p.startsWith(x)) && !/(^|\/)test\/|\.test\.|(^|\/)dist\//.test(p);
++const production = cfg.production.map(bytes), exempt = (cfg.exempt ?? []).map(bytes);
++const isProd = (p) => production.some((x) => p.startsWith(x)) && !/(^|\/)test\/|\.test\.|(^|\/)dist\//.test(p);
+ // R50: what changed since the base is read from the bytes, never from git's view of the working tree (a diff against it, or
+ // status), which an fsmonitor command, a clean filter, the index's stat cache or its assume-unchanged and skip-worktree bits
+ // can hide a change from. The paths are those of the index and the untracked files that no ignore file hides (what a commit
+ // can hold); a production path counts when its mode or its blob is not the base's (R61). A deleted file is not there: it has no
+ // code that could predate its test (P006: the legacy app is replaced).
+-const z = (...a) => git(...a).split("\0").filter(Boolean);
++const z = (...a) => run(a, { cwd: root, encoding: "latin1" }).split("\0").filter(Boolean);
+ // R65 (M7): git's work tree must be the root; a core.worktree that names another folder would list that folder's files.
+ const top = git("rev-parse", "--show-toplevel").replace(/\n$/, "");
+ const atBase = new Map(z("ls-tree", "-r", "-z", cfg.base).map((e) => { const t = e.indexOf("\t"), [mode, , id] = e.slice(0, t).split(" "); return [e.slice(t + 1), `${mode} ${id}`]; }));
+-// R61, R63 (M3, M5): a path's mode and blob as git would record them, from one open that follows no link, so that its kind,
+-// mode and bytes are those of one file: 120000 and its text for a link, 100755 for a file its owner may execute, else 100644.
+-// A path that is gone by the time it is read (it vanished after the listing) is absent, as a deleted file is, and so is one
+-// that is neither a file nor a link (a folder, or a fifo, which O_NONBLOCK opens without waiting).
+-const gone = (e) => ["ENOENT", "ENOTDIR", "EINVAL"].includes(e.code);
++// The index's paths, each with its mode: an unmerged path's is that of stage 2 (ours), else of its first stage, as git add takes it.
++const index = new Map();
++for (const e of z("ls-files", "-s", "-z")) { const t = e.indexOf("\t"), [mode, , stage] = e.slice(0, t).split(" "), p = e.slice(t + 1); if (!index.has(p) || stage === "2") index.set(p, mode); }
++// R69 (N3): the repository's own core.fileMode (row 17), read as git reads it; unset, it is true.
++const fileMode = git("config", "--bool", "--default=true", "--get", "core.fileMode").trim() !== "false";
++// R61, R63, R69 (M3, M5, N3): a path's mode and blob as git would record them, read by the runner's one reader (entryOf). Where
++// core.fileMode is false (git sets it on a file system without exec bits), a file's mode is the index's, as git takes it: a
++// tracked file keeps its index mode (100644 or 100755), any other file is 100644; a link is 120000 either way.
+ function entry(p) {
+-  const at = join(root, p);
+-  let fd;
+-  try { fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); } catch (e) {
+-    if (e.code !== "ELOOP") { if (gone(e)) return null; throw e; }
+-    try { return `120000 ${blobOf(root, readlinkSync(at, "buffer"))}`; } catch (e2) { if (gone(e2)) return null; throw e2; }
+-  }
+-  try { const s = fstatSync(fd); return s.isFile() ? `${s.mode & 0o100 ? "100755" : "100644"} ${blobOf(root, readFileSync(fd))}` : null; } finally { closeSync(fd); }
++  const e = entryOf(root, Buffer.from(p, "latin1"));
++  if (!e) return null;
++  const was = index.get(p), m = fileMode || e.mode === "120000" ? e.mode : /^100(644|755)$/.test(was) ? was : "100644";
++  return `${m} ${e.id}`;
+ }
+ // R62 (M4): the untracked files are listed with the user's excludes file, the one setting read from the user's config.
+ const excludes = excludesFile(root);
+ const others = z(...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "ls-files", "-z", "--others", "--exclude-standard");
+-const paths = [...new Set([...z("ls-files", "-z"), ...others])].filter(isProd);
++const paths = [...new Set([...index.keys(), ...others])].filter(isProd);
+ const changed = new Set(paths.filter((p) => { const now = entry(p); return now !== null && now !== atBase.get(p); }));
+ const entries = (existsSync(join(root, cfg.ledger)) ? readdirSync(join(root, cfg.ledger)) : []).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(root, cfg.ledger, f), "utf8")));
+ const covered = new Map(); const problems = [];
+@@ -45,14 +50,15 @@ if (realpathSync(top) !== realpathSync(root)) problems.push(`git's work tree is
+ // The earliest red log of a file must see it untouched since the base; later pockets may add red logs for it.
+ // (Limit, V-38: this proves tests came first per file and per pocket, not per individual edit.)
+ for (const e of [...entries].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))) for (const c of e.covers) {
+-  if ((cfg.exempt ?? []).includes(c.path)) continue;  // the gate's own root of trust: covered by the manual red log P005-B-manual
++  const p = bytes(c.path);
++  if (exempt.includes(p)) continue;  // the gate's own root of trust: covered by the manual red log P005-B-manual
+   // Older entries may hold a non-id for "absent"; an id has 40 hex digits, or 64 in a SHA-256 repository (R63).
+   const id = (v) => (typeof v === "string" && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null);
+   // Absent when the red log was recorded (never written, or deleted first) also counts: whatever is there now came after it.
+-  if (!covered.has(c.path) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
+-  if (!covered.has(c.path)) covered.set(c.path, e.pocket);
++  if (!covered.has(p) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
++  if (!covered.has(p)) covered.set(p, e.pocket);
+ }
+-for (const p of [...changed].sort()) if (!covered.has(p) && !(cfg.exempt ?? []).includes(p)) problems.push(`${p}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
++for (const p of [...changed].sort()) if (!covered.has(p) && !exempt.includes(p)) problems.push(`${shown(p)}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
+ // Cards (R13, R14): scripts/summaries.mjs prints each false or stale item on a line led by its card's path, and exits 1.
+ // Any other failure (a crash, a missing script) is one problem with its error: the gate never passes cards it did not check.
+ for (const [cmd, kind] of [["check", "false card"], ["stale", "stale card"]]) {
+diff --git a/scripts/hardened-git.mjs b/scripts/hardened-git.mjs
+index 98becc4..442235c 100644
+--- a/scripts/hardened-git.mjs
++++ b/scripts/hardened-git.mjs
+@@ -1,17 +1,18 @@
+-// P001-A.GP R48, R49, R59, R60, R62, R63 (L1, M1, M2, M4, M5): the one way the unit's tools run git. gate.mjs, mutate.mjs,
+-// redlog.mjs, pack.mjs and summaries.mjs import it and spawn no git of their own. Local git state that HEAD does not hold, and
+-// the caller's environment, must not change a verdict (tribe's decision 211), so every call reads no replaced object, no graft
+-// and no commit-graph, no system or global config, no system attributes and no core.attributesFile, runs no fsmonitor command,
+-// no hook and no signature check, and sees none of the caller's GIT_ variables. A setting given with -c outranks the same
+-// setting from any file. No tool of the five commits, so none needs an identity. spec.md's "Git calls and their inputs" lists
+-// every call with its guards.
++// P001-A.GP R48, R49, R59, R60, R62, R63, R68, R71 (L1, M1, M2, M4, M5, N2, N5): the one way the unit's tools run git, and read a
++// working-tree path. gate.mjs, mutate.mjs, redlog.mjs, pack.mjs and summaries.mjs import it and spawn no git of their own. Local
++// git state that HEAD does not hold, and the caller's environment, must not change a verdict (tribe's decision 211), so every
++// call reads no replaced object, no graft and no commit-graph, no system or global config, no system attributes and no
++// core.attributesFile, runs no fsmonitor command, no hook and no signature check, prints no graft advice, and sees none of the
++// caller's GIT_ variables. A setting given with -c outranks the same setting from any file. No tool of the five commits, so none
++// needs an identity. spec.md's "Git calls and their inputs" lists every call with its guards.
+ import { spawnSync } from "node:child_process";
+ import { createHash } from "node:crypto";
+-import { readFileSync } from "node:fs";
+-import { join } from "node:path";
++import { closeSync, constants, fstatSync, openSync, readFileSync, readlinkSync } from "node:fs";
++import { join, sep } from "node:path";
+ 
+ const ENV = { GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" };
+-const ARGS = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"];
++const ARGS = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false",
++  "-c", "advice.graftFileDeprecated=false"];
+ 
+ // R60 (M2): an environment without any variable whose name starts with GIT_. git exports GIT_DIR, GIT_INDEX_FILE and others to
+ // a hook; none of them reaches a call of the runner, or the test command of mutate.mjs and redlog.mjs.
+@@ -19,13 +20,18 @@ export const withoutGit = (env) => Object.fromEntries(Object.entries(env).filter
+ 
+ // spawnSync's result. env is the caller's environment (pack.mjs passes its whitelist); its GIT_ variables are dropped and the
+ // five are set.
+-export const spawnGit = (args, { cwd, env = process.env, input } = {}) =>
+-  spawnSync("git", [...ARGS, ...args], { cwd, env: { ...withoutGit(env), ...ENV }, input, encoding: "utf8", maxBuffer: 1 << 28 });
++// R70 (N4): encoding "latin1" reads the output as bytes, one character each.
++export const spawnGit = (args, { cwd, env = process.env, input, encoding = "utf8" } = {}) =>
++  spawnSync("git", [...ARGS, ...args], { cwd, env: { ...withoutGit(env), ...ENV }, input, encoding, maxBuffer: 1 << 28 });
+ 
+-// git's output; a git that fails throws, with its first line of error.
++// R68 (N2): the line of git's error that names the failure: its first line that starts with fatal: or error:, else its first
++// line; never a hint before them (the graft advice is off besides).
++const why = (r) => { const ls = String(r.stderr ?? "").split("\n").filter(Boolean); return ls.find((l) => /^(fatal|error):/.test(l)) ?? ls[0] ?? r.error?.message ?? `ended by ${r.signal}`; };
++
++// git's output; a git that fails throws, with the line of its error that names the failure.
+ export function git(args, options) {
+   const r = spawnGit(args, options);
+-  if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${r.stderr?.split("\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);
++  if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${why(r)}`);
+   return r.stdout;
+ }
+ 
+@@ -36,7 +42,7 @@ export function excludesFile(cwd) {
+   const user = Object.fromEntries(Object.entries(ENV).filter(([k]) => !k.startsWith("GIT_CONFIG_")));
+   const r = spawnSync("git", [...ARGS, "config", "-z", "--get", "core.excludesFile"], { cwd, env: { ...withoutGit(process.env), ...user }, encoding: "utf8" });
+   if (r.status === 1) return null;
+-  if (r.status !== 0) throw new Error(`git config failed: ${r.stderr?.split("\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);
++  if (r.status !== 0) throw new Error(`git config failed: ${why(r)}`);
+   return r.stdout.split("\0")[0] || null;
+ }
+ 
+@@ -47,7 +53,7 @@ function format(cwd) {
+   if (!formats.has(cwd)) {
+     const r = spawnGit(["rev-parse", "--show-object-format"], { cwd, env: { ...process.env, LC_ALL: "C" } });
+     const f = r.status === 0 ? r.stdout.trim() : /not a git repository/.test(r.stderr ?? "") ? "sha1" : null;
+-    if (!f) throw new Error(`git rev-parse failed: ${r.stderr?.split("\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);
++    if (!f) throw new Error(`git rev-parse failed: ${why(r)}`);
+     formats.set(cwd, f);
+   }
+   return formats.get(cwd);
+@@ -55,3 +61,19 @@ function format(cwd) {
+ // blobOf() of data (a string is its UTF-8 bytes), blobs() of files given by their path from cwd.
+ export const blobOf = (cwd, data) => { const b = Buffer.from(data); return createHash(format(cwd)).update(`blob ${b.length}\0`).update(b).digest("hex"); };
+ export const blobs = (cwd, paths) => paths.map((p) => blobOf(cwd, readFileSync(join(cwd, p))));
++
++// R61, R63, R71 (M3, M5, N5): a working-tree path as git would record it, { mode, id }, or null when it is absent. One open that
++// follows no link gives its kind, mode and bytes, all of one file: 120000 and its text for a link, 100755 for a file its owner
++// may execute, else 100644. A path that is gone when it is read (it vanished after a listing, or a folder on its way is now a
++// file) is absent, as a deleted file is, and so is one that is neither a file nor a link (a folder, or a fifo, which O_NONBLOCK
++// opens without waiting). The gate and the red log read paths only through it; a path may be bytes (R70).
++const gone = (e) => ["ENOENT", "ENOTDIR", "EINVAL"].includes(e.code);
++export function entryOf(cwd, p) {
++  const at = Buffer.concat([Buffer.from(`${cwd}${sep}`), Buffer.from(p)]);
++  let fd;
++  try { fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); } catch (e) {
++    if (e.code !== "ELOOP") { if (gone(e)) return null; throw e; }
++    try { return { mode: "120000", id: blobOf(cwd, readlinkSync(at, "buffer")) }; } catch (e2) { if (gone(e2)) return null; throw e2; }
++  }
++  try { const s = fstatSync(fd); return s.isFile() ? { mode: s.mode & 0o100 ? "100755" : "100644", id: blobOf(cwd, readFileSync(fd)) } : null; } finally { closeSync(fd); }
++}
+diff --git a/scripts/redlog.mjs b/scripts/redlog.mjs
+index bceb8f8..8d13716 100644
+--- a/scripts/redlog.mjs
++++ b/scripts/redlog.mjs
+@@ -7,13 +7,14 @@ import { spawnSync } from "node:child_process";
+ import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { join, resolve } from "node:path";
+-import { blobs, git as run, withoutGit } from "./hardened-git.mjs";
++import { entryOf, git as run, spawnGit, withoutGit } from "./hardened-git.mjs";
+ const root = process.env.GATE_ROOT || process.cwd();
+ const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
+ // A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
+-// argument back (seen with "[id]" paths in P006), which must not count as a version of the file. A file now is hashed with
+-// no filter (R49): its bytes, as the gate hashes them. An id has 40 hex digits, or 64 in a SHA-256 repository (R63).
+-const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? blobs(root, [p])[0] : null; return v && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null; } catch { return null; } };
++// argument back (seen with "[id]" paths in P006), which must not count as a version of the file. A path now is read by the
++// runner's one reader, as the gate reads it (R71): a link's text, never the file it names, and a file's bytes with no filter
++// (R49). An id has 40 hex digits, or 64 in a SHA-256 repository (R63).
++const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : entryOf(root, p)?.id; return v && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null; } catch { return null; } };
+ // Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
+ const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
+   .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
+@@ -69,6 +70,11 @@ if (import.meta.main && cmd === "record") {
+   const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
+   const sep = rest.indexOf("--"); const covers = rest.slice(rest.indexOf("--covers") + 1, sep); const command = rest.slice(sep + 1);
+   if (!pocket || sep < 0 || !covers.length || !command.length) { console.error("usage: redlog.mjs record <pocket> --covers <files…> -- <command…>"); process.exit(2); }
++  // R67 (N1): a base that this repository does not hold (a shallow clone cut above it) is refused: every path would read as absent
++  // at the base. A path that the base does not hold is still absent (null).
++  if (spawnGit(["rev-parse", "--verify", "--quiet", `${cfg.base}^{commit}`], { cwd: root }).status !== 0) {
++    console.error(`rejected: the base ${cfg.base} is not in this repository (a shallow clone cut above it?): fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)`); process.exit(1);
++  }
+   const dir = join(root, cfg.ledger); mkdirSync(dir, { recursive: true });
+   if (existsSync(join(dir, `${pocket}.json`))) { console.error(`rejected: ${pocket} already has a red log`); process.exit(1); }
+   // A nested node --test must report on its own, and without colour (R40); no GIT_ variable of the caller (a hook's GIT_DIR or
+diff --git a/scripts/summaries.mjs b/scripts/summaries.mjs
+index ddc3364..1cbac0d 100644
+--- a/scripts/summaries.mjs
++++ b/scripts/summaries.mjs
+@@ -1,6 +1,7 @@
+-// R11-R15, R27-R31, R59, R65 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
++// R11-R15, R27-R31, R59, R65, R67, R68 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
+ // Every path, a named card's included, is a path from the repository root, wherever the command runs (R27).
+ import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
++import { relative, resolve } from "node:path";
+ import { git as run, spawnGit } from "./hardened-git.mjs";
+ 
+ const usage = () => { console.error("usage: summaries.mjs map | index | check [card …] | stale | preview"); process.exit(2); };
+@@ -116,13 +117,22 @@ function check(args) {
+   process.exit(bad.length ? 1 : 0);
+ }
+ 
++// R68 (N2): a path a card names, from the root, when it lies inside the root once ".." is resolved; else null, which names no file:
++// git fails on a path outside the repository (/dev/null, ../x.md), so such a path is not checked, as before round 5.
++const inRoot = (p) => { const r = relative(process.cwd(), resolve(p)); return r === ".." || r.startsWith("../") ? null : r; };
++// R67 (N1): the boundary commits of a shallow clone, which the file `rev-parse --git-path shallow` names; none in a full clone.
++const boundaries = () => { const f = git("rev-parse", "--git-path", "shallow").replace(/\n$/, ""); return new Set(existsSync(f) ? read(f).split("\n").filter(Boolean) : []); };
+ // R28: a card is stale when a commit that is not in the history of the card's last commit touches one of its files.
+ function stale() {
+   const bad = [];
++  let cut = null;  // read at the first card that has a commit
+   for (const card of cards("CARD.md")) {
+     // R65 (M7): log.follow and i18n.logOutputEncoding must not change which commit is read, or how it is printed.
+     const at = git("log", "-1", "--no-follow", "--encoding=UTF-8", "--format=%H", "--", card).trim();
+-    if (at) for (const p of pathsOf(prose(read(card)))) if (existsSync(p) && git("rev-list", "-1", `${at}..HEAD`, "--", p).trim()) bad.push(`${card}: older than ${p}`);
++    if (!at) continue;
++    // R67: a boundary commit seems to add every file it holds, so it may stand for an older last commit: the card is refused.
++    if ((cut ??= boundaries()).has(at)) { bad.push(`${card}: its last commit ${at.slice(0, 12)} is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)`); continue; }
++    for (const p of pathsOf(prose(read(card)))) { const q = inRoot(p); if (existsSync(q) && git("rev-list", "-1", `${at}..HEAD`, "--", q).trim()) bad.push(`${card}: older than ${p}`); }
+   }
+   bad.forEach((b) => console.error(b));
+   process.exit(bad.length ? 1 : 0);
+diff --git a/scripts/test/gate.test.mjs b/scripts/test/gate.test.mjs
+index 731c4ab..b786def 100644
+--- a/scripts/test/gate.test.mjs
++++ b/scripts/test/gate.test.mjs
+@@ -587,7 +587,8 @@ test("redlog: a fake failing-tests section printed by a passing test does not co
+ // R48, R59, R60: every git call of the five tools starts with these settings and runs with these variables, and with no other
+ // GIT_ variable.
+ const HARDENED = {
+-  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"],
++  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false",
++    "-c", "advice.graftFileDeprecated=false"],
+   env: { GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" },
+ };
+ const baseOf = (d) => JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")).base;
+@@ -887,3 +888,140 @@ test("gate: git output over 64 KiB is read whole", () => {
+   const r = gate(d);
+   assert.equal(r.production_files_changed, 1); assert.deepEqual(r.problems, [noRedLog(d, "src/new.ts")]);
+ });
++
++// Follow-ups after the last check of round 5 (R67 to R73).
++// A clone of d that holds only its newest n commits, as a cloud session's clone holds its newest 50.
++function shallow(d, n) {
++  const c = join(tmp(), "clone"), g = (...a) => execFileSync("git", a, { cwd: c, encoding: "utf8" });
++  execFileSync("git", ["clone", "-q", `--depth=${n}`, pathToFileURL(d).href, c]); g("config", "user.email", "t@t"); g("config", "user.name", "t");
++  assert.equal(g("rev-parse", "--is-shallow-repository"), "true\n");
++  return c;
++}
++// A repository whose base is its third commit, with two commits after it: a clone of depth 1 lacks the base, one of depth 3 holds it.
++// The last commit also holds a card and a file in test/, so that a clone has the folders specs/ and test/.
++function deepRepo() {
++  const r = repo(); put(r.d, "docs/a.md", "1\n"); commit(r.d, "2026-03-01T10:00:00Z"); rebase(r.d, r.g);
++  put(r.d, "src/new.ts", "export const b = 2;\n"); put(r.d, "specs/PX/CARD.md", "# PX\n"); put(r.d, "test/README.md", "tests\n"); commit(r.d, "2026-03-03T10:00:00Z");
++  return r;
++}
++
++test("redlog: a base the clone does not hold is refused, not recorded as null", () => {
++  // R5 F1 (R67): in a clone cut above the base, every path read as absent at the base, so the red log wrote at_base null, and in
++  // the full clone the gate then named an unchanged file "changed before its red log". A clone that holds the base records as the
++  // full one does, and a path that the base does not hold is still null.
++  const { d } = deepRepo(), cut = shallow(d, 1), r = record(cut, "PX-S", "src/old.ts");
++  assert.equal(r.status, 1, r.stdout); assert.equal(existsSync(join(cut, "redlogs", "PX-S.json")), false, "a red log was written");
++  assert.match(r.stderr, new RegExp(`^rejected: the base ${baseOf(d)} is not in this repository .*git fetch --unshallow`));
++  const covers = (dir) => {
++    const rec = spawnSync(process.execPath, [join(S, "redlog.mjs"), "record", "PX-S", "--covers", "src/old.ts", "src/gone.ts", "--", "bash", "-c", failing(dir, "s.test.mjs", 'test("t", () => assert.equal(1, 2));')],
++      { cwd: dir, encoding: "utf8", env: { ...process.env, GATE_ROOT: dir } });
++    assert.equal(rec.status, 0, rec.stderr); return JSON.parse(rec.stdout).covers;
++  };
++  const full = covers(d);
++  assert.match(full[0].at_base, /^[0-9a-f]{40}$/); assert.equal(full[0].at_record, full[0].at_base); assert.deepEqual(full[1], { path: "src/gone.ts", at_base: null, at_record: null });
++  assert.deepEqual(covers(shallow(d, 3)), full);
++});
++
++test("gate: a base the clone does not hold fails the gate", () => {
++  // R5 F1 (R67): the gate reads the base's tree (row 3). In a clone cut above the base git cannot, and the gate stops with git's
++  // error, never a verdict; a clone that holds the base gives the full clone's verdict.
++  const { d } = deepRepo(), r = run(shallow(d, 1), "gate.mjs", ["check"]);
++  assert.notEqual(r.status, 0); assert.equal(r.stdout, ""); assert.match(r.stderr, /^Error: git ls-tree failed: fatal: not a tree object/m);
++  assert.deepEqual(gate(shallow(d, 3)).problems, [noRedLog(d, "src/new.ts")]); assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts")]);
++});
++
++test("tools: a failing git call reports git's fatal line, not a hint", async () => {
++  // R5 F2 (R68): GIT_GRAFT_FILE makes git print a deprecation hint before its error, and the runner reported the hint's first
++  // line, which names nothing. The runner turns that advice off, and reports git's first fatal: or error: line, else its first.
++  const { d } = repo(), { git } = await import(pathToFileURL(join(S, "hardened-git.mjs")).href);
++  assert.throws(() => git(["rev-list", "-1", "HEAD", "--", "/dev/null"], { cwd: d }), { message: /^git rev-list failed: fatal: \/dev\/null: '\/dev\/null' is outside repository/ });
++  // A git first on PATH that prints its lines and fails: the gate stops at its first call, with the line that names the failure.
++  const bin = tmp();
++  for (const [text, line] of [["hint: a hint\\nwarning: a warning\\nerror: the cause\\nfatal: the end\\n", "error: the cause"], ["hint: a hint\\nfatal: the cause\\n", "fatal: the cause"], ["usage: git x\\n\\n   or: git y\\n", "usage: git x"]]) {
++    writeFileSync(join(bin, "git"), `#!/bin/sh\nprintf '${text}' >&2\nexit 128\n`, { mode: 0o755 });
++    const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, PATH: `${bin}:${process.env.PATH}` } });
++    assert.notEqual(r.status, 0); assert.match(r.stderr, new RegExp(`^Error: git \\S+ failed: ${line}$`, "m"), line);
++  }
++});
++
++test("gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change", () => {
++  // R5 F3 (R69): the gate read a file's mode from the file even where core.fileMode is false (git sets it on a file system without
++  // exec bits), so there every production file read as 100755, a change, and a mode git takes from the index went unseen. There a
++  // file's mode is the index's, as git takes it: a tracked file's (100644 or 100755), else 100644; a link is 120000.
++  const { d, g } = repo();
++  put(d, "src/b.ts", "export const b = 1;\n"); put(d, "src/c.ts", "export const c = 1;\n"); symlinkSync("old.ts", join(d, "src", "l.ts")); symlinkSync("old.ts", join(d, "src", "k.ts"));
++  commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
++  chmodSync(join(d, "src", "old.ts"), 0o755);  // as a file system without exec bits shows a file
++  g("config", "--unset", "core.fileMode"); assert.deepEqual(gate(d).problems, [noRedLog(d, "src/old.ts")], "unset, core.fileMode is true");
++  g("config", "core.fileMode", "false");
++  g("update-index", "--chmod=+x", "src/b.ts");  // git commits src/b.ts as 100755
++  g("rm", "-q", "--cached", "src/c.ts"); chmodSync(join(d, "src", "c.ts"), 0o755);  // untracked: git would add it as 100644, as at the base
++  rmSync(join(d, "src", "l.ts")); writeFileSync(join(d, "src", "l.ts"), "old.ts");  // a file that holds the link's text is 100644; src/k.ts stays a link
++  assert.deepEqual(gate(d).problems, ["src/b.ts", "src/l.ts"].map((p) => noRedLog(d, p)));
++  // An unmerged path takes the mode of stage 2 (ours, here the base's 100755), not of stage 1 (the merge base's 100644).
++  const m = repo();
++  put(m.d, "src/m.ts", "one\n"); commit(m.d, "2026-03-01T10:00:00Z"); m.g("checkout", "-qb", "side"); put(m.d, "src/m.ts", "side\n"); commit(m.d, "2026-03-02T10:00:00Z");
++  m.g("checkout", "-q", "-"); put(m.d, "src/m.ts", "ours\n"); chmodSync(join(m.d, "src", "m.ts"), 0o755); commit(m.d, "2026-03-03T10:00:00Z"); rebase(m.d, m.g);
++  assert.equal(spawnSync("git", ["merge", "-q", "side"], { cwd: m.d }).status, 1, "the merge conflicts");
++  m.g("checkout", "--ours", "src/m.ts"); m.g("config", "core.fileMode", "false"); chmodSync(join(m.d, "src", "m.ts"), 0o644);
++  assert.match(m.g("ls-files", "-s", "src/m.ts"), /^100644 \S+ 1\t.*\n100755 \S+ 2\t.*\n100644 \S+ 3\t/);
++  assert.deepEqual(gate(m.d).problems, []);
++});
++
++test("gate: a production file whose name is not UTF-8 is read", () => {
++  // R5 F4 (R70): the gate decoded git's -z output as UTF-8, so a Latin-1 name read as another name, which is absent: a new or
++  // edited src/caf\xe9.ts was no change. Paths are bytes; a name is decoded only to be printed, and a UTF-8 name, in a production
++  // folder or in a red log, is matched as before.
++  const { d, g } = repo(), latin = (p) => Buffer.concat([Buffer.from(`${d}/`), Buffer.from(p, "latin1")]);
++  put(d, "gate.config.json", JSON.stringify({ ...JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")), production: ["src/", "ü/"], exempt: ["src/é.ts"] }));
++  writeFileSync(latin("src/caf\xe9.ts"), "export const c = 1;\n"); commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
++  assert.deepEqual(gate(d).problems, []);
++  writeFileSync(latin("src/caf\xe9.ts"), "export const c = 2;\n"); put(d, "ü/a.ts", "export const u = 1;\n"); put(d, "src/é.ts", "export const e = 1;\n");
++  assert.equal(record(d, "PX-U", "src/naïve.ts").status, 0); put(d, "src/naïve.ts", "export const n = 1;\n");
++  const r = gate(d);
++  assert.equal(r.production_files_changed, 4); assert.deepEqual(r.problems, [noRedLog(d, "src/caf\ufffd.ts"), noRedLog(d, "ü/a.ts")]);
++});
++
++test("redlog: a covered link that did not change is not changed before its red log", () => {
++  // R5 F5 (R71): the red log hashed the file a link points to, while the base holds the link's text, so a red log that covered an
++  // unchanged production link failed the gate. It reads a path as the gate does, through the runner's one reader.
++  const { d, g } = repo(); symlinkSync("old.ts", join(d, "src", "l.ts")); commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
++  const rec = record(d, "PX-K", "src/l.ts"); assert.equal(rec.status, 0, rec.stderr);
++  const [c] = JSON.parse(rec.stdout).covers; assert.match(String(c.at_base), /^[0-9a-f]{40}$/); assert.equal(c.at_record, c.at_base);
++  assert.deepEqual(gate(d).problems, []);
++});
++
++// R73 (N7): killing tests for the five plants of the round-5 check that lived.
++test("gate: a file only its group may execute is 100644", () => {
++  // p1: git records 100755 only for a file its owner may execute; a group or other exec bit alone is no change.
++  const { d } = repo(); chmodSync(join(d, "src", "old.ts"), 0o655);
++  assert.deepEqual(gate(d).problems, []);
++});
++
++test("gate: a folder replaced by a file is read, not a crash", () => {
++  // p3: the index lists src/dir/a.ts, but src/dir is now a file, so its open fails with ENOTDIR: src/dir/a.ts is absent, as a
++  // deleted file is, and src/dir is a new file.
++  const { d, g } = repo(); put(d, "src/dir/a.ts", "export const a = 1;\n"); commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
++  rmSync(join(d, "src", "dir"), { recursive: true }); put(d, "src/dir", "export const f = 1;\n");
++  assert.deepEqual(gate(d).problems, [noRedLog(d, "src/dir")]);
++});
++
++test("gate: an ignore rule only in the default XDG ignore file still hides its file", () => {
++  // p5: with no core.excludesFile in the user's config, git reads $XDG_CONFIG_HOME/git/ignore; the gate then passes no excludes
++  // file, so git still reads that one.
++  const { d } = repo(), home = tmp(); put(home, ".config/git/ignore", "src/local.ts\n");
++  put(d, "src/local.ts", "export const l = 1;\n"); put(d, "src/new.ts", "export const b = 2;\n");
++  assert.deepEqual(gate(d, { HOME: home, XDG_CONFIG_HOME: join(home, ".config") }).problems, [noRedLog(d, "src/new.ts")]);
++});
++
++test("gate: a binary production file is hashed from its bytes", () => {
++  // p7: a file read as UTF-8 text turns each byte that is not UTF-8 into U+FFFD, so an unchanged binary file would read as
++  // changed: against the base, in a red log and in mutation evidence. Every hash is made from the bytes as they are.
++  const { d, g } = libRepo("a"), bytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i)), hash = (p) => execFileSync("git", ["hash-object", "--", p], { cwd: d, encoding: "utf8" }).trim();
++  writeFileSync(join(d, "src", "logo.bin"), bytes); writeFileSync(join(d, "test", "fixture.bin"), bytes);
++  listed(d, "PX.a", "lib/a.mjs", [], { blobs: Object.fromEntries(["lib/a.mjs", "test/lib.test.mjs", "test/fixture.bin"].map((p) => [p, hash(p)])) }, { binds: ["test/fixture.bin"] });
++  commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
++  const rec = record(d, "PX-B", "src/logo.bin"); assert.equal(rec.status, 0, rec.stderr);
++  const [c] = JSON.parse(rec.stdout).covers; assert.equal(c.at_base, hash("src/logo.bin")); assert.equal(c.at_record, c.at_base);
++  assert.deepEqual(gate(d).problems, []);
++});
+diff --git a/scripts/test/mutate.test.mjs b/scripts/test/mutate.test.mjs
+index 77371a1..00aaa6a 100644
+--- a/scripts/test/mutate.test.mjs
++++ b/scripts/test/mutate.test.mjs
+@@ -685,3 +685,15 @@ test("mutate: from a commit hook, the runner and the red log leave the user's re
+     assert.deepEqual([ev.caught, ev.survived], [1, []]); assert.ok(existsSync(join(w, "redlogs", "HK-r.json")), `${where}: no red log`);
+   }
+ });
++
++// R73 (N7): a killing test for a plant of the round-5 check that lived (p2).
++test("mutate: an interrupted plant in a file with non-ASCII text is restored by --restore", () => {
++  // p2: the manifest's planted blob is hashed from the planted text, whose header counts its bytes; a header from the string's
++  // length is wrong for non-ASCII text, and --restore would then refuse the file as changed since the plant.
++  const d = tmp(), text = `// Grüße, café: a header counts bytes\n${SRC}`;
++  writeFileSync(join(d, "add.mjs"), text); writeFileSync(join(d, "add.test.mjs"), TEST);
++  const killed = mutate(d, [minus], { test: whenPlanted('process.kill(process.ppid, "SIGKILL");'), binds: ["add.mjs"] });
++  assert.equal(killed.status, null); assert.equal(source(d), text.replace("a + b", "a - b"));
++  const r = spawnSync(process.execPath, [MUTATE, "--restore"], { cwd: d, encoding: "utf8" });
++  assert.equal(r.status, 0, r.stderr); assert.equal(source(d), text); assert.equal(existsSync(join(d, ".mutate-backup")), false);
++});
+diff --git a/scripts/test/pack.test.mjs b/scripts/test/pack.test.mjs
+index ecdc94e..9aebb63 100644
+--- a/scripts/test/pack.test.mjs
++++ b/scripts/test/pack.test.mjs
+@@ -336,14 +336,15 @@ test("pack: git runs with only PATH, LC_ALL=C and the pack's own settings", () =
+   const PATH = `${bin}:${process.env.PATH}`, want = { LC_ALL: "C", GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" };
+   mkdirSync(bin);
+   writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const e = process.env, mine = ["PATH", ...${JSON.stringify(Object.keys(want))}], others = Object.keys(e).filter((k) => !mine.includes(k));`,
+-    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 12),`,
++    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 14),`,
+     `  ...Object.fromEntries(mine.slice(1).map((k) => [k, e[k] ?? null])) }));`,
+     `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, process.argv.slice(2), { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
+   const r = pack(d, { task: "t", diff: "HEAD~1..HEAD" }, "pack.md", { ...process.env, PATH, GIT_DIFF_OPTS: "-u0", GIT_DIR: join(d, ".git"), HOME: d, LANG: "C.UTF-8" });
+   assert.equal(r.status, 0, r.stderr);
+   assert.ok(existsSync(seen), "the git first on PATH did not run: PATH did not reach git");
+-  // R59, R60: and no commit-graph or signature check.
+-  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"];
++  // R59, R60: and no commit-graph or signature check; R68: and no graft advice before an error.
++  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false",
++    "-c", "advice.graftFileDeprecated=false"];
+   assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), { others: 0, git: [], path: true, args, ...want });
+ });
+ 
+diff --git a/scripts/test/summaries.test.mjs b/scripts/test/summaries.test.mjs
+index 675f640..6f026fc 100644
+--- a/scripts/test/summaries.test.mjs
++++ b/scripts/test/summaries.test.mjs
+@@ -5,6 +5,7 @@ import { spawnSync } from "node:child_process";
+ import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, rmSync, existsSync, copyFileSync } from "node:fs";
+ import { tmpdir } from "node:os";
+ import { dirname, join, resolve } from "node:path";
++import { pathToFileURL } from "node:url";
+ 
+ const SUM = resolve("scripts/summaries.mjs");
+ // R46 (K8): every fixture of this file lies under one prefix of its own, with the pid, so no other run shares it; each is
+@@ -444,3 +445,37 @@ test("summaries: log settings and a failing git do not hide a stale card", () =>
+   const f = spawnSync("node", [SUM, "stale"], { cwd: d, encoding: "utf8", env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+   assert.notEqual(f.status, 0, f.stderr); assert.match(f.stderr, /git rev-list failed: fatal: injected/);
+ });
++
++// Follow-ups after the last check of round 5 (R67, R68).
++test("summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise", () => {
++  // R5 F1 (R67): a shallow clone's boundary commit seems to add every file it holds, so stale read it as the last commit of a card
++  // last changed before it, and passed a stale card. A cloud session clones 50 commits: such a card is refused, with what to
++  // fetch, and every other card gets the full clone's verdict.
++  const d = repo(), T = "2026-03-09T10:00:00Z";
++  put(d, "docs/p.md", "1\n"); put(d, "specs/p/CARD.md", "# Card\n`docs/p.md`\n"); commit(d, "2026-03-01T10:00:00Z");
++  put(d, "docs/p.md", "2\n"); commit(d, "2026-03-02T10:00:00Z");
++  put(d, "README.md", "x\n"); commit(d, "2026-03-03T10:00:00Z");
++  for (const c of ["q", "r"]) { put(d, `docs/${c}.md`, "1\n"); put(d, `specs/${c}/CARD.md`, `# Card\n\`docs/${c}.md\`\n`); }
++  commit(d, "2026-03-04T10:00:00Z"); put(d, "docs/r.md", "2\n"); commit(d, "2026-03-05T10:00:00Z");
++  const stale = (dir) => { const r = run(dir, "stale"); return [r.status, r.stderr]; }, full = [1, "specs/p/CARD.md: older than docs/p.md\nspecs/r/CARD.md: older than docs/r.md\n"];
++  assert.deepEqual(stale(d), full);
++  const c = join(tmp(), "clone"); assert.equal(spawnSync("git", ["clone", "-q", "--depth=3", pathToFileURL(d).href, c]).status, 0);
++  const boundary = git(c, T, "rev-parse", "HEAD~2").stdout.trim();
++  assert.equal(readFileSync(join(c, ".git", "shallow"), "utf8"), `${boundary}\n`);
++  assert.deepEqual(stale(c), [1, `specs/p/CARD.md: its last commit ${boundary.slice(0, 12)} is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)\nspecs/r/CARD.md: older than docs/r.md\n`]);
++  assert.equal(git(c, T, "fetch", "-q", "--unshallow").status, 0); assert.deepEqual(stale(c), full);
++});
++
++test("summaries: a card that names /dev/null or ../x.md is not stale", () => {
++  // R5 F2 (R68): stale ran git on every existing path a card names, also outside the repository, where git fails, so a card that
++  // names /dev/null (as cards name /tmp, /proc or /dev/kvm) stopped stale and failed the gate. Only a path that lies inside the
++  // root once ".." is resolved is checked, from the root, as before round 5.
++  const top = tmp(), d = join(top, "r"), T = "2026-03-01T10:00:00Z"; mkdirSync(d);
++  for (const a of [["init", "-q"], ["config", "user.name", "t"], ["config", "user.email", "t@example.invalid"]]) git(d, T, ...a);
++  put(top, "x.md", "notes\n"); put(d, "scripts/a.mjs", "1\n");
++  put(d, "specs/p/CARD.md", "# Card\nTools set `core.hooksPath` to `/dev/null`; notes in `../x.md` and `../`; code in `../r/scripts/a.mjs`.\n"); commit(d, T);
++  const stale = () => { const r = run(d, "stale"); return [r.status, r.stderr]; };
++  assert.deepEqual(stale(), [0, ""]);
++  put(d, "scripts/a.mjs", "2\n"); commit(d, "2026-03-02T10:00:00Z");
++  assert.deepEqual(stale(), [1, "specs/p/CARD.md: older than ../r/scripts/a.mjs\n"]);
++});
+diff --git a/specs/P001-A.GP-tools/CARD.md b/specs/P001-A.GP-tools/CARD.md
+index 8fa704a..63f1316 100644
+--- a/specs/P001-A.GP-tools/CARD.md
++++ b/specs/P001-A.GP-tools/CARD.md
+@@ -4,21 +4,21 @@
+ - `scripts/budget.py`: `log`, `target`, `caps`, `forecast`, `share` (R1-R8, R23, R24, R26); ledger `plan/cost-ledger.csv`. `log` holds the lock plan/.cost-ledger.lock and refuses a window that overlaps one logged for the same folder; `forecast` leaves done units without ledger rows out of the ratio and adds what is left of W0-tools' $410.
+ - `scripts/cost-report.py`: `--json` rows of date, unit, model, job, tokens and dollars. Prices keyed by exact id, one per current model; a unit outside the unit list is unassigned; a bare date is midnight IST (R25, R26).
+ - `scripts/pack.mjs`: `pack.mjs <job.json> <out.md>`, refused over 25,000 tokens (R9, R10); a validated job, and a diff restricted to paths, run with no user or system git config and fixed diff options; detail items are section numbers (R31, R39). git sees only PATH, LC_ALL=C and the pack's own settings, and diffs every file as text, with no attributes file or textconv (R45); attributes are read from HEAD and the diff algorithm, indent heuristic, path relativity and submodule options are fixed (R65).
+-- `scripts/summaries.mjs`: `map`, `index`, `check`, `stale`, `preview` (R11-R15, R27-R31). It writes `plan/MAP.md`, `plan/decisions-index.md` and `PREVIEW.md`, from the repository root; cards are read outside CommonMark code fences, and stale by ancestry, merges included (R37). A git that fails stops it (R59); its log calls take --no-follow and --encoding=UTF-8 (R65).
+-- `scripts/hardened-git.mjs`: the one git runner of the five tools (R48). No call reads a replaced object, a graft, a commit-graph, system or global config, system attributes, core.attributesFile or any of the caller's GIT_ variables, or runs an fsmonitor command, a hook or a signature check (R59, R60); one call reads the user's core.excludesFile (R62). Content hashes are made in Node from the bytes, in the repository's object format (R49, R63).
+-- `scripts/gate.mjs` and `gate.config.json`: R16, R20, R21, R32, R33, R50, R61-R63, R65; fail-closed when summaries or git fails; changed production files found by their mode and bytes against the base (a vanished file is absent), not by git's view of the working tree; refuses a work tree that core.worktree puts elsewhere; names lists never run, two lists with one id, and evidence that misses a blob of a file its list reads.
++- `scripts/summaries.mjs`: `map`, `index`, `check`, `stale`, `preview` (R11-R15, R27-R31). It writes `plan/MAP.md`, `plan/decisions-index.md` and `PREVIEW.md`, from the repository root; cards are read outside CommonMark code fences, and stale by ancestry, merges included (R37). A git that fails stops it (R59); its log calls take --no-follow and --encoding=UTF-8 (R65). `stale` refuses a card whose last commit is a shallow clone's boundary, and checks only paths inside the root (R67, R68).
++- `scripts/hardened-git.mjs`: the one git runner of the five tools (R48). No call reads a replaced object, a graft, a commit-graph, system or global config, system attributes, core.attributesFile or any of the caller's GIT_ variables, or runs an fsmonitor command, a hook or a signature check (R59, R60); one call reads the user's core.excludesFile (R62). Content hashes are made in Node from the bytes, in the repository's object format (R49, R63). No graft advice; an error names git's fatal: or error: line (R68); one reader of a working-tree path, a link's text included, serves the gate and the red log (R71).
++- `scripts/gate.mjs` and `gate.config.json`: R16, R20, R21, R32, R33, R50, R61-R63, R65, R69, R70; paths are bytes, and where core.fileMode is false a file's mode is the index's, as git takes it; fail-closed when summaries or git fails; changed production files found by their mode and bytes against the base (a vanished file is absent), not by git's view of the working tree; refuses a work tree that core.worktree puts elsewhere; names lists never run, two lists with one id, and evidence that misses a blob of a file its list reads.
+ - `scripts/mutate.mjs <defects.json> [--max-output=N]`: R17, R19-R21, R32-R36, R40, R42, R43, R60. It refuses a bad list, a list with no file to bind ("binds" names them) or a red baseline before or after the defects; locks .mutate-backup with a manifest that names its pid; keeps the output in the lock, capped at 64 MiB while the command writes; runs it without colour and without the caller's GIT_ variables; plants only a find text that still occurs once; restores and exits 2 on any error, from taking the lock on, uncaught ones too, and ignores a closed output pipe; writes evidence/ID/mutations.json bound to the list, the command and the files it reads. `--restore` puts back a file an interrupted run left planted, never while the run lives (another user's too, its pid read with Number(), R56) or when git tracks the lock or cannot read the repository.
+-- `scripts/redlog.mjs`: `judge()` counts an assertion only in the details of a failing test that is not todo (spec or TAP), or at a line's start in a plain script, and refuses a setup error (R22, R34); it strips colour codes, tells a todo from a name holding "# TODO" and reads the last failing-tests section (R40, R41); in TAP it sees a setup error's YAML name or code (R57); it masks machine paths in its log; it runs its command without the caller's GIT_ variables and reads blob ids of 40 or 64 hex digits (R60, R63).
++- `scripts/redlog.mjs`: `judge()` counts an assertion only in the details of a failing test that is not todo (spec or TAP), or at a line's start in a plain script, and refuses a setup error (R22, R34); it strips colour codes, tells a todo from a name holding "# TODO" and reads the last failing-tests section (R40, R41); in TAP it sees a setup error's YAML name or code (R57); it masks machine paths in its log; it runs its command without the caller's GIT_ variables and reads blob ids of 40 or 64 hex digits (R60, R63); `record` refuses a base the repository does not hold (a shallow clone) and reads a covered path as the gate does (R67, R71).
+ **Tests:**
+ - `scripts/test/budget.test.mjs`, `scripts/test/cost-report.test.mjs`, `scripts/test/pack.test.mjs` and `scripts/test/summaries.test.mjs`; outputs in `evidence/P001-A.GP/budget-tests.txt`, `evidence/P001-A.GP/pack-tests.txt` and `evidence/P001-A.GP/summaries-tests.txt`.
+ - `scripts/test/gate.test.mjs` and `scripts/test/mutate.test.mjs`; outputs in `evidence/P001-A.GP/gate-tests.txt` and `evidence/P001-A.GP/mutate-tests.txt`.
+-- Red logs P001-A.GP.r2 to .r63 and .p1 to .p5 (r9 to r24 and p1 to p3: the fixes after the review of 10 Dec; r25 to r30, p4 and p5: round 2; r31 to r44: round 3; r45 to r54: round 4; r55 to r63: round 5). No red log for R64's two tests and R66's new part of the cap test: each passes at round 4's code, which it pins, and fails with its plant. Every committed red log passes the R41 judge. Each tool test file removes its own temp folders and checks that none is left (R46).
++- Red logs P001-A.GP.r2 to .r68 and .p1 to .p5 (r9 to r24 and p1 to p3: the fixes after the review of 10 Dec; r25 to r30, p4 and p5: round 2; r31 to r44: round 3; r45 to r54: round 4; r55 to r63: round 5; r64 to r68: its follow-ups). No red log for R64's two tests, R66's new part of the cap test and R73's five tests: each passes at the code before it, which it pins, and fails with its plant. Every committed red log passes the R41 judge. Each tool test file removes its own temp folders and checks that none is left (R46).
+ **Mutation evidence:**
+-- `evidence/P001-A.GP.mut-gate/mutations.json`: 223 planted defects on gate.mjs, redlog.mjs, mutate.mjs, hardened-git.mjs and their two test files (66 first, 54 on round 2, 41 on round 3, 35 of round 4's 36, and 27 on round 5: 18 on its rules and 9 of the checker's 10; round 4's hash-filtered and the checker's hash-no-dashdash edit the git hash-object call R63 removed, so they are retired), all caught, on the round-5 runner.
+-- `evidence/P001-A.GP.mut-budget/mutations.json`: 56 planted on budget.py, cost-report.py and their tests (12 first, 10 by the O1 reviewers, 30 on the fixes, 2 that survived the fix check, R38, 2 on R46), all caught, rerun on the round-5 runner.
+-- `evidence/P001-A.GP.mut-summaries/mutations.json`: 60 planted on summaries.mjs, hardened-git.mjs and its test (11 first, 8 by the O2 reviewers, 24 on the fixes, 6 on round 2's fences and merges, R37, 3 on round 3, 2 on R53, 6 on R59 and R65), all caught, on the round-5 runner.
+-- `evidence/P001-A.GP.mut-pack/mutations.json`: 80 planted on pack.mjs, hardened-git.mjs and its test (12 first, 33 on the fixes and the reviewers' cases, 12 on round 2's R39, 11 on R45 and R46, 4 on R48, 8 on R59, R60 and R65), all caught, on the round-5 runner.
+-**Decisions:** D-204, D-205, D-208 (the crucial test), D-209 (planted.mjs kept) and D-210 (the trial did not pass). The spec rulings of 10 Dec, R19-R31 (fixes after the review), R32-R39 (round 2) R40-R47 (round 3), R48-R58 (round 4) and R59-R66 (round 5, under D-211), are in `specs/P001-A.GP-tools/spec.md`.
++- `evidence/P001-A.GP.mut-gate/mutations.json`: 247 planted defects on gate.mjs, redlog.mjs, mutate.mjs, hardened-git.mjs and their two test files (66 first, 54 on round 2, 41 on round 3, 35 of round 4's 36, 27 on round 5: 18 on its rules and 9 of the checker's 10, and 24 on the follow-ups: 18 on R67-R71 and the six of R73; round 4's hash-filtered and the checker's hash-no-dashdash edit the git hash-object call R63 removed, so they are retired), all caught, on the follow-ups' runner.
++- `evidence/P001-A.GP.mut-budget/mutations.json`: 56 planted on budget.py, cost-report.py and their tests (12 first, 10 by the O1 reviewers, 30 on the fixes, 2 that survived the fix check, R38, 2 on R46), all caught, rerun on the round-5 runner (the list reads no file the follow-ups changed).
++- `evidence/P001-A.GP.mut-summaries/mutations.json`: 64 planted on summaries.mjs, hardened-git.mjs and its test (11 first, 8 by the O2 reviewers, 24 on the fixes, 6 on round 2's fences and merges, R37, 3 on round 3, 2 on R53, 6 on R59 and R65, 4 on R67 and R68), all caught, on the follow-ups' runner.
++- `evidence/P001-A.GP.mut-pack/mutations.json`: 81 planted on pack.mjs, hardened-git.mjs and its test (12 first, 33 on the fixes and the reviewers' cases, 12 on round 2's R39, 11 on R45 and R46, 4 on R48, 8 on R59, R60 and R65, 1 on R68), all caught, on the follow-ups' runner.
++**Decisions:** D-204, D-205, D-208 (the crucial test), D-209 (planted.mjs kept) and D-210 (the trial did not pass). The spec rulings of 10 Dec, R19-R31 (fixes after the review), R32-R39 (round 2) R40-R47 (round 3), R48-R58 (round 4), R59-R66 (round 5, under D-211) and R67-R73 (its follow-ups, rulings N1-N7), are in `specs/P001-A.GP-tools/spec.md`.
+ **Trials (Rule 33):** Sonnet built GP2, GP3 and GP4. All three were correct but missed boundary tests (5, 8 and 6 survivors). Sonnet hands therefore get mutation runs on every pocket. The head built GP5 and GP6, and its tests missed 8 of 15 as well. Mutation also found one real bug: judge() never matched ERR_MODULE_NOT_FOUND. It was fixed test-first (r8). The reviews then found majors the machine checks had missed in all three trial jobs, so the kind did not pass (D-210): tool scripts stay with Opus.
+ **Review of 10 Dec (slice C), fixed test-first:** no baseline (C-1), pipe-close hang (C-2), evidence not bound (C-3, A2-4), no lock and silent start-up restore (C-4, C-6, A2-8), unchecked id (C-5), SIGHUP and SIGQUIT (A2-7), judge matching anywhere (A2-9, A3-3), bad lists (R2-7, R3-7), weak tests (R2-8, A3-9, R3-9), absolute node path in the gate list (R3-8).
+ **Review of 10 Dec (slices O1 and O2), fixed test-first:** forecast ratio and W0-tools (O1-1, B2-1, B2-2), log lock and per-folder windows (B2-3, B2-7, O1-3), exact prices and known units (B2-4, B2-6), IST dates and the first tag (B2-5, B2-8, O1-2), fences, root and ids (P2-1, P2-11), stale by ancestry (P2-2), index choices (P2-3), committed previews (O2-2, P2-7), commands by Object.hasOwn (P2-10), killing tests (B2-9, P2-5, P2-6).
+@@ -26,5 +26,5 @@
+ **Rule 70 reviews of the round-2 diff (R2c, R2a, R2t), fixed test-first (round 3):** colour (K1), the lock inside the try (K2), CRLF cards (K3), pack attributes and environment (K4, K11), blank lines (K5), "# TODO" in a name (K6), null binds (K7), temp folders (K8), closed pipes and uncaught errors (K9), the last failing-tests section (K10), another user's run (K12), a repository git cannot read (K13), the find at plant time (K14), the cap while writing (K15), killing tests and 16 plants (K16). Left out as equivalent: lock() outside the try alone (the uncaught-error handler also aborts) and the stdout error handler alone (stdout is written once, by console.log, which ignores its own write error).
+ **Fix check of round 3 (R3), fixed test-first (round 4):** one hardened git runner, the gate's byte comparison, no hook, pack bytes and stale cards under replace refs and grafts (L1), a find twice (L2), the cap on both outputs (L3), colour with hooks (L4), a pid as a string, so R2t's alive() mutant is killed (L5), TAP setup errors (L6), R46's wording (L7). The checker's two plants equivalent on node:test output (the setup check on coloured text, a TAP todo without /i) are killed on other output the judge reads: a plain script's coloured setup error, a lower-case TAP todo. Left out as equivalent: alive() without Number() (`>` and process.kill() read a string pid as its number); the old Number.isInteger guard is planted instead.
+ **Fix check of round 4 (R4), fixed test-first (round 5):** log.showSignature and a failing git in `stale` (M1, R59); the caller's GIT_ variables, in the runner and in the test commands of mutate and redlog run from a hook (M2, R60); the gate's mode comparison (M3, R61); the user's excludes file (M4, R62); hashes in Node, a vanished file and SHA-256 (M5, R63); killing tests for the checker's surviving plants (M6, R64, R66); a table of every git call and its inputs, which guards core.worktree, log.follow, i18n.logOutputEncoding, the worktree's attributes and five diff settings (M7, R65).
+-**Open:** the round-5 check's seven minor follow-ups F1 to F7 (review of 10 Dec: shallow clones, card paths outside the root, core.fileMode, names that are not UTF-8 in the gate, links in redlog, a row number in the table, five test gaps), one pocket before P001 closes; the cached-pack measurement (Rule 42). For pocket P005-A.M (gate trims): `scripts/contract-diff.mjs`, `scripts/evidence-pack.mjs`, `scripts/planted.mjs` and `scripts/verify-steps.mjs` still run git themselves; the gate does not reach them. Known limits under D-211 of 10 Dec (deliberate tampering with git's internals; not on this branch until tribe is merged), spec R65: no commit, tree or blob of the object store is hashed against its id (only working-tree bytes are), and a diff driver named in .git/info/attributes still chooses pack's hunk-header function names.
++**Open:** F1 to F7 done (the round-5 check's minor follow-ups, rulings N1-N7, R67-R73: shallow clones, card paths outside the root, core.fileMode, names that are not UTF-8, links in redlog, row 0's text, five killing tests; red logs r64-r68; lists gate 247, summaries 64, pack 81, all caught); the cached-pack measurement (Rule 42). For pocket P005-A.M (gate trims): `scripts/contract-diff.mjs`, `scripts/evidence-pack.mjs`, `scripts/planted.mjs` and `scripts/verify-steps.mjs` still run git themselves; the gate does not reach them. Known limits under D-211 of 10 Dec (deliberate tampering with git's internals; not on this branch until tribe is merged), spec R65: no commit, tree or blob of the object store is hashed against its id (only working-tree bytes are), and a diff driver named in .git/info/attributes still chooses pack's hunk-header function names.
+ **Cost:** see `plan/cost-ledger.csv`, unit W0-tools.
+diff --git a/specs/P001-A.GP-tools/defects/gate.json b/specs/P001-A.GP-tools/defects/gate.json
+index 1f5866c..50e212e 100644
+--- a/specs/P001-A.GP-tools/defects/gate.json
++++ b/specs/P001-A.GP-tools/defects/gate.json
+@@ -82,9 +82,9 @@
+   {
+    "id": "l1-redlog-hash-filtered",
+    "file": "scripts/redlog.mjs",
+-   "find": "blobs(root, [p])[0]",
++   "find": "entryOf(root, p)?.id",
+    "replace": "git(\"hash-object\", \"--\", p).trim()",
+-   "covers": "R49 L1 (iii)"
++   "covers": "R49 L1 (iii), R71 a link's text"
+   },
+   {
+    "id": "l1-mutate-hash-filtered",
+@@ -96,7 +96,7 @@
+   {
+    "id": "l1-gate-index-unread",
+    "file": "scripts/gate.mjs",
+-   "find": "...z(\"ls-files\", \"-z\"), ",
++   "find": "...index.keys(), ",
+    "replace": "",
+    "covers": "R50 L1 (ii) (iii)"
+   },
+@@ -116,23 +116,23 @@
+   },
+   {
+    "id": "l1-gate-link-skipped",
+-   "file": "scripts/gate.mjs",
+-   "find": "return `120000 ${blobOf(root, readlinkSync(at, \"buffer\"))}`;",
++   "file": "scripts/hardened-git.mjs",
++   "find": "return { mode: \"120000\", id: blobOf(cwd, readlinkSync(at, \"buffer\")) };",
+    "replace": "return null;",
+    "covers": "R50"
+   },
+   {
+    "id": "l1-gate-link-followed",
+-   "file": "scripts/gate.mjs",
++   "file": "scripts/hardened-git.mjs",
+    "find": "constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK",
+    "replace": "constants.O_RDONLY | constants.O_NONBLOCK",
+-   "covers": "R50"
++   "covers": "R50, R71 one reader"
+   },
+   {
+    "id": "l1-gate-link-text-unread",
+-   "file": "scripts/gate.mjs",
+-   "find": "blobOf(root, readlinkSync(at, \"buffer\"))",
+-   "replace": "blobs(root, [p])[0]",
++   "file": "scripts/hardened-git.mjs",
++   "find": "blobOf(cwd, readlinkSync(at, \"buffer\"))",
++   "replace": "blobs(cwd, [p])[0]",
+    "covers": "R50"
+   },
+   {
+@@ -1397,9 +1397,9 @@
+   },
+   {
+    "id": "r4x-empty-file-skipped",
+-   "file": "scripts/gate.mjs",
+-   "find": "return s.isFile() ? `",
+-   "replace": "return s.isFile() && s.size > 0 ? `",
++   "file": "scripts/hardened-git.mjs",
++   "find": "return s.isFile() ? {",
++   "replace": "return s.isFile() && s.size > 0 ? {",
+    "covers": "R50, R64 every file"
+   },
+   {
+@@ -1447,8 +1447,8 @@
+   {
+    "id": "r5-signature-shown",
+    "file": "scripts/hardened-git.mjs",
+-   "find": ", \"-c\", \"log.showSignature=false\"]",
+-   "replace": "]",
++   "find": ", \"-c\", \"log.showSignature=false\",",
++   "replace": ",",
+    "covers": "R59 no signature check"
+   },
+   {
+@@ -1488,16 +1488,16 @@
+   },
+   {
+    "id": "r5-exec-bit-ignored",
+-   "file": "scripts/gate.mjs",
++   "file": "scripts/hardened-git.mjs",
+    "find": "s.mode & 0o100 ? \"100755\" : \"100644\"",
+    "replace": "\"100644\"",
+    "covers": "R61 100755"
+   },
+   {
+    "id": "r5-link-mode-as-file",
+-   "file": "scripts/gate.mjs",
+-   "find": "return `120000 ${",
+-   "replace": "return `100644 ${",
++   "file": "scripts/hardened-git.mjs",
++   "find": "return { mode: \"120000\", id:",
++   "replace": "return { mode: \"100644\", id:",
+    "covers": "R61 120000"
+   },
+   {
+@@ -1544,7 +1544,7 @@
+   },
+   {
+    "id": "r5-vanished-crashes",
+-   "file": "scripts/gate.mjs",
++   "file": "scripts/hardened-git.mjs",
+    "find": "if (gone(e)) return null; throw e; }",
+    "replace": "throw e; }",
+    "covers": "R63 a vanished file"
+@@ -1569,6 +1569,174 @@
+    "find": "if (realpathSync(top) !== realpathSync(root)) problems.push(",
+    "replace": "if (false) problems.push(",
+    "covers": "R65 core.worktree"
++  },
++  {
++   "id": "r6-redlog-base-unchecked",
++   "file": "scripts/redlog.mjs",
++   "find": "if (spawnGit([\"rev-parse\", \"--verify\", \"--quiet\", `${cfg.base}^{commit}`], { cwd: root }).status !== 0) {",
++   "replace": "if (false) {",
++   "covers": "R67 a base the clone lacks"
++  },
++  {
++   "id": "r6-graft-advice-shown",
++   "file": "scripts/hardened-git.mjs",
++   "find": ",\n  \"-c\", \"advice.graftFileDeprecated=false\"]",
++   "replace": "]",
++   "covers": "R68 no graft advice"
++  },
++  {
++   "id": "r6-error-first-line",
++   "file": "scripts/hardened-git.mjs",
++   "find": "ls.find((l) => /^(fatal|error):/.test(l)) ?? ls[0]",
++   "replace": "ls[0]",
++   "covers": "R68 git's fatal line"
++  },
++  {
++   "id": "r6-error-fatal-only",
++   "file": "scripts/hardened-git.mjs",
++   "find": "/^(fatal|error):/",
++   "replace": "/^fatal:/",
++   "covers": "R68 an error: line"
++  },
++  {
++   "id": "r6-error-no-first-line",
++   "file": "scripts/hardened-git.mjs",
++   "find": " ?? ls[0] ?? ",
++   "replace": " ?? ",
++   "covers": "R68 else the first line"
++  },
++  {
++   "id": "r6-filemode-ignored",
++   "file": "scripts/gate.mjs",
++   "find": "const fileMode = git(\"config\", \"--bool\", \"--default=true\", \"--get\", \"core.fileMode\").trim() !== \"false\";",
++   "replace": "const fileMode = true;",
++   "covers": "R69 core.fileMode false"
++  },
++  {
++   "id": "r6-filemode-unset-false",
++   "file": "scripts/gate.mjs",
++   "find": "\"--default=true\"",
++   "replace": "\"--default=false\"",
++   "covers": "R69 unset is true"
++  },
++  {
++   "id": "r6-filemode-always-index",
++   "file": "scripts/gate.mjs",
++   "find": "fileMode || e.mode === \"120000\" ?",
++   "replace": "e.mode === \"120000\" ?",
++   "covers": "R69 the file's mode where core.fileMode is true"
++  },
++  {
++   "id": "r6-filemode-link-from-index",
++   "file": "scripts/gate.mjs",
++   "find": "fileMode || e.mode === \"120000\" ?",
++   "replace": "fileMode ?",
++   "covers": "R69 a link is 120000"
++  },
++  {
++   "id": "r6-filemode-index-any-mode",
++   "file": "scripts/gate.mjs",
++   "find": "/^100(644|755)$/.test(was) ? was",
++   "replace": "was ? was",
++   "covers": "R69 only a file's index mode"
++  },
++  {
++   "id": "r6-filemode-new-from-file",
++   "file": "scripts/gate.mjs",
++   "find": ": \"100644\";\n  return `${m} ${e.id}`;",
++   "replace": ": e.mode;\n  return `${m} ${e.id}`;",
++   "covers": "R69 a new path is 100644"
++  },
++  {
++   "id": "r6-unmerged-first-stage",
++   "file": "scripts/gate.mjs",
++   "find": "!index.has(p) || stage === \"2\"",
++   "replace": "!index.has(p)",
++   "covers": "R69 stage 2 of an unmerged path"
++  },
++  {
++   "id": "r6-paths-utf8",
++   "file": "scripts/gate.mjs",
++   "find": "encoding: \"latin1\" })",
++   "replace": "encoding: \"utf8\" })",
++   "covers": "R70 paths are bytes"
++  },
++  {
++   "id": "r6-covers-not-bytes",
++   "file": "scripts/gate.mjs",
++   "find": "const p = bytes(c.path);",
++   "replace": "const p = c.path;",
++   "covers": "R70 a red log's path"
++  },
++  {
++   "id": "r6-prefix-not-bytes",
++   "file": "scripts/gate.mjs",
++   "find": "const production = cfg.production.map(bytes)",
++   "replace": "const production = cfg.production",
++   "covers": "R70 a production folder"
++  },
++  {
++   "id": "r6-exempt-not-bytes",
++   "file": "scripts/gate.mjs",
++   "find": "exempt = (cfg.exempt ?? []).map(bytes)",
++   "replace": "exempt = (cfg.exempt ?? [])",
++   "covers": "R70 an exempt path"
++  },
++  {
++   "id": "r6-name-not-decoded",
++   "file": "scripts/gate.mjs",
++   "find": "${shown(p)}: production file changed",
++   "replace": "${p}: production file changed",
++   "covers": "R70 printed as UTF-8"
++  },
++  {
++   "id": "r6-redlog-link-target",
++   "file": "scripts/redlog.mjs",
++   "find": "entryOf(root, p)?.id",
++   "replace": "entryOf(root, realpathSync(join(root, p)).slice(realpathSync(root).length + 1))?.id",
++   "covers": "R71 a link's text, not its target"
++  },
++  {
++   "id": "p1-any-exec-bit",
++   "file": "scripts/hardened-git.mjs",
++   "find": "s.mode & 0o100 ? \"100755\"",
++   "replace": "s.mode & 0o111 ? \"100755\"",
++   "covers": "R73 git takes the owner's exec bit only"
++  },
++  {
++   "id": "p2-header-string-length",
++   "file": "scripts/hardened-git.mjs",
++   "find": ".update(`blob ${b.length}\\0`)",
++   "replace": ".update(`blob ${data.length}\\0`)",
++   "covers": "R73 a header counts bytes"
++  },
++  {
++   "id": "p3-enotdir-crashes",
++   "file": "scripts/hardened-git.mjs",
++   "find": "[\"ENOENT\", \"ENOTDIR\", \"EINVAL\"]",
++   "replace": "[\"ENOENT\", \"EINVAL\"]",
++   "covers": "R73 a path under a file is absent"
++  },
++  {
++   "id": "p5-default-ignore-off",
++   "file": "scripts/gate.mjs",
++   "find": "const others = z(...(excludes ? [\"-c\", `core.excludesFile=${excludes}`] : [])",
++   "replace": "const others = z(...[\"-c\", `core.excludesFile=${excludes ?? \"/dev/null\"}`]",
++   "covers": "R73 the default excludes file"
++  },
++  {
++   "id": "p7-blobs-read-as-text",
++   "file": "scripts/hardened-git.mjs",
++   "find": "readFileSync(join(cwd, p))",
++   "replace": "readFileSync(join(cwd, p), \"utf8\")",
++   "covers": "R73 bytes as they are"
++  },
++  {
++   "id": "p7-entry-read-as-text",
++   "file": "scripts/hardened-git.mjs",
++   "find": "blobOf(cwd, readFileSync(fd))",
++   "replace": "blobOf(cwd, readFileSync(fd, \"utf8\"))",
++   "covers": "R73 bytes as they are"
+   }
+  ]
+ }
+diff --git a/specs/P001-A.GP-tools/defects/pack.json b/specs/P001-A.GP-tools/defects/pack.json
+index 0fabf9f..de46531 100644
+--- a/specs/P001-A.GP-tools/defects/pack.json
++++ b/specs/P001-A.GP-tools/defects/pack.json
+@@ -515,8 +515,8 @@
+   {
+    "id": "r5-pack-signature-shown",
+    "file": "scripts/hardened-git.mjs",
+-   "find": ", \"-c\", \"log.showSignature=false\"]",
+-   "replace": "]",
++   "find": ", \"-c\", \"log.showSignature=false\",",
++   "replace": ",",
+    "covers": "R59 the runner's arguments"
+   },
+   {
+@@ -567,6 +567,13 @@
+    "find": ", \"--submodule=short\"]",
+    "replace": "]",
+    "covers": "R65 diff.submodule"
++  },
++  {
++   "id": "r6-pack-graft-advice-shown",
++   "file": "scripts/hardened-git.mjs",
++   "find": ",\n  \"-c\", \"advice.graftFileDeprecated=false\"]",
++   "replace": "]",
++   "covers": "R68 no graft advice"
+   }
+  ]
+ }
+diff --git a/specs/P001-A.GP-tools/defects/summaries.json b/specs/P001-A.GP-tools/defects/summaries.json
+index 8986620..f4198df 100644
+--- a/specs/P001-A.GP-tools/defects/summaries.json
++++ b/specs/P001-A.GP-tools/defects/summaries.json
+@@ -389,8 +389,8 @@
+   {
+    "id": "r5-summaries-signature-shown",
+    "file": "scripts/hardened-git.mjs",
+-   "find": ", \"-c\", \"log.showSignature=false\"]",
+-   "replace": "]",
++   "find": ", \"-c\", \"log.showSignature=false\",",
++   "replace": ",",
+    "covers": "R59 no signature check"
+   },
+   {
+@@ -427,6 +427,34 @@
+    "find": "\"--encoding=UTF-8\", \"--format=%ct %cs\"",
+    "replace": "\"--format=%ct %cs\"",
+    "covers": "R65 i18n.logOutputEncoding in preview"
++  },
++  {
++   "id": "r6-shallow-card-passed",
++   "file": "scripts/summaries.mjs",
++   "find": "if ((cut ??= boundaries()).has(at)) {",
++   "replace": "if (false) {",
++   "covers": "R67 a boundary commit"
++  },
++  {
++   "id": "r6-outside-path-checked",
++   "file": "scripts/summaries.mjs",
++   "find": "return r === \"..\" || r.startsWith(\"../\") ? null : r;",
++   "replace": "return p;",
++   "covers": "R68 a path outside the root"
++  },
++  {
++   "id": "r6-parent-dir-checked",
++   "file": "scripts/summaries.mjs",
++   "find": "r === \"..\" || r.startsWith",
++   "replace": "r.startsWith",
++   "covers": "R68 the root's parent"
++  },
++  {
++   "id": "r6-path-as-written",
++   "file": "scripts/summaries.mjs",
++   "find": "\"--\", q).trim()",
++   "replace": "\"--\", p).trim()",
++   "covers": "R68 a path from the root"
+   }
+  ]
+ }
+diff --git a/specs/P001-A.GP-tools/spec.md b/specs/P001-A.GP-tools/spec.md
+index bbb79e6..8bd89cc 100644
+--- a/specs/P001-A.GP-tools/spec.md
++++ b/specs/P001-A.GP-tools/spec.md
+@@ -253,49 +253,52 @@ The last check of round 5 (10 Dec) found no blocker or major; under the converge
+   - `stale` refuses a card whose last commit (row 12) is a boundary commit of the clone (listed in the file `rev-parse --git-path shallow` names): its real last commit may be older. The message names the card and says to fetch more history (`git fetch --deepen=<n>` or `--unshallow`).
+   - `redlog.mjs record` refuses when the base commit is not in the repository (`rev-parse --verify --quiet <base>^{commit}` fails), instead of writing `at_base: null`; a path that the base does not hold is still null.
+   - The gate already refuses when `ls-tree` cannot read the base (row 3); a test pins it.
+-  - Tests: "summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise"; "redlog: a base the clone does not hold is refused, not recorded as null"; "gate: a base the clone does not hold fails the gate". Red log for the first two.
++  - Tests: "summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise"; "redlog: a base the clone does not hold is refused, not recorded as null"; "gate: a base the clone does not hold fails the gate". Red log for the first two: P001-A.GP.r64.
+ - R68 A card's path outside the repository is not checked, and git's error names the failure (N2, F2).
+-  - `stale` checks only the paths a card names that lie inside the root (after resolving `..`); an absolute path or one that leaves the root is skipped, as before round 5.
++  - `stale` checks only the paths a card names that lie inside the root (after resolving `..`), each from the root; a path that leaves the root (`/dev/null`, `../x.md`, `..`) is skipped, as before round 5.
+   - Every call of the runner also carries `-c advice.graftFileDeprecated=false`, and the runner's error reports git's first line that starts with `fatal:` or `error:` (else its first line), never a hint.
+-  - Tests: "summaries: a card that names /dev/null or ../x.md is not stale"; "tools: a failing git call reports git's fatal line, not a hint". Red log.
+-- R69 The mode follows core.fileMode (N3, F3). Where the repository's `core.fileMode` is false (git sets it on a file system without exec bits), the gate takes a tracked path's mode from the index (`ls-files -s -z`), as git does, and a new path's from its kind (100644, or 120000 for a link). Where it is true or unset, R61 is unchanged. The setting is read once with `config --bool --get core.fileMode` (row 17).
+-  - Tests: "gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change". Red log.
++  - Tests: "summaries: a card that names /dev/null or ../x.md is not stale"; "tools: a failing git call reports git's fatal line, not a hint" (and "tools: every git call carries the hardened settings" and "pack: git runs with only PATH, LC_ALL=C and the pack's own settings" now expect the setting). Red log: P001-A.GP.r65.
++- R69 The mode follows core.fileMode (N3, F3). Where the repository's `core.fileMode` is false (git sets it on a file system without exec bits), the gate takes a tracked path's mode from the index (`ls-files -s -z`, row 5), as git does, and a new path's from its kind (100644, or 120000 for a link). As `git add` does, a file keeps only an index mode of a file (100644 or 100755; a path the index holds as a link is 100644 once it is a file), and an unmerged path takes stage 2's (ours), else its first stage's. Where it is true or unset, R61 is unchanged. The setting is read once with `config --bool --default=true --get core.fileMode` (row 17).
++  - Tests: "gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change" (also: unset is true, an untracked file is 100644, a link stays 120000, and an unmerged path). Red log: P001-A.GP.r66.
+ - R70 Paths are bytes (N4, F4). The gate reads git's `-z` output as bytes, splits on NUL and passes each path to the file system as bytes; it decodes a path only to print it. A file whose name is not UTF-8 (Latin-1 `caf\xe9.ts`) is read, compared and reported like any other.
+-  - Test: "gate: a production file whose name is not UTF-8 is read". Red log.
++  - Test: "gate: a production file whose name is not UTF-8 is read" (also: a UTF-8 name in a production folder, an exempt path and a red log is matched as before). Red log: P001-A.GP.r67.
+ - R71 A red log hashes a link as the gate does (N5, F5). `at_record` hashes a link's text from readlink, never the file it points to, through one reader that the gate and the red log share (in `scripts/hardened-git.mjs`).
+-  - Test: "redlog: a covered link that did not change is not changed before its red log". Red log.
++  - Test: "redlog: a covered link that did not change is not changed before its red log". Red log: P001-A.GP.r68.
+ - R72 Row 0 of the table names rows 2 and 10 (N6, F6): row 11 reads no error.
+ - R73 Killing tests for the five plants that lived (N7, F7). No red log: each passes at the current code and fails with its plant, which joins its list.
+   - "gate: a file only its group may execute is 100644" (plant p1, any exec bit).
+   - "mutate: an interrupted plant in a file with non-ASCII text is restored by --restore" (p2, a header from the string's length, not its bytes).
+   - "gate: a folder replaced by a file is read, not a crash" (p3, ENOTDIR not absent).
+   - "gate: an ignore rule only in the default XDG ignore file still hides its file" (p5, /dev/null when no excludes file is set).
+-  - "gate: a binary production file is hashed from its bytes" (p7, the file read as UTF-8).
+-- Mutation proof (R67 to R73): the removal or weakening of each new check and the five plants join the lists (gate, mutate, redlog where a list covers it, summaries); each touched list is rerun at the final code, 0 survivors.
+-- The table gains row 17 (`config --bool --get core.fileMode`, gate: the repository's own config, read on purpose; a wrong value can only make a path's mode come from the index, which git itself trusts there) and the shallow file in rows 3, 8 and 12.
++  - "gate: a binary production file is hashed from its bytes" (p7, the file read as UTF-8: in `blobs()`, and in the reader of R71).
++- Mutation proof (R67 to R73): the removal or weakening of each new check and the five plants join the lists. The gate list (it runs gate.test.mjs and mutate.test.mjs, and covers the runner, the gate, the red log and mutate.mjs) gains 24: R67 1, R68 4, R69 7, R70 5, R71 1, and p1, p2, p3, p5 and both p7 (247); the summaries list 4 (64); the pack list 1, the graft advice (81); budget 56, unchanged. No list runs tools.test.mjs, so the "tools:" and "redlog:" tests are in gate.test.mjs. Ten gate defects follow their code into the runner's reader (link, mode, empty file, vanished file) or the index listing, and the three signature defects the runner's longer setting list; their find texts change, not what they plant. Each touched list is rerun at the final code, 0 survivors.
++- The table gains row 17 (`config --bool --default=true --get core.fileMode`, gate: the repository's own config, read on purpose; a wrong value can only make a path's mode come from the index, which git itself trusts there), rows 18 and 19 (the red log's base check and stale's shallow file), and the shallow file in rows 3, 8 and 12.
+ 
+ ## Git calls and their inputs (R65, M7)
+ Every git call that `gate.mjs` (check), `mutate.mjs`, `redlog.mjs`, `pack.mjs` and `summaries.mjs` make, all through `scripts/hardened-git.mjs`; what of its output the tool parses; every input outside HEAD that could change that output; and that input's guard. A guard is one of: a flag (on the call, in the runner's arguments, or in its environment); plumbing with `-z` and an explicit format; the byte check (the gate reads files in Node, R50, R61, R63); a refusal; or "cannot change", with the reason. "Measured" means tried on git 2.43 in round 5. The next check reviews this table first.
+ 
+ | # | Call (where) | Output parsed | Inputs outside HEAD that could change it, each with its guard |
+ |---|---|---|---|
+-| 0 | Every call: `git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.attributesFile=/dev/null -c core.commitGraph=false -c log.showSignature=false …` (`spawnGit()`, `git()`) | (each row below) | The caller's `GIT_` variables (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_ALTERNATE_OBJECT_DIRECTORIES, GIT_CONFIG_COUNT and its keys, GIT_CONFIG_PARAMETERS, GIT_CEILING_DIRECTORIES, GIT_ATTR_SOURCE, GIT_DEFAULT_HASH, the GIT_*_PATHSPECS and any other): flag, all dropped (R60); then GIT_NO_REPLACE_OBJECTS=1, GIT_GRAFT_FILE=/dev/null, GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, GIT_ATTR_NOSYSTEM=1. System and global config: those variables (row 1 is the one exception). Hooks, fsmonitor, the commit-graph, signature checks: the flags. Replace refs and grafts: the variables. A `-c` setting outranks the same key from any file. `include.path`, `includeIf` and `extensions.worktreeConfig` in local config: each key they bring has its guard below. `safe.directory`: not read from user config, so git refuses a repository another user owns: a refusal. PATH: chooses the git binary, trusted. LANG, LC_*: git translates messages only; parsed outputs are plumbing, `-z` or fixed formats, and rows 2 and 11 read an error under LC_ALL=C. No call gets a terminal, so no pager or editor runs. An output past 256 MiB: spawnSync's error, so `git()` throws: a refusal. |
++| 0 | Every call: `git -c core.fsmonitor=false -c core.hooksPath=/dev/null -c core.attributesFile=/dev/null -c core.commitGraph=false -c log.showSignature=false -c advice.graftFileDeprecated=false …` (`spawnGit()`, `git()`) | (each row below); a failure: git's first `fatal:` or `error:` line, else its first line (R68) | The caller's `GIT_` variables (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_ALTERNATE_OBJECT_DIRECTORIES, GIT_CONFIG_COUNT and its keys, GIT_CONFIG_PARAMETERS, GIT_CEILING_DIRECTORIES, GIT_ATTR_SOURCE, GIT_DEFAULT_HASH, the GIT_*_PATHSPECS and any other): flag, all dropped (R60); then GIT_NO_REPLACE_OBJECTS=1, GIT_GRAFT_FILE=/dev/null, GIT_CONFIG_NOSYSTEM=1, GIT_CONFIG_GLOBAL=/dev/null, GIT_ATTR_NOSYSTEM=1. System and global config: those variables (row 1 is the one exception). Hooks, fsmonitor, the commit-graph, signature checks: the flags. Replace refs and grafts: the variables. The graft advice that GIT_GRAFT_FILE triggers (a hint before git's error): the flag (R68). A `-c` setting outranks the same key from any file. `include.path`, `includeIf` and `extensions.worktreeConfig` in local config: each key they bring has its guard below. `safe.directory`: not read from user config, so git refuses a repository another user owns: a refusal. PATH: chooses the git binary, trusted. LANG, LC_*: git translates messages only; parsed outputs are plumbing, `-z` or fixed formats, and rows 2 and 10 read an error under LC_ALL=C (R72). No call gets a terminal, so no pager or editor runs. An output past 256 MiB: spawnSync's error, so `git()` throws: a refusal. |
+ | 1 | `config -z --get core.excludesFile` with the user's config (`excludesFile()`, gate) | one value | System, global and local config and their includes: read on purpose (R62); the value is used only as row 6's excludes file. GIT_CONFIG_PARAMETERS, GIT_CONFIG_COUNT: dropped. `~` in the value: git expands it when row 6 reads it, with the same HOME. Exit 1 (not set): no value; any other failure: `git()`'s error, the gate stops. |
+ | 2 | `rev-parse --show-object-format` (`format()`, every hash: gate, mutate, redlog) | `sha1` or `sha256` | `extensions.objectFormat`: a wrong value makes git unable to read the repository's objects, so row 3 fails: a refusal. Outside a repository (exit 128, "not a git repository" under LC_ALL=C): SHA-1, as `git hash-object` does. GIT_DEFAULT_HASH: dropped. |
+-| 3 | `ls-tree -r -z <base>` (gate) | mode, type, id and path of every file of the base | The base's commit and trees in the object store: a rewritten loose object is not hashed (known limit, R65). Replace refs: variable. The commit-graph (a root tree): flag. Grafts: cannot change, a tree has no parents. `core.quotePath`: `-z`. No setting changes ls-tree's format. `<base>`: a full id from `gate.config.json`, HEAD's bytes, never read as a ref name. |
++| 3 | `ls-tree -r -z <base>` (gate) | mode, type, id and path of every file of the base, paths as bytes (R70) | The base's commit and trees in the object store: a rewritten loose object is not hashed (known limit, R65). The shallow file: in a clone cut above the base git cannot read it, and `git()` throws: a refusal (R67). Replace refs: variable. The commit-graph (a root tree): flag. Grafts: cannot change, a tree has no parents. `core.quotePath`: `-z`. No setting changes ls-tree's format. `<base>`: a full id from `gate.config.json`, HEAD's bytes, never read as a ref name. |
+ | 4 | `rev-parse --show-toplevel` (gate) | the work tree's top | `core.worktree`: a refusal when the top is not the gate's root (R65). GIT_WORK_TREE, GIT_DIR: dropped. A linked worktree: its own top. |
+-| 5 | `ls-files -z` (gate) | every path in the index | The index's stat data, its assume-unchanged and skip-worktree bits: cannot change, only its paths are read and each path's bytes and mode come from the byte check (R50, R61). A sparse checkout: a path not checked out is absent, as a deleted file. GIT_INDEX_FILE: dropped. `core.quotePath`: `-z`. |
+-| 6 | `[-c core.excludesFile=<row 1>] ls-files -z --others --exclude-standard` (gate) | untracked paths that no ignore rule hides | `.gitignore` files, `.git/info/exclude`, `core.excludesFile` (local, or the user's through row 1), the default `$XDG_CONFIG_HOME/git/ignore` (HOME and XDG_CONFIG_HOME are kept) and `core.ignoreCase` (local): cannot change a verdict, since the user's git ignores the same files, so an ignored file is in no commit; `git add -f` puts one in the index (row 5) (R50, R62). `core.worktree`: row 4. `core.untrackedCache`: cannot change, only status uses the untracked cache. `-z`. |
++| 5 | `ls-files -s -z` (gate) | every path in the index, as bytes (R70), with its mode and stage | The index's stat data, its assume-unchanged and skip-worktree bits: cannot change, only its paths and modes are read and each path's bytes come from the byte check (R50, R61). The mode is used only where row 17 reads false, as git uses it there (R69). A sparse checkout: a path not checked out is absent, as a deleted file. GIT_INDEX_FILE: dropped. `core.quotePath`: `-z`. |
++| 6 | `[-c core.excludesFile=<row 1>] ls-files -z --others --exclude-standard` (gate) | untracked paths that no ignore rule hides, as bytes (R70) | `.gitignore` files, `.git/info/exclude`, `core.excludesFile` (local, or the user's through row 1), the default `$XDG_CONFIG_HOME/git/ignore` (HOME and XDG_CONFIG_HOME are kept) and `core.ignoreCase` (local): cannot change a verdict, since the user's git ignores the same files, so an ignored file is in no commit; `git add -f` puts one in the index (row 5) (R50, R62). `core.worktree`: row 4. `core.untrackedCache`: cannot change, only status uses the untracked cache. `-z`. |
+ | 7 | `ls-files -- .mutate-backup` (gate) | whether git tracks anything there | The index: what it checks. |
+-| 8 | `rev-parse --verify --quiet <base>:<path>` (redlog) | the path's blob id at the base, or none | The base's trees: known limit (row 3). Replace refs: variable. The commit-graph: flag. An id of 40 or 64 hex digits (R63). |
++| 8 | `rev-parse --verify --quiet <base>:<path>` (redlog) | the path's blob id at the base, or none | The base's trees: known limit (row 3). The shallow file: a base the clone does not hold would read every path as none, so row 18 refuses it first (R67). Replace refs: variable. The commit-graph: flag. An id of 40 or 64 hex digits (R63). |
+ | 9 | `rev-parse HEAD`, `status --porcelain` (redlog) | the recorded HEAD and uncommitted files | Cannot change a verdict: the gate reads neither. GIT_INDEX_FILE: dropped. Status may run the repository's own clean filter on a racily clean file, as the user's git does; its output is a record only. |
+ | 10 | `ls-files -- .mutate-backup` under LC_ALL=C (mutate's `untracked()`) | whether git tracks anything there, or "not a git repository" | The index: what it checks. The locale: LC_ALL=C. |
+ | 11 | `rev-parse --show-toplevel` (summaries) | the folder it works from | `core.worktree`: under the gate, row 4 refuses first; alone, summaries reads the work tree git uses. Outside a repository it stays in the current folder (map, index and check read files only). |
+-| 12 | `log -1 --no-follow --encoding=UTF-8 --format=%H -- <card>` (`stale`) | the card's last commit | The history's commits and trees: known limit (row 3). Replace refs, grafts: variables. The commit-graph: flag. `log.showSignature` (and `gpg.*`, which it would run): flag (R59). `log.follow`: flag `--no-follow` (measured: after a merge, a side branch's commit came first). `i18n.logOutputEncoding`: flag `--encoding=UTF-8` (measured: UTF-16). `format.pretty`, `pretty.*`, `log.abbrevCommit`, `core.abbrev`, `log.decorate`, `log.date`, `log.mailmap`, `notes.*`, `color.*`: cannot change, the format is `%H` alone (measured). A `format.pretty` naming no format: git fails, so `git()` throws: a refusal. `log.diffMerges`, `log.showRoot`, `diff.*`: cannot change, no diff is printed (measured). `core.ignoreCase`: cannot change, a pathspec matches tree paths exactly (measured). |
+-| 13 | `rev-list -1 <commit>..HEAD -- <path>` (`stale`) | whether any commit is listed | Plumbing: it reads no `log.*` or `pretty.*` setting (measured with log.follow, log.showSignature and i18n.logOutputEncoding). The history: as row 12. |
++| 12 | `log -1 --no-follow --encoding=UTF-8 --format=%H -- <card>` (`stale`) | the card's last commit | The history's commits and trees: known limit (row 3). The shallow file (row 19): a boundary commit seems to add every file it holds, so it may stand for an older last commit: a card whose last commit is one is refused, with what to fetch (R67; measured: a `--depth 2` clone read the boundary as the card's commit). Commits before the boundary come first in log's walk, so any other answer is the full clone's. Replace refs, grafts: variables. The commit-graph: flag. `log.showSignature` (and `gpg.*`, which it would run): flag (R59). `log.follow`: flag `--no-follow` (measured: after a merge, a side branch's commit came first). `i18n.logOutputEncoding`: flag `--encoding=UTF-8` (measured: UTF-16). `format.pretty`, `pretty.*`, `log.abbrevCommit`, `core.abbrev`, `log.decorate`, `log.date`, `log.mailmap`, `notes.*`, `color.*`: cannot change, the format is `%H` alone (measured). A `format.pretty` naming no format: git fails, so `git()` throws: a refusal. `log.diffMerges`, `log.showRoot`, `diff.*`: cannot change, no diff is printed (measured). `core.ignoreCase`: cannot change, a pathspec matches tree paths exactly (measured). |
++| 13 | `rev-list -1 <commit>..HEAD -- <path>` (`stale`) | whether any commit is listed | Plumbing: it reads no `log.*` or `pretty.*` setting (measured with log.follow, log.showSignature and i18n.logOutputEncoding). The history: as row 12; in a shallow clone a boundary commit in the range seems to add every path it holds, so for such a path the missing history gives a stale verdict, never a fresh one. `<path>`: a path inside the root, from the root (R68); git refuses one outside the repository. |
+ | 14 | `ls-tree -r -z --name-only HEAD -- previews/` (`preview`) | committed image paths | HEAD's trees: known limit (row 3). `-z`. |
+ | 15 | `log -1 --no-follow --encoding=UTF-8 --format=%ct %cs -- <path>` (`preview`) | the image's last commit time and day | As row 12. `%ct` and `%cs` are fixed formats in the commit's own zone, so TZ and `log.date` cannot change them (measured). |
+ | 16 | `--attr-source=HEAD -c diff.suppressBlankEmpty=false -c core.quotePath=true -c core.abbrev=12 -c color.ui=never diff --no-ext-diff --no-color --text --no-textconv --src-prefix=a/ --dst-prefix=b/ -U3 --inter-hunk-context=0 --no-renames -O/dev/null --diff-algorithm=myers --indent-heuristic --no-relative --ignore-submodules=none --submodule=short <range> -- <paths>`, with only PATH and LC_ALL=C (pack) | the diff's bytes | The range's objects: known limit (row 3). `diff.context`, `diff.interHunkContext`, `diff.noprefix`, `diff.mnemonicPrefix`, `diff.renames`, `diff.orderFile`, `diff.external`, `diff.algorithm`, `diff.indentHeuristic`, `diff.relative`, `diff.ignoreSubmodules`, `diff.submodule`, `diff.suppressBlankEmpty`, `core.quotePath`, `core.abbrev`, `color.*`: the flags (R39, R45, R65; measured for algorithm, indent heuristic, relative, submodules). The worktree's `.gitattributes`: `--attr-source=HEAD` reads HEAD's (R65). `.git/info/attributes`: `binary`, `-diff`, `textconv` and an external driver are off by flag; a driver's function names stay: known limit (R65). `core.bigFileThreshold`: cannot change, `--text` diffs a big file as text. GIT_DIFF_OPTS, GIT_EXTERNAL_DIFF, HOME, XDG_CONFIG_HOME: dropped by the whitelist (R45). `diff.wordRegex`, `diff.dirstat`, `diff.stat*`, `diff.colorMoved`, `diff.wsErrorHighlight`: cannot change, no word diff, stat or colour is asked for. |
++| 17 | `config --bool --default=true --get core.fileMode` (gate) | `true` or `false` | The repository's own config (local, its includes, and `-c`; system and global are off by row 0's variables): read on purpose (R69), as git reads it. A wrong value can only make a file's mode come from the index (row 5), which git itself trusts there. Unset: `--default=true`, git's own default. A value that is not a boolean: git fails, and `git()` throws: a refusal. |
++| 18 | `rev-parse --verify --quiet <base>^{commit}` (redlog) | whether the base commit is in the repository | The shallow file and the object store: a base the clone does not hold fails, and the red log is refused, with what to fetch (R67). Replace refs: variable. `<base>`: a full id from `gate.config.json`. |
++| 19 | `rev-parse --git-path shallow` (`stale`) | the path of the shallow file, whose lines are the boundary commits row 12 checks | GIT_DIR, GIT_COMMON_DIR, GIT_SHALLOW_FILE: dropped. A linked worktree: the common folder's file. The file itself, under `.git`, is not trusted (D-211): a line added can only refuse a card or call it stale; with a line or the file removed, git walks to parents it does not have where the answer needs them, so row 12 fails (measured: "error: Could not read <id>") and `git()` throws: a refusal. Read only when a card has a commit. |
+ 
+ ## Out of scope
+ progress.py (P001-A.PROG version 4 owns it); the trials' register entries (the head writes them); any app code.
+diff --git a/specs/P001-A.GP-tools/tasks.md b/specs/P001-A.GP-tools/tasks.md
+index fcd3588..984387c 100644
+--- a/specs/P001-A.GP-tools/tasks.md
++++ b/specs/P001-A.GP-tools/tasks.md
+@@ -8,11 +8,11 @@
+ - [X] T007 [hands] defect lists for GP2, GP3 and GP4 in specs/P001-A.GP-tools/defects/*.json; mutate.mjs run on each, evidence saved
+ 
+ ## Follow-ups F1 to F7 (rulings N1 to N7, spec R67 to R73)
+-- [ ] T008 [head] Write the R67 tests (shallow clone: stale, redlog record, gate) in `scripts/test/summaries.test.mjs`, `scripts/test/tools.test.mjs` and `scripts/test/gate.test.mjs`; red log covers `scripts/summaries.mjs`, `scripts/redlog.mjs`.
+-- [ ] T009 [head] Write the R68 tests (a path outside the root; git's fatal line); red log covers `scripts/summaries.mjs`, `scripts/hardened-git.mjs`.
+-- [ ] T010 [head] Write the R69 test (core.fileMode false) and the R70 test (a name not UTF-8) in `scripts/test/gate.test.mjs`; red logs cover `scripts/gate.mjs`.
+-- [ ] T011 [head] Write the R71 test (a covered link) in `scripts/test/tools.test.mjs`; red log covers `scripts/redlog.mjs`.
+-- [ ] T012 [head] Fix `scripts/hardened-git.mjs`, `scripts/gate.mjs`, `scripts/summaries.mjs` and `scripts/redlog.mjs` (R67 to R71); every test above green.
+-- [ ] T013 [head] R73: the five killing tests (p1, p2, p3, p5, p7), each seen to fail with its plant; R72's table text, row 17, and the shallow file in rows 3, 8 and 12.
+-- [ ] T014 [head] Add the removal of each new check and the five plants to the defect lists; rerun every touched list at the final code: 0 survivors; save the evidence.
++- [X] T008 [head] Write the R67 tests (shallow clone: stale, redlog record, gate) in `scripts/test/summaries.test.mjs` and `scripts/test/gate.test.mjs` (no list runs `scripts/test/tools.test.mjs`, so the redlog test sits with the other "redlog:" tests); red log P001-A.GP.r64 (`evidence/redlogs/P001-A.GP.r64.json`) covers `scripts/summaries.mjs`, `scripts/redlog.mjs`.
++- [X] T009 [head] Write the R68 tests (a path outside the root; git's fatal line) in `scripts/test/summaries.test.mjs` and `scripts/test/gate.test.mjs`, and the setting in `scripts/test/pack.test.mjs`; red log P001-A.GP.r65 (`evidence/redlogs/P001-A.GP.r65.json`) covers `scripts/summaries.mjs`, `scripts/hardened-git.mjs`.
++- [X] T010 [head] Write the R69 test (core.fileMode false) and the R70 test (a name not UTF-8) in `scripts/test/gate.test.mjs`; red logs P001-A.GP.r66 and .r67 (`evidence/redlogs/P001-A.GP.r66.json`, `evidence/redlogs/P001-A.GP.r67.json`) cover `scripts/gate.mjs`.
++- [X] T011 [head] Write the R71 test (a covered link) in `scripts/test/gate.test.mjs`, beside the other "redlog:" tests; red log P001-A.GP.r68 (`evidence/redlogs/P001-A.GP.r68.json`) covers `scripts/redlog.mjs`, `scripts/hardened-git.mjs` (the shared reader).
++- [X] T012 [head] Fix `scripts/hardened-git.mjs`, `scripts/gate.mjs`, `scripts/summaries.mjs` and `scripts/redlog.mjs` (R67 to R71); every test above green.
++- [X] T013 [head] R73: the five killing tests (p1, p2, p3, p5, p7) in `scripts/test/gate.test.mjs` and `scripts/test/mutate.test.mjs`, each seen to fail with its plant; R72's table text, row 17, and the shallow file in rows 3, 8 and 12, in `specs/P001-A.GP-tools/spec.md`.
++- [ ] T014 [head] Add the removal of each new check and the five plants to the defect lists (`specs/P001-A.GP-tools/defects/gate.json`, `specs/P001-A.GP-tools/defects/summaries.json`, `specs/P001-A.GP-tools/defects/pack.json`); rerun every touched list at the final code: 0 survivors; save the evidence (`evidence/P001-A.GP.mut-gate/mutations.json`, `evidence/P001-A.GP.mut-summaries/mutations.json`, `evidence/P001-A.GP.mut-pack/mutations.json`).
+ - [ ] T015 [overview] `node --test scripts/test/` shows no new failure against the base list; `node scripts/gate.mjs check` green; `node scripts/summaries.mjs check` and `stale` exit 0; card's Open line updated.

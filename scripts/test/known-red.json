@@ -1,0 +1,16 @@
+[
+ {
+  "file": "scripts/test/mobile-switch.test.mjs",
+  "test": "D package.json does not add expo-crypto",
+  "owner": "P007-A02",
+  "reason": "expo-crypto came into mobile/package.json in 02d34cd with the half-built sign-in screens (pockets R and S). No file imports it, mobile/yarn.lock lacks it, and the dependency list was not updated. P007-A02 decides whether it stays and updates the list and the lockfile.",
+  "expect": "mobile/package.json adds expo-crypto"
+ },
+ {
+  "file": "scripts/test/p007-issuer.test.mjs",
+  "test": "the preview serves the issuer double's discovery document and a working sign-in start",
+  "owner": "P007-A02",
+  "reason": "Needs the running preview that serves the issuer double (D-149), named by EXPO_PUBLIC_BACKEND_URL in the untracked mobile/.env. This checkout has neither, and mobile/.env stays untracked.",
+  "expect": "mobile/.env (untracked) names the running preview"
+ }
+]

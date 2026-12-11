@@ -1,0 +1,38 @@
+✖ summaries: only a CommonMark fence opens or closes a code block (81.48884ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 154.604707
+
+✖ failing tests:
+
+test at scripts/test/summaries.test.mjs:354:1
+✖ summaries: only a CommonMark fence opens or closes a code block (81.48884ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/c/CARD.md: path does not exist: inside/a.js',
+  -   'specs/c/CARD.md: path does not exist: src/one.js',
+      'specs/c/CARD.md: path does not exist: src/two.js',
+      'specs/c/CARD.md: path does not exist: src/three.js',
+      'specs/c/CARD.md: path does not exist: src/four.js',
+      'specs/c/CARD.md: path does not exist: src/five.js'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:360:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/c/CARD.md: path does not exist: inside/a.js', 'specs/c/CARD.md: path does not exist: src/two.js', 'specs/c/CARD.md: path does not exist: src/three.js', 'specs/c/CARD.md: path does not exist: src/four.js', 'specs/c/CARD.md: path does not exist: src/five.js' ],
+    expected: [ 'specs/c/CARD.md: path does not exist: src/one.js', 'specs/c/CARD.md: path does not exist: src/two.js', 'specs/c/CARD.md: path does not exist: src/three.js', 'specs/c/CARD.md: path does not exist: src/four.js', 'specs/c/CARD.md: path does not exist: src/five.js' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

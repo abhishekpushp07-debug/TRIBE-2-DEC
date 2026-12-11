@@ -1,0 +1,20 @@
+{
+ "pocket": "P001-A.PROG.r13",
+ "recorded_at": "2026-12-09T12:16:52.080Z",
+ "head": "9520397c86cdf5c2956cd11b96d21fff0b49c1a3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/progress.py",
+  " M scripts/test/p001-progress.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "5df1714300c475b97257f5e23f95a7764c0fc6b8"
+  }
+ ],
+ "log": "P001-A.PROG.r13.log"
+}

@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.GP.r14",
+ "recorded_at": "2026-12-09T21:14:55.868Z",
+ "head": "d2e9938ac4c7ce3738539a2c4e6abf80bb96c478",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/mutate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=a signal restores scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "5c50fad8350ade19c40c7b25ef1db011c04277e8"
+  }
+ ],
+ "log": "P001-A.GP.r14.log"
+}

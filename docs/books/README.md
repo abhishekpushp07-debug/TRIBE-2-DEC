@@ -15,7 +15,7 @@ pdftotext -f 401 -l 405 -layout docs/books/gpt/TRY_02_Engineering_Focused_V3.pdf
 
 ## For every pocket
 
-1. Start from the guide phase file (`memory/product/TRIBE-BUILD-GUIDE/phases/`). It names the units.
+1. Start from the guide phase file (`memory/product/TRIBE-BUILD-GUIDE/phases/`). It names the units. `CROSSWALK.md` lists the pages of every phase, feature and unit in both sets, so one grep finds them: `grep -n 'P013' docs/books/CROSSWALK.md`.
 2. Read those units' pages in set G.
 3. Find the same topic in set C using `CROSSWALK.md`, and read those pages.
 4. Build to the union of both:

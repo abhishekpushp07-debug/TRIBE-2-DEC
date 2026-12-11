@@ -1,0 +1,21 @@
+# P001-A.PROG T027: plan/progress.csv from six columns to four. Run in the repository root on top of acc40b1, before the T027 commit; re-run it at any later commit while the ledger is unchanged.
+$ python3 - acc40b1 <<'EOF'
+import csv, io, subprocess, sys
+old = list(csv.reader(io.StringIO(subprocess.run(["git", "show", sys.argv[1] + ":plan/progress.csv"], capture_output=True, text=True, check=True).stdout)))
+new = list(csv.reader(open("plan/progress.csv", newline="", encoding="utf-8")))
+print("header before:", ",".join(old[0]), "| header after:", ",".join(new[0]))
+print("rows before:", len(old) - 1, "| rows after:", len(new) - 1)
+print("id, title, status, commit identical, in the same order:", [[r[0], r[2], r[3], r[4]] for r in old[1:]] == new[1:])
+print("the dropped phase column equals the id's prefix in every row:", all(r[1] == r[0].split(".")[0] for r in old[1:]))
+print("the dropped evidence column is empty in every row:", all(r[5] == "" for r in old[1:]))
+EOF
+header before: id,phase,title,status,commit,evidence | header after: id,title,status,commit
+rows before: 3730 | rows after: 3730
+id, title, status, commit identical, in the same order: True
+the dropped phase column equals the id's prefix in every row: True
+the dropped evidence column is empty in every row: True
+
+$ python3 scripts/progress.py status    # version 2 reading four columns (T027): the ledger loads, every guide and prove pocket is in it
+PROGRESS 0.00%  (0 / 3,730 pockets)   scripts/progress.py at 15:07 IST
+done (verified) 0 · claimed done but failing a check 0 · doing 4 · todo 3,726 · blocked 0
+exit code: 0

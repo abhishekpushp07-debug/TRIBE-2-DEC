@@ -1,0 +1,24 @@
+{
+ "pocket": "P001-A.PROG.r36",
+ "recorded_at": "2026-12-10T03:00:33.165Z",
+ "head": "90934bc392199364d0264121bf63b726c64e4494",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md",
+  "?? evidence/redlogs/P001-A.PROG.r35.json",
+  "?? evidence/redlogs/P001-A.PROG.r35.log"
+ ],
+ "command": "node --test --test-name-pattern R9 record: a repository path with a space or non-ASCII letters is masked scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "b2d805403b21200c3d1ca2cd34b0437f47077891"
+  }
+ ],
+ "log": "P001-A.PROG.r36.log"
+}

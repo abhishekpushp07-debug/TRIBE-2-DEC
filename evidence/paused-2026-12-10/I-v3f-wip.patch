@@ -1,0 +1,964 @@
+diff --git a/evidence/P001-A.I/integration-green.log b/evidence/P001-A.I/integration-green.log
+index 680bfe1..25bb401 100644
+--- a/evidence/P001-A.I/integration-green.log
++++ b/evidence/P001-A.I/integration-green.log
+@@ -1,5 +1,5 @@
+-$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (commit 7721f90, the final code commit of P001-A.I version 3e: script as at bd3e0a7, integration test as at 4dffe71, canaries as at 23ec4b5; run in the branch's worktree at 7721f90, whose scripts/ had no uncommitted change (git diff --quiet 7721f90 -- scripts/); 2026-12-09T16:43:12Z, v24.22.3; NODE_TEST_CONTEXT unset; TMPDIR=<scratch>/rework-I3e/int/tmp; HOME=<scratch>/rework-I3e/int/home; GRADLE_USER_HOME=<scratch>/rework-I3e/int/gradle; JAVA_TOOL_OPTIONS had -Duser.home=<scratch>/rework-I3e/int/userhome and -Djava.io.tmpdir=<scratch>/rework-I3e/int/jtmp appended, its value not printed; run in a private mount namespace (unshare -m) whose /tmp was an empty tmpfs apart from the folder that holds <scratch>, bound back in; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them; an earlier run at 57d84e4, with the same three files, also passed, in 27.5 s: this log replaces its log)
+-✔ I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics (14251.295425ms)
++$ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs   (commit 40d23c4, whose script is as at 8e03dbf, the final code commit of P001-A.I version 3f; integration test as at 4dffe71, canaries as at 23ec4b5; run in the branch's worktree at 40d23c4, whose scripts/ had no uncommitted change (git diff --quiet HEAD -- scripts/); 2026-12-09T17:41:42Z, v24.22.3; NODE_TEST_CONTEXT unset; TMPDIR=<scratch>/rework-I3f/int/tmp; HOME=<scratch>/rework-I3f/int/home; GRADLE_USER_HOME=<scratch>/rework-I3f/int/gradle; JAVA_TOOL_OPTIONS had -Duser.home=<scratch>/rework-I3f/int/userhome and -Djava.io.tmpdir=<scratch>/rework-I3f/int/jtmp appended, its value not printed; run in a private mount namespace (unshare -m) whose /tmp was an empty tmpfs apart from the folder that holds <scratch>, bound back in; the test installs into a temporary HOME and ANDROID_HOME under TMPDIR and deletes them; this log replaces version 3e's, at 7721f90)
++✔ I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics (10524.386219ms)
+ ℹ installed: cmdline-tools 24.0, platform-tools 37.0.3 (newest at install time), build-tools 36.0.0
+ ℹ tests 1
+ ℹ suites 0
+@@ -8,11 +8,11 @@ $ ANDROID_SDK_INTEGRATION=1 PATH=/opt/node24/bin:$PATH node --test --test-report
+ ℹ cancelled 0
+ ℹ skipped 0
+ ℹ todo 0
+-ℹ duration_ms 14317.537776
+-exit 0; real 14.360509316 s
++ℹ duration_ms 10592.730363
++exit 0; real 10.639754615 s
+ after the run, measured: in /tmp, apart from the folder that holds <scratch>, one entry: /tmp/hsperfdata_root, a folder
+   (mode 755) with 0 entries (before the run: none). The CLI's JVM creates that folder when it is missing and leaves it
+   there, empty, whatever java.io.tmpdir says; its performance-data file in it is removed when the JVM exits (R7). Entries
+-  in <scratch>/rework-I3e/int/userhome: 0, in .../int/jtmp: 0, in TMPDIR: 0, in HOME: 0, in GRADLE_USER_HOME: 0; paths
++  in <scratch>/rework-I3f/int/userhome: 0, in .../int/jtmp: 0, in TMPDIR: 0, in HOME: 0, in GRADLE_USER_HOME: 0; paths
+   newer than a marker made before the run, in /root/android-sdk /root/.android /root/.gradle /root/.java /root/.kotlin
+   /root/.m2 /root/.cache/JNA: 0.
+diff --git a/evidence/P001-A.I/lint.txt b/evidence/P001-A.I/lint.txt
+index 82f79af..b9e53f6 100644
+--- a/evidence/P001-A.I/lint.txt
++++ b/evidence/P001-A.I/lint.txt
+@@ -1,5 +1,5 @@
+-# P001-A.I version 3e: lint, strict types and the sizes, at commit 7721f90, the final code (script as at bd3e0a7, tests
+-# as at 7721f90, mutations.py as at 57d84e4), 2026-12-09, run from the repository root. Tools: shellcheck 0.11.0, Node
++# P001-A.I version 3f: lint, strict types and the sizes, at commit 40d23c4, whose script and tests are as at 8e03dbf, the
++# final code (mutations.py as at 40d23c4), 2026-12-09, run from the repository root. Tools: shellcheck 0.11.0, Node
+ # v24.22.3, ESLint v9.39.5 with the repository's eslint.config.mjs, TypeScript 5.9.3, ruff 0.16.9, mypy 2.3.1; for the
+ # sizes only, shfmt v3.15.0 and prettier 3.10.2.
+ # Each command: the line after "$", its output, its exit code (a pipeline's, with pipefail).
+@@ -10,25 +10,26 @@ exit 0
+ 
+ ## Shell: shellcheck -o all (every optional check too), findings counted by code, then those other than SC2250 and SC2292
+ $ shellcheck -o all -f gcc scripts/p001/android-sdk.sh | grep -o 'SC[0-9]*' | sort | uniq -c
+-     53 SC2250
+-      9 SC2292
++     57 SC2250
++     10 SC2292
+       2 SC2312
+ exit 1
+ 
+ $ shellcheck -o all -f gcc scripts/p001/android-sdk.sh | grep -v -e SC2250 -e SC2292
+-scripts/p001/android-sdk.sh:33:8: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+-scripts/p001/android-sdk.sh:33:62: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
++scripts/p001/android-sdk.sh:34:8: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
++scripts/p001/android-sdk.sh:34:62: note: Consider invoking this command separately to avoid masking its return value (or use '|| true' to ignore). [SC2312]
+ exit 1
+ 
+ ## Shell: code lines and complexity per function, limit 10 (the counter left evidence/ by D-170; run from git)
+-$ git show 68c4767:evidence/P001-A.I/shmetrics.sh > <scratch>/rework-I3e/shmetrics.sh
++$ git show 68c4767:evidence/P001-A.I/shmetrics.sh > <scratch>/rework-I3f/shmetrics.sh
+ exit 0
+ 
+-$ bash <scratch>/rework-I3e/shmetrics.sh scripts/p001/android-sdk.sh
+-code lines: 52
+-  (top level)  complexity 10
++$ bash <scratch>/rework-I3f/shmetrics.sh scripts/p001/android-sdk.sh
++code lines: 56
++  (top level)  complexity 8
+   fetch        complexity 3
+   missing      complexity 5
++  preflight    complexity 5
+   say          complexity 1
+   vacant       complexity 3
+ exit 0
+@@ -54,12 +55,12 @@ $ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-android-sdk.te
+   100:1    warning  Function 'served' has a complexity of 3. Maximum allowed is 1     complexity
+   118:1    warning  Async function 'run' has a complexity of 4. Maximum allowed is 1  complexity
+   149:1    warning  Function 'place' has a complexity of 6. Maximum allowed is 1      complexity
+-  193:133  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
+-  195:42   warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
+-  241:164  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
+-  290:125  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
+-  314:366  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
+-  341:125  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
++  194:133  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
++  196:42   warning  Arrow function has a complexity of 2. Maximum allowed is 1        complexity
++  250:164  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
++  299:125  warning  Async arrow function has a complexity of 3. Maximum allowed is 1  complexity
++  323:366  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
++  350:125  warning  Async arrow function has a complexity of 2. Maximum allowed is 1  complexity
+ 
+ ✖ 17 problems (0 errors, 17 warnings)
+ 
+@@ -102,71 +103,60 @@ script, prettier --no-config --print-width 100 for JavaScript (D-176: a line tar
+ shmetrics.sh (above) on the committed shell script, whose top level counts as one function; for JavaScript,
+ npx eslint --no-config-lookup --rule '{"complexity":["warn",0]}' -f json --stdin --stdin-filename <file> (functions
+ only; module-level code is not counted). Total complexity is fns plus dec.
+-Commits: 317cf0d is version 3d, where this round starts; 83fee94 holds the tests first (red log r10); bd3e0a7 is
+-version 3e at green (vacant), before the simplify pass; de08ff0 is the simplify pass; 57d84e4 adds only mutations.py
+-and a task line; 7721f90, the final code, gives R11's cmdline-tools/latest cases their launcher again, which de08ff0
+-had taken out (below).
++Commits: 83fd573 is version 3e, where this round starts; 71b8ccd holds the tests first (red log r11); a52ce39 is
++version 3f at green, before the simplify pass; 8e03dbf is the simplify pass, the final code; 40d23c4 adds only
++mutations.py.
+ 
+   commit   file                              lines  code  fns  dec  max
+-  317cf0d  android-sdk.sh                       66    66    4   15   10
+-  317cf0d  p001-android-sdk.test.mjs           303   456   41   22    5
+-  317cf0d  p001-android-sdk.integration.mjs     47    61    6    4    2
+-  317cf0d  p001-android-sdk.canaries.mjs        15    21    0    0    0
+-  83fee94  android-sdk.sh                       66    66    4   15   10
+-  83fee94  p001-android-sdk.test.mjs           349   488   50   27    6
+-  83fee94  p001-android-sdk.integration.mjs     47    61    6    4    2
+-  83fee94  p001-android-sdk.canaries.mjs        15    21    0    0    0
+-  bd3e0a7  android-sdk.sh                       70    70    5   17   10
+-  bd3e0a7  p001-android-sdk.test.mjs           349   488   50   27    6
+-  bd3e0a7  p001-android-sdk.integration.mjs     47    61    6    4    2
+-  bd3e0a7  p001-android-sdk.canaries.mjs        15    21    0    0    0
+-  de08ff0  android-sdk.sh                       70    70    5   17   10
+-  de08ff0  p001-android-sdk.test.mjs           347   485   50   27    6
+-  de08ff0  p001-android-sdk.integration.mjs     47    61    6    4    2
+-  de08ff0  p001-android-sdk.canaries.mjs        15    21    0    0    0
+-  57d84e4  android-sdk.sh                       70    70    5   17   10
+-  57d84e4  p001-android-sdk.test.mjs           347   485   50   27    6
+-  57d84e4  p001-android-sdk.integration.mjs     47    61    6    4    2
+-  57d84e4  p001-android-sdk.canaries.mjs        15    21    0    0    0
+-  7721f90  android-sdk.sh                       70    70    5   17   10
+-  7721f90  p001-android-sdk.test.mjs           350   488   50   27    6
+-  7721f90  p001-android-sdk.integration.mjs     47    61    6    4    2
+-  7721f90  p001-android-sdk.canaries.mjs        15    21    0    0    0
+-
+-The simplify pass, bd3e0a7 to 7721f90:
+-- installer (scripts/p001/android-sdk.sh): unchanged, 70 code lines; total complexity 22 (17 decision points over 5
+-  functions); highest 10, its top level, at the limit.
+-- unit tests (p001-android-sdk.test.mjs): 488 code lines at both ends; total complexity 77 (50 functions, 27 decision
+-  points); highest 6 (place()). de08ff0 cut 488 to 485 by leaving the stub launcher out of R11's cmdline-tools/latest
+-  cases; with that, the planted defect "R3 any executable bin/android counts as the tools" passed all 16 tests (the
+-  planted-defect run at 57d84e4: 116 of 117 caught), so 7721f90 puts the launcher back: simplicity never removes
+-  protection (CLAUDE.md D15, D16).
+-- integration test 61 and canary list 21 code lines, unchanged; all three test files 570 at both ends.
+-This round, 317cf0d to 7721f90: installer 66 to 70 code lines, total complexity 19 to 22 (vacant() and the pre-flight
+-loop: 4 to 5 functions, 15 to 17 decision points), highest 10 to 10; unit tests 456 to 488 code lines, total complexity
+-63 to 77, highest 5 to 6 (the outside() check moved into run() for every run, the read-at-timeout guard, installs(),
+-place() and the 22 R11 cases with their pass side).
+-What was tried, for cuts under 2 times. Installer, measured on a copy of bd3e0a7's script with shfmt and shmetrics.sh:
+-vacant() taking the test as its first argument (vacant -d <path> ..., vacant -f <path> ...), so the two "[ ... ] ||"
+-before it go: 70 code lines (the same), total complexity 22 to 21, highest 10 to 8; not taken, because the
+-cmdline-tools/latest call, which must refuse anything, then needs a test that is always false for a path (-z), a trick a
+-reader has to decode. One refusal text for every path (dropping vacant()'s second argument): no line and no branch
+-saved, since each argument sits on a line that stays, and R11's line would no longer say what the thing is not. Unit
+-tests: place() without the stub launcher for the latest cases (488 to 485; taken in de08ff0, undone in 7721f90, above).
+-Considered and not measured: R11's cases as subtests (adds a t.test wrapper per case, more lines, and changes the
+-suite's test count) and the two R11 tests as one table (mixes a refusal and a passing install in one test and loses the
+-pass side's own test name, which ruling 3 of version 3e asks for). Halving the tests would mean dropping tests or the
+-whole-output comparisons the reviews asked for, and simplicity never removes protection. Version 3d's simplify pass and
+-what it tried: git show 317cf0d:evidence/P001-A.I/lint.txt.
++  83fd573  android-sdk.sh                       70    70    5   17   10
++  83fd573  p001-android-sdk.test.mjs           350   488   50   27    6
++  83fd573  p001-android-sdk.integration.mjs     47    61    6    4    2
++  83fd573  p001-android-sdk.canaries.mjs        15    21    0    0    0
++  71b8ccd  android-sdk.sh                       70    70    5   17   10
++  71b8ccd  p001-android-sdk.test.mjs           359   498   51   27    6
++  71b8ccd  p001-android-sdk.integration.mjs     47    61    6    4    2
++  71b8ccd  p001-android-sdk.canaries.mjs        15    21    0    0    0
++  a52ce39  android-sdk.sh                       71    71    5   19   12
++  a52ce39  p001-android-sdk.test.mjs           359   498   51   27    6
++  a52ce39  p001-android-sdk.integration.mjs     47    61    6    4    2
++  a52ce39  p001-android-sdk.canaries.mjs        15    21    0    0    0
++  8e03dbf  android-sdk.sh                       74    74    6   19    8
++  8e03dbf  p001-android-sdk.test.mjs           359   498   51   27    6
++  8e03dbf  p001-android-sdk.integration.mjs     47    61    6    4    2
++  8e03dbf  p001-android-sdk.canaries.mjs        15    21    0    0    0
++  40d23c4  android-sdk.sh                       74    74    6   19    8
++  40d23c4  p001-android-sdk.test.mjs           359   498   51   27    6
++  40d23c4  p001-android-sdk.integration.mjs     47    61    6    4    2
++  40d23c4  p001-android-sdk.canaries.mjs        15    21    0    0    0
++
++The simplify pass, a52ce39 to 8e03dbf:
++- installer (scripts/p001/android-sdk.sh): 71 to 74 code lines; total complexity 24 to 25 (5 to 6 functions, 19
++  decision points at both ends); highest 12 to 8. a52ce39's two decision points (the relative path's test and the
++  guard's -L half) took the top level from 10 to 12, over the limit of 10; the two pre-flight lines move into
++  preflight(), called once, which brings the top level to 8 and preflight() to 5, at the cost of 3 lines (its first
++  line, its closing brace and the call). It cuts no branch: it is there for the limit.
++- unit tests (p001-android-sdk.test.mjs): unchanged, 498 code lines; total complexity 78 (51 functions, 27 decision
++  points); highest 6 (place()).
++- integration test 61 and canary list 21 code lines, unchanged.
++This round, 83fd573 to 8e03dbf: installer 70 to 74 code lines, total complexity 22 to 25, highest 10 to 8; unit tests
++488 to 498 code lines, total complexity 77 to 78, highest 6 to 6 (the new R1 test; place()'s two link kinds in one
++branch, which places the target beside the link, so the R11 case for a link to a regular file costs no branch).
++What was tried, for cuts under 2 times. Considered and not taken: the guard as one test, [ -f "$p" -a ! -L "$p" ],
++which shmetrics.sh would count as no decision point, but -a is not well defined (shellcheck SC2166) and the condition
++is the same; the absolute path without a branch, SDK="$(realpath -ms -- "$SDK")", which drops a trailing newline from
++the path and folds .. lexically (R1 promises whatever characters); -- on every command that takes the path, in place of
++the absolute path, which unzip does not accept and which would still hand the CLI a relative --sdk; a constant for
++"$CLI_HOME/bin/android-cli" (5 uses), one more line and no branch saved. Version 3e's simplify pass and what it tried:
++git show 83fd573:evidence/P001-A.I/lint.txt.
+ 
+ ## Notes
+ - shellcheck's default set is clean. The optional checks (-o all) find only SC2250 (braces around every variable),
+-  SC2292 ([[ ]] instead of [ ]), both style options the default set leaves out, and SC2312 at line 33, a return value
++  SC2292 ([[ ]] instead of [ ]), both style options the default set leaves out, and SC2312 at line 34, a return value
+   masked in a command substitution: missing() compares the CLI's SHA-256 with the pin, and a missing file must give an
+-  empty sum (so the CLI counts as missing), not stop the script. vacant() and the pre-flight lines add 5 SC2250 and 1
+-  SC2292 (48 and 8 at 317cf0d).
++  empty sum (so the CLI counts as missing), not stop the script. Version 3f's lines add 4 SC2250 and 1 SC2292 (53 and 9
++  at 83fd573).
+ - Every function is within the limits (complexity at most 10, nesting depth at most 3). The highest are the shell
+-  script's top level (10), the test helpers place() (6) and installed() (5) and, in mutations.py, 1: plant() does not
++  script's top level (8), the test helpers place() (6) and installed() (5) and, in mutations.py, 1: plant() does not
+   branch (every defect is a plain string).
+ - The three JavaScript files type-check with strict, noUncheckedIndexedAccess and exactOptionalPropertyTypes, and hold
+   no JSDoc type-assertion cast (the grep counts /** @type {…} */ ( and finds none; exit 1 means no line matched).
+diff --git a/evidence/P001-A.I/mutations.txt b/evidence/P001-A.I/mutations.txt
+index 36dc9a6..09123c8 100644
+--- a/evidence/P001-A.I/mutations.txt
++++ b/evidence/P001-A.I/mutations.txt
+@@ -1,138 +1,136 @@
+-# P001-A.I planted defects: 117 of 117 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
+-# Run 1, version 3e's tests: at commit 7721f90, the final code (script as at bd3e0a7, tests as at 7721f90, this list as
+-# at 57d84e4), in a throwaway git worktree (<scratch>/rework-I3e/wt-mutc, removed afterwards), Node v24.22.3, 9 Dec 2026 from
+-# 16:27:17Z, NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3e/tmp/mutc, PATH=/opt/node24/bin:$PATH: real 12m40.5s. Command
+-# (the worktree's own copy of the runner): python3 <scratch>/rework-I3e/wt-mutc/evidence/P001-A.I/mutations.py
+-# <scratch>/rework-I3e/wt-mutc <scratch>/rework-I3e/mutc.txt
+-# The first 7: the re-review of version 3d's survivors (spec conformance 0: four writes, each made and removed while
+-# downloading only or while unpacking only; break it 0: R11's old -f form; break it 1 and spec conformance 2: -e) and
+-# the HOME check's passing side (ruling 3). Then version 3e's 15 checks: each path R11 guards, each kind of thing in the
+-# way, both sides of each guard. Then version 3d's 95, the same names; 6 of them, R11's, rewritten for vacant(). After
+-# all runs, /platform-tools, /platforms, /build-tools and /android-sdk did not exist (break-it 10).
+-# Before run 1, the same list at 57d84e4 (tests as at de08ff0, the simplify pass) caught 116 of 117; the one line that
+-# differs:
+-# SURVIVED pass 16 fail 0  R3 any executable bin/android counts as the tools  <- 
+-# de08ff0 had taken the stub launcher out of R11's cmdline-tools/latest cases; 7721f90 puts it back (tests only), and
+-# with this defect planted R11 then fails on its assertion (15 of 16 pass).
+-CAUGHT   pass 8 fail 8  a download folder in HOME while downloading, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
+-CAUGHT   pass 8 fail 8  a download folder beside the SDK folder while downloading, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
+-CAUGHT   pass 12 fail 4  a file in HOME while unpacking, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link
+-CAUGHT   pass 12 fail 4  a file beside the SDK folder while unpacking, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link
+-CAUGHT   pass 15 fail 1  R11 the old -f form: only a regular file named cmdline-tools refused (break it 0)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 8 fail 8  R11 -e: every existing cmdline-tools refused, a folder too (break it 1, spec conformance 2)  <- R1 with neither HOME nor ANDROID_HOME set it; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R1 HOME needed even with ANDROID_HOME set (ruling 3)  <- R1 with neither HOME nor ANDROID_HOME set it
+-CAUGHT   pass 15 fail 1  R11 a link to a folder refused  <- R11 an empty cmdline-tools folder, or a link
+-CAUGHT   pass 15 fail 1  R11 a FIFO or a regular file passes (vacant sees only links)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 a regular file counts as a folder (-e for -d)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 the SDK folder not checked  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 .android not checked  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 .android/bin not checked  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 android-cli not checked  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 anything at android-cli counts (-e for -f)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 checked after the SDK folder is made  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 cmdline-tools/latest not checked  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 the refusal line without the path  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 the refusal line without what it is not  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 14 fail 2  R1 ANDROID_HOME needed (ruling 3)  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it
+-CAUGHT   pass 15 fail 1  R1 the SDK folder not made when it is missing  <- R1 with ANDROID_HOME unset the SDK is $HOME/
+-CAUGHT   pass 0 fail 16  R9 no argument refused and one accepted  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins; R9 any argument prints the usage line and ex
+-CAUGHT   pass 1 fail 15  a lock file beside the SDK folder (spec 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 4 fail 12  a download folder in HOME, removed at exit (spec 0, reproduce 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 4 fail 12  a download folder beside the SDK folder, removed at exit (spec 0, reproduce 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R11 a link to nowhere at cmdline-tools/latest passes the guard (break-it 1)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 a file named cmdline-tools passes the guard (break-it 1)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 the archive fetched, then refused (break-it 1)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 8 fail 8  a token's tail on stderr on the install path (break-it 2, P1)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  part of a secret key on stderr on the install path (break-it 2, P2)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  a token's tail on stderr when the CLI fails (break-it 2, P4)  <- R8 a CLI that exits non-zero makes the insta
+-CAUGHT   pass 8 fail 8  the proxy password in capitals on stderr (break-it 2, P5)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  the archive unpacked before its checksum is compared (break-it 5, P6)  <- R1 a download whose SHA-1 does not match is 
+-CAUGHT   pass 14 fail 2  part of a key on stderr on exit 3 (break-it 2, P7)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
+-CAUGHT   pass 14 fail 2  a token's tail in the exit-3 line (break-it 2, P8)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
+-CAUGHT   pass 15 fail 1  the JVM options on stderr when the CLI installs nothing (spec 2)  <- R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  a token on stderr when the CLI installs nothing (reproduce 0)  <- R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 3 fail 13  the download folder in TMPDIR (spec 3)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  the download folder made before the no-op check (spec 4)  <- R2 on a complete SDK a second run prints one
+-CAUGHT   pass 15 fail 1  the revision matched as a pattern, no -F (spec 8)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 6 fail 10  the CLI's sum read with its file name (break-it 0)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 9 fail 7  a download's sum read with its file name (break-it 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o
+-CAUGHT   pass 8 fail 8  R1 the terms' link not printed  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 13 fail 3  R1 the terms' link printed on a no-op run too  <- R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R2 on a complete SDK a second run prints one
+-CAUGHT   pass 8 fail 8  R1 the terms' link on stderr  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R1 the terms' link printed after the CLI ran  <- R8 a CLI that exits non-zero makes the insta
+-CAUGHT   pass 8 fail 8  R1 the terms' link changed  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 14 fail 2  R1 a connection closed mid-download (curl exit 18) not a failed download  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 14 fail 2  exit 4 prints the proxy and JVM options (spec 1, break-it 6)  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 14 fail 2  exit 4 names the proxy, as the reviewer planted it (spec 1)  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 14 fail 2  exit 3 prints two tokens (break-it 6)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
+-CAUGHT   pass 15 fail 1  exit 6 prints a token (break-it 6)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  exit 5 prints the JVM options (break-it 6)  <- R8 a CLI that exits non-zero makes the insta
+-CAUGHT   pass 15 fail 1  a CLI that exits non-zero passes when it installed everything (spec 2)  <- R8 a CLI that exits non-zero makes the insta
+-CAUGHT   pass 15 fail 1  HOME and ANDROID_HOME unset exit 4 (spec 3)  <- R1 with neither HOME nor ANDROID_HOME set it
+-CAUGHT   pass 15 fail 1  the HOME check before the usage check (spec 3)  <- R9 any argument prints the usage line and ex
+-CAUGHT   pass 8 fail 8  --no-metrics after the packages (spec 7)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  the CLI's stderr through version 2's banner filter (break-it 1)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 14 fail 2  curl prints its own errors, -S (break-it 2)  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 7 fail 9  curl reads the caller's .curlrc, no -q (break-it 2)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
+-CAUGHT   pass 15 fail 1  a lock that does not wait (break-it 5)  <- R10 of two installs racing into one SDK the 
+-CAUGHT   pass 8 fail 8  the CLI called without --sdk (break-it 10)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  curl without -f (break-it 12)  <- R1 an HTTP 404 or a lost connection exits 4 
+-CAUGHT   pass 15 fail 1  any Pkg.Revision=2... counts as the tools (break-it 12)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R1 the archive's checksum not checked  <- R1 a download whose SHA-1 does not match is 
+-CAUGHT   pass 15 fail 1  R1 the CLI's checksum not checked  <- R1 a CLI whose SHA-256 does not match is ref
+-CAUGHT   pass 13 fail 3  R1 the archive unpacked before its checksum is checked  <- R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 15 fail 1  R1 the CLI installed before its checksum is checked  <- R1 a CLI whose SHA-256 does not match is ref
+-CAUGHT   pass 13 fail 3  R1 a refused download left behind (no trap)  <- R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a
+-CAUGHT   pass 15 fail 1  R1 the CLI installed without the execute bit  <- R1 from zero, the tools and the pinned CLI a
+-CAUGHT   pass 11 fail 5  R1 the CLI placed where the launcher does not look  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o
+-CAUGHT   pass 12 fail 4  R1 the tools unpacked into the wrong folder  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link
+-CAUGHT   pass 14 fail 2  R1 a checksum mismatch exits 1  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
+-CAUGHT   pass 14 fail 2  R1 a failed download exits 3  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 14 fail 2  R1 a failed download without curl's exit code  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
+-CAUGHT   pass 15 fail 1  R1 the default SDK folder moved  <- R1 with ANDROID_HOME unset the SDK is $HOME/
+-CAUGHT   pass 15 fail 1  R1 HOME unset with another message  <- R1 with neither HOME nor ANDROID_HOME set it
+-CAUGHT   pass 13 fail 3  R2 a second run installs again  <- R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R2 on a complete SDK a second run prints one
+-CAUGHT   pass 13 fail 3  R2 the lock is a file, written by every run  <- R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R2 on a complete SDK a second run prints one
+-CAUGHT   pass 13 fail 3  R2 the no-op message changed  <- R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R2 on a complete SDK a second run prints one
+-CAUGHT   pass 15 fail 1  R3 an empty package.xml counts  <- R3 only the pinned items count: a CLI with o
+-CAUGHT   pass 15 fail 1  R3 any CLI file counts (no SHA-256 check)  <- R3 only the pinned items count: a CLI with o
+-CAUGHT   pass 15 fail 1  R3 any executable bin/android counts as the tools  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R3 the revision matched as part of the line (no -x)  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 12 fail 4  R3 the packages not checked  <- R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 6 fail 10  R3 build-tools pinned to 37.0.0 (version 1's pin)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  R3 platform-tools left out of the packages  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  R4 the CLI's stderr passed through  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  R4 the CLI's stdout dropped (version 1's behaviour)  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  R4 the CLI's stdout on stdout  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 1 fail 15  R4 the script's own lines on stderr  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R4 exit 1 prints a token  <- R1 with neither HOME nor ANDROID_HOME set it
+-CAUGHT   pass 15 fail 1  R4 exit 2 prints a token  <- R9 any argument prints the usage line and ex
+-CAUGHT   pass 7 fail 9  R4 curl not silent, no -s  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
+-CAUGHT   pass 8 fail 8  R4 JAVA_TOOL_OPTIONS printed on the install path  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 8 fail 8  R7 --no-metrics removed  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R7 the CLI runs with the caller's HOME  <- R7 the CLI runs once with exactly --no-metri
+-CAUGHT   pass 15 fail 1  R7 the CLI runs without ANDROID_USER_HOME  <- R7 the CLI runs once with exactly --no-metri
+-CAUGHT   pass 15 fail 1  R7 XDG_CACHE_HOME left to the caller  <- R7 the CLI runs once with exactly --no-metri
+-CAUGHT   pass 15 fail 1  R7 XDG_CONFIG_HOME left to the caller  <- R7 the CLI runs once with exactly --no-metri
+-CAUGHT   pass 15 fail 1  R7 XDG_DATA_HOME left to the caller  <- R7 the CLI runs once with exactly --no-metri
+-CAUGHT   pass 5 fail 11  R7 the CLI's home outside the SDK  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 10 fail 6  R7 a file written into the caller's HOME  <- R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri
+-CAUGHT   pass 15 fail 1  R8 the check after the install removed  <- R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R8 the check after the install exits 1  <- R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R8 the check after the install names only the first item  <- R8 a CLI that installs nothing makes the ins
+-CAUGHT   pass 15 fail 1  R8 a failing CLI exits 1  <- R8 a CLI that exits non-zero makes the insta
+-CAUGHT   pass 15 fail 1  R8 a failing CLI without its exit code  <- R8 a CLI that exits non-zero makes the insta
+-CAUGHT   pass 15 fail 1  R9 any argument starts an install  <- R9 any argument prints the usage line and ex
+-CAUGHT   pass 15 fail 1  R9 --check accepted  <- R9 any argument prints the usage line and ex
+-CAUGHT   pass 15 fail 1  R9 usage printed on stdout  <- R9 any argument prints the usage line and ex
+-CAUGHT   pass 15 fail 1  R9 usage exits 1  <- R9 any argument prints the usage line and ex
+-CAUGHT   pass 15 fail 1  R10 no lock  <- R10 of two installs racing into one SDK the 
+-CAUGHT   pass 15 fail 1  R10 the missing list worked out before the lock  <- R10 of two installs racing into one SDK the 
+-CAUGHT   pass 15 fail 1  R11 a foreign folder deleted and replaced  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 a foreign folder moved aside without a word  <- R11 anything in the way is refused with exit
+-CAUGHT   pass 15 fail 1  R11 the refusal exits 0  <- R11 anything in the way is refused with exit
+-restored: scripts/test/p001-android-sdk.test.mjs pass 16 fail 0
+-# Run 2, version 3d's script and tests: the 6 defects of this list that apply to version 3d's script (the four writes,
++# P001-A.I planted defects: 121 of 121 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
++# Run 1, version 3f's tests: at commit 40d23c4, whose script and tests are as at 8e03dbf, the final code (this list as
++# at 40d23c4), in a throwaway git worktree (<scratch>/rework-I3f/wt-muta, removed afterwards), Node v24.22.3, 9 Dec 2026
++# from 17:41:22Z, NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3f/tmp/muta, PATH=/opt/node24/bin:$PATH: real
++# 14m20.3s. Command (the worktree's own copy of the runner): python3
++# <scratch>/rework-I3f/wt-muta/evidence/P001-A.I/mutations.py <scratch>/rework-I3f/wt-muta <scratch>/rework-I3f/muta.txt
++# The first 4: the re-review of version 3e (spec conformance a 0: the guard's -L half dropped; break it a 0 and b 0: the
++# relative SDK path left relative; then the same line taken from HOME, and applied to an absolute path too). Then
++# version 3e's 117, the same names; "R11 checked after the SDK folder is made" now moves the preflight() call below
++# mkdir. After all runs, /platform-tools, /platforms, /build-tools and /android-sdk did not exist (break-it 10).
++CAUGHT   pass 16 fail 1  R11 a link to a regular file at android-cli passes (the -L half dropped; spec 0)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R1 a relative SDK path left relative: a first - read as an option (break a 0, break b 0)  <- R1 a relative ANDROID_HOME that starts with 
++CAUGHT   pass 16 fail 1  R1 a relative SDK path taken from HOME, not the working folder  <- R1 a relative ANDROID_HOME that starts with 
++CAUGHT   pass 2 fail 15  R1 an absolute SDK path prefixed with the working folder too  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  a download folder in HOME while downloading, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
++CAUGHT   pass 8 fail 9  a download folder beside the SDK folder while downloading, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
++CAUGHT   pass 12 fail 5  a file in HOME while unpacking, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link
++CAUGHT   pass 12 fail 5  a file beside the SDK folder while unpacking, removed (spec conformance 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link
++CAUGHT   pass 16 fail 1  R11 the old -f form: only a regular file named cmdline-tools refused (break it 0)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 9 fail 8  R11 -e: every existing cmdline-tools refused, a folder too (break it 1, spec conformance 2)  <- R1 with neither HOME nor ANDROID_HOME set it; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R1 HOME needed even with ANDROID_HOME set (ruling 3)  <- R1 with neither HOME nor ANDROID_HOME set it
++CAUGHT   pass 16 fail 1  R11 a link to a folder refused  <- R11 an empty cmdline-tools folder, or a link
++CAUGHT   pass 16 fail 1  R11 a FIFO or a regular file passes (vacant sees only links)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 a regular file counts as a folder (-e for -d)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 the SDK folder not checked  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 .android not checked  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 .android/bin not checked  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 android-cli not checked  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 anything at android-cli counts (-e for -f)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 checked after the SDK folder is made  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 cmdline-tools/latest not checked  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 the refusal line without the path  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 the refusal line without what it is not  <- R11 anything in the way is refused with exit
++CAUGHT   pass 15 fail 2  R1 ANDROID_HOME needed (ruling 3)  <- R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it
++CAUGHT   pass 16 fail 1  R1 the SDK folder not made when it is missing  <- R1 with ANDROID_HOME unset the SDK is $HOME/
++CAUGHT   pass 0 fail 17  R9 no argument refused and one accepted  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins; R9 any argument prints the usage line and ex
++CAUGHT   pass 1 fail 16  a lock file beside the SDK folder (spec 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 4 fail 13  a download folder in HOME, removed at exit (spec 0, reproduce 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 4 fail 13  a download folder beside the SDK folder, removed at exit (spec 0, reproduce 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R11 a link to nowhere at cmdline-tools/latest passes the guard (break-it 1)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 a file named cmdline-tools passes the guard (break-it 1)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 the archive fetched, then refused (break-it 1)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 8 fail 9  a token's tail on stderr on the install path (break-it 2, P1)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  part of a secret key on stderr on the install path (break-it 2, P2)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  a token's tail on stderr when the CLI fails (break-it 2, P4)  <- R8 a CLI that exits non-zero makes the insta
++CAUGHT   pass 8 fail 9  the proxy password in capitals on stderr (break-it 2, P5)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  the archive unpacked before its checksum is compared (break-it 5, P6)  <- R1 a download whose SHA-1 does not match is 
++CAUGHT   pass 15 fail 2  part of a key on stderr on exit 3 (break-it 2, P7)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
++CAUGHT   pass 15 fail 2  a token's tail in the exit-3 line (break-it 2, P8)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
++CAUGHT   pass 16 fail 1  the JVM options on stderr when the CLI installs nothing (spec 2)  <- R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  a token on stderr when the CLI installs nothing (reproduce 0)  <- R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 3 fail 14  the download folder in TMPDIR (spec 3)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  the download folder made before the no-op check (spec 4)  <- R2 on a complete SDK a second run prints one
++CAUGHT   pass 16 fail 1  the revision matched as a pattern, no -F (spec 8)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 6 fail 11  the CLI's sum read with its file name (break-it 0)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 9 fail 8  a download's sum read with its file name (break-it 0)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o
++CAUGHT   pass 8 fail 9  R1 the terms' link not printed  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 14 fail 3  R1 the terms' link printed on a no-op run too  <- R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R2 on a complete SDK a second run prints one
++CAUGHT   pass 8 fail 9  R1 the terms' link on stderr  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R1 the terms' link printed after the CLI ran  <- R8 a CLI that exits non-zero makes the insta
++CAUGHT   pass 8 fail 9  R1 the terms' link changed  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 15 fail 2  R1 a connection closed mid-download (curl exit 18) not a failed download  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 15 fail 2  exit 4 prints the proxy and JVM options (spec 1, break-it 6)  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 15 fail 2  exit 4 names the proxy, as the reviewer planted it (spec 1)  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 15 fail 2  exit 3 prints two tokens (break-it 6)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
++CAUGHT   pass 16 fail 1  exit 6 prints a token (break-it 6)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  exit 5 prints the JVM options (break-it 6)  <- R8 a CLI that exits non-zero makes the insta
++CAUGHT   pass 16 fail 1  a CLI that exits non-zero passes when it installed everything (spec 2)  <- R8 a CLI that exits non-zero makes the insta
++CAUGHT   pass 16 fail 1  HOME and ANDROID_HOME unset exit 4 (spec 3)  <- R1 with neither HOME nor ANDROID_HOME set it
++CAUGHT   pass 16 fail 1  the HOME check before the usage check (spec 3)  <- R9 any argument prints the usage line and ex
++CAUGHT   pass 8 fail 9  --no-metrics after the packages (spec 7)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  the CLI's stderr through version 2's banner filter (break-it 1)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 15 fail 2  curl prints its own errors, -S (break-it 2)  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 7 fail 10  curl reads the caller's .curlrc, no -q (break-it 2)  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
++CAUGHT   pass 16 fail 1  a lock that does not wait (break-it 5)  <- R10 of two installs racing into one SDK the 
++CAUGHT   pass 8 fail 9  the CLI called without --sdk (break-it 10)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  curl without -f (break-it 12)  <- R1 an HTTP 404 or a lost connection exits 4 
++CAUGHT   pass 16 fail 1  any Pkg.Revision=2... counts as the tools (break-it 12)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R1 the archive's checksum not checked  <- R1 a download whose SHA-1 does not match is 
++CAUGHT   pass 16 fail 1  R1 the CLI's checksum not checked  <- R1 a CLI whose SHA-256 does not match is ref
++CAUGHT   pass 14 fail 3  R1 the archive unpacked before its checksum is checked  <- R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 16 fail 1  R1 the CLI installed before its checksum is checked  <- R1 a CLI whose SHA-256 does not match is ref
++CAUGHT   pass 14 fail 3  R1 a refused download left behind (no trap)  <- R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a
++CAUGHT   pass 16 fail 1  R1 the CLI installed without the execute bit  <- R1 from zero, the tools and the pinned CLI a
++CAUGHT   pass 11 fail 6  R1 the CLI placed where the launcher does not look  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o
++CAUGHT   pass 12 fail 5  R1 the tools unpacked into the wrong folder  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link
++CAUGHT   pass 15 fail 2  R1 a checksum mismatch exits 1  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is 
++CAUGHT   pass 15 fail 2  R1 a failed download exits 3  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 15 fail 2  R1 a failed download without curl's exit code  <- R1 an HTTP 404 or a lost connection exits 4 ; R4 every test compares the whole output of i
++CAUGHT   pass 16 fail 1  R1 the default SDK folder moved  <- R1 with ANDROID_HOME unset the SDK is $HOME/
++CAUGHT   pass 16 fail 1  R1 HOME unset with another message  <- R1 with neither HOME nor ANDROID_HOME set it
++CAUGHT   pass 14 fail 3  R2 a second run installs again  <- R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R2 on a complete SDK a second run prints one
++CAUGHT   pass 14 fail 3  R2 the lock is a file, written by every run  <- R1 a download whose SHA-1 does not match is ; R1 an HTTP 404 or a lost connection exits 4 ; R2 on a complete SDK a second run prints one
++CAUGHT   pass 14 fail 3  R2 the no-op message changed  <- R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R2 on a complete SDK a second run prints one
++CAUGHT   pass 16 fail 1  R3 an empty package.xml counts  <- R3 only the pinned items count: a CLI with o
++CAUGHT   pass 16 fail 1  R3 any CLI file counts (no SHA-256 check)  <- R3 only the pinned items count: a CLI with o
++CAUGHT   pass 16 fail 1  R3 any executable bin/android counts as the tools  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R3 the revision matched as part of the line (no -x)  <- R11 anything in the way is refused with exit
++CAUGHT   pass 13 fail 4  R3 the packages not checked  <- R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 6 fail 11  R3 build-tools pinned to 37.0.0 (version 1's pin)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  R3 platform-tools left out of the packages  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  R4 the CLI's stderr passed through  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  R4 the CLI's stdout dropped (version 1's behaviour)  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  R4 the CLI's stdout on stdout  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 1 fail 16  R4 the script's own lines on stderr  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R4 exit 1 prints a token  <- R1 with neither HOME nor ANDROID_HOME set it
++CAUGHT   pass 16 fail 1  R4 exit 2 prints a token  <- R9 any argument prints the usage line and ex
++CAUGHT   pass 7 fail 10  R4 curl not silent, no -s  <- R1 a CLI whose SHA-256 does not match is ref; R1 a download whose SHA-1 does not match is ; R1 a relative ANDROID_HOME that starts with ; R1 an HTTP 404 or a lost connection exits 4 ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R4 every test compares the whole output of i
++CAUGHT   pass 8 fail 9  R4 JAVA_TOOL_OPTIONS printed on the install path  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 8 fail 9  R7 --no-metrics removed  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R7 the CLI runs with the caller's HOME  <- R7 the CLI runs once with exactly --no-metri
++CAUGHT   pass 16 fail 1  R7 the CLI runs without ANDROID_USER_HOME  <- R7 the CLI runs once with exactly --no-metri
++CAUGHT   pass 16 fail 1  R7 XDG_CACHE_HOME left to the caller  <- R7 the CLI runs once with exactly --no-metri
++CAUGHT   pass 16 fail 1  R7 XDG_CONFIG_HOME left to the caller  <- R7 the CLI runs once with exactly --no-metri
++CAUGHT   pass 16 fail 1  R7 XDG_DATA_HOME left to the caller  <- R7 the CLI runs once with exactly --no-metri
++CAUGHT   pass 5 fail 12  R7 the CLI's home outside the SDK  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R1 with neither HOME nor ANDROID_HOME set it; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R11 anything in the way is refused with exit; R2 on a complete SDK a second run prints one; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri; R8 a CLI that exits non-zero makes the insta; R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 10 fail 7  R7 a file written into the caller's HOME  <- R1 a relative ANDROID_HOME that starts with ; R1 from zero, the tools and the pinned CLI a; R1 with ANDROID_HOME unset the SDK is $HOME/; R10 of two installs racing into one SDK the ; R11 an empty cmdline-tools folder, or a link; R3 only the pinned items count: a CLI with o; R7 the CLI runs once with exactly --no-metri
++CAUGHT   pass 16 fail 1  R8 the check after the install removed  <- R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R8 the check after the install exits 1  <- R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R8 the check after the install names only the first item  <- R8 a CLI that installs nothing makes the ins
++CAUGHT   pass 16 fail 1  R8 a failing CLI exits 1  <- R8 a CLI that exits non-zero makes the insta
++CAUGHT   pass 16 fail 1  R8 a failing CLI without its exit code  <- R8 a CLI that exits non-zero makes the insta
++CAUGHT   pass 16 fail 1  R9 any argument starts an install  <- R9 any argument prints the usage line and ex
++CAUGHT   pass 16 fail 1  R9 --check accepted  <- R9 any argument prints the usage line and ex
++CAUGHT   pass 16 fail 1  R9 usage printed on stdout  <- R9 any argument prints the usage line and ex
++CAUGHT   pass 16 fail 1  R9 usage exits 1  <- R9 any argument prints the usage line and ex
++CAUGHT   pass 16 fail 1  R10 no lock  <- R10 of two installs racing into one SDK the 
++CAUGHT   pass 16 fail 1  R10 the missing list worked out before the lock  <- R10 of two installs racing into one SDK the 
++CAUGHT   pass 16 fail 1  R11 a foreign folder deleted and replaced  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 a foreign folder moved aside without a word  <- R11 anything in the way is refused with exit
++CAUGHT   pass 16 fail 1  R11 the refusal exits 0  <- R11 anything in the way is refused with exit
++restored: scripts/test/p001-android-sdk.test.mjs pass 17 fail 0
++# Run 2 (version 3e's run, kept as it was), version 3d's script and tests: the 6 defects of this list that apply to version 3d's script (the four writes,
+ # -e and the HOME check's passing side; the list AT_317CF0D, which the runner plants when its third argument is
+ # 317cf0d), at commit 317cf0d in a throwaway git worktree (<scratch>/rework-I3e/wt-mutb, removed afterwards), 9 Dec 2026 from
+ # 16:11:16Z, TMPDIR=<scratch>/rework-I3e/tmp/mutb: real 24.1 s. Command: python3 <scratch>/rework-I3e/mut3e.py
+diff --git a/evidence/P001-A.I/review.md b/evidence/P001-A.I/review.md
+index a62e523..02c17b1 100644
+--- a/evidence/P001-A.I/review.md
++++ b/evidence/P001-A.I/review.md
+@@ -1,4 +1,4 @@
+-# P001-A.I: the second and third reviews' findings and the two re-reviews', typed (D-172, D-197)
++# P001-A.I: the second and third reviews' findings and the three re-reviews', typed (D-172, D-197)
+ 
+ ## The second review (version 2 at 387e979): 37 findings, answered by version 3
+ 
+@@ -180,7 +180,7 @@ in the proposals (spec conformance 1; fact check 0, with four rows of this file)
+ | spec conformance | 0 | breaks R7 (its tests) | Tests only, so no red log (ruling 1). `run()` takes `outside()` before every run and compares it after, so every run that reaches a download or an unpack is checked, and every other run too; the one exception, the run whose SDK folder is made in HOME, is listed below with its reason. Every fixture now holds an empty SDK folder, so that no run has to make one in the folder that `outside()` watches (R9 removes it, so that a run that made one would show). Defects "a download folder in HOME while downloading, removed", "a download folder beside the SDK folder while downloading, removed", "a file in HOME while unpacking, removed" and "a file beside the SDK folder while unpacking, removed", each made and removed within the curl step or the unzip step only: each passes all 15 of version 3d's tests (run 2) and is CAUGHT at 7721f90 (run 1: 8, 8, 4 and 4 tests fail). The unit test file passed 20 of 20 runs, and each of the four writes failed the same tests in 20 of 20 runs (`stability.log`). | 83fee94 (tests, spec), 57d84e4 (planted defects), this commit |
+ | spec conformance | 1 | breaks D15, D16 (the report line gives code lines and complexity at both commits) | The report line for `reports/P001-A.md` gives the simplify pass's numbers with their complexity again, as version 3c's did: code lines, total complexity and the highest function, before and after, for the script and the unit tests, with the commits (bd3e0a7→7721f90: script 70→70 LOC, cx 22→22, max 10→10; tests 488→488 LOC, cx 77→77, max 6→6). | proposals |
+ | spec conformance | 2 | breaks R11 (its tests: the passing side) | Tests only. `R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it`: on an SDK whose `cmdline-tools` is an empty folder, or a link to a folder, the install runs to the end (exit 0, the whole output of an install from zero, the CLI's line on stderr), and the link is still a link. Defects "R11 -e: every existing cmdline-tools refused, a folder too" and "R11 a link to a folder refused" are CAUGHT (run 1); the first passes all 15 of version 3d's tests (run 2). Both sides of every guard are listed below. | 83fee94, 57d84e4 |
+-| break it | 0 | breaks R11 | Test first, red log r10: against version 3d's script, 15 of 16 tests pass and R11's refusal test fails on its 16 new cases (a regular file, a link to nowhere or a FIFO as the SDK folder, `cmdline-tools`, `.android` or `.android/bin`; a folder, a link to a folder, a link to nowhere or a FIFO at `.android/bin/android-cli`), while its 6 `cmdline-tools/latest` cases pass. R11 now refuses anything in the way that is not what the install puts there, before anything is made or downloaded: `vacant()` refuses anything at a path, a link to nowhere included, and leaves it as it is; the pre-flight lines call it for the SDK folder, `cmdline-tools`, `.android` and `.android/bin` when they are not folders, and for `.android/bin/android-cli` when it is not a regular file; the tools step calls it for `cmdline-tools/latest`. The line names the path and what it is not, e.g. `android-sdk: <sdk>/cmdline-tools is not a folder; move it away, then run again`. `R11 anything in the way is refused with exit 6 before any download and left as it was: …` runs 22 cases with a recording `curl`, each compared whole: exit 6, the line, empty stderr, the folder that holds the thing unchanged, no call to `curl`. Defect "R11 the old -f form: only a regular file named cmdline-tools refused" (version 3d's guard) is CAUGHT, and so are the other R11 defects of version 3e's checks (`mutations.txt`). | 83fee94 (tests, red log r10), bd3e0a7 (`vacant()`), 57d84e4 |
++| break it | 0 | breaks R11 | Test first, red log r10: against version 3d's script, 15 of 16 tests pass and R11's refusal test fails on its 16 new cases (a regular file, a link to nowhere or a FIFO as the SDK folder, `cmdline-tools`, `.android` or `.android/bin`; a folder, a link to a folder, a link to nowhere or a FIFO at `.android/bin/android-cli`), while its 6 `cmdline-tools/latest` cases pass. R11 now refuses anything in the way that is not what the install puts there, before any download: `vacant()` refuses anything at a path, a link to nowhere included, and leaves it as it is; the pre-flight lines call it, before anything is made, for the SDK folder, `cmdline-tools`, `.android` and `.android/bin` when they are not folders, and for `.android/bin/android-cli` when it is not a regular file; the tools step calls it for `cmdline-tools/latest` after `flock` and after `mktemp -d` has made the run's `.download.XXXXXX` folder in the SDK folder, which the EXIT trap removes before the run ends, so that refusal leaves the entries of the SDK folder as they were (its time changes). (Corrected in version 3f: this cell said every refusal came before anything is made, which holds only for the pre-flight lines; the re-review of version 3e, fact check a 0.) The line names the path and what it is not, e.g. `android-sdk: <sdk>/cmdline-tools is not a folder; move it away, then run again`. `R11 anything in the way is refused with exit 6 before any download and left as it was: …` runs 22 cases with a recording `curl`, each compared whole: exit 6, the line, empty stderr, the folder that holds the thing unchanged, no call to `curl`. Defect "R11 the old -f form: only a regular file named cmdline-tools refused" (version 3d's guard) is CAUGHT, and so are the other R11 defects of version 3e's checks (`mutations.txt`). | 83fee94 (tests, red log r10), bd3e0a7 (`vacant()`), 57d84e4 |
+ | break it | 1 | breaks R11 (its tests: the passing side) | As spec conformance 2. The `-e` slip is the defect "R11 -e: every existing cmdline-tools refused, a folder too": it passes all 15 of version 3d's tests (run 2), and at 7721f90 it fails 8 tests, R11's pass test among them (run 1). | 83fee94, 57d84e4 |
+ | fact check | 0 | breaks D15, D16 (the report line's numbers) and check 6 (four rows said the line gave them) | As spec conformance 1 for the line. The four rows that said the report line gives the total and the highest complexity (the third table's spec#6, break#7, reproduce#3 and fact-check#6) now say that version 3d's line did not, and that version 3e's does. | proposals, this commit |
+ | fact check | 1 | breaks R11 and the exit table (exit 1 after the download, on a path the table does not give exit 1) | Fixed with break it 0: a link to nowhere, a FIFO or a regular file named `cmdline-tools` now ends with exit 6 and the refusal line, before any download. The proposals' open issues no longer say "No rule names that case (D15)". Every command after the guards that can end a run is listed below with its exit; the exits that are not in the table come from causes outside the script's control (the file system refuses a write, the caller closes stdout, the process is killed), and the spec's Assumptions say so. | 83fee94, bd3e0a7, proposals, this commit |
+@@ -280,7 +280,7 @@ exit 5 after the CLI's launcher ran; a FIFO at `android-cli` never ended (stoppe
+ `cmdline-tools` with exit 6, but the line named `cmdline-tools/latest`; a link to nowhere at `android-cli` was replaced
+ (exit 0). At 7721f90 each of these ends with exit 6 and the line that names the path, before any download. Both
+ versions: an empty `cmdline-tools` folder, or a link to a folder, installs (exit 0); a link to a regular file at
+-`android-cli`, or one with other bytes, is replaced (exit 0, R3); a regular file named `platforms` makes the CLI fail
++`android-cli`, or one with other bytes, is replaced (exit 0, R3; version 3f refuses the link with exit 6: the sixth table); a regular file named `platforms` makes the CLI fail
+ (exit 5); a FIFO at `cmdline-tools/latest/source.properties` or at a package's package.xml makes the run wait forever
+ (7721f90: stopped after 20 s; the open issue above).
+ 
+@@ -292,3 +292,38 @@ the tools" passed all 16 tests. The simplify pass (de08ff0) had left the stub la
+ launcher again (as at bd3e0a7) and says why in `place()`'s comment; tests only, so no red log: with that defect planted,
+ R11 fails on its assertion (15 of 16 pass), and without it 16 of 16 pass. Run 1 of `mutations.txt` is at 7721f90; the
+ simplify pass therefore leaves the tests at 488 code lines (`lint.txt`).
++
++## The re-review of version 3e (at 83fd573): 4 findings, answered by version 3f
++
++The re-review read version 3e at 83fd573 in four lenses and gave 5 findings, all minor and typed "breaks" by the
++reviewer: spec conformance a 0, break it a 0 and b 0 (the same defect, found twice), fact check a 0 and b 0; 4 distinct.
++Each row: the lens, the finding's index, its type, the answer and the commits that hold it. Requirement numbers are
++version 3f's (they keep version 3e's). Tests first: 71b8ccd (red log `evidence/redlogs/P001-A.I.r11.log`: against
++version 3e's script, 15 of 17 tests pass; R11's refusal test fails on its new case and the new R1 test fails, each on
++its assertion); script: a52ce39 (green), 8e03dbf (the simplify pass, the final code); planted defects: 40d23c4 (the
++list) and `mutations.txt` (121 of 121 caught at 40d23c4, run 1; the four new ones first). "This commit": the commit that last changed this table, with `mutations.txt`,
++`lint.txt`, `unit-green-isolated.log`, `integration-green.log` and `suite-after-harness.log` (`suite-before-harness.log`,
++at 83fd573, is in 71b8ccd).
++
++Types: 4 distinct breaks. 2 are fixed test-first in the tests and the script (spec conformance a 0, R11; break it a 0
++and b 0, R1) and 2 in the documents (fact check a 0 in this file and in `tasks.md`; fact check b 0 in `tasks.md` and a
++new isolated unit run).
++
++| Lens | Index | Type (D-172) | Answer | Commit |
++|---|---|---|---|---|
++| spec conformance | a 0 | breaks R11 | Test first, red log r11: `R11 anything in the way is refused with exit 6 before any download and left as it was: …` gains a link to a regular file at `.android/bin/android-cli` (`place()` puts the target, a regular file, beside the link), compared whole like every case: exit 6, the line `android-sdk: <sdk>/.android/bin/android-cli is not a regular file; move it away, then run again`, empty stderr, the folder that holds the link and its target unchanged, no call to `curl`. Against 83fd573 that case ended with exit 1 after the archive's download (the recording `curl` wrote nothing); the other 22 cases passed. The guard is now `{ [ -f "$p" ] && [ ! -L "$p" ]; } \|\| vacant …` (in `preflight()` since the simplify pass). R11 in the spec says any link there is refused. Defect "R11 a link to a regular file at android-cli passes (the -L half dropped; spec 0)": CAUGHT (R11's refusal test fails, 16 of 17 pass), and it is the guard of 83fd573, which red log r11 shows failing. | 71b8ccd (tests, spec, red log r11), a52ce39, 8e03dbf, 40d23c4 |
++| break it | a 0 | breaks R1 (and the exit table: exit 1 is for HOME and ANDROID_HOME both unset) | Test first, red log r11: `R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder` runs the script with ANDROID_HOME=`-sdk` in the fixture folder (every run's working folder is now the fixture folder, `run()`) and compares the whole output of an install from zero into `<fixture>/-sdk`, with exit 0. Against 83fd573: exit 1, `mkdir: invalid option -- 's'`. The script makes a relative SDK path absolute from its working folder, `[[ "$SDK" == /* ]] \|\| SDK="$PWD/$SDK"`, so no command (`mkdir`, `mktemp`, `install`, `mv`, the CLI's `--sdk=`) reads a first `-` as an option, and the stub CLI, which refuses a relative `--sdk`, gets an absolute one. R1 in the spec says a relative path is taken from the folder the install runs in, a first `-` included. Defects: the relative path left relative (CAUGHT, the new R1 test fails), taken from HOME (CAUGHT, the new R1 test fails: the install goes into HOME), and an absolute path prefixed too (CAUGHT, 15 of 17 tests fail). | 71b8ccd, a52ce39, 40d23c4 |
++| break it | b 0 | breaks R1 (and the exit table) | The same defect as break it a 0, the same answer. | 71b8ccd, a52ce39, 40d23c4 |
++| fact check | a 0 | breaks check 6 (a document must describe the code it cites) | The fifth table's answer to break it 0 now says that the pre-flight cases are refused before anything is made and the `cmdline-tools/latest` case after `flock` and after `mktemp -d` made the run's `.download.XXXXXX` folder in the SDK folder, which the EXIT trap removes; marked "(Corrected in version 3f …)". The same correction in `tasks.md` T076, and R11 in the spec says when each case is refused. The probe paragraph of the fifth table, which says a link to a regular file at `android-cli` is replaced, now says that version 3f refuses it. | this commit, 71b8ccd (spec, tasks.md) |
++| fact check | b 0 | breaks check 6 (a count its cited log does not hold) | `tasks.md` T036, T046 and T061 give the counts their logs held and the commits that hold those logs (19 of 19 at bc7dde3, version 2; 15 of 15 at 4ff4671, version 3; 15 of 15 at f75ebc2, version 3c's tests and script as at a5ce2eb), and say that the file now holds version 3f's run. `unit-green-isolated.log` is a new run at version 3f's final code (first line: commit 8e03dbf, the final code, run from a clean detached worktree of it): a new network namespace with only loopback up, `/root` hidden behind an empty tmpfs, `env -i`: 17 of 17 pass. The spec's Success line cites it. | 71b8ccd (tasks.md), this commit |
++
++### Both sides of the new lines
++
++| Line (8e03dbf) | Where it refuses (or acts) | Where it lets the run go on |
++|---|---|---|
++| :16 a relative SDK path made absolute from the working folder | R1 a relative ANDROID_HOME that starts with - (made absolute); defects "R1 a relative SDK path left relative: a first - read as an option", "R1 a relative SDK path taken from HOME, not the working folder" | every other run (absolute ANDROID_HOME or `$HOME/android-sdk`: left as it is); defect "R1 an absolute SDK path prefixed with the working folder too" |
++| :39 in `preflight()`: `.android/bin/android-cli` must be a regular file that is not a link, or absent, else exit 6 | R11 anything in the way (a folder, a link to a folder, a link to a regular file, a link to nowhere, a FIFO) | a regular file: R2, R7, R8; one with other bytes, replaced: R3; absent: R1 from zero; defects "R11 a link to a regular file at android-cli passes (the -L half dropped; spec 0)", "R11 anything at android-cli counts (-e for -f)", "R11 android-cli not checked" |
++
++The new R1 test's run compares `outside()` like every other run (its SDK folder, `<fixture>/-sdk`, is made before the
++run, so the time of the folder that holds it does not change); the list "Which runs compare `outside()`" above is
++version 3e's, and this test joins its compared runs.
+diff --git a/evidence/P001-A.I/suite-after-harness.log b/evidence/P001-A.I/suite-after-harness.log
+index 07fbb16..fd65683 100644
+--- a/evidence/P001-A.I/suite-after-harness.log
++++ b/evidence/P001-A.I/suite-after-harness.log
+@@ -1,126 +1,127 @@
+-$ PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs   (commit 7721f90, the final code commit of P001-A.I version 3e, run in a clean detached worktree of it whose node_modules links to the same installed copy as the branch; v24.22.3, 2026-12-09T16:26:33Z; NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3e/tmp/ha; no other run of this round at the same time, load average 0.80 at the start; real 25.062 s, exit 1)
+-✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (154.599721ms)
+-✔ Q rehearsal report: up, down, up with row counts per table, as markdown (44.173738ms)
+-✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (89.542585ms)
+-✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (144.461103ms)
+-✔ J test doubles only for paid providers: every double is marked, and the report lists them (78.293672ms)
+-✔ L evidence pack: the six files for a feature, refusing a green log with failures (373.221326ms)
+-✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (462.483855ms)
+-✔ R founder check keeps the two columns apart: what to do, and what you should see (38.088474ms)
+-✔ M a red log that is only an import error is rejected (376.769579ms)
+-✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (362.011597ms)
+-✔ B the gate passes when the covered file is created after its red log (429.47108ms)
+-✔ B the gate fails and names a covered file that was written before its red log (379.188122ms)
+-✔ B the gate fails and names a production file changed since the phase base with no red log at all (226.597745ms)
+-✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (601.506383ms)
+-✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (280.883046ms)
+-✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (393.443436ms)
+-✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (461.019886ms)
+-✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (399.910102ms)
+-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (58.927341ms)
+-✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (55.635221ms)
++$ PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec scripts/test/*.test.mjs   (commit 40d23c4, whose scripts/ and tests are as at 8e03dbf, the final code of P001-A.I version 3f, run in a clean detached worktree of it whose node_modules links to the same installed copy as the branch; v24.22.3, 2026-12-09T17:56:03Z; NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3f/tmp/ha; real 28.160 s, exit 1; 87 tests, 80 pass, 7 fail: the same 7 failing names as at 83fd573, suite-before-harness.log; the new test is R1 a relative ANDROID_HOME that starts with -)
++✔ P contract diff: added, removed and changed operations are listed; identical specs give an empty diff (154.459733ms)
++✔ Q rehearsal report: up, down, up with row counts per table, as markdown (41.557714ms)
++✔ R founder check: six steps, two phones and pass boxes, generated from a Product page (85.491647ms)
++✔ S tester briefing: at most 8 criteria per run, with seed facts and deviations (307.711701ms)
++✔ J test doubles only for paid providers: every double is marked, and the report lists them (140.590398ms)
++✔ L evidence pack: the six files for a feature, refusing a green log with failures (462.505462ms)
++✔ L evidence pack: a green log with any failing run is refused; scope and restore include new (untracked or committed) files (473.996763ms)
++✔ R founder check keeps the two columns apart: what to do, and what you should see (46.009054ms)
++✔ M a red log that is only an import error is rejected (451.554806ms)
++✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (592.336935ms)
++✔ B the gate passes when the covered file is created after its red log (613.580887ms)
++✔ B the gate fails and names a covered file that was written before its red log (560.728822ms)
++✔ B the gate fails and names a production file changed since the phase base with no red log at all (373.534138ms)
++✔ B a later pocket may add a red log for a file an earlier pocket already brought under test-first (722.801262ms)
++✔ B code under src/testing/ is production (imported by the app) and needs a red log; only test/ folders and .test. files are exempt (307.363651ms)
++✔ B a deleted production file needs no red log (nothing was written), an added or edited one still does (492.767648ms)
++✔ M a covered path that does not exist yet (even with [brackets]) is recorded as absent, so creating it after the red log passes (636.454562ms)
++✔ B a base file that was deleted, then red-logged while absent, then written again passes: its new content came after the red log (595.840441ms)
++✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (83.752417ms)
++✔ E/G/O planted faults fail: a missing state's copy, a missing Hindi string, a raw Pressable, an unlabelled Button, a raw fetch (130.450747ms)
+ fatal: Not a valid object name legacy/tribe-21-final
+-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (7.686573ms)
+-✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (15.851259ms)
+-✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.839344ms)
+-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.790739ms)
+-✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (86.900717ms)
+-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (34.3427ms)
+-✔ R1 a CLI whose SHA-256 does not match is refused and never run (52.504233ms)
+-✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (76.555313ms)
+-✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installed from zero, and HOME holds nothing else (79.50835ms)
+-✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME (30.230132ms)
+-✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (27.223409ms)
+-✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (175.102114ms)
+-✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (43.488846ms)
+-✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (55.700684ms)
+-✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (88.191156ms)
+-✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (49.456516ms)
+-✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (33.141557ms)
+-✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2094.776469ms)
+-✔ R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere (266.193079ms)
+-✔ R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it (158.529672ms)
+-✔ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (16.305786ms)
+-✔ R2 every section is present, and --no-network prints the network command without running it (500.812009ms)
+-✔ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (371.498239ms)
+-✔ R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file (456.166493ms)
+-✔ R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used (409.980706ms)
+-✔ R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were (454.963965ms)
+-✔ R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears (387.960436ms)
+-✔ R8 environment rows say set or not set, and a variable set to an empty value is set (453.781531ms)
+-✔ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (20414.279978ms)
+-✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (305.856298ms)
+-✔ R2 the percent has two decimals and is never rounded up (1170.921269ms)
+-✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (276.179486ms)
+-✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (726.626758ms)
+-✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (1664.328467ms)
+-✔ R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count (1421.223941ms)
+-✔ R5 check 2: a pocket that changes a screen needs images in previews (555.419357ms)
+-✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (2095.418236ms)
+-✔ R7 mark refuses done unless checks 1 to 3 pass (523.41975ms)
+-✔ R8 update re-runs done pockets and moves a failing one back to doing (1371.308365ms)
+-✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (1366.184768ms)
+-✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (299.644784ms)
+-✔ R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds (238.740357ms)
+-✔ R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP (1404.11633ms)
+-✔ R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted (4085.339111ms)
+-✔ R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line (672.81784ms)
+-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (2.05506ms)
++✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (11.52775ms)
++✔ S mobile-switch.sh: rollback and forward plans run the same safe sequence, keep .env and node_modules, and verify (40.977248ms)
++✔ D the new app keeps the Android package com.emergent.tribecampus.iqrp7l and the slug, sets the tribe scheme, and has no eas.json (0.746859ms)
++✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.671843ms)
++✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (212.398807ms)
++✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (69.954421ms)
++✔ R1 a CLI whose SHA-256 does not match is refused and never run (157.853328ms)
++✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (132.31358ms)
++✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installed from zero, and HOME holds nothing else (184.736755ms)
++✔ R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder (190.636913ms)
++✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME (65.156357ms)
++✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (52.461669ms)
++✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (316.449049ms)
++✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (105.585869ms)
++✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (128.152715ms)
++✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (118.75702ms)
++✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (114.502601ms)
++✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (52.426405ms)
++✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2205.233709ms)
++✔ R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere (563.167375ms)
++✔ R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it (349.550155ms)
++✔ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (27.375655ms)
++✔ R2 every section is present, and --no-network prints the network command without running it (657.355163ms)
++✔ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (555.445918ms)
++✔ R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file (823.147153ms)
++✔ R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used (641.898573ms)
++✔ R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were (882.213911ms)
++✔ R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears (825.330751ms)
++✔ R8 environment rows say set or not set, and a variable set to an empty value is set (1113.491236ms)
++✔ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (20631.741792ms)
++✔ R1 seed adds one row per guide pocket and four prove pockets per phase, and never changes a row (462.648465ms)
++✔ R2 the percent has two decimals and is never rounded up (2300.940016ms)
++✔ R3 a ledger missing a guide pocket, repeating an id or holding an unknown status is refused (478.128354ms)
++✔ R4 check 1: an unknown commit, or one that touches none of the pocket's folders, does not count (1395.958187ms)
++✔ R5 check 2: a missing tests.txt, a non-zero exit code or a skipped test does not count (2541.321442ms)
++✔ R5 check 2: a warning, no pass, no command line, a Picked up line or an uncommitted run does not count (2722.335211ms)
++✔ R5 check 2: a pocket that changes a screen needs images in previews (1069.287828ms)
++✔ R6 check 3: a spec-named test that is missing, skipped or absent from the run does not count (3358.781179ms)
++✔ R7 mark refuses done unless checks 1 to 3 pass (744.594608ms)
++✔ R8 update re-runs done pockets and moves a failing one back to doing (2312.875243ms)
++✔ R9 update puts a six-line entry with IST time at the top of PROGRESS.md and reports a changed total (2084.537802ms)
++✔ R10 record keeps the command, the output and the exit code, drops only Picked up lines, and refuses secrets (510.448718ms)
++✔ R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds (507.65263ms)
++✔ R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP (2645.619798ms)
++✔ R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted (4149.642257ms)
++✔ R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line (1309.073869ms)
++✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (1.528743ms)
+ node:fs:483
+     return binding.readFileUtf8(path, stringToFlags(options.flag));
+                    ^
+ 
+-Error: ENOENT: no such file or directory, open '<scratch>/rework-I3e/wt-ha/mobile/.env'
++Error: ENOENT: no such file or directory, open '<scratch>/rework-I3f/wt-ha/mobile/.env'
+     at readFileSync (node:fs:483:20)
+-    at file://<scratch>/rework-I3e/wt-ha/scripts/test/p007-issuer.test.mjs:9:32
++    at file://<scratch>/rework-I3f/wt-ha/scripts/test/p007-issuer.test.mjs:9:32
+     at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+     at async node:internal/modules/esm/loader:647:26
+     at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {
+   errno: -2,
+   code: 'ENOENT',
+   syscall: 'open',
+-  path: '<scratch>/rework-I3e/wt-ha/mobile/.env'
++  path: '<scratch>/rework-I3f/wt-ha/mobile/.env'
+ }
+ 
+ Node.js v24.22.3
+-✖ scripts/test/p007-issuer.test.mjs (49.852068ms)
+-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1147.25401ms)
+-✔ N suite-check: a skipped, todo or .only test fails verify (74.524876ms)
+-✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (31.583537ms)
+-✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (86.974747ms)
+-✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (62.6507ms)
+-✔ O strikes: the third failure of the same point writes one visit item (103.468106ms)
+-✔ CPU quota: reads the cgroup quota and labels a throughput number with it (39.172669ms)
+-✔ N suite-check names every failing test and counts warnings as failures (79.355521ms)
+-✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.738668ms)
+-✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.406067ms)
+-✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (179.085838ms)
+-✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (73.348503ms)
+-✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (81.561735ms)
+-✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (44.670251ms)
+-✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (77.27429ms)
+-✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (72.638311ms)
+-✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (95.312432ms)
+-✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (57.244033ms)
+-✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (441.094542ms)
+-ℹ tests 86
++✖ scripts/test/p007-issuer.test.mjs (66.882432ms)
++✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1793.505481ms)
++✔ N suite-check: a skipped, todo or .only test fails verify (86.718953ms)
++✔ K numbers-lint: a number with a unit and no measured/inferred/guessed label fails, naming the line (59.970026ms)
++✔ T scan-logs: planted email, phone, token and signed link in a log are found and named (76.530307ms)
++✔ U secret-scan: a planted private key or provider-looking key in tracked files is found (135.689735ms)
++✔ O strikes: the third failure of the same point writes one visit item (163.094883ms)
++✔ CPU quota: reads the cgroup quota and labels a throughput number with it (54.833401ms)
++✔ N suite-check names every failing test and counts warnings as failures (167.857169ms)
++✔ B one command per layer (api-unit, api-integration, worker, mobile-unit, harness), and make verify runs them all (0.84241ms)
++✔ REQ-1420 the performance meters stamp every line with the measured CPU quota (0.845225ms)
++✔ O the third strike marks the pocket blocked: the strike output says so and status exits 1 (287.464942ms)
++✔ T scan-logs also reads reports (.md) and catches raw provider tokens and key=value secrets (164.680461ms)
++✔ U secret-scan catches raw provider tokens, and never truncates the log it is written into (342.841844ms)
++✔ U secret-scan scans the repository it lives in (a fresh clone), not a fixed /app path (179.787751ms)
++✔ T scan-logs: 13-digit epoch-millisecond timestamps are not card numbers; real card numbers still are (206.523266ms)
++✔ T scan-logs skips only the paths in an explicit allowlist (D-147), and says what it skipped (140.933887ms)
++✔ T scan-logs: in markdown, a number in backticks is a quoted value (bytes, ids), not a phone; a bare one still is (141.606347ms)
++✔ T scan-logs allowlist paths match however they are written (./relative or absolute) (130.753407ms)
++✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (604.938939ms)
++ℹ tests 87
+ ℹ suites 0
+-ℹ pass 79
++ℹ pass 80
+ ℹ fail 7
+ ℹ cancelled 0
+ ℹ skipped 0
+ ℹ todo 0
+-ℹ duration_ms 25005.7054
++ℹ duration_ms 28111.853724
+ 
+ ✖ failing tests:
+ 
+ test at scripts/test/mobile-lint.test.mjs:12:1
+-✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (58.927341ms)
++✖ E/G/O the app passes: every screen has all five states' words in en and hi, controls are labelled 48dp Buttons, the API goes through the typed client (83.752417ms)
+   AssertionError [ERR_ASSERTION]: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"problems\":[\"src/core/auth.ts: session material outside the secure store\"]}\n"
+   
+   1 !== 0
+   
+-      at TestContext.<anonymous> (file://<scratch>/rework-I3e/wt-ha/scripts/test/mobile-lint.test.mjs:13:31)
++      at TestContext.<anonymous> (file://<scratch>/rework-I3f/wt-ha/scripts/test/mobile-lint.test.mjs:13:31)
+       at Test.runInAsyncScope (node:async_hooks:227:14)
+       at Test.run (node:internal/test_runner/test:1402:25)
+       at Test.start (node:internal/test_runner/test:1262:17)
+@@ -134,7 +135,7 @@ test at scripts/test/mobile-lint.test.mjs:12:1
+   }
+ 
+ test at scripts/test/mobile-switch.test.mjs:10:1
+-✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (7.686573ms)
++✖ A legacy/mobile is byte-identical to mobile/ at the tag legacy/tribe-21-final, file for file (11.52775ms)
+   Error: Command failed: git ls-tree -r legacy/tribe-21-final mobile
+   fatal: Not a valid object name legacy/tribe-21-final
+   
+@@ -142,8 +143,8 @@ test at scripts/test/mobile-switch.test.mjs:10:1
+       at wrappedFn (node:internal/errors:540:14)
+       at checkExecSyncError (node:child_process:943:11)
+       at execFileSync (node:child_process:979:15)
+-      at git (file://<scratch>/rework-I3e/wt-ha/scripts/test/mobile-switch.test.mjs:8:23)
+-      at TestContext.<anonymous> (file://<scratch>/rework-I3e/wt-ha/scripts/test/mobile-switch.test.mjs:11:15)
++      at git (file://<scratch>/rework-I3f/wt-ha/scripts/test/mobile-switch.test.mjs:8:23)
++      at TestContext.<anonymous> (file://<scratch>/rework-I3f/wt-ha/scripts/test/mobile-switch.test.mjs:11:15)
+       at Test.runInAsyncScope (node:async_hooks:227:14)
+       at Test.run (node:internal/test_runner/test:1402:25)
+       at Test.start (node:internal/test_runner/test:1262:17)
+@@ -151,13 +152,13 @@ test at scripts/test/mobile-switch.test.mjs:10:1
+     status: 128,
+     signal: null,
+     output: [ null, '', 'fatal: Not a valid object name legacy/tribe-21-final\n' ],
+-    pid: 15882,
++    pid: 20003,
+     stdout: '',
+     stderr: 'fatal: Not a valid object name legacy/tribe-21-final\n'
+   }
+ 
+ test at scripts/test/mobile-switch.test.mjs:37:1
+-✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.790739ms)
++✖ D package.json adds only i18next, react-i18next and NetInfo, pinned, on Expo SDK 58 (1.671843ms)
+   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+   + actual - expected
+   
+@@ -168,7 +169,7 @@ test at scripts/test/mobile-switch.test.mjs:37:1
+       'react-i18next'
+     ]
+   
+-      at TestContext.<anonymous> (file://<scratch>/rework-I3e/wt-ha/scripts/test/mobile-switch.test.mjs:40:77)
++      at TestContext.<anonymous> (file://<scratch>/rework-I3f/wt-ha/scripts/test/mobile-switch.test.mjs:40:77)
+       at Test.runInAsyncScope (node:async_hooks:227:14)
+       at Test.run (node:internal/test_runner/test:1402:25)
+       at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+@@ -184,9 +185,9 @@ test at scripts/test/mobile-switch.test.mjs:37:1
+   }
+ 
+ test at scripts/test/p007-contract.test.mjs:16:1
+-✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (2.05506ms)
++✖ D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes (1.528743ms)
+   AssertionError [ERR_ASSERTION]: post /api/v1/auth/start is in the contract
+-      at TestContext.<anonymous> (file://<scratch>/rework-I3e/wt-ha/scripts/test/p007-contract.test.mjs:19:69)
++      at TestContext.<anonymous> (file://<scratch>/rework-I3f/wt-ha/scripts/test/p007-contract.test.mjs:19:69)
+       at Test.runInAsyncScope (node:async_hooks:227:14)
+       at Test.run (node:internal/test_runner/test:1402:25)
+       at Test.start (node:internal/test_runner/test:1262:17)
+@@ -200,16 +201,16 @@ test at scripts/test/p007-contract.test.mjs:16:1
+   }
+ 
+ test at scripts/test/p007-issuer.test.mjs:1:1
+-✖ scripts/test/p007-issuer.test.mjs (49.852068ms)
++✖ scripts/test/p007-issuer.test.mjs (66.882432ms)
+   'test failed'
+ 
+ test at scripts/test/planted.test.mjs:7:1
+-✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1147.25401ms)
++✖ X planted failures: overlap missing, import-error red log, skipped test, unlabelled number, planted secret, planted email, code before red: all caught (1793.505481ms)
+   AssertionError [ERR_ASSERTION]: "{\"evidence\":\"Q-1401\",\"planted\":8,\"not_caught\":2,\"rows\":[{\"fault\":\"overlap missing\",\"caught\":false,\"by\":\"assertOverlap (packages/fixtures)\"},{\"fault\":\"import-error red log\",\"caught\":true,\"by\":\"scripts/redlog.mjs\"},{\"fault\":\"skipped test\",\"caught\":true,\"by\":\"scripts/suite-check.mjs\"},{\"fault\":\"unlabelled number\",\"caught\":true,\"by\":\"scripts/numbers-lint.mjs\"},{\"fault\":\"planted secret\",\"caught\":true,\""
+   
+   1 !== 0
+   
+-      at TestContext.<anonymous> (file://<scratch>/rework-I3e/wt-ha/scripts/test/planted.test.mjs:10:10)
++      at TestContext.<anonymous> (file://<scratch>/rework-I3f/wt-ha/scripts/test/planted.test.mjs:10:10)
+       at Test.runInAsyncScope (node:async_hooks:227:14)
+       at Test.run (node:internal/test_runner/test:1402:25)
+       at Test.start (node:internal/test_runner/test:1262:17)
+@@ -223,12 +224,12 @@ test at scripts/test/planted.test.mjs:7:1
+   }
+ 
+ test at scripts/test/ui.test.mjs:14:1
+-✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (441.094542ms)
++✖ H/I the runner opens a screen as an Android phone, finds the expected text and saves <out>/<feature>/screens/<state>.png (604.938939ms)
+   AssertionError [ERR_ASSERTION]: "node:internal/modules/run_main:107\n    triggerUncaughtException(\n    ^\n\nbrowserType.launch: Executable doesn't exist at /opt/pw-browsers/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell\n╔════════════════════════════════════════════════════════════╗\n║ Looks like Playwright was just installed or updated.       ║\n║ Please run the following command to download new brows"
+   
+   1 !== 0
+   
+-      at TestContext.<anonymous> (file://<scratch>/rework-I3e/wt-ha/scripts/test/ui.test.mjs:18:10)
++      at TestContext.<anonymous> (file://<scratch>/rework-I3f/wt-ha/scripts/test/ui.test.mjs:18:10)
+       at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+       at async Test.run (node:internal/test_runner/test:1409:7)
+       at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+diff --git a/evidence/P001-A.I/unit-green-isolated.log b/evidence/P001-A.I/unit-green-isolated.log
+index 16135ec..542cbf4 100644
+--- a/evidence/P001-A.I/unit-green-isolated.log
++++ b/evidence/P001-A.I/unit-green-isolated.log
+@@ -1,5 +1,5 @@
+-$ unshare -m -n bash -c 'python3 "$2" && mount -t tmpfs -o size=1m none /root && exec env -i PATH=/opt/node24/bin:/usr/bin:/bin TMPDIR="$0" bash -c "$1"' <scratch>/rework-I3c/tmp/iso "$PROBES; node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs" <scratch>/rework-I3c/measure/lo-up.py   (commit 983f1b1, script and tests as at a5ce2eb, 2026-12-09T11:59:57Z, v24.22.3; PROBES: the probe lines below; lo-up.py, below, raises the loopback interface and lists the interfaces with their state: this machine has no ip command)
+-$ cat <scratch>/rework-I3c/measure/lo-up.py
++$ unshare -m -n bash -c 'python3 "$2" && mount -t tmpfs -o size=1m none /root && exec env -i PATH=/opt/node24/bin:/usr/bin:/bin TMPDIR="$0" bash -c "$1"' <scratch>/rework-I3f/tmp/iso "$PROBES; node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs" <scratch>/rework-I3f/measure/lo-up.py   (commit 8e03dbf, the final code of P001-A.I version 3f, run from a clean detached worktree of it (<scratch>/rework-I3f/wt-iso, removed afterwards); 2026-12-09T17:56:57Z, v24.22.3; PROBES: the probe lines below; lo-up.py, below, raises the loopback interface and lists the interfaces with their state: this machine has no ip command)
++$ cat <scratch>/rework-I3f/measure/lo-up.py
+ import fcntl, socket, struct
+ s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+ def flags(n: str) -> int:
+@@ -12,27 +12,29 @@ probe: entries in /root: 0
+ probe: names of the variables set: PATH PWD SHLVL TMPDIR _ 
+ probe: curl: (6) Could not resolve host: dl.google.com
+ probe: curl exit 6
+-✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (98.407586ms)
+-✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (32.505483ms)
+-✔ R1 a CLI whose SHA-256 does not match is refused and never run (55.966823ms)
+-✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (69.830719ms)
+-✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (31.097193ms)
+-✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (4.968831ms)
+-✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (30.333614ms)
+-✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (155.754534ms)
+-✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (24.645927ms)
+-✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (42.122352ms)
+-✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (40.579693ms)
+-✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (47.784897ms)
+-✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (27.026733ms)
+-✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2066.365345ms)
+-✔ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (84.198433ms)
+-ℹ tests 15
++✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (127.65211ms)
++✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (61.730666ms)
++✔ R1 a CLI whose SHA-256 does not match is refused and never run (67.792121ms)
++✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (89.04157ms)
++✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installed from zero, and HOME holds nothing else (100.325293ms)
++✔ R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder (75.968684ms)
++✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME (39.882438ms)
++✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (33.755839ms)
++✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (222.492533ms)
++✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (39.022235ms)
++✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (78.242775ms)
++✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (68.011191ms)
++✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (53.192613ms)
++✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (42.102839ms)
++✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2120.211447ms)
++✔ R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere (287.30233ms)
++✔ R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it (163.024445ms)
++ℹ tests 17
+ ℹ suites 0
+-ℹ pass 15
++ℹ pass 17
+ ℹ fail 0
+ ℹ cancelled 0
+ ℹ skipped 0
+ ℹ todo 0
+-ℹ duration_ms 2894.818261
+-exit 0; real 2.990668341 s
++ℹ duration_ms 3782.518514
++exit 0
+diff --git a/specs/P001-A.I/spec.md b/specs/P001-A.I/spec.md
+index 84f8eec..ec5e9e6 100644
+--- a/specs/P001-A.I/spec.md
++++ b/specs/P001-A.I/spec.md
+@@ -63,8 +63,8 @@ File `scripts/test/p001-android-sdk.integration.mjs` holds one test, "I1 from ze
+ `ANDROID_SDK_INTEGRATION=1 node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs`. It is not part of the recorded run (`scripts/progress.py record`, D-191) or the harness layer, because it needs the network and about 800 MB.
+ 
+ ## Success
+-- The unit tests are red against version 2 where version 3 changes the behaviour (`evidence/redlogs/P001-A.I.r5.log`), and against version 3 where version 3c changes it (`evidence/redlogs/P001-A.I.r7.log`: the terms' link and the revision compared as text; `evidence/redlogs/P001-A.I.r8.log`: a backslash in the SDK's path), against version 3c where version 3d changes it (`evidence/redlogs/P001-A.I.r9.log`) against version 3d where version 3e changes it (`evidence/redlogs/P001-A.I.r10.log`: anything in the way, R11) and against version 3e where version 3f changes it (`evidence/redlogs/P001-A.I.r11.log`: a link to a regular file at `.android/bin/android-cli`, R11; a relative ANDROID_HOME that starts with `-`, R1), each recorded before the script changed; green against version 3f, with no network and no SDK on the machine (`evidence/P001-A.I/unit-green-isolated.log`: a new network namespace with only loopback up, HOME and ANDROID_HOME unset, `/root` hidden behind an empty tmpfs).
+-- The integration test is green against version 3e (`evidence/P001-A.I/integration-green.log`, one run at the final code commit 7721f90).
++- The unit tests are red against version 2 where version 3 changes the behaviour (`evidence/redlogs/P001-A.I.r5.log`), and against version 3 where version 3c changes it (`evidence/redlogs/P001-A.I.r7.log`: the terms' link and the revision compared as text; `evidence/redlogs/P001-A.I.r8.log`: a backslash in the SDK's path), against version 3c where version 3d changes it (`evidence/redlogs/P001-A.I.r9.log`) against version 3d where version 3e changes it (`evidence/redlogs/P001-A.I.r10.log`: anything in the way, R11) and against version 3e where version 3f changes it (`evidence/redlogs/P001-A.I.r11.log`: a link to a regular file at `.android/bin/android-cli`, R11; a relative ANDROID_HOME that starts with `-`, R1), each recorded before the script changed; green against version 3f's final code, with no network and no SDK on the machine (`evidence/P001-A.I/unit-green-isolated.log`, 17 of 17 at 8e03dbf, the final code: a new network namespace with only loopback up, HOME and ANDROID_HOME unset, `/root` hidden behind an empty tmpfs).
++- The integration test is green against version 3f (`evidence/P001-A.I/integration-green.log`, one run at 40d23c4, whose script is the final code of 8e03dbf).
+ - Every planted defect is caught (`evidence/P001-A.I/mutations.txt`); the second and third reviews' findings are answered one by one (`evidence/P001-A.I/review.md`).
+ - Both APKs exist; the install and build logs, the build times, the APK sizes and the commands that produced them are in `evidence/P001-A.I/`.
+ 
+diff --git a/specs/P001-A.I/tasks.md b/specs/P001-A.I/tasks.md
+index 078ca83..a72f7fd 100644
+--- a/specs/P001-A.I/tasks.md
++++ b/specs/P001-A.I/tasks.md
+@@ -100,6 +100,6 @@ Version 3f (9 Dec 2026), after the re-review of version 3e (at 83fd573: 4 minor
+ - [x] T086 [US1] Red run against version 3e, before the script changes: `evidence/redlogs/P001-A.I.r11.json`, `evidence/redlogs/P001-A.I.r11.log`.
+ - [x] T087 [US1] The guard at `.android/bin/android-cli` refuses a link; a relative SDK path is made absolute: `scripts/p001/android-sdk.sh`; unit tests green.
+ - [x] T088 [US1] Simplify pass, with its numbers before and after: `evidence/P001-A.I/lint.txt`.
+-- [ ] T089 [US1] Planted defects, one per change (the `-L` half dropped; the relative path not made absolute), and the whole list again: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt`.
+-- [ ] T090 [US1] Lint, strict types and the sizes: `evidence/P001-A.I/lint.txt`; the unit tests with no network and no SDK visible at version 3f's final code commit, the commit on the first line: `evidence/P001-A.I/unit-green-isolated.log`; the integration test once at that commit: `evidence/P001-A.I/integration-green.log`.
+-- [ ] T091 [US1] Harness layer at the final code commit: `evidence/P001-A.I/suite-after-harness.log`; the 4 findings typed in a sixth table, and the fifth table's answer to break it 0 corrected: `evidence/P001-A.I/review.md`; the register text, the report line and the HANDOFF lines handed to the orchestrator.
++- [x] T089 [US1] Planted defects, one per change (the `-L` half dropped; the relative path not made absolute), and the whole list again: `evidence/P001-A.I/mutations.py`, `evidence/P001-A.I/mutations.txt` (121 of 121 caught at 40d23c4, whose script and tests are as at 8e03dbf).
++- [x] T090 [US1] Lint, strict types and the sizes: `evidence/P001-A.I/lint.txt`; the unit tests with no network and no SDK visible at version 3f's final code commit, the commit on the first line: `evidence/P001-A.I/unit-green-isolated.log` (17 of 17 at 8e03dbf); the integration test once, at 40d23c4, whose script is 8e03dbf's: `evidence/P001-A.I/integration-green.log`.
++- [x] T091 [US1] Harness layer at the final code: `evidence/P001-A.I/suite-after-harness.log` (at 40d23c4, whose scripts are 8e03dbf's: 87 tests, 80 pass, the same 7 inherited failures); the 4 findings typed in a sixth table, and the fifth table's answer to break it 0 corrected: `evidence/P001-A.I/review.md`; the register text, the report line and the HANDOFF lines handed to the orchestrator.

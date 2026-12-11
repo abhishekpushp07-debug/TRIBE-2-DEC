@@ -1,0 +1,28 @@
+{
+ "pocket": "P001-A.PROG.r49",
+ "recorded_at": "2026-12-10T11:42:51.670Z",
+ "head": "8bfc7aec73cf7abd38bcb3f2d75db71bc114fbbc",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md",
+  "?? evidence/redlogs/P001-A.PROG.r46.json",
+  "?? evidence/redlogs/P001-A.PROG.r46.log",
+  "?? evidence/redlogs/P001-A.PROG.r47.json",
+  "?? evidence/redlogs/P001-A.PROG.r47.log",
+  "?? evidence/redlogs/P001-A.PROG.r48.json",
+  "?? evidence/redlogs/P001-A.PROG.r48.log"
+ ],
+ "command": "node --test --test-name-pattern R4 a file name that is not UTF-8 is read and written back as its bytes: record, status, mark and update give HEAD's verdict scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "23d5d8f8e49d28f8b65e6448cf8c21844f2b0e05"
+  }
+ ],
+ "log": "P001-A.PROG.r49.log"
+}

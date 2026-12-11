@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.PROG.r37",
+ "recorded_at": "2026-12-10T04:28:23.531Z",
+ "head": "915c7a644383492959364952635cf38d2ce32282",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md"
+ ],
+ "command": "node --test --test-name-pattern R9 record: a change hidden by a stale index is not what record runs scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "9a4f4f0cf3eef69ac769614040a1ea4e69f9cb75"
+  }
+ ],
+ "log": "P001-A.PROG.r37.log"
+}

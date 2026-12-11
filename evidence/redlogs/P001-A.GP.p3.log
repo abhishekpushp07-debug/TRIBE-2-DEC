@@ -1,0 +1,79 @@
+✔ pack: a rule is cut exactly (184.33243ms)
+✔ pack: a detail section is cut exactly (140.089925ms)
+✔ pack: the same job gives the same bytes (523.820687ms)
+✔ pack: the lens is last (138.667737ms)
+✔ pack: an oversize pack is refused with its parts (108.259578ms)
+✔ pack: a detail number matches whole (39.193508ms)
+✔ pack: a one-line range is allowed (42.126786ms)
+✔ pack: a range past the last line is refused (33.384734ms)
+✔ pack: diff comes before tests (238.793783ms)
+✔ pack: cards are separated by two blank lines (33.888929ms)
+✔ pack: parts are separated by one blank line (36.279356ms)
+✔ pack: a file excerpt opens with its range (35.460065ms)
+✔ pack: a diff can be restricted to paths (340.336519ms)
+✔ pack: the diff ignores user git settings (668.448009ms)
+✖ pack: a bad job exits 2 (237.518918ms)
+✖ pack: usage takes exactly two arguments (124.442411ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 14
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3004.412726
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:255:1
+✖ pack: a bad job exits 2 (237.518918ms)
+  AssertionError [ERR_ASSERTION]: null: file://<repo>/scripts/pack.mjs:42
+  if (typeof job.task !== "string") fail("the job needs a task");
+                 ^
+  
+  TypeError: Cannot read properties of null (reading 'task')
+      at file://<repo>/scripts/pack.mjs:42:16
+      at ModuleJob.run (node:internal/modules/esm/module_job:561:25)
+      at async node:internal/modules/esm/loader:647:26
+      at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)
+  
+  Node.js v24.22.3
+  
+  
+  1 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:270:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:283:1
+✖ pack: usage takes exactly two arguments (124.442411ms)
+  AssertionError [ERR_ASSERTION]: 3 arguments: 
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:288:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

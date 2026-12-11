@@ -1,0 +1,35 @@
+{
+ "pocket": "P001-A.GP.r30",
+ "recorded_at": "2026-12-09T23:28:27.033Z",
+ "head": "389838062ed66870474a27d427d5eee3310d5462",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/gate.mjs",
+  " M scripts/mutate.mjs",
+  " M scripts/redlog.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r25.json",
+  "?? evidence/redlogs/P001-A.GP.r25.log",
+  "?? evidence/redlogs/P001-A.GP.r26.json",
+  "?? evidence/redlogs/P001-A.GP.r26.log",
+  "?? evidence/redlogs/P001-A.GP.r27.json",
+  "?? evidence/redlogs/P001-A.GP.r27.log",
+  "?? evidence/redlogs/P001-A.GP.r28.json",
+  "?? evidence/redlogs/P001-A.GP.r28.log",
+  "?? evidence/redlogs/P001-A.GP.r29.json",
+  "?? evidence/redlogs/P001-A.GP.r29.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=only a CommonMark fence opens or closes a code block scripts/test/summaries.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/summaries.mjs",
+   "at_base": null,
+   "at_record": "bd652819676aff6249e17f6d8d2b9ee67d82a1bf"
+  }
+ ],
+ "log": "P001-A.GP.r30.log"
+}

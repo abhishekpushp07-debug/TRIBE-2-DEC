@@ -1,0 +1,30 @@
+✖ R1 the reporter builds first: tsc -b on the projects the harness reads; no node_modules or a failed build stops it with exit 2 before any test (171.547642ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 240.269883
+
+✖ failing tests:
+
+test at scripts/test/suite.test.mjs:25:1
+✖ R1 the reporter builds first: tsc -b on the projects the harness reads; no node_modules or a failed build stops it with exit 2 before any test (171.547642ms)
+  AssertionError [ERR_ASSERTION]: "✔ a ok (0.652936ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 78.145807\n{\"suite_ok\":true,\"tests\":1,\"pass\":1,\"fail\":0,\"known_red\":0,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:27:54)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

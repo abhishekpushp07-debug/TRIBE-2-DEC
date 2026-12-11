@@ -1,0 +1,43 @@
+✖ R2 a ledger that drops a guide or prove pocket, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (1785.026918ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1856.447506
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R2 a ledger that drops a guide or prove pocket, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (1785.026918ms)
+  AssertionError [ERR_ASSERTION]: a row with five fields is refused by its row number, and a refused add leaves no temporary file
+  + actual - expected
+  
+    [
+      2,
+  +   undefined,
+  -   'row 17',
+      [
+  +     '.progress.2dfyr5_g.tmp',
+  +     '.progress.g9uo9x0p.tmp',
+  +     '.progress.xzau72qy.tmp',
+  +     '.progress.zsv84kco.tmp',
+        'progress.csv'
+      ]
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:172:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 2, undefined, [ '.progress.2dfyr5_g.tmp', '.progress.g9uo9x0p.tmp', '.progress.xzau72qy.tmp', '.progress.zsv84kco.tmp', 'progress.csv' ] ],
+    expected: [ 2, 'row 17', [ 'progress.csv' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

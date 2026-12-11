@@ -1,0 +1,1574 @@
+{
+ "id": "P001-A.GP.mut-gate",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/gate.test.mjs",
+  "scripts/test/mutate.test.mjs"
+ ],
+ "timeout_s": 300,
+ "defects": [
+  {
+   "id": "l1-no-replace-objects",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_NO_REPLACE_OBJECTS: \"1\", ",
+   "replace": "",
+   "covers": "R48 L1 (i)"
+  },
+  {
+   "id": "l1-graft-file-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_GRAFT_FILE: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R48 L1 (i)"
+  },
+  {
+   "id": "l1-system-config-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_NOSYSTEM: \"1\", ",
+   "replace": "",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-global-config-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": "GIT_CONFIG_GLOBAL: \"/dev/null\", ",
+   "replace": "",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-system-attributes-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", GIT_ATTR_NOSYSTEM: \"1\" }",
+   "replace": " }",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-fsmonitor-runs",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.fsmonitor=false\", ",
+   "replace": "",
+   "covers": "R48 L1 (ii)"
+  },
+  {
+   "id": "l1-hooks-run",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"-c\", \"core.hooksPath=/dev/null\", ",
+   "replace": "",
+   "covers": "R48 R51 L1 (iv)"
+  },
+  {
+   "id": "l1-attributes-file-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.attributesFile=/dev/null\"",
+   "replace": "",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-caller-env-wins",
+   "file": "scripts/hardened-git.mjs",
+   "find": "env: { ...withoutGit(env), ...ENV }",
+   "replace": "env: { ...ENV, ...env }",
+   "covers": "R48 L1"
+  },
+  {
+   "id": "l1-failing-git-ignored",
+   "file": "scripts/hardened-git.mjs",
+   "find": "if (r.status !== 0) throw new Error(`git ${args[0]}",
+   "replace": "if (r.status === null) throw new Error(`git ${args[0]}",
+   "covers": "R48 R50"
+  },
+  {
+   "id": "l1-redlog-hash-filtered",
+   "file": "scripts/redlog.mjs",
+   "find": "blobs(root, [p])[0]",
+   "replace": "git(\"hash-object\", \"--\", p).trim()",
+   "covers": "R49 L1 (iii)"
+  },
+  {
+   "id": "l1-mutate-hash-filtered",
+   "file": "scripts/mutate.mjs",
+   "find": "const blob = (file) => blobs(root, [file])[0];",
+   "replace": "const blob = (file) => spawnGit([\"hash-object\", \"--\", file], { cwd: root }).stdout.trim();",
+   "covers": "R49 L1"
+  },
+  {
+   "id": "l1-gate-index-unread",
+   "file": "scripts/gate.mjs",
+   "find": "...z(\"ls-files\", \"-z\"), ",
+   "replace": "",
+   "covers": "R50 L1 (ii) (iii)"
+  },
+  {
+   "id": "l1-gate-untracked-unread",
+   "file": "scripts/gate.mjs",
+   "find": ", ...others])",
+   "replace": "])",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-ignored-read",
+   "file": "scripts/gate.mjs",
+   "find": "\"--others\", \"--exclude-standard\"",
+   "replace": "\"--others\"",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-link-skipped",
+   "file": "scripts/gate.mjs",
+   "find": "return `120000 ${blobOf(root, readlinkSync(at, \"buffer\"))}`;",
+   "replace": "return null;",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-link-followed",
+   "file": "scripts/gate.mjs",
+   "find": "constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK",
+   "replace": "constants.O_RDONLY | constants.O_NONBLOCK",
+   "covers": "R50"
+  },
+  {
+   "id": "l1-gate-link-text-unread",
+   "file": "scripts/gate.mjs",
+   "find": "blobOf(root, readlinkSync(at, \"buffer\"))",
+   "replace": "blobs(root, [p])[0]",
+   "covers": "R50"
+  },
+  {
+   "id": "l5-pid-integer-only",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (!(n > 0)) return false;",
+   "replace": "  if (!(Number.isInteger(pid) && pid > 0)) return false;",
+   "covers": "R56 L5"
+  },
+  {
+   "id": "l6-tap-setup-unread",
+   "file": "scripts/redlog.mjs",
+   "find": "\n    || /^[ \\t]*(name: '(SyntaxError|ReferenceError)'|code: '(ERR_)?MODULE_NOT_FOUND')/m.test(out)",
+   "replace": "",
+   "covers": "R57 L6"
+  },
+  {
+   "id": "l6-tap-module-code-only",
+   "file": "scripts/redlog.mjs",
+   "find": "code: '(ERR_)?MODULE_NOT_FOUND'",
+   "replace": "code: 'MODULE_NOT_FOUND'",
+   "covers": "R57 L6"
+  },
+  {
+   "id": "l6-tap-reference-unread",
+   "file": "scripts/redlog.mjs",
+   "find": "name: '(SyntaxError|ReferenceError)'",
+   "replace": "name: '(SyntaxError)'",
+   "covers": "R57 L6"
+  },
+  {
+   "id": "r3-plant-count-zero-only",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (n !== 1) throw new Error(",
+   "replace": "  if (n === 0) throw new Error(",
+   "covers": "R42 K14 R54 L2"
+  },
+  {
+   "id": "r3-watch-stdout-only",
+   "file": "scripts/mutate.mjs",
+   "find": "watch = setInterval(() => { if (fds.reduce((n, fd) => n + fstatSync(fd).size, 0) > maxOutput)",
+   "replace": "watch = setInterval(() => { if (fstatSync(fds[0]).size > maxOutput)",
+   "covers": "R42 K15 R55 L3"
+  },
+  {
+   "id": "r3-watch-every-second",
+   "file": "scripts/mutate.mjs",
+   "find": "> maxOutput) end(null); }, 10);",
+   "replace": "> maxOutput) end(null); }, 1000);",
+   "covers": "R42 K15 R55 L3"
+  },
+  {
+   "id": "r3-stream-error-once",
+   "file": "scripts/mutate.mjs",
+   "find": "stream.on(\"error\", () => {});",
+   "replace": "stream.once(\"error\", () => {});",
+   "covers": "R42 K9"
+  },
+  {
+   "id": "r3-uncaught-exit-2-no-restore",
+   "file": "scripts/mutate.mjs",
+   "find": "process.on(\"uncaughtException\", (e) => abort(e));",
+   "replace": "process.on(\"uncaughtException\", (e) => { console.error(`refused: ${e.message}`); process.exit(2); });",
+   "covers": "R42 K9"
+  },
+  {
+   "id": "r3-alive-esrch-too",
+   "file": "scripts/mutate.mjs",
+   "find": "return e.code === \"EPERM\";",
+   "replace": "return e.code === \"EPERM\" || e.code === \"ESRCH\";",
+   "covers": "R43 K12"
+  },
+  {
+   "id": "r3-colour-first-only",
+   "file": "scripts/redlog.mjs",
+   "find": "coloured.replace(/\\x1b\\[[0-9;]*m/g, \"\")",
+   "replace": "coloured.replace(/\\x1b\\[[0-9;]*m/, \"\")",
+   "covers": "R40 K1"
+  },
+  {
+   "id": "r3-setup-check-coloured",
+   "file": "scripts/redlog.mjs",
+   "find": "|SyntaxError|ReferenceError)(?!\\w)/m.test(out)",
+   "replace": "|SyntaxError|ReferenceError)(?!\\w)/m.test(coloured)",
+   "covers": "R40 R41"
+  },
+  {
+   "id": "r3-summary-count-coloured",
+   "file": "scripts/redlog.mjs",
+   "find": "[...out.matchAll(new RegExp(",
+   "replace": "[...coloured.matchAll(new RegExp(",
+   "covers": "R40 R57 L4"
+  },
+  {
+   "id": "r3-spec-todo-integer-ms",
+   "file": "scripts/redlog.mjs",
+   "find": "/ \\(\\d+(\\.\\d+)?ms\\) # TODO\\b[^()]*$/",
+   "replace": "/ \\(\\d+ms\\) # TODO\\b[^()]*$/",
+   "covers": "R41 K6"
+  },
+  {
+   "id": "r3-tap-todo-case",
+   "file": "scripts/redlog.mjs",
+   "find": "(?<!\\\\)#\\s*TODO\\b/i.test(l)",
+   "replace": "(?<!\\\\)#\\s*TODO\\b/.test(l)",
+   "covers": "R41 K6 R57"
+  },
+  {
+   "id": "r3-untracked-any-status-error",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (r.status !== 0) fail(`refused: git cannot read",
+   "replace": "  if (r.status !== 0 && r.status !== 128) fail(`refused: git cannot read",
+   "covers": "R43 K13"
+  },
+  {
+   "id": "r3-fail-drops-foreign-lock",
+   "file": "scripts/mutate.mjs",
+   "find": "if (locked && !planted) rmSync(bak",
+   "replace": "if (!planted) rmSync(bak",
+   "covers": "R20 R33"
+  },
+  {
+   "id": "gate-summaries-line-prefix",
+   "file": "scripts/gate.mjs",
+   "find": "items.every((l) => l.startsWith(\"specs/\"))",
+   "replace": "true",
+   "covers": "R16"
+  },
+  {
+   "id": "gate-summaries-silent-exit-1",
+   "file": "scripts/gate.mjs",
+   "find": "r.status === 1 && items.length && ",
+   "replace": "r.status === 1 && ",
+   "covers": "R16"
+  },
+  {
+   "id": "gate-no-stale-call",
+   "file": "scripts/gate.mjs",
+   "find": ", [\"stale\", \"stale card\"]",
+   "replace": "",
+   "covers": "R16"
+  },
+  {
+   "id": "gate-problems-unsorted",
+   "file": "scripts/gate.mjs",
+   "find": "[...changed].sort()",
+   "replace": "[...changed]",
+   "covers": "R16"
+  },
+  {
+   "id": "mask-shortest-first",
+   "file": "scripts/redlog.mjs",
+   "find": "b[0].length - a[0].length",
+   "replace": "a[0].length - b[0].length",
+   "covers": "R17"
+  },
+  {
+   "id": "mask-resolved-root",
+   "file": "scripts/redlog.mjs",
+   "find": "[realpathSync(root), \"<repo>\"], ",
+   "replace": "",
+   "covers": "R17"
+  },
+  {
+   "id": "judge-no-test-ran",
+   "file": "scripts/redlog.mjs",
+   "find": "/^ℹ tests 0$/m.test(out)",
+   "replace": "false",
+   "covers": "R17"
+  },
+  {
+   "id": "judge-syntax-error",
+   "file": "scripts/redlog.mjs",
+   "find": "|SyntaxError|ReferenceError",
+   "replace": "|ReferenceError",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-find-exactly-once",
+   "file": "scripts/mutate.mjs",
+   "find": "if (n !== 1) fail(",
+   "replace": "if (n < 1) fail(",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-kill-group",
+   "file": "scripts/mutate.mjs",
+   "find": "try { process.kill(-c.pid, \"SIGKILL\"); } catch {}",
+   "replace": "try { process.kill(c.pid, \"SIGKILL\"); } catch {}",
+   "covers": "R17"
+  },
+  {
+   "id": "gate-evidence-without-blobs",
+   "file": "scripts/gate.mjs",
+   "find": " && m.blobs && typeof m.blobs === \"object\"",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "mutate-hash-check",
+   "file": "scripts/mutate.mjs",
+   "find": "if (blob(path) !== original) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R17"
+  },
+  {
+   "id": "mutate-signal-code",
+   "file": "scripts/mutate.mjs",
+   "find": "process.exit(128 + constants.signals[signal]);",
+   "replace": "process.exit(130);",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-signal-restore",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (planted) restore();\n  if (locked)",
+   "replace": "  if (locked)",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-baseline-exit",
+   "file": "scripts/mutate.mjs",
+   "find": "if (base.timedOut || base.code !== 0) fail(",
+   "replace": "if (base.timedOut) fail(",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-output-pipes",
+   "file": "scripts/mutate.mjs",
+   "find": "stdio: [\"ignore\", fds[0], fds[1]]",
+   "replace": "stdio: [\"ignore\", \"pipe\", \"pipe\"]",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-signals-hup-quit",
+   "file": "scripts/mutate.mjs",
+   "find": "[\"SIGINT\", \"SIGTERM\", \"SIGHUP\", \"SIGQUIT\"]",
+   "replace": "[\"SIGINT\", \"SIGTERM\"]",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-signal-lock",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (locked) rmSync(bak, { recursive: true, force: true });\n  console.error(`stopped",
+   "replace": "  console.error(`stopped",
+   "covers": "R20"
+  },
+  {
+   "id": "mutate-lock-not-exclusive",
+   "file": "scripts/mutate.mjs",
+   "find": "try { mkdirSync(bak); }",
+   "replace": "try { mkdirSync(bak, { recursive: true }); }",
+   "covers": "R20"
+  },
+  {
+   "id": "mutate-lock-kept-on-refusal",
+   "file": "scripts/mutate.mjs",
+   "find": "if (locked && !planted) rmSync(bak",
+   "replace": "if (false) rmSync(bak",
+   "covers": "R20"
+  },
+  {
+   "id": "mutate-lock-kept-at-end",
+   "file": "scripts/mutate.mjs",
+   "find": "rmSync(bak, { recursive: true }); locked = false;",
+   "replace": "locked = false;",
+   "covers": "R20"
+  },
+  {
+   "id": "mutate-manifest-planted",
+   "file": "scripts/mutate.mjs",
+   "find": "note([planted]); writeFileSync",
+   "replace": "note([]); writeFileSync",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-outside-root",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!path) fail(`refused: ${f?.path} is outside the root",
+   "replace": "if (false) fail(`refused: ${f?.path} is outside the root",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-planted-blob",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!isFile(path) || blob(path) !== f.planted)",
+   "replace": "if (!isFile(path))",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-copy-original",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!existsSync(copy) || blobOf(root, readFileSync(copy)) !== f.original)",
+   "replace": "if (!existsSync(copy))",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-no-manifest",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!Array.isArray(files)) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-checks-all-first",
+   "file": "scripts/mutate.mjs",
+   "find": "  for (const f of files) {\n    const path = inside(f?.path)",
+   "replace": "  for (const f of files) {\n    if (inside(f?.path) && isFile(inside(f.path)) && blob(inside(f.path)) === f.planted) copyFileSync(copyOf(f.path), join(root, inside(f.path)));\n    const path = inside(f?.path)",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-nothing-to-restore",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!existsSync(bak)) { console.log(\"nothing to restore\"); return; }",
+   "replace": "",
+   "covers": "R20"
+  },
+  {
+   "id": "restore-removes-lock",
+   "file": "scripts/mutate.mjs",
+   "find": "  rmSync(bak, { recursive: true });\n  console.log(`restored",
+   "replace": "  console.log(`restored",
+   "covers": "R20"
+  },
+  {
+   "id": "mutate-id-first-char",
+   "file": "scripts/mutate.mjs",
+   "find": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(list.id)",
+   "replace": "/^[A-Za-z0-9._-]*$/.test(list.id)",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-id-string",
+   "file": "scripts/mutate.mjs",
+   "find": "typeof list.id !== \"string\" || ",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-test-array",
+   "file": "scripts/mutate.mjs",
+   "find": "!Array.isArray(list.test) || ",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-test-strings",
+   "file": "scripts/mutate.mjs",
+   "find": " || !list.test.every(text)",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-timeout-number",
+   "file": "scripts/mutate.mjs",
+   "find": "typeof list.timeout_s !== \"number\" || ",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-defect-unique-id",
+   "file": "scripts/mutate.mjs",
+   "find": " || ids.has(d.id)",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-file-through-links",
+   "file": "scripts/mutate.mjs",
+   "find": "try { if (out(realpathSync(root), realpathSync(a))) return null; } catch {}",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-file-is-file",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!file || !isFile(file)) fail(",
+   "replace": "if (!file) fail(",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-find-checked",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!text(d.find)) fail(",
+   "replace": "if (d.find === \"\") fail(",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-replace-string",
+   "file": "scripts/mutate.mjs",
+   "find": "if (typeof d.replace !== \"string\") fail(",
+   "replace": "if (false) fail(",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-covers-checked",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!text(d.covers)) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-list-inside-root",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!file) fail(`refused: ${path} is not inside the root`);",
+   "replace": "",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-count-overlapping",
+   "file": "scripts/mutate.mjs",
+   "find": "i = s.indexOf(f, i + 1)",
+   "replace": "i = s.indexOf(f, i + f.length)",
+   "covers": "R19"
+  },
+  {
+   "id": "mutate-evidence-test-files",
+   "file": "scripts/mutate.mjs",
+   "find": "for (const f of list.test.map(inside)) if (f && isFile(f)) result.blobs[f] = blob(f);",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "mutate-evidence-list-blob",
+   "file": "scripts/mutate.mjs",
+   "find": "list_blob: blob(list.file)",
+   "replace": "list_blob: \"\"",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-evidence-folder-filter",
+   "file": "scripts/gate.mjs",
+   "find": ".filter((d) => existsSync(join(root, \"evidence\", d, \"mutations.json\")))",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-requires-list-blob",
+   "file": "scripts/gate.mjs",
+   "find": " && typeof m.list_blob === \"string\"",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-list-blob-checked",
+   "file": "scripts/gate.mjs",
+   "find": "[...Object.entries(m.blobs), [m.list, m.list_blob]]",
+   "replace": "[...Object.entries(m.blobs)]",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-not-a-list",
+   "file": "scripts/gate.mjs",
+   "find": "if (list !== undefined && !Array.isArray(list?.defects))",
+   "replace": "if (false)",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-list-id-is-folder",
+   "file": "scripts/gate.mjs",
+   "find": "if (list.id !== dir)",
+   "replace": "if (false)",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-planted-vs-list",
+   "file": "scripts/gate.mjs",
+   "find": "if (m.planted !== list.defects.length)",
+   "replace": "if (false)",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-planted-vs-caught",
+   "file": "scripts/gate.mjs",
+   "find": "if (m.planted !== m.caught + m.survived.length)",
+   "replace": "if (false)",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-no-blobs",
+   "file": "scripts/gate.mjs",
+   "find": "if (!Object.keys(m.blobs).length)",
+   "replace": "if (false)",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-never-run",
+   "file": "scripts/gate.mjs",
+   "find": " || !existsSync(join(root, \"evidence\", id, \"mutations.json\"))",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-never-run-id",
+   "file": "scripts/gate.mjs",
+   "find": " || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id)",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-never-run-json-only",
+   "file": "scripts/gate.mjs",
+   "find": ".filter((n) => n.endsWith(\".json\"))",
+   "replace": "",
+   "covers": "R21"
+  },
+  {
+   "id": "gate-leftover-backup",
+   "file": "scripts/gate.mjs",
+   "find": "if (existsSync(join(root, \".mutate-backup\"))) problems.push(",
+   "replace": "if (false) problems.push(",
+   "covers": "R20"
+  },
+  {
+   "id": "judge-anchored",
+   "file": "scripts/redlog.mjs",
+   "find": "const ASSERTION = /^\\s*(AssertionError",
+   "replace": "const ASSERTION = /(AssertionError",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-tap-form",
+   "file": "scripts/redlog.mjs",
+   "find": "if (section < 0 && /^TAP version \\d+$/m.test(out)) {",
+   "replace": "if (false) {",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-tap-not-ok",
+   "file": "scripts/redlog.mjs",
+   "find": "failing = /^\\s*not ok\\b/.test(l) && !",
+   "replace": "failing = !",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-tap-code-anchored",
+   "file": "scripts/redlog.mjs",
+   "find": "/^\\s*code: ('ERR_ASSERTION'",
+   "replace": "/code: ('ERR_ASSERTION'",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-tap-unquoted",
+   "file": "scripts/redlog.mjs",
+   "find": "|ERR_ASSERTION(?!\\w))/.test(l)",
+   "replace": ")/.test(l)",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-summary-fail",
+   "file": "scripts/redlog.mjs",
+   "find": "Math.max(0, ...fail) >= 1",
+   "replace": "Math.max(0, ...fail) >= 0",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-summary-tests",
+   "file": "scripts/redlog.mjs",
+   "find": "Math.max(0, ...tests) >= 1",
+   "replace": "Math.max(0, ...tests) >= 0",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-summary-tap",
+   "file": "scripts/redlog.mjs",
+   "find": "^(?:ℹ|#) ${word}",
+   "replace": "^ℹ ${word}",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-summary-only-when-present",
+   "file": "scripts/redlog.mjs",
+   "find": "(tests.length || fail.length) && ",
+   "replace": "",
+   "covers": "R22"
+  },
+  {
+   "id": "judge-setup-lookahead",
+   "file": "scripts/redlog.mjs",
+   "find": "|SyntaxError|ReferenceError)(?!\\w)/m",
+   "replace": "|SyntaxError|ReferenceError)/m",
+   "covers": "R22"
+  },
+  {
+   "id": "gate-tracked-backup",
+   "file": "scripts/gate.mjs",
+   "find": "if (git(\"ls-files\", \"--\", \".mutate-backup\")) problems.push(",
+   "replace": "if (false) problems.push(",
+   "covers": "R33"
+  },
+  {
+   "id": "gate-list-under-specs",
+   "file": "scripts/gate.mjs",
+   "find": "if (list !== undefined && !lists.includes(m.list)) why.push(",
+   "replace": "if (false) why.push(",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-test-is-lists",
+   "file": "scripts/gate.mjs",
+   "find": "if (JSON.stringify(m.test) !== JSON.stringify(list.test)) why.push(",
+   "replace": "if (false) why.push(",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-blobs-defect-files",
+   "file": "scripts/gate.mjs",
+   "find": "...list.defects.map((x) => inside(x?.file) ?? x?.file), ",
+   "replace": "",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-blobs-binds",
+   "file": "scripts/gate.mjs",
+   "find": "...[list.binds ?? []].flat().map((p) => inside(p) ?? p),",
+   "replace": "",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-blobs-test-files",
+   "file": "scripts/gate.mjs",
+   "find": "...(Array.isArray(list.test) ? list.test : []).map(inside)",
+   "replace": "...[].map(inside)",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-blobs-test-files-exist",
+   "file": "scripts/gate.mjs",
+   "find": ".map(inside).filter((p) => p && isFile(p))",
+   "replace": ".map(inside).filter((p) => p)",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-blobs-test-path-form",
+   "file": "scripts/gate.mjs",
+   "find": ".map(inside).filter(",
+   "replace": ".filter(",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-blobs-checked",
+   "file": "scripts/gate.mjs",
+   "find": "if (!Object.hasOwn(m.blobs, p)) why.push(",
+   "replace": "if (false) why.push(",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-same-id",
+   "file": "scripts/gate.mjs",
+   "find": "if (typeof id === \"string\" && ids.has(id)) problems.push(",
+   "replace": "if (false) problems.push(",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-evidence-of-other-list",
+   "file": "scripts/gate.mjs",
+   "find": "else if (typeof json(at)?.list === \"string\" && json(at).list !== l) problems.push(",
+   "replace": "else if (false) problems.push(",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-never-run-folder",
+   "file": "scripts/gate.mjs",
+   "find": "!existsSync(join(root, \"evidence\", id, \"mutations.json\"))",
+   "replace": "!existsSync(join(root, \"evidence\", id))",
+   "covers": "R32"
+  },
+  {
+   "id": "gate-is-file-any-error",
+   "file": "scripts/gate.mjs",
+   "find": "const isFile = (p) => { try { return statSync(join(root, p)).isFile(); } catch { return false; } };",
+   "replace": "const isFile = (p) => statSync(join(root, p), { throwIfNoEntry: false })?.isFile();",
+   "covers": "R35"
+  },
+  {
+   "id": "mutate-pid-in-manifest",
+   "file": "scripts/mutate.mjs",
+   "find": "JSON.stringify({ pid: process.pid, files })",
+   "replace": "JSON.stringify({ files })",
+   "covers": "R33"
+  },
+  {
+   "id": "mutate-restore-live-run",
+   "file": "scripts/mutate.mjs",
+   "find": "if (alive(m.pid)) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R33"
+  },
+  {
+   "id": "mutate-pid-positive",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (!(n > 0)) return false;\n",
+   "replace": "",
+   "covers": "R33 R56"
+  },
+  {
+   "id": "mutate-run-tracked-backup",
+   "file": "scripts/mutate.mjs",
+   "find": "untracked();\ntry {",
+   "replace": "try {",
+   "covers": "R33"
+  },
+  {
+   "id": "mutate-restore-tracked-backup",
+   "file": "scripts/mutate.mjs",
+   "find": "function recover() {\n  untracked();",
+   "replace": "function recover() {",
+   "covers": "R33"
+  },
+  {
+   "id": "mutate-manifest-at-lock",
+   "file": "scripts/mutate.mjs",
+   "find": "note([]); mkdirSync(outDir);",
+   "replace": "mkdirSync(outDir);",
+   "covers": "R33"
+  },
+  {
+   "id": "mutate-timeout-at-most-3600",
+   "file": "scripts/mutate.mjs",
+   "find": " && list.timeout_s <= 3600",
+   "replace": "",
+   "covers": "R35"
+  },
+  {
+   "id": "mutate-test-nul",
+   "file": "scripts/mutate.mjs",
+   "find": "if (list.test.some((a) => a.includes(\"\\0\"))) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R35"
+  },
+  {
+   "id": "mutate-is-file-any-error",
+   "file": "scripts/mutate.mjs",
+   "find": "const isFile = (f) => { try { return statSync(join(root, f)).isFile(); } catch { return false; } };",
+   "replace": "const isFile = (f) => statSync(join(root, f), { throwIfNoEntry: false })?.isFile();",
+   "covers": "R35"
+  },
+  {
+   "id": "mutate-binds-checked",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!Array.isArray(binds) || !binds.every((b) => inside(b) && isFile(inside(b)))) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-binds-array",
+   "file": "scripts/mutate.mjs",
+   "find": "!Array.isArray(binds) || ",
+   "replace": "",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-binds-files",
+   "file": "scripts/mutate.mjs",
+   "find": "binds.every((b) => inside(b) && isFile(inside(b)))",
+   "replace": "binds.every((b) => inside(b))",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-no-bound-file",
+   "file": "scripts/mutate.mjs",
+   "find": "if (!binds.length && !list.test.some((a) => inside(a) && isFile(inside(a)))) fail(",
+   "replace": "if (false) fail(",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-bound-arg-is-file",
+   "file": "scripts/mutate.mjs",
+   "find": "list.test.some((a) => inside(a) && isFile(inside(a)))",
+   "replace": "list.test.some((a) => inside(a))",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-binds-in-evidence",
+   "file": "scripts/mutate.mjs",
+   "find": "for (const f of list.binds) result.blobs[f] = blob(f);",
+   "replace": "",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-binds-from-root",
+   "file": "scripts/mutate.mjs",
+   "find": "binds: binds.map(inside)",
+   "replace": "binds",
+   "covers": "R32"
+  },
+  {
+   "id": "mutate-final-baseline",
+   "file": "scripts/mutate.mjs",
+   "find": "if (last.timedOut || last.code !== 0) fail(",
+   "replace": "if (last.timedOut) fail(",
+   "covers": "R35"
+  },
+  {
+   "id": "mutate-kill-group-after-exit",
+   "file": "scripts/mutate.mjs",
+   "find": "try { process.kill(-c.pid, \"SIGKILL\"); } catch {}",
+   "replace": "if (timedOut) try { process.kill(-c.pid, \"SIGKILL\"); } catch {}",
+   "covers": "R35"
+  },
+  {
+   "id": "mutate-output-in-lock",
+   "file": "scripts/mutate.mjs",
+   "find": "outDir = join(bak, \"out\")",
+   "replace": "outDir = join(root, \".mutate-out\")",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-plant-by-find-length",
+   "file": "scripts/mutate.mjs",
+   "find": "was.slice(at + d.find.length)",
+   "replace": "was.slice(at + d.replace.length)",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-lock-kept-while-planted",
+   "file": "scripts/mutate.mjs",
+   "find": "if (locked && !planted) rmSync(bak",
+   "replace": "if (locked) rmSync(bak",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-output-cap",
+   "file": "scripts/mutate.mjs",
+   "find": "if (size > maxOutput) throw",
+   "replace": "if (false) throw",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-output-cap-at-most-64-mib",
+   "file": "scripts/mutate.mjs",
+   "find": "cap && Number(cap[1]) <= MAX_OUTPUT",
+   "replace": "cap",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-output-cap-64-mib",
+   "file": "scripts/mutate.mjs",
+   "find": "const MAX_OUTPUT = 64 * 1024 * 1024;",
+   "replace": "const MAX_OUTPUT = 64 * 1024 * 1024 - 1;",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-output-cap-positive",
+   "file": "scripts/mutate.mjs",
+   "find": "/^--max-output=([1-9]\\d*)$/",
+   "replace": "/^--max-output=(\\d+)$/",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-output-cap-used",
+   "file": "scripts/mutate.mjs",
+   "find": "const maxOutput = cap ? Number(cap[1]) : MAX_OUTPUT;",
+   "replace": "const maxOutput = MAX_OUTPUT;",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-usage-one-option",
+   "file": "scripts/mutate.mjs",
+   "find": "more.length > 1 || ",
+   "replace": "",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-error-restores",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (planted) try { restore(); } catch {}",
+   "replace": "",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-run-error-rejects",
+   "file": "scripts/mutate.mjs",
+   "find": "} catch (e) { reject(e); }",
+   "replace": "} catch (e) { resolve({ out: String(e), code: 1, timedOut: false }); }",
+   "covers": "R36"
+  },
+  {
+   "id": "mutate-error-exit-2",
+   "file": "scripts/mutate.mjs",
+   "find": "} catch (e) { abort(e); }",
+   "replace": "} catch (e) { console.error(String(e)); process.exit(1); }",
+   "covers": "R36"
+  },
+  {
+   "id": "judge-tap-not-ok-anchored",
+   "file": "scripts/redlog.mjs",
+   "find": "failing = /^\\s*not ok\\b/",
+   "replace": "failing = /not ok\\b/",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-tap-todo",
+   "file": "scripts/redlog.mjs",
+   "find": " && !/(?<!\\\\)#\\s*TODO\\b/i.test(l)",
+   "replace": "",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-tap-yaml-only",
+   "file": "scripts/redlog.mjs",
+   "find": "else if (yaml && /^\\s*code:",
+   "replace": "else if (/^\\s*code:",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-tap-yaml-of-failing",
+   "file": "scripts/redlog.mjs",
+   "find": "yaml = failing;",
+   "replace": "yaml = true;",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-tap-yaml-end",
+   "file": "scripts/redlog.mjs",
+   "find": "    else if (/^\\s*\\.\\.\\.$/.test(l)) failing = yaml = false;\n",
+   "replace": "",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-spec-todo",
+   "file": "scripts/redlog.mjs",
+   "find": "fails: /^\\s*✖ /.test(l) && !/ \\(\\d+(\\.\\d+)?ms\\) # TODO\\b[^()]*$/.test(l)",
+   "replace": "fails: /^\\s*✖ /.test(l)",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-section-only",
+   "file": "scripts/redlog.mjs",
+   "find": "lines.slice(section + 1)",
+   "replace": "lines",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-indented-under",
+   "file": "scripts/redlog.mjs",
+   "find": "    while (open.length && open.at(-1).depth >= depth(l)) open.pop();\n",
+   "replace": "",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-todo-mark",
+   "file": "scripts/redlog.mjs",
+   "find": "[✔✖⚠﹣▶]",
+   "replace": "[✔✖﹣▶]",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-pass-mark",
+   "file": "scripts/redlog.mjs",
+   "find": "[✔✖⚠﹣▶]",
+   "replace": "[✖⚠﹣▶]",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-plain-script",
+   "file": "scripts/redlog.mjs",
+   "find": "  if (section < 0 && !lines.some((l) => mark.test(l))) return lines.some((l) => ASSERTION.test(l));\n",
+   "replace": "",
+   "covers": "R34"
+  },
+  {
+   "id": "judge-colour-kept",
+   "file": "scripts/redlog.mjs",
+   "find": "const out = coloured.replace(/\\x1b\\[[0-9;]*m/g, \"\");",
+   "replace": "const out = coloured;",
+   "covers": "R40"
+  },
+  {
+   "id": "judge-colour-params-kept",
+   "file": "scripts/redlog.mjs",
+   "find": "/\\x1b\\[[0-9;]*m/g",
+   "replace": "/\\x1b\\[[0-9]*m/g",
+   "covers": "R40"
+  },
+  {
+   "id": "record-force-colour-kept",
+   "file": "scripts/redlog.mjs",
+   "find": "; delete env.FORCE_COLOR;",
+   "replace": ";",
+   "covers": "R40"
+  },
+  {
+   "id": "record-no-color-unset",
+   "file": "scripts/redlog.mjs",
+   "find": "{ ...withoutGit(process.env), NO_COLOR: \"1\" }",
+   "replace": "{ ...withoutGit(process.env) }",
+   "covers": "R40"
+  },
+  {
+   "id": "judge-setup-blank-lines",
+   "file": "scripts/redlog.mjs",
+   "find": "/^[ \\t]*(Error \\[ERR_MODULE_NOT_FOUND\\]",
+   "replace": "/^\\s*(Error \\[ERR_MODULE_NOT_FOUND\\]",
+   "covers": "R41"
+  },
+  {
+   "id": "judge-setup-tab-indent",
+   "file": "scripts/redlog.mjs",
+   "find": "/^[ \\t]*(Error",
+   "replace": "/^[ ]*(Error",
+   "covers": "R41"
+  },
+  {
+   "id": "judge-tap-todo-escaped",
+   "file": "scripts/redlog.mjs",
+   "find": "(?<!\\\\)#\\s*TODO\\b/i",
+   "replace": "#\\s*TODO\\b/i",
+   "covers": "R41"
+  },
+  {
+   "id": "judge-spec-todo-in-name",
+   "file": "scripts/redlog.mjs",
+   "find": "!/ \\(\\d+(\\.\\d+)?ms\\) # TODO\\b[^()]*$/.test(l)",
+   "replace": "!/# TODO\\b/.test(l)",
+   "covers": "R41"
+  },
+  {
+   "id": "judge-spec-todo-unanchored",
+   "file": "scripts/redlog.mjs",
+   "find": "# TODO\\b[^()]*$/.test(l)",
+   "replace": "# TODO\\b/.test(l)",
+   "covers": "R41"
+  },
+  {
+   "id": "judge-first-section",
+   "file": "scripts/redlog.mjs",
+   "find": "lines.findLastIndex(",
+   "replace": "lines.findIndex(",
+   "covers": "R41"
+  },
+  {
+   "id": "mutate-force-colour-kept",
+   "file": "scripts/mutate.mjs",
+   "find": "; delete env.FORCE_COLOR;",
+   "replace": ";",
+   "covers": "R40"
+  },
+  {
+   "id": "mutate-no-color-unset",
+   "file": "scripts/mutate.mjs",
+   "find": "{ ...withoutGit(process.env), NO_COLOR: \"1\" }",
+   "replace": "{ ...withoutGit(process.env) }",
+   "covers": "R40"
+  },
+  {
+   "id": "mutate-lock-unguarded",
+   "file": "scripts/mutate.mjs",
+   "find": "process.on(\"uncaughtException\", (e) => abort(e));\n\nconst [arg, ...more] = process.argv.slice(2);\nif (arg === \"--restore\" && !more.length) { recover(); process.exit(0); }\nconst cap = /^--max-output=([1-9]\\d*)$/.exec(more[0] ?? \"\");\nif (!arg || more.length > 1 || (more.length && !(cap && Number(cap[1]) <= MAX_OUTPUT))) fail(\"usage: node scripts/mutate.mjs <defects.json> [--max-output=<bytes, at most 64 MiB>] | --restore\");\nconst maxOutput = cap ? Number(cap[1]) : MAX_OUTPUT;\nuntracked();\ntry {\n  lock();",
+   "replace": "\nconst [arg, ...more] = process.argv.slice(2);\nif (arg === \"--restore\" && !more.length) { recover(); process.exit(0); }\nconst cap = /^--max-output=([1-9]\\d*)$/.exec(more[0] ?? \"\");\nif (!arg || more.length > 1 || (more.length && !(cap && Number(cap[1]) <= MAX_OUTPUT))) fail(\"usage: node scripts/mutate.mjs <defects.json> [--max-output=<bytes, at most 64 MiB>] | --restore\");\nconst maxOutput = cap ? Number(cap[1]) : MAX_OUTPUT;\nuntracked(); lock();\ntry {\n",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-binds-null-allowed",
+   "file": "scripts/mutate.mjs",
+   "find": "Object.hasOwn(list, \"binds\") ? list.binds : []",
+   "replace": "list.binds ?? []",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-stream-errors-crash",
+   "file": "scripts/mutate.mjs",
+   "find": "for (const stream of [process.stdout, process.stderr]) stream.on(\"error\", () => {});\n",
+   "replace": "",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-stderr-error-crash",
+   "file": "scripts/mutate.mjs",
+   "find": "[process.stdout, process.stderr]",
+   "replace": "[process.stdout]",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-uncaught-not-aborted",
+   "file": "scripts/mutate.mjs",
+   "find": "process.on(\"uncaughtException\", (e) => abort(e));\n",
+   "replace": "",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-plant-count-unchecked",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (n !== 1) throw new Error(`defect ${d.id}: its find text occurs ${n} times in ${d.file} at plant time, not once`);\n",
+   "replace": "",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-cap-unwatched",
+   "file": "scripts/mutate.mjs",
+   "find": "    watch = setInterval(() => { if (fds.reduce((n, fd) => n + fstatSync(fd).size, 0) > maxOutput) end(null); }, 10);\n",
+   "replace": "",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-cap-watch-at-cap",
+   "file": "scripts/mutate.mjs",
+   "find": ", 0) > maxOutput) end(null)",
+   "replace": ", 0) >= maxOutput) end(null)",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-watch-not-cleared",
+   "file": "scripts/mutate.mjs",
+   "find": "; clearInterval(watch);",
+   "replace": ";",
+   "covers": "R42"
+  },
+  {
+   "id": "mutate-eperm-dead",
+   "file": "scripts/mutate.mjs",
+   "find": "return e.code === \"EPERM\";",
+   "replace": "return false;",
+   "covers": "R43"
+  },
+  {
+   "id": "mutate-git-error-untracked",
+   "file": "scripts/mutate.mjs",
+   "find": "if (r.status !== 0 && /not a git repository/.test(r.stderr ?? \"\")) return;",
+   "replace": "if (r.status !== 0) return;",
+   "covers": "R43"
+  },
+  {
+   "id": "mutate-not-a-repo-refused",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (r.status !== 0 && /not a git repository/.test(r.stderr ?? \"\")) return;\n",
+   "replace": "",
+   "covers": "R43"
+  },
+  {
+   "id": "gate-test-cleanup-removed",
+   "file": "scripts/test/gate.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
+  },
+  {
+   "id": "mutate-test-cleanup-removed",
+   "file": "scripts/test/mutate.test.mjs",
+   "find": "afterEach(() => { for (const d of made.splice(0)) rmSync(d, { recursive: true, force: true, maxRetries: 3 }); });",
+   "replace": "afterEach(() => { made.splice(0); });",
+   "covers": "R46"
+  },
+  {
+   "id": "r2t-g-inside-links",
+   "file": "scripts/gate.mjs",
+   "find": "  try { if (out(realpathSync(root), realpathSync(a))) return null; } catch {}  // a missing file has no real path\n",
+   "replace": "",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-g-defect-path-form",
+   "file": "scripts/gate.mjs",
+   "find": "list.defects.map((x) => inside(x?.file) ?? x?.file)",
+   "replace": "list.defects.map((x) => x?.file)",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-g-binds-path-form",
+   "file": "scripts/gate.mjs",
+   "find": ".flat().map((p) => inside(p) ?? p)",
+   "replace": ".flat()",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-g-tracked-manifest-only",
+   "file": "scripts/gate.mjs",
+   "find": "git(\"ls-files\", \"--\", \".mutate-backup\")",
+   "replace": "git(\"ls-files\", \"--\", \".mutate-backup/manifest.json\")",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-g-test-not-array-crash",
+   "file": "scripts/gate.mjs",
+   "find": "(Array.isArray(list.test) ? list.test : [])",
+   "replace": "list.test",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-g-defect-null-crash",
+   "file": "scripts/gate.mjs",
+   "find": "inside(x?.file) ?? x?.file",
+   "replace": "inside(x.file) ?? x.file",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-g-list-under-specs-prefix",
+   "file": "scripts/gate.mjs",
+   "find": "!lists.includes(m.list)",
+   "replace": "!m.list.startsWith(\"specs/\")",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-m-restore-extra-arg",
+   "file": "scripts/mutate.mjs",
+   "find": "if (arg === \"--restore\" && !more.length)",
+   "replace": "if (arg === \"--restore\")",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-m-cap-prefix",
+   "file": "scripts/mutate.mjs",
+   "find": "/^--max-output=([1-9]\\d*)$/",
+   "replace": "/--max-output=([1-9]\\d*)$/",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-m-tracked-manifest-only",
+   "file": "scripts/mutate.mjs",
+   "find": "[\"ls-files\", \"--\", \".mutate-backup\"]",
+   "replace": "[\"ls-files\", \"--\", \".mutate-backup/manifest.json\"]",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-m-restore-untracked-late",
+   "file": "scripts/mutate.mjs",
+   "find": "  untracked();\n  if (!existsSync(bak)) { console.log(\"nothing to restore\"); return; }\n",
+   "replace": "  if (!existsSync(bak)) { console.log(\"nothing to restore\"); return; }\n  untracked();\n",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-m-final-baseline-msg",
+   "file": "scripts/mutate.mjs",
+   "find": "last.timedOut ? `times out after ${list.timeout_s} s` : `exits ${last.code}`",
+   "replace": "`exits ${last.code}`",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-m-binds-first-only",
+   "file": "scripts/mutate.mjs",
+   "find": "binds.every((b) =>",
+   "replace": "binds.slice(0, 1).every((b) =>",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-r-pop-strict",
+   "file": "scripts/redlog.mjs",
+   "find": "open.at(-1).depth >= depth(l)",
+   "replace": "open.at(-1).depth > depth(l)",
+   "covers": "R47"
+  },
+  {
+   "id": "r2t-r-fails-unanchored",
+   "file": "scripts/redlog.mjs",
+   "find": "fails: /^\\s*✖ /.test(l)",
+   "replace": "fails: /✖ /.test(l)",
+   "covers": "R47"
+  },
+  {
+   "id": "r4x-untracked-dirs-collapsed",
+   "file": "scripts/gate.mjs",
+   "find": "\"ls-files\", \"-z\", \"--others\", \"--exclude-standard\")",
+   "replace": "\"ls-files\", \"-z\", \"--others\", \"--directory\", \"--exclude-standard\")",
+   "covers": "R50 untracked files"
+  },
+  {
+   "id": "r4x-new-files-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "return now !== null && now !== atBase.get(p);",
+   "replace": "return now !== null && atBase.has(p) && now !== atBase.get(p);",
+   "covers": "R50 a file absent at base"
+  },
+  {
+   "id": "r4x-empty-file-skipped",
+   "file": "scripts/gate.mjs",
+   "find": "return s.isFile() ? `",
+   "replace": "return s.isFile() && s.size > 0 ? `",
+   "covers": "R50, R64 every file"
+  },
+  {
+   "id": "r4x-base-is-head",
+   "file": "scripts/gate.mjs",
+   "find": "z(\"ls-tree\", \"-r\", \"-z\", cfg.base)",
+   "replace": "z(\"ls-tree\", \"-r\", \"-z\", \"HEAD\")",
+   "covers": "R50 the base"
+  },
+  {
+   "id": "r4x-small-buffer",
+   "file": "scripts/hardened-git.mjs",
+   "find": "maxBuffer: 1 << 28",
+   "replace": "maxBuffer: 1 << 16",
+   "covers": "R48, R64 real repository size"
+  },
+  {
+   "id": "r4x-pid-zero-alive",
+   "file": "scripts/mutate.mjs",
+   "find": "  if (!(n > 0)) return false;",
+   "replace": "  if (!(n >= 0)) return false;",
+   "covers": "R56 pid 0"
+  },
+  {
+   "id": "r4x-tick-100ms",
+   "file": "scripts/mutate.mjs",
+   "find": "> maxOutput) end(null); }, 10);",
+   "replace": "> maxOutput) end(null); }, 100);",
+   "covers": "R55, R66 often"
+  },
+  {
+   "id": "r4x-tap-cjs-module-unread",
+   "file": "scripts/redlog.mjs",
+   "find": "code: '(ERR_)?MODULE_NOT_FOUND'",
+   "replace": "code: 'ERR_MODULE_NOT_FOUND'",
+   "covers": "R57 TAP Cannot find module"
+  },
+  {
+   "id": "r4x-tap-yaml-unindented",
+   "file": "scripts/redlog.mjs",
+   "find": "/^[ \\t]*(name: '(SyntaxError",
+   "replace": "/^(name: '(SyntaxError",
+   "covers": "R57 TAP YAML is indented"
+  },
+  {
+   "id": "r5-signature-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"log.showSignature=false\"]",
+   "replace": "]",
+   "covers": "R59 no signature check"
+  },
+  {
+   "id": "r5-commit-graph-read",
+   "file": "scripts/hardened-git.mjs",
+   "find": ", \"-c\", \"core.commitGraph=false\"",
+   "replace": "",
+   "covers": "R60 no commit-graph"
+  },
+  {
+   "id": "r5-caller-git-kept",
+   "file": "scripts/hardened-git.mjs",
+   "find": "env: { ...withoutGit(env), ...ENV }",
+   "replace": "env: { ...env, ...ENV }",
+   "covers": "R60 no caller GIT_ variable"
+  },
+  {
+   "id": "r5-mutate-test-git-env",
+   "file": "scripts/mutate.mjs",
+   "find": "const env = { ...withoutGit(process.env), NO_COLOR: \"1\" };",
+   "replace": "const env = { ...process.env, NO_COLOR: \"1\" };",
+   "covers": "R60 the test command's environment"
+  },
+  {
+   "id": "r5-redlog-test-git-env",
+   "file": "scripts/redlog.mjs",
+   "find": "const env = { ...withoutGit(process.env), NO_COLOR: \"1\" };",
+   "replace": "const env = { ...process.env, NO_COLOR: \"1\" };",
+   "covers": "R60 the red log command's environment"
+  },
+  {
+   "id": "r5-mode-not-compared",
+   "file": "scripts/gate.mjs",
+   "find": "return now !== null && now !== atBase.get(p);",
+   "replace": "return now !== null && now.slice(7) !== atBase.get(p)?.slice(7);",
+   "covers": "R61 mode and blob"
+  },
+  {
+   "id": "r5-exec-bit-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "s.mode & 0o100 ? \"100755\" : \"100644\"",
+   "replace": "\"100644\"",
+   "covers": "R61 100755"
+  },
+  {
+   "id": "r5-link-mode-as-file",
+   "file": "scripts/gate.mjs",
+   "find": "return `120000 ${",
+   "replace": "return `100644 ${",
+   "covers": "R61 120000"
+  },
+  {
+   "id": "r5-excludes-unread",
+   "file": "scripts/gate.mjs",
+   "find": "const excludes = excludesFile(root);",
+   "replace": "const excludes = null;",
+   "covers": "R62 the user's excludes file"
+  },
+  {
+   "id": "r5-excludes-global-unread",
+   "file": "scripts/hardened-git.mjs",
+   "find": ".filter(([k]) => !k.startsWith(\"GIT_CONFIG_\"))",
+   "replace": ".filter(() => true)",
+   "covers": "R62 the user's config"
+  },
+  {
+   "id": "r5-excludes-newline-kept",
+   "file": "scripts/hardened-git.mjs",
+   "find": "\"config\", \"-z\", \"--get\"",
+   "replace": "\"config\", \"--get\"",
+   "covers": "R62 config -z"
+  },
+  {
+   "id": "r5-excludes-unset-fails",
+   "file": "scripts/hardened-git.mjs",
+   "find": "if (r.status === 1) return null;",
+   "replace": "",
+   "covers": "R62 no excludes file"
+  },
+  {
+   "id": "r5-hash-header-dropped",
+   "file": "scripts/hardened-git.mjs",
+   "find": ".update(`blob ${b.length}\\0`)",
+   "replace": "",
+   "covers": "R63 blob header"
+  },
+  {
+   "id": "r5-format-always-sha1",
+   "file": "scripts/hardened-git.mjs",
+   "find": "createHash(format(cwd))",
+   "replace": "createHash(\"sha1\")",
+   "covers": "R63 object format"
+  },
+  {
+   "id": "r5-vanished-crashes",
+   "file": "scripts/gate.mjs",
+   "find": "if (gone(e)) return null; throw e; }",
+   "replace": "throw e; }",
+   "covers": "R63 a vanished file"
+  },
+  {
+   "id": "r5-gate-id-sha1-only",
+   "file": "scripts/gate.mjs",
+   "find": "/^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v)",
+   "replace": "/^[0-9a-f]{40}$/.test(v)",
+   "covers": "R63 64 hex digits"
+  },
+  {
+   "id": "r5-redlog-id-sha1-only",
+   "file": "scripts/redlog.mjs",
+   "find": "/^[0-9a-f]{40}([0-9a-f]{24})?$/",
+   "replace": "/^[0-9a-f]{40}$/",
+   "covers": "R63 64 hex digits"
+  },
+  {
+   "id": "r5-worktree-unchecked",
+   "file": "scripts/gate.mjs",
+   "find": "if (realpathSync(top) !== realpathSync(root)) problems.push(",
+   "replace": "if (false) problems.push(",
+   "covers": "R65 core.worktree"
+  }
+ ]
+}

@@ -1,0 +1,21 @@
+{
+ "pocket": "P001-A.SUITE.r1",
+ "recorded_at": "2026-12-09T20:10:10.569Z",
+ "head": "2e7ab3affa283befc4987fc27c69775f4d0382c1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? evidence/P001-A.SUITE/",
+  "?? scripts/test/suite.test.mjs",
+  "?? specs/P001-A.SUITE/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/suite.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/suite.mjs",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.SUITE.r1.log"
+}

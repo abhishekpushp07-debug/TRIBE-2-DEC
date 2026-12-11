@@ -1,0 +1,31 @@
+✖ mutate: --restore refuses while a run whose pid is a string is alive (60.730904ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 329.208443
+
+✖ failing tests:
+
+test at scripts/test/mutate.test.mjs:605:1
+✖ mutate: --restore refuses while a run whose pid is a string is alive (60.730904ms)
+  AssertionError [ERR_ASSERTION]: "5045": restored: nothing was planted
+  
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:616:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

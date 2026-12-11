@@ -1,0 +1,77 @@
+✖ budget: log appends one row per unit, model and job (81.5697ms)
+✖ budget: two logs at once append one row (75.53153ms)
+✖ budget: the same window from another folder is logged (111.465705ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 340.661737
+
+✖ failing tests:
+
+test at scripts/test/budget.test.mjs:101:1
+✖ budget: log appends one row per unit, model and job (81.5697ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(lines.some((l) => l.startsWith("2026-12-10,A02,claude-sonnet-5-5,build,2000000,20,")))
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:114:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:277:1
+✖ budget: two logs at once append one row (75.53153ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:284:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/budget.test.mjs:298:1
+✖ budget: the same window from another folder is logged (111.465705ms)
+  AssertionError [ERR_ASSERTION]: refused: the window starting 2026-12-09T18:30:00Z begins before 2026-12-11T00:00:00Z, already logged
+  
+  
+  2 !== 0
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/budget.test.mjs:306:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,3 @@
+date,unit,model,job,tokens,dollars,note
+2026-12-08,all (session total),mixed,all,,1089,scripts/cost-report.py
+2026-12-09,all (session total to 23:45 IST),mixed,all,,1885,scripts/cost-report.py; includes the D-202 review (one Opus agent: 7 tool calls; 97k tokens)

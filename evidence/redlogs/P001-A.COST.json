@@ -1,0 +1,24 @@
+{
+ "pocket": "P001-A.COST",
+ "recorded_at": "2026-12-09T18:05:56.572Z",
+ "head": "9875b91effa2eaccbe14d1be01c52a53b2643fdc",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M CLAUDE.md",
+  " M plan/02-decision-register.md",
+  " M plan/progress.csv",
+  "?? plan/03-cost-plan.md",
+  "?? plan/cost-ledger.csv",
+  "?? scripts/test/cost-report.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/cost-report.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/cost-report.py",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.COST.log"
+}

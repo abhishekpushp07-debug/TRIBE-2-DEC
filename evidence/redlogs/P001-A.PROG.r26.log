@@ -1,0 +1,32 @@
+✖ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (1203.02919ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1345.132102
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (1203.02919ms)
+  AssertionError [ERR_ASSERTION]: id,name,status,commit: PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST
+  
+  
+  0 !== 2
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:148:12
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

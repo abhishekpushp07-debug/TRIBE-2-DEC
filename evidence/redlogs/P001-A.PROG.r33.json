@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.PROG.r33",
+ "recorded_at": "2026-12-10T00:44:03.440Z",
+ "head": "d05b1c392e81e1b81322e48bcf874721eff13ba7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M evidence/P001-A.PROG/mutations.py",
+  " M scripts/progress.py",
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/spec.md"
+ ],
+ "command": "node --test --test-name-pattern ^R2 |^R4 the kind is computed|^R4 a pocket whose committed spec|^R9 record (refuses a forged|runs only committed|scans every|writes no machine)|^R11 update(: a forged done| writes six| refuses a damaged) scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "8122934dcb4a6f989f279752484bf317758a14dc"
+  }
+ ],
+ "log": "P001-A.PROG.r33.log"
+}

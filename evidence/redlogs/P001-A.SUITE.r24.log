@@ -1,0 +1,40 @@
+✖ E/G/O SN1 to SN4 both readers agree: keys["NAME"], a key re-exported under another name (once or twice, or a local constant exported), an export as default, a multi-line aliased import and code beside a comment are flagged; a plain barrel, as const, a call or constant wrapped over lines and a comment pass (294.053515ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 349.021357
+
+✖ failing tests:
+
+test at scripts/test/mobile-lint.test.mjs:110:1
+✖ E/G/O SN1 to SN4 both readers agree: keys["NAME"], a key re-exported under another name (once or twice, or a local constant exported), an export as default, a multi-line aliased import and code beside a comment are flagged; a plain barrel, as const, a call or constant wrapped over lines and a comment pass (294.053515ms)
+  AssertionError [ERR_ASSERTION]: typescript: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"session_reader\":\"typescript\",\"problems\":[\"src/core/planted-blockthencode.ts: session material outside the secure store\",\"src/core/planted-defaultexport.ts: session material outside the secure store\",\"src/core/planted-multialias.ts: session material outside the secure store\",\"src/co"
+  + actual - expected
+  
+    [
+      'src/core/planted-blockthencode.ts: session material outside the secure store',
+  -   'src/core/planted-chain.ts: session material outside the secure store',
+  -   'src/core/planted-chainlocal.ts: session material outside the secure store',
+  -   'src/core/planted-chaintwice.ts: session material outside the secure store',
+      'src/core/planted-defaultexport.ts: session material outside the secure store',
+      'src/core/planted-multialias.ts: session material outside the secure store',
+      'src/core/planted-nselement.ts: session material outside the secure store',
+      'src/core/planted-urlstring.ts: session material outside the secure store'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-lint.test.mjs:114:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/core/planted-blockthencode.ts: session material outside the secure store', 'src/core/planted-defaultexport.ts: session material outside the secure store', 'src/core/planted-multialias.ts: session material outside the secure store', 'src/core/planted-nselement.ts: session material outside the secure store', 'src/core/planted-urlstring.ts: session material outside the secure store' ],
+    expected: [ 'src/core/planted-blockthencode.ts: session material outside the secure store', 'src/core/planted-chain.ts: session material outside the secure store', 'src/core/planted-chainlocal.ts: session material outside the secure store', 'src/core/planted-chaintwice.ts: session material outside the secure store', 'src/core/planted-defaultexport.ts: session material outside the secure store', 'src/core/planted-multialias.ts: session material outside the secure store', 'src/core/planted-nselement.ts: session material outside the secure store', 'src/core/planted-urlstring.ts: session material outside the secure store' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,63 @@
+✖ R4 a file name that is not UTF-8 is read and written back as its bytes: record, status, mark and update give HEAD's verdict (1497.401163ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1634.088735
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R4 a file name that is not UTF-8 is read and written back as its bytes: record, status, mark and update give HEAD's verdict (1497.401163ms)
+  AssertionError [ERR_ASSERTION]: the name is read verbatim, and a refusal that names it writes its bytes
+  + actual - expected
+  
+    {
+  +   entry: '',
+  -   entry: 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST',
+      eol: [
+  +     1,
+  +     false
+  -     2,
+  -     true
+      ],
+      filter: [
+  +     1,
+  +     false
+  -     2,
+  -     true
+      ],
+  +   mark: 1,
+  +   record: 1,
+  -   mark: 0,
+  -   record: 0,
+      status: [
+  +     1,
+  +     'Traceback (most recent call last):'
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      update: [
+  +     1,
+  +     'Traceback (most recent call last):'
+  -     0,
+  -     'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:454:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { record: 1, status: [ 1, 'Traceback (most recent call last):' ], mark: 1, update: [ 1, 'Traceback (most recent call last):' ], entry: '', filter: [ 1, false ], eol: [ 1, false ] },
+    expected: { record: 0, status: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], mark: 0, update: [ 0, 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST' ], entry: 'PROGRESS 14.28%  (2 / 14 pockets)   scripts/progress.py at 14:00 IST', filter: [ 2, true ], eol: [ 2, true ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

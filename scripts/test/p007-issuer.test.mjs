@@ -3,12 +3,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 const ROOT = join(import.meta.dirname, "..", "..");
-const env = Object.fromEntries(readFileSync(join(ROOT, "mobile/.env"), "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^"|"$/g, "")]));
-const BASE = env.EXPO_PUBLIC_BACKEND_URL;
+// P001-A.SUITE R7: mobile/.env (untracked) is read inside the preview test, so a checkout without it still runs and names
+// every test here; read at load time, its absence failed the whole file and hid the production-build test.
 test("the preview serves the issuer double's discovery document and a working sign-in start", async () => {
+  const f = join(ROOT, "mobile/.env"); assert.ok(existsSync(f), "mobile/.env (untracked) names the running preview in EXPO_PUBLIC_BACKEND_URL");
+  const env = Object.fromEntries(readFileSync(f, "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1).replace(/^"|"$/g, "")]));
+  const BASE = env.EXPO_PUBLIC_BACKEND_URL;
   const d = await fetch(`${BASE}/api/_issuer/.well-known/openid-configuration`);
   assert.equal(d.status, 200); const doc = await d.json();
   assert.deepEqual(doc.code_challenge_methods_supported, ["S256"]); assert.ok(doc.authorization_endpoint.startsWith(`${BASE}/api/_issuer/`));

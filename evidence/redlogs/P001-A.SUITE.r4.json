@@ -1,0 +1,30 @@
+{
+ "pocket": "P001-A.SUITE.r4",
+ "recorded_at": "2026-12-09T20:10:41.968Z",
+ "head": "2e7ab3affa283befc4987fc27c69775f4d0382c1",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/mobile-lint.test.mjs",
+  " M scripts/test/mobile-switch.test.mjs",
+  " M scripts/test/ui.test.mjs",
+  "?? evidence/P001-A.SUITE/",
+  "?? evidence/redlogs/P001-A.SUITE.r1.json",
+  "?? evidence/redlogs/P001-A.SUITE.r1.log",
+  "?? evidence/redlogs/P001-A.SUITE.r2.json",
+  "?? evidence/redlogs/P001-A.SUITE.r2.log",
+  "?? evidence/redlogs/P001-A.SUITE.r3.json",
+  "?? evidence/redlogs/P001-A.SUITE.r3.log",
+  "?? scripts/test/suite.test.mjs",
+  "?? specs/P001-A.SUITE/"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=Fallback --test-name-pattern=build is missing scripts/test/ui.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/ui-runner.mjs",
+   "at_base": "5b9e5504e1517439aaadc1e7a34d233550ca13db",
+   "at_record": "5b9e5504e1517439aaadc1e7a34d233550ca13db"
+  }
+ ],
+ "log": "P001-A.SUITE.r4.log"
+}

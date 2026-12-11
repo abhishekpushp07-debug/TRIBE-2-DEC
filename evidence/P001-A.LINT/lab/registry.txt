@@ -1,0 +1,69 @@
+Made at 1395554 by evidence/P001-A.LINT/lab/run/registry.sh (git show 1395554:evidence/P001-A.LINT/lab/run/registry.sh), 2026-12-09 15:36 UTC; <tmp> is the script's mktemp -d folder.
+$ LIZ=<scratch>/lint-decide/lizard-venv/bin bash evidence/P001-A.LINT/lab/run/registry.sh
+
+$ date -u +%Y-%m-%dT%H:%MZ
+2026-12-09T15:36Z
+[exit 0]
+
+$ curl -sS https://pypi.org/pypi/lizard/json | python3 -I -c "$PYPI"
+latest 1.26.1 uploaded 2026-11-16T11:22:07
+license: MIT | license_expression: None
+license classifiers: ['License :: Freeware']
+bdist_wheel lizard-1.26.1-py2.py3-none-any.whl 188521
+sdist lizard-1.26.1.tar.gz 178050
+releases first uploaded after 2026-06-12: 8 ['1.24.0', '1.24.1', '1.24.2', '1.24.3', '1.25.0', '1.25.1', '1.26.0', '1.26.1']
+[exit 0]
+
+$ curl -sS https://pypi.org/pypi/shellcheck-py/json | python3 -I -c "$PYPI"
+latest 0.11.0.1 uploaded 2025-08-09T17:53:34
+license: MIT | license_expression: None
+license classifiers: []
+bdist_wheel shellcheck_py-0.11.0.1-py2.py3-none-macosx_10_9_x86_64.whl 6774472
+bdist_wheel shellcheck_py-0.11.0.1-py2.py3-none-macosx_11_0_arm64.whl 11381835
+bdist_wheel shellcheck_py-0.11.0.1-py2.py3-none-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl 3800600
+bdist_wheel shellcheck_py-0.11.0.1-py2.py3-none-win_amd64.whl 8027541
+sdist shellcheck_py-0.11.0.1.tar.gz 3139
+releases first uploaded after 2026-06-12: 0 []
+[exit 0]
+
+$ curl -sS -X POST -d '{"package": {"name": "lizard", "ecosystem": "PyPI"}, "version": "1.26.1"}' https://api.osv.dev/v1/query; echo
+{}
+[exit 0]
+
+$ curl -sS -X POST -d '{"package": {"name": "shellcheck-py", "ecosystem": "PyPI"}, "version": "0.11.0.1"}' https://api.osv.dev/v1/query; echo
+{}
+[exit 0]
+
+$ "$LIZ/lizard" --version && cat "$LIZ"/../lib/python3*/site-packages/lizard-1.26.1.dist-info/licenses/LICENSE.txt
+1.26.1
+Copyright Terry Yin and other contributors
+
+This software consists of voluntary contributions made by many
+individuals. For exact contribution history, see the revision history.
+
+The following license applies to all parts of this software except as
+documented below:
+
+====
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+====
+[exit 0]

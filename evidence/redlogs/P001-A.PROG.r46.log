@@ -1,0 +1,65 @@
+✖ R4 a path named like a revision changes no verdict: a committed file named HEAD, a stray one, a stray file named by HEAD's commit id (3201.304637ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3323.976855
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R4 a path named like a revision changes no verdict: a committed file named HEAD, a stray one, a stray file named by HEAD's commit id (3201.304637ms)
+  AssertionError [ERR_ASSERTION]: record, status, mark and update give HEAD's verdict: `--` ends every rev-list's and log's revisions
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      committed: [
+  +     2,
+  +     2,
+  +     "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128.",
+  +     2,
+  +     2,
+  +     "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128."
+  -     0,
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     0,
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ],
+      named: [
+        0,
+        0,
+        'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  ...
+        0,
+  +     2,
+  +     "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128.",
+  +     2,
+  +     2,
+  +     "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128."
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     0,
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST'
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:409:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { committed: [ 2, 2, "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128.", 2, 2, "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128." ], stray: [ 0, 2, "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128.", 2, 2, "progress: refused: Command '['git', '--no-replace-objects', '-c', 'core.hooksPath=/dev/null', '-c', 'core.fsmonitor=false', '-c', 'core.commitGraph=false', '-c', 'core.attributesFile=/dev/null', '-C', '<tmp>/progress-L02My7', 'rev-list', '--objects', '--no-object-names', '--filter=blob:none', 'HEAD']' returned non-zero exit status 128." ], named: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ] },
+    expected: { committed: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], stray: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ], named: [ 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 0, 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST' ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

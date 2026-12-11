@@ -1,0 +1,28 @@
+{
+ "pocket": "P001-A.SUITE.r27",
+ "recorded_at": "2026-12-10T16:32:13.680Z",
+ "head": "0921d5d2d169b579e3f41857d33c6c0442e8290d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/mobile-lint.mjs",
+  " M scripts/suite.mjs",
+  " M scripts/test/mobile-lint.test.mjs",
+  " M scripts/test/suite.test.mjs",
+  " M specs/P001-A.SUITE/tasks.md",
+  "?? .screen/",
+  "?? evidence/redlogs/P001-A.SUITE.r25.json",
+  "?? evidence/redlogs/P001-A.SUITE.r25.log",
+  "?? evidence/redlogs/P001-A.SUITE.r26.json",
+  "?? evidence/redlogs/P001-A.SUITE.r26.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^E/G/O V3 both readers end scripts/test/mobile-lint.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mobile-lint.mjs",
+   "at_base": "d8f5dfd528172d67b5e18a050e6a6fb9e3027dcc",
+   "at_record": "87bbca24ef07829faf8788322a60fb8118c04113"
+  }
+ ],
+ "log": "P001-A.SUITE.r27.log"
+}

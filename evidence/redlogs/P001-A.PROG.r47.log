@@ -1,0 +1,58 @@
+✖ R5 HEAD is resolved once per command: a HEAD that moves to another branch after that changes no verdict (1853.58217ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1986.498868
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:115:56
+✖ R5 HEAD is resolved once per command: a HEAD that moves to another branch after that changes no verdict (1853.58217ms)
+  AssertionError [ERR_ASSERTION]: HEAD moved during each command, and each gives main's verdict: the history, the worktree and the re-check all read one commit
+  + actual - expected
+  ... Skipped lines
+  
+    {
+      mark: [
+  +     1,
+  -     0,
+        'P001-A.A,Read the facts,done,afeaf51994c43d42cd2affd70fb5b7c0e8a9d7c6',
+        true
+      ],
+      record: [
+        0,
+  ...
+      status: [
+  +     1,
+  +     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     0,
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+        true
+      ],
+      update: [
+        0,
+  +     'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  +     'Jaanch: 0 random done pockets dobara test kiye: 0/0 pass · wapas doing: P001-A.A',
+  -     'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST',
+  -     'Jaanch: 1 random done pocket dobara test kiye: 1/1 pass',
+        true
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:591:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:119:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { record: [ 0, true ], status: [ 1, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST', true ], mark: [ 1, 'P001-A.A,Read the facts,done,afeaf51994c43d42cd2affd70fb5b7c0e8a9d7c6', true ], update: [ 0, 'PROGRESS 0.00%  (0 / 14 pockets)   scripts/progress.py at 14:00 IST', 'Jaanch: 0 random done pockets dobara test kiye: 0/0 pass · wapas doing: P001-A.A', true ] },
+    expected: { record: [ 0, true ], status: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', true ], mark: [ 0, 'P001-A.A,Read the facts,done,afeaf51994c43d42cd2affd70fb5b7c0e8a9d7c6', true ], update: [ 0, 'PROGRESS 7.14%  (1 / 14 pockets)   scripts/progress.py at 14:00 IST', 'Jaanch: 1 random done pocket dobara test kiye: 1/1 pass', true ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

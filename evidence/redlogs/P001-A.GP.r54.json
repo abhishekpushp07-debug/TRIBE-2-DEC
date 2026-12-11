@@ -1,0 +1,46 @@
+{
+ "pocket": "P001-A.GP.r54",
+ "recorded_at": "2026-12-10T07:13:18.665Z",
+ "head": "f6bed77fd7b46674ab5d404771a8ba561d3d68b7",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/gate.mjs",
+  " M scripts/pack.mjs",
+  " M scripts/redlog.mjs",
+  " M scripts/summaries.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r45.json",
+  "?? evidence/redlogs/P001-A.GP.r45.log",
+  "?? evidence/redlogs/P001-A.GP.r46.json",
+  "?? evidence/redlogs/P001-A.GP.r46.log",
+  "?? evidence/redlogs/P001-A.GP.r47.json",
+  "?? evidence/redlogs/P001-A.GP.r47.log",
+  "?? evidence/redlogs/P001-A.GP.r48.json",
+  "?? evidence/redlogs/P001-A.GP.r48.log",
+  "?? evidence/redlogs/P001-A.GP.r49.json",
+  "?? evidence/redlogs/P001-A.GP.r49.log",
+  "?? evidence/redlogs/P001-A.GP.r50.json",
+  "?? evidence/redlogs/P001-A.GP.r50.log",
+  "?? evidence/redlogs/P001-A.GP.r51.json",
+  "?? evidence/redlogs/P001-A.GP.r51.log",
+  "?? evidence/redlogs/P001-A.GP.r52.json",
+  "?? evidence/redlogs/P001-A.GP.r52.log",
+  "?? evidence/redlogs/P001-A.GP.r53.json",
+  "?? evidence/redlogs/P001-A.GP.r53.log",
+  "?? scripts/hardened-git.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=mutate: a blob is the file's bytes, with no filter scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "51953029f2a270f8e97409718d4a9f152af36b5d"
+  }
+ ],
+ "log": "P001-A.GP.r54.log"
+}

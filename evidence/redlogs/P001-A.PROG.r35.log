@@ -1,0 +1,63 @@
+✖ R9 record: a file with a clean or smudge filter is refused (1911.30469ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2009.400816
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:103:56
+✖ R9 record: a file with a clean or smudge filter is refused (1911.30469ms)
+  AssertionError [ERR_ASSERTION]: a filter from any attributes source is refused, and nothing runs
+  + actual - expected
+  
+    {
+      committed: [
+  +     1,
+  +     false,
+  -     2,
+        true,
+  -     true
+      ],
+      global: [
+  +     'M evidence/P001-A.A/tests/node.xml\n M evidence/P001-A.A/tests/run.txt',
+  +     0,
+  +     false,
+  +     false,
+  +     'M evidence/P001-A.A/tests/node.xml\n M evidence/P001-A.A/tests/run.txt'
+  -     '',
+  -     2,
+  -     true,
+  -     true,
+  -     ''
+      ],
+      own: [
+        '',
+  +     0,
+  +     false,
+  +     false,
+  +     'M evidence/P001-A.A/tests/node.xml\n M evidence/P001-A.A/tests/run.txt'
+  -     2,
+  -     true,
+  -     true,
+  -     ''
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:601:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:112:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { own: [ '', 0, false, false, 'M evidence/P001-A.A/tests/node.xml\n M evidence/P001-A.A/tests/run.txt' ], global: [ 'M evidence/P001-A.A/tests/node.xml\n M evidence/P001-A.A/tests/run.txt', 0, false, false, 'M evidence/P001-A.A/tests/node.xml\n M evidence/P001-A.A/tests/run.txt' ], committed: [ 1, false, true ] },
+    expected: { own: [ '', 2, true, true, '' ], global: [ '', 2, true, true, '' ], committed: [ 2, true, true ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

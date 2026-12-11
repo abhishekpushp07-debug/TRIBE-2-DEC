@@ -1,0 +1,64 @@
+✔ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (922.256366ms)
+✔ R2 a ledger that would shrink the total, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (1340.708156ms)
+✔ R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json (1685.256623ms)
+✖ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (2788.812471ms)
+✔ R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused (2559.116622ms)
+✔ R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not (2959.416798ms)
+✔ R6 check 2: run.txt must hold a whitelisted command, its start time and exit code 0, with its XML committed (1935.978879ms)
+✔ R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker (3280.868043ms)
+✔ R8 mark sets done only when the checks pass, with the newest proof commit, and other statuses as given (1942.997966ms)
+✔ R9 record refuses a forged command or an unknown pocket and runs nothing (3310.751245ms)
+✔ R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets (2107.592214ms)
+✔ R9 record kills the whole process group at its timeout (5359.888493ms)
+✔ R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing (5184.500229ms)
+✔ R10 the re-check runs in a fresh worktree of HEAD with node_modules linked, and removes it (1913.377714ms)
+✔ R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip or a hand-written XML moves the pocket back (2624.618858ms)
+✔ R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update (3727.759507ms)
+✔ R11 update refuses a damaged progress comment before writing anything (1802.059384ms)
+✔ R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode (4832.919471ms)
+✖ R12 a mark made while update re-checks is kept, and a pocket that left done is left alone (10115.374883ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 17
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 60511.927733
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:68:34
+✖ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (2788.812471ms)
+  AssertionError [ERR_ASSERTION]: only code pockets are re-run
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:188:10
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:77:11)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'PROGRESS 0.00%  (0 / 15 pockets)   scripts/progress.py at 14:00 IST\nPichhle 3 ghante: yeh pehla update hai\nAbhi chal raha: kuch nahi\nAtka hua: kuch nahi\nJaanch: 3 random done pockets dobara test kiye: 0/3 pass · wapas doing: P001-A.C, P001-B.1, P002-A.2A, P002-A.S5\nAgla: tay nahi\nP001-B.1: check 2: evidence/P001-B.1/ must be committed and named in reports/P001-B.md or gates/P001-B.md\nP002-A.S5: re-check: check 3: specs/P002-A.S5/spec.md names no test\nP002-A.2A: re-check: check 3: specs/P002-A.2A/spec.md names no test\nP001-A.C: re-check: check 3: specs/P001-A.C/spec.md names no test\n',
+    expected: /^Jaanch: 0 random done pockets dobara test kiye: 0\/0 pass · wapas doing: P001-B\.1$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:68:34
+✖ R12 a mark made while update re-checks is kept, and a pocket that left done is left alone (10115.374883ms)
+  AssertionError [ERR_ASSERTION]: a mark does not wait for the re-run, which takes 4 seconds
+      at file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:531:12
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/mut/scripts/test/p001-progress.test.mjs:77:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

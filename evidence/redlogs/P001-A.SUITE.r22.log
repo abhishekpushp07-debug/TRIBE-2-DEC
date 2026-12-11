@@ -1,0 +1,38 @@
+✖ E/G/O SN5 the session rule reads every .ts, .tsx, .js and .jsx file under the app and every .json but package files and lockfiles; node_modules, build output, dot-folders and tests are skipped (337.57502ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 408.69042
+
+✖ failing tests:
+
+test at scripts/test/mobile-lint.test.mjs:118:1
+✖ E/G/O SN5 the session rule reads every .ts, .tsx, .js and .jsx file under the app and every .json but package files and lockfiles; node_modules, build output, dot-folders and tests are skipped (337.57502ms)
+  AssertionError [ERR_ASSERTION]: typescript: "{\"mobile_lint_ok\":true,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"session_reader\":\"typescript\",\"problems\":[]}\n"
+  + actual - expected
+  
+  + []
+  - [
+  -   'lib/planted-outside.ts: session material outside the secure store',
+  -   'src/core/planted-config.json: session material outside the secure store',
+  -   'src/core/planted-js.js: session material outside the secure store',
+  -   'src/core/planted-useoutside.ts: session material outside the secure store',
+  -   'src/ui/planted-jsx.jsx: session material outside the secure store'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-lint.test.mjs:130:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'lib/planted-outside.ts: session material outside the secure store', 'src/core/planted-config.json: session material outside the secure store', 'src/core/planted-js.js: session material outside the secure store', 'src/core/planted-useoutside.ts: session material outside the secure store', 'src/ui/planted-jsx.jsx: session material outside the secure store' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
