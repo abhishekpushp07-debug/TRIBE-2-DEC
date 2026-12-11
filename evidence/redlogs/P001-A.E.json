@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.E",
+ "recorded_at": "2026-12-11T23:38:10.967Z",
+ "head": "5ab1cfa10a51a7bca104b9c30c66be3511ab8343",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? scripts/test/pg/"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/pg/p001-pg-install.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pg-install.sh",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.E.log"
+}
