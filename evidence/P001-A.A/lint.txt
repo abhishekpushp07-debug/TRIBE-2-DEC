@@ -1,24 +1,24 @@
-# evidence/P001-A.A/lint.txt: the lint and type checks of P001-A.A version 4d, and the simplify numbers of version 4's pass, 4c's and 4d's (D-177: they are here and in the report line; there is no simplify.txt).
-# Made 2026-12-09T15:19:13Z at commit 8f18182, from the worktree root, v24.22.3 first on PATH, NODE_TEST_CONTEXT unset. The files checked, as in that commit (each unchanged since b24aeac):
+# evidence/P001-A.A/lint.txt: the lint and type checks of P001-A.A version 4e, and the simplify numbers of version 4's pass, 4c's, 4d's and 4e's (D-177: they are here and in the report line; there is no simplify.txt).
+# Made 2026-12-09T17:32:18Z at commit 0629576, from the worktree root, v24.22.3 first on PATH, NODE_TEST_CONTEXT unset. The files checked, as in that commit (the script unchanged since 3ca4490, the test since 2169432, the runner since 07a6af4):
 #   scripts/p001/platform-facts.sh (blob ace82931d801cdad197faeda7ec0a383dd6d2abf)
-#   scripts/test/p001-platform-facts.test.mjs (blob 062a5a4cae0882c5651cd4013613ffe9257fce67)
-#   evidence/P001-A.A/mutations.py (blob 5c71c705dc565427a4a25b97c7ba75e700de532f)
+#   scripts/test/p001-platform-facts.test.mjs (blob 1bf7bcbd0586a3b8b8925e95f6f98f39e90667d5)
+#   evidence/P001-A.A/mutations.py (blob 0073a759099e82be15710f01e49ea2d75a4aacbe)
 # Each command follows "$ ", then its whole output (standard error included), then its exit code. ShellCheck comes from the shellcheck-py package in a virtual environment under <scratch> (it is not installed on this machine). Prettier is the one installed at /opt/node22/bin, run with --no-config because the repository has no prettier config yet (D-176 sets printWidth 100).
-# Exit 1 or warnings on purpose: part 1's last command (it shows what the directive silences), part 5 and part 6's last command (they list every function above complexity 1, the meter of D15 and D16).
+# Exit 1 or warnings on purpose: part 1's last command (it shows what the directive silences), part 5 and part 6's ruff command (they list every function above complexity 1, the meter of D15 and D16).
 
 == 1. shellcheck on the script (default checks; line 5 turns SC2016 off for the file, its reason on the same line, its register entry D-NEW-1 in the proposals; the last command shows what that hides)
 
-$ <scratch>/scratchpad/rework-A4d/venv-sc/bin/shellcheck --version
+$ <scratch>/scratchpad/rework-A4e/venv-sc/bin/shellcheck --version
 ShellCheck - shell script analysis tool
 version: 0.11.0
 license: GNU General Public License, version 3
 website: https://www.shellcheck.net
 exit 0
 
-$ <scratch>/scratchpad/rework-A4d/venv-sc/bin/shellcheck scripts/p001/platform-facts.sh
+$ <scratch>/scratchpad/rework-A4e/venv-sc/bin/shellcheck scripts/p001/platform-facts.sh
 exit 0
 
-$ sed 5d scripts/p001/platform-facts.sh | <scratch>/scratchpad/rework-A4d/venv-sc/bin/shellcheck -   # the same file without line 5, so each line number below is one less than in the file: the notes the directive silences
+$ sed 5d scripts/p001/platform-facts.sh | <scratch>/scratchpad/rework-A4e/venv-sc/bin/shellcheck -   # the same file without line 5, so each line number below is one less than in the file: the notes the directive silences
 
 In - line 13:
 show 'while IFS=: read -r _ c p; do for f in memory.limit_in_bytes cpu.cfs_quota_us cpu.cfs_period_us memory.max cpu.max; do
@@ -93,35 +93,34 @@ $ npx eslint --rule '{"complexity":["warn",1]}' scripts/test/p001-platform-facts
 
 <scratch>/scratchpad/wt-A4b/scripts/test/p001-platform-facts.test.mjs
    17:1    warning  Function 'pathWith' has a complexity of 2. Maximum allowed is 1  complexity
-   27:1    warning  Function 'run' has a complexity of 2. Maximum allowed is 1       complexity
-   33:129  warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
-   40:170  warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
-   59:131  warning  Arrow function has a complexity of 3. Maximum allowed is 1       complexity
-   71:135  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
-   80:91   warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
-   88:157  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
-   93:37   warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
-  107:109  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
-  116:207  warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
-  123:38   warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
-  125:80   warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+   35:1    warning  Function 'run' has a complexity of 2. Maximum allowed is 1       complexity
+   41:129  warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
+   48:170  warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
+   66:131  warning  Arrow function has a complexity of 3. Maximum allowed is 1       complexity
+   78:135  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+   87:91   warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+   95:157  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+  100:37   warning  Arrow function has a complexity of 4. Maximum allowed is 1       complexity
+  114:109  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+  123:207  warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+  132:38   warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
+  134:80   warning  Arrow function has a complexity of 2. Maximum allowed is 1       complexity
 
 ✖ 13 problems (0 errors, 13 warnings)
-
 exit 0
 
 $ /root/.local/bin/ruff check --select C901 --config 'lint.mccabe.max-complexity=1' --output-format concise evidence/P001-A.A/mutations.py
-evidence/P001-A.A/mutations.py:107:5: C901 `mutant` is too complex (3 > 1)
-evidence/P001-A.A/mutations.py:116:5: C901 `check` is too complex (3 > 1)
-evidence/P001-A.A/mutations.py:127:5: C901 `verdict` is too complex (2 > 1)
-evidence/P001-A.A/mutations.py:133:5: C901 `run_all` is too complex (3 > 1)
+evidence/P001-A.A/mutations.py:124:5: C901 `mutant` is too complex (3 > 1)
+evidence/P001-A.A/mutations.py:133:5: C901 `check` is too complex (3 > 1)
+evidence/P001-A.A/mutations.py:144:5: C901 `verdict` is too complex (2 > 1)
+evidence/P001-A.A/mutations.py:150:5: C901 `run_all` is too complex (3 > 1)
 Found 4 errors.
 exit 1
 
 == 6. Simplify numbers. Code lines: not blank, not a comment and not the #! line (JSDoc type lines count, as in D-169), counted as committed (raw) and after prettier at printWidth 100 (formatted, D15 and D-176; prettier does not read shell, so the script's lines are raw only). Complexity: ESLint's per function, summed and the highest. Shell has no complexity meter here (lizard is not installed, and D-176 lists the languages it reads without shell), so the script's branch keywords and operators are counted, and its functions by every name() { in the file, the one inside the network command's quotes included.
-# Commits: 68c4767 version 3; be7e996 version 4's first green and e51df7b its simplify pass; 6534557 version 4's end, where 4c starts; 1d91ccc 4c's first green; 5054753 R2's tool check, before 4c's simplify pass; 7027f49 4c's simplify pass; 7b68f49 the converge check's header check in R10 (4c's last change to the test); 138c0f2 version 4c's end, where 4d starts (its script and test are 7b68f49's); 58b0bb3 4d's tests, red in r10; 3ca4490 4d's script and its first green, which 4d's simplify pass left as it was.
+# Commits: 68c4767 version 3; be7e996 version 4's first green and e51df7b its simplify pass; 6534557 version 4's end, where 4c starts; 1d91ccc 4c's first green; 5054753 R2's tool check, before 4c's simplify pass; 7027f49 4c's simplify pass; 7b68f49 the converge check's header check in R10 (4c's last change to the test); 138c0f2 version 4c's end, where 4d starts (its script and test are 7b68f49's); 58b0bb3 4d's tests, red in r10; 3ca4490 4d's script and its first green, which 4d's simplify pass left as it was; 34c2c15 version 4d's end, where 4e starts (its script is 3ca4490's, its test 58b0bb3's); b16109d 4e's tests (red in r11 against a planted script, green on the unchanged one); 5941cda 4e's simplify pass; 2169432 the continuation after the restart (R10's canary and printed-command checks on assertions of their own, red in r12; R3 checks that its three fakes ran), and 4e's second simplify pass, which found nothing to cut.
 
-$ for c in be7e996 e51df7b 6534557 1d91ccc 5054753 7027f49 7b68f49 138c0f2 3ca4490; do echo "$c: $(git show $c:scripts/p001/platform-facts.sh | grep -c -v -E '^\s*(#|$)') code lines, $(git show $c:scripts/p001/platform-facts.sh | grep -v -E '^\s*#' | grep -o -E '\b(if|elif|for|while|until)\b|&&|\|\||;;' | wc -l) branch tokens, $(git show $c:scripts/p001/platform-facts.sh | grep -o -E '\b[a-z_]+\(\) \{' | wc -l) functions"; done
+$ for c in be7e996 e51df7b 6534557 1d91ccc 5054753 7027f49 7b68f49 138c0f2 3ca4490 34c2c15 5941cda; do echo "$c: $(git show $c:scripts/p001/platform-facts.sh | grep -c -v -E '^\s*(#|$)') code lines, $(git show $c:scripts/p001/platform-facts.sh | grep -v -E '^\s*#' | grep -o -E '\b(if|elif|for|while|until)\b|&&|\|\||;;' | wc -l) branch tokens, $(git show $c:scripts/p001/platform-facts.sh | grep -o -E '\b[a-z_]+\(\) \{' | wc -l) functions"; done
 be7e996: 38 code lines, 23 branch tokens, 2 functions
 e51df7b: 38 code lines, 22 branch tokens, 2 functions
 6534557: 38 code lines, 22 branch tokens, 2 functions
@@ -131,9 +130,11 @@ e51df7b: 38 code lines, 22 branch tokens, 2 functions
 7b68f49: 36 code lines, 21 branch tokens, 2 functions
 138c0f2: 36 code lines, 21 branch tokens, 2 functions
 3ca4490: 36 code lines, 21 branch tokens, 2 functions
+34c2c15: 36 code lines, 21 branch tokens, 2 functions
+5941cda: 36 code lines, 21 branch tokens, 2 functions
 exit 0
 
-$ for c in 68c4767:scripts/p001/platform-facts.mjs 68c4767:scripts/test/p001-platform-facts.test.mjs be7e996:scripts/test/p001-platform-facts.test.mjs e51df7b:scripts/test/p001-platform-facts.test.mjs 6534557:scripts/test/p001-platform-facts.test.mjs 1d91ccc:scripts/test/p001-platform-facts.test.mjs 5054753:scripts/test/p001-platform-facts.test.mjs 7027f49:scripts/test/p001-platform-facts.test.mjs 7b68f49:scripts/test/p001-platform-facts.test.mjs 138c0f2:scripts/test/p001-platform-facts.test.mjs 3ca4490:scripts/test/p001-platform-facts.test.mjs; do echo "$c: $(git show $c | grep -c -v -E '^\s*$|^\s*//|^#!') raw, $(git show $c | /opt/node22/bin/prettier --no-config --no-editorconfig --print-width 100 --stdin-filepath ${c#*:} | grep -c -v -E '^\s*$|^\s*//|^#!') formatted code lines"; done
+$ for c in 68c4767:scripts/p001/platform-facts.mjs 68c4767:scripts/test/p001-platform-facts.test.mjs be7e996:scripts/test/p001-platform-facts.test.mjs e51df7b:scripts/test/p001-platform-facts.test.mjs 6534557:scripts/test/p001-platform-facts.test.mjs 1d91ccc:scripts/test/p001-platform-facts.test.mjs 5054753:scripts/test/p001-platform-facts.test.mjs 7027f49:scripts/test/p001-platform-facts.test.mjs 7b68f49:scripts/test/p001-platform-facts.test.mjs 138c0f2:scripts/test/p001-platform-facts.test.mjs 3ca4490:scripts/test/p001-platform-facts.test.mjs 34c2c15:scripts/test/p001-platform-facts.test.mjs b16109d:scripts/test/p001-platform-facts.test.mjs 5941cda:scripts/test/p001-platform-facts.test.mjs 2169432:scripts/test/p001-platform-facts.test.mjs; do echo "$c: $(git show $c | grep -c -v -E '^\s*$|^\s*//|^#!') raw, $(git show $c | /opt/node22/bin/prettier --no-config --no-editorconfig --print-width 100 --stdin-filepath ${c#*:} | grep -c -v -E '^\s*$|^\s*//|^#!') formatted code lines"; done
 68c4767:scripts/p001/platform-facts.mjs: 467 raw, 902 formatted code lines
 68c4767:scripts/test/p001-platform-facts.test.mjs: 826 raw, 1420 formatted code lines
 be7e996:scripts/test/p001-platform-facts.test.mjs: 97 raw, 197 formatted code lines
@@ -145,13 +146,17 @@ e51df7b:scripts/test/p001-platform-facts.test.mjs: 96 raw, 188 formatted code li
 7b68f49:scripts/test/p001-platform-facts.test.mjs: 111 raw, 264 formatted code lines
 138c0f2:scripts/test/p001-platform-facts.test.mjs: 111 raw, 264 formatted code lines
 3ca4490:scripts/test/p001-platform-facts.test.mjs: 111 raw, 274 formatted code lines
+34c2c15:scripts/test/p001-platform-facts.test.mjs: 111 raw, 274 formatted code lines
+b16109d:scripts/test/p001-platform-facts.test.mjs: 122 raw, 297 formatted code lines
+5941cda:scripts/test/p001-platform-facts.test.mjs: 119 raw, 295 formatted code lines
+2169432:scripts/test/p001-platform-facts.test.mjs: 121 raw, 303 formatted code lines
 exit 0
 
 $ /opt/node22/bin/prettier --version
 3.8.1
 exit 0
 
-$ for c in 68c4767:scripts/p001/platform-facts.mjs 68c4767:scripts/test/p001-platform-facts.test.mjs be7e996:scripts/test/p001-platform-facts.test.mjs e51df7b:scripts/test/p001-platform-facts.test.mjs 6534557:scripts/test/p001-platform-facts.test.mjs 1d91ccc:scripts/test/p001-platform-facts.test.mjs 5054753:scripts/test/p001-platform-facts.test.mjs 7027f49:scripts/test/p001-platform-facts.test.mjs 7b68f49:scripts/test/p001-platform-facts.test.mjs 138c0f2:scripts/test/p001-platform-facts.test.mjs 3ca4490:scripts/test/p001-platform-facts.test.mjs; do git show $c | npx eslint --stdin --stdin-filename scripts/test/p001-platform-facts.test.mjs --no-config-lookup --rule '{"complexity":["warn",0]}' -f json | node -e 'const m = JSON.parse(require("fs").readFileSync(0, "utf8"))[0].messages; const c = m.map((x) => Number(/complexity of (\d+)/.exec(x.message)?.[1])); console.log(process.argv[1] + ": " + c.length + " functions, total complexity " + c.reduce((a, b) => a + b, 0) + ", highest " + Math.max(...c))' $c; done
+$ for c in 68c4767:scripts/p001/platform-facts.mjs 68c4767:scripts/test/p001-platform-facts.test.mjs be7e996:scripts/test/p001-platform-facts.test.mjs e51df7b:scripts/test/p001-platform-facts.test.mjs 6534557:scripts/test/p001-platform-facts.test.mjs 1d91ccc:scripts/test/p001-platform-facts.test.mjs 5054753:scripts/test/p001-platform-facts.test.mjs 7027f49:scripts/test/p001-platform-facts.test.mjs 7b68f49:scripts/test/p001-platform-facts.test.mjs 138c0f2:scripts/test/p001-platform-facts.test.mjs 3ca4490:scripts/test/p001-platform-facts.test.mjs 34c2c15:scripts/test/p001-platform-facts.test.mjs b16109d:scripts/test/p001-platform-facts.test.mjs 5941cda:scripts/test/p001-platform-facts.test.mjs 2169432:scripts/test/p001-platform-facts.test.mjs; do git show $c | npx eslint --stdin --stdin-filename scripts/test/p001-platform-facts.test.mjs --no-config-lookup --rule '{"complexity":["warn",0]}' -f json | node -e 'const m = JSON.parse(require("fs").readFileSync(0, "utf8"))[0].messages; const c = m.map((x) => Number(/complexity of (\d+)/.exec(x.message)?.[1])); console.log(process.argv[1] + ": " + c.length + " functions, total complexity " + c.reduce((a, b) => a + b, 0) + ", highest " + Math.max(...c))' $c; done
 68c4767:scripts/p001/platform-facts.mjs: 118 functions, total complexity 284, highest 9
 68c4767:scripts/test/p001-platform-facts.test.mjs: 132 functions, total complexity 294, highest 10
 be7e996:scripts/test/p001-platform-facts.test.mjs: 18 functions, total complexity 36, highest 5
@@ -163,21 +168,30 @@ e51df7b:scripts/test/p001-platform-facts.test.mjs: 18 functions, total complexit
 7b68f49:scripts/test/p001-platform-facts.test.mjs: 30 functions, total complexity 48, highest 4
 138c0f2:scripts/test/p001-platform-facts.test.mjs: 30 functions, total complexity 48, highest 4
 3ca4490:scripts/test/p001-platform-facts.test.mjs: 34 functions, total complexity 56, highest 4
+34c2c15:scripts/test/p001-platform-facts.test.mjs: 34 functions, total complexity 56, highest 4
+b16109d:scripts/test/p001-platform-facts.test.mjs: 38 functions, total complexity 60, highest 4
+5941cda:scripts/test/p001-platform-facts.test.mjs: 38 functions, total complexity 60, highest 4
+2169432:scripts/test/p001-platform-facts.test.mjs: 39 functions, total complexity 59, highest 4
 exit 0
 
-$ for c in 6534557 7b68f49 b24aeac; do echo "$c: $(git show $c:evidence/P001-A.A/mutations.py | grep -c -v -E '^\s*(#|$)') code lines"; done
+$ for c in 6534557 7b68f49 b24aeac 07a6af4; do echo "$c: $(git show $c:evidence/P001-A.A/mutations.py | grep -c -v -E '^\s*(#|$)') code lines"; done
 6534557: 90 code lines
 7b68f49: 124 code lines
 b24aeac: 135 code lines
+07a6af4: 150 code lines
 exit 0
 
-$ git show 6534557:evidence/P001-A.A/mutations.py | /root/.local/bin/ruff check --select C901 --config 'lint.mccabe.max-complexity=1' --output-format concise --stdin-filename evidence/P001-A.A/mutations.py -   # the runner before 4c and 4d added plants; part 5 shows it at b24aeac
+$ git show 6534557:evidence/P001-A.A/mutations.py | /root/.local/bin/ruff check --select C901 --config 'lint.mccabe.max-complexity=1' --output-format concise --stdin-filename evidence/P001-A.A/mutations.py -   # the runner before 4c, 4d and 4e added plants; part 5 shows it at 07a6af4
 evidence/P001-A.A/mutations.py:58:5: C901 `mutant` is too complex (3 > 1)
 evidence/P001-A.A/mutations.py:67:5: C901 `check` is too complex (3 > 1)
 evidence/P001-A.A/mutations.py:78:5: C901 `verdict` is too complex (2 > 1)
 evidence/P001-A.A/mutations.py:84:5: C901 `run_all` is too complex (3 > 1)
 Found 4 errors.
 exit 1
+
+$ git diff --numstat 34c2c15 2169432 -- scripts/p001/platform-facts.sh scripts/test/p001-platform-facts.test.mjs   # version 4e's span: the round's last change to the test is 2169432, and the script did not change
+25	15	scripts/test/p001-platform-facts.test.mjs
+exit 0
 
 == 7. The simplify passes, read from part 6 (a cut smaller than 2 times says what was tried, CLAUDE.md D15)
 
@@ -201,3 +215,19 @@ Version 4d's pass, at 3ca4490 (its first green: 58b0bb3's tests and 3ca4490's sc
 - nothing else: each check the round put in the test is one a ruling asked for (R2's exit line; R3's proxy-address canaries; R7's cgroup2 mount; R10's 13 URLs, standard error, nothing after the URL and the two probed hosts), and none repeats another check.
 
 Version 4d over its whole span, 138c0f2 to 3ca4490 (the round's last change to the script or the test): script 36 to 36 code lines (one URL fewer, on a line that stays), 21 to 21 branch tokens, 2 functions; test 111 to 111 raw and 264 to 274 formatted code lines, total complexity 48 to 56, highest 4 to 4. `git diff --numstat 138c0f2 3ca4490` gives the script +2 -2 and the test +9 -9: 11 lines changed, none added or removed in all, net 0.
+
+Version 4e's pass, b16109d to 5941cda: script unchanged (36 code lines, 21 branch tokens, 2 functions, as since 3ca4490); test 122 to 119 raw and 297 to 295 formatted code lines, 38 functions, total complexity 60 to 60, highest 4 to 4. About 1.0 times. Tried, each in a copy under <scratch>:
+- taken: the section fakes (nproc, awk, gh) as one arrow expression, each fake in its own folder, instead of a function with a shared folder variable: 3 raw and 2 formatted lines less;
+- not taken: R10's folder check folded into its first assertion (the 4d re-review's break#1 fix): 118 raw and 294 formatted lines, but total complexity 61 and highest 5, and one message for two promises;
+- not taken: R10 using the section fakes as well: R3 already reads standard error in the machine, cgroup and tools sections, and R10's fake curl writes it in the tools and network sections; no check would use them there;
+- not taken: R3's run made bare with a fake curl (the 4d re-review's break#0 fix, zero lines): 4e ruling 1 keeps R3's run with --no-network and puts the canaries in R10's bare run, the one run where the network command runs;
+- nothing else: each line the round added is a check or a shared helper a ruling asked for (ruling 1: one canary set for R3 and R10, one folder set and listing for R6 and R10; rulings 2 and 3: the section fakes for R2 and R3), and the canary list, R6's folders and R10's standard-error marker each exist once.
+
+After that pass, 2169432 (the continuation after a container restart stopped the round's first builder) split two assertions of R10, so that each new check fails on its own message (the canary check had shared one with the call count, the printed network command one with the deadline log), and made R3 check that all three of its fakes ran, not only nproc: 119 to 121 raw and 295 to 303 formatted code lines, 38 to 39 functions, total complexity 60 to 59, highest 4 to 4.
+
+Version 4e's second pass, at 2169432: nothing cut. Tried, each in a copy under <scratch>:
+- not taken: R3's check that its fakes ran dropped, since R2's run, with the same fakes, reads their exit lines: 120 raw and 299 formatted code lines, 38 functions, total complexity 58, but R3's run would no longer show by itself that the machine, cgroup and tools sections each ran a command that writes standard error;
+- not taken: the two split R10 assertions joined again, as at 5941cda (119 raw and 295 formatted code lines there, with R3's narrower check): one red run could then not show which promise failed (CLAUDE.md section 4, D-163);
+- nothing else: the canary list, the folder set and listing, the section fakes and R10's fake curl each exist once.
+
+Version 4e over its whole span, 34c2c15 to 2169432 (the round's last change to the test; the script did not change): script 36 to 36 code lines; test 111 to 121 raw and 274 to 303 formatted code lines, 34 to 39 functions, total complexity 56 to 59, highest 4 to 4. `git diff --numstat 34c2c15 2169432` (part 6) gives the test +25 -15: net +10 lines, the script none.
