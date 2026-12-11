@@ -191,6 +191,10 @@
   "R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message",
   "R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset"
  ],
+ "scripts/test/p001-make-test.test.mjs": [
+  "R8 make test exits 0 when every layer passes",
+  "R8 make test runs every layer after a failing one, keeps the whole output in .run/test-output.log and exits non-zero"
+ ],
  "scripts/test/p001-platform-facts.test.mjs": [
   "R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output",
   "R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s",
@@ -256,12 +260,6 @@
   "R9 record: an assume-unchanged or skip-worktree file is refused",
   "R9 record: no hook, replaced object or fsmonitor command of the repository changes what runs",
   "R9 the caller's GIT_ variables reach no git call: another repository's GIT_DIR changes no verdict, and GIT_INDEX_FILE no index"
- ],
- "scripts/test/p001-verify-steps.test.mjs": [
-  "R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted",
-  "R4 bad flags, a missing --dir or --out, and a Makefile without verify exit 2 with a usage line",
-  "R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds",
-  "R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP"
  ],
  "scripts/test/p007-contract.test.mjs": [
   "D the A02 endpoints are in the contract with their operation ids, Idempotency-Key, bearer auth and exact refusal codes"
