@@ -61,7 +61,7 @@ Test file: `scripts/test/p001-platform-facts.test.mjs`. Each run starts from the
 - Planted defects (`evidence/P001-A.A/mutations.py`): at least one per requirement (R1 to R7, R9, R10), and every defect a reviewer showed surviving that the new code can still have, all caught on an assertion. Two exceptions, each typed not needed under D15 in `review.md`: review 4's write to a fixed path outside HOME, CURL_HOME and TMPDIR (R6), which no test sees without a whole-filesystem watch; and the 4c re-review's v2 limit files not read (R7), which this machine cannot show: its memory and cpu controllers are cgroup v1 (Assumptions).
 - `evidence/P001-A.A/facts.txt` holds one real run with network, its command and commit on line 1; `facts.md` cites its lines. Neither holds a cgroup path, a UUID, a secret, a scratch path or anything about how this machine's network is set up (D-157: the network policy is not recorded here).
 - shellcheck passes on the script; the test file passes `tsc --strict` (with `--noUncheckedIndexedAccess --exactOptionalPropertyTypes`) and ESLint with complexity at most 10 and nesting depth at most 3.
-- The inherited harness layer has the same failures before and after.
+- The inherited harness layer: before, the bare run at 34c2c15 (7 failures, as recorded); after, the gate's suite runner at the final commit fails only on its known-red list. Amended on 12 Dec by the head (ruling 9): since P001-A.SUITE version 3 is in tribe, a bare `node --test` run in a worktree with no `npm ci` and no build is not the measure.
 
 ## Assumptions
 
