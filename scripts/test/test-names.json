@@ -193,13 +193,13 @@
  ],
  "scripts/test/p001-platform-facts.test.mjs": [
   "R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output",
-  "R2 every section is present, and --no-network prints the network command without running it",
+  "R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s",
+  "R2 the four sections in order, the machine commands as listed, the tools no other test checks, and --no-network prints the network command without running it",
   "R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error",
-  "R4 java, javac, gradle, mvn and kotlinc are located, never started, and Java's version is read from its release file",
-  "R5 npm, yarn and pnpm are never run: each version comes from the tool's own package.json, and another package's is named, not used",
-  "R6 a run creates no file: curl reads no config file, every curl command starts with -q, and HOME, CURL_HOME and TMPDIR stay as they were",
-  "R7 each cgroup limit is printed from this process's own cgroup up to its mount point, and no cgroup path or UUID appears",
-  "R8 environment rows say set or not set, and a variable set to an empty value is set",
+  "R4 java, gradle, mvn, kotlinc and dockerd are located, never started, and Java's version is read from its release file",
+  "R5 npm, yarn and pnpm are never run: each line is the name and version from the package.json two folders above the command",
+  "R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as they were",
+  "R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears",
   "R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end"
  ],
  "scripts/test/p001-progress.test.mjs": [
