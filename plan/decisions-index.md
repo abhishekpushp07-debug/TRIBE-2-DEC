@@ -65,3 +65,5 @@
 - D-216 · One file-wide ShellCheck directive in `scripts/p001/platform-facts.sh` (SC2016) · (a): `# shellcheck disable=SC2016 # the single-quoted commands are printed as written, then run by bash -c`.
 - D-217 · D-158, D-161, D-162 and D-170 after P001-A.I version 3e (amends D-158, D-161, D-162 and D-170) · the second, under D-170's first Choice line. The other lines below correct statements of fact that P001-A.I versions 3,
 - D-218 · The app has one theme, dark, with the galaxy behind the glass; the owner's 11 UI videos are read into `GALAXY-GLASS.md` §12 (Rules 7, 92) · (b). `GALAXY-GLASS.md` §4's light theme is removed, §5's Pull Cord and Theme Switch are not used (they were theme contro
+- D-219 · P001-A.B version 3 is cut to what has a user now: the full-suite XML, `names` and `comm` move to P001-A.S4, and the full-suite clause of check 3 waits for a pocket that needs it (amends D-168 and D-191) · (b).
+- D-220 · The template parts to remove, each once its replacement is proven (the Lightness list of plan/repo-map.md; D-178) · each part is removed only once its replacement is proven, by the pocket named. For the four folders of step 4, the proof

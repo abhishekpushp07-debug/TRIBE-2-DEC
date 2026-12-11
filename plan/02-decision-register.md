@@ -230,6 +230,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - Inherited failures are listed by name, each with the pocket that will fix it.
 - **Reason:** (c) needs no tool code and proves more: every passing test by name, not two summary lines; both review blockers of verify-steps disappear with the runner.
 - **Undo:** `scripts/verify-steps.mjs` version 1 is in `tribe`'s history; compare-steps and verify-steps version 2 were never merged (local branches `s4` at d4ed0ff and `rework-B2` at 7c8d623).
+- **Amended by D-219:** P001-A.B version 3 retired `scripts/verify-steps.mjs` and made the `test` recipe run every layer; the per-layer JUnit XML in `evidence/suite/<commit>/`, `progress.py names <dir>` and the `comm -23` proof move to P001-A.S4's re-aim.
 
 ## D-169 · Platform facts are raw command output
 - **Status:** decided, 2026-12-08, by the simplicity audit (`evidence/simplicity-audit/REPORT.md`). P001-A.A version 4 carried it (be7e996, merged in 59cdf32); versions 4c, 4d and 4e answer version 4's review and its two re-reviews. It supersedes D-164 and changes D-157's Undo. The script is 36 code lines at version 4e (about 40, as chosen). The test is 121 code lines, 303 when formatted at printWidth 100 (D-176), against the Choice's "about 60 test lines": those were sized for four checks, and the pocket has nine requirements (R1 to R7, R9, R10), each with a test, plus the checks four reviews asked for (`evidence/P001-A.A/lint.txt` parts 6 and 7; the test's last change is 2169432).
@@ -651,6 +652,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
   - `status` (with `--json`), `mark`, `record` and `update` stay; `seed` and `add` stay only if the build names a user for each.
 - **Reason:** D15 and the owner's rule 16: no code without a user; each deferred part has a named pocket that will need it, and every protection of checks 1 to 4 stays.
 - **Undo:** build the deferred parts now.
+- **Amended by D-219:** `progress.py names <dir>`, or what replaces it, arrives with P001-A.S4's re-aim, and so does `evidence/suite/`; the full-suite clause of CLAUDE.md change T19 is cut until a pocket needs it.
 
 ## D-192 · On pause, the deep-read maps are committed (amends D-178)
 - **Status:** decided, 2026-12-08, by the orchestrator (CLAUDE.md D13) when the owner paused the session ("safely pause karna hai", 8 Dec 2026). It amends D-178's "do not commit the summaries" until D-178's index is done.
@@ -1120,3 +1122,39 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Choice:** (b). `GALAXY-GLASS.md` §4's light theme is removed, §5's Pull Cord and Theme Switch are not used (they were theme controls), and the gates of §11, Rule 92 and the detail check the dark theme only. Answers to the UI agent's three questions: the error colour stays for P006 §2G, which must make it differ from `accent.warm` and pass contrast on `space.deep`; the PIN strength row waits until the sign-in unit decides whether easy PINs are refused (no rule today in `docs/design/sign-in.md`); Pull Cord and Theme Switch get no new job.
 - **Reason:** the owner's word ("Our app is to be dark background"); one theme halves the screenshots and checks of every design gate (Rule 92) and the colour tokens to build and test; the galaxy and the glass read best on dark. A light theme later would be a new decision, not a half-built one. Nothing built is deleted: the earlier Expo app's light tokens (`memory/product/phase4/`) stay as history.
 - **Undo:** restore "dark and light" in Rule 92, `docs/CLAUDE-DETAIL.md` lines 345, 357 and 445 and `GALAXY-GLASS.md` §1, §3, §5 and §11, and §4's light theme from git history; every design gate then checks both themes again.
+
+## D-219 · P001-A.B version 3 is cut to what has a user now: the full-suite XML, `names` and `comm` move to P001-A.S4, and the full-suite clause of check 3 waits for a pocket that needs it (amends D-168 and D-191)
+- **Status:** decided, 2026-12-12, by the head (rulings B1 to B4 on the B version 3 re-aim at 15dec3b). It amends D-168 (plan/02-decision-register.md:213-232) and D-191 (:637-652). P001-A.B version 3 carries it (`specs/P001-A.B/reaim-v3.md`).
+- **Evidence (measured at d6ddeb4):**
+  - No layer writes JUnit XML yet. `package.json:22-26` passes no junit reporter, `scripts/suite.mjs:31-32` gives node only its spec and events reporters, and `evidence/suite/` does not exist.
+  - `scripts/progress.py` has no `names` subcommand (:603-620). Its `judge` (:332-350) refuses a skip or a failure without an assertion, so it cannot read a full suite with inherited failures.
+  - The only pocket that needs a by-name comparison of every layer before P002 is P001-A.S4. S4 moves `backend`, `frontend`, `mobile` and `test_reports`, and must measure its own before and after right around the move. A baseline taken in B now would be stale by then.
+  - The harness layer is already judged by name at every run: P001-A.SUITE (`scripts/suite.mjs:51-59` with `scripts/test/test-names.json`, and `scripts/test/known-red.json`).
+  - A commit's XML can only be committed in a later commit. So "the newest full-suite XML" in the full-suite clause of check 3 (D-191 :646; CLAUDE.md change T19) never holds the pocket's own tests.
+  - `Makefile:25` chains the five layers with `&&`. At version 1's baseline, mobile-unit failed (`reports/P001-A.md:71`), so the two database layers after it never ran in `make test`.
+- **Options:** (a) build all of D-168 in B now: XML per layer, masking, `names`, and a baseline with `comm -23`; (b) B keeps only what has a user now, and the rest moves to the one pocket that needs it.
+- **Choice:** (b).
+  - P001-A.B version 3 retires `scripts/verify-steps.mjs` and its test, deletes version 1's outputs that test deleted code, and makes the `test` recipe loop over the five layers. `make -k -s verify` stays the one command (D-168).
+  - D-168's per-layer JUnit XML in `evidence/suite/<commit>/`, its masking, `scripts/progress.py names <dir>` and the `comm -23` proof move to P001-A.S4's re-aim. S4 decides how it proves its move by name. One option it weighs is extending `scripts/suite.mjs` to the other layers as a P001-A.SUITE follow-up, so that there is one name-proof mechanism, not two.
+  - D-191's sentence "The full-suite clause of CLAUDE.md change T19 and `progress.py names <dir>` arrive with P001-A.B version 3" reads: "`progress.py names <dir>`, or what replaces it, arrives with P001-A.S4's re-aim (D-219). The full-suite clause of CLAUDE.md change T19 is cut until a pocket needs it; that pocket's decision brings it back with a design that does not need a commit's own XML."
+  - D-191's evidence line "`evidence/suite/` does not exist; P001-A.B version 3 creates it (D-168)" reads "... P001-A.S4's re-aim decides it (D-219)".
+- **Reason:** D15 and D16 (the owner's rules 15 and 16): no code without a user, and the smallest proof that answers the question. Rule 10 stays proved by name: SUITE proves the harness at every run, and S4 proves every layer around the move. The clause would add a second check to the proof tool whose fix rounds have cost the most (D-213), and it has no working design yet.
+- **Undo:** delete this entry. D-168 and D-191 read as before, and B builds the XML, `names` and the baseline.
+
+## D-220 · The template parts to remove, each once its replacement is proven (the Lightness list of plan/repo-map.md; D-178)
+- **Status:** decided, 2026-12-12, by the head. It moves the Lightness list of `plan/repo-map.md` (:63-80, version 1 of P001-A.B) into the register, as D-178 chose. The map itself is deleted after P001-A.S4 merges (D-178). Each pocket id was checked against `plan/progress.csv` on 12 Dec; titles there are the guide's.
+- **Choice:** each part is removed only once its replacement is proven, by the pocket named. For the four folders of step 4, the proof is S4's own before-and-after run (D-219).
+  - `backend` (the old FastAPI and MongoDB server, and the shim copy at `backend/server.py`): nothing in the engine reads it. Proved by P001-A.S4.
+  - `frontend` (the old React web client): the same proof. Phase one builds web pages only where a browser is required. P001-A.S4.
+  - `mobile` (the Expo SDK 58 shell): the same proof for the move. The native Kotlin app replaces it: the build path was proven in P001-A.I, and the app shell is P006-A.1B. P001-A.S4, P001-A.I and P006-A.1B.
+  - `test_reports` (the old tester's output): the same proof. Tests and their output now live in `evidence/<pocket>/`. P001-A.S4.
+  - `.emergent` (pod image, cron and markers): this container builds and tests with no Emergent file (D-157, P001-A.A), and the hosting spec `.do/app.yaml` replaces the pod. P001-A.V and P002-A.Q.
+  - `.gitconfig` (the Emergent bot's identity): nothing to replace, since git never reads it. It is removed with the move. P001-A.S4.
+  - The supervisor programs `backend` (uvicorn on :8001) and `mobile` (Expo on :3001): the API starts as a plain process here, and as the App Platform API service from `.do/app.yaml`. There is no worker component (D-190). P001-A.V and P002-A.Q.
+  - The preview shim `apps/shim/server.py`, with `scripts/switch-to-engine.sh` and `scripts/rollback-legacy.sh`: App Platform routes `/api` to the API service, so no shim is needed (D-190; P002-A.R is retired). P001-A.V and P002-A.Q.
+  - The Expo preview tooling (`scripts/mobile-switch.sh`, `scripts/metro-consumer-check.sh`, `scripts/test/mobile-switch.test.mjs`): replaced by the Kotlin app's Gradle build and its own tests. P006-A.1B.
+  - The Chromium "Android profile" runner (`scripts/ui-runner.mjs`, `scripts/test/ui.test.mjs`, `scripts/test/e2e/`): replaced by Compose UI tests and Macrobenchmark on the Kotlin app; device numbers come only from real phones. P005-A.H.
+  - The old app's probes (`scripts/legacy-probe.sh`, `scripts/legacy-counts.py`): nothing to replace, since they probe the old preview URL and MongoDB. They are removed with the move. P001-A.S4.
+  - The pod paths in `scripts/secret-scan.sh` (`/app/.pgdata-app.env`, `/app/mobile/.env`): the scanner reads values from the environment it runs in, and also scans the git history. P005-A.U.
+- **Reason:** the guide's lightness rule (P001 pocket B). The list must outlive the map that held it.
+- **Undo:** delete this entry; the list is in git history at `plan/repo-map.md`.

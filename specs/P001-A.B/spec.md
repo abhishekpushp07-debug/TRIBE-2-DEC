@@ -47,7 +47,9 @@ Version 1's R1 to R3 (the map) stand as a document, with no test since 847e166. 
 
 ## Tests
 
-The test file is `scripts/test/p001-make-test.test.mjs` (new). It copies the real `Makefile` into a throwaway git repository whose stub `package.json` defines the five layers. Each stub layer prints its name, and a chosen one fails. Each test is red first, recorded with `node scripts/redlog.mjs record P001-A.B --covers Makefile -- <command>` before `Makefile` changes.
+The test file is `scripts/test/p001-make-test.test.mjs` (new). It copies the real `Makefile` into a throwaway git repository whose stub `package.json` defines the five layers. Each stub layer prints its name, and a chosen one fails. The first test is red before `Makefile` changes, recorded with `node scripts/redlog.mjs record P001-A.B --covers Makefile -- <command>`; the second (exit 0 when every layer passes) was already true of the old recipe, and the planted defect `exit-nonzero-on-pass` is its red.
+
+Known limit (review B3, finding 1; deliberate only, D-214): the log check reads each stub layer's standard-error line. A recipe that writes only standard error to `.run/test-output.log`, filters the log before `tee`, or appends with `tee -a` passes the tests; `make suite` fails loudly on a log with no test output.
 
 - `R8 make test runs every layer after a failing one, keeps the whole output in .run/test-output.log and exits non-zero`
 - `R8 make test exits 0 when every layer passes`
@@ -76,7 +78,7 @@ The reviewer gets the defect list and plants defects of its own. The findings ar
 - `python3 scripts/progress.py mark P001-A.B done`, then tick T010.
 
 ## How success is measured
-- Both tests are red before `Makefile` changes (red log `evidence/redlogs/P001-A.B.*`, a new id), then green.
+- The first test is red before `Makefile` changes (red log `evidence/redlogs/P001-A.B.r2.log`) and the second is shown able to fail by the planted defect `exit-nonzero-on-pass`; then both are green.
 - Every defect in the list is caught.
 - R11's `git grep` prints nothing.
 - "Nothing else broke" holds.
