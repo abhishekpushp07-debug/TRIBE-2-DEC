@@ -59,3 +59,4 @@
 - D-210 · The Sonnet trial of the kind "tool script" did not pass; tool scripts stay with Opus 5.5 (Rule 33) · (b), as Rule 33 says.
 - D-211 · A fix check of a proof tool blocks a merge only for a finding that normal work can cause; deliberate tampering with git's internals is a known limit (Rules 70, 72) · (b). Quality comes first, but the agents that write here are ours, and each extra round costs one to two hours of Opus.
 - D-212 · The owner's pause of 11 Dec and resume the same day; the standing order is restated (quality first, cost second, never one for the other) · nothing in God's Plan changes. The work continues in the order of HANDOFF.md, one small pocket at a time, each in its ow
+- D-213 · Smart expense: the cheapest path that still proves quality; reviews stop when they run dry (amends Rule 70's fixed count; Rules 21, 22, 44) · (b). It keeps two independent readers per lens as the floor and adds readers where the findings say they are needed; it
