@@ -1,0 +1,59 @@
+# made at 9d0dae6 (branch e-v1), as root; each command run once by `bash -o pipefail -c` from the repository root, in this order (P001-A.E T003, R1)
+# R1 · the real install, once (the first in this container), and a second run
+$ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
+2026-12-11 23:38 UTC
+4
+1.20 1.34 1.41 2/213 22183
+$ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; ls -A /var/lib/apt/lists | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; ls /usr/lib/postgresql; }
+b5a5d3c37ba3b000c446815217f23e7c34da3f32ffc6c2863a4587f1829291df  -
+auxfiles partial
+638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
+16
+$ dpkg-query -W -f '${Package} ${Version}\n' > <scratch>/pkgs-before.txt; wc -l < <scratch>/pkgs-before.txt
+837
+$ cat /proc/loadavg; TIMEFORMAT='pg-install, first run: %R s'; time (bash scripts/pg-install.sh > <scratch>/install.log 2>&1); tail -n 1 <scratch>/install.log; cat /proc/loadavg
+1.20 1.34 1.41 3/228 23408
+pg-install, first run: 10.078 s
+pg-install: postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+1.55 1.41 1.44 2/222 28071
+$ grep -E '^(Fetched|Need to get|After this operation|Setting up|invoke-rc.d)' <scratch>/install.log
+Fetched 36.8 MB in 5s (7984 kB/s)
+Need to get 10.2 MB of archives.
+After this operation, 48.9 MB of additional disk space will be used.
+Fetched 10.2 MB in 0s (20.6 MB/s)
+Setting up postgresql-client-common (297.pgdg24.04+1) ...
+Setting up libpq5:amd64 (19.0-2.pgdg24.04+1) ...
+Setting up postgresql-common (297.pgdg24.04+1) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+Setting up liburing2:amd64 (2.5-1build1) ...
+Setting up postgresql-client-18 (18.7-1.pgdg24.04+5) ...
+Setting up postgresql-18 (18.7-1.pgdg24.04+5) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+$ dpkg-query -W -f '${Package} ${Version}\n' | diff <scratch>/pkgs-before.txt - | grep '^[<>]'
+< libpq5 16.15-0ubuntu0.24.04.1
+> libpq5 19.0-2.pgdg24.04+1
+> liburing2 2.5-1build1
+> postgresql-18 18.7-1.pgdg24.04+5
+< postgresql-client-common 257build1.1
+< postgresql-common 257build1.1
+> postgresql-client-18 18.7-1.pgdg24.04+5
+> postgresql-client-common 297.pgdg24.04+1
+> postgresql-common 297.pgdg24.04+1
+exit code: 1 (diff exits 1 when the two lists differ; these are the changes)
+$ /usr/lib/postgresql/18/bin/postgres --version; pg_lsclusters; ls /usr/lib/postgresql/18/lib/llvmjit.so 2>&1 || echo 'no JIT (postgresql-18-jit not installed)'
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5432 down   postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+ls: cannot access '/usr/lib/postgresql/18/lib/llvmjit.so': No such file or directory
+no JIT (postgresql-18-jit not installed)
+$ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; ls -A /etc/apt/sources.list.d | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; ls /usr/lib/postgresql; }
+36f68662670e9f50423f2da7b8ff575e30a2b074abcc0f6bc5a60e17642fd0a3  -
+docker.list pgdg.sources ubuntu.sources
+638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
+16
+18
+$ TIMEFORMAT='pg-install, second run: %R s'; time bash scripts/pg-install.sh
+pg-install: postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5), nothing to do
+pg-install, second run: 0.015 s
