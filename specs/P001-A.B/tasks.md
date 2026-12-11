@@ -9,7 +9,7 @@
 - [x] T007 [US1] Simplify pass (D15, D16): `evidence/P001-A.B/simplify.txt`.
 - [x] T008 [US1] Planted defects against the script and the map tests: `evidence/P001-A.B/mutations.txt`. The first run caught 42 of 43: nested-test diagnostics had no fixture; one was added (R4, second test), and the final run catches 43 of 43.
 - [x] T009 [US1] Converge: `tests.txt` (spec reporter), the harness layer before and after, the gate, the report section, commit.
-- [ ] T010 [US1] Independent review, then `mark P001-A.B done`.
+- [x] T010 [overview] [US1] Independent review, then `mark P001-A.B done`. Done by version 3: its review (`evidence/P001-A.B/review.md`) and T021.
 
 ## Version 3 (re-aimed 11 Dec 2026, cut on 12 Dec by the head's rulings B1 to B4: `specs/P001-A.B/reaim-v3.md`)
 
@@ -25,4 +25,4 @@ Version 1's lines above stay as they were. T010 is answered by T015 to T017 and 
 - [x] T018 [overview] Proposals, in the scratch folder and not committed: D-219 and the Lightness entry are already written. Add the one report line for P001-A.B (D-177), with T012's numbers, and the HANDOFF lines. Done: the report line and the HANDOFF lines, written by the head.
 - [x] T019 [overview] Paste T018's exact text: B's section in `reports/P001-A.md` becomes its one line (D-177), and the lines go into `HANDOFF.md`. Nothing else changes. This is a Sonnet 5.5 trial job of the kind "document edit from exact text" (Rule 33). Done by the head at the fold (ruling B6: the Sonnet trial starts once CRUCIAL is in the gate, D-214; the close of P001-A.B does not wait for it).
 - [x] T020 [overview] Fold and merge: D-219 and the Lightness entry go into `plan/02-decision-register.md`. Then `node scripts/gate.mjs check`, `node scripts/summaries.mjs stale` and `node scripts/summaries.mjs check` must pass. Then merge into tribe with `--no-ff`, and check again after the commit. Done: D-219 and D-220 folded, with "Amended by D-219" lines in D-168 and D-191; the report line and HANDOFF.
-- [ ] T021 [overview] After the merge, from the main checkout: run the `record` command of `specs/P001-A.B/spec.md`, which writes `evidence/P001-A.B/tests/results.xml` and `evidence/P001-A.B/tests/run.txt`, and commit. Then run `python3 scripts/progress.py mark P001-A.B done`, which updates `plan/progress.csv`, and tick T010 with `[overview]` added.
+- [x] T021 [overview] After the merge, from the main checkout: run the `record` command of `specs/P001-A.B/spec.md`, which writes `evidence/P001-A.B/tests/results.xml` and `evidence/P001-A.B/tests/run.txt`, and commit. Then run `python3 scripts/progress.py mark P001-A.B done`, which updates `plan/progress.csv`, and tick T010 with `[overview]` added. Done: recorded at dc4fdb8 (2 tests, exit 0; `evidence/P001-A.B/tests/run.txt`), then `mark P001-A.B done` (`plan/progress.csv`).

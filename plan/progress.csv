@@ -1,6 +1,6 @@
 id,title,status,commit
 P001-A.A,Read and re-measure the platform facts,done,fc0db9c599c7e33202a4190593095c5e996c1b75
-P001-A.B,Map the Emergent template,doing,
+P001-A.B,Map the Emergent template,done,dc4fdb878ff9d7ea7933e4e63bacf2ce8a336e75
 P001-A.C,Resource budget,todo,
 P001-A.D,PostgreSQL install spike,done,666fba62322b659a6738a142ed145b05a27fd443
 P001-A.E,PostgreSQL survives a restart,todo,
