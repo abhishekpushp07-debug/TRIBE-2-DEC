@@ -42,18 +42,21 @@ du -sbc $(find . -name node_modules -type d -prune) | tail -1 | cut -f1; find . 
 echo '$ du -sb <scratch>; du -sb ~/.gradle ~/android-sdk ~/.npm'
 du -sb "$SCR" | cut -f1; du -sb "$HOME/.gradle" "$HOME/android-sdk" "$HOME/.npm" 2>&1 | sed "s#$HOME#~#"
 echo '$ cat /proc/loadavg   # start'; cut -d' ' -f1-3 /proc/loadavg
-echo '$ 10 runs: run, Avail before, after a 256 MiB write with fsync, after the delete, drop; cgroup usage, rss, cache, peak; MemAvailable kB'
+echo '$ 10 runs, tab-separated: run, Avail before, after a 256 MiB write with fsync, after the delete, drop (bytes); cgroup usage, rss, cache, peak (KiB); MemAvailable kB'
 for i in $(seq 10); do
   sync; a=$(df -B1 --output=avail / | tail -1)
   dd if=/dev/zero of="$S/probe" bs=1M count=256 conv=fsync status=none; sync; b=$(df -B1 --output=avail / | tail -1)
   rm "$S/probe"; sync; c=$(df -B1 --output=avail / | tail -1)
-  m=$(awk '$1=="total_rss"||$1=="total_cache"{printf "%s ", $2}' "$MEM/memory.stat")
-  echo "$i $a $b $c $((a-b)) $(cat "$MEM/memory.usage_in_bytes") $m$(cat "$MEM/memory.max_usage_in_bytes") $(awk '/^MemAvailable/{print $2}' /proc/meminfo)"
+  m=$(awk '$1=="total_rss"||$1=="total_cache"{printf "%d\t", $2/1024}' "$MEM/memory.stat")
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s%s\t%s\n' "$i" "$a" "$b" "$c" "$((a-b))" "$(($(cat "$MEM/memory.usage_in_bytes")/1024))" "$m" \
+    "$(($(cat "$MEM/memory.max_usage_in_bytes")/1024))" "$(awk '/^MemAvailable/{print $2}' /proc/meminfo)"
 done
 echo '$ cat /proc/loadavg   # end'; cut -d' ' -f1-3 /proc/loadavg
 ```
 
-The output goes to `evidence/P001-A.C/resources.txt` unchanged; its first line names the commit the block ran at, as
+The memory figures of the 10 runs are in KiB and the fields are tab-separated because `node scripts/scan-logs.mjs` reads a
+10-digit byte count that starts with 6 to 9 as a phone number, and space-separated digit groups as a card number (the first run,
+9840dad, had 11 such hits). The output goes to `evidence/P001-A.C/resources.txt` unchanged; its first line names the commit the block ran at, as
 P001-A.D's evidence does. The head's dry run of this block at bc6df97 took under a minute.
 
 ## Hygiene block (R6; before the evidence commit, on the staged files)
