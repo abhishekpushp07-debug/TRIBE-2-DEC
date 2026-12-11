@@ -5,12 +5,12 @@ P001-A.C,Resource budget,done,feb755e3c8929aed978a9698e6245d19599e6bdd
 P001-A.D,PostgreSQL install spike,done,666fba62322b659a6738a142ed145b05a27fd443
 P001-A.E,PostgreSQL survives a restart,todo,
 P001-A.F,NestJS spike,todo,
-P001-A.G,Worker spike,todo,
-P001-A.H,Preview routing,todo,
+P001-A.G,Worker spike,done,32f95608be379544b840227267c639952f429a82
+P001-A.H,Preview routing,done,32f95608be379544b840227267c639952f429a82
 P001-A.I,Expo spike,done,c537434aa456979f9feffb6aa59e96d7752c7da1
-P001-A.J,App calls the API,todo,
-P001-A.K,Media edge spike,todo,
-P001-A.L,FFmpeg spike,todo,
+P001-A.J,App calls the API,done,32f95608be379544b840227267c639952f429a82
+P001-A.K,Media edge spike,done,32f95608be379544b840227267c639952f429a82
+P001-A.L,FFmpeg spike,done,32f95608be379544b840227267c639952f429a82
 P001-A.M,Signed playback spike,todo,
 P001-A.N,Emergent Object Storage as a private origin,todo,
 P001-A.O,LiveKit feasibility,todo,
@@ -19,7 +19,7 @@ P001-A.Q,Identity issuer feasibility,todo,
 P001-A.R,Supabase,todo,
 P001-A.S,Android build path,todo,
 P001-A.T,Baseline numbers,todo,
-P001-A.U,Findings report,todo,
+P001-A.U,Findings report,done,32f95608be379544b840227267c639952f429a82
 P001-A.V,Wiring ADR,todo,
 P001-A.W,Delete the spike code,todo,
 P001-A.X,Decision register,todo,
