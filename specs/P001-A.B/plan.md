@@ -7,8 +7,8 @@ Version 1's plan is at d6ddeb4 (`git show d6ddeb4:specs/P001-A.B/plan.md`). The 
 | File | Change | Task |
 |---|---|---|
 | `scripts/test/p001-make-test.test.mjs` | New. R8's two tests, run against the real `Makefile` in a throwaway git repository with a stub `package.json`. | T012 |
-| `Makefile` | The `test` recipe loops over the five layers (R8). Nothing else in the file changes. | T012 |
-| `specs/P001-A.B/defects/make.json` | Six planted defects for `scripts/mutate.mjs`. | T012 |
+| `Makefile` | The `test` recipe runs the five layer commands, each followed by `|| rc=1`, and exits with `rc` (R8). The five commands stay written out, not a `for` loop, because two harness tests read each `npm run -s test:<layer>` in the recipe. Nothing else in the file changes. | T012 |
+| `specs/P001-A.B/defects/make.json` | Seven planted defects for `scripts/mutate.mjs`. | T012 |
 | `scripts/test/test-names.json` | R8's two names are added (T012), and the four verify-steps names are removed (T013). | T012, T013 |
 | `scripts/verify-steps.mjs` and `scripts/test/p001-verify-steps.test.mjs` | Deleted (R11). | T013 |
 | `evidence/P001-A.B/` | Deleted: `tests.txt`, `mutations.py`, `mutations.txt`, `simplify.txt` and `red-map.log` (R11). New: `suite.txt`, `review.md`, and `tests/` from `record`. | T013, T014, T015, T021 |
@@ -31,7 +31,7 @@ Version 1's plan is at d6ddeb4 (`git show d6ddeb4:specs/P001-A.B/plan.md`). The 
 | T012 | R8: test, red log, recipe, simplify pass and defect list | $6 |
 | T013 | R11: deletions, the four names and the `git grep` | $2 |
 | T014 | Nothing else broke: one `node scripts/suite.mjs` run, and the defect list run once | $2 |
-| T015 | Review: two reviewers, one per pair of lenses, on a small diff | $6 |
+| T015 | Review: one reviewer, both pairs of lenses, on a small diff (ruling B5) | $4 |
 | T016 | One fix pass (blockers and majors only; $0 if there are none) | $2 |
 | T017 | Fix check: one new reviewer | $2.50 |
 | T018 | Proposals: the report line and HANDOFF lines (D-219 and the Lightness entry are already written) | $1 |

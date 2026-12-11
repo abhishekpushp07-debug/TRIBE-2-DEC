@@ -55,20 +55,21 @@ The test file is `scripts/test/p001-make-test.test.mjs` (new). It copies the rea
 ## Planted defects
 
 The list is `specs/P001-A.B/defects/make.json` for `node scripts/mutate.mjs`. Its test command is `scripts/test/p001-make-test.test.mjs`, and its file is `Makefile`. It runs once at the final code (D-213), and again after a fix pass that changes `Makefile`. Every defect must be caught:
-- the loop stops at the first failing layer;
+- the recipe stops at the first failing layer;
 - the recipe exits 0 after a failing layer;
+- a failing layer is not counted (the worker's failure is dropped from the exit code);
 - the recipe exits non-zero although every layer passed;
 - the output is not teed to `.run/test-output.log`;
-- one layer is left out of the loop;
+- one layer is left out of the recipe;
 - two layers run in the wrong order.
 
 ## Review (Rule 70 as D-213 amends it)
 
-The pocket is crucial: `Makefile` is kind 11, and `scripts/test/test-names.json` guards Rule 10. Two Opus reviewers read the build, one for each pair of lenses:
+The pocket is crucial: `Makefile` is kind 11, and `scripts/test/test-names.json` guards Rule 10. One Opus reviewer reads the build with both pairs of lenses (ruling B5; D-213: the production diff is a few lines):
 - correctness, with a spec and fact check;
 - evasion in normal work, with break it and reproduce.
 
-Each reviewer gets the defect list and plants defects of its own. The findings are typed and graded (Rule 72) in `evidence/P001-A.B/review.md`, and the head rules on them. Then one fix pass follows. After it, one new Opus reviewer reads the fix diff and the code it touches: this is the fix check. A third reader runs only if the check finds a new blocker or major. Minors go to a follow-up pocket.
+The reviewer gets the defect list and plants defects of its own. The findings are typed and graded (Rule 72) in `evidence/P001-A.B/review.md`, and the head rules on them. Then one fix pass follows. After it, one new Opus reviewer reads the fix diff and the code it touches: this is the fix check. A third reader runs only if the check finds a new blocker or major. Minors go to a follow-up pocket.
 
 ## Record and mark (after the merge, from the main checkout, as A, I and PROG did)
 - `python3 scripts/progress.py record P001-A.B -- PATH=/opt/node24/bin:$PATH node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/P001-A.B/tests/results.xml scripts/test/p001-make-test.test.mjs`. It writes `evidence/P001-A.B/tests/results.xml` and `run.txt`. Commit them.
