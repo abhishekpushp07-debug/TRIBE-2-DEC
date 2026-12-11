@@ -20,32 +20,33 @@ checks (D15, D16). It changes no code.
 know which pocket reads each later place's size before it is needed (the builders of E, F, R, V, P002 and P006); re-run every
 measured fact (a reviewer).
 
-## Measured (`evidence/P001-A.C/resources.txt`: the plan's block at b18f6d0, 2026-12-11T22:58Z, 4 CPUs, load 1.89 to 1.98)
+## Measured (`evidence/P001-A.C/resources.txt`: the plan's block at b3b1fea, 2026-12-11T23:10Z, 4 CPUs, load 1.40 to 1.45)
 
-- **Disk [measured]:** ext4 mounted with `resv_strict,resuid=65534,resgid=65534`; Size 270553174016 bytes, Used 45323345920,
-  Avail 28487176192 (26.53 GiB). Size minus Used minus Avail is 196742651904 bytes (183.23 GiB), held back for one other user
-  and not writable here [inferred from the options]. 10 writes of 268435456 bytes: Avail fell by 267714560 to 268697600, median
-  268218368, so within 720896 bytes of what was written. Avail is the session's free disk; Size misleads (ruling C2).
-- **Per consumer [measured]:** the working tree 82065412 bytes; the git directory 69770815; every node_modules of `npm ci`
-  78450597 in 7959 files (4.13 s, one run, the npm cache already there); the scratch folder 15362741449 (14.31 GiB, the largest:
-  54% of Avail); the Gradle home 2378945881; the Android SDK 759592614; the npm cache 511397524. PostgreSQL: only 16 in
+- **Disk [measured]:** ext4 mounted with `resv_strict,resuid=65534,resgid=65534`; Size 270553174016 bytes, Used 45230563328,
+  Avail 28579958784 (26.62 GiB). Size minus Used minus Avail is 196742651904 bytes (183.23 GiB), held back for one other user
+  and not writable here [inferred from the options]. 10 writes of 268435456 bytes: Avail fell by 268083200 to 268603392, median
+  268261376, so within 352256 bytes of what was written. Avail is the session's free disk; Size misleads (ruling C2).
+- **Per consumer [measured]:** the working tree 82068166 bytes; the git directory 69550633; every node_modules of `npm ci`
+  78450597 in 7959 files (2.77 s, one run, the npm cache already there); the scratch folder 15364000153 (14.31 GiB, the largest:
+  54% of Avail); the Gradle home 2378945881; the Android SDK 759592614; the npm cache 511468519. PostgreSQL: only 16 in
   `/usr/lib/postgresql`, and no `.pgdata`.
 - **Memory and CPU [measured]:** MemTotal 16473332 kB. The own memory cgroup's limit is 14338387968 bytes (13.35 GiB), 40960
-  bytes below D-157's 14338428928, stated, not corrected (ruling C4); it is the budget figure. In 10 samples the cgroup's usage
-  was 7693676 to 7730772 KiB (median 7727200, 7.37 GiB), its rss 5793780 to 5794008 KiB (5.53 GiB), its cache 61400 to 96632
-  KiB, its peak 8687856 KiB (8.29 GiB). Headroom at the median: 6275132 KiB (5.98 GiB). MemAvailable 15330308 to 15368708 kB,
-  so about 1.07 GiB in use by that count. Why the two counts differ is not known; one possibility is that the cgroup is charged
-  for processes outside this shell's view [inferred]. CPU quota -1 with period 100000: no quota.
+  bytes below D-157's 14338428928, stated, not corrected (ruling C4); it is the budget figure. In 10 samples, each field read by
+  name: usage 7700708 to 7716116 KiB (median 7709076, 7.35 GiB); total_rss 61004 to 74568 KiB (median 64750); total_cache
+  5800324 to 5800592 KiB (5.53 GiB); total_inactive_file, the pages the kernel can reclaim, 3009608 to 3009796 KiB (2.87 GiB);
+  working set (usage minus total_inactive_file) 4690968 to 4706384 KiB (median 4699324, 4.48 GiB); peak 8687856 KiB (8.29 GiB).
+  Headroom, the limit minus the working set at the median: 9303008 KiB (8.87 GiB). MemAvailable 15493536 to 15532776 kB, about
+  0.90 GiB in use by that count. CPU quota -1 with period 100000: no quota.
 
 ## The budget table
 
 | budget | session container | CI runner | DigitalOcean API instance | managed PostgreSQL |
 |---|---|---|---|---|
-| free disk | Avail, 26.53 GiB [measured]; no per-consumer budget | to read (TR3); first workflow pocket | to read (TR1); V and P002-A.Q | to read (TR2); R |
+| free disk | Avail, 26.62 GiB [measured]; no per-consumer budget | to read (TR3); first workflow pocket | to read (TR1); V and P002-A.Q | to read (TR2); R |
 | node_modules | 78450597 bytes [measured]; no budget | installed per run [inferred]; TR3; P002-A.U | inside the built image [inferred]; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there [inferred] |
 | PostgreSQL data dir | none here [measured]; E measures 18's | per-run disposable cluster [inferred]; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless [documented: D-194, register :693] | the plan's storage [inferred]; TR2; R, with the monthly cost before the owner's steps |
 | media scratch | retired | retired | retired: bytes never pass the API | retired |
-| RAM and CPU | the cgroup limit, 13.35 GiB, 5.98 GiB free at the median; 4 CPUs, no quota [measured] | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
+| RAM and CPU | the cgroup limit, 13.35 GiB, 8.87 GiB above the working set at the median; 4 CPUs, no quota [measured] | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
 
 Owners and their lines: E, F, R and V are P001-A pockets (P001.md:37, :38; report table rows R and V in `reports/P001-A.md`,
 set by D-195); P002-A.Q writes the API's wiring with `.do/app.yaml` (D-220, register :1151-1153; D-190, :627-631); P002-A.U is
@@ -92,11 +93,11 @@ Retired, with the decision or line that retires it:
   folder of the session); the Gradle home, the Android SDK folder and the npm cache in the home folder, read only; whether a
   PostgreSQL 18 server and a `.pgdata` folder exist. Success: each consumer has one number, and the note names the largest.
 - **R3. Memory and CPU** (same file): `nproc`, `nproc --all`, MemTotal; the own memory cgroup's limit, compared with D-157's
-  14338428928 bytes; the own CPU cgroup's quota and period; 10 samples of the cgroup's usage, rss, cache and peak and of
-  MemAvailable, with the load average at the start and the end. Success: the 10 samples, their median and their range; the
-  headroom (limit minus usage) at the median; cgroup paths never printed (they hold an id). The cgroup limit is the budget figure;
-  its gap from D-157's figure is stated as measured, not corrected; MemAvailable and the cgroup's rss are both recorded as
-  measured, and why they differ is written only as inferred (ruling C4).
+  14338428928 bytes; the own CPU cgroup's quota and period; 10 samples of the cgroup's usage, total_rss, total_cache,
+  total_inactive_file and peak, each read by name, and of MemAvailable, with the load average at the start and the end. Success:
+  the 10 samples, their median and their range; the headroom, the limit minus the working set (usage minus total_inactive_file),
+  at the median; cgroup paths never printed (they hold an id). The cgroup limit is the budget figure; its gap from D-157's figure
+  is stated as measured, not corrected; MemAvailable and the cgroup's fields are recorded as measured (ruling C4).
 - **R4. The table and the to-read list above**, filled with R1 to R3's numbers by T003, every cell measured, documented (with
   link and read date) or inferred, every retired cell with its decision and line. Success: no cell empty or unlabelled; each
   "to read" item names its page and its pocket.
