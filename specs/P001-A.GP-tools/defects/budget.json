@@ -7,6 +7,9 @@
   "scripts/test/budget.test.mjs",
   "scripts/test/cost-report.test.mjs"
  ],
+ "binds": [
+  "scripts/task-lines.mjs"
+ ],
  "timeout_s": 120,
  "defects": [
   {
@@ -148,20 +151,6 @@
    "find": "    if p.returncode:\n        die(p.stderr.strip(), p.returncode)\n",
    "replace": "",
    "covers": "R4"
-  },
-  {
-   "id": "rev-share-upper-x",
-   "file": "scripts/budget.py",
-   "find": "- \\[[xX]\\] .*?",
-   "replace": "- \\[X\\] .*?",
-   "covers": "R26"
-  },
-  {
-   "id": "rev-target-upper-x",
-   "file": "scripts/budget.py",
-   "find": "\\s*- \\[[ xX]\\] (T\\d+)",
-   "replace": "\\s*- \\[[ X]\\] (T\\d+)",
-   "covers": "R26"
   },
   {
    "id": "forecast-done-no-rows-in-ratio",
@@ -364,13 +353,6 @@
    "file": "scripts/budget.py",
    "find": "timezone(timedelta(hours=5, minutes=30)) if re.fullmatch(r'\\d{4}-\\d{2}-\\d{2}', s) else timezone.utc",
    "replace": "timezone.utc",
-   "covers": "R26"
-  },
-  {
-   "id": "share-last-tag",
-   "file": "scripts/budget.py",
-   "find": ".*?' + TAG",
-   "replace": ".*' + TAG",
    "covers": "R26"
   },
   {

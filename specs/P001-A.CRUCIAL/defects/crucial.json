@@ -34,25 +34,18 @@
    "covers": "R1 blank lines are ignored"
   },
   {
+   "id": "c1-p7-indented-comment",
+   "file": "scripts/crucial.mjs",
+   "find": "if (line === \"\" || line.startsWith(\"#\")) return;",
+   "replace": "if (line === \"\" || line.trimStart().startsWith(\"#\")) return;",
+   "covers": "R1 X6 a comment starts its line: an indented # line is refused (C1 P7)"
+  },
+  {
    "id": "r1-abs-allowed",
    "file": "scripts/crucial.mjs",
    "find": "line.startsWith(\"/\") ? \"starts with /\" : ",
    "replace": "",
    "covers": "R1 a line that starts with / is refused"
-  },
-  {
-   "id": "r1-dotdot-allowed",
-   "file": "scripts/crucial.mjs",
-   "find": "line.split(\"/\").includes(\"..\") ? \"holds a .. segment\" : ",
-   "replace": "",
-   "covers": "R1 a .. segment is refused"
-  },
-  {
-   "id": "r1-dotdot-substring",
-   "file": "scripts/crucial.mjs",
-   "find": "line.split(\"/\").includes(\"..\")",
-   "replace": "line.includes(\"..\")",
-   "covers": "R1 only a whole .. segment is refused (..x is a name)"
   },
   {
    "id": "r1-backslash-allowed",
@@ -64,8 +57,8 @@
   {
    "id": "r1-space-allowed",
    "file": "scripts/crucial.mjs",
-   "find": "/^\\s|\\s$/.test(line) ? \"has a space at either end\" : ",
-   "replace": "",
+   "find": "/^\\s|\\s$/.test(line) ? \"has a space at either end\"",
+   "replace": "false ? \"has a space at either end\"",
    "covers": "R1 a space at either end is refused"
   },
   {
@@ -76,11 +69,88 @@
    "covers": "R1 a space or tab at the end is refused"
   },
   {
+   "id": "x6-note-allowed",
+   "file": "scripts/crucial.mjs",
+   "find": "/\\s#/.test(line) ? \"holds a # comment after the entry (a comment starts its line)\"",
+   "replace": "false ? \"holds a # comment after the entry (a comment starts its line)\"",
+   "covers": "R1 X6 an entry followed by # note is refused (the stricter reading)"
+  },
+  {
+   "id": "x6-note-hash-anywhere",
+   "file": "scripts/crucial.mjs",
+   "find": "/\\s#/.test(line)",
+   "replace": "/#/.test(line)",
+   "covers": "R1 X6 a # inside a name (a#b) is part of the entry"
+  },
+  {
+   "id": "x3-leaving-allowed",
+   "file": "scripts/crucial.mjs",
+   "find": "outsideRoot(norm) ? \"leaves the repository\"",
+   "replace": "false ? \"leaves the repository\"",
+   "covers": "R1 X3 an entry whose .. leaves the root is refused"
+  },
+  {
+   "id": "x3-whole-tree-allowed",
+   "file": "scripts/crucial.mjs",
+   "find": "norm === \".\" || norm === \"./\" ? \"names the whole tree\"",
+   "replace": "false ? \"names the whole tree\"",
+   "covers": "R1 X3 an entry that names the whole tree (a/..) is refused"
+  },
+  {
+   "id": "x3-whole-tree-slash-allowed",
+   "file": "scripts/crucial.mjs",
+   "find": "norm === \".\" || norm === \"./\"",
+   "replace": "norm === \".\"",
+   "covers": "R1 X3 an entry that normalizes to ./ (a/../) is refused"
+  },
+  {
    "id": "r1-doublestar-alone-allowed",
    "file": "scripts/crucial.mjs",
-   "find": "line === \"**\" ? \"is ** alone\" : ",
-   "replace": "",
+   "find": "norm === \"**\" || norm === \"**/\" ? \"is ** alone\"",
+   "replace": "false ? \"is ** alone\"",
    "covers": "R1 ** alone is refused"
+  },
+  {
+   "id": "x3-doublestar-slash-allowed",
+   "file": "scripts/crucial.mjs",
+   "find": "norm === \"**\" || norm === \"**/\"",
+   "replace": "norm === \"**\"",
+   "covers": "R1 X3 **/ alone is refused"
+  },
+  {
+   "id": "x3-entry-not-normalized",
+   "file": "scripts/crucial.mjs",
+   "find": "norm = posix.normalize(line)",
+   "replace": "norm = line",
+   "covers": "R1 X3 an entry is normalized (./a, a//b, a/./b, a/../b)"
+  },
+  {
+   "id": "x3-entry-compiled-raw",
+   "file": "scripts/crucial.mjs",
+   "find": "re: compile(norm)",
+   "replace": "re: compile(line)",
+   "covers": "R1 X3 the normalized entry is what matches"
+  },
+  {
+   "id": "x3-outside-dotdot",
+   "file": "scripts/crucial.mjs",
+   "find": "p === \"..\" || p.startsWith(\"../\")",
+   "replace": "p.startsWith(\"../\")",
+   "covers": "R1 R4 X3 .. alone leaves the root"
+  },
+  {
+   "id": "x3-outside-prefix",
+   "file": "scripts/crucial.mjs",
+   "find": "p.startsWith(\"../\") || p.startsWith(\"/\")",
+   "replace": "p.startsWith(\"..\") || p.startsWith(\"/\")",
+   "covers": "R1 R4 X3 ..x is a name inside the root"
+  },
+  {
+   "id": "x3-outside-absolute",
+   "file": "scripts/crucial.mjs",
+   "find": " || p.startsWith(\"/\");",
+   "replace": ";",
+   "covers": "R4 X3 an absolute path on a task line leaves the root"
   },
   {
    "id": "r1-dot-not-literal",
@@ -97,17 +167,31 @@
    "covers": "R1 * stays within one segment"
   },
   {
+   "id": "c1-p1-star-needs-char",
+   "file": "scripts/crucial.mjs",
+   "find": ".join(\"[^/]*\")",
+   "replace": ".join(\"[^/]+\")",
+   "covers": "R1 X3 * matches zero characters too (C1 P1)"
+  },
+  {
    "id": "r1-folder-unanchored",
    "file": "scripts/crucial.mjs",
-   "find": "${folder ? \"/\" : \"$\"}",
+   "find": "${folder ? \"(/|$)\" : \"$\"}",
    "replace": "${folder ? \"\" : \"$\"}",
-   "covers": "R1 a trailing / is a folder: folder/ is not folderx/"
+   "covers": "R1 a folder entry ends at a slash: folder/ is not folderx"
+  },
+  {
+   "id": "x3-folder-needs-below",
+   "file": "scripts/crucial.mjs",
+   "find": "${folder ? \"(/|$)\" : \"$\"}",
+   "replace": "${folder ? \"/\" : \"$\"}",
+   "covers": "R1 X3 a folder entry matches the bare path (A1-3)"
   },
   {
    "id": "r1-exact-open-end",
    "file": "scripts/crucial.mjs",
-   "find": "${folder ? \"/\" : \"$\"}",
-   "replace": "${folder ? \"/\" : \"\"}",
+   "find": "${folder ? \"(/|$)\" : \"$\"}",
+   "replace": "${folder ? \"(/|$)\" : \"\"}",
    "covers": "R1 an exact path matches itself only (not a.txt.bak)"
   },
   {
@@ -116,6 +200,13 @@
    "find": "new RegExp(`^${body",
    "replace": "new RegExp(`${body",
    "covers": "R1 entries are anchored at the root (not sub/exact/a.txt)"
+  },
+  {
+   "id": "r1-folder-not-seen",
+   "file": "scripts/crucial.mjs",
+   "find": "folder = parts.at(-1) === \"\"",
+   "replace": "folder = false",
+   "covers": "R1 a trailing / makes a folder entry"
   },
   {
    "id": "r1-doublestar-slash-one-or-more",
@@ -129,12 +220,19 @@
    "file": "scripts/crucial.mjs",
    "find": "\"(?:[^/]+/)*\"",
    "replace": "\".*\"",
-   "covers": "R1 a **/ segment is whole segments (a/**/b is not a/x/bb)"
+   "covers": "R1 a **/ segment is whole segments (a/**/b is not a/xb)"
+  },
+  {
+   "id": "x3-final-doublestar-one-or-more",
+   "file": "scripts/crucial.mjs",
+   "find": "i === last ? \".*\" : ",
+   "replace": "i === last ? \".+\" : ",
+   "covers": "R1 X3 a final ** is .*: crit/** matches crit/ (C1-4)"
   },
   {
    "id": "r1-final-doublestar-as-middle",
    "file": "scripts/crucial.mjs",
-   "find": "i === last ? \".+\" : ",
+   "find": "i === last ? \".*\" : ",
    "replace": "",
    "covers": "R1 a final ** is everything below its folder"
   },
@@ -195,11 +293,11 @@
    "covers": "R3 the failure names the first entry that matches"
   },
   {
-   "id": "blobs-tree-only",
+   "id": "blobs-any-type",
    "file": "scripts/crucial.mjs",
-   "find": " blob \\d+$/",
-   "replace": " tree \\d+$/",
-   "covers": "R2 the anchor is a commit whose tree holds the list as a file"
+   "find": "o?.type === \"blob\" ? o.id : null",
+   "replace": "o ? o.id : null",
+   "covers": "R2 R3 a list is a file: a folder at its path holds no list"
   },
   {
    "id": "blobs-extra-line",
@@ -216,32 +314,130 @@
    "covers": "R3 the failure names the commit by its 7-character id"
   },
   {
-   "id": "r2-anchor-ignored",
+   "id": "x1-range-dropped",
    "file": "scripts/crucial.mjs",
    "find": "`${anchor}..HEAD`]",
    "replace": "\"HEAD\"]",
-   "covers": "R2 commits the anchor reaches are not judged"
+   "covers": "R2 X1 commits the anchor reaches are not judged"
   },
   {
-   "id": "r2-anchor-newest",
+   "id": "x1-missing-anchor-passes",
    "file": "scripts/crucial.mjs",
-   "find": "chain[held.findLastIndex(Boolean)]",
-   "replace": "chain[held.findIndex(Boolean)]",
-   "covers": "R2 the anchor is the oldest first-parent commit that holds the list"
+   "find": "if (pinned === undefined) failures.push(`${ANCHOR} is missing`);",
+   "replace": "if (pinned === undefined) {}",
+   "covers": "R2 X1 a missing anchor file fails"
   },
   {
-   "id": "r2-anchor-list-newest",
+   "id": "x1-malformed-anchor-passes",
    "file": "scripts/crucial.mjs",
-   "find": "anchorList = held.findLast(Boolean)",
-   "replace": "anchorList = held.find(Boolean)",
-   "covers": "R2 a commit whose first parent holds no list is judged by the anchor's list"
+   "find": "else if (pinned === null) failures.push(`${ANCHOR} does not hold one full commit id`);",
+   "replace": "else if (pinned === null) {}",
+   "covers": "R2 X1 an anchor file without one full id fails"
   },
   {
-   "id": "r2-first-parent-dropped",
+   "id": "x1-anchor-trailing-text",
    "file": "scripts/crucial.mjs",
-   "find": "[\"rev-list\", \"--first-parent\", \"HEAD\"]",
-   "replace": "[\"rev-list\", \"HEAD\"]",
-   "covers": "R2 a list added on a side branch does not move the anchor"
+   "find": "[0-9a-f]{64})\\r?\\n?$/.exec(readFileSync(ANCHOR",
+   "replace": "[0-9a-f]{64})/.exec(readFileSync(ANCHOR",
+   "covers": "R2 X1 the anchor file holds the id and nothing more"
+  },
+  {
+   "id": "x1-anchor-leading-text",
+   "file": "scripts/crucial.mjs",
+   "find": "/^([0-9a-f]{40}|[0-9a-f]{64})\\r?\\n?$/.exec(readFileSync(ANCHOR",
+   "replace": "/([0-9a-f]{40}|[0-9a-f]{64})\\r?\\n?$/.exec(readFileSync(ANCHOR",
+   "covers": "R2 X1 nothing comes before the id"
+  },
+  {
+   "id": "x1-anchor-short-id",
+   "file": "scripts/crucial.mjs",
+   "find": "/^([0-9a-f]{40}|[0-9a-f]{64})\\r?\\n?$/.exec(readFileSync(ANCHOR",
+   "replace": "/^([0-9a-f]{7,64})\\r?\\n?$/.exec(readFileSync(ANCHOR",
+   "covers": "R2 X1 the id is full (40 or 64 digits)"
+  },
+  {
+   "id": "x1-anchor-crlf-refused",
+   "file": "scripts/crucial.mjs",
+   "find": "[0-9a-f]{64})\\r?\\n?$/.exec(readFileSync(ANCHOR",
+   "replace": "[0-9a-f]{64})\\n?$/.exec(readFileSync(ANCHOR",
+   "covers": "R2 X1 a CRLF anchor file is read"
+  },
+  {
+   "id": "x1-anchor-not-commit-passes",
+   "file": "scripts/crucial.mjs",
+   "find": "objects([pinned])[0]?.type !== \"commit\") failures.push(",
+   "replace": "objects([pinned])[0]?.type !== \"commit\") void (",
+   "covers": "R2 X1 an anchor that is not a commit here fails"
+  },
+  {
+   "id": "x1-anchor-any-object",
+   "file": "scripts/crucial.mjs",
+   "find": "objects([pinned])[0]?.type !== \"commit\"",
+   "replace": "!objects([pinned])[0]",
+   "covers": "R2 X1 the anchor is a commit, not another object"
+  },
+  {
+   "id": "x1-shallow-message-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "bounds.length ? `shallow clone: the anchor ${short(pinned)} is not here; ${fetch}` : ",
+   "replace": "",
+   "covers": "R6 X1 a shallow clone without the anchor names the fetch"
+  },
+  {
+   "id": "x1-unreached-passes",
+   "file": "scripts/crucial.mjs",
+   "find": "asks([\"merge-base\", \"--is-ancestor\", pinned, \"HEAD\"]).status !== 0",
+   "replace": "false",
+   "covers": "R2 X1 HEAD must reach the anchor (a rebase or an amend rewrote it)"
+  },
+  {
+   "id": "x1-unreached-reversed",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--is-ancestor\", pinned, \"HEAD\"",
+   "replace": "\"--is-ancestor\", \"HEAD\", pinned",
+   "covers": "R2 X1 the anchor is an ancestor of HEAD, not the other way"
+  },
+  {
+   "id": "x1-anchor-no-list-passes",
+   "file": "scripts/crucial.mjs",
+   "find": "failures.push(`${ANCHOR}: the anchor ${short(pinned)} holds no ${LIST}`);",
+   "replace": "{}",
+   "covers": "R2 X1 the anchor holds the list"
+  },
+  {
+   "id": "r6-shallow-inverted",
+   "file": "scripts/crucial.mjs",
+   "find": "asks([\"merge-base\", \"--is-ancestor\", b, anchor]).status !== 0",
+   "replace": "asks([\"merge-base\", \"--is-ancestor\", b, anchor]).status === 0",
+   "covers": "R6 a boundary the anchor reaches passes; one it does not fails"
+  },
+  {
+   "id": "r6-shallow-anchor-boundary-passes",
+   "file": "scripts/crucial.mjs",
+   "find": "b === anchor || ",
+   "replace": "",
+   "covers": "R6 the anchor itself as a boundary fails"
+  },
+  {
+   "id": "r6-shallow-file-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "existsSync(shallow) ?",
+   "replace": "existsSync(\"shallow\") ?",
+   "covers": "R6 the shallow file is found where git keeps it"
+  },
+  {
+   "id": "a1-a-shallow-git-dir",
+   "file": "scripts/crucial.mjs",
+   "find": "git([\"rev-parse\", \"--git-path\", \"shallow\"]).replace(/\\n$/, \"\")",
+   "replace": "git([\"rev-parse\", \"--git-dir\"]).replace(/\\n$/, \"\") + \"/shallow\"",
+   "covers": "R6 X6 a linked worktree reads the clone's shallow file (A1 plant A)"
+  },
+  {
+   "id": "c1-p5-first-boundary-only",
+   "file": "scripts/crucial.mjs",
+   "find": "readFileSync(shallow, \"utf8\").split(\"\\n\").filter(Boolean)",
+   "replace": "readFileSync(shallow, \"utf8\").split(\"\\n\").filter(Boolean).slice(0, 1)",
+   "covers": "R6 every boundary is checked (C1 P5)"
   },
   {
    "id": "r2-count-hands-only",
@@ -256,41 +452,6 @@
    "find": "hands: HANDS.test(log[i + 1])",
    "replace": "hands: false",
    "covers": "R3 a hands commit to a crucial path fails"
-  },
-  {
-   "id": "r3-commit-as-merge",
-   "file": "scripts/crucial.mjs",
-   "find": "if (c.parents.length < 2) {",
-   "replace": "if (c.parents.length < 1) {",
-   "covers": "R3 a hands commit with one parent is judged by its own diff"
-  },
-  {
-   "id": "r3-root-commit-skipped",
-   "file": "scripts/crucial.mjs",
-   "find": "\"--root\", ",
-   "replace": "",
-   "covers": "R3 a hands root commit is judged (o1)"
-  },
-  {
-   "id": "r6-submodules-hidden",
-   "file": "scripts/crucial.mjs",
-   "find": "\"--ignore-submodules=none\", ",
-   "replace": "",
-   "covers": "R6 .gitmodules ignore = all does not hide a gitlink"
-  },
-  {
-   "id": "r6-diff-no-z",
-   "file": "scripts/crucial.mjs",
-   "find": "\"diff-tree\", \"-r\", \"-z\"",
-   "replace": "\"diff-tree\", \"-r\"",
-   "covers": "R6 diff-tree with -z: a path with a space or a non-ASCII letter read whole"
-  },
-  {
-   "id": "r3-diff-not-recursive",
-   "file": "scripts/crucial.mjs",
-   "find": "\"diff-tree\", \"-r\", \"-z\"",
-   "replace": "\"diff-tree\", \"-z\"",
-   "covers": "R3 diff-tree -r: the file paths, not their folders"
   },
   {
    "id": "r3-trailer-anywhere",
@@ -349,6 +510,27 @@
    "covers": "R6 i18n.logOutputEncoding does not change how a message is read"
   },
   {
+   "id": "x2-first-parent-only",
+   "file": "scripts/crucial.mjs",
+   "find": "(c.parents.length < 2 ? [c.parents[0] ?? anchor] : c.parents)",
+   "replace": "[c.parents[0] ?? anchor]",
+   "covers": "R3 X2 a hands merge is judged against every parent's list (C1-3)"
+  },
+  {
+   "id": "a1-g-last-parent",
+   "file": "scripts/crucial.mjs",
+   "find": "(c.parents.length < 2 ? [c.parents[0] ?? anchor] : c.parents)",
+   "replace": "[c.parents.at(-1) ?? anchor]",
+   "covers": "R3 X2 a hands merge is judged against every parent's list (A1 plant G, C1 P2)"
+  },
+  {
+   "id": "x2-union-first-list",
+   "file": "scripts/crucial.mjs",
+   "find": "entries.push(...own);",
+   "replace": "if (!entries.length) entries.push(...own);",
+   "covers": "R3 X2 the lists of all parents are joined"
+  },
+  {
    "id": "r3-list-anchor-always",
    "file": "scripts/crucial.mjs",
    "find": "listOf(blob ?? anchorList)",
@@ -358,23 +540,79 @@
   {
    "id": "r3-list-at-commit",
    "file": "scripts/crucial.mjs",
-   "find": "`${c.parents[0] ?? anchor}:${LIST}`",
-   "replace": "`${c.id}:${LIST}`",
+   "find": "fromOf(c).map((p) => `${p}:${LIST}`)",
+   "replace": "fromOf(c).map(() => `${c.id}:${LIST}`)",
    "covers": "R3 the list in force is the parent's, not the commit's own"
   },
   {
    "id": "r3-list-errors-dropped",
    "file": "scripts/crucial.mjs",
-   "find": "failures.push(...errors.map((e) => `${short(c.id)}: ${LIST} at ${short(from)} line ${e.n}: ${e.why}`));",
+   "find": "failures.push(...errors.map((e) => `${short(c.id)}: ${LIST} at ${short(blob ? p : anchor)} line ${e.n}: ${e.why}`));",
    "replace": "",
    "covers": "R3 a bad line in the list in force fails the commit judged by it"
   },
   {
    "id": "r3-list-error-named-at-parent",
    "file": "scripts/crucial.mjs",
-   "find": "from = blob ? c.parents[0] ?? anchor : anchor",
-   "replace": "from = c.parents[0] ?? anchor",
+   "find": "short(blob ? p : anchor)",
+   "replace": "short(p ?? anchor)",
    "covers": "R3 a bad line of the anchor's list is named at the anchor"
+  },
+  {
+   "id": "x2-list-not-crucial",
+   "file": "scripts/crucial.mjs",
+   "find": "?? (p === LIST || p === ANCHOR ? { entry: p } : null)",
+   "replace": "?? null",
+   "covers": "R3 X2 the list and the anchor file are crucial whatever the lists say"
+  },
+  {
+   "id": "x2-anchor-file-not-crucial",
+   "file": "scripts/crucial.mjs",
+   "find": "p === LIST || p === ANCHOR",
+   "replace": "p === LIST",
+   "covers": "R3 X1 a hands commit that changes the anchor file fails"
+  },
+  {
+   "id": "x2-list-file-not-crucial",
+   "file": "scripts/crucial.mjs",
+   "find": "p === LIST || p === ANCHOR",
+   "replace": "p === ANCHOR",
+   "covers": "R3 X1 a hands commit that adds or changes the list fails"
+  },
+  {
+   "id": "r3-commit-as-merge",
+   "file": "scripts/crucial.mjs",
+   "find": "if (c.parents.length < 2) {",
+   "replace": "if (c.parents.length < 1) {",
+   "covers": "R3 a hands commit with one parent is judged by its own diff"
+  },
+  {
+   "id": "r3-root-commit-skipped",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--root\", ",
+   "replace": "",
+   "covers": "R3 a hands root commit is judged"
+  },
+  {
+   "id": "r6-submodules-hidden",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--ignore-submodules=none\", ",
+   "replace": "",
+   "covers": "R6 .gitmodules ignore = all does not hide a gitlink"
+  },
+  {
+   "id": "r6-diff-no-z",
+   "file": "scripts/crucial.mjs",
+   "find": "\"diff-tree\", \"-r\", \"-z\"",
+   "replace": "\"diff-tree\", \"-r\"",
+   "covers": "R6 diff-tree with -z: a path with a space or a non-ASCII letter read whole"
+  },
+  {
+   "id": "r3-diff-not-recursive",
+   "file": "scripts/crucial.mjs",
+   "find": "\"diff-tree\", \"-r\", \"-z\"",
+   "replace": "\"diff-tree\", \"-z\"",
+   "covers": "R3 diff-tree -r: the file paths, not their folders"
   },
   {
    "id": "r3-merge-passes",
@@ -426,6 +664,27 @@
    "covers": "R3 a path the merge left out is judged"
   },
   {
+   "id": "a1-b-merge-new-paths",
+   "file": "scripts/crucial.mjs",
+   "find": "new Set([...mine.keys(), ...sides.flatMap((s) => [...s.keys()])])",
+   "replace": "new Set(sides.flatMap((s) => [...s.keys()]))",
+   "covers": "R3 X6 a crucial file the merge adds, which no parent has, is judged (A1 plant B)"
+  },
+  {
+   "id": "c1-p3-first-side-paths",
+   "file": "scripts/crucial.mjs",
+   "find": "...sides.flatMap((s) => [...s.keys()])",
+   "replace": "...sides[0].keys()",
+   "covers": "R3 a path only a later parent has is judged (C1 P3)"
+  },
+  {
+   "id": "c1-p8-octopus-two",
+   "file": "scripts/crucial.mjs",
+   "find": "sides = c.parents.map(tree)",
+   "replace": "sides = c.parents.slice(0, 2).map(tree)",
+   "covers": "R3 X6 a third parent's change is kept (C1 P8)"
+  },
+  {
    "id": "r3-merge-tree-top",
    "file": "scripts/crucial.mjs",
    "find": "z(\"ls-tree\", \"-r\", \"-z\", id)",
@@ -440,6 +699,13 @@
    "covers": "R3 a version is the mode, the type and the object id"
   },
   {
+   "id": "x7-no-base-passes",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!bases.length) { failures.push(`${short(c.id)}: ${p} matches ${e.entry} (a hands merge of histories with no merge base)`); continue; }",
+   "replace": "",
+   "covers": "R3 X7 a hands merge with no merge base fails on every crucial path"
+  },
+  {
    "id": "r6-asks-no-throw",
    "file": "scripts/crucial.mjs",
    "find": "if (r.status !== 0 && r.status !== 1) throw",
@@ -452,34 +718,6 @@
    "find": "if (r.status !== 0 && r.status !== 1) throw",
    "replace": "if (r.status !== 0) throw",
    "covers": "R6 merge-base answers no with exit 1"
-  },
-  {
-   "id": "r6-shallow-inverted",
-   "file": "scripts/crucial.mjs",
-   "find": "asks([\"merge-base\", \"--is-ancestor\", b, anchor]).status !== 0",
-   "replace": "asks([\"merge-base\", \"--is-ancestor\", b, anchor]).status === 0",
-   "covers": "R6 a boundary the anchor reaches passes; one it does not fails"
-  },
-  {
-   "id": "r6-shallow-anchor-boundary-passes",
-   "file": "scripts/crucial.mjs",
-   "find": "!anchor || b === anchor || ",
-   "replace": "!anchor || ",
-   "covers": "R6 the anchor itself as a boundary fails"
-  },
-  {
-   "id": "r6-shallow-no-anchor",
-   "file": "scripts/crucial.mjs",
-   "find": "!anchor || b === anchor || ",
-   "replace": "b === anchor || ",
-   "covers": "R6 a shallow clone with no anchor fails"
-  },
-  {
-   "id": "r6-shallow-file-ignored",
-   "file": "scripts/crucial.mjs",
-   "find": "existsSync(shallow) ?",
-   "replace": "existsSync(\"shallow\") ?",
-   "covers": "R6 the shallow file is found where git keeps it"
   },
   {
    "id": "r6-git-env-leak",
@@ -531,6 +769,13 @@
    "covers": "R4 a tasks file git does not know yet is judged whole"
   },
   {
+   "id": "a1-d-untracked-tasks-skipped",
+   "file": "scripts/crucial.mjs",
+   "find": ".filter((f) => existsSync(f)) : []",
+   "replace": ".filter((f) => existsSync(f) && isTracked.has(f)) : []",
+   "covers": "R4 a tasks file git does not track yet is judged (A1 plant D)"
+  },
+  {
    "id": "r4-old-lines-judged",
    "file": "scripts/crucial.mjs",
    "find": "(who[k] !== null && !judged.has(who[k]))",
@@ -538,60 +783,11 @@
    "covers": "R4 a line the anchor reaches is exempt"
   },
   {
-   "id": "r4-indent-not-task",
+   "id": "r4-not-task-line-judged",
    "file": "scripts/crucial.mjs",
-   "find": "/^[ \\t]*- \\[",
-   "replace": "/^- \\[",
-   "covers": "R4 an indented task line is judged"
-  },
-  {
-   "id": "r4-lowercase-x-not-task",
-   "file": "scripts/crucial.mjs",
-   "find": "\\[[ xX]\\] T\\d+",
-   "replace": "\\[[ X]\\] T\\d+",
-   "covers": "R4 a box ticked with x is a task line"
-  },
-  {
-   "id": "r4-no-digit-task",
-   "file": "scripts/crucial.mjs",
-   "find": "T\\d+(.*)$/",
-   "replace": "T\\d*(.*)$/",
-   "covers": "R4 a task line names T and a number (TODO is not one)"
-  },
-  {
-   "id": "r4-crlf-not-stripped",
-   "file": "scripts/crucial.mjs",
-   "find": "row.replace(/\\r$/, \"\")",
-   "replace": "row",
-   "covers": "R4 a CRLF task line is judged"
-  },
-  {
-   "id": "r4-tags-anywhere",
-   "file": "scripts/crucial.mjs",
-   "find": ".test(w)) break;",
-   "replace": ".test(w)) continue;",
-   "covers": "R4 tags lead the text: a later [hands] is no tag"
-  },
-  {
-   "id": "r4-tag-word-single",
-   "file": "scripts/crucial.mjs",
-   "find": "/^(\\[[^\\]]*\\])+$/",
-   "replace": "/^\\[[^\\]]*\\]$/",
-   "covers": "R4 a word of several bracket groups is tags ([P][head])"
-  },
-  {
-   "id": "r4-tag-word-open-end",
-   "file": "scripts/crucial.mjs",
-   "find": "/^(\\[[^\\]]*\\])+$/",
-   "replace": "/^(\\[[^\\]]*\\])+/",
-   "covers": "R4 [head]x ends the tags"
-  },
-  {
-   "id": "r4-tag-case",
-   "file": "scripts/crucial.mjs",
-   "find": "TAGS.includes(g)",
-   "replace": "TAGS.includes(g.toLowerCase())",
-   "covers": "R4 tags are case-sensitive"
+   "find": "if (!t || (who",
+   "replace": "if ((who",
+   "covers": "R4 only task lines are judged"
   },
   {
    "id": "r4-count-at-least-one",
@@ -617,23 +813,58 @@
   {
    "id": "r4-command-is-path",
    "file": "scripts/crucial.mjs",
-   "find": ".filter((s) => !/\\s/.test(s) && ",
-   "replace": ".filter((s) => ",
+   "find": ".map((x) => x[1]).filter((s) => !/\\s/.test(s))",
+   "replace": ".map((x) => x[1])",
    "covers": "R4 a backticked command is not a path"
+  },
+  {
+   "id": "c1-p6-tab-in-backticks",
+   "file": "scripts/crucial.mjs",
+   "find": ".filter((s) => !/\\s/.test(s))",
+   "replace": ".filter((s) => !/ /.test(s))",
+   "covers": "R4 X3 a tab or newline inside backticks is not a path (C1 P6)"
+  },
+  {
+   "id": "x3-line-suffix-kept",
+   "file": "scripts/crucial.mjs",
+   "find": "raw.replace(/:\\d+(-\\d+)?$/, \"\")",
+   "replace": "raw",
+   "covers": "R4 X3 a trailing :<line> is dropped before matching (C1-6)"
+  },
+  {
+   "id": "x3-line-range-kept",
+   "file": "scripts/crucial.mjs",
+   "find": "/:\\d+(-\\d+)?$/",
+   "replace": "/:\\d+$/",
+   "covers": "R4 X3 a trailing :<line>-<line> is dropped before matching"
+  },
+  {
+   "id": "x3-task-path-not-normalized",
+   "file": "scripts/crucial.mjs",
+   "find": "p: posix.normalize(raw.replace(",
+   "replace": "p: (raw.replace(",
+   "covers": "R4 X3 a task-line path is normalized (./x, a//b, a/./b)"
   },
   {
    "id": "r4-tracked-name-not-path",
    "file": "scripts/crucial.mjs",
-   "find": "|| isTracked.has(s))",
-   "replace": ")",
+   "find": "raw.includes(\"/\") || isTracked.has(p))",
+   "replace": "raw.includes(\"/\"))",
    "covers": "R4 a tracked name without / is a path (Makefile)"
   },
   {
    "id": "r4-any-name-is-path",
    "file": "scripts/crucial.mjs",
-   "find": "|| isTracked.has(s))",
-   "replace": "|| s !== \"\")",
+   "find": "raw.includes(\"/\") || isTracked.has(p))",
+   "replace": "raw.includes(\"/\") || p !== \"\")",
    "covers": "R4 a name without / that git does not track is no path"
+  },
+  {
+   "id": "x3-tracked-by-raw",
+   "file": "scripts/crucial.mjs",
+   "find": "|| isTracked.has(p))",
+   "replace": "|| isTracked.has(raw))",
+   "covers": "R4 X3 a tracked name with :<line> is a path (Makefile:3)"
   },
   {
    "id": "r4-outside-not-checked",
@@ -645,9 +876,23 @@
   {
    "id": "r4-outside-not-stripped",
    "file": "scripts/crucial.mjs",
-   "find": "m[1].replace(/`[^`]*`/g, \" \").split",
-   "replace": "m[1].split",
+   "find": "rest.replace(/`[^`]*`/g, \" \").split",
+   "replace": "rest.split",
    "covers": "R4 a path inside backticks is not outside them"
+  },
+  {
+   "id": "x3-task-leaving-allowed",
+   "file": "scripts/crucial.mjs",
+   "find": "if (outsideRoot(p)) { fail(`${raw} leaves the repository`); continue; }",
+   "replace": "",
+   "covers": "R4 X3 a task-line path that leaves the root fails"
+  },
+  {
+   "id": "x3-task-leaving-judged-again",
+   "file": "scripts/crucial.mjs",
+   "find": "fail(`${raw} leaves the repository`); continue; }",
+   "replace": "fail(`${raw} leaves the repository`); }",
+   "covers": "R4 X3 a path that leaves the root fails once, for that reason"
   },
   {
    "id": "r4-head-unlisted-passes",
@@ -671,11 +916,39 @@
    "covers": "R4 only paths under evidence/ and specs/ are exempt (not xevidence/)"
   },
   {
+   "id": "c1-p4-exemption-no-slash",
+   "file": "scripts/crucial.mjs",
+   "find": "/^(evidence|specs)\\//",
+   "replace": "/^(evidence|specs)/",
+   "covers": "R4 X3 the exemption needs the slash (evidence.txt is not exempt; C1 P4)"
+  },
+  {
+   "id": "x3-exemption-raw",
+   "file": "scripts/crucial.mjs",
+   "find": "/^(evidence|specs)\\//.test(p)",
+   "replace": "/^(evidence|specs)\\//.test(raw)",
+   "covers": "R4 X3 the exemption reads the normalized path (./evidence/x)"
+  },
+  {
    "id": "r4-tag-mismatch-passed",
    "file": "scripts/crucial.mjs",
    "find": "if (tag !== \"[head]\" && e) fail(",
    "replace": "if (false && e) fail(",
    "covers": "R4 a [hands] or [head-band] line naming a crucial path fails"
+  },
+  {
+   "id": "a1-c-head-band-may-name",
+   "file": "scripts/crucial.mjs",
+   "find": "if (tag !== \"[head]\" && e) fail(",
+   "replace": "if (tag === \"[hands]\" && e) fail(",
+   "covers": "R4 a [head-band] line naming a crucial path fails (A1 plant C)"
+  },
+  {
+   "id": "a1-e-anchor-list",
+   "file": "scripts/crucial.mjs",
+   "find": "const e = hit(list.entries, p);",
+   "replace": "const e = hit((anchorList ? listOf(anchorList) : list).entries, p);",
+   "covers": "R4 X6 task-line paths are judged against the working-tree list (A1 plant E)"
   },
   {
    "id": "r4-specs-assumed",
@@ -720,60 +993,228 @@
    "covers": "a refused command exits 2"
   },
   {
-   "id": "r7-overview-not-a-tag",
-   "file": "scripts/budget.py",
-   "find": "head-band|hands|overview)",
-   "replace": "head-band|hands)",
-   "covers": "R7 an [overview] line is read as one, not by a later tag"
+   "id": "t-indent-not-task",
+   "file": "scripts/task-lines.mjs",
+   "find": "/^[ \\t]*- \\[",
+   "replace": "/^- \\[",
+   "covers": "R4 X5 an indented task line is a task line"
   },
   {
-   "id": "r7-head-band-not-a-tag",
-   "file": "scripts/budget.py",
-   "find": "(head|head-band|hands",
-   "replace": "(head|hands",
-   "covers": "R7 [head-band] is a tag"
+   "id": "t-tab-indent-not-task",
+   "file": "scripts/task-lines.mjs",
+   "find": "/^[ \\t]*- \\[",
+   "replace": "/^[ ]*- \\[",
+   "covers": "R4 X5 a tab may indent a task line"
+  },
+  {
+   "id": "t-lowercase-x-not-task",
+   "file": "scripts/task-lines.mjs",
+   "find": "\\[([ xX])\\]",
+   "replace": "\\[([ X])\\]",
+   "covers": "R4 R7 X5 a box ticked with x is a task line (moved from GP budget.json)"
+  },
+  {
+   "id": "t-uppercase-x-not-task",
+   "file": "scripts/task-lines.mjs",
+   "find": "\\[([ xX])\\]",
+   "replace": "\\[([ x])\\]",
+   "covers": "R4 R7 X5 a box ticked with X is a task line (moved from GP budget.json)"
+  },
+  {
+   "id": "t-no-digit-task",
+   "file": "scripts/task-lines.mjs",
+   "find": "(T\\d+[a-z]*)",
+   "replace": "(T\\d*[a-z]*)",
+   "covers": "R4 X5 a task id is T and digits (TODO is not one)"
+  },
+  {
+   "id": "x5-letter-suffix-dropped",
+   "file": "scripts/task-lines.mjs",
+   "find": "(T\\d+[a-z]*)",
+   "replace": "(T\\d+)",
+   "covers": "R4 R7 X5 a task id may end in letters (SUITE's T7a to T7e)"
+  },
+  {
+   "id": "t-crlf-not-stripped",
+   "file": "scripts/task-lines.mjs",
+   "find": "row.replace(/\\r$/, \"\")",
+   "replace": "row",
+   "covers": "R4 a CRLF task line is judged"
+  },
+  {
+   "id": "t-tags-anywhere",
+   "file": "scripts/task-lines.mjs",
+   "find": ".test(w)) break;",
+   "replace": ".test(w)) continue;",
+   "covers": "R4 R7 X5 tags follow the id: a later [hands] is no tag (moved from GP budget.json)"
+  },
+  {
+   "id": "t-tag-word-single",
+   "file": "scripts/task-lines.mjs",
+   "find": "/^(\\[[^\\]]*\\])+$/",
+   "replace": "/^\\[[^\\]]*\\]$/",
+   "covers": "R4 a word of several bracket groups is tags ([P][head])"
+  },
+  {
+   "id": "t-tag-word-open-end",
+   "file": "scripts/task-lines.mjs",
+   "find": "/^(\\[[^\\]]*\\])+$/",
+   "replace": "/^(\\[[^\\]]*\\])+/",
+   "covers": "R4 [head]x ends the tags"
+  },
+  {
+   "id": "t-tag-case",
+   "file": "scripts/task-lines.mjs",
+   "find": "TAGS.includes(g)",
+   "replace": "TAGS.includes(g.toLowerCase())",
+   "covers": "R4 tags are case-sensitive"
+  },
+  {
+   "id": "t-done-always",
+   "file": "scripts/task-lines.mjs",
+   "find": "done: m[1] !== \" \"",
+   "replace": "done: true",
+   "covers": "R7 X5 share counts ticked lines only"
+  },
+  {
+   "id": "t-done-lower-only",
+   "file": "scripts/task-lines.mjs",
+   "find": "done: m[1] !== \" \"",
+   "replace": "done: m[1] === \"x\"",
+   "covers": "R7 X5 a box ticked with X is done"
+  },
+  {
+   "id": "t-cli-no-usage",
+   "file": "scripts/task-lines.mjs",
+   "find": "if (!files.length) {",
+   "replace": "if (false) {",
+   "covers": "X5 task-lines.mjs with no file is refused"
+  },
+  {
+   "id": "t-cli-usage-exit-zero",
+   "file": "scripts/task-lines.mjs",
+   "find": "<tasks file>…\"); process.exit(2); }",
+   "replace": "<tasks file>…\"); process.exit(0); }",
+   "covers": "X5 a usage error exits 2"
+  },
+  {
+   "id": "t-cli-unreadable-skipped",
+   "file": "scripts/task-lines.mjs",
+   "find": "catch (e) { console.error(`${file}: ${e.code}`); process.exit(2); }",
+   "replace": "catch (e) { continue; }",
+   "covers": "X5 a file the reader cannot read stops it"
+  },
+  {
+   "id": "t-cli-unreadable-unnamed",
+   "file": "scripts/task-lines.mjs",
+   "find": "console.error(`${file}: ${e.code}`)",
+   "replace": "console.error(String(e.code))",
+   "covers": "X5 the error names the file"
+  },
+  {
+   "id": "t-cli-not-run",
+   "file": "scripts/task-lines.mjs",
+   "find": "if (process.argv[1] && realpathSync(",
+   "replace": "if (false && realpathSync(",
+   "covers": "R7 X5 budget.py runs the reader as a script"
+  },
+  {
+   "id": "t-cli-one-tag",
+   "file": "scripts/task-lines.mjs",
+   "find": "tags: t.tags })",
+   "replace": "tags: t.tags.slice(0, 1) })",
+   "covers": "R7 X5 the reader gives budget.py every builder tag"
+  },
+  {
+   "id": "t-cli-first-file-only",
+   "file": "scripts/task-lines.mjs",
+   "find": "for (const file of files) {",
+   "replace": "for (const file of files.slice(0, 1)) {",
+   "covers": "R7 X5 the reader reads every tasks file it is given"
   },
   {
    "id": "r7-head-band-as-hands",
    "file": "scripts/budget.py",
-   "find": "HEAD = ('head', 'head-band')",
-   "replace": "HEAD = ('head',)",
+   "find": "HEAD = ('[head]', '[head-band]')",
+   "replace": "HEAD = ('[head]',)",
    "covers": "R7 [head-band] is the head's"
   },
   {
    "id": "r7-overview-as-head",
    "file": "scripts/budget.py",
-   "find": "HEAD = ('head', 'head-band')",
-   "replace": "HEAD = ('head', 'head-band', 'overview')",
+   "find": "HEAD = ('[head]', '[head-band]')",
+   "replace": "HEAD = ('[head]', '[head-band]', '[overview]')",
    "covers": "R7 [overview] counts for neither side"
   },
   {
    "id": "r7-target-overview-as-hands",
    "file": "scripts/budget.py",
-   "find": "hands += tag.group(1) == 'hands'",
-   "replace": "hands += tag.group(1) in ('hands', 'overview')",
+   "find": "hands += tag == '[hands]'",
+   "replace": "hands += tag in ('[hands]', '[overview]')",
    "covers": "R7 target skips [overview]"
   },
   {
    "id": "r7-share-overview-as-hands",
    "file": "scripts/budget.py",
-   "find": "hands += m.group(1) == 'hands'",
-   "replace": "hands += m.group(1) in ('hands', 'overview')",
+   "find": "hands += t['tags'][0] == '[hands]'",
+   "replace": "hands += t['tags'][0] in ('[hands]', '[overview]')",
    "covers": "R7 share skips [overview]"
   },
   {
    "id": "r7-target-head-band-not-head",
    "file": "scripts/budget.py",
-   "find": "head += tag.group(1) in HEAD",
-   "replace": "head += tag.group(1) == 'head'",
+   "find": "head += tag in HEAD",
+   "replace": "head += tag == '[head]'",
    "covers": "R7 target prices [head-band] at the head's rate"
   },
   {
    "id": "r7-share-head-band-not-head",
    "file": "scripts/budget.py",
-   "find": "heads += m.group(1) in HEAD",
-   "replace": "heads += m.group(1) == 'head'",
+   "find": "heads += t['tags'][0] in HEAD",
+   "replace": "heads += t['tags'][0] == '[head]'",
    "covers": "R7 share counts [head-band] as the head's"
+  },
+  {
+   "id": "x5-share-undone-counted",
+   "file": "scripts/budget.py",
+   "find": "if t['done'] and len(t['tags']) == 1:",
+   "replace": "if len(t['tags']) == 1:",
+   "covers": "R7 X5 share counts ticked lines only (moved from GP budget.json)"
+  },
+  {
+   "id": "x5-share-two-tags-counted",
+   "file": "scripts/budget.py",
+   "find": "and len(t['tags']) == 1:",
+   "replace": "and t['tags']:",
+   "covers": "R7 X5 share counts a line with exactly one builder tag (moved from GP budget.json)"
+  },
+  {
+   "id": "x5-target-two-tags-allowed",
+   "file": "scripts/budget.py",
+   "find": "if len(t['tags']) != 1:",
+   "replace": "if not t['tags']:",
+   "covers": "R7 X5 target stops on a line with two builder tags"
+  },
+  {
+   "id": "x5-reader-error-ignored",
+   "file": "scripts/budget.py",
+   "find": "die(p.stderr.strip(), 2)",
+   "replace": "pass",
+   "covers": "R7 X5 a reader error stops budget.py"
+  },
+  {
+   "id": "x5-reader-exit-one",
+   "file": "scripts/budget.py",
+   "find": "die(p.stderr.strip(), 2)",
+   "replace": "die(p.stderr.strip(), 1)",
+   "covers": "R7 X5 a reader error exits 2"
+  },
+  {
+   "id": "x5-share-no-files-runs-reader",
+   "file": "scripts/budget.py",
+   "find": "for t in task_lines(files) if files else []:",
+   "replace": "for t in task_lines(files):",
+   "covers": "R7 X5 share with no tasks file counts nothing"
   }
  ]
 }

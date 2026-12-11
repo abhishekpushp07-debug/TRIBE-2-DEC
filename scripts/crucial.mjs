@@ -7,9 +7,11 @@
 // is a "warning: " line and fails nothing. The last line on stdout is crucial_ok true or false, with what was judged.
 // Every git call goes through scripts/hardened-git.mjs; spec.md's "Git calls and their inputs" lists each with its guards.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { posix } from "node:path";
 import { git, spawnGit } from "./hardened-git.mjs";
+import { taskLine } from "./task-lines.mjs";
 
-const LIST = "plan/crucial-paths.txt", TAGS = ["[head]", "[head-band]", "[hands]", "[overview]"];
+const LIST = "plan/crucial-paths.txt", ANCHOR = "plan/crucial-anchor.txt";
 // R3: a hands commit has a message line that starts with this trailer, in any letter case (spaces or tabs between its words).
 const HANDS = /^co-authored-by:[ \t]*claude[ \t]+(sonnet|haiku)/im;
 const z = (...a) => git(a).split("\0").filter(Boolean);
@@ -20,29 +22,35 @@ function asks(args) {
   if (r.status !== 0 && r.status !== 1) throw new Error(`git ${args[0]} failed: ${r.stderr?.split("\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);
   return r;
 }
-// The blob id at each "<commit>:<path>", or null where there is none (one cat-file call for them all).
-const blobsAt = (specs) => git(["cat-file", "--batch-check"], { input: specs.map((s) => `${s}\n`).join("") }).split("\n").slice(0, specs.length)
-  .map((l) => /^([0-9a-f]{40}|[0-9a-f]{64}) blob \d+$/.exec(l)?.[1] ?? null);
+// The object each spec names ("<commit>:<path>", or an id), as { id, type }, or null where there is none (one cat-file call).
+const objects = (specs) => git(["cat-file", "--batch-check"], { input: specs.map((s) => `${s}\n`).join("") }).split("\n").slice(0, specs.length)
+  .map((l) => /^([0-9a-f]{40}|[0-9a-f]{64}) ([a-z]+) \d+$/.exec(l)).map((m) => (m ? { id: m[1], type: m[2] } : null));
+// The blob id at each "<commit>:<path>", or null where there is none.
+const blobsAt = (specs) => objects(specs).map((o) => (o?.type === "blob" ? o.id : null));
 
-// R1: one entry per line; a \r at its end is dropped, # starts a comment and blank lines are ignored. An exact path, a folder
-// ending in /, or a pattern: * stays within one segment, a **/ segment is zero or more whole segments, a final ** everything
-// below its folder. The entry becomes an anchored regular expression; every other character is literal.
+// R1: one entry per line; a \r at its end is dropped, # starts a comment line and blank lines are ignored. An entry is
+// normalized first (X3: // and /./ collapse, a leading ./ goes, .. resolves inside the root). An exact path, a folder ending
+// in / (the bare path and everything below it), or a pattern: * is any characters but /, a **/ segment is zero or more whole
+// segments, a final ** everything below its folder. The entry becomes an anchored regular expression; every other character
+// is literal.
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function compile(entry) {
   const parts = entry.split("/"), folder = parts.at(-1) === "";
   if (folder) parts.pop();
   const last = parts.length - 1;
-  const body = parts.map((p, i) => (p === "**" ? (i === last ? ".+" : "(?:[^/]+/)*") : p.split("*").map(literal).join("[^/]*") + (i === last ? "" : "/")));
-  return new RegExp(`^${body.join("")}${folder ? "/" : "$"}`);
+  const body = parts.map((p, i) => (p === "**" ? (i === last ? ".*" : "(?:[^/]+/)*") : p.split("*").map(literal).join("[^/]*") + (i === last ? "" : "/")));
+  return new RegExp(`^${body.join("")}${folder ? "(/|$)" : "$"}`);
 }
+const outsideRoot = (p) => p === ".." || p.startsWith("../") || p.startsWith("/");
 function parse(text) {
   const entries = [], errors = [];
   text.split("\n").forEach((raw, i) => {
-    const line = raw.replace(/\r$/, ""), n = i + 1;
+    const line = raw.replace(/\r$/, ""), n = i + 1, norm = posix.normalize(line);
     if (line === "" || line.startsWith("#")) return;
-    const why = line.startsWith("/") ? "starts with /" : line.split("/").includes("..") ? "holds a .. segment" : line.includes("\\") ? "holds a backslash"
-      : /^\s|\s$/.test(line) ? "has a space at either end" : line === "**" ? "is ** alone" : null;
-    if (why) errors.push({ n, why }); else entries.push({ n, entry: line, re: compile(line) });
+    const why = line.startsWith("/") ? "starts with /" : line.includes("\\") ? "holds a backslash" : /^\s|\s$/.test(line) ? "has a space at either end"
+      : /\s#/.test(line) ? "holds a # comment after the entry (a comment starts its line)" : outsideRoot(norm) ? "leaves the repository"
+      : norm === "." || norm === "./" ? "names the whole tree" : norm === "**" || norm === "**/" ? "is ** alone" : null;
+    if (why) errors.push({ n, why }); else entries.push({ n, entry: line, re: compile(norm) });
   });
   return { entries, errors };
 }
@@ -55,45 +63,63 @@ failures.push(...list.errors.map((e) => `${LIST} line ${e.n}: ${e.why}`));
 const tracked = z("ls-files", "-z");
 for (const e of list.entries) if (!tracked.some((p) => e.re.test(p))) warnings.push(`warning: ${LIST} line ${e.n}: ${e.entry} matches no tracked file`);
 
-// R2: the anchor is the oldest commit on HEAD's first-parent chain whose tree holds the list; none while it is uncommitted.
-const chain = git(["rev-list", "--first-parent", "HEAD"]).split("\n").filter(Boolean), held = blobsAt(chain.map((c) => `${c}:${LIST}`));
-const anchor = chain[held.findLastIndex(Boolean)] ?? null, anchorList = held.findLast(Boolean);
+// R2 (X1): the anchor is pinned: plan/crucial-anchor.txt holds the full id of the commit that added the list. HEAD must reach
+// it and it must hold the list; then every commit HEAD reaches and the anchor does not is judged.
 // R6: in a shallow clone the anchor must be here, and every boundary commit must be older than it (the anchor reaches it).
 const shallow = git(["rev-parse", "--git-path", "shallow"]).replace(/\n$/, "");
 const bounds = existsSync(shallow) ? readFileSync(shallow, "utf8").split("\n").filter(Boolean) : [];
-const outside = bounds.filter((b) => !anchor || b === anchor || asks(["merge-base", "--is-ancestor", b, anchor]).status !== 0).sort();
-if (outside.length) failures.push(`shallow clone: ${anchor ? `the history from the anchor ${short(anchor)} to HEAD is not all here (boundary ${outside.map(short).join(", ")})` : `no commit here holds ${LIST}, so its anchor may be older than the clone`}; run git fetch --unshallow`);
+const fetch = "run git fetch --unshallow";
+const pinned = existsSync(ANCHOR) ? (/^([0-9a-f]{40}|[0-9a-f]{64})\r?\n?$/.exec(readFileSync(ANCHOR, "utf8"))?.[1] ?? null) : undefined;
+let anchor = null, anchorList = null;
+if (pinned === undefined) failures.push(`${ANCHOR} is missing`);
+else if (pinned === null) failures.push(`${ANCHOR} does not hold one full commit id`);
+else if (objects([pinned])[0]?.type !== "commit") failures.push(bounds.length ? `shallow clone: the anchor ${short(pinned)} is not here; ${fetch}` : `${ANCHOR}: the anchor ${short(pinned)} is not a commit in this repository`);
+else if (asks(["merge-base", "--is-ancestor", pinned, "HEAD"]).status !== 0) failures.push(`${ANCHOR}: HEAD does not reach the anchor ${short(pinned)} (a rebase or an amend rewrote it, or HEAD is on another history)`);
+else if (!(anchorList = blobsAt([`${pinned}:${LIST}`])[0])) failures.push(`${ANCHOR}: the anchor ${short(pinned)} holds no ${LIST}`);
+else anchor = pinned;
+const outside = anchor ? bounds.filter((b) => b === anchor || asks(["merge-base", "--is-ancestor", b, anchor]).status !== 0).sort() : [];
+if (outside.length) failures.push(`shallow clone: the history from the anchor ${short(anchor)} to HEAD is not all here (boundary ${outside.map(short).join(", ")}); ${fetch}`);
 
-// R2, R3: every commit the anchor does not reach is judged; a hands commit against the list at its first parent, or the
-// anchor's when the parent has none.
+// R2, R3: every commit HEAD reaches and the anchor does not is judged. A hands commit is judged against the list at its first
+// parent, a hands merge against the lists at all its parents (X2); a parent without a list, or a root, takes the anchor's.
+// The list and the anchor file are crucial paths whatever the lists say (X2).
 const log = anchor ? git(["rev-list", "--no-commit-header", "--encoding=UTF-8", "--format=%x00%H %P%x00%B", `${anchor}..HEAD`]).split("\0") : [];
 const commits = [];
 for (let i = 1; i < log.length; i += 2) { const [id, ...parents] = log[i].split(" ").filter(Boolean); commits.push({ id, parents, hands: HANDS.test(log[i + 1]) }); }
 const judged = new Set(commits.map((c) => c.id)), hands = commits.filter((c) => c.hands), lists = new Map();
 const listOf = (blob) => { if (!lists.has(blob)) lists.set(blob, parse(git(["cat-file", "blob", blob]))); return lists.get(blob); };
 const tree = (id) => new Map(z("ls-tree", "-r", "-z", id).map((e) => { const t = e.indexOf("\t"); return [e.slice(t + 1), e.slice(0, t)]; }));
-blobsAt(hands.map((c) => `${c.parents[0] ?? anchor}:${LIST}`)).forEach((blob, i) => {
-  const c = hands[i], from = blob ? c.parents[0] ?? anchor : anchor, { entries, errors } = listOf(blob ?? anchorList);
-  failures.push(...errors.map((e) => `${short(c.id)}: ${LIST} at ${short(from)} line ${e.n}: ${e.why}`));
+const fromOf = (c) => (c.parents.length < 2 ? [c.parents[0] ?? anchor] : c.parents);
+const inForce = blobsAt(hands.flatMap((c) => fromOf(c).map((p) => `${p}:${LIST}`)));
+let at = 0;
+for (const c of hands) {
+  const entries = [];
+  for (const p of fromOf(c)) {
+    const blob = inForce[at++], { entries: own, errors } = listOf(blob ?? anchorList);
+    failures.push(...errors.map((e) => `${short(c.id)}: ${LIST} at ${short(blob ? p : anchor)} line ${e.n}: ${e.why}`));
+    entries.push(...own);
+  }
+  const match = (p) => hit(entries, p) ?? (p === LIST || p === ANCHOR ? { entry: p } : null);
   if (c.parents.length < 2) {
     // every path it adds, changes or deletes against its first parent (a root against nothing), renames off
     for (const p of z("diff-tree", "-r", "-z", "--root", "--no-commit-id", "--name-only", "--no-renames", "--no-ext-diff", "--ignore-submodules=none", c.id)) {
-      const e = hit(entries, p);
+      const e = match(p);
       if (e) failures.push(`${short(c.id)}: ${p} matches ${e.entry} (a hands commit)`);
     }
-    return;
+    continue;
   }
-  // A merge: for each listed path, the merge keeps the version of every parent that changed it from the merge base, and the
-  // base's where none did (spec assumption). With no single merge base, it equals every parent's.
+  // A merge: for each crucial path, the merge keeps the version of every parent that changed it from the merge base, and the
+  // base's where none did (spec assumption). With several merge bases it equals every parent's; with none it fails (X7).
   const bases = asks(["merge-base", "--all", "--octopus", ...c.parents]).stdout.split("\n").filter(Boolean);
   const mine = tree(c.id), sides = c.parents.map(tree), base = bases.length === 1 ? tree(bases[0]) : null;
   for (const p of new Set([...mine.keys(), ...sides.flatMap((s) => [...s.keys()])])) {
-    const e = hit(entries, p);
+    const e = match(p);
     if (!e) continue;
+    if (!bases.length) { failures.push(`${short(c.id)}: ${p} matches ${e.entry} (a hands merge of histories with no merge base)`); continue; }
     const want = sides.map((s) => s.get(p)).filter((v) => !base || v !== base.get(p));
     if (!(want.length ? want : [base.get(p)]).every((v) => v === mine.get(p))) failures.push(`${short(c.id)}: ${p} matches ${e.entry} (a hands merge that does not keep each side's version)`);
   }
-});
+}
 
 // R4: a task line whose last change (git blame on the working tree) is uncommitted or in a judged commit carries exactly one
 // builder tag; a builder line names a path in backticks and none outside them, and its paths agree with its tag.
@@ -115,21 +141,23 @@ blobsAt(files.map((f) => `HEAD:${f}`)).forEach((inHead, i) => {
     who = ids.map((id) => (/^0+$/.test(id) ? null : id));
   }
   rows.forEach((row, k) => {
-    const m = /^[ \t]*- \[[ xX]\] T\d+(.*)$/.exec(row.replace(/\r$/, ""));
-    if (!m || (who[k] !== null && !judged.has(who[k]))) return;
+    // X5: scripts/task-lines.mjs reads the line, as scripts/budget.py does
+    const t = taskLine(row);
+    if (!t || (who[k] !== null && !judged.has(who[k]))) return;
     lines++;
-    const fail = (why) => failures.push(`${f}:${k + 1}: ${why}`), groups = [];
-    for (const w of m[1].split(/\s+/).filter(Boolean)) { if (!/^(\[[^\]]*\])+$/.test(w)) break; groups.push(...w.match(/\[[^\]]*\]/g)); }
-    const tags = groups.filter((g) => TAGS.includes(g)), tag = tags[0];
+    const fail = (why) => failures.push(`${f}:${k + 1}: ${why}`), { rest, tags } = t, tag = tags[0];
     if (tags.length !== 1) return fail(`carries ${tags.length} builder tags, not one`);
     if (tag === "[overview]") return;
-    const paths = [...m[1].matchAll(/`([^`]*)`/g)].map((x) => x[1]).filter((s) => !/\s/.test(s) && (s.includes("/") || isTracked.has(s)));
+    // X3: a path in backticks loses a trailing :<line> or :<line>-<line> and is normalized before it is matched
+    const paths = [...rest.matchAll(/`([^`]*)`/g)].map((x) => x[1]).filter((s) => !/\s/.test(s))
+      .map((raw) => ({ raw, p: posix.normalize(raw.replace(/:\d+(-\d+)?$/, "")) })).filter(({ raw, p }) => raw.includes("/") || isTracked.has(p));
     if (!paths.length) fail("names no path in backticks");
-    for (const w of m[1].replace(/`[^`]*`/g, " ").split(/\s+/)) if (w.includes("/")) fail(`${w} is a path outside backticks`);
-    for (const p of paths) {
+    for (const w of rest.replace(/`[^`]*`/g, " ").split(/\s+/)) if (w.includes("/")) fail(`${w} is a path outside backticks`);
+    for (const { raw, p } of paths) {
+      if (outsideRoot(p)) { fail(`${raw} leaves the repository`); continue; }
       const e = hit(list.entries, p);
-      if (tag === "[head]" && !e && !/^(evidence|specs)\//.test(p)) fail(`[head] names ${p}, which no entry matches`);
-      if (tag !== "[head]" && e) fail(`${tag} names ${p}, which matches ${e.entry}`);
+      if (tag === "[head]" && !e && !/^(evidence|specs)\//.test(p)) fail(`[head] names ${raw}, which no entry matches`);
+      if (tag !== "[head]" && e) fail(`${tag} names ${raw}, which matches ${e.entry}`);
     }
   });
 });

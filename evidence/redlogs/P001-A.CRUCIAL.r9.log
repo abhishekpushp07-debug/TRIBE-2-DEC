@@ -1,0 +1,134 @@
+✔ crucial: a bad list line fails the check (102.521984ms)
+✔ crucial: exact, folder and pattern entries match as written (109.454444ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (120.17571ms)
+✔ crucial: CRLF entries match and unmatched entries warn (200.762055ms)
+✔ crucial: a missing list fails the check (67.540673ms)
+✔ crucial: commits the anchor reaches are not judged (111.673127ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (123.104213ms)
+✔ crucial: a list added on a side branch does not move the anchor (90.184399ms)
+✔ crucial: the list in force at the parent is used (127.374244ms)
+✔ crucial: a hands commit to a crucial path fails (129.972037ms)
+✔ crucial: the failure names the commit, the path and the entry (118.116937ms)
+✔ crucial: all failures are reported (119.29353ms)
+✔ crucial: a head commit to a crucial path passes (209.990107ms)
+✔ crucial: a hands commit to an ordinary path passes (122.465225ms)
+✔ crucial: a hands delete of a crucial path fails (116.448302ms)
+✔ crucial: a hands rename out of a crucial path fails (112.567222ms)
+✔ crucial: a hands change to the list itself fails (110.76004ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (155.968855ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (144.626445ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (272.732433ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (234.541929ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (131.875597ms)
+✔ crucial: an untagged new task line fails (109.359406ms)
+✔ crucial: a task line with two builder tags fails (113.283711ms)
+✔ crucial: an old untagged task line is exempt (112.603453ms)
+✔ crucial: an old untagged line fails once its box is ticked (108.832373ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (104.593786ms)
+✔ crucial: an uncommitted untagged task line fails (100.847428ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (102.890762ms)
+✔ crucial: a [hands] task naming a crucial path fails (105.050938ms)
+✔ crucial: a builder line with no path fails (117.967608ms)
+✔ crucial: a path outside backticks fails (120.948729ms)
+✔ crucial: a backticked command is not a path (112.116135ms)
+✔ crucial: user diff settings do not hide a path (148.147288ms)
+✔ crucial: repo settings and replace refs do not hide a change (179.067926ms)
+✔ crucial: a graft file does not hide a commit (184.691588ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (714.742785ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (110.339922ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (149.341598ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (345.399257ms)
+✔ crucial: a CRLF task line is judged (110.716749ms)
+✔ crucial: a git error stops the check (124.029088ms)
+✔ crucial: any command but check is refused (159.292122ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (155.069559ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (395.649488ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (127.272625ms)
+✔ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (339.876546ms)
+✖ crucial: a rebase that rewrites the anchor fails, naming the anchor (175.976905ms)
+✖ crucial: an anchor id that names a tree or a file, not a commit, fails (128.343527ms)
+✔ crucial: a missing or malformed anchor file fails the check (627.994844ms)
+✔ crucial: a hands commit that adds or changes the list fails (136.600652ms)
+✔ crucial: a hands merge keeps a path main newly listed only as main changed it (158.236453ms)
+✔ crucial: a hands merge is judged against every parent's list (282.603509ms)
+✔ crucial: a hands merge's own change to the list fails (143.379543ms)
+✔ crucial: a hands merge with no merge base fails on every crucial path (228.833591ms)
+✔ crucial: a hands octopus merge that drops a third parent's crucial change fails (144.901976ms)
+✔ crucial: a hands merge that adds a crucial file neither parent has fails (122.197333ms)
+✔ crucial: a/**/ matches every path below a (116.899926ms)
+✔ crucial: a folder entry matches the bare path, as a symlink would be (139.766787ms)
+✔ crucial: a final ** matches its folder written with a slash (109.44655ms)
+✔ crucial: * matches zero characters (140.957173ms)
+✔ crucial: list entries are normalized, and one that leaves the repository is refused (111.562558ms)
+✔ crucial: task-line paths are normalized before matching (114.864239ms)
+✔ crucial: the evidence and specs exemption needs the slash (102.752797ms)
+✔ crucial: a tab inside backticks is not a path (167.4697ms)
+✔ crucial: a comment after an entry, or an indented one, is refused (108.891562ms)
+✔ crucial: task paths are judged against the working-tree list (166.964353ms)
+✔ crucial: a linked worktree of a shallow clone reads the clone's shallow file (174.153103ms)
+✔ crucial: SUITE's T7a to T7e task lines pass (285.487251ms)
+✔ crucial: a hands commit that changes the anchor file fails (112.352913ms)
+✔ crucial: an absolute path on a task line leaves the repository (120.094689ms)
+✔ crucial: task-lines.mjs refuses no file, and a file it cannot read (105.25666ms)
+ℹ tests 72
+ℹ suites 0
+ℹ pass 70
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 11907.102154
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:577:1
+✖ crucial: a rebase that rewrites the anchor fails, naming the anchor (175.976905ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'plan/crucial-anchor.txt: the anchor eeeeeee is not in this repository'
+  -   'plan/crucial-anchor.txt: the anchor eeeeeee is not a commit in this repository'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:591:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-anchor.txt: the anchor eeeeeee is not in this repository' ],
+    expected: [ 'plan/crucial-anchor.txt: the anchor eeeeeee is not a commit in this repository' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:594:1
+✖ crucial: an anchor id that names a tree or a file, not a commit, fails (128.343527ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'plan/crucial-anchor.txt: the anchor b16602e is not in this repository'
+  -   'plan/crucial-anchor.txt: the anchor b16602e is not a commit in this repository'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:599:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-anchor.txt: the anchor b16602e is not in this repository' ],
+    expected: [ 'plan/crucial-anchor.txt: the anchor b16602e is not a commit in this repository' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

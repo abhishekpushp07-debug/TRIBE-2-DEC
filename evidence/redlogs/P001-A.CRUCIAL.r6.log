@@ -1,0 +1,199 @@
+✔ crucial: a bad list line fails the check (111.644536ms)
+✔ crucial: exact, folder and pattern entries match as written (115.875072ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (109.055099ms)
+✔ crucial: CRLF entries match and unmatched entries warn (200.626562ms)
+✔ crucial: a missing list fails the check (62.673379ms)
+✔ crucial: commits the anchor reaches are not judged (113.145427ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (121.930335ms)
+✔ crucial: a list added on a side branch does not move the anchor (119.806885ms)
+✖ crucial: the list in force at the parent is used (126.726964ms)
+✔ crucial: a hands commit to a crucial path fails (106.021096ms)
+✔ crucial: the failure names the commit, the path and the entry (105.733268ms)
+✔ crucial: all failures are reported (115.919176ms)
+✔ crucial: a head commit to a crucial path passes (194.468338ms)
+✔ crucial: a hands commit to an ordinary path passes (113.521221ms)
+✔ crucial: a hands delete of a crucial path fails (109.560768ms)
+✔ crucial: a hands rename out of a crucial path fails (107.672259ms)
+✔ crucial: a hands change to the list itself fails (97.847047ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (110.818209ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (138.69ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (236.661253ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (232.642696ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (115.641774ms)
+✔ crucial: an untagged new task line fails (113.396187ms)
+✔ crucial: a task line with two builder tags fails (108.422127ms)
+✔ crucial: an old untagged task line is exempt (104.338665ms)
+✔ crucial: an old untagged line fails once its box is ticked (109.597391ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (102.613002ms)
+✔ crucial: an uncommitted untagged task line fails (115.140731ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (101.575132ms)
+✔ crucial: a [hands] task naming a crucial path fails (97.99453ms)
+✔ crucial: a builder line with no path fails (108.083134ms)
+✔ crucial: a path outside backticks fails (107.604694ms)
+✔ crucial: a backticked command is not a path (108.701856ms)
+✔ crucial: user diff settings do not hide a path (127.534602ms)
+✔ crucial: repo settings and replace refs do not hide a change (151.061001ms)
+✔ crucial: a graft file does not hide a commit (194.439897ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (519.843813ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (99.546608ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (114.017321ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (243.547255ms)
+✔ crucial: a CRLF task line is judged (108.912006ms)
+✔ crucial: a git error stops the check (86.994944ms)
+✔ crucial: any command but check is refused (161.521118ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (101.085943ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (272.439744ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (118.561358ms)
+✔ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (256.872749ms)
+✔ crucial: a rebase that rewrites the anchor fails, naming the anchor (156.190602ms)
+✔ crucial: a missing or malformed anchor file fails the check (541.978492ms)
+✔ crucial: a hands commit that adds or changes the list fails (118.135784ms)
+✖ crucial: a hands merge keeps a path main newly listed only as main changed it (125.032821ms)
+✖ crucial: a hands merge is judged against every parent's list (250.924998ms)
+✖ crucial: a hands merge's own change to the list fails (125.895327ms)
+✖ crucial: a hands merge with no merge base fails on every crucial path (120.721953ms)
+✔ crucial: a hands octopus merge that drops a third parent's crucial change fails (124.926305ms)
+✔ crucial: a hands merge that adds a crucial file neither parent has fails (129.847334ms)
+ℹ tests 56
+ℹ suites 0
+ℹ pass 51
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8489.904324
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:170:1
+✖ crucial: the list in force at the parent is used (126.726964ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '71850cf: a.txt matches a.txt (a hands commit)',
+      '71850cf: plan/crucial-paths.txt at feb3ac9 line 2: starts with /',
+      'd2b836f: b.txt matches b.txt (a hands commit)',
+  -   'd2b836f: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:182:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '71850cf: a.txt matches a.txt (a hands commit)', '71850cf: plan/crucial-paths.txt at feb3ac9 line 2: starts with /', 'd2b836f: b.txt matches b.txt (a hands commit)' ],
+    expected: [ '71850cf: a.txt matches a.txt (a hands commit)', '71850cf: plan/crucial-paths.txt at feb3ac9 line 2: starts with /', 'd2b836f: b.txt matches b.txt (a hands commit)', 'd2b836f: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:621:1
+✖ crucial: a hands merge keeps a path main newly listed only as main changed it (125.032821ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   "1050c66: new/p.txt matches new/ (a hands merge that does not keep each side's version)"
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:630:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ "1050c66: new/p.txt matches new/ (a hands merge that does not keep each side's version)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:633:1
+✖ crucial: a hands merge is judged against every parent's list (250.924998ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   "8da790e: crit2/x.txt matches crit2/ (a hands merge that does not keep each side's version)"
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:643:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ "8da790e: crit2/x.txt matches crit2/ (a hands merge that does not keep each side's version)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:647:1
+✖ crucial: a hands merge's own change to the list fails (125.895327ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   "b785499: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands merge that does not keep each side's version)"
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:655:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ "b785499: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands merge that does not keep each side's version)" ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:658:1
+✖ crucial: a hands merge with no merge base fails on every crucial path (120.721953ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '4fe0d28: crit/a.txt matches crit/ (a hands merge of histories with no merge base)',
+  -   '4fe0d28: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands merge of histories with no merge base)'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:666:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '4fe0d28: crit/a.txt matches crit/ (a hands merge of histories with no merge base)', '4fe0d28: plan/crucial-paths.txt matches plan/crucial-paths.txt (a hands merge of histories with no merge base)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

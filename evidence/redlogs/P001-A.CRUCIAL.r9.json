@@ -1,0 +1,38 @@
+{
+ "pocket": "P001-A.CRUCIAL.r9",
+ "recorded_at": "2026-12-10T21:19:21.161Z",
+ "head": "b3494290185b50b261e4f2d2996c99ab59261a99",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M plan/crucial-paths.txt",
+  " M scripts/budget.py",
+  " M scripts/crucial.mjs",
+  " M scripts/test/budget.test.mjs",
+  " M scripts/test/crucial.test.mjs",
+  " M specs/P001-A.CRUCIAL/defects/crucial.json",
+  " M specs/P001-A.CRUCIAL/plan.md",
+  " M specs/P001-A.CRUCIAL/spec.md",
+  " M specs/P001-A.GP-tools/CARD.md",
+  " M specs/P001-A.GP-tools/defects/budget.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r5.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r5.log",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r6.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r6.log",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r7.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r7.log",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r8.json",
+  "?? evidence/redlogs/P001-A.CRUCIAL.r8.log",
+  "?? plan/crucial-anchor.txt",
+  "?? scripts/task-lines.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/crucial.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/crucial.mjs",
+   "at_base": null,
+   "at_record": "b4c69c2a08a63f8f48a47e3700f79f17dd349017"
+  }
+ ],
+ "log": "P001-A.CRUCIAL.r9.log"
+}

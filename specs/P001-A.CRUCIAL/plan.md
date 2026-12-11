@@ -1,14 +1,15 @@
 # Plan
 - Files:
   - `scripts/crucial.mjs` (R1–R4, R6): Node, no dependency.
-  - `plan/crucial-paths.txt` (R1 and the first list).
+  - `plan/crucial-paths.txt` (R1 and the first list) and `plan/crucial-anchor.txt` (R2, X1: the pinned anchor).
+  - `scripts/task-lines.mjs` (X5): the one task-line reader of R4 and R7.
   - `scripts/gate.mjs` (R5): one call, the same fail-closed shape as the card check.
-  - `scripts/budget.py` (R7): the tag pattern reads the four tags; `share` and `target` as R7 says.
+  - `scripts/budget.py` (R7): reads the four tags through `scripts/task-lines.mjs`; `share` and `target` as R7 says.
   - `evidence/P001-A.CRUCIAL/list-derivation.txt` (T002): one line per classified file.
   - `scripts/test/crucial.test.mjs`, `scripts/test/gate.test.mjs` and `scripts/test/budget.test.mjs`.
   - `specs/P001-A.CRUCIAL/defects/crucial.json`.
   - Before gp-suite merges, the head tags P001-A.SUITE's task lines and splits its T7 into a `[head]` line and a `[head-band]` line, because those lines come from commits the anchor will not reach.
-- Matching: a pattern becomes an anchored regular expression. `**/` becomes "zero or more whole segments", a final `**` "anything below", `*` becomes "any characters but `/`", every other character is literal, and a trailing `/` matches the folder's prefix. No glob library.
+- Matching: a pattern becomes an anchored regular expression. `**/` becomes "zero or more whole segments", a final `**` "anything below", `*` becomes "any characters but `/`", every other character is literal, and a trailing `/` matches the bare path and everything below it; entries and task-line paths are normalized first (X3). No glob library.
 - Git calls: `rev-list`, `diff-tree`, `cat-file`, `merge-base` and `blame --porcelain`, with fixed options, `--no-renames`, `--no-ext-diff` and `-z` output, so that paths with spaces or non-ASCII letters are read whole; the settings of R6.
 - Blame: `git blame --porcelain -- <file>` on the working tree; commit 0000000… means uncommitted. One ancestry test per distinct commit, cached.
 - Order (amended 11 Dec): branch `gp-crucial2` from `tribe` at 553182d (gp-tools and gp-suite merged). T001, T002 and T004 first; T003 changes `scripts/gate.mjs` and `scripts/test/gate.test.mjs`, which branch `gp-fu` (P001-A.GP's follow-ups) also changes, so T003 waits until gp-fu merges into tribe, then tribe is merged into gp-crucial2 and T003 is built on it.

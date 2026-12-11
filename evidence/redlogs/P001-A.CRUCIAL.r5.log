@@ -1,0 +1,164 @@
+✔ crucial: a bad list line fails the check (124.936613ms)
+✔ crucial: exact, folder and pattern entries match as written (152.075212ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (137.723999ms)
+✔ crucial: CRLF entries match and unmatched entries warn (207.776964ms)
+✔ crucial: a missing list fails the check (69.251635ms)
+✔ crucial: commits the anchor reaches are not judged (120.796899ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (129.513075ms)
+✔ crucial: a list added on a side branch does not move the anchor (93.653569ms)
+✔ crucial: the list in force at the parent is used (111.689029ms)
+✔ crucial: a hands commit to a crucial path fails (102.169126ms)
+✔ crucial: the failure names the commit, the path and the entry (99.018368ms)
+✔ crucial: all failures are reported (105.827926ms)
+✔ crucial: a head commit to a crucial path passes (191.91444ms)
+✔ crucial: a hands commit to an ordinary path passes (96.17066ms)
+✔ crucial: a hands delete of a crucial path fails (92.042365ms)
+✔ crucial: a hands rename out of a crucial path fails (103.224634ms)
+✔ crucial: a hands change to the list itself fails (102.098356ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (116.8581ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (116.743181ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (247.844587ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (240.980357ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (119.993982ms)
+✔ crucial: an untagged new task line fails (108.199581ms)
+✔ crucial: a task line with two builder tags fails (118.119032ms)
+✔ crucial: an old untagged task line is exempt (120.465779ms)
+✔ crucial: an old untagged line fails once its box is ticked (108.360756ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (104.063613ms)
+✔ crucial: an uncommitted untagged task line fails (118.430601ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (112.060802ms)
+✔ crucial: a [hands] task naming a crucial path fails (120.361706ms)
+✔ crucial: a builder line with no path fails (105.854738ms)
+✔ crucial: a path outside backticks fails (104.97512ms)
+✔ crucial: a backticked command is not a path (118.38981ms)
+✔ crucial: user diff settings do not hide a path (132.905772ms)
+✔ crucial: repo settings and replace refs do not hide a change (153.019835ms)
+✔ crucial: a graft file does not hide a commit (186.799499ms)
+✖ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (507.331925ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (111.037702ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (124.932622ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (251.41773ms)
+✔ crucial: a CRLF task line is judged (100.765274ms)
+✔ crucial: a git error stops the check (93.540109ms)
+✔ crucial: any command but check is refused (191.193269ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (131.166024ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (326.745853ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (120.16323ms)
+✖ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (108.135243ms)
+✖ crucial: a rebase that rewrites the anchor fails, naming the anchor (109.643576ms)
+✖ crucial: a missing or malformed anchor file fails the check (111.391691ms)
+✔ crucial: a hands commit that adds or changes the list fails (109.466561ms)
+ℹ tests 50
+ℹ suites 0
+ℹ pass 46
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7187.418437
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:440:1
+✖ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (507.331925ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'shallow clone: the history from the anchor 9ed8c06 to HEAD is not all here (boundary 9ed8c06); run git fetch --unshallow'
+  -   'shallow clone: the anchor fefca5d is not here; run git fetch --unshallow'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:460:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'shallow clone: the history from the anchor 9ed8c06 to HEAD is not all here (boundary 9ed8c06); run git fetch --unshallow' ],
+    expected: [ 'shallow clone: the anchor fefca5d is not here; run git fetch --unshallow' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:556:1
+✖ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (108.135243ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '1221213: crit/a.txt matches crit/ (a hands commit)',
+  -   '894d18c: crit/a.txt matches crit/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:570:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '1221213: crit/a.txt matches crit/ (a hands commit)' ],
+    expected: [ '1221213: crit/a.txt matches crit/ (a hands commit)', '894d18c: crit/a.txt matches crit/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:575:1
+✖ crucial: a rebase that rewrites the anchor fails, naming the anchor (109.643576ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '7150b55: a.txt matches a.txt (a hands commit)'
+  -   'plan/crucial-anchor.txt: HEAD does not reach the anchor 21c868c (a rebase or an amend rewrote it, or HEAD is on another history)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:585:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '7150b55: a.txt matches a.txt (a hands commit)' ],
+    expected: [ 'plan/crucial-anchor.txt: HEAD does not reach the anchor 21c868c (a rebase or an amend rewrote it, or HEAD is on another history)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:592:1
+✖ crucial: a missing or malformed anchor file fails the check (111.391691ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'plan/crucial-anchor.txt is missing'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:594:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'plan/crucial-anchor.txt is missing' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

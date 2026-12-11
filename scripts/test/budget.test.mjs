@@ -450,3 +450,32 @@ test("budget: target prices head-band at the head's rate", () => {
   assert.equal(r.status, 0, r.stderr);
   assert.match(r.stdout, /^target \$24\.50$/m); // 21 + 2 * 1.40 + 0.70
 });
+
+// P001-A.CRUCIAL X5 (C1-5, A1-5): share and target read task lines with scripts/task-lines.mjs, as the crucial check does.
+test("budget: share counts only task lines whose tags follow the id", () => {
+  const r = budget(repo({
+    "specs/P001-X/tasks.md": "- [x] T7a [head] a\n- [x] T7b [hands] b\n- [x] note about [head] work\n- [x] T8 see [head]\n- [X] T9 [P] [hands] c\n- [x] T10 [head] [hands] two\n",
+    "plan/cost-ledger.csv": LEDGER_HEAD,
+  }), "share");
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(r.stdout, /^built tasks: head 1 of 3 \(33%\) OUT$/m);
+});
+test("budget: target reads task lines as the crucial check does", () => {
+  const ok = budget(repo(), "target", unitOf("- [ ] T7a [head] a\n- [ ] T7b [head-band] b\n- [ ] T8 [hands] c\n"));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.match(ok.stdout, /^target \$24\.50$/m); // 21 + 2 * 1.40 + 0.70
+  for (const [line, why] of [["- [ ] T9 see [head] later\n", /untagged task line: T9$/m], ["- [ ] T7a untagged\n", /untagged task line: T7a$/m], ["- [ ] T5 [head] [hands] x\n", /task line T5 carries 2 builder tags, not one/]]) {
+    const bad = budget(repo(), "target", unitOf(line));
+    assert.equal(bad.status, 2, line);
+    assert.match(bad.stderr, why);
+  }
+});
+test("budget: target without a tasks file stops, and share with none counts nothing", () => {
+  const d = join(tmp(), "P900-X"); put(join(d, "plan.md"), "Slices: 0 ordinary, 0 crucial\n");
+  const r = budget(repo(), "target", d);
+  assert.equal(r.status, 2);
+  assert.match(r.stderr, /tasks\.md: ENOENT/);
+  const s = budget(repo({ "plan/cost-ledger.csv": LEDGER_HEAD }), "share");
+  assert.equal(s.status, 0, s.stderr);
+  assert.match(s.stdout, /^built tasks: head 0 of 0 \(0%\) OUT$/m);
+});

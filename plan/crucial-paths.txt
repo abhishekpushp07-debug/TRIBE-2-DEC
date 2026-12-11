@@ -1,9 +1,10 @@
 # The paths only the head changes (D-208; spec P001-A.CRUCIAL R1). scripts/crucial.mjs fails a commit signed by the hands
-# that changes one, and a task line whose paths disagree with its tag. One entry per line: an exact path; a folder that ends
-# in /, for everything under it; or a pattern, where * stays within one segment, **/ is any number of whole segments and a
-# final ** is everything below its folder. evidence/P001-A.CRUCIAL/list-derivation.txt classifies every tracked file under
-# scripts/, apps/, packages/, db/, plan/ and docs/ and at the root. Each new crucial pocket adds its files, red logs and
-# evidence here in the commit that writes its task line.
+# that changes one, and a task line whose paths disagree with its tag. One entry per line, normalized before it is matched: an
+# exact path; a folder that ends in /, for the bare path and everything under it; or a pattern, where * is any characters but
+# /, **/ is any number of whole segments and a final ** is everything below its folder. A comment starts its line.
+# evidence/P001-A.CRUCIAL/list-derivation.txt classifies every tracked file, in every top-level folder, and names the files
+# the gate, make, the npm scripts and lint read by their default search (measured). Each new crucial pocket adds its files,
+# red logs and evidence here in the commit that writes its task line.
 
 # Rules and register
 GODS-PLAN.md
@@ -16,18 +17,35 @@ docs/decisions/
 plan/02-decision-register.md
 plan/conflicts.md
 plan/crucial-paths.txt
+plan/crucial-anchor.txt
 plan/crucial-test.md
 plan/crucial-units.csv
 
-# Gate, build and config (kind 11)
+# Gate, build and config (kind 11), with every name make, npm, yarn, ESLint and git look for by default (measured, X4)
 .gitconfig
-.gitignore
+**/.gitignore
+**/.gitattributes
+.gitmodules
+.mailmap
 Makefile
-eslint.config.mjs
+GNUmakefile
+makefile
+RCS/
+SCCS/
+eslint.config.*
+.eslintignore
+eslint-suppressions.json
+.eslintcache
 gate.config.json
 package.json
 package-lock.json
+npm-shrinkwrap.json
+.npmrc
+.yarnrc
+.yarnrc.yml
 tsconfig.base.json
+**/node_modules/
+.run/
 
 # Proof and scan scripts (kind 8)
 scripts/gate.mjs
@@ -37,6 +55,7 @@ scripts/mutate.mjs
 scripts/planted.mjs
 scripts/summaries.mjs
 scripts/crucial.mjs
+scripts/task-lines.mjs
 scripts/suite.mjs
 scripts/suite-events.mjs
 scripts/suite-check.mjs
@@ -59,11 +78,30 @@ scripts/budget.py
 scripts/cost-report.py
 plan/cost-ledger.csv
 plan/03-cost-plan.md
+memory/product/TRIBE-BUILD-GUIDE/ROADMAP-100.md
+
+# Python puts a script's own folder first on its import path, so any module beside a listed Python script shadows the one it
+# imports (measured: a json.py beside a script is the json it gets)
+scripts/*.py
+scripts/*.pyc
+scripts/*.so
+scripts/*/__init__.*
 
 # Data, security (kinds 3 and 9)
 scripts/restore-smoke.sh
 scripts/legacy-counts.py
 scripts/p001/android-sdk.sh
+
+# The hosting platform's crons, settings and markers (kinds 9 and 11), and what Claude Code reads in every session, the
+# head's included (kind 9)
+.emergent/cron/
+.emergent/crons.yml
+.emergent/emergent.yml
+.emergent/markers/
+.emergent/stripped_env_names
+.claude/
+.mcp.json
+**/CLAUDE.md
 
 # Their tests
 scripts/test/gate.test.mjs
@@ -119,7 +157,7 @@ evidence/P001-A.I/
 apps/api/
 apps/worker/
 apps/issuer/
-apps/shim/server.py
+apps/shim/
 packages/policy/
 packages/contracts/
 packages/validators/
