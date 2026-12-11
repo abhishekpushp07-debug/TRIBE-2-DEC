@@ -91,6 +91,7 @@ scripts/*/__init__.*
 scripts/restore-smoke.sh
 scripts/legacy-counts.py
 scripts/p001/android-sdk.sh
+scripts/p001/platform-facts.sh
 
 # The hosting platform's crons, settings and markers (kinds 9 and 11), and what Claude Code reads in every session, the
 # head's included (kind 9)
@@ -102,6 +103,8 @@ scripts/p001/android-sdk.sh
 .claude/
 .mcp.json
 **/CLAUDE.md
+**/CLAUDE.local.md
+**/AGENTS.md
 
 # Their tests
 scripts/test/gate.test.mjs
@@ -121,6 +124,8 @@ scripts/test/p007-issuer.test.mjs
 scripts/test/p001-android-sdk.test.mjs
 scripts/test/p001-android-sdk.canaries.mjs
 scripts/test/p001-android-sdk.integration.mjs
+scripts/test/p001-platform-facts.test.mjs
+scripts/test/p001-progress.test.mjs
 scripts/test/e2e/auth.e2e.mjs
 scripts/test/known-red.json
 

@@ -2,16 +2,19 @@
 // runs it:
 //   node scripts/task-lines.mjs <tasks file>…   one JSON line per task line: { id, done, tags }
 // A task line is "- [ ] " (or "[x]", "[X]"), maybe after spaces or tabs, then its id: T, digits, then lower-case letters (T7a).
-// Its tags are the bracket words right after the id, up to the first other word; a word may hold several groups ([P][head]).
+// A line ends at LF only (X15): a lone CR, U+2028 or U+2029 inside it is part of it. Its tags are the bracket words right after
+// the id, up to the first other word (any white space, those three included, separates words); a word may hold several groups
+// ([P][head]).
 // tags lists the builder tags among them, in their order. Exit 2 on a usage error or a file it cannot read.
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 export const TAGS = ["[head]", "[head-band]", "[hands]", "[overview]"];
 
-// The task line in row (a \r at its end is dropped), or null: { id, done, rest (the text after the id), tags }.
+// The task line in row, or null: { id, done, rest (the text after the id), tags }. A \r at its end stays in rest, where it
+// separates words like any white space.
 export function taskLine(row) {
-  const m = /^[ \t]*- \[([ xX])\] (T\d+[a-z]*)(.*)$/.exec(row.replace(/\r$/, ""));
+  const m = /^[ \t]*- \[([ xX])\] (T\d+[a-z]*)([^]*)$/.exec(row);
   if (!m) return null;
   const groups = [];
   for (const w of m[3].split(/\s+/).filter(Boolean)) {

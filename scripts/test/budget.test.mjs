@@ -479,3 +479,28 @@ test("budget: target without a tasks file stops, and share with none counts noth
   assert.equal(s.status, 0, s.stderr);
   assert.match(s.stdout, /^built tasks: head 0 of 0 \(0%\) OUT$/m);
 });
+
+// P001-A.CRUCIAL X15 (C2-2): a task line that holds a lone CR, U+2028 or U+2029 is still one task line, so share and target
+// count it (the crucial check fails it); X19: two blanks after the dash make no task line, for either reader.
+test("budget: share and target count a task line that holds a lone CR, U+2028 or U+2029", () => {
+  const lines = "- [x] T1 [hands] a\u2028b\n- [x] T2 [hands] c\rd\n- [x] T3 [head] e\u2029f\n-  [x] T4 [head] two blanks\n";
+  const s = budget(repo({ "specs/P001-X/tasks.md": lines, "plan/cost-ledger.csv": LEDGER_HEAD }), "share");
+  assert.equal(s.status, 0, s.stderr);
+  assert.match(s.stdout, /^built tasks: head 1 of 3 \(33%\) OUT$/m);
+  const t = budget(repo(), "target", unitOf(lines));
+  assert.equal(t.status, 0, t.stderr);
+  assert.match(t.stdout, /^target \$23\.80$/m); // 21 + 2 * 0.70 + 1.40
+  const bad = budget(repo(), "target", unitOf("- [ ] T5 untagged\u2028[head] later\n"));
+  assert.equal(bad.status, 2);
+  assert.match(bad.stderr, /untagged task line: T5$/m);
+});
+
+// P001-A.CRUCIAL X17 (C2-4): without node on PATH, target and share stop with exit 2 and a message, not a traceback.
+test("budget: without node on PATH, target and share stop with exit 2", () => {
+  const python = spawnSync("python3", ["-c", "import sys; print(sys.executable)"], { encoding: "utf8" }).stdout.trim();
+  const run = (root, ...a) => spawnSync(python, ["scripts/budget.py", ...a], { encoding: "utf8", env: { PATH: tmp(), BUDGET_ROOT: root } });
+  for (const r of [run(repo(), "target", unitOf("- [ ] T1 [head] a\n")), run(repo({ "specs/P001-X/tasks.md": "- [x] T1 [head] a\n", "plan/cost-ledger.csv": LEDGER_HEAD }), "share")]) {
+    assert.equal(r.status, 2);
+    assert.equal(r.stderr, "budget.py: node is not on PATH, and scripts/task-lines.mjs needs it to read the task lines\n");
+  }
+});

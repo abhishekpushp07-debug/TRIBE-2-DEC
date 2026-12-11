@@ -9,19 +9,20 @@ Rules served: GODS-PLAN.md Rules 29 to 33 (who builds what; the band; trials), 5
 ## Requirements (each with the test that proves it, by name)
 The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial.test.mjs`. Each test builds its own temporary repository.
 
-- **R1 The list.** `plan/crucial-paths.txt` holds one entry per line. Each entry is normalized before it is matched (X3): `//` and `/./` collapse, a leading `./` goes, and `..` resolves inside the root. An entry is then one of three things:
+- **R1 The list.** `plan/crucial-paths.txt` holds one entry per line, read from HEAD (X20: the check judges HEAD; the working tree and the index change nothing). Each entry is normalized before it is matched (X3): `//` and `/./` collapse, a leading `./` goes, and `..` resolves inside the root. An entry is then one of three things:
   - an exact path;
   - a folder ending in `/`, which covers the bare path and everything under it: `a/` matches `a` (a file or a symlink of that name) and `a/x`, not `ab`;
   - a pattern. In a pattern:
     - `*` matches zero or more characters other than `/`;
     - `**/` matches zero or more whole segments, so `a/**/b` matches `a/b` and `a/x/y/b`, and `a/**/` matches every path below `a`;
     - a final `**` is `.*` after its folder, so `apps/**` matches `apps/x/y`, and `crit/**` matches `crit/` written with a slash.
+  - Every entry matches in any letter case (X26): `CLAUDE.md` matches `claude.md`, and `crit/` matches `Crit/a.txt`.
 
   How the file is read:
   - A `\r` at the end of a line is dropped. `#` starts a comment line, and blank lines are ignored.
-  - A line is refused, with its number named, if it starts with `/`, holds a backslash, has a space at either end (an indented `#` line too), holds a ` #` note after its entry, leaves the repository once normalized (`../x`, `a/../..`), names the whole tree (`a/..`, `a/../`), or is `**` or `**/` alone.
-  - An entry that matches no tracked file is printed as a warning, not a failure, because a plan may list a file before it exists.
-  - If the file is missing, the check fails with "plan/crucial-paths.txt is missing".
+  - A line is refused, with its number named, if it starts with `/`, holds a backslash, has a space at either end (an indented `#` line too), holds a ` #` note after its entry (a tab before the `#` too, X19), leaves the repository once normalized (`../x`, `a/../..`), names the whole tree (`a/..`, `a/../`), or is `**` or `**/` alone.
+  - An entry that matches no file in HEAD is printed as a warning, not a failure, because a plan may list a file before it exists.
+  - If HEAD has no list, the check fails with "plan/crucial-paths.txt is missing"; if it has something else at that path (a folder, a symlink or a gitlink), with "plan/crucial-paths.txt is not a file" (X13). Either way it stops there, with exit 1 and `crucial_ok false`.
 
   Tests:
   - "crucial: a bad list line fails the check";
@@ -34,11 +35,15 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
   - "crucial: a final ** matches its folder written with a slash" (X3, r7);
   - "crucial: list entries are normalized, and one that leaves the repository is refused" (X3, r7);
   - "crucial: a comment after an entry, or an indented one, is refused" (X6, r7);
-  - "crucial: * matches zero characters" (X6, C1 P1).
-- **R2 The anchor (pinned, X1).**
-  - `plan/crucial-anchor.txt` holds the full id of the commit that added the list, `15325384966d8e0b9a7e3fd3e2696a88f468892c` (T002), and nothing more but a line end (LF or CRLF). It is itself listed, and crucial whatever the lists say (R3).
-  - Every commit HEAD reaches and the anchor does not (`<anchor>..HEAD`) is judged, commits on branches forked before the anchor included.
-  - The check fails, naming the anchor, when the file is missing or does not hold one full id; when the id is not a commit here (in a shallow clone: not in the clone, with the fetch to run); when HEAD does not reach it (a rebase or an amend rewrote it, or HEAD is on another history); or when the anchor holds no list.
+  - "crucial: * matches zero characters" (X6, C1 P1);
+  - "crucial: a list, anchor or tasks path that is not a file fails, naming it" (X13, red log P001-A.CRUCIAL.r10);
+  - "crucial: entries match in any letter case" (X26, r10);
+  - "crucial: a tab before a # in an entry is refused like a blank" (X19, C2 CR-B).
+- **R2 The anchor (pinned, X1) and the pins (X11).**
+  - `plan/crucial-anchor.txt`, read from HEAD (X20), holds on line 1 the full id of the commit that added the list, `15325384966d8e0b9a7e3fd3e2696a88f468892c` (T002). Each further line pins a branch from before D-208: `before-D-208 <full id>` (X11). The pins now are `40d23c44ff7bf53f470cfe57911f5708333dcb5f` (the tip of rework-I3b) and `a5a6540c904733b8802f56bddb0ca7fd324f433e` (the tip of rework-A4b). A line ends in LF or CRLF, and the last may end in neither; a lone CR is refused (X18). The file is itself listed, and crucial whatever the lists say (R3), so only the head adds a pin.
+  - Every commit HEAD reaches and neither the anchor nor a pin reaches (`<anchor>..HEAD ^<pin>…`) is judged, commits on branches forked before the anchor included. The commit rules and the task lines read this one set: a line that blame gives to a pinned commit is exempt, and one a later commit ticked, changed or added is judged as now.
+  - The check fails, naming the anchor, when the file is missing, not a file (X13) or does not hold one full id on line 1; when the id is not a commit here (in a shallow clone: not in the clone, with the fetch to run); when HEAD does not reach it (a rebase or an amend rewrote it, or HEAD is on another history); or when the anchor holds no list.
+  - A pin line fails, named by its number, when it is not `before-D-208 <full id>` exactly, or when its id names an object that is not a commit. A well-formed pin whose object is not in the repository is skipped: a commit that is absent cannot be in HEAD's history, and a shallow clone that lacks it still fails R6 or judges its commits.
   - The list in force for a commit is the one at its first parent; for a merge, the entries of the lists at all its parents together (X2). A parent without a list, or a root commit, takes the anchor's list.
   - Tests:
     - "crucial: commits the anchor reaches are not judged";
@@ -50,12 +55,16 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "crucial: a missing or malformed anchor file fails the check" (X1, r5);
     - "crucial: an anchor id that names a tree or a file, not a commit, fails" (X6, red log P001-A.CRUCIAL.r9);
     - "crucial: a hands commit that adds or changes the list fails" (X1);
-    - "crucial: a hands commit that changes the anchor file fails" (X1).
+    - "crucial: a hands commit that changes the anchor file fails" (X1);
+    - "crucial: a pinned pre-D-208 branch is not judged, but a later change to its task line is" (X11, red log P001-A.CRUCIAL.r10);
+    - "crucial: a pin that is malformed or names no commit fails, naming its line; one git does not have is skipped" (X11, r10);
+    - "crucial: a hands commit that adds a pin fails, though the pin hides the commit before it" (X11, r10).
 - **R3 Hands commits.**
-  - A hands commit is one whose message has a line that starts with `Co-Authored-By: Claude Sonnet` or `Co-Authored-By: Claude Haiku`, in any letter case.
+  - A hands commit is one whose message has a line that starts with `Co-Authored-By: Claude Sonnet` or `Co-Authored-By: Claude Haiku`, in any letter case, with spaces or tabs between its words or none after the colon (X14, X27). The message is the one git shows, re-encoded to UTF-8.
+  - X21: a judged commit whose `encoding` header names anything but UTF-8 (in any letter case, with or without the dash) fails, named: "the check reads only UTF-8 commit messages". Under such a header the trailer is also looked for in the commit's own bytes, since git may show the message empty (UTF-8 bytes under a UTF-16 header).
   - **An ordinary commit:** every path it adds, changes or deletes against its first parent is judged, with renames off, so a rename shows both paths. It fails if a judged path matches the list in force.
-  - **A merge:** for each path that the lists of its parents list (X2), in the merge or in any parent, take the parents' merge base. For every parent whose version of the path differs from the base, the merge's version must equal that parent's. With more than one merge base, any listed path that differs between the merge and any parent fails. With no merge base (unrelated histories), every listed path in the merge or its parents fails: the head merges unrelated histories (X7).
-  - `plan/crucial-paths.txt` and `plan/crucial-anchor.txt` are crucial paths for every hands commit, a merge included, whatever the lists say (X2: a merge's own change to the list is a change to a crucial path).
+  - **A merge:** for each path that the lists of its parents list (X2), in the merge or in any parent, take the parents' merge base. For every parent whose version of the path differs from the base, the merge's version must equal that parent's. With more than one merge base, any listed path that differs between the merge and any parent fails. With no merge base (unrelated histories), every listed path in the merge or its parents fails: the head merges unrelated histories (X7). X25: the merge's version (mode, type and id) must also equal that of a parent whose own list matches the path (for the list and the anchor file, any parent's); otherwise it fails, "a hands merge that does not keep the version of a parent that lists it".
+  - `plan/crucial-paths.txt` and `plan/crucial-anchor.txt` are crucial paths for every hands commit, a merge included, whatever the lists say (X2: a merge's own change to the list is a change to a crucial path), in any letter case (X26).
   - Each failure names the short commit id, the path and the entry that matched. All failures are reported.
   - Tests:
     - "crucial: a hands commit to a crucial path fails";
@@ -77,19 +86,26 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "crucial: a hands merge with no merge base fails on every crucial path" (X7, C1-8, r6);
     - "crucial: a hands octopus merge that drops a third parent's crucial change fails" (X6, C1-2, C1 P8);
     - "crucial: a hands merge that adds a crucial file neither parent has fails" (X6, A1 plant B);
-    - "crucial: a folder at the list's path in a parent holds no list, so the anchor's applies" (X6).
+    - "crucial: a folder at the list's path in a parent holds no list, so the anchor's applies" (X6);
+    - "crucial: a commit whose message is not UTF-8 fails, and its trailer is read from its bytes" (X21, red log P001-A.CRUCIAL.r10);
+    - "crucial: a hands merge keeps a listed path only as a parent that lists it has it" (X25, r10);
+    - "crucial: with two merge bases, a hands merge that keeps a crucial file one parent deleted fails" (X14, C2 CR-C);
+    - "crucial: a trailer with a tab inside, none after the colon, or a line after it is the hands'" (X14, X27: C2 CR-G, A2 plants A and B);
+    - "crucial: a hands octopus merge is judged by its third parent's list" (X27, A2 plant G).
 - **R4 Task lines carry one builder tag that agrees with the list.**
-  - A task line is a line of a `specs/*/tasks.md` file that matches `^[ \t]*- \[[ xX]\] T\d+[a-z]*` (X5): a box, then a space and a task id, `T`, digits, then lower-case letters (`T7a`).
-  - Its tags are the bracket words right after the id, up to the first word that is not all bracket groups. One reader, `scripts/task-lines.mjs`, finds the task lines and their tags for this check and for `scripts/budget.py` (R7).
+  - The tasks files are the paths `specs/<folder>/tasks.md` in HEAD's tree (X20; not the working tree), read with `git blame` of HEAD. A path there that is not a regular file (a folder, a symlink or a gitlink) fails: "<path> is not a file" (X13).
+  - A line ends at LF only. Any line of a tasks file that holds a lone CR (one not right before its LF), U+2028 or U+2029 fails, named, whoever wrote it: some readers break a line there and would show other lines than these (X15).
+  - A task line is a line of a tasks file that matches `^[ \t]*- \[[ xX]\] T\d+[a-z]*` (X5): a box, then a space and a task id, `T`, digits, then lower-case letters (`T7a`; `T7A` is `T7` followed by the word `A`, so it has no tags, X19). Two blanks after the dash make no task line (X19).
+  - Its tags are the bracket words right after the id, up to the first word that is not all bracket groups; any white space separates words, a tab included (X19). One reader, `scripts/task-lines.mjs`, finds the task lines and their tags for this check and for `scripts/budget.py` (R7).
   - The line must carry exactly one of `[head]`, `[head-band]`, `[hands]` and `[overview]`.
-  - A path is a backticked text with no whitespace (a space, a tab or a line end) that either holds a `/` or names a tracked file (Rule 50: a task line names its files). Before it is matched it loses a trailing `:<line>` or `:<line>-<line>` and is normalized as list entries are (X3); one that leaves the repository (`../x`, `/etc/x`) fails.
+  - A path is a backticked text with no whitespace (a space, a tab or a line end) that holds a `/`, names a file in HEAD, or matches a list entry (X24; Rule 50: a task line names its files). Paths match the list in any letter case (X26). Before it is matched it loses a trailing `:<line>` or `:<line>-<line>` and is normalized as list entries are (X3); one that leaves the repository (`../x`, `/etc/x`) fails.
   - A builder line (any tag but `[overview]`):
     - names at least one path;
     - has no word outside backticks that holds a `/`.
   - The paths must agree with the tag:
     - every path on a `[head]` line matches the list, except paths under `evidence/` and `specs/` (the slash included: `evidence.txt` is not exempt), which hold the pocket's proofs and documents;
     - no path on a `[hands]` or `[head-band]` line matches the list.
-  - The rule applies to every line whose last change (by `git blame`) is in a commit the anchor does not reach, and to uncommitted lines. Ticking a box is a change.
+  - The rule applies to every line whose last change (by `git blame` of HEAD) is in a judged commit (R2), and to every line of a tasks file that a judged commit created: added, or renamed or copied to that path, so blame's origin does not exempt it (X23). Ticking a box is a change. An uncommitted line is not judged until it is committed (X20).
   - A failure names the file, the line number and the reason.
   - Tests:
     - "crucial: an untagged new task line fails";
@@ -97,7 +113,6 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "crucial: an old untagged task line is exempt";
     - "crucial: an old untagged line fails once its box is ticked";
     - "crucial: an untagged line from a branch forked before the anchor fails";
-    - "crucial: an uncommitted untagged task line fails";
     - "crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/";
     - "crucial: a [hands] task naming a crucial path fails";
     - "crucial: a builder line with no path fails";
@@ -107,9 +122,14 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "crucial: the evidence and specs exemption needs the slash" (X3, r7);
     - "crucial: a tab inside backticks is not a path" (X3, C1 P6);
     - "crucial: an absolute path on a task line leaves the repository" (X3);
-    - "crucial: task paths are judged against the working-tree list" (X6, A1 plant E);
+    - "crucial: task paths are judged against HEAD's list" (X6, A1 plant E; X20);
     - "crucial: SUITE's T7a to T7e task lines pass" (X5, red log P001-A.CRUCIAL.r8);
-    - "crucial: task-lines.mjs refuses no file, and a file it cannot read" (X5).
+    - "crucial: task-lines.mjs refuses no file, and a file it cannot read" (X5);
+    - "crucial: a tasks file moved into place after the anchor is judged whole" (X23, red log P001-A.CRUCIAL.r10);
+    - "crucial: a name that an entry matches is a path, though no file has it" (X24, r10);
+    - "crucial: a tasks-file line with a lone CR, U+2028 or U+2029 fails" (X15, r10);
+    - "crucial: T7A has no tags, a tab separates tags, and two blanks after the dash make no task line" (X19, C2 TL-A to TL-C);
+    - "crucial: a path that holds a slash only before it is normalized is a path" (X27, A2 plant F).
 - **R5 The gate runs the check and fails closed.**
   - `node scripts/gate.mjs check` runs `node scripts/crucial.mjs check`.
   - A non-zero exit, a crash or a missing script fails the gate, and the gate shows the check's message. Warnings are shown but do not fail.
@@ -119,6 +139,7 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "gate: a missing crucial script fails the gate".
 - **R6 Git cannot be fooled (amended 11 Dec by the head: the hardened practice of P001-A.GP and D-211).**
   - Every git call goes through `scripts/hardened-git.mjs` (P001-A.GP R60, R65): the caller's `GIT_` variables are dropped; `GIT_NO_REPLACE_OBJECTS=1`, `GIT_GRAFT_FILE=/dev/null`, `GIT_CONFIG_NOSYSTEM=1`, `GIT_CONFIG_GLOBAL=/dev/null` and `GIT_ATTR_NOSYSTEM=1` are set; every call carries its `-c` settings (hooks, fsmonitor, attributes file, commit-graph, signatures, the graft advice). The check adds `-c blame.ignoreRevsFile=` to blame, `--no-ext-diff --no-renames` to every diff, and `-z` wherever paths are read. [Builder, T005, measured on git 2.43: the `-c` value alone clears nothing, so blame also takes `--ignore-revs-file=`; row 10.]
+  - X20: the check judges HEAD. It reads the list, the anchor file and the tasks files from HEAD's tree, and blames HEAD, so an uncommitted edit, a sparse checkout, a clean filter, an eol rule and a CRLF working tree change nothing; the byte check that guarded a blame of the working tree is gone with it.
   - A shallow clone is normal work (a cloud session clones 50 commits by default). The check needs the history from the anchor to HEAD: it passes in a shallow clone when the pinned anchor is in the clone and no boundary commit (listed in the file `rev-parse --git-path shallow` names, which a linked worktree shares with its clone) is the anchor or comes after it; otherwise it fails, naming the fetch to run (`git fetch --unshallow`).
   - The spec lists every git call of the check with its inputs outside HEAD and their guards, as P001-A.GP's table does (R65). Deliberate tampering with git's internals is a known limit (D-211).
   - Tests:
@@ -128,9 +149,13 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch";
     - "crucial: blame.ignoreRevsFile does not give a changed line to an older commit" (T005, red log P001-A.CRUCIAL.r4);
     - "crucial: the caller's GIT_ variables reach neither a merge nor the shallow check" (T005);
-    - "crucial: a linked worktree of a shallow clone reads the clone's shallow file" (X6, A1 plant A).
+    - "crucial: a linked worktree of a shallow clone reads the clone's shallow file" (X6, A1 plant A);
+    - "crucial: an uncommitted edit of the anchor, the list or a tasks file changes nothing" (X20, red log P001-A.CRUCIAL.r10);
+    - "crucial: a sparse checkout without plan/ and specs/ changes nothing" (X20, r10);
+    - "crucial: a CRLF working tree and a clean filter change nothing" (X20, X14: C2 CR-E, A2 plant C; r10);
+    - "crucial: GIT_COMMON_DIR, GIT_INDEX_FILE and the caller's other GIT_ variables do not reach the check's git" (X27, A2 plant I).
 - **R7 The band reads the tags.**
-  - `scripts/budget.py` reads task lines through `scripts/task-lines.mjs`, the reader of R4 (X5), which it runs with `node`; a reader error stops it (exit 2).
+  - `scripts/budget.py` reads task lines through `scripts/task-lines.mjs`, the reader of R4 (X5), which it runs with `node`; a reader error stops it (exit 2), and so does a `node` missing from PATH, with a message, not a traceback (X17). A task line that holds a lone CR, U+2028 or U+2029 is one task line to the reader, so `share` and `target` count it (X15); R4 fails it.
   - `budget.py share` counts the ticked task lines with exactly one builder tag: `[head]` and `[head-band]` as the head's pockets, `[hands]` as the hands'. It skips `[overview]`.
   - `budget.py target` stops on a task line without exactly one builder tag, prices `[head-band]` lines at the head's rate, and skips `[overview]`, because Rule 22 already counts the card and the reviews.
   - Tests:
@@ -139,34 +164,38 @@ The check lives in `scripts/crucial.mjs`; its tests are in `scripts/test/crucial
     - "budget: target prices head-band at the head's rate";
     - "budget: share counts only task lines whose tags follow the id" (X5, A1-5, red log P001-A.CRUCIAL.r8);
     - "budget: target reads task lines as the crucial check does" (X5, C1-5, r8);
-    - "budget: target without a tasks file stops, and share with none counts nothing" (X5).
+    - "budget: target without a tasks file stops, and share with none counts nothing" (X5);
+    - "budget: share and target count a task line that holds a lone CR, U+2028 or U+2029" (X15, red log P001-A.CRUCIAL.r11);
+    - "budget: without node on PATH, target and share stop with exit 2" (X17, r11).
 
 ## Git calls and their inputs (R6)
-Every git call of `scripts/crucial.mjs check`, all through `scripts/hardened-git.mjs`; what of its output the check reads; every input outside HEAD that could change that output, and its guard. The guards are those of P001-A.GP's table: a flag, plumbing with `-z` or a fixed format, a byte check in Node, a refusal, or "cannot change" with the reason. "Measured" means tried on git 2.43 while T001 was built. The check reads files in Node too: `plan/crucial-paths.txt`, `plan/crucial-anchor.txt`, each `specs/<folder>/tasks.md` and the shallow file. `scripts/task-lines.mjs` makes no git call. Changed after the crucial review (X8): row 2, the first-parent chain, is gone with the anchor rule it served; rows 2a and 3 read the pinned anchor; row 8 fails a merge with no base.
+Every git call of `scripts/crucial.mjs check`, all through `scripts/hardened-git.mjs`; what of its output the check reads; every input outside HEAD that could change that output, and its guard. The guards are those of P001-A.GP's table: a flag, plumbing with `-z` or a fixed format, a byte check in Node, a refusal, or "cannot change" with the reason. "Measured" means tried on git 2.43 while T001 was built. The check reads one file in Node, the shallow file (row 5); since the second review (X20) it reads the list, the anchor file and the tasks files from HEAD with git (rows 1, 4 and 10), not from the working tree. `scripts/task-lines.mjs` makes no git call. Changed after the crucial review (X8): row 2, the first-parent chain, is gone with the anchor rule it served; rows 2a and 3 read the pinned anchor; row 8 fails a merge with no base. Changed after the second review: row 1 lists HEAD's tree in place of the index (X20); row 3 also asks for the pins (X11) and for the tasks files of each judged commit and its parents (X23); row 4 reads the list and the anchor file at HEAD; row 6 reads the encoding header and leaves out what a pin reaches (X11, X21); row 6a is new (X21); row 10 blames HEAD.
 
 | # | Call | Output read | Inputs outside HEAD that could change it, each with its guard |
 |---|---|---|---|
-| 0 | Every call: the runner's `-c` settings (fsmonitor, hooks, attributes file, commit-graph, signatures) and its five variables | (each row below) | As P001-A.GP's row 0: the caller's `GIT_` variables are dropped (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_CONFIG_COUNT and its keys, GIT_CONFIG_PARAMETERS, GIT_GRAFT_FILE and every other); replace refs, grafts, system and global config are off; a `-c` setting outranks the same key from a file. Tests: "user diff settings do not hide a path" (GIT_DIR and the others name a clean repository; the user's config and GIT_CONFIG_* set diff settings), "repo settings and replace refs do not hide a change", "a graft file does not hide a commit" (`.git/info/grafts`, and GIT_GRAFT_FILE naming it). |
-| 1 | `ls-files -z` | the tracked paths: an entry that matches none warns (R1); a backticked name with no `/` is a path when it is one (R4) | The index: what the next commit holds; only its paths are read. GIT_INDEX_FILE: dropped. `core.quotePath`: `-z`. |
+| 0 | Every call: the runner's `-c` settings (fsmonitor, hooks, attributes file, commit-graph, signatures) and its five variables | (each row below) | As P001-A.GP's row 0: the caller's `GIT_` variables are dropped (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_CONFIG_COUNT and its keys, GIT_CONFIG_PARAMETERS, GIT_GRAFT_FILE and every other); replace refs, grafts, system and global config are off; a `-c` setting outranks the same key from a file. Tests: "user diff settings do not hide a path" (GIT_DIR and the others name a clean repository; the user's config and GIT_CONFIG_* set diff settings), "repo settings and replace refs do not hide a change", "a graft file does not hide a commit" (`.git/info/grafts`, and GIT_GRAFT_FILE naming it), "GIT_COMMON_DIR, GIT_INDEX_FILE and the caller's other GIT_ variables do not reach the check's git" (X27). |
+| 1 | `ls-tree -r -z HEAD` (X20) | HEAD's paths with their mode, type and id: the list, the anchor file and the tasks files are found there, and each must be a regular file (X13); an entry that matches none warns (R1); a backticked name with no `/` is a path when HEAD has it (R4) | The index and the working tree: not read (tests: "an uncommitted edit of the anchor, the list or a tasks file changes nothing", "a sparse checkout without plan/ and specs/ changes nothing"). Replace refs, grafts: variables; the commit-graph: flag. `core.quotePath`: `-z`; a path is what follows the first tab, which git writes after the id, so a tab inside a path is kept. |
 | 2a | `merge-base --is-ancestor <anchor> HEAD` (X1) | whether HEAD reaches the pinned anchor (exit 1: no, and the check fails naming it) | Replace refs, grafts: the variables (a graft that hid the anchor's descendants would make the answer no, so the check fails closed). The commit-graph: flag. A shallow clone: the anchor must be in it (row 3, row 5). An exit other than 0 or 1 stops the check. |
-| 3 | `cat-file --batch-check`, input the anchor's id (its type), `<anchor>:plan/crucial-paths.txt`, `<parent>:plan/crucial-paths.txt` for each parent of each hands commit (every parent of a merge, X2), and `HEAD:specs/<folder>/tasks.md` | an object's id and type, or none: the anchor must be a commit, a list a blob | The id in `plan/crucial-anchor.txt` is read in Node: one full id of 40 or 64 hex digits and a line end, else the check fails. | The object store: a rewritten object is a known limit (D-211). Replace refs: variable. The output format is the default, which no setting changes. A folder name that holds a newline would split its input line: no normal work makes one (known limit). |
-| 4 | `cat-file blob <id>` | the list in force at a commit | Raw bytes: no filter or textconv applies to `cat-file blob`. The object store: known limit. |
+| 3 | `cat-file --batch-check`, input the anchor's id (its type); each pin's id (X11: a commit is used, another object fails, none is skipped); `<anchor>:plan/crucial-paths.txt`; `<parent>:plan/crucial-paths.txt` for each parent of each hands commit (every parent of a merge, X2); and `<commit>:<tasks file>` for each judged commit and each of its parents (X23: a judged commit that has a blob there and no parent with one created it) | an object's id and type, or none: the anchor and the pins must be commits, a list a blob | The ids in `plan/crucial-anchor.txt` are read from HEAD (row 4) and parsed in Node: line 1 one full id of 40 or 64 hex digits, each further line `before-D-208` and one, each line ended by LF or CRLF, else the check fails. The object store: a rewritten object is a known limit (D-211). Replace refs: variable. The output format is the default, which no setting changes. A folder name that holds a newline would split its input line: no normal work makes one (known limit). |
+| 4 | `cat-file blob <id>` | the list and the anchor file at HEAD (X20), and the list in force at a commit | Raw bytes: no filter or textconv applies to `cat-file blob`. The object store: known limit. |
 | 5 | `rev-parse --git-path shallow`, then the file it names, read in Node; `merge-base --is-ancestor <boundary> <anchor>` | the boundary commits; whether the anchor reaches each | GIT_DIR, GIT_COMMON_DIR: dropped. The shallow file is git's own record of the clone's boundary; a forged one is tampering (known limit). Replace refs, grafts: variables; the commit-graph: flag. A boundary that is the anchor, or that the anchor does not reach, fails the check (test: "a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch"). |
-| 6 | `rev-list --no-commit-header --encoding=UTF-8 --format=%x00%H %P%x00%B <anchor>..HEAD` | each judged commit's id, parents and message | `i18n.logOutputEncoding`: flag `--encoding=UTF-8` (measured: UTF-16 output otherwise, which hid the trailer); a commit's own `encoding` header: re-encoded to UTF-8 by the same flag. `format.pretty`, `pretty.*`, `log.*`, notes, mailmap: cannot change, the format is explicit and `%B` is the raw message. Replace refs: variable (a replaced commit loses its trailer in the test); grafts: variables (a graft hides a commit in the test); the commit-graph: flag. NUL in a message: git refuses to make one. |
+| 6 | `rev-list --no-commit-header --encoding=UTF-8 --format=%x00%H %P%x00%e%x00%B <anchor>..HEAD ^<pin>…` | each judged commit's id, parents, encoding header and message | `i18n.logOutputEncoding`: flag `--encoding=UTF-8` (measured: UTF-16 output otherwise, which hid the trailer); a commit's own `encoding` header: `%e` reads it, and a judged commit whose header is not UTF-8 fails (X21; measured: with a UTF-16 header over UTF-8 bytes `%B` is empty, and an IBM037 message is re-encoded). `format.pretty`, `pretty.*`, `log.*`, notes, mailmap: cannot change, the format is explicit and `%B` is the message. Replace refs: variable (a replaced commit loses its trailer in the test); grafts: variables (a graft hides a commit in the test); the commit-graph: flag. NUL in a message: `git commit` refuses one, and `hash-object` writes one only with `--literally`, which git's fsck refuses; git shows a message only up to its first NUL (measured), so a trailer after it is hidden from the check as from `git log` (known limit, D-211). |
+| 6a | `cat-file commit <id>`, for a judged commit with an encoding header (X21) | the commit's bytes, where the trailer is looked for | Raw bytes: no conversion applies to `cat-file commit`. Replace refs: variable. The object store: known limit. |
 | 7 | `diff-tree -r -z --root --no-commit-id --name-only --no-renames --no-ext-diff --ignore-submodules=none <commit>` | every path an ordinary hands commit adds, changes or deletes against its first parent (a root commit against nothing) | `ignore = all` in `.gitmodules`, `submodule.<name>.ignore`, `diff.ignoreSubmodules`: flag `--ignore-submodules=none` (measured: `.gitmodules` alone hid a gitlink). `diff.renames`: diff-tree reads none (measured); `--no-renames` is kept as R6 asks. `diff.external`, GIT_EXTERNAL_DIFF: `--name-only` runs no driver; `--no-ext-diff` is kept as R6 asks. `diff.relative`: the check runs from the root, and plumbing reads none. `diff.orderFile`: order only. `core.quotePath`: `-z` (test: a path with a space and a non-ASCII letter). |
 | 8 | `merge-base --all --octopus <parents>` | the merge bases of a hands merge (exit 1: none, and every listed path fails, X7) | As row 5. |
 | 9 | `ls-tree -r -z <commit>` | mode, type, id and path of every file of a hands merge, its parents and its one base | As P001-A.GP's row 3. |
-| 10 | `-c blame.ignoreRevsFile= blame --ignore-revs-file= --porcelain --no-textconv -- <tasks file>` | each line's last commit (all zeros: not committed) and its text | `blame.ignoreRevsFile`: flag `--ignore-revs-file=` (test). Measured: `-c blame.ignoreRevsFile=` alone clears nothing, since git reads the values in sorted order and the empty one comes first; the empty command-line value comes after them all and clears the list. A file named in the config that does not exist stops blame (exit 128), so the check fails closed. Textconv (`diff.<driver>.textconv` with a `diff=` attribute): `--no-textconv` (measured: blame applies textconv by default). Clean filters, eol conversion (`core.autocrlf`, `text` and `eol` attributes in `.gitattributes` or `.git/info/attributes`) and `core.worktree`: the byte check, blame's text lines must equal the file's bytes read in Node, else a failure that names the file (test: a clean filter). `diff.indentHeuristic`: blame reads it, but it can only move a line among lines of the same text: a new or changed line has text that no parent version has, so it stays with its commit. `diff.algorithm`: blame does not read it (measured: a bogus value passes). `i18n.logOutputEncoding`: porcelain prints its summaries unconverted (measured). `core.abbrev`, `blame.date`, `blame.showEmail`, `blame.blankBoundary`, `blame.showRoot`, `blame.coloring`, `blame.mark*`, `color.*`: cannot change, the porcelain bytes were the same with each set (measured). In a shallow clone, a boundary commit takes the lines older than it; row 5 makes every boundary older than the anchor, so those lines are exempt either way. |
+| 10 | `-c blame.ignoreRevsFile= blame --ignore-revs-file= --porcelain --no-textconv HEAD -- <tasks file>` (HEAD since X20) | each line's last commit and its text | `blame.ignoreRevsFile`: flag `--ignore-revs-file=` (test). Measured: `-c blame.ignoreRevsFile=` alone clears nothing, since git reads the values in sorted order and the empty one comes first; the empty command-line value comes after them all and clears the list. A file named in the config that does not exist stops blame (exit 128), so the check fails closed. Textconv (`diff.<driver>.textconv` with a `diff=` attribute): `--no-textconv` (measured: blame applies textconv by default). Clean filters, eol conversion (`core.autocrlf`, `text` and `eol` attributes in `.gitattributes` or `.git/info/attributes`), `core.worktree`, a sparse checkout and the index: cannot change it, blame of a commit reads the blob (X20; tests: "a CRLF working tree and a clean filter change nothing", "repo settings and replace refs do not hide a change"); the byte check of part 1 is gone with the working-tree blame. `diff.indentHeuristic`: blame reads it, but it can only move a line among lines of the same text: a new or changed line has text that no parent version has, so it stays with its commit. `diff.algorithm`: blame does not read it (measured: a bogus value passes). `i18n.logOutputEncoding`: porcelain prints its summaries unconverted (measured). `core.abbrev`, `blame.date`, `blame.showEmail`, `blame.blankBoundary`, `blame.showRoot`, `blame.coloring`, `blame.mark*`, `color.*`: cannot change, the porcelain bytes were the same with each set (measured). In a shallow clone, a boundary commit takes the lines older than it; row 5 makes every boundary older than the anchor, so those lines are exempt either way. |
 
-Known limits (D-211: deliberate tampering): a loose object rewritten under its own id, a forged shallow file, and a folder name that holds a newline.
+Known limits (D-211: deliberate tampering): a loose object rewritten under its own id, a forged shallow file, a folder name that holds a newline, and a commit message with a NUL byte before its trailer (written with `hash-object --literally`).
 
-## Defect list (T005; extended in the fix pass)
-- `specs/P001-A.CRUCIAL/defects/crucial.json`: 172 defects, 140 on `scripts/crucial.mjs` (every rule and branch of R1 to R4 and R6, the result line and the usage), 20 on `scripts/task-lines.mjs` (X5) and 12 on `scripts/budget.py` (R7); its test is `scripts/test/crucial.test.mjs` with `scripts/test/budget.test.mjs`, and it binds `scripts/hardened-git.mjs`. Evidence: `evidence/P001-A.CRUCIAL.mut-crucial/mutations.json`. The gate call (R5) joins the list with T003.
+## Defect list (T005; extended in both fix passes)
+- `specs/P001-A.CRUCIAL/defects/crucial.json`: 220 defects, 182 on `scripts/crucial.mjs` (every rule and branch of R1 to R4 and R6, the result line and the usage), 23 on `scripts/task-lines.mjs` (X5), 14 on `scripts/budget.py` (R7) and 1 on `scripts/hardened-git.mjs` (A2 plant I); its test is `scripts/test/crucial.test.mjs` with `scripts/test/budget.test.mjs`, and it binds `scripts/hardened-git.mjs`. Evidence: `evidence/P001-A.CRUCIAL.mut-crucial/mutations.json`. The gate call (R5) joins the list with T003.
 - The fix pass rewrote the finds for the new code, planted each new rule of X1 to X7, the three defects that left `specs/P001-A.GP-tools/defects/budget.json` with X5 (on the reader and on budget.py), and every reviewer plant, adapted to the new code: C1 P1 to P8 and A1 A to E and G (X6). Each plant that lived had a killing test first:
   - the tests named under R1 to R4 and R6 with "X6" or a reviewer's plant;
   - "crucial: a folder at the list's path in a parent holds no list, so the anchor's applies" (a list is a file);
   - "crucial: an anchor id that names a tree or a file, not a commit, fails" (red log P001-A.CRUCIAL.r9: the message said "not in this repository" for an object that is there; it now says "not a commit in this repository");
   - and cases added to tests already named: `c#d.txt` (a `#` inside a name is part of the entry), `x/../..` (an entry that is `..` once normalized), a task line indented by a tab, and a `[head]` line naming `/etc/hosts` (a path that leaves the root fails once, for that reason).
+- The second fix pass (X11 to X27) moved the finds to the new code; dropped the plants whose code is gone (the byte check, the uncommitted line, the untracked tasks file, `ls-files -z`, the `specs/` folder read in Node); planted each new rule of X11, X13, X15, X17, X18, X20, X21, X23, X24, X25 and X26; and planted C2's CR-C, CR-G, TL-A, TL-B, TL-C and CR-B (X14, X19) and A2's plants A, B, E, F, G and I (X27). A2's plant C (the byte check) went with its code (X20). Each has a killing test, named under R1 to R4, R6 and R7 with its X. The ruling's plants "pin applied to commit rules only" and "pin applied to task lines only" are planted as `judged` (read by R4 alone) built without the pins, and as the rev-list of the commit rules without them.
 - Tests added in T005 for defects the first tests let live (each found by reading the plants against the tests, the last by a trial run):
   - "crucial: the anchor's list judges a commit whose first parent holds none";
   - "crucial: a hands merge where both sides changed a crucial file differently fails";
@@ -186,6 +215,9 @@ Known limits (D-211: deliberate tampering): a loose object rewritten under its o
   - dropping the sort of the boundaries outside the anchor's history: git writes the shallow file sorted by id (measured);
   - `[c.parents[0]]` for `[c.parents[0] ?? anchor]` in the parents a list is read from: for a root commit `undefined:<list>` names nothing, so the anchor's list applies and a bad line is named at the anchor, as before.
   - The claim of part 1 that `.+` for `.*` in a final `**` was equivalent is withdrawn (X3, C1-4): `crit/` on a task line tells them apart, and it is planted.
+  - A2's plant J, `taskLine(row.trimEnd())` (X27): once X15 has failed every line that holds a lone CR, U+2028 or U+2029, `trimEnd` takes only blanks, tabs and other white space from a line's end, and no reading of a task line depends on them (the tags and the words split on any white space, a path is inside backticks). Its killing test, the U+2028 line, kills the X15 plants instead.
+  - Two plants of the earlier passes that the second pass made equivalent, so their code is gone with them: `.slice(0, specs.length)` on the answers of `cat-file --batch-check` (the empty answer after the last newline is never read: each caller indexes only its own questions, since X20 took away the one loop over every answer), and dropping a `\r` at a task line's end in `scripts/task-lines.mjs` (since X15 the line's text runs to its end, and a `\r` there separates words like any white space; R4 fails a CR anywhere else). Found by the rerun at the final code; the rerun that counts was made after their removal.
+  - Reading the commit's bytes for every judged commit, not only under an encoding header (X21): without the header `%B` is the message's bytes, so the two differ only after a NUL byte (a known limit, row 6). The guard saves one git call per commit.
 
 ## The first list (T002 writes it)
 - **What counts:**
@@ -198,7 +230,8 @@ Known limits (D-211: deliberate tampering): a loose object rewritten under its o
   - **Gate, build and config:** `scripts/gate.mjs`, `gate.config.json`, `Makefile`, `package.json`, `package-lock.json`, `tsconfig.base.json`, `eslint.config.mjs`.
   - **Read by default search (X4, measured on this tree):** `GNUmakefile`, `makefile`, `RCS/` and `SCCS/` (make looks for them before `Makefile`); `eslint.config.*`, `.eslintignore`, `eslint-suppressions.json`, `.eslintcache` (ESLint 9.39); `.npmrc`, `npm-shrinkwrap.json` (npm); `.yarnrc`, `.yarnrc.yml` (yarn 1.22 in `mobile/`, up the tree); `**/.gitignore` (the gate, in every folder), `**/.gitattributes`, `.gitmodules`, `.mailmap` (git); `**/node_modules/` (tsc and ESLint resolve from it); `.run/` (make test writes it, make suite and the scans read it); `scripts/*.py`, `scripts/*.pyc`, `scripts/*.so`, `scripts/*/__init__.*` (Python puts the folder of `budget.py`, `cost-report.py` and `legacy-counts.py` first on their import path: a `json.py` there was the `json` budget.py got). No tool read `.nvmrc`, `.node-version` or a `.env` file; `legacy-counts.py` loads `.env` from its working folder, `backend/` (listed).
   - **Named by the review (X4):** `memory/product/TRIBE-BUILD-GUIDE/ROADMAP-100.md` (kind 1: budget.py's caps and forecast read it by name, as summaries.mjs does for the map), `.emergent/cron/` (kind 9: the platform runs it every minute, `dispatch_webhook.sh` sends the webhooks), with `.emergent/crons.yml`, `.emergent/emergent.yml`, `.emergent/markers/` and `.emergent/stripped_env_names`.
-  - **What Claude Code reads in every session, the head's included (kind 9):** `.claude/`, `.mcp.json`, `**/CLAUDE.md`.
+  - **What Claude Code reads in every session, the head's included (kind 9):** `.claude/`, `.mcp.json`, `**/CLAUDE.md`, and `**/CLAUDE.local.md` and `**/AGENTS.md` (X22: the installed Claude Code names both in its own text).
+  - **Security (X12):** `scripts/p001/platform-facts.sh` (kind 9), with `scripts/p001/android-sdk.sh`: P001-A.A R3 promises that no value of a secret-bearing variable, a proxy address included, reaches its output.
   - **Proof and scan scripts:**
     - `scripts/redlog.mjs`, `scripts/mutate.mjs`, `scripts/planted.mjs`, `scripts/summaries.mjs`, `scripts/crucial.mjs`, `scripts/task-lines.mjs` (X5);
     - `scripts/suite.mjs`, `scripts/suite-events.mjs`, `scripts/suite-check.mjs`;
@@ -207,7 +240,8 @@ Known limits (D-211: deliberate tampering): a loose object rewritten under its o
   - **Budget code:** `scripts/budget.py`, `scripts/cost-report.py`, `plan/cost-ledger.csv`.
   - **Their tests:**
     - `scripts/test/gate.test.mjs`, `mutate.test.mjs`, `planted.test.mjs`, `evidence.test.mjs`, `tools.test.mjs`, `summaries.test.mjs`, `suite.test.mjs`, `mobile-lint.test.mjs`, `budget.test.mjs`, `cost-report.test.mjs`, `crucial.test.mjs`, `p001-verify-steps.test.mjs`, `p007-contract.test.mjs` and `p007-issuer.test.mjs`, each under `scripts/test/`;
-    - `scripts/test/known-red.json`.
+    - `scripts/test/known-red.json`;
+    - `scripts/test/p001-platform-facts.test.mjs` (X12) and `scripts/test/p001-progress.test.mjs` (X16: it runs `scripts/progress.py`, listed by X9).
     - T002 adds any other test file that runs a listed script.
   - **Defect lists:** `specs/P001-A.GP-tools/defects/gate.json`, `budget.json`, `summaries.json`, and `specs/P001-A.CRUCIAL/defects/`.
   - **Crucial evidence:**
@@ -242,27 +276,56 @@ The crucial review of part 1 (commit b349429) found one blocker and seven majors
 - **X9, the Python entries stay (head ruling, 11 Dec).** `scripts/*.py` and the other Python names beside `scripts/budget.py` are listed: Python loads a module from the script's own folder first, so a file there decides what the budget code imports (kind 8). `scripts/progress.py` is a proof tool (D-211), so kind 8 makes it crucial in any case. This does not clash with D-210: D-210 says who builds an ordinary tool script, and a listed script is not ordinary. A new ordinary Python tool goes in a folder of its own, not `scripts/`. The budget scripts are not moved: every Python file beside them is a tool that Opus builds already, so a move would change many references for no gain.
 - **X10, the agent files stay listed (head ruling, 11 Dec).** `.claude/`, `.mcp.json` and `**/CLAUDE.md` are listed from Claude Code's documentation [inferred, not measured under strace]: settings there grant permissions, hooks run commands on every tool call, and `CLAUDE.md` holds the rules every agent here reads (kinds 8 and 11). An entry listed in error costs one Opus build; one missing would let the hands change what every agent obeys.
 
+## Changes after the second crucial review (X11 to X27)
+The second crucial review (C2 for correctness and A2 for evasion, at a882343) found four majors and nine minors; seven of C2's plants and eight of A2's ten lived. The head ruled X11 to X27. Each change was driven by a test that failed first (red logs P001-A.CRUCIAL.r10 for `scripts/crucial.mjs` and r11 for `scripts/budget.py` and `scripts/task-lines.mjs`), or, where the code already held, by a killing test for a plant that lived.
+- **X11, branches from before D-208 are pinned, not retagged.** rework-I3b and rework-A4b are Opus-signed and older than D-208; after a merge the check judged them and failed on their untagged lines, and rewriting those lines would falsify the record. `plan/crucial-anchor.txt` may hold `before-D-208 <full id>` lines after the anchor; the check judges `<anchor>..HEAD` less every commit a pin reaches, for the commit rules and the task lines alike (R2). A malformed pin line, or a pin that names an object that is not a commit, fails, naming the line; a pin git does not have is skipped. Pins: 40d23c4 and a5a6540.
+- **X12, `scripts/p001/platform-facts.sh` is kind 9 and its test kind 8**, like android-sdk.sh: both keep secret-bearing variables out of their output. Listed; the derivation's lines are corrected.
+- **X13, a path the check reads that is not a regular file fails, naming it** ("is not a file"), with exit 1 and `crucial_ok false`, not a crash: the list, the anchor file and, by the stricter reading, a tasks path (R1, R2, R4).
+- **X14 (C2-1), killing tests for C2's plants CR-C, CR-G and CR-E**: two merge bases where one parent deleted a listed file that a hands merge keeps; `Claude<TAB>Sonnet`; and a CRLF working tree, which X20 made a test of reading HEAD.
+- **X15 (C2-2, A2-4), a lone CR, U+2028 or U+2029.** The reader read a line only up to such a character, so a line that hid a `[hands]` path or an untagged task after one passed. `scripts/task-lines.mjs` now ends a line at LF only (`([^]*)$`), so budget.py's `share` and `target` count such a task line (R7), and R4 fails any tasks-file line that holds one, named.
+- **X16, `scripts/test/p001-progress.test.mjs` is listed** (kind 8): it runs `scripts/progress.py`, which X9 lists.
+- **X17 (C2-4), budget.py without `node` on PATH stops with exit 2 and a message**, not a traceback (R7).
+- **X18 (C2-5), an anchor line ended by a lone CR is refused**: a line ends in LF or CRLF (R2).
+- **X19, readings pinned by tests (C2's TL-A, TL-B, TL-C, CR-B)**: `T7A` has no tags; a tab separates tags; `-  [ ] T1` is not a task line; a tab before `#` in an entry is refused like a blank.
+- **X20 (A2-1, major), the check judges HEAD (D-211).** It read the list, the anchor file and the tasks files from the working tree, so an uncommitted edit of the anchor or the list, a sparse checkout without `specs/`, a clean filter or a CRLF working tree changed its verdict. It now reads them from HEAD's tree (`ls-tree`, `cat-file`) and blames HEAD; the byte check that guarded a blame of the working tree is gone, and uncommitted lines are judged once committed (R1, R2, R4, R6; rows 1, 4 and 10).
+- **X21 (A2-2, major), only UTF-8 commit messages.** A commit with `i18n.commitEncoding=UTF-16` and UTF-8 bytes showed git an empty message, so its trailer was lost. A judged commit whose encoding header is not UTF-8 fails, named, and under such a header the trailer is also looked for in the commit's bytes (R3; rows 6 and 6a).
+- **X22 (A2-3, major), `**/CLAUDE.local.md` and `**/AGENTS.md` are listed** (kind 8 as X10), with derivation lines.
+- **X23 (A2-5), a tasks file a judged commit creates is judged whole**, whatever blame's origin: a `git mv` of an old file into a new tasks path kept its lines' old commits (R4; row 3).
+- **X24 (A2-6), a backticked word is a path when it holds a `/`, names a file in HEAD, or matches an entry**, so an untracked `.mcp.json` on a `[hands]` line fails (R4).
+- **X25 (A2-7), a hands merge keeps each listed path as a parent whose own list matches it has it.** A hands edit made before main listed its folder came in through a hands merge of main, which the base rule passed. Both rules now apply (R3).
+- **X26 (A2-8), entries match in any letter case**, on task lines too, and the list and the anchor file are crucial in any case (R1, R3, R4).
+- **X27, killing tests for A2's plants that lived**: A (no blank after the colon), B (a trailer followed by `Claude-Session:`), E (a mode-only change, with X25), F (`./GNUmakefile` on a task line), G (an octopus whose third parent alone lists the path), I (GIT_COMMON_DIR, GIT_INDEX_FILE and GIT_OBJECT_DIRECTORY passed to the check); C went with X20 and J is equivalent once X15 holds ("Defect list").
+
 ## Assumptions
-- [inferred] Task lines from before D-208 keep the tag they have, or none, until they are changed. They record who really built them.
+- [inferred] Task lines from before D-208 keep the tag they have, or none, until they are changed. They record who really built them. Their branches are pinned in `plan/crucial-anchor.txt` (X11), not retagged.
 - [chosen by the builder, 11 Dec; the stricter readings where the rules above are open]
   - (Withdrawn by X1: the anchor is pinned, so a missing anchor fails the check.)
   - A boundary commit "comes after" the anchor when the anchor does not reach it, a boundary on another branch included. The fetch named is `git fetch --unshallow`.
   - A hands merge: where no parent changed a listed path from the single merge base, the merge keeps the base's version. Where parents changed it differently, it cannot keep both, so it fails. An octopus merge takes the octopus merge base.
   - A list in force (at a first parent, or at any parent of a merge) that holds a bad line fails each hands commit judged against it; its good entries still apply.
-  - A trailer may have spaces or tabs between `Co-Authored-By:`, `Claude` and the model's name.
+  - A trailer may have spaces or tabs between `Co-Authored-By:`, `Claude` and the model's name, or none after the colon (X27).
   - A task line may start with spaces or tabs, as `scripts/budget.py` reads them, and its id need not end its word: `T3:` is a task line whose first word after the id is `:`, so it has no tags.
   - Tags are case-sensitive, and a word that is not all bracket groups (`[head]x`) ends the tags.
-  - The paths on a task line are checked against the working-tree list; "a tracked file" is a path in the index.
+  - The paths on a task line are checked against HEAD's list; "a tracked file" is a path in HEAD (X20: it was the working tree's list and the index).
   - A list line that is only spaces, or that has a tab at either end, is refused as "has a space at either end".
-  - When git blame does not read a tasks file's bytes (a filter, an attribute or a work tree elsewhere), the check fails, naming the file, rather than judge lines it cannot see.
+  - (Withdrawn by X20: blame reads HEAD, so no filter, attribute or work tree changes what it reads, and the byte check is gone.)
 - [chosen by the builder in the fix pass, 11 Dec; the stricter readings where X1 to X8 are open]
   - The list and the anchor file are crucial for every hands commit, not only for merges (X2 names the merge's change; a plain commit that adds or changes them is the same change).
   - X7: a hands merge with no merge base fails on every listed path in the merge or in any parent, the paths the sides agree on included.
-  - The anchor must hold the list, and the anchor file is read from the working tree, as the list is; it may end in LF or CRLF, nothing else.
+  - The anchor must hold the list, and the anchor file is read from HEAD, as the list is (X20); each line ends in LF or CRLF, and the last may end in neither (X18).
   - A ` # note` after an entry is refused, not read as a comment (X6), and an indented `#` line is refused as "has a space at either end".
   - A task-line path that starts with `/` leaves the repository and fails, as `../x` does.
   - `**/` alone is refused with `**`: once normalized it would name every path, as `**` would.
-  - The Python entries (`scripts/*.py` and the rest) make `scripts/progress.py` crucial, though D-210 makes tool scripts `[head-band]`: a module beside budget.py is what its imports load. Its test and evidence stay ordinary, since no listed script imports it. Ruled by the head as X9.
+  - The Python entries (`scripts/*.py` and the rest) make `scripts/progress.py` crucial, though D-210 makes tool scripts `[head-band]`: a module beside budget.py is what its imports load. Ruled by the head as X9. Its test is listed, since it runs the script (X16); its evidence stays ordinary.
   - `.claude/`, `.mcp.json` and `**/CLAUDE.md` are listed (kind 9) though no gate tool reads them: Claude Code reads them by default in every session, the head's included, and settings and hooks there run commands. Ruled by the head as X10.
   - `legacy/` is ordinary (only `legacy/mobile/.gitignore` is crucial, through `**/.gitignore`): no check, build, test or lint reads it. Of `.emergent/`, the crons, `crons.yml`, the settings, the markers and the stripped names are listed; the browser timings are not. `tests/`, `e1_test_reports/`, `benchmarks/`, `reports/`, `.screenshots/` and `memory/` (but `ROADMAP-100.md`) are ordinary.
-  - `budget.py` runs the reader with the `node` on PATH, as the hands' own test commands do.
+  - `budget.py` runs the reader with the `node` on PATH, as the hands' own test commands do; without one it stops (X17).
+- [chosen by the builder in the second fix pass, 11 Dec; the stricter readings where X11 to X27 are open]
+  - X15: a lone CR, U+2028 or U+2029 fails on any line of a tasks file in HEAD, old lines and lines that are not task lines included (the ruling names no age). A CR at the end of the file's last line, with no LF after it, reads as a CRLF line end: blame shows the two alike.
+  - X25: the base rule of X2 and the parent-list rule both apply, and a merge must meet both. So where one parent's older list matches a path that the other parent, which no longer lists it, changed, a hands merge cannot keep either version, and the head merges it.
+  - X26: the `evidence/` and `specs/` exemption of a `[head]` line keeps its letter case (`Evidence/x` is not exempt), and the tasks files are `specs/<folder>/tasks.md` as written.
+  - X13: a tasks path that is a folder, a symlink or a gitlink fails too.
+  - X11: an empty line after the anchor is a malformed pin line. Pins do not relax R6: every boundary of a shallow clone must still be older than the anchor.
+  - X21: any judged commit with an encoding header that is not UTF-8 fails, a head commit included; `UTF-8`, `utf8` and `Utf-8` pass.
+  - X23: a judged commit creates a tasks file when its tree has a blob at the path and none of its parents' does (a root commit too); a merge creates none that one of its parents has.
+  - X20: an uncommitted task line is no longer judged; the gate judges it once it is committed. Where the work tree and HEAD differ, HEAD's verdict is the one given.

@@ -1,4 +1,4 @@
-# P001-A.CRUCIAL T002, regenerated in the fix pass (X4): how plan/crucial-paths.txt was derived (spec: "The first list")
+# P001-A.CRUCIAL T002, regenerated in the fix pass (X4) and the second fix pass (X12, X16, X22): how plan/crucial-paths.txt was derived (spec: "The first list")
 #
 # Every tracked file, in every top-level folder and at the root, on one line: the path, then its kind from
 # plan/crucial-test.md (1 money, 2 identity and access, 3 data and its safety, 4 safety of people, 5 correctness under load,
@@ -12,7 +12,8 @@
 # Beyond the spec's first list, the classification adds: scripts/hardened-git.mjs (the gate's git runner), verify-steps.mjs,
 # evidence-pack.mjs and contract-diff.mjs (proof tooling; their tests were already listed), restore-smoke.sh and
 # legacy-counts.py (data), scripts/p001/android-sdk.sh and its three test files (pinned checksums, secret-bearing
-# variables), scripts/test/e2e/auth.e2e.mjs (sign-in journeys), packages/fixtures/ (the fixtures of the spine's tests),
+# variables), scripts/p001/platform-facts.sh and its test (secret-bearing variables, X12), scripts/test/p001-progress.test.mjs
+# (it runs scripts/progress.py, X16), scripts/test/e2e/auth.e2e.mjs (sign-in journeys), packages/fixtures/ (the fixtures of the spine's tests),
 # plan/03-cost-plan.md (prices and caps), docs/GODS-PLAN.pdf and docs/books/ (the rules' sources), docs/decisions/,
 # docs/contracts/, docs/events/, docs/storage/, docs/approvals/ and docs/evidence/ (read by the legacy gates and code),
 # docs/policy/audience-policy.md (kind 4), docs/ops/deploy-checklist.md (kind 10), .gitconfig and .gitignore (kind 11).
@@ -34,17 +35,19 @@
 #   backend/, which is listed.
 # Named by the review (X4): .emergent/cron/ (the platform runs it every minute; dispatch_webhook.sh sends the webhooks) and
 # memory/product/TRIBE-BUILD-GUIDE/ROADMAP-100.md (budget.py's caps and forecast). Not measured but documented: Claude Code
-# reads .claude/, .mcp.json and CLAUDE.md in any folder by default in every session, the head's included.
+# reads .claude/, .mcp.json and CLAUDE.md in any folder by default in every session, the head's included; the review (X22)
+# read CLAUDE.local.md and AGENTS.md, in any folder, in the installed binary's own text.
 #
-# Entries that match no tracked file yet (each is a warning of the check, not a failure): GNUmakefile, makefile, RCS/,
+# Entries that match no tracked file yet (each is a warning of the check, not a failure): GNUmakefile, RCS/,
 # SCCS/, .eslintignore, eslint-suppressions.json, .eslintcache, npm-shrinkwrap.json, .npmrc, .yarnrc, .yarnrc.yml,
 # **/.gitattributes, .gitmodules, .mailmap, **/node_modules/ and .run/ (the default search above); scripts/*.pyc,
 # scripts/*.so and scripts/*/__init__.* (the rest of Python's import search beside budget.py); .emergent/crons.yml (the
-# crons the platform's watcher renders); .mcp.json (Claude Code). scripts/legacy-counts.py keeps its own entry, though
-# scripts/*.py, earlier in the list, matches it too.
+# crons the platform's watcher renders); .mcp.json and **/CLAUDE.local.md (Claude Code). Entries match in any letter case
+# (X26), so makefile matches Makefile. scripts/legacy-counts.py keeps its own entry, though scripts/*.py, earlier in the
+# list, matches it too.
 #
 # Check: each line marked with a kind matches an entry of plan/crucial-paths.txt and each "ordinary" line matches none
-# (0 mismatches, with the matcher of scripts/crucial.mjs). 4154 files: 2332 crucial, 1822 ordinary.
+# (0 mismatches, with the matcher of scripts/crucial.mjs). 4158 files: 2340 crucial, 1818 ordinary.
 
 .claude/agents/lean-worker.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
 .claude/skills/README.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
@@ -1966,6 +1969,10 @@ evidence/redlogs/P001-A.COST.json — kind 8 (the proof system): a red log of a 
 evidence/redlogs/P001-A.COST.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r1.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r1.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r10.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r10.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r11.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r11.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r3.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r3.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r4.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
@@ -2961,7 +2968,7 @@ memory/product/skills/test-driven-development/SKILL.md — ordinary: notes, rese
 memory/product/skills/test-driven-development/writing-good-tests.md — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
 memory/product/skills/tribe-design/SKILL.md — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
 memory/product/skills/ui-libraries/SKILL.md — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
-memory/product/skills/vercel-react-best-practices/AGENTS.md — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
+memory/product/skills/vercel-react-best-practices/AGENTS.md — kind 8 (the proof system): Claude Code reads an AGENTS.md or a CLAUDE.local.md in any folder it works in, the head's sessions included (X22; named in the installed binary's own text)
 memory/product/skills/vercel-react-best-practices/README.md — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
 memory/product/skills/vercel-react-best-practices/SKILL.md — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
 memory/product/skills/vercel-react-best-practices/metadata.json — ordinary: notes, research, copies of skills and the reports of the earlier try phases; make numbers and make scans judge some of them (they are what the check reads, not how it reads), and no tool reads one as its program or settings
@@ -4030,12 +4037,12 @@ scripts/mobile-switch.sh — ordinary: switches what the preview serves, run by 
 scripts/mutate.mjs — kind 8 (the proof system): the gate, red logs and their judge, the mutation runner, the card checker, the crucial-paths check and its task-line reader (X5)
 scripts/numbers-lint.mjs — kind 8 (the proof system): a scan or lint that make verify runs, or its allowlist
 scripts/p001/android-sdk.sh — kind 9 (security): checks every download against a pinned checksum and keeps secret-bearing variables out of its output
-scripts/p001/platform-facts.sh — ordinary: prints platform facts; nothing is parsed or judged
+scripts/p001/platform-facts.sh — kind 9 (security): keeps every secret-bearing variable, a proxy address included, out of its output (P001-A.A R3), as android-sdk.sh does (X12)
 scripts/p004-meters.mjs — ordinary: a meter or report run by hand; it prints numbers and decides nothing
 scripts/pack.mjs — ordinary: a tool script that the gate, make verify and the scans neither load nor run; [head-band] by D-210
 scripts/pg-bootstrap.sh — kind 8 (the proof system): make testdb runs it
 scripts/planted.mjs — kind 8 (the proof system): the gate, red logs and their judge, the mutation runner, the card checker, the crucial-paths check and its task-line reader (X5)
-scripts/progress.py — kind 8 (the proof system): listed by scripts/*.py: Python puts the folder of budget.py, cost-report.py and legacy-counts.py first on their import path, so a module there shadows what they import (measured); progress.py itself is imported by none, so its test and evidence stay ordinary
+scripts/progress.py — kind 8 (the proof system): listed by scripts/*.py: Python puts the folder of budget.py, cost-report.py and legacy-counts.py first on their import path, so a module there shadows what they import (measured); progress.py itself is imported by none; its test runs it, so it is listed (X16), and its evidence stays ordinary
 scripts/redlog.mjs — kind 8 (the proof system): the gate, red logs and their judge, the mutation runner, the card checker, the crucial-paths check and its task-line reader (X5)
 scripts/rehearsal-report.mjs — ordinary: formats db/rehearse.mjs's JSON as a report; the rehearsal itself is db/rehearse.mjs
 scripts/restore-smoke.sh — kind 3 (data and its safety): backup and restore of the database, owners, grants and row policies included
@@ -4067,8 +4074,8 @@ scripts/test/mutate.test.mjs — kind 8 (the proof system): a test of a listed s
 scripts/test/p001-android-sdk.canaries.mjs — kind 8 (the proof system): the tests of scripts/p001/android-sdk.sh, a crucial script
 scripts/test/p001-android-sdk.integration.mjs — kind 8 (the proof system): the tests of scripts/p001/android-sdk.sh, a crucial script
 scripts/test/p001-android-sdk.test.mjs — kind 8 (the proof system): the tests of scripts/p001/android-sdk.sh, a crucial script
-scripts/test/p001-platform-facts.test.mjs — ordinary: tests scripts/p001/platform-facts.sh, which judges nothing
-scripts/test/p001-progress.test.mjs — ordinary: tests scripts/progress.py, an ordinary tool script, and runs no listed script
+scripts/test/p001-platform-facts.test.mjs — kind 8 (the proof system): the test of scripts/p001/platform-facts.sh, a crucial script (X12)
+scripts/test/p001-progress.test.mjs — kind 8 (the proof system): runs scripts/progress.py, which scripts/*.py lists (X9, X16)
 scripts/test/p001-verify-steps.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/p007-contract.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/p007-issuer.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)

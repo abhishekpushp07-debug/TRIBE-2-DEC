@@ -1,0 +1,573 @@
+✔ crucial: a bad list line fails the check (114.866141ms)
+✔ crucial: exact, folder and pattern entries match as written (129.079605ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (125.725517ms)
+✔ crucial: CRLF entries match and unmatched entries warn (239.57446ms)
+✔ crucial: a missing list fails the check (61.847708ms)
+✔ crucial: commits the anchor reaches are not judged (126.674833ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (124.664ms)
+✔ crucial: a list added on a side branch does not move the anchor (118.840968ms)
+✔ crucial: the list in force at the parent is used (134.445844ms)
+✔ crucial: a hands commit to a crucial path fails (127.011511ms)
+✔ crucial: the failure names the commit, the path and the entry (107.097963ms)
+✔ crucial: all failures are reported (127.120293ms)
+✔ crucial: a head commit to a crucial path passes (215.597813ms)
+✔ crucial: a hands commit to an ordinary path passes (95.955216ms)
+✔ crucial: a hands delete of a crucial path fails (102.905229ms)
+✔ crucial: a hands rename out of a crucial path fails (113.439366ms)
+✔ crucial: a hands change to the list itself fails (89.949723ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (138.146961ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (120.167993ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (301.862264ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (238.550547ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (118.925444ms)
+✔ crucial: an untagged new task line fails (116.523091ms)
+✔ crucial: a task line with two builder tags fails (149.118581ms)
+✔ crucial: an old untagged task line is exempt (143.653192ms)
+✔ crucial: an old untagged line fails once its box is ticked (134.248865ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (129.432925ms)
+✖ crucial: an uncommitted edit of the anchor, the list or a tasks file changes nothing (142.527748ms)
+✖ crucial: a sparse checkout without plan/ and specs/ changes nothing (92.46318ms)
+✖ crucial: a CRLF working tree and a clean filter change nothing (146.460793ms)
+✖ crucial: a list, anchor or tasks path that is not a file fails, naming it (127.917873ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (110.293597ms)
+✔ crucial: a [hands] task naming a crucial path fails (124.288164ms)
+✔ crucial: a builder line with no path fails (122.882937ms)
+✔ crucial: a path outside backticks fails (131.951663ms)
+✔ crucial: a backticked command is not a path (130.517043ms)
+✔ crucial: user diff settings do not hide a path (192.124456ms)
+✖ crucial: repo settings and replace refs do not hide a change (185.546654ms)
+✔ crucial: a graft file does not hide a commit (221.23847ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (775.500684ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (136.7324ms)
+✔ crucial: a folder at the list's path in a parent holds no list, so the anchor's applies (117.398524ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (145.321483ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (276.756949ms)
+✔ crucial: a CRLF task line is judged (114.393932ms)
+✔ crucial: a git error stops the check (104.066283ms)
+✔ crucial: any command but check is refused (158.365362ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (124.571005ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (386.923897ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (108.798297ms)
+✔ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (312.692869ms)
+✔ crucial: a rebase that rewrites the anchor fails, naming the anchor (167.756879ms)
+✔ crucial: an anchor id that names a tree or a file, not a commit, fails (197.342893ms)
+✖ crucial: a missing or malformed anchor file fails the check (516.145595ms)
+✔ crucial: a hands commit that adds or changes the list fails (152.529881ms)
+✔ crucial: a hands merge keeps a path main newly listed only as main changed it (147.330118ms)
+✔ crucial: a hands merge is judged against every parent's list (298.447853ms)
+✔ crucial: a hands merge's own change to the list fails (127.392335ms)
+✔ crucial: a hands merge with no merge base fails on every crucial path (223.239092ms)
+✔ crucial: a hands octopus merge that drops a third parent's crucial change fails (119.883531ms)
+✔ crucial: a hands merge that adds a crucial file neither parent has fails (167.629737ms)
+✔ crucial: a/**/ matches every path below a (160.192219ms)
+✔ crucial: a folder entry matches the bare path, as a symlink would be (129.357335ms)
+✔ crucial: a final ** matches its folder written with a slash (141.372859ms)
+✔ crucial: * matches zero characters (136.609381ms)
+✔ crucial: list entries are normalized, and one that leaves the repository is refused (147.179618ms)
+✔ crucial: task-line paths are normalized before matching (158.262991ms)
+✔ crucial: the evidence and specs exemption needs the slash (151.859452ms)
+✔ crucial: a tab inside backticks is not a path (144.59635ms)
+✔ crucial: a comment after an entry, or an indented one, is refused (110.530542ms)
+✔ crucial: task paths are judged against HEAD's list (247.952493ms)
+✔ crucial: a linked worktree of a shallow clone reads the clone's shallow file (216.499081ms)
+✔ crucial: SUITE's T7a to T7e task lines pass (229.318831ms)
+✔ crucial: a hands commit that changes the anchor file fails (122.750407ms)
+✔ crucial: an absolute path on a task line leaves the repository (131.501945ms)
+✔ crucial: task-lines.mjs refuses no file, and a file it cannot read (119.608745ms)
+✖ crucial: a pinned pre-D-208 branch is not judged, but a later change to its task line is (201.935411ms)
+✖ crucial: a pin that is malformed or names no commit fails, naming its line; one git does not have is skipped (135.343439ms)
+✖ crucial: a hands commit that adds a pin fails, though the pin hides the commit before it (247.853526ms)
+✖ crucial: a commit whose message is not UTF-8 fails, and its trailer is read from its bytes (174.775961ms)
+✖ crucial: a commit message that holds a NUL byte fails the check (103.2605ms)
+✖ crucial: a hands merge keeps a listed path only as a parent that lists it has it (124.717177ms)
+✖ crucial: entries match in any letter case (101.811465ms)
+✖ crucial: a name that an entry matches is a path, though no file has it (95.037654ms)
+✖ crucial: a tasks file moved into place after the anchor is judged whole (103.412449ms)
+✖ crucial: a tasks-file line with a lone CR, U+2028 or U+2029 fails (103.308116ms)
+✔ crucial: T7A has no tags, a tab separates tags, and two blanks after the dash make no task line (116.104645ms)
+✔ crucial: a tab before a # in an entry is refused like a blank (91.852664ms)
+✔ crucial: with two merge bases, a hands merge that keeps a crucial file one parent deleted fails (133.011529ms)
+✔ crucial: a trailer with a tab inside, none after the colon, or a line after it is the hands' (148.384457ms)
+✔ crucial: a path that holds a slash only before it is normalized is a path (146.751608ms)
+✔ crucial: a hands octopus merge is judged by its third parent's list (135.479208ms)
+✖ crucial: GIT_COMMON_DIR, GIT_INDEX_FILE and the caller's other GIT_ variables do not reach the check's git (167.779749ms)
+ℹ tests 93
+ℹ suites 0
+ℹ pass 76
+ℹ fail 17
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 15234.034533
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:361:1
+✖ crucial: an uncommitted edit of the anchor, the list or a tasks file changes nothing (142.527748ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/U/tasks.md:2: [hands] names docs/y.md, which matches docs/',
+  +   'specs/V/tasks.md:2: carries 0 builder tags, not one'
+  -   '9bcdad9: scripts/x.mjs matches scripts/ (a hands commit)',
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:377:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/U/tasks.md:2: [hands] names docs/y.md, which matches docs/', 'specs/V/tasks.md:2: carries 0 builder tags, not one' ],
+    expected: [ '9bcdad9: scripts/x.mjs matches scripts/ (a hands commit)', 'specs/U/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:381:1
+✖ crucial: a sparse checkout without plan/ and specs/ changes nothing (92.46318ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'plan/crucial-paths.txt is missing'
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:386:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-paths.txt is missing' ],
+    expected: [ 'specs/U/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:390:1
+✖ crucial: a CRLF working tree and a clean filter change nothing (146.460793ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   "specs/U/tasks.md: git blame does not read the file's bytes (a filter or an attribute changes them)"
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:398:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ "specs/U/tasks.md: git blame does not read the file's bytes (a filter or an attribute changes them)" ],
+    expected: [ 'specs/U/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:402:1
+✖ crucial: a list, anchor or tasks path that is not a file fails, naming it (127.917873ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '                   ^',
+  +   '    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)',
+  +   '    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {',
+  +   '    at async node:internal/modules/esm/loader:647:26',
+  +   '    at file://<repo>/scripts/crucial.mjs:61:50',
+  +   '    at readFileSync (node:fs:483:20)',
+  +   '    return binding.readFileUtf8(path, stringToFlags(options.flag));',
+  +   "  code: 'EISDIR',",
+  +   '  errno: -21,',
+  +   "  syscall: 'read'",
+  +   'Error: EISDIR: illegal operation on a directory, read',
+  +   'Node.js v24.22.3',
+  +   'node:fs:483',
+  +   '}'
+  -   'plan/crucial-paths.txt is not a file'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:407:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '                   ^', '    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)', '    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {', '    at async node:internal/modules/esm/loader:647:26', '    at file://<repo>/scripts/crucial.mjs:61:50', '    at readFileSync (node:fs:483:20)', '    return binding.readFileUtf8(path, stringToFlags(options.flag));', "  code: 'EISDIR',", '  errno: -21,', "  syscall: 'read'", 'Error: EISDIR: illegal operation on a directory, read', 'Node.js v24.22.3', 'node:fs:483', '}' ],
+    expected: [ 'plan/crucial-paths.txt is not a file' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:466:1
+✖ crucial: repo settings and replace refs do not hide a change (185.546654ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '5969153: crucial/a.txt matches crucial/ (a hands commit)',
+      'specs/U/tasks.md:2: carries 0 builder tags, not one',
+  +   "specs/V/tasks.md: git blame does not read the file's bytes (a filter or an attribute changes them)"
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:487:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '5969153: crucial/a.txt matches crucial/ (a hands commit)', 'specs/U/tasks.md:2: carries 0 builder tags, not one', "specs/V/tasks.md: git blame does not read the file's bytes (a filter or an attribute changes them)" ],
+    expected: [ '5969153: crucial/a.txt matches crucial/ (a hands commit)', 'specs/U/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:674:1
+✖ crucial: a missing or malformed anchor file fails the check (516.145595ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'plan/crucial-anchor.txt does not hold one full commit id'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:680:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'plan/crucial-anchor.txt does not hold one full commit id' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:930:1
+✖ crucial: a pinned pre-D-208 branch is not judged, but a later change to its task line is (201.935411ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'plan/crucial-anchor.txt does not hold one full commit id'
+  + ]
+  - []
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:944:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-anchor.txt does not hold one full commit id' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:950:1
+✖ crucial: a pin that is malformed or names no commit fails, naming its line; one git does not have is skipped (135.343439ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'plan/crucial-anchor.txt does not hold one full commit id'
+  -   'plan/crucial-anchor.txt line 2: b16602e is not a commit'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:967:5)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-anchor.txt does not hold one full commit id' ],
+    expected: [ 'plan/crucial-anchor.txt line 2: b16602e is not a commit' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:971:1
+✖ crucial: a hands commit that adds a pin fails, though the pin hides the commit before it (247.853526ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'plan/crucial-anchor.txt does not hold one full commit id'
+  -   '73764a0: plan/crucial-anchor.txt matches plan/crucial-anchor.txt (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:976:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-anchor.txt does not hold one full commit id' ],
+    expected: [ '73764a0: plan/crucial-anchor.txt matches plan/crucial-anchor.txt (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:999:1
+✖ crucial: a commit whose message is not UTF-8 fails, and its trailer is read from its bytes (174.775961ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '9200c23: crit/a.txt matches crit/ (a hands commit)',
+  -   '9200c23: the check reads only UTF-8 commit messages (encoding IBM037)',
+      '9df15f9: crit/a.txt matches crit/ (a hands commit)',
+  -   'afbd464: crit/a.txt matches crit/ (a hands commit)',
+  -   'afbd464: the check reads only UTF-8 commit messages (encoding UTF-16)',
+  -   'c372522: the check reads only UTF-8 commit messages (encoding latin1)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1012:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '9200c23: crit/a.txt matches crit/ (a hands commit)', '9df15f9: crit/a.txt matches crit/ (a hands commit)' ],
+    expected: [ '9200c23: crit/a.txt matches crit/ (a hands commit)', '9200c23: the check reads only UTF-8 commit messages (encoding IBM037)', '9df15f9: crit/a.txt matches crit/ (a hands commit)', 'afbd464: crit/a.txt matches crit/ (a hands commit)', 'afbd464: the check reads only UTF-8 commit messages (encoding UTF-16)', 'c372522: the check reads only UTF-8 commit messages (encoding latin1)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1016:1
+✖ crucial: a commit message that holds a NUL byte fails the check (103.2605ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'a commit from the anchor 5d8029d to HEAD holds a NUL byte, so its message cannot be read'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1020:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'a commit from the anchor 5d8029d to HEAD holds a NUL byte, so its message cannot be read' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1024:1
+✖ crucial: a hands merge keeps a listed path only as a parent that lists it has it (124.717177ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   '7f773ac: crit2/x.txt matches crit2/ (a hands merge that does not keep the version of a parent that lists it)'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1032:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ '7f773ac: crit2/x.txt matches crit2/ (a hands merge that does not keep the version of a parent that lists it)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1046:1
+✖ crucial: entries match in any letter case (101.811465ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/U/tasks.md:2: [head] names CRIT/b.txt, which no entry matches',
+  -   '99548b8: Crit/a.txt matches crit/ (a hands commit)',
+  -   '99548b8: Plan/Crucial-Anchor.txt matches Plan/Crucial-Anchor.txt (a hands commit)',
+  -   '99548b8: claude.md matches CLAUDE.md (a hands commit)',
+  -   'specs/U/tasks.md:1: [hands] names Crit/a.txt, which matches crit/',
+      'specs/U/tasks.md:3: [head] names Evidence/u/r.txt, which no entry matches'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1052:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/U/tasks.md:2: [head] names CRIT/b.txt, which no entry matches', 'specs/U/tasks.md:3: [head] names Evidence/u/r.txt, which no entry matches' ],
+    expected: [ '99548b8: Crit/a.txt matches crit/ (a hands commit)', '99548b8: Plan/Crucial-Anchor.txt matches Plan/Crucial-Anchor.txt (a hands commit)', '99548b8: claude.md matches CLAUDE.md (a hands commit)', 'specs/U/tasks.md:1: [hands] names Crit/a.txt, which matches crit/', 'specs/U/tasks.md:3: [head] names Evidence/u/r.txt, which no entry matches' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1059:1
+✖ crucial: a name that an entry matches is a path, though no file has it (95.037654ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/U/tasks.md:1: names no path in backticks',
+  +   'specs/U/tasks.md:2: names no path in backticks'
+  -   'specs/U/tasks.md:1: [hands] names .mcp.json, which matches .mcp.json'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1064:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/U/tasks.md:1: names no path in backticks', 'specs/U/tasks.md:2: names no path in backticks' ],
+    expected: [ 'specs/U/tasks.md:1: [hands] names .mcp.json, which matches .mcp.json' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1068:1
+✖ crucial: a tasks file moved into place after the anchor is judged whole (103.412449ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'specs/U/tasks.md:2: carries 0 builder tags, not one'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1076:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'specs/U/tasks.md:2: carries 0 builder tags, not one' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1081:1
+✖ crucial: a tasks-file line with a lone CR, U+2028 or U+2029 fails (103.308116ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'specs/U/tasks.md:2: holds a lone CR, U+2028 or U+2029, which some readers take for a line break',
+  -   'specs/U/tasks.md:3: holds a lone CR, U+2028 or U+2029, which some readers take for a line break',
+  -   'specs/U/tasks.md:4: holds a lone CR, U+2028 or U+2029, which some readers take for a line break',
+  -   'specs/U/tasks.md:5: holds a lone CR, U+2028 or U+2029, which some readers take for a line break'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1089:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'specs/U/tasks.md:2: holds a lone CR, U+2028 or U+2029, which some readers take for a line break', 'specs/U/tasks.md:3: holds a lone CR, U+2028 or U+2029, which some readers take for a line break', 'specs/U/tasks.md:4: holds a lone CR, U+2028 or U+2029, which some readers take for a line break', 'specs/U/tasks.md:5: holds a lone CR, U+2028 or U+2029, which some readers take for a line break' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:1149:1
+✖ crucial: GIT_COMMON_DIR, GIT_INDEX_FILE and the caller's other GIT_ variables do not reach the check's git (167.779749ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/U/tasks.md:1: names no path in backticks'
+  -   'specs/U/tasks.md:1: [hands] names CLAUDE.md, which matches CLAUDE.md'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:74:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1154:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/U/tasks.md:1: names no path in backticks' ],
+    expected: [ 'specs/U/tasks.md:1: [hands] names CLAUDE.md, which matches CLAUDE.md' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

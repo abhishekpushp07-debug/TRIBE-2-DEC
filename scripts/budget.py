@@ -62,7 +62,10 @@ HEAD = ('[head]', '[head-band]')  # P001-A.CRUCIAL R7 (D-208, D-210): the head's
 def task_lines(paths):
     """R26, P001-A.CRUCIAL X5: the task lines of each tasks file, read by scripts/task-lines.mjs, the reader of the crucial
     check: an id (T7a too) and the builder tags right after it."""
-    p = subprocess.run(['node', os.path.join(HERE, 'task-lines.mjs'), *paths], capture_output=True, text=True)
+    try:
+        p = subprocess.run(['node', os.path.join(HERE, 'task-lines.mjs'), *paths], capture_output=True, text=True)
+    except FileNotFoundError:  # X17: no node on PATH
+        die('budget.py: node is not on PATH, and scripts/task-lines.mjs needs it to read the task lines', 2)
     if p.returncode:
         die(p.stderr.strip(), 2)
     return [json.loads(l) for l in p.stdout.splitlines()]
