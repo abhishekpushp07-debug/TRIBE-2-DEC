@@ -14,5 +14,5 @@
 - Blame: `git blame --porcelain -- <file>` on the working tree; commit 0000000… means uncommitted. One ancestry test per distinct commit, cached.
 - Order (amended 11 Dec): branch `gp-crucial2` from `tribe` at 553182d (gp-tools and gp-suite merged). T001, T002 and T004 first; T003 changes `scripts/gate.mjs` and `scripts/test/gate.test.mjs`, which branch `gp-fu` (P001-A.GP's follow-ups) also changes, so T003 waits until gp-fu merges into tribe, then tribe is merged into gp-crucial2 and T003 is built on it.
 - Slices: 0 ordinary, 1 crucial (the whole unit).
-- Review: the crucial review of Rule 70 (three reviewers on each of two lenses), then 3 reviewers on the fix diff.
+- Review: the crucial review of Rule 70 on two lenses, correctness and evasion, as D-213 runs it: one reviewer per lens on the build; after the fixes, one new reviewer per lens on the fixed code, which is also the fix check; a third per lens only when the second finds a new blocker or major. A blocker pauses the queue until the head rules. (Part 1 had C1 and A1; A1's blocker paused C2 to A3.)
 - Skills: test-driven-development, lean-context.
