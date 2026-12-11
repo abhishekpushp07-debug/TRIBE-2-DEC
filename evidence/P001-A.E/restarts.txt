@@ -1,0 +1,108 @@
+# made at 9fba434 (branch e-v1), as root: the measuring block of `specs/P001-A.E/plan.md`, run once from the repository root in one shell, each command line printed as `$ ` before its output (P001-A.E T007; R3, R4, R7)
+$ B=/usr/lib/postgresql/18/bin; d=$(mktemp -d /var/tmp/p001-e-XXXXXX); chmod 755 $d; p=$(node -e 's=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
+$ boot() { local t0=$(date +%s%N); PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh >/dev/null || echo "bootstrap failed"; echo "scale=3; ($(date +%s%N) - $t0) / 1000000000" | bc; }
+$ sql() { runuser -u postgres -- $B/psql -h $d/data/run -p $p -U postgres -d tribe_dev -qAt -c "$1"; }
+$ gone() { local t0=$(date +%s%N); while [ -n "$(for q in "$@"; do [ -d /proc/$q ] && echo $q; done)" ]; do sleep 0.05; done; echo "scale=3; ($(date +%s%N) - $t0) / 1000000000" | bc; }
+$ nproc; cat /proc/loadavg
+4
+1.98 1.76 1.57 2/215 15862
+# K4, data side: 10 rebuilds from an empty folder; after the first, the size against Avail (R7)
+$ for i in $(seq 10); do [ -f $d/data/postmaster.pid ] && runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop >/dev/null; rm -rf $d/data $d/.pgdata-app.env; echo "K4 run $i: $(boot) s" | tee -a $d/times; [ $i = 1 ] && du -sb $d/data && df -B1 --output=avail $d | tail -1; done
+K4 run 1: 1.101 s
+48961433	/var/tmp/p001-e-lkSETQ/data
+40857661440
+K4 run 2: 1.128 s
+K4 run 3: 1.048 s
+K4 run 4: 1.101 s
+K4 run 5: 1.062 s
+K4 run 6: 1.054 s
+K4 run 7: 1.111 s
+K4 run 8: 1.139 s
+K4 run 9: 1.107 s
+K4 run 10: 1.123 s
+# R3: 10 runs with the server up
+$ for i in $(seq 10); do echo "no-op run $i: $(boot) s" | tee -a $d/times; done
+no-op run 1: .249 s
+no-op run 2: .242 s
+no-op run 3: .240 s
+no-op run 4: .252 s
+no-op run 5: .274 s
+no-op run 6: .247 s
+no-op run 7: .238 s
+no-op run 8: .235 s
+no-op run 9: .249 s
+no-op run 10: .230 s
+$ sql "create table e_probe(i int)"; cat /proc/loadavg
+2.23 1.82 1.59 2/227 23254
+$ for i in $(seq 10); do sql "insert into e_probe values ($i)"; PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh stop >/dev/null; echo "K1 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")" | tee -a $d/times; done
+K1 run 1: .351 s, row 1
+K1 run 2: .350 s, row 1
+K1 run 3: .352 s, row 1
+K1 run 4: .356 s, row 1
+K1 run 5: .354 s, row 1
+K1 run 6: .357 s, row 1
+K1 run 7: .352 s, row 1
+K1 run 8: .349 s, row 1
+K1 run 9: .368 s, row 1
+K1 run 10: .367 s, row 1
+$ for i in $(seq 11 20); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); kill -KILL $m; r=$(gone $m); echo "K2 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i"), postmaster reaped after $r s" | tee -a $d/times; done
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 11: .355 s, row 1, postmaster reaped after 1.714 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 12: .377 s, row 1, postmaster reaped after 1.607 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 13: .360 s, row 1, postmaster reaped after 1.604 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 14: .344 s, row 1, postmaster reaped after 1.608 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 15: .378 s, row 1, postmaster reaped after 1.654 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 16: .359 s, row 1, postmaster reaped after 1.607 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 17: .358 s, row 1, postmaster reaped after 1.607 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 18: .368 s, row 1, postmaster reaped after 1.605 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 19: .378 s, row 1, postmaster reaped after 1.607 s
+pg_ctl: another server might be running; trying to start server anyway
+K2 run 20: .360 s, row 1, postmaster reaped after 1.611 s
+$ for i in $(seq 21 30); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); all="$m $(cat /proc/$m/task/$m/children)"; kill -STOP $all; kill -KILL $all; r=$(gone $all); echo "K3 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i"), $(echo $all | wc -w) processes reaped after $r s" | tee -a $d/times >/dev/null; tail -1 $d/times; done
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 21: .331 s, row 1, 9 processes reaped after 1.602 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 22: .386 s, row 1, 9 processes reaped after 1.657 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 23: .359 s, row 1, 9 processes reaped after 1.557 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 24: .332 s, row 1, 9 processes reaped after 1.606 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 25: .360 s, row 1, 9 processes reaped after 1.662 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 26: .367 s, row 1, 9 processes reaped after 1.614 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 27: .360 s, row 1, 9 processes reaped after 1.606 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 28: .355 s, row 1, 9 processes reaped after 1.606 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 29: .356 s, row 1, 9 processes reaped after 1.608 s
+pg_ctl: another server might be running; trying to start server anyway
+K3 run 30: .361 s, row 1, 9 processes reaped after 1.604 s
+$ cat /proc/loadavg; for k in K4 no-op K1 K2 K3; do grep "^$k run" $d/times | sed -E 's/^[^:]*: ([0-9.]+) s.*/\1/' | sort -n | awk -v k=$k '{a[NR]=$1} END {printf "%s: median %.3f s, max %.3f s, %d runs\n", k, (a[5]+a[6])/2, a[NR], NR}'; done
+1.81 1.77 1.58 2/229 8980
+K4: median 1.104 s, max 1.139 s, 10 runs
+no-op: median 0.244 s, max 0.274 s, 10 runs
+K1: median 0.353 s, max 0.368 s, 10 runs
+K2: median 0.360 s, max 0.378 s, 10 runs
+K3: median 0.359 s, max 0.386 s, 10 runs
+$ runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop; rm -rf $d
+waiting for server to shut down.... done
+server stopped
+# R7 after migrations: the main checkout's cluster after make testdb (the migrated template), at 9fba434
+$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); du -sb $R/.pgdata | cut -f1; df -B1 --output=avail $R | tail -1; runuser -u postgres -- /usr/lib/postgresql/18/bin/psql -h $R/.pgdata/run -U postgres -qAt -c "select datname, pg_database_size(datname) from pg_database order by 1"
+108973623
+40686768128
+postgres|7927487
+template0|7766543
+template1|7766543
+tribe_dev|8033983
+tribe_template|9115327
