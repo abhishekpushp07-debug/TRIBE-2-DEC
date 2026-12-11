@@ -1,13 +1,15 @@
-# P001-A.I planted defects: 121 of 121 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
-# Run 1, version 3f's tests: at commit 40d23c4, whose script and tests are as at 8e03dbf, the final code (this list as
-# at 40d23c4), in a throwaway git worktree (<scratch>/rework-I3f/wt-muta, removed afterwards), Node v24.22.3, 9 Dec 2026
-# from 17:41:22Z, NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/rework-I3f/tmp/muta, PATH=/opt/node24/bin:$PATH: real
-# 14m20.3s. Command (the worktree's own copy of the runner): python3
-# <scratch>/rework-I3f/wt-muta/evidence/P001-A.I/mutations.py <scratch>/rework-I3f/wt-muta <scratch>/rework-I3f/muta.txt
-# The first 4: the re-review of version 3e (spec conformance a 0: the guard's -L half dropped; break it a 0 and b 0: the
-# relative SDK path left relative; then the same line taken from HOME, and applied to an absolute path too). Then
-# version 3e's 117, the same names; "R11 checked after the SDK folder is made" now moves the preflight() call below
-# mkdir. After all runs, /platform-tools, /platforms, /build-tools and /android-sdk did not exist (break-it 10).
+# P001-A.I planted defects: 123 of 123 caught. Each line: one defect planted in scripts/p001/android-sdk.sh in a throwaway checkout, scripts/test/p001-android-sdk.test.mjs run whole with node --test --test-reporter=spec, then restored.
+# Run 1, T093's tests: at commit c9d3689, whose script is as at 8e03dbf and whose tests are as at d168eca, the final
+# code (this list as at 98dacab), in a throwaway git worktree (<scratch>/fuI/mutwt, removed afterwards), Node v24.22.3,
+# 11 Dec 2026 from 21:24:01Z to 21:36:46Z, NODE_TEST_CONTEXT unset, TMPDIR=<scratch>/fuI/mtmp (empty afterwards),
+# PATH=/opt/node24/bin:$PATH. Command (the worktree's own copy of the runner): python3
+# <scratch>/fuI/mutwt/evidence/P001-A.I/mutations.py <scratch>/fuI/mutwt <scratch>/fuI/muta.txt
+# The first 2: the 3f fix check's plants P1 (a relative SDK path taken from the script's folder) and P2 (only a path
+# that starts with - made absolute), both caught by R1's relative-path test only (red logs r12 and r13). Then version
+# 3f's 121, the same names. After the run, /platform-tools, /platforms, /build-tools and /android-sdk did not exist
+# (break-it 10). Version 3f's run of the 121: git show 14461b9:evidence/P001-A.I/mutations.txt
+CAUGHT   pass 16 fail 1  R1 a relative SDK path taken from the script's folder, not the working folder (3f fix check P1)  <- R1 a relative ANDROID_HOME that starts with 
+CAUGHT   pass 16 fail 1  R1 only a relative SDK path that starts with - made absolute (3f fix check P2)  <- R1 a relative ANDROID_HOME that starts with 
 CAUGHT   pass 16 fail 1  R11 a link to a regular file at android-cli passes (the -L half dropped; spec 0)  <- R11 anything in the way is refused with exit
 CAUGHT   pass 16 fail 1  R1 a relative SDK path left relative: a first - read as an option (break a 0, break b 0)  <- R1 a relative ANDROID_HOME that starts with 
 CAUGHT   pass 16 fail 1  R1 a relative SDK path taken from HOME, not the working folder  <- R1 a relative ANDROID_HOME that starts with 
