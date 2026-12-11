@@ -948,9 +948,10 @@ test("crucial: a pinned pre-D-208 branch is not judged, but a later change to it
 });
 
 test("crucial: a pin that is malformed or names no commit fails, naming its line; one git does not have is skipped", () => {
-  const r = repo([["anchor", [], { [L]: "a.txt\n", "a.txt": "0\n" }], ["r1", ["anchor"], { "a.txt": "1\n" }]]);
+  // side is off the anchor's line (X30): neither reaches the other
+  const r = repo([["old", [], { "o.txt": "0\n" }], ["side", ["old"], { "s.txt": "1\n" }], ["anchor", ["old"], { [L]: "a.txt\n", "a.txt": "0\n" }], ["r1", ["anchor"], { "a.txt": "1\n" }]]);
   const tree = git(r.d, ["rev-parse", `${r.anchor}^{tree}`]).trim(), blob = git(r.d, ["rev-parse", `${r.anchor}:a.txt`]).trim();
-  const bad = (n) => `${A} line ${n}: not "${PIN} <full commit id>"`, r1 = r.id("r1");
+  const bad = (n) => `${A} line ${n}: not "${PIN} <full commit id>"`, r1 = r.id("r1"), side = r.id("side");
   for (const [text, failures] of [
     [`${PIN} ${tree}\n`, [`${A} line 2: ${tree.slice(0, 7)} is not a commit`]],
     [`${PIN} ${blob}\n`, [`${A} line 2: ${blob.slice(0, 7)} is not a commit`]],
@@ -961,7 +962,7 @@ test("crucial: a pin that is malformed or names no commit fails, naming its line
     [`${PIN}  ${r1}\n`, [bad(2)]],
     [`${PIN} ${r1} x\n`, [bad(2)]],
     ["\n", [bad(2)]],
-    [`${PIN} ${r1}\r\n${PIN} ${r1}\r`, [bad(3)]],
+    [`${PIN} ${side}\r\n${PIN} ${side}\r`, [bad(3)]],
   ]) {
     commit(r.d, { [A]: `${r.anchor}\n${text}` });
     expect(check(r.d), failures);
@@ -969,7 +970,12 @@ test("crucial: a pin that is malformed or names no commit fails, naming its line
 });
 
 test("crucial: a hands commit that adds a pin fails, though the pin hides the commit before it", () => {
-  const r = repo([["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }], ["h0", ["anchor"], { "crit/a.txt": "1\n" }, hands("h0")]]);
+  const r = repo([
+    ["old", [], { "crit/a.txt": "0\n" }],
+    ["h0", ["old"], { "crit/a.txt": "1\n" }, hands("h0")],
+    ["anchor", ["old"], { [L]: "crit/\n" }],
+    ["m", ["anchor", "h0"], { "crit/a.txt": "1\n" }],
+  ]);
   expect(check(r.d), [by(r, "h0", "crit/a.txt", "crit/")]);
   commit(r.d, { [A]: `${r.anchor}\n${PIN} ${r.id("h0")}\n` }, hands("h1").trim());
   const h1 = git(r.d, ["rev-parse", "--short=7", "HEAD"]).trim();
@@ -1072,11 +1078,13 @@ test("crucial: a tasks file moved into place after the anchor is judged whole", 
 });
 
 // X15 (C2-2, A2-4): a tasks-file line that holds a lone CR, U+2028 or U+2029 fails, naming the line; an old line too.
+// X31 (C3-4): and every other break Python's splitlines() knows.
+const BREAK = "holds a line break other than LF (a lone CR, VT, FF, FS, GS, RS, U+0085, U+2028 or U+2029)";
 test("crucial: a tasks-file line with a lone CR, U+2028 or U+2029 fails", () => {
   const old = "# Tasks\n- [ ] T1 old\u2029line\n";
   const now = `${old}- [ ] T2 untagged\u2028more \`scripts/x.mjs\`\n- [ ] T3 [hands] \`docs/y.md\`\r- [ ] T4 [hands] \`scripts/x.mjs\`\n# a note\u2028\n- [ ] T5 [head] \`scripts/x.mjs\`\r\n`;
   const c = check(tasks(old, now).d);
-  const lone = (n) => at(n, "holds a lone CR, U+2028 or U+2029, which some readers take for a line break");
+  const lone = (n) => at(n, BREAK);
   expect(c, [lone(2), lone(3), lone(4), lone(5)]);
   assert.equal(c.out, "crucial_ok false (2 commits judged, 1 task lines judged)");
 });
@@ -1143,4 +1151,145 @@ test("crucial: GIT_COMMON_DIR, GIT_INDEX_FILE and the caller's other GIT_ variab
   const other = repo([["o1", [], { [L]: "CLAUDE.md\n", "o.txt": "0\n" }]]), g = join(other.d, ".git");
   const env = { GIT_COMMON_DIR: g, GIT_INDEX_FILE: join(g, "index"), GIT_OBJECT_DIRECTORY: join(g, "objects") };
   expect(check(r.d, env), [at(1, "[hands] names CLAUDE.md, which matches CLAUDE.md")]);
+});
+
+// The third fix pass (X28 to X33).
+// X28 (C3-1): every cat-file batch is NUL-separated, and a judged commit that adds a path holding a LF or CR (a rename or a
+// copy to it too) fails, naming it as git quotes it; such a path is named so in every other failure as well.
+const quotedByGit = (d) => git(d, ["ls-tree", "-r", "--name-only", "HEAD"]).split("\n").filter((l) => l.startsWith('"'));
+const adds = (id, p) => `${id.slice(0, 7)}: adds ${p}, a path that holds a LF or CR`;
+const headId = (d) => git(d, ["rev-parse", "HEAD"]).trim();
+test("crucial: a tasks path with a LF shifts no cat-file answer, and the commit that adds it fails", () => {
+  // c1 moves an old notes file into specs/u/tasks.md (X23: judged whole) and adds specs/a<LF>b/tasks.md
+  const r = repo([["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n", "notes/old.md": "# Notes\n- [ ] T1 old untagged `crit/a.txt`\n" }]]);
+  mkdirSync(join(r.d, "specs/u"), { recursive: true });
+  git(r.d, ["mv", "notes/old.md", "specs/u/tasks.md"]);
+  commit(r.d, { "specs/a\nb/tasks.md": "# Tasks\n- [ ] T1 untagged `crit/a.txt`\n" }, "c1");
+  const c1 = headId(r.d), lf = '"specs/a\\nb/tasks.md"';
+  assert.deepEqual(quotedByGit(r.d), [lf]);
+  const c = check(r.d);
+  expect(c, [adds(c1, lf), `${lf}:2: carries 0 builder tags, not one`, "specs/u/tasks.md:2: carries 0 builder tags, not one"]);
+  assert.equal(c.out, "crucial_ok false (2 commits judged, 2 task lines judged)");
+});
+
+test("crucial: a commit that adds or renames to a path holding a LF or CR fails, naming it as git quotes it", () => {
+  // h1 (hands) adds three such paths, one a gitlink that .gitmodules would hide; h2 renames docs/x.md to one; h3 deletes it
+  const sub = '[submodule "g"]\n\tpath = "docs/g\\nh"\n\tignore = all\n';
+  const r = repo([["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n", "docs/x.md": "x\n", ".gitmodules": sub }]]);
+  git(r.d, ["update-index", "--add", "--cacheinfo", `160000,${"1".repeat(40)},docs/g\nh`]);
+  commit(r.d, { "docs/ä\nb.md": "a\n", "crit/c\nd.txt": "c\n" }, hands("h1").trim());
+  const h1 = headId(r.d);
+  git(r.d, ["rm", "-q", "docs/x.md"]);
+  commit(r.d, { "docs/x\r.md": "x\n" }, "h2");
+  const h2 = headId(r.d), [cd, gh, xr, ab] = ['"crit/c\\nd.txt"', '"docs/g\\nh"', '"docs/x\\r.md"', '"docs/\\303\\244\\nb.md"'];
+  assert.deepEqual(quotedByGit(r.d), [cd, gh, xr, ab]);
+  git(r.d, ["rm", "-q", "docs/x\r.md"]);
+  commit(r.d, { "docs/y.md": "y\n" }, "h3");
+  expect(check(r.d), [adds(h1, cd), adds(h1, gh), adds(h1, ab), `${h1.slice(0, 7)}: ${cd} matches crit/ (a hands commit)`, adds(h2, xr)]);
+});
+
+test("crucial: a judged root commit that adds a LF path fails, as does the merge that brings it in", () => {
+  const lf = '"docs/r\\ns.md"', r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["r0", [], { [lf]: "r\n" }],
+    ["m0", ["anchor", "r0"], { [lf]: "r\n" }],
+  ]);
+  expect(check(r.d), [adds(r.id("r0"), lf), adds(r.id("m0"), lf)]);
+});
+
+test("crucial: a merge that brings in a LF path from a pinned branch fails, whichever parent comes first", () => {
+  const r = repo([
+    ["old", [], { "o.txt": "0\n" }],
+    ["p1", ["old"], { '"docs/p\\nq.md"': "p\n" }],
+    ["anchor", ["old"], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+  ], "anchor");
+  const p1 = r.id("p1"), lf = '"docs/p\\nq.md"';
+  commit(r.d, { [A]: `${r.anchor}\n${PIN} ${p1}\n` });
+  const tip = headId(r.d);
+  git(r.d, ["-c", "user.name=t", "-c", "user.email=t@x", "merge", "-q", "--no-edit", p1]);
+  const m1 = headId(r.d);
+  expect(check(r.d), [adds(m1, lf)]);
+  const m2 = git(r.d, ["-c", "user.name=t", "-c", "user.email=t@x", "commit-tree", `${m1}^{tree}`, "-p", p1, "-p", tip, "-m", "m2"]).trim();
+  git(r.d, ["reset", "-q", "--hard", m2]);
+  expect(check(r.d), [adds(m2, lf)]);
+});
+
+// X29 (C3-2): X25 compares the mode too. k1, a hands chmod made before main listed x/, passes; k2, a hands merge of main,
+// keeps k1's mode, which main, the parent that lists x/, does not have. The base rule passes it: only k1 changed the file.
+test("crucial: a hands merge that keeps a mode change made before main listed the path fails on X25", () => {
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n", "x/a.sh": "s\n" }],
+    ["k1", ["anchor"], { "x/a.sh": { mode: "100755", text: "s\n" } }, hands("k1")],
+    ["m1", ["anchor"], { [L]: "crit/\nx/\n" }],
+    ["k2", ["k1", "m1"], { [L]: "crit/\nx/\n" }, hands("k2")],
+  ]);
+  expect(check(r.d), [`${r.short("k2")}: x/a.sh matches x/ (a hands merge that does not keep the version of a parent that lists it)`]);
+});
+
+// X30 (C3-3): a pin is from before D-208, off the anchor's line: one the anchor reaches, or one that reaches the anchor,
+// fails, naming its line, and is not applied.
+test("crucial: a pin on the anchor's line fails, naming its line, and is not applied", () => {
+  const r = repo([
+    ["old", [], { "crit/a.txt": "0\n" }],
+    ["side", ["old"], { "o.txt": "1\n" }],
+    ["anchor", ["old"], { [L]: "crit/\n" }],
+    ["h1", ["anchor"], { "crit/a.txt": "1\n" }, hands("h1")],
+  ]);
+  const line = (n, name, why) => `${A} line ${n}: ${r.short(name)} is on the anchor's line (${why})`;
+  commit(r.d, { [A]: `${r.anchor}\n${PIN} ${r.id("h1")}\n${PIN} ${r.id("old")}\n${PIN} ${r.anchor}\n${PIN} ${r.id("side")}\n` });
+  expect(check(r.d), [line(2, "h1", "the anchor reaches it"), line(3, "old", "it reaches the anchor"), line(4, "anchor", "the anchor reaches it"), by(r, "h1", "crit/a.txt", "crit/")]);
+});
+
+// X31 (C3-4): VT, FF, FS, GS, RS and U+0085 break a line for Python's splitlines(); US (0x1f) does not.
+test("crucial: a tasks-file line with VT, FF, FS, GS, RS or U+0085 fails, as Python's splitlines() breaks there", () => {
+  const now = "# Tasks\n- [ ] T1 [head] `scripts/x.mjs`\v\n- [ ] T2 [head] `scripts/x.mjs`\f\n# \x1c\n# \x1d\n# \x1e\n# \x85\n# \x1f\n";
+  const c = check(tasks("# Tasks\n", now).d);
+  expect(c, [2, 3, 4, 5, 6, 7].map((n) => at(n, BREAK)));
+});
+
+// X32 (C3-5): with no HEAD commit the check fails with a message, not a stack trace.
+test("crucial: a repository with no commit fails with a message", () => {
+  const d = tmp();
+  git(d, ["init", "-q", "-b", "main"]);
+  const r = spawnSync(process.execPath, [SCRIPT, "check"], { cwd: d, env: process.env, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.equal(r.stdout, "crucial_ok false\n");
+  assert.equal(r.stderr, "HEAD names no commit (the repository has none yet)\n");
+});
+
+// X33 (C3 plants): two pins both applied; X23's "created" needs the commit's own blob; a staged name changes nothing.
+test("crucial: two pins in one file are both applied", () => {
+  const r = repo([
+    ["old", [], { "crit/a.txt": "0\n", "crit/b.txt": "0\n" }],
+    ["p1", ["old"], { "crit/a.txt": "1\n" }, hands("p1")],
+    ["p2", ["old"], { "crit/b.txt": "1\n" }, hands("p2")],
+    ["anchor", ["old"], { [L]: "crit/\n" }],
+    ["m1", ["anchor", "p1"], { "crit/a.txt": "1\n" }],
+    ["m2", ["m1", "p2"], { "crit/b.txt": "1\n" }],
+  ]);
+  expect(check(r.d), [by(r, "p1", "crit/a.txt", "crit/"), by(r, "p2", "crit/b.txt", "crit/")]);
+  commit(r.d, { [A]: `${r.anchor}\n${PIN} ${r.id("p1")}\n${PIN} ${r.id("p2")}\n` });
+  expect(check(r.d), []);
+});
+
+test("crucial: a tasks file older than a side branch's fork is not created by the branch or its merge", () => {
+  // s1 forks before the tasks file existed: neither s1 (which has no tasks file) nor m1 (whose first parent has it) creates it
+  const r = repo([
+    ["old", [], { "x.txt": "0\n" }],
+    ["t0", ["old"], { [T]: "# Tasks\n- [ ] T1 old untagged `scripts/x.mjs`\n" }],
+    ["anchor", ["t0"], { [L]: "scripts/\n", "scripts/x.mjs": "x\n" }],
+    ["s1", ["old"], { "y.txt": "1\n" }],
+    ["m1", ["anchor", "s1"], { "y.txt": "1\n" }],
+  ]);
+  const c = check(r.d);
+  expect(c, []);
+  assert.equal(c.out, "crucial_ok true (3 commits judged, 0 task lines judged)");
+});
+
+test("crucial: a name staged but not committed is no path", () => {
+  const r = repo([["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }], ["c1", ["anchor"], { [T]: "- [ ] T1 [head] `crit/a.txt` `foo`\n" }]]);
+  expect(check(r.d), []);
+  writeFileSync(join(r.d, "foo"), "f\n");
+  git(r.d, ["add", "foo"]);
+  expect(check(r.d), []);
 });

@@ -19,6 +19,11 @@ const LIST = "plan/crucial-paths.txt", ANCHOR = "plan/crucial-anchor.txt", PIN =
 const HANDS = /^co-authored-by:[ \t]*claude[ \t]+(sonnet|haiku)/im;
 const z = (...a) => git(a).split("\0").filter(Boolean);
 const short = (id) => id.slice(0, 7);
+// X28: a path as git quotes it (core.quotePath on): in double quotes, with \a \b \t \n \v \f \r \" \\, and octal for every other
+// control byte and every byte from 0x7f. A failure names a path that holds a control character so, and others as they are.
+const ESC = { 7: "a", 8: "b", 9: "t", 10: "n", 11: "v", 12: "f", 13: "r", 34: '"', 92: "\\" };
+const quoted = (p) => `"${[...Buffer.from(p)].map((c) => (ESC[c] ? `\\${ESC[c]}` : c < 0x20 || c >= 0x7f ? `\\${c.toString(8).padStart(3, "0")}` : String.fromCharCode(c))).join("")}"`;
+const named = (p) => (/[\x00-\x1f\x7f]/.test(p) ? quoted(p) : p);
 // git's exit 0 or 1 (merge-base answers no with 1); any other end is an error.
 function asks(args) {
   const r = spawnGit(args);
@@ -26,7 +31,8 @@ function asks(args) {
   return r;
 }
 // The object each spec names ("<commit>:<path>", or an id), as { id, type }, or null where there is none (one cat-file call).
-const objects = (specs) => git(["cat-file", "--batch-check"], { input: specs.map((s) => `${s}\n`).join("") }).split("\n")
+// X28: questions and answers are NUL-separated, so a path that holds a LF or CR is one question.
+const objects = (specs) => git(["cat-file", "--batch-check", "-Z"], { input: specs.map((s) => `${s}\0`).join("") }).split("\0")
   .map((l) => /^([0-9a-f]{40}|[0-9a-f]{64}) ([a-z]+) \d+$/.exec(l)).map((m) => (m ? { id: m[1], type: m[2] } : null));
 // The blob id at each "<commit>:<path>", or null where there is none.
 const blobsAt = (specs) => objects(specs).map((o) => (o?.type === "blob" ? o.id : null));
@@ -66,6 +72,8 @@ const tree = (id) => new Map(z("ls-tree", "-r", "-z", id).map((e) => { const t =
 if (process.argv.length !== 3 || process.argv[2] !== "check") { console.error("usage: node scripts/crucial.mjs check"); process.exit(2); }
 // X20: every file the check reads is read from HEAD. X13: the blob id of the regular file at p in HEAD; undefined where HEAD
 // has nothing at p, null where it has something else there (a folder, a symlink or a gitlink).
+// X32: with no commit at HEAD there is nothing to judge, and the check fails.
+if (objects(["HEAD"])[0]?.type !== "commit") { console.error("HEAD names no commit (the repository has none yet)"); console.log("crucial_ok false"); process.exit(1); }
 const head = tree("HEAD"), files = [...head.keys()];
 function fileAt(p) {
   const v = head.get(p);
@@ -87,7 +95,7 @@ for (const e of list.entries) if (!files.some((p) => e.re.test(p))) warnings.pus
 const shallow = git(["rev-parse", "--git-path", "shallow"]).replace(/\n$/, "");
 const bounds = existsSync(shallow) ? readFileSync(shallow, "utf8").split("\n").filter(Boolean) : [];
 const fetch = "run git fetch --unshallow";
-const anchorBlob = fileAt(ANCHOR), pins = [];
+const anchorBlob = fileAt(ANCHOR), pinLines = [], pins = [];
 let pinned = null, anchor = null, anchorList = null;
 if (!anchorBlob) failures.push(`${ANCHOR} is ${anchorBlob === null ? "not a file" : "missing"}`);
 else {
@@ -96,8 +104,8 @@ else {
   if (!pinned) failures.push(`${ANCHOR} does not hold one full commit id`);
   const given = lines.slice(1).map((l, i) => ({ n: i + 2, id: new RegExp(`^${PIN} ${ID}$`).exec(l)?.[1] }));
   for (const g of given.filter((g) => !g.id)) failures.push(`${ANCHOR} line ${g.n}: not "${PIN} <full commit id>"`);
-  const named = given.filter((g) => g.id), types = objects(named.map((g) => g.id));
-  named.forEach((g, i) => { if (types[i]?.type === "commit") pins.push(g.id); else if (types[i]) failures.push(`${ANCHOR} line ${g.n}: ${short(g.id)} is not a commit`); });
+  const ids = given.filter((g) => g.id), types = objects(ids.map((g) => g.id));
+  ids.forEach((g, i) => { if (types[i]?.type === "commit") pinLines.push(g); else if (types[i]) failures.push(`${ANCHOR} line ${g.n}: ${short(g.id)} is not a commit`); });
 }
 if (pinned) {  // else the file is missing, not a file or malformed, which failed above, and nothing is judged
   if (objects([pinned])[0]?.type !== "commit") failures.push(bounds.length ? `shallow clone: the anchor ${short(pinned)} is not here; ${fetch}` : `${ANCHOR}: the anchor ${short(pinned)} is not a commit in this repository`);
@@ -106,6 +114,11 @@ if (pinned) {  // else the file is missing, not a file or malformed, which faile
   else anchor = pinned;
 }
 const outside = anchor ? bounds.filter((b) => b === anchor || asks(["merge-base", "--is-ancestor", b, anchor]).status !== 0).sort() : [];
+// X30: a pin is off the anchor's line: one that the anchor reaches, or that reaches the anchor, fails and is not applied.
+for (const g of anchor ? pinLines : []) {
+  const why = asks(["merge-base", "--is-ancestor", anchor, g.id]).status === 0 ? "the anchor reaches it" : asks(["merge-base", "--is-ancestor", g.id, anchor]).status === 0 ? "it reaches the anchor" : null;
+  if (why) failures.push(`${ANCHOR} line ${g.n}: ${short(g.id)} is on the anchor's line (${why})`); else pins.push(g.id);
+}
 if (outside.length) failures.push(`shallow clone: the history from the anchor ${short(anchor)} to HEAD is not all here (boundary ${outside.map(short).join(", ")}); ${fetch}`);
 
 // R2, R3: every commit HEAD reaches and neither the anchor nor a pin reaches is judged. X21: its message must be UTF-8 (no
@@ -120,8 +133,17 @@ for (let i = 1; i < log.length; i += 3) {
   const hands = HANDS.test(log[i + 2]) || (enc !== "" && HANDS.test(git(["cat-file", "commit", id])));
   commits.push({ id, parents, hands });
 }
+// X28: a judged commit that adds a path holding a LF or CR against any of its parents (a root against nothing; renames are
+// off, so a rename or a copy to the path adds it) fails, naming the path as git quotes it. One diff-tree reads them all.
+const pairs = commits.flatMap((c) => (c.parents.length ? c.parents.map((p) => `${c.id} ${p}\n`) : [`${c.id}\n`])), bad = new Set();
+const added = pairs.length ? git(["diff-tree", "--stdin", "-r", "-z", "--root", "--no-renames", "--no-ext-diff", "--ignore-submodules=none", "--name-status", "--diff-filter=A"], { input: pairs.join("") }).split("\0") : [];
+for (let i = 0, id = null; i < added.length; i++) {
+  if (/^[A-Z]$/.test(added[i])) { const p = added[++i]; if (/[\n\r]/.test(p)) bad.add(`${short(id)}: adds ${quoted(p)}, a path that holds a LF or CR`); } else if (added[i]) id = added[i];
+}
+failures.push(...bad);
 const judged = new Set(commits.map((c) => c.id)), hands = commits.filter((c) => c.hands), lists = new Map();
 const listOf = (blob) => { if (!lists.has(blob)) lists.set(blob, parse(read(blob))); return lists.get(blob); };
+const matches = (c, p, e, why) => `${short(c.id)}: ${named(p)} matches ${e.entry} (${why})`;
 const fromOf = (c) => (c.parents.length < 2 ? [c.parents[0] ?? anchor] : c.parents);
 const inForce = blobsAt(hands.flatMap((c) => fromOf(c).map((p) => `${p}:${LIST}`)));
 let at = 0;
@@ -137,7 +159,7 @@ for (const c of hands) {
     // every path it adds, changes or deletes against its first parent (a root against nothing), renames off
     for (const p of z("diff-tree", "-r", "-z", "--root", "--no-commit-id", "--name-only", "--no-renames", "--no-ext-diff", "--ignore-submodules=none", c.id)) {
       const e = match(p);
-      if (e) failures.push(`${short(c.id)}: ${p} matches ${e.entry} (a hands commit)`);
+      if (e) failures.push(matches(c, p, e, "a hands commit"));
     }
     continue;
   }
@@ -147,7 +169,7 @@ for (const c of hands) {
   const bases = asks(["merge-base", "--all", "--octopus", ...c.parents]).stdout.split("\n").filter(Boolean);
   const mine = tree(c.id), sides = c.parents.map(tree), base = bases.length === 1 ? tree(bases[0]) : null;
   for (const p of new Set([...mine.keys(), ...sides.flatMap((s) => [...s.keys()])])) {
-    const e = match(p), fail = (why) => failures.push(`${short(c.id)}: ${p} matches ${e.entry} (a hands merge ${why})`);
+    const e = match(p), fail = (why) => failures.push(matches(c, p, e, `a hands merge ${why}`));
     if (!e) continue;
     if (!bases.length) { fail("of histories with no merge base"); continue; }
     const want = sides.map((s) => s.get(p)).filter((v) => !base || v !== base.get(p));
@@ -159,7 +181,8 @@ for (const c of hands) {
 // R4: the tasks files are the paths specs/<unit>/tasks.md in HEAD (X20); one that is not a regular file fails (X13). A task
 // line whose last change (git blame of HEAD) is in a judged commit, or that is in a tasks file a judged commit created (added,
 // or renamed or copied there: X23), carries exactly one builder tag; a builder line names a path in backticks and none outside
-// them, and its paths agree with its tag. X15: any line that holds a lone CR, U+2028 or U+2029 fails, whoever wrote it.
+// them, and its paths agree with its tag. X15, X31: any line that holds a line break other than LF (one Python's splitlines()
+// knows) fails, whoever wrote it.
 const isTracked = new Set(files), tasks = [...new Set(files.map((p) => /^specs\/[^/]+\/tasks\.md(?=\/|$)/.exec(p)?.[0]).filter(Boolean))].sort();
 // X23: a judged commit creates a tasks file when it has a blob there and none of its parents does (a root has no parents)
 const owners = commits.map((c) => [c.id, ...c.parents]), found = objects(owners.flat().flatMap((x) => tasks.map((f) => `${x}:${f}`)));
@@ -171,7 +194,7 @@ for (const o of owners) {
 }
 let lines = 0;
 for (const f of tasks) {
-  if (!fileAt(f)) { failures.push(`${f} is not a file`); continue; }
+  if (!fileAt(f)) { failures.push(`${named(f)} is not a file`); continue; }
   const who = [], rows = [];
   let at = null;
   // git keeps blame.ignoreRevsFile's values sorted, so the empty -c value is read first and clears nothing (git 2.43,
@@ -180,9 +203,10 @@ for (const f of tasks) {
     if (l.startsWith("\t")) { who.push(at); rows.push(l.slice(1)); } else if (/^[0-9a-f]{40}([0-9a-f]{24})? \d+ \d+/.test(l)) at = l.slice(0, l.indexOf(" "));
   }
   rows.forEach((row, k) => {
-    const fail = (why) => failures.push(`${f}:${k + 1}: ${why}`);
-    // a line ends at LF (a CR before it is dropped); a reader that also ends a line at a lone CR, U+2028 or U+2029 sees others
-    if (/[\r\u2028\u2029]/.test(row.replace(/\r$/, ""))) return fail("holds a lone CR, U+2028 or U+2029, which some readers take for a line break");
+    const fail = (why) => failures.push(`${named(f)}:${k + 1}: ${why}`);
+    // a line ends at LF (a CR before it is dropped); a reader that also ends a line where Python's splitlines() does sees
+    // others (X15, X31)
+    if (/[\r\v\f\x1c-\x1e\x85\u2028\u2029]/.test(row.replace(/\r$/, ""))) return fail("holds a line break other than LF (a lone CR, VT, FF, FS, GS, RS, U+0085, U+2028 or U+2029)");
     // X5: scripts/task-lines.mjs reads the line, as scripts/budget.py does
     const t = taskLine(row);
     if (!t || (!created.has(f) && !judged.has(who[k]))) return;
