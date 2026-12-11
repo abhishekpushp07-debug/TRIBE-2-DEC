@@ -1,76 +1,47 @@
-# P001-A.B · Plan (version 3)
+# P001-A.B · Plan (version 3, cut by the head's rulings B1 to B4)
 
-Version 1's plan is at d6ddeb4 (`git show d6ddeb4:specs/P001-A.B/plan.md`). Version 3 has no tables, endpoints or screens. It is two small additions to proof tools, one recipe, five script lines, one retirement and two runs.
+Version 1's plan is at d6ddeb4 (`git show d6ddeb4:specs/P001-A.B/plan.md`). The first cut of version 3 is at 15dec3b. Version 3 has no tables, endpoints or screens: one recipe, one new test file, and one retirement.
 
 ## Files
 
 | File | Change | Task |
 |---|---|---|
-| `scripts/progress.py` | New `names` subcommand (R10). It shares one XML-reading helper with `judge`, whose behaviour stays the same. | T012 |
-| `scripts/test/p001-progress.test.mjs` | R10's three tests. | T012 |
-| `scripts/suite.mjs` | New `--junit <file>` option (R7). It adds one reporter pair to the `node --test` call, and nothing else changes. | T013 |
-| `scripts/test/suite.test.mjs` | R7's suite.mjs test. | T013 |
-| `package.json` | The five `test:` layer scripts get the junit pair behind `${SUITE_XML:+...}` (R7). | T014 |
-| `Makefile` | The `test` recipe: picks the folder, empties it, runs the layer loop, masks the XML and writes `exit-codes.txt` (R8, R9). The `verify` line does not change. | T014 |
-| `scripts/test/p001-suite-xml.test.mjs` | New file with the tests for R7's layer scripts, R8 and R9. | T014 |
-| `scripts/test/test-names.json` | The new test names (T012 to T014), and the four verify-steps names removed (T015). | T012 to T015 |
-| `scripts/verify-steps.mjs` and `scripts/test/p001-verify-steps.test.mjs` | Deleted (R11). | T015 |
-| `evidence/P001-A.B/` | Version 1's outputs deleted (R11). New: `comm.txt` and `review.md`; `tests/` comes from `record`. | T015, T018, T019, T025 |
-| `evidence/suite/<base>/` and `evidence/suite/<final>/` | R12's two runs. | T018 |
-| `specs/P001-A.B/defects/` | `names.json`, `junit.json` and `make.json`. | T012 to T014 |
+| `scripts/test/p001-make-test.test.mjs` | New. R8's two tests, run against the real `Makefile` in a throwaway git repository with a stub `package.json`. | T012 |
+| `Makefile` | The `test` recipe loops over the five layers (R8). Nothing else in the file changes. | T012 |
+| `specs/P001-A.B/defects/make.json` | Six planted defects for `scripts/mutate.mjs`. | T012 |
+| `scripts/test/test-names.json` | R8's two names are added (T012), and the four verify-steps names are removed (T013). | T012, T013 |
+| `scripts/verify-steps.mjs` and `scripts/test/p001-verify-steps.test.mjs` | Deleted (R11). | T013 |
+| `evidence/P001-A.B/` | Deleted: `tests.txt`, `mutations.py`, `mutations.txt`, `simplify.txt` and `red-map.log` (R11). New: `suite.txt`, `review.md`, and `tests/` from `record`. | T013, T014, T015, T021 |
 
 ## Design choices (the simplest that meets the spec)
-- **XML only when asked.** Node's own reporters write the XML: `--test-reporter=spec --test-reporter-destination=stdout`, then `${SUITE_XML:+--test-reporter=junit --test-reporter-destination=$SUITE_XML/<layer>.xml}`. npm runs scripts with `sh`, so the expansion splits into the two flags when `SUITE_XML` is set and into nothing when it is not. A layer run on its own therefore behaves exactly as today.
-- **suite.mjs.** It spawns `node --test` itself, so the harness layer cannot take the flags from npm. `--junit <file>` adds the same pair to its `spawnSync` arguments. `SUITE_XML` is not passed down through the environment, because the harness's own tests start nested `node --test` runs.
-- **The recipe.**
-  - It picks the folder (`git status --porcelain` empty, so `evidence/suite/$(git rev-parse HEAD)`; otherwise `.run/suite`), then runs `rm -rf` and `mkdir -p` on it. This runs before any layer, because Node does not create a reporter's folder (exit 7, measured).
-  - The loop is `for l in harness api-unit mobile-unit worker api-integration; do SUITE_XML=$d npm run -s test:$l; echo "$l $?" >> $d/exit-codes.txt; done`, inside the existing `tee .run/test-output.log` pipe. The recipe exits 1 when any line's code is not 0.
-  - Masking is one `sed -i` over `$d/*.xml`, for the hostname value, `$(CURDIR)` and the temp folder, in the same words `scripts/redlog.mjs` uses.
-- **names.**
-  - One helper returns the parsed testcases with their enclosing testsuite names, and `judge` and `names` both call it.
-  - A case passes when it has no `failure`, `error` or `skipped` child. The output is `sorted()` on `str` (code point order, which is `LC_ALL=C` order for UTF-8), with duplicates kept.
-  - It carries type hints like the rest of `scripts/progress.py`.
-- **The proof stays a shell line:** `LC_ALL=C comm -23 <(python3 scripts/progress.py names evidence/suite/<a>) <(python3 scripts/progress.py names evidence/suite/<b>)`.
-
-## The two runs (R12)
-- **The base:**
-  - The base is the tribe commit this build branches from, after the merge of tribe that brings P001-A.CRUCIAL.
-  - `git worktree add --detach <scratch>/b3-base <base>`, then `git -C <scratch>/b3-base checkout <final> -- Makefile package.json scripts/suite.mjs`, then `PATH=/opt/node24/bin:$PATH make -k -s verify` there.
-  - The tree is dirty, so the XML lands in `.run/suite/`. Copy it to `evidence/suite/<base>/` and add `how.txt` with these commands.
-  - Remove the worktree.
-- **The final code:** `PATH=/opt/node24/bin:$PATH make -k -s verify` in the main checkout at the final code commit, with a clean tree. Commit `evidence/suite/<final>/` in the next commit.
-- **Before each commit:** `node scripts/scan-logs.mjs` on a `.txt` copy of each XML, `bash scripts/secret-scan.sh`, and a grep for scratch paths and UUIDs.
+- **The recipe.** It keeps today's shape: `mkdir -p .run; set -o pipefail; ( ... ) 2>&1 | tee .run/test-output.log | grep ... | tail -n 40`. Only the part inside the parentheses changes, to `rc=0; for l in harness api-unit mobile-unit worker api-integration; do npm run -s test:$l || rc=1; done; exit $rc` (with `$$` in make). No new target and no new variable.
+- **The test.** It copies `Makefile` alone into a temporary git repository and writes a `package.json` whose five `test:` scripts are `node -e` one-liners. Each prints its layer's name and exits with the code the test chooses. The test runs `make -s test` there and reads three things: the exit code, the order of the names in `.run/test-output.log`, and that all five names are there. It needs no build, no network and no database. The temporary folder is removed afterwards.
+- **No tool code.** The by-name proof of every layer went to P001-A.S4 (D-219).
 
 ## Who builds what (D-208, `plan/crucial-test.md`)
-- Every build pocket here is crucial. Each changes a file the gate, make or the suite reads (kinds 8 and 11), and each path is on the list or under `evidence/` or `specs/`. So T012 to T018 and T020 are `[head]`.
-- Tool scripts stay with Opus anyway (D-210).
-- One pocket is truly ordinary: T023 pastes the head's exact text into `reports/P001-A.md` and `HANDOFF.md`, neither of which is listed. It is `[hands]`, a Sonnet 5.5 trial job of the kind "document edit from exact text" (Rule 33).
-- B therefore offers one Sonnet trial job, not a Sonnet unit.
+- **`[head]`:** T011 to T014 and T016. `Makefile` and the verify-steps files are listed, and so is `scripts/test/test-names.json` once CRUCIAL's T003 adds it (ruling B2). The new test guards a kind-11 file, so the head lists it at the merge, with the defect list and its evidence.
+- **`[hands]`:** one truly ordinary pocket, T019. It pastes the head's exact report line and HANDOFF lines into `reports/P001-A.md` and `HANDOFF.md`, neither of which is listed. This is a Sonnet 5.5 trial job of the kind "document edit from exact text" (Rule 33).
+- **`[overview]`:** the reviews, the proposals, the fold and merge, and the record and mark.
 
 ## Cost estimate per pocket (D-213; list prices; Opus unless marked)
 
 | Task | Pocket | Estimate |
 |---|---|---|
-| T011 | Re-aim note, spec, plan and tasks (this commit) | $12 |
-| T012 | `names`: tests, red log, code and defect list | $9 |
-| T013 | suite.mjs `--junit`: test, red log, code and defect list | $6 |
-| T014 | Recipe, layer scripts, new test file, red log and defect list | $12 |
-| T015 | Retire verify-steps, the four names and v1's outputs | $3 |
-| T016 | Simplify and lint pass, with the numbers for the report line | $3 |
-| T017 | Three defect lists, run once at the final code | $4 |
-| T018 | Two `make -k -s verify` runs, `comm.txt` and the Baseline section | $7 |
-| T019 | Review: two reviewers, one per pair of lenses | $16 |
-| T020 | One fix pass (blockers and majors only; $0 if there are none) | $6 |
-| T021 | Fix check: one new reviewer | $6 |
-| T022 | Proposals: the Lightness entry, status lines for D-168, D-178 and D-191, the report line and HANDOFF lines | $3 |
-| T023 | `[hands]`: paste the report line and HANDOFF lines | $0.50 (Sonnet 5.5) |
-| T024 | Register fold, gate, merge | $3 |
-| T025 | `record` and `mark` | $2 |
-| | **Total** | **about $92 Opus and $0.50 Sonnet** |
+| T011 | Re-aim, spec, plan and tasks: the first cut (15dec3b) and this one, plus the proposals | about $17 spent |
+| T012 | R8: test, red log, recipe, simplify pass and defect list | $6 |
+| T013 | R11: deletions, the four names and the `git grep` | $2 |
+| T014 | Nothing else broke: one `node scripts/suite.mjs` run, and the defect list run once | $2 |
+| T015 | Review: two reviewers, one per pair of lenses, on a small diff | $6 |
+| T016 | One fix pass (blockers and majors only; $0 if there are none) | $2 |
+| T017 | Fix check: one new reviewer | $2.50 |
+| T018 | Proposals: the report line and HANDOFF lines (D-219 and the Lightness entry are already written) | $1 |
+| T019 | `[hands]`: paste the report line and HANDOFF lines | $0.30 (Sonnet 5.5) |
+| T020 | Register fold, gate, merge | $2 |
+| T021 | `record`, `mark`, tick T010 | $1 |
+| | **Remaining (T012 to T021)** | **about $24.50 Opus and $0.30 Sonnet** |
 
-The stop line is twice the estimate (D-213): at $184, the head stops and re-plans. The biggest risk is a second review round on `Makefile` (kind 11).
+The stop line is twice the remaining estimate (D-213): at $49, the head stops and re-plans. The biggest risk is a second review round on the recipe.
 
 ## Risks
-- **Install and build could dirty the tree.** If they change a tracked file, or leave one that is not ignored, the clean check fails and the XML goes to `.run/suite/`. T018 measures this first. A fix to `.gitignore` is a `[head]` change of its own (the file is listed).
-- **The database layers fail without a database.** If `testdb` fails, `worker` and `api-integration` fail. They are listed with P001-A.E as owner, and the proof for those layers stays empty until a database runs.
-- **Duration.** One `make -k -s verify` runs `npm ci` and `yarn install` and takes minutes. It runs twice in all, once per commit (D-213: long runs once).
+- **The pipeline's exit code.** With `pipefail`, the recipe's exit code is the last non-zero one in the pipe. If `grep` matches no line, it exits 1 even when every layer passed. The test's stub layers print a matching `ℹ tests` line, and the "exits 0" test catches this case.
+- **Nested runs.** The new test runs `make` and `npm` inside the harness's own `node --test`. `NODE_TEST_CONTEXT` must be removed from the child's environment, as `scripts/suite.mjs` does, or the stub layers would report into the parent's run.
