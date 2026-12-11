@@ -296,6 +296,11 @@ The second crucial review (C2 for correctness and A2 for evasion, at a882343) fo
 - **X26 (A2-8), entries match in any letter case**, on task lines too, and the list and the anchor file are crucial in any case (R1, R3, R4).
 - **X27, killing tests for A2's plants that lived**: A (no blank after the colon), B (a trailer followed by `Claude-Session:`), E (a mode-only change, with X25), F (`./GNUmakefile` on a task line), G (an octopus whose third parent alone lists the path), I (GIT_COMMON_DIR, GIT_INDEX_FILE and GIT_OBJECT_DIRECTORY passed to the check); C went with X20 and J is equivalent once X15 holds ("Defect list").
 
+- **Head rulings on the second fix pass's questions (11 Dec).**
+  - The NUL limit stays a known limit (D-211): a message with a NUL before its trailer needs `hash-object --literally`, and `git fsck` refuses the object.
+  - X25 stands as written: a hands merge cannot keep a path that one parent no longer lists and changed while the other parent's older list matches it. Unlisting is the head's act, so the head does such merges.
+  - The pins stay at the tips the branches had before D-208 (40d23c4, a5a6540). Commits made on those branches after that, the head's finishing commits included, are judged like any other.
+
 ## Assumptions
 - [inferred] Task lines from before D-208 keep the tag they have, or none, until they are changed. They record who really built them. Their branches are pinned in `plan/crucial-anchor.txt` (X11), not retagged.
 - [chosen by the builder, 11 Dec; the stricter readings where the rules above are open]
