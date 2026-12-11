@@ -1,6 +1,25 @@
-# P001-A.A · Review findings, typed (D-172, D-197): the 4d re-review for version 4e, the 4c re-review for version 4d, the fourth review for version 4c, the third review retyped
+# P001-A.A · Review findings, typed (D-172, D-197): the 4e re-review (its minors to T086), the 4d re-review for version 4e, the 4c re-review for version 4d, the fourth review for version 4c, the third review retyped
 
 Types (D-172 as amended by D-197, `plan/02-decision-register.md`; `docs/CLAUDE-DETAIL.md`:293, the old CLAUDE.md's line, D-206): `breaks R<n>` or `breaks <rule>` (fixed test-first when it is code, the test named; fixed in the text when it is a record), `new requirement` (accepted with the rule that needs it, or "not needed, D15"), `cut` (an abstraction, branch or line that could go: only for a finding that asked for a removal), and `refuted` (D-197: its proof in the row; no row uses it). R numbers are version 4e's, the same as 4d's and 4c's (`specs/P001-A.A/spec.md`, where the test of each requirement is named; R8 was cut in 4c); a third-review row typed by version 3's requirement says so (`git show 68c4767:specs/P001-A.A/spec.md`). "Planted" names a defect in `mutations.txt` that a test catches on an assertion. `#n` is a finding's place in its lens, counted from 0 for the two re-reviews and the fourth review (as their outputs number them) and from 1 for the third (as version 4 numbered them).
+
+## The re-review of version 4e (at 6e2cd18): 12 findings
+
+Two independent Opus reviewers on the pocket's own diff 34c2c15..6e2cd18 (D-213: one per pair of lenses): break it and reproduce (B), spec and fact check (S). Neither found a blocker or a major. B reproduced the 9 tests, all 71 planted defects (caught, line for line as `mutations.txt` runs 2 and 3), red log r12 and the counts in this file, and ran the real script with 66 secret-named variables holding hostile values, spaced home folders with a planted `.curlrc` and `.netrc`, and slow or hanging fakes, under strace: no secret value in the output, standard error empty, no file made, no curl config read. S checked rulings 1 to 10, the 9 rows below, the recounted mutation, harness and lint numbers and all 15 citations in `facts.md`. All 12 findings are minor: 10 are gaps in the tests or in the records and go to follow-up T086 (the script needs no change); 2 are answered at the merge.
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| B1: standard error kept from the ffmpeg line to the docker socket passes all 9 tests | minor | breaks R2 | T086: R2 checks that standard error is empty | follow-up |
+| B2: the canaries cover only the proxy names this runner has; r12's plant passes on a runner with none | minor | breaks R3 | T086: the eight proxy names are always planted | follow-up |
+| B3: no test reads exit codes 1 or 2, and `facts.md`'s `/dev/kvm` row rests on exit 2 | minor | breaks R2 | T086: a fake exits 1 and R2 reads its exit line | follow-up |
+| B4: the tools section is checked only as a subset; an added `gh auth token` passes, and the real `gh` prints its token | minor | breaks R3 | T086: the tools section's commands are compared exactly | follow-up |
+| B5: the test helpers are not proven; `run()` spreading the folders before the environment makes the folder checks look at folders the run never used | minor | new requirement (Rule 63) | T086: R10's fake curl logs its TMPDIR and the test compares it | follow-up |
+| S1: the cgroup limits loop keeping standard error passes (plant P5, also at 34c2c15) | minor | breaks R2 | T086: a failing `cat` fake, and R3 reads the limit's `-` line | follow-up |
+| S2: a `show` that prints only a command's first line passes (plant P2, also at 34c2c15) | minor | breaks R2 | T086: R10 checks the network command's download lines | follow-up |
+| S3: `spec.md`'s success line names a tools-section plant that 4d's tests missed; there is none, and 4d's tests catch it | minor | breaks Rule 40 | T086: the line says the cgroup section only | follow-up |
+| S4: `plan.md` line 3 cites CLAUDE.md D1 and D17 to D19, which the short core no longer holds | minor | breaks Rule 40 (D-206) | T086: it cites `docs/CLAUDE-DETAIL.md` | follow-up |
+| S5: T075 to T078 and T085 carry no builder tag (last changed before D-208) | minor | breaks D-208 | T086: tags added | follow-up |
+| S6: ruling 9 said the runner "reports suite_ok"; the recorded run says false, for this pocket's 6 renamed test names | minor | breaks ruling 9 | the names are written at the merge into tribe; the ruling's words are amended to "fails only on its known-red list", as the spec says | the merge |
+| S7: the proposals say `lint.txt` part 1 was made at 0629576; it says cc80185 | minor | breaks Rule 40 (records only) | D-216 says cc80185 | the merge |
 
 ## The re-review of version 4d (at 34c2c15): 9 findings
 

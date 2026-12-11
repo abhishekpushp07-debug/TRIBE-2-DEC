@@ -1,16 +1,16 @@
 # HANDOFF (read this first; check it against the repository, CLAUDE.md section 9)
 
-## Where things stand (10 Dec 2026)
+## Where things stand (12 Dec 2026)
 - Work resumed on the owner's word of 10 Dec (GODS-PLAN.md Annex A10). `GODS-PLAN.md` version 2 is the one rulebook (D-204, D-205): Opus 5.5 builds 28% to 32% of the code, Sonnet 5.5 the rest after its trial; every reviewer is Opus 5.5. `docs/GODS-PLAN.pdf` is the owner's copy.
 - `CLAUDE.md` is the 116-line always-on core; the old text is `docs/CLAUDE-DETAIL.md`, same line numbers, so old citations resolve (D-206). Classes, live rooms and course sales are built as one separable block (D-207).
-- Progress 0.05% (2 of 3,733 pockets): P001-A.PROG (version 4j, 262 of 262 planted defects caught; its run recorded at HEAD) and P001-A.D are done (11 Dec). Next ids D-212, C-127. P001-A.GP (the tools) and P001-A.SUITE version 3 (defect lists suite 80, lint 80, rest 5) are merged. D-208 (four tags), D-210 (tool scripts stay with Opus) and D-211 (a proof tool's fix check blocks only for findings normal work can cause) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
-- Open follow-ups (minor, each one later pocket): P001-A.PROG T077 to T079; P001-A.SUITE's list in its card (S3's minors and the fix check's); P001-A.SUITE has no ledger row yet: add it once its spec's `## Tests` names every test exactly.
-- The owner paused the work on 11 Dec 02:45 IST and resumed it the same day at 15:59 IST (D-212); the container survived, so the branches are taken up where they stopped. Backup of both: The two branches in flight are saved in `evidence/paused-2026-12-11/` (its README says how to put them back): `gp-fu` (P001-A.GP follow-ups F1 to F7) and `gp-crucial2` (P001-A.CRUCIAL part 1, reviewed by two of six reviewers: 1 blocker, 7 majors, rulings X1 to X8, fix pass mid-way). `rework-I3b` and `rework-A4b` (P001 pockets I and A) are in `evidence/paused-2026-12-10/`.
+- Progress 0.08% (3 of 3,733 pockets): P001-A.PROG, P001-A.D and P001-A.I are done; P001-A.A version 4e is merged, its `record` and `mark done` next. Next ids D-217, C-127. P001-A.GP (the tools, with follow-ups F1 to F7) and P001-A.SUITE version 3 (defect lists suite 80, lint 80, rest 5) are merged. D-208 (four tags), D-210 (tool scripts stay with Opus), D-211 (a proof tool's fix check blocks only for findings normal work can cause), D-213 (adaptive reviews, smart expense) and D-214 (the band is judged on the finished build) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
+- Open follow-ups (minor, each one later pocket): P001-A.PROG T077 to T079; P001-A.SUITE's list in its card; P001-A.GP's G1 to G7 in its card; P001-A.I T093; P001-A.A T086; P001-A.SUITE has no ledger row yet: add it once its spec's `## Tests` names every test exactly.
+- The owner paused the work on 11 Dec 02:45 IST and resumed it the same day at 15:59 IST (D-212). `gp-fu` (P001-A.GP follow-ups) and `rework-I3b` (P001-A.I) are merged; `rework-A4b` (P001-A.A version 4e) is merged with D-216 and the amended D-157, D-158, D-159, D-164 and D-169. `gp-crucial2` (P001-A.CRUCIAL, the hands boundary) is in its fourth fix pass (rulings X34 to X39), the last round under D-214; its saved copy of 11 Dec is in `evidence/paused-2026-12-11/`.
 
 ## The exact next step (GODS-PLAN.md, "When work resumes")
-1. Put back `gp-fu` and `gp-crucial2` from `evidence/paused-2026-12-11/`. Finish gp-fu (lists rerun, one check, merge); finish CRUCIAL's fix pass X1 to X8, run its four remaining reviewers (two lenses: correctness, evasion), then T003 (the gate call) after gp-fu merges, then merge.
+1. Finish CRUCIAL: fix pass 4, one fresh reviewer per lens (correctness, evasion), then T003 (the gate call), then merge; ordinary pockets then go to Sonnet 5.5 as trial jobs, in this plan's order (D-214).
 2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
-3. Finish P001: I and A from the kept branches, then B version 3; close P001.
+3. Finish P001: `record` and `mark P001-A.A done`; fold P001-A.I's proposals, missed at its merge; follow-ups I T093 and A T086; then B version 3; close P001.
 4. P002 onward, in the order of Rule 28.
 
 ## Owner actions waiting
