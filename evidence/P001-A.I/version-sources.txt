@@ -1,4 +1,6 @@
 $ bash evidence/P001-A.I/version-sources.sh > evidence/P001-A.I/version-sources.txt   (commit a161025; started 2026-12-08T11:51:06Z; real 3.427 s; exit 0)
+# Its tools left evidence/ by decision D-170 and are kept by git: git show a161025:evidence/P001-A.I/version-sources.sh,
+# and the two it calls, catalog-versions.py and sdk-manifest.py, at the same commit and folder.
 # checked 2026-12-08T11:51:06Z. Stable: in Maven, digits and dots only (no alpha, beta, rc, dev, eap or
 # milestone); in the SDK manifest, on its stable channel with no preview and no codename (sdk-manifest.py).
 kind | item | used | at source | same? | source

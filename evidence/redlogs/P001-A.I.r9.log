@@ -1,0 +1,87 @@
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (73.268915ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (30.938245ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (48.820876ms)
+✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (64.321729ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (21.536566ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (3.686613ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (21.862009ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (145.406094ms)
+✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (29.739834ms)
+✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (43.028773ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (37.452688ms)
+✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (36.39366ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (26.903716ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2079.749159ms)
+✖ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (204.713842ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 14
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2947.413514
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:281:1
+✖ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (204.713842ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        '23.0',
+        6,
+        "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-4vaZJD/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n",
+  ...
+        'a link to nowhere',
+  +     1,
+  +     'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n',
+  +     "<scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-EPXmNl/android-sdk.sh: line 34: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-EPXmNl/sdk/.download.31cnXA/commandlinetools-linux-17093898_latest.zip: No such file or directory\n",
+  -     6,
+  -     "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-EPXmNl/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n",
+  -     '',
+        [
+          'cmdline-tools 4096 1796823227842.2256',
+          'cmdline-tools/latest 111 1796823227842.2256'
+        ],
+  +     [
+  +       [
+  +         'curl'
+  +       ]
+  +     ]
+  -     []
+      ],
+      [
+        'a file named cmdline-tools',
+  +     1,
+  +     'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n',
+  +     "<scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-C5nILg/android-sdk.sh: line 34: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-C5nILg/sdk/.download.AOxeGe/commandlinetools-linux-17093898_latest.zip: No such file or directory\n",
+  -     6,
+  -     "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-C5nILg/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n",
+  -     '',
+        [
+          'cmdline-tools 13 1796823227875.029'
+        ],
+  +     [
+  +       [
+  +         'curl'
+  +       ]
+  +     ]
+  -     []
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:303:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ '23.0', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-4vaZJD/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '24.1', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-3UivKw/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '2.0', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-Q71bpg/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '24.0.1', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-7Z6tjP/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '2400', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-r0dez0/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'a link to nowhere', 1, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n', "<scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-EPXmNl/android-sdk.sh: line 34: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-EPXmNl/sdk/.download.31cnXA/commandlinetools-linux-17093898_latest.zip: No such file or directory\n", [Array], [Array] ], [ 'a file named cmdline-tools', 1, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n', "<scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-C5nILg/android-sdk.sh: line 34: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-C5nILg/sdk/.download.AOxeGe/commandlinetools-linux-17093898_latest.zip: No such file or directory\n", [Array], [Array] ] ],
+    expected: [ [ '23.0', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-4vaZJD/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '24.1', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-3UivKw/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '2.0', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-Q71bpg/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '24.0.1', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-7Z6tjP/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '2400', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-r0dez0/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-EPXmNl/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'a file named cmdline-tools', 6, "android-sdk: <scratch>/rework-I3d/tmp/r9/p001 sdk $(false) '\\-C5nILg/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

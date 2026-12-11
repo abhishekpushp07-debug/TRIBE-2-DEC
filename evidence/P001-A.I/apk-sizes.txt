@@ -2,6 +2,10 @@
 # (build-debug-cold.log, rebuilt by build-debug-warm.log and build-debug-offline.log, the same size each time);
 # <release.apk> = <scratch>/rework-I2/build/release/androidApp/build/outputs/apk/release/androidApp-release.apk (build-release-warm.log).
 # apkanalyzer is command-line tools 24.0's, run as: env -i PATH=/usr/bin:/bin HOME=<home> LANG=C.UTF-8 JAVA_OPTS=-Duser.home=<home> unshare -n.
+# The download sizes depend on the debug signing key, which signs both APKs (spike-project/androidApp/build.gradle.kts,
+# line 22) and which each new build home creates: the second review rebuilt the committed tree and got the same file
+# sizes and zip entries but download sizes a few bytes apart (15,372,936 debug, 1,230,196 release; its debug APK and
+# this one differ only in the APK signing block). Read them as about 15.37 MB and 1.23 MB.
 
 $ stat -c %s bytes  %n <debug.apk> <release.apk>
 15927477 bytes  <debug.apk>
