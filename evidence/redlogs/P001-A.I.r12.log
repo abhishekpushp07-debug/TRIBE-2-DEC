@@ -1,0 +1,55 @@
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (61.539964ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (24.682728ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (38.416703ms)
+✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (51.052955ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installed from zero, and HOME holds nothing else (53.274718ms)
+✖ R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder (56.789441ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME (19.97187ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (18.334236ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (119.276532ms)
+✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (25.044885ms)
+✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (36.56757ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (33.354703ms)
+✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (30.31307ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (23.430714ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2067.09492ms)
+✔ R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere (170.597396ms)
+✔ R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it (109.889823ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 16
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3006.950191
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:220:1
+✖ R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder (56.789441ms)
+  AssertionError [ERR_ASSERTION]: ANDROID_HOME=-sdk
+  + actual - expected
+  
+    [
+      0,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+        'android-sdk: downloading android-cli\n' +
+        'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+        'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  +     "android-sdk: installed (<tmp>/p001 sdk $(false) '\\-rxj16D/bin/-sdk)\n",
+  -     "android-sdk: installed (<tmp>/p001 sdk $(false) '\\-rxj16D/-sdk)\n",
+      'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/p001-android-sdk.test.mjs:230:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<tmp>/p001 sdk $(false) '\\-rxj16D/bin/-sdk)\n", 'Unpacking embedded installation...\n' ],
+    expected: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<tmp>/p001 sdk $(false) '\\-rxj16D/-sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
