@@ -1,0 +1,112 @@
+# P001-A.C · Resource budget: the limits where work runs
+
+Phase P001-A (Build), pocket C, a doc pocket (D-167): no code, no tests. Guide source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:30-33`.
+Changes a screen: no. Version 1, 11 Dec 2026.
+
+## Restatement
+
+The guide asks to measure free disk on `/app` ("6.4 GB at the start"), RAM and CPU, to set budgets for node_modules, the
+PostgreSQL data dir and the media scratch space, and to record the decision (P001.md:31-33). It was written for an Emergent pod.
+Today there is no pod (D-157, register :39; D-190, :619): work runs in a cloud session container, later in GitHub Actions for
+CI, and on DigitalOcean once the owner follows OA-08 (OWNER-ACTIONS.md:76-82; nothing is deployed until then). Video bytes go
+from the phone to Mux, which converts them; images and files go by presigned direct upload to one object store; media never
+passes through the API (docs/CLAUDE-DETAIL.md:262; D-188, register :595; K, L and M retired by D-195, :702).
+
+So C measures what can be measured honestly in this container, says for each budget and each place whether a budget is needed
+now, which later pocket reads or enforces it, or why it is retired, and records the decision. It sets no number that nothing
+checks (D15, D16). It changes no code.
+
+**A person can:** see how much disk and memory a new heavy job really has in a session, and which number to read (the head);
+know which pocket reads each later place's size before it is needed (the builders of E, F, R, V, P002 and P006); re-run every
+measured fact (a reviewer).
+
+## The budget table (version 1: the aim; T003 fills the measured column)
+
+| budget | session container | CI runner | DigitalOcean API instance | managed PostgreSQL |
+|---|---|---|---|---|
+| free disk | measured here (R1); the budget is `df` Avail, not Size (R1, R5) | to read (TR3); first workflow pocket | to read (TR1); V and P002-A.Q | to read (TR2); R |
+| node_modules | measured here (R2); no budget now | installed per run; TR3; P002-A.U | inside the built image; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there |
+| PostgreSQL data dir | none here (no 18 installed, no `.pgdata`); E measures it on 18 | per-run disposable cluster; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless (D-194, register :694) | the plan's storage; TR2; R, with the monthly cost before the owner's steps |
+| media scratch | retired | retired | retired: bytes never pass the API | retired |
+| RAM and CPU | measured here (R3); the budget is the own cgroup's limit (D-157 consequence 2, register :45) | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
+
+Owners and their lines: E, F, R and V are P001-A pockets (P001.md:37, :38; report table rows R and V in `reports/P001-A.md`,
+set by D-195); P002-A.Q writes the API's wiring with `.do/app.yaml` (D-220, register :1151-1153; D-190, :627-631); P002-A.U is
+the CI-style run on a fresh clone (P002.md:42); P002-A.Y is the first live check (P002.md:46); P006-A.1O is the first emulator
+call in CI (D-195; P006.md:34); P006-A.1B is the Kotlin app's Gradle build (D-220, :1155); P084 checks App Platform's and
+Managed PostgreSQL's published limits before the first load test (D-194, :694).
+
+Retired, with the decision or line that retires it:
+- The 6.4 GB `/app` disk: there is no pod and no `/app` (D-157 :39, D-190 :619); R1 replaces it.
+- Media scratch, every place: Mux takes the video bytes and converts them, images and files go straight to the object store
+  (docs/CLAUDE-DETAIL.md:262; D-188 :595; D-195 :702 retires K, L and M). The protection moves to P001-A.N (presigned direct upload)
+  and P013-A.B (the first video pocket, D-195). FFmpeg stays a fixture tool for P013 and P016, sized per test.
+- Peak build memory and "how many heavy jobs share the limit" (the report table's row C): memory is measured where each process
+  is built (D-195's reason for T; P001.md:38): the API's RSS in F, the Gradle build's peak in P006-A.1B. C gives the headroom
+  (limit minus use, R3), not a job count.
+
+## To read (documented facts not fetched in this pocket; each is read, with its link and read date, by the pocket named)
+
+- **TR1.** App Platform instance sizes (vCPU, RAM) and build and image limits:
+  https://docs.digitalocean.com/products/app-platform/details/pricing/ and
+  https://docs.digitalocean.com/products/app-platform/details/limits/ . By V and P002-A.Q, before `.do/app.yaml` names a size.
+- **TR2.** Managed PostgreSQL plan sizes (vCPU, RAM, storage) and limits:
+  https://docs.digitalocean.com/products/databases/postgresql/details/pricing/ and
+  https://docs.digitalocean.com/products/databases/postgresql/details/limits/ . By R, before the cost goes in OWNER-ACTIONS.md
+  (docs/CLAUDE-DETAIL.md:242).
+- **TR3.** GitHub-hosted standard runners (CPU, RAM, SSD, for public and for private repositories):
+  https://docs.github.com/en/actions/reference/runners/github-hosted-runners . D-201 read this page for the PostgreSQL in the
+  images, not for sizes. By the first pocket that writes a workflow (P002-A.U, or P006-A.1O if U is retired).
+- **TR4.** Whether Claude Code on the web states a per-session disk or memory allowance:
+  https://code.claude.com/docs/en/claude-code-on-the-web . By T003, if the page is reachable; if not, R1's measured behaviour is
+  the record and the page stays here.
+
+## Requirements
+
+- **R1. Session disk** (`evidence/P001-A.C/resources.txt`): the root file system's type and its reserve mount options; `df` Size,
+  Used and Avail; 10 runs of a 256 MiB write with fsync into a new empty scratch folder, with Avail before, after and after the
+  delete. Success: 10 rows; each row's drop and its difference from 268435456 bytes; Size minus Used minus Avail computed; the note
+  says which number is the session's free disk, labelled measured for the drops and inferred for the reserve's meaning.
+- **R2. Disk per consumer** (same file, one run each: these sizes do not vary for one commit): the working tree at the start
+  commit without `.git` and node_modules; the git directory; every node_modules of `npm ci` at that commit with Node 24 (bytes,
+  files and seconds; the seconds labelled one run); the session's scratch folder in all (`<scratch>`, every worktree and tool
+  folder of the session); the Gradle home, the Android SDK folder and the npm cache in the home folder, read only; whether a
+  PostgreSQL 18 server and a `.pgdata` folder exist. Success: each consumer has one number, and the note names the largest.
+- **R3. Memory and CPU** (same file): `nproc`, `nproc --all`, MemTotal; the own memory cgroup's limit, compared with D-157's
+  14338428928 bytes; the own CPU cgroup's quota and period; 10 samples of the cgroup's usage, rss, cache and peak and of
+  MemAvailable, with the load average at the start and the end. Success: the 10 samples, their median and their range; the
+  headroom (limit minus usage) at the median; cgroup paths never printed (they hold an id).
+- **R4. The table and the to-read list above**, filled with R1 to R3's numbers by T003, every cell measured, documented (with
+  link and read date) or inferred, every retired cell with its decision and line. Success: no cell empty or unlabelled; each
+  "to read" item names its page and its pocket.
+- **R5. The decision** as one register entry in the head's proposals, because P001.md:33 asks for it and the choice departs from
+  P001.md:32 (per-consumer budgets). Options it weighs: (a) the guide's per-consumer budgets; (b) no per-consumer budget, the
+  limits recorded and each later place read by its pocket; (c) (b) plus one session rule for the largest consumer if R2 finds it
+  is the scratch folder, for example removing a worktree when its branch is merged. The entry names its evidence by file and line
+  and its undo. If the head rules that the table in this spec is the record, there is no entry and the report says so.
+- **R6. Labels and hygiene,** as P001-A.D's R6: the evidence file's first line names its commit and the commands' source
+  (`specs/P001-A.C/plan.md` at that commit); each command is a `$ ` line followed by its output; no scratch path (written
+  `<scratch>`), UUID, cgroup path, secret, proxy setting or IP address is committed (the plan's hygiene block finds nothing in
+  the staged files). C's report section: a summary of at most 5 lines naming the evidence file and the simplify pass's numbers,
+  ending "Next: E.", then one report line of at most 160 characters.
+
+## Out of scope
+
+Reading TR1 to TR3 (their pockets); E's bootstrap and the 18 data dir; the Android build's memory (P006-A.1B); the API's memory
+(F); any CI workflow or `.do/app.yaml`; cleaning the scratch folder (R5 may propose a rule; the head applies it).
+
+## Tests
+
+None: a doc pocket (docs/CLAUDE-DETAIL.md section 4; D-167). Nothing here is code, so there is no red log and no defect list.
+
+## How success is measured
+
+A reviewer re-runs the plan's commands at the start commit and gets the same constants (CPU count, MemTotal, the cgroup limit,
+the reserve options, the R2 sizes within what a newer scratch folder adds) and drops within the same range; every cell of the
+table is labelled; the entry's choice and undo are explicit; the report line is ready to paste.
+
+## Assumptions
+
+The head's dry run at bc6df97 (11 Dec 2026, not committed, so not evidence) found the commands work here, that Avail fell by
+about the written size in each of 10 runs, and that the scratch folder was the largest consumer; T002 measures again and its file
+is the record.
