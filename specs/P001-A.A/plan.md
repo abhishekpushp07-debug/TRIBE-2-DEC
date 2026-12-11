@@ -19,7 +19,7 @@ No tables, no endpoints, no screens. One read-only shell script, its test, the c
 | `evidence/P001-A.A/mutations.py`, `mutations.txt` | New plants for 4c, 4d and 4e added, plants for cut code removed, the rest unchanged (P005-A.X replaces the harness, D-173); run in a throwaway worktree: in 4e, every plant against version 4d's tests (34c2c15), then against 4e's, twice (the second with a space in TMPDIR's path). |
 | `evidence/P001-A.A/lint.txt` | Replaced: shellcheck, tsc, ESLint, mypy and ruff; the simplify numbers of version 4's pass, 4c's, 4d's and 4e's, on files formatted by prettier at printWidth 100 (D-176). |
 | `evidence/P001-A.A/suite-before-harness.log`, `suite-after-harness.log` | Replaced: the harness at 34c2c15 (where 4e starts) and at the commit before the logs' own, where the tests are 4e's last; since the branch merges tribe (3349351) in between, the after log also holds tribe's own run at that commit, to show which failures are inherited. |
-| `evidence/P001-A.A/tests.txt` | Not touched: recorded after the merge. |
+| `evidence/P001-A.A/tests/` | Recorded after the merge with `scripts/progress.py record` (the JUnit results and the run line); the older `evidence/P001-A.A/tests.txt` is deleted then. |
 | `<scratch>/scratchpad/rework-A4e/proposals.md` (not committed) | Register entries (D-NEW-1 and the amended D-157, D-158, D-159, D-164, D-169; 4e cuts D-159's sentence about version 1), the report section and HANDOFF lines for the orchestrator to merge. |
 
 Deleted in version 4 (D-170), each brought back by `git show <commit>:<path>`: `scripts/p001/platform-facts.mjs` at 68c4767; `evidence/P001-A.A/version-1/`, `simplify-before-v2.mjs`, `facts.json`, `maven-probe.sh` and `simplify.txt` (version 3's simplify pass) at 78acc99.
