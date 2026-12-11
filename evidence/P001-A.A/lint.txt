@@ -1,9 +1,10 @@
 # evidence/P001-A.A/lint.txt: the lint and type checks of P001-A.A version 4e, and the simplify numbers of version 4's pass, 4c's, 4d's and 4e's (D-177: they are here and in the report line; there is no simplify.txt).
-# Made 2026-12-09T17:32:18Z at commit 0629576, from the worktree root, v24.22.3 first on PATH, NODE_TEST_CONTEXT unset. The files checked, as in that commit (the script unchanged since 3ca4490, the test since 2169432, the runner since 07a6af4):
+# Made 2026-12-11T18:45:33Z at commit cc80185, from the worktree root, v24.22.3 first on PATH, NODE_TEST_CONTEXT unset. The files checked, as in that commit (the script unchanged since 3ca4490, the test since 2169432, the runner since 07a6af4):
 #   scripts/p001/platform-facts.sh (blob ace82931d801cdad197faeda7ec0a383dd6d2abf)
 #   scripts/test/p001-platform-facts.test.mjs (blob 1bf7bcbd0586a3b8b8925e95f6f98f39e90667d5)
 #   evidence/P001-A.A/mutations.py (blob 0073a759099e82be15710f01e49ea2d75a4aacbe)
 # Each command follows "$ ", then its whole output (standard error included), then its exit code. ShellCheck comes from the shellcheck-py package in a virtual environment under <scratch> (it is not installed on this machine). Prettier is the one installed at /opt/node22/bin, run with --no-config because the repository has no prettier config yet (D-176 sets printWidth 100).
+# The citations of CLAUDE.md below (D15, D16, section 4) were written on 9 Dec 2026, before CLAUDE.md became the short core on 10 Dec, and point to `docs/CLAUDE-DETAIL.md`, which keeps the old line numbers and rules (D-206).
 # Exit 1 or warnings on purpose: part 1's last command (it shows what the directive silences), part 5 and part 6's ruff command (they list every function above complexity 1, the meter of D15 and D16).
 
 == 1. shellcheck on the script (default checks; line 5 turns SC2016 off for the file, its reason on the same line, its register entry D-NEW-1 in the proposals; the last command shows what that hides)
