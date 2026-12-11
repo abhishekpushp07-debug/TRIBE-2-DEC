@@ -50,8 +50,9 @@ async function world({ reachable = true } = {}) {
   return { d, data, port, env, run, boot: (...a) => run("pg-bootstrap.sh", a), sql, running, pmPid, envFile, close };
 }
 
-// A pid is gone when /proc has no entry for it or holds a zombie.
-const alive = (pid) => { try { return !/^\d+ \(.*\) Z /.test(readFileSync(`/proc/${pid}/stat`, "utf8")); } catch { return false; } };
+// A pid is gone when /proc has no entry for it. A zombie is not gone: pg_ctl and postgres take it for a running postmaster,
+// and this container's PID 1 reaps one about 1.5 s after the kill (measured, evidence/P001-A.E/restarts.txt).
+const alive = (pid) => existsSync(`/proc/${pid}`);
 const children = (pid) => readdirSync("/proc").filter((p) => /^\d+$/.test(p)).filter((p) => {
   try { return Number(readFileSync(`/proc/${p}/stat`, "utf8").replace(/^.*\) /, "").split(" ")[1]) === pid; } catch { return false; }
 }).map(Number);
@@ -144,8 +145,9 @@ test("E5 bootstrap: after the postmaster is killed it comes back with the commit
 test("E6 bootstrap: after every server process is killed at once it comes back with the committed row", restart((w) => {
   const pm = w.pmPid(), all = [pm, ...children(pm)];
   assert.ok(all.length > 1, "the postmaster has no children");
-  for (const pid of all) process.kill(pid, "SIGSTOP");
-  for (const pid of all) process.kill(pid, "SIGKILL");
+  // a child may end between the listing and the signal (ESRCH); every pid listed gets SIGKILL, even if a SIGSTOP fails
+  const each = (sig) => { for (const pid of all) try { process.kill(pid, sig); } catch (e) { if (e.code !== "ESRCH") throw e; } };
+  try { each("SIGSTOP"); } finally { each("SIGKILL"); }
   waitGone(all);
 }));
 

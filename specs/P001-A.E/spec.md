@@ -26,7 +26,7 @@ again (anyone); re-run every proof (a reviewer).
 | kind | what normal work meets | reproduced here | data |
 |---|---|---|---|
 | K1 server stopped | `pg-bootstrap.sh stop`, or a stop before a test | exactly: `pg_ctl -m fast stop` through the script | kept |
-| K2 postmaster killed | a crash of the postmaster | exactly: SIGKILL to the pid on line 1 of `postmaster.pid` | kept (crash recovery) |
+| K2 postmaster killed | a crash of the postmaster | exactly: SIGKILL to the pid on line 1 of `postmaster.pid`, then a wait until the pid leaves `/proc` (a zombie postmaster counts as running for `pg_ctl`; this container's PID 1 reaps it after about 1.5 s, measured in T005) | kept (crash recovery) |
 | K3 the session's processes gone | every server process ends at once and nothing cleans up | exactly for the cluster: SIGSTOP, then SIGKILL, to the postmaster and every child listed in `/proc/<pid>/task/<pid>/children`; the pid file, the socket lock file and the shared memory key stay as a crash leaves them. Whether a server started in one tool call outlives that call is measured once, across two tool calls | kept |
 | K4 new container | the repository is a fresh clone, the disk outside it is empty, 18 is not installed | in parts: the data side exactly (a new empty data dir and no env file); missing binaries exactly (`PGBIN` names an empty folder); the install itself once for real here (the first in this container), and its logic under stubs | rebuilt: the data is disposable |
 
@@ -58,7 +58,7 @@ Not reproduced, and not faked:
   - `scripts/pg-bootstrap.sh` runs `/usr/lib/postgresql/18/bin`. `PGBIN` overrides it for the tests.
   - With no 18 server binary, it exits non-zero, names `scripts/pg-install.sh`, and calls no apt.
   - The data dir and the env file default to `.pgdata/` and `.pgdata-app.env` in the main checkout's root, found from git's common
-    directory, so every worktree shares them. Both are git-ignored (`.gitignore:108-109`). The postgres user can reach the main
+    directory, so every worktree shares them. The env file sits beside the data dir, so `PGDATA` places both. Both are git-ignored (`.gitignore:108-109`). The postgres user can reach the main
     checkout and cannot reach the scratch folder (`evidence/P001-A.D/postgres.txt`, R2). So the bootstrap first checks
     `runuser -u postgres -- test -x` on the data dir's parent, and exits non-zero naming `PGDATA` when the check fails.
   - It keeps today's settings: 127.0.0.1 only, scram-sha-256, pg_stat_statements. It also keeps today's roles. The role model at

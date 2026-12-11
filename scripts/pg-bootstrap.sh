@@ -1,27 +1,27 @@
 #!/usr/bin/env bash
-# P001 (REQ-1005..1007, JRN-1005): an idempotent PostgreSQL bootstrap for the preview pod.
+# P001 (REQ-1005..1007, JRN-1005), P001-A.E (D-201): the idempotent PostgreSQL 18 bootstrap for the session.
 #
-# Why it exists (measured in P001): the pod's root filesystem is not persistent. Packages installed with apt and the
-# `postgres` OS user can be gone after a pod restart, and nothing starts PostgreSQL on boot. /app is persistent, so the
-# data directory lives in /app/.pgdata (git-ignored).
+# It installs nothing: scripts/pg-install.sh installs 18 once per new container, and `make testdb` runs both. The data dir is
+# .pgdata/ in the main checkout's root (git-ignored), shared by its worktrees, and the env file is .pgdata-app.env beside the
+# data dir, so PGDATA moves both. The postgres user must reach the data dir's parent (it cannot reach the scratch folder).
+# Service starts are refused here, so pg_ctl starts and stops the server.
 #
 # Each run, in order (every step is a no-op when it is already true):
-#   1. install postgresql-15 from bookworm apt if the server binary is missing
-#   2. make sure the data dir is owned by the current `postgres` uid (a reinstall can change the uid)
+#   1. check that the 18 server binary is there (else exit 1, naming scripts/pg-install.sh)
+#   2. make sure the postgres user exists, can reach the data dir, and owns it (a reinstall can change the uid)
 #   3. initdb once (scram-sha-256, UTF8, C collation), listening on 127.0.0.1 only
 #   4. start the server if it is not running (unix socket inside the data dir; nothing in /var/run)
 #   5. wait until it accepts connections
-#   6. create the dev login role and database once; the generated password is written to $PGAPP_ENV (mode 600, git-ignored)
+#   6. create the roles and the database once; generated passwords are written to $PGAPP_ENV (mode 600, git-ignored)
 #      and never printed
-# Usage:  sudo bash /app/scripts/pg-bootstrap.sh          (exit 0 when PostgreSQL is up)
-#         sudo bash /app/scripts/pg-bootstrap.sh stop     (clean stop, for restart tests)
+# Usage:  sudo bash scripts/pg-bootstrap.sh          (exit 0 when PostgreSQL is up)
+#         sudo bash scripts/pg-bootstrap.sh stop     (clean stop, for restart tests)
 set -euo pipefail
-PGVER=15
-PGBIN=/usr/lib/postgresql/$PGVER/bin
-PGDATA=${PGDATA:-/app/.pgdata}
+PGBIN=${PGBIN:-/usr/lib/postgresql/18/bin}
+PGDATA=${PGDATA:-$(dirname "$(git -C "$(dirname "$0")" rev-parse --path-format=absolute --git-common-dir)")/.pgdata}
 PGPORT=${PGPORT:-5432}
 PGSOCK=$PGDATA/run
-PGAPP_ENV=${PGAPP_ENV:-/app/.pgdata-app.env}
+PGAPP_ENV=${PGAPP_ENV:-$(dirname "$PGDATA")/.pgdata-app.env}
 APP_DB=${APP_DB:-tribe_dev}
 log() { echo "pg-bootstrap: $*"; }
 as_pg() { runuser -u postgres -- "$@"; }
@@ -35,21 +35,23 @@ if [ "${1:-}" = "stop" ]; then
   exit 0
 fi
 
-# 1. binaries
+# 1. binaries (installed by scripts/pg-install.sh, never here)
 if [ ! -x "$PGBIN/postgres" ]; then
-  log "installing postgresql-$PGVER (apt)"
-  apt-get update -qq
-  DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "postgresql-$PGVER" "postgresql-client-$PGVER" >/dev/null
-else
-  log "binaries present ($("$PGBIN/postgres" --version))"
+  echo "pg-bootstrap: no PostgreSQL server in $PGBIN; run: sudo bash scripts/pg-install.sh" >&2
+  exit 1
 fi
+log "binaries present ($("$PGBIN/postgres" --version))"
 
 # 2. the postgres OS user (postgresql-common normally makes it; a partial reset can leave the packages without it)
 if ! id postgres >/dev/null 2>&1; then
   log "creating the postgres system user"
   adduser --system --group --home /var/lib/postgresql --shell /bin/bash --quiet postgres
 fi
-# data dir ownership
+# data dir: reachable by the postgres user, and owned by it
+if ! runuser -u postgres -- test -x "$(dirname "$PGDATA")"; then
+  echo "pg-bootstrap: the postgres user cannot reach $(dirname "$PGDATA"); set PGDATA to a folder it can reach" >&2
+  exit 1
+fi
 mkdir -p "$PGDATA"
 if [ "$(stat -c %u "$PGDATA")" != "$(id -u postgres)" ]; then
   log "fixing data dir owner to the current postgres uid"
@@ -83,7 +85,7 @@ if ! grep -q "^shared_preload_libraries = 'pg_stat_statements'" "$PGDATA/postgre
 fi
 as_pg mkdir -p "$PGSOCK"
 
-# 4. start if needed (a stale postmaster.pid from a killed pod is handled by pg_ctl itself)
+# 4. start if needed (a stale postmaster.pid after a kill is handled by pg_ctl and postgres)
 if as_pg "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
   log "already running"
 else
