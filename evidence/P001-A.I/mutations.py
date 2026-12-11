@@ -10,7 +10,9 @@
 # 3d's list with its three R11 defects rewritten for vacant, then version 3c's (the third review's survivors and
 # version 3c's checks, then version 3's: the second review's survivors, then one or more per requirement). Version 3f
 # puts the re-review of version 3e's two changes first: a link to a regular file at android-cli let through (the -L
-# half dropped), and a relative SDK path left relative, taken from HOME or made absolute when it already is. Every
+# half dropped), and a relative SDK path left relative, taken from HOME or made absolute when it already is. T093 puts
+# the two plants that lived through version 3f's fix check first: a relative SDK path taken from the script's folder (P1),
+# and only a path that starts with - made absolute (P2). Every
 # defect is a plain string, found once and replaced. The pins' values are not planted: the tests run copies of the
 # script whose pins point at fixtures, and a wrong pin fails closed on a real install (exit 3 or 4).
 import re
@@ -77,6 +79,11 @@ CLI_RUN = ('HOME="$CLI_HOME" ANDROID_USER_HOME="$CLI_HOME" XDG_CACHE_HOME="$CLI_
            f'XDG_CONFIG_HOME="$CLI_HOME/.config" \\\n  XDG_DATA_HOME="$CLI_HOME/.local/share" {CALL} \\\n  {OUTPUT}')
 AFTER = "[ -z \"$todo\" ] || { say \"install did not produce: ${todo//$'\\n'/ }\"; exit 5; }"
 M: list[tuple[str, str, str]] = [
+    # T093: the fix check of version 3f, its plants P1 and P2 (red logs r12 and r13).
+    ("R1 a relative SDK path taken from the script's folder, not the working folder (3f fix check P1)", ABSOLUTE,
+     ABSOLUTE.replace("$PWD", "${BASH_SOURCE[0]%/*}")),
+    ("R1 only a relative SDK path that starts with - made absolute (3f fix check P2)", ABSOLUTE,
+     ABSOLUTE.replace('[[ "$SDK" == /* ]]', '[[ "$SDK" != -* ]]')),
     # The re-review of version 3e: spec 0 (R11), break a 0 and break b 0 (R1); each side of the new lines.
     ("R11 a link to a regular file at android-cli passes (the -L half dropped; spec 0)", CLI_FILE, CLI_FILE_3E),
     ("R1 a relative SDK path left relative: a first - read as an option (break a 0, break b 0)", ABSOLUTE, ":"),
