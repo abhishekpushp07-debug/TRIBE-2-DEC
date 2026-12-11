@@ -46,10 +46,10 @@ measured fact (a reviewer).
 | node_modules | 78450597 bytes [measured]; no budget | installed per run [inferred]; TR3; P002-A.U | inside the built image [inferred]; TR1; V and P002-A.Q, first deploy P002-A.Y | none: no Node there [inferred] |
 | PostgreSQL data dir | none here [measured]; E measures 18's | per-run disposable cluster [inferred]; P002-A.U, on `ubuntu-26.04` (D-201) | none: the API is stateless [documented: D-194, register :693] | the plan's storage [inferred]; TR2; R, with the monthly cost before the owner's steps |
 | media scratch | retired | retired | retired: bytes never pass the API | retired |
-| RAM and CPU | the cgroup limit, 13.35 GiB, 8.87 GiB above the working set at the median; 4 CPUs, no quota [measured] | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :733) | to read (TR2); R |
+| RAM and CPU | the cgroup limit, 13.35 GiB, 8.87 GiB above the working set at the median; 4 CPUs, no quota [measured] | to read (TR3); P006-A.1O | to read (TR1); V and P002-A.Q; P001-A.Q's PIN runs use it (D-196, :734) | to read (TR2); R |
 
 Owners and their lines: E, F, R and V are P001-A pockets (P001.md:37, :38; report table rows R and V in `reports/P001-A.md`,
-set by D-195); P002-A.Q writes the API's wiring with `.do/app.yaml` (D-220, register :1151-1153; D-190, :627-631); P002-A.U is
+set by D-195); P002-A.Q writes the API's wiring with `.do/app.yaml` (D-220, register :1152-1154; D-190, :627-631); P002-A.U is
 the CI-style run on a fresh clone (P002.md:42); P002-A.Y is the first live check (P002.md:46); P006-A.1O is the first emulator
 call in CI (D-195; P006.md:34); P001-A.S runs the first release build of the Android spike (report row S, which depends on I
 and C), so S's spec must carry the Gradle build's peak memory; P084 checks App Platform's and
