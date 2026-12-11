@@ -3,7 +3,7 @@
 Each line carries one tag (D-208, `plan/crucial-test.md`). E is crucial as a whole, so its build lines are `[head]` and its review
 and fold lines are `[overview]`; nothing goes to the hands. The `[head]` lines name new paths, `scripts/pg-install.sh` and
 `scripts/test/pg/`. They agree with `plan/crucial-paths.txt` once the six entries of `specs/P001-A.E/plan.md` are listed there:
-in the commit that first writes those files if the list is on tribe by then, otherwise by the head at the merge.
+by whichever lands second (ruling E1): E's fold (T012) if CRUCIAL is on tribe by then, otherwise CRUCIAL's own T003.
 
 - [x] T001 [head] Version 1 of the spec, plan and tasks: `specs/P001-A.E/spec.md`, `specs/P001-A.E/plan.md`, `specs/P001-A.E/tasks.md`. No code, and no install (D measured it).
 - [ ] T002 [head] R1, test first: write `scripts/test/pg/p001-pg-install.test.mjs` (E1, stubs only) and record it red with `scripts/redlog.mjs`, covering `scripts/pg-install.sh` before it exists, into `evidence/redlogs/`. Then write `scripts/pg-install.sh`, the smallest script that turns E1 green.
@@ -15,6 +15,6 @@ in the commit that first writes those files if the list is on tribe by then, oth
 - [ ] T008 [overview] Review (Rule 70 as D-213 amends it): one Opus reviewer with both pairs of lenses, correctness with a spec and fact check, and evasion in normal work with break it and reproduce. It gets both defect lists, plants its own and tries the restarts by hand. Typed and graded findings (Rule 72) go in `evidence/P001-A.E/review.md`, and the head rules on them.
 - [ ] T009 [head] Fix pass, only for a blocker or major: each answered once in `evidence/P001-A.E/review.md`, test first with a red log in `evidence/redlogs/`. A defect list runs again if its files changed. Minors go to a follow-up pocket.
 - [ ] T010 [overview] Fix check: one new Opus reviewer on the fix diff and the code it touches, in `evidence/P001-A.E/review.md`. A third reader runs only for a new blocker or major (D-213).
-- [ ] T011 [overview] Proposals in `<scratch>/proposals.md`, not committed: D-222 only if a fact forces a decision (the likely one: the data dir is the main checkout's); E's section and report line (D-177); the HANDOFF lines, with the ask for the first new container; the six entries for `plan/crucial-paths.txt`.
+- [ ] T011 [overview] Proposals in `<scratch>/proposals.md`, not committed: D-223, the data dir in the main checkout's root (ruling E2); E's section and report line (D-177); the HANDOFF lines, with the ask for the first new container; the six entries for `plan/crucial-paths.txt`.
 - [ ] T012 [overview] Fold and merge: the entry into `plan/02-decision-register.md`, E's section into `reports/P001-A.md`, the lines into `HANDOFF.md`, and the entries into `plan/crucial-paths.txt` if it is on tribe. Then the gate and both checks of `scripts/summaries.mjs` must pass. Merge into tribe with no fast-forward, and check again after the commit.
 - [ ] T013 [overview] After the merge, from the main checkout: the record command of `specs/P001-A.E/spec.md`, which writes `evidence/P001-A.E/tests/results.xml` and `evidence/P001-A.E/tests/run.txt`, then commit. Then `scripts/progress.py` marks P001-A.E done, which updates `plan/progress.csv`, and this line is ticked.

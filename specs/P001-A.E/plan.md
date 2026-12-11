@@ -17,8 +17,8 @@ No tables, endpoints or screens. Three shell scripts and one make line change, a
 | `evidence/P001-A.E/suite.txt`, `review.md`, `tests/` | nothing else broke; the review; the record |
 | `evidence/P001-A.E.mut-install/`, `evidence/P001-A.E.mut-restart/` | the mutation runs |
 
-The paths for `plan/crucial-paths.txt` (D-208), added in the commit that first writes them if the list is on tribe by then, else by
-the head at the merge: `scripts/pg-install.sh`, `scripts/test/pg/`, `specs/P001-A.E/defects/`, `evidence/redlogs/P001-A.E.*`,
+The paths for `plan/crucial-paths.txt` (D-208), added by whichever lands second (ruling E1): E's fold (T012) if CRUCIAL is on
+tribe by then, else CRUCIAL's T003: `scripts/pg-install.sh`, `scripts/test/pg/`, `specs/P001-A.E/defects/`, `evidence/redlogs/P001-A.E.*`,
 `evidence/P001-A.E/`, `evidence/P001-A.E.mut-*/`.
 
 ## Order (tests first)
@@ -78,8 +78,8 @@ Total about $70, or $59 with no fix pass and check. The stop switch is at twice 
 file starts seven clusters (tens of seconds); the restart list's 15 defects take about 15 minutes, once.
 
 ## Fold at the merge
-- Register: an entry only if a fact forces a decision; the next id is D-222 (D-221 is C's). The likely one is where the data dir
-  lives: postgres cannot reach the scratch folder (`evidence/P001-A.D/postgres.txt`, R2) and `/app` does not exist, so the data dir
+- Register: an entry only if a fact forces a decision; the next id is D-223 (D-221 is C's, D-222 the retired passes). D-223 records where the data dir
+  lives (ruling E2): postgres cannot reach the scratch folder (`evidence/P001-A.D/postgres.txt`, R2) and `/app` does not exist, so the data dir
   is the main checkout's, shared by its worktrees. If E's measurements change nothing else, that is the only entry.
 - `reports/P001-A.md`: E's section, at most 5 lines naming its evidence files (D-177), then one report line of at most 160
   characters with R4's medians and the defect counts, ending "Next: F."

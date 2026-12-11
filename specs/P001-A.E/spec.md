@@ -9,8 +9,8 @@ install script fetches and runs code as root (kind 9). Every pocket of E is `[he
 ## Restatement
 
 There is no pod (D-157, register :39; D-190, :619). Work runs on a disposable PostgreSQL inside the session
-(`docs/CLAUDE-DETAIL.md:243`). D-201 (register :889-911) chose PostgreSQL 18; only 16 is installed in this container, and a reclaimed
-session gets a fresh VM (register :42), so 18 must be installed once per new container. Service starts are refused here (:893), so
+(`docs/CLAUDE-DETAIL.md:243`). D-201 (register :890-912) chose PostgreSQL 18; only 16 is installed in this container, and a reclaimed
+session gets a fresh VM (register :42), so 18 must be installed once per new container. Service starts are refused here (:894), so
 the server is started and stopped with `pg_ctl`.
 
 Today `scripts/pg-bootstrap.sh` names PostgreSQL 15, installs it with apt when it is missing, and keeps its data in `/app`, which
@@ -35,7 +35,7 @@ Not reproduced, and not faked:
   time; the HANDOFF line asks for it.
 - A container restart that keeps the disk. This platform gives a reclaimed session a fresh VM (register :42), so it is K4 here
   [inferred from that entry].
-- A service restart: refused here (register :893).
+- A service restart: refused here (register :894).
 - Ten timed installs from the image's state. After the first install the image's state is gone (the newer `postgresql-common` and
   `libpq5` stay), so a purge and reinstall is not the same run. The install's time is D's (below), and E's one run is labelled one run.
 
@@ -53,7 +53,7 @@ Not reproduced, and not faked:
   - Success: the three E1 tests. The real run here is recorded once in `evidence/P001-A.E/pg18.txt`: time, load average, the
     packages that changed, `postgres --version`, `pg_lsclusters`, and the 16 cluster's files unchanged. A second run is a no-op.
     D measured the setup script at 10.979, 31.241 and 45.935 s in three runs, and inferred about 13 to 51 s for a whole install
-    (register :894, :910). E cites those numbers and does not repeat them.
+    (register :895, :911). E cites those numbers and does not repeat them.
 - **R2. The bootstrap starts 18 and installs nothing.**
   - `scripts/pg-bootstrap.sh` runs `/usr/lib/postgresql/18/bin`. `PGBIN` overrides it for the tests.
   - With no 18 server binary, it exits non-zero, names `scripts/pg-install.sh`, and calls no apt.
@@ -63,7 +63,7 @@ Not reproduced, and not faked:
     `runuser -u postgres -- test -x` on the data dir's parent, and exits non-zero naming `PGDATA` when the check fails.
   - It keeps today's settings: 127.0.0.1 only, scram-sha-256, pg_stat_statements. It also keeps today's roles. The role model at
     `docs/CLAUDE-DETAIL.md:239` is the managed database's; `app_worker` stays here while `db/testdb.mjs` and `db/test/spine.test.mjs`
-    use it.
+    use it (ruling E3; its removal goes to P003-A.U, named in E's report section).
   - Success: E2 and E7, and every test's apt canary is empty.
 - **R3. Running the bootstrap twice changes nothing.**
   - The second run exits 0.
@@ -85,7 +85,7 @@ Not reproduced, and not faked:
     - E8.
     - `make testdb` exits 0 in the main checkout (`evidence/P001-A.E/pg18.txt`).
     - `db/test/*.test.mjs` passes on 18 with `PGAPP_ENV` set. This is the check D-201 left to E: 18 runs AFTER triggers as the role
-      that queued them (register :908).
+      that queued them (register :909).
 - **R6. Passwords stay in the env file.**
   - The env file is mode 600 and git-ignored, and no password appears in the scripts' output.
   - Success: E2 reads every password from the env file and finds none in stdout or stderr. `git check-ignore` and
@@ -102,7 +102,8 @@ Not reproduced, and not faked:
 - Change D-201's choice: 18 without JIT, the PGDG source, and the upgrade date.
 - Change roles, migrations or tuning. The managed database's roles are R's.
 - Change the other places that still name 15 or `/app`: `db/testdb.mjs` (its default env path), `db/rehearse.mjs`,
-  `scripts/restore-smoke.sh` and `scripts/slow-query-report.sh`. Each becomes a follow-up for the head to place. Also excluded are
+  `scripts/restore-smoke.sh` and `scripts/slow-query-report.sh`. Ruling E4: `db/testdb.mjs`'s default env path is fixed by E only if R5 needs it, else P003-A.U; `db/rehearse.mjs` goes to P003-A.D;
+  E's report section names the owning pockets of the other two. Also excluded are
   the legacy callers in `apps/shim/server.py` and `backend/server.py` (P001-A.S4).
 
 ## Tests
