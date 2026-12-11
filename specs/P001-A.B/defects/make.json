@@ -1,0 +1,64 @@
+{
+ "id": "P001-A.B.mut-make",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/p001-make-test.test.mjs"
+ ],
+ "binds": [
+  "Makefile"
+ ],
+ "timeout_s": 120,
+ "defects": [
+  {
+   "id": "stops-at-first-failure",
+   "file": "Makefile",
+   "find": "npm run -s test:mobile-unit || rc=1;",
+   "replace": "npm run -s test:mobile-unit || exit 1;",
+   "covers": "R8 the recipe stops at the first failing layer (mobile-unit)"
+  },
+  {
+   "id": "exit-0-after-failure",
+   "file": "Makefile",
+   "find": "exit $$rc",
+   "replace": "exit 0",
+   "covers": "R8 the recipe exits 0 after a failing layer"
+  },
+  {
+   "id": "failure-ignored",
+   "file": "Makefile",
+   "find": "npm run -s test:worker || rc=1;",
+   "replace": "npm run -s test:worker;",
+   "covers": "R8 the recipe exits 0 after a failing layer (worker's failure is not counted)"
+  },
+  {
+   "id": "exit-nonzero-on-pass",
+   "file": "Makefile",
+   "find": "rc=0;",
+   "replace": "rc=1;",
+   "covers": "R8 the recipe exits non-zero although every layer passed"
+  },
+  {
+   "id": "output-not-teed",
+   "file": "Makefile",
+   "find": "tee .run/test-output.log",
+   "replace": "cat",
+   "covers": "R8 the output is not teed to .run/test-output.log"
+  },
+  {
+   "id": "layer-left-out",
+   "file": "Makefile",
+   "find": "npm run -s test:worker || rc=1; ",
+   "replace": "",
+   "covers": "R8 one layer (worker) is left out"
+  },
+  {
+   "id": "layers-swapped",
+   "file": "Makefile",
+   "find": "npm run -s test:harness || rc=1; npm run -s test:api-unit || rc=1;",
+   "replace": "npm run -s test:api-unit || rc=1; npm run -s test:harness || rc=1;",
+   "covers": "R8 two layers (harness and api-unit) run in the wrong order"
+  }
+ ]
+}
