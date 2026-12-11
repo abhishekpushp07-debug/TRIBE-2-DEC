@@ -1,7 +1,7 @@
 # P001-A.C · Resource budget: the limits where work runs
 
 Phase P001-A (Build), pocket C, a doc pocket (D-167): no code, no tests. Guide source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:30-33`.
-Changes a screen: no. Version 1, 11 Dec 2026.
+Changes a screen: no. Version 1, 11 Dec 2026, with the head's rulings C1 to C5 of the same day.
 
 ## Restatement
 
@@ -75,15 +75,16 @@ Retired, with the decision or line that retires it:
 - **R3. Memory and CPU** (same file): `nproc`, `nproc --all`, MemTotal; the own memory cgroup's limit, compared with D-157's
   14338428928 bytes; the own CPU cgroup's quota and period; 10 samples of the cgroup's usage, rss, cache and peak and of
   MemAvailable, with the load average at the start and the end. Success: the 10 samples, their median and their range; the
-  headroom (limit minus usage) at the median; cgroup paths never printed (they hold an id).
+  headroom (limit minus usage) at the median; cgroup paths never printed (they hold an id). The cgroup limit is the budget figure;
+  its gap from D-157's figure is stated as measured, not corrected; MemAvailable and the cgroup's rss are both recorded as
+  measured, and why they differ is written only as inferred (ruling C4).
 - **R4. The table and the to-read list above**, filled with R1 to R3's numbers by T003, every cell measured, documented (with
   link and read date) or inferred, every retired cell with its decision and line. Success: no cell empty or unlabelled; each
   "to read" item names its page and its pocket.
-- **R5. The decision** as one register entry in the head's proposals, because P001.md:33 asks for it and the choice departs from
-  P001.md:32 (per-consumer budgets). Options it weighs: (a) the guide's per-consumer budgets; (b) no per-consumer budget, the
-  limits recorded and each later place read by its pocket; (c) (b) plus one session rule for the largest consumer if R2 finds it
-  is the scratch folder, for example removing a worktree when its branch is merged. The entry names its evidence by file and line
-  and its undo. If the head rules that the table in this spec is the record, there is no entry and the report says so.
+- **R5. The decision** as one register entry, D-221, in the head's proposals, because P001.md:33 asks for it and the choice
+  departs from P001.md:32 (per-consumer budgets; ruling C1). Options it weighs: (a) the guide's per-consumer budgets; (b) no
+  per-consumer budget, the session's limits recorded as the budget and each later place read by its pocket. It names its
+  evidence by file and line, and its undo. A conflicts row (C-128) is written only if a conflict is found.
 - **R6. Labels and hygiene,** as P001-A.D's R6: the evidence file's first line names its commit and the commands' source
   (`specs/P001-A.C/plan.md` at that commit); each command is a `$ ` line followed by its output; no scratch path (written
   `<scratch>`), UUID, cgroup path, secret, proxy setting or IP address is committed (the plan's hygiene block finds nothing in
@@ -93,7 +94,7 @@ Retired, with the decision or line that retires it:
 ## Out of scope
 
 Reading TR1 to TR3 (their pockets); E's bootstrap and the 18 data dir; the Android build's memory (P006-A.1B); the API's memory
-(F); any CI workflow or `.do/app.yaml`; cleaning the scratch folder (R5 may propose a rule; the head applies it).
+(F); any CI workflow or `.do/app.yaml`; cleaning the scratch folder (the head's working area, cleaned by the head as a hygiene chore; ruling C1).
 
 ## Tests
 

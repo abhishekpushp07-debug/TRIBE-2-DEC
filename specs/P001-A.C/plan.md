@@ -53,8 +53,8 @@ done
 echo '$ cat /proc/loadavg   # end'; cut -d' ' -f1-3 /proc/loadavg
 ```
 
-The output goes to `evidence/P001-A.C/resources.txt` unchanged, except that its first line also names the commit it was
-committed at, as P001-A.D's evidence does. The head's dry run of this block at bc6df97 took under a minute.
+The output goes to `evidence/P001-A.C/resources.txt` unchanged; its first line names the commit the block ran at, as
+P001-A.D's evidence does. The head's dry run of this block at bc6df97 took under a minute.
 
 ## Hygiene block (R6; before the evidence commit, on the staged files)
 
@@ -68,8 +68,9 @@ bash scripts/secret-scan.sh specs/P001-A.C evidence/P001-A.C
 
 - The table's measured cells: Avail and the reserve (Size minus Used minus Avail), the drop's median and range against
   268435456; each R2 consumer; the cgroup limit against D-157's; the headroom at the median usage. One open point is written as
-  measured, not explained away: if MemAvailable and the cgroup's rss disagree (the dry run showed about 1 GB in use by the
-  first and 5.9 GB by the second), the note says so and names the cgroup limit as the bound, labelled inferred.
+  measured, not explained away: MemAvailable and the cgroup's rss are both recorded as measured (the dry run showed about 1 GB
+  in use by the first and 5.9 GB by the second); the cgroup limit is the budget figure, and why the two differ is inferred only
+  (ruling C4).
 - TR4, if its page is reachable; the other to-read items stay as they are.
 - A simplify pass (D15, D16): lines of the spec before and after, kept for the report line.
 
@@ -79,29 +80,29 @@ One Opus reviewer with both pairs of lenses, since there is no production diff: 
 cell, label and line cited); and evasion in normal work, with break it and reproduce (re-run the block at the start commit,
 compare constants and ranges, try a leak the hygiene block misses). Findings typed and graded (Rule 72) in
 `evidence/P001-A.C/review.md`; the head rules. One fix pass answers each blocker and major; then one new reviewer reads the fix
-diff (the fix check), only if the fix pass ran. Minors go to a follow-up pocket. Because T002 and T008 are Sonnet trial jobs
-(Rule 33), each gets a second independent Opus reader: for T002 the fix-check reviewer reads it in full even if no fix pass ran;
-for T008 the head's check of the pasted text against T004's exact text at the fold.
+diff (the fix check), only if the fix pass ran; it reads `evidence/P001-A.C/resources.txt` in full only if the review needs it.
+Minors go to a follow-up pocket. T002 is `[head-band]` (ruling C3), so no trial reader is added. T008 is a Sonnet trial job of the
+kind "document edit from exact text" (Rule 33) if CRUCIAL is in the gate when C folds; the head checks the paste against T004's
+exact text at the fold.
 
 ## Cost estimate per pocket (D-213; list prices; Opus unless marked)
 
 | Task | Pocket | Estimate |
 |---|---|---|
 | T001 | Aim, spec, plan and tasks, with one dry run of the block | about $10 |
-| T002 | `[hands]`: run the block, hygiene, commit | $0.50 (Sonnet 5.5) |
+| T002 | `[head-band]`: run the block, hygiene, commit (ruling C3) | $1.50 |
 | T003 | The note: table, to-read, simplify pass | $3 |
 | T004 | Proposals: the entry, the report section and line, row C, the HANDOFF line | $2 |
 | T005 | Review: one reviewer, both pairs of lenses, doc only | $4 |
 | T006 | Fix pass, blockers and majors only ($0 if none) | $1.50 |
-| T007 | Fix check, or the trial's second reader of T002 | $2.50 |
+| T007 | Fix check, only after a fix pass ($0 if none) | $2.50 |
 | T008 | `[hands]`: paste T004's exact text | $0.30 (Sonnet 5.5) |
 | T009 | Fold the entry, gate, merge | $2 |
 | T010 | `mark P001-A.C done` | $0.50 |
-| | **Remaining (T002 to T010)** | **about $15.50 Opus and $0.80 Sonnet** |
+| | **Remaining (T002 to T010)** | **about $16.50 Opus and $0.30 Sonnet** |
 
-The stop line is twice the remaining estimate (D-213): at $33, the head stops and re-plans. If the head rules T002
-`[head-band]` instead (its kind, running exact commands, is not on Rule 33's first trial list), T002 costs about $1.50 Opus and
-T007 is needed only after a fix pass: about $14.50 in all.
+The stop line is twice the remaining estimate (D-213): at $34, the head stops and re-plans. With no blocker or major, T006
+and T007 cost nothing and the rest is about $12.50.
 
 ## Risks
 
