@@ -126,7 +126,7 @@ fails, so neither today's code nor a planted defect can install anything. Each t
 - `E4 bootstrap: after a fast stop it comes back with the committed row`
 - `E5 bootstrap: after the postmaster is killed it comes back with the committed row`
 - `E6 bootstrap: after every server process is killed at once it comes back with the committed row`
-- `E7 bootstrap: with no 18 binaries it exits non-zero, names the install script and calls no apt`
+- `E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt`
 - `E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step`
 
 E8 replaces `node` on the child's PATH with a stub that logs its arguments and `PGAPP_ENV`. The real template is built by
