@@ -1,5 +1,6 @@
-# P001-A.A planted defects (version 4e). Each defect is one or more text replacements in scripts/p001/platform-facts.sh.
-# For each defect the script is changed, the whole test file runs, and the script is restored before the next defect.
+# P001-A.A planted defects (version 4e and its follow-up T086). Each defect is one or more text replacements in
+# scripts/p001/platform-facts.sh, or, for the helper defects in H, in the test file. For each defect the file is changed, the
+# whole test file runs, and the file is restored before the next defect.
 # CAUGHT means a test failed on an assertion (AssertionError or ERR_ASSERTION, as scripts/redlog.mjs judges a red run);
 # SURVIVED means every test passed; NO ASSERTION means the run failed some other way. Run it only in a throwaway git
 # worktree: it edits the script in place.
@@ -16,13 +17,16 @@ from typing import Literal
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts/p001/platform-facts.sh"
 TEST = "scripts/test/p001-platform-facts.test.mjs"
+TEST_FILE = ROOT / TEST
 Verdict = Literal["CAUGHT", "SURVIVED", "NO ASSERTION"]
 
 # (name, requirement, [(old, new), ...]). "review 3" names a defect the third review showed surviving (or a protection
 # it showed untested), in version 4's form; "review 2" the second review's; "review 4" the fourth's, and "ruling" a
 # defect the orchestrator's rulings on review 4 named; "converge" one that version 4c's converge check found surviving;
 # "re-review" one that the convergence re-review of version 4c showed surviving (its lens and finding, counted from 0);
-# "4d re-review" one that the re-review of version 4d showed surviving, and "4e ruling n" the orchestrator's ruling on it.
+# "4d re-review" one that the re-review of version 4d showed surviving, and "4e ruling n" the orchestrator's ruling on it;
+# "4e re-review, <finding>" one that the re-review of version 4e showed surviving (its row in review.md, and the reviewer's
+# plant where it named one), and "T086" a variant the follow-up added.
 M: list[tuple[str, str, list[tuple[str, str]]]] = [
     ("R1: any single argument accepted", "R1", [("0: | 1:--no-network)", "0: | 1:*)")]),
     ("R1: the usage line on standard output", "R1", [('[--no-network]" >&2; exit 2', '[--no-network]"; exit 2')]),
@@ -118,6 +122,30 @@ M: list[tuple[str, str, list[tuple[str, str]]]] = [
      [('then show "$net" "$deadline"', 'then timeout -s KILL "$deadline" bash -c "$net"')]),
     ("4d re-review, break#1 c: curl's standard error kept in a file in TMPDIR", "R2, R6", [('"$u"; done; done; }', '"$u" 2>>"$TMPDIR/curl.err"; done; done; }')]),
     ("4d re-review, break#1 d: curl's standard error kept in a file in HOME", "R2, R6", [('"$u"; done; done; }', '"$u" 2>>"$HOME/.curl-errors"; done; done; }')]),
+    # T086: the 4e re-review's survivors; version 4e's tests miss each (red logs r13 to r19).
+    ("4e re-review, B1: standard error kept from the ffmpeg line to the docker socket", "R2",
+     [("exec 2>/dev/null\n", "exec 3>&2 2>/dev/null\n"), ("show 'command -v ffmpeg", "exec 2>&3; show 'command -v ffmpeg"),
+      ("deadline=120; echo;", "exec 2>/dev/null; deadline=120; echo;")]),
+    ("4e re-review, B2: the tools section prints http_proxy and ALL_PROXY, names a runner may lack", "R3",
+     [("show 'command -v ffmpeg", """echo "proxy: ${http_proxy-}${ALL_PROXY-}"; show 'command -v ffmpeg""")]),
+    ("4e re-review, B3: no exit line for exit codes 1 and 2", "R2", [('|| echo "(exit $?)"; }', '|| { c=$?; [ "$c" -le 2 ] || echo "(exit $c)"; }; }')]),
+    ("T086: no exit line for exit code 2 alone", "R2", [('|| echo "(exit $?)"; }', '|| { c=$?; [ "$c" = 2 ] || echo "(exit $c)"; }; }')]),
+    ("4e re-review, B4: an added tools command, gh auth token", "R3",
+     [("show 'command -v curl && curl -q --version'", "show 'command -v gh && gh auth token'; show 'command -v curl && curl -q --version'")]),
+    ("4e re-review, S1 (plant P5): standard error kept for the cgroup limits command alone", "R2",
+     [("done; done < /proc/self/cgroup'", "done; done < /proc/self/cgroup 2>&1'")]),
+    ("T086: a failing cat's standard error read into the limit's value", "R2, R3", [('"$(cat "$d/$f" || echo -)"', '"$(cat "$d/$f" 2>&1 || echo -)"')]),
+    ("4e re-review, S2 (plant P2): show prints only a command's first line", "R2",
+     [("""printf '\\n$ %s\\n' "$1"; timeout""", """printf '\\n$ %s\\n' "$(printf %s "$1" | head -n1)"; timeout""")]),
+]
+# T086: defects in the test file's helpers (the 4e re-review's B5, Rule 63: a wrong helper makes a check look at something
+# the run never used). Each is one or more text replacements in the test file.
+H: list[tuple[str, str, list[tuple[str, str]]]] = [
+    ("4e re-review, B5: run() lets fresh folders override the test's own", "R6, R10",
+     [("env: { ...process.env, ...homes(), ...env }", "env: { ...process.env, ...env, ...homes() }")]),
+    ("4e re-review, B5 (the reviewer's plant 6): snapshot() always empty", "R6, R10", [("map((d) => readdirSync(d))", "map(() => [])")]),
+    ("4e re-review, B5 (the reviewer's plant 7): pathWith() puts the fakes last on PATH", "R2 to R5, R9, R10",
+     [("return `${bin}:${process.env.PATH}`;", "return `${process.env.PATH}:${bin}`;")]),
 ]
 
 
@@ -138,7 +166,9 @@ def check(orig: str) -> None:
             r = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True)
             if r.returncode != 0:
                 raise SystemExit(f"does not parse: {name}\n{r.stderr}")
-    print(f"{len(M)} defects, each replacement unique, every mutant parses")
+    for _, _, edits in H:
+        mutant(TEST_FILE.read_text(), edits)
+    print(f"{len(M) + len(H)} defects, each replacement unique, every script mutant parses")
 
 
 def verdict(r: subprocess.CompletedProcess[str]) -> Verdict:
@@ -148,19 +178,22 @@ def verdict(r: subprocess.CompletedProcess[str]) -> Verdict:
 
 
 def run_all(orig: str, out_file: str) -> None:
+    orig_test = TEST_FILE.read_text()
     env = {k: v for k, v in os.environ.items() if k != "NODE_TEST_CONTEXT"}
     verdicts: list[Verdict] = []
     lines: list[str] = []
     try:
-        for name, req, edits in M:
-            SCRIPT.write_text(mutant(orig, edits))
+        for target, text, (name, req, edits) in [(SCRIPT, orig, m) for m in M] + [(TEST_FILE, orig_test, h) for h in H]:
+            target.write_text(mutant(text, edits))
             r = subprocess.run(["node", "--test", "--test-reporter=spec", TEST], cwd=ROOT, capture_output=True, text=True, env=env, timeout=600)
             failed = sorted({t[:70] for t in re.findall(r"^✖ (R\d+ .*?)(?: \([\d.]+m?s\))?$", r.stdout, re.M)})
             verdicts.append(verdict(r))
             lines.append(f"{verdicts[-1]}  [{req}] {name}  <- {'; '.join(failed)}")
             print(lines[-1], flush=True)
+            target.write_text(text)
     finally:
         SCRIPT.write_text(orig)
+        TEST_FILE.write_text(orig_test)
     Path(out_file).write_text("\n".join(lines) + "\n")
     print(f"{verdicts.count('CAUGHT')} of {len(verdicts)} caught")
     if verdicts.count("CAUGHT") != len(verdicts):

@@ -1,0 +1,37 @@
+✔ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (15.485221ms)
+✔ R2 the four sections in order, the machine commands as listed, the tools no other test checks, and --no-network prints the network command without running it (329.140905ms)
+✔ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (315.889926ms)
+✔ R4 java, gradle, mvn, kotlinc and dockerd are located, never started, and Java's version is read from its release file (328.311575ms)
+✔ R5 npm, yarn and pnpm are never run: each line is the name and version from the package.json two folders above the command (316.618271ms)
+✔ R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as they were (311.996672ms)
+✔ R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears (317.25108ms)
+✔ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (20326.925291ms)
+✖ R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s (452.766991ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22785.82337
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:139:1
+✖ R10 a bare run probes 13 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s (452.766991ms)
+  AssertionError [ERR_ASSERTION]: curl does not run with the TMPDIR whose listing is checked
+      at TestContext.<anonymous> (file://<repo>/scripts/test/p001-platform-facts.test.mjs:147:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
