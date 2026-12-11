@@ -1,0 +1,52 @@
+✖ R9 no process outlives its run: a test's background process, and a record or update stopped by SIGTERM, leave nothing behind (8483.795251ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8558.619842
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R9 no process outlives its run: a test's background process, and a record or update stopped by SIGTERM, leave nothing behind (8483.795251ms)
+  AssertionError [ERR_ASSERTION]: a passing test's background process is gone when record returns; record and update stopped by SIGTERM exit 143, their runs are killed, update's worktree is removed and nothing is written
+  + actual - expected
+  
+    {
+      background: [
+        0,
+  +     true
+  -     false
+      ],
+      record: [
+  +     null,
+  +     true
+  -     143,
+  -     false
+      ],
+      update: [
+  +     null,
+  -     143,
+  -     false,
+  -     1,
+        true,
+  +     2,
+  +     true,
+        false
+      ]
+    }
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:594:12
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: { background: [ 0, true ], record: [ null, true ], update: [ null, true, 2, true, false ] },
+    expected: { background: [ 0, false ], record: [ 143, false ], update: [ 143, false, 1, true, false ] },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

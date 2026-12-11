@@ -1,0 +1,147 @@
+✖ gate: stale or survived mutation evidence fails the gate (556.085824ms)
+✖ gate: evidence that does not match its list fails the gate (767.110372ms)
+✖ gate: a defects list never run fails the gate (332.878472ms)
+✖ gate: a file without a blobs list is not mutation evidence (350.560934ms)
+✖ mutate: the evidence binds the list, the command and the files it read (100.396848ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 0
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2074.77897
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:149:1
+✖ gate: stale or survived mutation evidence fails the gate (556.085824ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'evidence/PX.a/mutations.json: lib/a.mjs changed since the mutation run',
+      'evidence/PX.b/mutations.json: lib/b.mjs is gone',
+      'evidence/PX.c/mutations.json: survived: d2',
+  +   'evidence/PX.d/mutations.json: not mutation evidence (no survived list and blobs)'
+  -   'evidence/PX.d/mutations.json: not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:160:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'evidence/PX.a/mutations.json: lib/a.mjs changed since the mutation run', 'evidence/PX.b/mutations.json: lib/b.mjs is gone', 'evidence/PX.c/mutations.json: survived: d2', 'evidence/PX.d/mutations.json: not mutation evidence (no survived list and blobs)' ],
+    expected: [ 'evidence/PX.a/mutations.json: lib/a.mjs changed since the mutation run', 'evidence/PX.b/mutations.json: lib/b.mjs is gone', 'evidence/PX.c/mutations.json: survived: d2', 'evidence/PX.d/mutations.json: not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:168:1
+✖ gate: evidence that does not match its list fails the gate (767.110372ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:191:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:195:1
+✖ gate: a defects list never run fails the gate (332.878472ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:201:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:239:1
+✖ gate: a file without a blobs list is not mutation evidence (350.560934ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'evidence/PX.e/mutations.json: not mutation evidence (no survived list and blobs)'
+  -   'evidence/PX.e/mutations.json: not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:244:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'evidence/PX.e/mutations.json: not mutation evidence (no survived list and blobs)' ],
+    expected: [ 'evidence/PX.e/mutations.json: not mutation evidence (needs planted, caught, survived, list, list_blob, test and blobs)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/mutate.test.mjs:52:1
+✖ mutate: the evidence binds the list, the command and the files it read (100.396848ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+      blobs: {
+        'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75',
+  -     'add.test.mjs': '680cbe255e9fdd64bb718fffa18e7875465274ff',
+  -     'run.mjs': '0b7f4d83f6c4ea70b2efb1ce8772f35ea6649c1e'
+      },
+      caught: 1,
+  -   list: 'lists/fx.json',
+  -   list_blob: '2323186f8c2deb07e6b49f295be55d10531d9acd',
+      planted: 1,
+      survived: [],
+  -   test: [
+  -     '/opt/node24/bin/node',
+  -     'run.mjs',
+  -     './add.test.mjs',
+  -     '<tmp>/mutate-PU45vB/add.mjs',
+  -     '--flag=x',
+  -     'missing.mjs',
+  -     '.',
+  -     'lists'
+  -   ]
+    }
+  
+      at expectRun (file://<repo>/scripts/test/mutate.test.mjs:37:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mutate.test.mjs:58:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { planted: 1, caught: 1, survived: [], blobs: { 'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75' } },
+    expected: { planted: 1, caught: 1, survived: [], list: 'lists/fx.json', list_blob: '2323186f8c2deb07e6b49f295be55d10531d9acd', test: [ '/opt/node24/bin/node', 'run.mjs', './add.test.mjs', '<tmp>/mutate-PU45vB/add.mjs', '--flag=x', 'missing.mjs', '.', 'lists' ], blobs: { 'add.mjs': '545a5bd9231bfc1cf2c7f995f8a94d152d642a75', 'run.mjs': '0b7f4d83f6c4ea70b2efb1ce8772f35ea6649c1e', 'add.test.mjs': '680cbe255e9fdd64bb718fffa18e7875465274ff' } },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

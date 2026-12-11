@@ -1,0 +1,37 @@
+$ node --test --test-reporter=spec scripts/test/pack.test.mjs
+✔ pack: a rule is cut exactly (237.993541ms)
+✔ pack: a detail section is cut exactly (287.268996ms)
+✔ pack: the same job gives the same bytes (928.326691ms)
+✔ pack: the lens is last (239.92096ms)
+✔ pack: an oversize pack is refused with its parts (207.161166ms)
+✔ pack: a detail number matches whole (61.020041ms)
+✔ pack: a one-line range is allowed (69.485635ms)
+✔ pack: a range past the last line is refused (69.236857ms)
+✔ pack: diff comes before tests (292.823743ms)
+✔ pack: cards are separated by two blank lines (55.471634ms)
+✔ pack: parts are separated by one blank line (50.181181ms)
+✔ pack: a file excerpt opens with its range (74.900044ms)
+✔ pack: a diff can be restricted to paths (424.574675ms)
+✔ pack: the diff ignores user git settings (1039.829873ms)
+✔ pack: diff.context and orderFile do not change the bytes (836.567078ms)
+✔ pack: attributes, GIT_DIFF_OPTS and repository settings do not change the bytes (611.752502ms)
+✔ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (321.206706ms)
+✔ pack: a replace ref does not change the bytes (390.225698ms)
+✔ pack: a detail item that is not a number exits 2 (996.257141ms)
+✔ pack: a bad job exits 2 (2510.779355ms)
+✔ pack: usage takes exactly two arguments (315.452142ms)
+✔ pack: a non-ASCII pack is counted in bytes (211.207884ms)
+✔ pack: a pack of 25,001 tokens is refused (498.568135ms)
+✔ pack: trailing blank lines are trimmed from every part (243.287508ms)
+✔ pack: a range of 0 or with stray text is refused (1124.114411ms)
+✔ pack: the parts come in the fixed order (282.675775ms)
+✔ pack: diff settings and the worktree's attributes do not change the bytes (623.109897ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 13247.392688
+exit code: 0

@@ -1,0 +1,7 @@
+{
+ "tag": "legacy/tribe-21-final",
+ "commit": "93f0056cf52c4bba76e68f53d9ee2093d22cbd7e",
+ "recorded_by": "P001-A.SUITE",
+ "why": "The tag was made in P001 as a local, lightweight tag on the earlier machine (memory/product/try/P001/legacy.md line 7) and never reached the shared repository, so clones do not have it. This is the commit it named.",
+ "check": "git rev-parse HEAD:legacy/mobile and git rev-parse 93f0056:mobile give the same tree, 5d8f8625a085ce7916a9a52ffbb4bcae1464491c. The same mobile/ tree is in every commit from 4012d13 to f390c7e, the last commit before the switch (401f5e6) moved the app to legacy/mobile."
+}

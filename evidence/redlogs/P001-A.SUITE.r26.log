@@ -1,0 +1,41 @@
+✖ E/G/O V3 both readers agree on the defect list's cases: other keys, stores, methods and argument places, and quotes, comments, wraps, imports and mentions of tribe.session (603.804399ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 706.106475
+
+✖ failing tests:
+
+test at scripts/test/mobile-lint.test.mjs:165:1
+✖ E/G/O V3 both readers agree on the defect list's cases: other keys, stores, methods and argument places, and quotes, comments, wraps, imports and mentions of tribe.session (603.804399ms)
+  AssertionError [ERR_ASSERTION]: lines: "{\"mobile_lint_ok\":false,\"screens\":6,\"screen_names\":[\"demo\",\"home\",\"item\",\"settings\"],\"missing_copy\":0,\"missing_hi\":0,\"session_reader\":\"lines\",\"problems\":[\"src/core/planted-defaultexport.ts: session material outside the secure store\",\"src/core/planted-escapedquote.ts: session material outside the secure store\",\"src/core/planted-importline.ts: session material outside the secure store\",\"src/core/pla"
+  + actual - expected
+  
+    [
+      'src/core/planted-defaultexport.ts: session material outside the secure store',
+      'src/core/planted-escapedquote.ts: session material outside the secure store',
+      'src/core/planted-importline.ts: session material outside the secure store',
+      'src/core/planted-keyasvalue.ts: session material outside the secure store',
+  +   'src/core/planted-mention.ts: session material outside the secure store',
+      'src/core/planted-multilinetemplate.ts: session material outside the secure store',
+      'src/core/planted-notemplate.ts: session material outside the secure store',
+      'src/core/planted-othermethod.ts: session material outside the secure store',
+      'src/core/planted-otherstore.ts: session material outside the secure store',
+      'src/core/planted-quotedurls.ts: session material outside the secure store'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/mobile-lint.test.mjs:169:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'src/core/planted-defaultexport.ts: session material outside the secure store', 'src/core/planted-escapedquote.ts: session material outside the secure store', 'src/core/planted-importline.ts: session material outside the secure store', 'src/core/planted-keyasvalue.ts: session material outside the secure store', 'src/core/planted-mention.ts: session material outside the secure store', 'src/core/planted-multilinetemplate.ts: session material outside the secure store', 'src/core/planted-notemplate.ts: session material outside the secure store', 'src/core/planted-othermethod.ts: session material outside the secure store', 'src/core/planted-otherstore.ts: session material outside the secure store', 'src/core/planted-quotedurls.ts: session material outside the secure store' ],
+    expected: [ 'src/core/planted-defaultexport.ts: session material outside the secure store', 'src/core/planted-escapedquote.ts: session material outside the secure store', 'src/core/planted-importline.ts: session material outside the secure store', 'src/core/planted-keyasvalue.ts: session material outside the secure store', 'src/core/planted-multilinetemplate.ts: session material outside the secure store', 'src/core/planted-notemplate.ts: session material outside the secure store', 'src/core/planted-othermethod.ts: session material outside the secure store', 'src/core/planted-otherstore.ts: session material outside the secure store', 'src/core/planted-quotedurls.ts: session material outside the secure store' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

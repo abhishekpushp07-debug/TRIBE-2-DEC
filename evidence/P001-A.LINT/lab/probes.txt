@@ -1,0 +1,214 @@
+Made at 1395554 by evidence/P001-A.LINT/lab/run/probes.sh (git show 1395554:evidence/P001-A.LINT/lab/run/probes.sh), 2026-12-09 15:36 UTC; <tmp> is the script's mktemp -d folder.
+$ N24=/opt/node24/bin/node N22=/opt/node22/bin/node NM=<scratch>/lintlab/tsjs/node_modules PRETTIER=<scratch>/review-A4b/factcheck/prettier/node_modules/prettier PY=<scratch>/lintlab/verify-py/venv/bin LIZ=<scratch>/lint-decide/lizard-venv/bin TMPDIR=<scratch>/lintlab-commit/work/tmp bash evidence/P001-A.LINT/lab/run/probes.sh
+== 1. Counting: ESLint complexity 'modified' and sonarjs/expression-complexity (ts8/eslint.config.mjs), Ruff C901, mypy, PLR0916
+
+$ cd ts8 && $E t.ts
+
+<tmp>/ts8/t.ts
+  16:8  error  Function 'ok' has too many parameters (4). Maximum allowed is 3                            max-params
+  20:8  error  Function 'five' has too many parameters (5). Maximum allowed is 3                          max-params
+  21:7  error  Reduce the number of conditional operators (4) used in the expression (maximum allowed 3)  sonarjs/expression-complexity
+
+✖ 3 problems (3 errors, 0 warnings)
+
+[exit 1]
+
+$ cd match && "$PY/ruff" --version && "$PY/ruff" check --no-cache --config "lint.mccabe.max-complexity = 1" --output-format concise full8.py miss7.py m8.py | grep show
+ruff 0.17.6
+full8.py:47:5: C901 `show` is too complex (9 > 1)
+m8.py:48:5: C901 `show` is too complex (9 > 1)
+miss7.py:47:5: C901 `show` is too complex (8 > 1)
+[exit 0]
+
+$ cd match && "$PY/ruff" check --no-cache --output-format concise full8.py miss7.py m8.py
+full8.py:47:5: C901 `show` is too complex (9 > 8)
+m8.py:48:5: C901 `show` is too complex (9 > 8)
+Found 2 errors.
+[exit 1]
+
+$ cd match && "$PY/mypy" --version && "$PY/mypy" --no-incremental full8.py; "$PY/mypy" --no-incremental miss7.py
+mypy 2.4.1 (compiled: yes)
+Success: no issues found in 1 source file
+miss7.py:47: error: Missing return statement  [return]
+miss7.py:48: error: Match statement has unhandled case for values of type "H"  [exhaustive-match]
+miss7.py:48: note: If match statement is intended to be non-exhaustive, add `case _: pass`
+Found 2 errors in 1 file (checked 1 source file)
+[exit 1]
+
+$ cd match && "$PY/ruff" check --no-cache --isolated --preview --select PLR0916 --config "lint.pylint.max-bool-expr = 3" --output-format concise m8.py
+m8.py:71:8: too-many-boolean-expressions: Too many Boolean expressions (4 > 3)
+Found 1 error.
+[exit 1]
+
+== 2. Escapes: inline markers, stray configs, the draft's budget.sh, a described @ts-expect-error, ESLint suppressions
+
+$ cd inline && for f in p1.ts p2.ts; do $PRET --no-config --print-width 100 --check $f; echo "$f: exit $?"; done
+Checking formatting...
+[warn] p1.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+p1.ts: exit 1
+Checking formatting...
+All matched files use Prettier code style!
+p2.ts: exit 0
+[exit 0]
+
+$ cd inline && for f in f1.py f2.py; do "$PY/ruff" format --isolated --line-length 100 --check $f > /dev/null 2>&1; echo "$f: exit $?"; done
+f1.py: exit 1
+f2.py: exit 0
+[exit 0]
+
+$ cd inline && for d in jscpd-plain jscpd-marked; do $JSCPD -k 50 -l 4 --exit-code 1 --silent --no-colors $d; echo "$d: exit $?"; done
+Duplications detection: Found 1 exact clones with 18(50.00%) duplicated lines in 2 (1 formats) files.
+jscpd-plain: exit 1
+Duplications detection: Found 0 exact clones with 0(0.00%) duplicated lines in 1 (1 formats) files.
+jscpd-marked: exit 0
+[exit 0]
+
+$ cd match && sed "s/^def show(s: State) -> str:/&\n    # #lizard forgive/" full8.py > forgiven.py && "$LIZ/lizard" --version && for f in full8.py forgiven.py; do "$LIZ/lizard" -C 8 -w $f; echo "$f: exit $?"; done
+1.26.1
+full8.py:47: warning: show has 18 NLOC, 9 CCN, 68 token, 1 PARAM, 18 length, 0 ND
+full8.py: exit 1
+forgiven.py: exit 0
+[exit 0]
+
+$ cd stray && cat sub/ruff.toml && "$PY/ruff" check --no-cache sub/a.py; echo "discovery: exit $?"; "$PY/ruff" check --no-cache --output-format concise --config lintcfg/ruff.toml sub/a.py; echo "--config: exit $?"
+[lint]
+ignore = ["ALL"]
+All checks passed!
+discovery: exit 0
+sub/a.py:1:8: F401 [*] `os` imported but unused
+Found 1 error.
+[*] 1 fixable with `--fix`.
+--config: exit 1
+[exit 0]
+
+$ cd stray && cat .prettierignore && $PRET --config lintcfg/prettier.json --check sub/p.ts; echo "--config: exit $?"; $PRET --config lintcfg/prettier.json --ignore-path lintcfg/none --check sub/p.ts; echo "--ignore-path: exit $?"
+sub/p.ts
+Checking formatting...
+All matched files use Prettier code style!
+--config: exit 0
+Checking formatting...
+[warn] sub/p.ts
+[warn] Code style issues found in the above file. Run Prettier with --write to fix.
+--ignore-path: exit 1
+[exit 0]
+
+$ printf "import os  # noqa: F401 D-99999\n" > named.py && printf "import os  # noqa: F401\n" > bare.py && for f in named.py bare.py; do bash draft/scripts/lint/budget.sh $f; echo "$f: exit $?"; done
+named.py: exit 0
+bare.py:1: a suppression without a register entry. Fix: remove it, or end the comment with the reason and its D-<number>.
+bare.py: exit 1
+[exit 0]
+
+$ cd draft && mkdir zz && cp ../tsexpect.ts zz && printf "{ \"extends\": \"../tsconfig.json\", \"include\": [\"*.ts\"] }\n" > zz/tsconfig.json && cat zz/tsexpect.ts && $E zz/tsexpect.ts
+export function width(): number {
+  // @ts-expect-error the value is a string on purpose, to probe ban-ts-comment
+  const n: number = "wide";
+  return n;
+}
+[exit 0]
+
+$ mkdir sup && cd sup && ln -s "$NM" node_modules && printf "var a = 1;\nvar b = a;\nexport { b };\n" > s.js && R="--no-config-lookup --rule no-var:error" && $E $R s.js; echo "exit $?"; $E $R --suppress-all s.js; echo "exit $?"; ls; $E $R s.js; echo "exit $?"
+
+<tmp>/sup/s.js
+  1:1  error  Unexpected var, use let or const instead  no-var
+  2:1  error  Unexpected var, use let or const instead  no-var
+
+✖ 2 problems (2 errors, 0 warnings)
+  2 errors and 0 warnings potentially fixable with the `--fix` option.
+
+exit 1
+exit 0
+eslint-suppressions.json
+node_modules
+s.js
+exit 0
+[exit 0]
+
+== 3. Format and TypeScript: shfmt and EditorConfig, Node 22 on a .ts file, ESLint 10.16.0 loading .ts files, lizard on .mts
+
+$ cd shfmt && cat .editorconfig && "$PY/shfmt" --version && "$PY/shfmt" -d long.sh && awk "{ print length }" long.sh | sort -n | tail -n 1
+root = true
+
+[*]
+max_line_length = 100
+
+[*.sh]
+indent_style = space
+indent_size = 2
+v3.15.0
+280
+[exit 0]
+
+$ cd tsrun && "$N22" --version && "$N22" a.ts
+v22.23.5
+ok 1
+[exit 0]
+
+$ cd tsfmt && $E --version && $E -f ./agent-format.ts t.js
+v10.16.0
+<tmp>/tsfmt/t.js:1 no-var: Unexpected var, use let or const instead.
+<tmp>/tsfmt/t.js:2 local/no-evil: no eval. Fix: parse instead.
+[exit 1]
+
+$ cp ts8/t.ts t.mts && "$LIZ/lizard" ts8/t.ts t.mts | sed -n "/file analyzed/,\$p"
+2 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+     23       7.3     7.3       52.3         3     ts8/t.ts
+     23       0.0     0.0        0.0         0     t.mts
+
+===============================================================================================================
+No thresholds exceeded (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100)
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+        46       7.3     7.3       52.3        3            0      0.00    0.00
+[exit 0]
+
+== 4. Boundaries: per-pair zones under apps/api/src (bnd/), with and without createNodeResolver
+
+$ cd bnd && $E -c eslint.config.noderesolver.mjs apps packages
+
+<tmp>/bnd/apps/api/src/feed/bad.ts
+  1:25  error  Unexpected path "../auth/session" imported in restricted zone. Fix: import ../auth/api (D8)  import-x/no-restricted-paths
+
+✖ 1 problem (1 error, 0 warnings)
+
+[exit 1]
+
+$ cd bnd && $E -c eslint.config.noresolver.mjs apps packages
+
+<tmp>/bnd/apps/api/src/auth/api.ts
+  1:32  error  Unable to resolve path to module './session'  import-x/no-unresolved
+
+<tmp>/bnd/apps/api/src/feed/bad.ts
+  1:25  error  Unable to resolve path to module '../auth/session'  import-x/no-unresolved
+
+<tmp>/bnd/apps/api/src/feed/contract.ts
+  1:19  error  Unable to resolve path to module '../../../../packages/contracts/src/x'  import-x/no-unresolved
+
+<tmp>/bnd/apps/api/src/feed/ok.ts
+  1:21  error  Unable to resolve path to module '../auth/api'  import-x/no-unresolved
+
+<tmp>/bnd/apps/api/src/feed/root.ts
+  1:20  error  Unable to resolve path to module '../db'  import-x/no-unresolved
+
+✖ 5 problems (5 errors, 0 warnings)
+
+[exit 1]
+
+== 5. Gates: a linked worktree's failing hook under a shared core.hooksPath; the draft's edit hook in and outside CLAUDE_PROJECT_DIR
+
+$ git --version && git init -q -b main r && cd r && G="git -c user.name=lab -c user.email=" && mkdir .githooks && printf "#!/bin/sh\nexit 0\n" > .githooks/pre-commit && chmod +x .githooks/pre-commit && $G add -A && $G commit -qm base && git config core.hooksPath .githooks && git worktree add -q ../wt && cd ../wt && printf "#!/bin/sh\necho the worktree hook ran >&2; exit 1\n" > .githooks/pre-commit && echo b > b && $G add -A && $G commit -qm change; git log --oneline | wc -l
+git version 2.43.0
+the worktree hook ran
+1
+[exit 0]
+
+$ cd draft && node -p "require(\"./.claude/settings.json\").hooks.PostToolUse[0].hooks[0].command" > ../hook.sh && cd .. && mkdir out && printf "var x = 1;\n" > out/x.mjs && mkdir draft/scripts/p001 && cp out/x.mjs draft/scripts/p001/x.mjs && for f in "$PWD/out/x.mjs" "$PWD/draft/scripts/p001/x.mjs"; do printf "{\"tool_input\": {\"file_path\": \"%s\"}}" "$f" | CLAUDE_PROJECT_DIR="$PWD/draft" bash hook.sh; echo "exit $?"; done
+exit 0
+<tmp>/draft/scripts/p001/x.mjs:1:5 @typescript-eslint/no-unused-vars: 'x' is assigned a value but never used.
+  docs: https://typescript-eslint.io/rules/no-unused-vars/
+exit 2
+[exit 0]

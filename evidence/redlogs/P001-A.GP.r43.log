@@ -1,0 +1,144 @@
+✖ pack: diff.context and orderFile do not change the bytes (401.557626ms)
+✖ pack: attributes, GIT_DIFF_OPTS and repository settings do not change the bytes (416.70841ms)
+✖ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (267.233065ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 0
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1237.60579
+
+✖ failing tests:
+
+test at scripts/test/pack.test.mjs:261:1
+✖ pack: diff.context and orderFile do not change the bytes (401.557626ms)
+  AssertionError [ERR_ASSERTION]: twelve hex digits (R45)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:280:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: '\ndiff --git a/src/a.js b/src/a.js\nindex 619294b..e8803f4 100644\n--- a/src/a.js\n+++ b/src/a.js\n@@ -3,3 +3,4 @@ CHANGED\n l3\n l4\n l5\n+l6\ndiff --git a/src/c.js b/src/c.js\ndeleted file mode 100644\nindex 243e770..0000000\n--- a/src/c.js\n+++ /dev/null\n@@ -1,6 +0,0 @@\n-c1\n-c2\n-c3\n-c4\n-c5\n-c6\ndiff --git a/src/e.js b/src/e.js\nnew file mode 100644\nindex 0000000..243e770\n--- /dev/null\n+++ b/src/e.js\n@@ -0,0 +1,6 @@\n+c1\n+c2\n+c3\n+c4\n+c5\n+c6\ndiff --git a/src/long.js b/src/long.js\nindex 44efcae..4141fc9 100644\n--- a/src/long.js\n+++ b/src/long.js\n@@ -7,7 +7,7 @@ n5\n n6\n n7\n n8\n-o9\n+N9\n n10\n n11\n n12\n@@ -15,7 +15,7 @@ n13\n n14\n n15\n n16\n-o17\n+N17\n n18\n n19\n n20\n',
+    expected: /^index [0-9a-f]{12}\.\.[0-9a-f]{12} /m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:299:1
+✖ pack: attributes, GIT_DIFF_OPTS and repository settings do not change the bytes (416.70841ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^index [0-9a-f]{12}\.\.[0-9a-f]{12} /m. Input:
+  
+  '\n' +
+    'diff --git a/src/bin.js b/src/bin.js\n' +
+    'index 4c3422a..21ab6aa 100644\n' +
+    '--- a/src/bin.js\n' +
+    '+++ b/src/bin.js\n' +
+    '@@ -1,2 +1,2 @@\n' +
+    ' k1\n' +
+    '-nk2\n' +
+    '+Nk2\n' +
+    'diff --git a/src/blank.js b/src/blank.js\n' +
+    'index dc7aafd..2a40c70 100644\n' +
+    '--- a/src/blank.js\n' +
+    '+++ b/src/blank.js\n' +
+    '@@ -1,4 +1,4 @@\n' +
+    ' x1\n' +
+    ' \n' +
+    '-n3\n' +
+    '+N3\n' +
+    ' x4\n' +
+    'diff --git a/src/long.js b/src/long.js\n' +
+    'index 1d65df6..d979ef0 100644\n' +
+    '--- a/src/long.js\n' +
+    '+++ b/src/long.js\n' +
+    '@@ -13,7 +13,7 @@ n11\n' +
+    ' n12\n' +
+    ' n13\n' +
+    ' n14\n' +
+    '-n15\n' +
+    '+N15\n' +
+    ' n16\n' +
+    ' n17\n' +
+    ' n18\n' +
+    'diff --git a/src/tc.js b/src/tc.js\n' +
+    'index 379cfc3..416bf4d 100644\n' +
+    '--- a/src/tc.js\n' +
+    '+++ b/src/tc.js\n' +
+    '@@ -1,2 +1,2 @@\n' +
+    ' t1\n' +
+    '-nt2\n' +
+    '+Nt2\n' +
+    'diff --git "a/src/\\303\\251.js" "b/src/\\303\\251.js"\n' +
+    'index 97229d1..bcbb467 100644\n' +
+    '--- "a/src/\\303\\251.js"\n' +
+    '+++ "b/src/\\303\\251.js"\n' +
+    '@@ -1 +1 @@\n' +
+    '-ne\n' +
+    '+Ne\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:316:59)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '\ndiff --git a/src/bin.js b/src/bin.js\nindex 4c3422a..21ab6aa 100644\n--- a/src/bin.js\n+++ b/src/bin.js\n@@ -1,2 +1,2 @@\n k1\n-nk2\n+Nk2\ndiff --git a/src/blank.js b/src/blank.js\nindex dc7aafd..2a40c70 100644\n--- a/src/blank.js\n+++ b/src/blank.js\n@@ -1,4 +1,4 @@\n x1\n \n-n3\n+N3\n x4\ndiff --git a/src/long.js b/src/long.js\nindex 1d65df6..d979ef0 100644\n--- a/src/long.js\n+++ b/src/long.js\n@@ -13,7 +13,7 @@ n11\n n12\n n13\n n14\n-n15\n+N15\n n16\n n17\n n18\ndiff --git a/src/tc.js b/src/tc.js\nindex 379cfc3..416bf4d 100644\n--- a/src/tc.js\n+++ b/src/tc.js\n@@ -1,2 +1,2 @@\n t1\n-nt2\n+Nt2\ndiff --git "a/src/\\303\\251.js" "b/src/\\303\\251.js"\nindex 97229d1..bcbb467 100644\n--- "a/src/\\303\\251.js"\n+++ "b/src/\\303\\251.js"\n@@ -1 +1 @@\n-ne\n+Ne\n',
+    expected: /^index [0-9a-f]{12}\.\.[0-9a-f]{12} /m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/pack.test.mjs:329:1
+✖ pack: git runs with only PATH, LC_ALL=C and the pack's own settings (267.233065ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    {
+  +   GIT_ATTR_NOSYSTEM: null,
+  -   GIT_ATTR_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: '/dev/null',
+      GIT_CONFIG_NOSYSTEM: '1',
+  +   LC_ALL: null,
+  +   git: [
+  +     'GIT_ASKPASS',
+  +     'GIT_CONFIG_COUNT',
+  +     'GIT_CONFIG_KEY_0',
+  +     'GIT_CONFIG_KEY_1',
+  +     'GIT_CONFIG_KEY_2',
+  +     'GIT_CONFIG_VALUE_0',
+  +     'GIT_CONFIG_VALUE_1',
+  +     'GIT_CONFIG_VALUE_2',
+  +     'GIT_DIFF_OPTS',
+  +     'GIT_DIR',
+  +     'GIT_EDITOR',
+  +     'GIT_SSL_CAINFO',
+  +     'GIT_TERMINAL_PROMPT'
+  +   ],
+  +   others: 194,
+  -   LC_ALL: 'C',
+  -   git: [],
+  -   others: 0,
+      path: true
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pack.test.mjs:343:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: { others: 194, git: [ 'GIT_ASKPASS', 'GIT_CONFIG_COUNT', 'GIT_CONFIG_KEY_0', 'GIT_CONFIG_KEY_1', 'GIT_CONFIG_KEY_2', 'GIT_CONFIG_VALUE_0', 'GIT_CONFIG_VALUE_1', 'GIT_CONFIG_VALUE_2', 'GIT_DIFF_OPTS', 'GIT_DIR', 'GIT_EDITOR', 'GIT_SSL_CAINFO', 'GIT_TERMINAL_PROMPT' ], path: true, LC_ALL: null, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_ATTR_NOSYSTEM: null },
+    expected: { others: 0, git: [], path: true, LC_ALL: 'C', GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1', GIT_ATTR_NOSYSTEM: '1' },
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

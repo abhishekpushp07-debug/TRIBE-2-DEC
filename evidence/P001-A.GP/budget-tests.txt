@@ -1,0 +1,39 @@
+$ node --test --test-reporter=spec scripts/test/budget.test.mjs scripts/test/cost-report.test.mjs
+✔ cost-report: a model with no price stops the report (589.982969ms)
+✔ cost-report: --since takes a time (321.001645ms)
+✔ cost-report: a unit:job description names the unit and the job (79.187081ms)
+✔ budget: log appends one row per unit, model and job (457.850356ms)
+✔ budget: a typical ordinary unit is $52 (130.728825ms)
+✔ budget: a typical crucial unit is $80 (132.063379ms)
+✔ budget: an untagged task line is refused (91.379548ms)
+✔ budget: caps match the plan's table (116.440563ms)
+✔ budget: the forecast scales remaining targets by the measured ratio (557.478122ms)
+✔ budget: share counts checked head and hands tasks (105.535862ms)
+✔ budget: log keeps cents (191.834277ms)
+✔ budget: one crucial slice adds the fix-diff reviews (129.903915ms)
+✔ budget: caps prints wave 9 (193.854308ms)
+✔ budget: a forecast of exactly $10,000 exits 0 (212.046806ms)
+✔ budget: share band edges (221.526853ms)
+✔ budget: a done unit without ledger rows stays out of the ratio (248.811373ms)
+✔ budget: W0-tools spend reduces what is left (300.050227ms)
+✔ budget: two logs at once append one row (430.407855ms)
+✔ budget: the same window from another folder is logged (1024.439872ms)
+✔ budget: a failed report logs nothing (221.008949ms)
+✔ cost-report: an unknown unit id is unassigned (293.793208ms)
+✔ cost-report: each current model has its exact price (386.361828ms)
+✔ cost-report: a bare date is midnight in India (789.043696ms)
+✔ budget: target and share read the same tag (215.754516ms)
+✔ budget: a lowercase x is done (346.792499ms)
+✔ budget: a time without a zone is UTC in a logged window (438.247987ms)
+✔ cost-report: the current Haiku's higher price covers 1-hour writes (67.868869ms)
+✔ prices every call once, 1-hour cache writes at twice the input price (114.849501ms)
+✔ --since drops earlier days (66.339133ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8633.576442
+exit code: 0

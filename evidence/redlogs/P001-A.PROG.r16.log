@@ -1,0 +1,36 @@
+✖ R12 a mark made while update re-checks is kept, a new done included, and only the rows update moved back are listed (1646.43793ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1714.959099
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:99:34
+✖ R12 a mark made while update re-checks is kept, a new done included, and only the rows update moved back are listed (1646.43793ms)
+  AssertionError [ERR_ASSERTION]: the new done, marked during the re-check, is kept; neither P001-A.B nor P002-A.1A was moved back, so neither is listed
+  + actual - expected
+  
+    [
+  +   'P001-A.B,Map the template,doing,17ebb211ae307811b915680baef1f6379a7861c1',
+  +   'Jaanch: 1 random done pocket dobara test kiye: 1/1 pass · wapas doing: P001-A.B, P002-A.1A'
+  -   'P001-A.B,Map the template,done,17ebb211ae307811b915680baef1f6379a7861c1',
+  -   'Jaanch: 1 random done pocket dobara test kiye: 1/1 pass'
+    ]
+  
+      at file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:806:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/wt-PROG4b/scripts/test/p001-progress.test.mjs:108:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'P001-A.B,Map the template,doing,17ebb211ae307811b915680baef1f6379a7861c1', 'Jaanch: 1 random done pocket dobara test kiye: 1/1 pass · wapas doing: P001-A.B, P002-A.1A' ],
+    expected: [ 'P001-A.B,Map the template,done,17ebb211ae307811b915680baef1f6379a7861c1', 'Jaanch: 1 random done pocket dobara test kiye: 1/1 pass' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

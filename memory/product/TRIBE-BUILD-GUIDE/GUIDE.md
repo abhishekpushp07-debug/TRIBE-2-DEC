@@ -29,7 +29,7 @@ Compiled by E3 on 2026-12-07 from the owner's four TRY books and the first build
 
 
 # Part 1: The owner's golden rules (verbatim) and the Diamond rules
- The owner's golden rules (verbatim, 2026-12-07; they must travel into every memory and every fork)
+ The owner's golden rules (verbatim, 2026-12-07; they must travel into every memory and every fork); the owner's later additions are at the end of this guide, under "The owner's words added later", so no line of the guide moves
 
 > "There has to be a big change in the plan. We are now going to focus on only four features. I'm giving you both the ChatGPT and Claude frameworks. Read them, then build 100 phases. Actually, I have already built 100 phases, so edit your 100 phases. Each phase has at least A-to-Z pockets.
 > What I want is that the architecture must be at the level that ChatGPT and Claude have suggested. Timing doesn't matter. What matters is the final product, the quality of the product.
@@ -19617,3 +19617,15 @@ The independent tester's report is read and every blocker is resolved.
 - **P007:** A02 was half done (pockets E–Q, up to `914f680`).
 
 The owner chose to build from zero in a new project. That repository remains a working reference.
+
+# The owner's words added later (golden rules and Diamond rules, continued)
+
+> Added by the owner, 9 Dec 2026 (Diamond Rules 17 to 19 in CLAUDE.md; D-198):
+> "And Claude में मैंने बहुत सारे skills भी save किए हैं। ज़रूरत पड़ने पे जिन skills की ज़रूरत पड़े, वो use करो। And lean context और specs को तो ज़रूरी use करो। वो तो बहुत ज़रूरी है। तब ना कम credit खर्च होगा मेरा और perfect बनेगा। But important credit से ज्यादा important है perfect बनाना worldwide. Worldwide समझते हो? मेरा expectation है better than YouTube and Instagram and OnlyFans at all parameters. समझ में आ रही है बात? This is very important. This is very important. Add these to the golden and diamond roll too."
+
+Rule 13, as the owner tightened it on 9 Dec 2026 ("Never ask me anything"; CLAUDE.md D13; D-198): the owner is never asked anything, so Part 6's visit list collects no questions. Every decision is taken and recorded in `plan/02-decision-register.md`; what only the owner can do waits as a ready-to-sign sheet in `OWNER-ACTIONS.md`.
+
+## The owner's Ruby Gold Rules (above the golden rules and the Diamond rules)
+
+> Added by the owner, 9 Dec 2026 (CLAUDE.md section 12; D-199):
+> "1. 1st priority is quality 2. If possible then you can use sonnet 5.5 for works where it doesnt risk quality for subagents. Add these two as ruby gold rules  means never ever break rule 1 and rule 2 only if follows rule. Ruby gold rules are above than fiamond and gold rules."

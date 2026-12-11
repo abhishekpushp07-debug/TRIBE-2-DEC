@@ -1,0 +1,442 @@
+Made at 1395554 by evidence/P001-A.LINT/lab/run/own.sh (git show 1395554:evidence/P001-A.LINT/lab/run/own.sh), 2026-12-09 15:36 UTC; <tmp> is the script's mktemp -d folder.
+$ REPO=<repo> N24=/opt/node24/bin/node NM=<scratch>/lintlab/tsjs/node_modules NM9=<scratch>/b-baseline/node_modules PRETTIER=<scratch>/review-A4b/factcheck/prettier/node_modules/prettier PY=<scratch>/lintlab/verify-py/venv/bin LIZ=<scratch>/lint-decide/lizard-venv/bin TMPDIR=<scratch>/lintlab-commit/work/tmp bash evidence/P001-A.LINT/lab/run/own.sh
+== 0. The sets: base/ (502ef28 and d4ed0ff, with draft/), tips/ (bab9f46, af68284, f75ebc2, f9d6da7 and d4ed0ff, raw) and fmt/ (tips/ after prettier)
+
+$ node --version; printf "%s\n" "BASE=$BASE" "S4=$S4" "TESTS=$TESTS" "OWN9=$OWN9" "JS=$JS"; git -C "$REPO" log --no-walk --format="%h %s" 502ef28 bab9f46 af68284 f75ebc2 f9d6da7 d4ed0ff
+v24.22.3
+BASE=scripts/p001/platform-facts.mjs scripts/verify-steps.mjs scripts/test/p001-android-sdk.test.mjs scripts/test/p001-platform-facts.test.mjs scripts/test/p001-progress.test.mjs scripts/test/p001-repo-map.test.mjs scripts/test/p001-verify-steps.test.mjs
+S4=scripts/p001/compare-steps.mjs scripts/test/p001-legacy-move.test.mjs
+TESTS=scripts/test/p001-android-sdk.canaries.mjs scripts/test/p001-android-sdk.integration.mjs scripts/test/p001-android-sdk.test.mjs scripts/test/p001-platform-facts.test.mjs scripts/test/p001-progress.test.mjs scripts/test/p001-verify-steps.test.mjs scripts/test/p001-legacy-move.test.mjs
+OWN9=scripts/verify-steps.mjs scripts/p001/compare-steps.mjs scripts/test/p001-android-sdk.canaries.mjs scripts/test/p001-android-sdk.integration.mjs scripts/test/p001-android-sdk.test.mjs scripts/test/p001-platform-facts.test.mjs scripts/test/p001-progress.test.mjs scripts/test/p001-verify-steps.test.mjs scripts/test/p001-legacy-move.test.mjs
+JS=eslint.config.mjs scripts/verify-steps.mjs scripts/p001/compare-steps.mjs scripts/test/p001-android-sdk.canaries.mjs scripts/test/p001-android-sdk.integration.mjs scripts/test/p001-android-sdk.test.mjs scripts/test/p001-platform-facts.test.mjs scripts/test/p001-progress.test.mjs scripts/test/p001-verify-steps.test.mjs scripts/test/p001-legacy-move.test.mjs
+af68284 P001-A.A version 4c: 51 of 51 planted defects caught in both runs (one with a space in TMPDIR); lint.txt at 283a8c7; T061 done
+f9d6da7 P001-A.PROG version 4: R12 catches a ledger read before the lock every time, red log r13 (T037)
+f75ebc2 P001-A.I version 3c: evidence (lint and sizes, 89 of 89 planted defects, green logs, harness after, both reviews typed)
+bab9f46 Progress update at 15:30 IST: A v4 and I v3 finished and in independent review, PROG v4 building, lint decisions being judged
+502ef28 AGENTS.md: every agent reads CLAUDE.md; the owner's simplicity rules 15 and 16 verbatim
+d4ed0ff P001-A.S4: the map stays P001-A.B's snapshot; R4 no longer checks its lightness list
+[exit 0]
+
+$ mkdir base && cp -r "$H/draft/." base && ln -s "$NM" base/node_modules && git -C "$REPO" archive 502ef28 -- $BASE | tar -x -C base && git -C "$REPO" archive d4ed0ff -- $S4 | tar -x -C base
+[exit 0]
+
+$ mkdir tips && cd tips && git -C "$REPO" archive bab9f46 -- eslint.config.mjs scripts/verify-steps.mjs scripts/test/p001-verify-steps.test.mjs | tar -x && git -C "$REPO" archive af68284 -- scripts/test/p001-platform-facts.test.mjs | tar -x && git -C "$REPO" archive f75ebc2 -- scripts/test/p001-android-sdk.canaries.mjs scripts/test/p001-android-sdk.integration.mjs scripts/test/p001-android-sdk.test.mjs | tar -x && git -C "$REPO" archive f9d6da7 -- scripts/progress.py scripts/test/p001-progress.test.mjs | tar -x && git -C "$REPO" archive d4ed0ff -- $S4 | tar -x && ln -s "$NM" node_modules && wc -l $JS
+    10 eslint.config.mjs
+   116 scripts/verify-steps.mjs
+    98 scripts/p001/compare-steps.mjs
+    14 scripts/test/p001-android-sdk.canaries.mjs
+    47 scripts/test/p001-android-sdk.integration.mjs
+   287 scripts/test/p001-android-sdk.test.mjs
+   126 scripts/test/p001-platform-facts.test.mjs
+   571 scripts/test/p001-progress.test.mjs
+   196 scripts/test/p001-verify-steps.test.mjs
+   186 scripts/test/p001-legacy-move.test.mjs
+  1651 total
+[exit 0]
+
+$ cp -r tips fmt && cd fmt && $PRET --write $JS > /dev/null && wc -l $JS
+    38 eslint.config.mjs
+   172 scripts/verify-steps.mjs
+   120 scripts/p001/compare-steps.mjs
+    26 scripts/test/p001-android-sdk.canaries.mjs
+    71 scripts/test/p001-android-sdk.integration.mjs
+   487 scripts/test/p001-android-sdk.test.mjs
+   279 scripts/test/p001-platform-facts.test.mjs
+  1029 scripts/test/p001-progress.test.mjs
+   290 scripts/test/p001-verify-steps.test.mjs
+   385 scripts/test/p001-legacy-move.test.mjs
+  2897 total
+[exit 0]
+
+== 1. The draft config at the base: problems per file, JSDoc casts, unicorn/max-nested-calls
+
+$ cd base && $E -f json -o ../base.json $BASE $S4; cd .. && $SUM base.json local/no-jsdoc-cast unicorn/max-nested-calls
+10 base/scripts/p001/compare-steps.mjs
+  base/scripts/p001/compare-steps.mjs:23:18 local/no-jsdoc-cast: JSDoc cast `/** @type {{ commit: string, steps: Step[] }} */ (…)` hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed. | const report = /** @type {{ commit: string, steps: Step[] }} */ (JSON.parse(readFileSync(join(dir, "verify-steps.json"), "utf8")));
+  base/scripts/p001/compare-steps.mjs:56:16 local/no-jsdoc-cast: JSDoc cast `/** @type {{ steps?: Record<string, string>, tests?: Record<string, string> }} */ (…)` hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed. | const causes = /** @type {{ steps?: Record<string, string>, tests?: Record<string, string> }} */ (JSON.parse(readFileSync(args.causes, "utf8")));
+305 base/scripts/p001/platform-facts.mjs
+  base/scripts/p001/platform-facts.mjs:194:117 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | rows.push(row(`probe.${name}`, "probe", fact, { url, attempts, answered: answered.length, medianSeconds: median(answered.map((a) => a.seconds)) },
+3 base/scripts/test/p001-android-sdk.test.mjs
+12 base/scripts/test/p001-legacy-move.test.mjs
+  base/scripts/test/p001-legacy-move.test.mjs:48:10 local/no-jsdoc-cast: JSDoc cast `/** @type {{ commit: string }} */ (…)` hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed. | return /** @type {{ commit: string }} */ (JSON.parse(readFileSync(join(ROOT, BEFORE), "utf8"))).commit;
+  base/scripts/test/p001-legacy-move.test.mjs:79:23 local/no-jsdoc-cast: JSDoc cast `/** @type {{ scripts: Record<string, string> }} */ (…)` hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed. | const { scripts } = /** @type {{ scripts: Record<string, string> }} */ (JSON.parse(read("package.json")));
+  base/scripts/test/p001-legacy-move.test.mjs:83:26 local/no-jsdoc-cast: JSDoc cast `/** @type {{ production: string[] }} */ (…)` hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed. | const { production } = /** @type {{ production: string[] }} */ (JSON.parse(read("gate.config.json")));
+416 base/scripts/test/p001-platform-facts.test.mjs
+62 base/scripts/test/p001-progress.test.mjs
+84 base/scripts/test/p001-repo-map.test.mjs
+60 base/scripts/test/p001-verify-steps.test.mjs
+  base/scripts/test/p001-verify-steps.test.mjs:51:44 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const outDir = () => join(mkdtempSync(join(tmpdir(), "p001b-out-")), "out");
+  base/scripts/test/p001-verify-steps.test.mjs:165:47 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | spawnSync("sleep", [String(Math.max(0, 4 - (Date.now() - started) / 1000))]);
+98 base/scripts/verify-steps.mjs
+total 1050
+[exit 0]
+
+== 2. The draft config on tips/ (its tsconfig include as written), and the hand-configured rules that fire nowhere
+
+$ mkdir tipsd && cp -r "$H/draft/." tipsd && ln -s "$NM" tipsd/node_modules && cd tips && cp --parents $OWN9 ../tipsd
+[exit 0]
+
+$ cd tipsd && $E -f json -o ../tips.json $OWN9; cd .. && $SUM tips.json unicorn/max-nested-calls
+10 tipsd/scripts/p001/compare-steps.mjs
+0 tipsd/scripts/test/p001-android-sdk.canaries.mjs
+1 tipsd/scripts/test/p001-android-sdk.integration.mjs [Parsing error: tipsd/scripts/test/p001-android-sdk.integration.mjs was not found by the project service. Consider either including it in the tsconfig.json or including it in allowDefaultProject.]
+26 tipsd/scripts/test/p001-android-sdk.test.mjs
+  tipsd/scripts/test/p001-android-sdk.test.mjs:101:22 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | CLI_URL: url(put(join(fx.dir, "served", "android-cli"), cli)), CLI_SHA256: digest("sha256", CLI_BYTES) });
+  tipsd/scripts/test/p001-android-sdk.test.mjs:139:46 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const script = copy(fx, { ZIP_URL: url(put(join(fx.dir, "served", "not the real tools.zip"), bytes)), ZIP_SHA1: digest("sha1", pinned) });
+12 tipsd/scripts/test/p001-legacy-move.test.mjs
+8 tipsd/scripts/test/p001-platform-facts.test.mjs
+  tipsd/scripts/test/p001-platform-facts.test.mjs:13:44 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const temp = realpathSync(mkdtempSync(join(tmpdir(), "facts-")));
+  tipsd/scripts/test/p001-platform-facts.test.mjs:46:46 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | assert.ok(isDeepStrictEqual(r.out.slice(0, r.out.indexOf("\n## cgroup")).split("\n").filter((l) => l.startsWith("$ ")), machine.map((c) => `$ ${c}`)), "the machine section does not print the listed commands in order");
+  tipsd/scripts/test/p001-platform-facts.test.mjs:54:35 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | PATH: pathWith({ nproc: [join(folder(), "nproc"), "env >&2\necho 99"] }) });
+  tipsd/scripts/test/p001-platform-facts.test.mjs:109:65 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const r = run(["--no-network"], { PATH: pathWith({ git: [join(folder(), "git"), "trap '' TERM\nsleep 100 &\nsleep 100"] }) });
+  tipsd/scripts/test/p001-platform-facts.test.mjs:118:52 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const r = run([], { PATH: pathWith({ curl: [join(folder(), "curl"), 'printf "%s\\n" "curl $*"'], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
+  tipsd/scripts/test/p001-platform-facts.test.mjs:118:115 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const r = run([], { PATH: pathWith({ curl: [join(folder(), "curl"), 'printf "%s\\n" "curl $*"'], timeout: [join(folder(), "timeout"), `echo "$3" >> '${log}'\nexec /usr/bin/timeout "$@"`] }) });
+55 tipsd/scripts/test/p001-progress.test.mjs
+60 tipsd/scripts/test/p001-verify-steps.test.mjs
+  tipsd/scripts/test/p001-verify-steps.test.mjs:51:44 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | const outDir = () => join(mkdtempSync(join(tmpdir(), "p001b-out-")), "out");
+  tipsd/scripts/test/p001-verify-steps.test.mjs:165:47 unicorn/max-nested-calls: Call is nested too deeply. Maximum allowed is 3. | spawnSync("sleep", [String(Math.max(0, 4 - (Date.now() - started) / 1000))]);
+98 tipsd/scripts/verify-steps.mjs
+total 270
+[exit 0]
+
+$ $SUM --unfired base/eslint.config.mjs base.json tips.json
+hand-configured rules: 80; fired on no line of base.json or tips.json: 58
+max-depth max-lines-per-function max-nested-callbacks no-lonely-if no-unneeded-ternary unicorn/no-useless-else unicorn/no-lonely-if unicorn/prefer-combined-guards unicorn/prefer-hoisting-branch-code unicorn/prefer-boolean-return unicorn/prefer-simplified-conditions unicorn/prefer-logical-operator-over-ternary unicorn/prefer-switch sonarjs/no-small-switch sonarjs/no-nested-switch sonarjs/no-gratuitous-expressions sonarjs/no-all-duplicated-branches sonarjs/no-duplicated-branches sonarjs/no-identical-expressions sonarjs/no-selector-parameter no-useless-return no-useless-rename no-useless-computed-key no-useless-call arrow-body-style object-shorthand no-eval no-implicit-coercion unicorn/no-useless-spread unicorn/no-useless-fallback-in-spread unicorn/no-useless-promise-resolve-reject unicorn/no-useless-switch-case unicorn/no-useless-length-check unicorn/no-useless-logical-operand unicorn/no-useless-override unicorn/no-useless-re-export unicorn/no-useless-recursion unicorn/no-useless-continue unicorn/no-array-reduce unicorn/prefer-export-from sonarjs/prefer-immediate-return sonarjs/no-identical-functions sonarjs/no-commented-code sonarjs/redundant-type-aliases no-warning-comments @typescript-eslint/switch-exhaustiveness-check @typescript-eslint/consistent-type-assertions @typescript-eslint/non-nullable-type-assertion-style @typescript-eslint/explicit-module-boundary-types @typescript-eslint/no-confusing-void-expression @typescript-eslint/prefer-readonly @typescript-eslint/consistent-type-definitions @typescript-eslint/no-extraneous-class @typescript-eslint/no-useless-empty-export @typescript-eslint/no-unused-vars import-x/no-cycle import-x/no-default-export no-restricted-imports
+[exit 0]
+
+== 3. Single rules on own JS, raw: complexity 8 against cognitive complexity 10 and complexity 10, operators, parameters
+
+$ cd base && $X -o ../cx-base.json --plugin sonarjs --rule "complexity: [error, {max: 8, variant: modified}]" --rule "sonarjs/cognitive-complexity: [error, 10]" $BASE $S4; cd .. && $SUM cx-base.json complexity sonarjs/cognitive-complexity | grep -v "^0 "
+8 base/scripts/p001/platform-facts.mjs
+  base/scripts/p001/platform-facts.mjs:60:1 complexity: Function 'cgroups' has a complexity of 10. Maximum allowed is 8. | function cgroups() {
+  base/scripts/p001/platform-facts.mjs:60:10 sonarjs/cognitive-complexity: Refactor this function to reduce its Cognitive Complexity from 12 to the 10 allowed. | function cgroups() {
+  base/scripts/p001/platform-facts.mjs:87:51 complexity: Arrow function has a complexity of 9. Maximum allowed is 8. | const cpu = smallest("cpu", ({ v1: isV1, dir }) => {
+  base/scripts/p001/platform-facts.mjs:178:1 complexity: Async function 'probes' has a complexity of 12. Maximum allowed is 8. | async function probes(network) {
+  base/scripts/p001/platform-facts.mjs:178:16 sonarjs/cognitive-complexity: Refactor this function to reduce its Cognitive Complexity from 22 to the 10 allowed. | async function probes(network) {
+  base/scripts/p001/platform-facts.mjs:209:1 complexity: Function 'part4' has a complexity of 10. Maximum allowed is 8. | function part4(facts) {
+  base/scripts/p001/platform-facts.mjs:242:20 sonarjs/cognitive-complexity: Refactor this function to reduce its Cognitive Complexity from 24 to the 10 allowed. | const show = (r) => {
+  base/scripts/p001/platform-facts.mjs:242:20 complexity: Arrow function has a complexity of 17. Maximum allowed is 8. | const show = (r) => {
+3 base/scripts/test/p001-platform-facts.test.mjs
+  base/scripts/test/p001-platform-facts.test.mjs:239:89 sonarjs/cognitive-complexity: Refactor this function to reduce its Cognitive Complexity from 11 to the 10 allowed. | test("R3 every required tool is reported, and a present tool has a real path", async () => {
+  base/scripts/test/p001-platform-facts.test.mjs:239:89 complexity: Async arrow function has a complexity of 9. Maximum allowed is 8. | test("R3 every required tool is reported, and a present tool has a real path", async () => {
+  base/scripts/test/p001-platform-facts.test.mjs:388:128 complexity: Async arrow function has a complexity of 9. Maximum allowed is 8. | test("R7 the Part 4 table lists every GUIDE Part 4 fact with its line, this platform's value and whether they match", async () => {
+1 base/scripts/test/p001-progress.test.mjs
+  base/scripts/test/p001-progress.test.mjs:52:160 complexity: Arrow function has a complexity of 10. Maximum allowed is 8. | const makeDone = (dir, id, { name = `R1 ${id} works`, call = "test", body = "", extraTests = "", specNames = [name], screen = false, reporter = "spec" } = {}) => {
+1 base/scripts/verify-steps.mjs
+  base/scripts/verify-steps.mjs:23:1 complexity: Function 'plan' has a complexity of 11. Maximum allowed is 8. | function plan() {
+total 13
+[exit 0]
+
+$ cd tips && $X -o ../cx-tips.json --plugin sonarjs --rule "complexity: [error, {max: 8, variant: modified}]" --rule "sonarjs/cognitive-complexity: [error, 10]" $JS; cd .. && $SUM cx-tips.json complexity sonarjs/cognitive-complexity | grep -v "^0 "
+1 tips/scripts/verify-steps.mjs
+  tips/scripts/verify-steps.mjs:23:1 complexity: Function 'plan' has a complexity of 11. Maximum allowed is 8. | function plan() {
+total 1
+[exit 0]
+
+$ cd tips && $X -o ../cx10.json --rule "complexity: [error, {max: 10, variant: modified}]" $JS; cd .. && $SUM cx10.json complexity | grep -v "^0 "
+1 tips/scripts/verify-steps.mjs
+  tips/scripts/verify-steps.mjs:23:1 complexity: Function 'plan' has a complexity of 11. Maximum allowed is 10. | function plan() {
+total 1
+[exit 0]
+
+$ cd tips && $X -o ../ex3.json --plugin sonarjs --rule "sonarjs/expression-complexity: [error, {max: 3}]" $JS; cd .. && $SUM ex3.json sonarjs/expression-complexity | grep -v '^0 '
+total 0
+[exit 0]
+
+$ cd tips && $X -o ../ex2.json --plugin sonarjs --rule "sonarjs/expression-complexity: [error, {max: 2}]" $JS; cd .. && $SUM ex2.json sonarjs/expression-complexity | grep -v '^0 '
+total 0
+[exit 0]
+
+$ cd tips && $X -o ../mp3.json --rule "max-params: [error, 3]" $JS; cd .. && $SUM mp3.json max-params | grep -v '^0 '
+1 tips/scripts/test/p001-android-sdk.test.mjs
+  tips/scripts/test/p001-android-sdk.test.mjs:108:1 max-params: Async function 'run' has too many parameters (4). Maximum allowed is 3. | async function run(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
+1 tips/scripts/test/p001-progress.test.mjs
+  tips/scripts/test/p001-progress.test.mjs:51:47 max-params: Arrow function has too many parameters (4). Maximum allowed is 3. | const line = (pct, done, total, at = "14:00") =>
+total 2
+[exit 0]
+
+$ cd tips && $X -o ../mp2.json --rule "max-params: [error, 2]" $JS; cd .. && $SUM mp2.json max-params | grep -v '^0 '
+2 tips/scripts/test/p001-android-sdk.test.mjs
+  tips/scripts/test/p001-android-sdk.test.mjs:41:1 max-params: Function 'put' has too many parameters (3). Maximum allowed is 2. | function put(/** @type {string} */ file, /** @type {string} */ text, mode = 0o644) {
+  tips/scripts/test/p001-android-sdk.test.mjs:108:1 max-params: Async function 'run' has too many parameters (4). Maximum allowed is 2. | async function run(/** @type {string} */ script, /** @type {Fixture} */ fx, /** @type {Record<string, string | undefined>} */ extra = {},
+1 tips/scripts/test/p001-legacy-move.test.mjs
+  tips/scripts/test/p001-legacy-move.test.mjs:118:1 max-params: Function 'runFolder' has too many parameters (3). Maximum allowed is 2. | function runFolder(/** @type {string} */ dir, /** @type {string} */ commit, /** @type {FixtureStep[]} */ steps) {
+5 tips/scripts/test/p001-progress.test.mjs
+  tips/scripts/test/p001-progress.test.mjs:19:34 max-params: Arrow function has too many parameters (3). Maximum allowed is 2. | const py = (dir, args, env = {}) => {
+  tips/scripts/test/p001-progress.test.mjs:39:31 max-params: Arrow function has too many parameters (3). Maximum allowed is 2. | const put = (dir, path, text) => { mkdirSync(dirname(join(dir, path)), { recursive: true }); writeFileSync(join(dir, path), text); };
+  tips/scripts/test/p001-progress.test.mjs:51:47 max-params: Arrow function has too many parameters (4). Maximum allowed is 2. | const line = (pct, done, total, at = "14:00") =>
+  tips/scripts/test/p001-progress.test.mjs:91:34 max-params: Arrow function has too many parameters (3). Maximum allowed is 2. | const pocket = (dir, id, o = {}) => {
+  tips/scripts/test/p001-progress.test.mjs:100:27 max-params: Arrow function has too many parameters (3). Maximum allowed is 2. | const done = (dir, id, o) => { pocket(dir, id, o); return py(dir, ["mark", id, "done"]); };
+1 tips/scripts/test/p001-verify-steps.test.mjs
+  tips/scripts/test/p001-verify-steps.test.mjs:40:1 max-params: Function 'checkout' has too many parameters (3). Maximum allowed is 2. | function checkout(rules, scripts = {}, files = {}) {
+1 tips/scripts/verify-steps.mjs
+  tips/scripts/verify-steps.mjs:63:1 max-params: Function 'runStep' has too many parameters (3). Maximum allowed is 2. | function runStep({ step, argv }, i, { dir, out, timeout, skips }) {
+total 10
+[exit 0]
+
+$ cd tips && "$PY/ruff" --version && for n in 3 2; do echo "max-args $n:"; "$PY/ruff" check --isolated --no-cache --select PLR0913 --config "lint.pylint.max-args = $n" --statistics scripts/progress.py; done
+ruff 0.17.6
+max-args 3:
+4	PLR0913	too-many-arguments
+Found 4 errors.
+max-args 2:
+6	PLR0913	too-many-arguments
+Found 6 errors.
+[exit 1]
+
+== 4. Format: prettier 3.10.2 at width 100 on own JS in tips/, then size rules on the formatted copy
+
+$ cd tips && $PRET --version && $PRET --check $JS
+3.10.2
+Checking formatting...
+[warn] eslint.config.mjs
+[warn] scripts/verify-steps.mjs
+[warn] scripts/p001/compare-steps.mjs
+[warn] scripts/test/p001-android-sdk.canaries.mjs
+[warn] scripts/test/p001-android-sdk.integration.mjs
+[warn] scripts/test/p001-android-sdk.test.mjs
+[warn] scripts/test/p001-platform-facts.test.mjs
+[warn] scripts/test/p001-progress.test.mjs
+[warn] scripts/test/p001-verify-steps.test.mjs
+[warn] scripts/test/p001-legacy-move.test.mjs
+[warn] Code style issues found in 10 files. Run Prettier with --write to fix.
+[exit 1]
+
+$ cd fmt && $X -o ../len40.json --rule "max-lines-per-function: [error, {max: 40, skipBlankLines: true, skipComments: true}]" $JS; cd .. && $SUM len40.json max-lines-per-function | grep -v '^0 '
+1 fmt/scripts/test/p001-android-sdk.integration.mjs
+  fmt/scripts/test/p001-android-sdk.integration.mjs:16:185 max-lines-per-function: Arrow function has too many lines (51). Maximum allowed is 40. | test("I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics", (t) => {
+2 fmt/scripts/test/p001-legacy-move.test.mjs
+  fmt/scripts/test/p001-legacy-move.test.mjs:139:102 max-lines-per-function: Arrow function has too many lines (47). Maximum allowed is 40. | test("R3 install, build, the mobile-unit layer, the gate, ESLint and .gitignore follow the move", () => {
+  fmt/scripts/test/p001-legacy-move.test.mjs:254:1 max-lines-per-function: Function 'fixture' has too many lines (64). Maximum allowed is 40. | function fixture() {
+1 fmt/scripts/test/p001-platform-facts.test.mjs
+  fmt/scripts/test/p001-platform-facts.test.mjs:59:170 max-lines-per-function: Arrow function has too many lines (50). Maximum allowed is 40. | test("R2 the four sections in order, the machine commands as listed, the tools no other test checks, and --no-network prints the network command without running it", () => {
+8 fmt/scripts/test/p001-progress.test.mjs
+  fmt/scripts/test/p001-progress.test.mjs:277:9 max-lines-per-function: Arrow function has too many lines (63). Maximum allowed is 40. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:348:9 max-lines-per-function: Arrow function has too many lines (49). Maximum allowed is 40. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:403:9 max-lines-per-function: Arrow function has too many lines (45). Maximum allowed is 40. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:485:9 max-lines-per-function: Arrow function has too many lines (50). Maximum allowed is 40. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:571:92 max-lines-per-function: Arrow function has too many lines (44). Maximum allowed is 40. | repoTest("R9 record refuses a forged command or an unknown pocket and runs nothing", (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:618:9 max-lines-per-function: Arrow function has too many lines (90). Maximum allowed is 40. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:828:9 max-lines-per-function: Arrow function has too many lines (49). Maximum allowed is 40. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:945:15 max-lines-per-function: Async arrow function has too many lines (45). Maximum allowed is 40. | async (dir) => {
+3 fmt/scripts/test/p001-verify-steps.test.mjs
+  fmt/scripts/test/p001-verify-steps.test.mjs:83:130 max-lines-per-function: Arrow function has too many lines (42). Maximum allowed is 40. | test("R4 every verify target runs in order, a failure does not stop the rest, and each gets a log, an exit code and seconds", () => {
+  fmt/scripts/test/p001-verify-steps.test.mjs:127:111 max-lines-per-function: Arrow function has too many lines (70). Maximum allowed is 40. | test("R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP", () => {
+  fmt/scripts/test/p001-verify-steps.test.mjs:198:130 max-lines-per-function: Arrow function has too many lines (60). Maximum allowed is 40. | test("R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted", () => {
+1 fmt/scripts/verify-steps.mjs
+  fmt/scripts/verify-steps.mjs:32:1 max-lines-per-function: Function 'plan' has too many lines (45). Maximum allowed is 40. | function plan() {
+total 16
+[exit 0]
+
+$ cd fmt && $X -o ../len50.json --rule "max-lines-per-function: [error, {max: 50, skipBlankLines: true, skipComments: true}]" $JS; cd .. && $SUM len50.json max-lines-per-function | grep -v '^0 '
+1 fmt/scripts/test/p001-android-sdk.integration.mjs
+  fmt/scripts/test/p001-android-sdk.integration.mjs:16:185 max-lines-per-function: Arrow function has too many lines (51). Maximum allowed is 50. | test("I1 from zero on Google's servers: installed, a no-op second run, the caller's HOME and its XDG folders untouched, no secret value or JVM banner in the output, no metrics", (t) => {
+1 fmt/scripts/test/p001-legacy-move.test.mjs
+  fmt/scripts/test/p001-legacy-move.test.mjs:254:1 max-lines-per-function: Function 'fixture' has too many lines (64). Maximum allowed is 50. | function fixture() {
+2 fmt/scripts/test/p001-progress.test.mjs
+  fmt/scripts/test/p001-progress.test.mjs:277:9 max-lines-per-function: Arrow function has too many lines (63). Maximum allowed is 50. | (dir) => {
+  fmt/scripts/test/p001-progress.test.mjs:618:9 max-lines-per-function: Arrow function has too many lines (90). Maximum allowed is 50. | (dir) => {
+2 fmt/scripts/test/p001-verify-steps.test.mjs
+  fmt/scripts/test/p001-verify-steps.test.mjs:127:111 max-lines-per-function: Arrow function has too many lines (70). Maximum allowed is 50. | test("R4 test layers run one by one, and node test counts are summed from the spec reporter and from TAP", () => {
+  fmt/scripts/test/p001-verify-steps.test.mjs:198:130 max-lines-per-function: Arrow function has too many lines (60). Maximum allowed is 50. | test("R4 a skipped step is not run and gives its reason, a slow step times out, and Picked up lines are dropped and counted", () => {
+total 6
+[exit 0]
+
+$ cd fmt && $X -o ../len80.json --rule "max-lines-per-function: [error, {max: 80, skipBlankLines: true, skipComments: true}]" $JS; cd .. && $SUM len80.json max-lines-per-function | grep -v '^0 '
+1 fmt/scripts/test/p001-progress.test.mjs
+  fmt/scripts/test/p001-progress.test.mjs:618:9 max-lines-per-function: Arrow function has too many lines (90). Maximum allowed is 80. | (dir) => {
+total 1
+[exit 0]
+
+$ cd fmt && $X -o ../files.json --rule "max-lines: [error, {max: 250, skipBlankLines: true, skipComments: true}]" --rule "max-nested-callbacks: [error, 3]" $TESTS; cd .. && $SUM files.json max-lines max-nested-callbacks
+0 fmt/scripts/test/p001-android-sdk.canaries.mjs
+0 fmt/scripts/test/p001-android-sdk.integration.mjs
+1 fmt/scripts/test/p001-android-sdk.test.mjs
+  fmt/scripts/test/p001-android-sdk.test.mjs:294:1 max-lines: File has too many lines (431). Maximum allowed is 250. | });
+1 fmt/scripts/test/p001-legacy-move.test.mjs
+  fmt/scripts/test/p001-legacy-move.test.mjs:276:1 max-lines: File has too many lines (357). Maximum allowed is 250. | "  ✖ a nested check (1ms)",
+1 fmt/scripts/test/p001-platform-facts.test.mjs
+  fmt/scripts/test/p001-platform-facts.test.mjs:270:1 max-lines: File has too many lines (260). Maximum allowed is 250. | assert.ok(
+1 fmt/scripts/test/p001-progress.test.mjs
+  fmt/scripts/test/p001-progress.test.mjs:287:1 max-lines: File has too many lines (961). Maximum allowed is 250. | assert.equal(r.code, 0, r.out);
+1 fmt/scripts/test/p001-verify-steps.test.mjs
+  fmt/scripts/test/p001-verify-steps.test.mjs:271:1 max-lines: File has too many lines (270). Maximum allowed is 250. | ["--dir", good],
+total 5
+[exit 0]
+
+== 5. The repo config (bab9f46) on own JS in tips/ under ESLint 9.39.5 and 10.16.0
+
+$ cd tips && for v in 9 10; do [ $v = 9 ] && ln -sfn "$NM9" node_modules || ln -sfn "$NM" node_modules; $E --version; $E -f json -o ../repo$v.json $JS; done; ln -sfn "$NM" node_modules
+v9.39.5
+v10.16.0
+[exit 0]
+
+$ node -e "const k = (p) => require(p).flatMap((f) => f.messages.map((m) => [f.filePath, m.line, m.column, m.ruleId].join(\":\"))).sort(); const a = k(\"./repo9.json\"), b = k(\"./repo10.json\"); console.log(\"problems:\", a.length, b.length, \"same:\", JSON.stringify(a) === JSON.stringify(b));"
+problems: 0 0 same: true
+[exit 0]
+
+== 6. jscpd 5.4.3 on own JS in tips/
+
+$ cd tips && node "$NM/jscpd/run-jscpd.js" --no-colors -k 50 -l 4 $JS
+Clone found (javascript)
+ - scripts/test/p001-verify-steps.test.mjs [71:4 - 76:73] (6 lines, 75 tokens)
+   scripts/test/p001-verify-steps.test.mjs [106:81 - 111:73]
+┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+│ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ javascript │ 10             │ 1651        │ 20046        │ 1            │ 6 (0.36%)        │ 75 (0.37%)        │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ Total:     │ 10             │ 1651        │ 20046        │ 1            │ 6 (0.36%)        │ 75 (0.37%)        │
+└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+Found 1 clones.
+time: 26.184ms
+[exit 0]
+
+$ cd tips && node "$NM/jscpd/run-jscpd.js" --no-colors -k 50 -l 5 $JS
+Clone found (javascript)
+ - scripts/test/p001-verify-steps.test.mjs [71:4 - 76:73] (6 lines, 75 tokens)
+   scripts/test/p001-verify-steps.test.mjs [106:81 - 111:73]
+┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+│ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ javascript │ 10             │ 1651        │ 20046        │ 1            │ 6 (0.36%)        │ 75 (0.37%)        │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ Total:     │ 10             │ 1651        │ 20046        │ 1            │ 6 (0.36%)        │ 75 (0.37%)        │
+└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+Found 1 clones.
+time: 31.120ms
+[exit 0]
+
+$ cd tips && node "$NM/jscpd/run-jscpd.js" --no-colors -k 30 -l 3 $JS
+Clone found (javascript)
+ - scripts/test/p001-android-sdk.integration.mjs [5:1 - 8:72] (4 lines, 31 tokens)
+   scripts/test/p001-verify-steps.test.mjs [3:1 - 6:72]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [106:41 - 109:16] (4 lines, 36 tokens)
+   scripts/test/p001-progress.test.mjs [159:32 - 163:16]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [106:41 - 109:77] (4 lines, 48 tokens)
+   scripts/test/p001-progress.test.mjs [326:13 - 329:77]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [107:13 - 110:9] (4 lines, 41 tokens)
+   scripts/test/p001-progress.test.mjs [327:13 - 330:6]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [140:120 - 143:35] (4 lines, 42 tokens)
+   scripts/test/p001-progress.test.mjs [251:15 - 254:37]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [167:57 - 170:25] (4 lines, 30 tokens)
+   scripts/test/p001-progress.test.mjs [172:59 - 175:25]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [213:47 - 216:11] (4 lines, 32 tokens)
+   scripts/test/p001-progress.test.mjs [271:47 - 274:11]
+Clone found (javascript)
+ - scripts/test/p001-progress.test.mjs [257:21 - 262:10] (6 lines, 40 tokens)
+   scripts/test/p001-progress.test.mjs [277:129 - 282:10]
+Clone found (javascript)
+ - scripts/test/p001-verify-steps.test.mjs [71:4 - 76:73] (6 lines, 75 tokens)
+   scripts/test/p001-verify-steps.test.mjs [106:81 - 111:73]
+┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+│ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ javascript │ 10             │ 1651        │ 20046        │ 9            │ 40 (2.42%)       │ 375 (1.87%)       │
+├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+│ Total:     │ 10             │ 1651        │ 20046        │ 9            │ 40 (2.42%)       │ 375 (1.87%)       │
+└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+Found 9 clones.
+time: 22.860ms
+[exit 0]
+
+== 7. lizard 1.26.1 -m on the 11 own files in tips/ (time depends on load)
+
+$ cat /proc/loadavg; nproc; cd tips && time "$LIZ/lizard" -m $JS scripts/progress.py | sed -n "/file analyzed/,\$p"
+3.58 2.54 2.36 3/337 32349
+4
+11 file analyzed.
+==============================================================
+NLOC    Avg.NLOC  AvgCCN  Avg.token  function_cnt    file
+--------------------------------------------------------------
+      9       0.0     0.0        0.0         0     eslint.config.mjs
+    104       4.7     2.3       58.4        21     scripts/verify-steps.mjs
+     77       3.8     2.3       47.2         9     scripts/p001/compare-steps.mjs
+      9       0.0     0.0        0.0         0     scripts/test/p001-android-sdk.canaries.mjs
+     37       5.3     1.5       74.0         6     scripts/test/p001-android-sdk.integration.mjs
+    231       5.6     1.5       76.2        40     scripts/test/p001-android-sdk.test.mjs
+    107       3.9     1.5       59.9        30     scripts/test/p001-platform-facts.test.mjs
+    503       7.9     1.6      109.0        65     scripts/test/p001-progress.test.mjs
+    176      11.8     1.8      143.5        13     scripts/test/p001-verify-steps.test.mjs
+    158       4.6     1.4       63.9        32     scripts/test/p001-legacy-move.test.mjs
+    358       8.1     4.5      114.7        37     scripts/progress.py
+
+===========================================================================================================
+!!!! Warnings (cyclomatic_complexity > 15 or length > 1000 or nloc > 1000000 or parameter_count > 100) !!!!
+================================================
+  NLOC    CCN   token  PARAM  length  location  
+------------------------------------------------
+      23     17    468      2      26 cmd_update@416-441@scripts/progress.py
+==========================================================================================
+Total nloc   Avg.NLOC  AvgCCN  Avg.token   Fun Cnt  Warning cnt   Fun Rt   nloc Rt
+------------------------------------------------------------------------------------------
+      1769       6.4     2.1       87.7      253            1      0.00    0.01
+
+real	0m0.251s
+user	0m0.238s
+sys	0m0.012s
+[exit 0]
+
+== 8. Own code's imports of own modules; knip 6.53.0 at bab9f46 with the own-file entry and project patterns of run/knip.json and the old install
+
+$ cd tips && grep -nE "^import .* from .\.{1,2}/" $JS
+scripts/test/p001-android-sdk.integration.mjs:11:import { CANARIES } from "./p001-android-sdk.canaries.mjs";
+scripts/test/p001-android-sdk.test.mjs:18:import { CANARIES } from "./p001-android-sdk.canaries.mjs";
+[exit 0]
+
+$ mkdir kn && git -C "$REPO" archive bab9f46 | tar -x -C kn && cp "$H/run/knip.json" kn && ln -s "$NM9" kn/node_modules && cd kn && node "$NM/knip/bin/knip.js"
+Unused devDependencies (2)
+@types/express  package.json:33:6
+playwright      package.json:37:6
+Unlisted dependencies (38)
+pg                                db/migrate.mjs:11:16                                     
+pg                                db/test/accounts.test.mjs:7:16                           
+pg                                db/test/spine.test.mjs:9:16                              
+react                             frontend/scripts/__tests__/account.test.mjs:74:31        
+react-dom/server                  frontend/scripts/__tests__/account.test.mjs:75:11        
+@noble/ed25519                    frontend/scripts/__tests__/flags.test.mjs:9:53           
+@tanstack/react-query             legacy/mobile/app/_layout.tsx:1:37                       
+expo-font                         legacy/mobile/app/_layout.tsx:2:26                       
+expo-router                       legacy/mobile/app/_layout.tsx:3:23                       
+expo-status-bar                   legacy/mobile/app/_layout.tsx:4:27                       
+react                             legacy/mobile/app/_layout.tsx:5:27                       
+react-native                      legacy/mobile/app/_layout.tsx:6:36                       
+react-native-gesture-handler      legacy/mobile/app/_layout.tsx:7:40                       
+react-native-keyboard-controller  legacy/mobile/app/_layout.tsx:8:34                       
+expo-router                       legacy/mobile/app/(tabs)/_layout.tsx:1:22                
+react                             legacy/mobile/app/(tabs)/_layout.tsx:2:26                
+react-native                      legacy/mobile/app/(tabs)/_layout.tsx:3:22                
+@tanstack/react-query             legacy/mobile/src/features/account/banner.tsx:6:32       
+react                             legacy/mobile/src/features/account/banner.tsx:7:42       
+react-native                      legacy/mobile/src/features/account/banner.tsx:8:72       
+react-native-safe-area-context    legacy/mobile/src/features/account/banner.tsx:9:58       
+@tanstack/react-query             legacy/mobile/src/features/account/delete-screen.tsx:7:42
+react                             legacy/mobile/src/features/account/delete-screen.tsx:8:26
+react-native                      legacy/mobile/src/features/account/delete-screen.tsx:9:70
+react                             legacy/mobile/src/features/auth/client-build-ui.tsx:2:64 
+react-native                      legacy/mobile/src/features/auth/client-build-ui.tsx:3:59 
+react-native-safe-area-context    legacy/mobile/src/features/auth/client-build-ui.tsx:4:58 
+@tanstack/react-query             legacy/mobile/src/features/safety/case-screen.tsx:6:42   
+expo-image                        legacy/mobile/src/features/safety/case-screen.tsx:7:23   
+expo-router                       legacy/mobile/src/features/safety/case-screen.tsx:8:49   
+react                             legacy/mobile/src/features/safety/case-screen.tsx:9:45   
+react-native                      legacy/mobile/src/features/safety/case-screen.tsx:10:70  
+react                             legacy/mobile/src/features/safety/legal-panel.tsx:5:37   
+react-native                      legacy/mobile/src/features/safety/legal-panel.tsx:6:40   
+@tanstack/react-query             legacy/mobile/src/features/safety/queues-screen.tsx:4:42 
+expo-router                       legacy/mobile/src/features/safety/queues-screen.tsx:5:49 
+react                             legacy/mobile/src/features/safety/queues-screen.tsx:6:37 
+react-native                      legacy/mobile/src/features/safety/queues-screen.tsx:7:59 
+Configuration hints (5)
+[eslint.config.mjs, …]    Remove unused knip.json → entry, or move to "workspaces"  
+[eslint.config.mjs, …]    Remove unused knip.json → project, or move to "workspaces"
+eslint.config.mjs         Remove redundant pattern from knip.json → entry           
+eslint.config.mjs         Remove redundant pattern from knip.json → project         
+scripts/verify-steps.mjs  Remove redundant pattern from knip.json → project         
+[exit 1]

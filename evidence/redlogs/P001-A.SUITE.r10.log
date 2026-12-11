@@ -1,0 +1,54 @@
+✖ R2 F3 the list is refused when an entry lacks its owner, reason or expected message, or names a whole file (241.826328ms)
+✖ F3 a known-red entry names its expected failure: the same test failing with another message, or a second same-named failure, is new (159.765495ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 462.422089
+
+✖ failing tests:
+
+test at scripts/test/suite.test.mjs:53:1
+✖ R2 F3 the list is refused when an entry lacks its owner, reason or expected message, or names a whole file (241.826328ms)
+  AssertionError [ERR_ASSERTION]: {"file":"t/b.test.mjs","test":"b breaks","owner":"P007-A02","reason":"unfinished product work"} " !== 2\n  \n      at TestContext.<anonymous> (file:///tmp/suite-zYJm7A/t/b.test.mjs:3:31)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 1,\n    expected: 2,\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n{\"suite_ok\":true,\"tests\":1,\"pass\":0,\"fail\":1,\"known_red\":1,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 2
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:56:41)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 2,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:129:1
+✖ F3 a known-red entry names its expected failure: the same test failing with another message, or a second same-named failure, is new (159.765495ms)
+  AssertionError [ERR_ASSERTION]: " at TestContext.<anonymous> (file:///tmp/suite-X0k4of/t/b.test.mjs:3:31)\n      at Test.runInAsyncScope (node:async_hooks:227:14)\n      at Test.run (node:internal/test_runner/test:1402:25)\n      at Test.start (node:internal/test_runner/test:1262:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: 'new',\n    expected: 'regression',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n{\"suite_ok\":true,\"tests\":1,\"pass\":0,\"fail\":1,\"known_red\":1,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:131:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at node:internal/test_runner/test:1305:31
+      at node:internal/process/task_queues:151:7
+      at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+      at AsyncResource.runMicrotask (node:internal/process/task_queues:148:8) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

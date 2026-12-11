@@ -1,0 +1,24 @@
+{
+ "pocket": "P001-A.PROG.r52",
+ "recorded_at": "2026-12-10T15:23:50.628Z",
+ "head": "4149902e61d33b9be12dc706afd6819a30451824",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/p001-progress.test.mjs",
+  " M specs/P001-A.PROG/plan.md",
+  " M specs/P001-A.PROG/spec.md",
+  " M specs/P001-A.PROG/tasks.md",
+  "?? evidence/redlogs/P001-A.PROG.r51.json",
+  "?? evidence/redlogs/P001-A.PROG.r51.log"
+ ],
+ "command": "node --test --test-name-pattern R11 update writes PROGRESS.md through a temporary file that os.replace moves into place: its mode is kept, and a write that fails leaves it as it was scripts/test/p001-progress.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/progress.py",
+   "at_base": "e65c81b482cbb34ca2b3576481769928fdf5dfa5",
+   "at_record": "ebe61a885cceeda87ab4dab412e1ac2daeba35ae"
+  }
+ ],
+ "log": "P001-A.PROG.r52.log"
+}

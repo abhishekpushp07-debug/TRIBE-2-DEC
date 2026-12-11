@@ -1,0 +1,61 @@
+✔ R1 the ledger is id,title,status,commit and a pocket's spec and evidence are found from its id (640.358684ms)
+✔ R2 a ledger that would shrink the total, repeats or bends an id, or holds an unknown status or phase is refused, and add grows it (940.477493ms)
+✔ R3 the percent counts only checked done pockets and is floored to two decimals, in status and status --json (1048.533391ms)
+✔ R4 the kind is computed: code needs its tests, run its linked output, doc only its commit (1843.027727ms)
+✔ R5 check 1: a commit outside HEAD's history, a ref name, a short hash or one off the proof path does not count, and a shallow clone is refused (1211.619178ms)
+✔ R6 check 2: only a run whose XML passed counts; a failure without an assertion, a skip, a todo or a cancel does not (1129.479454ms)
+✔ R6 check 2: run.txt must hold a whitelisted command, its start time and exit code 0, with its XML committed (1082.226626ms)
+✔ R7 check 3: every listed test is a passed test case by exact name, in committed test files with no skip, todo, only or expectFailure marker (2121.956971ms)
+✔ R8 mark sets done only when the checks pass, with the newest proof commit, and other statuses as given (1112.900407ms)
+✔ R9 record refuses a forged command or an unknown pocket and runs nothing (2212.257994ms)
+✔ R9 record saves the XML and run.txt, gives the command only PATH and a fresh HOME, and refuses secrets (1273.071468ms)
+✔ R9 record kills the whole process group at its timeout (5252.916877ms)
+✔ R10 update re-runs 3 random done code pockets at HEAD and moves failures and failing checks back to doing (4968.883921ms)
+✔ R10 the re-check runs in a fresh worktree of HEAD with node_modules linked, and removes it (1064.16321ms)
+✔ R10 the re-check applies checks 2 and 3 to the re-run: a runtime skip or a hand-written XML moves the pocket back (1001.262467ms)
+✔ R11 update writes six lines at the top of PROGRESS.md, the status line first, with the change since the last update (1562.372224ms)
+✔ R11 update refuses a damaged progress comment before writing anything (994.222864ms)
+✖ R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode (5097.165329ms)
+✖ R12 a mark made while update re-checks is kept, and a pocket that left done is left alone (8965.347592ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 17
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43583.755234
+
+✖ failing tests:
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R12 concurrent marks are all kept, a mark waits for the lock in git's common directory, and the ledger keeps its mode (5097.165329ms)
+  AssertionError [ERR_ASSERTION]: the lock holder's change, made while mark waited, is kept
+      at file://<scratch>/scratchpad/rework-PROG4b/dbg2/scripts/test/p001-progress.test.mjs:539:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/dbg2/scripts/test/p001-progress.test.mjs:78:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'P001-A.C,Resource budget,todo,',
+    expected: /,blocked,$/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-progress.test.mjs:69:34
+✖ R12 a mark made while update re-checks is kept, and a pocket that left done is left alone (8965.347592ms)
+  AssertionError [ERR_ASSERTION]: P001-A.B fails check 2, but it left done during the re-check, so update leaves it alone
+      at file://<scratch>/scratchpad/rework-PROG4b/dbg2/scripts/test/p001-progress.test.mjs:569:10
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async TestContext.<anonymous> (file://<scratch>/scratchpad/rework-PROG4b/dbg2/scripts/test/p001-progress.test.mjs:78:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'P001-A.B,Map the template,doing,81c66c9365a282925586ff96f523d5f04de7ae36',
+    expected: /,blocked,/,
+    operator: 'match',
+    diff: 'simple'
+  }

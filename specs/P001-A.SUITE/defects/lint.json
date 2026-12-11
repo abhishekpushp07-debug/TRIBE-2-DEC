@@ -1,0 +1,575 @@
+{
+ "id": "P001-A.SUITE.mut-lint",
+ "test": [
+  "node",
+  "--test",
+  "--test-reporter=spec",
+  "scripts/test/mobile-lint.test.mjs"
+ ],
+ "binds": [
+  "scripts/mobile-lint.mjs"
+ ],
+ "timeout_s": 600,
+ "defects": [
+  {
+   "id": "key-unanchored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "SESSION = /^tribe\\.session/",
+   "replace": "SESSION = /tribe\\.session/",
+   "covers": "R3 a key starts with tribe.session (V3)"
+  },
+  {
+   "id": "key-literal-only",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "ts.isStringLiteralLike(n) && SESSION",
+   "replace": "ts.isStringLiteral(n) && SESSION",
+   "covers": "G1 a key in backticks (V3)"
+  },
+  {
+   "id": "key-template-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": " || (ts.isTemplateExpression(n) && SESSION.test(n.head.text))",
+   "replace": "",
+   "covers": "G1 a key in a template"
+  },
+  {
+   "id": "as-not-unwrapped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "const unwrap = (e) => (e && wraps(e) ? unwrap(e.expression) : e);",
+   "replace": "const unwrap = (e) => e;",
+   "covers": "SN4 as const"
+  },
+  {
+   "id": "as-climbed-once",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "while (wraps(q.parent)) q = q.parent;",
+   "replace": "if (wraps(q.parent)) q = q.parent;",
+   "covers": "SN4 a key under two as (V3)"
+  },
+  {
+   "id": "satisfies-not-a-wrap",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "ts.isAsExpression(e) || ts.isSatisfiesExpression(e)",
+   "replace": "ts.isAsExpression(e)",
+   "covers": "R3 a key under satisfies (V3, r28)"
+  },
+  {
+   "id": "as-not-a-wrap",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "ts.isAsExpression(e) || ts.isSatisfiesExpression(e)",
+   "replace": "ts.isSatisfiesExpression(e)",
+   "covers": "SN4 as const"
+  },
+  {
+   "id": "binding-without-value",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "n.initializer !== undefined && isKeyText(",
+   "replace": "isKeyText(",
+   "covers": "R3 a declaration with no value (V3)"
+  },
+  {
+   "id": "secure-any-method",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "SECURE.has(c.name.text) && (",
+   "replace": "(",
+   "covers": "R3 get, set and remove only (V3)"
+  },
+  {
+   "id": "secure-name-suffix",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(ts.isIdentifier(c.expression) && c.expression.text === \"secure\")",
+   "replace": "(ts.isIdentifier(c.expression) && c.expression.text.endsWith(\"secure\"))",
+   "covers": "F4 insecure is not secure"
+  },
+  {
+   "id": "secure-member-any",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "c.expression.name.text === \"secure\"",
+   "replace": "true",
+   "covers": "R3 x.secure only (V3)"
+  },
+  {
+   "id": "secure-member-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": " || (ts.isPropertyAccessExpression(c.expression) && c.expression.name.text === \"secure\")",
+   "replace": "",
+   "covers": "R3 d.secure.get"
+  },
+  {
+   "id": "first-arg-any",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "use.parent.arguments[0] === use && ",
+   "replace": "",
+   "covers": "R3 the key is the first argument (V3)"
+  },
+  {
+   "id": "secure-call-any",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "&& isSecureCall(use.parent.expression)",
+   "replace": "",
+   "covers": "R3 plain storage is a leak"
+  },
+  {
+   "id": "import-slot-is-use",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "ts.isImportSpecifier(p) || (ts.isExportSpecifier",
+   "replace": "(ts.isExportSpecifier",
+   "covers": "F4 an import is no use"
+  },
+  {
+   "id": "export-slot-is-use",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(ts.isExportSpecifier(p) && p.name.text !== \"default\") || ",
+   "replace": "",
+   "covers": "SN2 a plain barrel is no leak"
+  },
+  {
+   "id": "default-export-slot",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(ts.isExportSpecifier(p) && p.name.text !== \"default\")",
+   "replace": "ts.isExportSpecifier(p)",
+   "covers": "SN3 an export as default is a leak"
+  },
+  {
+   "id": "member-name-is-use",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "((ts.isPropertyAccessExpression(p) || ts.isVariableDeclaration(p)) && p.name === n)",
+   "replace": "(ts.isVariableDeclaration(p) && p.name === n)",
+   "covers": "F4 ns.NAME's name is no use"
+  },
+  {
+   "id": "binding-name-is-use",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "((ts.isPropertyAccessExpression(p) || ts.isVariableDeclaration(p)) && p.name === n)",
+   "replace": "(ts.isPropertyAccessExpression(p) && p.name === n)",
+   "covers": "R3 a binding's name is no use"
+  },
+  {
+   "id": "export-flag-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (ts.getCombinedModifierFlags(n) & ts.ModifierFlags.Export) out.add(n.name.text);",
+   "replace": "",
+   "covers": "F4 exported keys"
+  },
+  {
+   "id": "import-alias-by-local",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "exported.has((n.propertyName ?? n.name).text)) keys.add",
+   "replace": "exported.has(n.name.text)) keys.add",
+   "covers": "F4 an aliased import"
+  },
+  {
+   "id": "import-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (ts.isImportSpecifier(n) && exported.has(",
+   "replace": "if (false && exported.has(",
+   "covers": "F4 an imported key"
+  },
+  {
+   "id": "reexport-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (ts.isExportSpecifier(n)) specs.push(",
+   "replace": "if (false) specs.push(",
+   "covers": "SN2 re-exports"
+  },
+  {
+   "id": "reexport-default",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (keys.has(from) && to !== \"default\") out.add(to);",
+   "replace": "if (keys.has(from)) out.add(to);",
+   "covers": "SN3 default is no key name (V3)"
+  },
+  {
+   "id": "reexport-any",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (keys.has(from) && to !== \"default\") out.add(to);",
+   "replace": "if (to !== \"default\") out.add(to);",
+   "covers": "SN2 only keys are followed"
+  },
+  {
+   "id": "binding-is-use",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "use = isBinding(q.parent) && q.parent.initializer === q ? null : q;",
+   "replace": "use = q;",
+   "covers": "R3 a binding is no use"
+  },
+  {
+   "id": "ns-dot-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "else if (ts.isPropertyAccessExpression(n) && exported.has(n.name.text)) use = n; // ns.NAME",
+   "replace": "",
+   "covers": "F4 ns.NAME"
+  },
+  {
+   "id": "ns-element-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "else if (ts.isElementAccessExpression(n) && ts.isStringLiteralLike(n.argumentExpression) && exported.has(n.argumentExpression.text)) use = n; // ns[\"NAME\"]",
+   "replace": "",
+   "covers": "SN1 ns[\"NAME\"]"
+  },
+  {
+   "id": "identifier-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "else if (ts.isIdentifier(n) && keys.has(n.text) && !isNameSlot(n)) use = n;",
+   "replace": "",
+   "covers": "R3 a constant"
+  },
+  {
+   "id": "single-pass",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "for (let size = -1; size !== exported.size;)",
+   "replace": "for (let size = -1, once = true; once; once = false)",
+   "covers": "SN2 re-exports followed until no new name"
+  },
+  {
+   "id": "skip-node-modules-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "new Set([\"node_modules\", \"dist\", \"build\", \"web-build\"])",
+   "replace": "new Set([\"dist\", \"build\", \"web-build\"])",
+   "covers": "SN5 node_modules skipped"
+  },
+  {
+   "id": "skip-dist-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "new Set([\"node_modules\", \"dist\", \"build\", \"web-build\"])",
+   "replace": "new Set([\"node_modules\", \"build\", \"web-build\"])",
+   "covers": "SN5 build output skipped"
+  },
+  {
+   "id": "skip-build-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "new Set([\"node_modules\", \"dist\", \"build\", \"web-build\"])",
+   "replace": "new Set([\"node_modules\", \"dist\", \"web-build\"])",
+   "covers": "SN5 build output skipped"
+  },
+  {
+   "id": "skip-web-build-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "new Set([\"node_modules\", \"dist\", \"build\", \"web-build\"])",
+   "replace": "new Set([\"node_modules\", \"dist\", \"build\"])",
+   "covers": "SN5 build output skipped"
+  },
+  {
+   "id": "dot-folders-read",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "f.startsWith(\".\") || SKIP.has(f)",
+   "replace": "SKIP.has(f)",
+   "covers": "SN5 dot-folders skipped"
+  },
+  {
+   "id": "ts-only",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "/\\.[jt]sx?$/.test(f) && !/\\.test\\.[jt]sx?$/.test(f)",
+   "replace": "/\\.tsx?$/.test(f) && !/\\.test\\.[jt]sx?$/.test(f)",
+   "covers": "SN5 .js and .jsx"
+  },
+  {
+   "id": "tests-read",
+   "file": "scripts/mobile-lint.mjs",
+   "find": " && !/\\.test\\.[jt]sx?$/.test(f));",
+   "replace": ");",
+   "covers": "SN5 tests skipped"
+  },
+  {
+   "id": "json-unread",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "for (const f of [...sources, ...jsons])",
+   "replace": "for (const f of [...sources])",
+   "covers": "SN5 .json"
+  },
+  {
+   "id": "package-json-read",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "^(package|package-lock|npm-shrinkwrap)\\.json$",
+   "replace": "^(package-lock|npm-shrinkwrap)\\.json$",
+   "covers": "SN5 package files skipped"
+  },
+  {
+   "id": "shrinkwrap-read",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "^(package|package-lock|npm-shrinkwrap)\\.json$",
+   "replace": "^(package|package-lock)\\.json$",
+   "covers": "SN5 lockfiles skipped (V3)"
+  },
+  {
+   "id": "lock-suffix-read",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "|-lock\\.json$/.test(basename(f))",
+   "replace": "/.test(basename(f))",
+   "covers": "SN5 lockfiles skipped (V3)"
+  },
+  {
+   "id": "lock-full-path",
+   "file": "scripts/mobile-lint.mjs",
+   "find": ".test(basename(f))",
+   "replace": ".test(f)",
+   "covers": "SN5 lockfiles by name"
+  },
+  {
+   "id": "json-key-missed",
+   "file": "scripts/mobile-lint.mjs",
+   "find": ".some((l) => /[\"']tribe\\.session/.test(l))",
+   "replace": ".some((l) => /[\"']tribe\\.sessionX/.test(l))",
+   "covers": "SN5 a key in .json"
+  },
+  {
+   "id": "ts-never",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "existsSync(tsDir) ? createRequire(import.meta.url)(tsDir) : null",
+   "replace": "null",
+   "covers": "G1 the parser when typescript is there"
+  },
+  {
+   "id": "template-line-reset",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (quote !== \"`\") quote = \"\";",
+   "replace": "quote = \"\";",
+   "covers": "SN4 a template over lines (V3)"
+  },
+  {
+   "id": "block-comment-kept",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (c === \"/\" && d === \"*\") { block = true; i++; out += \" \"; continue; }",
+   "replace": "",
+   "covers": "SN4 comments"
+  },
+  {
+   "id": "line-comment-kept",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (c === \"/\" && d === \"/\") break;",
+   "replace": "",
+   "covers": "SN4 comments"
+  },
+  {
+   "id": "block-no-space",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "block = true; i++; out += \" \"; continue;",
+   "replace": "block = true; i++; continue;",
+   "covers": "SN4 a comment between two words (V3)"
+  },
+  {
+   "id": "block-never-ends",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (block) { if (c === \"*\" && d === \"/\") { block = false; i++; } continue; }",
+   "replace": "if (block) continue;",
+   "covers": "SN4 code after a comment"
+  },
+  {
+   "id": "escape-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (c === \"\\\\\") out += l[++i] ?? \"\"; else if (c === quote) quote = \"\";",
+   "replace": "if (c === quote) quote = \"\";",
+   "covers": "SN4 an escaped quote (V3)"
+  },
+  {
+   "id": "single-quote-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (c === '\"' || c === \"'\" || c === \"`\") quote = c;",
+   "replace": "if (c === '\"' || c === \"`\") quote = c;",
+   "covers": "SN4 a URL in single quotes (V3)"
+  },
+  {
+   "id": "backtick-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (c === '\"' || c === \"'\" || c === \"`\") quote = c;",
+   "replace": "if (c === '\"' || c === \"'\") quote = c;",
+   "covers": "SN4 a URL in backticks (V3)"
+  },
+  {
+   "id": "double-quote-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (c === '\"' || c === \"'\" || c === \"`\") quote = c;",
+   "replace": "if (c === \"'\" || c === \"`\") quote = c;",
+   "covers": "SN4 a URL in a string"
+  },
+  {
+   "id": "join-none",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "k < 5 && i + 1 < lines.length",
+   "replace": "k < 0 && i + 1 < lines.length",
+   "covers": "SN4 a wrapped call"
+  },
+  {
+   "id": "join-four",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "k < 5 && i + 1 < lines.length",
+   "replace": "k < 4 && i + 1 < lines.length",
+   "covers": "SN4 at most 5 more lines (V3)"
+  },
+  {
+   "id": "join-paren-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(depth(l) > 0 || /(^|[^=!<>])=\\s*$/.test(l))",
+   "replace": "(/(^|[^=!<>])=\\s*$/.test(l))",
+   "covers": "SN4 a wrapped call"
+  },
+  {
+   "id": "join-equals-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(depth(l) > 0 || /(^|[^=!<>])=\\s*$/.test(l))",
+   "replace": "(depth(l) > 0)",
+   "covers": "SN4 a wrapped constant"
+  },
+  {
+   "id": "depth-counts-strings",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "const s = l.replace(/([\"'`])(?:\\\\.|(?!\\1).)*\\1/g, \"\");",
+   "replace": "const s = l;",
+   "covers": "SN4 a parenthesis in a string (V3)"
+  },
+  {
+   "id": "bind-type-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "\\s*(?::[^=;]+)?=\\s*${KEY}",
+   "replace": "\\s*=\\s*${KEY}",
+   "covers": "F4 a typed constant"
+  },
+  {
+   "id": "bind-const-only",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(?:const|let|var)\\s+",
+   "replace": "const\\s+",
+   "covers": "R3 let and var (V3)"
+  },
+  {
+   "id": "bind-export-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "keys.add(m[2]); if (m[1]) out.add(m[2]);",
+   "replace": "keys.add(m[2]);",
+   "covers": "F4 exported keys"
+  },
+  {
+   "id": "import-one-line-lenient",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "import: /^\\s*import\\s[^(\"'\\x60]*?\\bfrom",
+   "replace": "import: /^\\s*import\\s.*?\\bfrom",
+   "covers": "G1 an import on the line of a leak (V3)"
+  },
+  {
+   "id": "export-one-line-missed",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "export: /^\\s*export\\s+(?:type\\s+)?\\{",
+   "replace": "export: /^\\s*export\\s+(?:type\\s+)?\\{X",
+   "covers": "SN2 a one-line barrel"
+  },
+  {
+   "id": "list-default-missed",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "\\s+(?:type\\s+)?(?:[A-Za-z_]\\w*\\s*,\\s*)?\\{[\\s\\w$,]*$/",
+   "replace": "\\s+(?:type\\s+)?\\{[\\s\\w$,]*$/",
+   "covers": "SN3 a default and named import over lines (V3)"
+  },
+  {
+   "id": "list-mid-missed",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "const mid = LIST_MID.test(l);",
+   "replace": "const mid = false;",
+   "covers": "SN3 a { list over lines"
+  },
+  {
+   "id": "list-end-keeps-open",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (!mid) open = \"\";",
+   "replace": "if (text !== l) open = \"\";",
+   "covers": "SN3 a { list ends on its } line (V3, r27)"
+  },
+  {
+   "id": "list-end-missed",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "LIST_END.exec(l)?.[0] ?? \"\"",
+   "replace": "\"\"",
+   "covers": "SN3 a name on a { list's } line (V3)"
+  },
+  {
+   "id": "export-default-rest",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "rest: kind === \"export\" && /\\bas\\s+default\\b/.test(text) ? l : l.slice(text.length)",
+   "replace": "rest: l.slice(text.length)",
+   "covers": "SN3 an export as default is a leak"
+  },
+  {
+   "id": "alias-lines-ignored",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (exported.has(m[1])) keys.add(m[2]);",
+   "replace": "",
+   "covers": "F4 an aliased import"
+  },
+  {
+   "id": "export-list-default",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (m && keys.has(m[1]) && (m[2] ?? m[1]) !== \"default\") out.add",
+   "replace": "if (m && keys.has(m[1])) out.add",
+   "covers": "SN3 default is no key name"
+  },
+  {
+   "id": "export-list-any",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "if (m && keys.has(m[1]) && (m[2] ?? m[1])",
+   "replace": "if (m && (m[2] ?? m[1])",
+   "covers": "SN2 only keys are followed"
+  },
+  {
+   "id": "names-prefix-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "String.raw`(?:[A-Za-z_]\\w*\\.)?${n}\\b|",
+   "replace": "String.raw`${n}\\b|",
+   "covers": "F4 ns.NAME in a secure call"
+  },
+  {
+   "id": "names-element-dropped",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "|[A-Za-z_]\\w*\\[\\s*[\"']${n}[\"']\\s*\\]`",
+   "replace": "`",
+   "covers": "SN1 ns[\"NAME\"] in a secure call"
+  },
+  {
+   "id": "call-unbounded",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "new RegExp(String.raw`\\bsecure\\??\\.",
+   "replace": "new RegExp(String.raw`secure\\??\\.",
+   "covers": "F4 insecure is not secure"
+  },
+  {
+   "id": "call-any-method",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(?:get|set|remove)(?:\\?\\.)?\\(",
+   "replace": "\\w+(?:\\?\\.)?\\(",
+   "covers": "R3 get, set and remove only (V3)"
+  },
+  {
+   "id": "optional-dot-lines",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "\\bsecure\\??\\.",
+   "replace": "\\bsecure\\.",
+   "covers": "R3 secure?.set (V3, r28)"
+  },
+  {
+   "id": "optional-call-lines",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "(?:\\?\\.)?\\(\\s*(?:",
+   "replace": "\\(\\s*(?:",
+   "covers": "R3 secure.get?.() (V3, r28)"
+  },
+  {
+   "id": "mention-lines",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "/[\"'\\x60]tribe\\.session/.test(l)",
+   "replace": "/tribe\\.session/.test(l)",
+   "covers": "R3 a key starts with tribe.session, line reader (V3, r26)"
+  },
+  {
+   "id": "literal-unchecked",
+   "file": "scripts/mobile-lint.mjs",
+   "find": "/[\"'\\x60]tribe\\.session/.test(l) || ",
+   "replace": "",
+   "covers": "R3 a key literal"
+  },
+  {
+   "id": "name-unchecked",
+   "file": "scripts/mobile-lint.mjs",
+   "find": " || [...keys].some((n) => new RegExp(String.raw`\\b${n}\\b`).test(l))",
+   "replace": "",
+   "covers": "R3 a constant"
+  }
+ ]
+}

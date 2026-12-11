@@ -1,0 +1,57 @@
+✖ redlog: a base the clone does not hold is refused, not recorded as null (1295.011081ms)
+✖ summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise (1164.776839ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1644.712602
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:908:1
+✖ redlog: a base the clone does not hold is refused, not recorded as null (1295.011081ms)
+  AssertionError [ERR_ASSERTION]: {"pocket":"PX-S","recorded_at":"2026-12-10T18:01:48.488Z","head":"d89fc437b9569865c64c373c96b0e82ebc13865e","base":"9dc2b3a7e72b67f58906583e04d892f9b3f0681c","uncommitted":["?? test/PX-S.test.mjs"],"command":"bash -c node --test test/PX-S.test.mjs","exit_code":1,"covers":[{"path":"src/old.ts","at_base":null,"at_record":"cc798ff50da9473effe8bdb31c8c120fe42b61e3"}],"log":"PX-S.log"}
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:913:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/summaries.test.mjs:450:1
+✖ summaries: a shallow clone refuses a card older than its boundary, and agrees with a full clone otherwise (1164.776839ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      1,
+  +   'specs/r/CARD.md: older than docs/r.md\n'
+  -   'specs/p/CARD.md: its last commit 01a3d1b0f84a is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)\n' +
+  -     'specs/r/CARD.md: older than docs/r.md\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:465:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 'specs/r/CARD.md: older than docs/r.md\n' ],
+    expected: [ 1, 'specs/p/CARD.md: its last commit 01a3d1b0f84a is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)\nspecs/r/CARD.md: older than docs/r.md\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

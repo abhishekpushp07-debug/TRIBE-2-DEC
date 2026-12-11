@@ -1,0 +1,20 @@
+{
+ "pocket": "P001-A.GP",
+ "recorded_at": "2026-12-09T19:30:36.030Z",
+ "head": "b23b805be0170d633a18019e64ddfa4a6404ff9d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/redlog.mjs",
+  "?? scripts/test/mutate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.GP.log"
+}

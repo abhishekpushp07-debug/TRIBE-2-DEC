@@ -1,9 +1,153 @@
-# Crosswalk: ChatGPT units (set G) to Claude features (set C)
+# Crosswalk: guide phases, ChatGPT units (set G) and Claude features (set C)
 
-Use this to find the pages on the same topic in both book sets.
+Use this to go from a guide phase, a set C feature or a set G unit to the exact book pages in one lookup, for example `grep -n 'B04' docs/books/CROSSWALK.md`.
 
-- **Set G** (`docs/books/gpt/`): 180 units. Each unit is on the same pages in the Mission book and the Engineering book.
+- **Set G** (`docs/books/gpt/`): 180 units. Each unit is on the same 5 pages in the Mission book and the Engineering book.
 - **Set C** (`docs/books/claude/`): 111 features. Each feature is on the same 8 pages in the Product book and the Engineering book.
+- **Page numbers** are the printed ones in each page's footer ("055 / 1000"). They equal the PDF page numbers, so `pdftotext -f 55 -l 62` reads A02.
+- **Names:** the guide calls set C "ED03" and set G "V3". Set C features G01-G24 are not set G units.
+
+Three parts: guide phases to pages (the guide's own pairing), set G units to set C features (a word match), and the pages outside the units and features.
+
+## Guide phases to pages
+
+One row per set C feature, in the guide's build order, and one row per phase with no feature. Source: the **Source** and **V3** lines of each phase file in `memory/product/TRIBE-BUILD-GUIDE/phases/`; every range was checked in the PDFs on 9 Dec 2026.
+- **Set C pages** are in both set C books. A **lifecycle** page (the allowed moves of one stored state) is in the Engineering book only.
+- **Set G units** and **steps** are on the same pages in both set G books. Step NN is on page 940 + NN.
+- **Eng.** means that set's Engineering book: front and back matter differ between the two books of a set.
+- Every feature phase also cites set G Eng. 011 (a late-response test on Android) and Eng. 040 (an approval file for a new dependency).
+
+| Phase | Feature (set C) or phase | Set C pages | Set G units (pages) | Set G steps (page) |
+|---|---|---|---|---|
+| P001 | Foundation: preview proof and a safe freeze | none | none |  |
+| P002 | Foundation: monorepo, contracts and errors | none | none |  |
+| P003 | Foundation: database spine | Eng. 027-031; G22 (923-930) | Eng. 006 | Step 04 (944) |
+| P004 | Foundation: command spine | Eng. 028-029 | Eng. 007 |  |
+| P005 | Foundation: test and evidence spine | Eng. 023-026, 041-042 | Eng. 011, 985-986 |  |
+| P006 | Foundation: Android app shell and Galaxy Glass | none | Eng. 011; S18 (126-130) |  |
+| P007 | A02 Sign-up and account recovery | 055-062 | S13 (101-105), S24 (156-160) | Step 02 (942) |
+| P008 | G16 Audit history and accountability | 875-882 | T33 (926-930) | Step 04 (944) |
+| P009 | A03 Age and pilot eligibility | 063-070 | S14 (106-110) | Step 02 (942) |
+| P010 | A04 Profile identity and handles | 071-078 | S15 (111-115) |  |
+| P010 | A06 Public profile and privacy controls | 087-094 | S17 (121-125) |  |
+| P011 | A05 Switching on professional mode | 079-086 | S16 (116-120), S01 (041-045), S08 (076-080) | Step 05 (945) |
+| P012 | B01 Creation menu and drafts | 145-152 | V13 (226-230) | Step 07 (947) |
+| P013 | B04 Resumable media uploads | 169-176; lifecycle Eng. 962-963 | V15 (236-240), V08 (201-205) | Step 08 (948) |
+| P014 | B05 Reels and short videos | 177-184 | V16 (241-245), S02 (046-050) | Step 07 (947) |
+| P015 | B07 Media inspection and quarantine | 193-200 | V18 (251-255) | Step 09 (949) |
+| P016 | B08 Video conversion and packaging | 201-208; lifecycle Eng. 964 | V19 (256-260), V09 (206-210), V01 (166-170) | Step 09 (949) |
+| P017 | B09 Adaptive playback and orientation | 209-216 | V20 (261-265), V02 (171-175) | Step 11 (951), Step 12 (952) |
+| P018 | G14 Device and session controls | 859-866 | S25 (161-165) | Step 03 (943) |
+| P019 | Wave 1 gate: proves P007-P018 | 947 (build plan, week 1); Eng. 994-995 (release gates) | Eng. 977 (week 1 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P020 | C01 Permission to earn | 267-274 | T11 (816-820), T01 (766-770) | Step 21 (961) |
+| P020 | C02 Price catalogue and quotes | 275-282 | T12 (821-825), L02 (296-300) | Step 22 (962) |
+| P021 | C04 Checkout by channel | 291-298; lifecycle Eng. 956 | T13 (826-830), T02 (771-775) | Step 24 (964), Step 25 (965) |
+| P022 | C06 Access grants and locked media | 307-314; lifecycle Eng. 957 | T15 (836-840), S04 (056-060), S06 (066-070) | Step 11 (951), Step 26 (966) |
+| P023 | C05 Receipts and restoring purchases | 299-306 | T14 (831-835), S05 (061-065) | Step 27 (967) |
+| P024 | C08 Creator money and payables | 323-330 | T16 (841-845), M10 (686-690) | Step 26 (966) |
+| P025 | C12 Payment reconciliation | 355-362 | T20 (861-865), T05 (786-790) | Step 25 (965), Step 29 (969) |
+| P026 | B13 Scheduling and publishing | 241-248; lifecycle Eng. 965 | V24 (281-285) | Step 10 (950) |
+| P027 | B11 Covers and discovery previews | 225-232 | V22 (271-275), V06 (191-195) |  |
+| P027 | A01 Guest discovery | 047-054 | S12 (096-100) | Step 01 (941) |
+| P028 | G23 Release and regression checks | 931-938 | T35 (936-940), S11 (091-095) | Step 32 (972) |
+| P029 | Wave 2 gate: proves P020-P028 | 948 (build plan, week 2); Eng. 994-995 (release gates) | Eng. 978 (week 2 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P030 | G10 Privacy choices and consent | 827-834 | T30 (911-915) |  |
+| P030 | G09 Blocking across surfaces | 819-826 | T23 (876-880), S06 (066-070) | Step 20 (960) |
+| P031 | D03 Proposing and publishing a class | 405-412 | L19 (381-385), L01 (291-295) | Step 13 (953) |
+| P032 | D02 Instructor profiles and evidence | 397-404 | L18 (376-380) |  |
+| P032 | D18 Teaching resources and downloads | 525-532 | L34 (456-460) |  |
+| P033 | D04 Curriculum and mobile micro-lessons | 413-420 | L20 (386-390), L03 (301-305) | Step 13 (953) |
+| P034 | D07 Free and paid enrolment | 437-444; lifecycle Eng. 967 | L23 (401-405) | Step 15 (955), Step 23 (963) |
+| P035 | B10 Captions and transcripts | 217-224 | V21 (266-270), V07 (196-200) |  |
+| P035 | B06 Long vertical and horizontal video | 185-192 | V17 (246-250) |  |
+| P036 | A07 Home navigation and return paths | 095-102 | S18 (126-130) |  |
+| P036 | A10 Notifications and quiet hours | 119-126 | S21 (141-145) |  |
+| P037 | Wave 3 gate: proves P030-P036 | 949 (build plan, week 3); Eng. 994-995 (release gates) | Eng. 979 (week 3 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P038 | D05 Batches and timetables | 421-428; lifecycle Eng. 968 | L21 (391-395), L04 (306-310) | Step 14 (954) |
+| P039 | D06 Seat inventory and fair waitlists | 429-436; lifecycle Eng. 966 | L22 (396-400) | Step 15 (955), Step 23 (963) |
+| P040 | D08 Reminders and calendar export | 445-452 | L24 (406-410) |  |
+| P040 | D09 Classroom equipment checks | 453-460 | L25 (411-415) | Step 16 (956) |
+| P041 | D10 Small interactive classrooms | 461-468 | L26 (416-420), V03 (176-180) | Step 16 (956) |
+| P042 | D12 Questions and hand-raising | 477-484 | L28 (426-430) | Step 17 (957) |
+| P042 | D13 Screen sharing and a teaching board | 485-492 | L29 (431-435) |  |
+| P043 | D14 Live classroom moderation | 493-500 | L30 (436-440) | Step 17 (957) |
+| P043 | D15 Weak connections and rejoining | 501-508 | L31 (441-445), V11 (216-220) | Step 17 (957) |
+| P044 | D16 Recording choices and consent | 509-516; lifecycle Eng. 969 | L32 (446-450), V05 (186-190) | Step 18 (958) |
+| P044 | D17 Class replay and mobile chapters | 517-524 | L33 (451-455) | Step 18 (958) |
+| P045 | D21 Attendance and course completion | 549-556 | L37 (471-475) | Step 19 (959), Step 31 (971) |
+| P046 | Wave 4 gate: proves P038-P045 | 950 (build plan, week 4); Eng. 994-995 (release gates) | Eng. 980 (week 4 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P047 | C09 Payout holds and disbursement | 331-338; lifecycle Eng. 959 | T17 (846-850), T09 (806-810) | Step 29 (969) |
+| P048 | C10 Refunds and affected rights | 339-346; lifecycle Eng. 960 | T18 (851-855), T08 (801-805) | Step 28 (968) |
+| P049 | C11 Disputes and chargebacks | 347-354; lifecycle Eng. 961 | T19 (856-860), T08 (801-805) |  |
+| P049 | C15 Financial support and corrections | 379-386 | T22 (871-875) |  |
+| P050 | C13 Creator statements and fees | 363-370 | T21 (866-870), T03 (776-780) |  |
+| P050 | C14 Spending limits and voluntary pauses | 371-378 | T03 (776-780) |  |
+| P051 | D23 Cancellations and make-up classes | 565-572 | L39 (481-485) | Step 28 (968), Step 31 (971) |
+| P052 | G15 Administrator and reviewer access | 867-874 | T32 (921-925) | Step 04 (944) |
+| P053 | G01 Community rules in practice | 755-762 | T23 (876-880) |  |
+| P053 | G17 Help centre and support tickets | 883-890 | T22 (871-875), T24 (881-885) |  |
+| P054 | G02 Reporting and evidence | 763-770; lifecycle Eng. 974 | T24 (881-885) | Step 20 (960) |
+| P055 | G04 Multilingual review and moderation | 779-786 | T24 (881-885), S22 (146-150) |  |
+| P055 | G05 Creator notices and appeals | 787-794; lifecycle Eng. 975 | T26 (891-895) |  |
+| P056 | G03 Urgent escalation and response | 771-778 | T25 (886-890) | Step 20 (960) |
+| P056 | G08 Minors and exploitation response | 811-818 | T29 (906-910) |  |
+| P057 | Wave 5 gate: proves P047-P056 | 951 (build plan, week 5); Eng. 994-995 (release gates) | Eng. 981 (week 5 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P058 | E01 Creating a drama series | 583-590 | R19 (581-585), R05 (511-515) |  |
+| P058 | E02 Seasons, episodes and bonus material | 591-598 | R20 (586-590), R11 (541-545) |  |
+| P059 | B12 Music permission and attribution | 233-240 | V23 (276-280) |  |
+| P059 | E08 Series review before release | 639-646; lifecycle Eng. 970 | R04 (506-510), R17 (571-575), R07 (521-525) |  |
+| P060 | C03 One-time sales and season passes | 283-290 | R24 (606-610), R14 (556-560), M11 (691-695) | Step 35 (975) |
+| P061 | E05 Episode samples and paid boundaries | 615-622 | R23 (601-605), R14 (556-560) | Step 33 (973), Step 35 (975) |
+| P062 | E03 Continue watching and next episode | 599-606 | R21 (591-595) |  |
+| P062 | E07 The vertical episode player | 631-638 | R08 (526-530), R02 (496-500) |  |
+| P063 | E06 The series page and trailer | 623-630 | R12 (546-550), R01 (491-495) |  |
+| P063 | E04 Release calendars and spoiler controls | 607-614; lifecycle Eng. 971 | R22 (596-600), R13 (551-555) |  |
+| P064 | E09 The house series as the free hook | 647-654 | R09 (531-535), R25 (611-615) | Step 33 (973) |
+| P064 | E10 From an episode to a class | 655-662 | S09 (081-085) | Step 34 (974) |
+| P065 | E11 Series insight: completion and unlocks | 663-670 | R18 (576-580) |  |
+| P066 | Wave 6 gate: proves P058-P065 | 952 (build plan, week 6); Eng. 994-995 (release gates) | Eng. 982 (week 6 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P067 | D11 Large broadcasts and the live stage | 469-476 | L27 (421-425), V03 (176-180) |  |
+| P068 | F01 Creator memberships and tiers | 673-680 | M19 (731-735), M10 (686-690) | Step 36 (976) |
+| P068 | F09 Fan club content rules and review | 737-744; lifecycle Eng. 973 | M15 (711-715), T23 (876-880) |  |
+| P069 | C07 Renewal, pause and cancellation | 315-322; lifecycle Eng. 958 | M20 (736-740), M13 (701-705), T07 (796-800) | Step 36 (976) |
+| P070 | F03 The fan club page and joining | 689-696 | M01 (641-645), M12 (696-700) |  |
+| P071 | B03 Photographs and carousels | 161-168 | M22 (746-750) |  |
+| P071 | F04 Members-only posts and videos | 697-704 | M02 (646-650), M04 (656-660) |  |
+| P072 | F05 Paid single videos | 705-712 | M03 (651-655), M09 (681-685) |  |
+| P073 | F07 The benefits calendar | 721-728 | M05 (661-665), M14 (706-710) |  |
+| P073 | F06 Members' live | 713-720; lifecycle Eng. 972 | M07 (671-675), M08 (676-680) |  |
+| P074 | F08 Comments and creator broadcasts | 729-736 | M15 (711-715) |  |
+| P074 | F02 Members-only creator channels | 681-688 | M21 (741-745) |  |
+| P075 | F10 Fan club insight: joins, churn and earnings | 745-752 | M16 (716-720), M17 (721-725) |  |
+| P076 | Wave 7 gate: proves P067-P075 | 953 (build plan, week 7); Eng. 994-995 (release gates) | Eng. 983 (week 7 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P077 | G06 Copyright and takedowns | 795-802 | T27 (896-900) |  |
+| P078 | G07 Impersonation and synthetic media | 803-810 | T28 (901-905) |  |
+| P079 | G24 Targeted harassment and ragging | 939-946 | T23 (876-880), M15 (711-715) |  |
+| P080 | G11 Access, export and correction | 835-842 | T30 (911-915), T15 (836-840) |  |
+| P080 | G12 Deletion, retention and legal holds | 843-850 | T31 (916-920) |  |
+| P081 | G13 Account takeover response | 851-858 | S24 (156-160) |  |
+| P082 | G18 Measuring outcomes | 891-898 | V12 (221-225), M17 (721-725) | Step 31 (971) |
+| P083 | G19 Experiments and emergency controls | 899-906 | S07 (071-075), T10 (811-815) | Step 06 (946) |
+| P084 | G20 High-traffic release readiness | 907-914 | V10 (211-215), V12 (221-225) |  |
+| P085 | G21 Incident communication and service continuity | 915-922 | T10 (811-815), V11 (216-220) |  |
+| P085 | G22 Backup and recovery | 923-930 | T34 (931-935), T31 (916-920) | Step 30 (970) |
+| P086 | Wave 8 gate: proves P077-P085 | 954 (build plan, week 8); Eng. 994-995 (release gates) | Eng. 984 (week 8 review), 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P087 | A08 Search across creators, classes and series | 103-110 | S19 (131-135) |  |
+| P088 | A09 Private saves and collections | 111-118 | S20 (136-140) |  |
+| P089 | A11 Accessibility and interface language | 127-134 | S22 (146-150) | Step 12 (952) |
+| P090 | A12 Limited data and offline use | 135-142 | S23 (151-155) |  |
+| P091 | B02 Camera and recording permissions | 153-160 | V14 (231-235) |  |
+| P092 | B14 Corrections, editions and deletion | 249-256 | V25 (286-290) |  |
+| P093 | B15 Creator studio and audience insight | 257-264 | M25 (761-765), S10 (086-090) |  |
+| P094 | D01 Ask a peer to teach | 389-396 | L17 (371-375) |  |
+| P095 | D19 Assignments and private submissions | 533-540 | L35 (461-465) | Step 19 (959) |
+| P096 | D20 Peer feedback and practice quizzes | 541-548 | L36 (466-470) |  |
+| P097 | D22 Office hours and short mentoring sessions | 557-564 | L38 (476-480) |  |
+| P098 | D24 Class reviews and learning outcomes | 573-580 | L40 (486-490) |  |
+| P099 | Wave 9 gate: proves P087-P098 | 955 (build plan, finish list); Eng. 994-995 (release gates) | Eng. 019 (switch drill), 995 (restore drill), 996 (decision record) |  |
+| P100 | Launch readiness | Eng. 995; G20 (907-914), G21 (915-922) | Eng. 995-996 |  |
+
+## Set G units to set C features
 
 **How the match was made:** by comparing the words on each unit's pages with each feature's pages. It is a reading aid, not a ruling.
 - **strong:** clearly the same topic.
@@ -225,7 +369,7 @@ Always read both, and decide from the text.
 
 ## Features only in set C (no close unit in set G)
 
-These are mostly new in set C: the vertical player, series review, the house series, and the fan club page, posts, paid videos, members' live, calendar, comments, review and insight. Read them in set C.
+These are mostly new in set C: the vertical player, series review, the house series, and the fan club page, posts, paid videos, members' live, calendar, comments, review and insight. Read them in set C. The guide still pairs each one with set G units: see the first table.
 
 - C14 Spending limits and voluntary pauses (p. 371-378)
 - E07 The vertical episode player (p. 631-638)
@@ -247,3 +391,11 @@ These are mostly new in set C: the vertical player, series review, the house ser
 - G17 Help centre and support tickets (p. 883-890)
 - G21 Incident communication and service continuity (p. 915-922)
 - G24 Targeted harassment and ragging (p. 939-946)
+
+## Pages outside the units and features
+
+- **Set C, both books (same parts on the same pages):** cover 001; reading paths 002; founder decisions 003-008 (map of the first release 005); chapter directories 009-015; how to read a packet 016; the plan at a glance 044; part openings 045-046 (A), 143-144 (B), 265-266 (C), 387-388 (D), 581-582 (E), 671-672 (F), 753-754 (G); the build plan 947-955 (weeks 1-8, then the finish list on 955).
+- **Set C Product:** the fan club line 017-018; who uses TRY 019; three journeys 020-034; money in plain words 035-038; before you build 039-040; working with Emergent 041-043; release gates 956-957; screen index 958-963, message deck 964-982 and numbers dictionary 983-994 (each in feature order); glossary 995-996; parked for later 997; sources 998; using the two books together 999; the first task 1000.
+- **Set C Engineering:** build rules for Emergent 017-018; the four skills 019-035 (spec first 019-022, tests first 023-026, Postgres 027-031, web and app 032-035); the engine 036-043; lifecycles 956-975 (owners in the first table); data catalogue 976-982; endpoint index 983-990; event catalogue 991-993; release gates 994-995; glossary 996-997; parked for later 998; sources 999; the first task 1000.
+- **Set G, both books (same parts on the same pages):** cover 001; reader guide 002; eight-week plan 013-016; design directory 021-038; the 36 steps 941-976 (Step NN on 940 + NN); weekly reviews 977-984 (week N on 976 + N); working guides 985-988; decision checks 989-996; the Emergent session contract 997-1000.
+- **Set G Mission:** founder brief 003-012 and 017-020; interaction studies 039-040. **Set G Engineering:** architecture brief 003-012 and 017-020; system decisions 039-040.

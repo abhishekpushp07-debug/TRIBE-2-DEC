@@ -1,0 +1,68 @@
+✖ gate: a signature setting does not hide a stale card (680.316749ms)
+✖ summaries: log settings and a failing git do not hide a stale card (502.549567ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 871.30745
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:803:1
+✖ gate: a signature setting does not hide a stale card (680.316749ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:811:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/summaries.test.mjs:417:1
+✖ summaries: log settings and a failing git do not hide a stale card (502.549567ms)
+  AssertionError [ERR_ASSERTION]: log.showSignature
+  + actual - expected
+  
+    [
+  -   1,
+  -   'specs/p/CARD.md: older than scripts/a.mjs\n',
+      0,
+  +   '',
+  +   0,
+      '# Preview\n' +
+        '\n' +
+        '## Newest screens\n' +
+        '\n' +
+  +     '- previews/s/a.png (pocket s, signature\n' +
+  +     '1772359200)\n' +
+  -     '- previews/s/a.png (pocket s, 2026-03-01)\n' +
+        '\n' +
+        '## Newest demo build\n' +
+        '\n' +
+        'none yet\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:427:39)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, '', 0, '# Preview\n\n## Newest screens\n\n- previews/s/a.png (pocket s, signature\n1772359200)\n\n## Newest demo build\n\nnone yet\n' ],
+    expected: [ 1, 'specs/p/CARD.md: older than scripts/a.mjs\n', 0, '# Preview\n\n## Newest screens\n\n- previews/s/a.png (pocket s, 2026-03-01)\n\n## Newest demo build\n\nnone yet\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,98 @@
+✖ F1 printed text cannot change the result: a fake summary or failing-tests header, or a child run's output, is ignored (180.226686ms)
+✖ F1 a skipped or todo test or suite at any depth fails the reporter, by name (142.979074ms)
+✖ F1 tests are keyed by file and full path: a same-named failure under another describe or parent test is new (220.046511ms)
+✔ F1 a failing parent test or suite hook is a failure by name, even when its children pass (195.220302ms)
+✖ F1 node's non-zero exit with no known-red failure to explain it fails the reporter (176.17176ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 1
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1021.204274
+
+✖ failing tests:
+
+test at scripts/test/suite.test.mjs:76:1
+✖ F1 printed text cannot change the result: a fake summary or failing-tests header, or a child run's output, is ignored (180.226686ms)
+  AssertionError [ERR_ASSERTION]: "ℹ skipped 0\n✔ a ok (1.519942ms)\n﹣ later (0.28172ms) # SKIP\nℹ tests 2\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 1\nℹ todo 0\nℹ duration_ms 95.629537\n{\"suite_ok\":true,\"tests\":2,\"pass\":1,\"fail\":0,\"known_red\":0,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:78:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:87:1
+✖ F1 a skipped or todo test or suite at any depth fails the reporter, by name (142.979074ms)
+  AssertionError [ERR_ASSERTION]: skipped: t/a.test.mjs › later suite "✔ a ok (0.655439ms)\n﹣ later suite (0.110181ms) # SKIP\n﹣ opt suite (0.090293ms) # SKIP\n▶ g\n  ﹣ x (0.377239ms) # SKIP\n  ▶ deeper\n    ✔ y (0.095244ms) # later\n  ✔ deeper (0.213728ms)\n✔ g (0.781794ms)\n﹣ t skip inside (0.187562ms) # later\n▶ todo suite\n  ✔ z (0.168196ms) # TODO\n✔ todo suite (0.296391ms) # TODO\nℹ tests 5\nℹ suites 5\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 2\nℹ todo 2\nℹ duration_ms 62.203465\n{\"suite_ok\":false,\"tests\":5,\"pass\":1,\"fail\":0,\"known_red\":0,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[\"skipped 2\",\"todo 2\"]}\n"
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:91:252)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:94:1
+✖ F1 tests are keyed by file and full path: a same-named failure under another describe or parent test is new (220.046511ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   't/b.test.mjs › returns the total'
+  -   't/b.test.mjs › new part › returns the total'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:97:42)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 't/b.test.mjs › returns the total' ],
+    expected: [ 't/b.test.mjs › new part › returns the total' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/suite.test.mjs:107:1
+✖ F1 node's non-zero exit with no known-red failure to explain it fails the reporter (176.17176ms)
+  AssertionError [ERR_ASSERTION]: "✔ a ok (0.852697ms)\nℹ tests 1\nℹ suites 0\nℹ pass 1\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 73.217438\n{\"suite_ok\":true,\"tests\":1,\"pass\":1,\"fail\":0,\"known_red\":0,\"new_failures\":[],\"listed_not_failing\":[],\"problems\":[]}\n"
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/suite.test.mjs:111:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

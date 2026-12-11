@@ -1,0 +1,35 @@
+{
+ "pocket": "P001-A.GP.r68",
+ "recorded_at": "2026-12-10T18:01:54.054Z",
+ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  "?? evidence/redlogs/P001-A.GP.r64.json",
+  "?? evidence/redlogs/P001-A.GP.r64.log",
+  "?? evidence/redlogs/P001-A.GP.r65.json",
+  "?? evidence/redlogs/P001-A.GP.r65.log",
+  "?? evidence/redlogs/P001-A.GP.r66.json",
+  "?? evidence/redlogs/P001-A.GP.r66.log",
+  "?? evidence/redlogs/P001-A.GP.r67.json",
+  "?? evidence/redlogs/P001-A.GP.r67.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=covered link that did not change scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/redlog.mjs",
+   "at_base": "16608b7f00c925fb1f5612cfd5419768dcc9aafa",
+   "at_record": "bceb8f815924e967115617fc06b81e21994f0497"
+  },
+  {
+   "path": "scripts/hardened-git.mjs",
+   "at_base": null,
+   "at_record": "98becc435aa672465b24ad085a5dca21aa416e09"
+  }
+ ],
+ "log": "P001-A.GP.r68.log"
+}

@@ -1,0 +1,30 @@
+{
+ "pocket": "P001-A.GP.r26",
+ "recorded_at": "2026-12-09T23:21:21.038Z",
+ "head": "389838062ed66870474a27d427d5eee3310d5462",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/gate.mjs",
+  " M scripts/mutate.mjs",
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M specs/P001-A.GP-tools/spec.md",
+  "?? evidence/redlogs/P001-A.GP.r25.json",
+  "?? evidence/redlogs/P001-A.GP.r25.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=restore refuses while the run is alive|a tracked .mutate-backup|a leftover .mutate-backup|--restore puts back only a planted file scripts/test/gate.test.mjs scripts/test/mutate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "b0284499afe7a42a32f8a2cc2aa4d144235445c2"
+  },
+  {
+   "path": "scripts/mutate.mjs",
+   "at_base": null,
+   "at_record": "992db678ec856b3d4b9545a63d913bd1f937049a"
+  }
+ ],
+ "log": "P001-A.GP.r26.log"
+}

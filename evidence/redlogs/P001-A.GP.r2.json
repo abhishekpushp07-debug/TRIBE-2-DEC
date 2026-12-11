@@ -1,0 +1,24 @@
+{
+ "pocket": "P001-A.GP.r2",
+ "recorded_at": "2026-12-09T19:43:06.336Z",
+ "head": "3c10e069762139a837d6323d29ddb38ea43a81ab",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  "?? scripts/test/budget.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/budget.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/cost-report.py",
+   "at_base": null,
+   "at_record": "d0f2ad46cd9d2b8adb3d6aecc3b343d4326b2857"
+  },
+  {
+   "path": "scripts/budget.py",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.GP.r2.log"
+}

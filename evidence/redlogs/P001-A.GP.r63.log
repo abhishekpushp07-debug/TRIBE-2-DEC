@@ -1,0 +1,30 @@
+✖ gate: a SHA-256 repository is read in its own format (383.150782ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 537.372049
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:852:1
+✖ gate: a SHA-256 repository is read in its own format (383.150782ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^[0-9a-f]{64}$/. Input:
+  
+  'null'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:859:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'null',
+    expected: /^[0-9a-f]{64}$/,
+    operator: 'match',
+    diff: 'simple'
+  }
