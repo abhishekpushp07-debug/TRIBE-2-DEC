@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { once } from "node:events";
-import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -218,11 +218,17 @@ test("R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installe
 });
 
 test("R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder", async (t) => {
-  const fx = fixture(t);
-  const sdk = join(fx.dir, "-sdk");  // relative to the run's folder, the fixture's (run())
-  mkdirSync(sdk);
-  const r = await run(served(fx), { ...fx, sdk }, { ANDROID_HOME: "-sdk" });
-  assert.deepEqual([r.status, r.stdout, r.stderr], [0, installs(sdk), UNPACKING]);
+  // Each path is relative to the run's folder, the fixture's (run()); the copy runs from a folder of its own, bin, so a
+  // path taken from the copy's folder fails. "sdk", with no -, is the fixture's SDK folder: it is made absolute too.
+  for (const name of ["-sdk", "sdk"]) {
+    const fx = fixture(t);
+    const sdk = join(fx.dir, name), script = join(fx.dir, "bin", "android-sdk.sh");
+    mkdirSync(sdk, { recursive: true });
+    mkdirSync(dirname(script));
+    renameSync(served(fx), script);
+    const r = await run(script, { ...fx, sdk }, { ANDROID_HOME: name });
+    assert.deepEqual([r.status, r.stdout, r.stderr], [0, installs(sdk), UNPACKING], `ANDROID_HOME=${name}`);
+  }
 });
 
 test("R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME", async (t) => {
