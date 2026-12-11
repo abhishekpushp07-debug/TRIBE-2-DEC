@@ -1,0 +1,90 @@
+# P001-A.E · Plan (version 1)
+
+No tables, endpoints or screens. Three shell scripts and one make line change, and two test files are new.
+
+| file | change |
+|---|---|
+| `scripts/pg-install.sh` | new (R1): about 20 lines; the only installer, re-runnable |
+| `scripts/pg-bootstrap.sh` | R2, R3: 18's path, no apt branch, the shared data dir and its reach check, a comment without the pod; the rest stays |
+| `scripts/test-db.sh` | R5: 18's `psql`, the bootstrap's defaults, socket and port, `PGAPP_ENV` exported |
+| `Makefile` | R5: the `testdb` recipe runs `scripts/pg-install.sh` first |
+| `scripts/test/pg/p001-pg-install.test.mjs` | new: E1 (stubs only) |
+| `scripts/test/pg/p001-pg-restart.test.mjs` | new: E2 to E8 (root, 18) |
+| `specs/P001-A.E/defects/install.json`, `restart.json` | new: the planted defects |
+| `evidence/redlogs/P001-A.E.r*.log` | the red logs |
+| `evidence/P001-A.E/pg18.txt` | the install run, `make testdb`, the database tests on 18, `git check-ignore`, the secret scan |
+| `evidence/P001-A.E/restarts.txt` | the block below: 10 runs per kind, the no-op run, the sizes |
+| `evidence/P001-A.E/suite.txt`, `review.md`, `tests/` | nothing else broke; the review; the record |
+| `evidence/P001-A.E.mut-install/`, `evidence/P001-A.E.mut-restart/` | the mutation runs |
+
+The paths for `plan/crucial-paths.txt` (D-208), added in the commit that first writes them if the list is on tribe by then, else by
+the head at the merge: `scripts/pg-install.sh`, `scripts/test/pg/`, `specs/P001-A.E/defects/`, `evidence/redlogs/P001-A.E.*`,
+`evidence/P001-A.E/`, `evidence/P001-A.E.mut-*/`.
+
+## Order (tests first)
+1. E1 red against no `scripts/pg-install.sh` (red log), then the script, then green.
+2. The real install, once, by `bash scripts/pg-install.sh`, timed with the load average, and run again to show the no-op. Recorded
+   before and after: `dpkg-query -W` (the packages that changed) and the 16 cluster's files (the command at `evidence/P001-A.D/postgres.txt:32`).
+3. E2 to E8 red against today's `scripts/pg-bootstrap.sh` and `scripts/test-db.sh` (red log). The apt canary keeps today's
+   `apt-get install postgresql-15` from running. Then the smallest change that turns them green.
+4. Simplify pass (D15, D16), then the defect lists, each run once.
+5. The block below, `make testdb`, and the database tests, at the final code, from the main checkout.
+
+## The measuring block (run once at the final code, as root, from the main checkout)
+
+Each command is a `$ ` line followed by its output (D-195). The first line names the commit. The cluster lives in a new folder
+under `/var/tmp`, not the main checkout's, on a free port.
+
+```bash
+B=/usr/lib/postgresql/18/bin; d=$(mktemp -d /var/tmp/p001-e-XXXXXX); p=$(node -e 's=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
+boot() { TIMEFORMAT=%R; { time PGDATA=$d/data PGPORT=$p PGAPP_ENV=$d/app.env bash scripts/pg-bootstrap.sh >/dev/null; } 2>&1; }
+sql() { runuser -u postgres -- $B/psql -h $d/data/run -p $p -U postgres -d tribe_dev -qAt -c "$1"; }
+gone() { while [ -n "$(for q in "$@"; do [ -d /proc/$q ] && echo $q; done)" ]; do sleep 0.05; done; }
+nproc; cat /proc/loadavg
+# K4, data side: 10 rebuilds from an empty folder; after the first, the size against Avail (R7)
+for i in $(seq 10); do [ -f $d/data/postmaster.pid ] && runuser -u postgres -- $B/pg_ctl -D $d/data -m immediate -w stop >/dev/null; rm -rf $d/data $d/app.env; echo "K4 run $i: $(boot) s"; [ $i = 1 ] && du -sb $d/data && df -B1 --output=avail $d | tail -1; done
+# R3: 10 runs with the server up
+for i in $(seq 10); do echo "no-op run $i: $(boot) s"; done
+sql "create table e_probe(i int)"; cat /proc/loadavg
+for i in $(seq 10); do sql "insert into e_probe values ($i)"; PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh stop >/dev/null; echo "K1 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")"; done
+for i in $(seq 11 20); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); kill -KILL $m; gone $m; echo "K2 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")"; done
+for i in $(seq 21 30); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); all="$m $(cat /proc/$m/task/$m/children)"; kill -STOP $all; kill -KILL $all; gone $all; echo "K3 run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")"; done
+cat /proc/loadavg; runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop; rm -rf $d
+# R7 after migrations: the main checkout's cluster after `make testdb`
+du -sb .pgdata; df -B1 --output=avail . | tail -1
+```
+
+Each kind's median and maximum are computed from its 10 lines and written under them. K3's tool-call check is two calls: the first
+runs `bash scripts/pg-bootstrap.sh`; the next runs `runuser -u postgres -- /usr/lib/postgresql/18/bin/pg_ctl -D .pgdata status`.
+Both are recorded with their times.
+
+## Cost per pocket (D-213; Opus at list prices, estimates)
+
+| task | tag | estimate |
+|---|---|---|
+| T001 spec, plan, tasks | head | $10 |
+| T002 install tests and script | head | $6 |
+| T003 the real install, once | head | $3 |
+| T004 restart tests, red | head | $8 |
+| T005 bootstrap, `test-db.sh`, `Makefile` | head | $6 |
+| T006 simplify pass, defect lists, one mutation run each | head | $6 |
+| T007 measuring block, `make testdb`, database tests, suite | head | $4 |
+| T008 review, both pairs of lenses | overview | $10 (an uncapped Opus review cost $9 to $12, D-199) |
+| T009 fix pass, if a blocker or major | head | $5 |
+| T010 fix check | overview | $6 |
+| T011 to T013 proposals, fold and merge, record and mark | overview | $6 |
+
+Total about $70, or $59 with no fix pass and check. The stop switch is at twice the estimate, $140 (D-213). Wall time: the restart
+file starts seven clusters (tens of seconds); the restart list's 15 defects take about 15 minutes, once.
+
+## Fold at the merge
+- Register: an entry only if a fact forces a decision; the next id is D-222 (D-221 is C's). The likely one is where the data dir
+  lives: postgres cannot reach the scratch folder (`evidence/P001-A.D/postgres.txt`, R2) and `/app` does not exist, so the data dir
+  is the main checkout's, shared by its worktrees. If E's measurements change nothing else, that is the only entry.
+- `reports/P001-A.md`: E's section, at most 5 lines naming its evidence files (D-177), then one report line of at most 160
+  characters with R4's medians and the defect counts, ending "Next: F."
+- `HANDOFF.md`: the progress line. It also asks the first new container after the merge to run `make testdb` and record the time
+  in `evidence/P001-A.E/new-container.txt`.
+
+Skills (rule 17, D-198): spec-kit (spec, plan and tasks first), lean-context (bulk reads and checks in scripts),
+supabase-postgres-best-practices (the server settings).
