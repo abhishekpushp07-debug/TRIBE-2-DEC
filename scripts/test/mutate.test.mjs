@@ -685,3 +685,15 @@ test("mutate: from a commit hook, the runner and the red log leave the user's re
     assert.deepEqual([ev.caught, ev.survived], [1, []]); assert.ok(existsSync(join(w, "redlogs", "HK-r.json")), `${where}: no red log`);
   }
 });
+
+// R73 (N7): a killing test for a plant of the round-5 check that lived (p2).
+test("mutate: an interrupted plant in a file with non-ASCII text is restored by --restore", () => {
+  // p2: the manifest's planted blob is hashed from the planted text, whose header counts its bytes; a header from the string's
+  // length is wrong for non-ASCII text, and --restore would then refuse the file as changed since the plant.
+  const d = tmp(), text = `// Grüße, café: a header counts bytes\n${SRC}`;
+  writeFileSync(join(d, "add.mjs"), text); writeFileSync(join(d, "add.test.mjs"), TEST);
+  const killed = mutate(d, [minus], { test: whenPlanted('process.kill(process.ppid, "SIGKILL");'), binds: ["add.mjs"] });
+  assert.equal(killed.status, null); assert.equal(source(d), text.replace("a + b", "a - b"));
+  const r = spawnSync(process.execPath, [MUTATE, "--restore"], { cwd: d, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr); assert.equal(source(d), text); assert.equal(existsSync(join(d, ".mutate-backup")), false);
+});

@@ -7,13 +7,14 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { blobs, git as run, withoutGit } from "./hardened-git.mjs";
+import { entryOf, git as run, spawnGit, withoutGit } from "./hardened-git.mjs";
 const root = process.env.GATE_ROOT || process.cwd();
 const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
 // A blob id or null. "rev:path" is looked up with --verify: for a path that is absent at rev, plain rev-parse echoes the
-// argument back (seen with "[id]" paths in P006), which must not count as a version of the file. A file now is hashed with
-// no filter (R49): its bytes, as the gate hashes them. An id has 40 hex digits, or 64 in a SHA-256 repository (R63).
-const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : existsSync(join(root, p)) ? blobs(root, [p])[0] : null; return v && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null; } catch { return null; } };
+// argument back (seen with "[id]" paths in P006), which must not count as a version of the file. A path now is read by the
+// runner's one reader, as the gate reads it (R71): a link's text, never the file it names, and a file's bytes with no filter
+// (R49). An id has 40 hex digits, or 64 in a SHA-256 repository (R63).
+const blob = (rev, p) => { try { const v = rev ? git("rev-parse", "--verify", "--quiet", `${rev}:${p}`).trim() : entryOf(root, p)?.id; return v && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null; } catch { return null; } };
 // Each path as given and as resolved, longest first, so a root inside the temp folder reads <repo>, not <tmp>/….
 const mask = (s) => [[resolve(root), "<repo>"], [realpathSync(root), "<repo>"], [tmpdir(), "<tmp>"], [realpathSync(tmpdir()), "<tmp>"]]
   .sort((a, b) => b[0].length - a[0].length).reduce((t, [p, m]) => t.replaceAll(p, m), s);
@@ -69,6 +70,11 @@ if (import.meta.main && cmd === "record") {
   const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
   const sep = rest.indexOf("--"); const covers = rest.slice(rest.indexOf("--covers") + 1, sep); const command = rest.slice(sep + 1);
   if (!pocket || sep < 0 || !covers.length || !command.length) { console.error("usage: redlog.mjs record <pocket> --covers <files…> -- <command…>"); process.exit(2); }
+  // R67 (N1): a base that this repository does not hold (a shallow clone cut above it) is refused: every path would read as absent
+  // at the base. A path that the base does not hold is still absent (null).
+  if (spawnGit(["rev-parse", "--verify", "--quiet", `${cfg.base}^{commit}`], { cwd: root }).status !== 0) {
+    console.error(`rejected: the base ${cfg.base} is not in this repository (a shallow clone cut above it?): fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)`); process.exit(1);
+  }
   const dir = join(root, cfg.ledger); mkdirSync(dir, { recursive: true });
   if (existsSync(join(dir, `${pocket}.json`))) { console.error(`rejected: ${pocket} already has a red log`); process.exit(1); }
   // A nested node --test must report on its own, and without colour (R40); no GIT_ variable of the caller (a hook's GIT_DIR or
