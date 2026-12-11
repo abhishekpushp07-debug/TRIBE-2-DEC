@@ -1,0 +1,21 @@
+{
+ "pocket": "P001-A.A.r17",
+ "recorded_at": "2026-12-11T21:25:04.914Z",
+ "head": "d364adc1d70364b4e02314ea5fda1e640470a1f0",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " D evidence/redlogs/P001-A.A.r17.json",
+  " D evidence/redlogs/P001-A.A.r17.log",
+  " M scripts/test/p001-platform-facts.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/platform-facts.sh",
+   "at_base": null,
+   "at_record": "ace82931d801cdad197faeda7ec0a383dd6d2abf"
+  }
+ ],
+ "log": "P001-A.A.r17.log"
+}
