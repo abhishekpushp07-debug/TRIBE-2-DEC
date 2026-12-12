@@ -12,7 +12,7 @@ P001-A.J,App calls the API,done,32f95608be379544b840227267c639952f429a82
 P001-A.K,Media edge spike,done,32f95608be379544b840227267c639952f429a82
 P001-A.L,FFmpeg spike,done,32f95608be379544b840227267c639952f429a82
 P001-A.M,Signed playback spike,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
-P001-A.N,Emergent Object Storage as a private origin,todo,
+P001-A.N,Emergent Object Storage as a private origin,done,8281900622054a67f01394624d040a3980013265
 P001-A.O,LiveKit feasibility,todo,
 P001-A.P,Payment sandbox feasibility,todo,
 P001-A.Q,Identity issuer feasibility,todo,
