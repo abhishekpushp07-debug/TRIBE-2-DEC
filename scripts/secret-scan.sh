@@ -29,9 +29,22 @@ lit() { # label value
   echo "$1: $n file(s)"
   hits=$((hits + n))
 }
-for k in PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL PG_TEST_PROVISIONER_URL; do  # every role password (P003+)
-  lit "the $k password" "$(sed -nE "s#^$k=postgresql://[^:]+:([^@]+)@.*#\\1#p" /app/.pgdata-app.env 2>/dev/null)"
-done
+# every role password (P003+), from the env file where scripts/pg-bootstrap.sh writes it (P001-A.E): .pgdata-app.env beside
+# the data dir, by default the main checkout's .pgdata, found the same way
+PGDATA=${PGDATA:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/.pgdata}
+ENVF=${PGAPP_ENV:-$(dirname "$PGDATA")/.pgdata-app.env}
+if [ -f "$ENVF" ]; then
+  checked=0
+  for k in PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL PG_TEST_PROVISIONER_URL; do
+    v=$(sed -nE "s#^$k=postgresql://[^:]+:([^@]+)@.*#\\1#p" "$ENVF")
+    [ ${#v} -ge 12 ] && checked=$((checked + 1))
+    lit "the $k password" "$v"
+  done
+  unset v
+  echo "role passwords: $checked of 4 checked"
+else
+  echo "role passwords: no env file at $ENVF; not checked"
+fi
 lit "EMERGENT_LLM_KEY value" "${EMERGENT_LLM_KEY:-}"
 lit "EMERGENT_EMAIL_KEY value" "${EMERGENT_EMAIL_KEY:-}"
 # the preview host is public, not a secret: reported for information only, never counted

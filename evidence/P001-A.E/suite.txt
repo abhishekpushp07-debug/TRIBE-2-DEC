@@ -1,0 +1,6 @@
+# made at 062ef1b (e-v1), as root, in a detached throwaway worktree of e-v1 (the main checkout stays on tribe), Node 24 first on PATH: the harness and the gate at the final code (P001-A.E T009, ruling R-E4; nothing else broke)
+$ export PATH=/opt/node24/bin:$PATH; node scripts/suite.mjs 2>&1 | tail -n 1; node scripts/gate.mjs check 2>&1 | tail -n 1; node scripts/summaries.mjs stale; echo "stale: exit $?"; node scripts/summaries.mjs check; echo "check: exit $?"
+{"suite_ok":true,"tests":343,"pass":341,"fail":2,"known_red":2,"new_failures":[],"listed_not_failing":[],"problems":[]}
+{"gate_ok":true,"phase":"P001-A","red_logs":188,"production_files_changed":19,"problems":[]}
+stale: exit 0
+check: exit 0

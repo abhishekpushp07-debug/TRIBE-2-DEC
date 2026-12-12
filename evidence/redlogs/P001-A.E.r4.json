@@ -1,0 +1,22 @@
+{
+ "pocket": "P001-A.E.r4",
+ "recorded_at": "2026-12-12T00:03:33.956Z",
+ "head": "e6e5fdc80e18a8ac240fc59c547e4706223012f3",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/pg/p001-pg-restart.test.mjs",
+  "?? evidence/redlogs/P001-A.E.r3.json",
+  "?? evidence/redlogs/P001-A.E.r3.log",
+  "?? scripts/test/pg/p001-secret-scan.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/pg/p001-secret-scan.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/secret-scan.sh",
+   "at_base": "70139c96080e4cb5b6fc60dfa9e09cc61250b88f",
+   "at_record": "70139c96080e4cb5b6fc60dfa9e09cc61250b88f"
+  }
+ ],
+ "log": "P001-A.E.r4.log"
+}

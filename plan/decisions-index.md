@@ -69,3 +69,4 @@
 - D-220 · The template parts to remove, each once its replacement is proven (the Lightness list of plan/repo-map.md; D-178) · each part is removed only once its replacement is proven, by the pocket named. For the four folders of step 4, the proof
 - D-221 · Resource budget: the session's Avail and its memory cgroup's limit are the budget; no per-consumer budget; each later place's size is read by the pocket that first uses it (P001-A.C) · (b).
 - D-222 · Retired notes are reviewed in two passes (amends D-195) · (c). Each pass is one independent review, with its typed findings in each `evidence/<id>/review.md` (D-172, as amended b
+- D-223 · PostgreSQL 18 here: one shared cluster in the main checkout's root, reached through git's common dir, with a lock and a reach check (P001-A.E) · (c). `PGDATA` moves the data dir and the env file together; `make testdb` runs `scripts/pg-install.sh` and then the boot

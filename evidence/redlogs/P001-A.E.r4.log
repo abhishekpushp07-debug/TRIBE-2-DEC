@@ -1,0 +1,76 @@
+✖ E11 secret scan: it reads the role passwords from the env file beside the main checkout's data dir and finds a planted one (42.30135ms)
+✖ E12 secret scan: with no env file it says so instead of passing over the role passwords (36.169419ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 125.702279
+
+✖ failing tests:
+
+test at scripts/test/pg/p001-secret-scan.test.mjs:29:1
+✖ E11 secret scan: it reads the role passwords from the env file beside the main checkout's data dir and finds a planted one (42.30135ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^the PG_MIGRATOR_URL password: 1 file\(s\)$/m. Input:
+  
+  'the PG_MIGRATOR_URL password: (not set)\n' +
+    'the PG_APP_USER_URL password: (not set)\n' +
+    'the PG_APP_WORKER_URL password: (not set)\n' +
+    'the PG_TEST_PROVISIONER_URL password: (not set)\n' +
+    'EMERGENT_LLM_KEY value: (not set)\n' +
+    'EMERGENT_EMAIL_KEY value: (not set)\n' +
+    'info, preview host mentioned in: 3 file(s) (not a secret; not counted)\n' +
+    'private key block: 0 file(s)\n' +
+    'JWT-shaped token: 0 file(s)\n' +
+    'postgres URL with a password: 0 file(s)\n' +
+    'AWS-style access key: 0 file(s)\n' +
+    'provider token: 0 file(s)\n' +
+    'total hits: 0\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-secret-scan.test.mjs:32:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'the PG_MIGRATOR_URL password: (not set)\nthe PG_APP_USER_URL password: (not set)\nthe PG_APP_WORKER_URL password: (not set)\nthe PG_TEST_PROVISIONER_URL password: (not set)\nEMERGENT_LLM_KEY value: (not set)\nEMERGENT_EMAIL_KEY value: (not set)\ninfo, preview host mentioned in: 3 file(s) (not a secret; not counted)\nprivate key block: 0 file(s)\nJWT-shaped token: 0 file(s)\npostgres URL with a password: 0 file(s)\nAWS-style access key: 0 file(s)\nprovider token: 0 file(s)\ntotal hits: 0\n',
+    expected: /^the PG_MIGRATOR_URL password: 1 file\(s\)$/m,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-secret-scan.test.mjs:36:1
+✖ E12 secret scan: with no env file it says so instead of passing over the role passwords (36.169419ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^role passwords: no env file at \S*\.pgdata-app\.env; not checked$/m. Input:
+  
+  'the PG_MIGRATOR_URL password: (not set)\n' +
+    'the PG_APP_USER_URL password: (not set)\n' +
+    'the PG_APP_WORKER_URL password: (not set)\n' +
+    'the PG_TEST_PROVISIONER_URL password: (not set)\n' +
+    'EMERGENT_LLM_KEY value: (not set)\n' +
+    'EMERGENT_EMAIL_KEY value: (not set)\n' +
+    'info, preview host mentioned in: 2 file(s) (not a secret; not counted)\n' +
+    'private key block: 0 file(s)\n' +
+    'JWT-shaped token: 0 file(s)\n' +
+    'postgres URL with a password: 0 file(s)\n' +
+    'AWS-style access key: 0 file(s)\n' +
+    'provider token: 0 file(s)\n' +
+    'total hits: 0\n'
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-secret-scan.test.mjs:39:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'the PG_MIGRATOR_URL password: (not set)\nthe PG_APP_USER_URL password: (not set)\nthe PG_APP_WORKER_URL password: (not set)\nthe PG_TEST_PROVISIONER_URL password: (not set)\nEMERGENT_LLM_KEY value: (not set)\nEMERGENT_EMAIL_KEY value: (not set)\ninfo, preview host mentioned in: 2 file(s) (not a secret; not counted)\nprivate key block: 0 file(s)\nJWT-shaped token: 0 file(s)\npostgres URL with a password: 0 file(s)\nAWS-style access key: 0 file(s)\nprovider token: 0 file(s)\ntotal hits: 0\n',
+    expected: /^role passwords: no env file at \S*\.pgdata-app\.env; not checked$/m,
+    operator: 'match',
+    diff: 'simple'
+  }

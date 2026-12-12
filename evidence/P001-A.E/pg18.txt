@@ -1,0 +1,116 @@
+# made at 9d0dae6 (branch e-v1), as root; each command run once by `bash -o pipefail -c` from the repository root, in this order (P001-A.E T003, R1)
+# R1 · the real install, once (the first in this container), and a second run
+$ date -u '+%Y-%m-%d %H:%M UTC'; nproc; cat /proc/loadavg
+2026-12-11 23:38 UTC
+4
+1.20 1.34 1.41 2/213 22183
+$ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; ls -A /var/lib/apt/lists | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; ls /usr/lib/postgresql; }
+b5a5d3c37ba3b000c446815217f23e7c34da3f32ffc6c2863a4587f1829291df  -
+auxfiles partial
+638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
+16
+$ dpkg-query -W -f '${Package} ${Version}\n' > <scratch>/pkgs-before.txt; wc -l < <scratch>/pkgs-before.txt
+837
+$ cat /proc/loadavg; TIMEFORMAT='pg-install, first run: %R s'; time (bash scripts/pg-install.sh > <scratch>/install.log 2>&1); tail -n 1 <scratch>/install.log; cat /proc/loadavg
+1.20 1.34 1.41 3/228 23408
+pg-install, first run: 10.078 s
+pg-install: postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+1.55 1.41 1.44 2/222 28071
+$ grep -E '^(Fetched|Need to get|After this operation|Setting up|invoke-rc.d)' <scratch>/install.log
+Fetched 36.8 MB in 5s (7984 kB/s)
+Need to get 10.2 MB of archives.
+After this operation, 48.9 MB of additional disk space will be used.
+Fetched 10.2 MB in 0s (20.6 MB/s)
+Setting up postgresql-client-common (297.pgdg24.04+1) ...
+Setting up libpq5:amd64 (19.0-2.pgdg24.04+1) ...
+Setting up postgresql-common (297.pgdg24.04+1) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+Setting up liburing2:amd64 (2.5-1build1) ...
+Setting up postgresql-client-18 (18.7-1.pgdg24.04+5) ...
+Setting up postgresql-18 (18.7-1.pgdg24.04+5) ...
+invoke-rc.d: could not determine current runlevel
+invoke-rc.d: policy-rc.d denied execution of start.
+$ dpkg-query -W -f '${Package} ${Version}\n' | diff <scratch>/pkgs-before.txt - | grep '^[<>]'
+< libpq5 16.15-0ubuntu0.24.04.1
+> libpq5 19.0-2.pgdg24.04+1
+> liburing2 2.5-1build1
+> postgresql-18 18.7-1.pgdg24.04+5
+< postgresql-client-common 257build1.1
+< postgresql-common 257build1.1
+> postgresql-client-18 18.7-1.pgdg24.04+5
+> postgresql-client-common 297.pgdg24.04+1
+> postgresql-common 297.pgdg24.04+1
+exit code: 1 (diff exits 1 when the two lists differ; these are the changes)
+$ /usr/lib/postgresql/18/bin/postgres --version; pg_lsclusters; ls /usr/lib/postgresql/18/lib/llvmjit.so 2>&1 || echo 'no JIT (postgresql-18-jit not installed)'
+postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5)
+Ver Cluster Port Status Owner    Data directory              Log file
+16  main    5432 down   postgres /var/lib/postgresql/16/main /var/log/postgresql/postgresql-16-main.log
+ls: cannot access '/usr/lib/postgresql/18/lib/llvmjit.so': No such file or directory
+no JIT (postgresql-18-jit not installed)
+$ { cat /etc/apt/sources.list /etc/apt/sources.list.d/* | sha256sum; ls -A /etc/apt/sources.list.d | paste -sd ' '; find /etc/postgresql/16/main /var/lib/postgresql/16/main -type f -printf '%P %s %T@\n' | sort | sha256sum; ls /usr/lib/postgresql; }
+36f68662670e9f50423f2da7b8ff575e30a2b074abcc0f6bc5a60e17642fd0a3  -
+docker.list pgdg.sources ubuntu.sources
+638b3741221fa2fe5afb8f7b0fc61c65f62e3efab566005e63b88e99e49e4a96  -
+16
+18
+$ TIMEFORMAT='pg-install, second run: %R s'; time bash scripts/pg-install.sh
+pg-install: postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5), nothing to do
+pg-install, second run: 0.015 s
+# R5, R6 at the final code: 062ef1b (e-v1), as root, in a detached throwaway worktree of e-v1 (the main checkout stays on tribe; its git common dir is the main checkout's, so the defaults are the shared cluster's), after npm ci; the shared server is touched only by the bootstrap's own no-op run inside make testdb (P001-A.E T009, ruling R-E4)
+$ ls -d node_modules/pg; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); echo "server pid before: $(head -1 $R/.pgdata/postmaster.pid)"
+node_modules/pg
+server pid before: 13105
+$ export PATH=/opt/node24/bin:$PATH; cat /proc/loadavg; TIMEFORMAT='make testdb: %R s'; time make testdb; echo "make testdb: exit $?"
+1.88 1.70 1.31 2/233 9497
+{"template":"tribe_template","hash":"20dc5fd4b51ee2b6","rebuilt":false}
+make testdb: 0.477 s
+make testdb: exit 0
+$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); runuser -u postgres -- /usr/lib/postgresql/18/bin/pg_ctl -D $R/.pgdata status | head -1; echo "started $(date -u -d @$(sed -n 3p $R/.pgdata/postmaster.pid) '+%Y-%m-%d %H:%M:%S UTC') in an earlier tool call, checked $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+pg_ctl: server is running (PID: 13105)
+started 2026-12-11 23:56:17 UTC in an earlier tool call, checked 2026-12-12 01:25:30 UTC
+$ export PATH=/opt/node24/bin:$PATH; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); PGAPP_ENV=$R/.pgdata-app.env node --test --test-concurrency=1 --test-timeout=120000 db/test/*.test.mjs 2>&1 | grep -E '^(✖|ℹ (tests|pass|fail))'
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (242.743037ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (109.092055ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (7.337763ms)
+ℹ tests 27
+ℹ pass 24
+ℹ fail 3
+✖ failing tests:
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (242.743037ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (109.092055ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (7.337763ms)
+exit code: 1
+# the three failures are the pre-existing ones of P003-A.D and P003-A.S, shown failing at the tribe base below (ruling E10)
+$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); git -C $R check-ignore -v .pgdata/ .pgdata-app.env; git check-ignore -v .pgdata.lock; stat -c '%a %U' $R/.pgdata-app.env; cut -d= -f1 $R/.pgdata-app.env | paste -sd ' '
+.gitignore:108:/.pgdata/	.pgdata/
+.gitignore:109:/.pgdata-app.env	.pgdata-app.env
+.gitignore:110:/.pgdata.lock	.pgdata.lock
+600 root
+PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL PG_TEST_PROVISIONER_URL
+$ bash scripts/secret-scan.sh 2>/dev/null | grep -E '^(the PG_|role passwords|postgres URL|total hits)'
+the PG_MIGRATOR_URL password: 0 file(s)
+the PG_APP_USER_URL password: 0 file(s)
+the PG_APP_WORKER_URL password: 0 file(s)
+the PG_TEST_PROVISIONER_URL password: 0 file(s)
+role passwords: 4 of 4 checked
+postgres URL with a password: 0 file(s)
+total hits: 0
+$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); cut -d= -f2- $R/.pgdata-app.env | cut -d: -f3 | cut -d@ -f1 > <scratch>/pw.txt; echo "passwords: $(grep -c . <scratch>/pw.txt)"; echo "tracked files holding one: $(git grep -l -F -f <scratch>/pw.txt | wc -l)"; echo "files under evidence holding one: $(grep -rl -F -f <scratch>/pw.txt evidence | wc -l)"; rm <scratch>/pw.txt
+passwords: 4
+tracked files holding one: 0
+files under evidence holding one: 0
+# R5 at the tribe base (ruling E10): the same three tests, once, in a throwaway detached worktree of 4319fe9, against the same 18 cluster and env file; node_modules is a link to this worktree's
+$ git diff --stat 4319fe9 HEAD -- db/ | tail -1; echo "db/ files changed since the base: $(git diff --name-only 4319fe9 HEAD -- db/ | wc -l)"
+db/ files changed since the base: 0
+$ export PATH=/opt/node24/bin:$PATH; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); cd <scratch>/wt-E-base && git log -1 --format=%h && PGAPP_ENV=$R/.pgdata-app.env node --test --test-concurrency=1 --test-name-pattern='^(D rehearsal|S pg_stat)' db/test/*.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))' | sort -u
+4319fe9
+ℹ fail 3
+ℹ pass 1
+✔ db/test/accounts.test.mjs (96.072963ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (116.056658ms)
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (121.26068ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (6.696618ms)
+✖ failing tests:
+exit code: 1
+# they fail at the base too, with db/ unchanged since it: pre-existing reds, owned by P003-A.D (db/rehearse.mjs) and P003-A.S (scripts/slow-query-report.sh); E did not break them

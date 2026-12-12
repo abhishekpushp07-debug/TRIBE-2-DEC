@@ -1,0 +1,157 @@
+✖ E2 bootstrap: an empty data dir and no env file become a running 18 with the roles, the database and an env file of mode 600, and no password in the output (15.168504ms)
+✖ E3 bootstrap: a second run changes nothing (7.921242ms)
+✖ E4 bootstrap: after a fast stop it comes back with the committed row (5.497267ms)
+✖ E5 bootstrap: after the postmaster is killed it comes back with the committed row (5.453544ms)
+✖ E6 bootstrap: after every server process is killed at once it comes back with the committed row (6.251566ms)
+✖ E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt (6.150694ms)
+✖ E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step (5.153433ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 0
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.091231
+
+✖ failing tests:
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:86:1
+✖ E2 bootstrap: an empty data dir and no env file become a running 18 with the roles, the database and an env file of mode 600, and no password in the output (15.168504ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:106:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:109:1
+✖ E3 bootstrap: a second run changes nothing (7.921242ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:130:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:133:1
+✖ E4 bootstrap: after a fast stop it comes back with the committed row (5.497267ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:82:24)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:138:1
+✖ E5 bootstrap: after the postmaster is killed it comes back with the committed row (5.453544ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:82:24)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:144:1
+✖ E6 bootstrap: after every server process is killed at once it comes back with the committed row (6.251566ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:82:24)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:152:1
+✖ E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt (6.150694ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:159:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/pg/p001-pg-restart.test.mjs:168:1
+✖ E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step (5.153433ms)
+  AssertionError [ERR_ASSERTION]: an apt, curl or wget stub was called
+  + actual - expected
+  
+  + 'apt-get update -qq\n'
+  - ''
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/pg/p001-pg-restart.test.mjs:189:22)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'apt-get update -qq\n',
+    expected: '',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
