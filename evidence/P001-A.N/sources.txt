@@ -1,0 +1,48 @@
+made at 6b51d2a
+$ date -u +%F
+2026-12-12
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ curl -sSL https://docs.digitalocean.com/products/spaces/details/limits/ | sed -E 's/<[^>]+>//g' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|PUT requests can be up to 5 GB|Multipart upload parts can be up to 5 GB and must be at least 5 MiB|up to 10,000 parts with a maximum total size of 5 TB|Spaces automatically deletes incomplete *multipart uploads *older than 30 days|Using presigned URLs does not allow transferred files to be cached when using the Spaces CDN|800 total operations per second|For more than 400 read requests per second, we recommend|maximum payload of 8100 KiB|minimum billable object size is 4 KiB|up to 100 Spaces buckets and 200 access keys per account'
+Last verified 19 Nov 2026
+up to 100 Spaces buckets and 200 access keys per account
+Spaces automatically deletes incomplete multipart uploads older than 30 days
+Using presigned URLs does not allow transferred files to be cached when using the Spaces CDN
+800 total operations per second
+For more than 400 read requests per second, we recommend
+PUT requests can be up to 5 GB
+Multipart upload parts can be up to 5 GB and must be at least 5 MiB
+up to 10,000 parts with a maximum total size of 5 TB
+maximum payload of 8100 KiB
+minimum billable object size is 4 KiB
+$ curl -sSL https://docs.digitalocean.com/platform/regional-availability/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Spaces Standard Storage .{0,200}BLR1: Available|Spaces Cold Storage .{0,200}MKC1: Available'
+Last verified 4 Dec 2026
+Spaces Standard Storage NYC3: Available AMS3: Available SFO2: Available SFO3: Available SGP1: Available LON1: Available FRA1: Available TOR1: Available BLR1: Available
+Spaces Cold Storage NYC3: Available AMS3: Available SFO2: Available SFO3: Available SGP1: Available LON1: Available FRA1: Available TOR1: Available SYD1: Available ATL1: Available RIC1: Available MKC1: Available
+$ curl -sSL https://docs.digitalocean.com/products/spaces/details/pricing/ | sed -E 's/<[^>]+>//g' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|base price of a Spaces Standard Storage subscription is \$5.00 per month|includes 250 GiB of storage|costs \$0.02 per GiB per month|include 1,024 GiB of outbound data transfer|Additional outbound transfer is \$0.01 per GiB|From Spaces in BLR1 to Droplets in BLR1|CDN\) is included at no additional cost'
+Last verified 17 Nov 2026
+base price of a Spaces Standard Storage subscription is $5.00 per month
+includes 250 GiB of storage
+costs $0.02 per GiB per month
+include 1,024 GiB of outbound data transfer
+Additional outbound transfer is $0.01 per GiB
+From Spaces in BLR1 to Droplets in BLR1
+CDN) is included at no additional cost
+$ curl -sSL https://docs.digitalocean.com/products/spaces/reference/s3-compatibility/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Presigned URLs Supported with both Signature Version 2 and Version 4|Bucket Lifecycle Supported for time-based expiration and removing incomplete multipart uploads. Tag-based lifecycle rules are not supported|Unsupported S3 operations return a standard NotImplemented error|Only two ACLs are available'
+Last verified 22 Jun 2026
+Presigned URLs Supported with both Signature Version 2 and Version 4
+Bucket Lifecycle Supported for time-based expiration and removing incomplete multipart uploads. Tag-based lifecycle rules are not supported
+Unsupported S3 operations return a standard NotImplemented error
+Only two ACLs are available
+$ curl -sSL https://developers.cloudflare.com/r2/pricing/ | sed -E 's/<[^>]+>//g' | grep -o -E 'There are no charges for egress for any storage class|from \$0.015 / GB-month to \$0.0185 / GB-month|on or after January 1, 2027|\$4.50 / million requests|\$0.36 / million requests' | sort -u
+$0.36 / million requests
+$4.50 / million requests
+There are no charges for egress for any storage class
+from $0.015 / GB-month to $0.0185 / GB-month
+on or after January 1, 2027
+$ curl -sSL https://developers.cloudflare.com/r2/api/s3/presigned-urls/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|Timeout from 1 second to 7 days \(604,800 seconds\)|POST \(multipart form uploads via HTML forms\) is not currently supported|cannot be used with custom domains|WAF HMAC validation feature \(requires Pro plan or above\)' | sort -u
+Last updated Nov 12, 2026
+POST (multipart form uploads via HTML forms) is not currently supported
+Timeout from 1 second to 7 days (604,800 seconds)
+WAF HMAC validation feature (requires Pro plan or above)
+cannot be used with custom domains
