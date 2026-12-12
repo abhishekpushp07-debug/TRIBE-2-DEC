@@ -638,7 +638,7 @@
   {
    "id": "r3-trailer-anywhere",
    "file": "scripts/crucial.mjs",
-   "find": "/^co-authored-by:",
+   "find": "/^[ \\t]*co-authored-by:",
    "replace": "/co-authored-by:",
    "covers": "R3 the trailer starts its line (See: Co-Authored-By is not one)"
   },
@@ -1065,7 +1065,7 @@
   {
    "id": "r4-old-lines-judged",
    "file": "scripts/crucial.mjs",
-   "find": "(!created.has(f) && !judged.has(who[k]) && !deleted.has(from[k]))",
+   "find": "(!created.has(f) && !judged.has(who[k]))",
    "replace": "(false)",
    "covers": "R4 a line the anchor reaches is exempt"
   },
@@ -1128,21 +1128,21 @@
   {
    "id": "x3-task-path-not-normalized",
    "file": "scripts/crucial.mjs",
-   "find": "p: posix.normalize(raw.replace(",
-   "replace": "p: (raw.replace(",
+   "find": "p = posix.normalize(raw.replace(",
+   "replace": "p = (raw.replace(",
    "covers": "R4 X3 a task-line path is normalized (./x, a//b, a/./b)"
   },
   {
    "id": "r4-tracked-name-not-path",
    "file": "scripts/crucial.mjs",
-   "find": "|| isTracked.has(p) || hit(",
-   "replace": "|| hit(",
+   "find": "|| isTracked.has(p) || e)",
+   "replace": "|| e)",
    "covers": "R4 a name without / that HEAD has is a path (README)"
   },
   {
    "id": "r4-any-name-is-path",
    "file": "scripts/crucial.mjs",
-   "find": "raw.includes(\"/\") || isTracked.has(p) || hit(list.entries, p))",
+   "find": "raw.includes(\"/\") || isTracked.has(p) || e)",
    "replace": "raw.includes(\"/\") || p !== \"\")",
    "covers": "R4 a name without / that is no file in HEAD and no entry is no path"
   },
@@ -1156,15 +1156,15 @@
   {
    "id": "x24-entry-not-path",
    "file": "scripts/crucial.mjs",
-   "find": " || hit(list.entries, p))",
-   "replace": ")",
+   "find": "|| isTracked.has(p) || e)",
+   "replace": "|| isTracked.has(p))",
    "covers": "R4 X24 a name an entry matches is a path (.mcp.json)"
   },
   {
    "id": "x27-f-normalized-slash",
    "file": "scripts/crucial.mjs",
-   "find": ".filter(({ raw, p }) => raw.includes(\"/\")",
-   "replace": ".filter(({ raw, p }) => p.includes(\"/\")",
+   "find": ".filter(({ raw, p, e }) => raw.includes(\"/\")",
+   "replace": ".filter(({ raw, p, e }) => p.includes(\"/\")",
    "covers": "R4 X27 a path whose slash goes when it is normalized (./GNUmakefile; A2 plant F)"
   },
   {
@@ -1247,8 +1247,8 @@
   {
    "id": "a1-e-anchor-list",
    "file": "scripts/crucial.mjs",
-   "find": "const e = hit(list.entries, p);",
-   "replace": "const e = hit((anchorList ? listOf(anchorList) : list).entries, p);",
+   "find": ".map((x) => hit(list.entries, x))",
+   "replace": ".map((x) => hit((anchorList ? listOf(anchorList) : list).entries, x))",
    "covers": "R4 X6 task-line paths are judged against the working-tree list (A1 plant E)"
   },
   {
@@ -1651,62 +1651,6 @@
    "covers": "R4 X36 a symlink, a file or a gitlink in specs fails"
   },
   {
-   "id": "x37-dropped",
-   "file": "scripts/crucial.mjs",
-   "find": " && !deleted.has(from[k])",
-   "replace": "",
-   "covers": "R4 X37 a line from a path a judged commit deleted is judged (A3-4)"
-  },
-  {
-   "id": "x37-origin-ignored",
-   "file": "scripts/crucial.mjs",
-   "find": "else if (l.startsWith(\"filename \")) pathOf.set(at, (path = unquote(l.slice(9))));",
-   "replace": "",
-   "covers": "R4 X37 blame names each line's path"
-  },
-  {
-   "id": "x37-group-path-lost",
-   "file": "scripts/crucial.mjs",
-   "find": "path = pathOf.get((at = l.slice(0, l.indexOf(\" \"))))",
-   "replace": "at = l.slice(0, l.indexOf(\" \"))",
-   "covers": "R4 X37 a group without a filename keeps its commit's path"
-  },
-  {
-   "id": "x37-group-path-not-kept",
-   "file": "scripts/crucial.mjs",
-   "find": "pathOf.set(at, (path = unquote(l.slice(9))))",
-   "replace": "(path = unquote(l.slice(9)))",
-   "covers": "R4 X37 a commit's filename is kept for its later groups"
-  },
-  {
-   "id": "x37-unquoted",
-   "file": "scripts/crucial.mjs",
-   "find": "path = unquote(l.slice(9))",
-   "replace": "path = l.slice(9)",
-   "covers": "R4 X37 blame quotes a path that holds a LF or a non-ASCII byte"
-  },
-  {
-   "id": "x37-octal-as-decimal",
-   "file": "scripts/crucial.mjs",
-   "find": "i + 1, i + 4), 8)",
-   "replace": "i + 1, i + 4), 10)",
-   "covers": "R4 X37 a quoted byte is octal"
-  },
-  {
-   "id": "x37-letter-escape",
-   "file": "scripts/crucial.mjs",
-   "find": "n: 10, v: 11",
-   "replace": "v: 11",
-   "covers": "R4 X37 a quoted LF is \\n"
-  },
-  {
-   "id": "x37-deleted-without-parent",
-   "file": "scripts/crucial.mjs",
-   "find": "if (!has[0][i] && has.slice(1).some((h) => h[i])) deleted.add(p);",
-   "replace": "if (!has[0][i]) deleted.add(p);",
-   "covers": "R4 X37 a commit deletes a path only if a parent has it"
-  },
-  {
    "id": "x38-hash-kept",
    "file": "scripts/crucial.mjs",
    "find": "(?:#L\\d+(?:-L\\d+)?|",
@@ -1754,6 +1698,83 @@
    "find": "const named = (p) => (/[\\x00-\\x1f\\x7f]/.test(p)",
    "replace": "const named = (p) => (/[\\n\\r]/.test(p)",
    "covers": "R3 X28 X39 a failure quotes ESC and every other control byte (A3 Q14)"
+  },
+  {
+   "id": "x43-renames-followed",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--porcelain\", \"--no-follow\", ",
+   "replace": "\"--porcelain\", ",
+   "covers": "R4 X43 X44 blame follows no rename, so old lines a judged commit moves into a tasks file are judged, their file renamed once or twice before the anchor (A4-1, C4-F2; C4 plant P18's kind: a moved line not judged)"
+  },
+  {
+   "id": "x47-copies-followed",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--no-follow\", \"--no-textconv\"",
+   "replace": "\"--no-follow\", \"-C\", \"-C\", \"-C\", \"--no-textconv\"",
+   "covers": "R4 X43 X47 a line a judged commit copies from a file it keeps is judged (A4's copy; C4 plant P10's kind)"
+  },
+  {
+   "id": "x47-first-parent-only",
+   "file": "scripts/crucial.mjs",
+   "find": "\"--no-follow\", \"--no-textconv\"",
+   "replace": "\"--no-follow\", \"--first-parent\", \"--no-textconv\"",
+   "covers": "R4 X43 X47 a line a merge's other parent holds at its own path keeps that parent's commit (C4 plant P21's kind: a line that stayed in its path counted as moved)"
+  },
+  {
+   "id": "x47-p6-entry-list-named-at-parent",
+   "file": "scripts/crucial.mjs",
+   "find": "short(atEntry[i] ? pi : anchor)",
+   "replace": "short(pi)",
+   "covers": "R3 X34 X47 a bad line of the anchor's list, taken where a parent has none, is named at the anchor (C4 plant P6)"
+  },
+  {
+   "id": "x48-as-written-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "[all, p, cut(all)]",
+   "replace": "[p, cut(all)]",
+   "covers": "R4 X48 a task-line path is matched as written (C4-F3: a listed name that ends in :1)"
+  },
+  {
+   "id": "x48-cut-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "[all, p, cut(all)]",
+   "replace": "[all, p]",
+   "covers": "R4 X48 a task-line path is matched cut at its first # or : after its last / (A4-3)"
+  },
+  {
+   "id": "x48-cut-at-hash-only",
+   "file": "scripts/crucial.mjs",
+   "find": "s.slice(k).search(/[#:]/)",
+   "replace": "s.slice(k).search(/#/)",
+   "covers": "R4 X48 the cut is at a : too (scripts/gate.mjs:L10)"
+  },
+  {
+   "id": "x48-strip-before-cut-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "const s = path.replace(/[/.]+$/, \"\"), k",
+   "replace": "const s = path, k",
+   "covers": "R4 X48 a trailing / or . goes before the cut (CLAUDE.md#rules/)"
+  },
+  {
+   "id": "x48-strip-after-cut-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "s.slice(0, k + m)).replace(/[/.]+$/, \"\");",
+   "replace": "s.slice(0, k + m));",
+   "covers": "R4 X48 a trailing / or . goes after the cut (CLAUDE.md.#rules)"
+  },
+  {
+   "id": "x49-indented-trailer-not-hands",
+   "file": "scripts/crucial.mjs",
+   "find": "/^[ \\t]*co-authored-by:",
+   "replace": "/^co-authored-by:",
+   "covers": "R3 X49 a hands trailer counts after spaces or tabs (a squash message; A4-4)"
+  },
+  {
+   "id": "x50-one-other-parent",
+   "file": "scripts/crucial.mjs",
+   "find": "reach(m.parents.filter((_, k) => k !== i), reach([pi]))",
+   "replace": "reach(m.parents.filter((_, k) => k !== i).slice(0, 1), reach([pi]))",
+   "covers": "R3 X34 X50 an octopus brings in the hands commits of every other parent, in any order (A4-5, plant P2)"
   },
   {
    "id": "x15-reader-dot",

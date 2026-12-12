@@ -1406,11 +1406,10 @@ test("crucial: a specs entry that is not a folder fails, naming it", () => {
   expect(check(repo([["anchor", [], { [L]: "crit/\n", specs: "x\n" }]]).d), ["specs is not a folder"]);
 });
 
-// X37 (A3-4): a line whose blame origin is another path is judged when a judged commit deleted that path.
+// X37 (A3-4), since X43 by blame's --no-follow: old lines a judged commit moves into a tasks file are judged.
 test("crucial: old lines that a hands merge moves into an old tasks file by a rename are judged", () => {
   // a deletes specs/new/tasks.md; M, a hands merge of m1 and a, appends the old file's lines to it and deletes the old file:
-  // blame gives them to o0 at specs/old/tasks.md, which M deleted
-  // the old file's name holds a LF and a non-ASCII letter, so blame quotes it
+  // blame, which follows no rename, gives them to M (the old file's name holds a LF and a non-ASCII letter)
   const old = "- [ ] T1 [hands] edit `scripts/gate.mjs`\n- [ ] T2 old untagged two\n- [ ] T3 old untagged three\n- [ ] T4 old untagged four\n- [ ] T5 old untagged five\n";
   const nw = "- [ ] T9 [head] `specs/new/spec.md`\n", N = "specs/new/tasks.md", O = '"specs/old\\n\\303\\244/tasks.md"';
   const r = repo([
@@ -1423,9 +1422,9 @@ test("crucial: old lines that a hands merge moves into an old tasks file by a re
   expect(check(r.d), [`${N}:2: [hands] names scripts/gate.mjs, which matches scripts/gate.mjs`, ...[3, 4, 5, 6].map((n) => `${N}:${n}: carries 0 builder tags, not one`)]);
 });
 
-test("crucial: a line's origin path holds in a blame group that does not repeat it", () => {
-  // M writes N as two of O's lines, o1's line, then the rest of O, and deletes O: blame gives o0's lines to O, but names O
-  // only in o0's first group (git prints a commit's filename again only when the commit is blamed at more than one path)
+test("crucial: old lines a hands merge moves into a tasks file on both sides of a line of its own are judged", () => {
+  // M writes N as two of O's lines, o1's line, then the rest of O, and deletes O: blame gives O's lines to M, in two groups
+  // (X37's r14 test, renamed by X43: blame no longer names their old path)
   const O = "specs/old/tasks.md", N = "specs/new/tasks.md", nw = "- [ ] T9 [head] `specs/new/spec.md`\n";
   const old = ["one", "two", "three", "four", "five", "six"].map((w, i) => `- [ ] T${i + 1} old untagged ${w}\n`);
   const r = repo([
@@ -1496,4 +1495,152 @@ test("crucial: a failure quotes ESC and DEL in a path as git does", () => {
   const [del, esc] = ['"crit/d\\177e.txt"', '"crit/e\\033f.txt"'];
   assert.deepEqual(quotedByGit(r.d), [del, esc]);
   expect(check(r.d), [`${r.short("h")}: ${del} matches crit/ (a hands commit)`, `${r.short("h")}: ${esc} matches crit/ (a hands commit)`]);
+});
+
+// The fifth fix pass (X43 to X50).
+// X43 (C4-F1, A4-1, A4-2): blame does not follow a file's renames (--no-follow), so a line is given to the commit that put it
+// at its path. A rename before the anchor keeps its lines with that exempt commit, whatever a merge brings in later; a judged
+// commit that moves old lines into a tasks file, by a rename, a copy or a merge's side, owns them.
+const O = "specs/old/tasks.md", oldLines = "# Tasks\n- [ ] T1 old untagged one\n- [ ] T2 old untagged two\n";
+const cfg = ["-c", "user.name=t", "-c", "user.email=t@x"];
+test("crucial: a head merge of a branch forked before a tasks file's rename passes, with -s ours and as a real merge", () => {
+  // C4's P-J and origin/s4's shape: o1 renames O to T before the anchor; s, forked before it and judged, still holds O
+  for (const how of [["-s", "ours"], []]) {
+    const r = repo([
+      ["o0", [], { [O]: oldLines, "x.txt": "0\n" }],
+      ["s", ["o0"], { "s.txt": "s\n" }],
+      ["o1", ["o0"], { [O]: null, [T]: oldLines }],
+      ["anchor", ["o1"], { [L]: "crit/\n" }],
+    ], "anchor");
+    git(r.d, [...cfg, "merge", "-q", "--no-ff", "--no-edit", ...how, r.id("s")]);
+    const c = check(r.d);
+    expect(c, []);
+    assert.equal(c.out, "crucial_ok true (3 commits judged, 0 task lines judged)");
+  }
+});
+
+test("crucial: a head merge of a pinned branch forked before a tasks file's rename passes", () => {
+  // A4-2: p is pinned and still holds O; M takes p in
+  const r = repo([
+    ["o0", [], { [O]: oldLines, "x.txt": "0\n" }],
+    ["p", ["o0"], { "p.txt": "1\n" }],
+    ["o1", ["o0"], { [O]: null, [T]: oldLines }],
+    ["anchor", ["o1"], { [L]: "crit/\n" }],
+    ["M", ["anchor", "p"], { "p.txt": "1\n" }],
+  ], "M", "anchor");
+  commit(r.d, { [A]: `${r.anchor}\n${PIN} ${r.id("p")}\n` });
+  const c = check(r.d);
+  expect(c, []);
+  assert.equal(c.out, "crucial_ok true (3 commits judged, 0 task lines judged)");
+});
+
+test("crucial: old lines a hands merge moves into a tasks file are judged, after one or two renames before the anchor, or copied with their file kept", () => {
+  // A4-1 (O was O1 before the anchor), C4-F2 and X44 (O2, then O1, then O) and A4's copy (M keeps O): M appends O's lines to N
+  const old = "- [ ] T1 [hands] edit `scripts/gate.mjs`\n- [ ] T2 old untagged two\n- [ ] T3 old untagged three\n";
+  const nw = "- [ ] T9 [head] `specs/new/spec.md`\n", N = "specs/new/tasks.md", O1 = "specs/older/tasks.md", O2 = "specs/oldest/tasks.md";
+  const before = {
+    "renamed once": [["o01", [], { [O1]: old, [N]: nw }], ["o0", ["o01"], { [O1]: null, [O]: old }]],
+    "renamed twice": [["o00", [], { [O2]: old, [N]: nw }], ["o01", ["o00"], { [O2]: null, [O1]: old }], ["o0", ["o01"], { [O1]: null, [O]: old }]],
+    copied: [["o0", [], { [O]: old, [N]: nw }]],
+  };
+  for (const [kind, first] of Object.entries(before)) {
+    const r = repo([
+      ...first,
+      ["o", ["o0"], { [L]: "scripts/gate.mjs\n", "scripts/gate.mjs": "g\n" }],
+      ["a", ["o"], { [N]: null, "a.txt": "x\n" }, hands("a")],
+      ["m1", ["o"], { "b.txt": "y\n" }],
+      ["M", ["m1", "a"], { [N]: nw + old, [O]: kind === "copied" ? old : null, "a.txt": "x\n" }, hands("M")],
+    ], "M", "o");
+    const c = check(r.d);
+    assert.deepEqual(sorted(c.failures), sorted([`${N}:2: [hands] names scripts/gate.mjs, which matches scripts/gate.mjs`, `${N}:3: carries 0 builder tags, not one`, `${N}:4: carries 0 builder tags, not one`]), kind);
+    assert.equal(c.status, 1, kind);
+  }
+});
+
+// X47 (C4 plant P6): a parent with no list takes the anchor's, and a bad line there is named at the anchor.
+test("crucial: a hands commit entering a parent with no list is judged by the anchor's list, named as the anchor's", () => {
+  // M's first parent s has no list; h enters s's line, judged by the anchor's list, whose line 2 is bad; l fixes the list
+  const r = repo([
+    ["r0", [], { "o.txt": "0\n" }],
+    ["anchor", ["r0"], { [L]: "crit/\n/abs\n" }],
+    ["h", ["anchor"], { "docs/x.md": "x\n" }, hands("h")],
+    ["l", ["h"], { [L]: "crit/\n" }],
+    ["s", ["r0"], { "s.txt": "s\n" }],
+    ["M", ["s", "l"], { [L]: "crit/\n", "docs/x.md": "x\n" }],
+  ], "M", "anchor");
+  expect(check(r.d), [`${r.short("h")}: ${L} at ${r.short("anchor")} line 2: starts with /`]);
+});
+
+// X48 (A4-3, C4-F3): a task-line path is matched as written, with X38's suffix groups dropped, and cut at the first # or :
+// after its last slash with a trailing / or . dropped; any form that matches an entry counts.
+test("crucial: a task-line path is matched as written, without its suffix groups, and cut at a # or : after its last slash", () => {
+  const forms = [
+    ["scripts/gate.mjs#L10-20", "scripts/gate.mjs"], ["scripts/gate.mjs#L10C5", "scripts/gate.mjs"], ["scripts/gate.mjs#L10C5-L12C1", "scripts/gate.mjs"],
+    ["scripts/gate.mjs:L10", "scripts/gate.mjs"], ["CLAUDE.md#rules", "CLAUDE.md"], ["CLAUDE.md#L10-20", "CLAUDE.md"], ["scripts/gate.mjs/", "scripts/gate.mjs"],
+    ["scripts/gate.mjs.", "scripts/gate.mjs"], ["scripts/gate.mjs:10-20", "scripts/gate.mjs"], ["scripts/gate.mjs#L10:5", "scripts/gate.mjs"], ["notes:1", "notes:1"],
+    ["CLAUDE.md#rules/", "CLAUDE.md"], ["CLAUDE.md.#rules", "CLAUDE.md"],
+  ];
+  const text = forms.map(([f], i) => `- [ ] T${i + 1} [hands] tidy \`docs/y.md\` and \`${f}\`\n`).join("") + "- [ ] T20 [head] keep `CLAUDE.md#rules` and `scripts/gate.mjs/`\n";
+  const r = repo([
+    ["old", [], { "scripts/gate.mjs": "g\n", "CLAUDE.md": "c\n", "docs/y.md": "y\n", "notes:1": "n\n" }],
+    ["anchor", ["old"], { [L]: "scripts/gate.mjs\nCLAUDE.md\nnotes:1\n" }],
+    ["now", ["anchor"], { [T]: text }],
+  ]);
+  expect(check(r.d), forms.map(([f, e], i) => at(i + 1, `[hands] names ${f}, which matches ${e}`)));
+});
+
+// X49 (A4-4): a hands trailer counts with spaces or tabs before it, as a squash message indents it.
+test("crucial: a squash of a hands branch committed with its message, or a trailer indented by a tab, is the hands'", () => {
+  const r = repo([
+    ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+    ["h", ["anchor"], { ".mcp.json": "{}\n" }, hands("h")],
+    ["l1", ["anchor"], { [L]: "crit/\n.mcp.json\n" }],
+  ], "l1", "anchor");
+  git(r.d, ["branch", "hb", r.id("h")]);
+  git(r.d, [...cfg, "merge", "-q", "--squash", "hb"]);
+  git(r.d, [...cfg, "commit", "-q", "--no-edit"]);
+  assert.match(git(r.d, ["log", "-1", "--format=%B"]), /^ +Co-Authored-By: Claude Sonnet/m);
+  const sq = headId(r.d).slice(0, 7);
+  commit(r.d, { "crit/a.txt": "1\n" }, "t\n\n\tco-authored-by: claude haiku 4.5");
+  expect(check(r.d), [`${sq}: .mcp.json matches .mcp.json (a hands commit)`, `${headId(r.d).slice(0, 7)}: crit/a.txt matches crit/ (a hands commit)`]);
+});
+
+// X50 (A4-5): an octopus whose hands parent and listing parent come in any order.
+test("crucial: a hands commit an octopus brings in is judged against the list of the parent it enters, in every parent order", () => {
+  const M = ".mcp.json", list = "crit/\n.mcp.json\n";
+  for (const parents of [["l1", "s", "h"], ["s", "h", "l1"], ["h", "s", "l1"]]) {
+    const r = repo([
+      ["anchor", [], { [L]: "crit/\n", "crit/a.txt": "0\n" }],
+      ["l1", ["anchor"], { [L]: list }],
+      ["s", ["anchor"], { "s.txt": "s\n" }],
+      ["h", ["anchor"], { [M]: "{}\n" }, hands("h")],
+      ["m", parents, { l1: { "s.txt": "s\n", [M]: "{}\n" }, s: { [L]: list, [M]: "{}\n" }, h: { [L]: list, "s.txt": "s\n" } }[parents[0]]],
+    ]);
+    expect(check(r.d), [via(r, "h", M, M, "m")]);
+  }
+});
+
+test("crucial: a listed name that holds a # keeps it when its suffix groups are dropped", () => {
+  // X48 with X38: the cut ends at c#d.txt's own #, so only the form without the suffix groups names the file
+  const forms = ["c#d.txt#L10", "c#d.txt#L1-L2", "c#d.txt:10:5", "c#d.txt:3-4"];
+  const text = forms.map((f, i) => `- [ ] T${i + 1} [hands] tidy \`docs/y.md\` and \`${f}\`\n`).join("");
+  const r = repo([
+    ["old", [], { "c#d.txt": "c\n", "docs/y.md": "y\n" }],
+    ["anchor", ["old"], { [L]: "c#d.txt\n" }],
+    ["now", ["anchor"], { [T]: text }],
+  ]);
+  expect(check(r.d), forms.map((f, i) => at(i + 1, `[hands] names ${f}, which matches c#d.txt`)));
+});
+
+// X28 with X43: since blame follows no rename, the git mv of the X28 test is judged without X23's answers, so this test keeps
+// the batch NUL-separated: a LF path split in two would shift X23's answers and make HEAD's old tasks file look created.
+test("crucial: a LF in a new tasks path shifts no answer of X23's question, so an old tasks file is not created", () => {
+  const lf = '"specs/A\\nb/tasks.md"';
+  const r = repo([
+    ["old", [], { [T]: "# Tasks\n- [ ] T1 old untagged `scripts/x.mjs`\n", "scripts/x.mjs": "x\n" }],
+    ["anchor", ["old"], { [L]: "scripts/\n" }],
+    ["c2", ["anchor"], { [lf]: "# Tasks\n- [ ] T1 [head] `scripts/x.mjs`\n" }],
+  ]);
+  assert.deepEqual(quotedByGit(r.d), [lf]);
+  expect(check(r.d), [adds(r.id("c2"), lf)]);
 });

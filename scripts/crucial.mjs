@@ -15,8 +15,9 @@ import { git, spawnGit } from "./hardened-git.mjs";
 import { taskLine } from "./task-lines.mjs";
 
 const LIST = "plan/crucial-paths.txt", ANCHOR = "plan/crucial-anchor.txt", PIN = "before-D-208", ID = "([0-9a-f]{40}|[0-9a-f]{64})";
-// R3: a hands commit has a message line that starts with this trailer, in any letter case (spaces or tabs between its words).
-const HANDS = /^co-authored-by:[ \t]*claude[ \t]+(sonnet|haiku)/im;
+// R3: a hands commit has a message line that starts with this trailer, in any letter case (spaces or tabs between its words),
+// after any spaces or tabs (X49: a squash message indents the trailers of the commits it takes).
+const HANDS = /^[ \t]*co-authored-by:[ \t]*claude[ \t]+(sonnet|haiku)/im;
 const z = (...a) => git(a).split("\0").filter(Boolean);
 const short = (id) => id.slice(0, 7);
 // X28: a path as git quotes it (core.quotePath on): in double quotes, with \a \b \t \n \v \f \r \" \\, and octal for every other
@@ -64,6 +65,12 @@ function parse(text) {
   return { entries, errors };
 }
 const hit = (entries, path) => entries.find((e) => e.re.test(path));
+// X48: a task-line path cut at the first # or : after its last /, with every trailing / and . dropped before and after the cut
+// (`CLAUDE.md#rules`, `scripts/gate.mjs:L10` and `scripts/gate.mjs/` name the file).
+const cut = (path) => {
+  const s = path.replace(/[/.]+$/, ""), k = s.lastIndexOf("/") + 1, m = s.slice(k).search(/[#:]/);
+  return (m < 0 ? s : s.slice(0, k + m)).replace(/[/.]+$/, "");
+};
 // The list and the anchor file are crucial paths whatever the lists say (X2), in any letter case (X26, X35): the entry that
 // matches p, or undefined.
 const ALWAYS = [LIST, ANCHOR].map((entry) => ({ entry, re: compile(entry) }));
@@ -210,10 +217,10 @@ entering.forEach(({ h, m, pi }, i) => {
 });
 
 // R4: the tasks files are the paths specs/<unit>/tasks.md in HEAD (X20); one that is not a regular file fails (X13). A task
-// line whose last change (git blame of HEAD) is in a judged commit, or that is in a tasks file a judged commit created (added,
-// or renamed or copied there: X23), carries exactly one builder tag; a builder line names a path in backticks and none outside
-// them, and its paths agree with its tag. X15, X31: any line that holds a line break other than LF (one Python's splitlines()
-// knows) fails, whoever wrote it.
+// line whose last change (git blame of HEAD, which follows no rename: X43) is in a judged commit, or that is in a tasks file a
+// judged commit created (added, or renamed or copied there: X23), carries exactly one builder tag; a builder line names a path
+// in backticks and none outside them, and its paths agree with its tag. X15, X31: any line that holds a line break other than
+// LF (one Python's splitlines() knows) fails, whoever wrote it.
 // X36: every specs/<name> in HEAD is a folder, and so is specs: a symlink, a file or a gitlink there fails, named.
 for (const p of files.filter((p) => p === "specs" || /^specs\/[^/]+$/.test(p))) failures.push(`${named(p)} is not a folder`);
 const isTracked = new Set(files), tasks = [...new Set(files.map((p) => /^specs\/[^/]+\/tasks\.md(?=\/|$)/.exec(p)?.[0]).filter(Boolean))].sort();
@@ -225,43 +232,19 @@ for (const o of owners) {
   const has = o.map(() => tasks.map(() => found[n++]?.type === "blob"));
   tasks.forEach((f, i) => { if (has[0][i] && !has.slice(1).some((h) => h[i])) created.add(f); });
 }
-// X37: blame names the path each line came from ("filename", quoted by git where a byte needs it); a line from another path
-// is judged when a judged commit deleted that path: it has no blob there and one of its parents has. Git prints a commit's
-// filename again only when the commit is blamed at more than one path, so a group without one keeps its commit's last.
-const UNESC = { a: 7, b: 8, t: 9, n: 10, v: 11, f: 12, r: 13, '"': 34, "\\": 92 };
-function unquote(q) {
-  if (!q.startsWith('"')) return q;
-  const b = Buffer.from(q.slice(1, -1)), out = [];
-  for (let i = 0; i < b.length; i++) {
-    const c = String.fromCharCode(b[i + 1]);
-    if (b[i] !== 92) out.push(b[i]);
-    else if (c in UNESC) { out.push(UNESC[c]); i++; }
-    else { out.push(parseInt(b.toString("latin1", i + 1, i + 4), 8)); i += 3; }
-  }
-  return Buffer.from(out).toString("utf8");
-}
-const blamed = [];
+// X43: blame follows no rename (--no-follow), so a line belongs to the commit that put it at this path: a rename before the
+// anchor keeps its lines with that exempt commit whatever a later merge brings in, and a judged commit that moves old lines
+// into a tasks file (a rename, a copy, or a merge's side that lacks the path) owns them.
+let lines = 0;
 for (const f of tasks) {
   if (!fileAt(f)) { failures.push(`${named(f)} is not a file`); continue; }
-  const who = [], rows = [], from = [], pathOf = new Map();
-  let at = null, path = f;
+  const who = [], rows = [];
+  let at = null;
   // git keeps blame.ignoreRevsFile's values sorted, so the empty -c value is read first and clears nothing (git 2.43,
   // measured); the empty --ignore-revs-file= comes after every config value and clears the list.
-  for (const l of git(["-c", "blame.ignoreRevsFile=", "blame", "--ignore-revs-file=", "--porcelain", "--no-textconv", "HEAD", "--", f]).split("\n")) {
-    if (l.startsWith("\t")) { who.push(at); rows.push(l.slice(1)); from.push(path); } else if (l.startsWith("filename ")) pathOf.set(at, (path = unquote(l.slice(9))));
-    else if (/^[0-9a-f]{40}([0-9a-f]{24})? \d+ \d+/.test(l)) path = pathOf.get((at = l.slice(0, l.indexOf(" "))));
+  for (const l of git(["-c", "blame.ignoreRevsFile=", "blame", "--ignore-revs-file=", "--porcelain", "--no-follow", "--no-textconv", "HEAD", "--", f]).split("\n")) {
+    if (l.startsWith("\t")) { who.push(at); rows.push(l.slice(1)); } else if (/^[0-9a-f]{40}([0-9a-f]{24})? \d+ \d+/.test(l)) at = l.slice(0, l.indexOf(" "));
   }
-  blamed.push({ f, who, rows, from });
-}
-const origins = [...new Set(blamed.flatMap(({ f, from }) => from.filter((p) => p !== f)))], deleted = new Set();
-const had = objects(owners.flat().flatMap((x) => origins.map((p) => `${x}:${p}`)));
-n = 0;
-for (const o of owners) {
-  const has = o.map(() => origins.map(() => had[n++]?.type === "blob"));
-  origins.forEach((p, i) => { if (!has[0][i] && has.slice(1).some((h) => h[i])) deleted.add(p); });
-}
-let lines = 0;
-for (const { f, who, rows, from } of blamed) {
   rows.forEach((row, k) => {
     const fail = (why) => failures.push(`${named(f)}:${k + 1}: ${why}`);
     // a line ends at LF (a CR before it is dropped); a reader that also ends a line where Python's splitlines() does sees
@@ -269,20 +252,22 @@ for (const { f, who, rows, from } of blamed) {
     if (/[\r\v\f\x1c-\x1e\x85\u2028\u2029]/.test(row.replace(/\r$/, ""))) return fail("holds a line break other than LF (a lone CR, VT, FF, FS, GS, RS, U+0085, U+2028 or U+2029)");
     // X5: scripts/task-lines.mjs reads the line, as scripts/budget.py does
     const t = taskLine(row);
-    if (!t || (!created.has(f) && !judged.has(who[k]) && !deleted.has(from[k]))) return;
+    if (!t || (!created.has(f) && !judged.has(who[k]))) return;
     lines++;
     const { rest, tags } = t, tag = tags[0];
     if (tags.length !== 1) return fail(`carries ${tags.length} builder tags, not one`);
     if (tag === "[overview]") return;
-    // X3: a path in backticks loses a trailing :<line> or :<line>-<line> and is normalized before it is matched. X24: a word
-    // is a path when it holds a /, names a file in HEAD or matches an entry.
-    const paths = [...rest.matchAll(/`([^`]*)`/g)].map((x) => x[1]).filter((s) => !/\s/.test(s))
-      .map((raw) => ({ raw, p: posix.normalize(raw.replace(/(?:#L\d+(?:-L\d+)?|:\d+(?:-\d+)?)+$/, "")) })).filter(({ raw, p }) => raw.includes("/") || isTracked.has(p) || hit(list.entries, p));
+    // X3, X38: a path in backticks, p, loses every trailing :<line>, :<line>-<line>, #L<line> or #L<line>-L<line> group and
+    // is normalized. X48: it is matched in three forms, as written (normalized), as p, and cut; the first form an entry
+    // matches names the entry. X24: a word is a path when it holds a /, names a file in HEAD or a form matches an entry.
+    const paths = [...rest.matchAll(/`([^`]*)`/g)].map((x) => x[1]).filter((s) => !/\s/.test(s)).map((raw) => {
+      const all = posix.normalize(raw), p = posix.normalize(raw.replace(/(?:#L\d+(?:-L\d+)?|:\d+(?:-\d+)?)+$/, ""));
+      return { raw, p, e: [all, p, cut(all)].map((x) => hit(list.entries, x)).find(Boolean) };
+    }).filter(({ raw, p, e }) => raw.includes("/") || isTracked.has(p) || e);
     if (!paths.length) fail("names no path in backticks");
     for (const w of rest.replace(/`[^`]*`/g, " ").split(/\s+/)) if (w.includes("/")) fail(`${w} is a path outside backticks`);
-    for (const { raw, p } of paths) {
+    for (const { raw, p, e } of paths) {
       if (outsideRoot(p)) { fail(`${raw} leaves the repository`); continue; }
-      const e = hit(list.entries, p);
       if (tag === "[head]" && !e && !/^(evidence|specs)\//.test(p)) fail(`[head] names ${raw}, which no entry matches`);
       if (tag !== "[head]" && e) fail(`${tag} names ${raw}, which matches ${e.entry}`);
     }
