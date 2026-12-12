@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testcase name="E1 install: with 18 present it exits 0 and calls neither apt nor the setup script" time="0.013704" classname="test" file="scripts/test/pg/p001-pg-install.test.mjs"/>
+	<testcase name="E1 install: with 18 absent it checks postgresql-common, runs the setup script with -y, then installs postgresql-18 without recommended packages, in that order" time="0.038244" classname="test" file="scripts/test/pg/p001-pg-install.test.mjs"/>
+	<testcase name="E1 install: a changed setup script, a failing step or no 18 binary afterwards stops it non-zero before the next step" time="0.048179" classname="test" file="scripts/test/pg/p001-pg-install.test.mjs"/>
+	<testcase name="E2 bootstrap: an empty data dir and no env file become a running 18 with the roles, the database and an env file of mode 600, and no password in the output" time="1.456281" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E3 bootstrap: a second run changes nothing" time="1.744993" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E4 bootstrap: after a fast stop it comes back with the committed row" time="1.882526" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E5 bootstrap: after the postmaster is killed it comes back with the committed row" time="3.233078" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E6 bootstrap: after every server process is killed at once it comes back with the committed row" time="2.983170" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt" time="0.024885" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step" time="1.351806" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row" time="3.616167" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie" time="6.488926" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E13 bootstrap and test-db: after the data dir is lost and the env file kept, a run makes every URL log in again" time="2.982016" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E14 bootstrap, test-db and the secret scan, run from a second worktree, use the main checkout's data dir and env file" time="1.556788" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E15 bootstrap: two runs started together both exit 0 and the committed row is kept" time="4.600086" classname="test" file="scripts/test/pg/p001-pg-restart.test.mjs"/>
+	<testcase name="E11 secret scan: it reads the role passwords from the env file beside the main checkout's data dir and finds a planted one" time="0.044417" classname="test" file="scripts/test/pg/p001-secret-scan.test.mjs"/>
+	<testcase name="E12 secret scan: with no env file it says so instead of passing over the role passwords" time="0.040395" classname="test" file="scripts/test/pg/p001-secret-scan.test.mjs"/>
+	<!-- tests 17 -->
+	<!-- suites 0 -->
+	<!-- pass 17 -->
+	<!-- fail 0 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 0 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 32251.022463 -->
+</testsuites>
