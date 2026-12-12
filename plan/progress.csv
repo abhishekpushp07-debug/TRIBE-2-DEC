@@ -11,14 +11,14 @@ P001-A.I,Expo spike,done,c537434aa456979f9feffb6aa59e96d7752c7da1
 P001-A.J,App calls the API,done,32f95608be379544b840227267c639952f429a82
 P001-A.K,Media edge spike,done,32f95608be379544b840227267c639952f429a82
 P001-A.L,FFmpeg spike,done,32f95608be379544b840227267c639952f429a82
-P001-A.M,Signed playback spike,todo,
+P001-A.M,Signed playback spike,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
 P001-A.N,Emergent Object Storage as a private origin,todo,
 P001-A.O,LiveKit feasibility,todo,
 P001-A.P,Payment sandbox feasibility,todo,
 P001-A.Q,Identity issuer feasibility,todo,
 P001-A.R,Supabase,todo,
 P001-A.S,Android build path,todo,
-P001-A.T,Baseline numbers,todo,
+P001-A.T,Baseline numbers,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
 P001-A.U,Findings report,done,32f95608be379544b840227267c639952f429a82
 P001-A.V,Wiring ADR,todo,
 P001-A.W,Delete the spike code,todo,
