@@ -19,12 +19,12 @@ must give byte-identical output.
 
 - Spaces (docs.digitalocean.com): limits; regional availability; pricing; S3 compatibility; the Spaces API reference (ListParts,
   DeleteObjects, PostObject, the PutObject and UploadPart headers); file permissions (presigned expiry); CORS; lifecycle rules;
-  versioning; the CDN.
+  versioning; the CDN; set file listing permissions; manage the CDN cache (TTL and purge); spend alerts (billing).
 - Cloudflare R2 (developers.cloudflare.com): pricing; presigned URLs; S3 API compatibility; limits; upload objects (part sizes);
-  data location; object lifecycles; CORS; public buckets; WAF token authentication; and the plans page on cloudflare.com (the Pro
-  price).
-- 21 pages. Head ruling N1 made the first run trial job 1 of the kind "documented read with quote" (Sonnet 5.5, 3b08c3f). Ruling
-  N3: the job failed (`review/NT2` findings: 1 blocker, 3 majors, one of them from the aim's own block, 2 minors, 1 nit), so the
+  data location; object lifecycles; CORS; public buckets; WAF token authentication; data security (encryption); and the plans page
+  on cloudflare.com (the Pro price).
+- 25 pages (four added by the review's fix pass, ruling RN1 and RN4). Head ruling N1 made the first run trial job 1 of the kind "documented read with quote" (Sonnet 5.5, 3b08c3f). Ruling
+  N3: the job failed (the trial check's findings: 1 blocker, 3 majors, one of them from the aim's own block, 2 minors, 1 nit), so the
   kind stays with Opus (Rule 34) and the head re-did the reads, fixing all seven. The pages and the questions are fixed here, and
   what the quotes mean stays with the head (T003).
 

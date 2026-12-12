@@ -1,4 +1,4 @@
-made at 9da8484
+made at 980ce34
 $ # one bash shell runs every $ line in order: page fetches a page into P as plain text; q prints one fact from P, or "not found"
 $ date -u +%F
 2026-12-12
@@ -41,6 +41,8 @@ $ q 'per-bucket keys and policies' 'Per-bucket access keys are incompatible with
 Per-bucket access keys are incompatible with S3-compatible bucket policies
 $ q 'one CDN vendor' 'You cannot use multiple CDNs from different vendors with a single Spaces bucket'
 You cannot use multiple CDNs from different vendors with a single Spaces bucket
+$ q 'minimum storage charge (Cold Storage section)' 'Each object has a 30-day minimum storage charge'
+Each object has a 30-day minimum storage charge
 $ page https://docs.digitalocean.com/platform/regional-availability/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 4 Dec 2026
@@ -71,6 +73,8 @@ $ q 'CDN price' 'The Spaces Content Delivery Network \(CDN\) is included at no a
 The Spaces Content Delivery Network (CDN) is included at no additional cost
 $ q 'CDN and origin share the allowance' 'The transfer allowance included with your base subscription covers both CDN and origin bandwidth'
 The transfer allowance included with your base subscription covers both CDN and origin bandwidth
+$ q 'a minimum storage duration on the pricing page' '[Mm]inimum storage (duration|charge)'
+not found: a minimum storage duration on the pricing page
 $ page https://docs.digitalocean.com/products/spaces/reference/s3-compatibility/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 22 Jun 2026
@@ -90,30 +94,46 @@ $ q 'unsupported calls' 'Unsupported S3 operations return a standard NotImplemen
 Unsupported S3 operations return a standard NotImplemented error
 $ q 'ACLs' 'Only two ACLs are available'
 Only two ACLs are available
+$ q 'ACL private' 'private: Grants FULL_CONTROL to the bucket or object owner'
+private: Grants FULL_CONTROL to the bucket or object owner
+$ q 'ACL public-read' 'public-read: Grants FULL_CONTROL to the owner and allows unauthenticated read access to anyone on the internet'
+public-read: Grants FULL_CONTROL to the owner and allows unauthenticated read access to anyone on the internet
 $ page https://docs.digitalocean.com/reference/api/spaces/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 22 Jun 2026
 $ q 'ListParts' 'ListPartsLists the parts already uploaded for a multipart upload'
 ListPartsLists the parts already uploaded for a multipart upload
-$ q 'UploadPart' 'UploadPartUploads a part of an object'
-UploadPartUploads a part of an object
-$ q 'UploadPart checksums' 'PUT • Content-Length • Content-MD5• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256'
-PUT • Content-Length • Content-MD5• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256
-$ q 'PutObject checksums' 'Content-MD5• Content-Type• Expires• x-amz-acl• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256'
-Content-MD5• Content-Type• Expires• x-amz-acl• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256
-$ q 'object lock headers' 'x-amz-object-lock-legal-hold• x-amz-object-lock-mode• x-amz-object-lock-retain-until-date'
-x-amz-object-lock-legal-hold• x-amz-object-lock-mode• x-amz-object-lock-retain-until-date
-x-amz-object-lock-legal-hold• x-amz-object-lock-mode• x-amz-object-lock-retain-until-date
-$ q 'object lock configuration' 'PutObjectLockConfiguration[A-Z][a-z]+'
-not found: object lock configuration
-$ sed -E 's/.*PutObjectUploads an object//; s/ This request .*//' <<<"$P" | grep -o -E 'If-None-Match|If-Match' || echo "not found: If-None-Match or If-Match among the PutObject headers"
-not found: If-None-Match or If-Match among the PutObject headers
+$ q 'DeleteObject' 'DeleteObjectDeletes an object\.'
+DeleteObjectDeletes an object.
 $ q 'DeleteObjects' 'DeleteObjectsDeletes multiple objects\. Based on AWS DeleteObjects'
 DeleteObjectsDeletes multiple objects. Based on AWS DeleteObjects
 $ q 'keys per DeleteObjects call' '(up to|maximum of) 1,?000 (keys|objects)'
 not found: keys per DeleteObjects call
 $ q 'PostObject' 'PostObjectUploads an object using a browser-based form POST'
 PostObjectUploads an object using a browser-based form POST
+$ q 'object lock configuration' 'PutObjectLockConfiguration[A-Z][a-z]+'
+not found: object lock configuration
+$ A=$P; P=$(sed -E 's/.*PutObjectUploads an object//; s/ This request .*//' <<<"$A")   # P is now PutObject's section only
+$ q 'PutObject: Content-MD5' 'Content-MD5'
+Content-MD5
+$ q 'PutObject: SHA-256 checksum' 'x-amz-checksum-sha256'
+x-amz-checksum-sha256
+$ q 'PutObject: CRC32C checksum' 'x-amz-checksum-crc32c'
+x-amz-checksum-crc32c
+$ q 'PutObject: canned ACL header' 'x-amz-acl'
+x-amz-acl
+$ q 'PutObject: object lock mode' 'x-amz-object-lock-mode'
+x-amz-object-lock-mode
+$ q 'PutObject: If-None-Match' 'If-None-Match'
+not found: PutObject: If-None-Match
+$ q 'PutObject: If-Match' 'If-Match'
+not found: PutObject: If-Match
+$ P=$(sed -E 's/.*UploadPartUploads a part of an object//; s/ This request .*//' <<<"$A")   # P is now UploadPart's section only
+$ q 'UploadPart: Content-MD5' 'Content-MD5'
+Content-MD5
+$ q 'UploadPart: SHA-256 checksum' 'x-amz-checksum-sha256'
+x-amz-checksum-sha256
+$ P=$A
 $ page https://docs.digitalocean.com/products/spaces/how-to/set-file-permissions/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 18 Nov 2026
@@ -125,6 +145,15 @@ $ q 'control panel durations' 'Under the Sharing duration section, click 1 hour,
 Under the Sharing duration section, click 1 hour, 6 hours, 1 day, 3 days, or 7 days
 $ q 'longest expiry for an SDK or CLI presigned URL' '(maximum|longest|up to) [^.]{0,40}(expir|valid)[^.]{0,40}(7 days|seven days|604,?800)'
 not found: longest expiry for an SDK or CLI presigned URL
+$ page https://docs.digitalocean.com/products/spaces/how-to/set-file-listing-permissions/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'what a listing is' 'A Spaces bucket.s file listing is an XML list of the bucket.s contents'
+A Spaces bucket's file listing is an XML list of the bucket's contents
+$ q 'a public listing' 'Public: Anyone on the internet can view the file listing by visiting the bucket.s base URL, even if individual files are set to Private'
+Public: Anyone on the internet can view the file listing by visiting the bucket's base URL, even if individual files are set to Private
+$ q 'listing private by default' 'By default, DigitalOcean sets a Spaces bucket.s file listing to Private'
+By default, DigitalOcean sets a Spaces bucket's file listing to Private
 $ page https://docs.digitalocean.com/products/spaces/how-to/configure-cors/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 18 Nov 2026
@@ -173,6 +202,42 @@ $ q 'edge TTL' 'Edge Cache TTL determines how long content is cached by the CDN.
 Edge Cache TTL determines how long content is cached by the CDN's edge servers before the current version is retrieved from the origin
 $ q 'CDN token or signed cookie' '[Tt]oken authentication|[Ss]igned cookies?|private CDN'
 not found: CDN token or signed cookie
+$ page https://docs.digitalocean.com/products/spaces/how-to/manage-cdn-cache/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'what the TTL does' 'The edge cache TTL determines how long the CDN.s edge servers keep a particular copy of your files before getting the current version from the origin'
+The edge cache TTL determines how long the CDN's edge servers keep a particular copy of your files before getting the current version from the origin
+$ q 'default TTL' 'The edge cache TTL for Spaces is set to one hour by default'
+The edge cache TTL for Spaces is set to one hour by default
+$ q 'bucket and file TTLs' 'You can set the default edge cache TTL for the entire bucket and customize the TTL for specific files'
+You can set the default edge cache TTL for the entire bucket and customize the TTL for specific files
+$ q 'TTL in seconds' 'The TTL value is specified in seconds and applies to all cached objects unless overridden by a custom rule'
+The TTL value is specified in seconds and applies to all cached objects unless overridden by a custom rule
+$ q 'a shortest or longest TTL' '(minimum|maximum|shortest|longest) [^.]{0,30}TTL'
+not found: a shortest or longest TTL
+$ q 'why purge' 'You may want to purge files to quickly correct errors, fully remove deleted content, or deploy urgent fixes'
+You may want to purge files to quickly correct errors, fully remove deleted content, or deploy urgent fixes
+$ q 'purge by automation' 'You can purge cached content from the Spaces CDN using either the DigitalOcean CLI \(doctl\) or the DigitalOcean API'
+You can purge cached content from the Spaces CDN using either the DigitalOcean CLI (doctl) or the DigitalOcean API
+$ q 'purge paths' 'To purge cached files, use doctl compute cdn flush and specify one or more paths \(or a wildcard\)'
+To purge cached files, use doctl compute cdn flush and specify one or more paths (or a wildcard)
+$ q 'how long a purge takes' '[Pp]urg[^.]{0,80}(seconds|minutes)'
+not found: how long a purge takes
+$ q 'CDN token or signed cookie on the cache page' '[Tt]oken authentication|[Ss]igned cookies?|private CDN'
+not found: CDN token or signed cookie on the cache page
+$ page https://docs.digitalocean.com/platform/billing/spend-alerts/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 19 Oct 2026
+$ q 'what alerts do' 'Spend alerts send email notifications when spending on your team or organization crosses a percentage threshold of a monthly budget you define'
+Spend alerts send email notifications when spending on your team or organization crosses a percentage threshold of a monthly budget you define
+$ q 'alert scopes' 'You can create multiple alerts that track total spend, specific products, or individual Serverless Inference model access keys'
+You can create multiple alerts that track total spend, specific products, or individual Serverless Inference model access keys
+$ q 'products named' 'Product-specific alerts let you track spending on individual products, such as Droplets or Kubernetes'
+Product-specific alerts let you track spending on individual products, such as Droplets or Kubernetes
+$ q 'Spaces named for an alert' 'Spaces'
+not found: Spaces named for an alert
+$ q 'who sets alerts' 'team members with the owner or biller role can create and edit alerts'
+team members with the owner or biller role can create and edit alerts
 $ page https://developers.cloudflare.com/r2/pricing/
 $ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
@@ -273,6 +338,19 @@ $ q 'bandwidth' 'Default bandwidth per account 100 Gbps upload / 100 Gbps downlo
 Default bandwidth per account 100 Gbps upload / 100 Gbps download
 $ q 'read requests per second per bucket' '(read|GET) requests per second'
 not found: read requests per second per bucket
+$ q 'buckets per account' 'Maximum number of buckets per account Unlimited, with a default limit of 100,000'
+Maximum number of buckets per account Unlimited, with a default limit of 100,000
+$ page https://developers.cloudflare.com/r2/reference/data-security/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
+Last updated Apr 21, 2026
+$ q 'at rest' 'All objects stored in R2, including their metadata, are encrypted at rest'
+All objects stored in R2, including their metadata, are encrypted at rest
+$ q 'AES-256' 'Objects are encrypted using AES-256'
+Objects are encrypted using AES-256
+$ q 'keys' 'Encryption keys are managed by Cloudflare'
+Encryption keys are managed by Cloudflare
+$ q 'in transit' 'Data transfer between a client and R2 is secured using the same Transport Layer Security'
+Data transfer between a client and R2 is secured using the same Transport Layer Security
 $ page https://developers.cloudflare.com/r2/objects/upload-objects/
 $ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
@@ -327,6 +405,8 @@ $ q 'plan' 'is_timed_hmac_valid_v0\(\) HMAC validation function requires a Cloud
 is_timed_hmac_valid_v0() HMAC validation function requires a Cloudflare Pro, Business, or Enterprise plan
 $ q 'token lifetime' 'The token lifetime in seconds \(for example, 3 hours = 10,800 seconds\)'
 The token lifetime in seconds (for example, 3 hours = 10,800 seconds)
+$ q 'one secret for several paths' 'You can use the same secret key to protect several URI paths'
+You can use the same secret key to protect several URI paths
 $ page https://www.cloudflare.com/plans/
 $ q 'Pro price' 'ProFor professional websites that aren.t business-critical\.\$20/mo billed annually, or \$25/mo billed monthly'
 ProFor professional websites that aren't business-critical.$20/mo billed annually, or $25/mo billed monthly
