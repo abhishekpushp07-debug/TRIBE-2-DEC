@@ -1,168 +1,332 @@
-made at 760907d
+made at 3b08c3f
+$ # one bash shell runs every $ line in order: page fetches a page into P as plain text; q prints one fact from P, or "not found"
 $ date -u +%F
 2026-12-12
 $ curl --version | head -1 | cut -d' ' -f1-2
 curl 8.5.0
-$ curl -sSL https://docs.digitalocean.com/products/spaces/details/limits/ | sed -E 's/<[^>]+>//g' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|PUT requests can be up to 5 GB|Multipart upload parts can be up to 5 GB and must be at least 5 MiB|up to 10,000 parts with a maximum total size of 5 TB|Spaces automatically deletes incomplete *multipart uploads *older than 30 days|Using presigned URLs does not allow transferred files to be cached when using the Spaces CDN|800 total operations per second|For more than 400 read requests per second, we recommend|maximum payload of 8100 KiB|minimum billable object size is 4 KiB|up to 100 Spaces buckets and 200 access keys per account'
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }
+$ page https://docs.digitalocean.com/products/spaces/details/limits/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 19 Nov 2026
+$ q 'buckets and keys per account' 'up to 100 Spaces buckets and 200 access keys per account'
 up to 100 Spaces buckets and 200 access keys per account
+$ q 'unfinished multipart lifetime' 'Spaces automatically deletes incomplete multipart uploads older than 30 days'
 Spaces automatically deletes incomplete multipart uploads older than 30 days
+$ q 'presigned reads and the CDN' 'Using presigned URLs does not allow transferred files to be cached when using the Spaces CDN'
 Using presigned URLs does not allow transferred files to be cached when using the Spaces CDN
-800 total operations per second
-For more than 400 read requests per second, we recommend
+$ q 'presigned through the CDN costs' 'Attempting to do so may result in double the bandwidth charge without the CDN.s performance benefit'
+Attempting to do so may result in double the bandwidth charge without the CDN's performance benefit
+$ q 'operations per bucket' 'All new Spaces buckets support a limit of 800 total operations per second'
+All new Spaces buckets support a limit of 800 total operations per second
+$ q 'LIST under load' 'During periods of very high load, LIST requests may be rate-limited further'
+During periods of very high load, LIST requests may be rate-limited further
+$ q 'reads above 400 per second' 'For more than 400 read requests per second, we recommend using the Spaces CDN'
+For more than 400 read requests per second, we recommend using the Spaces CDN
+$ q 'slow down' 'Applications should retry with exponential backoff when receiving 503 Slow Down errors'
+Applications should retry with exponential backoff when receiving 503 Slow Down errors
+$ q 'single PUT size' 'PUT requests can be up to 5 GB'
 PUT requests can be up to 5 GB
-Multipart upload parts can be up to 5 GB and must be at least 5 MiB
-up to 10,000 parts with a maximum total size of 5 TB
-maximum payload of 8100 KiB
-minimum billable object size is 4 KiB
-$ curl -sSL https://docs.digitalocean.com/platform/regional-availability/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Spaces Standard Storage .{0,200}BLR1: Available|Spaces Cold Storage .{0,200}MKC1: Available'
+$ q 'part size' 'Multipart upload parts can be up to 5 GB and must be at least 5 MiB \(except the final part\)'
+Multipart upload parts can be up to 5 GB and must be at least 5 MiB (except the final part)
+$ q 'parts and total' 'A multipart upload can include up to 10,000 parts with a maximum total size of 5 TB'
+A multipart upload can include up to 10,000 parts with a maximum total size of 5 TB
+$ q 'upload through the CDN' 'sent to the CDN using presigned URLs have a maximum payload of 8100 KiB \(7\.91 MiB\)'
+sent to the CDN using presigned URLs have a maximum payload of 8100 KiB (7.91 MiB)
+$ q 'minimum billable size' 'The minimum billable object size is 4 KiB'
+The minimum billable object size is 4 KiB
+$ q 'objects per bucket' 'support up to 100 million unversioned objects or 50 million versioned objects'
+support up to 100 million unversioned objects or 50 million versioned objects
+$ q 'per-bucket keys and policies' 'Per-bucket access keys are incompatible with S3-compatible bucket policies'
+Per-bucket access keys are incompatible with S3-compatible bucket policies
+$ q 'one CDN vendor' 'You cannot use multiple CDNs from different vendors with a single Spaces bucket'
+You cannot use multiple CDNs from different vendors with a single Spaces bucket
+$ page https://docs.digitalocean.com/platform/regional-availability/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 4 Dec 2026
+$ q 'Standard Storage row to BLR1' 'Spaces Standard Storage [A-Z0-9: a-z]{0,200}BLR1: Available'
 Spaces Standard Storage NYC3: Available AMS3: Available SFO2: Available SFO3: Available SGP1: Available LON1: Available FRA1: Available TOR1: Available BLR1: Available
-Spaces Cold Storage NYC3: Available AMS3: Available SFO2: Available SFO3: Available SGP1: Available LON1: Available FRA1: Available TOR1: Available SYD1: Available ATL1: Available RIC1: Available MKC1: Available
-$ curl -sSL https://docs.digitalocean.com/products/spaces/details/pricing/ | sed -E 's/<[^>]+>//g' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|base price of a Spaces Standard Storage subscription is \$5.00 per month|includes 250 GiB of storage|costs \$0.02 per GiB per month|include 1,024 GiB of outbound data transfer|Additional outbound transfer is \$0.01 per GiB|From Spaces in BLR1 to Droplets in BLR1|CDN\) is included at no additional cost'
+$ grep -o -E 'Spaces Cold Storage [A-Z0-9: a-z]{0,250}MKC1: Available' <<<"$P" | grep -o 'BLR1' || echo "not found: BLR1 in the Spaces Cold Storage row"
+not found: BLR1 in the Spaces Cold Storage row
+$ page https://docs.digitalocean.com/products/spaces/details/pricing/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 17 Nov 2026
-base price of a Spaces Standard Storage subscription is $5.00 per month
-includes 250 GiB of storage
-costs $0.02 per GiB per month
-include 1,024 GiB of outbound data transfer
+$ q 'base price' 'The base price of a Spaces Standard Storage subscription is \$5\.00 per month'
+The base price of a Spaces Standard Storage subscription is $5.00 per month
+$ q 'billing period' 'Billing begins when you create your first bucket and ends when you destroy all your buckets'
+Billing begins when you create your first bucket and ends when you destroy all your buckets
+$ q 'storage included' 'The base subscription includes 250 GiB of storage across all of your buckets'
+The base subscription includes 250 GiB of storage across all of your buckets
+$ q 'extra storage' 'Additional storage beyond this allotment costs \$0\.02 per GiB per month'
+Additional storage beyond this allotment costs $0.02 per GiB per month
+$ q 'egress included' 'Spaces subscriptions include 1,024 GiB of outbound data transfer'
+Spaces subscriptions include 1,024 GiB of outbound data transfer
+$ q 'extra egress' 'Additional outbound transfer is \$0\.01 per GiB'
 Additional outbound transfer is $0.01 per GiB
+$ q 'free egress in BLR1' 'From Spaces in BLR1 to Droplets in BLR1'
 From Spaces in BLR1 to Droplets in BLR1
-CDN) is included at no additional cost
-$ curl -sSL https://docs.digitalocean.com/products/spaces/reference/s3-compatibility/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Multipart Uploads Supported for large objects|Presigned URLs Supported with both Signature Version 2 and Version 4|Bucket Versioning Supported only through the API|Bucket Lifecycle Supported for time-based expiration and removing incomplete multipart uploads. Tag-based lifecycle rules are not supported|Object Encryption Supported with SSE-C|Preflight Requests OPTIONS preflight requests require no permissions|Unsupported S3 operations return a standard NotImplemented error|Only two ACLs are available'
+$ q 'inbound' 'Inbound bandwidth to Spaces never counts against your Spaces transfer allowance'
+Inbound bandwidth to Spaces never counts against your Spaces transfer allowance
+$ q 'CDN price' 'The Spaces Content Delivery Network \(CDN\) is included at no additional cost'
+The Spaces Content Delivery Network (CDN) is included at no additional cost
+$ q 'CDN and origin share the allowance' 'The transfer allowance included with your base subscription covers both CDN and origin bandwidth'
+The transfer allowance included with your base subscription covers both CDN and origin bandwidth
+$ page https://docs.digitalocean.com/products/spaces/reference/s3-compatibility/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 22 Jun 2026
+$ q 'multipart' 'Multipart Uploads Supported for large objects'
 Multipart Uploads Supported for large objects
+$ q 'presigned' 'Presigned URLs Supported with both Signature Version 2 and Version 4'
 Presigned URLs Supported with both Signature Version 2 and Version 4
+$ q 'bucket policies' 'Bucket Policies Supported only through the API'
+Bucket Policies Supported only through the API
+$ q 'versioning' 'Bucket Versioning Supported only through the API'
 Bucket Versioning Supported only through the API
+$ q 'lifecycle' 'Bucket Lifecycle Supported for time-based expiration and removing incomplete multipart uploads\. Tag-based lifecycle rules are not supported'
 Bucket Lifecycle Supported for time-based expiration and removing incomplete multipart uploads. Tag-based lifecycle rules are not supported
-Object Encryption Supported with SSE-C
-Preflight Requests OPTIONS preflight requests require no permissions
+$ q 'encryption' 'Object Encryption Supported with SSE-C \(server-side encryption with customer-provided keys\)\. Bucket-level encryption settings are not supported'
+Object Encryption Supported with SSE-C (server-side encryption with customer-provided keys). Bucket-level encryption settings are not supported
+$ q 'unsupported calls' 'Unsupported S3 operations return a standard NotImplemented error'
 Unsupported S3 operations return a standard NotImplemented error
+$ q 'ACLs' 'Only two ACLs are available'
 Only two ACLs are available
-$ curl -sSL https://docs.digitalocean.com/products/spaces/reference/s3-compatibility/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -i -E 'ListParts|DeleteObjects|Content-MD5|x-amz-checksum|If-None-Match|PostObject|POST Object|Object Lock' || echo "not found: ListParts, DeleteObjects, checksums, conditional writes, POST form upload, Object Lock (none named on this page)"
-not found: ListParts, DeleteObjects, checksums, conditional writes, POST form upload, Object Lock (none named on this page)
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/set-file-permissions/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|By default, files in a Spaces bucket are Private|A presigned URL for Spaces includes X-Amz- query parameters that define request details such as credentials and expiration time|Under the Sharing duration section, click 1 hour, 6 hours, 1 day, 3 days, or 7 days|aws s3 presign s3://your-space-name/your-object-key --expires-in 3600|This example creates a presigned URL that is valid for one hour'
-Last verified 18 Nov 2026
-By default, files in a Spaces bucket are Private
-A presigned URL for Spaces includes X-Amz- query parameters that define request details such as credentials and expiration time
-Under the Sharing duration section, click 1 hour, 6 hours, 1 day, 3 days, or 7 days
-aws s3 presign s3://your-space-name/your-object-key --expires-in 3600
-This example creates a presigned URL that is valid for one hour
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/set-file-permissions/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -i -E '[^.]{0,80}(maximum|longest|up to)[^.]{0,30}(expir|valid|duration)[^.]{0,60}|604,?800' || echo "not found: a maximum expiry for CLI or SDK presigned URLs"
-not found: a maximum expiry for CLI or SDK presigned URLs
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/configure-cors/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|You can also use one wildcard in the hostname, such as https://\*\.example\.com|PUT: Uploads an object or replaces an existing object|POST: Sends a POST request to the Space, such as for browser-based uploads|[^.]{0,120}exposes the ETag response header to the browser|.{0,60}such as ExposeHeader'
-Last verified 18 Nov 2026
-You can also use one wildcard in the hostname, such as https://*.example.com
-PUT: Uploads an object or replaces an existing object
-POST: Sends a POST request to the Space, such as for browser-based uploads
-d options that aren&rsquo;t available in the control panel, such as ExposeHeader
-ion&gt; This example allows cross-origin POST, PUT, and DELETE requests from any origin, allows any request header, and exposes the ETag response header to the browser
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/configure-lifecycle-rules/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Use lifecycle rules to delete objects after a set number of days or remove incomplete multipart uploads automatically|To delete objects automatically after 30 days|s3cmd expire --expiry-days=30 --expiry-prefix=|s3cmd expire --expiry-mpu-days=1'
+$ page https://docs.digitalocean.com/reference/api/spaces/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 22 Jun 2026
+$ q 'ListParts' 'ListPartsLists the parts already uploaded for a multipart upload'
+ListPartsLists the parts already uploaded for a multipart upload
+$ q 'UploadPart' 'UploadPartUploads a part of an object'
+UploadPartUploads a part of an object
+$ q 'UploadPart checksums' 'PUT • Content-Length • Content-MD5• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256'
+PUT • Content-Length • Content-MD5• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256
+$ q 'PutObject checksums' 'Content-MD5• Content-Type• Expires• x-amz-acl• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256'
+Content-MD5• Content-Type• Expires• x-amz-acl• x-amz-checksum-crc32• x-amz-checksum-crc32c• x-amz-checksum-sha1• x-amz-checksum-sha256
+$ q 'object lock headers' 'x-amz-object-lock-legal-hold• x-amz-object-lock-mode• x-amz-object-lock-retain-until-date'
+x-amz-object-lock-legal-hold• x-amz-object-lock-mode• x-amz-object-lock-retain-until-date
+x-amz-object-lock-legal-hold• x-amz-object-lock-mode• x-amz-object-lock-retain-until-date
+$ q 'object lock configuration' 'PutObjectLockConfiguration[A-Z][a-z]+'
+not found: object lock configuration
+$ sed -E 's/.*PutObjectUploads an object//; s/ This request .*//' <<<"$P" | grep -o -E 'If-None-Match|If-Match' || echo "not found: If-None-Match or If-Match among the PutObject headers"
+not found: If-None-Match or If-Match among the PutObject headers
+$ q 'DeleteObjects' 'DeleteObjectsDeletes multiple objects\. Based on AWS DeleteObjects'
+DeleteObjectsDeletes multiple objects. Based on AWS DeleteObjects
+$ q 'keys per DeleteObjects call' '(up to|maximum of) 1,?000 (keys|objects)'
+not found: keys per DeleteObjects call
+$ q 'PostObject' 'PostObjectUploads an object using a browser-based form POST'
+PostObjectUploads an object using a browser-based form POST
+$ page https://docs.digitalocean.com/products/spaces/how-to/set-file-permissions/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'default private' 'By default, files in a Spaces bucket are Private'
+By default, files in a Spaces bucket are Private
+$ q 'presigned parameters' 'A presigned URL for Spaces includes X-Amz- query parameters that define request details such as credentials and expiration time'
+A presigned URL for Spaces includes X-Amz- query parameters that define request details such as credentials and expiration time
+$ q 'control panel durations' 'Under the Sharing duration section, click 1 hour, 6 hours, 1 day, 3 days, or 7 days'
+Under the Sharing duration section, click 1 hour, 6 hours, 1 day, 3 days, or 7 days
+$ q 'longest expiry for an SDK or CLI presigned URL' '(maximum|longest|up to) [^.]{0,40}(expir|valid)[^.]{0,40}(7 days|seven days|604,?800)'
+not found: longest expiry for an SDK or CLI presigned URL
+$ page https://docs.digitalocean.com/products/spaces/how-to/configure-cors/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'wildcard origin' 'You can also use one wildcard in the hostname, such as https://\*\.example\.com'
+You can also use one wildcard in the hostname, such as https://*.example.com
+$ q 'PUT method' 'PUT: Uploads an object or replaces an existing object'
+PUT: Uploads an object or replaces an existing object
+$ q 'POST method' 'POST: Sends a POST request to the Space, such as for browser-based uploads'
+POST: Sends a POST request to the Space, such as for browser-based uploads
+$ q 'API-only options' 'options that aren.t available in the control panel, such as ExposeHeader'
+options that aren't available in the control panel, such as ExposeHeader
+$ page https://docs.digitalocean.com/products/spaces/how-to/configure-lifecycle-rules/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 22 Jun 2026
+$ q 'what rules do' 'Use lifecycle rules to delete objects after a set number of days or remove incomplete multipart uploads automatically'
 Use lifecycle rules to delete objects after a set number of days or remove incomplete multipart uploads automatically
-To delete objects automatically after 30 days
-s3cmd expire --expiry-days=30 --expiry-prefix=
+$ q 'expiry example' 's3cmd expire --expiry-days=30'
+s3cmd expire --expiry-days=30
+$ q 'unfinished upload example' 's3cmd expire --expiry-mpu-days=1'
 s3cmd expire --expiry-mpu-days=1
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/enable-versioning/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|By default, versioning is disabled on all buckets|You must use the Spaces API to enable or disable versioning|Deleting an object version permanently removes that version of the object|Spaces creates a delete marker when you delete an object from a version-enabled bucket|The delete marker becomes the current version of the object, and the actual object becomes a previous version'
+$ q 'how soon an expired object goes' '(within|up to) [0-9]+ (hours|days)[^.]{0,60}'
+not found: how soon an expired object goes
+$ page https://docs.digitalocean.com/products/spaces/how-to/enable-versioning/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 18 Nov 2026
+$ q 'off by default' 'By default, versioning is disabled on all buckets'
 By default, versioning is disabled on all buckets
+$ q 'API only' 'You must use the Spaces API to enable or disable versioning'
 You must use the Spaces API to enable or disable versioning
-Deleting an object version permanently removes that version of the object
+$ q 'delete marker' 'Spaces creates a delete marker when you delete an object from a version-enabled bucket'
 Spaces creates a delete marker when you delete an object from a version-enabled bucket
-The delete marker becomes the current version of the object, and the actual object becomes a previous version
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/enable-cdn/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|The Spaces CDN is subject to the same transfer charges as Spaces|Spaces Cold Storage buckets do not support CDN integration or custom CDN endpoints|You can also use presigned URLs with the Spaces CDN by configuring your SDK|Presigned URLs only work with the Spaces CDN when they use virtual-hosted-style URLs|Requests made using presigned URLs aren.{1,8}t cached by the Spaces CDN|Each request is forwarded to the Spaces origin'
+$ q 'version delete' 'Deleting an object version permanently removes that version of the object'
+Deleting an object version permanently removes that version of the object
+$ page https://docs.digitalocean.com/products/spaces/how-to/enable-cdn/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 18 Nov 2026
+$ q 'CDN charge' 'The Spaces CDN is subject to the same transfer charges as Spaces'
 The Spaces CDN is subject to the same transfer charges as Spaces
-Spaces Cold Storage buckets do not support CDN integration or custom CDN endpoints
-You can also use presigned URLs with the Spaces CDN by configuring your SDK
+$ q 'presigned with the CDN' 'Presigned URLs only work with the Spaces CDN when they use virtual-hosted-style URLs'
 Presigned URLs only work with the Spaces CDN when they use virtual-hosted-style URLs
-Requests made using presigned URLs aren&rsquo;t cached by the Spaces CDN
+$ q 'presigned not cached' 'Requests made using presigned URLs aren.t cached by the Spaces CDN'
+Requests made using presigned URLs aren't cached by the Spaces CDN
+$ q 'to origin' 'Each request is forwarded to the Spaces origin'
 Each request is forwarded to the Spaces origin
-$ curl -sSL https://docs.digitalocean.com/products/spaces/how-to/enable-cdn/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -i -E 'token authentication|signed cookies?|edge tokens?|private CDN' || echo "not found: CDN token authentication, signed cookies or a private CDN endpoint"
-not found: CDN token authentication, signed cookies or a private CDN endpoint
-$ curl -sSL https://docs.digitalocean.com/platform/billing/bandwidth/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Spaces subscriptions include 1,024 GiB of outbound data transfer \(from Spaces buckets to the internet\), which is shared between all buckets|does not count against your Spaces outbound transfer allowance'
-Last verified 17 Nov 2026
-Spaces subscriptions include 1,024 GiB of outbound data transfer (from Spaces buckets to the internet), which is shared between all buckets
-does not count against your Spaces outbound transfer allowance
-$ curl -sSL https://developers.cloudflare.com/r2/pricing/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|There are no charges for egress for any storage class|from \$0.015 / GB-month to \$0.0185 / GB-month|on or after January 1, 2027|\$4.50 / million requests|\$0.36 / million requests|Standard storage Infrequent Access storage Storage \$0.0185 / GB-month \$0.01 / GB-month|Free Storage 10 GB-month / month' | sort -u
-$0.36 / million requests
-$4.50 / million requests
-Free Storage 10 GB-month / month
+$ q 'edge TTL' 'Edge Cache TTL determines how long content is cached by the CDN.s edge servers before the current version is retrieved[^.]{0,60}'
+Edge Cache TTL determines how long content is cached by the CDN's edge servers before the current version is retrieved from the origin
+$ q 'CDN token or signed cookie' '[Tt]oken authentication|[Ss]igned cookies?|private CDN'
+not found: CDN token or signed cookie
+$ page https://developers.cloudflare.com/r2/pricing/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
-Standard storage Infrequent Access storage Storage $0.0185 / GB-month $0.01 / GB-month
+$ q 'egress' 'There are no charges for egress for any storage class'
 There are no charges for egress for any storage class
-from $0.015 / GB-month to $0.0185 / GB-month
-on or after January 1, 2027
-$ curl -sSL https://developers.cloudflare.com/r2/pricing/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Standard storage Infrequent Access storage Storage \$0.0185 / GB-month \$0.01 / GB-month Class A Operations \$4.50 / million requests \$9.00 / million requests Class B Operations \$0.36 / million requests \$0.90 / million requests'
-Standard storage Infrequent Access storage Storage $0.0185 / GB-month $0.01 / GB-month Class A Operations $4.50 / million requests $9.00 / million requests Class B Operations $0.36 / million requests $0.90 / million requests
-$ curl -sSL https://developers.cloudflare.com/r2/api/s3/presigned-urls/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|Timeout from 1 second to 7 days \(604,800 seconds\)|POST \(multipart form uploads via HTML forms\) is not currently supported|cannot be used with custom domains|WAF HMAC validation feature \(requires Pro plan or above\)' | sort -u
+$ q 'price change' 'R2 Standard storage pricing is changing from \$0\.015 / GB-month to \$0\.0185 / GB-month'
+R2 Standard storage pricing is changing from $0.015 / GB-month to $0.0185 / GB-month
+$ q 'new subscriptions' 'If you subscribe or re-subscribe on or after January 1, 2027, you pay \$0\.0185 / GB-month from the start'
+If you subscribe or re-subscribe on or after January 1, 2027, you pay $0.0185 / GB-month from the start
+$ q 'earlier subscriptions' 'If your subscription started before January 1, 2027, you keep the \$0\.015 / GB-month rate until March 15, 2027, then pay \$0\.0185 / GB-month'
+If your subscription started before January 1, 2027, you keep the $0.015 / GB-month rate until March 15, 2027, then pay $0.0185 / GB-month
+$ q 'storage rates' 'Storage \$0\.0185 / GB-month \$0\.01 / GB-month'
+Storage $0.0185 / GB-month $0.01 / GB-month
+$ q 'operation rates' 'Class A Operations \$4\.50 / million requests \$9\.00 / million requests Class B Operations \$0\.36 / million requests \$0\.90 / million requests'
+Class A Operations $4.50 / million requests $9.00 / million requests Class B Operations $0.36 / million requests $0.90 / million requests
+$ q 'free tier' 'Free Storage 10 GB-month / month Class A Operations 1 million requests / month Class B Operations 10 million requests / month'
+Free Storage 10 GB-month / month Class A Operations 1 million requests / month Class B Operations 10 million requests / month
+$ q 'free tier scope' 'The free tier only applies to Standard storage, and does not apply to Infrequent Access storage'
+The free tier only applies to Standard storage, and does not apply to Infrequent Access storage
+$ q 'minimum storage duration' 'Minimum storage duration Standard storage None Infrequent Access storage 30 days'
+Minimum storage duration Standard storage None Infrequent Access storage 30 days
+$ q 'rounding' 'If you have used 1\.1 GB-month, you will be billed for 2 GB-month'
+If you have used 1.1 GB-month, you will be billed for 2 GB-month
+$ page https://developers.cloudflare.com/r2/api/s3/presigned-urls/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Nov 12, 2026
-POST (multipart form uploads via HTML forms) is not currently supported
+$ q 'methods' 'R2 supports presigned URLs for the following HTTP methods: GET'
+R2 supports presigned URLs for the following HTTP methods: GET
+$ q 'DELETE' 'DELETE.{1,4}Delete an object from a bucket'
+DELETE: Delete an object from a bucket
+$ q 'expiry' 'Timeout from 1 second to 7 days \(604,800 seconds\)'
 Timeout from 1 second to 7 days (604,800 seconds)
-WAF HMAC validation feature (requires Pro plan or above)
-cannot be used with custom domains
-$ curl -sSL https://developers.cloudflare.com/r2/api/s3/api/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | LC_ALL=C.UTF-8 grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|[✅❌🚧] (ListParts|DeleteObjects|ListMultipartUploads|CreateMultipartUpload|UploadPart|CompleteMultipartUpload|AbortMultipartUpload|PutObject|DeleteObject|GetObject|PutBucketCors|PutBucketLifecycleConfiguration|GetBucketVersioning|PutBucketVersioning|PutObjectLockConfiguration) ↗︎|Checksum Algorithm FULL_OBJECT COMPOSITE CRC-64/NVME \(CRC64NVME\) [✅❌] [✅❌] CRC-32 \(CRC32\) [✅❌] [✅❌] CRC-32C \(CRC32C\) [✅❌] [✅❌] SHA-1 \(SHA1\) [✅❌] [✅❌] SHA-256 \(SHA256\) [✅❌] [✅❌]'
+$ q 'no POST' 'POST \(multipart form uploads via HTML forms\) is not currently supported'
+POST (multipart form uploads via HTML forms) is not currently supported
+$ q 'bearer' 'Anyone with the URL can perform the specified operation until it expires'
+Anyone with the URL can perform the specified operation until it expires
+$ q 'custom domains' 'Presigned URLs work with the S3 API domain \(<ACCOUNT_ID>\.r2\.cloudflarestorage\.com\) and cannot be used with custom domains'
+Presigned URLs work with the S3 API domain (<ACCOUNT_ID>.r2.cloudflarestorage.com) and cannot be used with custom domains
+$ q 'WAF HMAC' 'use the WAF HMAC validation feature \(requires Pro plan or above\)'
+use the WAF HMAC validation feature (requires Pro plan or above)
+$ page https://developers.cloudflare.com/r2/api/s3/api/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Nov 10, 2026
-Checksum Algorithm FULL_OBJECT COMPOSITE CRC-64/NVME (CRC64NVME) ✅ ❌ CRC-32 (CRC32) ❌ ✅ CRC-32C (CRC32C) ❌ ✅ SHA-1 (SHA1) ❌ ✅ SHA-256 (SHA256) ❌ ✅
-✅ PutBucketCors ↗︎
-✅ PutBucketLifecycleConfiguration ↗︎
-❌ GetBucketVersioning ↗︎
-❌ PutBucketVersioning ↗︎
-❌ PutObjectLockConfiguration ↗︎
-✅ GetObject ↗︎
-✅ PutObject ↗︎
-✅ DeleteObject ↗︎
-✅ DeleteObjects ↗︎
-✅ ListMultipartUploads ↗︎
-✅ CreateMultipartUpload ↗︎
-✅ CompleteMultipartUpload ↗︎
-✅ AbortMultipartUpload ↗︎
-✅ UploadPart ↗︎
-✅ ListParts ↗︎
-$ curl -sSL https://developers.cloudflare.com/r2/api/s3/api/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | LC_ALL=C.UTF-8 grep -o -E 'PutObject ↗︎ [✅❌🚧] Conditional Operations:.{1,6}[✅❌🚧] If-Match.{1,6}[✅❌🚧] If-Modified-Since.{1,6}[✅❌🚧] If-None-Match|UploadPart ↗︎ [✅❌🚧] System Metadata:.{1,6}[✅❌🚧] Content-MD5'
+$ q 'ListParts' '✅ ListParts'
+✅ ListParts
+$ q 'CreateMultipartUpload' '✅ CreateMultipartUpload'
+✅ CreateMultipartUpload
+$ q 'UploadPart' '✅ UploadPart ↗'
+✅ UploadPart ↗
+$ q 'CompleteMultipartUpload' '✅ CompleteMultipartUpload'
+✅ CompleteMultipartUpload
+$ q 'AbortMultipartUpload' '✅ AbortMultipartUpload'
+✅ AbortMultipartUpload
+$ q 'DeleteObject' '✅ DeleteObject ↗'
+✅ DeleteObject ↗
+$ q 'DeleteObjects' '✅ DeleteObjects ↗'
+✅ DeleteObjects ↗
+$ q 'lifecycle' '✅ PutBucketLifecycleConfiguration'
+✅ PutBucketLifecycleConfiguration
+$ q 'CORS' '✅ PutBucketCors'
+✅ PutBucketCors
+$ q 'versioning' '❌ PutBucketVersioning'
+❌ PutBucketVersioning
+$ q 'object lock' '❌ PutObjectLockConfiguration'
+❌ PutObjectLockConfiguration
+$ q 'conditional PutObject' 'PutObject ↗︎? ✅ Conditional Operations:.{1,12}If-Match.{1,12}If-Modified-Since.{1,12}If-None-Match'
 PutObject ↗︎ ✅ Conditional Operations:   ✅ If-Match   ✅ If-Modified-Since   ✅ If-None-Match
+$ q 'UploadPart Content-MD5' 'UploadPart ↗︎? ✅ System Metadata:.{1,8}✅ Content-MD5'
 UploadPart ↗︎ ✅ System Metadata:   ✅ Content-MD5
-$ curl -sSL https://developers.cloudflare.com/r2/api/s3/api/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -i -E 'PostObject|POST Object|1,?000 keys|Quiet' || echo "not found: PostObject (POST form upload), keys per DeleteObjects call"
-not found: PostObject (POST form upload), keys per DeleteObjects call
-$ curl -sSL https://developers.cloudflare.com/r2/platform/limits/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|Object key length 1,024 bytes|Object size [0-9.]+ [GT]iB per object|Maximum upload size [0-9] [0-9.]+ [GT]iB \(single-part\) / [0-9.]+ [GT]iB \(multi-part\)|Maximum upload parts 10,000|Maximum concurrent writes to the same object name \(key\) 1 per second|Maximum rate of bucket management operations per bucket 1 50 per second|Default bandwidth per account 100 Gbps upload / 100 Gbps download|Number of custom domains per bucket 100'
+$ q 'checksums' 'Checksum Algorithm FULL_OBJECT COMPOSITE CRC-64/NVME.{0,120}SHA-256 \(SHA256\) ❌ ✅'
+Checksum Algorithm FULL_OBJECT COMPOSITE CRC-64/NVME (CRC64NVME) ✅ ❌ CRC-32 (CRC32) ❌ ✅ CRC-32C (CRC32C) ❌ ✅ SHA-1 (SHA1) ❌ ✅ SHA-256 (SHA256) ❌ ✅
+$ q 'PostObject' 'PostObject'
+not found: PostObject
+$ q 'keys per DeleteObjects call' '(up to|maximum of) 1,?000 (keys|objects)'
+not found: keys per DeleteObjects call
+$ page https://developers.cloudflare.com/r2/platform/limits/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
-Maximum rate of bucket management operations per bucket 1 50 per second
-Number of custom domains per bucket 100
-Object key length 1,024 bytes
+$ q 'object size' 'Object size 5 TiB per object'
 Object size 5 TiB per object
+$ q 'object size footnote' 'The object size limit is 5 GiB less than 5 TiB, so 4\.995 TiB'
+The object size limit is 5 GiB less than 5 TiB, so 4.995 TiB
+$ q 'upload size' 'Maximum upload size [0-9 ]{0,3}5 GiB \(single-part\) / 4\.995 TiB \(multi-part\)'
 Maximum upload size 3 5 GiB (single-part) / 4.995 TiB (multi-part)
+$ q 'upload size footnote' 'The max upload size is 5 MiB less than 5 GiB, so 4\.995 GiB'
+The max upload size is 5 MiB less than 5 GiB, so 4.995 GiB
+$ q 'parts' 'Maximum upload parts 10,000'
 Maximum upload parts 10,000
+$ q 'bucket management rate' 'Maximum rate of bucket management operations per bucket [0-9 ]{0,3}50 per second'
+Maximum rate of bucket management operations per bucket 1 50 per second
+$ q 'its footnote' 'Bucket management operations include creating, deleting, listing, and configuring buckets\. This limit does not apply to reading or writing objects to a bucket'
+Bucket management operations include creating, deleting, listing, and configuring buckets. This limit does not apply to reading or writing objects to a bucket
+$ q 'writes to one key' 'Maximum concurrent writes to the same object name \(key\) [0-9 ]{0,3}1 per second'
 Maximum concurrent writes to the same object name (key) 1 per second
+$ q 'bandwidth' 'Default bandwidth per account 100 Gbps upload / 100 Gbps download'
 Default bandwidth per account 100 Gbps upload / 100 Gbps download
-$ curl -sSL https://developers.cloudflare.com/r2/platform/limits/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -i -E 'minimum part size|[^.]{0,60}(read|GET) requests per second[^.]{0,60}|minimum object size' || echo "not found: minimum part size, a per-bucket read request rate, minimum object size"
-not found: minimum part size, a per-bucket read request rate, minimum object size
-$ curl -sSL https://developers.cloudflare.com/r2/reference/data-location/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|Location Hints are a best effort and not a guarantee|wnam Western North America.{0,120}Oceania|Location Hints are only honored the first time a bucket with a given name|Jurisdictional Restrictions guarantee objects in a bucket are stored within a specific jurisdiction|eu European Union fedramp FedRAMP us United States'
+$ q 'read requests per second per bucket' '(read|GET) requests per second'
+not found: read requests per second per bucket
+$ page https://developers.cloudflare.com/r2/objects/upload-objects/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
+$ q 'when to use multipart' 'Large files, or when you need parallelism and resumability'
+Large files, or when you need parallelism and resumability
+$ q 'sizes' 'Maximum object size 5 GiB 5 TiB \(up to 10,000 parts\) Part size N/A 5 MiB – 5 GiB per part'
+Maximum object size 5 GiB 5 TiB (up to 10,000 parts) Part size N/A 5 MiB – 5 GiB per part
+$ q 'smallest part' 'Each part must be at least 5 MiB \(except the last part\)'
+Each part must be at least 5 MiB (except the last part)
+$ page https://developers.cloudflare.com/r2/reference/data-location/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
+Last updated Dec 8, 2026
+$ q 'hints best effort' 'Location Hints are a best effort and not a guarantee'
 Location Hints are a best effort and not a guarantee
+$ q 'hints' 'wnam Western North America enam Eastern North America weur Western Europe eeur Eastern Europe apac Asia-Pacific oc Oceania'
 wnam Western North America enam Eastern North America weur Western Europe eeur Eastern Europe apac Asia-Pacific oc Oceania
+$ q 'hint at creation only' 'Location Hints are only honored the first time a bucket with a given name'
 Location Hints are only honored the first time a bucket with a given name
-Jurisdictional Restrictions guarantee objects in a bucket are stored within a specific jurisdiction
+$ q 'jurisdictions' 'eu European Union fedramp FedRAMP us United States'
 eu European Union fedramp FedRAMP us United States
-$ curl -sSL https://developers.cloudflare.com/r2/reference/data-location/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -i -E 'India|Mumbai|Bangalore|South Asia' || echo "not found: India (no hint or jurisdiction names India; the nearest hint is apac)"
-not found: India (no hint or jurisdiction names India; the nearest hint is apac)
-$ curl -sSL https://developers.cloudflare.com/r2/buckets/object-lifecycles/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|object lifecycle rule to delete objects after 90 days|transition objects to Infrequent Access storage after 30 days|Buckets have a default lifecycle rule to expire multipart uploads seven days after initiation|Objects will typically be removed from a bucket within 24 hours of the x-amz-expiration value'
+$ q 'India named' 'India|Mumbai|Bangalore|Bengaluru'
+not found: India named
+$ page https://developers.cloudflare.com/r2/buckets/object-lifecycles/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
+$ q 'delete after days' 'object lifecycle rule to delete objects after 90 days'
 object lifecycle rule to delete objects after 90 days
-transition objects to Infrequent Access storage after 30 days
+$ q 'removal delay' 'Objects will typically be removed from a bucket within 24 hours of the x-amz-expiration value'
 Objects will typically be removed from a bucket within 24 hours of the x-amz-expiration value
+$ q 'default unfinished upload rule' 'Buckets have a default lifecycle rule to expire multipart uploads seven days after initiation'
 Buckets have a default lifecycle rule to expire multipart uploads seven days after initiation
-$ curl -sSL https://developers.cloudflare.com/r2/buckets/cors/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|An access key is only required when creating a presigned URL|Without a CORS policy, browser-based uploads and downloads using presigned URLs will fail, even though the presigned URL itself is valid|Expired presigned URLs return a 403 ExpiredRequest response|Set AllowedMethods to match the operations your presigned URLs perform'
+$ page https://developers.cloudflare.com/r2/buckets/cors/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 8, 2026
-An access key is only required when creating a presigned URL
+$ q 'CORS for browsers' 'Without a CORS policy, browser-based uploads and downloads using presigned URLs will fail, even though the presigned URL itself is valid'
 Without a CORS policy, browser-based uploads and downloads using presigned URLs will fail, even though the presigned URL itself is valid
+$ q 'expired URL' 'Expired presigned URLs return a 403 ExpiredRequest response'
 Expired presigned URLs return a 403 ExpiredRequest response
-Set AllowedMethods to match the operations your presigned URLs perform
-$ curl -sSL https://developers.cloudflare.com/r2/buckets/public-buckets/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|Expose your bucket as a custom domain under your control|To use features like WAF custom rules, caching, access controls, or Bot Management, you must configure your bucket behind a custom domain|These capabilities are not available when using the r2.dev development url|Domain access through a custom domain allows you to use Cloudflare Cache to accelerate access to your R2 bucket'
+$ page https://developers.cloudflare.com/r2/buckets/public-buckets/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Dec 6, 2026
-Expose your bucket as a custom domain under your control
+$ q 'custom domain features' 'To use features like WAF custom rules, caching, access controls, or Bot Management, you must configure your bucket behind a custom domain'
 To use features like WAF custom rules, caching, access controls, or Bot Management, you must configure your bucket behind a custom domain
-These capabilities are not available when using the r2.dev development url
+$ q 'cache' 'Domain access through a custom domain allows you to use Cloudflare Cache to accelerate access to your R2 bucket'
 Domain access through a custom domain allows you to use Cloudflare Cache to accelerate access to your R2 bucket
-$ curl -sSL https://developers.cloudflare.com/waf/custom-rules/use-cases/configure-token-authentication/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+|function requires a Cloudflare Pro, Business, or Enterprise plan'
+$ q 'r2.dev' 'These capabilities are not available when using the r2\.dev development url'
+These capabilities are not available when using the r2.dev development url
+$ page https://developers.cloudflare.com/waf/custom-rules/use-cases/configure-token-authentication/
+$ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated May 5, 2026
-function requires a Cloudflare Pro, Business, or Enterprise plan
-$ curl -sSL https://www.cloudflare.com/plans/ | sed -E 's/<[^>]+>//g' | tr -s ' \n' ' ' | grep -o -E 'Pro[A-Za-z]{0,3}For professional websites.{0,60}\$25/mo billed monthly'
+$ q 'plan' 'is_timed_hmac_valid_v0\(\) HMAC validation function requires a Cloudflare Pro, Business, or Enterprise plan'
+is_timed_hmac_valid_v0() HMAC validation function requires a Cloudflare Pro, Business, or Enterprise plan
+$ q 'token lifetime' 'The token lifetime in seconds \(for example, 3 hours = 10,800 seconds\)'
+The token lifetime in seconds (for example, 3 hours = 10,800 seconds)
+$ page https://www.cloudflare.com/plans/
+$ q 'Pro price' 'ProFor professional websites that aren.t business-critical\.\$20/mo billed annually, or \$25/mo billed monthly'
+ProFor professional websites that aren't business-critical.$20/mo billed annually, or $25/mo billed monthly
+$ q 'a page date (none seen on the plans page)' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
+not found: a page date (none seen on the plans page)
