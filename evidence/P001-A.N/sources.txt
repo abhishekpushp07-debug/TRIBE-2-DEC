@@ -1,11 +1,11 @@
-made at 980ce34
-$ # one bash shell runs every $ line in order: page fetches a page into P as plain text; q prints one fact from P, or "not found"
+made at 931d943
+$ # one bash shell runs every $ line in order: page puts a page in P as text; q prints one fact of P, or "not found"; sect cuts one section of A
 $ date -u +%F
 2026-12-12
 $ curl --version | head -1 | cut -d' ' -f1-2
 curl 8.5.0
 $ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g' | tr -s ' \n' ' '); }
-$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }; sect() { awk -v s="$1" '{i=index($0,s); if(i){r=substr($0,i); j=index(r," This request "); if(j) print substr(r,1,j-1)}}' <<<"$A"; }
 $ page https://docs.digitalocean.com/products/spaces/details/limits/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 19 Nov 2026
@@ -113,7 +113,7 @@ $ q 'PostObject' 'PostObjectUploads an object using a browser-based form POST'
 PostObjectUploads an object using a browser-based form POST
 $ q 'object lock configuration' 'PutObjectLockConfiguration[A-Z][a-z]+'
 not found: object lock configuration
-$ A=$P; P=$(sed -E 's/.*PutObjectUploads an object//; s/ This request .*//' <<<"$A")   # P is now PutObject's section only
+$ A=$P; P=$(sect 'PutObjectUploads an object'); [ -n "$P" ] || echo "not found: PutObject's section, from its heading to its first example"
 $ q 'PutObject: Content-MD5' 'Content-MD5'
 Content-MD5
 $ q 'PutObject: SHA-256 checksum' 'x-amz-checksum-sha256'
@@ -128,12 +128,12 @@ $ q 'PutObject: If-None-Match' 'If-None-Match'
 not found: PutObject: If-None-Match
 $ q 'PutObject: If-Match' 'If-Match'
 not found: PutObject: If-Match
-$ P=$(sed -E 's/.*UploadPartUploads a part of an object//; s/ This request .*//' <<<"$A")   # P is now UploadPart's section only
+$ P=$(sect 'UploadPartUploads a part of an object'); q 'UploadPart' 'UploadPartUploads a part of an object'   # P is UploadPart's section
+UploadPartUploads a part of an object
 $ q 'UploadPart: Content-MD5' 'Content-MD5'
 Content-MD5
-$ q 'UploadPart: SHA-256 checksum' 'x-amz-checksum-sha256'
+$ q 'UploadPart: SHA-256 checksum' 'x-amz-checksum-sha256'; P=$A
 x-amz-checksum-sha256
-$ P=$A
 $ page https://docs.digitalocean.com/products/spaces/how-to/set-file-permissions/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
 Last verified 18 Nov 2026
