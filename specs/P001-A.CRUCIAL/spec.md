@@ -290,8 +290,8 @@ Known limit, latent (X46, C4-F4): X34 judges a hands commit that enters the line
     - `scripts/pg-bootstrap.sh`, `scripts/test-db.sh`, `packages/contracts/scripts/check.mjs`.
   - **Budget code:** `scripts/budget.py`, `scripts/cost-report.py`, `plan/cost-ledger.csv`.
   - **Their tests:**
-    - `scripts/test/gate.test.mjs`, `mutate.test.mjs`, `planted.test.mjs`, `evidence.test.mjs`, `tools.test.mjs`, `summaries.test.mjs`, `suite.test.mjs`, `mobile-lint.test.mjs`, `budget.test.mjs`, `cost-report.test.mjs`, `crucial.test.mjs`, `p001-verify-steps.test.mjs`, `p007-contract.test.mjs` and `p007-issuer.test.mjs`, each under `scripts/test/`;
-    - `scripts/test/known-red.json`;
+    - `scripts/test/gate.test.mjs`, `mutate.test.mjs`, `planted.test.mjs`, `evidence.test.mjs`, `tools.test.mjs`, `summaries.test.mjs`, `suite.test.mjs`, `mobile-lint.test.mjs`, `budget.test.mjs`, `cost-report.test.mjs`, `crucial.test.mjs`, `p007-contract.test.mjs` and `p007-issuer.test.mjs`, each under `scripts/test/`;
+    - `scripts/test/known-red.json`, and `scripts/test/test-names.json` (ruling B2 of 12 Dec, which takes it out of "Out of scope": it guards Rule 10, since a hands pocket could otherwise delete a test and its name together; the head writes it at every merge, so the hands lose nothing);
     - `scripts/test/p001-platform-facts.test.mjs` (X12) and `scripts/test/p001-progress.test.mjs` (X16: it runs `scripts/progress.py`, listed by X9).
     - T002 adds any other test file that runs a listed script.
   - **Defect lists:** `specs/P001-A.GP-tools/defects/gate.json`, `budget.json`, `summaries.json`, and `specs/P001-A.CRUCIAL/defects/`.
@@ -303,10 +303,10 @@ Known limit, latent (X46, C4-F4): X34 judges a hands commit that enters the line
   - **App code and its tests:** `apps/api/`, `apps/worker/`, `apps/issuer/`, `apps/shim/` (X4: the folder, since Python imports from the folder of `server.py` first), `packages/policy/`, `packages/contracts/`, `packages/validators/`, `db/`.
   - **Legacy folders, until S4 moves them:** `backend/`, `frontend/`, `mobile/`, `test_reports/`.
 - **Later units:** each new crucial pocket adds its own files, red logs and evidence in the commit that writes its task line.
+- **At the merge of tribe for T003 (12 Dec):** P001-A.B version 3 deleted `scripts/verify-steps.mjs` and `scripts/test/p001-verify-steps.test.mjs` (D-219), so the test is no longer required above (review B3, finding 3). Their two entries stay in the list until the head rules, each a warning: B's T013, a `[head]` line written after the anchor, names both paths, and without the entries R4 fails it twice (measured on the merge). B's version 3 entries joined the list, as SUITE's are listed: `scripts/test/p001-make-test.test.mjs` (a test of the Makefile's test recipe), `specs/P001-A.B/defects/` and `evidence/P001-A.B.mut-*/`. `evidence/P001-A.CRUCIAL/list-derivation.txt` follows tribe's tree at the merge.
 
 ## Out of scope
 - A hands commit that leaves out its trailer. The check trusts the trailer, and every hands brief requires it.
-- `scripts/test/test-names.json`. The hands add test names in ordinary pockets, and a removed name shows in review.
 - Waivers. A hands commit that touched a crucial path is dropped from its unmerged branch, and the head rebuilds that work. The merge gate keeps such a commit out of `tribe`.
 
 ## How success is measured

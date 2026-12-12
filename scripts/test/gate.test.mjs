@@ -587,7 +587,8 @@ test("redlog: a fake failing-tests section printed by a passing test does not co
 // R48, R59, R60: every git call of the five tools starts with these settings and runs with these variables, and with no other
 // GIT_ variable.
 const HARDENED = {
-  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"],
+  args: ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false",
+    "-c", "advice.graftFileDeprecated=false"],
   env: { GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" },
 };
 const baseOf = (d) => JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")).base;
@@ -878,12 +879,151 @@ test("gate: an emptied production file is a change", () => {
 
 test("gate: git output over 64 KiB is read whole", () => {
   // R4 M6 (R64): this repository's ls-tree output is over 300 KB, and a 64 KiB buffer crashed the real gate (small-buffer). Here
-  // the base holds 300 files with long names, so its ls-tree output passes 64 KiB.
+  // the base holds 1,500 files with long names, so its ls-tree output passes 256 KiB, as the repository's does: git is then still
+  // writing when the reader passes 64 KiB (a pipe holds 64 KiB), so the buffer's kill stops it. With 300 files (about 80 KB) git
+  // could write it all and exit first, and the gate read the whole output: the plant survived one run (R73).
   const { d, g } = repo();
-  for (let i = 0; i < 300; i++) put(d, `docs/${"n".repeat(200)}-${i}.md`, `${i}\n`);
+  for (let i = 0; i < 1500; i++) put(d, `docs/${"n".repeat(200)}-${i}.md`, `${i}\n`);
   commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
-  assert.ok(g("ls-tree", "-r", "-z", baseOf(d)).length > 65536);
+  assert.ok(g("ls-tree", "-r", "-z", baseOf(d)).length > 1 << 18);
   put(d, "src/new.ts", "export const b = 2;\n");
   const r = gate(d);
   assert.equal(r.production_files_changed, 1); assert.deepEqual(r.problems, [noRedLog(d, "src/new.ts")]);
+});
+
+// Follow-ups after the last check of round 5 (R67 to R73).
+// A clone of d that holds only its newest n commits, as a cloud session's clone holds its newest 50.
+function shallow(d, n) {
+  const c = join(tmp(), "clone"), g = (...a) => execFileSync("git", a, { cwd: c, encoding: "utf8" });
+  execFileSync("git", ["clone", "-q", `--depth=${n}`, pathToFileURL(d).href, c]); g("config", "user.email", "t@t"); g("config", "user.name", "t");
+  assert.equal(g("rev-parse", "--is-shallow-repository"), "true\n");
+  return c;
+}
+// A repository whose base is its third commit, with two commits after it: a clone of depth 1 lacks the base, one of depth 3 holds it.
+// The last commit also holds a card and a file in test/, so that a clone has the folders specs/ and test/.
+function deepRepo() {
+  const r = repo(); put(r.d, "docs/a.md", "1\n"); commit(r.d, "2026-03-01T10:00:00Z"); rebase(r.d, r.g);
+  put(r.d, "src/new.ts", "export const b = 2;\n"); put(r.d, "specs/PX/CARD.md", "# PX\n"); put(r.d, "test/README.md", "tests\n"); commit(r.d, "2026-03-03T10:00:00Z");
+  return r;
+}
+
+test("redlog: a base the clone does not hold is refused, not recorded as null", () => {
+  // R5 F1 (R67): in a clone cut above the base, every path read as absent at the base, so the red log wrote at_base null, and in
+  // the full clone the gate then named an unchanged file "changed before its red log". A clone that holds the base records as the
+  // full one does, and a path that the base does not hold is still null.
+  const { d } = deepRepo(), cut = shallow(d, 1), r = record(cut, "PX-S", "src/old.ts");
+  assert.equal(r.status, 1, r.stdout); assert.equal(existsSync(join(cut, "redlogs", "PX-S.json")), false, "a red log was written");
+  assert.match(r.stderr, new RegExp(`^rejected: the base ${baseOf(d)} is not in this repository .*git fetch --unshallow`));
+  const covers = (dir) => {
+    const rec = spawnSync(process.execPath, [join(S, "redlog.mjs"), "record", "PX-S", "--covers", "src/old.ts", "src/gone.ts", "--", "bash", "-c", failing(dir, "s.test.mjs", 'test("t", () => assert.equal(1, 2));')],
+      { cwd: dir, encoding: "utf8", env: { ...process.env, GATE_ROOT: dir } });
+    assert.equal(rec.status, 0, rec.stderr); return JSON.parse(rec.stdout).covers;
+  };
+  const full = covers(d);
+  assert.match(full[0].at_base, /^[0-9a-f]{40}$/); assert.equal(full[0].at_record, full[0].at_base); assert.deepEqual(full[1], { path: "src/gone.ts", at_base: null, at_record: null });
+  assert.deepEqual(covers(shallow(d, 3)), full);
+});
+
+test("gate: a base the clone does not hold fails the gate", () => {
+  // R5 F1 (R67): the gate reads the base's tree (row 3). In a clone cut above the base git cannot, and the gate stops with git's
+  // error, never a verdict; a clone that holds the base gives the full clone's verdict.
+  const { d } = deepRepo(), r = run(shallow(d, 1), "gate.mjs", ["check"]);
+  assert.notEqual(r.status, 0); assert.equal(r.stdout, ""); assert.match(r.stderr, /^Error: git ls-tree failed: fatal: not a tree object/m);
+  assert.deepEqual(gate(shallow(d, 3)).problems, [noRedLog(d, "src/new.ts")]); assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts")]);
+});
+
+test("tools: a failing git call reports git's fatal line, not a hint", async () => {
+  // R5 F2 (R68): GIT_GRAFT_FILE makes git print a deprecation hint before its error, and the runner reported the hint's first
+  // line, which names nothing. The runner turns that advice off, and reports git's first fatal: or error: line, else its first.
+  const { d } = repo(), { git } = await import(pathToFileURL(join(S, "hardened-git.mjs")).href);
+  assert.throws(() => git(["rev-list", "-1", "HEAD", "--", "/dev/null"], { cwd: d }), { message: /^git rev-list failed: fatal: \/dev\/null: '\/dev\/null' is outside repository/ });
+  // A git first on PATH that prints its lines and fails: the gate stops at its first call, with the line that names the failure.
+  const bin = tmp();
+  for (const [text, line] of [["hint: a hint\\nwarning: a warning\\nerror: the cause\\nfatal: the end\\n", "error: the cause"], ["hint: a hint\\nfatal: the cause\\n", "fatal: the cause"], ["usage: git x\\n\\n   or: git y\\n", "usage: git x"]]) {
+    writeFileSync(join(bin, "git"), `#!/bin/sh\nprintf '${text}' >&2\nexit 128\n`, { mode: 0o755 });
+    const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, PATH: `${bin}:${process.env.PATH}` } });
+    assert.notEqual(r.status, 0); assert.match(r.stderr, new RegExp(`^Error: git \\S+ failed: ${line}$`, "m"), line);
+  }
+});
+
+test("gate: with core.fileMode false, chmod +x alone is no change and the index's 100755 is a change", () => {
+  // R5 F3 (R69): the gate read a file's mode from the file even where core.fileMode is false (git sets it on a file system without
+  // exec bits), so there every production file read as 100755, a change, and a mode git takes from the index went unseen. There a
+  // file's mode is the index's, as git takes it: a tracked file's (100644 or 100755), else 100644; a link is 120000.
+  const { d, g } = repo();
+  put(d, "src/b.ts", "export const b = 1;\n"); put(d, "src/c.ts", "export const c = 1;\n"); symlinkSync("old.ts", join(d, "src", "l.ts")); symlinkSync("old.ts", join(d, "src", "k.ts"));
+  commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  chmodSync(join(d, "src", "old.ts"), 0o755);  // as a file system without exec bits shows a file
+  g("config", "--unset", "core.fileMode"); assert.deepEqual(gate(d).problems, [noRedLog(d, "src/old.ts")], "unset, core.fileMode is true");
+  g("config", "core.fileMode", "false");
+  g("update-index", "--chmod=+x", "src/b.ts");  // git commits src/b.ts as 100755
+  g("rm", "-q", "--cached", "src/c.ts"); chmodSync(join(d, "src", "c.ts"), 0o755);  // untracked: git would add it as 100644, as at the base
+  rmSync(join(d, "src", "l.ts")); writeFileSync(join(d, "src", "l.ts"), "old.ts");  // a file that holds the link's text is 100644; src/k.ts stays a link
+  assert.deepEqual(gate(d).problems, ["src/b.ts", "src/l.ts"].map((p) => noRedLog(d, p)));
+  // An unmerged path takes the mode of stage 2 (ours, here the base's 100755), not of stage 1 (the merge base's 100644).
+  const m = repo();
+  put(m.d, "src/m.ts", "one\n"); commit(m.d, "2026-03-01T10:00:00Z"); m.g("checkout", "-qb", "side"); put(m.d, "src/m.ts", "side\n"); commit(m.d, "2026-03-02T10:00:00Z");
+  m.g("checkout", "-q", "-"); put(m.d, "src/m.ts", "ours\n"); chmodSync(join(m.d, "src", "m.ts"), 0o755); commit(m.d, "2026-03-03T10:00:00Z"); rebase(m.d, m.g);
+  assert.equal(spawnSync("git", ["merge", "-q", "side"], { cwd: m.d }).status, 1, "the merge conflicts");
+  m.g("checkout", "--ours", "src/m.ts"); m.g("config", "core.fileMode", "false"); chmodSync(join(m.d, "src", "m.ts"), 0o644);
+  assert.match(m.g("ls-files", "-s", "src/m.ts"), /^100644 \S+ 1\t.*\n100755 \S+ 2\t.*\n100644 \S+ 3\t/);
+  assert.deepEqual(gate(m.d).problems, []);
+});
+
+test("gate: a production file whose name is not UTF-8 is read", () => {
+  // R5 F4 (R70): the gate decoded git's -z output as UTF-8, so a Latin-1 name read as another name, which is absent: a new or
+  // edited src/caf\xe9.ts was no change. Paths are bytes; a name is decoded only to be printed, and a UTF-8 name, in a production
+  // folder or in a red log, is matched as before.
+  const { d, g } = repo(), latin = (p) => Buffer.concat([Buffer.from(`${d}/`), Buffer.from(p, "latin1")]);
+  put(d, "gate.config.json", JSON.stringify({ ...JSON.parse(readFileSync(join(d, "gate.config.json"), "utf8")), production: ["src/", "ü/"], exempt: ["src/é.ts"] }));
+  writeFileSync(latin("src/caf\xe9.ts"), "export const c = 1;\n"); commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  assert.deepEqual(gate(d).problems, []);
+  writeFileSync(latin("src/caf\xe9.ts"), "export const c = 2;\n"); put(d, "ü/a.ts", "export const u = 1;\n"); put(d, "src/é.ts", "export const e = 1;\n");
+  assert.equal(record(d, "PX-U", "src/naïve.ts").status, 0); put(d, "src/naïve.ts", "export const n = 1;\n");
+  const r = gate(d);
+  assert.equal(r.production_files_changed, 4); assert.deepEqual(r.problems, [noRedLog(d, "src/caf\ufffd.ts"), noRedLog(d, "ü/a.ts")]);
+});
+
+test("redlog: a covered link that did not change is not changed before its red log", () => {
+  // R5 F5 (R71): the red log hashed the file a link points to, while the base holds the link's text, so a red log that covered an
+  // unchanged production link failed the gate. It reads a path as the gate does, through the runner's one reader.
+  const { d, g } = repo(); symlinkSync("old.ts", join(d, "src", "l.ts")); commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  const rec = record(d, "PX-K", "src/l.ts"); assert.equal(rec.status, 0, rec.stderr);
+  const [c] = JSON.parse(rec.stdout).covers; assert.match(String(c.at_base), /^[0-9a-f]{40}$/); assert.equal(c.at_record, c.at_base);
+  assert.deepEqual(gate(d).problems, []);
+});
+
+// R73 (N7): killing tests for the five plants of the round-5 check that lived.
+test("gate: a file only its group may execute is 100644", () => {
+  // p1: git records 100755 only for a file its owner may execute; a group or other exec bit alone is no change.
+  const { d } = repo(); chmodSync(join(d, "src", "old.ts"), 0o655);
+  assert.deepEqual(gate(d).problems, []);
+});
+
+test("gate: a folder replaced by a file is read, not a crash", () => {
+  // p3: the index lists src/dir/a.ts, but src/dir is now a file, so its open fails with ENOTDIR: src/dir/a.ts is absent, as a
+  // deleted file is, and src/dir is a new file.
+  const { d, g } = repo(); put(d, "src/dir/a.ts", "export const a = 1;\n"); commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  rmSync(join(d, "src", "dir"), { recursive: true }); put(d, "src/dir", "export const f = 1;\n");
+  assert.deepEqual(gate(d).problems, [noRedLog(d, "src/dir")]);
+});
+
+test("gate: an ignore rule only in the default XDG ignore file still hides its file", () => {
+  // p5: with no core.excludesFile in the user's config, git reads $XDG_CONFIG_HOME/git/ignore; the gate then passes no excludes
+  // file, so git still reads that one.
+  const { d } = repo(), home = tmp(); put(home, ".config/git/ignore", "src/local.ts\n");
+  put(d, "src/local.ts", "export const l = 1;\n"); put(d, "src/new.ts", "export const b = 2;\n");
+  assert.deepEqual(gate(d, { HOME: home, XDG_CONFIG_HOME: join(home, ".config") }).problems, [noRedLog(d, "src/new.ts")]);
+});
+
+test("gate: a binary production file is hashed from its bytes", () => {
+  // p7: a file read as UTF-8 text turns each byte that is not UTF-8 into U+FFFD, so an unchanged binary file would read as
+  // changed: against the base, in a red log and in mutation evidence. Every hash is made from the bytes as they are.
+  const { d, g } = libRepo("a"), bytes = Buffer.from(Array.from({ length: 256 }, (_, i) => i)), hash = (p) => execFileSync("git", ["hash-object", "--", p], { cwd: d, encoding: "utf8" }).trim();
+  writeFileSync(join(d, "src", "logo.bin"), bytes); writeFileSync(join(d, "test", "fixture.bin"), bytes);
+  listed(d, "PX.a", "lib/a.mjs", [], { blobs: Object.fromEntries(["lib/a.mjs", "test/lib.test.mjs", "test/fixture.bin"].map((p) => [p, hash(p)])) }, { binds: ["test/fixture.bin"] });
+  commit(d, "2026-03-01T10:00:00Z"); rebase(d, g);
+  const rec = record(d, "PX-B", "src/logo.bin"); assert.equal(rec.status, 0, rec.stderr);
+  const [c] = JSON.parse(rec.stdout).covers; assert.equal(c.at_base, hash("src/logo.bin")); assert.equal(c.at_record, c.at_base);
+  assert.deepEqual(gate(d).problems, []);
 });

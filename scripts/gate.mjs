@@ -1,43 +1,48 @@
 // P005 B (REQ-1409, D-145): the tests-first gate, run by `make verify`. Every production file changed since the phase base
 // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
 // P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence;
-// R50, R61-R63, R65: it reads each changed path's mode and bytes itself and refuses a work tree git puts elsewhere.
+// R50, R61-R63, R65, R69, R70: it reads each changed path's mode and bytes itself, as git would record them, with paths as bytes,
+// and refuses a work tree git puts elsewhere.
 import { spawnSync } from "node:child_process";
-import { closeSync, constants, existsSync, fstatSync, openSync, readdirSync, readFileSync, readlinkSync, realpathSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
-import { blobOf, blobs, excludesFile, git as run } from "./hardened-git.mjs";
+import { blobs, entryOf, excludesFile, git as run } from "./hardened-git.mjs";
 const root = process.env.GATE_ROOT || process.cwd();
 const cfg = JSON.parse(readFileSync(join(root, process.env.GATE_CONFIG || "gate.config.json"), "utf8"));
 const git = (...a) => run(a, { cwd: root });  // R48: through the hardened runner only
+// R70 (N4): a path is bytes, held as a string of one character per byte (latin1); a path from a file of the gate's (its config, a
+// red log) is turned into its UTF-8 bytes to be compared, and a path is decoded as UTF-8 only to be printed.
+const bytes = (s) => Buffer.from(s).toString("latin1"), shown = (p) => Buffer.from(p, "latin1").toString();
 // src/testing/ is production code (the app imports it); only test/ folders, *.test.* files and build output are not.
-const isProd = (p) => cfg.production.some((x) => p.startsWith(x)) && !/(^|\/)test\/|\.test\.|(^|\/)dist\//.test(p);
+const production = cfg.production.map(bytes), exempt = (cfg.exempt ?? []).map(bytes);
+const isProd = (p) => production.some((x) => p.startsWith(x)) && !/(^|\/)test\/|\.test\.|(^|\/)dist\//.test(p);
 // R50: what changed since the base is read from the bytes, never from git's view of the working tree (a diff against it, or
 // status), which an fsmonitor command, a clean filter, the index's stat cache or its assume-unchanged and skip-worktree bits
 // can hide a change from. The paths are those of the index and the untracked files that no ignore file hides (what a commit
 // can hold); a production path counts when its mode or its blob is not the base's (R61). A deleted file is not there: it has no
 // code that could predate its test (P006: the legacy app is replaced).
-const z = (...a) => git(...a).split("\0").filter(Boolean);
+const z = (...a) => run(a, { cwd: root, encoding: "latin1" }).split("\0").filter(Boolean);
 // R65 (M7): git's work tree must be the root; a core.worktree that names another folder would list that folder's files.
 const top = git("rev-parse", "--show-toplevel").replace(/\n$/, "");
 const atBase = new Map(z("ls-tree", "-r", "-z", cfg.base).map((e) => { const t = e.indexOf("\t"), [mode, , id] = e.slice(0, t).split(" "); return [e.slice(t + 1), `${mode} ${id}`]; }));
-// R61, R63 (M3, M5): a path's mode and blob as git would record them, from one open that follows no link, so that its kind,
-// mode and bytes are those of one file: 120000 and its text for a link, 100755 for a file its owner may execute, else 100644.
-// A path that is gone by the time it is read (it vanished after the listing) is absent, as a deleted file is, and so is one
-// that is neither a file nor a link (a folder, or a fifo, which O_NONBLOCK opens without waiting).
-const gone = (e) => ["ENOENT", "ENOTDIR", "EINVAL"].includes(e.code);
+// The index's paths, each with its mode: an unmerged path's is that of stage 2 (ours), else of its first stage, as git add takes it.
+const index = new Map();
+for (const e of z("ls-files", "-s", "-z")) { const t = e.indexOf("\t"), [mode, , stage] = e.slice(0, t).split(" "), p = e.slice(t + 1); if (!index.has(p) || stage === "2") index.set(p, mode); }
+// R69 (N3): the repository's own core.fileMode (row 17), read as git reads it; unset, it is true.
+const fileMode = git("config", "--bool", "--default=true", "--get", "core.fileMode").trim() !== "false";
+// R61, R63, R69 (M3, M5, N3): a path's mode and blob as git would record them, read by the runner's one reader (entryOf). Where
+// core.fileMode is false (git sets it on a file system without exec bits), a file's mode is the index's, as git takes it: a
+// tracked file keeps its index mode (100644 or 100755), any other file is 100644; a link is 120000 either way.
 function entry(p) {
-  const at = join(root, p);
-  let fd;
-  try { fd = openSync(at, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK); } catch (e) {
-    if (e.code !== "ELOOP") { if (gone(e)) return null; throw e; }
-    try { return `120000 ${blobOf(root, readlinkSync(at, "buffer"))}`; } catch (e2) { if (gone(e2)) return null; throw e2; }
-  }
-  try { const s = fstatSync(fd); return s.isFile() ? `${s.mode & 0o100 ? "100755" : "100644"} ${blobOf(root, readFileSync(fd))}` : null; } finally { closeSync(fd); }
+  const e = entryOf(root, Buffer.from(p, "latin1"));
+  if (!e) return null;
+  const was = index.get(p), m = fileMode || e.mode === "120000" ? e.mode : /^100(644|755)$/.test(was) ? was : "100644";
+  return `${m} ${e.id}`;
 }
 // R62 (M4): the untracked files are listed with the user's excludes file, the one setting read from the user's config.
 const excludes = excludesFile(root);
 const others = z(...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "ls-files", "-z", "--others", "--exclude-standard");
-const paths = [...new Set([...z("ls-files", "-z"), ...others])].filter(isProd);
+const paths = [...new Set([...index.keys(), ...others])].filter(isProd);
 const changed = new Set(paths.filter((p) => { const now = entry(p); return now !== null && now !== atBase.get(p); }));
 const entries = (existsSync(join(root, cfg.ledger)) ? readdirSync(join(root, cfg.ledger)) : []).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(readFileSync(join(root, cfg.ledger, f), "utf8")));
 const covered = new Map(); const problems = [];
@@ -45,14 +50,15 @@ if (realpathSync(top) !== realpathSync(root)) problems.push(`git's work tree is 
 // The earliest red log of a file must see it untouched since the base; later pockets may add red logs for it.
 // (Limit, V-38: this proves tests came first per file and per pocket, not per individual edit.)
 for (const e of [...entries].sort((a, b) => a.recorded_at.localeCompare(b.recorded_at))) for (const c of e.covers) {
-  if ((cfg.exempt ?? []).includes(c.path)) continue;  // the gate's own root of trust: covered by the manual red log P005-B-manual
+  const p = bytes(c.path);
+  if (exempt.includes(p)) continue;  // the gate's own root of trust: covered by the manual red log P005-B-manual
   // Older entries may hold a non-id for "absent"; an id has 40 hex digits, or 64 in a SHA-256 repository (R63).
   const id = (v) => (typeof v === "string" && /^[0-9a-f]{40}([0-9a-f]{24})?$/.test(v) ? v : null);
   // Absent when the red log was recorded (never written, or deleted first) also counts: whatever is there now came after it.
-  if (!covered.has(c.path) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
-  if (!covered.has(c.path)) covered.set(c.path, e.pocket);
+  if (!covered.has(p) && id(c.at_record) !== null && id(c.at_record) !== id(c.at_base)) problems.push(`${c.path}: changed before its red log (${e.pocket}, ${e.recorded_at})`);
+  if (!covered.has(p)) covered.set(p, e.pocket);
 }
-for (const p of [...changed].sort()) if (!covered.has(p) && !(cfg.exempt ?? []).includes(p)) problems.push(`${p}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
+for (const p of [...changed].sort()) if (!covered.has(p) && !exempt.includes(p)) problems.push(`${shown(p)}: production file changed since ${cfg.base.slice(0, 7)} with no red log`);
 // Cards (R13, R14): scripts/summaries.mjs prints each false or stale item on a line led by its card's path, and exits 1.
 // Any other failure (a crash, a missing script) is one problem with its error: the gate never passes cards it did not check.
 for (const [cmd, kind] of [["check", "false card"], ["stale", "stale card"]]) {

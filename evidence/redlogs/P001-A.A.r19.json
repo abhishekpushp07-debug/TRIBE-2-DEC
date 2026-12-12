@@ -1,0 +1,31 @@
+{
+ "pocket": "P001-A.A.r19",
+ "recorded_at": "2026-12-11T20:47:49.677Z",
+ "head": "748b4bed1906501d0a4964703fab55d8fcf59b21",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/p001/platform-facts.sh",
+  "?? evidence/redlogs/P001-A.A.r13.json",
+  "?? evidence/redlogs/P001-A.A.r13.log",
+  "?? evidence/redlogs/P001-A.A.r14.json",
+  "?? evidence/redlogs/P001-A.A.r14.log",
+  "?? evidence/redlogs/P001-A.A.r15.json",
+  "?? evidence/redlogs/P001-A.A.r15.log",
+  "?? evidence/redlogs/P001-A.A.r16.json",
+  "?? evidence/redlogs/P001-A.A.r16.log",
+  "?? evidence/redlogs/P001-A.A.r17.json",
+  "?? evidence/redlogs/P001-A.A.r17.log",
+  "?? evidence/redlogs/P001-A.A.r18.json",
+  "?? evidence/redlogs/P001-A.A.r18.log"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-platform-facts.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/platform-facts.sh",
+   "at_base": null,
+   "at_record": "728f1d197bb9511379bd04061ab9ce81e1a18083"
+  }
+ ],
+ "log": "P001-A.A.r19.log"
+}

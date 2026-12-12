@@ -1,0 +1,103 @@
+✔ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (89.744406ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (35.649412ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (56.035782ms)
+✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (76.682704ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk, made and installed from zero, and HOME holds nothing else (78.518634ms)
+✖ R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder (12.919586ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so; with ANDROID_HOME set it needs no HOME (28.632282ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (29.339302ms)
+✔ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (165.971615ms)
+✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (31.056615ms)
+✔ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (54.282184ms)
+✔ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (49.988009ms)
+✔ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (41.213801ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (33.21193ms)
+✔ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2095.308268ms)
+✖ R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere (389.406307ms)
+✔ R11 an empty cmdline-tools folder, or a link to a folder, is used as it is: the install puts latest in it (203.726121ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 15
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3565.718634
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:220:1
+✖ R1 a relative ANDROID_HOME that starts with - is a path, never an option: the install goes into that folder (12.919586ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   1,
+  +   '',
+  +   "mkdir: invalid option -- 's'\nTry 'mkdir --help' for more information.\n"
+  -   0,
+  -   'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+  -     'android-sdk: downloading android-cli\n' +
+  -     'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+  -     "android-sdk: installed (<scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-1XiMGK/-sdk)\n",
+  -   'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:225:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, '', "mkdir: invalid option -- 's'\nTry 'mkdir --help' for more information.\n" ],
+    expected: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-1XiMGK/-sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:323:1
+✖ R11 anything in the way is refused with exit 6 before any download and left as it was: an SDK folder, cmdline-tools, .android or .android/bin that is a regular file, a link to nowhere or a FIFO; a folder, a link or a FIFO at .android/bin/android-cli; a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) or a link to nowhere (389.406307ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  ... Skipped lines
+  
+    [
+      [
+        'cmdline-tools/latest',
+        '23.0',
+        6,
+  ...
+        'a link to a regular file',
+  +     1,
+  +     'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n',
+  +     "<scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-OMIoDv/android-sdk.sh: line 39: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-OMIoDv/sdk/.download.5nxpx7/commandlinetools-linux-17093898_latest.zip: No such file or directory\n",
+  -     6,
+  -     "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-OMIoDv/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n",
+  -     '',
+        [
+          'a regular file 31 1796837893580.2717',
+          'android-cli 14 1796837893580.2717'
+        ],
+  +     [
+  +       [
+  +         'curl'
+  +       ]
+  +     ]
+  -     []
+      ],
+      [
+        '.android/bin/android-cli',
+        'a link to nowhere',
+        6,
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:347:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'cmdline-tools/latest', '23.0', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-T6HiQB/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '24.1', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-ZsbVnX/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '2.0', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-MT7oVZ/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '24.0.1', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-nCvbit/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '2400', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-UBwlWj/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-tPKx5a/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-8eTBdZ/sdk is not a folder; move it away, then run again\n", '', [Array], [] ], [ '', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-bbhVAj/sdk is not a folder; move it away, then run again\n", '', [Array], [] ], [ '', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-Nswyta/sdk is not a folder; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-UtVNl0/sdk/cmdline-tools is not a folder; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-28aCo0/sdk/cmdline-tools is not a folder; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-cgDH3y/sdk/cmdline-tools is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-rJnLTA/sdk/.android is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-ScDQ5g/sdk/.android is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-qOvnhB/sdk/.android is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-kT1aMj/sdk/.android/bin is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-eEVPcN/sdk/.android/bin is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-nhLqKs/sdk/.android/bin is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a folder', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-zEHOeB/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a link to a folder', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-FPW0hn/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a link to a regular file', 1, 'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n', "<scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-OMIoDv/android-sdk.sh: line 39: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-OMIoDv/sdk/.download.5nxpx7/commandlinetools-linux-17093898_latest.zip: No such file or directory\n", [Array], [Array] ], [ '.android/bin/android-cli', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-ErZ716/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-C3dfhW/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ] ],
+    expected: [ [ 'cmdline-tools/latest', '23.0', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-T6HiQB/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '24.1', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-ZsbVnX/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '2.0', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-MT7oVZ/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '24.0.1', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-nCvbit/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', '2400', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-UBwlWj/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools/latest', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-tPKx5a/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '', [Array], [] ], [ '', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-8eTBdZ/sdk is not a folder; move it away, then run again\n", '', [Array], [] ], [ '', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-bbhVAj/sdk is not a folder; move it away, then run again\n", '', [Array], [] ], [ '', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-Nswyta/sdk is not a folder; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-UtVNl0/sdk/cmdline-tools is not a folder; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-28aCo0/sdk/cmdline-tools is not a folder; move it away, then run again\n", '', [Array], [] ], [ 'cmdline-tools', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-cgDH3y/sdk/cmdline-tools is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-rJnLTA/sdk/.android is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-ScDQ5g/sdk/.android is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-qOvnhB/sdk/.android is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin', 'a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-kT1aMj/sdk/.android/bin is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-eEVPcN/sdk/.android/bin is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-nhLqKs/sdk/.android/bin is not a folder; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a folder', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-zEHOeB/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a link to a folder', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-FPW0hn/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a link to a regular file', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-OMIoDv/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a link to nowhere', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-ErZ716/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ], [ '.android/bin/android-cli', 'a FIFO', 6, "android-sdk: <scratch>/rework-I3f/tmp/r11/p001 sdk $(false) '\\-C3dfhW/sdk/.android/bin/android-cli is not a regular file; move it away, then run again\n", '', [Array], [] ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

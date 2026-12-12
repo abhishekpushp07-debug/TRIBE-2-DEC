@@ -1,5 +1,5 @@
 // @ts-check
-// P001-A.I version 3, opt-in integration test: the real script installs from Google's servers into a temporary HOME and
+// P001-A.I version 3c, opt-in integration test: the real script installs from Google's servers into a temporary HOME and
 // ANDROID_HOME (about 300 MB downloaded and 800 MB written, all deleted afterwards). It registers no test unless asked:
 //   ANDROID_SDK_INTEGRATION=1 node --test --test-reporter=spec scripts/test/p001-android-sdk.integration.mjs
 import { test } from "node:test";
@@ -29,10 +29,13 @@ if (process.env.ANDROID_SDK_INTEGRATION === "1") {
     assert.equal(first.status, 0, first.stdout);  // stdout holds only the script's own lines; stderr is never printed here
     assert.deepEqual(first.stdout.split("\n"), ["android-sdk: downloading commandlinetools-linux-17093898_latest.zip",
       "android-sdk: downloading android-cli", "android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0",
+      "android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms",
       `android-sdk: installed (${sdk})`, ""]);
-    const out = first.stdout + first.stderr;
-    const leaked = Object.keys(CANARIES).filter((k) => (env[k] ?? "").split("\n").some((line) => line.length >= 8 && out.includes(line)));
-    assert.deepEqual(leaked, [], "the output holds a line of the values of these variables");
+    // Every part of 8 or more characters of each value, split at spaces, newlines and URL separators, is looked for; the
+    // SDK's own path, which the script prints, is taken out first (a caller's JVM options may name the same folders).
+    const out = (first.stdout + first.stderr).replaceAll(sdk, "<sdk>");
+    const leaked = Object.keys(CANARIES).filter((k) => (env[k] ?? "").split(/[\s:/@=,;]+/).some((part) => part.length >= 8 && out.includes(part)));
+    assert.deepEqual(leaked, [], "the output holds a part of the values of these variables");
     assert.equal(/Picked up /.test(out), false, "a JVM banner reached the output");
     assert.deepEqual(readdirSync(home), [], "the caller's HOME is not written");
     assert.equal(existsSync(join(sdk, ".android", "cli", "analytics")), false, "the CLI recorded usage metrics");

@@ -1,4 +1,5 @@
-# P001-A.CRUCIAL T002, regenerated in the fix pass (X4) and the second fix pass (X12, X16, X22): how plan/crucial-paths.txt was derived (spec: "The first list")
+# P001-A.CRUCIAL T002, regenerated in the fix pass (X4) and the second fix pass (X12, X16, X22), its rows brought to tribe's tree at
+# the merge of tribe for T003 (12 Dec): how plan/crucial-paths.txt was derived (spec: "The first list")
 #
 # Every tracked file, in every top-level folder and at the root, on one line: the path, then its kind from
 # plan/crucial-test.md (1 money, 2 identity and access, 3 data and its safety, 4 safety of people, 5 correctness under load,
@@ -19,7 +20,14 @@
 # docs/policy/audience-policy.md (kind 4), docs/ops/deploy-checklist.md (kind 10), .gitconfig and .gitignore (kind 11).
 # Outside these folders the list holds what the spec names (the defect lists, the crucial red logs and evidence, the
 # legacy folders) and, by the same rule, the defect lists of P001-A.SUITE and the red logs and evidence of the crucial
-# pockets B (verify-steps.mjs), COST (cost-report.py) and I (android-sdk.sh).
+# pockets B (verify-steps.mjs, then the make test recipe), COST (cost-report.py) and I (android-sdk.sh).
+# At the merge of tribe for T003 (12 Dec): P001-A.B version 3 deleted scripts/verify-steps.mjs and its test (D-219). Their
+# entries were to leave the list (review B3, finding 3), but they stay until the head rules: B's T013, a [head] line written
+# after the anchor, names both, and R4 fails a [head] line that names an unlisted path (measured on the merge: two
+# failures on specs/P001-A.B/tasks.md:20). B's version 3 entries joined the list, as SUITE's are listed:
+# scripts/test/p001-make-test.test.mjs (a test of the Makefile's test recipe), specs/P001-A.B/defects/ (its planted-defect
+# list) and evidence/P001-A.B.mut-*/ (that list's runs). So did scripts/test/test-names.json (ruling B2): it guards Rule 10,
+# since a hands pocket could otherwise delete a test and its name together; the head writes it at every merge.
 #
 # Measured for X4 (each tool run under strace on this tree, the files it opened or looked for read from the trace):
 #   make (GNU Make 4.3) looks for GNUmakefile, makefile, then Makefile, and stats RCS/ and SCCS/;
@@ -42,12 +50,13 @@
 # SCCS/, .eslintignore, eslint-suppressions.json, .eslintcache, npm-shrinkwrap.json, .npmrc, .yarnrc, .yarnrc.yml,
 # **/.gitattributes, .gitmodules, .mailmap, **/node_modules/ and .run/ (the default search above); scripts/*.pyc,
 # scripts/*.so and scripts/*/__init__.* (the rest of Python's import search beside budget.py); .emergent/crons.yml (the
-# crons the platform's watcher renders); .mcp.json and **/CLAUDE.local.md (Claude Code). Entries match in any letter case
+# crons the platform's watcher renders); .mcp.json and **/CLAUDE.local.md (Claude Code); scripts/verify-steps.mjs and
+# scripts/test/p001-verify-steps.test.mjs (deleted by P001-A.B version 3, kept for its T013 line, above). Entries match in any letter case
 # (X26), so makefile matches Makefile. scripts/legacy-counts.py keeps its own entry, though scripts/*.py, earlier in the
 # list, matches it too.
 #
 # Check: each line marked with a kind matches an entry of plan/crucial-paths.txt and each "ordinary" line matches none
-# (0 mismatches, with the matcher of scripts/crucial.mjs). 4164 files: 2346 crucial, 1818 ordinary.
+# (0 mismatches, with the matcher of scripts/crucial.mjs). 4210 files: 2355 crucial, 1855 ordinary.
 
 .claude/agents/lean-worker.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
 .claude/skills/README.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
@@ -1748,29 +1757,19 @@ e1_test_reports/iteration_59.json — ordinary: a report, a measurement or a scr
 e1_test_reports/iteration_60.json — ordinary: a report, a measurement or a screenshot; no tool reads it
 e1_test_reports/iteration_61.json — ordinary: a report, a measurement or a screenshot; no tool reads it
 eslint.config.mjs — kind 11 (configuration): read by the gate, the build, lint or make verify
-evidence/P001-A.A/facts.json — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/facts.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.A/facts.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/lint.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/maven-probe.sh — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/maven-probe.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/mutations.py — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/mutations.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/review-v3.json — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/simplify-before-v2.mjs — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/simplify.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.A/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/suite-after-harness.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.A/suite-before-harness.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/tests.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/facts.json — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/facts.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/green-2.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/green.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/maven-probe.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/red-2-network-probes.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/red.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/suite-after-harness.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/suite-baseline-harness.log — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
-evidence/P001-A.A/version-1/tests.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.A/tests/results.xml — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.A/tests/run.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.B.mut-make/mutations.json — kind 8 (the proof system): the mutation run of B's planted-defect list, as SUITE's runs are listed
 evidence/P001-A.B/baseline/01-install.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.B/baseline/02-build.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.B/baseline/03-lint.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
@@ -1790,18 +1789,20 @@ evidence/P001-A.B/baseline/17-test-api-integration.log — kind 8 (the proof sys
 evidence/P001-A.B/baseline/verify-steps.json — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.B/baseline/verify-steps.md — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.B/install-reason.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.B/mutations.py — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.B/mutations.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.B/red-map.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.B/simplify.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.B/review.md — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.B/suite-after-harness.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.B/tests.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.B/suite.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.B/tests/results.xml — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.B/tests/run.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.C/resources.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.C/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.COST/tests.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.CRUCIAL.mut-crucial/mutations.json — kind 8 (the proof system): the mutation run of a crucial defect list
 evidence/P001-A.CRUCIAL/list-derivation.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.D/postgres.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.D/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.D/suite.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.G/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.GP.mut-budget/mutations.json — kind 8 (the proof system): the mutation run of a crucial defect list
 evidence/P001-A.GP.mut-gate/mutations.json — kind 8 (the proof system): the mutation run of a crucial defect list
 evidence/P001-A.GP.mut-pack/mutations.json — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
@@ -1811,8 +1812,9 @@ evidence/P001-A.GP/gate-tests.txt — kind 8 (the proof system): the test record
 evidence/P001-A.GP/mutate-tests.txt — kind 8 (the proof system): the test record of a crucial script
 evidence/P001-A.GP/pack-tests.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.GP/summaries-tests.txt — kind 8 (the proof system): the test record of a crucial script
+evidence/P001-A.H/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.H/sources.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.I/agp-build-tools.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/android-sdk.pre-simplify.sh — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/apk-sizes.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/build-debug-cold.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/build-debug-offline.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
@@ -1823,11 +1825,8 @@ evidence/P001-A.I/build-sdk-unchanged.log — kind 8 (the proof system): the evi
 evidence/P001-A.I/build-test-modules.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/build-times.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/build-verification-metadata.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/catalog-versions.py — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/cli-behaviour.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/cli-versions.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/counts.sh — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/counts.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/install-1.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/install-2.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/integration-green.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
@@ -1837,11 +1836,9 @@ evidence/P001-A.I/mutations.txt — kind 8 (the proof system): the evidence of a
 evidence/P001-A.I/platform-tools-channel.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/release-apk-analyze.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/review-v2.json — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.I/review.md — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/sdk-installed.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/sdk-manifest.py — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/sdkmanager-versions.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/shmetrics.sh — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/simplify.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/spike-project/androidApp/build.gradle.kts — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/spike-project/androidApp/src/main/AndroidManifest.xml — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/spike-project/androidApp/src/main/kotlin/dev/tribe/spike/MainActivity.kt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
@@ -1860,27 +1857,17 @@ evidence/P001-A.I/spike-project/macrobenchmark/src/main/kotlin/dev/tribe/spike/m
 evidence/P001-A.I/spike-project/settings.gradle.kts — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/spike-project/shared/build.gradle.kts — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/spike-project/shared/src/commonMain/kotlin/dev/tribe/spike/shared/Greeting.kt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.I/stability.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/suite-after-harness.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/suite-before-harness.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/tests.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.I/tests/results.xml — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.I/tests/run.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/unit-green-isolated.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/build-debug-2.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/build-debug-3.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/build-debug-cold.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/build-release-and-test-modules.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/green.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/install-1.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/install-2.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/install-3-platform-37.2.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/red.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/release-apk-analyze.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/release-apk-sizes.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/simplify.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/suite-after-harness.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/suite-before-harness.log — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-1/version-sources.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
-evidence/P001-A.I/version-sources.sh — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.I/version-sources.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.J/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.J/sources.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.K/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/P001-A.L/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.LINT/lab/detekt.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.LINT/lab/index.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.LINT/lab/measurements.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
@@ -1906,6 +1893,7 @@ evidence/P001-A.SUITE/scans-before.txt — kind 8 (the proof system): the eviden
 evidence/P001-A.SUITE/suite-before.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.SUITE/suite-clone.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.SUITE/suite.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.U/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/model-measurement/review-lens-2026-12-09.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/paused-2026-12-08/README.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/paused-2026-12-08/briefs/A4.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
@@ -1951,6 +1939,31 @@ evidence/paused-2026-12-10/I-v3f-wip.patch — ordinary: the evidence of ordinar
 evidence/paused-2026-12-10/PROG-v4c-committed.patch — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/paused-2026-12-10/PROG-v4c-wip.patch — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/paused-2026-12-10/README.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/paused-2026-12-11/CRUCIAL-committed.patch — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/paused-2026-12-11/CRUCIAL-wip.patch — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/paused-2026-12-11/GPF-committed.patch — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/paused-2026-12-11/GPF-wip.patch — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/paused-2026-12-11/README.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
+evidence/redlogs/P001-A.A.r10.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r10.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r11.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r11.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r12.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r12.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r13.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r13.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r14.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r14.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r15.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r15.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r16.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r16.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r17.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r17.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r18.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r18.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r19.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r19.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.A.r2.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.A.r2.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.A.r3.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
@@ -1963,8 +1976,14 @@ evidence/redlogs/P001-A.A.r6.json — ordinary: a red log of an ordinary pocket 
 evidence/redlogs/P001-A.A.r6.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.A.r7.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.A.r7.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r8.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r8.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r9.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
+evidence/redlogs/P001-A.A.r9.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.B.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.B.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.B.r2.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.B.r2.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.COST.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.COST.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r1.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
@@ -1979,6 +1998,8 @@ evidence/redlogs/P001-A.CRUCIAL.r13.json — kind 8 (the proof system): a red lo
 evidence/redlogs/P001-A.CRUCIAL.r13.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r14.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r14.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r15.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.CRUCIAL.r15.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r3.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r3.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.CRUCIAL.r4.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
@@ -2123,12 +2144,30 @@ evidence/redlogs/P001-A.GP.r62.json — kind 8 (the proof system): a red log of 
 evidence/redlogs/P001-A.GP.r62.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r63.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r63.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r64.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r64.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r65.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r65.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r66.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r66.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r67.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r67.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r68.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.GP.r68.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r7.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r7.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r8.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r8.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r9.json — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
 evidence/redlogs/P001-A.GP.r9.log — kind 8 (the proof system): a red log of the gate, budget and summaries pockets
+evidence/redlogs/P001-A.I.r10.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r10.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r11.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r11.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r12.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r12.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r13.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r13.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.I.r2-int.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.I.r2-int.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.I.r2.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
@@ -2139,6 +2178,12 @@ evidence/redlogs/P001-A.I.r4.json — kind 8 (the proof system): a red log of a 
 evidence/redlogs/P001-A.I.r4.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.I.r5.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.I.r5.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r7.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r7.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r8.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r8.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r9.json — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
+evidence/redlogs/P001-A.I.r9.log — kind 8 (the proof system): a red log of a crucial pocket (the spec: crucial evidence)
 evidence/redlogs/P001-A.PROG.r10.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.PROG.r10.log — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
 evidence/redlogs/P001-A.PROG.r11.json — ordinary: a red log of an ordinary pocket (A, PROG, the pack pockets of GP): the hands record them, and redlog.mjs and the gate judge them
@@ -4080,26 +4125,30 @@ scripts/test/mutate.test.mjs — kind 8 (the proof system): a test of a listed s
 scripts/test/p001-android-sdk.canaries.mjs — kind 8 (the proof system): the tests of scripts/p001/android-sdk.sh, a crucial script
 scripts/test/p001-android-sdk.integration.mjs — kind 8 (the proof system): the tests of scripts/p001/android-sdk.sh, a crucial script
 scripts/test/p001-android-sdk.test.mjs — kind 8 (the proof system): the tests of scripts/p001/android-sdk.sh, a crucial script
+scripts/test/p001-make-test.test.mjs — kind 8 (the proof system): a test of the Makefile's test recipe, which runs every layer of make test (P001-A.B version 3, R8)
 scripts/test/p001-platform-facts.test.mjs — kind 8 (the proof system): the test of scripts/p001/platform-facts.sh, a crucial script (X12)
 scripts/test/p001-progress.test.mjs — kind 8 (the proof system): runs scripts/progress.py, which scripts/*.py lists (X9, X16)
-scripts/test/p001-verify-steps.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/p007-contract.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/p007-issuer.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/pack.test.mjs — ordinary: tests scripts/pack.mjs, an ordinary tool script, and runs no listed script
 scripts/test/planted.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/suite.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/summaries.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
-scripts/test/test-names.json — ordinary: the spec leaves it out: the hands add test names in ordinary pockets, and a removed name shows in review
+scripts/test/test-names.json — kind 8 (the proof system): the suite reporter's register of test names; it guards Rule 10, since a hands pocket could otherwise delete a test and its name together (ruling B2 of the B version 3 re-aim, 12 Dec); the head writes it at every merge, so the hands lose nothing
 scripts/test/tools.test.mjs — kind 8 (the proof system): a test of a listed script or of crucial app code (the spec: their tests)
 scripts/test/ui.test.mjs — ordinary: tests scripts/ui-runner.mjs, an ordinary screenshot runner
 scripts/ui-runner.mjs — ordinary: takes screenshots of the app shell for review
-scripts/verify-steps.mjs — kind 8 (the proof system): proof tooling: the verify steps log, the evidence pack and its red-green judge, the contract diff a pack shows reviewers
 specs/P001-A.A/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.A/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.A/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.B/defects/make.json — kind 8 (the proof system): B's planted-defect list, on the Makefile's test recipe; the gate judges it against its mutation run, as SUITE's lists are listed
 specs/P001-A.B/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.B/reaim-v3.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.B/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.B/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.C/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.C/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.C/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.CRUCIAL/defects/crucial.json — kind 8 (the proof system): the defect list of crucial scripts
 specs/P001-A.CRUCIAL/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.CRUCIAL/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
@@ -4107,6 +4156,7 @@ specs/P001-A.CRUCIAL/tasks.md — ordinary: a unit's spec, plan, tasks and card,
 specs/P001-A.D/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.D/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.D/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.G/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.GP-tools/CARD.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.GP-tools/defects/budget.json — kind 8 (the proof system): the defect list of a crucial script
 specs/P001-A.GP-tools/defects/gate.json — kind 8 (the proof system): the defect list of a crucial script
@@ -4115,9 +4165,13 @@ specs/P001-A.GP-tools/defects/summaries.json — kind 8 (the proof system): the 
 specs/P001-A.GP-tools/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.GP-tools/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.GP-tools/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.H/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.I/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.I/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.I/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.J/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.K/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.L/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.PROG/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.PROG/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.PROG/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
@@ -4128,6 +4182,7 @@ specs/P001-A.SUITE/defects/suite.json — kind 8 (the proof system): the defect 
 specs/P001-A.SUITE/plan.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.SUITE/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 specs/P001-A.SUITE/tasks.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
+specs/P001-A.U/spec.md — ordinary: a unit's spec, plan, tasks and card, or an ordinary defect list (pack): the builders write them and tick their task lines; R4 judges every task line written or changed since the anchor, the gate judges the cards, and budget.py's targets from them are forecasts
 test_reports/clean_outbox_t11run.py — kind 8 (the proof system): the legacy test probes and reports, until S4 moves them (the spec: legacy folders)
 test_reports/iteration_1.json — kind 8 (the proof system): the legacy test probes and reports, until S4 moves them (the spec: legacy folders)
 test_reports/iteration_10.json — kind 8 (the proof system): the legacy test probes and reports, until S4 moves them (the spec: legacy folders)

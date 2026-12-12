@@ -20,9 +20,10 @@ migrations:
 dblint:
 	@node db/lint.mjs db | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const r=JSON.parse(s);console.log(JSON.stringify({db_lint_ok:r.ok,protected:r.inventory.length,problems:r.problems}));process.exit(r.ok?0:1)})'
 	@node db/lint.mjs lock-order $$(find apps/*/src db/migrations -name '*.ts' -o -name '*.sql') >/dev/null
-# P005 B: one command per layer; the whole output is kept for the suite check and the log scanner.
+# P005 B: one command per layer; the whole output is kept for the suite check and the log scanner. P001-A.B R8: every layer
+# runs, even after one failed, and the recipe fails when any layer failed.
 test:
-	@mkdir -p .run; set -o pipefail; ( npm run -s test:harness && npm run -s test:api-unit && npm run -s test:mobile-unit && npm run -s test:worker && npm run -s test:api-integration ) 2>&1 | tee .run/test-output.log | grep -E "^ℹ (tests|pass|fail|skipped|todo)|^✖" | tail -n 40
+	@mkdir -p .run; set -o pipefail; ( rc=0; npm run -s test:harness || rc=1; npm run -s test:api-unit || rc=1; npm run -s test:mobile-unit || rc=1; npm run -s test:worker || rc=1; npm run -s test:api-integration || rc=1; exit $$rc ) 2>&1 | tee .run/test-output.log | grep -E "^ℹ (tests|pass|fail|skipped|todo)|^✖" | tail -n 40
 # P005 B/M (REQ-1409, D-145): every production file changed in this phase has an earlier red log.
 gate:
 	@node scripts/gate.mjs check

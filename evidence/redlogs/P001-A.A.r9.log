@@ -1,0 +1,73 @@
+✔ R1 any argument other than --no-network exits 2 with the usage line on standard error and nothing on standard output (12.865284ms)
+✖ R2 the four sections in order, the machine commands as listed, the Android SDK's Pkg.Revision read, and --no-network prints the network command without running it (344.4164ms)
+✔ R3 no value of a secret-bearing variable is printed, even when a tool writes its environment to standard error (416.47195ms)
+✔ R4 java, gradle, mvn, kotlinc and dockerd are located, never started, and Java's version is read from its release file (445.032831ms)
+✖ R5 npm, yarn and pnpm are never run: each line is the name and version from the package.json two folders above the command (403.868225ms)
+✔ R6 curl reads no config file, and HOME, CURL_HOME and TMPDIR stay as they were (474.396093ms)
+✔ R7 the cgroup mounts and each v1 limit file from this process's own cgroup up to its mount point are printed, and no cgroup path or UUID appears (480.301656ms)
+✔ R9 a tool that hangs is killed with its process group after 20 s, and the run goes on to the end (20404.56082ms)
+✖ R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s (507.8249ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 6
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23568.194877
+
+✖ failing tests:
+
+test at scripts/test/p001-platform-facts.test.mjs:40:1
+✖ R2 the four sections in order, the machine commands as listed, the Android SDK's Pkg.Revision read, and --no-network prints the network command without running it (344.4164ms)
+  AssertionError [ERR_ASSERTION]: the sections are not machine, cgroup, tools and network, in that order
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4b/scripts/test/p001-platform-facts.test.mjs:43:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:69:1
+✖ R5 npm, yarn and pnpm are never run: each line is the name and version from the package.json two folders above the command (403.868225ms)
+  AssertionError [ERR_ASSERTION]: a line is not the name and version of the package.json two folders above the command
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4b/scripts/test/p001-platform-facts.test.mjs:74:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-platform-facts.test.mjs:115:1
+✖ R10 a bare run probes 14 URLs 3 times each with curl -q, -L, -r 0-0 and a 10 s limit, Google's Maven Central mirror among them, and only the network section has a deadline other than 20 s: 120 s (507.8249ms)
+  AssertionError [ERR_ASSERTION]: a bare run does not read curl's version and probe 14 URLs 3 times each
+      at TestContext.<anonymous> (file://<scratch>/scratchpad/wt-A4b/scripts/test/p001-platform-facts.test.mjs:120:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

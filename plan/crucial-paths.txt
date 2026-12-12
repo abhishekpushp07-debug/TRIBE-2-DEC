@@ -126,14 +126,17 @@ scripts/test/p001-android-sdk.canaries.mjs
 scripts/test/p001-android-sdk.integration.mjs
 scripts/test/p001-platform-facts.test.mjs
 scripts/test/p001-progress.test.mjs
+scripts/test/p001-make-test.test.mjs
 scripts/test/e2e/auth.e2e.mjs
 scripts/test/known-red.json
+scripts/test/test-names.json
 
 # Defect lists
 specs/P001-A.GP-tools/defects/gate.json
 specs/P001-A.GP-tools/defects/budget.json
 specs/P001-A.GP-tools/defects/summaries.json
 specs/P001-A.SUITE/defects/
+specs/P001-A.B/defects/
 specs/P001-A.CRUCIAL/defects/
 
 # Crucial evidence: red logs, mutation runs and test records
@@ -148,6 +151,7 @@ evidence/P001-A.GP.mut-budget/
 evidence/P001-A.GP.mut-summaries/
 evidence/P001-A.SUITE.mut-*/
 evidence/P001-A.CRUCIAL.mut-*/
+evidence/P001-A.B.mut-*/
 evidence/P001-A.GP/gate-tests.txt
 evidence/P001-A.GP/mutate-tests.txt
 evidence/P001-A.GP/budget-tests.txt

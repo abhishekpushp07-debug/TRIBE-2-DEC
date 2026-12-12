@@ -336,14 +336,15 @@ test("pack: git runs with only PATH, LC_ALL=C and the pack's own settings", () =
   const PATH = `${bin}:${process.env.PATH}`, want = { LC_ALL: "C", GIT_NO_REPLACE_OBJECTS: "1", GIT_GRAFT_FILE: "/dev/null", GIT_CONFIG_NOSYSTEM: "1", GIT_CONFIG_GLOBAL: "/dev/null", GIT_ATTR_NOSYSTEM: "1" };
   mkdirSync(bin);
   writeFileSync(join(bin, "git"), [`#!${process.execPath}`, `const e = process.env, mine = ["PATH", ...${JSON.stringify(Object.keys(want))}], others = Object.keys(e).filter((k) => !mine.includes(k));`,
-    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 12),`,
+    `require("node:fs").writeFileSync(${JSON.stringify(seen)}, JSON.stringify({ others: others.length, git: others.filter((k) => k.startsWith("GIT_")).sort(), path: e.PATH === ${JSON.stringify(PATH)}, args: process.argv.slice(2, 14),`,
     `  ...Object.fromEntries(mine.slice(1).map((k) => [k, e[k] ?? null])) }));`,
     `process.exitCode = require("node:child_process").spawnSync(${JSON.stringify(real)}, process.argv.slice(2), { stdio: "inherit" }).status ?? 1;`, ""].join("\n"), { mode: 0o755 });
   const r = pack(d, { task: "t", diff: "HEAD~1..HEAD" }, "pack.md", { ...process.env, PATH, GIT_DIFF_OPTS: "-u0", GIT_DIR: join(d, ".git"), HOME: d, LANG: "C.UTF-8" });
   assert.equal(r.status, 0, r.stderr);
   assert.ok(existsSync(seen), "the git first on PATH did not run: PATH did not reach git");
-  // R59, R60: and no commit-graph or signature check.
-  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false"];
+  // R59, R60: and no commit-graph or signature check; R68: and no graft advice before an error.
+  const args = ["-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-c", "core.attributesFile=/dev/null", "-c", "core.commitGraph=false", "-c", "log.showSignature=false",
+    "-c", "advice.graftFileDeprecated=false"];
   assert.deepEqual(JSON.parse(readFileSync(seen, "utf8")), { others: 0, git: [], path: true, args, ...want });
 });
 

@@ -1,4 +1,4 @@
-$ bash evidence/P001-A.A/maven-probe.sh
+$ bash evidence/P001-A.A/maven-probe.sh   # the tool as committed at c5b3dae: git show c5b3dae:evidence/P001-A.A/maven-probe.sh (removed from the tree by D-170)
 # run 2026-12-08T11:34Z from this Claude Code cloud container
 repo.maven.apache.org: 200 x 9 429 x 11
 maven-central.storage-download.googleapis.com: 200 x 20

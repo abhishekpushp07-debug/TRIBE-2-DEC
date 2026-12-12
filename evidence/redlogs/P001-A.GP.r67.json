@@ -1,0 +1,28 @@
+{
+ "pocket": "P001-A.GP.r67",
+ "recorded_at": "2026-12-10T18:01:52.661Z",
+ "head": "0f744d7b9d260788dc7fefdbfcdfa4cde69f785f",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs",
+  " M scripts/test/mutate.test.mjs",
+  " M scripts/test/pack.test.mjs",
+  " M scripts/test/summaries.test.mjs",
+  "?? evidence/redlogs/P001-A.GP.r64.json",
+  "?? evidence/redlogs/P001-A.GP.r64.log",
+  "?? evidence/redlogs/P001-A.GP.r65.json",
+  "?? evidence/redlogs/P001-A.GP.r65.log",
+  "?? evidence/redlogs/P001-A.GP.r66.json",
+  "?? evidence/redlogs/P001-A.GP.r66.log"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=name is not UTF-8 scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "ea9242583a776c9ac3d297d4b7f963a8d3aa8464"
+  }
+ ],
+ "log": "P001-A.GP.r67.log"
+}

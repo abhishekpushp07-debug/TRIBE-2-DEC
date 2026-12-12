@@ -1,19 +1,16 @@
 # HANDOFF (read this first; check it against the repository, CLAUDE.md section 9)
 
-## Where things stand (10 Dec 2026)
+## Where things stand (12 Dec 2026)
 - Work resumed on the owner's word of 10 Dec (GODS-PLAN.md Annex A10). `GODS-PLAN.md` version 2 is the one rulebook (D-204, D-205): Opus 5.5 builds 28% to 32% of the code, Sonnet 5.5 the rest after its trial; every reviewer is Opus 5.5. `docs/GODS-PLAN.pdf` is the owner's copy.
 - `CLAUDE.md` is the 116-line always-on core; the old text is `docs/CLAUDE-DETAIL.md`, same line numbers, so old citations resolve (D-206). Classes, live rooms and course sales are built as one separable block (D-207).
-- Progress 0.05% (2 of 3,733 pockets): P001-A.PROG (version 4j, 262 of 262 planted defects caught; its run recorded at HEAD) and P001-A.D are done (11 Dec). Next ids D-212, C-127. P001-A.GP (the tools) and P001-A.SUITE version 3 (defect lists suite 80, lint 80, rest 5) are merged. D-208 (four tags), D-210 (tool scripts stay with Opus) and D-211 (a proof tool's fix check blocks only for findings normal work can cause) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
-- Open follow-ups (minor, each one later pocket): P001-A.PROG T077 to T079; P001-A.SUITE's list in its card (S3's minors and the fix check's); P001-A.SUITE has no ledger row yet: add it once its spec's `## Tests` names every test exactly.
-- In flight (local branches; redo from the spec if a container is lost):
-  - `gp-fu`: P001-A.GP's follow-ups F1 to F7 (spec R67 to R73, tasks T008 to T015, 0f744d7), built by the head.
-  - `rework-I3b` and `rework-A4b`: paused P001 pockets I and A.
-  - The spec of unit P001-A.CRUCIAL is on tribe; it is built next (head).
+- Progress 0.32% (12 of 3,733 pockets): P001-A.PROG, P001-A.D, P001-A.I, P001-A.A, P001-A.B and P001-A.C are done, and P001-A.G, H, J, K, L and U are retired and counted done with no work (D-195). Next ids D-223, C-128. The app is dark only (D-218); the owner's 11 UI videos are in `GALAXY-GLASS.md` §12. P001-A.GP (the tools, with follow-ups F1 to F7) and P001-A.SUITE version 3 (defect lists suite 80, lint 80, rest 5) are merged. D-208 (four tags), D-210 (tool scripts stay with Opus), D-211 (a proof tool's fix check blocks only for findings normal work can cause), D-213 (adaptive reviews, smart expense) and D-214 (the band is judged on the finished build) govern the work. Unmerged P001 work is kept in `evidence/paused-2026-12-10/` (its README says how to rebuild it).
+- Open follow-ups (minor, each one later pocket): P001-A.PROG T077 to T079; P001-A.SUITE's list in its card; P001-A.GP's G1 to G7 in its card; P001-A.SUITE has no ledger row yet: add it once its spec's `## Tests` names every test exactly.
+- The owner paused the work on 11 Dec 02:45 IST and resumed it the same day at 15:59 IST (D-212). `gp-fu` (P001-A.GP follow-ups) and `rework-I3b` (P001-A.I) are merged; `rework-A4b` (P001-A.A version 4e) is merged with D-216 and the amended D-157, D-158, D-159, D-164 and D-169. `gp-crucial2` (P001-A.CRUCIAL, the hands boundary) is in its fourth fix pass (rulings X34 to X39), the last round under D-214; its saved copy of 11 Dec is in `evidence/paused-2026-12-11/`.
 
 ## The exact next step (GODS-PLAN.md, "When work resumes")
-1. Merge `gp-fu` after its one check; then build P001-A.CRUCIAL (head), branch from tribe, using the hardened git practice of `scripts/hardened-git.mjs`.
+1. Finish CRUCIAL: fix pass 4, one fresh reviewer per lens (correctness, evasion), then T003 (the gate call), then merge; ordinary pockets then go to Sonnet 5.5 as trial jobs, in this plan's order (D-214).
 2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
-3. Finish P001: I and A from the kept branches, then B version 3; close P001.
+3. P001: A, B, C, D, I and PROG are done (I T093 and A T086 merged), and G, H, J, K, L and U are retired and counted done; the rest of P001-A follows D-195's table, S4 with D-219's name proof, M and T in the second retired pass (D-222).
 4. P002 onward, in the order of Rule 28.
 
 ## Owner actions waiting
@@ -22,7 +19,7 @@
 ## How to work here
 - Node 24: `PATH=/opt/node24/bin:$PATH` (the default is 22); pass `--test-reporter=spec`. Push: `git -c push.negotiate=true push origin tribe`.
 - Before a commit: delete log lines that start `Picked up ` (the JVM's start-up banner), run `node scripts/scan-logs.mjs <files>`, grep for scratch paths and UUIDs, and run `node scripts/gate.mjs check`.
-- Android: `bash scripts/p001/android-sdk.sh`. Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
+- Android: `bash scripts/p001/android-sdk.sh` (it prints the SDK terms' link; the CLI leaves an empty `/tmp/hsperfdata_<user>` and needs a writable java.io.tmpdir, R7). Java ignores `$HOME`: builds set `ANDROID_USER_HOME`, `GRADLE_USER_HOME`, `-Duser.home` and `-Djava.io.tmpdir` in scratch (D-161, D-162). No emulator here (D-157).
 - Maven Central rate-limits this container; Gradle uses Google's mirror first and verifies checksums (D-158).
 - Progress: `python3 scripts/progress.py status`. Every 3 hours and at a pause: `update --now --blocked --next`, then paste its 6 lines unchanged.
 - Books by page: `pdftotext -f N -l M <pdf> -`. Book index: `docs/books/CROSSWALK.md` (phases, features and units by page; D-192).

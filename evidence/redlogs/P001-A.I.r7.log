@@ -1,0 +1,231 @@
+✖ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (89.497012ms)
+✔ R1 a download whose SHA-1 does not match is refused before anything is unpacked: unzip never runs (33.756574ms)
+✔ R1 a CLI whose SHA-256 does not match is refused and never run (55.873451ms)
+✔ R1 an HTTP 404 or a lost connection exits 4 with one line naming the URL and curl's exit code, and leaves nothing (78.610729ms)
+✔ R1 with ANDROID_HOME unset the SDK is $HOME/android-sdk (29.008795ms)
+✔ R1 with neither HOME nor ANDROID_HOME set it exits 1 and says so (4.451129ms)
+✔ R2 on a complete SDK a second run prints one line, runs the CLI zero times and writes nothing (26.246298ms)
+✖ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (66.315985ms)
+✔ R4 every test compares the whole output of its runs (exits 0 to 6), and a download through a proxy with a user and a password fails with only the script's own lines (7038.642722ms)
+✖ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (48.968412ms)
+✖ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (51.08399ms)
+✖ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (37.169664ms)
+✔ R9 any argument prints the usage line and exits 2, writing nothing, even with HOME and ANDROID_HOME unset (33.170518ms)
+✖ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2098.199619ms)
+✖ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (211.897642ms)
+ℹ tests 15
+ℹ suites 0
+ℹ pass 8
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9993.916985
+
+✖ failing tests:
+
+test at scripts/test/p001-android-sdk.test.mjs:130:1
+✖ R1 from zero, the tools and the pinned CLI are checked, unpacked and installed into the SDK, and the SDK terms' link is printed before the CLI runs (89.497012ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+        'android-sdk: downloading android-cli\n' +
+        'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+        "android-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-imt8tz/sdk)\n",
+      'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:134:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-imt8tz/sdk)\n", 'Unpacking embedded installation...\n' ],
+    expected: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-imt8tz/sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:209:1
+✖ R3 only the pinned items count: a CLI with other bytes is fetched again, a package.xml that is empty or names another package is installed again (66.315985ms)
+  AssertionError [ERR_ASSERTION]: .android/bin/android-cli
+  + actual - expected
+  
+    [
+      0,
+      'android-sdk: downloading android-cli\n' +
+        'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+        "android-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-DxlyLc/sdk)\n",
+      'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:219:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, "android-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-DxlyLc/sdk)\n", 'Unpacking embedded installation...\n' ],
+    expected: [ 0, "android-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-DxlyLc/sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:232:1
+✖ R7 the CLI runs once with exactly --no-metrics --sdk=<sdk> sdk install and the packages, its homes and XDG folders inside the SDK, and the caller's HOME is not written (48.968412ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+      'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+        "android-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-FNh2M6/sdk)\n",
+      'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:238:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, "android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-FNh2M6/sdk)\n", 'Unpacking embedded installation...\n' ],
+    expected: [ 0, "android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-FNh2M6/sdk)\n", 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:245:1
+✖ R8 a CLI that installs nothing makes the install exit 5, name what is missing and pass on the CLI's message (51.08399ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      5,
+      'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+        'android-sdk: install did not produce: platform-tools platforms;android-37.2 build-tools;36.0.0\n',
+      'Unpacking embedded installation...\n' +
+        'Package platform-tools not found.\n' +
+        'Package platforms/android-37.2 not found.\n' +
+        'Package build-tools/36.0.0 not found.\n'
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:249:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 5, 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: install did not produce: platform-tools platforms;android-37.2 build-tools;36.0.0\n', 'Unpacking embedded installation...\nPackage platform-tools not found.\nPackage platforms/android-37.2 not found.\nPackage build-tools/36.0.0 not found.\n' ],
+    expected: [ 5, 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: install did not produce: platform-tools platforms;android-37.2 build-tools;36.0.0\n', 'Unpacking embedded installation...\nPackage platform-tools not found.\nPackage platforms/android-37.2 not found.\nPackage build-tools/36.0.0 not found.\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:253:1
+✖ R8 a CLI that exits non-zero makes the install exit 5 with its exit code, even when it installed everything (37.169664ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      5,
+      'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+        'android-sdk: the Android CLI failed (exit 7)\n',
+      'Unpacking embedded installation...\n'
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:257:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 5, 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: the Android CLI failed (exit 7)\n', 'Unpacking embedded installation...\n' ],
+    expected: [ 5, 'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: the Android CLI failed (exit 7)\n', 'Unpacking embedded installation...\n' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:273:1
+✖ R10 of two installs racing into one SDK the second waits for the first, then finds it installed; the CLI runs once (2098.199619ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      0,
+      'android-sdk: downloading commandlinetools-linux-17093898_latest.zip\n' +
+        'android-sdk: downloading android-cli\n' +
+        'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  -     'android-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\n' +
+        "android-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-xn8CuV/sdk)\n",
+      'Unpacking embedded installation...\n',
+      0,
+      "android-sdk: already installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-xn8CuV/sdk)\n",
+      ''
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:278:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-xn8CuV/sdk)\n", 'Unpacking embedded installation...\n', 0, "android-sdk: already installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-xn8CuV/sdk)\n", '' ],
+    expected: [ 0, "android-sdk: downloading commandlinetools-linux-17093898_latest.zip\nandroid-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: Android SDK terms of service and license agreement: https://developer.android.com/studio/terms\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-xn8CuV/sdk)\n", 'Unpacking embedded installation...\n', 0, "android-sdk: already installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-xn8CuV/sdk)\n", '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/p001-android-sdk.test.mjs:285:1
+✖ R11 a cmdline-tools/latest at another revision (23.0, 24.1, 2.0, 24.0.1, 2400) is refused with exit 6 and left as it was (211.897642ms)
+  AssertionError [ERR_ASSERTION]: 2400
+  + actual - expected
+  
+    [
+  +   0,
+  +   'android-sdk: downloading android-cli\n' +
+  +     'android-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\n' +
+  +     "android-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-jEoxxP/sdk)\n",
+  +   'Unpacking embedded installation...\n'
+  -   6,
+  -   "android-sdk: <scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-jEoxxP/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n",
+  -   ''
+    ]
+  
+      at TestContext.<anonymous> (file://<scratch>/wt-I3b/scripts/test/p001-android-sdk.test.mjs:294:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 0, "android-sdk: downloading android-cli\nandroid-sdk: installing: platform-tools platforms;android-37.2 build-tools;36.0.0\nandroid-sdk: installed (<scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-jEoxxP/sdk)\n", 'Unpacking embedded installation...\n' ],
+    expected: [ 6, "android-sdk: <scratch>/rework-I3c/tmp/r7/p001 sdk $(false) '-jEoxxP/sdk/cmdline-tools/latest is not command-line tools 24.0; move it away, then run again\n", '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

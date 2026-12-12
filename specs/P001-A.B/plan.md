@@ -1,36 +1,47 @@
-# P001-A.B · Plan
+# P001-A.B · Plan (version 3, cut by the head's rulings B1 to B4)
 
-No tables, no endpoints, no screens. One script, one map, their tests and one baseline run.
+Version 1's plan is at d6ddeb4 (`git show d6ddeb4:specs/P001-A.B/plan.md`). The first cut of version 3 is at 15dec3b. Version 3 has no tables, endpoints or screens: one recipe, one new test file, and one retirement.
 
 ## Files
 
-| File | Change |
-|---|---|
-| `scripts/verify-steps.mjs` | New (R4). Reads the `verify:` prerequisites from the Makefile and the `test:` scripts from `package.json`, runs each on its own, writes one log per step plus `verify-steps.json` and `verify-steps.md`. |
-| `scripts/test/p001-verify-steps.test.mjs` | New. Four tests, each against a throwaway git checkout with a small Makefile, `package.json` and node test files (reported with spec and with TAP, and one whose nested test prints diagnostics that must not be counted). |
-| `plan/repo-map.md` | New (R1 to R3). One row per top-level path, the six template questions, the lightness list. Built from the first-build audit (`plan/maps/guide/first-build-audit.md` at bab9f46), every row checked again against the files. |
-| `scripts/test/p001-repo-map.test.mjs` | New. Three tests against the real map and the files git tracks. |
-| `evidence/redlogs/P001-A.B.{json,log}` | The red run of the script's tests, recorded by `scripts/redlog.mjs` before the script exists. |
-| `evidence/P001-A.B/` | `red-map.log` (the map tests before the map existed), `baseline/` (R5: one run of the script in a clean worktree), `tests.txt`, `mutations.txt`, `simplify.txt`. |
+| File | Change | Task |
+|---|---|---|
+| `scripts/test/p001-make-test.test.mjs` | New. R8's two tests, run against the real `Makefile` in a throwaway git repository with a stub `package.json`. | T012 |
+| `Makefile` | The `test` recipe runs the five layer commands, each followed by `\|\| rc=1`, and exits with `rc` (R8). The five commands stay written out, not a `for` loop, because B of `tools.test.mjs` reads each `npm run -s test:<layer>` in the recipe (and F6 of `suite.test.mjs` reads `test:harness`). Nothing else in the file changes. | T012 |
+| `specs/P001-A.B/defects/make.json` | Seven planted defects for `scripts/mutate.mjs`. | T012 |
+| `scripts/test/test-names.json` | R8's two names are added (T012), and the four verify-steps names are removed (T013). | T012, T013 |
+| `scripts/verify-steps.mjs` and `scripts/test/p001-verify-steps.test.mjs` | Deleted (R11). | T013 |
+| `evidence/P001-A.B/` | Deleted: `tests.txt`, `mutations.py`, `mutations.txt`, `simplify.txt` and `red-map.log` (R11). New: `suite.txt`, `review.md`, and `tests/` from `record`. | T013, T014, T015, T021 |
 
-## Design choices (simplest that meets the spec)
+## Design choices (the simplest that meets the spec)
+- **The recipe.** It keeps today's shape: `mkdir -p .run; set -o pipefail; ( ... ) 2>&1 | tee .run/test-output.log | grep ... | tail -n 40`. Only the part inside the parentheses changes, to `rc=0; npm run -s test:harness || rc=1; ...; npm run -s test:api-integration || rc=1; exit $rc` (with `$$` in make): the five commands written out in the same order, not a `for` loop, because B of `tools.test.mjs` reads each `npm run -s test:<layer>` in the recipe and F6 of `suite.test.mjs` reads `test:harness` (the build, b6fe0ec). No new target and no new variable.
+- **The test.** It copies `Makefile` alone into a temporary git repository and writes a `package.json` whose five `test:` scripts are `node -e` one-liners. Each prints its layer's name and exits with the code the test chooses. The test runs `make -s test` there and reads three things: the exit code, the order of the names in `.run/test-output.log`, and that all five names are there. It needs no build, no network and no database. The temporary folder is removed afterwards.
+- **No tool code.** The by-name proof of every layer went to P001-A.S4 (D-219).
 
-- Plain Node 24 standard library: `node:util` `parseArgs` in strict mode refuses unknown flags; `spawnSync` runs each step.
-- A step's stdout and stderr both go to the same open log file, so their order is kept and no output is held in memory.
-- Each step runs under coreutils `timeout -k 10 <seconds>`. `timeout` signals its whole process group, so `make`, `npm` and the test processes they start all stop. Exit status 124 (or 137 after the kill) with the elapsed time at the limit means "timed out".
-- Test counts come from the summary lines node prints: `ℹ tests N` (spec reporter) and `# tests N` (TAP), summed over every summary in a step's output. The key must start the line, so a test's own diagnostics (indented) and TAP's `# Subtest:` lines are not counted.
-- `Picked up` lines (the JVM's proxy settings) are removed after the step ends and counted; nothing else in a log is changed.
-- The output folder must be empty or absent, so one folder never mixes two runs.
-- The map is plain Markdown tables, so a person reads it and a test parses it. A `file:line` citation is a backticked `path:N` (or `path:N-M`) whose path git tracks; commands are written `` `$ command` ``.
+## Who builds what (D-208, `plan/crucial-test.md`)
+- **`[head]`:** T011 to T014 and T016. `Makefile` and the verify-steps files are listed, and so is `scripts/test/test-names.json` once CRUCIAL's T003 adds it (ruling B2). The new test guards a kind-11 file, so the head lists it at the merge, with the defect list and its evidence.
+- **`[hands]`:** one truly ordinary pocket, T019. It pastes the head's exact report line and HANDOFF lines into `reports/P001-A.md` and `HANDOFF.md`, neither of which is listed. This is a Sonnet 5.5 trial job of the kind "document edit from exact text" (Rule 33).
+- **`[overview]`:** the reviews, the proposals, the fold and merge, and the record and mark.
 
-## The baseline run (R5)
+## Cost estimate per pocket (D-213; list prices; Opus unless marked)
 
-- `git worktree add --detach <scratch>/b-baseline <commit>`: a clean checkout of a named commit, outside this working tree, so the build's `dist/` folders never change the working tree that the reviewers re-run.
-- `PATH=/opt/node24/bin:$PATH node scripts/verify-steps.mjs --dir <scratch>/b-baseline --out evidence/P001-A.B/baseline --skip "testdb=needs root: sudo, apt-get install postgresql-15 and /app paths (scripts/pg-bootstrap.sh); PostgreSQL comes in P001-A.D"`.
-- The database steps (`migrations`, `dblint`, `test:worker`, `test:api-integration`) are expected to fail with no server; they run anyway, so the baseline records how they fail.
-- Before the commit: `node scripts/scan-logs.mjs` on the new logs, and `Picked up` lines are already removed by the script.
+| Task | Pocket | Estimate |
+|---|---|---|
+| T011 | Re-aim, spec, plan and tasks: the first cut (15dec3b) and this one, plus the proposals | about $17 spent |
+| T012 | R8: test, red log, recipe, simplify pass and defect list | $6 |
+| T013 | R11: deletions, the four names and the `git grep` | $2 |
+| T014 | Nothing else broke: one `node scripts/suite.mjs` run, and the defect list run once | $2 |
+| T015 | Review: one reviewer, both pairs of lenses, on a small diff (ruling B5) | $4 |
+| T016 | One fix pass (blockers and majors only; $0 if there are none) | $2 |
+| T017 | Fix check: one new reviewer | $2.50 |
+| T018 | Proposals: the report line and HANDOFF lines (D-219 and the Lightness entry are already written) | $1 |
+| T019 | `[hands]`: paste the report line and HANDOFF lines | $0.30 (Sonnet 5.5) |
+| T020 | Register fold, gate, merge | $2 |
+| T021 | `record`, `mark`, tick T010 | $1 |
+| | **Remaining (T012 to T021)** | **about $24.50 Opus and $0.30 Sonnet** |
+
+The stop line is twice the remaining estimate (D-213): at $49, the head stops and re-plans. The biggest risk is a second review round on the recipe.
 
 ## Risks
-
-- `npm ci` and `yarn install` need the registries (reachable here, D-157). If `yarn install --frozen-lockfile` refuses the lockfile (the first-build audit expects it: `expo-crypto` is missing from `mobile/yarn.lock`), the `install` step fails and later steps run with whatever was installed; the baseline records it as it is.
-- A step that hangs costs the full timeout (900 s by default).
+- **The pipeline's exit code.** With `pipefail`, the recipe's exit code is the last non-zero one in the pipe. If `grep` matches no line, it exits 1 even when every layer passed. The test's stub layers print a matching `ℹ tests` line, and the "exits 0" test catches this case.
+- **Nested runs.** The new test runs `make` and `npm` inside the harness's own `node --test`. `NODE_TEST_CONTEXT` must be removed from the child's environment, as `scripts/suite.mjs` does, or the stub layers would report into the parent's run.

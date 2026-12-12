@@ -1,0 +1,28 @@
+made at 479408d
+$ date -u +%F
+2026-12-09
+$ curl -sSL https://developer.android.com/studio/run/emulator-networking-address | sed -e 's/<[^>]*>//g' | grep -E '^\s*10\.0\.2\.2\s*$|Special alias to your host loopback|use the special address 10\.0\.2\.2|Last updated [0-9-]+ UTC\.\s*$'
+10.0.2.2
+Special alias to your host loopback interface (127.0.0.1 on your development machine)
+loopback interface, use the special address 10.0.2.2 instead.
+    Last updated 2026-11-12 UTC.
+$ curl -sSL https://developer.android.com/privacy-and-security/security-config | sed -e 's/<[^>]*>//g' | grep -E 'Starting with Android 9 \(API level 28\), cleartext support is disabled by default|Last updated [0-9-]+ UTC\.\s*$'
+        Starting with Android 9 (API level 28), cleartext support is disabled by default.
+    Last updated 2026-08-28 UTC.
+$ curl -sSL https://developer.android.com/develop/ui/views/layout/webapps/access-local-server | sed -e 's/<[^>]*>//g' | grep -E 'has a reverse command|the device to a different port on the host|adb reverse tcp:|physical devices connected using USB and the Android|^\s*Emulator\.\s*$|Last updated [0-9-]+ UTC\.\s*$'
+adb has a reverse command that can forward requests on a specific port on
+the device to a different port on the host machine.
+adb reverse tcp:DEVICE_PORT tcp:HOST_PORT
+adb reverse tcp:8080 tcp:8080
+method works with both physical devices connected using USB and the Android
+Emulator.
+    Last updated 2026-10-23 UTC.
+$ curl -sSL https://docs.github.com/en/actions/reference/runners/github-hosted-runners | sed -e 's/<[^>]*>//g' | grep -o -E 'GitHub-hosted Linux runners support hardware acceleration for Android SDK tools[^.]*\.' | sort | uniq -c
+      3 GitHub-hosted Linux runners support hardware acceleration for Android SDK tools, which makes running Android tests much faster and consumes fewer minutes.
+$ curl -sSL https://github.blog/changelog/2024-04-02-github-actions-hardware-accelerated-android-virtualization-now-available/ | sed -e 's/<[^>]*>//g' | grep -o -E 'April 2, 2024|Actions users of our 2-vCPU GitHub-hosted Linux runners[^.]*\.|Actions users will need to add the runner user to the KVM user group|echo .KERNEL.*99-kvm4all\.rules|sudo udevadm [a-z =-]*' | sort | uniq -c
+      2 Actions users of our 2-vCPU GitHub-hosted Linux runners will be able to make use of hardware acceleration for Android testing.
+      1 Actions users will need to add the runner user to the KVM user group
+      1 April 2, 2024
+      1 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+      1 sudo udevadm control --reload-rules
+      1 sudo udevadm trigger --name-match=kvm

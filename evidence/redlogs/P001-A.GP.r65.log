@@ -1,0 +1,78 @@
+✖ tools: a failing git call reports git's fatal line, not a hint (342.006682ms)
+✖ summaries: a card that names /dev/null or ../x.md is not stale (331.744233ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 0
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 634.928902
+
+✖ failing tests:
+
+test at scripts/test/gate.test.mjs:933:1
+✖ tools: a failing git call reports git's fatal line, not a hint (342.006682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated'
+  -   message: /^git rev-list failed: fatal: \/dev\/null: '\/dev\/null' is outside repository/
+    }
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:937:10)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: Error: git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated
+        at git (file://<repo>/scripts/hardened-git.mjs:28:29)
+        at assert.throws.message (file://<repo>/scripts/test/gate.test.mjs:937:23)
+        at getActual (node:assert:611:5)
+        at strict.throws (node:assert:759:24)
+        at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:937:10)
+        at async Test.run (node:internal/test_runner/test:1409:7)
+        at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3),
+    expected: { message: /^git rev-list failed: fatal: \/dev\/null: '\/dev\/null' is outside repository/ },
+    operator: 'throws',
+    diff: 'simple'
+  }
+
+test at scripts/test/summaries.test.mjs:469:1
+✖ summaries: a card that names /dev/null or ../x.md is not stale (331.744233ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   1,
+  +   'file://<repo>/scripts/hardened-git.mjs:28\n' +
+  +     '  if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${r.stderr?.split("\\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);\n' +
+  +     '                            ^\n' +
+  +     '\n' +
+  +     'Error: git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated\n' +
+  +     '    at git (file://<repo>/scripts/hardened-git.mjs:28:29)\n' +
+  +     '    at git (file://<repo>/scripts/summaries.mjs:11:23)\n' +
+  +     '    at Object.stale (file://<repo>/scripts/summaries.mjs:125:78)\n' +
+  +     '    at file://<repo>/scripts/summaries.mjs:146:19\n' +
+  +     '    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n' +
+  +     '    at async node:internal/modules/esm/loader:647:26\n' +
+  +     '    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n' +
+  +     '\n' +
+  +     'Node.js v24.22.3\n'
+  -   0,
+  -   ''
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/summaries.test.mjs:478:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 1, 'file://<repo>/scripts/hardened-git.mjs:28\n  if (r.status !== 0) throw new Error(`git ${args[0]} failed: ${r.stderr?.split("\\n").find(Boolean) ?? r.error?.message ?? `ended by ${r.signal}`}`);\n                            ^\n\nError: git rev-list failed: hint: Support for <GIT_DIR>/info/grafts is deprecated\n    at git (file://<repo>/scripts/hardened-git.mjs:28:29)\n    at git (file://<repo>/scripts/summaries.mjs:11:23)\n    at Object.stale (file://<repo>/scripts/summaries.mjs:125:78)\n    at file://<repo>/scripts/summaries.mjs:146:19\n    at ModuleJob.run (node:internal/modules/esm/module_job:561:25)\n    at async node:internal/modules/esm/loader:647:26\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.22.3\n' ],
+    expected: [ 0, '' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

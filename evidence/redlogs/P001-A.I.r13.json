@@ -1,0 +1,21 @@
+{
+ "pocket": "P001-A.I.r13",
+ "recorded_at": "2026-12-11T20:51:38.094Z",
+ "head": "d168eca5dabb5b1020f04799051ad10b3822964d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/p001/android-sdk.sh",
+  "?? evidence/redlogs/P001-A.I.r12.json",
+  "?? evidence/redlogs/P001-A.I.r12.log"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/android-sdk.sh",
+   "at_base": "2d4c14a836d1c896197ff48de540f1bd72d5a574",
+   "at_record": "1649c61a6b9fcd69da96ccbb5f1306b2bca71a87"
+  }
+ ],
+ "log": "P001-A.I.r13.log"
+}

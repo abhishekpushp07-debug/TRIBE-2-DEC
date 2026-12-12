@@ -515,8 +515,8 @@
   {
    "id": "r5-pack-signature-shown",
    "file": "scripts/hardened-git.mjs",
-   "find": ", \"-c\", \"log.showSignature=false\"]",
-   "replace": "]",
+   "find": ", \"-c\", \"log.showSignature=false\",",
+   "replace": ",",
    "covers": "R59 the runner's arguments"
   },
   {
@@ -567,6 +567,13 @@
    "find": ", \"--submodule=short\"]",
    "replace": "]",
    "covers": "R65 diff.submodule"
+  },
+  {
+   "id": "r6-pack-graft-advice-shown",
+   "file": "scripts/hardened-git.mjs",
+   "find": ",\n  \"-c\", \"advice.graftFileDeprecated=false\"]",
+   "replace": "]",
+   "covers": "R68 no graft advice"
   }
  ]
 }

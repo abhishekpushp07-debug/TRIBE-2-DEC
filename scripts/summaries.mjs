@@ -1,6 +1,7 @@
-// R11-R15, R27-R31, R59, R65 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
+// R11-R15, R27-R31, R59, R65, R67, R68 (P001-A.GP-tools): small summaries and card checks. Usage: node scripts/summaries.mjs map|index|check [card …]|stale|preview
 // Every path, a named card's included, is a path from the repository root, wherever the command runs (R27).
 import { existsSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { relative, resolve } from "node:path";
 import { git as run, spawnGit } from "./hardened-git.mjs";
 
 const usage = () => { console.error("usage: summaries.mjs map | index | check [card …] | stale | preview"); process.exit(2); };
@@ -116,13 +117,22 @@ function check(args) {
   process.exit(bad.length ? 1 : 0);
 }
 
+// R68 (N2): a path a card names, from the root, when it lies inside the root once ".." is resolved; else null, which names no file:
+// git fails on a path outside the repository (/dev/null, ../x.md), so such a path is not checked, as before round 5.
+const inRoot = (p) => { const r = relative(process.cwd(), resolve(p)); return r === ".." || r.startsWith("../") ? null : r; };
+// R67 (N1): the boundary commits of a shallow clone, which the file `rev-parse --git-path shallow` names; none in a full clone.
+const boundaries = () => { const f = git("rev-parse", "--git-path", "shallow").replace(/\n$/, ""); return new Set(existsSync(f) ? read(f).split("\n").filter(Boolean) : []); };
 // R28: a card is stale when a commit that is not in the history of the card's last commit touches one of its files.
 function stale() {
   const bad = [];
+  let cut = null;  // read at the first card that has a commit
   for (const card of cards("CARD.md")) {
     // R65 (M7): log.follow and i18n.logOutputEncoding must not change which commit is read, or how it is printed.
     const at = git("log", "-1", "--no-follow", "--encoding=UTF-8", "--format=%H", "--", card).trim();
-    if (at) for (const p of pathsOf(prose(read(card)))) if (existsSync(p) && git("rev-list", "-1", `${at}..HEAD`, "--", p).trim()) bad.push(`${card}: older than ${p}`);
+    if (!at) continue;
+    // R67: a boundary commit seems to add every file it holds, so it may stand for an older last commit: the card is refused.
+    if ((cut ??= boundaries()).has(at)) { bad.push(`${card}: its last commit ${at.slice(0, 12)} is a boundary of this shallow clone, so its real last commit may be older: fetch more history (git fetch --deepen=<n>, or git fetch --unshallow)`); continue; }
+    for (const p of pathsOf(prose(read(card)))) { const q = inRoot(p); if (existsSync(q) && git("rev-list", "-1", `${at}..HEAD`, "--", q).trim()) bad.push(`${card}: older than ${p}`); }
   }
   bad.forEach((b) => console.error(b));
   process.exit(bad.length ? 1 : 0);

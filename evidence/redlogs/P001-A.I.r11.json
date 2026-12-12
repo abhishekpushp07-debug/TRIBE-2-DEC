@@ -1,0 +1,23 @@
+{
+ "pocket": "P001-A.I.r11",
+ "recorded_at": "2026-12-09T17:38:13.902Z",
+ "head": "83fd57362721f64a6ad3c2126c5d8230de9b896d",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M evidence/P001-A.I/suite-before-harness.log",
+  " M scripts/test/p001-android-sdk.test.mjs",
+  " M specs/P001-A.I/plan.md",
+  " M specs/P001-A.I/spec.md",
+  " M specs/P001-A.I/tasks.md"
+ ],
+ "command": "node --test --test-reporter=spec scripts/test/p001-android-sdk.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/p001/android-sdk.sh",
+   "at_base": "2d4c14a836d1c896197ff48de540f1bd72d5a574",
+   "at_record": "21388a8eb2760fbcbcb8a340001c214911af4431"
+  }
+ ],
+ "log": "P001-A.I.r11.log"
+}
