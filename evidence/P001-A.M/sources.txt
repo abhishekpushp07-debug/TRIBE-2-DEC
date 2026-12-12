@@ -1,0 +1,10 @@
+made at 4b03d7c
+$ date -u +%F
+2026-12-12
+$ pdftotext -v 2>&1 | head -1
+pdftotext version 24.02.0
+$ pdftotext -layout -f 685 -l 685 docs/books/claude/TRY_02_Engineering_V3.pdf - | grep -n -E 'Require a valid asset grant|underlying access deadline|screen recording|/ +1000' | sed -E 's/ {2,}/  /g'
+15:Require a valid asset grant at playback start and refresh. Bound a signed credential by both the
+16:normal lease and its underlying access deadline. Privately stored originals must reject unsigned
+17:requests. A paid CDN token cannot prevent screen recording or recall an already downloaded file.
+62:02  /  ENGINEERING  F02 / FAN CLUB  685  /  1000
