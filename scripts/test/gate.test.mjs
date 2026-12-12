@@ -24,19 +24,23 @@ function repo(init = []) {
   g("init", "-q", ...init); g("config", "user.email", "t@t"); g("config", "user.name", "t");
   mkdirSync(join(d, "src")); mkdirSync(join(d, "test")); writeFileSync(join(d, "src", "old.ts"), "export const a = 1;\n");
   // The gate runs the repository's own scripts/summaries.mjs on its specs/ folder, so the fixture holds both, and the git
-  // runner summaries.mjs imports (R48) once it exists.
+  // runner summaries.mjs imports (R48) once it exists. P001-A.CRUCIAL R5: the gate also runs scripts/crucial.mjs, which reads
+  // task lines with scripts/task-lines.mjs; the first commit holds a crucial-paths list whose entries each match a file of the
+  // fixture (so the check warns of none), and the second pins the first as the anchor, so the check passes.
   mkdirSync(join(d, "scripts")); mkdirSync(join(d, "specs"));
-  for (const f of ["summaries.mjs", "hardened-git.mjs"]) if (existsSync(join(S, f))) copyFileSync(join(S, f), join(d, "scripts", f));
+  for (const f of ["summaries.mjs", "hardened-git.mjs", "crucial.mjs", "task-lines.mjs"]) if (existsSync(join(S, f))) copyFileSync(join(S, f), join(d, "scripts", f));
+  put(d, "plan/crucial-paths.txt", "plan/crucial-paths.txt\nplan/crucial-anchor.txt\nscripts/\n");
   g("add", "."); g("commit", "-qm", "base");
-  writeFileSync(join(d, "gate.config.json"), JSON.stringify({ phase: "PX", base: g("rev-parse", "HEAD").trim(), production: ["src/"], ledger: "redlogs" })); g("add", "."); g("commit", "-qm", "cfg");
+  const base = g("rev-parse", "HEAD").trim(); put(d, "plan/crucial-anchor.txt", `${base}\n`);
+  writeFileSync(join(d, "gate.config.json"), JSON.stringify({ phase: "PX", base, production: ["src/"], ledger: "redlogs" })); g("add", "."); g("commit", "-qm", "cfg");
   return { d, g };
 }
 const run = (d, script, args) => spawnSync(process.execPath, [join(S, script), ...args], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d } });
 const failing = (d, name, body) => { writeFileSync(join(d, "test", name), `import { test } from "node:test"; import assert from "node:assert/strict";\n${body}\n`); return `node --test test/${name}`; };
-// The gate's exit code and its JSON line, whose shape stays as it was.
+// The gate's exit code and its JSON line, whose shape stays as it was, with the crucial check's warnings last (P001-A.CRUCIAL R5).
 function gate(d, env = {}) {
   const r = spawnSync(process.execPath, [join(S, "gate.mjs"), "check"], { cwd: d, encoding: "utf8", env: { ...process.env, GATE_ROOT: d, ...env } }); assert.ok(r.stdout, r.stderr); const out = JSON.parse(r.stdout);
-  assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems"]);
+  assert.deepEqual(Object.keys(out), ["gate_ok", "phase", "red_logs", "production_files_changed", "problems", "crucial_warnings"]);
   return { status: r.status, ...out };
 }
 
@@ -929,7 +933,10 @@ test("gate: a base the clone does not hold fails the gate", () => {
   // error, never a verdict; a clone that holds the base gives the full clone's verdict.
   const { d } = deepRepo(), r = run(shallow(d, 1), "gate.mjs", ["check"]);
   assert.notEqual(r.status, 0); assert.equal(r.stdout, ""); assert.match(r.stderr, /^Error: git ls-tree failed: fatal: not a tree object/m);
-  assert.deepEqual(gate(shallow(d, 3)).problems, [noRedLog(d, "src/new.ts")]); assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts")]);
+  // P001-A.CRUCIAL R5, R6: that clone lacks the crucial check's anchor (the first commit), so the check fails there, naming the fetch.
+  const anchor = readFileSync(join(d, "plan", "crucial-anchor.txt"), "utf8").slice(0, 7);
+  assert.deepEqual(gate(shallow(d, 3)).problems, [noRedLog(d, "src/new.ts"), `scripts/crucial.mjs check failed (exit 1): shallow clone: the anchor ${anchor} is not here; run git fetch --unshallow`]);
+  assert.deepEqual(gate(d).problems, [noRedLog(d, "src/new.ts")]);
 });
 
 test("tools: a failing git call reports git's fatal line, not a hint", async () => {
@@ -1026,4 +1033,59 @@ test("gate: a binary production file is hashed from its bytes", () => {
   const rec = record(d, "PX-B", "src/logo.bin"); assert.equal(rec.status, 0, rec.stderr);
   const [c] = JSON.parse(rec.stdout).covers; assert.equal(c.at_base, hash("src/logo.bin")); assert.equal(c.at_record, c.at_base);
   assert.deepEqual(gate(d).problems, []);
+});
+
+// P001-A.CRUCIAL R5: the gate runs node scripts/crucial.mjs check, as it runs the card check. Any end but exit 0 (a failure, a
+// crash, a signal, a missing script) fails the gate, and each line the check wrote to stderr, but a warning line, is a problem
+// of its own; a check that wrote none is one problem naming its end. A "warning: " line is shown under crucial_warnings and
+// fails nothing. The JSON line is read here without gate()'s shape check, so that each test fails first on its own point.
+const gateRun = (d) => { const r = run(d, "gate.mjs", ["check"]); assert.ok(r.stdout, r.stderr); return { status: r.status, ...JSON.parse(r.stdout) }; };
+const crucialFailed = (end, line) => `scripts/crucial.mjs check failed (exit ${end}): ${line}`;
+
+test("gate: a crucial-check failure fails the gate", () => {
+  const { d } = repo();
+  // An entry that matches no tracked file is a warning: the gate passes and shows it.
+  put(d, "plan/crucial-paths.txt", `${readFileSync(join(d, "plan", "crucial-paths.txt"), "utf8")}docs/none.md\n`); commit(d, "2026-03-01T10:00:00Z");
+  const warning = "warning: plan/crucial-paths.txt line 4: docs/none.md matches no tracked file";
+  let r = gateRun(d);
+  assert.equal(r.status, 0, r.problems.join("\n")); assert.deepEqual(r.problems, []); assert.deepEqual(r.crucial_warnings, [warning]);
+  // A task line with no builder tag and a [hands] line that names a listed path: each failure is a problem of its own, and the
+  // warning stays a warning.
+  put(d, "specs/PX/tasks.md", "- [ ] T001 Write `src/a.ts`\n- [ ] T002 [hands] Write `scripts/b.mjs`\n"); commit(d, "2026-03-02T10:00:00Z");
+  r = gateRun(d);
+  assert.equal(r.status, 1); assert.equal(r.gate_ok, false);
+  assert.deepEqual(r.problems, [crucialFailed(1, "specs/PX/tasks.md:1: carries 0 builder tags, not one"), crucialFailed(1, "specs/PX/tasks.md:2: [hands] names scripts/b.mjs, which matches scripts/")]);
+  assert.deepEqual(r.crucial_warnings, [warning]);
+  assert.deepEqual(gate(d).crucial_warnings, [warning]);
+});
+
+test("gate: a crucial-check crash fails the gate", () => {
+  const { d } = repo(), script = join(d, "scripts", "crucial.mjs");
+  // The check crashes as it loads: its task-line reader is gone. The crash's lines are the problems.
+  renameSync(join(d, "scripts", "task-lines.mjs"), join(d, "task-lines.mjs"));
+  let r = gateRun(d);
+  assert.equal(r.status, 1); assert.equal(r.gate_ok, false); assert.deepEqual(r.crucial_warnings, []);
+  assert.ok(r.problems.every((p) => p.startsWith(crucialFailed(1, ""))), r.problems.join("\n"));
+  assert.ok(r.problems.some((p) => /^scripts\/crucial\.mjs check failed \(exit 1\): Error \[ERR_MODULE_NOT_FOUND\]: Cannot find module '.*\/task-lines\.mjs'/.test(p)), r.problems.join("\n"));
+  // A check that warns, then throws: the throw fails the gate, and the warning stays a warning.
+  writeFileSync(script, 'console.error("warning: plan/crucial-paths.txt line 9: x matches no tracked file");\nthrow new Error("the check broke");\n');
+  r = gateRun(d);
+  assert.equal(r.status, 1); assert.ok(r.problems.includes(crucialFailed(1, "Error: the check broke")), r.problems.join("\n"));
+  assert.ok(r.problems.every((p) => !p.includes("warning:")), r.problems.join("\n"));
+  assert.deepEqual(r.crucial_warnings, ["warning: plan/crucial-paths.txt line 9: x matches no tracked file"]);
+  // An exit other than 0 or 1 and a signal, with no message: one problem naming the end.
+  for (const [code, end] of [["process.exit(7);\n", 7], ['process.kill(process.pid, "SIGKILL");\n', "SIGKILL"]]) {
+    writeFileSync(script, code);
+    r = gateRun(d);
+    assert.equal(r.status, 1, String(end)); assert.deepEqual(r.problems, [crucialFailed(end, "no message")]); assert.deepEqual(r.crucial_warnings, []);
+  }
+});
+
+test("gate: a missing crucial script fails the gate", () => {
+  const { d } = repo();
+  rmSync(join(d, "scripts", "crucial.mjs"));
+  const r = gateRun(d);
+  assert.equal(r.status, 1); assert.equal(r.gate_ok, false); assert.deepEqual(r.crucial_warnings, []);
+  assert.ok(r.problems.every((p) => p.startsWith(crucialFailed(1, ""))), r.problems.join("\n"));
+  assert.ok(r.problems.some((p) => /^scripts\/crucial\.mjs check failed \(exit 1\): Error: Cannot find module '.*\/scripts\/crucial\.mjs'$/.test(p)), r.problems.join("\n"));
 });

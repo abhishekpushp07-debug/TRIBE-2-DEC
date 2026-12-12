@@ -4,8 +4,10 @@
   "node",
   "--test",
   "--test-reporter=spec",
+  "--test-skip-pattern=^(M|B) |^(redlog|tools): |^gate: (?!a crucial-check |a missing crucial script )",
   "scripts/test/crucial.test.mjs",
-  "scripts/test/budget.test.mjs"
+  "scripts/test/budget.test.mjs",
+  "scripts/test/gate.test.mjs"
  ],
  "binds": [
   "scripts/hardened-git.mjs"
@@ -1985,6 +1987,90 @@
    "find": ".filter(([k]) => !k.startsWith(\"GIT_\"))",
    "replace": ".filter(([k]) => k !== \"GIT_DIR\")",
    "covers": "R6 X27 GIT_COMMON_DIR, GIT_INDEX_FILE and the other GIT_ variables do not reach the check's git (A2 plant I)"
+  },
+  {
+   "id": "r5-call-dropped",
+   "file": "scripts/gate.mjs",
+   "find": "const crucial = spawnSync(process.execPath, [\"scripts/crucial.mjs\", \"check\"], { cwd: root, encoding: \"utf8\" });",
+   "replace": "const crucial = { status: 0, stderr: \"\" };",
+   "covers": "R5 the gate runs node scripts/crucial.mjs check (the call dropped)"
+  },
+  {
+   "id": "r5-exit-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "if (crucial.status !== 0) {",
+   "replace": "if (crucial.status === null) {",
+   "covers": "R5 a non-zero exit fails the gate (only a signal fails)"
+  },
+  {
+   "id": "r5-crash-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "if (crucial.status !== 0) {",
+   "replace": "if (crucial.status !== 0 && /^crucial_ok false/m.test(crucial.stdout ?? \"\")) {",
+   "covers": "R5 a crash fails the gate (only a check that printed its result line fails)"
+  },
+  {
+   "id": "r5-missing-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "const crucial = spawnSync(process.execPath, [\"scripts/crucial.mjs\", \"check\"], { cwd: root, encoding: \"utf8\" });",
+   "replace": "const crucial = existsSync(join(root, \"scripts\", \"crucial.mjs\")) ? spawnSync(process.execPath, [\"scripts/crucial.mjs\", \"check\"], { cwd: root, encoding: \"utf8\" }) : { status: 0, stderr: \"\" };",
+   "covers": "R5 a missing script fails the gate (the call skipped when the file is not there)"
+  },
+  {
+   "id": "r5-signal-ignored",
+   "file": "scripts/gate.mjs",
+   "find": "if (crucial.status !== 0) {",
+   "replace": "if (crucial.status > 0) {",
+   "covers": "R5 a signal fails the gate"
+  },
+  {
+   "id": "r5-warnings-fail",
+   "file": "scripts/gate.mjs",
+   "find": "if (crucial.status !== 0) {",
+   "replace": "if (crucial.status !== 0 || crucialWarnings.length) {",
+   "covers": "R5 a warning fails nothing"
+  },
+  {
+   "id": "r5-warnings-as-problems",
+   "file": "scripts/gate.mjs",
+   "find": "crucialLines = said.filter((l) => !warned(l));",
+   "replace": "crucialLines = said;",
+   "covers": "R5 a warning line is never a problem, at any exit"
+  },
+  {
+   "id": "r5-warnings-hidden",
+   "file": "scripts/gate.mjs",
+   "find": "crucial_warnings: crucialWarnings }",
+   "replace": "crucial_warnings: [] }",
+   "covers": "R5 warnings are shown under crucial_warnings"
+  },
+  {
+   "id": "r5-first-line-only",
+   "file": "scripts/gate.mjs",
+   "find": "(crucialLines.length ? crucialLines : [",
+   "replace": "(crucialLines.length ? crucialLines.slice(0, 1) : [",
+   "covers": "R5 each failure line is a problem of its own"
+  },
+  {
+   "id": "r5-silent-end-passes",
+   "file": "scripts/gate.mjs",
+   "find": "problems.push(...(crucialLines.length ? crucialLines : [crucial.error?.message ?? \"no message\"])",
+   "replace": "problems.push(...crucialLines",
+   "covers": "R5 a check that ends with no failure line is one problem"
+  },
+  {
+   "id": "r5-end-not-named",
+   "file": "scripts/gate.mjs",
+   "find": "(exit ${crucial.status ?? crucial.signal})",
+   "replace": "(exit ${crucial.status})",
+   "covers": "R5 the problem names the check's end, a signal included"
+  },
+  {
+   "id": "r5-stdout-read",
+   "file": "scripts/gate.mjs",
+   "find": "const said = (crucial.stderr ?? \"\")",
+   "replace": "const said = (crucial.stdout ?? \"\")",
+   "covers": "R5 the check's failure and warning lines are read from its stderr"
   }
  ]
 }

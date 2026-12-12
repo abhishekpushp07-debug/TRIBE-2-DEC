@@ -2,7 +2,7 @@
 // must be covered by a red log, and must not have changed between the base and that red log. Violations are named.
 // P001-A.GP R16 (Rules 40, 41, 61, 63): it also fails on a false or stale card and on stale or survived mutation evidence;
 // R50, R61-R63, R65, R69, R70: it reads each changed path's mode and bytes itself, as git would record them, with paths as bytes,
-// and refuses a work tree git puts elsewhere.
+// and refuses a work tree git puts elsewhere. P001-A.CRUCIAL R5: it runs the crucial-paths check and fails when it fails.
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -67,6 +67,16 @@ for (const [cmd, kind] of [["check", "false card"], ["stale", "stale card"]]) {
   if (r.status === 1 && items.length && items.every((l) => l.startsWith("specs/"))) problems.push(...items.map((l) => `${kind}: ${l}`));
   else if (r.status !== 0) problems.push(`scripts/summaries.mjs ${cmd} failed (exit ${r.status ?? r.signal}): ${items.find((l) => /Error\b/.test(l)) ?? r.error?.message ?? "no message"}`);
 }
+// P001-A.CRUCIAL R5: the crucial-paths check, run as the card check is. Any end but exit 0 (a failure, a crash, a signal, a
+// missing script) fails the gate: each line the check wrote to stderr, but a "warning: " line, is a problem of its own, and a
+// check that wrote none is one problem naming its end. A warning line (an entry that matches no tracked file) is shown under
+// crucial_warnings and fails nothing.
+const crucial = spawnSync(process.execPath, ["scripts/crucial.mjs", "check"], { cwd: root, encoding: "utf8" });
+const said = (crucial.stderr ?? "").split("\n").filter(Boolean), warned = (l) => l.startsWith("warning: ");
+const crucialWarnings = said.filter(warned), crucialLines = said.filter((l) => !warned(l));
+if (crucial.status !== 0) {
+  problems.push(...(crucialLines.length ? crucialLines : [crucial.error?.message ?? "no message"]).map((l) => `scripts/crucial.mjs check failed (exit ${crucial.status ?? crucial.signal}): ${l}`));
+}
 // A mutation run holds .mutate-backup while it runs (R20, R33); one left behind may mean a file is still planted, and one
 // that git tracks was never a run's here: --restore would put back whatever it holds.
 if (existsSync(join(root, ".mutate-backup"))) problems.push("a mutation run is in progress or was interrupted; if none is running, run node scripts/mutate.mjs --restore");
@@ -119,5 +129,5 @@ for (const l of lists) {
   if (typeof id !== "string" || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id) || !existsSync(join(root, "evidence", id, "mutations.json"))) problems.push(`${l}: never run`);
   else if (typeof json(at)?.list === "string" && json(at).list !== l) problems.push(`${l}: never run: ${at} is the evidence of ${json(at).list}`);
 }
-console.log(JSON.stringify({ gate_ok: problems.length === 0, phase: cfg.phase, red_logs: entries.length, production_files_changed: changed.size, problems }));
+console.log(JSON.stringify({ gate_ok: problems.length === 0, phase: cfg.phase, red_logs: entries.length, production_files_changed: changed.size, problems, crucial_warnings: crucialWarnings }));
 process.exit(problems.length ? 1 : 0);

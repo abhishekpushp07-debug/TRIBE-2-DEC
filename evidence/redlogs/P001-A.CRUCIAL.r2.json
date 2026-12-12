@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.CRUCIAL.r2",
+ "recorded_at": "2026-12-12T01:20:10.870Z",
+ "head": "371835d86fe7ef0bc4acf486808cb2413c5956e5",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/gate.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=^gate: a (crucial-check failure|crucial-check crash|missing crucial script) fails the gate$ scripts/test/gate.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/gate.mjs",
+   "at_base": "51ea6bdd8b174f2ef61eff5e86501eebbce2565d",
+   "at_record": "0db7848d446b0dcb26550af6a66383cd03a63db4"
+  }
+ ],
+ "log": "P001-A.CRUCIAL.r2.log"
+}
