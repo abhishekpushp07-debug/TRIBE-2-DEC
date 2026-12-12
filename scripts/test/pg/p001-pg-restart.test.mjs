@@ -7,7 +7,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -60,6 +60,15 @@ function waitGone(pids) {
   for (let i = 0; i < 400 && pids.some(alive); i++) sleep(50);
   assert.deepEqual(pids.filter(alive), [], "processes still alive after 20 s");
 }
+
+// test-db.sh's template step: a node stub, first on the test's PATH, logs its arguments and PGAPP_ENV
+function stubNode(w) {
+  const log = join(w.d, "node.log");
+  writeFileSync(join(w.d, "stubs", "node"), `#!/bin/sh\necho "node $* PGAPP_ENV=$PGAPP_ENV" >> "${log}"\n`);
+  chmodSync(join(w.d, "stubs", "node"), 0o755);
+  return log;
+}
+const KEYS = [["PG_APP_USER_URL", "app_user"], ["PG_APP_WORKER_URL", "app_worker"], ["PG_MIGRATOR_URL", "owner_migrator"], ["PG_TEST_PROVISIONER_URL", "test_provisioner"]];
 
 const urls = (file) => Object.fromEntries(readFileSync(file, "utf8").split("\n").filter((l) => l.includes("=")).map((l) => [l.slice(0, l.indexOf("=")), l.slice(l.indexOf("=") + 1)]));
 const loginAs = (url) => spawnSync(`${BIN}/psql`, [url, "-qAt", "-c", "select current_user"], { encoding: "utf8", env: { PATH: "/usr/bin:/bin" } }).stdout.trim();
@@ -173,9 +182,7 @@ test("E8 test-db: on the bootstrap's data dir and port it adds test_provisioner 
   try {
     let r = w.boot();
     assert.equal(r.status, 0, masked(r.out));
-    const nodeLog = join(w.d, "node.log");
-    writeFileSync(join(w.d, "stubs", "node"), `#!/bin/sh\necho "node $* PGAPP_ENV=$PGAPP_ENV" >> "${nodeLog}"\n`);
-    chmodSync(join(w.d, "stubs", "node"), 0o755);
+    const nodeLog = stubNode(w);
     r = w.run("test-db.sh");
     assert.equal(r.status, 0, masked(r.out));
     const once = readFileSync(w.envFile, "utf8");
@@ -219,4 +226,75 @@ test("E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero with
     rmSync(join(w.data, "postmaster.pid"), { force: true });
     assert.equal(w.close(), "", "an apt, curl or wget stub was called");
   }
+});
+
+test("E13 bootstrap and test-db: after the data dir is lost and the env file kept, a run makes every URL log in again", async () => {
+  const w = await world();
+  try {
+    stubNode(w);
+    for (const [script, args] of [["pg-bootstrap.sh", []], ["test-db.sh", []], ["pg-bootstrap.sh", ["stop"]]]) {
+      const r = w.run(script, args);
+      assert.equal(r.status, 0, masked(r.out));
+    }
+    rmSync(w.data, { recursive: true, force: true });  // K5: the data dir is lost, the env file beside it is kept
+    for (const script of ["pg-bootstrap.sh", "test-db.sh"]) {
+      const r = w.run(script);
+      assert.equal(r.status, 0, masked(r.out));
+    }
+    const env = urls(w.envFile);
+    assert.deepEqual(Object.keys(env).sort(), KEYS.map(([k]) => k));
+    for (const [key, role] of KEYS) assert.equal(loginAs(env[key]), role, `${key} does not log in`);
+    assert.equal(statSync(w.envFile).mode & 0o777, 0o600);
+  } finally { assert.equal(w.close(), "", "an apt, curl or wget stub was called"); }
+});
+
+test("E14 bootstrap, test-db and the secret scan, run from a second worktree, use the main checkout's data dir and env file", async () => {
+  const w = await world();
+  const main = join(w.d, "main"), wt = join(w.d, "wt");
+  const git = (...a) => assert.equal(spawnSync("git", a, { encoding: "utf8" }).status, 0, `git ${a.join(" ")}`);
+  try {
+    mkdirSync(join(main, "scripts"), { recursive: true });
+    chmodSync(main, 0o755);
+    for (const f of ["pg-bootstrap.sh", "test-db.sh", "secret-scan.sh"]) copyFileSync(join(root, "scripts", f), join(main, "scripts", f));
+    git("init", "-q", main);
+    git("-C", main, "add", "scripts");
+    git("-C", main, "-c", "user.name=e", "-c", "user.email=e@localhost", "commit", "-q", "-m", "the three scripts");
+    git("-C", main, "worktree", "add", "-q", wt);
+    const nodeLog = stubNode(w);
+    const env = { PATH: w.env.PATH, PGPORT: w.env.PGPORT, LANG: "C" };  // no PGDATA, no PGAPP_ENV: the defaults
+    const run = (s) => { const r = spawnSync("bash", [join(wt, "scripts", s)], { cwd: wt, encoding: "utf8", env }); return { status: r.status, out: r.stdout + r.stderr }; };
+    for (const s of ["pg-bootstrap.sh", "test-db.sh"]) { const r = run(s); assert.equal(r.status, 0, masked(r.out)); }
+    const scan = run("secret-scan.sh");
+    assert.deepEqual({ data: existsSync(join(main, ".pgdata", "PG_VERSION")), env: existsSync(join(main, ".pgdata-app.env")), wtData: existsSync(join(wt, ".pgdata")), wtEnv: existsSync(join(wt, ".pgdata-app.env")) },
+      { data: true, env: true, wtData: false, wtEnv: false });
+    assert.equal(readFileSync(nodeLog, "utf8").trim(), `node db/testdb.mjs template PGAPP_ENV=${join(main, ".pgdata-app.env")}`);
+    assert.match(scan.out, /^role passwords: 4 of 4 checked$/m);
+  } finally {
+    if (existsSync(join(main, ".pgdata", "postmaster.pid"))) spawnSync("runuser", ["-u", "postgres", "--", `${BIN}/pg_ctl`, "-D", join(main, ".pgdata"), "-m", "immediate", "-w", "stop"]);
+    assert.equal(w.close(), "", "an apt, curl or wget stub was called");
+  }
+});
+
+test("E15 bootstrap: two runs started together both exit 0 and the committed row is kept", async () => {
+  const w = await world();
+  const one = () => new Promise((ok) => {
+    const c = spawn("bash", [join(root, "scripts/pg-bootstrap.sh")], { cwd: root, env: w.env });
+    let out = "";
+    c.stdout.on("data", (b) => { out += b; }); c.stderr.on("data", (b) => { out += b; });
+    c.on("close", (status) => ok({ status, out }));
+  });
+  const together = async (what) => {
+    const both = await Promise.all([one(), one()]);
+    assert.deepEqual(both.map((x) => x.status), [0, 0], `${what}: ${masked(both.map((x) => x.out).join("\n"))}`);
+  };
+  try {
+    await together("a new data dir");
+    w.sql("create table e_probe (i int); insert into e_probe values (7)");
+    for (const round of [1, 2, 3]) {
+      const r = w.boot("stop");
+      assert.equal(r.status, 0, masked(r.out));
+      await together(`a stopped server, round ${round}`);
+    }
+    assert.equal(w.sql("select count(*) from e_probe where i = 7"), "1");
+  } finally { assert.equal(w.close(), "", "an apt, curl or wget stub was called"); }
 });

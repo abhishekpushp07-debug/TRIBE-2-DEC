@@ -8,10 +8,11 @@ No tables, endpoints or screens. Three shell scripts and one make line change, a
 | `scripts/pg-bootstrap.sh` | R2, R3: 18's path, no apt branch, the shared data dir and its reach check, a comment without the pod; the rest stays |
 | `scripts/test-db.sh` | R5: 18's `psql`, the bootstrap's defaults, socket and port, `PGAPP_ENV` exported |
 | `Makefile` | R5: the `testdb` recipe runs `scripts/pg-install.sh` first |
+| `.gitignore` | `/.pgdata.lock`, the bootstrap's lock file beside the data dir (ruling R-E5) |
 | `scripts/secret-scan.sh` | R6 (ruling E7): the role passwords come from the env file where the bootstrap writes it; none there is said |
 | `scripts/test/pg/p001-pg-install.test.mjs` | new: E1 (stubs only) |
 | `scripts/test/pg/p001-secret-scan.test.mjs` | new: E11, E12 (a copy of the scan, a planted password) |
-| `scripts/test/pg/p001-pg-restart.test.mjs` | new: E2 to E10 (root, 18) |
+| `scripts/test/pg/p001-pg-restart.test.mjs` | new: E2 to E10 and E13 to E15 (root, 18) |
 | `specs/P001-A.E/defects/install.json`, `restart.json` | new: the planted defects |
 | `evidence/redlogs/P001-A.E.r*.log` | the red logs |
 | `evidence/P001-A.E/pg18.txt` | the install run, `make testdb`, the database tests on 18, `git check-ignore`, the secret scan |
@@ -100,7 +101,7 @@ R7 after migrations: in the main checkout, after `make testdb`, `du -sb .pgdata`
 | T011 to T013 proposals, fold and merge, record and mark | overview | $6 |
 
 Total about $70, or $59 with no fix pass and check. The stop switch is at twice the estimate, $140 (D-213). Wall time: the restart
-file starts seven clusters (tens of seconds); the restart list's 17 defects take about 15 minutes, once.
+file starts seven clusters (tens of seconds); the restart list's 22 defects take about 15 minutes, once.
 
 ## Fold at the merge
 - Register: an entry only if a fact forces a decision; the next id is D-223 (D-221 is C's, D-222 the retired passes). D-223 records where the data dir

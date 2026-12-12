@@ -30,6 +30,7 @@ test("E11 secret scan: it reads the role passwords from the env file beside the 
   const r = scan(true);
   assert.equal(r.leaked, false, "the scan printed the planted password");
   assert.match(r.out, /^the PG_MIGRATOR_URL password: 1 file\(s\)$/m);
+  assert.match(r.out, /^role passwords: 1 of 4 checked$/m);
   assert.notEqual(r.status, 0);
 });
 

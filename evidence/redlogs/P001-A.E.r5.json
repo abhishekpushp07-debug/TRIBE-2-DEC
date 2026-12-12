@@ -1,0 +1,30 @@
+{
+ "pocket": "P001-A.E.r5",
+ "recorded_at": "2026-12-12T00:55:07.604Z",
+ "head": "95980cdb2fc8944f92c16780ee4d473501daae4b",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/pg/p001-pg-restart.test.mjs",
+  " M scripts/test/pg/p001-secret-scan.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec scripts/test/pg/p001-pg-restart.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/pg-bootstrap.sh",
+   "at_base": "2bfeb46b2d4e10d230678d2c626971f61f7d1a44",
+   "at_record": "ff602c5e51f30a1f57910ce8b2293b1c6653367b"
+  },
+  {
+   "path": "scripts/test-db.sh",
+   "at_base": "726ed57721c4952cb7e52604010b8abe7b4ae439",
+   "at_record": "8554614f325991433bc8543b8d09ed0f18ff52cd"
+  },
+  {
+   "path": "scripts/secret-scan.sh",
+   "at_base": "70139c96080e4cb5b6fc60dfa9e09cc61250b88f",
+   "at_record": "865bc0477d2f997bd65dc1bf56ce9e4c39547860"
+  }
+ ],
+ "log": "P001-A.E.r5.log"
+}

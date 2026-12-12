@@ -34,9 +34,14 @@ lit() { # label value
 PGDATA=${PGDATA:-$(dirname "$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)")/.pgdata}
 ENVF=${PGAPP_ENV:-$(dirname "$PGDATA")/.pgdata-app.env}
 if [ -f "$ENVF" ]; then
+  checked=0
   for k in PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL PG_TEST_PROVISIONER_URL; do
-    lit "the $k password" "$(sed -nE "s#^$k=postgresql://[^:]+:([^@]+)@.*#\\1#p" "$ENVF")"
+    v=$(sed -nE "s#^$k=postgresql://[^:]+:([^@]+)@.*#\\1#p" "$ENVF")
+    [ ${#v} -ge 12 ] && checked=$((checked + 1))
+    lit "the $k password" "$v"
   done
+  unset v
+  echo "role passwords: $checked of 4 checked"
 else
   echo "role passwords: no env file at $ENVF; not checked"
 fi

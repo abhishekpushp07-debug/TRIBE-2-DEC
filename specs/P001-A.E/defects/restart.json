@@ -9,7 +9,8 @@
  ],
  "binds": [
   "scripts/pg-bootstrap.sh",
-  "scripts/test-db.sh"
+  "scripts/test-db.sh",
+  "scripts/secret-scan.sh"
  ],
  "timeout_s": 900,
  "defects": [
@@ -131,6 +132,41 @@
    "find": "for _ in $(seq 50); do zombie || break; sleep 0.1; done",
    "replace": "true",
    "covers": "R4 a bootstrap run at once after a kill does not wait for the zombie postmaster to be reaped (ruling E6)"
+  },
+  {
+   "id": "env-keys-alone",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "  [ -n \"$url\" ] && PGCONNECT_TIMEOUT=5 \"$PGBIN/psql\" -X -qAt \"$url\" -c \"select 1\" >/dev/null 2>&1 || missing=1",
+   "replace": "  [ -n \"$url\" ] || missing=1",
+   "covers": "R4 K5: the bootstrap decides from the env file's keys alone, so a lost data dir keeps stale URLs (F1)"
+  },
+  {
+   "id": "bootstrap-show-toplevel",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "PGDATA=${PGDATA:-$(dirname \"$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\")/.pgdata}",
+   "replace": "PGDATA=${PGDATA:-$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --show-toplevel)/.pgdata}",
+   "covers": "R2 the bootstrap's default data dir is the worktree's, not the main checkout's (F3)"
+  },
+  {
+   "id": "testdb-show-toplevel",
+   "file": "scripts/test-db.sh",
+   "find": "PGDATA=${PGDATA:-$(dirname \"$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\")/.pgdata}",
+   "replace": "PGDATA=${PGDATA:-$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --show-toplevel)/.pgdata}",
+   "covers": "R5 test-db.sh's default data dir is the worktree's (F3)"
+  },
+  {
+   "id": "scan-show-toplevel",
+   "file": "scripts/secret-scan.sh",
+   "find": "PGDATA=${PGDATA:-$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null)\")/.pgdata}",
+   "replace": "PGDATA=${PGDATA:-$(git rev-parse --path-format=absolute --show-toplevel 2>/dev/null)/.pgdata}",
+   "covers": "R6 the secret scan looks for the env file in the worktree (F3)"
+  },
+  {
+   "id": "no-lock",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "flock -w 120 9 ||",
+   "replace": "true ||",
+   "covers": "R4 two bootstraps started together are not serialised (F5)"
   }
  ]
 }

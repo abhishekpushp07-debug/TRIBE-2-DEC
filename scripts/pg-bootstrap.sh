@@ -24,6 +24,9 @@ PGSOCK=$PGDATA/run
 PGAPP_ENV=${PGAPP_ENV:-$(dirname "$PGDATA")/.pgdata-app.env}
 APP_DB=${APP_DB:-tribe_dev}
 log() { echo "pg-bootstrap: $*"; }
+# one bootstrap at a time per data dir (two worktrees' test runs can start together): a lock file beside the data dir
+exec 9>"$PGDATA.lock"
+flock -w 120 9 || { echo "pg-bootstrap: another bootstrap has held $PGDATA.lock for 120 s" >&2; exit 1; }
 as_pg() { runuser -u postgres -- "$@"; }
 
 if [ "${1:-}" = "stop" ]; then
@@ -93,7 +96,7 @@ if as_pg "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
   log "already running"
 else
   log "starting"
-  as_pg "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" -w -t 60 start >/dev/null
+  as_pg "$PGBIN/pg_ctl" -D "$PGDATA" -l "$PGDATA/server.log" -w -t 60 start >/dev/null 9>&-  # the server must not keep the lock
 fi
 
 # 5. ready
@@ -101,7 +104,10 @@ for _ in $(seq 1 60); do
   "$PGBIN/pg_isready" -q -h 127.0.0.1 -p "$PGPORT" && break
   sleep 0.5
 done
-"$PGBIN/pg_isready" -h 127.0.0.1 -p "$PGPORT" >/dev/null
+if ! ready=$("$PGBIN/pg_isready" -h 127.0.0.1 -p "$PGPORT"); then
+  echo "pg-bootstrap: not ready after 30 s ($ready); see $PGDATA/server.log" >&2
+  exit 1
+fi
 log "ready on 127.0.0.1:$PGPORT"
 
 # 6. dev role and database once
@@ -135,9 +141,14 @@ fi
 psql_pg -c "alter database $APP_DB owner to owner_migrator"
 psql_pg -d "$APP_DB" -c "create extension if not exists pg_stat_statements"
 psql_pg -d "$APP_DB" -c "grant pg_read_all_stats to owner_migrator"
-want="PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL"
-have=$( [ -f "$PGAPP_ENV" ] && cut -d= -f1 "$PGAPP_ENV" | tr '\n' ' ' || true)
-missing=0; for k in $want; do case " $have " in *" $k "*) ;; *) missing=1;; esac; done
+# The cluster decides, not the env file's keys: a key that is missing, or a URL that does not log in (a new or lost data dir
+# keeps no old password), rewrites the file.
+missing=0
+for k in PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL; do
+  url=$(sed -n "s/^$k=//p" "$PGAPP_ENV" 2>/dev/null | head -1 || true)
+  [ -n "$url" ] && PGCONNECT_TIMEOUT=5 "$PGBIN/psql" -X -qAt "$url" -c "select 1" >/dev/null 2>&1 || missing=1
+done
+unset url
 if [ $missing = 1 ]; then
   log "writing role credentials to $PGAPP_ENV"
   umask 077; tmp=$(mktemp)

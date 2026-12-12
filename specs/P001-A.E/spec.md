@@ -21,13 +21,14 @@ kind of restart that normal work meets here, and adds the one script D-201 asks 
 with passwords only in the env file (anyone); stop, kill or lose the server and get it back with its data by running the bootstrap
 again (anyone); re-run every proof (a reviewer).
 
-## The four restarts, and how each is reproduced here
+## The five restarts, and how each is reproduced here
 
 | kind | what normal work meets | reproduced here | data |
 |---|---|---|---|
 | K1 server stopped | `pg-bootstrap.sh stop`, or a stop before a test | exactly: `pg_ctl -m fast stop` through the script | kept |
 | K2 postmaster killed | a crash of the postmaster | exactly: SIGKILL to the pid on line 1 of `postmaster.pid`, and the bootstrap either after the pid leaves `/proc` or at once (a zombie postmaster counts as running for `pg_ctl`; this container's PID 1 reaps it after about 1.6 s, measured in T005 and T007) | kept (crash recovery) |
 | K3 the session's processes gone | every server process ends at once and nothing cleans up | exactly for the cluster: SIGSTOP, then SIGKILL, to the postmaster and every child listed in `/proc/<pid>/task/<pid>/children`; the pid file, the socket lock file and the shared memory key stay as a crash leaves them. Whether a server started in one tool call outlives that call is measured once, across two tool calls | kept |
+| K5 data dir lost, env file kept | `rm -rf .pgdata` to reset, or a lost data folder | exactly: the test deletes the data dir and keeps the env file beside it (review F1) | rebuilt; every URL logs in again |
 | K4 new container | the repository is a fresh clone, the disk outside it is empty, 18 is not installed | in parts: the data side exactly (a new empty data dir and no env file); missing binaries exactly (`PGBIN` names an empty folder); the install itself once for real here (the first in this container), and its logic under stubs | rebuilt: the data is disposable |
 
 Not reproduced, and not faked:
@@ -64,7 +65,8 @@ Not reproduced, and not faked:
   - It keeps today's settings: 127.0.0.1 only, scram-sha-256, pg_stat_statements. It also keeps today's roles. The role model at
     `docs/CLAUDE-DETAIL.md:239` is the managed database's; `app_worker` stays here while `db/testdb.mjs` and `db/test/spine.test.mjs`
     use it (ruling E3; its removal goes to P003-A.U, named in E's report section).
-  - Success: E2 and E7, and every test's apt canary is empty.
+  - Success: E2, E7 and E14 (run from a second worktree, the defaults are the main checkout's), and every test's apt canary is
+    empty.
 - **R3. Running the bootstrap twice changes nothing.**
   - The second run exits 0.
   - These are unchanged: the env file's bytes; `postgresql.conf` and `pg_hba.conf`; `pg_postmaster_start_time()`; and a catalog
@@ -74,10 +76,14 @@ Not reproduced, and not faked:
 - **R4. Each restart brings 18 back, with its data or rebuilt.**
   - K1 to K3: one committed row written before the restart is read after the bootstrap, and the server's major is 18.
   - K4: a new empty data dir and no env file become R2's cluster, and missing binaries are R2's refusal.
+  - K5: with the data dir lost and the env file kept, the bootstrap and `scripts/test-db.sh` decide from the cluster, not from the
+    env file's keys: a URL that does not log in is replaced, so every URL logs in again (ruling R-E1).
+  - Two bootstraps started together on one data dir run one after the other: `flock` on `<data dir>.lock` beside it, held for
+    120 s at most and never by the server (ruling R-E5; `.pgdata.lock` is git-ignored).
   - When the pid in `postmaster.pid` is a zombie, the bootstrap waits up to 5 s for it to be reaped, then starts the server; if it is
     still a zombie, it exits non-zero naming it, not after the 30 s wait for readiness (ruling E6: an OOM-killed postmaster and a
     quick re-run are normal work, D-214).
-  - Success: E2, E4 to E7, E9 and E10. K2 is measured again with the bootstrap run at once after the kill, 10 runs. In `restarts.txt`, 10 runs of each of K1, K2, K3 and K4's data side all come back. Each kind gets
+  - Success: E2, E4 to E7, E9, E10, E13 and E15. K2 is measured again with the bootstrap run at once after the kill, 10 runs. In `restarts.txt`, 10 runs of each of K1, K2, K3 and K4's data side all come back. Each kind gets
     the median and the maximum seconds from the bootstrap's start to its exit, with the load average before and after. A server
     started in one tool call is checked in the next call, and the answer is recorded as measured.
 - **R5. `make testdb` is the one command, on 18.**
@@ -85,7 +91,7 @@ Not reproduced, and not faked:
   - `scripts/test-db.sh` uses 18's `psql`, the bootstrap's data dir, socket and port, and the same defaults. It writes the
     provisioner's URL with that port, and exports `PGAPP_ENV` to `node db/testdb.mjs template`.
   - Success:
-    - E8.
+    - E8, E13 and E14.
     - `make testdb` exits 0 in the main checkout (`evidence/P001-A.E/pg18.txt`).
     - `db/test/*.test.mjs` passes on 18 with `PGAPP_ENV` set, except 3 pre-existing tests named for P003-A.D and P003-A.S: they
       fail at the tribe base 4319fe9 too, on the 15 binaries in `db/rehearse.mjs` and `scripts/slow-query-report.sh` (ruling E10). This is the check D-201 left to E: 18 runs AFTER triggers as the role
@@ -93,14 +99,20 @@ Not reproduced, and not faked:
 - **R6. Passwords stay in the env file.**
   - The env file is mode 600 and git-ignored, and no password appears in the scripts' output.
   - `scripts/secret-scan.sh` reads the role passwords from the env file where the bootstrap writes it, found the same way; with no
-    env file it prints that it checked none (ruling E7). It read `/app/.pgdata-app.env` before.
-  - Success: E2 reads every password from the env file and finds none in stdout or stderr; E11 and E12. `git check-ignore` and
+    env file it prints that it checked none (ruling E7). It read `/app/.pgdata-app.env` before. It prints how many of the 4 role
+    passwords it checked (`role passwords: 4 of 4 checked`).
+  - Success: E2 reads every password from the env file and finds none in stdout or stderr; E11, E12 and E14. `git check-ignore` and
     `bash scripts/secret-scan.sh` are clean (`pg18.txt`).
 - **R7. 18's data dir size (D-221, the size E reads).**
   - The size is read after the bootstrap's first run (initdb, roles and database) on a fresh cluster.
   - It is read again after `make testdb` (the migrated template) on the main checkout's cluster.
   - Each size is set against `df -B1 --output=avail` of its folder.
   - Success: four numbers in `restarts.txt`.
+
+## Known limit
+
+- A stale `postmaster.pid` that names a live postgres-owned process (pid reuse; deliberate only, D-214; review F6) makes the
+  bootstrap say "already running" and exit 1 after its 30 s wait, printing pg_isready's message.
 
 ## Out of scope (E must not)
 
@@ -139,6 +151,9 @@ fails, so neither today's code nor a planted defect can install anything. Each t
 - `E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt`
 - `E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row`
 - `E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie`
+- `E13 bootstrap and test-db: after the data dir is lost and the env file kept, a run makes every URL log in again`
+- `E14 bootstrap, test-db and the secret scan, run from a second worktree, use the main checkout's data dir and env file`
+- `E15 bootstrap: two runs started together both exit 0 and the committed row is kept`
 - `E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step`
 
 E8 replaces `node` on the child's PATH with a stub that logs its arguments and `PGAPP_ENV`. The real template is built by
@@ -176,7 +191,11 @@ Every defect must be caught (0 survivors). A defect that no test could catch is 
 - the server restarts every run;
 - `listen_addresses` is `*`;
 - `app_user` is created as superuser;
-- the bootstrap does not wait for a zombie postmaster.
+- the bootstrap does not wait for a zombie postmaster;
+- the bootstrap decides from the env file's keys alone (K5);
+- the bootstrap takes no lock;
+- the bootstrap, `scripts/test-db.sh` and the secret scan each find their default with `--show-toplevel`, the worktree's root (three
+  plants; the scan's is in this list because E14 catches it).
 
 `scripts/test-db.sh`:
 - the 15 path stays;
