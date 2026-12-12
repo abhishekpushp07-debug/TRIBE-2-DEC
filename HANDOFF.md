@@ -8,7 +8,8 @@
 - The owner paused the work on 11 Dec 02:45 IST and resumed it the same day at 15:59 IST (D-212). `gp-fu` (P001-A.GP follow-ups) and `rework-I3b` (P001-A.I) are merged; `rework-A4b` (P001-A.A version 4e) is merged with D-216 and the amended D-157, D-158, D-159, D-164 and D-169. `gp-crucial2` (P001-A.CRUCIAL, the hands boundary) is in its fourth fix pass (rulings X34 to X39), the last round under D-214; its saved copy of 11 Dec is in `evidence/paused-2026-12-11/`.
 
 ## The exact next step (GODS-PLAN.md, "When work resumes")
-1. Finish CRUCIAL: fix pass 4, one fresh reviewer per lens (correctness, evasion), then T003 (the gate call), then merge; ordinary pockets then go to Sonnet 5.5 as trial jobs, in this plan's order (D-214).
+0. Paused by the owner on 12 Dec at 09:25 IST, to resume on Sunday 13 Dec at 13:31 IST. First restore the unmerged branches (CRUCIAL, F, O, S4) from their bundles, as `evidence/paused-2026-12-12/README.md` says; its table gives each unit's next step.
+1. Finish CRUCIAL: fix pass 5 and T003 (the gate call) are done, and T005's crucial.json run caught 294 of 294. Left: the GP-tools gate.json run, then T006 and T007, then the merge. Ordinary pockets go to Sonnet 5.5 only as trial jobs of kinds not yet failed, in this plan's order (D-214); documented reads stay with Opus (D-224).
 2. Measure the reviewer turn cap and shared cached packs (Rules 42 and 44).
 3. P001: A, B, C, D, E, I, N and PROG are done (I T093 and A T086 merged), and G, H, J, K, L, M, T and U are retired and counted done; the rest of P001-A follows D-195's table, S4 with D-219's name proof. E's follow-up T014 (N1, N2: rewrite a password only on SQLSTATE 28P01) is one `[head]` pocket. In a new container, run `make testdb` first (it installs 18 once, D-201, D-223); the first new container after E's merge records that run's time in `evidence/P001-A.E/new-container.txt`.
 4. P002 onward, in the order of Rule 28.
