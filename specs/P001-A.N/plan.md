@@ -23,7 +23,8 @@ must give byte-identical output.
 - Cloudflare R2 (developers.cloudflare.com): pricing; presigned URLs; S3 API compatibility; limits; upload objects (part sizes);
   data location; object lifecycles; CORS; public buckets; WAF token authentication; data security (encryption); and the plans page
   on cloudflare.com (the Pro price).
-- 25 pages (four added by the review's fix pass, ruling RN1 and RN4). Head ruling N1 made the first run trial job 1 of the kind "documented read with quote" (Sonnet 5.5, 3b08c3f). Ruling
+- 25 pages (four added by the review's fix pass: listing permissions and the CDN cache for RN1, spend alerts for RN3, R2 data
+  security for RN4). Head ruling N1 made the first run trial job 1 of the kind "documented read with quote" (Sonnet 5.5, 3b08c3f). Ruling
   N3: the job failed (the trial check's findings: 1 blocker, 3 majors, one of them from the aim's own block, 2 minors, 1 nit), so the
   kind stays with Opus (Rule 34) and the head re-did the reads, fixing all seven. The pages and the questions are fixed here, and
   what the quotes mean stays with the head (T003).
