@@ -1,4 +1,4 @@
-made at 3b08c3f
+made at 9da8484
 $ # one bash shell runs every $ line in order: page fetches a page into P as plain text; q prints one fact from P, or "not found"
 $ date -u +%F
 2026-12-12
@@ -201,6 +201,8 @@ $ q 'page date' 'Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 Last updated Nov 12, 2026
 $ q 'methods' 'R2 supports presigned URLs for the following HTTP methods: GET'
 R2 supports presigned URLs for the following HTTP methods: GET
+$ q 'presigned operations' 'The S3 API operation permitted \(GET, PUT, HEAD, or DELETE\)'
+The S3 API operation permitted (GET, PUT, HEAD, or DELETE)
 $ q 'DELETE' 'DELETE.{1,4}Delete an object from a bucket'
 DELETE: Delete an object from a bucket
 $ q 'expiry' 'Timeout from 1 second to 7 days \(604,800 seconds\)'
