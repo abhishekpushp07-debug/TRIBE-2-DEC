@@ -57,102 +57,45 @@ docker.list pgdg.sources ubuntu.sources
 $ TIMEFORMAT='pg-install, second run: %R s'; time bash scripts/pg-install.sh
 pg-install: postgres (PostgreSQL) 18.7 (Ubuntu 18.7-1.pgdg24.04+5), nothing to do
 pg-install, second run: 0.015 s
-# R5, R6, R7 · make testdb and the database tests on 18, at 9fba434, as root, from the repository root (P001-A.E T007); node_modules is a link to the main checkout's, not committed
-$ git rev-parse --path-format=absolute --git-common-dir; runuser -u postgres -- test -x "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")"; echo "postgres reaches the main checkout: exit $?"; ls -A "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")" | grep -c '^.pgdata' || true
-/home/user/tribe-2-dec/.git
-postgres reaches the main checkout: exit 0
-0
-$ cat /proc/loadavg; TIMEFORMAT='make testdb: %R s'; time make testdb
-1.61 1.72 1.57 3/227 12854
-node:internal/modules/package_json_reader:314
-  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
-        ^
-
-Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'pg' imported from <repo>/db/testdb.mjs
-    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:314:9)
-    at packageResolve (node:internal/modules/esm/resolve:772:81)
-    at moduleResolve (node:internal/modules/esm/resolve:859:18)
-    at defaultResolve (node:internal/modules/esm/resolve:989:11)
-    at #cachedDefaultResolve (node:internal/modules/esm/loader:747:20)
-    at ModuleLoader.resolve (node:internal/modules/esm/loader:724:38)
-    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:320:38)
-    at ModuleJob._link (node:internal/modules/esm/module_job:182:49) {
-  code: 'ERR_MODULE_NOT_FOUND'
-}
-
-Node.js v22.23.5
-make: *** [Makefile:15: testdb] Error 1
-make testdb: 1.193 s
-exit code: 2
-# the run above stopped at node: this worktree had no node_modules (the main checkout's holds no pg either), and make ran Node 22; so make install first, with Node 24 first on PATH
-$ export PATH=/opt/node24/bin:$PATH; node --version; make install >/dev/null 2>&1; echo "make install: exit $?"; ls node_modules | wc -l
-v24.22.3
-make install: exit 2
-187
-$ ls -d node_modules/pg; git status --short | grep -c node_modules || true
+# R5, R6 at the final code: 062ef1b (e-v1), as root, in a detached throwaway worktree of e-v1 (the main checkout stays on tribe; its git common dir is the main checkout's, so the defaults are the shared cluster's), after npm ci; the shared server is touched only by the bootstrap's own no-op run inside make testdb (P001-A.E T009, ruling R-E4)
+$ ls -d node_modules/pg; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); echo "server pid before: $(head -1 $R/.pgdata/postmaster.pid)"
 node_modules/pg
-0
-# make install's npm ci step installed node_modules (the mobile yarn step failed; it is not R5's); make testdb again
+server pid before: 13105
 $ export PATH=/opt/node24/bin:$PATH; cat /proc/loadavg; TIMEFORMAT='make testdb: %R s'; time make testdb; echo "make testdb: exit $?"
-1.63 1.72 1.57 5/236 18699
-{"template":"tribe_template","hash":"20dc5fd4b51ee2b6","rebuilt":true}
-make testdb: 0.622 s
+1.88 1.70 1.31 2/233 9497
+{"template":"tribe_template","hash":"20dc5fd4b51ee2b6","rebuilt":false}
+make testdb: 0.477 s
 make testdb: exit 0
-$ export PATH=/opt/node24/bin:$PATH; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); PGAPP_ENV=$R/.pgdata-app.env node --test --test-concurrency=1 --test-timeout=120000 db/test/*.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ)'
-✔ E tables: forced row security on all four, CHECK states, unique (issuer, subject), FK filter indexes, token stored only as a hash (143.691066ms)
-✔ E grants: app_user cannot read token or state hashes, cannot write accounts or sessions directly; auth_admin cannot log in (140.098999ms)
-✔ F sign-in: one account per (issuer, subject) even under a race, one account.created; same email at another issuer is never merged (88.590256ms)
-✔ F session lookup: a valid token resolves to its account and generation; an unknown, expired or revoked one resolves to nothing (75.165659ms)
-✔ F revoke: other devices lose access at once through the D-144 epoch; the calling device keeps its session; session.revoked is emitted (99.046012ms)
-✔ F sign-in attempt: opened once per (client, Idempotency-Key); its state is consumed exactly once even when raced; expired is refused (93.59201ms)
-✔ G row security: an account sees only its own account, sessions and recovery requests; a forged epoch sees zero rows (103.703155ms)
-✔ O verdicts: a new account needs a current adult verdict; a stale success after a newer denial grants nothing (66.086568ms)
-✔ G draft probes: an account reads and writes only its own probe rows (82.418227ms)
-✔ B roles: none superuser or BYPASSRLS; guest and staff cannot log in; runtime roles own no table; API and worker URLs use their roles (51.75255ms)
-✔ C runner: a migration without its rollback file is refused before anything runs, naming the file (99.613423ms)
-✔ C runner: an applied migration whose file changed is refused, naming the file (198.230334ms)
-✔ C runner: only owner_migrator may migrate (88.401653ms)
-✔ C runner: duplicate numbers, a migration older than one already applied, and an applied migration whose file is gone are refused (304.881899ms)
-✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (169.728497ms)
-✖ D rehearsal: a rollback that forgets an object fails with the diff (105.496014ms)
-✔ L/M/N lint: the clean chain passes and the inventory lists every protected relation as enabled and forced (104.034825ms)
-✔ L lint: a protected table without FORCE fails and is named (111.08807ms)
-✔ N lint: a foreign key without an index fails and names the column (111.605841ms)
-✔ N lint: a partial or invalid index does not count as covering a foreign key (110.065218ms)
-✔ L lint: a policy that is simply true for everyone is refused (110.816134ms)
-✔ M lint: wrong types and names fail and are named (115.335057ms)
-✔ Q lint: a file that locks a later table before an earlier one fails (90.185255ms)
-✔ O append-only: app_user cannot UPDATE or DELETE an append-only table, and the helper removes an earlier grant (55.103632ms)
-✔ P NOT VALID then VALIDATE: the constraint is added without checking old rows, VALIDATE then fails until they are fixed (71.049834ms)
-✖ S pg_stat_statements is on and the slow-query report prints the top statements (6.741477ms)
-✔ U a disposable migrated database is provided well under 1.5 s and is dropped afterwards (156.791784ms)
+$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); runuser -u postgres -- /usr/lib/postgresql/18/bin/pg_ctl -D $R/.pgdata status | head -1; echo "started $(date -u -d @$(sed -n 3p $R/.pgdata/postmaster.pid) '+%Y-%m-%d %H:%M:%S UTC') in an earlier tool call, checked $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+pg_ctl: server is running (PID: 13105)
+started 2026-12-11 23:56:17 UTC in an earlier tool call, checked 2026-12-12 01:25:30 UTC
+$ export PATH=/opt/node24/bin:$PATH; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); PGAPP_ENV=$R/.pgdata-app.env node --test --test-concurrency=1 --test-timeout=120000 db/test/*.test.mjs 2>&1 | grep -E '^(✖|ℹ (tests|pass|fail))'
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (242.743037ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (109.092055ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (7.337763ms)
 ℹ tests 27
-ℹ suites 0
 ℹ pass 24
 ℹ fail 3
-ℹ cancelled 0
-ℹ skipped 0
-ℹ todo 0
-ℹ duration_ms 4231.534095
 ✖ failing tests:
-✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (169.728497ms)
-✖ D rehearsal: a rollback that forgets an object fails with the diff (105.496014ms)
-✖ S pg_stat_statements is on and the slow-query report prints the top statements (6.741477ms)
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (242.743037ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (109.092055ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (7.337763ms)
 exit code: 1
-$ export PATH=/opt/node24/bin:$PATH; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); PGAPP_ENV=$R/.pgdata-app.env node --test --test-concurrency=1 --test-name-pattern='^(D rehearsal|S pg_stat)' db/test/*.test.mjs 2>&1 | grep -o -E 'ENOENT[^\"]*|/usr/lib/postgresql/[0-9]+/bin/[a-z_]+|/app/[.a-z/-]+' | sort | uniq -c
-      3 /usr/lib/postgresql/15/bin/pg_dump
-      4 /usr/lib/postgresql/15/bin/psql
-exit code: 1
-# the three failures name the 15 binaries of db/rehearse.mjs (pg_dump) and scripts/slow-query-report.sh (psql), which P003-A.D and P003-A.S own (ruling E4); the 24 others pass on 18, the accounts tests with the AFTER trigger of 0005_accounts.sql among them (D-201)
-# K3, the tool-call check: the main checkout's server was started by make testdb in an earlier tool call; this is the next call
-$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); runuser -u postgres -- /usr/lib/postgresql/18/bin/pg_ctl -D $R/.pgdata status | head -1; echo "started $(date -u -d @$(sed -n 3p $R/.pgdata/postmaster.pid) '+%H:%M:%S UTC'), checked $(date -u '+%H:%M:%S UTC')"
-pg_ctl: server is running (PID: 13105)
-started 23:56:17 UTC, checked 23:57:11 UTC
-$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); git -C $R check-ignore -v .pgdata/ .pgdata-app.env; stat -c '%a %U' $R/.pgdata-app.env; cut -d= -f1 $R/.pgdata-app.env | paste -sd ' '
+# the three failures are the pre-existing ones of P003-A.D and P003-A.S, shown failing at the tribe base below (ruling E10)
+$ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); git -C $R check-ignore -v .pgdata/ .pgdata-app.env; git check-ignore -v .pgdata.lock; stat -c '%a %U' $R/.pgdata-app.env; cut -d= -f1 $R/.pgdata-app.env | paste -sd ' '
 .gitignore:108:/.pgdata/	.pgdata/
 .gitignore:109:/.pgdata-app.env	.pgdata-app.env
+.gitignore:110:/.pgdata.lock	.pgdata.lock
 600 root
 PG_MIGRATOR_URL PG_APP_USER_URL PG_APP_WORKER_URL PG_TEST_PROVISIONER_URL
+$ bash scripts/secret-scan.sh 2>/dev/null | grep -E '^(the PG_|role passwords|postgres URL|total hits)'
+the PG_MIGRATOR_URL password: 0 file(s)
+the PG_APP_USER_URL password: 0 file(s)
+the PG_APP_WORKER_URL password: 0 file(s)
+the PG_TEST_PROVISIONER_URL password: 0 file(s)
+role passwords: 4 of 4 checked
+postgres URL with a password: 0 file(s)
+total hits: 0
 $ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); cut -d= -f2- $R/.pgdata-app.env | cut -d: -f3 | cut -d@ -f1 > <scratch>/pw.txt; echo "passwords: $(grep -c . <scratch>/pw.txt)"; echo "tracked files holding one: $(git grep -l -F -f <scratch>/pw.txt | wc -l)"; echo "files under evidence holding one: $(grep -rl -F -f <scratch>/pw.txt evidence | wc -l)"; rm <scratch>/pw.txt
 passwords: 4
 tracked files holding one: 0
