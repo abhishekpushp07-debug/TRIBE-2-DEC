@@ -7,9 +7,9 @@ Lines are cited at 4b03d7c; "register" is plan/02-decision-register.md.
 ## Requirements
 
 - **R1.** The API process: F measures its start and memory, 10 cold starts and RSS (P001.md:38; row F, reports/P001-A.md:16).
-- **R2.** PostgreSQL: E's restart times are committed, 10 runs for each kind of restart (reports/P001-A.md:131; evidence/P001-A.E/restarts.txt) [measured there]; T copies none of them. The managed host's memory is in C's budget table, to be read by R (specs/P001-A.C/spec.md:49).
+- **R2.** PostgreSQL: E's restart times are committed, 10 runs for each kind of restart (reports/P001-A.md:131; evidence/P001-A.E/restarts.txt) [measured there]; T copies none of them. For memory, C's budget table gives only the managed host's memory limit, to be read by R (specs/P001-A.C/spec.md:49), not PostgreSQL's own memory. PostgreSQL's own load is measured on the managed database in P084 (D-201, register :905: "load is measured on the managed database (P084)"); that line names load, not memory, and no pocket names PostgreSQL's own memory.
 - **R3.** The other spike processes: the worker and the shim are gone (specs/P001-A.G/spec.md, specs/P001-A.H/spec.md); O's row names no start time or memory for its LiveKit dev server (reports/P001-A.md:24), and T adds none (a note does not design the receiving pocket).
-- **R4.** On the phone, cold start and memory are Benchmark Law metrics 1 and 10 (docs/CLAUDE-DETAIL.md:167, :176; benchmarks/metrics.md:21, :30, owned from P006). Who measures them, and on which phones, J's and L's notes already hand on (specs/P001-A.J/spec.md R2: P006-B, OA-02, OA-03; specs/P001-A.L/spec.md R2: real phones only).
+- **R4.** On the phone, cold start and memory are Benchmark Law metrics 1 and 10 (docs/CLAUDE-DETAIL.md:167, :176; benchmarks/metrics.md:21, :30, owned from P006), from real phones only (docs/CLAUDE-DETAIL.md:192); the first device benchmark is P006-B, and it waits on OA-02 and OA-03 (OWNER-ACTIONS.md:10-11).
 - **R5.** No number, test or documented fact is handed on, and T's depends-on cell stays "-" (reports/P001-A.md:29).
 
 Skills (D1, docs/CLAUDE-DETAIL.md:60): lean-context (cited lines read by range). No other saved skill fits a note that builds nothing.
