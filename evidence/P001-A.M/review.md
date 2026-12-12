@@ -27,3 +27,13 @@ $ git show a1c11f5:specs/P001-A.M/spec.md | LC_ALL=C wc -lw
      16     585
 $ LC_ALL=C wc -lw < specs/P001-A.M/spec.md
      16     690
+
+## Fix check (be8225f)
+
+One new reviewer read the fix diff (a1c11f5 to be8225f) and the fold's proposals: no blocker or major. The major is fixed: R2 names P017-A.O with the same Mux warning as P022-A.O, and R3 states the revoke gap, so P017-A.N cannot build on a 403 before expiry. RR2 to RR7 are answered as ruled; every cited line re-read at 4b03d7c is correct; C-019's three quoted old texts match `plan/conflicts.md` exactly.
+
+| # | Type | Grade | Cause | Fix |
+|---|---|---|---|---|
+| 1 | breaks (R2) | minor | normal work | the fold's C-019 Tests cell named P017-A.O but not P022-A.O, which R2 warns the same way (P017.md:115, P022.md:115); the cell now names both, at the fold |
+
+Hygiene on the 4 changed files: `node scripts/scan-logs.mjs` 0 hits, `bash scripts/secret-scan.sh` 0 hits.

@@ -14,3 +14,7 @@ $ git show a1c11f5:specs/P001-A.T/spec.md | LC_ALL=C wc -lw
      15     268
 $ LC_ALL=C wc -lw < specs/P001-A.T/spec.md
      15     305
+
+## Fix check (be8225f)
+
+One new reviewer read the fix diff (a1c11f5 to be8225f): nothing on T. Both minors are answered as ruled; the report line is 158 characters, measured as the other report lines are; `node scripts/scan-logs.mjs` and `bash scripts/secret-scan.sh` give 0 hits.
