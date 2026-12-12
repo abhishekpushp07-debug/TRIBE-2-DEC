@@ -1,5 +1,6 @@
 # P001-A.E · PostgreSQL comes back after stop, kill or new container (version 1)
 
+Register lines in this spec are cited at 3f8113b, before the fold added two "Amended by D-223" lines (each later line moves down by one or two).
 Phase P001-A (Build), pocket E, kept by D-195 (register :702; row E of `reports/P001-A.md`, line 15). Guide source:
 `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:37`: "Restart the service and the pod-level processes. If PostgreSQL is lost,
 write an idempotent bootstrap script and prove it."
