@@ -70,3 +70,5 @@
 - D-221 · Resource budget: the session's Avail and its memory cgroup's limit are the budget; no per-consumer budget; each later place's size is read by the pocket that first uses it (P001-A.C) · (b).
 - D-222 · Retired notes are reviewed in two passes (amends D-195) · (c). Each pass is one independent review, with its typed findings in each `evidence/<id>/review.md` (D-172, as amended b
 - D-223 · PostgreSQL 18 here: one shared cluster in the main checkout's root, reached through git's common dir, with a lock and a reach check (P001-A.E) · (c). `PGDATA` moves the data dir and the env file together; `make testdb` runs `scripts/pg-install.sh` and then the boot
+- D-224 · The Sonnet trial of the kind "documented read with quote" did not pass at its first job; documented reads stay with Opus 5.5 (Rule 33) · (b), as Rule 33 says.
+- D-225 · Images and files: DigitalOcean Spaces in BLR1, two buckets; private images by short presigned reads from the origin, public ones as server-made copies through the Spaces CDN; Cloudflare R2 with edge tokens is the way out (P001-A.N; D-186, D-188) · (a), with these binding constraints, each with its owner:
