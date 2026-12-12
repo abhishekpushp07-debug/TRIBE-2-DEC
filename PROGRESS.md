@@ -2,8 +2,18 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-12 07:26 IST
+<!-- progress {"at":"2026-12-12T07:26+05:30","bp":32,"total":3733,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.U","P001-A.PROG"]} -->
+```text
+PROGRESS 0.32%  (12 / 3,733 pockets)   scripts/progress.py at 07:26 IST
+Pichhle 3 ghante 0 min (04:26 IST se): +0.19% (7 pockets): P001-A.C, P001-A.G, P001-A.H, P001-A.J, P001-A.K, P001-A.L, P001-A.U
+Abhi chal raha: P001-A.CRUCIAL ka T003 (gate call aur list); P001-A.E ka fix check
+Atka hua: kuch nahi
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: E ka merge, record aur done; CRUCIAL ke final runs aur merge; phir M aur T ke notes, phir Sonnet trial
+```
+
 ## 2026-12-12 04:26 IST
-<!-- progress {"at":"2026-12-12T04:26+05:30","bp":13,"total":3733,"done":["P001-A.A","P001-A.B","P001-A.D","P001-A.I","P001-A.PROG"]} -->
 ```text
 PROGRESS 0.13%  (5 / 3,733 pockets)   scripts/progress.py at 04:26 IST
 Pichhle 2 ghante 57 min (01:29 IST se): +0.05% (2 pockets): P001-A.A, P001-A.B
