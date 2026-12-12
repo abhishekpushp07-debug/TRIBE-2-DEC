@@ -1,0 +1,129 @@
+# P001-A.F · NestJS spike: versions, start, memory
+
+Phase P001-A (Build), pocket F, a doc pocket (D-167) and a throwaway prototype (D-195, register :722; set C,
+TRY_02_Engineering_V3, p. 23): its one tool is committed under `evidence/P001-A.F/`, then its output, then the tool is deleted in
+the closing commit (D-170, register :254). No production code, no tests. Guide source:
+`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026.
+
+## Restatement
+
+The guide asks for a NestJS spike on a side port (:8002), its boot time, and a `curl` of the health endpoint (P001.md:38). D-195
+keeps F and states its proof as "current NestJS answers /health from PostgreSQL; 10 cold starts, RSS" (`reports/P001-A.md:16`,
+depends on E). T is retired and its numbers come from F (row T, :29), so F's numbers are the baseline T would have given. D-221
+(register :1176) gives F the API's peak build memory.
+
+There is no spike to write: `apps/api` already is the NestJS app (D-183, register :484, keeps NestJS as a thin router).
+`GET /api/health` answers `{ ok: true, db: true }` only after a real `select 1` on PostgreSQL, and a problem response
+`DB_UNAVAILABLE` with `retry-after: 5` when the query fails (`apps/api/src/health.controller.ts:8-14`). :8002 is already the API's
+default port (`packages/policy/src/config.ts:7`). So F measures the built API as it is, against E's shared PostgreSQL 18
+(D-223, register :1193): which versions it runs against the current published ones, how long a cold start takes to the first
+healthy answer, what it answers when PostgreSQL stops, and how much memory it and its build take. It changes no code (D15, D16).
+
+**A person can:** see how far the API's NestJS, Express adapter and Node are behind the published ones (the head; the owner of
+the next API pocket); quote the API's start time and memory with their spread (V and P002-A.Q, when an instance size is chosen;
+D-221); re-run every number from the tool's commit (a reviewer).
+
+## The API as it is (read at the tribe base dc199cf)
+
+- [measured] `apps/api/package.json` pins `@nestjs/common`, `@nestjs/core` and `@nestjs/platform-express` at 11.2.12 and `pg`
+  at 8.23.1; `package-lock.json` resolves `express` 5.2.1 and `typescript` 5.9.3. `package.json` engines: node ">=24 <25".
+- [measured] Start (`apps/api/src/main.ts`): config first, failing fast (:15); `NestFactory.create` with `logger: false` (:24);
+  `listen(PORT, HOST)` (:30), then one log line `listening`; SIGTERM drains and exits 0 (:39, :41). The test probe module loads
+  only when `API_ENABLE_TEST_PROBE` is "1" (:19). `DATABASE_URL` is the one required key (`packages/policy/src/config.ts:6`).
+- [measured] The pool (`apps/api/src/db.ts:6`): at most 10 connections, connect and query timeouts 1000 ms; an idle client's
+  dropped connection is logged as `db_idle_error` instead of crashing the process (:8).
+- [measured] `GET /api/health` is not rate-limited (`apps/api/src/http.ts:58`); `DB_UNAVAILABLE` is status 503
+  (`packages/policy/src/index.ts:7`); every response carries an `x-correlation-id`, a UUID (`apps/api/src/http.ts:15-16`).
+
+## Today's published versions (the aim's one read, 2026-12-12 02:24 UTC, Node v24.22.3, npm 11.19.1)
+
+The npm registry and nodejs.org answered from this session (reachable: measured, not assumed). `npm view <package> version`
+and `https://nodejs.org/dist/index.json`:
+
+| component | installed (lockfile; `/opt/node24/bin/node`) | published |
+|---|---|---|
+| `@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express` | 11.2.12 | 12.6.3 |
+| `express` (under the adapter) | 5.2.1 | 5.3.0 |
+| `typescript` (the build) | 5.9.3 | 7.0.2 |
+| Node | v24.22.3 | latest 24.x v24.24.0 (7 Dec 2026, LTS); latest LTS v26.15.0 |
+
+NestJS is one major behind. F records the gap and does not close it: an upgrade changes `apps/api` (out of scope here).
+
+## Requirements
+
+- **R1. Versions** (`evidence/P001-A.F/spike.txt`, section R1): after `npm ci` in the run's worktree, the installed versions of
+  six packages (`@nestjs/core`, `@nestjs/common`, `@nestjs/platform-express`, `express`, `typescript`, `pg`), each read from its `node_modules/<package>/package.json`, and `node --version`; the published version
+  and its publish date of each, read at the run's UTC time from the npm registry (`npm view <package> version` and
+  `time[<version>]`) and from `https://nodejs.org/dist/index.json` (the latest 24.x and the latest LTS). A read that fails
+  prints "unreachable" and its exit code only, never its error text. Success: one line per component with installed,
+  published, publish date and how many majors, minors or patches behind; the note (T004) adds NestJS's own statement on 11's
+  support once 12 is out, labelled documented with its link and read date, or "not documented".
+- **R2. Start** (section R2): 10 cold starts of the built `apps/api/dist/src/main.js` on :8002 against the shared cluster, each a
+  new process. For each: the seconds from just before the spawn to the `listening` line, and to the first `GET /api/health`
+  that answers 200 with `db: true`; the poll interval (at most 5 ms) is printed as the resolution. A run counts only if :8002
+  refused a connection before the spawn, the spawned process logged `listening` before that answer and is alive after it, and
+  it exits 0 within 5 s of SIGTERM; a run that fails a guard stops the tool (it is re-run, never edited). Success: the 10 values,
+  their median and spread (minimum, maximum) for both times (CLAUDE.md:160), and the first run named apart.
+- **R3. PostgreSQL stopped** (section R3): on a private throwaway 18 cluster made by the bootstrap with its own data dir and port,
+  as E's restarts were (`evidence/P001-A.E/restarts.txt:2-3`), so the shared cluster never stops: one API process answers 200,
+  the private cluster is stopped by the bootstrap's `stop`, and three `GET /api/health` follow. Success: each answers 503 with
+  `content-type: application/problem+json`, a body with `type`, `title`, `status` 503, `code` "DB_UNAVAILABLE" and
+  `correlationId`, and `retry-after: 5`; the same pid is alive throughout; the count of `db_idle_error` lines is printed (0 means
+  the idle-client path was not exercised, and the note says so); after the bootstrap starts the cluster again, the same pid
+  answers 200 with `db: true` within 10 s; SIGTERM exits 0. One `curl -si` of the 200 and one of the 503 are printed, as the
+  guide asks.
+- **R4. Memory** (section R4): in each R2 run, `VmRSS` and `VmHWM` read by name from `/proc/<pid>/status` (KiB) after the first
+  healthy answer, after N = 1000 more health requests, and after 2N. N: the requests go 10 at a time, the pool's maximum
+  (`apps/api/src/db.ts:6`), so the pool can open every connection it may hold, and 1000 is 100 rounds of each hot path, enough
+  for V8's optimising tiers to compile them [inferred], so the after-N value is a warmed state; 2N shows whether RSS still grows.
+  Every one of the 2N answers must be 200 with `db: true`, or the run stops. Then the API's build: 10 clean builds (`tsc -b
+  --clean` then `tsc -b` of `apps/api`, which also builds its three referenced packages, in one process), each with its seconds
+  and its peak RSS read by name as `ru_maxrss` of `getrusage(RUSAGE_CHILDREN)` (KiB on Linux) in a Python wrapper that only
+  waits for the compiler. Success: median and spread of each figure over its 10 runs, the after-2N minus after-N difference with
+  "still growing" if it exceeds 5%, and the build's median peak as a share of C's headroom, 9303008 KiB (8.87 GiB; D-221).
+- **R5. Cold, honestly:** "cold" is a new Node process with a warm disk cache. Each start has no compile cache (`NODE_OPTIONS`,
+  `NODE_COMPILE_CACHE` and `API_ENABLE_TEST_PROBE` are removed from its environment), no earlier API process alive, and a new
+  pool, so its first PostgreSQL connection is new; the server side stays warm. A colder start, with an empty page cache, is not
+  reproduced: it needs a write to `/proc/sys/vm/drop_caches`, which acts on the whole machine that other sessions share. The
+  tool prints only whether that file is writable (`test -w`) and never writes it. Success: section R2's header states this
+  definition, and the note labels every start figure "warm disk cache".
+- **R6. The prototype's life** (D-195 :722, D-170): the tool `evidence/P001-A.F/spike.mjs` lands alone in the tool commit; the
+  output's first line names that commit and `git show <commit>:evidence/P001-A.F/spike.mjs`; a fix that changes the tool is a
+  new tool commit and a full re-run, never an edit of the output. The closing commit deletes only the tool. Success: after it,
+  `git ls-files evidence/P001-A.F` lists only `spike.txt` and `review.md`, and the `git show` on the output's first line prints
+  the tool. No `record` step, as with P001-A.D (its T005) and P001-A.C (its T010): a doc pocket has no test run to record.
+- **R7. Labels and hygiene:** every claim labelled measured, documented or inferred (D-195); every command a `$ ` line followed by
+  its output; the evidence masks scratch paths as `<scratch>`, the private cluster's folder as `<pgtmp>`, the loopback address
+  as `<loopback>` and each UUID as `<uuid>`; API log lines are reduced to their `msg` and `code` fields. The database URL is
+  passed only in the child's environment and never printed. The plan's hygiene block prints clean on the staged files.
+- **R8. Records at the fold:** F's section in `reports/P001-A.md` of at most 5 lines, naming its evidence files and the simplify
+  pass's numbers, ending "Next: " and the next pocket, and its report line of at most 160 characters (D-177); one line for
+  `HANDOFF.md`; a register entry (D-224, or the next free id at the fold) only if a fact forces a decision, for example a
+  NestJS 11 support end that T004 documents. A defect found in `apps/api` is recorded in the note and the report section with
+  its owning pocket, not fixed here.
+
+## Out of scope (what F must not do)
+
+- No change to `apps/api` or any other code; no new production code in `scripts/`; no CI workflow; no change to D-183, D-201 or
+  D-223. The shared cluster is never stopped; processes are stopped by pid, never by pattern.
+- The NestJS 12 upgrade (a later API pocket, if the head rules one); the production build `apps/api/tsconfig.prod.json`
+  (`dist-prod`), which nothing starts today; load tests, request rates and tuning; device numbers (D-195 row T).
+
+## Tests
+
+None: a doc pocket (CLAUDE.md section 4; D-167). The tool is checked by the review (re-run, guard by guard), not by tests.
+
+## How success is measured
+
+A reviewer brings the tool back with the `git show` on the output's first line, re-runs it in a new worktree of that commit and
+gets the same versions and pass or fail of every guard, with times and memory inside the stated spread or explained by load;
+`git diff --name-only tribe...` lists only `specs/P001-A.F/` and `evidence/P001-A.F/` before the fold.
+
+## Measured (filled by T004 from `evidence/P001-A.F/spike.txt`)
+
+Pending.
+
+## Assumptions
+
+E's shared cluster is up and `scripts/pg-bootstrap.sh` makes the private one, as at E's merge. :8002 is free when the tool runs.
+Published versions as read on 12 Dec 2026.
