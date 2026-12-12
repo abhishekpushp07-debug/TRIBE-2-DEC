@@ -56,7 +56,7 @@
 # list, matches it too.
 #
 # Check: each line marked with a kind matches an entry of plan/crucial-paths.txt and each "ordinary" line matches none
-# (0 mismatches, with the matcher of scripts/crucial.mjs). 4210 files: 2355 crucial, 1855 ordinary.
+# (0 mismatches, with the matcher of scripts/crucial.mjs). 4211 files: 2356 crucial, 1855 ordinary.
 
 .claude/agents/lean-worker.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
 .claude/skills/README.md — kind 9 (security): Claude Code reads .claude/ by default in every session, the head's included: settings and hooks run commands, agents and skills steer the session
@@ -1799,6 +1799,7 @@ evidence/P001-A.C/review.md — ordinary: the evidence of ordinary pockets, paus
 evidence/P001-A.COST/tests.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.CRUCIAL.mut-crucial/mutations.json — kind 8 (the proof system): the mutation run of a crucial defect list
 evidence/P001-A.CRUCIAL/list-derivation.txt — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
+evidence/P001-A.CRUCIAL/review.md — kind 8 (the proof system): the evidence of a crucial pocket (the spec: crucial evidence)
 evidence/P001-A.D/postgres.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.D/review.md — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
 evidence/P001-A.D/suite.txt — ordinary: the evidence of ordinary pockets, paused work and audits; the gate judges a defect list against its mutation run, and no tool reads these as its program or settings
