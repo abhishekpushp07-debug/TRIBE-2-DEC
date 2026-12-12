@@ -109,10 +109,18 @@ Not reproduced, and not faked:
   - Each size is set against `df -B1 --output=avail` of its folder.
   - Success: four numbers in `restarts.txt`.
 
-## Known limit
+## Known limits
 
 - A stale `postmaster.pid` that names a live postgres-owned process (pid reuse; deliberate only, D-214; review F6) makes the
   bootstrap say "already running" and exit 1 after its 30 s wait, printing pg_isready's message.
+- Any failed login, not only a wrong password, makes the bootstrap and `scripts/test-db.sh` rewrite the passwords (fix check N1;
+  deliberate only, for example 47 open connections against a cap of 50); running processes on the old URLs then lose their login.
+  T014 narrows it to SQLSTATE 28P01.
+- The login checks pass each live URL as a psql argument, readable in the process list while psql runs (N4; deliberate only);
+  nothing reaches stdout, stderr or the env file.
+- Two `scripts/test-db.sh` runs at once can fail one ("tuple concurrently updated"), and a failed password change can write the
+  unused password to the server log inside the mode-700 data dir (N5; pre-existing, deliberate only). `make testdb` is safe: the
+  bootstrap's lock staggers the runs.
 
 ## Out of scope (E must not)
 

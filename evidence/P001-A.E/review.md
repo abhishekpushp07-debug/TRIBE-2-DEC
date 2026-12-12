@@ -64,3 +64,37 @@ Defect lists after the fix pass: install 7 of 7 caught, restart 22 of 22 (17, pl
 Restart times at 062ef1b (measured, 10 runs each, 4 CPUs; the median and the maximum from the bootstrap's start to its exit):
 K1 0.403 and 0.415 s; K2 0.399 and 0.458 s; K3 0.436 and 0.448 s; K4's data side 1.157 and 1.306 s; the no-op run 0.285 and
 0.303 s (0.244 s before: the three login checks); K2 at once 1.993 and 2.377 s. Every run came back with its row.
+
+## Fix check (T010)
+
+One new Opus reviewer read the fix diff and the code it touches, at dd0bbad, and found no blocker and no major. F1 is fixed: on
+a private 18 cluster, with the data dir deleted and the env file kept, all 3 URLs logged in after the bootstrap, and all 4 after
+`scripts/test-db.sh`; a second run rewrote nothing. The reviewer also checked:
+- The lock: no process holds the lock file after a start; a kill -9 in the middle of a start leaves the file, and the next run
+  takes 0.31 s; two runs started together both exit 0.
+- The red logs: r5 and r6 are red against the blobs from before the fixes.
+- The defect lists: install 7 of 7. On restart, it ran the 5 new plants and 9 of the 17 old ones: 14 of 14 caught. The 8 other old
+  plants are on lines that did not change, so it did not run them again.
+- Its own plants: it caught "keys alone", the sed without `|| true`, and the removed `9>&-`. N2's two plants survived.
+- The task lines: its copy of the rule, with E's six entries, found 0 failures.
+- The review file: its numbers match the evidence.
+- The shared cluster: pid 13105 unchanged, `select 1` returns 1.
+
+| id | finding | type | grade | when |
+|---|---|---|---|---|
+| N1 | Any failed login is taken as a stale password: with 47 client connections open (the cap is 50), a no-op bootstrap rewrote all 3 passwords, and running processes on the old URLs lost their login. `scripts/test-db.sh` behaves the same. Fix: rewrite only on SQLSTATE 28P01. | breaks R-E1 | minor | deliberate only |
+| N2 | Two plants survived. (a) `scripts/test-db.sh` appends a second provisioner line instead of replacing the old one: E13 reads the last line and the script the first, stale one. (b) Only `PG_MIGRATOR_URL` is checked: no test has one key stale or missing while the others are good. | new requirement (a test) | minor | normal work |
+| N3 | T007's Done line keeps the first run's numbers and says "from the main checkout"; `restarts.txt` and `pg18.txt` at 062ef1b hold none of those numbers. | breaks Rule 40 (evidence) | minor | normal work |
+| N4 | The login checks pass each live URL as a psql argument (3 per bootstrap, 1 per `scripts/test-db.sh`), and every process's command line is world-readable. Nothing reaches stdout, stderr or the env file. | new requirement | minor | deliberate only |
+| N5 | Two `scripts/test-db.sh` runs at once fail one in up to 3 of 10 ("tuple concurrently updated"), and a failed password change writes the unused password to the server log in the mode-700 data dir. `make testdb` is safe (0 of 10). | not given (pre-existing) | minor | deliberate only |
+| N6 | `.pgdata.lock` shows as untracked in the main checkout until tribe's `.gitignore` has it. | not given | minor | normal work until the merge |
+
+The head's rulings (D-213: minors go to follow-ups; D-214: deliberate only means a known limit):
+- N1 and N2: follow-up T014 `[head]`. It rewrites a password only on SQLSTATE 28P01, test first, with a test where one key is stale
+  or missing while the others are good, a test against `scripts/test-db.sh` appending a line, both plants in `restart.json`, and one
+  fix check. Until then the spec carries N1 as a known limit.
+- N3: T007's Done line now points to `restarts.txt` and `pg18.txt` at 062ef1b, run in a detached worktree of e-v1. Done.
+- N4 and N5: known limits, one line each in the spec. Done.
+- N6: the merge fixes it. The main checkout's lock file was removed after the fix check, because no process held it.
+
+No third reader (D-213): the fix check found no new blocker or major.
