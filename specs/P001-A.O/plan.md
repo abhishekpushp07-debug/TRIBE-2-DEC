@@ -28,17 +28,17 @@ read date:
    expiry; token refresh; revocation; any leeway or clock-skew sentence (or its not-found line).
 2. https://docs.livekit.io/transport/self-hosting/local.md and `ports-firewall.md`: install routes, `--dev`, the bind address,
    every port with its protocol, the UDP range and the TCP fallback. The dev key and secret are matched but printed masked.
-3. https://docs.livekit.io/reference/client-sdk-node.md (and the reference pages it links for `Room.connect`, `publishTrack`,
-   `AudioSource`, `publishData` and any token-refresh event): what the Node client's calls take and raise.
-4. https://docs.livekit.io/reference/server-sdk-js/index.html.md: `AccessToken`'s TTL unit and default, `VideoGrant`'s fields,
-   `RoomServiceClient.listParticipants`.
+3. `@livekit/rtc-node` 1.2.4's README from the npm registry (`npm view <package>@<version> readme`; the docs' Markdown copy of
+   the reference answers 404): `Room.connect`, `publishTrack`, `AudioSource`, the cleanup calls.
+4. `livekit-server-sdk` 2.20.2's README, the same way: `AccessToken`'s TTL unit and default, `addGrant`, `toJwt`, the room
+   service.
 5. https://docs.livekit.io/reference/developer-tools/livekit-cli/rooms.md: `lk room join`'s options (no token option), as the
    reason for the client choice.
-6. The Go module proxy: `@latest` and `v1.14.0.info` and `.mod` of `github.com/livekit/livekit-server` (the `go` line, the
-   `replace` lines, the required `github.com/livekit/protocol` and `github.com/go-jose/go-jose` versions); then, from those two
-   modules' zips (`unzip -p`), the token verifier's validate call and go-jose's `DefaultLeeway`, each one grep with its file and
-   line. Go's reference on module authentication (https://go.dev/ref/mod, the checksum database section) and on `go install` with
-   `replace` lines.
+6. The Go module proxy: `v1.14.0.info` and `.mod` of `github.com/livekit/livekit-server` (the `go` line, the `replace` lines,
+   the required `github.com/livekit/protocol` and JWT library versions); then, from the protocol module's zip (read in memory),
+   the token verifier's leeway and the validate options, each one grep with its file and line. Go's module reference
+   (https://go.dev/ref/mod: the checksum database, `go install` and `replace` lines) and its toolchain page
+   (https://go.dev/doc/toolchain: the `golang.org/toolchain` module, checked by the checksum database).
 7. The npm registry: `npm view` of `livekit-server-sdk@2.20.2`, `@livekit/rtc-node@1.2.4` and
    `@livekit/rtc-ffi-bindings-linux-x64-gnu@0.18.0` (version, license, `dist.integrity`, publish date).
 
@@ -50,20 +50,24 @@ HTTP code only.
 `evidence/P001-A.O/probe.mjs`, Node 24, one file, no dependencies of its own (it installs the two pinned packages into its work
 folder and imports them from there). It takes one argument, a work folder that must not exist yet (`<scratch>/o-work`), refuses
 to run with an uncommitted tool or when its own file differs from `git show HEAD:evidence/P001-A.O/probe.mjs`, and writes
-everything to stdout through one masking function (R10's masks and JWT check). `--dry` makes a short run (R7 with 2 runs, R8's
-hold cut to `exp` plus 10 s) and allows an uncommitted tool; its output is never committed. Steps, in order, each printing `$ `
+everything to stdout through one masking function (R10's masks and JWT check). `--dry` makes only what ruling O3 allows now: the
+header, the three reachability checks, the SDK's install and R3; no Go, no server, no `@livekit/rtc-node`. It allows an
+uncommitted tool, and its output is never committed. Without `--dry` the tool makes the full run, only on the head's word (O3). Steps, in order, each printing `$ `
 and the command before the output:
 
 1. Header: the commit (`git rev-parse --short HEAD`) and `git show <commit>:evidence/P001-A.O/probe.mjs`, UTC time, `nproc`,
    `/proc/loadavg`, `node --version`, `/usr/local/go/bin/go version`; whether `/usr/local`, `/root/go` and
-   `/root/.cache/go-build` exist and their modification times (R1).
-2. R1: the Go child's environment as R1 says (names removed printed, values never); `go mod download -json` of the pinned
+   `/root/.cache/go-build` exist and their modification times (R1). The reachability checks (O3), each printing only the HTTP
+   code or "unreachable" with curl's exit code: v1.14.0's `.info` and `golang.org/toolchain@v0.0.1-go1.26.9.linux-amd64`'s
+   `.info` on proxy.golang.org, and sum.golang.org's lookup of v1.14.0.
+2. R1: the Go child's environment as R1 says (names removed printed, values never; `GOTOOLCHAIN=go1.26.9`); `go version` and the
+   masked `go env GOROOT` with that toolchain; `go mod download -json` of the pinned
    module (fields `Path`, `Version`, `Sum`, `GoModSum`, `Dir` masked); the sum.golang.org lookup's two `h1:` lines; the
    comparison; a writable copy of `Dir`; `go build -trimpath -o <work>/bin/livekit-server ./cmd/server`; `go mod verify`;
    `sha256sum`; `--version`; the `--help` lines for `--dev`, `--bind`, `--node-ip`. Any failure: stop (R1).
 3. R3's install: `npm install --save-exact --no-audit --no-fund --loglevel=error livekit-server-sdk@2.20.2
-   @livekit/rtc-node@1.2.4` in `<work>/node` (exit code and seconds); `npm ls --all` cut to name and version; the three
-   `integrity` values from its lockfile.
+   @livekit/rtc-node@1.2.4` in `<work>/node` (the dry run installs the SDK alone; exit code and seconds); `npm ls --all` cut to
+   name and version; the `integrity` values from its lockfile.
 4. R2: the port guards; the binary's hash again; spawn with the flags R2 names, stdout and stderr to `<work>/server.log`; the
    PID; poll `GET /` every 50 ms for up to 10 s; `ss -Htulnp` filtered to the PID, masked.
 5. R3: mint and decode the four tokens; the field-by-field comparison.
@@ -81,7 +85,8 @@ On any failure it disconnects every room and stops the server by its PID before 
 From the main checkout: make a new detached worktree of the tool commit in the scratch folder, then `PATH=/opt/node24/bin:$PATH
 node <scratch>/o-run/evidence/P001-A.O/probe.mjs <scratch>/o-work > <scratch>/probe.txt`, copy the file unchanged to
 `evidence/P001-A.O/probe.txt`, remove the worktree with `git worktree remove --force` and the work folder with `rm -rf`. It runs
-only on the head's word, when no other heavy job runs here and no other session uses ports 7880 to 7882. A run that fails a guard
+only on the head's word, after the CRUCIAL final runs, when no other heavy job runs here and no other session uses ports 7880 to
+7882 (ruling O3); the toolchain download and the build happen only in this run. A run that fails a guard
 is fixed in the tool (a new tool commit) and run again in full; the output is never edited (R9).
 
 ## Hygiene block (R10; before each evidence commit, on the staged files)
@@ -135,8 +140,8 @@ $27.50.
 
 ## Risks
 
-- The Go build needs the module proxy, sum.golang.org and the toolchain download; if one is refused, R1 stops the run, and the
-  sandbox visit item follows (spec). The build makes CPU load and takes minutes; it runs on the head's word only.
+- The Go build needs the module proxy, sum.golang.org and the toolchain download; if one is refused, R1 fails honestly, R2 to R8
+  move to a LiveKit Cloud sandbox with the visit item and OA text, and O closes (O1). The build makes CPU load and takes minutes; it runs on the head's word only.
 - `@livekit/rtc-node`'s native binding may not load here (glibc, missing libraries); the tool prints the error, and the review
   decides between a fix and the sandbox.
 - One process may not hold several rooms; if so, each participant runs as a child of the tool, recorded and stopped by PID.

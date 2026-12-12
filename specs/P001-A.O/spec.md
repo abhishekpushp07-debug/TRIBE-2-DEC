@@ -2,7 +2,7 @@
 
 Phase P001-A (Build), pocket O, a doc pocket (D-167) and a throwaway prototype (D-195, register :722): its one tool is committed
 under `evidence/P001-A.O/`, then its output, then the tool is deleted in the closing commit (D-170, register :250). No production
-code, no tests. Guide source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:64`. Changes a screen: no. Version 1, 12 Dec 2026.
+code, no tests. Guide source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:64`. Changes a screen: no. Version 1, 12 Dec 2026, amended the same day by the head's rulings O1 to O3.
 
 ## Restatement
 
@@ -59,10 +59,11 @@ Four docs index pages (`llms.txt` and three section indexes) were opened only to
 
 **What follows.** The official release binary cannot be fetched here. The same tagged source can: from the Go module proxy, its
 hash checked against Go's public checksum database (sum.golang.org) before anything is built, then built here into the scratch
-area. That is route B, the route this spec plans; it needs the head's ruling (decision O1 below). The client is LiveKit's Node
+area. That is route B, which ruling O1 accepts: the server O runs is **built from the tagged source, not the release binary**.
+No environment change is proposed; github.com stays as it is. The client is LiveKit's Node
 client, `@livekit/rtc-node` 1.2.4: `lk` takes no token (read 4) and ships from github.com (read 1); the browser SDK needs a
-browser. The leeway is undocumented; Go's JWT library, go-jose, validates with a default leeway of one minute [inferred, not read;
-T002 reads the verifier in LiveKit's protocol module and go-jose's constant through the module proxy].
+browser. The docs name no leeway (read 3); the server's token verifier sets it in LiveKit's protocol module, which T002 reads
+through the module proxy.
 
 ## Requirements
 
@@ -70,17 +71,18 @@ Every section below is a section of `evidence/P001-A.O/probe.txt`, the tool's ou
 non-zero; it is re-run in full from a new tool commit, never edited.
 
 - **R1. The server from a verified source, under the scratch area** (route B, ruling O1): `go mod download -json
-  github.com/livekit/livekit-server@v1.14.0` with the Go module proxy (https://proxy.golang.org) as the only source, Go's
-  default checksum database, and
-  `GOPATH`, `GOMODCACHE`, `GOCACHE` and the toolchain Go fetches for `go 1.26.9` (`GOTOOLCHAIN=auto`) all under
-  `<scratch>/o-work`, with `GOENV=off`; `GOFLAGS`, `GONOSUMDB`, `GONOPROXY`, `GOPRIVATE`, `GOINSECURE` and `GOSUMDB` removed
+  github.com/livekit/livekit-server@v1.14.0` with the Go module proxy (https://proxy.golang.org) as the only source and Go's
+  default checksum database. The toolchain the module needs, go1.26.9, comes through the same proxy as the module
+  `golang.org/toolchain@v0.0.1-go1.26.9.linux-amd64`, checked by sum.golang.org (`GOTOOLCHAIN=go1.26.9`; its `go version` and
+  its masked `GOROOT` printed). `GOPATH`, `GOMODCACHE`, `GOCACHE` and that toolchain all live under `<scratch>/o-work`, with
+  `GOENV=off`; `GOFLAGS`, `GONOSUMDB`, `GONOPROXY`, `GOPRIVATE`, `GOINSECURE` and `GOSUMDB` removed
   from the child's environment (only their names are printed). Success: the download's `Sum` and `GoModSum` printed and equal to the two `h1:` lines the tool reads
   from `https://sum.golang.org/lookup/github.com/livekit/livekit-server@v1.14.0`, compared before the build; `go mod verify` in
   the build folder prints "all modules verified"; `go build -trimpath` writes `<scratch>/o-work/bin/livekit-server`, whose
   `sha256sum` is printed and checked again just before it starts; `livekit-server --version` names 1.14.0. Nothing is written to
   `/usr/local`, `/root/go` or `/root/.cache/go-build`: the tool prints whether each exists, with its modification time, before and
-  after, and any change stops it. A read that fails prints "unreachable" and its exit code only, and the run stops: R2 to R8 then
-  cannot run here and the fold records the visit item below.
+  after, and any change stops it. A step that fails prints "unreachable" or "failed" and its exit code only, and the run stops: R1 fails
+  honestly, the visit item and the OA text below go in, R2 to R8 read "moved to a LiveKit Cloud sandbox", and O closes (O1).
 - **R2. The dev server on loopback** (section R2): before the start, TCP 7880 and 7881 refuse a connection and UDP 7882 can be
   bound and released (else stop: someone else's server). Start `livekit-server --dev` with `--bind` set to the IPv4 loopback
   address, and `--node-ip` too if the binary's `--help` lists it (the `--help` lines for `--dev`, `--bind` and `--node-ip` are printed). Its PID is
@@ -94,9 +96,10 @@ non-zero; it is re-run in full from a new tool commit, never edited.
   60 s unless a section says otherwise. `sub-A`: `roomJoin`, room `o-room-a`, `canSubscribe: true`, `canPublish: false`,
   `canPublishData: false`. `sub-A-min`: the same with `canPublishData` left out (the brief's two grants; the docs say data is then
   denied too, read 3). `pub-A`: room `o-room-a`, `canPublish: true`. `sub-B`: as `sub-A` for room `o-room-b`. Success: each is
-  printed decoded, its header (`alg`, `typ`) and its payload with the `video` grant, `sub`, `iat`, `nbf` and `exp`, `iss` masked;
-  the grants equal the ones asked for, field by field (any extra or missing field printed); `exp` minus `iat` equals the TTL. The
-  signed string is never printed.
+  printed decoded, its header (`alg`, `typ`) and its whole payload (the `video` grant, `sub`, `nbf`, `exp`, and `iat` if present),
+  `iss` masked; the grants equal the ones asked for, field by field (any extra or missing field printed); `exp` minus the mint
+  second (`iat` if the token carries one, else the tool's clock) equals the TTL within 1 s. The signed string is never printed.
+  R3 needs no server, so it is the one part the dry run makes now (O3).
 - **R4. Subscribe works** (section R4): `pub-A` joins with `@livekit/rtc-node` 1.2.4 and publishes a synthetic audio track
   (48 kHz mono, 10 ms frames of a tone; no media file); `sub-A` joins the same room. Success: the subscriber's track-subscribed
   event names the publisher's track, and it receives at least 100 audio frames within 10 s (the count printed).
@@ -158,8 +161,8 @@ non-zero; it is re-run in full from a new tool commit, never edited.
 - The official release binary and `lk`'s release (github.com refused, read 1). Route B builds the same tag's source instead.
 - LiveKit Cloud: the owner's account. O shows that tokens from the Node SDK are enforced by the open-source server; that Cloud
   enforces the same grants the same way is [inferred] (one server code base, CLAUDE-DETAIL.md:274).
-- If R1 fails (the module proxy or sum.golang.org refused, or the build fails), the dev server cannot run here, and R2 to R8 move
-  to the sandbox below.
+- If R1 fails (the module proxy or sum.golang.org refused, the toolchain or the build fails), the dev server cannot run here: R2
+  to R8 read "moved to a LiveKit Cloud sandbox", the visit item and the OA text below go in, and O closes (O1).
 
 ## Tests
 
@@ -188,16 +191,21 @@ gets the same source hashes, binary hash, grants and pass or fail of every guard
   region. Create one API key for it, and give its URL, key and secret the way the owner's other supplier keys are given
   (OWNER-ACTIONS.md), never in chat. Needed by: P001-A.O's checks R2 to R8. Cost: the free tier [to be read at the fold]."
 
-## Decisions for the head
+## The head's rulings (12 Dec 2026)
 
-- **O1.** Accept route B (the official tagged source from the Go module proxy, its hash checked against sum.golang.org, built
-  here) as "the dev server runs here", since the release asset is refused (read 1). Otherwise: the owner allows github.com in this
-  environment's network settings (route A), or the sandbox visit item now.
-- **O2.** `sub-A` sets `canPublishData: false` beside the brief's two grants, as the docs advise (read 3); `sub-A-min` keeps the
-  brief's exact two, so both are measured.
+- **O1, accepted.** Route B: v1.14.0's tagged source from the Go module proxy, `Sum` and `GoModSum` checked against
+  sum.golang.org before the build, then `go mod verify`, then the binary's sha256 printed; the toolchain go1.26.9 also through the
+  proxy (the `golang.org/toolchain` module, checked by sum.golang.org); every Go folder and the toolchain under `<scratch>/o-work`.
+  Built from the tagged source, not the release binary. No environment change is proposed. Any failed step fails R1 honestly.
+- **O2, accepted.** `sub-A` sets `canPublishData: false`, as the docs advise (read 3); `sub-A-min` keeps the brief's exact two
+  grants, so both are measured.
+- **O3, an honest machine (as F4).** The toolchain download, the build and the runs of R2 to R8 wait for a quiet machine; the
+  head says when, after the CRUCIAL final runs. Allowed before that: T002 (the reads), T003 (the tool commit), a dry run of R3
+  alone (tokens decoded, no server), and one reachability check each for proxy.golang.org (v1.14.0's `.info` and the toolchain
+  module's `.info`) and sum.golang.org (one lookup), each printing only the HTTP code.
 
 ## Assumptions
 
 Ports 7880 to 7882 are free when the tool runs. The module proxy, sum.golang.org and the npm registry answer from this session
-(the first and the last answered at the aim; sum.golang.org was not tried). The run makes CPU load (a Go build), so it runs only on
-the head's word when no other heavy job runs here. Versions as read on 12 Dec 2026; the run pins v1.14.0, 2.20.2 and 1.2.4.
+(the first and the last answered at the aim; sum.golang.org is tried once by T003's dry run, HTTP code only). The run makes CPU
+load (a Go build), so it runs only on the head's word, after the CRUCIAL final runs (O3). Versions as read on 12 Dec 2026; the run pins v1.14.0, 2.20.2 and 1.2.4.
