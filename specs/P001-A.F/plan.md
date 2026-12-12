@@ -6,7 +6,7 @@ folds. No production code, no tests, no red log, no defect list.
 | file | change |
 |---|---|
 | `specs/P001-A.F/spec.md`, `plan.md`, `tasks.md` | new (T001); the spec's Measured section filled by T004 |
-| `evidence/P001-A.F/spike.mjs` | new in the tool commit (T002); deleted in the closing commit (T009); back with `git show` |
+| `evidence/P001-A.F/spike.mjs` | new in the tool commit a3c9a79 (T002); deleted in the closing commit (T009); back with `git show` |
 | `evidence/P001-A.F/spike.txt` | new: R1 to R5, the tool's output unchanged, its first line naming the tool's commit and path (T003) |
 | `evidence/P001-A.F/review.md` | new: the review's typed findings and their answers (T006 to T008) |
 | `<scratch>/proposals.md` (not committed) | an entry for `plan/02-decision-register.md` only if ruled; F's section, report line and row F for `reports/P001-A.md`; the line for `HANDOFF.md` (T005) |
@@ -18,9 +18,11 @@ output in one file).
 
 ## The tool (T002 writes it; R1 to R5)
 
-`evidence/P001-A.F/spike.mjs`, Node 24, no dependencies, one file, as small as the requirements allow (target under 150
-lines). It runs as root (the bootstrap and `runuser` need it), takes one argument, a new clean worktree of the tool commit, and
-writes everything to stdout. Its steps, in order, each printing `$ ` and the command before the output:
+`evidence/P001-A.F/spike.mjs`, Node 24, no dependencies, one file of 150 lines (a3c9a79). It runs as root (the bootstrap and
+`runuser` need it), takes one argument, a new clean worktree of the tool commit, refuses to run from any other worktree or with
+an uncommitted tool, and writes everything to stdout. `--dry` makes the short run of ruling F4 (1 start, N=50, 1 build) and
+allows an uncommitted tool; its output is never committed. Every part prints `/proc/loadavg` at its start and end (F4). Its
+steps, in order, each printing `$ ` and the command before the output:
 
 1. Header: the commit (`git rev-parse --short HEAD`) and `git show <commit>:evidence/P001-A.F/spike.mjs`, UTC time, `nproc`,
    the load average, `node --version`, and whether `/proc/sys/vm/drop_caches` is writable (`test -w`, never written; R5).
@@ -57,17 +59,21 @@ non-zero.
 
 From the main checkout, as root: make a new detached worktree of the tool commit directly in the scratch folder, then
 `PATH=/opt/node24/bin:$PATH node <scratch>/f-run/evidence/P001-A.F/spike.mjs <scratch>/f-run > <scratch>/spike.txt`, copy the file
-unchanged to `evidence/P001-A.F/spike.txt`, and remove the worktree with `git worktree remove --force`. The head runs it only
-when no other session needs :8002 (the aim runs neither the API nor PostgreSQL, so the tool's dry run in T002 is the first start here).
+unchanged to `evidence/P001-A.F/spike.txt`, and remove the worktree with `git worktree remove --force`. It runs only on the
+head's word, when no other heavy job runs here (after the CRUCIAL final runs end) and no other session needs :8002 (ruling F4).
+T002's dry run (`--dry`, the tool not yet committed, on 0d2a616) took under a minute at load 3.5 to 4.1 and passed every guard;
+its output is not committed.
 A run that fails a guard is fixed in the tool (a new tool commit) and run again in full; the output is never edited (R6).
 
 ## Hygiene block (R7; before each evidence commit, on the staged files)
 
 ```bash
 git diff --cached --name-only -- evidence/P001-A.F specs/P001-A.F | xargs node scripts/scan-logs.mjs
-git diff --cached -U0 -- evidence/P001-A.F specs/P001-A.F | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|[Pp][Rr][Oo][Xx][Yy]=|postgres(ql)?://|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
+git diff --cached -U0 -- evidence/P001-A.F specs/P001-A.F | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(^|[^r])/[t]mp/|/[h]ome/|[Pp][Rr][Oo][Xx][Yy]=|postgres(ql)?://|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
 bash scripts/secret-scan.sh specs/P001-A.F evidence/P001-A.F
 ```
+
+The grep skips `/var/tmp/`: the tool makes the private cluster there, where the postgres user can reach it, as E's did.
 
 ## Review (Rule 70 as D-213 amends it; the precedent is P001-A.C's T005 to T007)
 
@@ -93,15 +99,15 @@ pocket.
 | Group | Tasks | Estimate |
 |---|---|---|
 | Aim | T001 (this version) | about $8 (the head's estimate) |
-| Build | T002 tool and dry run $6; T003 run, hygiene, commit $2; T004 note, support read, simplify pass $3 | $11 |
+| Build | T002 tool and dry run $6 (done with the rulings' amendment and T004's reads, about $10); T003 run, hygiene, commit $2; T004 measured figures, simplify pass $2 | $10 |
 | Records | T005 proposals | $2 |
 | Review | T006 review $5; T007 fix pass $3 ($0 if no blocker or major); T008 fix check $2.50 ($0 if no fix pass) | $10.50 |
 | Close | T009 closing commit and T010 paste $0.50 Sonnet 5.5 (Opus $1 if retagged); T011 fold and merge $2; T012 mark $0.50 | $2.50 and $0.50 Sonnet |
-| | **Remaining (T002 to T012)** | **about $26 Opus and $0.50 Sonnet** |
+| | **Remaining (T003 to T012)** | **about $19 Opus and $0.50 Sonnet** |
 
-The stop is twice the estimate (D-213): a group that reaches twice its line, or the pocket at $52 for T002 to T012, stops; the
+The stop is twice the estimate (D-213): a group that reaches twice its line, or the pocket at $38 for T003 to T012, stops; the
 head finds out why and re-plans before spending more. With no blocker or major, T007 and T008 cost nothing and the rest is
-about $20.50.
+about $13.50.
 
 ## Risks
 

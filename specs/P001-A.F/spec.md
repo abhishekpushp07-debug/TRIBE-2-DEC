@@ -3,7 +3,7 @@
 Phase P001-A (Build), pocket F, a doc pocket (D-167) and a throwaway prototype (D-195, register :722; set C,
 TRY_02_Engineering_V3, p. 23): its one tool is committed under `evidence/P001-A.F/`, then its output, then the tool is deleted in
 the closing commit (D-170, register :254). No production code, no tests. Guide source:
-`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026.
+`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026, amended the same day by the head's rulings F1 to F4.
 
 ## Restatement
 
@@ -47,7 +47,8 @@ and `https://nodejs.org/dist/index.json`:
 | `typescript` (the build) | 5.9.3 | 7.0.2 |
 | Node | v24.22.3 | latest 24.x v24.24.0 (7 Dec 2026, LTS); latest LTS v26.15.0 |
 
-NestJS is one major behind. F records the gap and does not close it: an upgrade changes `apps/api` (out of scope here).
+NestJS is one major behind, TypeScript two, Node 24 two minors. F records each gap and does not close it: an upgrade changes
+`apps/api` (out of scope here). No upgrade pocket and no register entry now (ruling F1).
 
 ## Requirements
 
@@ -56,8 +57,10 @@ NestJS is one major behind. F records the gap and does not close it: an upgrade 
   and its publish date of each, read at the run's UTC time from the npm registry (`npm view <package> version` and
   `time[<version>]`) and from `https://nodejs.org/dist/index.json` (the latest 24.x and the latest LTS). A read that fails
   prints "unreachable" and its exit code only, never its error text. Success: one line per component with installed,
-  published, publish date and how many majors, minors or patches behind; the note (T004) adds NestJS's own statement on 11's
-  support once 12 is out, labelled documented with its link and read date, or "not documented".
+  published, publish date and how many majors, minors or patches behind. T004 reads each project's own support statement once
+  (ruling F1): NestJS's for 11, express's for 5.x, TypeScript's for 5.9, and Node's release schedule for 24, each documented
+  with its link and read date, or "not documented". TypeScript 7 is a new native compiler, so R4's build peak is for 5.9.3 as
+  installed, and the note says so. The D-224 test: an installed major with no security fixes on the read date.
 - **R2. Start** (section R2): 10 cold starts of the built `apps/api/dist/src/main.js` on :8002 against the shared cluster, each a
   new process. For each: the seconds from just before the spawn to the `listening` line, and to the first `GET /api/health`
   that answers 200 with `db: true`; the poll interval (at most 5 ms) is printed as the resolution. A run counts only if :8002
@@ -65,7 +68,9 @@ NestJS is one major behind. F records the gap and does not close it: an upgrade 
   it exits 0 within 5 s of SIGTERM; a run that fails a guard stops the tool (it is re-run, never edited). Success: the 10 values,
   their median and spread (minimum, maximum) for both times (CLAUDE.md:160), and the first run named apart.
 - **R3. PostgreSQL stopped** (section R3): on a private throwaway 18 cluster made by the bootstrap with its own data dir and port,
-  as E's restarts were (`evidence/P001-A.E/restarts.txt:2-3`), so the shared cluster never stops: one API process answers 200,
+  as E's restarts were (`evidence/P001-A.E/restarts.txt:2-3`). Stopping the shared cluster is forbidden: other worktrees use it
+  (ruling F2). An idle drop on the shared cluster would add nothing: it is the same server binary and the same API code path.
+  One API process answers 200,
   the private cluster is stopped by the bootstrap's `stop`, and three `GET /api/health` follow. Success: each answers 503 with
   `content-type: application/problem+json`, a body with `type`, `title`, `status` 503, `code` "DB_UNAVAILABLE" and
   `correlationId`, and `retry-after: 5`; the same pid is alive throughout; the count of `db_idle_error` lines is printed (0 means
@@ -79,14 +84,17 @@ NestJS is one major behind. F records the gap and does not close it: an upgrade 
   Every one of the 2N answers must be 200 with `db: true`, or the run stops. Then the API's build: 10 clean builds (`tsc -b
   --clean` then `tsc -b` of `apps/api`, which also builds its three referenced packages, in one process), each with its seconds
   and its peak RSS read by name as `ru_maxrss` of `getrusage(RUSAGE_CHILDREN)` (KiB on Linux) in a Python wrapper that only
-  waits for the compiler. Success: median and spread of each figure over its 10 runs, the after-2N minus after-N difference with
+  waits for the compiler. This is `dist/`, the build `npm run build` makes and the only one in use today; F builds only the
+  API's project and its references with the same `tsc -b` (ruling F3). Success: median and spread of each figure over its 10 runs, the after-2N minus after-N difference with
   "still growing" if it exceeds 5%, and the build's median peak as a share of C's headroom, 9303008 KiB (8.87 GiB; D-221).
-- **R5. Cold, honestly:** "cold" is a new Node process with a warm disk cache. Each start has no compile cache (`NODE_OPTIONS`,
+- **R5. Cold, honestly, on a quiet machine:** the measuring run and its 10 builds make CPU load, so they run only when no other
+  heavy job runs here, on the head's word (ruling F4); the tool prints `/proc/loadavg` at the start and end of each part.
+  "Cold" is a new Node process with a warm disk cache. Each start has no compile cache (`NODE_OPTIONS`,
   `NODE_COMPILE_CACHE` and `API_ENABLE_TEST_PROBE` are removed from its environment), no earlier API process alive, and a new
   pool, so its first PostgreSQL connection is new; the server side stays warm. A colder start, with an empty page cache, is not
   reproduced: it needs a write to `/proc/sys/vm/drop_caches`, which acts on the whole machine that other sessions share. The
   tool prints only whether that file is writable (`test -w`) and never writes it. Success: section R2's header states this
-  definition, and the note labels every start figure "warm disk cache".
+  definition, every part prints its load average at both ends, and the note labels every start figure "warm disk cache".
 - **R6. The prototype's life** (D-195 :722, D-170): the tool `evidence/P001-A.F/spike.mjs` lands alone in the tool commit; the
   output's first line names that commit and `git show <commit>:evidence/P001-A.F/spike.mjs`; a fix that changes the tool is a
   new tool commit and a full re-run, never an edit of the output. The closing commit deletes only the tool. Success: after it,
@@ -98,16 +106,18 @@ NestJS is one major behind. F records the gap and does not close it: an upgrade 
   passed only in the child's environment and never printed. The plan's hygiene block prints clean on the staged files.
 - **R8. Records at the fold:** F's section in `reports/P001-A.md` of at most 5 lines, naming its evidence files and the simplify
   pass's numbers, ending "Next: " and the next pocket, and its report line of at most 160 characters (D-177); one line for
-  `HANDOFF.md`; a register entry (D-224, or the next free id at the fold) only if a fact forces a decision, for example a
-  NestJS 11 support end that T004 documents. A defect found in `apps/api` is recorded in the note and the report section with
+  `HANDOFF.md`. D-224 (or the next free id at the fold) is written only if an installed major has no security fixes on the
+  read date; otherwise the report line carries the gaps and P001-A.X keeps the choice (ruling F1; row X: every finding of C to W
+  has its entry or a reason). A defect found in `apps/api` is recorded in the note and the report section with
   its owning pocket, not fixed here.
 
 ## Out of scope (what F must not do)
 
 - No change to `apps/api` or any other code; no new production code in `scripts/`; no CI workflow; no change to D-183, D-201 or
   D-223. The shared cluster is never stopped; processes are stopped by pid, never by pattern.
-- The NestJS 12 upgrade (a later API pocket, if the head rules one); the production build `apps/api/tsconfig.prod.json`
-  (`dist-prod`), which nothing starts today; load tests, request rates and tuning; device numbers (D-195 row T).
+- The NestJS 12 upgrade (ruling F1: no pocket now). `apps/api/tsconfig.prod.json` makes `dist-prod`, which nothing uses today;
+  which build production runs is V's wiring decision, and V re-measures if it picks `dist-prod`; F runs no `dist-prod` build
+  (ruling F3). Load tests, request rates and tuning; device numbers (D-195 row T).
 
 ## Tests
 
@@ -119,11 +129,28 @@ A reviewer brings the tool back with the `git show` on the output's first line, 
 gets the same versions and pass or fail of every guard, with times and memory inside the stated spread or explained by load;
 `git diff --name-only tribe...` lists only `specs/P001-A.F/` and `evidence/P001-A.F/` before the fold.
 
-## Measured (filled by T004 from `evidence/P001-A.F/spike.txt`)
+## Measured (filled by T004)
 
-Pending.
+Support statements, each read once on 12 Dec 2026 (02:32 to 02:36 UTC), the project's own page (ruling F1):
+
+- **NestJS 11 [documented]: not documented.** The repository's security policy
+  (https://github.com/nestjs/nest/blob/master/SECURITY.md) gives only an address for reports; the docs' support page
+  (https://docs.nestjs.com/support) is about funding. Neither names a supported version or an end for 11.
+- **Express 5.x [documented]: supported.** https://expressjs.com/en/support/: "Only the latest version of any given major release
+  line is supported"; v5.x: support start September 2024, end "ongoing"; v4.x also "ongoing". So 5.x gets fixes, in its latest
+  version (5.3.0 on the read date), not in 5.2.1 as installed.
+- **TypeScript 5.9 [documented]: not documented.** The repository's security policy
+  (https://github.com/microsoft/TypeScript/blob/main/SECURITY.md) gives Microsoft's reporting process and names no supported
+  version.
+- **Node 24 [documented]: in maintenance until its end of life.** https://github.com/nodejs/Release (`schedule.json`): v24
+  "Krypton", LTS from 2025-10-28, maintenance from 2026-10-20, end 2028-04-30.
+
+The D-224 test on these: Express 5.x and Node 24 are inside their support; NestJS 11 and TypeScript 5.9 have no statement, so
+the read shows neither a support end nor support. The fold applies the test (R8).
+
+Measured figures: pending until T003 runs on the head's word (ruling F4).
 
 ## Assumptions
 
 E's shared cluster is up and `scripts/pg-bootstrap.sh` makes the private one, as at E's merge. :8002 is free when the tool runs.
-Published versions as read on 12 Dec 2026.
+Published versions and support statements as read on 12 Dec 2026.
