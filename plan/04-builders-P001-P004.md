@@ -27,6 +27,8 @@ Scope: the 109 open rows of `plan/progress.csv`: P001 (19 of 35), P002 (30), P00
   - So the first build lowers the cost of aim and test design. It does not remove the build.
   - P003 B, G and O and P004's code are rebuilt from their tests, never pasted back (C-063, pending in P002-A.A).
 - Retire candidates cost only their note. The note is written by Opus 5.5 and reviewed in one batch.
+- Each phase is built as one unit: its pockets are task lines, reviewed in slices, with one aim and one fold. This is where most of the saving comes from (assumption 4).
+- The high end of each row is its cap, added by the head for D-226. A pocket that reaches its cap stops, and the head rules before more is spent. The target is the low end.
 
 ## P001: 19 open pockets
 
