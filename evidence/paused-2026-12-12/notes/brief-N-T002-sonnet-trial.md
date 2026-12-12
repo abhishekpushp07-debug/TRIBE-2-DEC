@@ -39,7 +39,7 @@ With `PATH=/opt/node24/bin:$PATH`, in the worktree:
 - Run the whole file's commands a second time; the outputs must match, apart from lines that change by date. Say which lines changed, if any.
 
 Commit only that file. Message: `P001-A.N T002: the documented reads (Rule 33 trial job 1)`. Then exactly these two trailer lines:
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: (the trailer line the session attribution rule gives)
 Claude-Session: https://claude.ai/code/session_01FchHRndQt1dic8YQF8tA3L
 
 (The trailer names the session's model by its house rule; keep it exactly.)

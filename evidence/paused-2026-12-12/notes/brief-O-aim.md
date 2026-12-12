@@ -68,7 +68,7 @@ Before committing, with `PATH=/opt/node24/bin:$PATH`, check that:
 - Never write /root/android-sdk, /root/.android or /root/.gradle.
 
 Commit trailers exactly:
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Co-Authored-By: (the trailer line the session attribution rule gives)
 Claude-Session: https://claude.ai/code/session_01FchHRndQt1dic8YQF8tA3L
 
 ## Cost and reply
