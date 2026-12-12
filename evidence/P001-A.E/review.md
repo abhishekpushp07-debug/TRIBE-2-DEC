@@ -54,8 +54,8 @@ fresh first run on a private 18 cluster. On the shared cluster it ran one no-op 
 - F6, a known limit in the spec. The 30 s wait now ends with "not ready after 30 s (pg_isready's message); see the server log",
   exit 1.
 - F7, done. T011 names each hand-off: `app_worker` and `db/testdb.mjs`'s default env path to P003-A.U; `db/rehearse.mjs` to
-  P003-A.D; the slow-query script to P003-A.S. The restore-smoke script has no owner in the guide, so it goes to P001-A.X, which
-  keeps or deletes it.
+  P003-A.D; the slow-query script to P003-A.S. The restore-smoke script goes to P003-A.V, the guide's backup and restore smoke
+  (corrected 12 Dec: this line first said the guide gave it no owner and sent it to P001-A.X).
 - Also: under `pipefail`, reading a key from a missing env file stopped the new check. `|| true` fixes it; the restart tests found it.
 
 Defect lists after the fix pass: install 7 of 7 caught, restart 22 of 22 (17, plus `env-keys-alone`, three `--show-toplevel` and
