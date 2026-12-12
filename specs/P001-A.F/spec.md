@@ -3,7 +3,7 @@
 Phase P001-A (Build), pocket F, a doc pocket (D-167) and a throwaway prototype (D-195, register :722; set C,
 TRY_02_Engineering_V3, p. 23): its one tool is committed under `evidence/P001-A.F/`, then its output, then the tool is deleted in
 the closing commit (D-170, register :254). No production code, no tests. Guide source:
-`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026, amended the same day by the head's rulings F1 to F4.
+`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026, amended the same day by the head's rulings F1 to F4 and G1 to G3.
 
 ## Restatement
 
@@ -60,7 +60,8 @@ NestJS is one major behind, TypeScript two, Node 24 two minors. F records each g
   published, publish date and how many majors, minors or patches behind. T004 reads each project's own support statement once
   (ruling F1): NestJS's for 11, express's for 5.x, TypeScript's for 5.9, and Node's release schedule for 24, each documented
   with its link and read date, or "not documented". TypeScript 7 is a new native compiler, so R4's build peak is for 5.9.3 as
-  installed, and the note says so. The D-224 test: an installed major with no security fixes on the read date.
+  installed, and the note says so. The D-224 test: an installed major with no security fixes on the read date; "not
+  documented" means unknown, not "no security fixes" (ruling G1).
 - **R2. Start** (section R2): 10 cold starts of the built `apps/api/dist/src/main.js` on :8002 against the shared cluster, each a
   new process. For each: the seconds from just before the spawn to the `listening` line, and to the first `GET /api/health`
   that answers 200 with `db: true`; the poll interval (at most 5 ms) is printed as the resolution. A run counts only if :8002
@@ -92,8 +93,10 @@ NestJS is one major behind, TypeScript two, Node 24 two minors. F records each g
   "Cold" is a new Node process with a warm disk cache. Each start has no compile cache (`NODE_OPTIONS`,
   `NODE_COMPILE_CACHE` and `API_ENABLE_TEST_PROBE` are removed from its environment), no earlier API process alive, and a new
   pool, so its first PostgreSQL connection is new; the server side stays warm. A colder start, with an empty page cache, is not
-  reproduced: it needs a write to `/proc/sys/vm/drop_caches`, which acts on the whole machine that other sessions share. The
-  tool prints only whether that file is writable (`test -w`) and never writes it. Success: section R2's header states this
+  reproduced: it needs a write to `/proc/sys/vm/drop_caches`, which F never makes, because it changes the whole shared machine
+  (other worktrees, the CRUCIAL runs); an empty page cache is also not how App Platform starts a container, so a colder start
+  here would not be the production number either [inferred] (ruling G2). The tool prints only whether that file is writable
+  (`test -w`). Success: section R2's header states this
   definition, every part prints its load average at both ends, and the note labels every start figure "warm disk cache".
 - **R6. The prototype's life** (D-195 :722, D-170): the tool `evidence/P001-A.F/spike.mjs` lands alone in the tool commit; the
   output's first line names that commit and `git show <commit>:evidence/P001-A.F/spike.mjs`; a fix that changes the tool is a
@@ -107,8 +110,9 @@ NestJS is one major behind, TypeScript two, Node 24 two minors. F records each g
 - **R8. Records at the fold:** F's section in `reports/P001-A.md` of at most 5 lines, naming its evidence files and the simplify
   pass's numbers, ending "Next: " and the next pocket, and its report line of at most 160 characters (D-177); one line for
   `HANDOFF.md`. D-224 (or the next free id at the fold) is written only if an installed major has no security fixes on the
-  read date; otherwise the report line carries the gaps and P001-A.X keeps the choice (ruling F1; row X: every finding of C to W
-  has its entry or a reason). A defect found in `apps/api` is recorded in the note and the report section with
+  read date ("not documented" is unknown and triggers no entry; ruling G1); otherwise the report line carries the gaps, says
+  "support not documented" for NestJS 11 and TypeScript 5.9, and P001-A.X keeps the choice (ruling F1; row X: every finding of
+  C to W has its entry or a reason). The Express finding below goes to P001-A.X with its reason line. A defect found in `apps/api` is recorded in the note and the report section with
   its owning pocket, not fixed here.
 
 ## Out of scope (what F must not do)
@@ -145,8 +149,13 @@ Support statements, each read once on 12 Dec 2026 (02:32 to 02:36 UTC), the proj
 - **Node 24 [documented]: in maintenance until its end of life.** https://github.com/nodejs/Release (`schedule.json`): v24
   "Krypton", LTS from 2025-10-28, maintenance from 2026-10-20, end 2028-04-30.
 
-The D-224 test on these: Express 5.x and Node 24 are inside their support; NestJS 11 and TypeScript 5.9 have no statement, so
-the read shows neither a support end nor support. The fold applies the test (R8).
+The D-224 test on these (ruling G1): no entry. Express 5.x and Node 24 are inside their support; NestJS 11 and TypeScript 5.9
+have no statement, which means unknown, not "no security fixes", and the report says "support not documented" for each.
+
+**Finding (normal work) [documented]:** the installed `express` 5.2.1 lags its only supported version, 5.3.0: the 5.x major gets
+fixes, but only in its latest version. Reason line for P001-A.X: "Express 5.2.1 lags 5.3.0, the only supported 5.x version
+(expressjs.com/en/support, read 12 Dec 2026); the lockfile moves with the next API pocket that updates dependencies; F changes
+no code." F changes neither `apps/api` nor the lockfile.
 
 Measured figures: pending until T003 runs on the head's word (ruling F4).
 

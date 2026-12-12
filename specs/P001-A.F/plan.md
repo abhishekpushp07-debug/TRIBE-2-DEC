@@ -68,12 +68,14 @@ A run that fails a guard is fixed in the tool (a new tool commit) and run again 
 ## Hygiene block (R7; before each evidence commit, on the staged files)
 
 ```bash
-git diff --cached --name-only -- evidence/P001-A.F specs/P001-A.F | xargs node scripts/scan-logs.mjs
-git diff --cached -U0 -- evidence/P001-A.F specs/P001-A.F | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|(^|[^r])/[t]mp/|/[h]ome/|[Pp][Rr][Oo][Xx][Yy]=|postgres(ql)?://|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
+O='specs/P001-A.F evidence/P001-A.F/spike.txt evidence/P001-A.F/review.md'   # the outputs and the spec, not the tool's source
+git diff --cached --name-only -- $O | xargs node scripts/scan-logs.mjs
+git diff --cached -U0 -- $O | grep -nE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|[Pp][Rr][Oo][Xx][Yy]=|postgres(ql)?://|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
 bash scripts/secret-scan.sh specs/P001-A.F evidence/P001-A.F
 ```
 
-The grep skips `/var/tmp/`: the tool makes the private cluster there, where the postgres user can reach it, as E's did.
+The grep keeps flagging paths under `/var/tmp` (ruling G3): the tool prints its private cluster's folder as `<pgtmp>`. Only the tool's
+source holds that path, as code, and the closing commit deletes it, so the grep reads the outputs and the spec, not the tool.
 
 ## Review (Rule 70 as D-213 amends it; the precedent is P001-A.C's T005 to T007)
 
@@ -87,7 +89,8 @@ pocket.
 
 ## The fold (T010, T011)
 
-- Register: an entry only if a fact forces a decision (D-224, or the next free id then), in the register's format.
+- Register: D-224 (or the next free id then) only if an installed major has no security fixes on the read date (ruling G1:
+  "not documented" is unknown); otherwise the report line carries the gaps, and the Express finding's reason line goes to P001-A.X.
 - `reports/P001-A.md`: F's section of at most 5 lines and row F's report line of at most 160 characters (D-177), labelled as
   D-195 says; `HANDOFF.md`: one line. The head checks T010's paste against T005's exact text.
 - The closing commit (T009) comes before the fold, so the merge brings no tool to tribe's tree. Then the gate and both checks of
