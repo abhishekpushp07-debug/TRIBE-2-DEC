@@ -157,3 +157,17 @@ $ R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); cut -
 passwords: 4
 tracked files holding one: 0
 files under evidence holding one: 0
+# R5 at the tribe base (ruling E10): the same three tests, once, in a throwaway detached worktree of 4319fe9, against the same 18 cluster and env file; node_modules is a link to this worktree's
+$ git diff --stat 4319fe9 HEAD -- db/ | tail -1; echo "db/ files changed since the base: $(git diff --name-only 4319fe9 HEAD -- db/ | wc -l)"
+db/ files changed since the base: 0
+$ export PATH=/opt/node24/bin:$PATH; R=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)"); cd <scratch>/wt-E-base && git log -1 --format=%h && PGAPP_ENV=$R/.pgdata-app.env node --test --test-concurrency=1 --test-name-pattern='^(D rehearsal|S pg_stat)' db/test/*.test.mjs 2>&1 | grep -E '^(✔|✖|ℹ (pass|fail))' | sort -u
+4319fe9
+ℹ fail 3
+ℹ pass 1
+✔ db/test/accounts.test.mjs (96.072963ms)
+✖ D rehearsal: a rollback that forgets an object fails with the diff (116.056658ms)
+✖ D rehearsal: up, down, up on a seeded database gives empty schema diffs and intact seeded rows (121.26068ms)
+✖ S pg_stat_statements is on and the slow-query report prints the top statements (6.696618ms)
+✖ failing tests:
+exit code: 1
+# they fail at the base too, with db/ unchanged since it: pre-existing reds, owned by P003-A.D (db/rehearse.mjs) and P003-A.S (scripts/slow-query-report.sh); E did not break them

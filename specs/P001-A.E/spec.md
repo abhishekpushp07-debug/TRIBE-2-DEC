@@ -26,7 +26,7 @@ again (anyone); re-run every proof (a reviewer).
 | kind | what normal work meets | reproduced here | data |
 |---|---|---|---|
 | K1 server stopped | `pg-bootstrap.sh stop`, or a stop before a test | exactly: `pg_ctl -m fast stop` through the script | kept |
-| K2 postmaster killed | a crash of the postmaster | exactly: SIGKILL to the pid on line 1 of `postmaster.pid`, then a wait until the pid leaves `/proc` (a zombie postmaster counts as running for `pg_ctl`; this container's PID 1 reaps it after about 1.5 s, measured in T005) | kept (crash recovery) |
+| K2 postmaster killed | a crash of the postmaster | exactly: SIGKILL to the pid on line 1 of `postmaster.pid`, and the bootstrap either after the pid leaves `/proc` or at once (a zombie postmaster counts as running for `pg_ctl`; this container's PID 1 reaps it after about 1.6 s, measured in T005 and T007) | kept (crash recovery) |
 | K3 the session's processes gone | every server process ends at once and nothing cleans up | exactly for the cluster: SIGSTOP, then SIGKILL, to the postmaster and every child listed in `/proc/<pid>/task/<pid>/children`; the pid file, the socket lock file and the shared memory key stay as a crash leaves them. Whether a server started in one tool call outlives that call is measured once, across two tool calls | kept |
 | K4 new container | the repository is a fresh clone, the disk outside it is empty, 18 is not installed | in parts: the data side exactly (a new empty data dir and no env file); missing binaries exactly (`PGBIN` names an empty folder); the install itself once for real here (the first in this container), and its logic under stubs | rebuilt: the data is disposable |
 
@@ -74,7 +74,10 @@ Not reproduced, and not faked:
 - **R4. Each restart brings 18 back, with its data or rebuilt.**
   - K1 to K3: one committed row written before the restart is read after the bootstrap, and the server's major is 18.
   - K4: a new empty data dir and no env file become R2's cluster, and missing binaries are R2's refusal.
-  - Success: E2 and E4 to E7. In `restarts.txt`, 10 runs of each of K1, K2, K3 and K4's data side all come back. Each kind gets
+  - When the pid in `postmaster.pid` is a zombie, the bootstrap waits up to 5 s for it to be reaped, then starts the server; if it is
+    still a zombie, it exits non-zero naming it, not after the 30 s wait for readiness (ruling E6: an OOM-killed postmaster and a
+    quick re-run are normal work, D-214).
+  - Success: E2, E4 to E7, E9 and E10. K2 is measured again with the bootstrap run at once after the kill, 10 runs. In `restarts.txt`, 10 runs of each of K1, K2, K3 and K4's data side all come back. Each kind gets
     the median and the maximum seconds from the bootstrap's start to its exit, with the load average before and after. A server
     started in one tool call is checked in the next call, and the answer is recorded as measured.
 - **R5. `make testdb` is the one command, on 18.**
@@ -84,11 +87,14 @@ Not reproduced, and not faked:
   - Success:
     - E8.
     - `make testdb` exits 0 in the main checkout (`evidence/P001-A.E/pg18.txt`).
-    - `db/test/*.test.mjs` passes on 18 with `PGAPP_ENV` set. This is the check D-201 left to E: 18 runs AFTER triggers as the role
+    - `db/test/*.test.mjs` passes on 18 with `PGAPP_ENV` set, except 3 pre-existing tests named for P003-A.D and P003-A.S: they
+      fail at the tribe base 4319fe9 too, on the 15 binaries in `db/rehearse.mjs` and `scripts/slow-query-report.sh` (ruling E10). This is the check D-201 left to E: 18 runs AFTER triggers as the role
       that queued them (register :909).
 - **R6. Passwords stay in the env file.**
   - The env file is mode 600 and git-ignored, and no password appears in the scripts' output.
-  - Success: E2 reads every password from the env file and finds none in stdout or stderr. `git check-ignore` and
+  - `scripts/secret-scan.sh` reads the role passwords from the env file where the bootstrap writes it, found the same way; with no
+    env file it prints that it checked none (ruling E7). It read `/app/.pgdata-app.env` before.
+  - Success: E2 reads every password from the env file and finds none in stdout or stderr; E11 and E12. `git check-ignore` and
     `bash scripts/secret-scan.sh` are clean (`pg18.txt`).
 - **R7. 18's data dir size (D-221, the size E reads).**
   - The size is read after the bootstrap's first run (initdb, roles and database) on a fresh cluster.
@@ -120,6 +126,10 @@ fails, so neither today's code nor a planted defect can install anything. Each t
 - `E1 install: with 18 absent it checks postgresql-common, runs the setup script with -y, then installs postgresql-18 without recommended packages, in that order`
 - `E1 install: a changed setup script, a failing step or no 18 binary afterwards stops it non-zero before the next step`
 
+`scripts/test/pg/p001-secret-scan.test.mjs`, on a copy of the scan in a new git repository with a planted password:
+- `E11 secret scan: it reads the role passwords from the env file beside the main checkout's data dir and finds a planted one`
+- `E12 secret scan: with no env file it says so instead of passing over the role passwords`
+
 `scripts/test/pg/p001-pg-restart.test.mjs`, as root with 18 installed:
 - `E2 bootstrap: an empty data dir and no env file become a running 18 with the roles, the database and an env file of mode 600, and no password in the output`
 - `E3 bootstrap: a second run changes nothing`
@@ -127,6 +137,8 @@ fails, so neither today's code nor a planted defect can install anything. Each t
 - `E5 bootstrap: after the postmaster is killed it comes back with the committed row`
 - `E6 bootstrap: after every server process is killed at once it comes back with the committed row`
 - `E7 bootstrap: with no 18 binaries, or a data dir the postgres user cannot reach, it exits non-zero, names the fix and calls no apt`
+- `E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row`
+- `E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie`
 - `E8 test-db: on the bootstrap's data dir and port it adds test_provisioner once, writes its URL with that port and hands the env file to the template step`
 
 E8 replaces `node` on the child's PATH with a stub that logs its arguments and `PGAPP_ENV`. The real template is built by
@@ -134,8 +146,8 @@ E8 replaces `node` on the child's PATH with a stub that logs its arguments and `
 
 ## Planted defects
 
-Two lists for `node scripts/mutate.mjs`, written at the final code: `specs/P001-A.E/defects/install.json` (test:
-`scripts/test/pg/p001-pg-install.test.mjs`) and `specs/P001-A.E/defects/restart.json` (test:
+Two lists for `node scripts/mutate.mjs`, written at the final code: `specs/P001-A.E/defects/install.json` (tests:
+`scripts/test/pg/p001-pg-install.test.mjs` and `scripts/test/pg/p001-secret-scan.test.mjs`) and `specs/P001-A.E/defects/restart.json` (test:
 `scripts/test/pg/p001-pg-restart.test.mjs`). Each runs once at the final code and again after a fix pass that changes its files.
 Every defect must be caught (0 survivors). A defect that no test could catch is not planted; it is named in the simplify pass.
 
@@ -146,6 +158,9 @@ Every defect must be caught (0 survivors). A defect that no test could catch is 
 - recommended packages are installed;
 - the package's major is 17;
 - the final version check is dropped.
+
+`scripts/secret-scan.sh`:
+- the role passwords are read from `/app/.pgdata-app.env` again.
 
 `scripts/pg-bootstrap.sh`:
 - the missing-binary branch installs with apt again;
@@ -160,7 +175,8 @@ Every defect must be caught (0 survivors). A defect that no test could catch is 
 - the settings block is appended every run;
 - the server restarts every run;
 - `listen_addresses` is `*`;
-- `app_user` is created as superuser.
+- `app_user` is created as superuser;
+- the bootstrap does not wait for a zombie postmaster.
 
 `scripts/test-db.sh`:
 - the 15 path stays;
@@ -181,7 +197,7 @@ touches. A third reader runs only if the check finds a new blocker or major. Min
 
 ## Record and mark (after the merge, from the main checkout, as P001-A.B did)
 
-- `python3 scripts/progress.py record P001-A.E -- 'PATH=/opt/node24/bin:$PATH node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/P001-A.E/tests/results.xml scripts/test/pg/p001-pg-install.test.mjs scripts/test/pg/p001-pg-restart.test.mjs'`
+- `python3 scripts/progress.py record P001-A.E -- 'PATH=/opt/node24/bin:$PATH node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=evidence/P001-A.E/tests/results.xml scripts/test/pg/p001-pg-install.test.mjs scripts/test/pg/p001-secret-scan.test.mjs scripts/test/pg/p001-pg-restart.test.mjs'`
   - The inner command is one quoted argument, so `$PATH` reaches the whitelist as written.
   - It writes `evidence/P001-A.E/tests/results.xml` and `evidence/P001-A.E/tests/run.txt`. Commit them.
 - `python3 scripts/progress.py mark P001-A.E done`, then tick T013.

@@ -124,6 +124,13 @@
    "find": "export PGAPP_ENV=",
    "replace": "PGAPP_ENV=",
    "covers": "R5 PGAPP_ENV is not exported to the template step"
+  },
+  {
+   "id": "zombie-not-waited",
+   "file": "scripts/pg-bootstrap.sh",
+   "find": "for _ in $(seq 50); do zombie || break; sleep 0.1; done",
+   "replace": "true",
+   "covers": "R4 a bootstrap run at once after a kill does not wait for the zombie postmaster to be reaped (ruling E6)"
   }
  ]
 }

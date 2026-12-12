@@ -6,7 +6,7 @@
 //   node --test --test-concurrency=1 scripts/test/pg/p001-pg-restart.test.mjs
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join } from "node:path";
@@ -65,8 +65,9 @@ const urls = (file) => Object.fromEntries(readFileSync(file, "utf8").split("\n")
 const loginAs = (url) => spawnSync(`${BIN}/psql`, [url, "-qAt", "-c", "select current_user"], { encoding: "utf8", env: { PATH: "/usr/bin:/bin" } }).stdout.trim();
 const major = (w) => Math.floor(Number(w.sql("show server_version_num")) / 10000);
 
-// K1 to K3: a committed row written before the restart is read after the bootstrap, on 18.
-function restart(kill) {
+// K1 to K3: a committed row written before the restart is read after the bootstrap, on 18. With down false, the bootstrap
+// runs at once, while a killed postmaster may still be a zombie that pg_ctl takes for a running server (ruling E6).
+function restart(kill, down = true) {
   return async () => {
     const w = await world();
     try {
@@ -75,7 +76,7 @@ function restart(kill) {
       w.sql("create table e_probe (i int); insert into e_probe values (7)");
       const before = w.sql("select pg_postmaster_start_time()");
       kill(w);
-      assert.equal(w.running(), false, "the server still runs after the restart's first half");
+      if (down) assert.equal(w.running(), false, "the server still runs after the restart's first half");
       r = w.boot();
       assert.equal(r.status, 0, masked(r.out));
       assert.deepEqual({ row: w.sql("select count(*) from e_probe where i = 7"), major: major(w), newStart: w.sql("select pg_postmaster_start_time()") !== before },
@@ -189,4 +190,33 @@ test("E8 test-db: on the bootstrap's data dir and port it adds test_provisioner 
     assert.equal(w.sql("select format('%s %s %s %s', rolcanlogin, rolcreatedb, rolsuper, rolbypassrls) from pg_roles where rolname = 'test_provisioner'"), "t t f f");
     assert.deepEqual(readFileSync(nodeLog, "utf8").trim().split("\n"), Array(2).fill(`node db/testdb.mjs template PGAPP_ENV=${w.envFile}`));
   } finally { assert.equal(w.close(), "", "an apt, curl or wget stub was called"); }
+});
+
+test("E9 bootstrap: run at once after the postmaster is killed, it waits for the zombie to be reaped and comes back with the committed row", restart((w) => {
+  process.kill(w.pmPid(), "SIGKILL");
+}, false));
+
+test("E10 bootstrap: a postmaster pid that stays a zombie stops it non-zero within 15 s, naming the zombie", async () => {
+  const w = await world();
+  // a zombie owned by postgres, as a killed postmaster is: its parent (this sleep, started here) never reaps it
+  const parent = spawn("setpriv", ["--reuid=postgres", "--regid=postgres", "--clear-groups", "bash", "-c", "sleep 0 & echo $!; exec sleep 120"], { stdio: ["ignore", "pipe", "ignore"] });
+  try {
+    const zombie = Number(await new Promise((ok) => parent.stdout.once("data", (b) => ok(String(b).trim()))));
+    for (let i = 0; i < 250 && !/^\d+ \(.*\) Z /.test(readFileSync(`/proc/${zombie}/stat`, "utf8")); i++) sleep(20);
+    let r = w.boot();
+    assert.equal(r.status, 0, masked(r.out));
+    r = w.boot("stop");
+    assert.equal(r.status, 0, masked(r.out));
+    writeFileSync(join(w.data, "postmaster.pid"), `${zombie}\n${w.data}\n`);
+    const t0 = Date.now();
+    r = w.boot();
+    const took = Date.now() - t0;
+    assert.notEqual(r.status, 0, "the bootstrap went on over a zombie postmaster");
+    assert.ok(took < 15000, `it took ${took} ms`);
+    assert.match(r.out, /zombie/);
+  } finally {
+    parent.kill("SIGKILL");
+    rmSync(join(w.data, "postmaster.pid"), { force: true });
+    assert.equal(w.close(), "", "an apt, curl or wget stub was called");
+  }
 });

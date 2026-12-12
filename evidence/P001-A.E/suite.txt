@@ -1,3 +1,6 @@
 # made at 9fba434 (branch e-v1), Node 24 first on PATH: the harness layer at the final code (P001-A.E T007, nothing else broke)
 $ export PATH=/opt/node24/bin:$PATH; node scripts/suite.mjs 2>&1 | tail -n 1
 {"suite_ok":true,"tests":343,"pass":341,"fail":2,"known_red":2,"new_failures":[],"listed_not_failing":[],"problems":[]}
+# again after rulings E6 and E7 (the zombie wait, the secret scan's env path), at e6e5fdc with those changes in the working tree
+$ export PATH=/opt/node24/bin:$PATH; node scripts/suite.mjs 2>&1 | tail -n 1
+{"suite_ok":true,"tests":343,"pass":341,"fail":2,"known_red":2,"new_failures":[],"listed_not_failing":[],"problems":[]}

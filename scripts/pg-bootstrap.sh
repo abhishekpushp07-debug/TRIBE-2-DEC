@@ -80,7 +80,15 @@ else
 fi
 as_pg mkdir -p "$PGSOCK"
 
-# 4. start if needed (a stale postmaster.pid after a kill is handled by pg_ctl and postgres)
+# 4. start if needed (a stale postmaster.pid after a kill is handled by pg_ctl and postgres). A killed postmaster stays a
+# zombie until PID 1 reaps it (about 1.6 s here), and pg_ctl takes a zombie for a running server: wait up to 5 s for it.
+pm=$(head -1 "$PGDATA/postmaster.pid" 2>/dev/null || true)
+zombie() { [ -n "$pm" ] && [ "$(sed -E 's/^.*\) ([A-Z]) .*/\1/' "/proc/$pm/stat" 2>/dev/null)" = Z ]; }
+for _ in $(seq 50); do zombie || break; sleep 0.1; done
+if zombie; then
+  echo "pg-bootstrap: the old postmaster (pid $pm) is still a zombie after 5 s; run this again once it is reaped" >&2
+  exit 1
+fi
 if as_pg "$PGBIN/pg_ctl" -D "$PGDATA" status >/dev/null 2>&1; then
   log "already running"
 else

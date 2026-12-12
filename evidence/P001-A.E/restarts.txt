@@ -106,3 +106,40 @@ template0|7766543
 template1|7766543
 tribe_dev|8033983
 tribe_template|9115327
+# K2 again with the bootstrap run at once after each kill (ruling E6), at e6e5fdc with the zombie wait in the working tree: the second block of `specs/P001-A.E/plan.md`, run once in one shell
+$ B=/usr/lib/postgresql/18/bin; d=$(mktemp -d /var/tmp/p001-e-XXXXXX); chmod 755 $d; p=$(node -e 's=require("net").createServer().listen(0,"127.0.0.1",()=>{console.log(s.address().port);s.close()})')
+$ boot() { local t0=$(date +%s%N); PGDATA=$d/data PGPORT=$p bash scripts/pg-bootstrap.sh >/dev/null || echo "bootstrap failed"; echo "scale=3; ($(date +%s%N) - $t0) / 1000000000" | bc; }
+$ sql() { runuser -u postgres -- $B/psql -h $d/data/run -p $p -U postgres -d tribe_dev -qAt -c "$1"; }
+$ gone() { local t0=$(date +%s%N); while [ -n "$(for q in "$@"; do [ -d /proc/$q ] && echo $q; done)" ]; do sleep 0.05; done; echo "scale=3; ($(date +%s%N) - $t0) / 1000000000" | bc; }
+$ nproc; cat /proc/loadavg
+4
+1.84 1.93 1.81 3/226 20724
+$ echo "first run: $(boot) s"; sql "create table e_probe(i int)"
+first run: 1.145 s
+$ for i in $(seq 31 40); do sql "insert into e_probe values ($i)"; m=$(head -1 $d/data/postmaster.pid); kill -KILL $m; echo "K2 at once, run $i: $(boot) s, row $(sql "select count(*) from e_probe where i=$i")" | tee -a $d/times; done
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 31: 1.534 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 32: 1.958 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 33: 1.944 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 34: 2.031 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 35: 1.948 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 36: 1.949 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 37: 2.063 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 38: 1.947 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 39: 1.917 s, row 1
+pg_ctl: another server might be running; trying to start server anyway
+K2 at once, run 40: 2.060 s, row 1
+$ cat /proc/loadavg; grep '^K2 at once' $d/times | sed -E 's/^[^:]*: ([0-9.]+) s.*/\1/' | sort -n | awk '{a[NR]=$1} END {printf "K2 at once: median %.3f s, max %.3f s, %d runs\n", (a[5]+a[6])/2, a[NR], NR}'
+1.83 1.92 1.81 3/238 28150
+K2 at once: median 1.949 s, max 2.063 s, 10 runs
+$ runuser -u postgres -- $B/pg_ctl -D $d/data -m fast -w stop; rm -rf $d
+waiting for server to shut down.... done
+server stopped

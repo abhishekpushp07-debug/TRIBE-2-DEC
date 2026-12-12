@@ -4,10 +4,12 @@
   "node",
   "--test",
   "--test-reporter=spec",
-  "scripts/test/pg/p001-pg-install.test.mjs"
+  "scripts/test/pg/p001-pg-install.test.mjs",
+  "scripts/test/pg/p001-secret-scan.test.mjs"
  ],
  "binds": [
-  "scripts/pg-install.sh"
+  "scripts/pg-install.sh",
+  "scripts/secret-scan.sh"
  ],
  "timeout_s": 120,
  "defects": [
@@ -52,6 +54,13 @@
    "find": "is18 || {",
    "replace": "true || {",
    "covers": "R1 no 18 binary after the install stops it non-zero"
+  },
+  {
+   "id": "scan-reads-app-path",
+   "file": "scripts/secret-scan.sh",
+   "find": "ENVF=${PGAPP_ENV:-$(dirname \"$PGDATA\")/.pgdata-app.env}",
+   "replace": "ENVF=/app/.pgdata-app.env",
+   "covers": "R6 the secret scan reads the role passwords from the old /app path (ruling E7)"
   }
  ]
 }
