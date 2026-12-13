@@ -92,8 +92,8 @@ Rule applied (P001.md:81): a config or bootstrap script stays only if it is prov
 |---|---|---|---|
 | `evidence/P001-A.F/spike.mjs` | 157 | c2b16e1 | 094fd9e (F's closing commit) |
 | `evidence/P001-A.Q/spike.mjs` | 108 | 8197022 | ae22dae (Q's closing commit) |
-| `evidence/P001-A.O/probe.mjs` | measured at T002 (`git show <tool commit>:<path> \| wc -l`) | named on line 1 of `evidence/P001-A.O/probe.txt` | deleted by the pocket's closing commit (O's T010), checked at W's run |
-| `evidence/P001-A.S/spike.mjs` | measured at T002, the same way | named on line 1 of `evidence/P001-A.S/spike.txt` | deleted by the pocket's closing commit (S's T009), checked at W's run |
+| `evidence/P001-A.O/probe.mjs` | 467 | 3406694 | 627c02a (O's closing commit) |
+| `evidence/P001-A.S/spike.mjs` | 289 | d8fad35 | 42ec65b (S's closing commit) |
 
 ## The keep list (each with its proof)
 
