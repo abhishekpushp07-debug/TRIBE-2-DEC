@@ -320,6 +320,9 @@ bad case (choice 14); `planted/agent/tsconfig.json` names its type roots by a re
 setting for `consistent-type-definitions`, the preset's default stands and the fixture that contradicts it changes. R-d, own
 files: LINT's own files get no skip line (choices 8 and 9 give lines only to files failing at the base or on the named tips):
 they pass at the switch; files under `scripts/test/` are test code under choice 6 and stay `.mjs`.
+R-e (after T006's first half): the switch's change to `Makefile` stales P001-A.B's mutation evidence
+(`evidence/P001-A.B.mut-make/`), the third known problem; the head re-runs B's list with SUITE's after the switch, and commits both
+before any merge.
 
 ## Assumptions
 

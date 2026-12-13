@@ -9,8 +9,8 @@ install:
 	@cd mobile && yarn install --frozen-lockfile --prefer-offline --silent --non-interactive > /dev/null 2>&1  # P006: the Expo app (its core tests and lints run in verify)
 build:
 	@npm run -s build
-lint:
-	@npm run -s lint
+# P001-A.LINT 1a (D-200): `lint` and `lint-tools` (once per checkout) come from lint.mk; config in scripts/lint/.
+include lint.mk
 testdb:
 	@sudo bash scripts/pg-install.sh >/dev/null && sudo bash scripts/pg-bootstrap.sh >/dev/null && sudo bash scripts/test-db.sh
 # P003 D: up, down, up on a seeded disposable database; any non-empty schema diff fails.
