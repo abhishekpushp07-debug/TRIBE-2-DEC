@@ -15,6 +15,8 @@ OWN := $(shell git ls-files -- '*.ts' '*.mts' '*.cts' '*.js' '*.mjs' '*.cjs' '*.
   | awk 'FILENAME == ARGV[1] { s[$$1] = 1; next } \
     { for (p in s) if ($$0 == p || (p ~ /\/$$/ && index($$0, p) == 1)) next; print }' $(L)/skip.txt -)
 TSJS := $(filter %.ts %.mts %.cts %.js %.mjs %.cjs,$(OWN))
+PYF := $(filter %.py,$(OWN))
+SHF := $(filter %.sh,$(OWN))
 # Own JavaScript added since BASE (choice 6): only test code (*.test.mjs, scripts/test/) and the ESLint config stay JS.
 ADDED := $(shell git diff --cached --name-only --diff-filter=A $(BASE) -- '*.js' '*.mjs' '*.cjs')
 NEWJS := $(filter-out %.test.mjs scripts/test/%.mjs $(L)/eslint.config.mjs,$(filter $(OWN),$(ADDED)))
@@ -26,6 +28,7 @@ lint:
 	  "which Node runs by type stripping; only *.test.mjs tests stay .mjs."; done; \
 	for f in $$(git ls-files '*eslint-suppressions.json'); do rc=1; echo "$$f: ESLint bulk suppressions are" \
 	  "not read (choice 7). Fix: delete it; a file failing at the base has a skip.txt line instead."; done; \
+	bash $(L)/budget.sh $(OWN) || rc=1; \
 	if [[ -n "$(strip $(TSJS))" ]]; then \
 	  { printf '{"extends":"../$(L)/tsconfig.json","files":['; printf '"../%s",' $(TSJS) | sed 's/,$$//'; \
 	    echo ']}'; } > .lint/tsconfig.json; \
@@ -34,6 +37,15 @@ lint:
 	    --max-warnings 0 --no-warn-ignored --suppressions-location .lint/none.json $(TSJS) || rc=1; \
 	  $(BIN)/prettier --check --config $(L)/prettier.json --ignore-path $(L)/prettierignore \
 	    --no-editorconfig --log-level warn $(TSJS) || rc=1; \
+	fi; \
+	if [[ -n "$(strip $(PYF))" ]]; then \
+	  $(PY)/ruff check --no-cache --ignore-noqa --config $(L)/ruff.toml --output-format concise $(PYF) || rc=1; \
+	  $(PY)/ruff format --no-cache --config $(L)/ruff.toml --check $(PYF) || rc=1; \
+	  $(PY)/mypy --config-file $(L)/mypy.ini $(PYF) || rc=1; \
+	fi; \
+	if [[ -n "$(strip $(SHF))" ]]; then \
+	  $(PY)/shellcheck --rcfile $(L)/shellcheckrc -f gcc $(SHF) || rc=1; \
+	  $(PY)/shfmt -d -i 2 $(SHF) || rc=1; \
 	fi; \
 	$(BIN)/jscpd -c $(L)/jscpd.json $(OWN) || rc=1; \
 	exit $$rc
