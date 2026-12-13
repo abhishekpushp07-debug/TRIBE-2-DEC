@@ -8,7 +8,7 @@
 - `legacy/tribe-21-final.json` (R4), `scripts/ui-runner.mjs` (R5), `Makefile` (R6), `scripts/test/p007-issuer.test.mjs` (R7), and `package.json` (`test:harness`, F6).
 **Tests:** `scripts/test/suite.test.mjs` and `scripts/test/mobile-lint.test.mjs`, with the R4 to R7 cases in their own files; red logs `evidence/redlogs/P001-A.SUITE.r1.json` to `evidence/redlogs/P001-A.SUITE.r28.json`.
 **Mutation evidence:**
-- `evidence/P001-A.SUITE.mut-suite/mutations.json`: 80 defects of `specs/P001-A.SUITE/defects/suite.json` on the reporter, its event reporter and `package.json`, all caught.
+- `evidence/P001-A.SUITE.mut-suite/mutations.json`: 80 defects of `specs/P001-A.SUITE/defects/suite.json` on the reporter, its event reporter and `package.json`, all caught; re-run after P001-A.LINT changed `package.json` (`type: module`, `lint` through `lint.mk`): 80 of 80 caught again.
 - `evidence/P001-A.SUITE.mut-lint/mutations.json`: 80 defects of `specs/P001-A.SUITE/defects/lint.json` on the lint, all caught.
 - `evidence/P001-A.SUITE.mut-rest/mutations.json`: 5 defects of `specs/P001-A.SUITE/defects/rest.json` on the legacy record and the browser fallback (R4, R5), all caught; R6 and R7 rest on their red logs (reasons in the spec).
 - Equivalents left out, with reasons in `specs/P001-A.SUITE/spec.md`: 5 in the reporter and 1 in the lint; the last check (S3) disproved four earlier claims: one is now killed, three wait for the follow-up pocket.
