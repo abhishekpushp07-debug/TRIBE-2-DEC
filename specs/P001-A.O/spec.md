@@ -250,9 +250,8 @@ run's verdict: 13 checks, all passed (:282). Two earlier runs were not committed
   `<any>`, `<ipv4>` and `<dev-key>`; `<dev-secret>` appears only in the tool's own command lines (:146, :150, :154, :158), not
   as a masked value. No UUID or id appears. The JWT check never fired, so this run does not exercise it; the review planted a
   token and the run stopped (`evidence/P001-A.O/review.md`). The server log's matching lines, cut to their message (:262 to
-  :271), include 20 "error handling request" lines: R7's 10 expiry refusals, each logged for `GET /rtc/v1` and then
-  `/rtc/v1/validate`, 5 s apart [read in the review's re-run log, not in this output]. The pattern counts mostly routine debug
-  lines and misses R6's 6 refusal lines (a known limit of the deleted tool, review O-C5).
+  :271), include 20 "error handling request" lines that this output does not break down; the review reads them in its re-run's
+  log as R7's refusals and names what the pattern misses (`evidence/P001-A.O/review.md`, O-C5).
 - **R11:** not measured; the records at the fold are T006's.
 
 **Not run or not measured here**, beyond What cannot run here (the release binary, `lk`, LiveKit Cloud) and Out of scope: IPv6
