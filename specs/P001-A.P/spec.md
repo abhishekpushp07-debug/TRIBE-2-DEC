@@ -34,18 +34,24 @@ T002 checks, not a read.
 
 | # | Kind | Product source | What the buyer gets | Route the product file names | Question for T002 | Answer (T003) |
 |---|---|---|---|---|---|---|
-| 1 | Credit packs | 17:120-121 | credits for gifts and unlocks of digital Works (17:122), never cashed out (17:123) | Play Billing in the app, Razorpay on the web (17:121) | Is an in-app currency for digital goods Play-only? May an India user choose alternative billing, at what fee? | |
-| 2 | Gifts, tips and unlocks | 17:122; episodes 17:46; access 17:56; tips (proposed) 14:147 | a gift to a creator, an unlocked Work | paid in credits, no provider call [inferred] | Does Play treat a gift or tip to a creator as a digital good? With credits only, row 1 answers it | |
-| 3 | Memberships | 17:124, 17:50; 14:142 | monthly tiers: exclusive posts, members-only chat | Play subscriptions in the app, UPI AutoPay through Razorpay on the web (17:124) | Is an in-app subscription to digital content Play-only? May the app point to the web price? | |
-| 4 | Professional activation fee | 17:36; 14:129-130, :136 | the Professional badge and the storefront (14:130), one-time or periodic (14:136) | none named | Does an in-app fee that unlocks an account feature need Play Billing? | |
-| 5 | Digital products | 17:51; 14:141 | a file through a purchase-bound grant | none named; access "purchase" (17:56) | Row 1's answer, or one Play product per item (Q1) | |
-| 6 | Courses and live classes | 17:47-48, :170; 14:143-144 | recorded modules; a scheduled live class, "paid or free" (17:48) | none named | Is a live class a digital good or a real-time service under Play's policy? | |
-| 7 | 1:1 sessions | 14:145, :161; card 68 (15:88); not in the blueprint's build order (17:145-172) | a chat, audio or video call, paid at booking (14:161) | none named | Row 6's question, for a one-to-one service | |
-| 8 | Physical products | 17:125, 17:51 | goods shipped by the seller (Shiprocket, Qikink) | Razorpay, in INR (17:125) | Are physical goods outside Play Billing, with Razorpay allowed in the app? | |
+| 1 | Credit packs | 17:120-121 | credits for gifts and unlocks of digital Works (17:122), never cashed out (17:123) | Play Billing in the app, Razorpay on the web (17:121) | Is an in-app currency for digital goods Play-only? May an India user choose alternative billing, at what fee? | **Play Billing required**, user choice possible in India: virtual currencies are named (s18) under "must use" (s16); India may add an alternative at a fee 4% lower (s50, s54) with each transaction reported within 24 hours (s60). Ruling Q2 A keeps Play alone [documented] |
+| 2 | Gifts, tips and unlocks | 17:122; episodes 17:46; access 17:56; tips (proposed) 14:147 | a gift to a creator, an unlocked Work | paid in credits, no provider call [inferred] | Does Play treat a gift or tip to a creator as a digital good? With credits only, row 1 answers it | **No provider call**; the credits are row 1's. A rupee tip is outside Play Billing only if 100% goes to the creator and it grants nothing digital, not even a badge (s34) [documented] |
+| 3 | Memberships | 17:124, 17:50; 14:142 | monthly tiers: exclusive posts, members-only chat | Play subscriptions in the app, UPI AutoPay through Razorpay on the web (17:124) | Is an in-app subscription to digital content Play-only? May the app point to the web price? | **Play Billing required**, user choice possible in India (s20, s54); subscription fee 15% (s68). The app may not lead users to another payment method (s26, s42); outside the app it may (s40). Web AutoPay: s216, s219 [documented] |
+| 4 | Professional activation fee | 17:36; 14:129-130, :136 | the Professional badge and the storefront (14:130), one-time or periodic (14:136) | none named | Does an in-app fee that unlocks an account feature need Play Billing? | **Play Billing required** [inferred from s16 and s20's "service upgrades"; no page names it]: a risk the entry records |
+| 5 | Digital products | 17:51; 14:141 | a file through a purchase-bound grant | none named; access "purchase" (17:56) | Row 1's answer, or one Play product per item (Q1) | **Row 1** (credits, ruling Q1 A); sold for rupees in the app it would be Play Billing required (s16) [documented] |
+| 6 | Courses and live classes | 17:47-48, :170; 14:143-144 | recorded modules; a scheduled live class, "paid or free" (17:48) | none named | Is a live class a digital good or a real-time service under Play's policy? | Recorded modules: **row 1** (credits; education content, s20). A group live class: **not documented** (s44; the one-to-one exemption, s36, names two individuals), so treated as Play Billing required [documented] |
+| 7 | 1:1 sessions | 14:145, :161; card 68 (15:88); not in the blueprint's build order (17:145-172) | a chat, audio or video call, paid at booking (14:161) | none named | Row 6's question, for a one-to-one service | **Razorpay allowed**: Play Billing is not required for a paid service between two individuals that is not available for replay (s36); a recorded session loses this [documented] |
+| 8 | Physical products | 17:125, 17:51 | goods shipped by the seller (Shiprocket, Qikink) | Razorpay, in INR (17:125) | Are physical goods outside Play Billing, with Razorpay allowed in the app? | **Razorpay allowed**, Play forbidden: Play's billing "must not be used" for physical goods (s22); a bundle with more digital than physical goods is Play's (s38) [documented] |
 
 Money out, not a purchase: creator payouts after KYC through Razorpay (17:37, :129; 14:164), live only with the owner's sheet
 (17:172); Play is not involved [inferred]. Payouts are out of scope (P047, C09 Payout holds and disbursement). Paid event tickets
 come later (14:53).
+
+**Read on 13 Dec 2026** (`evidence/P001-A.P/sources.txt`, made at 95665fc; `sN` is its line N). Play Console Help pages show no date
+(s14, s32, s48, s64, s72); the billing pages were updated 8 to 11 Dec 2026 (s78, s87, s94, s101, s108). Razorpay's pages are read as
+India's, with its `preferred_country=IN` cookie (s9-10), since a US address is sent to the US docs (the head's ruling on T002).
+The product files' claims hold: the 4% (17:121) is India's alternative billing (s50), and physical goods are outside Play (17:125;
+s22). Ruling Q2 A stands: India's alternative is optional ("may offer", s28).
 
 **Answer format (as P001-A.F's support statements):** one of "Play Billing required", "Razorpay allowed", "user choice" (Play
 Billing plus an alternative, with Play's fee) or "not documented", with its `sources.txt` line, the page's link, the read date and
@@ -63,7 +69,11 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
 - **The interface the API calls (draft, from the legacy design, findings.md:214-218):** `createOrder(orderId, amountPaise,
   idempotencyKey)`; `verifyPurchase(providerRef, proof)` for the client's result (a Razorpay payment signature or a Play purchase
   token); `verifyWebhook(rawBody, signatureHeader)`; `fetchStatus(providerRef)`; `refund(providerRef, amountPaise,
-  idempotencyKey)`; and any step Play requires after a purchase (an acknowledgement, if T002 documents one) [inferred].
+  idempotencyKey)`; and `acknowledge(purchaseToken)`, since Play refunds a purchase not acknowledged within three days (s90). `verifyPurchase` stands in
+  for Razorpay's server check, `hmac_sha256(order_id + "|" + razorpay_payment_id, secret)` before fulfilment (s165, s168), and Play's
+  "Verify purchases before granting entitlements" (s97); `verifyWebhook` for `X-Razorpay-Signature`, HMAC SHA256 of the raw body
+  with the webhook secret (s174, s176); `createOrder` for Razorpay Orders, amount in the smallest sub-unit (s156); `refund` for
+  Refunds, whole or part (s204) [documented]. `fetchStatus` stands in for no step read here [inferred].
   Amounts are integer paise (14:236).
 - **States:** an order goes `created` → `pending` → `paid` or `failed`; `paid` → `refunded`, whole or part; one never paid ends
   `expired` (14:269). Each change is one event, and a repeated event changes nothing (14:271, :275).
@@ -71,7 +81,10 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
   payout (14:276); a duplicate and an out-of-order webhook (14:275); a webhook before the client returns (14:274); a webhook for
   another account (findings.md:226); a webhook whose signature is valid, and one whose signature is not. Webhooks are signed with
   an HMAC key made in memory for each run (findings.md:228); the raw webhook is stored as evidence before any state changes
-  (:229). Play's subscription renewal, cancellation and voided purchase are added if T002 documents them [inferred].
+  (:229). Razorpay's events: `payment.captured`, `payment.failed`, `refund.processed`, `refund.failed` (s188, s190, s196, s198); a duplicate
+  is known by `x-razorpay-event-id` and order is not guaranteed (s179, s181); a refund of a payment over 6 months old is refused
+  (s207). Play's: one-time product purchased, subscription purchased, renewed, cancelled and expired, and a voided purchase (s111
+  to s121); a purchase left unacknowledged for three days is refunded (s90) [documented].
 - **Never:** move real money; hold or accept a live key (it refuses any key it did not make); call the network; run in a
   production build or with the production flag open (17:131; 14:154); print its key (CLAUDE.md:102-103).
 - **Who builds it:** no pocket names the double. The nearest is P021 (C04 Checkout by channel), the first guide phase with payment
@@ -86,12 +99,15 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
 OA-05 holds one line today: "Payments: Razorpay test mode, and Google Play Console with a payments profile (P020 onward; Google Play
 Console costs $25 once)" (`OWNER-ACTIONS.md:59`). T003 writes exact steps and prices from T002's reads; the legacy list
 (findings.md:233-238) is the start.
-- **Razorpay:** an account; its test-mode key ID and key secret, and a webhook secret; whether test mode needs KYC first (T002).
+- **Razorpay:** an account; its test-mode key ID and key secret, made without a website (s137), and a webhook secret. Test mode moves
+  no real money (s130); live mode comes after account activation (s127); what activation asks (KYC) is not documented on the page
+  read (s225, s227). No price was read for test mode.
   Keys are declared by name, and the owner pastes each value into the host's settings (CLAUDE.md:102; Rule 82).
-- **Google Play:** the Play Console account and its payments profile; the final package name (OA-04); the app on an internal
-  testing track; the in-app products and subscriptions made in the console; license-tester Gmail accounts.
+- **Google Play:** the Play Console account and its payments profile (one already set up links itself, s74); the final package name (OA-04); the app on an internal
+  testing track; the in-app products and subscriptions made in the console; license-tester Gmail accounts, since test purchases charge real money to anyone who is not a license tester (s81, s83).
 - **Server-side checks:** a service account for the Play Developer API to verify purchases, and real-time developer notifications
-  through Pub/Sub, each with its cost if any (T002).
+  through Pub/Sub in the owner's own Google Cloud project (s104); the service account and any Pub/Sub cost are not documented in the
+  reads, so the fold names them as unknown.
 - **India alternative or user choice billing enrolment:** only if R1 answers "user choice" and the entry chooses it.
 
 ## Requirements
