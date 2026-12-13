@@ -1706,8 +1706,11 @@ test("crucial: X51 takes git's view of what a commit would record", () => {
   const merge = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@x", "merge", "-q", r.id("theirs")], { cwd: d, env: ENV, encoding: "utf8" });
   assert.equal(merge.status, 1, merge.stderr);
   git(d, ["checkout", "--ours", "--", "scripts/m.sh"]);
+  writeFileSync(join(d, "scripts", "a.mjs"), "a3\n");
   c = check(d);
-  expect(c, []); assert.deepEqual(c.warnings, [pending("scripts/m.sh", "scripts/")]);
+  // Unmerged ranks with staged, so it comes before scripts/a.mjs, changed but not staged (narrow check N4).
+  expect(c, []); assert.deepEqual(c.warnings, [pending("scripts/m.sh", "scripts/"), pending("scripts/a.mjs", "scripts/")]);
+  writeFileSync(join(d, "scripts", "a.mjs"), "a\n");
   git(d, ["merge", "--abort"]);
   writeFileSync(join(d, "scripts", "a.mjs"), "a2\n"); git(d, ["add", "scripts/a.mjs"]); git(d, ["restore", "--source=HEAD", "--worktree", "scripts/a.mjs"]);
   git(d, ["rm", "-q", "--cached", "scripts/c.mjs"]);
@@ -1762,15 +1765,27 @@ test("crucial: X51 names at most 50 changes and never throws, and every failure 
   assert.deepEqual(c.warnings, ["warning: git status failed (fatal: not a git repository: /nonexistent/caf\u00e9); changes not committed are not named"]);
   rmSync(join(d, "scripts", "sub", ".git"));
   // A user config git cannot read: the excludes file is not known, so X51 names nothing, in one warning (v3 review V3C1).
-  const home = tmp(); writeFileSync(join(home, ".gitconfig"), "[core\n");
+  // A change is pending, so a git status run after the failure would name it (narrow check N4); the warning names the
+  // file that failed, the user's git config (N5).
+  const home = tmp(); writeFileSync(join(home, ".gitconfig"), "[core\n"); writeFileSync(join(d, "scripts", "pend.mjs"), "p\n");
   c = check(d, { HOME: home });
   expect(c, []); assert.match(c.out, /^crucial_ok true /);
-  assert.equal(c.warnings.length, 1); assert.match(c.warnings[0], /^warning: the user's excludes file could not be read \(git config failed: fatal: bad config line 1 in file .*\); changes not committed are not named$/);
+  assert.equal(c.warnings.length, 1); assert.match(c.warnings[0], /^warning: the user's git config could not be read \(git config failed: fatal: bad config line 1 in file .*\); changes not committed are not named$/);
+  rmSync(join(d, "scripts", "pend.mjs"));
   // A path of 2,000 bytes, which only the index can hold, is named cut at 1,000 characters, so 50 lines stay small (V3C2).
   const blob = git(d, ["hash-object", "-w", "--stdin"], "x\n").trim(), long = `scripts/${"a".repeat(2000)}`;
   git(d, ["update-index", "--add", "--index-info"], `100644 ${blob}\t${long}\n`);
   assert.deepEqual(check(d).warnings, [pending(`scripts/${"a".repeat(992)}... (cut, 2008 characters)`, "scripts/")]);
   git(d, ["rm", "-q", "--cached", "--", long]);
+  // One character over is cut too, and a name with control bytes is cut after it is quoted, as it is printed (narrow check N1).
+  const over = `scripts/${"a".repeat(993)}`;
+  git(d, ["update-index", "--add", "--index-info"], `100644 ${blob}\t${over}\n`);
+  assert.deepEqual(check(d).warnings, [pending(`scripts/${"a".repeat(992)}... (cut, 1001 characters)`, "scripts/")]);
+  git(d, ["rm", "-q", "--cached", "--", over]);
+  const ctl = `scripts/${"\x01".repeat(600)}`, q = `"scripts/${"\\001".repeat(600)}"`;
+  git(d, ["update-index", "--add", "--index-info"], `100644 ${blob}\t${ctl}\n`);
+  assert.deepEqual(check(d).warnings, [pending(`${q.slice(0, 1000)}... (cut, 2410 characters)`, "scripts/")]);
+  git(d, ["rm", "-q", "--cached", "--", ctl]);
   // An untracked nested repository under a * entry: git names its folder with a final /, matched without it.
   git(d, ["init", "-q", join(d, "lib", "emb")]);
   assert.deepEqual(check(d).warnings, [pending("lib/emb/", "lib/*")]);
@@ -1779,4 +1794,26 @@ test("crucial: X51 names at most 50 changes and never throws, and every failure 
   commit(d, { "specs/PX/tasks.md": Array.from({ length: 3000 }, (_, i) => `- [ ] T${i} Write it\n`).join("") });
   c = check(d);
   assert.equal(c.status, 1); assert.equal(c.failures.length, 3000); assert.match(c.out, /^crucial_ok false /);
+});
+
+// X51, after the narrow check of the v3 fixes (N3, N4): an X2 path comes first even where HEAD's list names it too (the real
+// list names both), and inside each group a staged or unmerged path comes before the others. X2 ignores letter case, so 50
+// untracked case variants of the anchor file still leave a staged anchor file named first.
+test("crucial: X51 puts X2's paths first however the list names them, and staged ones first in each group", () => {
+  const r = repo([["base", [], { [L]: "plan/\nscripts/\n", "plan/x.md": "x\n", "scripts/a.mjs": "a\n" }]]), d = r.d;
+  let c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, []);
+  writeFileSync(join(d, "plan", "a.md"), "n\n"); git(d, ["add", "plan/a.md"]);
+  writeFileSync(join(d, A), `${"0".repeat(40)}\n`);
+  c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, [pending(A, "plan/"), pending("plan/a.md", "plan/")]);
+  git(d, ["add", A]);
+  const name = "crucial-anchor.txt", letters = [...name].map((ch, i) => (/[a-z]/.test(ch) ? i : -1)).filter((i) => i >= 0);
+  const variant = (m) => `plan/${[...name].map((ch, i) => (letters.some((at, b) => at === i && m & (1 << b)) ? ch.toUpperCase() : ch)).join("")}`;
+  const variants = Array.from({ length: 50 }, (_, i) => variant(i + 1));
+  for (const v of variants) writeFileSync(join(d, v), "v\n");
+  c = check(d);
+  expect(c, []);
+  assert.deepEqual(c.warnings, [pending(A, "plan/"), ...[...variants].sort().slice(0, 49).map((v) => pending(v, "plan/")),
+    "warning: 2 more changes not committed on listed paths are not named"]);
 });
