@@ -1652,7 +1652,7 @@ test("crucial: a LF in a new tasks path shifts no answer of X23's question, so a
 const pending = (p, e) => `warning: ${p} is not committed and matches ${e}; it is judged once committed`;
 test("crucial: a change not committed on a listed path is a warning, and fails nothing", () => {
   const r = repo([["base", [], { [L]: "scripts/\nCLAUDE.md\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.sh": "c\n", "scripts/d.mjs": "d\n",
-    "scripts/run.sh": { mode: "100755", text: "r\n" }, "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"], "CLAUDE.md": "rules\n", "src/x.ts": "x\n", ".gitignore": "*.log\n" }]]), d = r.d;
+    "scripts/run.sh": { mode: "100755", text: "r\n" }, "scripts/l": { mode: "120000", text: "a.mjs" }, "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"], "CLAUDE.md": "rules\n", "src/x.ts": "x\n", ".gitignore": "*.log\n" }]]), d = r.d;
   // The user's excludes file (R62 of P001-A.GP) hides scripts/scratch.tmp, as git would; every run reads this home's config.
   const home = tmp(), env = { HOME: home };
   writeFileSync(join(home, ".gitconfig"), `[core]\n\texcludesFile = ${join(home, "ignore")}\n`); writeFileSync(join(home, "ignore"), "*.tmp\n");
@@ -1680,11 +1680,48 @@ test("crucial: a change not committed on a listed path is a warning, and fails n
     pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/�.mjs", "scripts/")];
   assert.deepEqual(c.warnings, all);
   // Where core.fileMode is off, a mode git would not record is no change: a tracked file keeps its index mode (scripts/run.sh
-  // stays 100755); the bytes still count.
+  // stays 100755) and a link stays a link (scripts/l); the bytes still count.
   git(d, ["config", "core.fileMode", "false"]);
   assert.deepEqual(check(d, env).warnings, all.filter((w) => w !== pending("scripts/c.sh", "scripts/")));
   // Back at HEAD (the untracked files gone, the ignored ones kept), nothing is named.
   git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qf", "--", "scripts", "notes.md"]);
   c = check(d, env);
+  expect(c, []); assert.deepEqual(c.warnings, []);
+});
+
+// X51, after the T007 fix check (FC1 to FC6, FE1 to FE2): a listed path that cannot be read is a warning, never a crash; a change
+// only the index holds is a change (what a plain commit records); a skip-worktree entry and a gitlink's folder are not read; an
+// unmerged path takes stage 2's mode, as git add does; a gitlink a staged file replaces is a change.
+const unreadable = (p, e, code) => `warning: ${p} matches ${e} and could not be read (${code})`;
+test("crucial: X51 reads the index too, never throws, and reads no file a commit would not take", () => {
+  const r = repo([["base", [], { [L]: "scripts/\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.mjs": "c\n", "scripts/m.sh": "m\n",
+    "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }],
+  ["theirs", ["base"], { "scripts/m.sh": "t\n" }], ["ours", ["base"], { "scripts/m.sh": { mode: "100755", text: "o\n" } }]], "ours", "base"), d = r.d;
+  let c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, []);
+  // An unmerged path, put back to ours: with core.fileMode off its mode is stage 2's, HEAD's, so it is no change.
+  const merge = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@x", "merge", "-q", r.id("theirs")], { cwd: d, env: ENV, encoding: "utf8" });
+  assert.equal(merge.status, 1, merge.stderr);
+  git(d, ["checkout", "--ours", "--", "scripts/m.sh"]); git(d, ["config", "core.fileMode", "false"]);
+  c = check(d);
+  expect(c, []); assert.deepEqual(c.warnings, []);
+  git(d, ["merge", "--abort"]); git(d, ["config", "core.fileMode", "true"]);
+  // A change the working tree hides, a path taken out of the index with its file kept, a gitlink replaced by a staged file, and a
+  // socket where a tracked file was.
+  writeFileSync(join(d, "scripts", "a.mjs"), "a2\n"); git(d, ["add", "scripts/a.mjs"]); git(d, ["restore", "--source=HEAD", "--worktree", "scripts/a.mjs"]);
+  git(d, ["rm", "-q", "--cached", "scripts/c.mjs"]);
+  git(d, ["rm", "-q", "--cached", "scripts/sub"]); rmSync(join(d, "scripts", "sub"), { recursive: true, force: true }); writeFileSync(join(d, "scripts", "sub"), "s\n"); git(d, ["add", "scripts/sub"]);
+  rmSync(join(d, "scripts", "b.mjs"));
+  const sock = spawnSync("python3", ["-c", "import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])", join(d, "scripts", "b.mjs")], { encoding: "utf8" });
+  assert.equal(sock.status, 0, sock.stderr);
+  c = check(d);
+  expect(c, []); assert.match(c.out, /^crucial_ok true /);
+  assert.deepEqual(c.warnings, [pending("scripts/a.mjs", "scripts/"), unreadable("scripts/b.mjs", "scripts/", "ENXIO"), pending("scripts/c.mjs", "scripts/"), pending("scripts/sub", "scripts/")]);
+  // Back at HEAD, then a sparse checkout without plan/: the list and the anchor file are skip-worktree entries, not deleted.
+  rmSync(join(d, "scripts", "b.mjs")); git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qfd", "--", "scripts"]);
+  assert.deepEqual(check(d).warnings, []);
+  git(d, ["sparse-checkout", "set", "--no-cone", "/*", "!/plan/"]);
+  assert.ok(!readdirSync(d).includes("plan"));
+  c = check(d);
   expect(c, []); assert.deepEqual(c.warnings, []);
 });
