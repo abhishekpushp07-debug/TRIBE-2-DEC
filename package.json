@@ -2,6 +2,7 @@
   "name": "tribe-engine",
   "private": true,
   "version": "0.0.0",
+  "type": "module",
   "description": "Tribe engine monorepo (P002). Legacy apps in backend/, frontend/ and mobile/ are not workspaces.",
   "workspaces": [
     "packages/validators",
@@ -17,7 +18,7 @@
   "scripts": {
     "build": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker apps/issuer packages/contracts mobile/tsconfig.core.json",
     "typecheck": "tsc -b packages/validators packages/policy packages/fixtures apps/api apps/worker packages/contracts --noEmit false",
-    "lint": "eslint --max-warnings 0 scripts apps/api/src apps/api/test apps/worker/src apps/worker/test packages/validators/src packages/policy/src packages/fixtures/src packages/contracts/src packages/contracts/scripts db",
+    "lint": "make -s -f lint.mk lint",
     "test": "npm run -s test:harness && npm run -s test:api-unit && npm run -s test:mobile-unit && npm run -s test:worker && npm run -s test:api-integration",
     "test:harness": "node scripts/suite.mjs",
     "test:api-unit": "node --test packages/fixtures/dist/*.test.js packages/contracts/scripts/check.test.mjs",
@@ -29,12 +30,18 @@
     "migrate": "node db/migrate.mjs"
   },
   "devDependencies": {
-    "@eslint/js": "9.39.5",
+    "@eslint/js": "10.0.1",
     "@types/express": "5.0.6",
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
-    "eslint": "9.39.5",
+    "eslint": "10.16.0",
+    "eslint-plugin-import-x": "4.19.0",
+    "eslint-plugin-sonarjs": "4.2.3",
+    "eslint-plugin-unicorn": "80.0.0",
+    "globals": "17.15.0",
+    "jscpd": "5.4.3",
     "playwright": "1.65.2",
+    "prettier": "3.10.2",
     "typescript": "5.9.3",
     "typescript-eslint": "8.75.0"
   }
