@@ -754,10 +754,11 @@
   "absent": []
  },
  "zz-synth/planted/o-overrides.test.ts": {
-  "expect": [],
+  "expect": [
+   "max-nested-callbacks"
+  ],
   "absent": [
    "max-statements",
-   "max-nested-callbacks",
    "max-lines-per-function"
   ]
  }

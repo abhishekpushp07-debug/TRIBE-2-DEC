@@ -4,55 +4,121 @@
 // - the tools live in node_modules/.bin and the gitignored venv `.venv-lint` (R3), linked into a temporary repository;
 // - `make -s -f lint.mk lint BASE=<commit>` runs all of lint on the repository it runs in, and names each failing file;
 // - `scripts/lint/budget.sh <file>…` checks the files it is given; `scripts/lint/skip.sh` writes `scripts/lint/skip.txt`.
+// This file is test code (D-200 choice 6) and passes LINT's own lint (the head's ruling R-d), so it is typed with JSDoc.
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+
+/** @typedef {{ code: number | null, stdout: string, out: string }} Run */
+/** @typedef {{ ruleId: string | null, message: string }} Message */
+/** @typedef {{ filePath: string, messages: Message[] }} LintResult */
+/** @typedef {{ filename: string, code: string }} RuffFinding */
+/** @typedef {import("node:test").TestContext} Context */
+/** @typedef {Record<string, [number, (n: number) => string]>} Numbers */
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export const PLANTED = "scripts/test/lint/planted";
 export const VENV = ".venv-lint";
 const LINT_FILES = ["lint.mk", "scripts/lint", "package.json", "package-lock.json", ".gitignore"];
 
-// Each path must exist in this checkout; before 1a this assertion is the red, naming the missing file.
+/**
+ * Each path must exist in this checkout; before 1a this assertion is the red, naming the missing file.
+ * @param {...string} paths
+ */
 export function need(...paths) {
-  for (const p of paths) assert.ok(existsSync(join(ROOT, p)), `${p} does not exist yet (P001-A.LINT 1a)`);
+  for (const p of paths)
+    assert.ok(existsSync(join(ROOT, p)), `${p} does not exist yet (P001-A.LINT 1a)`);
 }
 
+/**
+ * @param {string} cmd
+ * @param {string[]} args
+ * @param {{ cwd?: string, env?: NodeJS.ProcessEnv }} [opts]
+ * @returns {Run}
+ */
 export function run(cmd, args, opts = {}) {
   const r = spawnSync(cmd, args, { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26, ...opts });
-  return { code: r.status, stdout: r.stdout ?? "", out: `${r.stdout ?? ""}${r.stderr ?? ""}${r.error ?? ""}` };
+  const stdout = r.error ? "" : r.stdout;
+  return { code: r.status, stdout, out: `${stdout}${r.error ? r.error.message : r.stderr}` };
 }
 
+/** @param {string} name */
 export const tool = (name) => join(ROOT, "node_modules/.bin", name);
+/** @param {string} name */
 export const pytool = (name) => join(ROOT, VENV, "bin", name);
 
-// ESLint with LINT's config given by path, as its JSON report.
+/**
+ * A tool's JSON report: an array, whose fields the typedefs above name.
+ * @param {unknown} value
+ * @returns {value is (LintResult | RuffFinding)[]}
+ */
+const isList = (value) => Array.isArray(value);
+
+/**
+ * @param {Run} r
+ * @param {string} name
+ */
+function report(r, name) {
+  assert.match(r.stdout, /^\[/, `${name} printed no JSON report:\n${r.out.slice(0, 3000)}`);
+  /** @type {unknown} */
+  const value = JSON.parse(r.stdout);
+  assert.ok(isList(value), `${name} printed no JSON array`);
+  return value;
+}
+
+/**
+ * ESLint with LINT's config given by path, as its JSON report.
+ * @param {string[]} files
+ * @param {string} [cwd]
+ * @returns {LintResult[]}
+ */
 export function eslint(files, cwd = ROOT) {
   need("scripts/lint/eslint.config.mjs");
   const config = join(ROOT, "scripts/lint/eslint.config.mjs");
-  const r = run(tool("eslint"), ["-c", config, "-f", "json", "--no-warn-ignored", ...files], { cwd });
-  assert.match(r.stdout, /^\[/, `eslint printed no JSON report:\n${r.out.slice(0, 3000)}`);
-  return JSON.parse(r.stdout);
+  const args = ["-c", config, "-f", "json", "--no-warn-ignored", ...files];
+  return report(run(tool("eslint"), args, { cwd }), "eslint").filter((x) => "filePath" in x);
 }
 
-// Ruff with LINT's config given by path, as its JSON report.
+/**
+ * Ruff with LINT's config given by path, as its JSON report.
+ * @param {string[]} files
+ * @param {string} [cwd]
+ * @returns {RuffFinding[]}
+ */
 export function ruff(files, cwd = ROOT) {
   need("scripts/lint/ruff.toml");
   const config = join(ROOT, "scripts/lint/ruff.toml");
-  const r = run(pytool("ruff"), ["check", "--no-cache", "--config", config, "--output-format", "json", ...files], { cwd });
-  assert.match(r.stdout, /^\[/, `ruff printed no JSON report:\n${r.out.slice(0, 3000)}`);
-  return JSON.parse(r.stdout);
+  const args = ["check", "--no-cache", "--config", config, "--output-format", "json", ...files];
+  return report(run(pytool("ruff"), args, { cwd }), "ruff").filter((x) => "filename" in x);
 }
 
+/**
+ * @param {Context} t
+ * @param {string} [under]
+ */
 export function scratch(t, under = tmpdir()) {
   const dir = mkdtempSync(join(under, "lint-test-"));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  t.after(() => {
+    rmSync(dir, { recursive: true, force: true });
+  });
   return dir;
 }
 
+/**
+ * @param {string} dir
+ * @param {Record<string, string>} files
+ */
 export function plant(dir, files) {
   for (const [p, text] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, p)), { recursive: true });
@@ -60,19 +126,36 @@ export function plant(dir, files) {
   }
 }
 
+/**
+ * @param {string} dir
+ * @param {...string} args
+ */
 export function git(dir, ...args) {
-  const id = ["-c", "user.name=lint-test", "-c", "user.email=lint-test@example.invalid", "-c", "commit.gpgsign=false"];
-  const r = run("git", [...id, "-c", "core.hooksPath=/dev/null", ...args], { cwd: dir });
+  const id = ["-c", "user.name=lint-test", "-c", "user.email=lint-test@example.invalid"];
+  const r = run(
+    "git",
+    [...id, "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", ...args],
+    {
+      cwd: dir,
+    },
+  );
   assert.equal(r.code, 0, `git ${args.join(" ")} failed:\n${r.out}`);
   return r.stdout.trim();
 }
 
-// A new repository in the OS temp folder on branch tribe: LINT's files from this checkout, the tools linked (never
-// committed), then `files` ({ path: text }) in one commit with `subject`. Returns its folder and that commit.
+/**
+ * A new repository in the OS temp folder on branch tribe: LINT's files from this checkout, the tools linked (never
+ * committed), then `files` ({ path: text }) in one commit with `subject`. Returns its folder and that commit.
+ * @param {Context} t
+ * @param {Record<string, string>} [files]
+ * @param {string} [subject]
+ */
 export function tempRepo(t, files = {}, subject = "P001-A.Z: base") {
   need("lint.mk", "scripts/lint/eslint.config.mjs");
   const dir = scratch(t);
-  for (const p of LINT_FILES) if (existsSync(join(ROOT, p))) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+  for (const p of LINT_FILES) {
+    if (existsSync(join(ROOT, p))) cpSync(join(ROOT, p), join(dir, p), { recursive: true });
+  }
   git(dir, "init", "-q", "-b", "tribe");
   writeFileSync(join(dir, ".git/info/exclude"), `/node_modules\n/${VENV}\n`);
   for (const p of ["node_modules", VENV]) symlinkSync(join(ROOT, p), join(dir, p));
@@ -82,30 +165,97 @@ export function tempRepo(t, files = {}, subject = "P001-A.Z: base") {
   return { dir, base: git(dir, "rev-parse", "HEAD") };
 }
 
+/**
+ * @param {string} dir
+ * @param {string} base
+ * @param {NodeJS.ProcessEnv} [env]
+ */
 export const makeLint = (dir, base, env = process.env) =>
   run("make", ["-s", "-f", "lint.mk", "lint", `BASE=${base}`], { cwd: dir, env });
 
 // R1's numbers and a generator per concern: gen(n) is a file whose measure is exactly n, so n passes and n + 1 fails.
+/**
+ * @param {number} n
+ * @param {(i: number) => string} f
+ */
 const rows = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("\n");
-const nest = (n, open, inner) => `${rows(n, (i) => `${"  ".repeat(i + 1)}${open(i)}`)}\n${"  ".repeat(n + 1)}${inner}`;
+/**
+ * @param {number} n
+ * @param {(i: number) => string} open
+ * @param {string} inner
+ */
+const nest = (n, open, inner) =>
+  `${rows(n, (i) => `${"  ".repeat(i + 1)}${open(i)}`)}\n${"  ".repeat(n + 1)}${inner}`;
+/** @param {number} n */
 const close = (n) => rows(n, (i) => `${"  ".repeat(n - i)}}`);
 const MODS = ["fs", "path", "os", "url", "util", "events", "stream", "crypto", "http", "zlib"];
+/** @param {number} i */
+const mod = (i) => MODS[i] ?? "fs";
+/** @type {Numbers} */
 export const TS_NUMBERS = {
-  complexity: [8, (n) => `export function f(x: number): number {\n${rows(n - 1, (i) => `  if (x === ${i}) return ${i};`)}\n  return -1;\n}\n`],
-  "max-depth": [3, (n) => `export function f(x: number): number {\n${nest(n, (i) => `if (x > ${i}) {`, "return x;")}\n${close(n)}\n  return 0;\n}\n`],
-  "max-lines-per-function": [40, (n) => `export function f(): number {\n  let x = 0;\n${rows(n - 4, () => "  x += 1;")}\n  return x;\n}\n`],
-  "@typescript-eslint/max-params": [3, (n) => `export function f(${rows(n, (i) => `a${i}: number`).replaceAll("\n", ", ")}): number {\n  return a0;\n}\n`],
-  "sonarjs/expression-complexity": [2, (n) => `export const f = (x: number): boolean => ${rows(n + 1, (i) => `x > ${i}`).replaceAll("\n", " && ")};\n`],
+  complexity: [
+    8,
+    (n) =>
+      `export function f(x: number): number {\n${rows(n - 1, (i) => `  if (x === ${i}) return ${i};`)}\n  return -1;\n}\n`,
+  ],
+  "max-depth": [
+    3,
+    (n) =>
+      `export function f(x: number): number {\n${nest(n, (i) => `if (x > ${i}) {`, "return x;")}\n${close(n)}\n  return 0;\n}\n`,
+  ],
+  "max-lines-per-function": [
+    40,
+    (n) =>
+      `export function f(): number {\n  let x = 0;\n${rows(n - 4, () => "  x += 1;")}\n  return x;\n}\n`,
+  ],
+  "@typescript-eslint/max-params": [
+    3,
+    (n) =>
+      `export function f(${rows(n, (i) => `a${i}: number`).replaceAll("\n", ", ")}): number {\n  return a0;\n}\n`,
+  ],
+  "sonarjs/expression-complexity": [
+    2,
+    (n) =>
+      `export const f = (x: number): boolean => ${rows(n + 1, (i) => `x > ${i}`).replaceAll("\n", " && ")};\n`,
+  ],
   "max-lines": [250, (n) => `${rows(n, (i) => `export const a${i} = ${i};`)}\n`],
-  "max-nested-callbacks": [3, (n) => `export const f = ${"[1].map(() => ".repeat(n)}1${")".repeat(n)};\n`],
-  "import-x/max-dependencies": [8, (n) => `${rows(n, (i) => `import * as m${i} from "node:${MODS[i]}";`)}\nexport const all = [${rows(n, (i) => `m${i}`).replaceAll("\n", ", ")}];\n`],
+  "max-nested-callbacks": [
+    3,
+    (n) => `export const f = ${"[1].map(() => ".repeat(n)}1${")".repeat(n)};\n`,
+  ],
+  "import-x/max-dependencies": [
+    8,
+    (n) =>
+      `${rows(n, (i) => `import * as m${i} from "node:${mod(i)}";`)}\nexport const all = [${rows(n, (i) => `m${i}`).replaceAll("\n", ", ")}];\n`,
+  ],
 };
-const pyNest = (n) => `${rows(n, (i) => `${"    ".repeat(i + 1)}if x > ${i}:`)}\n${"    ".repeat(n + 1)}return x`;
+/** @param {number} n */
+const pyNest = (n) =>
+  `${rows(n, (i) => `${"    ".repeat(i + 1)}if x > ${i}:`)}\n${"    ".repeat(n + 1)}return x`;
+/** @type {Numbers} */
 export const PY_NUMBERS = {
-  C901: [8, (n) => `def f(x: int) -> int:\n${rows(n - 1, (i) => `    if x == ${i}:\n        return ${i}`)}\n    return -1\n`],
+  C901: [
+    8,
+    (n) =>
+      `def f(x: int) -> int:\n${rows(n - 1, (i) => `    if x == ${i}:\n        return ${i}`)}\n    return -1\n`,
+  ],
   PLR1702: [3, (n) => `def f(x: int) -> int:\n${pyNest(n)}\n    return 0\n`],
-  PLR0915: [20, (n) => `def f() -> int:\n    x = 0\n${rows(n - 1, () => "    x += 1")}\n    return x\n`],
-  PLR0913: [3, (n) => `def f(${rows(n, (i) => `a${i}: int`).replaceAll("\n", ", ")}) -> int:\n    return a0\n`],
-  PLR0916: [3, (n) => `def f(x: int) -> int:\n    if ${rows(n, (i) => `x > ${i}`).replaceAll("\n", " and ")}:\n        return 1\n    return 0\n`],
-  PLR0914: [8, (n) => `def f() -> int:\n${rows(n, (i) => `    a${i} = ${i}`)}\n    return ${rows(n, (i) => `a${i}`).replaceAll("\n", " + ")}\n`],
+  PLR0915: [
+    20,
+    (n) => `def f() -> int:\n    x = 0\n${rows(n - 1, () => "    x += 1")}\n    return x\n`,
+  ],
+  PLR0913: [
+    3,
+    (n) => `def f(${rows(n, (i) => `a${i}: int`).replaceAll("\n", ", ")}) -> int:\n    return a0\n`,
+  ],
+  PLR0916: [
+    3,
+    (n) =>
+      `def f(x: int) -> int:\n    if ${rows(n, (i) => `x > ${i}`).replaceAll("\n", " and ")}:\n        return 1\n    return 0\n`,
+  ],
+  PLR0914: [
+    8,
+    (n) =>
+      `def f() -> int:\n${rows(n, (i) => `    a${i} = ${i}`)}\n    return ${rows(n, (i) => `a${i}`).replaceAll("\n", " + ")}\n`,
+  ],
 };

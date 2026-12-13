@@ -1,125 +1,287 @@
 // L1 (specs/P001-A.LINT/spec.md R1): one number per concern, at one width. Every planted bad case fails with its rule id, and
 // a custom rule with its exact fix text; every .ok case passes; each number passes at its value and fails one past it; a
 // planted tree with two part folders fails a cross-part import and passes one through api.ts. Red before 1a: no config.
+// T003b (the head's ruling R-c): the planted set follows D-200 where the lab set contradicts it.
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
-import { PLANTED, PY_NUMBERS, ROOT, TS_NUMBERS, eslint, need, plant, ruff, run, scratch, tool } from "./lint-run.mjs";
+import {
+  PLANTED,
+  PY_NUMBERS,
+  ROOT,
+  TS_NUMBERS,
+  eslint,
+  need,
+  plant,
+  ruff,
+  run,
+  scratch,
+  tool,
+} from "./lint-run.mjs";
 
-const DROPPED = ["sonarjs/cognitive-complexity", "max-statements", "unicorn/max-nested-calls", "PLR0912", "PLR0911", "PLR0917"];
-const SKIP_FIX = "make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to "
-  + "`blocked` and write what blocks it (D13, D-177)";
+/** @typedef {import("./lint-run.mjs").LintResult} LintResult */
+/** @typedef {Record<string, { expect: string[], absent: string[] }>} Expected */
+
+const DROPPED = [
+  "sonarjs/cognitive-complexity",
+  "max-statements",
+  "unicorn/max-nested-calls",
+  "PLR0912",
+  "PLR0911",
+  "PLR0917",
+];
+const SKIP_FIX =
+  "make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to " +
+  "`blocked` and write what blocks it (D13, D-177)";
 const ONLY_FIX = "remove `.only`";
-const TSC_ONLY = "t44-unreachable.bad.ts";  // the one TS miss that tsc covers (lab measurements, planted.sh section 4)
+const TSC_ONLY = "t44-unreachable.bad.ts"; // the one TS miss that tsc covers (lab measurements, planted.sh section 4)
+// D-200 leaves these two to the review questions (M12): no lint rule catches them, so they are not bad cases here.
+const REVIEW_ONLY = ["t38-narrate.bad.ts", "t40-trivial.bad.ts"];
+// Choice 14: ESLint 10 reports an inline config comment under noInlineConfig with its message and no rule id.
+const INLINE = "(no-inline-config)";
+const INLINE_MESSAGE = "has no effect because you have 'noInlineConfig' setting";
+const CONFIG = join(ROOT, "scripts/lint/eslint.config.mjs");
+/** @param {LintResult} r */
 const ids = (r) => new Set(r.messages.map((m) => m.ruleId ?? "(no rule id)"));
+/** @param {LintResult} r */
+const name = (r) => basename(r.filePath);
+/** @param {LintResult[]} report */
 const byPath = (report) => new Map(report.map((r) => [r.filePath.slice(ROOT.length + 1), r]));
+/** @param {string} key */
+const plantedPath = (key) => key.replace(/^zz-synth\/planted\//, `${PLANTED}/ts/`);
+/**
+ * @param {unknown} value
+ * @returns {value is Expected}
+ */
+const isExpected = (value) => typeof value === "object" && value !== null;
+
+function expected() {
+  /** @type {unknown} */
+  const value = JSON.parse(readFileSync(join(ROOT, PLANTED, "expected.json"), "utf8"));
+  assert.ok(isExpected(value), "expected.json is not an object");
+  return Object.entries(value);
+}
+
+/**
+ * The wrong verdicts for one planted file: an expected rule that did not fire, or an absent or dropped one that did.
+ * @param {string} file
+ * @param {{ expect: string[], absent: string[] }} want
+ * @param {Set<string>} got
+ */
+function wrongFor(file, want, got) {
+  const missed = want.expect.filter((id) => id !== INLINE && !DROPPED.includes(id) && !got.has(id));
+  const fired = [...want.absent, ...DROPPED].filter((id) => got.has(id));
+  return [
+    ...missed.map((id) => `${file}: ${id} did not fire`),
+    ...fired.map((id) => `${file}: ${id} fired`),
+  ];
+}
 
 test("the planted TS and JS cases: each expected rule fires, no absent or dropped rule does", () => {
-  const expected = JSON.parse(readFileSync(join(ROOT, PLANTED, "expected.json"), "utf8"));
   const report = byPath(eslint([`${PLANTED}/ts`]));
-  const wrong = [];
-  for (const [key, { expect, absent }] of Object.entries(expected)) {
-    const file = key.replace(/^zz-synth\/planted\//, `${PLANTED}/ts/`), got = report.has(file) ? ids(report.get(file)) : null;
-    if (!got) { wrong.push(`${file}: not linted`); continue; }
-    for (const id of expect) if (!DROPPED.includes(id) && !got.has(id)) wrong.push(`${file}: ${id} did not fire`);
-    for (const id of [...absent, ...DROPPED]) if (got.has(id)) wrong.push(`${file}: ${id} fired`);
-  }
+  const wrong = expected().flatMap(([key, want]) => {
+    const file = plantedPath(key),
+      r = report.get(file);
+    return r ? wrongFor(file, want, ids(r)) : [`${file}: not linted`];
+  });
   assert.deepEqual(wrong, []);
 });
 
+test("the inline config cases fail with ESLint 10's message and a failing exit, not a rule id", () => {
+  const files = expected()
+    .filter(([, want]) => want.expect.includes(INLINE))
+    .map(([key]) => plantedPath(key));
+  assert.ok(files.length > 0, `no planted case expects ${INLINE}`);
+  const silent = eslint(files).filter(
+    (r) => !r.messages.some((m) => m.ruleId === null && m.message.includes(INLINE_MESSAGE)),
+  );
+  assert.deepEqual(silent.map(name), []);
+  const passing = files.filter(
+    (f) => run(tool("eslint"), ["-c", CONFIG, "--max-warnings", "0", f]).code === 0,
+  );
+  assert.deepEqual(passing, []);
+});
+
 test("the agent-pattern files: each .bad. file gets a finding, each .ok. file none, t05-fnlen.ok.ts among them", () => {
-  const report = eslint([`${PLANTED}/agent/ts`]), name = (r) => basename(r.filePath);
-  assert.ok(report.some((r) => name(r) === "t05-fnlen.ok.ts"), "t05-fnlen.ok.ts was not linted");
-  const uncaught = report.filter((r) => /\.bad\./.test(name(r)) && name(r) !== TSC_ONLY && !r.messages.length).map(name);
-  const flagged = report.filter((r) => /\.ok\./.test(name(r)) && r.messages.length).map((r) => `${name(r)}: ${[...ids(r)]}`);
+  const report = eslint([`${PLANTED}/agent/ts`]),
+    excused = [TSC_ONLY, ...REVIEW_ONLY];
+  assert.ok(
+    report.some((r) => name(r) === "t05-fnlen.ok.ts"),
+    "t05-fnlen.ok.ts was not linted",
+  );
+  const bad = report.filter((r) => name(r).includes(".bad.") && !excused.includes(name(r)));
+  const uncaught = bad.filter((r) => r.messages.length === 0).map(name);
+  const flagged = report
+    .filter((r) => name(r).includes(".ok.") && r.messages.length > 0)
+    .map((r) => `${name(r)}: ${[...ids(r)].join(",")}`);
   assert.deepEqual({ uncaught, flagged }, { uncaught: [], flagged: [] });
 });
 
 test("the skip and focus rules name their fix in D-200's words", () => {
-  const [r] = eslint([`${PLANTED}/agent/ts/t51-skiptests.bad.test.ts`]), texts = r.messages.map((m) => m.message);
-  assert.ok(texts.some((t) => t.includes(SKIP_FIX)), `no message names the skip fix:\n${texts.join("\n")}`);
-  assert.ok(texts.some((t) => t.includes(ONLY_FIX)), `no message names the focus fix:\n${texts.join("\n")}`);
+  const r = eslint([`${PLANTED}/agent/ts/t51-skiptests.bad.test.ts`])[0];
+  assert.ok(r, "t51-skiptests.bad.test.ts was not linted");
+  const texts = r.messages.map((m) => m.message);
+  assert.ok(
+    texts.some((t) => t.includes(SKIP_FIX)),
+    `no message names the skip fix:\n${texts.join("\n")}`,
+  );
+  assert.ok(
+    texts.some((t) => t.includes(ONLY_FIX)),
+    `no message names the focus fix:\n${texts.join("\n")}`,
+  );
 });
 
 test("the agent formatter prints one line per problem with its fix: complexity names a switch over a union or an early return", () => {
   need("scripts/lint/agent-format.ts");
   const file = `${PLANTED}/ts/c-complexity.ts`;
-  const r = run(tool("eslint"), ["-c", "scripts/lint/eslint.config.mjs", "-f", "./scripts/lint/agent-format.ts", file]);
+  const r = run(tool("eslint"), [
+    "-c",
+    "scripts/lint/eslint.config.mjs",
+    "-f",
+    "./scripts/lint/agent-format.ts",
+    file,
+  ]);
   const line = r.out.split("\n").find((l) => l.includes(file) && l.includes("complexity"));
-  assert.ok(line, `no complexity line for ${file}:\n${r.out.slice(0, 2000)}`);
+  assert.ok(line !== undefined, `no complexity line for ${file}:\n${r.out.slice(0, 2000)}`);
   assert.match(line, /switch/);
   assert.match(line, /early return/);
 });
 
 test("TS and JS numbers: each passes at its value and fails one past it", (t) => {
-  const dir = scratch(t, join(ROOT, PLANTED)), cases = [];
-  for (const [rule, [n, gen]] of Object.entries(TS_NUMBERS)) {
-    for (const k of [n, n + 1]) cases.push({ rule, k, fails: k > n, path: join(dir, `${rule.replace(/\W/g, "_")}-${k}.ts`) });
-    for (const c of cases.slice(-2)) writeFileSync(c.path, gen(c.k));
-  }
+  const dir = scratch(t, join(ROOT, PLANTED));
+  const cases = Object.entries(TS_NUMBERS).flatMap(([rule, [n, gen]]) =>
+    [n, n + 1].map((k) => ({
+      rule,
+      k,
+      gen,
+      fails: k > n,
+      path: join(dir, `${rule.replace(/\W/g, "_")}-${k}.ts`),
+    })),
+  );
+  for (const c of cases) writeFileSync(c.path, c.gen(c.k));
   const report = new Map(eslint(cases.map((c) => c.path)).map((r) => [r.filePath, ids(r)]));
-  const wrong = cases.filter((c) => (report.get(c.path)?.has(c.rule) ?? false) !== c.fails).map((c) => `${c.rule} at ${c.k}`);
-  assert.deepEqual(wrong, []);
+  const wrong = cases.filter((c) => (report.get(c.path)?.has(c.rule) ?? false) !== c.fails);
+  assert.deepEqual(
+    wrong.map((c) => `${c.rule} at ${c.k}`),
+    [],
+  );
 });
 
 test("Python numbers: each passes at its value and fails one past it", (t) => {
-  const dir = scratch(t), cases = [];
-  for (const [code, [n, gen]] of Object.entries(PY_NUMBERS)) {
-    for (const k of [n, n + 1]) cases.push({ code, k, fails: k > n, path: join(dir, `${code}_${k}.py`) });
-    for (const c of cases.slice(-2)) writeFileSync(c.path, gen(c.k));
-  }
+  const dir = scratch(t);
+  const cases = Object.entries(PY_NUMBERS).flatMap(([code, [n, gen]]) =>
+    [n, n + 1].map((k) => ({ code, k, gen, fails: k > n, path: join(dir, `${code}_${k}.py`) })),
+  );
+  for (const c of cases) writeFileSync(c.path, c.gen(c.k));
   const report = ruff(cases.map((c) => c.path));
-  const wrong = cases.filter((c) => report.some((f) => f.filename === c.path && f.code === c.code) !== c.fails);
-  assert.deepEqual(wrong.map((c) => `${c.code} at ${c.k}`), []);
+  const fired = new Set(report.map((f) => `${f.filename} ${f.code}`));
+  const wrong = cases.filter((c) => fired.has(`${c.path} ${c.code}`) !== c.fails);
+  assert.deepEqual(
+    wrong.map((c) => `${c.code} at ${c.k}`),
+    [],
+  );
 });
 
-const variant = (i) => `@dataclass(frozen=True)\nclass V${i}:\n    """Variant ${i}."""\n\n    x: int\n`;
-const matchFile = (n, never) => `"""A match over a union of ${n} variants."""\n\nfrom dataclasses import dataclass\n`
-  + `${never ? "from typing import assert_never\n" : ""}\n\n${Array.from({ length: n }, (_, i) => variant(i)).join("\n\n")}\n\n`
-  + `type Shape = ${Array.from({ length: n }, (_, i) => `V${i}`).join(" | ")}\n\n\ndef show(s: Shape) -> str:\n`
-  + `    """Name the variant."""\n    match s:\n${Array.from({ length: n }, (_, i) => `        case V${i}():\n            return "v${i}"`).join("\n")}\n`
-  + `${never ? "        case _:\n            assert_never(s)\n" : ""}`;
+/** @param {number} i */
+const variant = (i) =>
+  `@dataclass(frozen=True)\nclass V${i}:\n    """Variant ${i}."""\n\n    x: int\n`;
+/** @param {number} n */
+const each = (n) => Array.from({ length: n }, (_, i) => i);
+/**
+ * A match over a union of n variants, with an extra import and an extra last arm.
+ * @param {number} n
+ * @param {string} extraImport
+ * @param {string} lastArm
+ */
+const matchFile = (n, extraImport, lastArm) =>
+  `"""A match over a union of ${n} variants."""\n\nfrom dataclasses import dataclass\n${extraImport}\n\n` +
+  `${each(n).map(variant).join("\n\n")}\n\n` +
+  `type Shape = ${each(n)
+    .map((i) => `V${i}`)
+    .join(" | ")}\n\n\ndef show(s: Shape) -> str:\n` +
+  `    """Name the variant."""\n    match s:\n${each(n)
+    .map((i) => `        case V${i}():\n            return "v${i}"`)
+    .join("\n")}\n${lastArm}`;
+const NEVER_ARM = "        case _:\n            assert_never(s)\n";
 
 test("Python matches: a 7-variant match and a 6-variant one ending in assert_never pass; the lab's 8-variant ones fail C901", (t) => {
   const dir = scratch(t);
-  plant(dir, { "match7.ok.py": matchFile(7, false), "match6_never.ok.py": matchFile(6, true) });
+  plant(dir, {
+    "match7.ok.py": matchFile(7, "", ""),
+    "match6_never.ok.py": matchFile(6, "from typing import assert_never\n", NEVER_ARM),
+  });
   const bad = ["full8.py", "m8.py"].map((f) => join(ROOT, PLANTED, "probes/match", f));
   const report = ruff([join(dir, "match7.ok.py"), join(dir, "match6_never.ok.py"), ...bad]);
-  assert.deepEqual(report.filter((f) => !bad.includes(f.filename)).map((f) => `${basename(f.filename)}: ${f.code}`), []);
-  for (const f of bad) assert.ok(report.some((x) => x.filename === f && x.code === "C901"), `${basename(f)}: C901 did not fire`);
+  const okFindings = report.filter((f) => !bad.includes(f.filename));
+  assert.deepEqual(
+    okFindings.map((f) => `${basename(f.filename)}: ${f.code}`),
+    [],
+  );
+  const c901 = new Set(report.filter((f) => f.code === "C901").map((f) => f.filename));
+  for (const f of bad) assert.ok(c901.has(f), `${basename(f)}: C901 did not fire`);
 });
 
 test("the boundary zones: with two part folders, a cross-part import fails and one through api.ts passes", () => {
-  const tree = join(ROOT, PLANTED, "probes/bnd"), files = ["apps/api/src/feed/bad.ts", "apps/api/src/feed/ok.ts"];
-  const report = new Map(eslint(files, tree).map((r) => [r.filePath.slice(tree.length + 1), r.messages]));
-  const zone = (f) => (report.get(f) ?? []).some((m) => /no-restricted-paths/.test(m.ruleId ?? ""));
-  assert.deepEqual({ bad: zone(files[0]), ok: zone(files[1]) }, { bad: true, ok: false });
+  const tree = join(ROOT, PLANTED, "probes/bnd"),
+    files = ["apps/api/src/feed/bad.ts", "apps/api/src/feed/ok.ts"];
+  const zoned = new Set(
+    eslint(files, tree)
+      .filter((r) => r.messages.some((m) => (m.ruleId ?? "").includes("no-restricted-paths")))
+      .map((r) => r.filePath.slice(tree.length + 1)),
+  );
+  assert.deepEqual(
+    { bad: zoned.has(files[0] ?? ""), ok: zoned.has(files[1] ?? "") },
+    { bad: true, ok: false },
+  );
 });
 
 test("tsc with scripts/lint/tsconfig.json fails the unreachable code ESLint misses", (t) => {
   need("scripts/lint/tsconfig.json");
-  const dir = scratch(t), project = join(dir, "tsconfig.json");
+  const dir = scratch(t),
+    project = join(dir, "tsconfig.json");
   const files = [join(ROOT, PLANTED, "agent/ts", TSC_ONLY)];
-  writeFileSync(project, JSON.stringify({ extends: join(ROOT, "scripts/lint/tsconfig.json"), files, compilerOptions: { noEmit: true } }));
+  const extend = join(ROOT, "scripts/lint/tsconfig.json");
+  writeFileSync(
+    project,
+    JSON.stringify({ extends: extend, files, compilerOptions: { noEmit: true } }),
+  );
   const r = run(tool("tsc"), ["-p", project]);
   assert.notEqual(r.code, 0, r.out);
   assert.match(r.out, /TS7027/);
 });
 
+/** @param {number} n */
+const py = (n) =>
+  each(n)
+    .map((i) => `a${i} = ${i}\n`)
+    .join("");
+
 test("budget.sh: a shell line of 100 columns passes and 101 fails; a Python file of 250 lines passes and 251 fails", (t) => {
   need("scripts/lint/budget.sh");
-  const dir = scratch(t), line = (w) => `echo "${"x".repeat(w - 7)}"\n`;
-  const py = (n) => Array.from({ length: n }, (_, i) => `a${i} = ${i}\n`).join("");
-  plant(dir, { "ok.sh": `#!/usr/bin/env bash\n${line(100)}`, "bad.sh": `#!/usr/bin/env bash\n${line(101)}`, "ok.py": py(250), "bad.py": py(251) });
-  const verdict = (f) => run("bash", [join(ROOT, "scripts/lint/budget.sh"), f], { cwd: dir }).code === 0;
+  const dir = scratch(t);
+  /** @param {number} w */
+  const line = (w) => `echo "${"x".repeat(w - 7)}"\n`;
+  plant(dir, {
+    "ok.sh": `#!/usr/bin/env bash\n${line(100)}`,
+    "bad.sh": `#!/usr/bin/env bash\n${line(101)}`,
+    "ok.py": py(250),
+    "bad.py": py(251),
+  });
+  /** @param {string} f */
+  const verdict = (f) =>
+    run("bash", [join(ROOT, "scripts/lint/budget.sh"), f], { cwd: dir }).code === 0;
   assert.deepEqual(["ok.sh", "bad.sh", "ok.py", "bad.py"].map(verdict), [true, false, true, false]);
 });
 
 test("budget.sh: scripts/progress.py has its own cap, 420 lines, naming D-166", (t) => {
   need("scripts/lint/budget.sh");
-  const dir = scratch(t), py = (n) => Array.from({ length: n }, (_, i) => `a${i} = ${i}\n`).join("");
-  const check = (n) => { plant(dir, { "scripts/progress.py": py(n) }); return run("bash", [join(ROOT, "scripts/lint/budget.sh"), "scripts/progress.py"], { cwd: dir }); };
+  const dir = scratch(t);
+  /** @param {number} n */
+  const check = (n) => {
+    plant(dir, { "scripts/progress.py": py(n) });
+    return run("bash", [join(ROOT, "scripts/lint/budget.sh"), "scripts/progress.py"], { cwd: dir });
+  };
   assert.equal(check(420).code, 0, "420 lines must pass");
   const over = check(421);
   assert.notEqual(over.code, 0, "421 lines must fail");

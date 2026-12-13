@@ -1,0 +1,64 @@
+{
+ "pocket": "P001-A.LINT.l1b",
+ "recorded_at": "2026-12-13T14:50:46.469Z",
+ "head": "1999c058f892fdf57f5c64b6b85a505c17508a45",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/planted/agent/ts/t04-params.ok.ts",
+  " M scripts/test/lint/planted/agent/ts/t25-default.ok.ts",
+  "R  scripts/test/lint/planted/agent/ts/t41-disable.ok.ts -> scripts/test/lint/planted/agent/ts/t41b-disable.bad.ts",
+  " M scripts/test/lint/planted/agent/tsconfig.json",
+  " M scripts/test/lint/planted/expected.json",
+  " M scripts/test/lint/planted/ts/t-consistent-type-definitions.ts",
+  " M scripts/test/lint/scope.test.mjs",
+  " M scripts/test/lint/skip.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 scripts/test/lint/numbers.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/eslint.config.mjs",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/ruff.toml",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/mypy.ini",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/budget.sh",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/plugin.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/agent-format.ts",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "scripts/lint/tsconfig.json",
+   "at_base": null,
+   "at_record": null
+  },
+  {
+   "path": "lint.mk",
+   "at_base": null,
+   "at_record": null
+  }
+ ],
+ "log": "P001-A.LINT.l1b.log"
+}
