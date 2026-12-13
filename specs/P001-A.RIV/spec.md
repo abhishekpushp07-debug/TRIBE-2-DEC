@@ -186,6 +186,13 @@ None; a doc pocket (CLAUDE.md section 4; D-167).
 A reviewer re-runs the read script against `evidence/P001-A.RIV/sources.txt` and gets the same output, except where a page
 changed after its read date; each requirement's *Success* holds; the three files' diff is exactly R4 to R6.
 
+## The head's rulings (13 Dec 2026)
+
+Q2 to Q5 take their defaults (A). Q1 takes A without any account: a run touches only OnlyFans pages that need no account and show
+no creator media (the logged-out home, the sign-up and sign-in forms, published help, terms and policy pages); creating any account
+is the owner's act (OA list), so no account is made for RIV and a row that needs one is documents only. Q5's app run follows the
+same rule. T002's reads are Opus 5.5's (D-224), by a script kept in scratch and run twice, as P001-A.V's T002 did.
+
 ## Assumptions
 
 - [documented] `CLAUDE.md:n` in D-198 is `docs/CLAUDE-DETAIL.md:n` (D-206, register :971).
