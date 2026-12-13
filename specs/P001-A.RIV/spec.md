@@ -1,7 +1,7 @@
 # P001-A.RIV · Rival metrics: OnlyFans and Classplus columns, creator-economy and class rows
 
 Phase P001-A (Build), pocket RIV, a doc pocket named by D-198 (register :798); level L3 (D-226, register :1302-1304): one agent,
-one Opus review. Version 1, 13 Dec 2026 (T001: the aim; T003: the answers). Changes a screen: no. Changes a production path: no.
+one Opus review. Version 1, 13 Dec 2026 (T001: the aim; T003: the answers; T005: simplified). Changes a screen: no. Changes a production path: no.
 
 ## Restatement
 
@@ -49,10 +49,6 @@ same numbers in `docs/CLAUDE-DETAIL.md` (register :971), so `CLAUDE.md:n` below 
 | K13 | Documented reads stay with Opus 5.5, tag `[head-band]`, each fact its own grep with its own not-found line, two runs byte-identical | D-224 (register :1208) |
 | K14 | No row for P001-A.RIV in `plan/05-builders-all.csv`; `plan/progress.csv` holds 3,733 pockets | both files [measured] |
 
-Not documented here (each is a read of R3 or an open question): whether OnlyFans has an Android app on Google Play; what a fan
-account needs and shows; every number of the creator economy for OnlyFans, YouTube and Instagram; which app a Classplus learner
-installs; Classplus's class, course and test capabilities; Tribe's own creator share (V-11 leaves it to data).
-
 ## Answers (T003: from `evidence/P001-A.RIV/sources.txt`, read 13 Dec 2026)
 
 Each `:n` here is a line of that file; a fact with its line is [documented], and a label marks the rest. Page dates: OnlyFans'
@@ -63,11 +59,11 @@ come from `creators.instagram.com`, which the head accepts as Instagram's own si
 JavaScript (:353).
 
 1. **OnlyFans app: none on Google Play.** Play has no developer page named OnlyFans (404, :15), its search lists no `com.onlyfans`
-   package (:20), and the terms name no app store (:76); the refused home could not say (:28). So Q5 does not apply.
+   package (:20), and the terms name no app store (:76); the refused home could not say (:28).
 2. **A fan account:** age 18 (:78); an email, a username and a password, or an approved third-party sign-in (:80); more age,
    identity or account checks on request (:82); any application may be rejected (:84); age may be estimated from the email address
    (:155); fans verify their identity "in certain circumstances or locations" (:147). Settings and privacy pages without a creator
-   page: not documented (help centre refused, :36); under Q1's ruling no account is made, so they are not touched.
+   page: not documented (help centre refused, :36).
 3. **Subscriptions:** the creator sets a monthly price, "if any" (:86); prices are charged in USD (:88), and local-currency prices
    may include conversion fees (:90). Price range, bundles, free trials: not documented (help centre refused, :38-42; terms, :92,
    :94).
@@ -141,15 +137,14 @@ JavaScript (:353).
 
 **What the answers change.** R1: four cells, each on its read: row 8 for OnlyFans (:145; read 11) and Classplus (:246; read 20),
 row 16 for OnlyFans (read 12), row 19 for Classplus (read 19); and Classplus's heading names the educator's app (read 13). The
-other 34 cells stand: with no app (read 1), rows 1, 2, 9 and 13 stay on mobile web or never; access to a creator's content is a
-paid subscription or pay-per-view (:96), so rows 3 to 6 and 10 to 12 stay never; the terms, privacy and contract pages answer with
-text (:71, :137, :166), so touchable pages exist for rows 7, 14, 15 and 17. R2: no cell changes: each documents cell has a fact or
+other 34 stand: no app (read 1) keeps rows 1, 2, 9 and 13 on mobile web or never; a creator's content is paid for (:96), so rows 3
+to 6 and 10 to 12 stay never; the terms, privacy and contract pages answer with text (:71, :137, :166), so rows 7, 14, 15 and 17
+have touchable pages. R2: no cell changes: each documents cell has a fact or
 a "not documented" read, and each "not documented" one blocks a win under R7 until read (for example, every rival's price range in
 row 20: reads 3, 21, 25). Q1 (ruled A): the terms, privacy and contract pages are touchable; the home (:23) and help centre (:34)
 refuse automated reads, which a phone's browser may not meet; the first device run says [inferred]. Q2: A finds no Classplus app
 (read 13), so Q2 means its fallback: the most installed educator app whose Play listing names it built on Classplus, named with its
-package in `benchmarks/devices.md` when the first run is planned; no such listing was read here, so the Classplus column has no app
-named yet. Q3: stands; reads 21 to 28 give YouTube and Instagram facts for rows 20 to 26. Q4: stands (:96). Q5: does not apply (read
+package in `benchmarks/devices.md` when the first run is planned (no such listing read here). Q3: stands; reads 21 to 28 give YouTube and Instagram facts for rows 20 to 26. Q4: stands (:96). Q5: does not apply (read
 1); `benchmarks/devices.md`:20 names mobile web only.
 
 ## Requirements
@@ -274,8 +269,8 @@ CLAUDE.md, the detail file, the register or the conflicts before the fold. Pages
 
 ## What cannot be checked here
 
-Every *measured* cell (the phones wait on OA-02 and the app on P006); the rivals' pages until T002 reads them; whether a fresh
-OnlyFans fan account's settings show creator media (read 2, then the first device run); Tribe's cells of rows 20 to 30 until the
+Every *measured* cell (the phones wait on OA-02 and the app on P006); whether OnlyFans' touchable pages open in a phone's
+browser without creator media (the first device run); Tribe's cells of rows 20 to 30 until the
 features are built.
 
 ## Tests
@@ -298,10 +293,7 @@ same rule. T002's reads are Opus 5.5's (D-224), by a script kept in scratch and 
 
 - [documented] `CLAUDE.md:n` in D-198 is `docs/CLAUDE-DETAIL.md:n` (D-206, register :971).
 - [measured] K9 to K11 and K14, at d5f0d26.
-- [documented] OnlyFans has no Android app on Google Play (read 1), so it is measured on mobile web.
-- [documented] Classplus reaches learners through each educator's own app (read 13).
 - [inferred] Play's fee on in-app digital purchases (D-227) counts against Tribe's share in row 22.
-- [inferred] A rival page that renders only with JavaScript prints "not found" for each fact; its question stays "not documented".
 
 ## Open questions (each with a default, Rule 14)
 
