@@ -101,7 +101,8 @@ server ka size abhi tay nahi hai, isliye numbers isi machine ke hain.
   hash inside 17.5 to 48.4 ms (0.75 times 23.37 to 1.25 times 38.69); R2's median within 25% of 62.7 a second (47.0 to 78.4);
   R3's median with the cap under 5 ms and with no cap over 100 ms. If all hold, no register entry, and the report line says
   "D-196's numbers hold here". If one does not, one entry (the next free id at the fold) gives the committed figures and says
-  whether the cap of 2 still stands. The engines finding goes to P001-A.X with its reason line: decided by D-196 :747, owned by
+  whether the cap of 2 still stands. If two runs at the tool commit split on a line, it is "not settled here": no entry, and
+  the report line says so (the head's ruling on Q-C1). The engines finding goes to P001-A.X with its reason line: decided by D-196 :747, owned by
   P007-A.PIN.
 
 ## Out of scope (what Q must not do)
@@ -117,7 +118,8 @@ None: a doc pocket (CLAUDE.md section 4; D-167). The tool is checked by the revi
 ## How success is measured
 
 A reviewer brings the tool back with the `git show` on the output's first line and re-runs it in a new worktree of that commit.
-A re-run is judged by its guards and by each R7 verdict; its medians move with the machine. `git diff --name-only tribe...`
+A re-run passes when every guard passes; its R7 verdicts stand beside the committed run's, a line they split on is not
+settled (R7), and its medians move with the machine. `git diff --name-only tribe...`
 lists only `specs/P001-A.Q/` and `evidence/P001-A.Q/` before the fold.
 
 ## Measured
@@ -133,7 +135,8 @@ of 10 runs (10 runs: `docs/CLAUDE-DETAIL.md:160`; the median-only verdict is Q's
 
 - **Load [measured; here, not the instance]:** every part printed `/proc/loadavg` at both ends (:19 to :109). The 1-minute
   load was 0.42 at the start (:15) and rose to 1.10 at the end (:110), its highest; in the re-run, 0.18 (rerun:15) to 1.00
-  (rerun:110). A stated limit (the review's Q-E1): `/proc/loadavg` counts only this guest's tasks, updates every 5 s and cannot
+  (rerun:110). Its 5- and 15-minute loads, 1.36 and 1.74 (rerun:15), against 1.14 and 1.36 (:15), show the machine busier in
+  the quarter hour before it [measured; the cause not known]. A stated limit (the review's Q-E1): `/proc/loadavg` counts only this guest's tasks, updates every 5 s and cannot
   show time the host takes (steal) [inferred; :15, :19, :32 and :34 all read 0.42 1.14 1.36]. Steal here is not zero: the
   reviewer saw 34,527 steal ticks in `/proc/stat` since boot [measured by the reviewer, not committed].
 - **R1 time per hash, one in flight [measured; here, not the instance]:**
@@ -144,8 +147,8 @@ of 10 runs (10 runs: `docs/CLAUDE-DETAIL.md:160`; the median-only verdict is Q's
   In every run the largest number in flight was 2 and no check answered wrong (:52 to :61). The first run is the slowest (:52).
   At 69.5 a second each of the 2 slots ends a hash about every 28.8 ms [inferred: 2 / 69.5 s], faster than R1's median of
   48.88 ms for one hash alone. Why, by the review's reading [inferred]: R1 times one hash alone, its nonce made before the timer
-  starts (lines 21-22 and 34 of the tool at 8197022); in both runs R1's fastest run equals R2's interval per slot (28.01 against
-  28.8 ms in the committed run, :31 and :62; 27.18 against 26.2 ms in the re-run, rerun:31 and :62), so one hash costs about 26
+  starts (lines 21-22 and 34 of the tool at 8197022); in both runs R1's fastest run is within about 1 ms of R2's interval per slot (28.01 against
+  28.8 ms in the committed run, :31 and :62; 27.18 against 26.2 ms in the re-run, rerun:31 and rerun:62), so one hash costs about 26
   to 29 ms of compute here, and R1's median adds a delay from the machine that varies from run to run. The tool cannot tell idle
   pool threads from host steal.
 - **R3 one `dns.lookup("localhost")` [measured; here, not the instance]:**
@@ -174,7 +177,7 @@ instance size.
 - D-195 :722 names F, O and S as throwaway prototypes, not Q. Default: the head's brief for this aim asks for the exception (set
   C, TRY_02_Engineering_V3, p. 23), and Q's report section says so; no entry.
 - R7's lines for "hold" (25%, 5 ms, 100 ms) are Q's own. Default: as written.
-- The re-run at the instance size. Default: P007-A.PIN, once V or P002-A.Q names it (D-196 :738; D-221 :1176). Its re-run
+- The re-run at the instance size. Default: P007-A.PIN, once V and P002-A.Q choose it (D-196 :738; D-221 :1176). Its re-run
   should print the change in steal (`/proc/stat`) at both ends of each series (the head's ruling on the review's Q-E1).
 - scrypt's setting. Default: N=2^17, r=8, p=1, the cheat sheet's summary line; its four other settings are not measured.
 

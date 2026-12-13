@@ -63,7 +63,7 @@ bash scripts/secret-scan.sh --staged
 ```
 
 The two long-string patterns catch hex of 32 characters or more (a value of 16 bytes or more) and standard base64 of 40
-characters or more (about 30 bytes or more); they miss a 16-byte salt or nonce in base64 (24 characters), any value in base64url
+characters or more (about 30 bytes or more); they miss a 16-byte salt or nonce in base64 (24 characters), a base64url value whose every run of 40 characters holds a `-` or `_`,
 and colon-separated hex (the review's Q-E2, built). The tool prints no salt, pepper or nonce: the child prints only times and
 counts, and the parent discards its stderr (lines 29 and 77 of the tool at 8197022).
 
