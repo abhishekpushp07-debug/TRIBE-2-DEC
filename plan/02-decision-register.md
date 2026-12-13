@@ -1251,3 +1251,62 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** (a) adds no supplier and no sign-up: the buckets sit in OA-08's DigitalOcean account. Its origin is in Bangalore beside the API and the database, and every must-have is documented: presigned PUT and POST, multipart with ListParts, checksums, deletion, lifecycle, a purgeable CDN and a spend alert. Its limits (no edge cache for private reads, 800 operations a second per bucket) bind at about 4,000 users viewing private images at once [inferred], and the counter says when; the one storage file makes the move cheap. (b) is cheaper past about 1 TiB out a month (4.1 to 4.9 TiB with Pro) and is the only documented edge-served private read, but it adds a supplier, a Pro plan, a custom domain, and has no India location.
 - **Keeps:** D-190 (one API, one migration job, one database, one static site; no worker component). D-225 adds no component.
 - **Undo:** switch the storage file to R2, (b) or (c), with a new owner sheet; objects are copied with an S3 tool.
+
+## D-226 · Checking scaled to risk, a cap on every pocket, one unit per phase, and plans 04 and 05 as the builder and cost plan (owner, 12 Dec; the independent judge; amends D-213)
+- **Status:** decided, 2026-12-13, by the head, on the owner's order of 12 Dec (every pocket's builder, Sonnet 5.5 or Opus 5.5 at extra effort, and its cost range) and the independent judge's report (`evidence/paused-2026-12-12/notes/judge-fable.md`, 1,047 of 2,000).
+- **Evidence:**
+  - [measured] The meter read $1,004.40 on 12 Dec at 18:40 IST, 10% of the $10,000, for 16 of 3,733 pockets (0.42%, `plan/progress.csv`).
+  - [measured, meter deltas] This week's pockets: P001-A.C about $25, P001-A.E about $70, P001-A.N about $45, M and T about $19 together. Each ran one full ceremony for one pocket, and most needed at least one fix round.
+  - [documented] The judge scored cost efficiency 15, speed 8 and budget fit 5. At that pace the budget ends at about 4% of the plan. Its three changes: checking scaled to risk; units with a dollar cap and a forecast; machine checks, then a Sonnet trial on test-pinned code.
+  - [documented] Per million tokens: Opus 5.5 costs $4 in and $20 out; Sonnet 5.5 costs $2 in and $10 out (claude-api skill, read 12 Dec 2026). So the model choice moves plan 04's total by about 1% (`plan/04-builders-P001-P004.md`, trial plan).
+  - [inferred, from the session's token counts on 12 Dec] Cache reads are about 40% of the session's cost, output about 31% and cache writes about 28%. Cost follows context size, turns and the number of agents more than the price of the model.
+  - [inferred] Plan 04 forecasts $965 to $2,163 for P001 to P004.
+  - [inferred] Plan 05 (`plan/05-builders-all.md`) forecasts the whole build against $8,997 left: minimum $9,846, practical $17,316, maximum $27,564. It puts the Opus share of build pockets at 31.7%.
+- **Options:**
+  - (a) Keep one full ceremony per pocket.
+  - (b) Checking scaled to risk, a cap on every pocket, one unit per phase, and plans 04 and 05 as the builder list.
+  - (c) Choice (b), plus cutting pockets now to fit $8,997 at the practical cost.
+- **Choice:** (b), with these binding constraints:
+  - **Three levels**, named in each pocket's row of plan 04 or plan 05:
+    - L1 crucial (the kinds of `plan/crucial-test.md`): spec, tests first with red logs, and a planted-defect list run to 0 survivors.
+      - Its reviews stay as D-213 set them: one reviewer per lens on the build, then one new reviewer per lens on the fixed code, and that second review is also the fix check.
+      - Opus 5.5 builds.
+    - L2 ordinary code: spec and tasks in one aim step, then tests first. It gets a defect list only if the code guards something.
+      - One Opus review. A fix check only after a blocker or major.
+      - At most 2 versions.
+    - L3 doc, spike, retired note or mechanical edit: one agent aims and builds.
+      - One Opus review. A fix check only after a blocker or major.
+      - At most 2 versions.
+    - A third version of an L2 or L3 pocket needs the head's written ruling in the pocket's report.
+    - Rule 70 as D-213 left it holds: a pocket fixes only blockers and majors, minors go to follow-ups, and every fix is checked once.
+  - **Caps:**
+    - The high end of each row in plan 04 (P001 to P004) and plan 05 (P005 on) is that pocket's cap. Every brief states it.
+    - At the cap the agent stops and commits what it has. The head then narrows the pocket, changes the method, or records the overrun and tells the owner (Rule 20).
+    - This replaces D-213's stop at twice the estimate. Rule 22's stop at 1.5 times a unit's target stands.
+  - **Measure:**
+    - After every unit the head writes its cost to `plan/cost-ledger.csv`, from the meter delta and the agents' reported token use.
+    - After each wave the head re-runs `plan/tools/builders-plan.py`. After wave 0 and wave 1 it corrects the bands from the ledger (Rule 21).
+    - Every progress report gives the owner the three numbers: minimum, practical and maximum.
+  - **Builders:**
+    - Plans 04 and 05 name each pocket's builder.
+    - At each unit's change plan (A.C) the head confirms the Opus list. It may promote a pocket to Opus within its row's max. A crucial pocket is never moved to Sonnet.
+  - **One unit per phase:**
+    - From P002 on, a phase is one unit, and a phase with two features is one unit per feature. Each unit has one aim and one fold.
+    - Its pockets are task lines, built in slices of about four pockets, with one review per slice at the slice's level.
+    - The pocket ids and `plan/progress.csv` stay as they are (`scripts/progress.py`). The unit only groups them. This is the re-cut of P002 onward.
+  - **P001 finishes fast:** its open pockets go as plan 04 lists them. Spikes and docs are L3. CRUCIAL and GP stay L1.
+  - **Sonnet trials (Rules 2, 33, 34):**
+    - K1 is code under Opus tests: P002-A.M, P003-A.T and P004-A.R.
+    - K2 is edits from exact text: P001-A.W, A.Y and A.Z.
+    - Each job gets two Opus reviewers. Sonnet goes back to Opus at the first miss.
+    - Machine checks come first:
+      - K1: the red log, the gate's crucial-path check and the defect list.
+      - K2: the changed files must equal the list.
+      - Documented reads stay with Opus (D-224) until FU-N1's sources-transcript checker exists and a new trial passes.
+- **Reason:**
+  - The meter and the judge agree: the money went on one full ceremony per pocket, on fix rounds and on long contexts, not on the model. Plan 04's trial plan shows the model choice moves the total by about 1%.
+  - (b) keeps every crucial check where harm is possible and removes repeated ceremony where it is not. An overrun now stops at a number known before the work starts.
+  - (c) is early. The bands are inferred, and wave 0 measures them. Whether to add budget or launch smaller is the owner's money decision, made on measured numbers after wave 1.
+- **Amends:** D-213: the stop is at the cap, not at twice the estimate; an L3 pocket has one agent for aim and build.
+- **Keeps:** Rules 20, 21, 22, 32, 33 and 34; D-210; D-214 (the band is judged on the finished build); D-224; `plan/crucial-test.md`.
+- **Undo:** if an L2 or L3 pocket ships a blocker or major that a later review or test finds, that kind returns to D-213's ceremony; the head records which kind and why.
