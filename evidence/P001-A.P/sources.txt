@@ -1,0 +1,227 @@
+made at 95665fc
+$ # one bash shell runs every $ line in order: page puts a page in P as text; q prints one fact of P, or "not found"; sect cuts one section of A
+$ date -u +%F
+2026-12-13
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }; sect() { awk -v s="$1" '{i=index($0,s); if(i){r=substr($0,i); j=index(r," This request "); if(j) print substr(r,1,j-1)}}' <<<"$A"; }
+$ # Razorpay sends a US address its US docs (/docs/us/); pagein is page with the cookie preferred_country=IN, so the text read is India's
+$ pagein() { P=$(curl -sSL -b preferred_country=IN "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g' | tr -s ' \n' ' '); }
+$ # Google Play's Payments policy (play.google.com/about/monetization-ads/payments/ redirects to this page)
+$ page 'https://support.google.com/googleplay/android-developer/answer/9858738?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'in-app purchases need Play billing' 'must use Google Play.{1,3}s billing system for those transactions unless Section 3'
+must use Google Play’s billing system for those transactions unless Section 3
+$ q 'virtual currencies are in-app items' 'Items \(such as virtual currencies, extra lives, additional playtime, add-on items, characters, and avatars\)'
+Items (such as virtual currencies, extra lives, additional playtime, add-on items, characters, and avatars)
+$ q 'content subscriptions' 'subscription services \(such as fitness, game, dating, education, music, video, service upgrades, and other content subscription services\)'
+subscription services (such as fitness, game, dating, education, music, video, service upgrades, and other content subscription services)
+$ q 'physical goods: Play billing must not be used' 'billing system must not be used in cases where: payment is primarily: for the purchase or rental of physical goods \(such as groceries, clothing, housewares, electronics\)'
+billing system must not be used in cases where: payment is primarily: for the purchase or rental of physical goods (such as groceries, clothing, housewares, electronics)
+$ q 'physical services' 'for the purchase of physical services \(such as transportation services, cleaning services, airfare, gym memberships, food delivery, tickets for live events\)'
+for the purchase of physical services (such as transportation services, cleaning services, airfare, gym memberships, food delivery, tickets for live events)
+$ q 'no leading to other payment methods' 'apps may not lead users to a payment method other than Google Play.{1,3}s billing system'
+apps may not lead users to a payment method other than Google Play's billing system
+$ q 'alternative billing in eligible countries' 'Developers serving users in eligible countries/regions may offer users an alternative billing system within the app'
+Developers serving users in eligible countries/regions may offer users an alternative billing system within the app
+$ # Google Play's help article on the Payments policy (its questions and answers)
+$ page 'https://support.google.com/googleplay/android-developer/answer/10281818?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'tips to a creator' 'In cases where 100% of the tip or contribution from a user goes to the creator and the payment does not grant access to any digital content or services \(including stickers, badges, special emojis etc\.\), then we regard this as a peer-to-peer payment and use of Google Play.{1,3}s billing system is not required'
+In cases where 100% of the tip or contribution from a user goes to the creator and the payment does not grant access to any digital content or services (including stickers, badges, special emojis etc.), then we regard this as a peer-to-peer payment and use of Google Play’s billing system is not required
+$ q '1:1 online services' 'If your app provides a 1:1 online paid service, you are not required to use Google Play.{1,3}s billing system if: the paid service is between two individuals the paid service is not available for replay afterwards'
+If your app provides a 1:1 online paid service, you are not required to use Google Play’s billing system if: the paid service is between two individuals the paid service is not available for replay afterwards
+$ q 'digital and physical in one app' 'billing system must be used for the SKUs in your app that include more digital goods or services than physical goods or services'
+billing system must be used for the SKUs in your app that include more digital goods or services than physical goods or services
+$ q 'talking about other prices outside the app' 'Outside of your app, you are free to communicate with your users about alternative purchase options'
+Outside of your app, you are free to communicate with your users about alternative purchase options
+$ q 'no link to a web payment in the app' 'This includes directly linking to a webpage that could lead to an alternate payment method or using language that encourages a user to purchase the digital item outside of the app'
+This includes directly linking to a webpage that could lead to an alternate payment method or using language that encourages a user to purchase the digital item outside of the app
+$ q 'a group live class or webinar named in the answers' '[Ll]ive (class|classes|webinar|webinars|session|sessions)'
+not found: a group live class or webinar named in the answers
+$ # Google Play's billing requirements for users in India
+$ page 'https://support.google.com/googleplay/android-developer/answer/13306652?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'India fee with an alternative' 'If a user pays through an alternative billing system, the Google Play service fee will be reduced by 4%'
+If a user pays through an alternative billing system, the Google Play service fee will be reduced by 4%
+$ q 'India eligibility' 'Your app must be an app or game offering alternative billing to mobile and tablet users in India'
+Your app must be an app or game offering alternative billing to mobile and tablet users in India
+$ q 'India products allowed' 'Alternative billing systems can be used for in-app purchases and subscriptions sold to mobile and tablet users'
+Alternative billing systems can be used for in-app purchases and subscriptions sold to mobile and tablet users
+$ q 'India prices may differ' 'No, developers can have different prices on each billing system if they choose'
+No, developers can have different prices on each billing system if they choose
+$ q 'India web payment in a webview' 'this program allows developers to use web-based payments as an alternative payment method in an embedded webview within their app'
+this program allows developers to use web-based payments as an alternative payment method in an embedded webview within their app
+$ q 'India reporting' 'Report to Google Play all authorized transactions from users in India within 24 hours using alternative billing APIs'
+Report to Google Play all authorized transactions from users in India within 24 hours using alternative billing APIs
+$ # Google Play's service fees
+$ page 'https://support.google.com/googleplay/android-developer/answer/112622?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'fee outside the new-fee regions' 'Developers enrolled in the 15% service fee tier 15% for the first \$1M \(USD\) revenue earned by the developer each year 30% for earnings in excess of \$1M \(USD\) revenue earned by the developer each year'
+Developers enrolled in the 15% service fee tier 15% for the first $1M (USD) revenue earned by the developer each year 30% for earnings in excess of $1M (USD) revenue earned by the developer each year
+$ q 'subscription fee' 'Subscriptions 15% for automatically renewing subscription products purchased by subscribers, regardless of revenue earned by the developer each year'
+Subscriptions 15% for automatically renewing subscription products purchased by subscribers, regardless of revenue earned by the developer each year
+$ # Google Play's payments profile
+$ page 'https://support.google.com/googleplay/android-developer/answer/7161426?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'an existing profile is linked' 'If you have set up a payments profile or merchant center account previously, it is already linked to your Play Console'
+If you have set up a payments profile or merchant center account previously, it is already linked to your Play Console
+$ # Play Billing: license testing
+$ page 'https://developer.android.com/google/play/billing/test/setup'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'license testers pay nothing' 'License testers have access to test payment methods that avoid charging testers real money for purchases'
+License testers have access to test payment methods that avoid charging testers real money for purchases
+$ q 'test tracks charge others' 'Users incur actual charges for test track purchases unless the user is a license tester'
+Users incur actual charges for test track purchases unless the user is a license tester
+$ # Play Billing: acknowledgement
+$ page 'https://developer.android.com/google/play/billing/integrate'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'acknowledge within three days' 'must be done within three days so that the purchase isn.t automatically refunded and entitlement revoked'
+must be done within three days so that the purchase isn't automatically refunded and entitlement revoked
+$ # Play Billing: purchase verification
+$ page 'https://developer.android.com/google/play/billing/security'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-08 UTC
+Last updated 2026-12-08 UTC
+$ q 'verify on the backend first' 'Verify purchases before granting entitlements'
+Verify purchases before granting entitlements
+$ # Play Billing: real-time developer notifications set-up
+$ page 'https://developer.android.com/google/play/billing/getting-ready'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'notifications need Pub/Sub in an own project' 'you must first set up Cloud Pub/Sub using your own Google Cloud project and then enable the notifications for your app'
+you must first set up Cloud Pub/Sub using your own Google Cloud project and then enable the notifications for your app
+$ # Play Billing: real-time developer notifications reference
+$ page 'https://developer.android.com/google/play/billing/rtdn-reference'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-08 UTC
+Last updated 2026-12-08 UTC
+$ q 'subscription purchased' '\(4\) SUBSCRIPTION_PURCHASED - A new subscription was purchased'
+(4) SUBSCRIPTION_PURCHASED - A new subscription was purchased
+$ q 'subscription renewed' '\(2\) SUBSCRIPTION_RENEWED - An active subscription was renewed'
+(2) SUBSCRIPTION_RENEWED - An active subscription was renewed
+$ q 'subscription canceled' '\(3\) SUBSCRIPTION_CANCELED - A subscription was either voluntarily or involuntarily cancelled'
+(3) SUBSCRIPTION_CANCELED - A subscription was either voluntarily or involuntarily cancelled
+$ q 'subscription expired' '\(13\) SUBSCRIPTION_EXPIRED - A subscription has expired'
+(13) SUBSCRIPTION_EXPIRED - A subscription has expired
+$ q 'one-time product purchased' '\(1\) ONE_TIME_PRODUCT_PURCHASED - A one-time product was successfully purchased by a user'
+(1) ONE_TIME_PRODUCT_PURCHASED - A one-time product was successfully purchased by a user
+$ q 'voided purchase' 'this notification is related to a voided purchase'
+this notification is related to a voided purchase
+$ # Razorpay: test and live modes
+$ pagein 'https://razorpay.com/docs/payments/dashboard/test-live-modes/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'live mode after activation' 'The Live mode is available after you activate your account from the Dashboard'
+The Live mode is available after you activate your account from the Dashboard
+The Live mode is available after you activate your account from the Dashboard
+$ q 'no real money in test mode' 'No real money is used in the test mode'
+No real money is used in the test mode
+No real money is used in the test mode
+$ # Razorpay: API keys
+$ pagein 'https://razorpay.com/docs/payments/dashboard/account-settings/api-keys/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 4, 2026
+$ q 'test keys without a website' 'You can generate API keys in Test Mode without adding a website'
+You can generate API keys in Test Mode without adding a website
+$ # Razorpay: test cards
+$ pagein 'https://razorpay.com/docs/payments/payments/test-card-details/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 2, 2026
+$ q 'Indian test cards' 'Use the following test cards to test various payment scenarios for Indian payments'
+Use the following test cards to test various payment scenarios for Indian payments
+Use the following test cards to test various payment scenarios for Indian payments
+$ # Razorpay: test UPI IDs
+$ pagein 'https://razorpay.com/docs/payments/payments/test-upi-details/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 4, 2026
+$ q 'test UPI IDs' 'Enter success@razorpay to make the payment successful and failure@razorpay to fail the payment'
+Enter success@razorpay to make the payment successful and failure@razorpay to fail the payment
+$ # Razorpay: Orders
+$ pagein 'https://razorpay.com/docs/api/orders/create/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on November 4, 2026
+$ q 'amount in paise' 'Payment amount in the smallest currency sub-unit'
+Payment amount in the smallest currency sub-unit
+Payment amount in the smallest currency sub-unit
+Payment amount in the smallest currency sub-unit
+Payment amount in the smallest currency sub-unit
+$ # Razorpay: payment signature
+$ pagein 'https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 11, 2026
+$ q 'verify before fulfilling' 'You must verify the signature on your server before fulfilling the order'
+You must verify the signature on your server before fulfilling the order
+You must verify the signature on your server before fulfilling the order
+$ q 'payment signature formula' 'hmac_sha256\(order_id \+ &quot;\|&quot; \+ razorpay_payment_id, secret\)'
+hmac_sha256(order_id + &quot;|&quot; + razorpay_payment_id, secret)
+$ # Razorpay: webhook signature
+$ pagein 'https://razorpay.com/docs/webhooks/validate-test/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 5, 2026
+$ q 'webhook signature header' 'This hash signature is passed with each request under the X-Razorpay-Signature header'
+This hash signature is passed with each request under the X-Razorpay-Signature header
+$ q 'webhook signature algorithm' 'The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message'
+The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message
+The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message
+$ q 'duplicate webhooks' 'You can identify the duplicate webhooks using the x-razorpay-event-id header'
+You can identify the duplicate webhooks using the x-razorpay-event-id header
+$ q 'webhooks out of order' 'However, you may not always receive the webhooks in the order'
+However, you may not always receive the webhooks in the order
+However, you may not always receive the webhooks in the order
+$ # Razorpay: payment webhook events
+$ pagein 'https://razorpay.com/docs/webhooks/payments/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'payment.captured' 'payment\.capturedTriggered when a payment is successfully captured'
+payment.capturedTriggered when a payment is successfully captured
+$ q 'payment.failed' 'payment\.failedTriggered when a payment fails'
+payment.failedTriggered when a payment fails
+$ # Razorpay: refund webhook events
+$ pagein 'https://razorpay.com/docs/webhooks/refunds/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 29, 2026
+$ q 'refund.processed' 'refund\.processedTriggered when the refund is successfully processed'
+refund.processedTriggered when the refund is successfully processed
+$ q 'refund.failed' 'refund\.failedTriggered when we are not able to process a refund'
+refund.failedTriggered when we are not able to process a refund
+$ # Razorpay: Refunds
+$ pagein 'https://razorpay.com/docs/payments/refunds/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 2, 2026
+$ q 'full or partial' 'Refunds can be made either in full or in part'
+Refunds can be made either in full or in part
+Refunds can be made either in full or in part
+$ q 'six-month limit' 'Normal refunds are not possible for a payment which is more than 6 months old'
+Normal refunds are not possible for a payment which is more than 6 months old
+Normal refunds are not possible for a payment which is more than 6 months old
+Normal refunds are not possible for a payment which is more than 6 months old
+Normal refunds are not possible for a payment which is more than 6 months old
+$ # Razorpay: Subscriptions payment methods (UPI AutoPay)
+$ pagein 'https://razorpay.com/docs/payments/subscriptions/supported-payment-methods/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'methods' 'Razorpay Subscriptions supports Cards, UPI Autopay and Emandate'
+Razorpay Subscriptions supports Cards, UPI Autopay and Emandate
+Razorpay Subscriptions supports Cards, UPI Autopay and Emandate
+$ q 'UPI Autopay limits' 'Up to ₹1,00,000 \(mandate creation\)Frictionless debits: ₹15,000 \(all\) / ₹1,00,000 \(BFSI only\)'
+Up to ₹1,00,000 (mandate creation)Frictionless debits: ₹15,000 (all) / ₹1,00,000 (BFSI only)
+$ # Razorpay: account set-up and activation
+$ pagein 'https://razorpay.com/docs/payments/set-up/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 4, 2026
+$ q 'payments after KYC' 'you can start accepting payments from customers once your KYC is completed'
+not found: payments after KYC
+$ q 'a sentence naming test mode and KYC together' 'KYC[^.]{0,80}[Tt]est [Mm]ode|[Tt]est [Mm]ode[^.]{0,80}KYC'
+not found: a sentence naming test mode and KYC together
