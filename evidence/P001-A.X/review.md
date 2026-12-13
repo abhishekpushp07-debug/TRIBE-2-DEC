@@ -48,3 +48,29 @@ Run in a throwaway clone of tribe at e608390 (D-231), removed after the run. Eac
 - `--xlsx`: the workbook's Cost rules sheet has an L-SMS line (4, 10), so its formulas price the row.
 - The usage line lists `--check` (:8), but `main()` (:576-592) reads only `--xlsx` and always writes plan 05. So T009 runs the tool
   with no flag and commits what it writes, as RIV's fold did.
+
+## T008: fix check by one new Opus 5.5 reviewer, alone (13 Dec 2026, on 11aaee9): 0 blockers, 0 majors, 3 minors
+
+The reviewer re-ran T007's tool run in a throwaway clone of tribe at e608390 and got the same lines, rows and totals. It checked the
+rule changes no other row, and found all 109 quotes at their lines or joined ranges at 11aaee9. Both majors' answers hold, and so do
+the ten minors', apart from a gap in X6-4's list (X8-1). Its "No finding" lines stand, and no third reader is needed (D-213). The
+head's brief for T009 (13 Dec) has the three minors fixed in the fold: in `specs/P001-A.X/spec.md`, in the scratch proposals (v3,
+`<scratch>/X-T005-proposals.md`, which T009 pastes) and in the closing commit's message.
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| X8-1: X-106's "every reference to them" (spec :213, item 13, the proposals' item 4, X6-4's answer) leaves out `apps/api/test/auth.test.ts:19`. That line starts the double from a path built in parts (`join(__dirname, "..", "..", "..", "issuer", ...)`), so a literal `apps/issuer` grep misses it. `npm test` runs it (`package.json:21`, :26), so deleting only the listed paths breaks that run | minor | incomplete clause | `apps/api/test/auth.test.ts:19` (the test that starts the double) joins X-106's list after `package.json:18`: in X-106 (spec :213), in item 13 ("`apps/api/test/auth.test.ts:19` included") and in the proposals' item 4, so in the clause pasted on `HANDOFF.md:7`. The shim's references stay out, because P002-A.Y deletes the shim before P007 (D-229). The review's optional `apps/api/src/auth.ts` is left out: it names no path of the double, and A02's D-196 sign-in replaces it | T009; proposals v3 |
+| X8-2: X6-2's answer says "X5, item 2 and the section state the four rows' level and cap", and X6-3's says "X5, the section and the HANDOFF line state each place". The section gave all four rows' level but no cap, and only P002-A.STORE's place; X5 gave only STORE's cap | minor | claim not met | The section now gives each of the four rows its place and cap, still in 5 lines. Its first body line reads "P007-A.OTP (after P007-A.P) and P007-A.PIN, both before P007-A.Y, and P100-A.SMS before P100-A.J". The second keeps P002-A.STORE "after P002-A.P and before P002-A.Q". The third reads "crucial code at L1 ($25-55 for P002-A.STORE, $4-10 for the other three)". X5's places paragraph gains "Those three are crucial code at L1, $4-10 each (item 2); P002-A.STORE is $25-55." So both answers hold as written | T009; proposals v3 |
+| X8-3: T007's "W0 $1,884 to $1,924" is measured from the tool's rerun, not from the committed plan 05. P001-A.RIV, S and W were marked done after 403b2d5, so a rerun with no X rows already rewrites 3 CSV rows to done. It also moves the totals from $11,248 / $19,577 / $30,678 to $11,219 / $19,530 / $30,612, and W0 practical from $1,931 to $1,884. The fold's diff then shows W0 at $1,931 to $1,924 | minor | figure from the wrong base | The closing commit's message names all three figures for W0 practical and the totals [measured in the worktree after the merge of e608390]. Committed plan 05 (403b2d5): $1,931; $11,248 / $19,577 / $30,678. Rerun with no X rows: $1,884; $11,219 / $19,530 / $30,612. Rerun with X's four rows, as committed: $1,924; $11,256 / $19,591 / $30,697. It also says the 3 done rows in plan 05's diff are RIV's, S's and W's, not X's | T009 (the closing commit's message) |
+
+## The fold's run (T009)
+
+In the worktree, after the merge of tribe e608390, with the pastes of items 1b and 1c and item 1a's four `progress.py add` commands
+(each exits 0; ledger :3736 to :3739; 3,738 pockets):
+- `python3 plan/tools/builders-plan.py` with no flag exits 0: "pockets 3738 open 3712; low $11,256 practical $19,591 max $30,697;
+  left $8,997; Opus share of build pockets 31.7%". It rewrites `plan/05-builders-all.csv` and `.md`, and the fold commits both. The
+  workbook is written only with `--xlsx`, so `plan/05-builders-all.xlsx` is unchanged (as in RIV's fold, 403b2d5).
+- The four rows in the CSV are as T007's run gave them: P002-A.STORE (P002, crucial code, L1, plan 04, 25, 55); P007-A.OTP and
+  P007-A.PIN (A02, crucial code, L1, F-RULE-C, 4, 10); P100-A.SMS (P100, crucial code, L1, L-SMS, 4, 10); each built by Opus 5.5
+  (xhigh) and reviewed by Opus 5.5 with both lens pairs.
+- `--check` is still ignored by `main()`, so it is now a follow-up on `HANDOFF.md:7`.

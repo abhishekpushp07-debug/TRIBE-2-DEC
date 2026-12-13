@@ -59,6 +59,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** intermittent 429s from Maven Central would make builds flaky. Whether the mirror's files equal Maven Central's is not verified (its page makes no such statement, and it copies a few times a day); dependency verification is the guard, and `mavenCentral()` as the fallback serves a file the mirror does not have yet (Gradle searches repositories in the order they are declared).
 - **Undo:** delete the mirror line from `settings.gradle.kts`; to stop verification, delete `gradle/verification-metadata.xml`.
 - **Amended by D-217:** `counts.txt` left `evidence/` (P001-A.I version 3c; D-170, D-177). The two counts of "Evidence in the spike" are `grep -c '<component '` (442) and `grep -c '<sha256 '` (754) on `evidence/P001-A.I/spike-project/gradle/verification-metadata.xml`; the old file is `git show 4ff4671:evidence/P001-A.I/counts.txt`.
+- **Amended by D-170:** P001-A.W deleted `evidence/P001-A.I/spike-project/` at 50bf158. "Evidence in the spike" and the two counts above read the tree at 4be918d: `git show 4be918d:evidence/P001-A.I/spike-project/<path>`, or the whole tree with `git archive 4be918d evidence/P001-A.I/spike-project` (`specs/P001-A.W/spec.md`).
 
 ## D-159 · Tools published only on GitHub releases
 - **Status:** decided, 2026-12-08; corrected twice the same day after the reviews of P001-A.A; re-measured 2026-12-09 by P001-A.A version 4e, which probes neither the web root (version 4c) nor the API root (4d).
@@ -125,6 +126,7 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** the newest stable versions build together here, cold, warm and offline (measured); (inferred) starting on the newest line puts the first forced upgrade furthest away, and the previous line would gain nothing the spike needed.
 - **Undo:** change the version catalogue and regenerate `gradle/verification-metadata.xml` (D-158).
 - **Amended by D-217:** the Evidence's "download size 1,230,187 bytes" moves by a few bytes with the debug signing key that each new build home creates: about 1.23 MB (`apk-sizes.txt`; the second review of P001-A.I rebuilt it at 1,230,196 bytes). Item 7: builds also set `-Djava.io.tmpdir` inside the build's scratch folder, because the Kotlin daemon logs to java.io.tmpdir, which is /tmp otherwise, and its log holds the JVM's options (`build-times.txt`, problem 5). Sources: `version-sources.sh` is `git show a161025:evidence/P001-A.I/version-sources.sh` (D-170).
+- **Amended by D-170:** the spike is no longer kept in the tree: P001-A.W deleted it at 50bf158, and `git archive 4be918d evidence/P001-A.I/spike-project` brings it back (`specs/P001-A.W/spec.md`).
 
 ## D-163 · The tests-first gate, from P001-A on
 - **Status:** decided, 2026-12-08.

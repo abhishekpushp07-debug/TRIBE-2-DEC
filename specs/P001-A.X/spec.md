@@ -210,7 +210,7 @@ choice for the head, listed again under `### For the head`; its words are T005's
 | X-103 | `HANDOFF.md:7` | SUITE | "P001-A.SUITE has no ledger row yet" | HANDOFF: `HANDOFF.md:7`, "add it once its spec's `## Tests` names every test exactly" (answers `missing: P001-A.SUITE`) |
 | X-104 | `HANDOFF.md:7` | - | "it must refuse an unknown flag (a `scripts/` change, L2)" | HANDOFF: `HANDOFF.md:7` |
 | X-105 | `evidence/P001-A.X/ids.txt:8` | X | "P0[0-9]{2}-[AB]" | reason: the ids regex misses P100-A.SMS (G's review :13), the one such id in the sources, answered by hand in X-76; T007 widens it if the review asks |
-| X-106 | `evidence/P001-A.X/ids.txt:142` | X | "apps/api apps/issuer" | HANDOFF (proposal): a clause on `HANDOFF.md:7`: P007's A02 unit deletes `apps/issuer/` and `scripts/test/p007-issuer.test.mjs` and every reference to them (`package.json:18`, `scripts/suite.mjs:16-17` and `scripts/test/suite.test.mjs:40`, the second entry of `scripts/test/known-red.json`, `scripts/test/test-names.json:267`, `gate.config.json:7`, `plan/repo-map.md:26`) (C-008: "V-07 needs no issuer double"; D-220 does not list them) |
+| X-106 | `evidence/P001-A.X/ids.txt:142` | X | "apps/api apps/issuer" | HANDOFF (proposal): a clause on `HANDOFF.md:7`: P007's A02 unit deletes `apps/issuer/` and `scripts/test/p007-issuer.test.mjs` and every reference to them (`package.json:18`, `apps/api/test/auth.test.ts:19` (the test that starts the double), `scripts/suite.mjs:16-17` and `scripts/test/suite.test.mjs:40`, the second entry of `scripts/test/known-red.json`, `scripts/test/test-names.json:267`, `gate.config.json:7`, `plan/repo-map.md:26`) (C-008: "V-07 needs no issuer double"; D-220 does not list them) |
 | X-107 | `reports/P001-A.md:21` | L | "Mux converts; FFmpeg stays a fixture tool for P013 and P016" | reason: nothing to build: FFmpeg 6.1.1 is already in the container (D-157, register :41; `evidence/P001-A.A/facts.txt:97`) and Mux, not FFmpeg, converts (D-186, register :555) |
 | X-108 | `reports/P001-A.md:149` | N | "R2's read rate per bucket" | reason: only R2 needs it, and D-225 has the head weigh (b) or (c) only when the spend alert fires (register :1251); read then |
 | X-109 | `specs/P001-A.S/tasks.md:13` | S | "so no entry and a reason line for P001-A.X" | reason: no register entry: R6's test is not met, 62.6% of C's headroom under load and 53.9% quiet (`reports/P001-A.md:206`; D-221) |
@@ -265,6 +265,7 @@ The four new rows' places (X6-3): `progress.py add` appends (`scripts/progress.p
 give a byte-identical `plan/05-builders-all.md` (`evidence/P001-A.X/review.md`). The build order is plan 04's table for
 P002-A.STORE, and for the other three the section, the HANDOFF line and D-196 (register :737): P007-A.OTP after P007-A.P, whose
 outbox it sends through (`docs/design/sign-in.md:410-411`), and P007-A.PIN, both before P007-A.Y; P100-A.SMS before P100-A.J.
+Those three are crucial code at L1, $4-10 each (item 2); P002-A.STORE is $25-55.
 
 ### X6. The two reason lines
 
@@ -301,7 +302,7 @@ outbox it sends through (`docs/design/sign-in.md:410-411`), and P007-A.PIN, both
 12. X-65 to X-71: the paused folders' tools, `branches.cjs` and the audit's sketches stay as records (`specs/P001-A.W/spec.md:130`,
     :198-200; register :306-307). Recommended: yes.
 13. X-106: one clause on `HANDOFF.md:7`: P007's A02 unit deletes the issuer double, its test and every reference to them (X-106's
-    list; conflicts :22; register :1148-1166). Recommended: yes.
+    list, `apps/api/test/auth.test.ts:19` included; conflicts :22; register :1148-1166). Recommended: yes.
 14. X-74: row G's "P004-A.H-M" becomes "P004-A.J-L in P007-A.P" at `reports/P001-A.md:17` (:108; `specs/P001-A.G/spec.md`, R2).
     Recommended: yes.
 
