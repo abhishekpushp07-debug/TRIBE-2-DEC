@@ -56,7 +56,12 @@ Each is needed only when its phase starts; a sheet with exact steps and prices w
 - A spend alert: in DigitalOcean's billing settings, a monthly budget of $100 on total spend, with an email at 80% and again at 100% (D-225). Spend alerts email when spending crosses a percentage of a monthly budget, and only the owner or a biller can create them (DigitalOcean's Spend alerts page, read 12 Dec 2026). If it fires, the head re-weighs the storage supplier.
 - Video upload, conversion and delivery (P013 to P017).
 - Live rooms (live-class phases).
-- Payments: Razorpay test mode, and Google Play Console with a payments profile (P020 onward; Google Play Console costs $25 once).
+- Payments (D-227), when their phase arrives:
+  1. Razorpay test mode: create the account; make a test-mode key ID and key secret (no website needed) and a webhook secret; paste each into the host's settings by name. No real money moves in test mode. Phase: the Razorpay adapter's pocket.
+  2. Razorpay live mode: activate the account (its KYC steps are read then); fees unknown until read. Phase: before the first real payment, the owner's call.
+  3. Google Play Console: create the account (US$25 once, read 13 Dec 2026), set up its payments profile, choose the final package name (OA-04), put the app on an internal testing track, and create the in-app products and subscriptions. Phase: P020 onward.
+  4. License testers: name the testers' Gmail accounts (no fee; anyone else is charged real money for a test purchase). Phase: the Play adapter's pocket.
+  5. Server checks: a Google Cloud project with Pub/Sub for real-time notifications, and a service account for the Play Developer API; costs unknown until read. Phase: the Play adapter's pocket.
 - No crash-reporting account: crashes come from Play Console's own reports (D-188).
 - Real SMS for sign-in codes (DLT registration and an SMS supplier): OA-09, before the app first goes online.
 
