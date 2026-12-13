@@ -11,10 +11,10 @@ Scope: the 109 open rows of `plan/progress.csv`: P001 (19 of 35), P002 (30), P00
 - **L1, crucial**: the kinds of `plan/crucial-test.md` (money, sign-in, privacy, data, security, the gate).
   - Spec, then tests first with red logs.
   - A planted-defect list, run to 0 survivors.
-  - One Opus 5.5 review with both lens pairs, and a fix check after any fix.
+  - Reviews as D-213 runs them (amended by D-226): one reviewer per lens on the build, then one new reviewer per lens on the fixed code, which is also the fix check; a third only on a new blocker or major.
   - Opus 5.5 builds.
-- **L2, ordinary code**: spec and tasks in one aim step; tests first; no defect list unless the code guards something.
-  - One Opus 5.5 review. A fix check only after a blocker or major. At most 2 versions.
+- **L2, ordinary code**: spec and tasks in one aim step; tests first; a planted-defect list run by `scripts/mutate.mjs` (Rule 63).
+  - Two independent Opus 5.5 reviewers on each slice (Rule 69). A fix check only after a blocker or major. At most 2 versions.
 - **L3, doc, spike, retired note or mechanical edit**: one agent aims and builds.
   - One Opus 5.5 review. A fix check only after a blocker or major. At most 2 versions.
 
@@ -45,7 +45,7 @@ Scope: the 109 open rows of `plan/progress.csv`: P001 (19 of 35), P002 (30), P00
 | A.X | Decision register | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $6-14 | The head writes decisions (Rule 29): D-225's owner, ruling G1. |
 | A.Y | STATUS and HANDOFF | mechanical edit | L3 | Sonnet 5.5 (xhigh) | K2 job 2; Opus fallback | two Opus 5.5 | $4-9 | Edits from exact text the head gives. |
 | A.Z | Close | mechanical edit | L3 | Sonnet 5.5 (xhigh) | K2 job 3; Opus fallback | two Opus 5.5 | $4-9 | Close commit; the review checks every claimed number. |
-| A.S4 | Move legacy folders | mechanical edit | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $10-22 | Left: re-aim and D-208 tags; lint and gate read its paths. |
+| A.S4 | Move legacy folders | mechanical edit | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $14-30 | Lint and the gate read its paths (kinds 8, 11; ruled L1 by D-226). |
 | A.LINT | Lint is the law | tool script | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $45-110 | Lint config is crucial (kind 11); D-200 plans three versions. |
 | A.COST | Cost per unit | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $2-6 | `scripts/cost-report.py` (D-202) and `scripts/budget.py` (GP) meet it. |
 | A.GP | God's Plan tools | tool script | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $20-45 | Left: CRUCIAL's defect re-run, T006, T007, merge; G1 to G7. |
@@ -151,7 +151,7 @@ P003: $272 to $604. Opus 24, Sonnet 5, retire candidates 1.
 | A.O | Raw-body preservation | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $15-32 | Signature check with a test-double signer (kind 9). |
 | A.P | Remote calls outside transactions | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $1-3 | No remote call or worker yet (D-181, D-190); pairs with P003-A.R. |
 | A.Q | Controllable clock | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $8-18 | Retitled by D-183: database time; tests set timestamps. |
-| A.R | Time rules | ordinary code | L2 | Sonnet 5.5 (xhigh) | K1 job 3; Opus fallback | two Opus 5.5 | $10-22 | A UTC and IST helper pinned by tests; the head may rule it crucial. |
+| A.R | Time rules | crucial code | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $10-24 | The clock is crucial kind 5 (ruled by D-226). |
 | A.S | Metrics | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $1-3 | Outbox and queue metrics move with the outbox (D-181). |
 | A.T | Graceful drain | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $1-3 | No worker (D-190); the API's drain is P002-A.M. |
 | A.U | Load sanity | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $1-3 | 10k outbox jobs move with the outbox (D-181). |
@@ -168,6 +168,8 @@ P003: $272 to $604. Opus 24, Sonnet 5, retire candidates 1.
 P004: $178 to $404. Opus 15, Sonnet 5, retire candidates 10.
 
 ## Totals (if both trials pass)
+
+Superseded on 13 Dec by D-226. The rulings on A.S4 and P004-A.R, Rule 69's two reviewers and Rule 63's defect list on L2 code change these sums. The current totals are generated in `plan/05-builders-all.md` and `plan/05-builders-all.csv`; the rows above stay the source.
 
 | Phase | Open | Opus 5.5 | Sonnet 5.5 | Retire candidates | Low | High |
 |---|---|---|---|---|---|---|
@@ -202,16 +204,16 @@ What is left of the budget:
 - Flag for D-226: Rule 21's wave 0 cap is $858 for P001 to P006, below even the low end here. Rule 22 targets a crucial unit at $80; P002 alone is $287 to $635.
 
 ## Trial plan (Rule 2, Rules 33 and 34)
+The sums in this section, and the phase lines under each table, predate D-226. The generated sums in `plan/05-builders-all.md` supersede them.
 Machine checks come first in both kinds (the judge's change 3).
 
 **K1, test-pinned ordinary code.**
 - Opus 5.5 writes the tests and red logs. Sonnet 5.5 writes the code under them.
 - Opus plants defects that the tests must catch. Two Opus reviewers check each job.
 - Machine checks: the red log recorder, the gate's crucial path check (a Sonnet commit may not touch a listed path), the defect list at 0 survivors.
-- Jobs: P002-A.M, P003-A.T and P004-A.R, the only ordinary code rows in P001 to P004.
-- If the head rules P004-A.R crucial (the clock, kind 5), job 3 becomes the first ordinary code pocket of P005.
+- Jobs: P002-A.M, P003-A.T and P006-A.1F (i18n). D-226 ruled P004-A.R crucial (the clock, kind 5), and P005 is all tool scripts (D-210), so job 3 is P006's first test-pinned pocket.
 - If it passes: $30 to $66 for the three jobs.
-- If it fails at job 1: Opus redoes A.M's code (add $5 to $10); A.T and A.R go to Opus at L2. Total $31 to $68.
+- If it fails at job 1: Opus redoes A.M's code (add $5 to $10); A.T and P006-A.1F go to Opus at L2. Total $31 to $68.
 
 **K2, mechanical edit from exact text** (GODS-PLAN's step 2 names this kind).
 - The head gives the exact text or file list. Sonnet applies it.

@@ -6,13 +6,14 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 
 ## The three numbers
 - Budget left: $8,997 ($10,000 less $1,003.38 measured on the meter at 16:41 IST, 12 Dec).
-- Minimum, everything right the first time: $9,846. It reaches P088 (W9) within the budget.
-- Practical, the most likely cost: $17,316. It reaches P049 (W5) within the budget.
-- Maximum, every cap reached and the Sonnet trials failed: $27,564.
+- Minimum, everything right the first time: $11,302. It reaches P074 (W7) within the budget.
+- Practical, the most likely cost: $19,662. It reaches P043 (W4) within the budget.
+- Maximum, every cap reached and the Sonnet trials failed: $30,795.
+- Keeping Rule 25's $1,078 reserve for defects only (D-226's budget stop), ordinary work at the practical cost reaches P039 (W4).
 - Practical sits at 0.50 of the way from low to cap in every row [guessed; wave 0 measures it].
 
 ## Who builds
-- Open pockets: 3,717. Opus 5.5 (extra effort): 1,764. Sonnet 5.5 (extra effort), after its trial: 1,937. Retire candidates: 16.
+- Open pockets: 3,717. Opus 5.5 (extra effort): 1,765. Sonnet 5.5 (extra effort), after its trial: 1,936. Retire candidates: 16.
 - Opus share of build pockets: 31.7%, inside Rule 32's 28% to 32%. Aim, converge, reviews and retire notes are outside the count.
 - Opus builds every crucial pocket (`plan/crucial-test.md`), every tool script (D-210), every documented read (D-224) and the hardest others.
 - In a feature unit: migration, row security and contracts are always Opus. A unit with crucial pockets adds its rule, second-account, retry, race, adversarial and outbox tests.
@@ -23,22 +24,22 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 
 | Wave | God's Plan cap | Low | Practical | Max | Practical ÷ cap |
 |---|---|---|---|---|---|
-| W0 Foundation and tools | $858 | $1,188 | $1,954 | $2,796 | 2.3x |
-| W1 Accounts and the first video | $970 | $1,045 | $1,855 | $2,992 | 1.9x |
-| W2 The paywall and the ledger | $866 | $894 | $1,588 | $2,564 | 1.8x |
-| W3 Classes: a recorded course | $726 | $815 | $1,444 | $2,326 | 2.0x |
-| W4 Classes: live batches | $806 | $898 | $1,591 | $2,564 | 2.0x |
-| W5 Money out, money back, reviewers | $1,158 | $1,170 | $2,078 | $3,364 | 1.8x |
-| W6 Micro-drama | $802 | $934 | $1,652 | $2,660 | 2.1x |
-| W7 Fan club | $970 | $1,014 | $1,799 | $2,906 | 1.9x |
-| W8 Safety, privacy and release | $838 | $882 | $1,566 | $2,528 | 1.9x |
-| W9 The finish list | $778 | $928 | $1,645 | $2,644 | 2.1x |
-| Launch | $150 | $78 | $144 | $218 | 1.0x |
-| Total | $8,922 + $1,078 reserve | $9,846 | $17,316 | $27,564 | |
+| W0 Foundation and tools | $858 | $1,227 | $2,016 | $2,876 | 2.3x |
+| W1 Accounts and the first video | $970 | $1,200 | $2,104 | $3,336 | 2.2x |
+| W2 The paywall and the ledger | $866 | $1,018 | $1,788 | $2,840 | 2.1x |
+| W3 Classes: a recorded course | $726 | $971 | $1,695 | $2,672 | 2.3x |
+| W4 Classes: live batches | $806 | $1,063 | $1,857 | $2,930 | 2.3x |
+| W5 Money out, money back, reviewers | $1,158 | $1,337 | $2,346 | $3,734 | 2.0x |
+| W6 Micro-drama | $802 | $1,127 | $1,963 | $3,088 | 2.4x |
+| W7 Fan club | $970 | $1,168 | $2,048 | $3,250 | 2.1x |
+| W8 Safety, privacy and release | $838 | $1,012 | $1,777 | $2,818 | 2.1x |
+| W9 The finish list | $778 | $1,100 | $1,920 | $3,024 | 2.5x |
+| Launch | $150 | $80 | $148 | $224 | 1.0x |
+| Total | $8,922 + $1,078 reserve | $11,302 | $19,662 | $30,795 | |
 
 ## What this means
-- The low ends sit near God's Plan's own targets (Rule 22), so the minimum is about the budget. It has never been reached yet.
-- At the practical cost the budget pays for about half the build. Lighter checking is already counted, so the rest needs a measured method change or more budget.
+- The low ends sit near God's Plan's own targets (Rule 22) plus Rules 63 and 69 on all code (D-226). Even the minimum is above the budget left, and it has never been reached yet.
+- At the practical cost the budget pays for a little under half the build. Lighter checking is already counted, so the rest needs a measured method change or more budget, which is the owner's decision (D-226's budget stop).
 - Order of work stays God's Plan's: wave by wave, each phase one unit, each pocket capped at its high end, a forecast after every unit (Rule 21).
 - After wave 0 and wave 1 the bands are corrected from `plan/cost-ledger.csv`, and the owner gets the new three numbers.
 

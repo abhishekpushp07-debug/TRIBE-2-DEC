@@ -61,6 +61,10 @@ rule("B-4", "B.4 Device regression", "mechanical edit", "L3", "k2", 1, 3, 4, "Ru
 # The head's own work per phase: briefs, rulings, fold, register, report, HANDOFF.
 rule("OH", "Head's work per phase (P005 to P100)", "head work", "-", "overview", 3, 8, why="Briefs, rulings and the fold.")
 rule("OH-W0", "Head's work per phase (P001 to P004)", "head work", "-", "overview", 10, 22.5, why="Plan 04's $40 to $90, split over 4 phases.")
+# D-226: L2 code keeps Rule 69's two reviewers per slice and Rule 63's planted defects.
+rule("UP-L2", "Added to every open L2 code row (ordinary code, tool script, tool run)", "uplift", "L2", "overview", 0.9, 2.0,
+     why="Rule 69's second reviewer and Rule 63's defect list (D-226).")
+CODE_KINDS = ("ordinary code", "tool script", "tool run")
 
 # Wave gates (P019, P029, P037, P046, P057, P066, P076, P086, P099).
 G = [("A", "Freeze the wave", "doc", "L3", "overview", 1, 3), ("B", "Full suite", "mechanical edit", "L3", "k2", 1, 3),
@@ -282,6 +286,13 @@ def build():
         rec.update(kind=kind, level=level, tag=tag, builder=b, trial=t, reviewer=rv, code=code, low=lo, high=hi, max=mx, why=why)
         out.append(rec)
     if missing: sys.exit("units missing from plan/crucial-units.csv: " + ", ".join(sorted(missing)))
+    ul, uh, um = RULES["UP-L2"][7], RULES["UP-L2"][8], RULES["UP-L2"][9]
+    for rec in out:
+        if rec["id"] == "P006-A.1F":  # K1 job 3 (D-226: P004-A.R is crucial, P005 is all tool scripts)
+            rec["trial"], rec["reviewer"] = "K1 job 3; Opus fallback", "two Opus 5.5"
+        rec["up"] = 1 if (rec["level"] == "L2" and rec["kind"] in CODE_KINDS and rec["status"] != "done") else 0
+        rec["base"] = (rec["low"], rec["high"], rec["max"])
+        rec["low"], rec["high"], rec["max"] = rec["low"] + ul * rec["up"], rec["high"] + uh * rec["up"], rec["max"] + um * rec["up"]
     return out
 
 def overhead(ph):
@@ -360,12 +371,14 @@ def write_xlsx(out, path, budget, spent, pp):
         vals = [r["id"], r["phase"], r["wave"], r["unit"], r["unit_crucial"], r["title"], r["status"], r["kind"], r["level"],
                 r["tag"], band, r["builder"], r["trial"], r["reviewer"], r["code"]]
         for j, v in enumerate(vals, 1): ws_a.cell(row=x, column=j, value=v).font = f_norm
+        upf = lambda col: (f'+IF(AND($I{x}="L2",OR($H{x}="ordinary code",$H{x}="tool script",$H{x}="tool run"),$G{x}<>"done"),'
+                           f'INDEX({rcol(col)},MATCH("UP-L2",{RC},0)),0)')
         if r["code"] in ("plan 04", "done"):
-            for j, v in ((16, r["low"]), (17, r["high"]), (19, r["max"])):
-                c = ws_a.cell(row=x, column=j, value=v); c.font = f_in; c.number_format = money2
+            for j, v, col in ((16, r["base"][0], "I"), (17, r["base"][1], "J"), (19, r["base"][2], "K")):
+                c = ws_a.cell(row=x, column=j, value=f"={v}{upf(col)}"); c.font = f_in; c.number_format = money2
         else:
             for j, col in ((16, "I"), (17, "J"), (19, "K")):
-                c = ws_a.cell(row=x, column=j, value=f'=IF($G{x}="done",0,INDEX({rcol(col)},MATCH($O{x},{RC},0)))')
+                c = ws_a.cell(row=x, column=j, value=f'=IF($G{x}="done",0,INDEX({rcol(col)},MATCH($O{x},{RC},0)){upf(col)})')
                 c.font = f_link; c.number_format = money2
         c = ws_a.cell(row=x, column=18, value=f"=P{x}+Summary!$C$9*(Q{x}-P{x})"); c.font = f_norm; c.number_format = money2
         ws_a.cell(row=x, column=20, value=r["why"]).font = f_norm
@@ -449,6 +462,7 @@ def write_xlsx(out, path, budget, spent, pp):
     rows_in = [(5, "Total budget $", budget, money, "The owner's budget (GODS-PLAN.md)."),
                (6, "Spent so far $", spent, money2, "Measured: the session meter at 16:41 IST, 12 Dec 2026, less the 10 Dec starting reading."),
                (7, "Budget left $", "=C5-C6", money, ""),
+               (8, "Of which Rule 25's reserve, for defects only $", 1078, money, "D-226's budget stop: ordinary work stops at $8,922 of spend; the reserve is never for a method that wandered."),
                (9, "Practical point (0 = low, 1 = cap)", pp, "0.00", "Inferred: this week nearly every pocket had one major finding and one fix round, so the middle of each band is the honest guess.")]
     for r_, lab, v, fmt, note in rows_in:
         s.cell(row=r_, column=2, value=lab).font = f_norm
@@ -466,7 +480,8 @@ def write_xlsx(out, path, budget, spent, pp):
            (19, "Last phase paid for at the practical cost", f'=IF(C18=0,"none",INDEX({pcol("A")},C18))', "@", ""),
            (20, "Its wave", f'=IF(C18=0,"-",INDEX({pcol("B")},C18))', "@", ""),
            (21, "Phases fully paid for at the minimum cost", f'=COUNTIF({pcol("R")},">=0")', num, ""),
-           (22, "Last phase paid for at the minimum cost", f'=IF(C21=0,"none",INDEX({pcol("A")},C21))', "@", "")]
+           (22, "Last phase paid for at the minimum cost", f'=IF(C21=0,"none",INDEX({pcol("A")},C21))', "@", ""),
+           (23, "Last phase paid for at the practical cost, reserve kept", f'=IF(COUNTIF({pcol("O")},"<="&(C7-C8))=0,"none",INDEX({pcol("A")},COUNTIF({pcol("O")},"<="&(C7-C8))))', "@", "Ordinary work only, as D-226's budget stop allows.")]
     for r_, lab, v, fmt, note in tot:
         s.cell(row=r_, column=2, value=lab).font = f_bold if r_ in (12, 13, 14) else f_norm
         c = s.cell(row=r_, column=3, value=v); c.number_format = fmt; c.font = f_link
@@ -514,11 +529,11 @@ def write_md(out, tt, budget, spent, pp, share):
     n_opus = sum(r["builder"].startswith("Opus") and r["kind"] != "retire candidate" for r in opn)
     n_son = sum(r["builder"].startswith("Sonnet") for r in opn)
     n_ret = sum(r["kind"] == "retire candidate" for r in opn)
-    def last_paid(key):
+    def last_paid(key, limit=None):
         run, last = 0, "none"
         for t in tt:
             run += t[key]
-            if run > left: break
+            if run > (left if limit is None else limit): break
             last = t["phase"] + " (" + t["wave"] + ")"
         return last
     L = ["# Who builds every pocket, and what the whole build costs (12 Dec 2026)", "",
@@ -530,6 +545,7 @@ def write_md(out, tt, budget, spent, pp, share):
          f"- Minimum, everything right the first time: ${lo:,.0f}. It reaches {last_paid('low')} within the budget.",
          f"- Practical, the most likely cost: ${pr:,.0f}. It reaches {last_paid('practical')} within the budget.",
          f"- Maximum, every cap reached and the Sonnet trials failed: ${mx:,.0f}.",
+         f"- Keeping Rule 25's $1,078 reserve for defects only (D-226's budget stop), ordinary work at the practical cost reaches {last_paid('practical', left - 1078)}.",
          f"- Practical sits at {pp:.2f} of the way from low to cap in every row [guessed; wave 0 measures it].", "",
          "## Who builds",
          f"- Open pockets: {len(opn):,}. Opus 5.5 (extra effort): {n_opus:,}. Sonnet 5.5 (extra effort), after its trial: {n_son:,}. Retire candidates: {n_ret}.",
@@ -546,8 +562,8 @@ def write_md(out, tt, budget, spent, pp, share):
         L.append(f"| {w if w == WAVE_NAME[w] else w + " " + WAVE_NAME[w]} | ${CAPS[w]:,} | ${wl:,.0f} | ${wp:,.0f} | ${wm:,.0f} | {wp / CAPS[w]:.1f}x |")
     L += [f"| Total | $8,922 + $1,078 reserve | ${lo:,.0f} | ${pr:,.0f} | ${mx:,.0f} | |", "",
           "## What this means",
-          "- The low ends sit near God's Plan's own targets (Rule 22), so the minimum is about the budget. It has never been reached yet.",
-          "- At the practical cost the budget pays for about half the build. Lighter checking is already counted, so the rest needs a measured method change or more budget.",
+          "- The low ends sit near God's Plan's own targets (Rule 22) plus Rules 63 and 69 on all code (D-226). Even the minimum is above the budget left, and it has never been reached yet.",
+          "- At the practical cost the budget pays for a little under half the build. Lighter checking is already counted, so the rest needs a measured method change or more budget, which is the owner's decision (D-226's budget stop).",
           "- Order of work stays God's Plan's: wave by wave, each phase one unit, each pocket capped at its high end, a forecast after every unit (Rule 21).",
           "- After wave 0 and wave 1 the bands are corrected from `plan/cost-ledger.csv`, and the owner gets the new three numbers.", "",
           "## Labels",

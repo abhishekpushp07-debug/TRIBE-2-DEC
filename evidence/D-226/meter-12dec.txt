@@ -1,0 +1,13 @@
+# The session meter as read for D-226 (12 Dec 2026, 16:41 IST)
+# Source: the session's own usage report, read by the head. Token counts only; no keys or names.
+cost_usd_total=4089.24
+cost_usd_at_budget_start_10dec_0000_IST=3085.86
+spent_since_budget_start=1003.38
+cache_read_tokens=8277564785
+cache_write_tokens=228876904
+input_tokens=6582957
+output_tokens=64252453
+# [inferred] Shares at Opus 5.5 list prices: cache reads $0.20 per million, cache writes $5 per million
+# (1.25 times input, which fits the reported total better than 2 times), input $4, output $20.
+# cache reads $1,655.5 (40.3%), output $1,285.0 (31.3%), cache writes $1,144.4 (27.8%), input $26.3 (0.6%);
+# sum $4,111, about $22 above the reported total because some tokens ran on other models.
