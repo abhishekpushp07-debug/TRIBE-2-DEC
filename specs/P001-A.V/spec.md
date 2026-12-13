@@ -74,7 +74,7 @@ kharch karta hai, na kuch deploy karta hai. Aapko abhi kuch karna nahi hai.
 **Connections and TLS (handed to V by R, `specs/P001-A.R/spec.md:176-181`).**
 - K13 [documented and inferred, R3: `specs/P001-A.R/spec.md:93-110`, ruling :267] The API's pool of 10 and the job's 1 connect
   straight to the cluster, no DigitalOcean pool (Q1 A); the 1 GiB plan gives 22; a deploy that overlaps the old and new API with
-  the job reaches 10 + 10 + 1 = 21 [inferred; how App Platform overlaps a deploy was not read].
+  the job reaches 10 + 10 + 1 = 21 [inferred; overlap not documented, src:56].
 - K14 [documented, R6: `specs/P001-A.R/spec.md:137-154`] DigitalOcean's connection details use `sslmode` require, which encrypts
   but does not verify the server; verify-full adds the CA certificate, which an app spec binds as `CA_CERT`; the API and the
   migrator pass only a connection string (`apps/api/src/db.ts:6`, `db/migrate.mjs:50`) [measured]; whether node-postgres 8.23.1
@@ -93,15 +93,11 @@ kharch karta hai, na kuch deploy karta hai. Aapko abhi kuch karna nahi hai.
 - K17 [measured] D-221: App Platform instance sizes and build limits are read by V and P002-A.Q before `.do/app.yaml` names a
   size (register :1176); P007-A.PIN re-runs at the size V and P002-A.Q choose (`HANDOFF.md`, progress line).
 
-**Not documented here** (no web read at T001; Q1): App Platform's health checks and what a failed check or a process exit does;
-how a deploy starts the new instance and stops the old (overlap, SIGTERM grace); whether a failed PRE_DEPLOY job stops the deploy;
-how a deploy is rolled back; instance sizes, memory and monthly prices; the proxy hops in front of a service (for `trust proxy`);
-whether node-postgres 8.23.1 verifies the server under `sslmode=require`.
+**Not documented at T001** (no web read then): T002's read answers most of it; the Answers name what stays not documented.
 
 ## Requirements
 
-Each answer goes into this spec at T003 with its file:line or `evidence/P001-A.V/sources.txt` line and its label; the entry
-(R9) carries the choices.
+The answers follow the requirements; the entry (R9) carries the choices.
 - **R1. Reach here.** How the API is reached in the session: `make testdb`, then `node db/migrate.mjs up` as `owner_migrator`,
   then the built API on loopback port 8002 as `app_user`, checked by `GET /api/health`; how the emulator in CI reaches a host
   port (K5) for P006-A.1O; demo mode until a server is live. *Success:* each step with its file:line; nothing here that needs an
@@ -217,7 +213,7 @@ not committed, and pasted at T009.
 - A migration: `node db/migrate.mjs down [n]` as `owner_migrator` (`db/migrate.mjs:6`, :93), each with its pair (:33)
   [measured]; once real data exists, a `down` that drops a column or table loses its rows [inferred]; point-in-time restore,
   7 days, makes a new cluster (K15) [documented].
-- The entry: its Undo line (before the first deploy, delete the parts of `.do/app.yaml` it set; the plain process stays).
+- The entry: its Undo line.
 - Pod parts (K11): the session's proof is F's plain-process run (`specs/P001-A.F/spec.md:65-70`), App Platform's is P002-A.Y's
   first live check; P002-A.Y deletes them, as D-220's three lines (register :1155, :1157, :1158) will say (Q4 A). V deletes
   nothing.
@@ -241,19 +237,16 @@ not committed, and pasted at T009.
   writes OA-08's steps (`specs/P001-A.R/spec.md:181-186`) [measured].
 - The API's size and cost (Q3 A): `apps-s-1vcpu-0.5gb`, 1 shared vCPU, 512 MiB, $5.00 a month (src:84) [documented], about four
   times F's 127 MiB (K9) [inferred]; billed per second, a job only while it runs (src:86); a build gets 15 GiB against F's
-  458 MiB peak (src:96) [documented]. The app spec's default slug `basic-xxs` (src:45) is not in that table, so the slug is written
-  [inferred]. BLR1's own price is not documented here (src:88; P002-A.Q). The line goes under OA-05 at the fold. V does none of
-  these acts.
+  458 MiB peak (src:96) [documented]. BLR1's own price is not documented here (src:88; P002-A.Q). The line goes under OA-05 at
+  the fold. V does none of these acts.
 
 **The defaults against the read.**
-- Q1 A stands: T002 read 8 pages and found 34 of 40 facts.
+- Q1 A stands: T002 read 8 pages.
 - Q2 A stands: a failing `health_check` stops traffic and only `liveness_health_check` restarts (src:22, :41), so `/api/health`
   as the readiness check makes no restart loop; it must not be the liveness check.
-- Q3 A stands: the table gives sizes and monthly prices (src:84); V names `apps-s-1vcpu-0.5gb` at $5.00; BLR1's price goes to
-  P002-A.Q (src:88).
+- Q3 A stands: the table gives sizes and monthly prices (src:84); V names `apps-s-1vcpu-0.5gb` at $5.00 (R8).
 - Q4 A stands: nothing read bears on who deletes the pod parts.
-- Q5 A stands, on the private URL: the app can join the cluster's VPC (src:34); verify-full needs a URL without `sslmode`
-  (src:124).
+- Q5 A stands, on the private URL: the app can join the cluster's VPC (src:34).
 
 ## Out of scope (what V must not do)
 
