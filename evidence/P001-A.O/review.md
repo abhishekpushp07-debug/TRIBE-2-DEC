@@ -51,3 +51,23 @@ runs (D-213).
 | O9-5: "a refreshed one lasts 10 minutes" (heading, HANDOFF) where the source and docs say at least 10 minutes | minor | wrong wording | "at least 10 minutes"; the heading no longer states it | proposals (scratch, v3) |
 | O9-6: "every token is refused" after TTL plus 60 s is wrong for a refreshed token | minor | wrong claim | The sentence is gone; the Reason names each gap a rule closes | proposals (scratch, v3) |
 | O9-7: the spec's breakdown of the 20 lines rested on the uncommitted re-run log inside the Measured section, "5 s apart" was ambiguous, and R6's 6 lines unexplained | minor | unsupported figure | The spec says the output does not break them down and points here; O-C5's row holds the breakdown, clarified | b1ff9ed |
+
+## The third reader (D-213; 13 Dec 2026, on 06e50e7, D-228 version 3 and the texts, v2 against v3): no blocker, 2 majors (both deliberate-only), 8 minors
+
+The reader worked out, from v1.14.0's source, whether a removed viewer can still join if P041 and P043 follow D-228's rules: on a
+server we run, only through two races and a restart; on LiveKit Cloud it is unknown, since nothing was measured there. Every source
+line D-228 cited checked out. The head's ruling is final (D-213): D-228 keeps the direction and names every gap, and P041 and P043
+specify the exact protocol as crucial code and plant each gap as a defect.
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| O3-1: a join already past the token check when the revocation is stored stays, since revocation is checked only at authorisation (`auth.go:114`); removing a participant not yet registered still stores the revocation and, with `revoke_token_ts`, reports success (`roomservice.go:273-281`, :288-294) | major, deliberate-only (or a reconnect by chance) | race | Rule 2: 15 s after the removal, check the viewer is absent and remove again until it is; rule 4 plants a join in flight at the removal | proposals (scratch, v4) |
+| O3-2: `revoke_token_ts` one second after the removal's second leaves open a token minted after it (our endpoint before its refusal, a refresh mid-removal, a LiveKit clock ahead of ours), since the comparison is strict | major, deliberate-only | race | Rule 2's order: the endpoint refuses first; `revoke_token_ts` is our clock plus 30 s, inside the server's 60 s window; rule 4 plants a token minted after the revocation time | proposals (scratch, v4) |
+| O3-3: a single server keeps revocations in memory; a restart within 11m10s drops them | minor | design gap | Rule 3: Redis, or no restart within 11m10s of a removal; rule 4 plants the restart | proposals (scratch, v4) |
+| O3-4: no doc read names `revoke_token_ts`, yet rule 2 required it on Cloud | minor | unsupported rule | Evidence says no doc names it; on Cloud, rules 2 and 4 count only after the sandbox test shows Cloud honours it | proposals (scratch, v4) |
+| O3-5: "within 60 s of a refresh" met by the refresh at the join, leaving the 5-minute refresh untested | minor | test gap | Rule 4: a rejoin with the 5-minute refresh, 5 to 6 minutes after the join | proposals (scratch, v4) |
+| O3-6: the citations stopped before `roomservice.go:269` and left out the stores' expiry code | minor | incomplete citation | `roomservice.go:262-270`, `localstore.go:324-353`, `redisstore.go:964-983` cited | proposals (scratch, v4) |
+| O3-7: "stayed past `exp` plus 90 s" cited the tool's comment line :233, not the outcome | minor | wrong citation | Cited :233 to :240 | proposals (scratch, v4) |
+| O3-8: the section's trailing [measured] covered the source's `tokenLeeway`, which is documented | minor | wrong label | The source has its own [documented] clause | proposals (scratch, v4) |
+| O3-9: the HANDOFF line read as if Cloud had been tested, and the report line kept v2's wording | minor | wrong wording | HANDOFF: "will be tested by the first live-rooms pocket"; report line: "D-228: revocation time, 10-min tokens" (155 characters with a 7-character commit) | proposals (scratch, v4) |
+| O3-10: Reason (a) dropped the longer token's window | minor | understated risk | "or, with a longer token, until its `exp` plus 60 s" restored | proposals (scratch, v4) |
