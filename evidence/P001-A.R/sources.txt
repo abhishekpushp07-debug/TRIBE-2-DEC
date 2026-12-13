@@ -1,0 +1,353 @@
+made at c83ca4d
+$ # one bash shell runs every $ line in order: page puts a page in P as text (P's page, &nbsp; read as a space); q prints one fact of P, or "not found"; sect cuts one section of A
+$ date -u +%F
+2026-12-13
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&nbsp;/ /g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }; sect() { awk -v s="$1" '{i=index($0,s); if(i){r=substr($0,i); j=index(r," This request "); if(j) print substr(r,1,j-1)}}' <<<"$A"; }
+$ # part puts in P the text of A between its first heading $1 and the next $2 (both must be there, in that order), or prints "not found: $3"
+$ part() { if [[ $A == *"$1"*"$2"* ]]; then P=${A#*"$1"}; P=${P%%"$2"*}; else P=; echo "not found: $3"; fi; }
+$ # R1, BLR1 first. The plan's platform/availability-matrix/ is not a page; the regional table is platform/regional-availability/ (as in N)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/platform/availability-matrix/
+404
+$ page https://docs.digitalocean.com/platform/regional-availability/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 4 Dec 2026
+$ q 'BLR1 is Bangalore' 'BLR1 Bangalore, India blr1'
+BLR1 Bangalore, India blr1
+$ q 'PostgreSQL engine in BLR1' 'Database Engine( [A-Z0-9]{4})+ PostgreSQL( [A-Z0-9]{4}: Available)* BLR1: Available'
+Database Engine NYC1 NYC2 NYC3 AMS3 SFO2 SFO3 SGP1 LON1 FRA1 TOR1 BLR1 SYD1 ATL1 RIC1 MKC1 MEM1 PostgreSQL NYC1: Available NYC2: Available NYC3: Available AMS3: Available SFO2: Available SFO3: Available SGP1: Available LON1: Available FRA1: Available TOR1: Available BLR1: Available
+$ q 'PostgreSQL Shared CPU nodes in BLR1' 'PostgreSQL PostgreSQL Machine Type( [A-Z0-9]{4})+ Shared CPU( [A-Z0-9]{4}: (Available|Limited availability: [^:]*\.))* BLR1: Available'
+PostgreSQL PostgreSQL Machine Type NYC1 NYC2 NYC3 AMS3 SFO2 SFO3 SGP1 LON1 FRA1 TOR1 BLR1 SYD1 ATL1 RIC1 MKC1 MEM1 Shared CPU NYC1: Available NYC2: Available NYC3: Available AMS3: Available SFO2: Limited availability: Premium AMD CPUs are not available. SFO3: Available SGP1: Available LON1: Available FRA1: Available TOR1: Available BLR1: Available
+$ page https://docs.digitalocean.com/products/databases/postgresql/details/limits/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'Standard Edition majors and default' 'Standard Edition supports PostgreSQL v15, v16, v17, and v18 for new clusters\. New Standard Edition clusters default to v18\.'
+Standard Edition supports PostgreSQL v15, v16, v17, and v18 for new clusters. New Standard Edition clusters default to v18.
+$ q 'Advanced Edition majors and default' 'Advanced Edition supports PostgreSQL v16, v17, and v18\. New Advanced Edition clusters default to v18\.'
+Advanced Edition supports PostgreSQL v16, v17, and v18. New Advanced Edition clusters default to v18.
+$ q 'Standard Edition plan change' 'Beginning 15 October 2026 for new accounts and 30 November 2026 for all accounts, new Standard Edition clusters cannot use plans with more than 4 GiB of RAM or add standby or read-only nodes\.'
+Beginning 15 October 2026 for new accounts and 30 November 2026 for all accounts, new Standard Edition clusters cannot use plans with more than 4 GiB of RAM or add standby or read-only nodes.
+$ q 'Shared CPU and Advanced Edition' 'Basic - Shared CPU plans aren.{1,3}t available for Advanced Edition\.'
+Basic - Shared CPU plans aren't available for Advanced Edition.
+$ q 'standby nodes and 1 vCPU plans' 'Standby nodes are supported for PostgreSQL clusters on most editions and configurations, except select 1 vCPU Shared CPU plans\.'
+Standby nodes are supported for PostgreSQL clusters on most editions and configurations, except select 1 vCPU Shared CPU plans.
+$ q 'backend connections per plan' 'The number of available backend connections varies by plan size: Plan Size Available Backend Connections 1 GiB RAM 22 2 GiB RAM 47 4 GiB RAM 97 8 GiB RAM 197 16 GiB RAM 397'
+The number of available backend connections varies by plan size: Plan Size Available Backend Connections 1 GiB RAM 22 2 GiB RAM 47 4 GiB RAM 97 8 GiB RAM 197 16 GiB RAM 397
+$ q 'PgBouncer pools per cluster' 'Each database cluster supports 21 PgBouncer pools and up to 1,000 connections, depending on the plan size\.'
+Each database cluster supports 21 PgBouncer pools and up to 1,000 connections, depending on the plan size.
+$ q 'no superuser' 'To maintain cluster stability, users cannot access the superuser role\.'
+To maintain cluster stability, users cannot access the superuser role.
+$ q 'default database and user kept' 'You cannot delete the default database and user\.'
+You cannot delete the default database and user.
+$ q 'point-in-time window' 'Point-in-time-recovery \(PITR\) is limited to the last 7 days\.'
+Point-in-time-recovery (PITR) is limited to the last 7 days.
+$ q 'restore makes a new node' 'When you restore from a backup, you must restore to a new node and re-add any read-only or standby nodes\.'
+When you restore from a backup, you must restore to a new node and re-add any read-only or standby nodes.
+$ q 'trusted sources limit' 'By default, database clusters only support up to 2,000 IP addresses as trusted sources\.'
+By default, database clusters only support up to 2,000 IP addresses as trusted sources.
+$ q 'VPC is regional' 'VPC networks are only available to resources, accounts, and teams in the same region as the VPC network\.'
+VPC networks are only available to resources, accounts, and teams in the same region as the VPC network.
+$ q 'no Cloud Firewalls' 'You can.{1,3}t use DigitalOcean.{1,3}s Cloud Firewalls with managed databases\.'
+You can't use DigitalOcean's Cloud Firewalls with managed databases.
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/create/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 8 Dec 2026
+$ q 'majors for new clusters' 'We currently support PostgreSQL major versions 15, 16, 17, and 18 for new Standard Edition clusters\. Advanced Edition supports v16, v17, and v18 and defaults to v18\.'
+We currently support PostgreSQL major versions 15, 16, 17, and 18 for new Standard Edition clusters. Advanced Edition supports v16, v17, and v18 and defaults to v18.
+$ q 'minor of a new cluster' 'Clusters are provisioned with the latest supported minor release within a major version\.'
+Clusters are provisioned with the latest supported minor release within a major version.
+$ page https://docs.digitalocean.com/products/databases/version-support-policy/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 29 Oct 2026
+$ q 'end of availability means' 'End of availability: The date after which you can no longer create a cluster using the version\.'
+End of availability: The date after which you can no longer create a cluster using the version.
+$ q '18 on Standard Edition' 'Version Lifecycle Status End of Availability End of Life 18 EOL scheduled 7 May 2030 7 November 2030'
+Version Lifecycle Status End of Availability End of Life 18 EOL scheduled 7 May 2030 7 November 2030
+$ q '18 on Advanced Edition' 'Version Lifecycle Status End of Availability End of Life 18 No announced EOL No announced date No announced date'
+Version Lifecycle Status End of Availability End of Life 18 No announced EOL No announced date No announced date
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/upgrade-version/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 12 Nov 2026
+$ q 'major upgrade in place with downtime' 'Major version upgrades run in place on the primary node and cause downtime that can last longer than a routine maintenance update\.'
+Major version upgrades run in place on the primary node and cause downtime that can last longer than a routine maintenance update.
+$ q 'fork before upgrading' 'Before upgrading a production cluster, fork it and test the upgrade on the fork\.'
+Before upgrading a production cluster, fork it and test the upgrade on the fork.
+$ q 'no undo' 'Once the upgrade starts, you cannot restore the PostgreSQL instance to the previous version\.'
+Once the upgrade starts, you cannot restore the PostgreSQL instance to the previous version.
+$ q 'old backups after an upgrade' 'you can no longer use its past backups for procedures such as Point In Time Recovery \(PITR\), since they were created with an earlier version of PostgreSQL'
+you can no longer use its past backups for procedures such as Point In Time Recovery (PITR), since they were created with an earlier version of PostgreSQL
+$ # R2
+$ page https://docs.digitalocean.com/products/databases/postgresql/details/pricing/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 30 Sep 2026
+$ q 'single node price' 'Single node clusters begin at \$15\.00 per month for a single node cluster with 1 GiB of RAM\.'
+Single node clusters begin at $15.00 per month for a single node cluster with 1 GiB of RAM.
+$ q 'high availability price' 'High availability clusters begin at \$30\.00 per month for a 2 GiB RAM/1 vCPU primary node with at least one \$30\.00 per month matching standby node for automatic failover\.'
+High availability clusters begin at $30.00 per month for a 2 GiB RAM/1 vCPU primary node with at least one $30.00 per month matching standby node for automatic failover.
+$ q 'Standard Edition extra storage' 'Additional storage you add to a Standard Edition cluster costs \$0\.215 per GiB per month\.'
+Additional storage you add to a Standard Edition cluster costs $0.215 per GiB per month.
+$ q 'Advanced Edition prices' 'Advanced Edition clusters begin at \$130\.00 per month for an 8 GiB RAM/2 vCPU primary node\. Standby nodes for high availability and read-only nodes bill at the same rate as the primary node\. Additional storage costs \$0\.115 per GiB per month\.'
+Advanced Edition clusters begin at $130.00 per month for an 8 GiB RAM/2 vCPU primary node. Standby nodes for high availability and read-only nodes bill at the same rate as the primary node. Additional storage costs $0.115 per GiB per month.
+$ q 'traffic' 'Traffic to and from managed databases does not count against your bandwidth billing transfer allowance\.'
+Traffic to and from managed databases does not count against your bandwidth billing transfer allowance.
+$ q 'backups priced' '[^.]*[Bb]ackups? (are|is) (included|free|billed|charged)[^.]*\.'
+not found: backups priced
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/add-standby-nodes/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'standby takes over' 'In a database cluster, standby nodes maintain a copy of the primary node\. If the primary node fails, a standby node is automatically promoted to replace it\.'
+In a database cluster, standby nodes maintain a copy of the primary node. If the primary node fails, a standby node is automatically promoted to replace it.
+$ q 'standby count' 'Clusters can have up to two standby nodes\. At least one standby node is necessary for a high availability cluster configuration\.'
+Clusters can have up to two standby nodes. At least one standby node is necessary for a high availability cluster configuration.
+$ q 'standby needs 2 GB' 'Due to the memory requirements of replication, standby nodes are only supported for plans with 2 GB of RAM or more\.'
+Due to the memory requirements of replication, standby nodes are only supported for plans with 2 GB of RAM or more.
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/resize/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 7 Dec 2026
+$ q 'standby on resize' 'In the Maximize uptime for critical workloads section \(for plans with 2 GB RAM or higher\), you can add standby nodes\.'
+In the Maximize uptime for critical workloads section (for plans with 2 GB RAM or higher), you can add standby nodes.
+$ q 'added storage and nodes' '[A-Za-z ]{0,20}added storage is the increment multiplied by the number of nodes\.'
+ The total added storage is the increment multiplied by the number of nodes.
+$ page https://www.digitalocean.com/pricing/managed-databases
+$ q 'a page date (none seen on the pricing page)' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
+not found: a page date (none seen on the pricing page)
+$ q 'backups priced on this page' '[^.]*[Bb]ackups? (are|is) (included|free|billed|charged)[^.]*\.'
+not found: backups priced on this page
+$ A=$P; part 'PostgreSQL StandardPostgreSQL' 'MySQL StandardMySQL' "PostgreSQL Standard's plan table, from its heading to MySQL's"
+$ q 'the table shown without JavaScript' 'Edition:StandardAdvancedType of node:BasicGeneral PurposeStorage OptimizedCPU options:RegularPremium IntelPremium AMDAdditional nodes:012MemoryvCPUsDisk\$/hr\$/mo'
+Edition:StandardAdvancedType of node:BasicGeneral PurposeStorage OptimizedCPU options:RegularPremium IntelPremium AMDAdditional nodes:012MemoryvCPUsDisk$/hr$/mo
+$ q '1 GiB plan' '1 GiB1 vCPUStorage range: 10 GiB - 30 GiB\. \$0\.215/GiB/mo, 10 GiB increments\.\$0\.02254\$15\.15'
+1 GiB1 vCPUStorage range: 10 GiB - 30 GiB. $0.215/GiB/mo, 10 GiB increments.$0.02254$15.15
+$ q '2 GiB plan' '2 GiB1 vCPUStorage range: 30 GiB - 60 GiB\. \$0\.215/GiB/mo, 10 GiB increments\.\$0\.04531\$30\.45'
+2 GiB1 vCPUStorage range: 30 GiB - 60 GiB. $0.215/GiB/mo, 10 GiB increments.$0.04531$30.45
+$ q '4 GiB plan' '4 GiB2 vCPUsStorage range: 60 GiB - 120 GiB\. \$0\.215/GiB/mo, 10 GiB increments\.\$0\.09063\$60\.90'
+4 GiB2 vCPUsStorage range: 60 GiB - 120 GiB. $0.215/GiB/mo, 10 GiB increments.$0.09063$60.90
+$ q '8 GiB plan' '8 GiB4 vCPUsStorage range: 140 GiB - 280 GiB\. \$0\.215/GiB/mo, 10 GiB increments\.\$0\.18170\$122\.10'
+8 GiB4 vCPUsStorage range: 140 GiB - 280 GiB. $0.215/GiB/mo, 10 GiB increments.$0.18170$122.10
+$ # the page's own plan data (JSON inside the page, its quotes escaped): PostgreSQL's plans, from its key to openSearch's; then, the whole page again (P=$A), PostgreSQL's storage prices
+$ part '\"postgreSQL\":{\"standard\"' '\"openSearch\":{\"standard\"' "PostgreSQL's plan data, from its key to openSearch's"
+$ q 'Standard 1 GiB: node price, 10 GiB disk minimum, no standby' '\\"memory\\":1,\\"cpus\\":1,\\"disk\\":\{\\"min\\":10,\\"max\\":30\},\\"nodes\\":null,\\"standby\\":\[\],\\"slug\\":\\"1-1-8-dd\\",\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":13\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":13\}\}'
+\"memory\":1,\"cpus\":1,\"disk\":{\"min\":10,\"max\":30},\"nodes\":null,\"standby\":[],\"slug\":\"1-1-8-dd\",\"price\":{\"primary\":{\"hourly\":0.019345238095238096,\"monthly\":13},\"standby\":{\"hourly\":0.019345238095238096,\"monthly\":13}}
+$ q 'Standard 2 GiB: node price, 30 GiB disk minimum, standby list' '\\"memory\\":2,\\"cpus\\":1,\\"disk\\":\{\\"min\\":30,\\"max\\":60\},\\"nodes\\":null,\\"standby\\":\[1,2\],\\"slug\\":\\"1-2-30-dd\\",\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":24\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":24\}\}'
+\"memory\":2,\"cpus\":1,\"disk\":{\"min\":30,\"max\":60},\"nodes\":null,\"standby\":[1,2],\"slug\":\"1-2-30-dd\",\"price\":{\"primary\":{\"hourly\":0.03571428571428571,\"monthly\":24},\"standby\":{\"hourly\":0.03571428571428571,\"monthly\":24}}
+$ q 'Advanced a-g-2-8-50-dd: node and standby price, 50 GiB disk minimum' '\\"memory\\":8,\\"cpus\\":2,\\"disk\\":\{\\"min\\":50,\\"max\\":800\},\\"nodes\\":null,\\"standby\\":\[1,2\],\\"slug\\":\\"a-g-2-8-50-dd\\",\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":130\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":130\}\}'
+\"memory\":8,\"cpus\":2,\"disk\":{\"min\":50,\"max\":800},\"nodes\":null,\"standby\":[1,2],\"slug\":\"a-g-2-8-50-dd\",\"price\":{\"primary\":{\"hourly\":0.19345238095238096,\"monthly\":130},\"standby\":{\"hourly\":0.19345238095238096,\"monthly\":130}}
+$ P=$A
+$ q 'storage per GiB a month, Standard and Advanced, primary and standby' '\\"postgreSQL\\":\{\\"standard\\":\{\\"size\\":1,\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.215\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.215\}\}\},\\"advanced\\":\{\\"size\\":1,\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.115\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.115\}\}\}'
+\"postgreSQL\":{\"standard\":{\"size\":1,\"price\":{\"primary\":{\"hourly\":0.00031994047619047616,\"monthly\":0.215},\"standby\":{\"hourly\":0.00031994047619047616,\"monthly\":0.215}}},\"advanced\":{\"size\":1,\"price\":{\"primary\":{\"hourly\":0.0001711309523809524,\"monthly\":0.115},\"standby\":{\"hourly\":0.0001711309523809524,\"monthly\":0.115}}}
+$ # R3
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/manage-connection-pools/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'connections per GiB and reserved' 'Clusters provide 25 connections per 1 GiB of RAM\. 3 connections per cluster are reserved for maintenance, and all remaining connections can be allocated to connection pools\.'
+Clusters provide 25 connections per 1 GiB of RAM. 3 connections per cluster are reserved for maintenance, and all remaining connections can be allocated to connection pools.
+$ q 'three modes, transaction by default, fixed' 'There are three options: transaction, session, and statement\. Transaction mode is the most common option and is selected for you by default\. This setting cannot be modified after creation'
+There are three options: transaction, session, and statement. Transaction mode is the most common option and is selected for you by default. This setting cannot be modified after creation
+$ q 'transaction mode' 'Transaction mode lets each client use the pool for the duration of a single transaction at a time\.'
+Transaction mode lets each client use the pool for the duration of a single transaction at a time.
+$ q 'what needs session mode' 'Session mode is useful when your application uses prepared statements, advisory locks, listen/notify, or other features which operate on a session level rather than a transaction level\.'
+Session mode is useful when your application uses prepared statements, advisory locks, listen/notify, or other features which operate on a session level rather than a transaction level.
+$ q 'statement mode' 'Statement mode is the most restrictive and only allows a single statement at a time before moving on to the next in the queue\. Queries with multiple statements are not allowed and fail\.'
+Statement mode is the most restrictive and only allows a single statement at a time before moving on to the next in the queue. Queries with multiple statements are not allowed and fail.
+$ q 'pool size limit' 'The maximum pool size varies based on the size of the cluster\.'
+The maximum pool size varies based on the size of the cluster.
+$ q 'the pool user' 'By default, transactions in the pool run with the privileges of the user that connects to it \(Use inbound user\)\.'
+By default, transactions in the pool run with the privileges of the user that connects to it (Use inbound user).
+$ q 'SET or set_config in a pool mode' '(SET|set_config)[^.]{0,120}(transaction|session|statement) mode'
+not found: SET or set_config in a pool mode
+$ # R4
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/manage-users-and-databases/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 26 Oct 2026
+$ q 'doadmin and defaultdb' 'PostgreSQL database clusters come configured with a default database \(defaultdb\) and a default administrative user \(doadmin\)\. These defaults are necessary for cluster replication and administration, so you can.{1,3}t delete them'
+PostgreSQL database clusters come configured with a default database (defaultdb) and a default administrative user (doadmin). These defaults are necessary for cluster replication and administration, so you can't delete them
+$ q 'control panel users' 'New users receive minimal permissions by default\. On PostgreSQL Advanced Edition clusters, new users also have the CREATEDB role attribute, which lets them create databases\.'
+New users receive minimal permissions by default. On PostgreSQL Advanced Edition clusters, new users also have the CREATEDB role attribute, which lets them create databases.
+$ q 'some superuser permissions not grantable' 'However, you cannot grant users some superuser permissions\.'
+However, you cannot grant users some superuser permissions.
+$ # the admin user's attributes and grants are on Modify User Privileges, linked from the limits page (Configure a PMM Monitoring User)
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/modify-user-privileges/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 26 Oct 2026
+$ q 'doadmin full access' 'By default, PostgreSQL database clusters include a user, doadmin, with full access to every database you create\.'
+By default, PostgreSQL database clusters include a user, doadmin, with full access to every database you create.
+$ q 'privileges need psql' 'You can create a new user in the Control Panel, but setting a user.{1,3}s privileges currently requires a command-line PostgreSQL client such as psql\.'
+You can create a new user in the Control Panel, but setting a user's privileges currently requires a command-line PostgreSQL client such as psql.
+$ q 'doadmin role attributes' 'doadmin \| Create role, Create DB, Replication, Bypass RLS'
+doadmin | Create role, Create DB, Replication, Bypass RLS
+$ q 'superuser roles listed' '\\_dodb \| Superuser, Replication'
+\_dodb | Superuser, Replication
+$ q 'pg_read_all_stats granted by doadmin' 'Grant the predefined pg_read_all_stats role once while connected as doadmin\. This role membership applies cluster-wide'
+Grant the predefined pg_read_all_stats role once while connected as doadmin. This role membership applies cluster-wide
+$ # the same page: the \du output's postgres row and edition, and the PMM section's edition and its per-database step
+$ q 'postgres role attributes' 'postgres \| Superuser, Create role, Create DB, Replication, Bypass RLS'
+postgres | Superuser, Create role, Create DB, Replication, Bypass RLS
+$ q 'the \du output is Standard Edition' 'This output is from a PostgreSQL Standard Edition cluster\. On Advanced Edition clusters, the list includes different system roles'
+This output is from a PostgreSQL Standard Edition cluster. On Advanced Edition clusters, the list includes different system roles
+$ q 'the PMM section is Standard Edition' 'This section describes the DigitalOcean-specific grants the monitoring user needs after creation on Managed PostgreSQL Standard Edition\.'
+This section describes the DigitalOcean-specific grants the monitoring user needs after creation on Managed PostgreSQL Standard Edition.
+$ q 'PMM step: pg_stat_statements per database, as doadmin' 'Connect to your database cluster as doadmin, then connect to each database you want PMM to monitor for QAN: \\connect example_database Run the following in each target database: CREATE EXTENSION IF NOT EXISTS pg_stat_statements;'
+Connect to your database cluster as doadmin, then connect to each database you want PMM to monitor for QAN: \connect example_database Run the following in each target database: CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
+$ q 'ALTER ROLE for an attribute' 'GRANT and REVOKE don.{1,3}t change role attributes, so a user configured with the commands above can still run CREATE DATABASE\. To remove the attribute, run the following command: ALTER ROLE'
+GRANT and REVOKE don't change role attributes, so a user configured with the commands above can still run CREATE DATABASE. To remove the attribute, run the following command: ALTER ROLE
+$ q 'ALTER ROLE ... SET' 'ALTER ROLE [^;]{0,60} SET [^;]*;'
+not found: ALTER ROLE ... SET
+$ q 'event triggers' '[^.]*[Ee]vent triggers?[^.]*\.'
+not found: event triggers
+$ page https://docs.digitalocean.com/products/app-platform/how-to/manage-databases/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 4 Dec 2026
+$ q 'managed databases for production' 'Managed databases, which are instances of DigitalOcean Managed Databases that you can use in App Platform\. We recommend managed databases for production use\.'
+Managed databases, which are instances of DigitalOcean Managed Databases that you can use in App Platform. We recommend managed databases for production use.
+$ q 'dev databases' 'They use a default PostgreSQL database that is provisioned for you, and database creation permissions are not included\.'
+They use a default PostgreSQL database that is provisioned for you, and database creation permissions are not included.
+$ q 'attach adds a trusted source' 'If trusted sources are enabled for the cluster, your app is automatically added as a trusted source\.'
+If trusted sources are enabled for the cluster, your app is automatically added as a trusted source.
+$ q 'app as trusted source blocks others' 'Enabling an app as a trusted source blocks any other connections\.'
+Enabling an app as a trusted source blocks any other connections.
+$ q 'DATABASE_URL at runtime' 'The connection string is available at runtime through the DATABASE_URL environment variable'
+The connection string is available at runtime through the DATABASE_URL environment variable
+$ page https://docs.digitalocean.com/products/app-platform/reference/app-spec/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 5 Nov 2026
+$ q 'production and cluster_name' 'production Boolean\. Whether this is a production or dev database\. cluster_name String\. The name of the underlying DigitalOcean DBaaS cluster\. This is required for production databases\. For dev databases, if cluster_name is not set, a new cluster will be provisioned\.'
+production Boolean. Whether this is a production or dev database. cluster_name String. The name of the underlying DigitalOcean DBaaS cluster. This is required for production databases. For dev databases, if cluster_name is not set, a new cluster will be provisioned.
+$ q 'db_name and db_user' 'db_name String\. The name of the MySQL or PostgreSQL database to configure\. db_user String\. The name of the MySQL or PostgreSQL user to configure\.'
+db_name String. The name of the MySQL or PostgreSQL database to configure. db_user String. The name of the MySQL or PostgreSQL user to configure.
+$ # R5
+$ page https://docs.digitalocean.com/products/databases/postgresql/details/supported-extensions/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 6 Oct 2026
+$ q 'installable on Standard Edition' 'Not all extensions listed in pg_available_extensions are installable on Standard Edition clusters\.'
+Not all extensions listed in pg_available_extensions are installable on Standard Edition clusters.
+$ q 'shared_preload_libraries' '[^.]*shared_preload_libraries[^.]*\.'
+not found: shared_preload_libraries
+$ A=$P; part 'PostgreSQL 18 Standard Edition Extensions' 'PostgreSQL 17 Standard Edition Extensions' "the PostgreSQL 18 Standard Edition table, from its heading to 17's"
+$ q 'pg_stat_statements on 18 Standard' 'pg_stat_statements Use to track planning and execution statistics of all SQL statements executed'
+pg_stat_statements Use to track planning and execution statistics of all SQL statements executed
+$ q 'pgcrypto on 18 Standard' 'pgcrypto Cryptographic functions'
+pgcrypto Cryptographic functions
+$ q 'btree_gist on 18 Standard' 'btree_gist Support for indexing common data types in GiST'
+btree_gist Support for indexing common data types in GiST
+$ q 'aiven_extras on 18 Standard' 'aiven_extras Use to perform privileged tasks such as logical replication without direct superuser access'
+aiven_extras Use to perform privileged tasks such as logical replication without direct superuser access
+$ part 'Advanced Edition Supported Extensions <a' 'In this article' "the Advanced Edition table, from its heading to the page's end"
+$ q 'Advanced Edition table states' 'Extensions marked Pre-installed are already enabled, so you don.{1,3}t need to run CREATE EXTENSION for them\.'
+Extensions marked Pre-installed are already enabled, so you don't need to run CREATE EXTENSION for them.
+$ q 'pg_stat_statements on Advanced' 'pg_stat_statements Use to track planning and execution statistics of all SQL statements executed( Pre-installed| Available)+'
+pg_stat_statements Use to track planning and execution statistics of all SQL statements executed Pre-installed Pre-installed Pre-installed
+$ q 'pgcrypto on Advanced' 'pgcrypto Cryptographic functions( Pre-installed| Available)+'
+pgcrypto Cryptographic functions Available Available Available
+$ # the advanced configuration page is Reconfigure Database Clusters, in the PostgreSQL menu ("Advanced Configurations section")
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/reconfigure/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 4 Dec 2026
+$ q 'parameters you can set' 'You can update your database engine.{1,3}s parameters, such as pgbouncer and work_mem\.'
+You can update your database engine's parameters, such as pgbouncer and work_mem.
+$ q 'only the listed parameters' 'To ensure database stability, you can only edit the parameters listed\. To change other PostgreSQL parameters, contact support\.'
+To ensure database stability, you can only edit the parameters listed. To change other PostgreSQL parameters, contact support.
+$ q 'shared_preload_libraries' '[^.]*shared_preload_libraries[^.]*\.'
+not found: shared_preload_libraries
+$ q 'pg_stat_statements.track' '[^.]*pg_stat_statements\.track[^.]*\.'
+not found: pg_stat_statements.track
+$ # R6
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/connect/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 18 Nov 2026
+$ q 'public and private hosts' 'Public network and VPC network provide connection details for your cluster.{1,3}s public and private hostnames\.'
+Public network and VPC network provide connection details for your cluster's public and private hostnames.
+$ q 'private host needs the VPC' 'Only resources in the same VPC network as the cluster can connect using the private hostname\.'
+Only resources in the same VPC network as the cluster can connect using the private hostname.
+$ q 'sslmode require by default' 'Without this option, connection details set the client sslmode parameter to require, which encrypts traffic in transit but does not verify the server identity\.'
+Without this option, connection details set the client sslmode parameter to require, which encrypts traffic in transit but does not verify the server identity.
+$ q 'CA certificate for verify-full' 'When verify-full is enabled on Standard Edition clusters, connection details set sslmode=verify-full and include sslrootcert with the path to your downloaded CA certificate\.'
+When verify-full is enabled on Standard Edition clusters, connection details set sslmode=verify-full and include sslrootcert with the path to your downloaded CA certificate.
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/secure/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 4 Dec 2026
+$ q 'trusted sources' 'add trusted sources, which define the resources or IP addresses allowed to connect to the database cluster\.'
+add trusted sources, which define the resources or IP addresses allowed to connect to the database cluster.
+$ q 'an app as a trusted source' 'An icon next to each trusted source indicates its resource type \(for example, Droplet, App Platform app, tag, or Kubernetes cluster\)\.'
+An icon next to each trusted source indicates its resource type (for example, Droplet, App Platform app, tag, or Kubernetes cluster).
+$ q 'TLS in connection details' 'When you retrieve connection details from the Control Panel, API, or CLI, the response includes ssl: true and a connection URI with the client sslmode parameter set to require\.'
+When you retrieve connection details from the Control Panel, API, or CLI, the response includes ssl: true and a connection URI with the client sslmode parameter set to require.
+$ q 'verify the server' 'To verify the server, set sslmode to verify-ca or verify-full\.'
+To verify the server, set sslmode to verify-ca or verify-full.
+$ q 'firewall rules limit' 'Clusters are limited to 100 firewall rules\.'
+Clusters are limited to 100 firewall rules.
+Clusters are limited to 100 firewall rules.
+$ page https://docs.digitalocean.com/products/app-platform/how-to/use-environment-variables/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 6 Nov 2026
+$ q 'HOSTNAME' '\$\{use_your_database_name\.HOSTNAME\} \(for example, \$\{postgres-db\.HOSTNAME\}\): Fully qualified database hostname\.'
+${use_your_database_name.HOSTNAME} (for example, ${postgres-db.HOSTNAME}): Fully qualified database hostname.
+$ q 'PORT' '\$\{use_your_database_name\.PORT\} \(for example, \$\{postgres-db\.PORT\}\): Port used for connections\.'
+${use_your_database_name.PORT} (for example, ${postgres-db.PORT}): Port used for connections.
+$ q 'USERNAME' '\$\{use_your_database_name\.USERNAME\} \(for example, \$\{postgres-db\.USERNAME\}\): Username for the database\.'
+${use_your_database_name.USERNAME} (for example, ${postgres-db.USERNAME}): Username for the database.
+$ q 'PASSWORD' '\$\{use_your_database_name\.PASSWORD\} \(for example, \$\{postgres-db\.PASSWORD\}\): Password for the database user\.'
+${use_your_database_name.PASSWORD} (for example, ${postgres-db.PASSWORD}): Password for the database user.
+$ q 'DATABASE' '\$\{use_your_database_name\.DATABASE\} \(for example, \$\{postgres-db\.DATABASE\}\): Default database name for the user\.'
+${use_your_database_name.DATABASE} (for example, ${postgres-db.DATABASE}): Default database name for the user.
+$ q 'DATABASE_URL' '\$\{use_your_database_name\.DATABASE_URL\} \(for example, \$\{postgres-db\.DATABASE_URL\}\): Connection string\.'
+${use_your_database_name.DATABASE_URL} (for example, ${postgres-db.DATABASE_URL}): Connection string.
+$ q 'DATABASE_PRIVATE_URL' '\$\{use_your_database_name\.DATABASE_PRIVATE_URL\} \(for example, \$\{postgres-db\.DATABASE_PRIVATE_URL\}\): Private connection string\. Only available when the app and database are deployed in the same VPC\.'
+${use_your_database_name.DATABASE_PRIVATE_URL} (for example, ${postgres-db.DATABASE_PRIVATE_URL}): Private connection string. Only available when the app and database are deployed in the same VPC.
+$ q 'CA_CERT' '\$\{use_your_database_name\.CA_CERT\} \(for example, \$\{postgres-db\.CA_CERT\}\): CA certificate for managed databases\.'
+${use_your_database_name.CA_CERT} (for example, ${postgres-db.CA_CERT}): CA certificate for managed databases.
+$ q 'DATABASE_URL is public by default' 'By default, DATABASE_URL uses the public connection string\.'
+By default, DATABASE_URL uses the public connection string.
+$ # App Platform's VPC page is Enable App Platform VPC, linked from Manage Databases in App Platform
+$ page https://docs.digitalocean.com/products/app-platform/how-to/enable-vpc/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 27 Nov 2026
+$ q 'apps reach DBaaS over VPC' 'App Platform apps in all regions support VPC networks, allowing you to connect apps to other VPC-enabled resources \(such as DBaaS, Droplets, and Kubernetes\) over a private network\.'
+App Platform apps in all regions support VPC networks, allowing you to connect apps to other VPC-enabled resources (such as DBaaS, Droplets, and Kubernetes) over a private network.
+$ q 'blr apps reach blr1 VPCs' 'App Spec Region App Can Connect To VPCs In( [a-z]{3} [a-z]{3}[0-9])* blr blr1'
+App Spec Region App Can Connect To VPCs In ams ams3 atl atl1 blr blr1
+$ q 'trusted sources over VPC' 'To connect to a database with trusted sources enabled through the VPC network, you must first add the app.{1,3}s VPC egress private IP to the database.{1,3}s list of trusted sources\.'
+To connect to a database with trusted sources enabled through the VPC network, you must first add the app's VPC egress private IP to the database's list of trusted sources.
+$ q 'idle connections through NAT' 'pass through a platform-managed NAT gateway that expires idle connections after a few minutes\.'
+pass through a platform-managed NAT gateway that expires idle connections after a few minutes.
+$ # R7
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/restore-from-backups/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 4 Dec 2026
+$ q 'backups daily, seven days' 'PostgreSQL cluster backups run automatically once per day and are retained for seven days\.'
+PostgreSQL cluster backups run automatically once per day and are retained for seven days.
+$ q 'backup time' 'DigitalOcean automatically sets the backup time, which can.{1,3}t be modified\.'
+DigitalOcean automatically sets the backup time, which can't be modified.
+$ q 'point in time choice' 'choose whether you want to restore to the latest transaction available or choose a point in time'
+choose whether you want to restore to the latest transaction available or choose a point in time
+$ q 'restore to a new cluster' 'click Restore to New Cluster to begin the restoration'
+click Restore to New Cluster to begin the restoration
+$ # the plan's pg/how-to/fork/ is not a page; Fork Database Clusters is pg/how-to/fork-clusters/
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/databases/postgresql/how-to/fork/
+404
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/fork-clusters/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 5 Dec 2026
+$ q 'a fork is a new cluster' 'Forking a database cluster creates a new cluster from an existing cluster based on a specific point in time or the latest transaction\.'
+Forking a database cluster creates a new cluster from an existing cluster based on a specific point in time or the latest transaction.
+$ q 'fork window' 'You can fork from any point in time within the last 7 days, the same range covered by the 7-day restoration window\.'
+You can fork from any point in time within the last 7 days, the same range covered by the 7-day restoration window.
+$ # the maintenance window page is Schedule Automatic Updates, in the PostgreSQL menu
+$ page https://docs.digitalocean.com/products/databases/postgresql/how-to/schedule-updates/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 6 Nov 2026
+$ q 'updates make a new cluster' 'During the update process, we create a new cluster with OS-level or db_engine updates applied, replicate the existing cluster.{1,3}s data, and then update DNS \(which changes the cluster.{1,3}s underlying IP address\)\.'
+During the update process, we create a new cluster with OS-level or db_engine updates applied, replicate the existing cluster's data, and then update DNS (which changes the cluster's underlying IP address).
+$ q 'clients reconnect' 'When the cluster.{1,3}s DNS record switches to the new nodes, clients must reconnect, so connections may be briefly interrupted\.'
+When the cluster's DNS record switches to the new nodes, clients must reconnect, so connections may be briefly interrupted.
+$ q 'updates cannot be turned off' 'Updates are necessary for security and stability, so you can.{1,3}t disable them, but you can customize the maintenance window or manually initiate an available update\.'
+Updates are necessary for security and stability, so you can't disable them, but you can customize the maintenance window or manually initiate an available update.
+$ q 'window covers standby nodes' 'The maintenance window for a cluster applies to its primary node and any standby nodes\.'
+The maintenance window for a cluster applies to its primary node and any standby nodes.
+$ q 'four-hour window' 'Software updates may begin at any time during the four-hour maintenance window\.'
+Software updates may begin at any time during the four-hour maintenance window.
+$ q 'updates may run past the window' 'Updates may continue after the four-hour window ends\.'
+Updates may continue after the four-hour window ends.
+$ q 'how minors are applied' '[^.]*minor (version|release)s?[^.]*\.'
+not found: how minors are applied

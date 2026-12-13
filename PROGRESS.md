@@ -2,8 +2,18 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-13 16:31 IST
+<!-- progress {"at":"2026-12-13T16:31+05:30","bp":45,"total":3733,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.E","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.M","P001-A.N","P001-A.P","P001-A.T","P001-A.U","P001-A.PROG"]} -->
+```text
+PROGRESS 0.45%  (17 / 3,733 pockets)   scripts/progress.py at 16:31 IST
+Pichhle 33 ghante 5 min (07:26 IST se): +0.13% (5 pockets): P001-A.E, P001-A.M, P001-A.N, P001-A.P, P001-A.T
+Abhi chal raha: P001-A.CRUCIAL ka mutation run (331 mein se 161 pakde, 0 bache); P001-A.R ke jawab (T003); P001-A.S ka aim ho gaya
+Atka hua: kuch nahi
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: CRUCIAL merge aur E ki 6 entries; shaant machine par F, O, Q ke runs; R ka review; S ka tool
+```
+
 ## 2026-12-12 07:26 IST
-<!-- progress {"at":"2026-12-12T07:26+05:30","bp":32,"total":3733,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.U","P001-A.PROG"]} -->
 ```text
 PROGRESS 0.32%  (12 / 3,733 pockets)   scripts/progress.py at 07:26 IST
 Pichhle 3 ghante 0 min (04:26 IST se): +0.19% (7 pockets): P001-A.C, P001-A.G, P001-A.H, P001-A.J, P001-A.K, P001-A.L, P001-A.U
