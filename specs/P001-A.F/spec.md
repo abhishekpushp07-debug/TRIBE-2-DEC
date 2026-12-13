@@ -159,45 +159,67 @@ fixes, but only in its latest version. Reason line for P001-A.X: "Express 5.2.1 
 (expressjs.com/en/support, read 12 Dec 2026); the lockfile moves with the next API pocket that updates dependencies; F changes
 no code." F changes neither `apps/api` nor the lockfile.
 
-Measured figures, from `evidence/P001-A.F/spike.txt`: one run at tool commit a3c9a79, 13 Dec 2026 09:12 UTC, Node v24.22.3,
-4 CPUs, on the head's word with no other heavy job running (ruling F4). Every figure is measured unless labelled otherwise.
+Measured figures, from `evidence/P001-A.F/spike.txt`: one run at the fixed tool commit c2b16e1, 13 Dec 2026 12:24 UTC, Node
+v24.22.3, 4 CPUs (spike.txt:1-2), on the head's word with no other heavy job running (ruling F4). It replaces the run at
+a3c9a79. Each figure is measured here, on this machine, not on the instance, and cites its line in spike.txt; a claim that is
+not measured is labelled otherwise.
 
 - **R1 versions:** the run's own read gave the same published versions as the aim's read.
-  - NestJS 12.6.3 (26 Nov 2026) against 11.2.12: one major behind.
-  - express 5.3.0 (9 Oct 2026) against 5.2.1: one minor behind.
-  - TypeScript 7.0.2 (8 Jul 2026) against 5.9.3: two majors behind.
-  - pg 8.23.1: current.
-  - Node v24.24.0 (7 Dec 2026) against v24.22.3: two minors behind; the latest LTS, v26.15.0, is two majors ahead.
-- **R2 start, warm disk cache:** 10 cold starts, polled every 2 ms. Every guard passed.
-  - To `listening`: median 0.387 s (0.295 to 0.534).
-  - To the first healthy answer: median 0.414 s (0.317 to 0.577).
-  - The first run (0.391 s, 0.422 s) is inside the spread: no first-run cost.
+  - NestJS 12.6.3 (26 Nov 2026) against 11.2.12: one major behind [measured, here, not the instance; spike.txt:11-15].
+  - express 5.3.0 (9 Oct 2026) against 5.2.1: one minor behind [measured, here, not the instance; spike.txt:17].
+  - TypeScript 7.0.2 (8 Jul 2026) against 5.9.3: two majors behind [measured, here, not the instance; spike.txt:19].
+  - pg 8.23.1: current [measured, here, not the instance; spike.txt:21].
+  - Node v24.24.0 (7 Dec 2026) against v24.22.3: two minors behind; the latest LTS, v26.15.0, is two majors ahead [measured,
+    here, not the instance; spike.txt:23-24].
+- **R2 start, warm disk cache:** 10 cold starts; every guard passed (spike.txt:72-90).
+  - To `listening`: median 0.380 s (0.336 to 0.509) [measured, here, not the instance; spike.txt:91].
+  - To the first healthy answer: median 0.409 s (0.358 to 0.542) [measured, here, not the instance; spike.txt:92].
+  - Resolution of the time to healthy: the largest gap between the starts of two health tries, 4.05 to 21.84 ms per run, so
+    21.84 ms at most over the runs (review F-E3); the 2 ms sleep after a refused try is a setting, not the resolution
+    [measured, here, not the instance; spike.txt:67, 72-90, 99].
+  - The first run (0.439 s, 0.475 s) is inside the spread, the third slowest of ten [measured, here, not the instance;
+    spike.txt:72]: no first-run cost stands out of the spread [inferred].
 - **R4 memory, warm disk cache:** `VmRSS`, median over the 10 starts, with the range in brackets.
-  - After the first healthy answer: 97,674 KiB (95.4 MiB; 96,984 to 97,828).
-  - After N = 1000 requests: 129,228 KiB (126.2 MiB; 128,924 to 130,040).
-  - After 2N: 132,020 KiB (128.9 MiB; 131,544 to 132,668).
-  - After 2N minus after N: 2,792 KiB (2.2%), under the 5% line, so not "still growing" over this window.
-  - `VmHWM` equals `VmRSS` in 28 of 30 readings. The two others are run 9, where the peak of 132,532 KiB was reached during
-    the first N requests.
-- **R4 build, TypeScript 5.9.3's:** 10 clean `tsc -b` builds of `apps/api` and its three references.
-  - Time: median 3.49 s (3.21 to 4.17).
-  - Peak RSS: median 460,422 KiB (449.6 MiB; 431,900 to 484,432), which is 4.95% of C's headroom of 9,303,008 KiB (D-221).
+  - After the first healthy answer: 97,686 KiB (95.4 MiB; 97,072 to 97,904) [measured, here, not the instance; spike.txt:93].
+  - After N = 1000 requests: 129,980 KiB (126.9 MiB; 129,216 to 133,912) [measured, here, not the instance; spike.txt:95].
+  - After 2N: 132,630 KiB (129.5 MiB; 131,452 to 137,320) [measured, here, not the instance; spike.txt:97].
+  - After 2N minus after N: 2,650 KiB (2.0%), under the 5% line, so not "still growing" over this window [measured, here, not
+    the instance; spike.txt:100].
+  - `VmHWM` equals `VmRSS` in 28 of 30 readings. The two others are runs 3 and 4 after N, whose peaks of 131,104 and 131,092
+    KiB were reached during the first N requests [measured, here, not the instance; spike.txt:76, 78].
+- **R4 build, TypeScript 5.9.3's:** 10 clean `tsc -b` builds of `apps/api` and its three references (spike.txt:29-58).
+  - Time: median 3.22 s (2.93 to 3.84) [measured, here, not the instance; spike.txt:59].
+  - Peak RSS: median 468,510 KiB (457.5 MiB; 455,856 to 491,356), which is 5.04% of C's headroom of 9,303,008 KiB (D-221)
+    [measured, here, not the instance; spike.txt:60-61].
   - TypeScript 7's native compiler would give other figures [inferred]; F does not measure it.
 - **R3 PostgreSQL stopped, on the private throwaway 18 cluster:**
-  - Before the stop, the API answered 200 with `db: true`.
-  - After the bootstrap's `stop`, three health requests each answered 503 in 6.2, 2.2 and 1.8 ms. Each had
-    `application/problem+json`, `type`, `title`, `status` 503, `code` DB_UNAVAILABLE, `correlationId` and `retry-after: 5`.
-  - One `db_idle_error` line shows that the idle-client path ran and the process survived it. Its code, 57P01, is
-    PostgreSQL's admin_shutdown [documented].
-  - The same pid stayed alive throughout, and answered 200 with `db: true` 0.015 s after the cluster started again.
-  - SIGTERM exited 0, and the log showed `draining` then `stopped`.
-- **R5 load:** every part printed its load average at both ends: 0.97 at the start, 1.52 at the highest, 1.47 at the end.
-  `/proc/sys/vm/drop_caches` is writable here and was never written, so no figure comes from an empty page cache.
+  - Before the stop, the API answered 200 with `db: true` [measured, here, not the instance; spike.txt:108, 120].
+  - After the bootstrap's `stop`, three health requests each answered 503 in 4.5, 2.3 and 1.8 ms. Each had
+    `application/problem+json`, `type`, `title`, `status` 503, `code` DB_UNAVAILABLE, `correlationId` and `retry-after: 5`
+    [measured, here, not the instance; spike.txt:124-128].
+  - One `db_idle_error` line shows that the idle-client path ran and the process survived it [measured, here, not the
+    instance; spike.txt:146]. Its code, 57P01 (spike.txt:147), is PostgreSQL's admin_shutdown [documented].
+  - The same pid stayed alive throughout, and answered 200 with `db: true` 0.010 s after the cluster started again [measured,
+    here, not the instance; spike.txt:146].
+  - SIGTERM exited 0, and the log showed `draining` then `stopped` [measured, here, not the instance; spike.txt:147].
+- **R5 load:** every part printed its load average at both ends: 0.37 at the start, 1.56 at the highest (the end of the builds
+  and the start of the starts), 1.47 at the end [measured, here, not the instance; spike.txt:6, 62, 66, 150].
+  `/proc/sys/vm/drop_caches` is writable here and was never written, so no figure comes from an empty page cache [measured,
+  here, not the instance; spike.txt:3-4].
+- **The spread depends on the machine's load (review F-E5):** the ranges above come from a run at a load average of 0.37 at its
+  start to 1.47 at its end, 1.56 to 1.51 over the 10 starts [measured, here, not the instance; spike.txt:6, 66, 101, 150]. A
+  reviewer's re-run, not committed (13 Dec 2026, the earlier tool a3c9a79, here, not the instance), at a load average of 3.1
+  to 3.2 over its starts (its builds ran from 0.43 to 3.14), gave: to healthy 0.394 to 0.538 s (median 0.425); `VmRSS` after
+  the first healthy answer 97,364 to 98,856 KiB, after N 127,424 to 137,396 KiB (median 132,648), after 2N 130,060 to 139,848
+  KiB (median 135,248), 2N minus N 2.0%; build 3.55 to 4.29 s (median 3.98), peak 454,536 to 485,684 KiB (median 467,402,
+  5.02%). Its median times are higher, and its memory ranges wider (after N about twice as wide). Load is the likely cause of
+  the slower times [inferred]; that it also widens the memory range is a weaker inference from these two runs [inferred].
 
 Defects found in `apps/api`: none. Every guard passed, and every answer had the shape the spec asks for.
 
-What this means [inferred]: with a warm disk cache on this machine, a cold API start takes under 0.6 s and RSS settles near
-129 MiB under this load. Production figures are not measured here.
+What this means [inferred]: with a warm disk cache, here, not the instance, a cold API start took under 0.6 s in both runs (at
+most 0.542 s and 0.538 s to healthy), and `VmRSS` after 1000 to 2000 health requests lay between 124 and 137 MiB in both,
+still 2.0% higher at 2N than at N in each; neither run shows where it settles. Production figures are not measured here.
 
 ## Assumptions
 
