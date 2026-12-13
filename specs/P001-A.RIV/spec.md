@@ -44,7 +44,7 @@ same numbers in `docs/CLAUDE-DETAIL.md` (register :971), so `CLAUDE.md:n` below 
 | K8 | RIV's three files, as named; it uses deep-research; added to the ledger after PROG version 4 (PROG is done) | register :798 |
 | K9 | `benchmarks/metrics.md`: 41 lines; title :1 "Tribe vs YouTube and Instagram"; rivals :6 name only YouTube and Instagram; win rule :10; sources :11; gates :14, :15 say "both rivals"; the table :19-:39 has 19 rows and the columns Tribe, YouTube, Instagram; the note :41 | `benchmarks/metrics.md` [measured] |
 | K10 | `benchmarks/gaps.md`: 10 lines, a table :5-:10 of four gaps. `benchmarks/devices.md`: 19 lines; :19 sets the rival apps at their latest Play Store versions, signed in to fresh test accounts, caches cleared before cold-start runs | both files [measured] |
-| K11 | Lines of the three files cited elsewhere: `benchmarks/metrics.md:1` (`plan/repo-map.md:28`), :21 and :30 (`specs/P001-A.T/spec.md:12`), :28 (`evidence/P001-A.L/review.md:12`), :32 (`specs/P001-A.L/spec.md:10`; `evidence/P001-A.L/review.md:12`, :24), :38 (`evidence/paused-2026-12-08/maps-synthesis/15-rows.json:26`, :29) | `rg` [measured] |
+| K11 | Lines of the three files cited elsewhere: `benchmarks/metrics.md:1` (`plan/repo-map.md:28`), :21 and :30 (`specs/P001-A.T/spec.md:12`), :28 (`evidence/P001-A.L/review.md:12`), :32 (`specs/P001-A.L/spec.md:10`; `evidence/P001-A.L/review.md:12`, :24), :38 (`evidence/paused-2026-12-08/maps-synthesis/15-rows.json:26`, :29), :13 to :15 (`evidence/paused-2026-12-08/maps-synthesis/15-rows.json:9`, :10), and :38 again (`15-rows.json:47`); `benchmarks/devices.md:19` (`plan/02-decision-register.md:798`) | `rg` [measured] |
 | K12 | Tribe's platform fee and payout schedule are data in `fee_schedules`, not yet set (V-11); digital purchases in the app go through Play Billing | GUIDE.md:697; D-227 (register :1362) |
 | K13 | Documented reads stay with Opus 5.5, tag `[head-band]`, each fact its own grep with its own not-found line, two runs byte-identical | D-224 (register :1208) |
 | K14 | No row for P001-A.RIV in `plan/05-builders-all.csv`; `plan/progress.csv` holds 3,733 pockets | both files [measured] |
@@ -94,8 +94,9 @@ only the title "Help Center" and a one-line description (:426-427), and no artic
 11. **Upload limits:** not documented (help centre refused, :66; terms, :132).
 12. **Interface languages:** not documented (help centre refused, :68; terms, :134; privacy policy, :163).
 13. **The Classplus app a learner installs: the educator's own.** Play has no developer page named Classplus (404, :177); its
-    search lists "ClassPlus Giáo viên" (:182), a school app for teachers (:190) with 10+ downloads (:195), under two `com.classplus`
-    packages (:440-441), and its developer is not Classplus of Noida (:444). Classplus's site (`classplusapp.com`; `classplus.co` is
+    search lists two `com.classplus` packages (:440-441); the listing of com.classplus.teacher_app is "ClassPlus Giáo viên" (:182,
+    :184-188), a school app for teachers (:190) with 10+ downloads (:195), and its listing names neither Noida nor Bunch
+    Microtechnologies (:444), so it is not Classplus of Noida's [inferred]. Classplus's site (`classplusapp.com`; `classplus.co` is
     unreachable, :446) sells each educator "your own online
     coaching app" (:204), whose learners buy courses and download it from the educator's website (:206); it names no Play app of
     its own (:209).
@@ -177,7 +178,7 @@ package in `benchmarks/devices.md` when the first run is planned (no such listin
   | 15 | Accessibility | measured, on touchable pages | measured |
   | 16 | Language coverage | measured, on touchable pages; the language list is not documented (read 12) | measured |
   | 17 | Privacy (permissions, trackers) | measured, web method: the site's permission prompts and the third-party hosts in Chrome's network log on touchable pages | measured |
-  | 18 | API speed and correctness | never: its load and chaos tests need the rival's servers, which no run may touch (no rival's API) | never: as OnlyFans |
+  | 18 | API speed and correctness | never: its load and chaos tests would need the rival's servers (no rival's API) | never: as OnlyFans |
   | 19 | Live class join time and delay | never: not a class rival; its live streams are creator content | measured: join time only, on a free live class as a learner; the delay needs a host account and is not documented (read 19) |
 
   *Success:* every cell of the 38 has one of the three words and, for *never* or *documents*, its reason; T003 changes a cell only

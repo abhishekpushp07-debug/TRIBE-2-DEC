@@ -24,8 +24,24 @@ spec moved; 149 facts, 89 found, 60 not found, 19 of them refused; two runs byte
 | RIV-C7: row 19's Classplus cell held two words (measured and documents), while R1 asks for one | minor | wording | One word, the rest its reason: R1 "measured: join time only ...; the delay needs a host account and is not documented (read 19)"; `benchmarks/metrics.md` "not measured: join time only; ..."; R4 says so. The proposals' counts (16 measured, 1 documents, 2 never) hold | 1d01eb2 |
 | RIV-E1: facts rested on the transcript's comment lines (s175, s196, s202, s255, s271, s353), which cannot be re-run | minor | not re-runnable | Greps replace the facts of s175 (two `com.classplus` packages, s440-441; Classplus of Noida not the developer, s444), s196 (`classplus.co` unreachable: 000, proxy CONNECT 502, s446) and s353 (s426-430); the comments point to them. The page-date claim of s202, s255, s271 and s353 is labelled in the spec as resting on comments, not re-runnable | a988051, 1d01eb2 |
 | RIV-E2: answer 13 and Q2 say "no such listing read here", yet Play's search lists apps built on Classplus (co.iron.bufjr and others, published under the educators' names), and the transcript does not record Play's region | minor | missing read | No change (the head's ruling): Q2's fallback names the educator app, with its package, when its first device run is planned; no cell depends on a package now, so that read and its region belong to that plan | none |
-| RIV-E3: the proposals say OnlyFans' fee is "20% of each fan payment" (and in Hinglish "har payment ka 20%"), but s98 says 20% for Creator Interactions; row 22's cell dropped the same words | minor | overstated fact | The proposals say "20% for Creator Interactions" in the section, the Hinglish and the HANDOFF line; row 22's OnlyFans cell says "20% of each payment for Creator Interactions"; the HANDOFF line also names the contract page and Classplus's documented rows 8, 24 and 27 to 30 | 1d01eb2; the proposals (scratch, pasted at T010) |
+| RIV-E3: the proposals say OnlyFans' fee is "20% of each fan payment" (and in Hinglish "har payment ka 20%"), but s98 says 20% for Creator Interactions; row 22's cell dropped the same words | minor | overstated fact | The proposals say "20% for Creator Interactions" in the section and the Hinglish (the HANDOFF line names no fee); row 22's OnlyFans cell says "20% of each payment for Creator Interactions"; the HANDOFF line also names the contract page and Classplus's documented rows 8, 24 and 27 to 30 | 1d01eb2; the proposals (scratch, pasted at T010) |
 | RIV-E4: row 18's OnlyFans and Classplus cells said "not comparable: as for YouTube and Instagram", whose cells give no reason | minor | missing reason | "not comparable: its load and chaos tests need the rival's servers, which no run may touch (no rival's API)" in `benchmarks/metrics.md`; R1 the same for OnlyFans, "as OnlyFans" for Classplus | 1d01eb2 |
 
 The head's ruling: one fix pass for the major and the minors that share its reads and text (C2 a known limit, E2 no change);
 a fix check by one new Opus reviewer follows on the fix diff (T009).
+
+## T009 fix check (one new Opus 5.5 reviewer on the fix diff 627a413..e4ee900; D-213)
+
+0 blockers, 0 majors, 5 minors, none deliberate-only. RIV-C1 is fixed: s410, s415 and s420 are YouTube Help pages, the block fact
+is the channel-level hide, and row 25 and answer 24 quote them word for word. sources.txt re-run twice: both byte-identical to the
+file (149 facts, 89 found, 60 not found, 19 refused); only :1, :175, :196 and :353 changed in place, :404-446 appended.
+
+| finding | grade | type | answer | commit |
+|---|---|---|---|---|
+| RIV-F1: K11 leaves out metrics.md :13 to :15 (15-rows.json:9, :10), :38's third citer (15-rows.json:47) and devices.md:19 (register :798) | minor | incomplete list | K11 names all four; none of the lines moved | this commit |
+| RIV-F2: answer 13 states "not Classplus of Noida" from a not-found line (:444) | minor | unlabelled inference | labelled [inferred]: the listing names neither Noida nor Bunch Microtechnologies | this commit |
+| RIV-F3: answer 13 puts one listing under two `com.classplus` packages | minor | misread | Play's search lists two packages (:440-441); the listing of com.classplus.teacher_app is "ClassPlus Giáo viên" (:182, :184-188) | this commit |
+| RIV-F4: E3's answer says the HANDOFF line gives the 20% fee | minor | wrong pointer | the answer now says the section and the Hinglish; the HANDOFF line names no fee | this commit |
+| RIV-F5: row 18's "which no run may touch" states a rule that covers T002's reads only (plan.md:32) | minor | overstated rule | "would need the rival's servers (no rival's API)", in R1 and metrics.md:38, in place | this commit |
+
+The head's ruling: all five fixed in one commit by the head; no third reader (no new blocker or major, D-213).
