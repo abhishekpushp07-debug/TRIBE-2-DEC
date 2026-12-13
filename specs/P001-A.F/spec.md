@@ -16,8 +16,8 @@ There is no spike to write: `apps/api` already is the NestJS app (D-183, registe
 `GET /api/health` answers `{ ok: true, db: true }` only after a real `select 1` on PostgreSQL, and a problem response
 `DB_UNAVAILABLE` with `retry-after: 5` when the query fails (`apps/api/src/health.controller.ts:8-14`). :8002 is already the API's
 default port (`packages/policy/src/config.ts:7`). So F measures the built API as it is, against E's shared PostgreSQL 18
-(D-223, register :1193): which versions it runs against the current published ones, how long a cold start takes to the first
-healthy answer, what it answers when PostgreSQL stops, and how much memory it and its build take. It changes no code (D15, D16).
+(D-223, register :1193): its versions against the published ones, its cold start to the first healthy answer, its answer when
+PostgreSQL stops, and the memory it and its build take. It changes no code (D15, D16).
 
 **A person can:** see how far the API's NestJS, Express adapter and Node are behind the published ones (the head; the owner of
 the next API pocket); quote the API's start time and memory with their spread (V and P002-A.Q, when an instance size is chosen;
@@ -133,7 +133,7 @@ A reviewer brings the tool back with the `git show` on the output's first line, 
 gets the same versions and pass or fail of every guard, with times and memory inside the stated spread or explained by load;
 `git diff --name-only tribe...` lists only `specs/P001-A.F/` and `evidence/P001-A.F/` before the fold.
 
-## Measured (filled by T004)
+## Measured
 
 Support statements, each read once on 12 Dec 2026 (02:32 to 02:36 UTC), the project's own page (ruling F1):
 
@@ -157,9 +157,47 @@ fixes, but only in its latest version. Reason line for P001-A.X: "Express 5.2.1 
 (expressjs.com/en/support, read 12 Dec 2026); the lockfile moves with the next API pocket that updates dependencies; F changes
 no code." F changes neither `apps/api` nor the lockfile.
 
-Measured figures: pending until T003 runs on the head's word (ruling F4).
+Measured figures, from `evidence/P001-A.F/spike.txt`: one run at tool commit a3c9a79, 13 Dec 2026 09:12 UTC, Node v24.22.3,
+4 CPUs, on the head's word with no other heavy job running (ruling F4). Every figure is measured unless labelled otherwise.
+
+- **R1 versions:** the run's own read gave the same published versions as the aim's read.
+  - NestJS 12.6.3 (26 Nov 2026) against 11.2.12: one major behind.
+  - express 5.3.0 (9 Oct 2026) against 5.2.1: one minor behind.
+  - TypeScript 7.0.2 (8 Jul 2026) against 5.9.3: two majors behind.
+  - pg 8.23.1: current.
+  - Node v24.24.0 (7 Dec 2026) against v24.22.3: two minors behind; the latest LTS, v26.15.0, is two majors ahead.
+- **R2 start, warm disk cache:** 10 cold starts, polled every 2 ms. Every guard passed.
+  - To `listening`: median 0.387 s (0.295 to 0.534).
+  - To the first healthy answer: median 0.414 s (0.317 to 0.577).
+  - The first run (0.391 s, 0.422 s) is inside the spread: no first-run cost.
+- **R4 memory, warm disk cache:** `VmRSS`, median over the 10 starts, with the range in brackets.
+  - After the first healthy answer: 97,674 KiB (95.4 MiB; 96,984 to 97,828).
+  - After N = 1000 requests: 129,228 KiB (126.2 MiB; 128,924 to 130,040).
+  - After 2N: 132,020 KiB (128.9 MiB; 131,544 to 132,668).
+  - After 2N minus after N: 2,792 KiB (2.2%), under the 5% line, so not "still growing" over this window.
+  - `VmHWM` equals `VmRSS` in 28 of 30 readings. The two others are run 9, where the peak of 132,532 KiB was reached during
+    the first N requests.
+- **R4 build, TypeScript 5.9.3's:** 10 clean `tsc -b` builds of `apps/api` and its three references.
+  - Time: median 3.49 s (3.21 to 4.17).
+  - Peak RSS: median 460,422 KiB (449.6 MiB; 431,900 to 484,432), which is 4.95% of C's headroom of 9,303,008 KiB (D-221).
+  - TypeScript 7's native compiler would give other figures [inferred]; F does not measure it.
+- **R3 PostgreSQL stopped, on the private throwaway 18 cluster:**
+  - Before the stop, the API answered 200 with `db: true`.
+  - After the bootstrap's `stop`, three health requests each answered 503 in 6.2, 2.2 and 1.8 ms. Each had
+    `application/problem+json`, `type`, `title`, `status` 503, `code` DB_UNAVAILABLE, `correlationId` and `retry-after: 5`.
+  - One `db_idle_error` line shows that the idle-client path ran and the process survived it. Its code, 57P01, is
+    PostgreSQL's admin_shutdown [documented].
+  - The same pid stayed alive throughout, and answered 200 with `db: true` 0.015 s after the cluster started again.
+  - SIGTERM exited 0, and the log showed `draining` then `stopped`.
+- **R5 load:** every part printed its load average at both ends: 0.97 at the start, 1.52 at the highest, 1.47 at the end.
+  `/proc/sys/vm/drop_caches` is writable here and was never written, so no figure comes from an empty page cache.
+
+Defects found in `apps/api`: none. Every guard passed, and every answer had the shape the spec asks for.
+
+What this means [inferred]: with a warm disk cache on this machine, a cold API start takes under 0.6 s and RSS settles near
+129 MiB under this load. Production figures are not measured here.
 
 ## Assumptions
 
-E's shared cluster is up and `scripts/pg-bootstrap.sh` makes the private one, as at E's merge. :8002 is free when the tool runs.
-Published versions and support statements as read on 12 Dec 2026.
+Each held in the run: E's shared cluster was up, the bootstrap made the private one, :8002 was free. Support statements as
+read on 12 Dec 2026; published versions read on 12 Dec and again by the run on 13 Dec.
