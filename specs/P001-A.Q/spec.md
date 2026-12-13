@@ -123,6 +123,10 @@ Filled by T004 from `evidence/P001-A.Q/spike.txt`.
 - The re-run at the instance size. Default: P007-A.PIN, once V or P002-A.Q names it (D-196 :738; D-221 :1176).
 - scrypt's setting. Default: N=2^17, r=8, p=1, the cheat sheet's summary line; its four other settings are not measured.
 
+The head's rulings on the aim (13 Dec 2026): each open question takes its default. Q is a doc pocket whose measuring tool is
+throwaway in the way D-195 :722 sets for F, O and S (the same reason: raw outputs committed, `scripts/` kept production-only); the
+report section says so and no entry is written for it. The bands that say whether D-196's numbers hold are the head's [inferred].
+
 ## Assumptions
 
 `/opt/node24/bin/node` stays at v24.7.0 or later; the machine is quiet when the head gives the word; `localhost` resolves from
