@@ -2,8 +2,18 @@
 
 The newest update is first. Every percent here is the output of `python3 scripts/progress.py update`, pasted unchanged (CLAUDE.md, the owner's progress rule). Ledger: `plan/progress.csv`.
 
+## 2026-12-14 01:33 IST
+<!-- progress {"at":"2026-12-14T01:33+05:30","bp":72,"total":3738,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.E","P001-A.F","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.M","P001-A.N","P001-A.O","P001-A.P","P001-A.Q","P001-A.R","P001-A.S","P001-A.T","P001-A.U","P001-A.V","P001-A.W","P001-A.X","P001-A.PROG","P001-A.COST","P001-A.RIV"]} -->
+```text
+PROGRESS 0.72%  (27 / 3,738 pockets)   scripts/progress.py at 01:33 IST
+Pichhle 3 ghante 2 min (22:31 IST se): +0.00% (0 pockets)
+Abhi chal raha: P001-A.LINT 1a review (two Opus reviewers: correctness, evasion); P002-A.A scope restatement (aim, built now, merges after P001-A)
+Atka hua: none
+Jaanch: 3 random done pockets dobara test kiye: 3/3 pass
+Agla: LINT 1a fix pass if needed, fix check, fold; then LINT 1b and 1c; S4 after LINT; Y and Z (Sonnet K2 jobs 2 and 3); P001-B
+```
+
 ## 2026-12-13 22:31 IST
-<!-- progress {"at":"2026-12-13T22:31+05:30","bp":72,"total":3738,"done":["P001-A.A","P001-A.B","P001-A.C","P001-A.D","P001-A.E","P001-A.F","P001-A.G","P001-A.H","P001-A.I","P001-A.J","P001-A.K","P001-A.L","P001-A.M","P001-A.N","P001-A.O","P001-A.P","P001-A.Q","P001-A.R","P001-A.S","P001-A.T","P001-A.U","P001-A.V","P001-A.W","P001-A.X","P001-A.PROG","P001-A.COST","P001-A.RIV"]} -->
 ```text
 PROGRESS 0.72%  (27 / 3,738 pockets)   scripts/progress.py at 22:31 IST
 Pichhle 3 ghante 0 min (19:31 IST se): +0.14% (5 pockets): P001-A.S, P001-A.V, P001-A.W, P001-A.X, P001-A.RIV · total badla: 3,733 → 3,738
