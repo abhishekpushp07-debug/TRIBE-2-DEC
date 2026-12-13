@@ -69,7 +69,8 @@ kharch karta hai, na kuch deploy karta hai. Aapko abhi kuch karna nahi hai.
 **Migrations.**
 - K12 [measured] `db/migrate.mjs` runs `up`, `down [n]` and `status` (:5-7), only as `owner_migrator` (:54), under a session
   advisory lock (:55), from `DATABASE_URL` (:20-21); every migration has its `.down.sql` pair (:33); the test-only set is added
-  only with `--with-test` (:2-3). The job migrates as `owner_migrator` and the API runs as `app_user` (`docs/CLAUDE-DETAIL.md:240`).
+  only with `--with-test` (:2-3). The job migrates as `owner_migrator` and the API runs as `app_user` (`docs/CLAUDE-DETAIL.md:240`) [documented, the repo's
+  rule].
 
 **Connections and TLS (handed to V by R, `specs/P001-A.R/spec.md:176-181`).**
 - K13 [documented and inferred, R3: `specs/P001-A.R/spec.md:93-110`, ruling :267] The API's pool of 10 and the job's 1 connect
@@ -145,8 +146,10 @@ not committed, and pasted at T009.
 **R1. Reach here.**
 - `make testdb` installs 18 once per container and runs the bootstrap (`Makefile:14-15`); `node db/migrate.mjs up` as
   `owner_migrator` (`db/migrate.mjs:5`, :54); the built API on `PORT` 8002 and `HOST` loopback (`apps/api/src/main.ts:30`;
-  `packages/policy/src/config.ts:7-8`) as `app_user` (`docs/CLAUDE-DETAIL.md:240`); `GET /api/health`
-  (`apps/api/src/health.controller.ts:5`) [measured]. No step needs an account.
+  `packages/policy/src/config.ts:7-8`); `GET /api/health` (`apps/api/src/health.controller.ts:5`) [measured]. The API as
+  `app_user` is the repo's rule (`docs/CLAUDE-DETAIL.md:240`) [documented], measured only once P002-A.Q's guard and its test exist
+  (R7). No step needs an account. The local database has no TLS set up [inferred: no `ssl` in `scripts/pg-bootstrap.sh` or
+  `Makefile`]: this is the local mode, the one place R7's TLS rule does not apply.
 - The CI emulator reaches the host's loopback through its alias address, or a device port through `adb reverse`; cleartext is
   off from Android 9 (K5, `specs/P001-A.J/spec.md:11-15`) [documented], so the debug build allows it for that host only
   [inferred]. P006-A.1O makes the first call.
@@ -169,8 +172,9 @@ not committed, and pasted at T009.
   (`packages/policy/src/config.ts:12`) [inferred], acceptable only on the preview with test data. One hop too many would make the
   key the client's own leftmost entry, so the limiter could be spoofed [inferred]. P002-A.Q (L1, crucial code) makes the
   trust-proxy setting a config value, the number of proxy hops, default loopback as now, with a test at hop counts 0, 1 and 2 that
-  a spoofed `X-Forwarded-For` moves the limiter key only within the trusted hops; P002-A.Y reads a live call's headers, sets the
-  hop count in `.do/app.yaml` (not a production path), then spoofs the header once on the live call.
+  a spoofed `X-Forwarded-For` moves the limiter key only within the trusted hops; P002-A.Y reads a live call's headers and sets
+  the hop count in `.do/app.yaml` (not a production path), then checks the spoof live with an observable: the check deploy sets
+  `RATE_LIMIT_IP_PER_MIN` low, fills the bucket, and shows that a request with a spoofed `X-Forwarded-For` is still refused.
 - Base URLs: the CI emulator's build uses the host alias (K5; P006-A.1O); the release build uses the owner's public URL
   (`docs/CLAUDE-DETAIL.md:385`) with `/api`, HTTPS only (K5) [inferred]; the client comes from the OpenAPI file
   (`docs/CLAUDE-DETAIL.md:227`; P002-A.I); P006-B makes the first real-phone call.
@@ -198,8 +202,8 @@ not committed, and pasted at T009.
   src:74) [documented]. It runs `node db/migrate.mjs up` without `--with-test` (`db/migrate.mjs:2-3`) as `owner_migrator` (:54)
   under the advisory lock (:55), each migration in one transaction with its ledger row (:78, :83) [measured], on a direct
   connection (K13) [documented].
-- Not at the API's start: the API runs as `app_user`, which the migrator refuses (`docs/CLAUDE-DETAIL.md:240`;
-  `db/migrate.mjs:54`) [measured]; every instance start would take the lock (:55) and need owner rights, while the job runs once
+- Not at the API's start: the API runs as `app_user` (`docs/CLAUDE-DETAIL.md:240`) [documented], which the migrator refuses
+  (`db/migrate.mjs:54`) [measured]; every instance start would take the lock (:55) and need owner rights, while the job runs once
   before traffic [inferred]; D-190 names the job (register :628-633). Nor in the build: a build cannot reach a database behind
   trusted sources (src:106) [documented].
 - What a failed PRE_DEPLOY job does to the deploy is not documented here (src:76; P002-A.Y). The job "runs before an app
@@ -252,37 +256,54 @@ not committed, and pasted at T009.
   them (K14), and the app's network details reach the trusted sources list only after the app is built (src:106) [documented];
   whether the egress IP exists before a deploy succeeds was not read. P002-A.Q reads DigitalOcean's pages on trusted sources and
   VPC egress before it writes OA-08. The default if still unread [inferred]: the database starts with no trusted source (open to
-  any address, password and TLS still required; the preview with test data only, a named risk), the first deploy runs the job, the
-  owner then adds the egress IP and the app as trusted sources, and P002-A.Y checks that a connection from outside the VPC is
+  any address; a password is required, and whether the cluster refuses a connection without TLS is not documented,
+  `specs/P001-A.R/spec.md:139`; the preview with test data only, a named risk); the first deploy runs the job; the owner then adds
+  the egress IP first and the app second as trusted sources, before the app is relied on, in that order in OA-08's steps, since
+  adding the app turns trusted sources on and blocks every other connection (`evidence/P001-A.R/sources.txt:207`, :209) and over
+  the VPC the egress IP must be in first (:311). P002-A.Y checks that a connection from outside the VPC, and one without TLS, are
   refused.
 - Users: each binding carries the database block's one `db_user` (K14), so whether one app spec binds two users of one cluster is
-  not documented (P002-A.Q). The API never runs as `owner_migrator` (`docs/CLAUDE-DETAIL.md:240`), yet no code checks it:
-  `db/migrate.mjs:54` guards only the migrator and `apps/api/src/main.ts:16` connects as the user it is given [measured]. So
-  P002-A.Q (L1) makes the API refuse to start unless its database user is `app_user`, with a test, and P002-A.Y checks the user on
-  the live call. The fallback: each component gets its own user through its own bindings, a second database block if one block
-  binds one user.
+  not documented (P002-A.Q). The API never runs as `owner_migrator` (`docs/CLAUDE-DETAIL.md:240`) [documented, the repo's rule],
+  yet no code checks it: `db/migrate.mjs:54` guards only the migrator and `apps/api/src/main.ts:16` connects as the user it is
+  given [measured]. So P002-A.Q (L1) makes the API refuse to start unless its database user is `app_user`, with a test, and
+  P002-A.Y checks the user on the live call. The fallback: the PRE_DEPLOY job takes `owner_migrator` through the database block's
+  bindings; if one app spec cannot bind a second user, the API takes `app_user`'s password from an owner-entered encrypted
+  variable (`type: SECRET` with no value in `.do/app.yaml`, as OA-05 does for every key, `OWNER-ACTIONS.md:57`), host, port and
+  database still from the private binding. Documented: encrypted variables, which the repo's owner steps already use
+  (`OWNER-ACTIONS.md:57`, :102, where DigitalOcean calls them encrypted environment variables), and `.do/app.yaml` is the repo's
+  own file, which P002-A.Q writes (K6). Not documented here: whether one app spec binds two users of one cluster, and the app
+  spec's exact form for a SECRET variable (not in V's read; P002-A.Q).
 - TLS (Q5 A): the bound connection strings carry `sslmode=require` [inferred from K14, where the connection details read from the
   Control Panel, API or CLI carry it unless verify-full is on]; node-postgres hands the `ssl` object to Node's TLS socket
   (src:122), and an `sslmode` in the connection string replaces that object (src:124) [documented]. So the API and the job take
   host, port, user, password and database from the bound `${db.DATABASE_PRIVATE_URL}`, the documented private value (K14), parsed
   in code with `sslmode` dropped, and pass `ssl: { ca: CA_CERT }` with host-name checking on; the bound URL itself is never passed
   with the `ssl` object. Whether the HOSTNAME binding is the private hostname ("Fully qualified database hostname",
-  `evidence/P001-A.R/sources.txt:285`; a cluster has a public and a private one, `specs/P001-A.R/spec.md:146-147`) and which names
-  the server certificate covers are not documented (P002-A.Q reads them).
+  `evidence/P001-A.R/sources.txt:285`; a cluster has a public and a private one, `specs/P001-A.R/spec.md:146-147`) is not
+  documented (P002-A.Q reads it).
+- TLS is required everywhere but the local mode, R1's disposable database on loopback, which has no TLS set up (R1). Outside it,
+  the API and the job refuse to start when `CA_CERT` is missing or empty, with no fallback to plaintext or unverified TLS
+  (P002-A.Q, with a test). The host check is never turned off. Which names the server certificate covers is not documented:
+  P002-A.Q reads them; if still unread, the first PRE_DEPLOY job is the test and fails closed. If the private host fails
+  verification, the fallback is the public host from `DATABASE_URL`'s parts (the public string by default,
+  `evidence/P001-A.R/sources.txt:301`) with full verification and the trusted sources in place, never a weaker check.
 - The change, by P002-A.Q, not V: `apps/api/src/db.ts:6`; `db/migrate.mjs:50` and :20-21 (it exits 2 without `DATABASE_URL`);
-  `packages/policy/src/config.ts:6` (`DATABASE_URL` required, scope both); `apps/api/src/main.ts:16`. The worker's two pools
-  (`apps/worker/src/main.ts:12`, `apps/worker/src/ops.ts:9`) are outside D-229: no worker component runs (D-190, register :633).
-  How node-postgres 8.23.1 and pg-connection-string 2.14.1 (`package-lock.json:2370`) treat `sslmode=require` is not read here;
-  P002-A.Q reads it in the installed package. P002-A.Y checks live that a wrong CA and a wrong host name are both refused and that
-  the database sees the app's private address (`inet_client_addr()`). node-postgres's page has no date (src:120; P002-A.Q re-reads
-  it for the version it pins).
+  `packages/policy/src/config.ts:6` (`DATABASE_URL` required, scope both); `apps/api/src/main.ts:16`; with the `CA_CERT` and
+  `app_user` start guards and their tests. The worker's two pools (`apps/worker/src/main.ts:12`, `apps/worker/src/ops.ts:9`) are
+  outside D-229: no worker component runs (D-190, register :633). How node-postgres 8.23.1 and pg-connection-string 2.14.1
+  (`package-lock.json:2370`) treat `sslmode=require` is not read here; P002-A.Q reads it in the installed package. P002-A.Y checks
+  live that `pg_stat_ssl` shows the API's and the job's own connections encrypted; that a wrong CA, a wrong host name and a
+  connection without TLS are refused; and that the database sees the app's private address (`inet_client_addr()`). node-postgres's
+  page has no date (src:120; P002-A.Q re-reads it for the version it pins).
 
 **R8. What stays the owner's.**
 - OA-08 (`OWNER-ACTIONS.md:89`): sign-up, payment method, the database and its two logins, the app from `.do/app.yaml`, the
   supplier keys; nothing deployed until then (:91); OA-09's two secrets from P007 (:92). OA-05: the database and its cost lines
   (:54-56), the Spaces keys (:57), the $100 alert (:58). The public URL is owner-only (`docs/CLAUDE-DETAIL.md:385`). The `vpc`
-  field's VPC id, and the app's VPC egress private IP and the app as the cluster's trusted sources, are owner steps too, in R7's
-  order (its default while the order is unread). P002-A.Q writes OA-08's steps (`specs/P001-A.R/spec.md:179-182`) [measured].
+  field's VPC id, then the app's VPC egress private IP, then the app as the cluster's trusted sources, before the app is relied
+  on, are owner steps too, in that order in OA-08's steps (R7; its default while the order is unread). If one app spec cannot bind
+  a second user, `app_user`'s password as an owner-entered encrypted variable is one more (R7). P002-A.Q writes OA-08's steps
+  (`specs/P001-A.R/spec.md:179-182`) [measured].
 - The sizes and costs (Q3 A): the API at `apps-s-1vcpu-0.5gb`, 1 shared vCPU, 512 MiB, no scaling, $5.00 a month (src:84)
   [documented], about four times F's 127 MiB (K9) [inferred]; P007-A.PIN re-runs at this size and may raise it (D-221, K17). The
   job at the same size, not the unset default `basic-xxs` [inferred from the service's default, src:45], which the price table
@@ -302,7 +323,11 @@ not committed, and pasted at T009.
 
 No code: no change to `apps/api`, `db/`, `scripts/` or `packages/`; R7's code change is named for its pocket. No `.do/app.yaml`
 (P002-A.Q). No deploy, account, key, control-panel visit, DigitalOcean API call or spend (`CLAUDE.md:104`). No deletion of a pod
-part (K11). No edit to `OWNER-ACTIONS.md`, the register or `reports/P001-A.md` before the fold.
+part (K11). No edit to `OWNER-ACTIONS.md`, the register or `reports/P001-A.md` before the fold. Outside D-229's text, found by the
+third reader: with no session, the actor key falls back to the client's `x-probe-actor` header (`apps/api/src/http.ts:61`),
+honoured in every build although the probe module calls it a test-only identity (`apps/api/src/testing/probe.module.ts:30`) and
+only that module sits behind `API_ENABLE_TEST_PROBE` (`apps/api/src/main.ts:19`) [measured]. It goes to P002-A.Q as a finding in
+the proposals: the header is refused unless the test mode is on, with a test.
 
 ## What cannot be checked here
 
