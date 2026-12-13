@@ -1,8 +1,10 @@
 // L4 (specs/P001-A.LINT/spec.md R4): one list, and no new JS. In a temporary repository, each rule fails its planted case and
-// passes the allowed one. The no-growth and new-file rules are 1b's (T013), so their tests are todo until then. Red before
-// 1a: there is no list, no generator and no "type": "module".
+// passes the allowed one. The no-growth and new-file rules are 1b's: their tests are written first at T012 (tasks.md). Red
+// before 1a: there is no list, no generator and no "type": "module".
+// T009 (the 1a fix pass): a moved .mjs counts as added; BASE must resolve; an own package.json needs "type": "module"; a
+// file type choice 6 does not allow fails; skip.sh writes file lines for a package.json and under plan/.
 import assert from "node:assert/strict";
-import { readFileSync, renameSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { ROOT, complex, git, makeLint, need, plant, run, tempRepo } from "./lint-run.mjs";
@@ -11,7 +13,7 @@ const CLEAN = "export const x = 1;\n";
 const TEST =
   'import assert from "node:assert/strict";\nimport { test } from "node:test";\n\n' +
   'test("adds", () => {\n  assert.equal(1 + 1, 2);\n});\n';
-const NO_GROWTH = { todo: "1b: the no-growth and new-file rules land at T013" };
+const NO_TYPE = '{ "name": "zz" }\n';
 
 test('the root package.json has "type": "module"', () => {
   /** @type {unknown} */
@@ -20,12 +22,14 @@ test('the root package.json has "type": "module"', () => {
   assert.equal(pkg.type, "module");
 });
 
-test("skip.sh writes a folder line for a folder outside the four and a <path> <pocket> line for each failing own file", (t) => {
+test("skip.sh writes a folder line for a folder outside the four and plan/, and a <path> <pocket> line for each failing own file, a package.json among them", (t) => {
   need("scripts/lint/skip.sh");
   const { dir, base } = tempRepo(t, {
     "backend/app.py": "import os\n",
     "scripts/zz/bad.ts": complex(),
     "scripts/zz/good.ts": CLEAN,
+    "packages/zz/package.json": NO_TYPE,
+    "plan/tools/x.py": "import os\n",
   });
   const r = run("bash", ["scripts/lint/skip.sh"], { cwd: dir });
   assert.equal(r.code, 0, r.out.slice(0, 3000));
@@ -33,6 +37,9 @@ test("skip.sh writes a folder line for a folder outside the four and a <path> <p
   assert.match(list, /^backend\/?$/m);
   assert.match(list, /^scripts\/zz\/bad\.ts P001-A\.Z$/m);
   assert.doesNotMatch(list, /good\.ts/);
+  assert.match(list, /^packages\/zz\/package\.json P001-A\.Z$/m);
+  assert.match(list, /^plan\/tools\/x\.py P001-A\.Z$/m);
+  assert.doesNotMatch(list, /^plan\/?$/m);
   git(dir, "commit", "-q", "-am", "P001-A.LINT: the list");
   const lint = makeLint(dir, base);
   assert.equal(lint.code, 0, `the list did not make the tree pass:\n${lint.out.slice(0, 3000)}`);
@@ -59,58 +66,68 @@ test("an own *.test.mjs added since BASE passes", (t) => {
   assert.equal(r.code, 0, r.out.slice(0, 3000));
 });
 
-test(
-  "once BASE has .githooks/, a line added to skip.txt fails and a removed line passes",
-  NO_GROWTH,
-  (t) => {
-    const files = {
-      ".githooks/pre-commit": "#!/bin/sh\nexec make -s lint\n",
-      "scripts/zz/a.ts": complex(),
-      "scripts/zz/b.ts": complex(),
-    };
-    const { dir, base } = tempRepo(t, {
-      ...files,
-      "scripts/lint/skip.txt": "scripts/zz/a.ts P001-A.Z\nscripts/zz/b.ts P001-A.Z\n",
-    });
-    plant(dir, {
-      "scripts/lint/skip.txt":
-        "scripts/zz/a.ts P001-A.Z\nscripts/zz/b.ts P001-A.Z\nscripts/zz/c.ts P001-A.Z\n",
-      "scripts/zz/c.ts": complex(),
-    });
-    git(dir, "add", "-A");
-    git(dir, "commit", "-q", "-m", "P001-A.Z: a grown list");
-    const grown = makeLint(dir, base);
-    assert.notEqual(grown.code, 0, "a grown skip.txt passed");
-    assert.ok(grown.out.includes("skip.txt"), grown.out.slice(0, 3000));
-    git(dir, "reset", "-q", "--hard", base);
-    plant(dir, { "scripts/zz/b.ts": CLEAN, "scripts/lint/skip.txt": "scripts/zz/a.ts P001-A.Z\n" });
-    git(dir, "commit", "-q", "-am", "P001-A.Z: b.ts fixed, its line gone");
-    const shrunk = makeLint(dir, base);
-    assert.equal(shrunk.code, 0, shrunk.out.slice(0, 3000));
-  },
-);
+test("an own .mjs moved since BASE from a listed folder counts as added and fails", (t) => {
+  const { dir, base } = tempRepo(t, {
+    "evidence/zz/probe.mjs": CLEAN,
+    "scripts/lint/skip.txt": "evidence/\n",
+  });
+  mkdirSync(join(dir, "scripts/zz"), { recursive: true });
+  git(dir, "mv", "evidence/zz/probe.mjs", "scripts/zz/probe.mjs");
+  git(dir, "commit", "-q", "-m", "P001-A.Z: the probe moves into scripts/");
+  const r = makeLint(dir, base);
+  assert.notEqual(r.code, 0, `a moved .mjs passed:\n${r.out.slice(0, 3000)}`);
+  assert.match(r.out, /scripts\/zz\/probe\.mjs: new own JavaScript/);
+});
 
-test(
-  "once BASE has .githooks/, a file added under a listed folder fails with D-170's and D-195's fix text; a rename passes",
-  NO_GROWTH,
-  (t) => {
-    const files = {
-      ".githooks/pre-commit": "#!/bin/sh\nexec make -s lint\n",
-      "backend/a.py": "import os\n",
-    };
-    const { dir, base } = tempRepo(t, { ...files, "scripts/lint/skip.txt": "backend/\n" });
-    renameSync(join(dir, "backend/a.py"), join(dir, "backend/b.py"));
-    git(dir, "add", "-A");
-    git(dir, "commit", "-q", "-m", "P001-A.Z: a rename");
-    const renamed = makeLint(dir, base);
-    assert.equal(renamed.code, 0, renamed.out.slice(0, 3000));
-    plant(dir, { "backend/new.py": "import os\n" });
-    git(dir, "add", "-A");
-    git(dir, "commit", "-q", "-m", "P001-A.Z: a new file under a listed folder");
-    const added = makeLint(dir, base);
-    assert.notEqual(added.code, 0, "a file added under a listed folder passed");
-    assert.match(added.out, /backend\/new\.py/);
-    assert.match(added.out, /D-170/);
-    assert.match(added.out, /D-195/);
-  },
-);
+test("a BASE git cannot resolve fails, and with no tribe branch BASE never falls back to HEAD", (t) => {
+  const { dir } = tempRepo(t);
+  const typo = makeLint(dir, "no-such-ref");
+  git(dir, "branch", "-m", "tribe", "main");
+  const unset = run("make", ["-s", "-f", "lint.mk", "lint"], { cwd: dir });
+  const passed = Object.entries({ typo, unset }).filter(
+    ([, r]) => r.code === 0 || !r.out.includes("BASE"),
+  );
+  assert.deepEqual(
+    passed.map(([how]) => how),
+    [],
+  );
+});
+
+test('an own package.json without "type": "module" fails and is named; with it, or under a skip.txt line, it passes', (t) => {
+  const { dir, base } = tempRepo(t, {
+    "packages/zz/package.json": NO_TYPE,
+    "packages/ok/package.json": '{ "name": "ok", "type": "module" }\n',
+  });
+  const missing = makeLint(dir, base);
+  assert.notEqual(
+    missing.code,
+    0,
+    `a package.json with no type passed:\n${missing.out.slice(0, 3000)}`,
+  );
+  assert.match(missing.out, /packages\/zz\/package\.json: no "type": "module"/);
+  assert.doesNotMatch(missing.out, /packages\/ok\/package\.json/);
+  plant(dir, { "scripts/lint/skip.txt": "packages/zz/package.json P001-A.Z\n" });
+  git(dir, "commit", "-q", "-am", "P001-A.Z: its line");
+  const listed = makeLint(dir, base);
+  assert.equal(listed.code, 0, listed.out.slice(0, 3000));
+});
+
+test("an own .mts, .cts, .cjs, .tsx, .jsx or .pyi fails as a type choice 6 does not allow; a skip.txt line covers it", (t) => {
+  const files = ["a.mts", "b.cts", "c.cjs", "d.tsx", "e.jsx", "f.pyi"].map(
+    (f) => `scripts/zz/${f}`,
+  );
+  const { dir, base } = tempRepo(
+    t,
+    Object.fromEntries(files.map((f) => [f, f.endsWith(".pyi") ? "x: int\n" : CLEAN])),
+  );
+  const r = makeLint(dir, base);
+  assert.notEqual(r.code, 0, r.out.slice(0, 3000));
+  const unnamed = files.filter(
+    (f) => !r.out.includes(`${f}: a file type D-200 choice 6 does not allow`),
+  );
+  assert.deepEqual(unnamed, [], r.out.slice(0, 3000));
+  plant(dir, { "scripts/lint/skip.txt": files.map((f) => `${f} P001-A.Z\n`).join("") });
+  git(dir, "commit", "-q", "-am", "P001-A.Z: their lines");
+  const listed = makeLint(dir, base);
+  assert.equal(listed.code, 0, listed.out.slice(0, 3000));
+});

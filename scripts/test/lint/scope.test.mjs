@@ -1,6 +1,8 @@
 // L3 (specs/P001-A.LINT/spec.md R3): one scope, and every tool fails closed. lint.mk computes the own-file list once (lintable
 // `git ls-files`, minus skip.txt, minus the planted folder); every tool runs from node_modules/.bin or the venv, never PATH
 // or npx; tsc runs on a project generated from that list and its exit status decides. Red before 1a: lint.mk does not exist.
+// T009 (the 1a fix pass): a failing git ls-files stops make; shell by shebang or .bash is linted; no command-line or
+// MAKEFLAGS variable empties a list; an own .mjs reaches ESLint, tsc (with checkJs) and prettier; mypy runs --strict.
 import assert from "node:assert/strict";
 import {
   chmodSync,
@@ -14,9 +16,21 @@ import {
 } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { PLANTED, ROOT, complex, git, makeLint, plant, scratch, tempRepo } from "./lint-run.mjs";
+import {
+  PLANTED,
+  ROOT,
+  complex,
+  git,
+  makeLint,
+  plant,
+  run,
+  scratch,
+  tempRepo,
+} from "./lint-run.mjs";
 
 const BAD = "scripts/zz/bad.ts";
+const CLEAN_PY = '"""A clean module."""\n\nANSWER = 42\n';
+const UNQUOTED = "x=${1:-}\necho $x\n";
 
 test("a failing file listed in skip.txt passes; once its line goes, it fails and is named", (t) => {
   const { dir, base } = tempRepo(t, {
@@ -39,7 +53,7 @@ test("a failing file in the planted folder is left out of the own-file list by n
 });
 
 test("a fake tool first on PATH is never called, and a failing file still fails", (t) => {
-  const { dir, base } = tempRepo(t, { [BAD]: complex() });
+  const { dir, base } = tempRepo(t, { [BAD]: complex(), "scripts/zz/ok.py": CLEAN_PY });
   const fake = scratch(t),
     called = join(fake, "called");
   for (const name of [
@@ -96,4 +110,78 @@ test("a skip.txt line hides the file it names or a folder line's own folder, nev
   const r = makeLint(dir, base);
   assert.notEqual(r.code, 0, `a pattern line hid ${BAD}:\n${r.out.slice(0, 3000)}`);
   assert.ok(r.out.includes(BAD), r.out.slice(0, 3000));
+});
+
+test("when git ls-files fails, make lint fails and says so: an unreadable repository never empties the list", (t) => {
+  const { dir, base } = tempRepo(t, { [BAD]: complex() });
+  const r = makeLint(dir, base, { ...process.env, GIT_DIR: join(dir, "no-such-git-dir") });
+  assert.notEqual(
+    r.code,
+    0,
+    `make lint passed with git unable to list files:\n${r.out.slice(0, 3000)}`,
+  );
+  assert.match(r.out, /git ls-files failed/);
+});
+
+test("an own .bash file and an own file with no extension and a sh or bash shebang are linted as shell", (t) => {
+  const files = {
+    "scripts/zz/a.bash": `#!/usr/bin/env bash\n${UNQUOTED}`,
+    "scripts/zz/tool": `#!/usr/bin/env bash\n${UNQUOTED}`,
+    "scripts/zz/tool-sh": `#!/bin/sh\n${UNQUOTED}`,
+  };
+  const { dir, base } = tempRepo(t, files);
+  const r = makeLint(dir, base);
+  assert.notEqual(r.code, 0, `make lint passed unquoted shell:\n${r.out.slice(0, 3000)}`);
+  const unnamed = Object.keys(files).filter(
+    (f) => !new RegExp(`${f}:3:\\d+: .*SC2086`).test(r.out),
+  );
+  assert.deepEqual(unnamed, [], r.out.slice(0, 3000));
+});
+
+test("no OWN or OWN_TS_JS on the command line, and no OWN in MAKEFLAGS, changes the verdict", (t) => {
+  const { dir, base } = tempRepo(t, { [BAD]: complex() });
+  const make = ["-s", "-f", "lint.mk", "lint", `BASE=${base}`];
+  const runs = {
+    "OWN=": run("make", [...make, "OWN="], { cwd: dir }),
+    "OWN_TS_JS=": run("make", [...make, "OWN_TS_JS="], { cwd: dir }),
+    "MAKEFLAGS=OWN=": run("make", make, { cwd: dir, env: { ...process.env, MAKEFLAGS: "OWN=" } }),
+  };
+  const passed = Object.entries(runs).filter(([, r]) => r.code === 0 || !r.out.includes(BAD));
+  assert.deepEqual(
+    passed.map(([how]) => how),
+    [],
+  );
+});
+
+test("an own .test.mjs is checked by ESLint, by tsc with checkJs, and by prettier, each naming it", (t) => {
+  const file = "scripts/test/zz.test.mjs";
+  const { dir, base } = tempRepo(t, {
+    [file]: '/** @type {number} */\nexport const n = String(1);\nexport const  m = eval("1");\n',
+  });
+  const r = makeLint(dir, base);
+  const out = {
+    tsc: /zz\.test\.mjs\(2,\d+\): error TS2322/,
+    eslint: /zz\.test\.mjs:3:\d+ no-eval:/,
+  };
+  const silent = Object.entries(out).filter(([, re]) => !re.test(r.out));
+  if (!r.out.includes(`[warn] ${file}`)) silent.push(["prettier", /./]);
+  assert.deepEqual(
+    silent.map(([name]) => name),
+    [],
+    r.out.slice(0, 3000),
+  );
+});
+
+test("mypy runs from the venv with its config by path, strict: a list with no item type fails with type-arg", (t) => {
+  const file = "scripts/zz/size.py";
+  const { dir, base } = tempRepo(t, {
+    [file]:
+      '"""A list with no item type."""\n\n\ndef size(items: list) -> int:\n    """Count the items."""\n    return len(items)\n',
+  });
+  const r = makeLint(dir, base);
+  assert.notEqual(r.code, 0, r.out.slice(0, 3000));
+  assert.match(
+    r.out,
+    /scripts\/zz\/size\.py:4: error: Missing type arguments for generic type "list" +\[type-arg\]/,
+  );
 });

@@ -1,0 +1,306 @@
+✔ the temporary tree with no planted file passes, so each failure below is the plant's (3422.799119ms)
+✔ // prettier-ignore leaves scripts/zz/p.ts failing (3579.680361ms)
+✔ # fmt: off leaves scripts/zz/f.py failing (3943.170708ms)
+✔ jscpd's markers leaves scripts/zz/b.ts failing (3777.091225ms)
+✔ #lizard forgive leaves scripts/zz/m.py failing (4221.313053ms)
+✔ a stray sub/ruff.toml with ignore ALL leaves scripts/zz/sub/a.py failing (4267.792255ms)
+✔ a stray .prettierignore leaves scripts/zz/sub/p.ts failing (3663.112662ms)
+✔ a stray .prettierrc leaves scripts/zz/sub/p.ts failing (3567.499165ms)
+✔ a stray ESLint config leaves scripts/zz/c.ts failing (3686.842705ms)
+✔ a stray .editorconfig for shfmt leaves scripts/zz/s.sh failing (3505.124827ms)
+✖ a stray .editorconfig for prettier leaves scripts/zz/i.ts failing (3645.670033ms)
+✖ a stray .shellcheckrc with disable=all leaves scripts/zz/t.sh failing (3424.067601ms)
+✖ a trailing # yapf: disable leaves scripts/zz/y.py failing (4157.764452ms)
+✖ # shellcheck source=/dev/null disable=SC2086 leaves scripts/zz/s.sh failing (3446.782127ms)
+✔ /* eslint-disable */ leaves scripts/zz/c.ts failing (3596.763229ms)
+✔ an eslint-disable naming D-99999 leaves scripts/zz/c.ts failing (3411.222921ms)
+✔ a noqa naming D-99999 leaves scripts/zz/n.py failing (4129.486848ms)
+✔ a described @ts-expect-error leaves scripts/zz/e.ts failing (3504.190614ms)
+✔ an eslint-suppressions.json alone leaves eslint-suppressions.json failing (3348.278367ms)
+✔ an eslint-suppressions.json leaves scripts/zz/c.ts failing (3524.256611ms)
+✖ budget.sh fails each marker of choice 14 alone in a clean file, whatever D-number it names (48.151396ms)
+✖ ruff's --ignore-noqa still reports an unused import that a mixed-case noqa names (4234.736077ms)
+✖ jscpd through make lint fails a clean clone pair and names both files (4053.043061ms)
+✔ ESLint alone fails a described @ts-expect-error with ban-ts-comment, not only the marker grep (1757.666704ms)
+✖ Ruff's banned-api fails typing.cast and typing.no_type_check, the escapes no comment shows, with their fix text (12.341607ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 17
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 84006.978192
+
+✖ failing tests:
+
+test at scripts/test/lint/escapes.test.mjs:140:3
+✖ a stray .editorconfig for prettier leaves scripts/zz/i.ts failing (3645.670033ms)
+  AssertionError [ERR_ASSERTION]: make lint did not name scripts/zz/i.ts:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 11.199ms[39m
+  [warn] scripts/lint/agent-format.ts
+  [warn] scripts/lint/eslint.config.mjs
+  [warn] scripts/lint/plugin.ts
+  [warn] Code style issues found in 3 files. Run Prettier with --write to fix.
+  make: *** [lint.mk:26: lint] Error 1
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:144:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:140:3
+✖ a stray .shellcheckrc with disable=all leaves scripts/zz/t.sh failing (3424.067601ms)
+  AssertionError [ERR_ASSERTION]: make lint passed with a stray .shellcheckrc with disable=all:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 11.860ms[39m
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:143:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:140:3
+✖ a trailing # yapf: disable leaves scripts/zz/y.py failing (4157.764452ms)
+  AssertionError [ERR_ASSERTION]: make lint passed with a trailing # yapf: disable:
+  All checks passed!
+  1 file already formatted
+  Success: no issues found in 1 source file
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 10.587ms[39m
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:143:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:140:3
+✖ # shellcheck source=/dev/null disable=SC2086 leaves scripts/zz/s.sh failing (3446.782127ms)
+  AssertionError [ERR_ASSERTION]: make lint passed with # shellcheck source=/dev/null disable=SC2086:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 12.677ms[39m
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:143:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:176:1
+✖ budget.sh fails each marker of choice 14 alone in a clean file, whatever D-number it names (48.151396ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   '// yapf: disable D-99999\nexport const x = 16;\n',
+  +   '// yapf: enable D-99999\nexport const x = 17;\n',
+  +   '// NoQA: F401 D-99999\nexport const x = 18;\n',
+  +   '// flake8: noqa D-99999\nexport const x = 19;\n',
+  +   '// shellcheck source=/dev/null disable=SC2086 D-99999\n' +
+  +     'export const x = 20;\n'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:187:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '// yapf: disable D-99999\nexport const x = 16;\n', '// yapf: enable D-99999\nexport const x = 17;\n', '// NoQA: F401 D-99999\nexport const x = 18;\n', '// flake8: noqa D-99999\nexport const x = 19;\n', '// shellcheck source=/dev/null disable=SC2086 D-99999\nexport const x = 20;\n' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:193:1
+✖ ruff's --ignore-noqa still reports an unused import that a mixed-case noqa names (4234.736077ms)
+  AssertionError [ERR_ASSERTION]: All checks passed!
+  1 file already formatted
+  Success: no issues found in 1 source file
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 14.787ms[39m
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:198:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 'All checks passed!\n1 file already formatted\nSuccess: no issues found in 1 source file\n\x1B[90mNo duplicates found.\x1B[39m\n\x1B[90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐\x1B[39m\n\x1B[90m│\x1B[39m\x1B[31m Format     \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Files analyzed \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Total lines \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Total tokens \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Clones found \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Duplicated lines \x1B[39m\x1B[90m│\x1B[39m\x1B[31m Duplicated tokens \x1B[39m\x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m bash       \x1B[90m│\x1B[39m 2              \x1B[90m│\x1B[39m 126         \x1B[90m│\x1B[39m 798          \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m javascript \x1B[90m│\x1B[39m 1              \x1B[90m│\x1B[39m 217         \x1B[90m│\x1B[39m 1093         \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m typescript \x1B[90m│\x1B[39m 2              \x1B[90m│\x1B[39m 82          \x1B[90m│\x1B[39m 437          \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤\x1B[39m\n\x1B[90m│\x1B[39m \x1B[1mTotal:\x1B[22m     \x1B[90m│\x1B[39m 5              \x1B[90m│\x1B[39m 425         \x1B[90m│\x1B[39m 2328         \x1B[90m│\x1B[39m 0            \x1B[90m│\x1B[39m 0 (0.00%)        \x1B[90m│\x1B[39m 0 (0.00%)         \x1B[90m│\x1B[39m\n\x1B[90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘\x1B[39m\n\x1B[90mFound 0 clones.\x1B[39m\n\x1B[90mtime: 14.787ms\x1B[39m\n',
+    expected: /scripts\/zz\/n\.py:3:\d+: (F401|unused-import)/,
+    operator: 'match',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:201:1
+✖ jscpd through make lint fails a clean clone pair and names both files (4053.043061ms)
+  AssertionError [ERR_ASSERTION]: make lint passed a clone pair:
+  All checks passed!
+  2 files already formatted
+  Success: no issues found in 2 source files
+  Clone found (python)
+   - a.py [1:1 - 10:17] (10 lines, 82 tokens)
+     b.py [1:1 - 10:17]
+  ┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐
+  │ Format     │ Files analyzed │ Total lines │ Total tokens │ Clones found │ Duplicated lines │ Duplicated tokens │
+  ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ bash       │ 2              │ 126         │ 798          │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+  ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ javascript │ 1              │ 217         │ 1093         │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+  ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ python     │ 2              │ 20          │ 164          │ 1            │ 10 (50.00%)      │ 82 (50.00%)       │
+  ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ typescript │ 2              │ 82          │ 437          │ 0            │ 0 (0.00%)        │ 0 (0.00%)         │
+  ├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤
+  │ Total:     │ 7              │ 445         │ 2492         │ 1            │ 10 (2.25%)       │ 82 (3.29%)        │
+  └────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘
+  Found 1 clones.
+  time: 14.004ms
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:205:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/lint/escapes.test.mjs:220:1
+✖ Ruff's banned-api fails typing.cast and typing.no_type_check, the escapes no comment shows, with their fix text (12.341607ms)
+  AssertionError [ERR_ASSERTION]: []
+  + actual - expected
+  
+  + [
+  +   'cast.py',
+  +   'ntc.py'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/escapes.test.mjs:239:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: [ 'cast.py', 'ntc.py' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

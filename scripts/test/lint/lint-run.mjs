@@ -22,11 +22,12 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /** @typedef {{ code: number | null, stdout: string, out: string }} Run */
-/** @typedef {{ ruleId: string | null, message: string }} Message */
+/** @typedef {{ ruleId: string | null, message: string, line: number }} Message */
 /** @typedef {{ filePath: string, messages: Message[] }} LintResult */
-/** @typedef {{ filename: string, code: string }} RuffFinding */
+/** @typedef {{ filename: string, code: string, message: string }} RuffFinding */
 /** @typedef {import("node:test").TestContext} Context */
 /** @typedef {Record<string, [number, (n: number) => string]>} Numbers */
+/** @typedef {Record<string, { expect: string[], absent: string[] }>} Expected */
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 export const PLANTED = "scripts/test/lint/planted";
@@ -47,8 +48,52 @@ export function need(...paths) {
  * @param {string} p its path under the planted folder
  */
 export const planted = (p) => readFileSync(join(ROOT, PLANTED, p), "utf8");
+/**
+ * @param {unknown} value
+ * @returns {value is Expected}
+ */
+const isExpected = (value) => typeof value === "object" && value !== null;
+/** planted/expected.json's entries: a key per planted TS or JS case, its rules expected and absent. */
+export function expected() {
+  /** @type {unknown} */
+  const value = JSON.parse(planted("expected.json"));
+  assert.ok(isExpected(value), "expected.json is not an object");
+  return Object.entries(value);
+}
+/** @param {string} key an expected.json key */
+export const plantedPath = (key) => key.replace(/^zz-synth\/planted\//, `${PLANTED}/ts/`);
 /** The planted file that fails complexity, the failing file most cases start from. */
 export const complex = () => planted("ts/c-complexity.ts");
+/**
+ * @param {unknown} n
+ * @returns {n is number}
+ */
+const isNumber = (n) => typeof n === "number";
+/**
+ * One entry of a planted line list, read field by field: a file under the planted folder, its lines, a rule id and the
+ * exact text that rule's message holds there.
+ * @param {unknown} v
+ */
+function fixText(v) {
+  assert.ok(typeof v === "object" && v !== null, "an entry is not an object");
+  assert.ok("file" in v && typeof v.file === "string", "an entry names no file");
+  assert.ok("rule" in v && typeof v.rule === "string", `${v.file}: no rule`);
+  assert.ok("text" in v && typeof v.text === "string", `${v.file}: no text`);
+  assert.ok("lines" in v && Array.isArray(v.lines), `${v.file}: no lines`);
+  const lines = v.lines.filter(isNumber);
+  assert.equal(lines.length, v.lines.length, `${v.file}: a line that is not a number`);
+  return { file: v.file, lines, rule: v.rule, text: v.text };
+}
+/**
+ * A planted line list (a JSON array), each entry checked.
+ * @param {string} p its path under the planted folder
+ */
+export function fixTexts(p) {
+  /** @type {unknown} */
+  const value = JSON.parse(planted(p));
+  assert.ok(Array.isArray(value), `${p} is not a list`);
+  return value.map(fixText);
+}
 
 /**
  * @param {string} cmd

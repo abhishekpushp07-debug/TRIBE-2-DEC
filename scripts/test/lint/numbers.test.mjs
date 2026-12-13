@@ -2,8 +2,9 @@
 // a custom rule with its exact fix text; every .ok case passes; each number passes at its value and fails one past it; a
 // planted tree with two part folders fails a cross-part import and passes one through api.ts. Red before 1a: no config.
 // T003b (the head's ruling R-c): the planted set follows D-200 where the lab set contradicts it.
+// T009 (the 1a fix pass): each custom message is held per planted line (planted/fix-texts.json), the scale rules among them.
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import {
@@ -14,10 +15,13 @@ import {
   ROOT,
   TS_NUMBERS,
   eslint,
+  expected,
+  fixTexts,
   matchFile,
   need,
   numberCases,
   plant,
+  plantedPath,
   pyLines,
   pytool,
   ruff,
@@ -28,14 +32,11 @@ import {
 } from "./lint-run.mjs";
 
 /** @typedef {import("./lint-run.mjs").LintResult} LintResult */
-/** @typedef {Record<string, { expect: string[], absent: string[] }>} Expected */
 
 const DROPPED_TS = ["sonarjs/cognitive-complexity", "max-statements", "unicorn/max-nested-calls"];
 const DROPPED = [...DROPPED_TS, "PLR0912", "PLR0911", "PLR0917"];
-const SKIP_FIX =
-  "make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to " +
-  "`blocked` and write what blocks it (D13, D-177)";
-const ONLY_FIX = "remove `.only`";
+const FORMAT = "./scripts/lint/agent-format.ts";
+const SCALE_OK = `${PLANTED}/probes/bnd/apps/api/src/scale/ok.ts`; // D-194's allowed forms in apps/api/src
 const TSC_ONLY = "t44-unreachable.bad.ts"; // the one TS miss that tsc covers (lab measurements, planted.sh section 4)
 // D-200 leaves these two to the review questions (M12): no lint rule catches them, so they are not bad cases here.
 const REVIEW_ONLY = ["t38-narrate.bad.ts", "t40-trivial.bad.ts"];
@@ -49,20 +50,6 @@ const ids = (r) => new Set(r.messages.map((m) => m.ruleId ?? "(no rule id)"));
 const name = (r) => basename(r.filePath);
 /** @param {LintResult[]} report */
 const byPath = (report) => new Map(report.map((r) => [r.filePath.slice(ROOT.length + 1), r]));
-/** @param {string} key */
-const plantedPath = (key) => key.replace(/^zz-synth\/planted\//, `${PLANTED}/ts/`);
-/**
- * @param {unknown} value
- * @returns {value is Expected}
- */
-const isExpected = (value) => typeof value === "object" && value !== null;
-
-function expected() {
-  /** @type {unknown} */
-  const value = JSON.parse(readFileSync(join(ROOT, PLANTED, "expected.json"), "utf8"));
-  assert.ok(isExpected(value), "expected.json is not an object");
-  return Object.entries(value);
-}
 
 /**
  * The wrong verdicts for one planted file: an expected rule that did not fire, or an absent or dropped one that did.
@@ -119,18 +106,19 @@ test("the agent-pattern files: each .bad. file gets a finding, each .ok. file no
   assert.deepEqual({ uncaught, flagged }, { uncaught: [], flagged: [] });
 });
 
-test("the skip and focus rules name their fix in D-200's words", () => {
-  const r = eslint([`${PLANTED}/agent/ts/t51-skiptests.bad.test.ts`])[0];
-  assert.ok(r, "t51-skiptests.bad.test.ts was not linted");
-  const texts = r.messages.map((m) => m.message);
-  assert.ok(
-    texts.some((t) => t.includes(SKIP_FIX)),
-    `no message names the skip fix:\n${texts.join("\n")}`,
+test("each custom rule fails each planted line with its exact fix text, D-194's scale rules among them; the allowed forms pass", () => {
+  const cases = fixTexts("fix-texts.json");
+  const files = [...new Set(cases.map((c) => `${PLANTED}/${c.file}`)), SCALE_OK];
+  const lines = run(tool("eslint"), ["-c", CONFIG, "-f", FORMAT, ...files]).out.split("\n");
+  const want = cases.flatMap((c) =>
+    c.lines.map((n) => [`${PLANTED}/${c.file}:${String(n)}:`, ` ${c.rule}: `, c.text]),
   );
-  assert.ok(
-    texts.some((t) => t.includes(ONLY_FIX)),
-    `no message names the focus fix:\n${texts.join("\n")}`,
-  );
+  /** @param {string[]} parts */
+  const shown = (parts) => lines.some((l) => parts.every((p) => l.includes(p)));
+  const missing = want.filter((parts) => !shown(parts)).map((parts) => parts.slice(0, 2).join(""));
+  assert.deepEqual(missing, []);
+  const allowed = lines.filter((l) => l.startsWith(SCALE_OK));
+  assert.deepEqual(allowed, []);
 });
 
 test("the agent formatter prints one line per problem with its fix: complexity names a switch over a union or an early return", () => {
@@ -195,12 +183,17 @@ test("Python matches: a 7-variant match and a 6-variant one ending in assert_nev
   for (const f of bad) assert.ok(c901.has(f), `${basename(f)}: C901 did not fire`);
 });
 
-test("the boundary zones: with two part folders, a cross-part import fails and one through api.ts passes", () => {
+test("the boundary zones: with two part folders, a cross-part import fails with its fix text and one through api.ts passes", () => {
   const tree = join(ROOT, PLANTED, "probes/bnd"),
     files = ["apps/api/src/feed/bad.ts", "apps/api/src/feed/ok.ts"];
+  const door = "Fix: import ../auth/api.ts, the part's one door (D-200 choice 10).";
   const zoned = new Set(
     eslint(files, tree)
-      .filter((r) => r.messages.some((m) => (m.ruleId ?? "").includes("no-restricted-paths")))
+      .filter((r) =>
+        r.messages.some(
+          (m) => (m.ruleId ?? "").includes("no-restricted-paths") && m.message.includes(door),
+        ),
+      )
       .map((r) => r.filePath.slice(tree.length + 1)),
   );
   assert.deepEqual(

@@ -1,0 +1,186 @@
+[
+ {
+  "file": "agent/ts/t51-skiptests.bad.test.ts",
+  "lines": [
+   2,
+   4,
+   5,
+   6,
+   8
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Skipped, todo or expectFailure test. Fix: make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
+ },
+ {
+  "file": "agent/ts/t51-skiptests.bad.test.ts",
+  "lines": [
+   3
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Focused test. Fix: remove `.only`."
+ },
+ {
+  "file": "agent/ts/t51b-skipforms.bad.test.ts",
+  "lines": [
+   3,
+   6,
+   8,
+   10,
+   11
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Skipped, todo or expectFailure test. Fix: make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
+ },
+ {
+  "file": "agent/ts/t37-artifacts.bad.ts",
+  "lines": [
+   6
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Stub body. Fix: write the implementation now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
+ },
+ {
+  "file": "agent/ts/t37b-stubforms.bad.ts",
+  "lines": [
+   2,
+   5
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Stub body. Fix: write the implementation now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to `blocked` and write what blocks it (D13, D-177)."
+ },
+ {
+  "file": "agent/ts/t16-catchnull.bad.ts",
+  "lines": [
+   7,
+   15,
+   23
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Catch hides the failure behind an empty return. Fix: let it propagate, or rethrow with { cause }."
+ },
+ {
+  "file": "agent/ts/t16b-catchempty.bad.ts",
+  "lines": [
+   6,
+   13,
+   20,
+   23
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Catch hides the failure behind an empty return. Fix: let it propagate, or rethrow with { cause }."
+ },
+ {
+  "file": "agent/ts/t15-emptycatch.bad.ts",
+  "lines": [
+   5
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Catch swallows the error. Fix: let it propagate, rethrow with { cause }, or handle one named failure."
+ },
+ {
+  "file": "agent/ts/t17-logonly.bad.ts",
+  "lines": [
+   5
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Catch swallows the error. Fix: let it propagate, rethrow with { cause }, or handle one named failure."
+ },
+ {
+  "file": "ts/c-nrs-unknown-return.ts",
+  "lines": [
+   1
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Return type exposes `unknown`. Fix: parse the value at the boundary and return the parsed type."
+ },
+ {
+  "file": "ts/c-nrs-loading-flag.ts",
+  "lines": [
+   1
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "A boolean flag beside optional fields lets impossible states type-check. Fix: a discriminated union."
+ },
+ {
+  "file": "ts/c-nrs-abstract.ts",
+  "lines": [
+   1
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Abstract base class: an abstraction needs two real users (D15). Fix: inline it into its one user."
+ },
+ {
+  "file": "ts/l-no-jsdoc-cast.mjs",
+  "lines": [
+   3
+  ],
+  "rule": "local/no-jsdoc-cast",
+  "text": "hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed."
+ },
+ {
+  "file": "ts/l-no-jsdoc-cast-forms.mjs",
+  "lines": [
+   2,
+   3
+  ],
+  "rule": "local/no-jsdoc-cast",
+  "text": "hides a wrong type, like `as`. Fix: check the value at the boundary (a parser or a type guard that narrows it), or type the source so no cast is needed. Only `{const}` is allowed."
+ },
+ {
+  "file": "agent/ts/apps/worker/src/t33-crossapp.bad.ts",
+  "lines": [
+   1
+  ],
+  "rule": "no-restricted-imports",
+  "text": "Cross-app import. Fix: move the shared type into packages/contracts and import it."
+ },
+ {
+  "file": "probes/bnd/apps/api/src/scale/sync-member.ts",
+  "lines": [
+   2
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "A *Sync call blocks every request on this instance. Fix: the async API (D-194)."
+ },
+ {
+  "file": "probes/bnd/apps/api/src/scale/sync-name.ts",
+  "lines": [
+   2
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "A *Sync call blocks every request on this instance. Fix: the async API (D-194)."
+ },
+ {
+  "file": "probes/bnd/apps/api/src/scale/sync-import.ts",
+  "lines": [
+   1
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "A *Sync call blocks every request on this instance. Fix: the async API (D-194)."
+ },
+ {
+  "file": "probes/bnd/apps/api/src/scale/state.ts",
+  "lines": [
+   1,
+   2
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Module-level let or var. Fix: keep state in the database or the request (D-194)."
+ },
+ {
+  "file": "probes/bnd/apps/api/src/scale/state-map.ts",
+  "lines": [
+   1
+  ],
+  "rule": "no-restricted-syntax",
+  "text": "Module-level new Map or new Set. Fix: keep state in the database or the request (D-194)."
+ },
+ {
+  "file": "probes/bnd/apps/api/src/scale/await-loop.ts",
+  "lines": [
+   4
+  ],
+  "rule": "no-await-in-loop",
+  "text": "Fix: Promise.all, or one query for all the rows (D-194)."
+ }
+]

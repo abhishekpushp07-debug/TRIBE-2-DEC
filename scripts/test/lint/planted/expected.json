@@ -713,11 +713,11 @@
   ],
   "absent": []
  },
- "zz-synth/planted/i-allowed.config.ts": {
-  "expect": [],
-  "absent": [
+ "zz-synth/planted/i-named.config.ts": {
+  "expect": [
    "import-x/no-default-export"
-  ]
+  ],
+  "absent": []
  },
  "zz-synth/planted/i-max-dependencies.ts": {
   "expect": [
@@ -725,11 +725,11 @@
   ],
   "absent": []
  },
- "zz-synth/planted/i-max-dependencies-types-ok.ts": {
-  "expect": [],
-  "absent": [
+ "zz-synth/planted/i-max-dependencies-types.ts": {
+  "expect": [
    "import-x/max-dependencies"
-  ]
+  ],
+  "absent": []
  },
  "zz-synth/planted/e-require-description.ts": {
   "expect": [
@@ -761,5 +761,21 @@
    "max-statements",
    "max-lines-per-function"
   ]
+ },
+ "zz-synth/planted/s-cognitive-complexity-19.ts": {
+  "expect": [],
+  "absent": []
+ },
+ "zz-synth/planted/t-restrict-template-expressions-nullish.ts": {
+  "expect": [
+   "@typescript-eslint/restrict-template-expressions"
+  ],
+  "absent": []
+ },
+ "zz-synth/planted/l-no-jsdoc-cast-forms.mjs": {
+  "expect": [
+   "local/no-jsdoc-cast"
+  ],
+  "absent": []
  }
 }
