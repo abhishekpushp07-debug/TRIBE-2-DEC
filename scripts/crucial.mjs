@@ -6,12 +6,13 @@
 // anchor nor a pin reaches changes a path in the list in force, a merge included, or a commit there has a message that is not
 // UTF-8 (R2, R3); when a task line written or changed since the anchor lacks exactly one builder tag that agrees with the
 // list, or any tasks-file line holds a lone CR, U+2028 or U+2029 (R4); or when a shallow clone lacks the history from the
-// anchor to HEAD (R6). An entry that matches no file in HEAD is a "warning: " line and fails nothing. The last line on stdout
-// is crucial_ok true or false, with what was judged.
+// anchor to HEAD (R6). An entry that matches no file in HEAD is a "warning: " line and fails nothing, and so is each change not
+// yet committed on a listed path (X51), the one thing read beyond HEAD. The last line on stdout is crucial_ok true or false,
+// with what was judged.
 // Every git call goes through scripts/hardened-git.mjs; spec.md's "Git calls and their inputs" lists each with its guards.
 import { existsSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
-import { git, spawnGit } from "./hardened-git.mjs";
+import { entryOf, excludesFile, git, spawnGit } from "./hardened-git.mjs";
 import { taskLine } from "./task-lines.mjs";
 
 const LIST = "plan/crucial-paths.txt", ANCHOR = "plan/crucial-anchor.txt", PIN = "before-D-208", ID = "([0-9a-f]{40}|[0-9a-f]{64})";
@@ -272,6 +273,25 @@ for (const f of tasks) {
       if (tag !== "[head]" && e) fail(`${tag} names ${raw}, which matches ${e.entry}`);
     }
   });
+}
+
+// X51 (T007 review E1): the check judges commits, so a change not yet committed passes it. Each change a commit of the working
+// tree would make on a path that HEAD's list or X2 matches is a "warning: " line, and fails nothing. The paths are HEAD's, the
+// index's and the untracked files no ignore file hides, as bytes, and each is read as the gate reads it (R50, R61, R62, R69 of
+// P001-A.GP; the runner's entryOf): its mode and blob, with a mode git would not record (core.fileMode off) taken from the
+// index (an unmerged path's first stage). A path is changed when that is not HEAD's regular file or link there, or one of the two
+// is missing; a gitlink is skipped.
+const root = process.cwd(), bz = (...a) => git(a, { encoding: "latin1" }).split("\0").filter(Boolean), utf8 = (b) => Buffer.from(b, "latin1").toString();
+const fileMode = git(["config", "--bool", "--default=true", "--get", "core.fileMode"]).trim() !== "false", staged = new Map();
+for (const e of bz("ls-files", "-s", "-z")) { const p = e.slice(e.indexOf("\t") + 1); if (!staged.has(p)) staged.set(p, e.slice(0, 6)); }
+const excludes = excludesFile(root), untracked = bz(...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "ls-files", "-z", "--others", "--exclude-standard");
+const atHead = new Map(bz("ls-tree", "-r", "-z", "HEAD").map((e) => { const t = e.indexOf("\t"), [mode, type, id] = e.slice(0, t).split(" "); return [e.slice(t + 1), type === "blob" ? `${mode} ${id}` : "other"]; }));
+for (const b of [...new Set([...atHead.keys(), ...staged.keys(), ...untracked])].sort()) {
+  const p = utf8(b), e = hit(list.entries, p) ?? always(p), was = atHead.get(b) ?? null;
+  if (!e || was === "other") continue;
+  const now = entryOf(root, Buffer.from(b, "latin1")), kept = staged.get(b);
+  const mode = !now || fileMode || now.mode === "120000" ? now?.mode : /^100(644|755)$/.test(kept) ? kept : "100644";
+  if ((now ? `${mode} ${now.id}` : null) !== was) warnings.push(`warning: ${named(p)} is not committed and matches ${e.entry}; it is judged once committed`);
 }
 
 for (const l of [...new Set(failures), ...warnings]) console.error(l);

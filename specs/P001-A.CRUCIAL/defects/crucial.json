@@ -4,7 +4,7 @@
   "node",
   "--test",
   "--test-reporter=spec",
-  "--test-skip-pattern=^(M|B) |^(redlog|tools): |^gate: (?!a crucial-check |a missing crucial script )",
+  "--test-skip-pattern=^(M|B) |^(redlog|tools): |^gate: (?!a crucial-check |a missing crucial script |a change on a crucial path )",
   "scripts/test/crucial.test.mjs",
   "scripts/test/budget.test.mjs",
   "scripts/test/gate.test.mjs"
@@ -2071,6 +2071,139 @@
    "find": "const said = (crucial.stderr ?? \"\")",
    "replace": "const said = (crucial.stdout ?? \"\")",
    "covers": "R5 the check's failure and warning lines are read from its stderr"
+  },
+  {
+   "id": "x51-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "!== was) warnings.push(`warning: ${named(p)} is not committed",
+   "replace": "!== was && false) warnings.push(`warning: ${named(p)} is not committed",
+   "covers": "X51 a change not committed on a listed path is a warning"
+  },
+  {
+   "id": "x51-fails",
+   "file": "scripts/crucial.mjs",
+   "find": "!== was) warnings.push(`warning: ${named(p)} is not committed",
+   "replace": "!== was) failures.push(`warning: ${named(p)} is not committed",
+   "covers": "X51 the warning fails nothing"
+  },
+  {
+   "id": "x51-failure-line",
+   "file": "scripts/crucial.mjs",
+   "find": "!== was) warnings.push(`warning: ${named(p)} is not committed",
+   "replace": "!== was) failures.push(`${named(p)} is not committed",
+   "covers": "X51 a pending change is no failure"
+  },
+  {
+   "id": "x51-untracked-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "...staged.keys(), ...untracked])",
+   "replace": "...staged.keys()])",
+   "covers": "X51 untracked files are named"
+  },
+  {
+   "id": "x51-staged-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "[...atHead.keys(), ...staged.keys(), ",
+   "replace": "[...atHead.keys(), ",
+   "covers": "X51 a file new in the index is named"
+  },
+  {
+   "id": "x51-head-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "new Set([...atHead.keys(), ",
+   "replace": "new Set([",
+   "covers": "X51 a staged deletion of a HEAD file is named"
+  },
+  {
+   "id": "x51-always-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "const p = utf8(b), e = hit(list.entries, p) ?? always(p)",
+   "replace": "const p = utf8(b), e = hit(list.entries, p)",
+   "covers": "X51 the list and the anchor file are listed paths (X2)"
+  },
+  {
+   "id": "x51-list-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "const p = utf8(b), e = hit(list.entries, p) ?? always(p)",
+   "replace": "const p = utf8(b), e = always(p)",
+   "covers": "X51 HEAD's list decides the paths"
+  },
+  {
+   "id": "x51-mode-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "(now ? `${mode} ${now.id}` : null) !== was",
+   "replace": "(now ? `${was?.split(\" \")[0]} ${now.id}` : null) !== was",
+   "covers": "X51 a mode change is a change"
+  },
+  {
+   "id": "x51-filemode-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "!now || fileMode || now.mode",
+   "replace": "!now || true || now.mode",
+   "covers": "X51 core.fileMode off: a mode git would not record is no change"
+  },
+  {
+   "id": "x51-index-mode-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "/^100(644|755)$/.test(kept) ? kept : \"100644\"",
+   "replace": "\"100644\"",
+   "covers": "X51 core.fileMode off: a tracked file keeps its index mode"
+  },
+  {
+   "id": "x51-latin1-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "bz = (...a) => git(a, { encoding: \"latin1\" })",
+   "replace": "bz = (...a) => git(a)",
+   "covers": "X51 paths are read as bytes"
+  },
+  {
+   "id": "x51-excludes-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "untracked = bz(...(excludes ? [\"-c\", `core.excludesFile=${excludes}`] : []), \"ls-files\"",
+   "replace": "untracked = bz(\"ls-files\"",
+   "covers": "X51 the user's excludes file hides a file (R62)"
+  },
+  {
+   "id": "x51-gitlink",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!e || was === \"other\") continue;",
+   "replace": "if (!e) continue;",
+   "covers": "X51 a gitlink is skipped"
+  },
+  {
+   "id": "x51-new-not-seen",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!e || was === \"other\") continue;",
+   "replace": "if (!e || was === \"other\" || was === null) continue;",
+   "covers": "X51 a new file is a change"
+  },
+  {
+   "id": "x51-deleted-not-seen",
+   "file": "scripts/crucial.mjs",
+   "find": "(now ? `${mode} ${now.id}` : null) !== was",
+   "replace": "now && `${mode} ${now.id}` !== was",
+   "covers": "X51 a deleted file is a change"
+  },
+  {
+   "id": "x51-sort-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "...untracked])].sort()) {",
+   "replace": "...untracked])]) {",
+   "covers": "X51 the warnings are in path order"
+  },
+  {
+   "id": "x51-named-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "warnings.push(`warning: ${named(p)} is not committed",
+   "replace": "warnings.push(`warning: ${p} is not committed",
+   "covers": "X51 a name with a control character is quoted (X28)"
+  },
+  {
+   "id": "r5-cwd-dropped",
+   "file": "scripts/gate.mjs",
+   "find": "[\"scripts/crucial.mjs\", \"check\"], { cwd: root, encoding: \"utf8\" }",
+   "replace": "[\"scripts/crucial.mjs\", \"check\"], { encoding: \"utf8\" }",
+   "covers": "R5 the check runs from the root (T007 review C1)"
   }
  ]
 }

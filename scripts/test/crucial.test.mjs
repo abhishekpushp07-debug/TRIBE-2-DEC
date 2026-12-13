@@ -1651,33 +1651,40 @@ test("crucial: a LF in a new tasks path shifts no answer of X23's question, so a
 // of P001-A.GP); ignored files, unchanged files and paths no entry matches are not named, and a warning fails nothing.
 const pending = (p, e) => `warning: ${p} is not committed and matches ${e}; it is judged once committed`;
 test("crucial: a change not committed on a listed path is a warning, and fails nothing", () => {
-  const r = repo([["base", [], { [L]: "scripts/\nCLAUDE.md\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.sh": "c\n", "CLAUDE.md": "rules\n", "src/x.ts": "x\n", ".gitignore": "*.log\n" }]]), d = r.d;
-  let c = check(d);
+  const r = repo([["base", [], { [L]: "scripts/\nCLAUDE.md\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.sh": "c\n", "scripts/d.mjs": "d\n",
+    "scripts/run.sh": { mode: "100755", text: "r\n" }, "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"], "CLAUDE.md": "rules\n", "src/x.ts": "x\n", ".gitignore": "*.log\n" }]]), d = r.d;
+  // The user's excludes file (R62 of P001-A.GP) hides scripts/scratch.tmp, as git would; every run reads this home's config.
+  const home = tmp(), env = { HOME: home };
+  writeFileSync(join(home, ".gitconfig"), `[core]\n\texcludesFile = ${join(home, "ignore")}\n`); writeFileSync(join(home, "ignore"), "*.tmp\n");
+  let c = check(d, env);
   expect(c, []); assert.deepEqual(c.warnings, []);
-  writeFileSync(join(d, "scripts", "new.mjs"), "n\n"); git(d, ["add", "scripts/new.mjs"]);
+  writeFileSync(join(d, "scripts", "a2.mjs"), "n\n"); git(d, ["add", "scripts/a2.mjs"]);
   writeFileSync(join(d, "scripts", "untracked.mjs"), "u\n");
   writeFileSync(join(d, "scripts", "x\ny.mjs"), "q\n");
-  writeFileSync(Buffer.concat([Buffer.from(join(d, "scripts", "")), Buffer.from([0xff, 0x2e, 0x6d, 0x6a, 0x73])]), "latin\n");
+  writeFileSync(Buffer.concat([Buffer.from(`${join(d, "scripts")}/`), Buffer.from([0xff, 0x2e, 0x6d, 0x6a, 0x73])]), "latin\n");
   writeFileSync(join(d, "scripts", "a.mjs"), "a2\n");
   rmSync(join(d, "scripts", "b.mjs"));
   chmodSync(join(d, "scripts", "c.sh"), 0o755);
+  git(d, ["rm", "-q", "scripts/d.mjs"]);
   writeFileSync(join(d, "CLAUDE.md"), "rules2\n"); git(d, ["add", "CLAUDE.md"]);
   writeFileSync(join(d, A), `${"0".repeat(40)}\n`); git(d, ["add", A]);
   writeFileSync(join(d, "scripts", "run.log"), "ignored\n");
+  writeFileSync(join(d, "scripts", "scratch.tmp"), "ignored by the user's excludes file\n");
   writeFileSync(join(d, "src", "x.ts"), "x2\n");
   writeFileSync(join(d, "notes.md"), "untracked, no entry\n");
-  c = check(d);
+  c = check(d, env);
   expect(c, []);
   assert.match(c.out, /^crucial_ok true /);
-  assert.deepEqual(c.warnings, [pending("CLAUDE.md", "CLAUDE.md"), pending(A, A), pending("scripts/a.mjs", "scripts/"), pending("scripts/b.mjs", "scripts/"),
-    pending("scripts/c.sh", "scripts/"), pending("scripts/new.mjs", "scripts/"), pending("scripts/untracked.mjs", "scripts/"),
-    pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/�.mjs", "scripts/")]);
-  // Where core.fileMode is off, a mode git would not record is no change; the bytes still are.
+  const all = [pending("CLAUDE.md", "CLAUDE.md"), pending(A, A), pending("scripts/a.mjs", "scripts/"), pending("scripts/a2.mjs", "scripts/"),
+    pending("scripts/b.mjs", "scripts/"), pending("scripts/c.sh", "scripts/"), pending("scripts/d.mjs", "scripts/"), pending("scripts/untracked.mjs", "scripts/"),
+    pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/�.mjs", "scripts/")];
+  assert.deepEqual(c.warnings, all);
+  // Where core.fileMode is off, a mode git would not record is no change: a tracked file keeps its index mode (scripts/run.sh
+  // stays 100755); the bytes still count.
   git(d, ["config", "core.fileMode", "false"]);
-  assert.ok(!check(d).warnings.includes(pending("scripts/c.sh", "scripts/")));
-  assert.ok(check(d).warnings.includes(pending("scripts/a.mjs", "scripts/")));
-  // Back at HEAD (the untracked files gone, the ignored one kept), nothing is named.
+  assert.deepEqual(check(d, env).warnings, all.filter((w) => w !== pending("scripts/c.sh", "scripts/")));
+  // Back at HEAD (the untracked files gone, the ignored ones kept), nothing is named.
   git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qf", "--", "scripts", "notes.md"]);
-  c = check(d);
+  c = check(d, env);
   expect(c, []); assert.deepEqual(c.warnings, []);
 });
