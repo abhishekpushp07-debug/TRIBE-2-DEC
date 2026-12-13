@@ -38,9 +38,28 @@ tolerates exit 1 only when every error line is such a vanished entry. The S-E1 p
 committed run, 14:55:49 to 15:02:56 UTC, exit 0, ran with two mutation runs on the machine (load 6.01 at the start, 11.31 at
 the end): cold 226.4 s, warm 74.9, 60.1 and 51.4 s, peaks 3819352 to 5823744 KiB. The spec keeps the quiet run's times and
 peaks from e749796 beside these. The hygiene block was clean on every evidence commit but for two diff hunk headers on the
-run commit, which hold `java -version`'s banner, the lines the block already leaves out. `secret-scan.sh` with no argument:
+run commit, which hold `java -version`'s banner, judged false positives (the block then left out only `+` banner lines; S-F3). `secret-scan.sh` with no argument:
 total hits 0.
 
 No finding (the review's own list): every figure of the committed run and its arithmetic; the cited register, C and I lines;
 the scope (`git diff --name-only` lists only `specs/P001-A.S/` and `evidence/P001-A.S/`); the report line's length and the
 "Next: V"; "no entry" (R6: the peak under C's headroom, no keep rule or memory setting beyond I's).
+
+## T008 fix check (one new Opus 5.5 reviewer on the fix diff e0119e7..17c055f; D-213)
+
+0 blockers, 0 majors, 6 minors, none deliberate-only. S-C1 and S-E1 hold: the tool reads the builds' own cgroup (14002240 KiB),
+and the S-E1 stop (run at 19ab029) covers d8fad35's R2, the two commits differing only in R4's `/tmp` listing. Every figure,
+file:line and sum of the Measured section, this file and the proposals matches 0452eb7 and e749796; scan-logs and a count-only
+check of secret and option values found nothing.
+
+| finding | grade | type | answer | commit |
+|---|---|---|---|---|
+| S-F1: R4's `find` rule accepts any "No such file or directory" line, so a missing `/tmp` would pass with an empty listing (latent: the guard at spike.mjs:250 stops a missing marker first) | minor | loose check | known limit of a tool T009 deletes; no re-run | none |
+| S-F2: on failure the tool deletes any new Kotlin daemon run file in the shared folder, possibly another job's | minor | shared-state hazard | known limit of a tool T009 deletes; the daemon's HOME stays P006-A.1B's finding | none |
+| S-F3: the spec and this file said the block "leaves out" the two `@@` banner hits; it left out only `+` banner lines | minor | wrong claim | both now say the hits were judged false positives; the block (plan.md:68) also leaves out `@@` headers | this commit |
+| S-F4: the quiet run's end-of-part loads (4.98 to 6.17) were dropped, and the cold build's 6.01 start was called "about 11" | minor | uneven comparison | both runs' end-of-part loads side by side in the spec and the proposals | this commit |
+| S-F5: the report line put the loaded 62.6% beside quiet times | minor | mixed figures | "peak at most 62.6%" (154 characters) | this commit |
+| S-F6: spec.md:46 cited spike.txt:16 for a byte figure it prints in KiB | minor | wrong unit | "14002240 KiB (spike.txt:16), 14338293760 bytes [inferred: computed]", in the spec and the proposals | this commit |
+
+The head's ruling: F3 to F6 fixed by the head in one commit; F1 and F2 are limits of a tool that T009 deletes, so no follow-up; no
+third reader (no new blocker or major, D-213).

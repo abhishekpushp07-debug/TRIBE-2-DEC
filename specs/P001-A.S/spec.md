@@ -43,7 +43,7 @@ build's peak memory and cold and warm times against C's budget (the head; the fi
   is OpenJDK 21 with `jarsigner` and `keytool`; `unzip` and `python3` are on the PATH.
 - [measured] `/sys/fs/cgroup/memory/memory.limit_in_bytes`, the memory cgroup's mount root, reads
   9223372036854771712, no limit. But the builds run in a child cgroup found through `/proc/self/cgroup`, whose limit reads
-  14338293760 bytes (T007's run, spike.txt:16); T001 read only the root (review.md, S-C1). MemTotal 16473224 kB. `df` Avail of
+  14002240 KiB (T007's run, spike.txt:16), 14338293760 bytes [inferred: computed]; T001 read only the root (review.md, S-C1). MemTotal 16473224 kB. `df` Avail of
   the scratch folder's file system: 40132521984 bytes. C read a limit of 14338387968 bytes and a headroom of 9303008 KiB in its
   container (D-221, register :1171); the limit is read where it matters (:1175).
 
@@ -145,7 +145,7 @@ from the same file at e749796 (`e749796:N`). A bullet's first label covers its f
 - **The run** [measured, here, not the instance]: one run of the tool at d8fad35 (:1), in a clean worktree of that commit
   holding the tool (:2-5), from 13 Dec 2026, 14:55:49 UTC (:6); 4 CPUs (:11), MemTotal 16473224 kB (:18), Avail 39353810944
   bytes (:14), JDK 21 (:20-22). Two mutation runs shared the machine: the one-minute load was 6.01 at the start (:7) and 11.08
-  to 11.81 at the end of each build part (:97, :140, :183, :226). [documented] The end, 15:02:56 UTC, is from the run commit's
+  to 11.81 at the end of each build part (:97, :140, :183, :226), where the quiet run's were 4.98 to 6.17 (e749796:99, :144, :189, :234). [documented] The end, 15:02:56 UTC, is from the run commit's
   message; T003's quiet run started at 13:12:08 UTC with a load of 0.34 (e749796:6-7), on the head's word that no other heavy
   job ran (T003's done line). An earlier run of the fixed tool, before its amend, stopped in R4's `/tmp` listing when another
   job's temp folder vanished mid-scan; it is not committed (review.md).
@@ -178,7 +178,7 @@ from the same file at e749796 (`e749796:N`). A bullet's first label covers its f
   | warm2 | 40.9 s, 4406192 KiB | 60.1 s, 59s (:152-154) | 5764364, 5792740 KiB | 62.0%, 41.2% |
   | warm3 | 33.3 s, 5015936 KiB | 51.4 s, 51s (:195-197) | 5823744, 5851472 KiB | 62.6%, 41.6% |
 
-  Tasks: 50 executed cold, 47 executed and 3 up to date warm, in both runs (:67, :110, :153, :196). Under a load of about 11
+  Tasks: 50 executed cold, 47 executed and 3 up to date warm, in both runs (:67, :110, :153, :196). Under end-of-part loads of 11.08 to 11.81 (quiet: 4.98 to 6.17)
   the cold build took 66.7 s more (+41.8%), and the warm builds averaged 62.1 s against the quiet 39.6 s (+57%) [inferred:
   computed]. In these two runs each warm build was faster than the last and its peak higher, but not in the review's re-run
   (load 9.3 to 10.5): warm 59.4, 48.9 and 48.9 s, peaks 4452200, 5031396 and 4876552 KiB [measured by the review, review.md].
@@ -213,7 +213,7 @@ from the same file at e749796 (`e749796:N`). A bullet's first label covers its f
   Every command is a `$ ` line; the three counts the tool makes itself say so on their `$` line (:83, :87, :89), and the
   cgroup line says its bytes are divided by 1024 in the tool (:15). The masks `<scratch>`, `<sdk>`, `~` and `$MEM` appear;
   `<loopback>` and `<uuid>` do not. Only Gradle's selected lines are printed (e.g. :64-67). The hygiene block's two hits on
-  the run commit were diff hunk headers holding `java -version`'s banner, which the block leaves out [documented: the
+  the run commit were diff hunk headers holding `java -version`'s banner, judged false positives (the block left out only `+` lines starting with the banner; it now also leaves out `@@` headers, plan.md:68) [documented: the
   commit's message]. The closing commit is T009's.
 - **R6:** not yet; the fold's (T005, T010).
 - **Not run or not measured here:** a build on a GitHub runner; bundletool, and the app on a device (out of scope); each
