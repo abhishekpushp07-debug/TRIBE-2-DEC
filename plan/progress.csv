@@ -20,7 +20,7 @@ P001-A.R,Supabase,done,1881d0ed4eafef17e826b42c3dbf8d6bf1f7188e
 P001-A.S,Android build path,todo,
 P001-A.T,Baseline numbers,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
 P001-A.U,Findings report,done,32f95608be379544b840227267c639952f429a82
-P001-A.V,Wiring ADR,todo,
+P001-A.V,Wiring ADR,done,6a4c793c4d809a7410ca4f6946ab3f43af82ae00
 P001-A.W,Delete the spike code,todo,
 P001-A.X,Decision register,todo,
 P001-A.Y,Update try/STATUS.md and HANDOFF.md,todo,
