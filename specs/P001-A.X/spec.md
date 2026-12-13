@@ -129,10 +129,10 @@ choice for the head, listed again under `### For the head`; its words are T005's
 | X-22 | `reports/P001-A.md:53` | I | "follow-up T093: R1's test runs the script copy from another working folder" | reason: done (`specs/P001-A.I/tasks.md:107`); its fix check found no blocker or major (`evidence/P001-A.I/review.md:340`) |
 | X-23 | `evidence/P001-A.I/review.md:345` | I | "Known limits (D-214: only a deliberately wrong edit of the script makes them; not fixed)" | reason: deliberate only (D-214), the fix check's ruling |
 | X-24 | `evidence/P001-A.I/review.md:259` | I | "a FIFO at a file it reads makes it wait instead: an open issue in the proposals" | reason (proposal): deliberate only (D-214): a FIFO in the SDK folder needs a deliberate act; the issue reached no register text |
-| X-25 | `evidence/P001-A.N/review.md:50` | N | "so P001-A.X records the storage owner, which must land before P010-A.2D [inferred]" | ledger (proposal): P004-A.STORE, new (X5) |
-| X-26 | `reports/P001-A.md:149` | N | "Not documented: keys per bulk delete, Spaces' longest SDK expiry, how long a purge takes, a presigned read after delete" | ledger (proposal): P004-A.STORE, the first pocket that deletes a stored object (`evidence/P001-A.N/review.md:17`) |
+| X-25 | `evidence/P001-A.N/review.md:50-51` | N | "so P001-A.X records the storage owner, which must land before P010-A.2D [inferred]" | ledger (proposal): P002-A.STORE, new (X5) |
+| X-26 | `reports/P001-A.md:149` | N | "Not documented: keys per bulk delete, Spaces' longest SDK expiry, how long a purge takes, a presigned read after delete" | ledger (proposal): P002-A.STORE, the first pocket that deletes a stored object (`evidence/P001-A.N/review.md:17`) |
 | X-27 | `evidence/P001-A.N/review.md:28` | N | "the account-deletion sweep is P080's (G12)" | ledger: P080-A.2A, ledger :3079, G12's first pocket (register :1252) |
-| X-28 | `evidence/P001-A.O/review.md:59` | O | "P041 and P043 specify the exact protocol as crucial code and plant each gap as a defect" | register: D-228, register :1379 |
+| X-28 | `evidence/P001-A.O/review.md:59-60` | O | "P041 and P043 specify the exact protocol as crucial code and plant each gap as a defect" | register: D-228, register :1379 |
 | X-29 | `evidence/P001-A.O/review.md:67` | O | "on Cloud, rules 2 and 4 count only after the sandbox test shows Cloud honours it" | register: D-228, register :1379 (rule 4) |
 | X-30 | `evidence/P001-A.O/review.md:26` | O | "A known limit of the tool, deleted at T010" | reason: O-C5 and O-E1 to O-E3 (:24, :26-28); the tool left at 627c02a |
 | X-31 | `specs/P001-A.O/tasks.md:23` | O | "After the merge, from the main checkout: `python3 scripts/progress.py mark P001-A.O done`" | reason: done, left unticked; ledger :16 done |
@@ -178,7 +178,7 @@ choice for the head, listed again under `### For the head`; its words are T005's
 | X-71 | `specs/P001-A.W/spec.md:198` | W | "the audit's sketches under `evidence/simplicity-audit/cut-tooling/`" | reason (proposal): the audit's measured record; D-173 cites its sketch (`cut-tooling/notes.txt:35`, register :307) |
 | X-72 | `reports/P001-A.md:108` | G | "The loop is P002-A.L's" | ledger: P002-A.L, ledger :48 |
 | X-73 | `reports/P001-A.md:108` | G | "go to P004-A.J to P004-A.L, which move to the first remote call, the SMS, in P007-A.P" | ledger: P004-A.J to P004-A.L, ledger :106-108, run in P007-A.P, ledger :228 (D-181) |
-| X-74 | `reports/P001-A.md:17` | G | "claim and re-read move to P002-A.L and P004-A.H-M with 3 named tests" | ledger (proposal): corrected words at :17, "P004-A.J-L in P007-A.P", as :108 and G's R2 say |
+| X-74 | `reports/P001-A.md:17` | G | "claim and re-read move to P002-A.L and P004-A.H-M with 3 named tests" | ledger (proposal): P004-A.J to P004-A.L, ledger :106-108, in P007-A.P, ledger :228; the corrected words at :17, "P004-A.J-L in P007-A.P", as :108 and G's R2 say |
 | X-75 | `evidence/P001-A.G/review.md:26` | G | "leaves only the supplier's own key not verified until OA-09" | ledger (proposal): P100-A.SMS, new (X-76), which writes the supplier's sender after OA-09 (register :767) |
 | X-76 | `evidence/P001-A.G/review.md:13` | G | "The ledger rows P007-A.OTP, P007-A.PIN and P100-A.SMS are added after PROG version 4 merges" | ledger (proposal): the three rows by `progress.py add`, as D-196 carries them (register :737); answers `missing: P007-A.OTP` and `missing: P007-A.PIN` |
 | X-77 | `reports/P001-A.md:112` | H | "V records how /api reaches the API, prefix handling included [inferred]" | register: D-229, register :1397 |
@@ -192,7 +192,7 @@ choice for the head, listed again under `### For the head`; its words are T005's
 | X-85 | `reports/P001-A.md:120` | K | "uploads carry an idempotency key" | ledger: P013-A.B, ledger :420, with the resume in K's R1 (`specs/P001-A.K/spec.md:9`) |
 | X-86 | `reports/P001-A.md:120` | K | "the request-body limit is P002-A.O's" | ledger: P002-A.O, ledger :51 |
 | X-87 | `reports/P001-A.md:124` | L | "P016-A.B records the packaging decision with Mux as the supplier (D-186)" | ledger: P016-A.B, ledger :510 |
-| X-88 | `reports/P001-A.md:124` | L | "the spike's time and sizes become metrics 8 and 12, from real phones only [inferred]" | reason: `benchmarks/metrics.md:28` and :32 own them from P013 and P016, from real phones (L's R2) |
+| X-88 | `reports/P001-A.md:124` | L | "the spike's time and sizes become metrics 8 and 12, from real phones only [inferred]" | ledger: P013-B.1, ledger :445 (metric 8), and P016-B.1, ledger :535 (metric 12), the first benchmark runs in the phases `benchmarks/metrics.md:28` and :32 name; real phones only (L's R2) |
 | X-89 | `reports/P001-A.md:140` | M | "An expired token goes to P017 (R2, tests M and O) and, for paid content, to P022 (test O)" | conflict: C-019, conflicts :33 (Tests: P017-A.M, P017-A.O, P022-A.O) |
 | X-90 | `reports/P001-A.md:140` | M | "P017-A.N, P017-A.O and P022-A.O hold only after expiry [inferred]" | conflict: C-019, conflicts :33 (the gap) |
 | X-91 | `reports/P001-A.md:140` | M | "P017 gains three tests by intended name" | conflict: C-019, conflicts :33 (the grant check, the explicit lifetime, the re-check on renewal) |
@@ -210,10 +210,14 @@ choice for the head, listed again under `### For the head`; its words are T005's
 | X-103 | `HANDOFF.md:7` | SUITE | "P001-A.SUITE has no ledger row yet" | HANDOFF: `HANDOFF.md:7`, "add it once its spec's `## Tests` names every test exactly" (answers `missing: P001-A.SUITE`) |
 | X-104 | `HANDOFF.md:7` | - | "it must refuse an unknown flag (a `scripts/` change, L2)" | HANDOFF: `HANDOFF.md:7` |
 | X-105 | `evidence/P001-A.X/ids.txt:8` | X | "P0[0-9]{2}-[AB]" | reason: the ids regex misses P100-A.SMS (G's review :13), the one such id in the sources, answered by hand in X-76; T007 widens it if the review asks |
-| X-106 | `evidence/P001-A.X/ids.txt:142` | X | "apps/api apps/issuer" | HANDOFF (proposal): a clause on `HANDOFF.md:7`: P007's A02 unit deletes `apps/issuer/` and `scripts/test/p007-issuer.test.mjs` (C-008: "V-07 needs no issuer double"; D-220 does not list them) |
+| X-106 | `evidence/P001-A.X/ids.txt:142` | X | "apps/api apps/issuer" | HANDOFF (proposal): a clause on `HANDOFF.md:7`: P007's A02 unit deletes `apps/issuer/` and `scripts/test/p007-issuer.test.mjs` and every reference to them (`package.json:18`, `scripts/suite.mjs:16-17` and `scripts/test/suite.test.mjs:40`, the second entry of `scripts/test/known-red.json`, `scripts/test/test-names.json:267`, `gate.config.json:7`, `plan/repo-map.md:26`) (C-008: "V-07 needs no issuer double"; D-220 does not list them) |
+| X-107 | `reports/P001-A.md:21` | L | "Mux converts; FFmpeg stays a fixture tool for P013 and P016" | reason: nothing to build: FFmpeg 6.1.1 is already in the container (D-157, register :41; `evidence/P001-A.A/facts.txt:97`) and Mux, not FFmpeg, converts (D-186, register :555) |
+| X-108 | `reports/P001-A.md:149` | N | "R2's read rate per bucket" | reason: only R2 needs it, and D-225 has the head weigh (b) or (c) only when the spend alert fires (register :1251); read then |
+| X-109 | `specs/P001-A.S/tasks.md:13` | S | "so no entry and a reason line for P001-A.X" | reason: no register entry: R6's test is not met, 62.6% of C's headroom under load and 53.9% quiet (`reports/P001-A.md:206`; D-221) |
 
-Rows and homes, counted in code (a script over this table's rows, each quote checked at its line): 106 rows, each with one home:
-17 register entries, 4 conflicts, 39 ledger pockets, 11 `HANDOFF.md` follow-ups and 35 reasons; 27 of them are proposals.
+Rows and homes, counted in code (a script over this table's rows, each quote checked at its line or lines): 109 rows, each with one
+home: 17 register entries, 4 conflicts, 40 ledger pockets, 11 `HANDOFF.md` follow-ups and 37 reasons; 27 of them are proposals.
+T007 added X-107 to X-109 and moved X-88 from a reason to the ledger (X6-6 to X6-9).
 
 ### X3. Owners that exist
 
@@ -231,21 +235,36 @@ The grep (`ids.txt:126`, 26 hits) and C-008's row (`ids.txt:125`). Each is label
 - A quote of the guide or the books (2): register :740 (D-196: "Books: A02 assumes one issuer with PKCE"); `specs/P001-A.Q/spec.md:11`
   ("The guide's Q spikes a local OIDC issuer double", then D-195's re-aim).
 - A ledger title kept from the guide (1): ledger :18, "P001-A.Q,Identity issuer feasibility" (D-195 keeps titles).
-- History, a path or test name of the first build's issuer double, which is still in the tree (16): `specs/P001-A.CRUCIAL/spec.md:122`,
-  :131; `specs/P001-A.SUITE/CARD.md:2`, :8, :16; `specs/P001-A.SUITE/defects/suite.json:60`, :61; `specs/P001-A.SUITE/plan.md:17`;
-  `specs/P001-A.SUITE/spec.md:6`, :12, :19, :26, :49, :50; `specs/P001-A.SUITE/tasks.md:14`, :51. They plan no issuer: the test
-  is known red with owner P007-A02 (`scripts/test/known-red.json`). Nothing names who deletes the double: a fix in the fold (X-106).
+- A fix in the fold (X-106) (16): live references to the first build's issuer double, still in the tree, which no pocket was
+  named to delete: `specs/P001-A.CRUCIAL/spec.md:122`, :131; `specs/P001-A.SUITE/CARD.md:2`, :8, :16;
+  `specs/P001-A.SUITE/defects/suite.json:60`, :61; `specs/P001-A.SUITE/plan.md:17`; `specs/P001-A.SUITE/spec.md:6`, :12, :19, :26,
+  :49, :50; `specs/P001-A.SUITE/tasks.md:14`, :51. They plan no issuer: the test is known red with owner P007-A02
+  (`scripts/test/known-red.json`). X-106 has P007's A02 unit delete the double and every reference to it.
+- Counts: 7 history, 2 quotes, 1 kept title, 16 fixes in the fold.
 
 ### X5. The storage owner (D-225)
 
 The search (`ids.txt:156-162`) gives T001's six phases: none before P010 builds a store, so Q3's new row holds. What the storage
 file needs, read in the guide: the config registry for the buckets' names, endpoints and per-bucket keys, "Secrets come only from
-the environment and the secret store" (P002-A.K, P002.md:32); a metric for the mint counter, "Exposed for tests" (P004-A.S,
-P004.md:36); an approval file for its S3 client (P002-A.P, P002.md:37). No P002 to P005 text builds an alert (`grep -c -i alert`
-gives 0 for each), so the pocket builds its own. Proposal: `P004-A.STORE`, "The storage file: two Spaces buckets, presigned reads
-and writes, the mint counter and its alert (D-225)", built after P004-A.S and before P004-A.W (Converge), so P004's tester checks
-it: before P006, P010-A.2D and every phase the search names. It owns D-225's controls (register :1243-1250, where the public copy
-runs included) and N's facts not documented (X-26).
+the environment and the secret store" (P002-A.K, P002.md:32); log redaction, since a presigned link is a "media link" no log line
+carries (P002-A.J, :31); the body limits that keep "media never through the API" (P002-A.O, :36); an approval file for its S3
+client (P002-A.P, :37). Its counter and alert are its own (D-225, register :1250; `grep -c -i alert` gives 0 for P002 to P005).
+Nothing in P003 or P004 is a need: it writes no table (the upload tables are B04's, P013.md:39), and P004-A.S's metrics are the
+outbox's (P004.md:36), a retire candidate (`plan/04-builders-P001-P004.md:156`). What first needs it: A06's contracts, P010-A.2D
+(register :1253 [inferred]), and B04's uploads in P013 (P013.md:26; "supplier adapter: uploads", `plan/crucial-units.csv:16`).
+Proposal: `P002-A.STORE`, "The storage file: two Spaces buckets, presigned reads and writes, the mint counter and its alert
+(D-225)", built after P002-A.P and before P002-A.Q, which writes `.do/app.yaml` (plan 04 :80), so the buckets' keys enter the app
+spec with the rest of the API's config [inferred]. P002 is in W0, first in D-231's order (W0 to W3, then W8), and has not started
+(ledger :37-62). It owns D-225's eight controls (register :1243-1250, where the public copy runs included) and N's facts not
+documented (X-26). Plan 04 gains its row (crucial code, L1, Opus 5.5 with both lens pairs, $25-55: P002-A.F's band, plan 04 :69,
+the widest of P002's code rows [guessed]), since `plan/tools/builders-plan.py` copies every open P001 to P004 row from plan 04
+(:259).
+
+The four new rows' places (X6-3): `progress.py add` appends (`scripts/progress.py:471-474`), so they land after P001-A.RIV (ledger
+:3735), and order in the file changes nothing: in a throwaway clone of tribe the four rows appended, or inserted at their places,
+give a byte-identical `plan/05-builders-all.md` (`evidence/P001-A.X/review.md`). The build order is plan 04's table for
+P002-A.STORE, and for the other three the section, the HANDOFF line and D-196 (register :737): P007-A.OTP after P007-A.P, whose
+outbox it sends through (`docs/design/sign-in.md:410-411`), and P007-A.PIN, both before P007-A.Y; P100-A.SMS before P100-A.J.
 
 ### X6. The two reason lines
 
@@ -258,14 +277,18 @@ runs included) and N's facts not documented (X-26).
 
 ### For the head
 
-1. X5, X-25: add `P004-A.STORE` after P004-A.S, before P004-A.W (register :1243-1253; P002.md:32; P004.md:36). Recommended: yes.
-2. X-76: add `P007-A.OTP` and `P007-A.PIN` (before P007-A.Y) and `P100-A.SMS` (before P100-A.J), as D-196 carries them (register
-   :737; `docs/design/sign-in.md:411`, :412, :418; G's review :13). Recommended: yes; the ledger grows from 3,734 to 3,738.
+1. X5, X-25: add `P002-A.STORE` after P002-A.P, before P002-A.Q, with its plan 04 row (crucial code, L1, $25-55): it needs P002-A.J,
+   K, O and P and nothing in P003 or P004, and P010-A.2D and P013 need it (register :1243-1253; P002.md:31-32, :36-37; P004.md:36;
+   plan 04 :80, :156; P013.md:26, :39; `plan/crucial-units.csv:16`). Recommended: yes.
+2. X-76: add `P007-A.OTP` (after P007-A.P) and `P007-A.PIN`, titled "A02: ..." so the plan tool files them under the crucial unit
+   A02, both before P007-A.Y, and `P100-A.SMS` before P100-A.J with its own P100 rule in `plan/tools/builders-plan.py`, as D-196
+   carries them (register :737; `docs/design/sign-in.md:410-412`, :418; G's review :13; `plan/crucial-units.csv:9`). The tool
+   files all three as crucial code, L1, $4-10, Opus 5.5 with both lens pairs. Recommended: yes; the ledger grows from 3,734 to 3,738.
 3. X-37 to X-39: Q's re-run, engines change and steal line to P007-A.PIN (`reports/P001-A.md:178`). Recommended: yes, with item 2.
 4. X-75: the SMS supplier's own key to P100-A.SMS (G's review :26; register :767). Recommended: yes, with item 2.
 5. X-18, X-19 (X6): Express and NestJS 11 and TypeScript 5.9's support to P002-A.P (`specs/P001-A.F/spec.md:159-161`; P002.md:37).
    Recommended: P002-A.P; the other choice is P002-A.C (P002.md:24).
-6. X-26: N's facts not documented to P004-A.STORE (`reports/P001-A.md:149`; `evidence/P001-A.N/review.md:17`). Recommended: yes.
+6. X-26: N's facts not documented to P002-A.STORE (`reports/P001-A.md:149`; `evidence/P001-A.N/review.md:17`). Recommended: yes.
 7. X-96: PostgreSQL's own memory under D-221, read by P002-A.Q when it sizes the managed database (`reports/P001-A.md:144`;
    `evidence/P001-A.R/review.md:20`; register :1169). Recommended: yes.
 8. X-50: the CI runner's limit under D-221, read by the first CI pocket (`evidence/P001-A.S/review.md:21`; `reports/P001-A.md:102`).
@@ -277,9 +300,14 @@ runs included) and N's facts not documented (X-26).
     after its T079 (`specs/P001-A.W/spec.md:197-198`; register :303-312). Recommended: yes.
 12. X-65 to X-71: the paused folders' tools, `branches.cjs` and the audit's sketches stay as records (`specs/P001-A.W/spec.md:130`,
     :198-200; register :306-307). Recommended: yes.
-13. X-106: one clause on `HANDOFF.md:7`: P007's A02 unit deletes the issuer double and its test (conflicts :22; register
-    :1148-1166). Recommended: yes.
+13. X-106: one clause on `HANDOFF.md:7`: P007's A02 unit deletes the issuer double, its test and every reference to them (X-106's
+    list; conflicts :22; register :1148-1166). Recommended: yes.
 14. X-74: row G's "P004-A.H-M" becomes "P004-A.J-L in P007-A.P" at `reports/P001-A.md:17` (:108; `specs/P001-A.G/spec.md`, R2).
     Recommended: yes.
 
 **The head's rulings (13 Dec 2026):** items 1 to 14 take their recommendations; each proposal row above stands as its home. Item 2 brings the ledger to 3,738 pockets at the fold (`progress.py add`, four rows with item 1). Each is within D-230: no item adds work outside a decision that already promised it.
+
+**T007 (13 Dec 2026, the review's X6-1 to X6-3):** item 1 moves the storage pocket from P004-A.STORE to P002-A.STORE, read from
+what it needs and what first needs it (X5); item 2's titles carry "A02: " and P100-A.SMS gets a rule, so the plan tool classes all
+four rows as crucial code at L1; the fold appends the rows and the build order is stated (X5). Each answer is in
+`evidence/P001-A.X/review.md`; T008 checks them.
