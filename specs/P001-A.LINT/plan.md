@@ -1,0 +1,128 @@
+# P001-A.LINT · Plan (version 1)
+
+No tables, endpoints or screens. Version 1 adds one config folder, one make include, two hooks and one workflow, changes three
+root files, and converts or reformats no file another pocket owns. Sizes are estimates; each sub-version counts its authored
+lines (M14). Files under `scripts/lint/` are production paths for the gate (`scripts/gate.mjs:18`, `gate.config.json:23`).
+
+## Files
+
+| sub-version | file | change |
+|---|---|---|
+| 1a | `scripts/lint/eslint.config.mjs` | moved from the root `eslint.config.mjs` (M13); D-200's TS and JS numbers, `noInlineConfig`, `ban-ts-comment`, the agent, test and scale rules, the zone generator (R1, R2) |
+| 1a | `scripts/lint/plugin.ts`, `scripts/lint/agent-format.ts` | new (choice 6): the local rules with their fix texts, and the agent formatter: one line per problem with its fix |
+| 1a | `scripts/lint/tsconfig.json` | new: the options of the generated tsc project, with erasableSyntaxOnly, verbatimModuleSyntax, allowImportingTsExtensions (R3) |
+| 1a | `scripts/lint/ruff.toml`, `scripts/lint/mypy.ini`, `scripts/lint/shellcheckrc`, `scripts/lint/prettier.json`, `scripts/lint/prettierignore`, `scripts/lint/jscpd.json` | new: one file per tool, each passed by path (R1, R2) |
+| 1a | `scripts/lint/budget.sh` | new: the marker grep, shell width 100, the Python file caps (420 for `scripts/progress.py`, naming D-166) |
+| 1a | `scripts/lint/skip.txt`, `scripts/lint/skip.sh` | new: the list and the command that writes it at the real base (R4) |
+| 1a | `scripts/lint/requirements.txt` | new: ruff 0.17.6, mypy 2.4.1, shellcheck-py 0.11.0.1, shfmt-py 4.3.0 with every dependency's hash (lizard joins in 1c) |
+| 1a | `lint.mk`, `Makefile` | new include with `lint`, `lint-tools` (install only); the `lint` target includes it |
+| 1a | `package.json`, `package-lock.json` | the pins of choice 16, exact; `"type": "module"`; the `lint` script calls the new config |
+| 1a | `.gitignore` | the venv and the lock stamps |
+| 1b | `lint.mk` | `lint-tools` sets `core.hooksPath`; the preflight; the gate-switch check; the register tie; skip.txt's no-growth and new-file rules |
+| 1b | `.githooks/pre-commit`, `.githooks/pre-merge-commit` | new: `exec make -s lint` each |
+| 1c | `lint.mk`, `scripts/lint/requirements.txt` | `size`: `lizard -m` at two commits; lizard 1.26.1, pygments and pathspec with hashes |
+| 1c | `docs/CLAUDE-DETAIL.md` | :113 and :125-141 as D-200 amends them |
+| 1c | `.github/workflows/lint.yml` | new, the last commit: the detector (M8) |
+| all | `scripts/test/lint/*.test.mjs`, `scripts/test/lint/planted/` | L1 to L7 and their fixtures, the planted set restored from 1395554 |
+| all | `specs/P001-A.LINT/defects/1a.json`, `1b.json`, `1c.json` | each written at its final code and run in the same series |
+| all | `evidence/redlogs/P001-A.LINT.*`, `evidence/P001-A.LINT/` | red logs; `base.txt`, `rules.md`, `latency.txt`, `review.md`, `suite.txt`, `tests/` |
+| all | `evidence/P001-A.LINT.mut-1a/`, `-1b/`, `-1c/` | the mutation runs |
+
+The paths for `plan/crucial-paths.txt` (D-208), added by whichever lands second, LINT's 1a fold or CRUCIAL's list:
+`scripts/lint/`, `lint.mk`, `.githooks/`, `.github/workflows/lint.yml`, `scripts/test/lint/`, `specs/P001-A.LINT/defects/`,
+`evidence/redlogs/P001-A.LINT.*`, `evidence/P001-A.LINT/`, `evidence/P001-A.LINT.mut-*/`.
+
+## Order: config before code, and the gate green at every commit
+
+1. **Base (T002).** Re-measure B1 to B16 at LINT's real base, `git merge-base HEAD tribe` after the latest pocket merge, into
+   `evidence/P001-A.LINT/base.txt`. Name the in-flight tips (open question 4).
+2. **1a, tests first.** Write L1 to L4 and record them red, covering every 1a file before it exists or changes.
+3. **1a, pins.** `package.json` and its lock (choice 16), `"type": "module"` after B13 shows no `.js` it would break, and
+   `scripts/lint/requirements.txt`. `npm ci` and the venv install pass in this worktree.
+4. **1a, config.** Each tool's file in `scripts/lint/`, then `budget.sh`, then the generated tsc project. Nothing calls them yet,
+   so the old `make lint` still decides.
+5. **1a, the list.** Run `scripts/lint/skip.sh` at the base and on the named tips; commit `skip.txt`. Only then does `lint.mk`
+   replace the `lint` target, and the old root config moves, in one commit. `make lint` must exit 0 at that commit.
+6. **1a, simplify, defects, review, fold.** If 1a passed about 300 authored lines it was split by language at step 4 (M14).
+7. **1b**, on 1a's merged tip: L5 red; preflight and the two checks in `lint.mk`; `lint-tools` sets `core.hooksPath`; then
+   `.githooks/` last. The merge follows choice 20: at that merge the main checkout's tools are stale (K9), so the pre-merge-commit
+   hook stops with "run `make lint-tools`, then `git commit`"; doing that refreshes the checkout and completes the merge. 1b is
+   done only when `make lint` exits 0 on `tribe` with the hooks on.
+8. **1c**, on 1b's merged tip: L6 and L7 red; lizard's pins and `size`; the planted run writes `rules.md`; the
+   `docs/CLAUDE-DETAIL.md` lines; the workflow alone in the last commit.
+
+## The hook design D-200 chose
+
+- Git hooks, not Claude Code hooks (M2, M3; choices 18, 19): merges are local, only `tribe` is pushed, and sessions start outside
+  the repository, so a settings hook would miss most commits (`evidence/P001-A.LINT/lab/repo.txt:84-98`).
+- `.githooks/pre-commit` and `.githooks/pre-merge-commit`, each `exec make -s lint`. The second exists because `git merge --no-ff`
+  commits past a failing pre-commit hook (K19).
+- `make lint-tools` sets `core.hooksPath=.githooks` in the clone's shared config, so every linked worktree runs its own branch's
+  hooks (K19). A branch without `.githooks/` runs none until it merges `tribe`.
+- `make lint`'s preflight fails, naming `make lint-tools`, when a tool is missing or unpinned or the hooks path is wrong; `make
+  verify` inherits it.
+- No edit hook, no Stop or SubagentStop hook, no `permissions.deny`. CI detects (1c); it is never a required check.
+
+## How version 1 lands without breaking other pockets
+
+`node scripts/gate.mjs check` reads red logs, cards and mutation evidence, not lint (K4), so it stays green while:
+- every production file LINT adds or changes, which means every `scripts/lint/` file, is covered by a red log recorded before it
+  exists (`scripts/gate.mjs:50-61`);
+- LINT changes no other pocket's production file: no reformat, no conversion; a failing file gets a skip line (choices 6, 20);
+- no defects list is committed before its run (`scripts/gate.mjs:119`).
+
+`make lint`, inside `make verify`, stays green because skip.txt lists every own file that fails at the base and on the named
+in-flight tips, before the new target replaces the old one. The hooks come only with 1b, after `make lint` exits 0. A file an
+in-flight branch adds after the list was written is linted at that branch's merge; the branch merges `tribe` first and makes the
+file pass (choice 8). The merge notes of 1a and 1b tell every open worktree to run `make lint-tools` once, since the pins change.
+LINT's tests sit in `scripts/test/lint/`, which the harness does not read (K6), so no other pocket's harness needs LINT's tools.
+
+## Review (D-226 L1, with D-213's convergence)
+
+Per sub-version, as its own slice (open question 2):
+- one Opus 5.5 reviewer per lens on the build: correctness with a spec and fact check; evasion in normal work with break it and
+  reproduce. Each gets the defects list, plants its own, tries K18's escapes by hand, and gets D-200's review-only questions
+  (M12), question 16 as "does this version delete the skip.txt lines of the files it fixed?";
+- one fix pass for blockers and majors only, test first with a red log; minors go to a follow-up;
+- one new Opus 5.5 reviewer per lens on the fixed code, which is also the fix check; a third per lens only for a new blocker or
+  major, until dry.
+
+Findings are typed and graded (Rule 72) in `evidence/P001-A.LINT/review.md`, and the head rules on them.
+
+## Hygiene before every commit
+
+- `bash scripts/secret-scan.sh` on the staged files reports total hits 0.
+- No scratch path, UUID, model id or secret in any committed file; the models are written "Opus 5.5" and "Sonnet 5.5".
+- `node scripts/gate.mjs check`, `node scripts/summaries.mjs stale` and `node scripts/summaries.mjs check` pass.
+- From 1b on, the commit passes its own hook; a change to `scripts/lint/`, `lint.mk`, `.githooks/` or the workflow carries its
+  register line.
+
+## Cost (D-226; Opus 5.5 at list prices, estimates)
+
+The pocket's band is $45-110 (`plan/04-builders-P001-P004.md:49`); the cap is $110 (`plan/05-builders-all.csv:30`). Version 1's
+share is about $95, or about $70 with no fix pass; the rest is for the small later versions. Version 2 is not costed here (open
+question 3).
+
+| task | tag | estimate |
+|---|---|---|
+| T001 spec, plan, tasks | head | $8 |
+| T002 base re-measure | head | $3 |
+| 1a: tests red, pins, config, list, simplify, defects run | head | $16 |
+| 1a: review, two lenses; fix pass; fix check; fold | overview, head | $16 |
+| 1b: tests red, gate, hooks, defects run | head | $10 |
+| 1b: review, fix pass, fix check, fold and the choice 20 merge | overview, head | $14 |
+| 1c: tests red, meter, records, workflow, defects run | head | $8 |
+| 1c: review, fix pass, fix check, fold, record and mark | overview, head | $14 |
+| hook latency, suite and the final checks | head | $6 |
+
+At the cap the agent stops and commits what it has (D-226). Wall time: one npm install of about 177 MB per checkout
+(`evidence/P001-A.LINT/lab/repo.txt:138-163`); one mutation run per list.
+
+## Fold at each merge
+
+- Register: one line per sub-version (the register tie needs it), each naming what it set; the next id at 905a0c5 is D-228.
+- `reports/P001-A.md`: LINT's section at most 5 lines naming its evidence files, then one report line of at most 160 characters
+  (D-177), with the Hinglish restatement after 1c.
+- `HANDOFF.md`: "run `make lint-tools` once in each checkout" after 1a and 1b.
+
+Skills (rule 17, D-198): spec-kit (spec, plan and tasks first), lean-context (bulk reads and checks in scripts).
