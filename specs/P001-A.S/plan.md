@@ -62,7 +62,8 @@ the output is never edited (R5).
 ```bash
 O='specs/P001-A.S evidence/P001-A.S/spike.txt evidence/P001-A.S/review.md'   # the outputs and the spec, not the tool's source
 git diff --cached --name-only -- $O | xargs node scripts/scan-logs.mjs
-git diff --cached -U0 -- $O | grep -niE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|/[r]oot/|[Pp][Rr][Oo][Xx][Yy]=|proxy(Host|Port)|[Pp]icked up|([0-9A-F]{2}:){15}|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
+# java -version's three lines are left out of the next check: its version (21.0.13.1 in T002's dry run) reads as an address
+git diff --cached -U0 -- $O | grep -vE '^\+(openjdk version|OpenJDK )' | grep -niE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|/[r]oot/|[Pp][Rr][Oo][Xx][Yy]=|proxy(Host|Port)|[Pp]icked up|([0-9A-F]{2}:){15}|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
 bash scripts/secret-scan.sh --staged
 ```
 

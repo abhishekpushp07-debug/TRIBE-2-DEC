@@ -55,7 +55,10 @@ build's peak memory and cold and warm times against C's budget (the head; the fi
   `dev.tribe.spike.UnusedProbe` that nothing references. Dependencies: I's `androidApp` list without `:shared`,
   `profileinstaller` and the baseline-profile plugin, plus `kotlinx-coroutines-core` (D-180: `shared/` held only coroutines;
   open question 3). The wrapper, `libs.versions.toml` and `verification-metadata.xml` are I's, copied unchanged from the run's
-  worktree (open question 2). Command: `./gradlew --console=plain --no-build-cache :app:bundleRelease`. Success: exit 0,
+  worktree (open question 2); so that I's metadata covers every artifact, the root build file declares I's Kotlin
+  Multiplatform plugin `apply false` (the classpath's Kotlin Gradle plugin is then I's 2.5.0; AGP alone asks 2.2.10) and `app`
+  constrains Compose's transitive `profileinstaller` to I's 1.4.1 (1.4.0 otherwise), not a dependency (measured by T002's dry
+  run: without them the cold build fails verification). Command: `./gradlew --console=plain --no-build-cache :app:bundleRelease`. Success: exit 0,
   `app/build/outputs/bundle/release/app-release.aab` exists, and `keytool -printcert -jarfile` on it gives the owner
   `CN=Android Debug` (only that line is printed).
 - **R2. R8 ran** (section R2), in every build: (a) Gradle's plain output has `> Task :app:minifyReleaseWithR8` with no outcome
@@ -82,7 +85,8 @@ build's peak memory and cold and warm times against C's budget (the head; the fi
   and the `-Duser.home` and `-Djava.io.tmpdir` of the Gradle daemon (`org.gradle.jvmargs`), the Kotlin daemon
   (`kotlin.daemon.jvmargs`) and the client (`GRADLE_OPTS`). The SDK is a `cp -a` copy of `~/android-sdk` in the run folder
   (about 760 MB of Avail), `ANDROID_HOME` set to it, with `android.builder.sdkDownload=false` so a missing package fails the
-  build instead of downloading (open question 1; the property is AGP's [inferred], checked by T002's dry run). Were a package
+  build instead of downloading (open question 1; measured by T002's dry run: with the copy's `build-tools` hidden the build stops at "Failed to find Build
+  Tools revision 36.0.0" and installs nothing). Were a package
   missing (none is), `scripts/p001/android-sdk.sh` with `ANDROID_HOME` set to the copy, or the copy's `sdkmanager
   --sdk_root=<copy>`, installs it there with `HOME` and `ANDROID_USER_HOME` in the run folder, on the head's word (a download).
   Success: a `find -newer` listing of the three folders against a marker made before the first build is empty after the last
