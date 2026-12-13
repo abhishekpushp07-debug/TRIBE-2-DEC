@@ -57,17 +57,26 @@ def logged(o):
         for r in json.loads(p.stdout):
             w.writerow([r['date'], r['unit'], r['model'], r['job'], r['tokens'], round(r['dollars'], 4), f'window {o.since}..{o.until} dir {name}'])
 
-TAG = r'\[(head|hands)\]'  # R26: target and share both read a task line's first tag
+HEAD = ('[head]', '[head-band]')  # P001-A.CRUCIAL R7 (D-208, D-210): the head's tags; an [overview] line counts for neither side
+
+def task_lines(paths):
+    """R26, P001-A.CRUCIAL X5: the task lines of each tasks file, read by scripts/task-lines.mjs, the reader of the crucial
+    check: an id (T7a too) and the builder tags right after it."""
+    try:
+        p = subprocess.run(['node', os.path.join(HERE, 'task-lines.mjs'), *paths], capture_output=True, text=True)
+    except FileNotFoundError:  # X17: no node on PATH
+        die('budget.py: node is not on PATH, and scripts/task-lines.mjs needs it to read the task lines', 2)
+    if p.returncode:
+        die(p.stderr.strip(), 2)
+    return [json.loads(l) for l in p.stdout.splitlines()]
 
 def target(d):
     hands = head = 0
-    for line in open(os.path.join(d, 'tasks.md')):
-        m = re.match(r'\s*- \[[ xX]\] (T\d+)(.*)', line)
-        if m:
-            tag = re.search(TAG, m.group(2))
-            if not tag:
-                die(f'untagged task line: {m.group(1)}')
-            head += tag.group(1) == 'head'; hands += tag.group(1) == 'hands'
+    for t in task_lines([os.path.join(d, 'tasks.md')]):
+        if len(t['tags']) != 1:
+            die(f"task line {t['id']} carries {len(t['tags'])} builder tags, not one" if t['tags'] else f"untagged task line: {t['id']}")
+        tag = t['tags'][0]
+        head += tag in HEAD; hands += tag == '[hands]'  # [overview]: Rule 22 already counts the card and reviews
     s = re.search(r'Slices: (\d+) ordinary, (\d+) crucial', open(os.path.join(d, 'plan.md')).read())
     if not s:
         die('no "Slices: <n> ordinary, <n> crucial" line in plan.md')
@@ -118,9 +127,10 @@ def forecast(o):
 
 def share(o):
     heads = hands = 0
-    for p in glob.glob(os.path.join(ROOT, 'specs', '*', 'tasks.md')):
-        for m in re.finditer(r'^\s*- \[[xX]\] .*?' + TAG, open(p).read(), re.M):
-            heads += m.group(1) == 'head'; hands += m.group(1) == 'hands'
+    files = sorted(glob.glob(os.path.join(ROOT, 'specs', '*', 'tasks.md')))
+    for t in task_lines(files) if files else []:
+        if t['done'] and len(t['tags']) == 1:  # a line without exactly one builder tag fails R4 and counts for neither side
+            heads += t['tags'][0] in HEAD; hands += t['tags'][0] == '[hands]'
     rows = ledger()
     build = [r for r in rows if r['job'] == 'build']
     head_tok = sum(int(r['tokens']) for r in build if r['model'].startswith('claude-opus'))

@@ -1,0 +1,37 @@
+✔ crucial: a change not committed on a listed path is a warning, and fails nothing (556.559148ms)
+✖ crucial: X51 reads the index too, never throws, and reads no file a commit would not take (293.088752ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1006.594151
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:1696:1
+✖ crucial: X51 reads the index too, never throws, and reads no file a commit would not take (293.088752ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'warning: scripts/m.sh is not committed and matches scripts/; it is judged once committed'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1707:25)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'warning: scripts/m.sh is not committed and matches scripts/; it is judged once committed' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

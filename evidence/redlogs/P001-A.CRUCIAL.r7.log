@@ -1,0 +1,329 @@
+✖ crucial: a bad list line fails the check (110.14591ms)
+✔ crucial: exact, folder and pattern entries match as written (123.190661ms)
+✔ crucial: a/**/b matches a/b and a/x/y/b, and apps/** matches below apps (112.48356ms)
+✔ crucial: CRLF entries match and unmatched entries warn (235.184207ms)
+✔ crucial: a missing list fails the check (65.53104ms)
+✔ crucial: commits the anchor reaches are not judged (121.995917ms)
+✔ crucial: a hands commit on a branch forked before the anchor fails (117.073852ms)
+✔ crucial: a list added on a side branch does not move the anchor (114.291377ms)
+✔ crucial: the list in force at the parent is used (135.719384ms)
+✔ crucial: a hands commit to a crucial path fails (104.745627ms)
+✔ crucial: the failure names the commit, the path and the entry (118.897848ms)
+✔ crucial: all failures are reported (116.173625ms)
+✔ crucial: a head commit to a crucial path passes (204.488954ms)
+✔ crucial: a hands commit to an ordinary path passes (127.985888ms)
+✔ crucial: a hands delete of a crucial path fails (121.802033ms)
+✔ crucial: a hands rename out of a crucial path fails (105.425791ms)
+✔ crucial: a hands change to the list itself fails (109.503583ms)
+✔ crucial: trailers in any letter case, Sonnet or Haiku, are hands (117.759092ms)
+✔ crucial: a hands merge of tribe that brings crucial changes passes (124.600848ms)
+✔ crucial: a hands merge that keeps an old crucial file fails (245.959389ms)
+✔ crucial: a hands merge that changes a crucial file neither side changed fails (223.112828ms)
+✔ crucial: a hands merge with two merge bases fails on a crucial path that differs from any parent (117.638444ms)
+✔ crucial: an untagged new task line fails (109.912253ms)
+✔ crucial: a task line with two builder tags fails (111.704004ms)
+✔ crucial: an old untagged task line is exempt (110.188135ms)
+✔ crucial: an old untagged line fails once its box is ticked (106.318458ms)
+✔ crucial: an untagged line from a branch forked before the anchor fails (104.362562ms)
+✔ crucial: an uncommitted untagged task line fails (119.931ms)
+✔ crucial: a [head] task naming an unlisted path fails, except under evidence/ and specs/ (106.852361ms)
+✔ crucial: a [hands] task naming a crucial path fails (109.213918ms)
+✔ crucial: a builder line with no path fails (103.7186ms)
+✔ crucial: a path outside backticks fails (105.049379ms)
+✔ crucial: a backticked command is not a path (107.940607ms)
+✔ crucial: user diff settings do not hide a path (127.265075ms)
+✔ crucial: repo settings and replace refs do not hide a change (152.781692ms)
+✔ crucial: a graft file does not hide a commit (184.517676ms)
+✔ crucial: a shallow clone that holds the anchor's history passes, and one that does not fails, naming the fetch (541.117041ms)
+✔ crucial: the anchor's list judges a commit whose first parent holds none (107.261899ms)
+✔ crucial: a hands merge where both sides changed a crucial file differently fails (127.172633ms)
+✔ crucial: a hands octopus merge is judged against the base of all its parents (254.378325ms)
+✔ crucial: a CRLF task line is judged (108.67573ms)
+✔ crucial: a git error stops the check (94.331571ms)
+✔ crucial: any command but check is refused (152.383ms)
+✔ crucial: tags are case-sensitive, and a word with more than tags ends them (105.322732ms)
+✔ crucial: the caller's GIT_ variables reach neither a merge nor the shallow check (275.203612ms)
+✔ crucial: blame.ignoreRevsFile does not give a changed line to an older commit (119.965392ms)
+✔ crucial: a pre-anchor hands branch that merges main and then changes a crucial file fails, on the branch and after main fast-forwards to it (309.116448ms)
+✔ crucial: a rebase that rewrites the anchor fails, naming the anchor (159.955938ms)
+✔ crucial: a missing or malformed anchor file fails the check (586.162801ms)
+✔ crucial: a hands commit that adds or changes the list fails (109.263848ms)
+✔ crucial: a hands merge keeps a path main newly listed only as main changed it (124.017842ms)
+✔ crucial: a hands merge is judged against every parent's list (273.287293ms)
+✔ crucial: a hands merge's own change to the list fails (120.289884ms)
+✔ crucial: a hands merge with no merge base fails on every crucial path (216.184378ms)
+✔ crucial: a hands octopus merge that drops a third parent's crucial change fails (121.574923ms)
+✔ crucial: a hands merge that adds a crucial file neither parent has fails (138.006141ms)
+✖ crucial: a/**/ matches every path below a (119.190123ms)
+✖ crucial: a folder entry matches the bare path, as a symlink would be (112.365244ms)
+✖ crucial: a final ** matches its folder written with a slash (115.002533ms)
+✔ crucial: * matches zero characters (111.054383ms)
+✖ crucial: list entries are normalized, and one that leaves the repository is refused (117.56665ms)
+✖ crucial: task-line paths are normalized before matching (121.396266ms)
+✖ crucial: the evidence and specs exemption needs the slash (120.188036ms)
+✔ crucial: a tab inside backticks is not a path (117.651163ms)
+✖ crucial: a comment after an entry, or an indented one, is refused (106.18606ms)
+✔ crucial: task paths are judged against the working-tree list (106.005229ms)
+✔ crucial: a linked worktree of a shallow clone reads the clone's shallow file (151.158613ms)
+ℹ tests 67
+ℹ suites 0
+ℹ pass 59
+ℹ fail 8
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10175.07507
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:73:1
+✖ crucial: a bad list line fails the check (110.14591ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'plan/crucial-paths.txt line 12: has a space at either end',
+  +   'plan/crucial-paths.txt line 13: holds a .. segment',
+  -   'plan/crucial-paths.txt line 13: names the whole tree',
+      'plan/crucial-paths.txt line 3: starts with /',
+  +   'plan/crucial-paths.txt line 4: holds a .. segment',
+  -   'plan/crucial-paths.txt line 4: leaves the repository',
+      'plan/crucial-paths.txt line 5: holds a backslash',
+      'plan/crucial-paths.txt line 6: has a space at either end',
+      'plan/crucial-paths.txt line 7: has a space at either end',
+      'plan/crucial-paths.txt line 8: has a space at either end',
+      'plan/crucial-paths.txt line 9: is ** alone'
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:78:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-paths.txt line 12: has a space at either end', 'plan/crucial-paths.txt line 13: holds a .. segment', 'plan/crucial-paths.txt line 3: starts with /', 'plan/crucial-paths.txt line 4: holds a .. segment', 'plan/crucial-paths.txt line 5: holds a backslash', 'plan/crucial-paths.txt line 6: has a space at either end', 'plan/crucial-paths.txt line 7: has a space at either end', 'plan/crucial-paths.txt line 8: has a space at either end', 'plan/crucial-paths.txt line 9: is ** alone' ],
+    expected: [ 'plan/crucial-paths.txt line 12: has a space at either end', 'plan/crucial-paths.txt line 13: names the whole tree', 'plan/crucial-paths.txt line 3: starts with /', 'plan/crucial-paths.txt line 4: leaves the repository', 'plan/crucial-paths.txt line 5: holds a backslash', 'plan/crucial-paths.txt line 6: has a space at either end', 'plan/crucial-paths.txt line 7: has a space at either end', 'plan/crucial-paths.txt line 8: has a space at either end', 'plan/crucial-paths.txt line 9: is ** alone' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:692:1
+✖ crucial: a/**/ matches every path below a (119.190123ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      '49e2d3d: a/b/y.txt matches a/**/ (a hands commit)',
+  -   '49e2d3d: a/x.txt matches a/**/ (a hands commit)'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:698:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '49e2d3d: a/b/y.txt matches a/**/ (a hands commit)' ],
+    expected: [ '49e2d3d: a/b/y.txt matches a/**/ (a hands commit)', '49e2d3d: a/x.txt matches a/**/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:701:1
+✖ crucial: a folder entry matches the bare path, as a symlink would be (112.365244ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'af9fb7f: crit matches crit/ (a hands commit)'
+  - ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:707:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'af9fb7f: crit matches crit/ (a hands commit)' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:710:1
+✖ crucial: a final ** matches its folder written with a slash (115.002533ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/u/tasks.md:2: [head] names crit/, which no entry matches'
+  -   'specs/u/tasks.md:1: [hands] names crit/, which matches crit/**'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:716:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/u/tasks.md:2: [head] names crit/, which no entry matches' ],
+    expected: [ 'specs/u/tasks.md:1: [hands] names crit/, which matches crit/**' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:724:1
+✖ crucial: list entries are normalized, and one that leaves the repository is refused (117.56665ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '502069f: crit/a.txt matches **/ (a hands commit)',
+  +   '502069f: crit/b.txt matches **/ (a hands commit)',
+  +   '502069f: crit/c.txt matches **/ (a hands commit)',
+  +   '502069f: crit/d.txt matches **/ (a hands commit)',
+  +   '502069f: crit/e.txt matches **/ (a hands commit)',
+  +   '502069f: plan/crucial-paths.txt at 6798e31 line 10: holds a .. segment',
+  +   '502069f: plan/crucial-paths.txt at 6798e31 line 4: holds a .. segment',
+  +   '502069f: plan/crucial-paths.txt at 6798e31 line 5: holds a .. segment',
+  +   '502069f: plan/crucial-paths.txt at 6798e31 line 6: holds a .. segment',
+  +   'plan/crucial-paths.txt line 10: holds a .. segment',
+  +   'plan/crucial-paths.txt line 4: holds a .. segment',
+  +   'plan/crucial-paths.txt line 5: holds a .. segment',
+  +   'plan/crucial-paths.txt line 6: holds a .. segment'
+  -   '502069f: crit/a.txt matches ./crit/a.txt (a hands commit)',
+  -   '502069f: crit/b.txt matches crit//b.txt (a hands commit)',
+  -   '502069f: crit/c.txt matches crit/./c.txt (a hands commit)',
+  -   '502069f: crit/d.txt matches x/../crit/d.txt (a hands commit)',
+  -   '502069f: plan/crucial-paths.txt at 6798e31 line 10: names the whole tree',
+  -   '502069f: plan/crucial-paths.txt at 6798e31 line 5: leaves the repository',
+  -   '502069f: plan/crucial-paths.txt at 6798e31 line 6: leaves the repository',
+  -   '502069f: plan/crucial-paths.txt at 6798e31 line 7: names the whole tree',
+  -   '502069f: plan/crucial-paths.txt at 6798e31 line 8: names the whole tree',
+  -   '502069f: plan/crucial-paths.txt at 6798e31 line 9: is ** alone',
+  -   'plan/crucial-paths.txt line 10: names the whole tree',
+  -   'plan/crucial-paths.txt line 5: leaves the repository',
+  -   'plan/crucial-paths.txt line 6: leaves the repository',
+  -   'plan/crucial-paths.txt line 7: names the whole tree',
+  -   'plan/crucial-paths.txt line 8: names the whole tree',
+  -   'plan/crucial-paths.txt line 9: is ** alone'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:732:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '502069f: crit/a.txt matches **/ (a hands commit)', '502069f: crit/b.txt matches **/ (a hands commit)', '502069f: crit/c.txt matches **/ (a hands commit)', '502069f: crit/d.txt matches **/ (a hands commit)', '502069f: crit/e.txt matches **/ (a hands commit)', '502069f: plan/crucial-paths.txt at 6798e31 line 10: holds a .. segment', '502069f: plan/crucial-paths.txt at 6798e31 line 4: holds a .. segment', '502069f: plan/crucial-paths.txt at 6798e31 line 5: holds a .. segment', '502069f: plan/crucial-paths.txt at 6798e31 line 6: holds a .. segment', 'plan/crucial-paths.txt line 10: holds a .. segment', 'plan/crucial-paths.txt line 4: holds a .. segment', 'plan/crucial-paths.txt line 5: holds a .. segment', 'plan/crucial-paths.txt line 6: holds a .. segment' ],
+    expected: [ '502069f: crit/a.txt matches ./crit/a.txt (a hands commit)', '502069f: crit/b.txt matches crit//b.txt (a hands commit)', '502069f: crit/c.txt matches crit/./c.txt (a hands commit)', '502069f: crit/d.txt matches x/../crit/d.txt (a hands commit)', '502069f: plan/crucial-paths.txt at 6798e31 line 10: names the whole tree', '502069f: plan/crucial-paths.txt at 6798e31 line 5: leaves the repository', '502069f: plan/crucial-paths.txt at 6798e31 line 6: leaves the repository', '502069f: plan/crucial-paths.txt at 6798e31 line 7: names the whole tree', '502069f: plan/crucial-paths.txt at 6798e31 line 8: names the whole tree', '502069f: plan/crucial-paths.txt at 6798e31 line 9: is ** alone', 'plan/crucial-paths.txt line 10: names the whole tree', 'plan/crucial-paths.txt line 5: leaves the repository', 'plan/crucial-paths.txt line 6: leaves the repository', 'plan/crucial-paths.txt line 7: names the whole tree', 'plan/crucial-paths.txt line 8: names the whole tree', 'plan/crucial-paths.txt line 9: is ** alone' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:738:1
+✖ crucial: task-line paths are normalized before matching (121.396266ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'specs/u/tasks.md:10: names no path in backticks',
+  +   'specs/u/tasks.md:7: [head] names ./Makefile:3, which no entry matches',
+  +   'specs/u/tasks.md:7: [head] names scripts/gate.mjs:12, which no entry matches'
+  -   'specs/u/tasks.md:10: [hands] names Makefile:3, which matches Makefile',
+  -   'specs/u/tasks.md:1: [hands] names ./scripts/gate.mjs, which matches scripts/gate.mjs',
+  -   'specs/u/tasks.md:2: [hands] names scripts//gate.mjs, which matches scripts/gate.mjs',
+  -   'specs/u/tasks.md:3: [hands] names scripts/./gate.mjs, which matches scripts/gate.mjs',
+  -   'specs/u/tasks.md:4: [hands] names scripts/gate.mjs:12, which matches scripts/gate.mjs',
+  -   'specs/u/tasks.md:5: [hands] names scripts/gate.mjs:12-14, which matches scripts/gate.mjs',
+  -   'specs/u/tasks.md:6: [hands] names apps/api, which matches apps/api/',
+  -   'specs/u/tasks.md:8: ../scripts/gate.mjs leaves the repository',
+  -   'specs/u/tasks.md:9: [hands] names scripts/../scripts/gate.mjs, which matches scripts/gate.mjs'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:751:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/u/tasks.md:10: names no path in backticks', 'specs/u/tasks.md:7: [head] names ./Makefile:3, which no entry matches', 'specs/u/tasks.md:7: [head] names scripts/gate.mjs:12, which no entry matches' ],
+    expected: [ 'specs/u/tasks.md:10: [hands] names Makefile:3, which matches Makefile', 'specs/u/tasks.md:1: [hands] names ./scripts/gate.mjs, which matches scripts/gate.mjs', 'specs/u/tasks.md:2: [hands] names scripts//gate.mjs, which matches scripts/gate.mjs', 'specs/u/tasks.md:3: [hands] names scripts/./gate.mjs, which matches scripts/gate.mjs', 'specs/u/tasks.md:4: [hands] names scripts/gate.mjs:12, which matches scripts/gate.mjs', 'specs/u/tasks.md:5: [hands] names scripts/gate.mjs:12-14, which matches scripts/gate.mjs', 'specs/u/tasks.md:6: [hands] names apps/api, which matches apps/api/', 'specs/u/tasks.md:8: ../scripts/gate.mjs leaves the repository', 'specs/u/tasks.md:9: [hands] names scripts/../scripts/gate.mjs, which matches scripts/gate.mjs' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:758:1
+✖ crucial: the evidence and specs exemption needs the slash (120.188036ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      'specs/U/tasks.md:1: [head] names specs-old/y.txt, which no entry matches',
+  +   'specs/U/tasks.md:2: [head] names ./evidence/u/r.txt, which no entry matches'
+  -   'specs/U/tasks.md:3: [head] names specs/../docs/y.md, which no entry matches'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:764:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'specs/U/tasks.md:1: [head] names specs-old/y.txt, which no entry matches', 'specs/U/tasks.md:2: [head] names ./evidence/u/r.txt, which no entry matches' ],
+    expected: [ 'specs/U/tasks.md:1: [head] names specs-old/y.txt, which no entry matches', 'specs/U/tasks.md:3: [head] names specs/../docs/y.md, which no entry matches' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/crucial.test.mjs:772:1
+✖ crucial: a comment after an entry, or an indented one, is refused (106.18606ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  -   'plan/crucial-paths.txt line 1: holds a # comment after the entry (a comment starts its line)',
+      'plan/crucial-paths.txt line 2: has a space at either end'
+    ]
+  
+      at expect (file://<repo>/scripts/test/crucial.test.mjs:66:10)
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:774:3)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'plan/crucial-paths.txt line 2: has a space at either end' ],
+    expected: [ 'plan/crucial-paths.txt line 1: holds a # comment after the entry (a comment starts its line)', 'plan/crucial-paths.txt line 2: has a space at either end' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

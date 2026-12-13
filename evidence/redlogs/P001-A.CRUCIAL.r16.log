@@ -1,0 +1,70 @@
+✔ crucial: an uncommitted edit of the anchor, the list or a tasks file changes nothing (138.415852ms)
+✔ crucial: a name staged but not committed is no path (263.192668ms)
+✔ crucial: a squash of a hands branch committed with its message, or a trailer indented by a tab, is the hands' (174.164981ms)
+✖ crucial: a change not committed on a listed path is a warning, and fails nothing (228.765146ms)
+✔ M an assertion red log is recorded with time, HEAD and the uncommitted files (397.207422ms)
+✔ redlog: judge accepts every committed red log (54.109233ms)
+✖ gate: a change on a crucial path is a warning until it is committed, and a hands commit of it fails the gate (457.006276ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 5
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1055.072028
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:1653:1
+✖ crucial: a change not committed on a listed path is a warning, and fails nothing (228.765146ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'warning: CLAUDE.md is not committed and matches CLAUDE.md; it is judged once committed',
+  -   'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed',
+  -   'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/c.sh is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/new.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/untracked.mjs is not committed and matches scripts/; it is judged once committed',
+  -   'warning: "scripts/x\\ny.mjs" is not committed and matches scripts/; it is judged once committed',
+  -   'warning: scripts/�.mjs is not committed and matches scripts/; it is judged once committed'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1672:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'warning: CLAUDE.md is not committed and matches CLAUDE.md; it is judged once committed', 'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed', 'warning: scripts/a.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/b.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/c.sh is not committed and matches scripts/; it is judged once committed', 'warning: scripts/new.mjs is not committed and matches scripts/; it is judged once committed', 'warning: scripts/untracked.mjs is not committed and matches scripts/; it is judged once committed', 'warning: "scripts/x\\ny.mjs" is not committed and matches scripts/; it is judged once committed', 'warning: scripts/�.mjs is not committed and matches scripts/; it is judged once committed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at scripts/test/gate.test.mjs:1067:1
+✖ gate: a change on a crucial path is a warning until it is committed, and a hands commit of it fails the gate (457.006276ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + []
+  - [
+  -   'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed',
+  -   'warning: scripts/x.mjs is not committed and matches scripts/; it is judged once committed'
+  - ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/gate.test.mjs:1073:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [],
+    expected: [ 'warning: plan/crucial-anchor.txt is not committed and matches plan/crucial-anchor.txt; it is judged once committed', 'warning: scripts/x.mjs is not committed and matches scripts/; it is judged once committed' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

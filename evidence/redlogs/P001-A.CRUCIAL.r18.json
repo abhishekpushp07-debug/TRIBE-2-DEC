@@ -1,0 +1,19 @@
+{
+ "pocket": "P001-A.CRUCIAL.r18",
+ "recorded_at": "2026-12-13T08:54:18.850Z",
+ "head": "25c70bd0ce4c928025271e6be65c3aeef69cdc79",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/test/crucial.test.mjs"
+ ],
+ "command": "node --test --test-reporter=spec --test-name-pattern=X51|not committed on a listed scripts/test/crucial.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/crucial.mjs",
+   "at_base": null,
+   "at_record": "84081ea05c7724e1f934db9310eaa87c8a8b65a1"
+  }
+ ],
+ "log": "P001-A.CRUCIAL.r18.log"
+}

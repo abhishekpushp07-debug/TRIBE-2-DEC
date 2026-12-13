@@ -1,0 +1,34 @@
+✖ crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader (435.813406ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 666.853405
+
+✖ failing tests:
+
+test at scripts/test/crucial.test.mjs:1739:1
+✖ crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader (435.813406ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'warning: git status failed (fatal: not a git repository: /nonexistent/cafÃ©); changes not committed are not named'
+  -   'warning: git status failed (fatal: not a git repository: /nonexistent/café); changes not committed are not named'
+    ]
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/crucial.test.mjs:1756:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'warning: git status failed (fatal: not a git repository: /nonexistent/cafÃ©); changes not committed are not named' ],
+    expected: [ 'warning: git status failed (fatal: not a git repository: /nonexistent/café); changes not committed are not named' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
