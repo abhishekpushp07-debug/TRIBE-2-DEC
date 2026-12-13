@@ -167,6 +167,13 @@ defect list.
 R1 to R6 pass, each by its command, pasted into `evidence/P001-A.W/review.md`; both Opus reviewers find no blocker or major; the
 K2 trial's verdict for job 1 is recorded there; the pocket stays under its $11.25 cap.
 
+## The head's rulings (13 Dec 2026)
+
+Questions 1 to 5 take their defaults. W's diff stays the 18 deletions. Register :99 and :61, the three `mutations.py` tools and the
+audit's sketches are named for P001-A.X. `build-times.txt` is not edited. A K2 miss is R1 failing, or either Opus reviewer finding
+a blocker or major in the deletion commit. The verdict line goes in `evidence/P001-A.W/review.md` and W's report section. T002 waits
+until O and S have merged into tribe.
+
 ## Assumptions
 
 - A1 [inferred] O and S merge into tribe before T002 (the dependency in `reports/P001-A.md:32`); if not, W waits (no spec change).
