@@ -5,7 +5,19 @@
 // file passes LINT's own marker grep while the planted files carry the real markers.
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { complex, makeLint, planted, tempRepo } from "./lint-run.mjs";
+import { join } from "node:path";
+import {
+  PLANTED,
+  ROOT,
+  complex,
+  eslint,
+  makeLint,
+  plant,
+  planted,
+  run,
+  scratch,
+  tempRepo,
+} from "./lint-run.mjs";
 
 const wide = () => planted("probes/inline/p1.ts"); // a line prettier breaks at width 100
 const widePy = () => planted("probes/inline/f1.py"); // the same for ruff format
@@ -79,6 +91,10 @@ const CASES = {
     `${z}/n.py`,
   ],
   "a described @ts-expect-error": [{ [`${z}/e.ts`]: planted("probes/tsexpect.ts") }, `${z}/e.ts`],
+  "an eslint-suppressions.json alone": [
+    { "eslint-suppressions.json": "{}\n" },
+    "eslint-suppressions.json",
+  ],
   "an eslint-suppressions.json": [
     {
       "eslint-suppressions.json": JSON.stringify({ [`${z}/c.ts`]: { complexity: { count: 1 } } }),
@@ -105,3 +121,50 @@ for (const [escape, [files, failing]] of Object.entries(CASES)) {
     );
   });
 }
+
+// Choice 14's markers, each split by "|" so that this file holds none.
+const MARKERS = [
+  "no|qa",
+  "type: ig|nore",
+  "my|py: ignore-errors",
+  "py|right: basic",
+  "ru|ff: isort: skip_file",
+  "fm|t: off",
+  "fm|t: skip",
+  "prettier-ig|nore",
+  "jscpd:ig|nore-start",
+  "lizard for|give",
+  "shellcheck dis|able=SC2086",
+  "eslint-dis|able",
+  "eslint-en|able",
+  "@ts-ig|nore",
+  "@ts-expect-|error",
+  "@ts-no|check",
+].map((m) => m.replace("|", ""));
+
+test("budget.sh fails each marker of choice 14 alone in a clean file, whatever D-number it names", (t) => {
+  const dir = scratch(t);
+  const files = MARKERS.map((m, i) => ({
+    file: `m${i}.ts`,
+    text: `// ${m} D-99999\nexport const x = ${i};\n`,
+  }));
+  plant(dir, Object.fromEntries(files.map((f) => [f.file, f.text])));
+  const r = run("bash", [join(ROOT, "scripts/lint/budget.sh"), ...files.map((f) => f.file)], {
+    cwd: dir,
+  });
+  assert.notEqual(r.code, 0, r.out);
+  assert.deepEqual(
+    files.filter((f) => !r.out.includes(`${f.file}:1:`)).map((f) => f.text),
+    [],
+  );
+});
+
+test("ESLint alone fails a described @ts-expect-error with ban-ts-comment, not only the marker grep", (t) => {
+  const dir = scratch(t, join(ROOT, PLANTED));
+  plant(dir, { "tsexpect.ts": planted("probes/tsexpect.ts") });
+  const ids = eslint([join(dir, "tsexpect.ts")]).flatMap((r) => r.messages.map((m) => m.ruleId));
+  assert.ok(
+    ids.includes("@typescript-eslint/ban-ts-comment"),
+    `ban-ts-comment did not fire: ${ids.join(", ")}`,
+  );
+});

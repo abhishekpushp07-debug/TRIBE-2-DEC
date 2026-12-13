@@ -145,7 +145,8 @@ T007, over `lint.mk`, `scripts/lint/` and `scripts/test/lint/*.mjs` (D15, D16). 
   `.lint/no-suppressions.json`.
 - `scripts/lint/budget.sh`: the marker parts `m1`, `m2` and `m3` are one list `words`, built with `+=` as `inline` is.
 - `scripts/test/lint/lint-run.mjs`: the planted-file reader (`lab` in L2, and `complex` in L2, L3 and L4) is one `planted(p)`
-  and one `complex()`; `VENV` and `pytool`, used only in that file, are no longer exported.
+  and one `complex()`; `VENV`, used only in that file, is no longer exported (`pytool` was cut too, and is exported
+  again for L1's width test, below).
 
 Kept, because:
 - `numbers.test.mjs` repeats the skip fix text of `eslint.config.mjs`: a test that imported the text it checks would prove

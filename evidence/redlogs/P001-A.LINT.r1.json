@@ -1,0 +1,23 @@
+{
+ "pocket": "P001-A.LINT.r1",
+ "recorded_at": "2026-12-13T16:50:30.634Z",
+ "head": "ea4c3408ded40fe28207645f5b9adedbe97f37ad",
+ "base": "a627e97db97d3840868825d804c0525fed6945a5",
+ "uncommitted": [
+  " M scripts/lint/budget.sh",
+  " M scripts/test/lint/escapes.test.mjs",
+  " M scripts/test/lint/lint-run.mjs",
+  " M scripts/test/lint/numbers.test.mjs",
+  " M scripts/test/lint/scope.test.mjs"
+ ],
+ "command": "node --test --test-concurrency=1 --test-reporter=spec --test-name-pattern=budget.sh fails each marker scripts/test/lint/escapes.test.mjs",
+ "exit_code": 1,
+ "covers": [
+  {
+   "path": "scripts/lint/budget.sh",
+   "at_base": null,
+   "at_record": "7866f07347de42349eff016a140ed9991ce9829c"
+  }
+ ],
+ "log": "P001-A.LINT.r1.log"
+}

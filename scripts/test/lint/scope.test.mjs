@@ -86,3 +86,14 @@ test("a type error in a file a hand-kept include would miss fails, with tsc's ow
   assert.match(r.out, /error TS2322/);
   assert.ok(r.out.includes(odd), r.out.slice(0, 3000));
 });
+
+test("a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches", (t) => {
+  const lines = ["scripts/zz P001-A.Z", "scripts/zz/*.ts P001-A.Z", "zz/"];
+  const { dir, base } = tempRepo(t, {
+    [BAD]: complex(),
+    "scripts/lint/skip.txt": `${lines.join("\n")}\n`,
+  });
+  const r = makeLint(dir, base);
+  assert.notEqual(r.code, 0, `a pattern line hid ${BAD}:\n${r.out.slice(0, 3000)}`);
+  assert.ok(r.out.includes(BAD), r.out.slice(0, 3000));
+});

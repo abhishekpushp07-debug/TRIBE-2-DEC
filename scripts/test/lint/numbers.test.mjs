@@ -7,30 +7,31 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { test } from "node:test";
 import {
+  CLONES,
+  NEVER_ARM,
   PLANTED,
   PY_NUMBERS,
   ROOT,
   TS_NUMBERS,
   eslint,
+  matchFile,
   need,
+  numberCases,
   plant,
+  pyLines,
+  pytool,
   ruff,
   run,
   scratch,
   tool,
+  wide,
 } from "./lint-run.mjs";
 
 /** @typedef {import("./lint-run.mjs").LintResult} LintResult */
 /** @typedef {Record<string, { expect: string[], absent: string[] }>} Expected */
 
-const DROPPED = [
-  "sonarjs/cognitive-complexity",
-  "max-statements",
-  "unicorn/max-nested-calls",
-  "PLR0912",
-  "PLR0911",
-  "PLR0917",
-];
+const DROPPED_TS = ["sonarjs/cognitive-complexity", "max-statements", "unicorn/max-nested-calls"];
+const DROPPED = [...DROPPED_TS, "PLR0912", "PLR0911", "PLR0917"];
 const SKIP_FIX =
   "make the test pass now; if it cannot pass in this pocket, delete it, set the pocket's ledger status to " +
   "`blocked` and write what blocks it (D13, D-177)";
@@ -148,22 +149,16 @@ test("the agent formatter prints one line per problem with its fix: complexity n
   assert.match(line, /early return/);
 });
 
-test("TS and JS numbers: each passes at its value and fails one past it", (t) => {
+test("TS and JS numbers: each passes at its value and fails one past it, max-lines-per-function in a test too", (t) => {
   const dir = scratch(t, join(ROOT, PLANTED));
-  const cases = Object.entries(TS_NUMBERS).flatMap(([rule, [n, gen]]) =>
-    [n, n + 1].map((k) => ({
-      rule,
-      k,
-      gen,
-      fails: k > n,
-      path: join(dir, `${rule.replace(/\W/g, "_")}-${k}.ts`),
-    })),
+  const cases = Object.entries(TS_NUMBERS).flatMap(([rule, number]) =>
+    numberCases(dir, rule, number),
   );
   for (const c of cases) writeFileSync(c.path, c.gen(c.k));
   const report = new Map(eslint(cases.map((c) => c.path)).map((r) => [r.filePath, ids(r)]));
   const wrong = cases.filter((c) => (report.get(c.path)?.has(c.rule) ?? false) !== c.fails);
   assert.deepEqual(
-    wrong.map((c) => `${c.rule} at ${c.k}`),
+    wrong.map((c) => `${c.rule} at ${c.k} in ${c.ext}`),
     [],
   );
 });
@@ -182,28 +177,6 @@ test("Python numbers: each passes at its value and fails one past it", (t) => {
     [],
   );
 });
-
-/** @param {number} i */
-const variant = (i) =>
-  `@dataclass(frozen=True)\nclass V${i}:\n    """Variant ${i}."""\n\n    x: int\n`;
-/** @param {number} n */
-const each = (n) => Array.from({ length: n }, (_, i) => i);
-/**
- * A match over a union of n variants, with an extra import and an extra last arm.
- * @param {number} n
- * @param {string} extraImport
- * @param {string} lastArm
- */
-const matchFile = (n, extraImport, lastArm) =>
-  `"""A match over a union of ${n} variants."""\n\nfrom dataclasses import dataclass\n${extraImport}\n\n` +
-  `${each(n).map(variant).join("\n\n")}\n\n` +
-  `type Shape = ${each(n)
-    .map((i) => `V${i}`)
-    .join(" | ")}\n\n\ndef show(s: Shape) -> str:\n` +
-  `    """Name the variant."""\n    match s:\n${each(n)
-    .map((i) => `        case V${i}():\n            return "v${i}"`)
-    .join("\n")}\n${lastArm}`;
-const NEVER_ARM = "        case _:\n            assert_never(s)\n";
 
 test("Python matches: a 7-variant match and a 6-variant one ending in assert_never pass; the lab's 8-variant ones fail C901", (t) => {
   const dir = scratch(t);
@@ -251,12 +224,6 @@ test("tsc with scripts/lint/tsconfig.json fails the unreachable code ESLint miss
   assert.match(r.out, /TS7027/);
 });
 
-/** @param {number} n */
-const py = (n) =>
-  each(n)
-    .map((i) => `a${i} = ${i}\n`)
-    .join("");
-
 test("budget.sh: a shell line of 100 columns passes and 101 fails; a Python file of 250 lines passes and 251 fails", (t) => {
   need("scripts/lint/budget.sh");
   const dir = scratch(t);
@@ -265,8 +232,8 @@ test("budget.sh: a shell line of 100 columns passes and 101 fails; a Python file
   plant(dir, {
     "ok.sh": `#!/usr/bin/env bash\n${line(100)}`,
     "bad.sh": `#!/usr/bin/env bash\n${line(101)}`,
-    "ok.py": py(250),
-    "bad.py": py(251),
+    "ok.py": pyLines(250),
+    "bad.py": pyLines(251),
   });
   /** @param {string} f */
   const verdict = (f) =>
@@ -279,11 +246,47 @@ test("budget.sh: scripts/progress.py has its own cap, 420 lines, naming D-166", 
   const dir = scratch(t);
   /** @param {number} n */
   const check = (n) => {
-    plant(dir, { "scripts/progress.py": py(n) });
+    plant(dir, { "scripts/progress.py": pyLines(n) });
     return run("bash", [join(ROOT, "scripts/lint/budget.sh"), "scripts/progress.py"], { cwd: dir });
   };
   assert.equal(check(420).code, 0, "420 lines must pass");
   const over = check(421);
   assert.notEqual(over.code, 0, "421 lines must fail");
   assert.match(over.out, /D-166/);
+});
+
+test("the format width: prettier and ruff format keep a line of 100 columns and break one of 101", (t) => {
+  const dir = scratch(t),
+    at = { cwd: dir };
+  const ts = ["w100.ts", "w101.ts"],
+    py = ["w100.py", "w101.py"];
+  plant(dir, { "w100.ts": wide(100, "ts"), "w101.ts": wide(101, "ts") });
+  plant(dir, { "w100.py": wide(100, "py"), "w101.py": wide(101, "py") });
+  /** @param {string} f */
+  const config = (f) => ["--config", join(ROOT, "scripts/lint", f)];
+  const out = [
+    run(tool("prettier"), ["--check", ...config("prettier.json"), "--no-editorconfig", ...ts], at),
+    run(pytool("ruff"), ["format", "--no-cache", ...config("ruff.toml"), "--check", ...py], at),
+  ]
+    .map((r) => r.out)
+    .join("\n");
+  assert.deepEqual(
+    [...ts, ...py].map((f) => out.includes(f)),
+    [false, true, false, true],
+    out,
+  );
+});
+
+test("jscpd -k 50 -l 4: the smallest clone it reports fails; one a token or a line short of it passes", (t) => {
+  const config = join(ROOT, "scripts/lint/jscpd.json");
+  const reported = Object.entries(CLONES).filter(([, lines]) => {
+    const dir = scratch(t),
+      block = lines.join("\n");
+    plant(dir, { "a.ts": `${block}\nconst tailA = 1;\n`, "b.ts": `${block}\nlet tailB = 2;\n` });
+    return run(tool("jscpd"), ["-c", config, "a.ts", "b.ts"], { cwd: dir }).code !== 0;
+  });
+  assert.deepEqual(
+    reported.map(([n]) => n),
+    ["at"],
+  );
 });

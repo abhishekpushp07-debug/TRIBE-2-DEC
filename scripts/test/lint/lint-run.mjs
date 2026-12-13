@@ -65,7 +65,7 @@ export function run(cmd, args, opts = {}) {
 /** @param {string} name */
 export const tool = (name) => join(ROOT, "node_modules/.bin", name);
 /** @param {string} name */
-const pytool = (name) => join(ROOT, VENV, "bin", name);
+export const pytool = (name) => join(ROOT, VENV, "bin", name);
 
 /**
  * A tool's JSON report: an array, whose fields the typedefs above name.
@@ -238,6 +238,27 @@ export const TS_NUMBERS = {
       `${rows(n, (i) => `import * as m${i} from "node:${mod(i)}";`)}\nexport const all = [${rows(n, (i) => `m${i}`).replaceAll("\n", ", ")}];\n`,
   ],
 };
+/**
+ * A number's two cases in dir, k = n passing and k = n + 1 failing, in a .ts file, and in a .test.ts as well for
+ * max-lines-per-function (R1: tests too; choices 2 and 15 give tests no override).
+ * @param {string} dir
+ * @param {string} rule
+ * @param {[number, (n: number) => string]} number
+ */
+export function numberCases(dir, rule, [n, gen]) {
+  const exts = rule === "max-lines-per-function" ? [".ts", ".test.ts"] : [".ts"];
+  const name = rule.replace(/\W/g, "_");
+  return exts.flatMap((ext) =>
+    [n, n + 1].map((k) => ({
+      rule,
+      k,
+      ext,
+      gen,
+      fails: k > n,
+      path: join(dir, `${name}-${k}${ext}`),
+    })),
+  );
+}
 /** @param {number} n */
 const pyNest = (n) =>
   `${rows(n, (i) => `${"    ".repeat(i + 1)}if x > ${i}:`)}\n${"    ".repeat(n + 1)}return x`;
@@ -267,4 +288,48 @@ export const PY_NUMBERS = {
     (n) =>
       `def f() -> int:\n${rows(n, (i) => `    a${i} = ${i}`)}\n    return ${rows(n, (i) => `a${i}`).replaceAll("\n", " + ")}\n`,
   ],
+};
+/** @param {number} i */
+const variant = (i) =>
+  `@dataclass(frozen=True)\nclass V${i}:\n    """Variant ${i}."""\n\n    x: int\n`;
+/** @param {number} n */
+const each = (n) => Array.from({ length: n }, (_, i) => i);
+/**
+ * A match over a union of n variants, with an extra import and an extra last arm.
+ * @param {number} n
+ * @param {string} extraImport
+ * @param {string} lastArm
+ */
+export const matchFile = (n, extraImport, lastArm) =>
+  `"""A match over a union of ${n} variants."""\n\nfrom dataclasses import dataclass\n${extraImport}\n\n` +
+  `${each(n).map(variant).join("\n\n")}\n\n` +
+  `type Shape = ${each(n)
+    .map((i) => `V${i}`)
+    .join(" | ")}\n\n\ndef show(s: Shape) -> str:\n` +
+  `    """Name the variant."""\n    match s:\n${each(n)
+    .map((i) => `        case V${i}():\n            return "v${i}"`)
+    .join("\n")}\n${lastArm}`;
+export const NEVER_ARM = "        case _:\n            assert_never(s)\n";
+/** @param {number} n n lines of Python, each one assignment */
+export const pyLines = (n) =>
+  each(n)
+    .map((i) => `a${i} = ${i}\n`)
+    .join("");
+/**
+ * The format width (choice 3): a line of exactly w columns, a call that prettier and ruff format break past their width.
+ * @param {number} w
+ * @param {"ts" | "py"} lang
+ */
+export function wide(w, lang) {
+  const [head, tail] =
+    lang === "ts" ? ["export const a", " = Math.max(1, 2);"] : ["a", " = max(1, 2)"];
+  return `${head}${"x".repeat(w - head.length - tail.length)}${tail}\n`;
+}
+// jscpd -k 50 -l 4: the smallest clone jscpd 5.4.3 reports, measured: 51 tokens in its report over 4 lines (it reports a
+// clone of T tokens at -k T - 1 and below), then one a token short of it and one a line short.
+const LONG = [0, 1].map((i) => `total += values[${i}] * ${i + 1} + Math.max(values[${i}], ${i});`);
+export const CLONES = {
+  at: [...LONG, "total += a * b;", "total++;"],
+  "a token short": [...LONG, "total += -a;", "total++;"],
+  "a line short": [...LONG, "total += a * b * c * d;"],
 };

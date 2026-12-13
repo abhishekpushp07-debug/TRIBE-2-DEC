@@ -1,0 +1,43 @@
+✖ a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches (5244.955539ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5335.397516
+
+✖ failing tests:
+
+test at scripts/test/lint/scope.test.mjs:90:1
+✖ a skip.txt line hides the file it names or a folder line's own folder, never a pattern's matches (5244.955539ms)
+  AssertionError [ERR_ASSERTION]: a pattern line hid scripts/zz/bad.ts:
+  [90mNo duplicates found.[39m
+  [90m┌────────────┬────────────────┬─────────────┬──────────────┬──────────────┬──────────────────┬───────────────────┐[39m
+  [90m│[39m[31m Format     [39m[90m│[39m[31m Files analyzed [39m[90m│[39m[31m Total lines [39m[90m│[39m[31m Total tokens [39m[90m│[39m[31m Clones found [39m[90m│[39m[31m Duplicated lines [39m[90m│[39m[31m Duplicated tokens [39m[90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m bash       [90m│[39m 2              [90m│[39m 126         [90m│[39m 798          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m javascript [90m│[39m 1              [90m│[39m 217         [90m│[39m 1093         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m typescript [90m│[39m 2              [90m│[39m 82          [90m│[39m 437          [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m├────────────┼────────────────┼─────────────┼──────────────┼──────────────┼──────────────────┼───────────────────┤[39m
+  [90m│[39m [1mTotal:[22m     [90m│[39m 5              [90m│[39m 425         [90m│[39m 2328         [90m│[39m 0            [90m│[39m 0 (0.00%)        [90m│[39m 0 (0.00%)         [90m│[39m
+  [90m└────────────┴────────────────┴─────────────┴──────────────┴──────────────┴──────────────────┴───────────────────┘[39m
+  [90mFound 0 clones.[39m
+  [90mtime: 15.502ms[39m
+  Using config from scripts/lint/jscpd.json
+  
+      at TestContext.<anonymous> (file://<repo>/scripts/test/lint/scope.test.mjs:97:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.start (node:internal/test_runner/test:1262:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:387:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 0,
+    operator: 'notStrictEqual',
+    diff: 'simple'
+  }
