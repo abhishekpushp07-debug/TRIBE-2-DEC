@@ -68,13 +68,15 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
   each exporting supplier-neutral `kind` unions (`docs/CLAUDE-DETAIL.md:249`). Features import the capability file, never the
   double. Paths and union names are the builder's. Amounts are integer paise (14:236).
 - **A clock the tests control:** every rule that depends on time reads an injectable clock, which a test moves: Play's three-day
-  acknowledgement (s115), Razorpay's six-month refund limit (s294), an unpaid order's expiry and IST midnight (14:278).
+  acknowledgement (s115), Razorpay's six-month refund limit (s294), a subscription's `start_at` (s390), an unpaid order's expiry
+  and IST midnight (14:278).
 - **Payments (Razorpay) calls, each with the step it stands in for:** `createOrder(orderId, amountPaise, idempotencyKey)`: Orders,
   amount in the smallest sub-unit (s237). `verifyPayment(orderId, paymentId, signature)`: `hmac_sha256(order_id + "|" +
   razorpay_payment_id, secret)` on the server before fulfilment (s246, s249). `verifyWebhook(rawBody, signatureHeader, eventId)`:
   `X-Razorpay-Signature`, HMAC SHA256 of the raw body with the webhook secret (s255, s257); a duplicate is known by
   `x-razorpay-event-id` (s260). `refund(paymentId, amountPaise, idempotencyKey)`: whole or part (s291). `createSubscription(planId,
-  totalCount)`: a plan first (s344), then `POST /v1/subscriptions` with `plan_id` and `total_count` (s356, s358, s360); the customer's
+  totalCount, startAt)`: a plan first (s344), then `POST /v1/subscriptions` with `plan_id` and `total_count` (s356, s358, s360) and a
+  `start_at` time, past which an unauthenticated subscription expires (s390; the clock rule above); the customer's
   authentication returns the payment id, the subscription id and a signature (s347, s350). `cancelSubscription(subscriptionId,
   atCycleEnd)`: `POST /v1/subscriptions/:id/cancel` with `cancel_at_cycle_end` (s366, s368). `fetchStatus(ref)` stands in for no
   step read here [inferred].
@@ -85,19 +87,24 @@ Precedent [legacy]: the Emergent-era design (`memory/product/try/P001/findings.m
   `cancelSubscription(token)` and `revokeSubscription(token)`: `subscriptionsv2.cancel` and `.revoke` (s191, s193, s200, s202).
   Notifications come through Pub/Sub (s133); the double hands them to the same handler.
 - **One-time order states (payments):** `created` → `pending`, an order placed but not yet collected (`payment.pending`, s275) →
-  `authorized` (`payment.authorized`, s273) → `paid` (`payment.captured`, s269); `failed` (`payment.failed`, s271) from any state
+  `authorized` (`payment.authorized`, s273) → `paid` (`payment.captured`, s269), in that order [inferred: the pages list the events,
+  not their order]; the capture step between `authorized` and `paid` (a call or Razorpay's automatic capture) was not read; `failed` (`payment.failed`, s271) from any state
   before `paid`; one never paid ends `expired` [inferred: no page read sets an order's lifetime]. Each change is one event, and an
   event seen before (its event id, s260) changes nothing; webhooks may come out of order (s262).
 - **Refund states (payments):** `pending` (s301; `refund.created`, s281) → `processed` (s303; `refund.processed`, s283) or `failed`
-  (s305; `refund.failed`, s285), the six-month case among them (s294); an account without instant refunds goes straight to
-  `processed` or `failed` (s307). An order is refunded, whole or in part, by its processed refunds.
+  (s305; `refund.failed`, s285), the six-month case among them (s294); an account where the refund pending state is not enabled
+  goes straight to `processed` or `failed` (s307). An order is refunded, whole or in part, by its processed refunds.
 - **Subscription states:** Razorpay's created, authenticated, active, pending, halted, cancelled, paused, expired and completed
   (s374 to s392), with its events authenticated, activated, charged, pending, halted, cancelled, completed, paused and resumed (s322
   to s338); only an active one can be paused, a paused authenticated one is cancelled, and a cancelled one cannot restart (s384 to
   s388). Play's active, in grace period, on hold, paused, canceled, expired and revoked (s157 to s173), with its events purchased,
-  renewed, canceled and expired (s140 to s146); a canceled one keeps access to the end of its cycle (s167, s97). Each maps to one
-  supplier-neutral entitlement: entitled for active, pending, in grace period and canceled before its end; not entitled for halted,
-  on hold, paused, expired, revoked and completed [inferred].
+  renewed, canceled and expired (s140 to s146); a canceled one keeps access to the end of its cycle (s167, s97). Play's notifications
+  for grace period, hold, pause, revocation, recovery and restart were not read, so the double sets any listed state of either
+  provider directly per test token [inferred]; the adapter's pocket reads the rest. Each of the 16 states maps to one
+  supplier-neutral entitlement. Razorpay: active and pending entitled (pending retries a failed charge, s380) [inferred]; created,
+  authenticated, halted, paused, expired and completed not entitled [inferred]; cancelled not entitled, since a cancel at the end of
+  the cycle keeps it active until then (s368) [inferred]. Play: active and in grace period entitled [inferred]; canceled entitled
+  until its expiry time (s165, s167); on hold and paused not entitled (s161, s163); expired and revoked not entitled (s169, s173).
 - **Events, scripted per test token:** order created; pending, authorized, then paid; pending then failed; failed; one order paid
   twice, the second payment refunded once (14:271); a refund pending then processed; a refund failed, the six-month case by moving
   the clock; a refund after a payout (14:276); a duplicate and an out-of-order webhook (s260, s262; 14:275); a webhook before the
@@ -125,7 +132,8 @@ P001-A.X) [inferred].
   are declared by name, and the owner pastes each value into the host's settings (CLAUDE.md:102; Rule 82). Test mode moves no real
   money (s211); no fee for it was read. Phase: the Razorpay adapter's pocket.
 - **Razorpay live mode:** only after account activation (s208); what activation asks (KYC) is not documented on the page read (s398,
-  s400). Phase: before the first real payment, the owner's call (CLAUDE.md:104).
+  s400); its cost (Razorpay's fees) was not read, so it is unknown. Phase: before the first real payment, the owner's call
+  (CLAUDE.md:104).
 - **Google Play Console:** the account, "a US$25 one-time registration fee" (s84,
   https://support.google.com/googleplay/android-developer/answer/6112435, no page date shown); its payments profile (one already set
   up links itself, s78); the final package name (OA-04); the app on an internal testing track; the in-app products and subscriptions
@@ -135,8 +143,8 @@ P001-A.X) [inferred].
 - **Server-side checks:** real-time developer notifications through Pub/Sub in the owner's own Google Cloud project (s133), and a
   service account for the Play Developer API; their costs are not documented in the reads, so the fold names them as unknown. Phase:
   the Play adapter's pocket.
-- **India alternative billing enrolment:** not now (ruling Q2 A). If chosen later: a fee 4% lower (s54) and every transaction
-  reported within 24 hours (s64).
+India's alternative billing is not a visit item (ruling Q2 A). If it is chosen later, its eligibility (s56), a fee 4% lower (s54)
+and reporting within 24 hours (s64) are the start, and its enrolment steps are read then.
 
 ## Requirements
 

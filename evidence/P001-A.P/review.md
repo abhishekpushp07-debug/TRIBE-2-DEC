@@ -21,3 +21,18 @@ guide and CLAUDE.md citation and the "84 of 100" count checked out; R1 to R3 wer
 
 The head's ruling: P is a doc pocket whose minors sit in the same reads and design as its majors, so all eleven are fixed in this
 pass rather than handed to a follow-up pocket; T002 ran again for the new facts (139 of 149 found).
+
+## T008: the fix check, one new Opus reviewer on 450ecb2..776444e: 4 majors, 1 minor
+
+It found every other answer as the table says: the 77 old facts unchanged but s16 and s40, every other `sN` holding its words,
+and the routes holding on the live pages.
+
+| Finding | Severity | Type | Answer | Commit |
+|---|---|---|---|---|
+| P-F1: Play's grace period, hold and pause had no event (only four notification types read), and Razorpay's expired needs a `start_at` the call lacked | major | design gap | The double sets any listed state per token [inferred]; the adapter's pocket reads the other notification types; `createSubscription` takes `startAt` (s390), on the clock | T008 fix |
+| P-F2: Razorpay's created, authenticated and cancelled had no entitlement | major | design gap | All 16 states mapped, each labelled | T008 fix |
+| P-F3: s307 does not say "an account without instant refunds" | major | wrong citation | "an account where the refund pending state is not enabled" | T008 fix |
+| P-F4: live mode had no cost; India enrolment had no steps or phase | major | missing fact | Live mode's cost unknown (not read); India is not a visit item (Q2 A) | T008 fix |
+| P-F5: the order chain and the capture step had no label | minor | label | The order labelled inferred; capture named as not read | T008 fix |
+
+A third reader runs on this second fix, since the fix check found new majors (D-213).
