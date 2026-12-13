@@ -1,4 +1,4 @@
-made at c59dcf4
+made at c83ca4d
 $ # one bash shell runs every $ line in order: page puts a page in P as text (P's page, &nbsp; read as a space); q prints one fact of P, or "not found"; sect cuts one section of A
 $ date -u +%F
 2026-12-13
@@ -113,6 +113,8 @@ $ q 'added storage and nodes' '[A-Za-z ]{0,20}added storage is the increment mul
 $ page https://www.digitalocean.com/pricing/managed-databases
 $ q 'a page date (none seen on the pricing page)' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+|Last updated [A-Z][a-z]+ [0-9]+, [0-9]+'
 not found: a page date (none seen on the pricing page)
+$ q 'backups priced on this page' '[^.]*[Bb]ackups? (are|is) (included|free|billed|charged)[^.]*\.'
+not found: backups priced on this page
 $ A=$P; part 'PostgreSQL StandardPostgreSQL' 'MySQL StandardMySQL' "PostgreSQL Standard's plan table, from its heading to MySQL's"
 $ q 'the table shown without JavaScript' 'Edition:StandardAdvancedType of node:BasicGeneral PurposeStorage OptimizedCPU options:RegularPremium IntelPremium AMDAdditional nodes:012MemoryvCPUsDisk\$/hr\$/mo'
 Edition:StandardAdvancedType of node:BasicGeneral PurposeStorage OptimizedCPU options:RegularPremium IntelPremium AMDAdditional nodes:012MemoryvCPUsDisk$/hr$/mo
@@ -124,6 +126,17 @@ $ q '4 GiB plan' '4 GiB2 vCPUsStorage range: 60 GiB - 120 GiB\. \$0\.215/GiB/mo,
 4 GiB2 vCPUsStorage range: 60 GiB - 120 GiB. $0.215/GiB/mo, 10 GiB increments.$0.09063$60.90
 $ q '8 GiB plan' '8 GiB4 vCPUsStorage range: 140 GiB - 280 GiB\. \$0\.215/GiB/mo, 10 GiB increments\.\$0\.18170\$122\.10'
 8 GiB4 vCPUsStorage range: 140 GiB - 280 GiB. $0.215/GiB/mo, 10 GiB increments.$0.18170$122.10
+$ # the page's own plan data (JSON inside the page, its quotes escaped): PostgreSQL's plans, from its key to openSearch's; then, the whole page again (P=$A), PostgreSQL's storage prices
+$ part '\"postgreSQL\":{\"standard\"' '\"openSearch\":{\"standard\"' "PostgreSQL's plan data, from its key to openSearch's"
+$ q 'Standard 1 GiB: node price, 10 GiB disk minimum, no standby' '\\"memory\\":1,\\"cpus\\":1,\\"disk\\":\{\\"min\\":10,\\"max\\":30\},\\"nodes\\":null,\\"standby\\":\[\],\\"slug\\":\\"1-1-8-dd\\",\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":13\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":13\}\}'
+\"memory\":1,\"cpus\":1,\"disk\":{\"min\":10,\"max\":30},\"nodes\":null,\"standby\":[],\"slug\":\"1-1-8-dd\",\"price\":{\"primary\":{\"hourly\":0.019345238095238096,\"monthly\":13},\"standby\":{\"hourly\":0.019345238095238096,\"monthly\":13}}
+$ q 'Standard 2 GiB: node price, 30 GiB disk minimum, standby list' '\\"memory\\":2,\\"cpus\\":1,\\"disk\\":\{\\"min\\":30,\\"max\\":60\},\\"nodes\\":null,\\"standby\\":\[1,2\],\\"slug\\":\\"1-2-30-dd\\",\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":24\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":24\}\}'
+\"memory\":2,\"cpus\":1,\"disk\":{\"min\":30,\"max\":60},\"nodes\":null,\"standby\":[1,2],\"slug\":\"1-2-30-dd\",\"price\":{\"primary\":{\"hourly\":0.03571428571428571,\"monthly\":24},\"standby\":{\"hourly\":0.03571428571428571,\"monthly\":24}}
+$ q 'Advanced a-g-2-8-50-dd: node and standby price, 50 GiB disk minimum' '\\"memory\\":8,\\"cpus\\":2,\\"disk\\":\{\\"min\\":50,\\"max\\":800\},\\"nodes\\":null,\\"standby\\":\[1,2\],\\"slug\\":\\"a-g-2-8-50-dd\\",\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":130\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":130\}\}'
+\"memory\":8,\"cpus\":2,\"disk\":{\"min\":50,\"max\":800},\"nodes\":null,\"standby\":[1,2],\"slug\":\"a-g-2-8-50-dd\",\"price\":{\"primary\":{\"hourly\":0.19345238095238096,\"monthly\":130},\"standby\":{\"hourly\":0.19345238095238096,\"monthly\":130}}
+$ P=$A
+$ q 'storage per GiB a month, Standard and Advanced, primary and standby' '\\"postgreSQL\\":\{\\"standard\\":\{\\"size\\":1,\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.215\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.215\}\}\},\\"advanced\\":\{\\"size\\":1,\\"price\\":\{\\"primary\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.115\},\\"standby\\":\{\\"hourly\\":[0-9.]+,\\"monthly\\":0\.115\}\}\}'
+\"postgreSQL\":{\"standard\":{\"size\":1,\"price\":{\"primary\":{\"hourly\":0.00031994047619047616,\"monthly\":0.215},\"standby\":{\"hourly\":0.00031994047619047616,\"monthly\":0.215}}},\"advanced\":{\"size\":1,\"price\":{\"primary\":{\"hourly\":0.0001711309523809524,\"monthly\":0.115},\"standby\":{\"hourly\":0.0001711309523809524,\"monthly\":0.115}}}
 $ # R3
 $ page https://docs.digitalocean.com/products/databases/postgresql/how-to/manage-connection-pools/
 $ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
@@ -168,6 +181,15 @@ $ q 'superuser roles listed' '\\_dodb \| Superuser, Replication'
 \_dodb | Superuser, Replication
 $ q 'pg_read_all_stats granted by doadmin' 'Grant the predefined pg_read_all_stats role once while connected as doadmin\. This role membership applies cluster-wide'
 Grant the predefined pg_read_all_stats role once while connected as doadmin. This role membership applies cluster-wide
+$ # the same page: the \du output's postgres row and edition, and the PMM section's edition and its per-database step
+$ q 'postgres role attributes' 'postgres \| Superuser, Create role, Create DB, Replication, Bypass RLS'
+postgres | Superuser, Create role, Create DB, Replication, Bypass RLS
+$ q 'the \du output is Standard Edition' 'This output is from a PostgreSQL Standard Edition cluster\. On Advanced Edition clusters, the list includes different system roles'
+This output is from a PostgreSQL Standard Edition cluster. On Advanced Edition clusters, the list includes different system roles
+$ q 'the PMM section is Standard Edition' 'This section describes the DigitalOcean-specific grants the monitoring user needs after creation on Managed PostgreSQL Standard Edition\.'
+This section describes the DigitalOcean-specific grants the monitoring user needs after creation on Managed PostgreSQL Standard Edition.
+$ q 'PMM step: pg_stat_statements per database, as doadmin' 'Connect to your database cluster as doadmin, then connect to each database you want PMM to monitor for QAN: \\connect example_database Run the following in each target database: CREATE EXTENSION IF NOT EXISTS pg_stat_statements;'
+Connect to your database cluster as doadmin, then connect to each database you want PMM to monitor for QAN: \connect example_database Run the following in each target database: CREATE EXTENSION IF NOT EXISTS pg_stat_statements;
 $ q 'ALTER ROLE for an attribute' 'GRANT and REVOKE don.{1,3}t change role attributes, so a user configured with the commands above can still run CREATE DATABASE\. To remove the attribute, run the following command: ALTER ROLE'
 GRANT and REVOKE don't change role attributes, so a user configured with the commands above can still run CREATE DATABASE. To remove the attribute, run the following command: ALTER ROLE
 $ q 'ALTER ROLE ... SET' 'ALTER ROLE [^;]{0,60} SET [^;]*;'
