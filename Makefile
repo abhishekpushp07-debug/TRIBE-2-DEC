@@ -1,6 +1,6 @@
 # P002 (REQ-1123) + P003: one command for typecheck, lint, database lints, unit, isolation, contract and migration checks.
 SHELL := /bin/bash
-.PHONY: verify install build lint gate testdb migrations dblint test suite numbers scans contract restore-smoke
+.PHONY: verify install build lint lint-tools gate testdb migrations dblint test suite numbers scans contract restore-smoke
 # P005: the tests-first gate runs before any test; the suite check, number labels and scanners after them.
 verify: install build lint gate testdb migrations dblint test suite numbers scans contract
 	@echo "verify: OK"
@@ -9,8 +9,11 @@ install:
 	@cd mobile && yarn install --frozen-lockfile --prefer-offline --silent --non-interactive > /dev/null 2>&1  # P006: the Expo app (its core tests and lints run in verify)
 build:
 	@npm run -s build
-# P001-A.LINT 1a (D-200): `lint` and `lint-tools` (once per checkout) come from lint.mk; config in scripts/lint/.
-include lint.mk
+# P001-A.LINT 1a (D-200): `lint` and `lint-tools` (once per checkout) run lint.mk, not included, so its variables stay its own.
+lint:
+	@$(MAKE) -s -f lint.mk lint
+lint-tools:
+	@$(MAKE) -s -f lint.mk lint-tools
 testdb:
 	@sudo bash scripts/pg-install.sh >/dev/null && sudo bash scripts/pg-bootstrap.sh >/dev/null && sudo bash scripts/test-db.sh
 # P003 D: up, down, up on a seeded disposable database; any non-empty schema diff fails.
