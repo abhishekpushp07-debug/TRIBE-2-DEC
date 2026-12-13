@@ -3,12 +3,13 @@
 //   env -u NODE_OPTIONS node <wt>/evidence/P001-A.S/spike.mjs <wt> [--dry] > <scratch>/spike.txt
 // --dry: one cold and one warm build, and a tool that differs from HEAD is allowed; the output is not committed.
 // Every child gets only PATH, HOME, JAVA_HOME and its own variables, so the JVM option variables reach none; Gradle goes through the
-// proxy by their -D options, written as systemProp lines into the run's new Gradle home and never printed. A line of output that
-// would carry a part of their values stops the tool unprinted.
+// proxy by their -D options, written as systemProp lines into the run's new Gradle home (mode 600, removed at the end) and never
+// printed. A line of output that would carry a part of their values stops the tool unprinted. Memory is read in the builds' own
+// cgroup, found through /proc/self/cgroup as P001-A.C's plan.md:29 does (its path is never printed), and printed in KiB.
 import { spawn, spawnSync } from "node:child_process";
 import crypto from "node:crypto";
-import { closeSync, existsSync, openSync, readFileSync, readdirSync, realpathSync, writeFileSync } from "node:fs";
-import { homedir } from "node:os";
+import { chmodSync, closeSync, existsSync, openSync, readFileSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { homedir, userInfo } from "node:os";
 import { dirname, join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
@@ -18,12 +19,15 @@ const TOOL = "evidence/P001-A.S/spike.mjs", SCR = dirname(WT), RUN = `${WT}.run`
 const GUH = join(RUN, "guh"), MARK = join(RUN, "marker"), HOME = homedir(), I = join(WT, "evidence/P001-A.I/spike-project");
 const SECRETS = ["JAVA_TOOL_OPTIONS", "_JAVA_OPTIONS", "JDK_JAVA_OPTIONS"].flatMap((k) => (process.env[k] ?? "").split(/[\s:/@=,;|]+/)).filter((p) => p.length >= 8);
 const BASE = Object.fromEntries(["PATH", "HOME", "JAVA_HOME"].filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]));
-const D = `-Duser.home=${RUN}/uhome -Djava.io.tmpdir=${RUN}/jtmp`, CG = ["usage", "max_usage", "limit"].map((f) => `/sys/fs/cgroup/memory/memory.${f}_in_bytes`);
+const D = `-Duser.home=${RUN}/uhome -Djava.io.tmpdir=${RUN}/jtmp`, CGROOT = "/sys/fs/cgroup/memory", PROPS = join(GUH, "gradle.properties");
+const CGP = /^\d+:memory:(.*)$/m.exec(readFileSync("/proc/self/cgroup", "utf8"))?.[1], MEM = CGROOT + (CGP === "/" ? "" : CGP);  // the builds' own
+if (CGP === undefined) throw new Error("no memory line in /proc/self/cgroup");
+const KD = join(HOME, ".local/share/kotlin/daemon"), HSP = `/tmp/hsperfdata_${userInfo().username}`;  // where daemons leave run files
 const GENV = { ...BASE, GRADLE_USER_HOME: GUH, ANDROID_HOME: SDK, ANDROID_USER_HOME: join(RUN, "android-user"), GRADLE_OPTS: D };
 const GLINE = `cd ${PRJ} && env -i ${Object.entries(GENV).map(([k, v]) => (BASE[k] === v ? `${k}="$${k}"` : `${k}='${v}'`)).join(" ")}`;
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, LOOP = /127\.0\.0\.1|(?<![\w:])::1(?![\w:])/g, live = new Set();
 const HOMERE = new RegExp(HOME.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\w.-])", "g");
-const mask = (s) => s.split(SDK).join("<sdk>").split(SCR).join("<scratch>").replace(HOMERE, "~").replace(LOOP, "<loopback>").replace(UUID, "<uuid>");
+const mask = (s) => (MEM === CGROOT ? s : s.split(MEM).join("$MEM")).split(SDK).join("<sdk>").split(SCR).join("<scratch>").replace(HOMERE, "~").replace(LOOP, "<loopback>").replace(UUID, "<uuid>");
 const out = (s) => {
   s = String(s);
   if (SECRETS.some((p) => s.includes(p)) || /Picked up|proxy(Host|Port)|nonProxyHosts/i.test(s)) throw new Error("a line of output would carry a JVM option variable (not printed)");
@@ -46,7 +50,17 @@ const procs = () => readdirSync("/proc").filter((d) => /^\d+$/.test(d) && d !== 
     return [[Number(pid), f("VmRSS"), f("VmHWM")]];
   } catch { return []; }
 });
-const ctx = () => sh("grep", ["-HE", "^([0-9]+$|MemTotal|MemAvailable)", ...CG, "/proc/meminfo"]);
+const kib = (b) => `${BigInt(b) / 1024n} KiB`;  // cgroup byte counts in KiB: a 10-digit count can read as a phone number to scan-logs
+const ctx = () => {
+  out(`$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat ${CGROOT}/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool`);
+  const r = (f) => readFileSync(f, "utf8").trim(), m = {}, mi = r("/proc/meminfo"), k = (n) => Number(new RegExp(`^${n}:\\s+(\\d+) kB$`, "m").exec(mi)[1]);
+  for (const f of ["usage", "max_usage", "limit"]) m[f] = BigInt(r(`${MEM}/memory.${f}_in_bytes`));
+  m.hier = BigInt(/^hierarchical_memory_limit (\d+)$/m.exec(r(`${MEM}/memory.stat`))?.[1] ?? fail("no hierarchical_memory_limit in $MEM/memory.stat"));
+  m.root = BigInt(r(`${CGROOT}/memory.limit_in_bytes`)); m.total = k("MemTotal");
+  out(`own cgroup: usage ${kib(m.usage)}, max_usage ${kib(m.max_usage)}, limit ${kib(m.limit)}, hierarchical_memory_limit ${kib(m.hier)}`);
+  out(`mount root: limit ${kib(m.root)}`); out(`MemTotal ${m.total} kB, MemAvailable ${k("MemAvailable")} kB`);
+  return m;
+};
 const avail = () => Number(sh("df", ["-B1", "--output=avail", RUN]).split("\n")[1]);
 const listing = (dir) => {
   out(`$ find ${dir} -printf '%P\\t%y\\t%s\\t%T@\\n' | LC_ALL=C sort | sha256sum`);
@@ -169,14 +183,17 @@ async function build(label, rows) {
     sh("unzip", ["-l", aab, "base/dex/classes*.dex"]);  // exit 11 when the bundle holds no such dex
     sh("unzip", ["-o", "-d", dx, aab, "base/dex/classes*.dex"]);
     const dexes = readdirSync(join(dx, "base/dex")).map((f) => join(dx, "base/dex", f)), dd = join(SDK, "build-tools/36.0.0/dexdump");
-    out(`$ ${line(dd, dexes)} | grep -cE "Class descriptor *: 'Ldev/tribe/spike/(UnusedProbe|MainActivity);'"   # counted apart`);
+    out(`$ ${line(dd, dexes)}   # its "Class descriptor" lines of UnusedProbe and of MainActivity, counted in the tool`);
     const dump = run(dd, dexes), cnt = (c) => (dump.match(new RegExp(`Class descriptor\\s*: 'Ldev/tribe/spike/${c};'`, "g")) ?? []).length;
     out(`UnusedProbe ${cnt("UnusedProbe")}, MainActivity ${cnt("MainActivity")}`);
-    if (cnt("UnusedProbe") !== 0 || cnt("MainActivity") === 0) fail("R2(c): a dex of the bundle names UnusedProbe, or none names MainActivity");
-    const [lines, bytes] = sh("wc", ["-l", "-c", map]).trim().split(/\s+/).map(Number);
-    out(`$ grep -c '^dev\\.tribe\\.spike\\.UnusedProbe -> ' ${map}`);
-    const probe = readFileSync(map, "utf8").split("\n").filter((l) => l.startsWith("dev.tribe.spike.UnusedProbe -> ")).length; out(probe);
-    if (!lines || !bytes || probe) fail("R2(b), R2(c): mapping.txt is empty or keeps UnusedProbe");
+    const [lines, bytes] = sh("wc", ["-l", "-c", map]).trim().split(/\s+/).map(Number), use = join(PRJ, "app/build/outputs/mapping/release/usage.txt");
+    out(`$ grep -c 'dev\\.tribe\\.spike\\.UnusedProbe\\b' ${map}   # counted in the tool: any line naming the class`);
+    const probe = readFileSync(map, "utf8").split("\n").filter((l) => /dev\.tribe\.spike\.UnusedProbe\b/.test(l)).length; out(probe);
+    out(`$ grep -cx 'dev\\.tribe\\.spike\\.UnusedProbe' ${use}   # counted in the tool: R8's list of removed code names the whole class`);
+    const gone = readFileSync(use, "utf8").split("\n").filter((l) => l.trimEnd() === "dev.tribe.spike.UnusedProbe").length; out(gone);
+    const bad = [cnt("UnusedProbe") && "a dex names UnusedProbe", !cnt("MainActivity") && "no dex names MainActivity", !(lines && bytes) && "mapping.txt is empty",
+      probe && "a mapping.txt line names UnusedProbe", gone !== 1 && "usage.txt does not list UnusedProbe as removed"].filter(Boolean);
+    if (bad.length) fail(`R2(b), R2(c): ${bad.join("; ")}`);
     if (!sh("find", ["app/build", "-name", "UnusedProbe.class", "-not", "-path", "app/build/outputs/*"], { cwd: PRJ })) fail("R2(c): UnusedProbe was not compiled");
     out(`$ keytool -printcert -jarfile ${aab}   # only the Owner line`);
     const owner = run("keytool", ["-printcert", "-jarfile", aab]).split("\n").map((l) => l.trim()).filter((l) => l.startsWith("Owner:"));
@@ -193,7 +210,7 @@ async function main() {
   sh("git", ["status", "--porcelain", "-uall"]);  // the whole tree; under --dry only the tool may differ
   if (st.some((l) => !DRY || l.slice(3) !== TOOL)) fail("the tree is not clean");
   if (!DRY) sh("git", ["cat-file", "-e", `HEAD:${TOOL}`]);  // the tool is committed
-  const rows = []; let a0, mem;
+  const rows = []; let a0, mem;  // kd0 (module level): the Kotlin daemon folder's names before the first build
   await part(`header: ${new Date().toISOString()}, 1 cold and ${WARM} warm builds${DRY ? ", DRY RUN (output not committed)" : ""}`, async () => {
     sh("mkdir", [RUN]);  // refused if it exists
     sh("mkdir", ["-p", GUH, `${RUN}/uhome`, `${RUN}/jtmp`, `${RUN}/android-user`, `${PRJ}/app/src/main/kotlin/dev/tribe/spike`]);
@@ -205,7 +222,7 @@ async function main() {
   await part("R4 · the SDK: a copy in the run folder", async () => {
     sh("cp", ["-a", join(HOME, "android-sdk"), SDK]);
     sh("grep", ["-H", "^Pkg.Revision=", `${SDK}/platforms/android-37.2/source.properties`, `${SDK}/build-tools/36.0.0/source.properties`]);
-    sums = [SDK, join(HOME, "android-sdk")].map(listing); sh("touch", [MARK]);
+    sums = [SDK, join(HOME, "android-sdk")].map(listing); sh("touch", [MARK]); kd0 = new Set(existsSync(KD) ? readdirSync(KD) : []);
   });
   await part("R1 · the project", async () => {
     sh("cp", ["-a", join(I, "gradlew"), join(I, "gradle"), PRJ]);  // the wrapper, libs.versions.toml and verification-metadata.xml, unchanged
@@ -214,8 +231,9 @@ async function main() {
     out(`# written from the tool's text: ${Object.keys(FILES).join(", ")}`);
     sh("wc", ["-l", ...Object.keys(FILES), "gradlew", "gradle/wrapper/gradle-wrapper.properties", "gradle/libs.versions.toml", "gradle/verification-metadata.xml"], { cwd: PRJ });
     const props = (process.env.JAVA_TOOL_OPTIONS ?? "").split(/\s+/).filter((o) => o.startsWith("-D")).map((o) => `systemProp.${o.slice(2)}\n`);
-    writeFileSync(join(GUH, "gradle.properties"), props.join(""));
-    out(`# ${GUH}/gradle.properties: ${props.length} systemProp lines, the -D options of JAVA_TOOL_OPTIONS (Gradle's way through the proxy; never printed)`);
+    writeFileSync(PROPS, props.join(""), { mode: 0o600 }); chmodSync(PROPS, 0o600);
+    out(`# ${PROPS}: ${props.length} systemProp lines, the -D options of JAVA_TOOL_OPTIONS (Gradle's way through the proxy; never printed; removed at the end)`);
+    if (sh("stat", ["-c", "%a", PROPS]) !== "600") fail("the Gradle home's gradle.properties is not mode 600");
   });
   await build("cold", rows);
   for (let i = 1; i <= WARM; i++) await build(`warm${i}`, rows);
@@ -226,6 +244,7 @@ async function main() {
     for (let t = 0; t < 50 && procs().length; t++) await sleep(200);
     const left = procs().map(([p]) => p); out(left.length ? `left after 10 s: ${left.join(" ")}` : "none left after 10 s");
     if (left.length) fail("a process outlived SIGTERM");
+    sh("rm", [PROPS]);  // the proxy's -D values
   });
   await part("R4 · where the builds wrote", async () => {
     if (sh("find", [...["android-sdk", ".android", ".gradle"].map((d) => join(HOME, d)), "-newer", MARK])) fail("R4: the builds wrote under ~/android-sdk, ~/.android or ~/.gradle");
@@ -233,23 +252,38 @@ async function main() {
     const other = [".kotlin", ".m2", ".java", ".local/share/kotlin"].map((d) => join(HOME, d)), here = other.filter((d) => existsSync(d));
     out(`absent: ${other.filter((d) => !here.includes(d)).join(" ") || "none"}`);
     out(`$ ${line("find", [...here, "-newer", MARK])}`); const w = here.length ? run("find", [...here, "-newer", MARK]) : ""; if (w) out(w);
-    const t = sh("find", ["/tmp", "-mindepth", "1", "-maxdepth", "1", "-newer", MARK, "(", ...["kotlin", "gradle", "hsperf", "android"].flatMap((k) => ["-o", "-iname", `*${k}*`]).slice(1), ")", "-printf", "%P\n"]);
+    const tf = ["/tmp", "-mindepth", "1", "-maxdepth", "1", "-newer", MARK, "(", ...["kotlin", "gradle", "hsperf", "android"].flatMap((k) => ["-o", "-iname", `*${k}*`]).slice(1), ")", "-printf", "%P\n"];
+    out(`$ ${line("find", tf)}`);  // other jobs' temp files can vanish between find's read and its stat: exit 1, tolerated only for that
+    const fr = spawnSync("find", tf, { cwd: WT, env: BASE, encoding: "utf8" }), van = (fr.stderr.match(/^find: '[^'\n]*': No such file or directory$/gm) ?? []).length;
+    if (!(fr.status === 0 || (fr.status === 1 && van && van === fr.stderr.trim().split("\n").length))) fail(`${line("find", tf)}: exit ${fr.status ?? fr.signal}`);
+    const t = fr.stdout.trimEnd(); if (t) out(t);
+    if (van) out(`(find exit 1: ${van} entries of /tmp vanished between its read and its stat, each "No such file or directory"; tolerated)`);
     out(`newer than the marker: ${w ? w.split("\n").length : 0} under the other folders, ${t ? t.split("\n").length : 0} names in /tmp`);
     if (listing(SDK) !== sums[0] || listing(join(HOME, "android-sdk")) !== sums[1]) fail("R4: an SDK listing changed during the builds");
   });
   await part("R3 · summary", async () => {
-    out("label\twall clock s\tGradle s\texecuted\tup-to-date\tpeak of summed VmRSS KiB\tsummed last VmHWM KiB"); rows.forEach((r) => out(r.join("\t")));
-    const top = Math.max(...rows.map((r) => r[5])), total = Number(/MemTotal:\s+(\d+)/.exec(mem)[1]), cg = Number(/limit_in_bytes:(\d+)/.exec(mem)[1]) / 1024;
-    const [lim, what] = cg < total ? [Math.round(cg), "the cgroup limit"] : [total, "MemTotal (the cgroup sets no lower limit)"], pct = (x) => `${(100 * x).toFixed(1)}%`;
-    out(`largest peak ${top} KiB: ${pct(top / HEADROOM)} of C's headroom of ${HEADROOM} KiB (D-221), ${pct(top / lim)} of ${what}, ${lim} KiB`);
+    const cg = Number((mem.limit < mem.hier ? mem.limit : mem.hier) / 1024n), pct = (x) => `${(100 * x).toFixed(1)}%`;  // the header's reading
+    const [lim, what] = cg < mem.total ? [cg, "the builds' own cgroup limit"] : [mem.total, "MemTotal (the builds' own cgroup sets no lower limit)"];
+    out("label\twall clock s\tGradle s\texecuted\tup-to-date\tpeak of summed VmRSS KiB\tsummed last VmHWM KiB\tpeak of C's headroom\tpeak of the limit");
+    rows.forEach((r) => out([...r, pct(r[5] / HEADROOM), pct(r[5] / lim)].join("\t")));
+    const top = Math.max(...rows.map((r) => r[5]));
+    out(`largest peak ${top} KiB: ${pct(top / HEADROOM)} of C's headroom of ${HEADROOM} KiB (D-221), ${pct(top / lim)} of ${what}, ${lim} KiB (the mount root's limit: ${kib(mem.root)})`);
     out(`Avail at the start ${a0} bytes, at the end ${avail()} bytes`);
   });
 }
 
-main().catch((e) => {
+let kd0 = null;
+main().catch(async (e) => {
   try { out(`# STOPPED: ${e.message}`); } catch { process.stdout.write("# STOPPED: a line of output would carry a JVM option variable (not printed)\n"); }
   process.exitCode = 1;
-  const pids = [...[...live].map((c) => c.pid), ...procs().map(([p]) => p)];
-  for (const p of pids) { try { process.kill(p, "SIGKILL"); } catch { /* gone */ } }  // what it started, by pid
-  out(`# stopped by pid: ${pids.join(" ") || "none"}`);
+  const mine = () => [...new Set([...[...live].map((c) => c.pid), ...procs().map(([p]) => p)])], pids = mine(), kill = (ps, s) => ps.forEach((p) => { try { process.kill(p, s); } catch { /* gone */ } });
+  if (pids.length && existsSync(join(PRJ, "gradlew"))) spawnSync("./gradlew", ["--stop"], { cwd: PRJ, env: GENV, stdio: "ignore", timeout: 60000 });
+  kill(pids, "SIGTERM");  // what it started, by pid; a daemon that exits on SIGTERM removes its own run files
+  for (let t = 0; t < 50 && mine().length; t++) await sleep(200);
+  const left = mine(); kill(left, "SIGKILL"); await sleep(500);
+  const kd = kd0 && existsSync(KD) ? readdirSync(KD).filter((f) => !kd0.has(f) && /^kotlin-daemon\..*\.run$/.test(f)).map((f) => join(KD, f)) : [];
+  const hs = left.map((p) => join(HSP, String(p))).filter((f) => existsSync(f)), gone = [...kd, ...hs, ...(existsSync(PROPS) ? [PROPS] : [])];
+  gone.forEach((f) => rmSync(f, { force: true }));
+  out(`# stopped by pid: ./gradlew --stop${pids.length ? "" : " (not needed)"}, SIGTERM to ${pids.join(" ") || "none"}, after 10 s SIGKILL to ${left.join(" ") || "none"}`);
+  out(`# removed: ${kd.length} Kotlin daemon run files this run made under ${KD}, ${hs.length} hsperfdata files of killed JVMs, ${gone.includes(PROPS) ? PROPS : "no Gradle home gradle.properties (none left)"}`);
 }).finally(() => load("end of run"));
