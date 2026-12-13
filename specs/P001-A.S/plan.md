@@ -25,7 +25,8 @@ each printing `$ ` and the command before the output:
 
 1. Header: the commit and `git show <commit>:evidence/P001-A.S/spike.mjs`, UTC time, `nproc`, `df -B1` Avail of the run
    folder (under 8 GiB stops the tool: the SDK copy, a Gradle home of about 2.4 GB and the outputs [inferred from C's
-   `~/.gradle` figure]), the three cgroup files, MemTotal and MemAvailable, and `java -version` with the JVM option variables
+   `~/.gradle` figure]), the builds' own memory cgroup (from `/proc/self/cgroup`, as C's plan.md:29; path never printed): usage, max usage,
+   limit and `hierarchical_memory_limit` in KiB, and the mount root's limit; MemTotal and MemAvailable; and `java -version` with the JVM option variables
    removed from its environment, so no banner prints.
 2. SDK (R4): `cp -a ~/android-sdk <sdk>`; `Pkg.Revision` of the packages the build uses; a `find -printf '%P\t%y\t%s\t%T@\n' |
    sort | sha256sum` listing of the copy and of `~/android-sdk`; `touch` the marker.
@@ -38,15 +39,16 @@ each printing `$ ` and the command before the output:
    `GRADLE_OPTS` with the two `-D` options; `ANDROID_SDK_ROOT`, `JAVA_OPTS` and the caller's `GRADLE_OPTS` removed. `./gradlew
    --console=plain --no-build-cache :app:bundleRelease`, its log in the run folder, the sampler running (R3). Then the selected
    lines (R5), wall clock, exit code and peaks; R2's checks (`unzip -l`, `unzip -o` of `base/dex/classes*.dex`, `dexdump` piped
-   to a count of the two descriptors, `mapping.txt` bytes and lines and the probe's class-line count, `find app/build -name
+   to a count of the two descriptors, `mapping.txt` bytes and lines and the count of its lines naming the probe, `usage.txt`'s count of the probe removed as a whole class, `find app/build -name
    UnusedProbe.class`); R1's `keytool -printcert -jarfile` Owner line; `du -sb <run>/guh`.
 5. Three warm builds: `./gradlew --console=plain clean` (exit code), then the same build and checks as step 4.
 6. Stop: `./gradlew --stop`, then SIGTERM by pid to each process whose command line holds the run folder (10 s; none left).
 7. R4: the `find -newer` listing of the three folders (any entry fails the run, after printing it masked); the other folders
    and `/tmp`'s names, counted and masked; both SDK listings again, each equal to step 2's.
 8. Summary: one tab-separated row per build (label, wall clock, Gradle's seconds, executed, up-to-date, peak of summed `VmRSS`,
-   summed last `VmHWM`), the largest peak's share of 9303008 KiB and of the limit read, Avail at the end. On any failure the
-   tool stops what it started by pid, prints the exit code and the log's masked path, and exits non-zero.
+   summed last `VmHWM`), each peak's share of 9303008 KiB and of the builds' own cgroup limit, Avail at the end. On any failure the
+   tool runs `./gradlew --stop`, sends SIGTERM by pid (SIGKILL after 10 s), removes the daemon run files it left outside the
+   run folder and the Gradle home's `gradle.properties` (the proxy's `-D` values, mode 600, also removed in step 6), prints the exit code and the log's masked path, and exits non-zero.
 
 ## The run (T003, once, at the tool commit)
 
@@ -71,8 +73,8 @@ bash scripts/secret-scan.sh --staged
 
 One Opus reviewer with both pairs of lenses, since there is no production diff: correctness, with a spec and fact check (every
 number against `spike.txt`, every label and cited line); and evasion in normal work, with break it and reproduce, on the head's
-word (re-run the tool in a new worktree; in a copy, reference `UnusedProbe` from `MainActivity` and see R2 stop it, set
-`isMinifyEnabled = false` and see R2(a) stop it, point R4's guard at a folder the copy writes and see it fail; try a leak the
+word (re-run the tool in a new worktree; in a copy, reference `UnusedProbe` from `MainActivity` and see R2 stop it, set both
+`isMinifyEnabled` and `isShrinkResources` to false and see R2(a) stop it, point R4's guard at a folder the copy writes and see it fail; try a leak the
 selected lines, the masks or the hygiene block miss). Findings typed and graded (Rule 72) in `evidence/P001-A.S/review.md`; the
 head rules. One fix pass answers each blocker and major (a tool change is a new tool commit and a full re-run); then one new
 reviewer reads the fix diff, only if the fix pass ran. At most 2 versions (D-226). Minors go to a follow-up pocket.
