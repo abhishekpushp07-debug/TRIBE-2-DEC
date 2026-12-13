@@ -244,10 +244,10 @@ function addr(hex) {
   return `[${/^0+$/.test(b) ? '::' : /^0{31}1$/.test(b) ? '::1' : b.match(/.{4}/g).join(':')}]:${port}`;
 }
 function sockets(pid) { // R2: ss is not installed here, so the PID's sockets come from /proc
-  say(`$ # sockets of PID ${pid}, from /proc/${pid}/fd and /proc/net/{tcp,tcp6,udp,udp6} (ss is not installed)`);
+  say(`$ # sockets of PID ${pid}, from /proc/${pid}/fd and /proc/net/{tcp,tcp6,udp,udp6} (ss is not installed)${['tcp6', 'udp6'].some((x) => !fs.existsSync(`/proc/net/${x}`)) ? '; no /proc/net/tcp6 or udp6 here, so IPv4 only' : ''}`);
   const inodes = new Set(), rows = [], ST = { '01': 'ESTAB', '0A': 'LISTEN', '07': 'UNCONN', '06': 'TIME_WAIT', '08': 'CLOSE_WAIT' };
   for (const f of fs.readdirSync(`/proc/${pid}/fd`)) try { const m = fs.readlinkSync(`/proc/${pid}/fd/${f}`).match(/^socket:\[(\d+)\]$/); if (m) inodes.add(m[1]); } catch {}
-  for (const proto of ['tcp', 'tcp6', 'udp', 'udp6'])
+  for (const proto of ['tcp', 'tcp6', 'udp', 'udp6'].filter((x) => fs.existsSync(`/proc/net/${x}`))) // a kernel without IPv6 has no tcp6 or udp6
     for (const row of fs.readFileSync(`/proc/net/${proto}`, 'utf8').trim().split('\n').slice(1)) {
       const c = row.trim().split(/\s+/);
       if (inodes.has(c[9])) rows.push(`${proto}\t${ST[c[3]] ?? c[3]}\t${addr(c[1])}\t${addr(c[2])}`);
