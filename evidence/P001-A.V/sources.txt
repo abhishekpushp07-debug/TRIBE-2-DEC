@@ -1,0 +1,124 @@
+made at 8c7c182
+$ # one bash shell runs every $ line in order: page puts a page in P as text (P's page, &nbsp; read as a space); q prints one fact of P, or "not found"; part cuts one section of A into P
+$ date -u +%F
+2026-12-13
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&nbsp;/ /g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }
+$ # part puts in P the text of A between its first heading $1 and the next $2 (both must be there, in that order), or prints "not found: $3"
+$ part() { if [[ $A == *"$1"*"$2"* ]]; then P=${A#*"$1"}; P=${P%%"$2"*}; else P=; echo "not found: $3"; fi; }
+$ # 1. Health checks: what a failed check does (its defaults are in the app spec, page 2)
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/how-to/manage-health-checks/
+200
+$ page https://docs.digitalocean.com/products/app-platform/how-to/manage-health-checks/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 6 May 2026
+$ q 'a health check is a readiness probe' 'Health checks in App Platform serve as readiness probes to determine when an application is ready to start handling traffic\.'
+Health checks in App Platform serve as readiness probes to determine when an application is ready to start handling traffic.
+$ q 'failed checks make the app unhealthy and send an email' 'When you deploy an app, App Platform uses a set of parameters to determine when health checks should begin, how often they should run, and how many times they must fail before considering the app unhealthy and sending an email to the account.{1,3}s email address\.'
+When you deploy an app, App Platform uses a set of parameters to determine when health checks should begin, how often they should run, and how many times they must fail before considering the app unhealthy and sending an email to the account's email address.
+$ q 'a failed health check stops traffic, a failed liveness check restarts' 'You can enable liveness probes for services and workers that automatically restart your app if its health check fails\. We recommend using liveness_health_check \(which restarts the app\) in conjunction with health_check \(which stops traffic\)\.'
+You can enable liveness probes for services and workers that automatically restart your app if its health check fails. We recommend using liveness_health_check (which restarts the app) in conjunction with health_check (which stops traffic).
+$ # 2. The app spec: health_check, termination, instance_size_slug, a job's kind, ingress, vpc
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/reference/app-spec/
+200
+$ page https://docs.digitalocean.com/products/app-platform/reference/app-spec/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 5 Nov 2026
+$ q 'instance_size_slug takes a pricing slug' 'When writing your app spec, reference \[Supported Buildpacks\] for your environment_slug and App Platform pricing for your instance_size_slug\.'
+When writing your app spec, reference [Supported Buildpacks] for your environment_slug and App Platform pricing for your instance_size_slug.
+$ q 'ingress rules: path prefix, component, preserve_path_prefix' 'ingress Object\. Specification for component routing, rewrites, and redirects\. rules \(array\) Array of Objects\. .{1,1200}If this value is true, the path will remain /api/list\.'
+ingress Object. Specification for component routing, rewrites, and redirects. rules (array) Array of Objects. Rules for configuring HTTP ingress for component routes, CORS, rewrites, and redirects. match Object. The match configuration for the rule path Object. The path to match on. prefix String. Prefix-based match. For example, /api will match /api, /api/, and any nested paths such as /api/v1/endpoint. Maximum length: 256 exact String. Maximum length: 256 authority Object. The authority to match on. prefix String. Prefix-based match. For example, /api will match /api, /api/, and any nested paths such as /api/v1/endpoint. Maximum length: 256 exact String. Maximum length: 256 component Object. The component to route to. Only one of component or redirect may be set. name String. The name of the component to route to. preserve_path_prefix Boolean. An optional flag to preserve the path that is forwarded to the backend service. By default, the HTTP request path will be trimmed from the left when forwarded to the component. For example, a component with path=/api will have requests to /api/list trimmed to /list. If this value is true, the path will remain /api/list.
+$ q 'an app can join a VPC to reach a managed database privately' 'vpc Object\. Connects the app to a VPC network for private access to other VPC-enabled resources \(such as DBaaS, Droplets, and Kubernetes\)\. Available in all App Platform regions\.'
+vpc Object. Connects the app to a VPC network for private access to other VPC-enabled resources (such as DBaaS, Droplets, and Kubernetes). Available in all App Platform regions.
+$ A=$P; part 'services (array)' 'static_sites (array)' 'the services section'
+$ q 'a service health_check: fields and defaults' 'health_check Object\. A health check to determine the availability of this component\. initial_delay_seconds Integer\. .{1,900}failure_threshold Integer\. The number of failed health checks before considered unhealthy\. Default: 9 seconds, Minimum 1, Maximum 50\. When used in liveness_health_check, Default: 18 seconds, Minimum 1, Maximum 50\.'
+health_check Object. A health check to determine the availability of this component. initial_delay_seconds Integer. The number of seconds to wait before beginning health checks. Default: 0 seconds, Minimum 0, Maximum 3600. When used in liveness_health_check, Default: 5 seconds, Minimum 0, Maximum 3600. period_seconds Integer. The number of seconds to wait between health checks. Default: 10 seconds, Minimum 1, Maximum 300. When used in liveness_health_check, Default: 10 seconds, Minimum 1, Maximum 300. timeout_seconds Integer. The number of seconds after which the check times out. Default: 1 second, Minimum 1, Maximum 120. success_threshold Integer. The number of successful health checks before considered healthy. Default: 1 second, Minimum 1, Maximum 50. When used in liveness_health_check, Default: 1 second, Minimum 1, Maximum 1. failure_threshold Integer. The number of failed health checks before considered unhealthy. Default: 9 seconds, Minimum 1, Maximum 50. When used in liveness_health_check, Default: 18 seconds, Minimum 1, Maximum 50.
+$ q 'a service health_check: http_path and port' 'Default: 18 seconds, Minimum 1, Maximum 50\. http_path String\. The route path used for the HTTP health check ping\. If not set, the HTTP health check will be disabled and a TCP health check used instead\. port Integer\. The port on which the health check will be performed\. If not set, the health check will be performed on the component.{1,3}s http_port\.'
+Default: 18 seconds, Minimum 1, Maximum 50. http_path String. The route path used for the HTTP health check ping. If not set, the HTTP health check will be disabled and a TCP health check used instead. port Integer. The port on which the health check will be performed. If not set, the health check will be performed on the component's http_port.
+$ q 'a failed liveness check restarts the component' 'liveness_health_check Object\. A health check that determines the availability of this component\. Failing to respond will result in the component being restarted\.'
+liveness_health_check Object. A health check that determines the availability of this component. Failing to respond will result in the component being restarted.
+$ q 'replacing an instance: drain, then SIGTERM, then KILL' 'termination Object\. drain_seconds Integer\. .{1,500}grace_period_seconds Integer\. The number of seconds to wait between sending a TERM signal to a container and issuing a KILL which causes immediate shutdown\. Default: 120, Minimum 1, Maximum 600\.'
+termination Object. drain_seconds Integer. The number of seconds to wait between selecting a container instance for termination and issuing the TERM signal. Selecting a container instance for termination begins an asynchronous drain of new requests on upstream load-balancers. Default: 15 seconds, Minimum 1, Maximum 110. grace_period_seconds Integer. The number of seconds to wait between sending a TERM signal to a container and issuing a KILL which causes immediate shutdown. Default: 120, Minimum 1, Maximum 600.
+$ q 'a service instance_size_slug and its default' 'instance_size_slug String\. The instance size to use for this component\. Default: basic-xxs'
+instance_size_slug String. The instance size to use for this component. Default: basic-xxs
+$ part 'jobs (array)' 'functions (array)' 'the jobs section'
+$ q 'a job kind: PRE_DEPLOY and the others' 'kind String\. The type of job and when it will be run during the deployment process\. UNSPECIFIED: Default job type, will auto-complete to POST_DEPLOY kind\. PRE_DEPLOY: Indicates a job that runs before an app deployment\. POST_DEPLOY: Indicates a job that runs after an app deployment\. FAILED_DEPLOY: Indicates a job that runs after a component fails to deploy\.'
+kind String. The type of job and when it will be run during the deployment process. UNSPECIFIED: Default job type, will auto-complete to POST_DEPLOY kind. PRE_DEPLOY: Indicates a job that runs before an app deployment. POST_DEPLOY: Indicates a job that runs after an app deployment. FAILED_DEPLOY: Indicates a job that runs after a component fails to deploy.
+$ # 3. Deployments; the plan's rollback how-to has no page of its own: rollback is a section of this page
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/how-to/manage-deployments/
+200
+$ page https://docs.digitalocean.com/products/app-platform/how-to/manage-deployments/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 25 Mar 2026
+$ q 'a deploy overlaps the old and new instances' '[A-Z][^.]*(zero-downtime|zero downtime|rolling deploy|overlap|old and new (instances|containers|versions))[^.]*\.'
+not found: a deploy overlaps the old and new instances
+$ q 'rollback: which deployments' 'You can roll back to any of the ten most recent successful deployments\. To roll back an app, the deployment must be in the same region as the app and use the same database resources and configuration\.'
+You can roll back to any of the ten most recent successful deployments. To roll back an app, the deployment must be in the same region as the app and use the same database resources and configuration.
+$ q 'rollback leaves database data' 'Rolling back an app restores the app.{1,3}s code, configuration, and app spec, but does not affect database data\.'
+Rolling back an app restores the app's code, configuration, and app spec, but does not affect database data.
+$ q 'a rollback is a new deployment of the old one' 'Click Rollback to start the rollback deployment\. The new deployment duplicates the old one, preserving both the code and configuration from the selected deployment\.'
+Click Rollback to start the rollback deployment. The new deployment duplicates the old one, preserving both the code and configuration from the selected deployment.
+$ q 'what a rollback does to a deploy job' '[A-Z][^.]*([Rr]oll ?back|[Rr]olling back)[^.]*jobs?[^.]*\.'
+not found: what a rollback does to a deploy job
+$ # 4. Jobs
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/how-to/manage-jobs/
+200
+$ page https://docs.digitalocean.com/products/app-platform/how-to/manage-jobs/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 4 Dec 2026
+$ q 'deploy-time jobs run before or after a deployment' 'App Platform supports two ways to run jobs: Deploy-time jobs, which run before or after a deployment Scheduled \(cron\) jobs, which run on a recurring schedule using a cron expression For deploy-time jobs that run after a deployment, you can further choose whether the job runs only after a successful deployment or also after a failed deployment\.'
+App Platform supports two ways to run jobs: Deploy-time jobs, which run before or after a deployment Scheduled (cron) jobs, which run on a recurring schedule using a cron expression For deploy-time jobs that run after a deployment, you can further choose whether the job runs only after a successful deployment or also after a failed deployment.
+$ q 'the job triggers' 'For other jobs, the options include After every failed deploy, After every successful deploy, and Before every deploy\.'
+For other jobs, the options include After every failed deploy, After every successful deploy, and Before every deploy.
+$ q 'what a failed PRE_DEPLOY job does' '[A-Z][^.]*(PRE_DEPLOY|[Pp]re-deploy|before (a|the|every) deploy(ment)?)[^.]*(fails|failed|exits|non-zero|cancel|abort|stops)[^.]*\.'
+not found: what a failed PRE_DEPLOY job does
+$ # 5. Pricing
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/details/pricing/
+200
+$ page https://docs.digitalocean.com/products/app-platform/details/pricing/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 5 Nov 2026
+$ q 'instance sizes, memory and monthly prices' 'The table below shows monthly pricing per container and available container sizes\. API/CLI Slug CPUs RAM Bandwidth Allowance Price Manual Scaling Auto Scaling( apps-[sd]-[0-9]+vcpu-[0-9.]+gb(-fixed)? [0-9]+ (shared|dedicated) [0-9]+ (MiB|GiB) [0-9]+ GiB per month \$[0-9.]+ per month (Yes|No) (Yes|No))+'
+The table below shows monthly pricing per container and available container sizes. API/CLI Slug CPUs RAM Bandwidth Allowance Price Manual Scaling Auto Scaling apps-s-1vcpu-0.5gb 1 shared 512 MiB 50 GiB per month $5.00 per month No No apps-s-1vcpu-1gb-fixed 1 shared 1 GiB 100 GiB per month $10.00 per month No No apps-s-1vcpu-1gb 1 shared 1 GiB 150 GiB per month $12.00 per month Yes No apps-s-1vcpu-2gb 1 shared 2 GiB 200 GiB per month $25.00 per month Yes No apps-s-2vcpu-4gb 2 shared 4 GiB 250 GiB per month $50.00 per month Yes No apps-d-1vcpu-0.5gb 1 dedicated 512 MiB 100 GiB per month $29.00 per month Yes Yes apps-d-1vcpu-1gb 1 dedicated 1 GiB 200 GiB per month $34.00 per month Yes Yes apps-d-1vcpu-2gb 1 dedicated 2 GiB 300 GiB per month $39.00 per month Yes Yes apps-d-1vcpu-4gb 1 dedicated 4 GiB 400 GiB per month $49.00 per month Yes Yes apps-d-2vcpu-4gb 2 dedicated 4 GiB 500 GiB per month $78.00 per month Yes Yes apps-d-2vcpu-8gb 2 dedicated 8 GiB 600 GiB per month $98.00 per month Yes Yes apps-d-4vcpu-8gb 4 dedicated 8 GiB 700 GiB per month $156.00 per month Yes Yes apps-d-4vcpu-16gb 4 dedicated 16 GiB 800 GiB per month $196.00 per month Yes Yes apps-d-8vcpu-32gb 8 dedicated 32 GiB 900 GiB per month $392.00 per month Yes Yes
+$ q 'billing: monthly rate prorated per second, jobs only when run' 'App services and jobs are billed at a monthly rate based on the selected size slug, prorated per second\. Unlike services, jobs are billed only when they run\.'
+App services and jobs are billed at a monthly rate based on the selected size slug, prorated per second. Unlike services, jobs are billed only when they run.
+$ q 'prices by region (BLR1)' '[A-Z][^.]*(BLR1|Bangalore|by region|per region|regional pric)[^.]*\.'
+not found: prices by region (BLR1)
+$ # 6. Limits
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/details/limits/
+200
+$ page https://docs.digitalocean.com/products/app-platform/details/limits/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 17 Nov 2026
+$ q 'build resources' 'App Platform allocates 8 CPU cores, 15 GiB of memory, and 24 GiB of disk space to each build\.'
+App Platform allocates 8 CPU cores, 15 GiB of memory, and 24 GiB of disk space to each build.
+$ q 'the local disk is lost when an instance is replaced' 'Data in the host instance.{1,3}s local filesystem is permanently lost after deployments and other container replacements\. The local filesystem is additionally limited to 4 GiB, and if it is filled to capacity, the container is detected as unhealthy and replaced\.'
+Data in the host instance's local filesystem is permanently lost after deployments and other container replacements. The local filesystem is additionally limited to 4 GiB, and if it is filled to capacity, the container is detected as unhealthy and replaced.
+$ q 'the router: traffic goes through a CDN' 'Apps are hosted in the region you select during the initial deployment but the app.{1,3}s IP address may appear to be in a US region\. This is expected behavior as App Platform routes traffic to apps through Cloudflare.{1,3}s global CDN, a US-based company\.'
+Apps are hosted in the region you select during the initial deployment but the app's IP address may appear to be in a US region. This is expected behavior as App Platform routes traffic to apps through Cloudflare's global CDN, a US-based company.
+$ q 'the proxy hops or the header carrying the client address' '[A-Z][^.]*(X-Forwarded-For|X-Real-IP|CF-Connecting-IP|Forwarded header|proxy hops?|client.{1,3}s (IP|address))[^.]*\.'
+not found: the proxy hops or the header carrying the client address
+$ q 'IPv4 only, bind all interfaces' 'App Platform apps do not support connecting to IPv6 services or hosts\. If you have explicitly configured your app.{1,3}s code to use IPv6, you may experience ETIMEDOUT timeout errors when using IPv6 connections\. To solve this issue, enable IPv4 connections in your app.{1,3}s code\. For example, in a server\.js file, bind your host to 0\.0\.0\.0 to enable all interfaces, including IPv4\.'
+App Platform apps do not support connecting to IPv6 services or hosts. If you have explicitly configured your app's code to use IPv6, you may experience ETIMEDOUT timeout errors when using IPv6 connections. To solve this issue, enable IPv4 connections in your app's code. For example, in a server.js file, bind your host to 0.0.0.0 to enable all interfaces, including IPv4.
+$ q 'a managed database with trusted sources during the build' 'App Platform does not support connecting to DigitalOcean Managed Databases during the build process if the database has trusted sources enabled\. This is because the app.{1,3}s network configuration information can only be provided to the database.{1,3}s trusted sources list after the app has been built\.'
+App Platform does not support connecting to DigitalOcean Managed Databases during the build process if the database has trusted sources enabled. This is because the app's network configuration information can only be provided to the database's trusted sources list after the app has been built.
+$ # 7. Services: not in the plan's list; the binding rule is on this page
+$ curl -s -o /dev/null -w '%{http_code}\n' https://docs.digitalocean.com/products/app-platform/how-to/manage-services/
+200
+$ page https://docs.digitalocean.com/products/app-platform/how-to/manage-services/
+$ q 'page date' 'Last verified [0-9]+ [A-Za-z]+ [0-9]+'
+Last verified 7 Apr 2026
+$ q 'a service must bind all interfaces' 'The service must bind to and expose the HTTP port on the network interface 0\.0\.0\.0, rather than on the localhost \(localhost\) or loopback interface \(127\.0\.0\.1\)\.'
+The service must bind to and expose the HTTP port on the network interface 0.0.0.0, rather than on the localhost (localhost) or loopback interface (127.0.0.1).
+$ # 8. node-postgres, SSL
+$ curl -s -o /dev/null -w '%{http_code}\n' https://node-postgres.com/features/ssl
+200
+$ page https://node-postgres.com/features/ssl
+$ q 'page date' '(Last (verified|updated|modified)|Updated( on)?) [0-9A-Za-z]+ [0-9A-Za-z]+,? [0-9]{4}'
+not found: page date
+$ q 'ca: the ssl object goes to the TLS socket that checks the server' 'When instantiating a pool or a client you can provide an ssl property on the config object and it will be passed to the constructor for the node TLSSocket\.'
+When instantiating a pool or a client you can provide an ssl property on the config object and it will be passed to the constructor for the node TLSSocket.
+$ q 'sslmode in a connection string replaces the ssl object' 'If you plan to use a combination of a database connection string from the environment and SSL settings in the config object directly, then you must avoid including any of sslcert, sslkey, sslrootcert, or sslmode in the connection string\. If any of these options are used then the ssl object is replaced and any additional options provided there will be lost\.'
+If you plan to use a combination of a database connection string from the environment and SSL settings in the config object directly, then you must avoid including any of sslcert, sslkey, sslrootcert, or sslmode in the connection string. If any of these options are used then the ssl object is replaced and any additional options provided there will be lost.
