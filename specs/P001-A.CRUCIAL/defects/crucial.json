@@ -311,8 +311,8 @@
   {
    "id": "r1-warning-fails",
    "file": "scripts/crucial.mjs",
-   "find": "warnings.push(`warning: ",
-   "replace": "failures.push(`warning: ",
+   "find": "warnings.push(`warning: ${LIST} line",
+   "replace": "failures.push(`warning: ${LIST} line",
    "covers": "R1 an entry that matches no tracked file is only a warning"
   },
   {
@@ -969,8 +969,8 @@
   {
    "id": "r6-git-env-leak",
    "file": "scripts/crucial.mjs",
-   "find": "import { git, spawnGit } from \"./hardened-git.mjs\";",
-   "replace": "import { spawnSync } from \"node:child_process\";\nconst git = (args, o = {}) => { const r = spawnSync(\"git\", args, { encoding: \"utf8\", input: o.input, maxBuffer: 1 << 28 }); if (r.status) throw new Error(`git ${args[0]} failed: ${r.stderr}`); return r.stdout; };\nconst spawnGit = (args) => spawnSync(\"git\", args, { encoding: \"utf8\" });",
+   "find": "import { excludesFile, git, spawnGit } from \"./hardened-git.mjs\";",
+   "replace": "import { spawnSync } from \"node:child_process\";\nconst git = (args, o = {}) => { const r = spawnSync(\"git\", args, { encoding: \"utf8\", input: o.input, maxBuffer: 1 << 28 }); if (r.status) throw new Error(`git ${args[0]} failed: ${r.stderr}`); return r.stdout; };\nconst spawnGit = (args, o = {}) => spawnSync(\"git\", args, { encoding: \"utf8\", ...o });\nconst excludesFile = () => \"\";",
    "covers": "R6 the caller's GIT_ variables and config do not reach git"
   },
   {
@@ -1270,8 +1270,8 @@
   {
    "id": "out-exit-zero",
    "file": "scripts/crucial.mjs",
-   "find": "process.exit(failures.length ? 1 : 0)",
-   "replace": "process.exit(0)",
+   "find": "process.exitCode = failures.length ? 1 : 0;",
+   "replace": "process.exitCode = 0;",
    "covers": "a failure exits 1"
   },
   {
@@ -2187,15 +2187,15 @@
   {
    "id": "x51-x2-not-first",
    "file": "scripts/crucial.mjs",
-   "find": "const rank = x2 ? 0 : e[0]",
-   "replace": "const rank = e[0]",
+   "find": "rank = (x2 ? 0 : 2) + (staged ? 0 : 1);",
+   "replace": "rank = staged ? 0 : 1;",
    "covers": "X51 X2's paths come first (V3E3)"
   },
   {
    "id": "x51-staged-not-first",
    "file": "scripts/crucial.mjs",
-   "find": "e[0] !== \" \" && e[0] !== \"?\" ? 1 : 2;",
-   "replace": "2;",
+   "find": " + (staged ? 0 : 1);",
+   "replace": ";",
    "covers": "X51 staged or unmerged paths come before the rest (V3E3)"
   },
   {
@@ -2243,8 +2243,8 @@
   {
    "id": "x51-excludes-fails",
    "file": "scripts/crucial.mjs",
-   "find": "catch (err) { warnings.push(`warning: the user's excludes file",
-   "replace": "catch (err) { failures.push(`warning: the user's excludes file",
+   "find": "catch (err) { warnings.push(`warning: the user's git config",
+   "replace": "catch (err) { failures.push(`warning: the user's git config",
    "covers": "X51 a user config git cannot read fails nothing"
   },
   {
@@ -2288,6 +2288,48 @@
    "find": "[\"scripts/crucial.mjs\", \"check\"], { cwd: root, encoding: \"utf8\" }",
    "replace": "[\"scripts/crucial.mjs\", \"check\"], { encoding: \"utf8\" }",
    "covers": "R5 the check runs from the root (T007 review C1)"
+  },
+  {
+   "id": "x51-cut-before-quote",
+   "file": "scripts/crucial.mjs",
+   "find": "const shown = (p) => { const n = named(p); return n.length > 1000 ? `${n.slice(0, 1000)}... (cut, ${n.length} characters)` : n; };",
+   "replace": "const shown = (p) => { const n = named(p.slice(0, 1000)); return p.length > 1000 ? `${n}... (cut, ${named(p).length} characters)` : n; };",
+   "covers": "X51 a name is cut after it is quoted (narrow check N1)"
+  },
+  {
+   "id": "x51-cut-threshold",
+   "file": "scripts/crucial.mjs",
+   "find": "n.length > 1000 ?",
+   "replace": "n.length > 1500 ?",
+   "covers": "X51 a name over 1,000 characters is cut (narrow check N1)"
+  },
+  {
+   "id": "x51-unmerged-unstaged",
+   "file": "scripts/crucial.mjs",
+   "find": "const staged = e[0] !== \" \" && e[0] !== \"?\",",
+   "replace": "const staged = e[0] !== \" \" && e[0] !== \"?\" && e[0] !== \"U\",",
+   "covers": "X51 an unmerged path ranks with staged ones (narrow check N4)"
+  },
+  {
+   "id": "x51-x2-by-list",
+   "file": "scripts/crucial.mjs",
+   "find": "rank = (x2 ? 0 : 2)",
+   "replace": "rank = (at === x2 ? 0 : 2)",
+   "covers": "X51 an X2 path the list also names comes first (narrow check N4)"
+  },
+  {
+   "id": "x51-status-after-config",
+   "file": "scripts/crucial.mjs",
+   "find": "const status = excludes === undefined ? null : spawnGit(",
+   "replace": "const status = spawnGit(",
+   "covers": "X51 git status does not run once the user's config fails (narrow check N4)"
+  },
+  {
+   "id": "x51-config-message",
+   "file": "scripts/crucial.mjs",
+   "find": "warning: the user's git config could not be read",
+   "replace": "warning: the user's excludes file could not be read",
+   "covers": "X51 the warning names the user's git config (narrow check N5)"
   }
  ]
 }

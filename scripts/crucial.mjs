@@ -280,20 +280,21 @@ for (const f of tasks) {
 // submodule included) that HEAD's list or X2 matches is a "warning: " line, and fails nothing. git's view is the right one here,
 // unlike the gate's tests-first check (R50 of P001-A.GP): what it leaves out (assume-unchanged and skip-worktree entries, a
 // filter's or an eol rule's no-op) a commit does not take either, and every commit is judged once made. Paths are bytes; X2's
-// paths come first, then staged or unmerged ones, then the rest, each group in path order (v3 review V3E3); at most 50 are
-// named, each cut at 1,000 characters, then one line counts the rest, so the gate's buffer holds them (V3C2, V3E1). A user
-// config git cannot read or a git status that fails is one warning (V3C1). X51 never throws.
+// paths come first, then the others; in each group staged or unmerged ones come first, each part in path order (v3 review
+// V3E3; narrow check N3); at most 50 are named, each cut at 1,000 characters once quoted, then one line counts the rest, so the
+// gate's buffer holds them (V3C2, V3E1). A user config git cannot read or a git status that fails is one warning (V3C1).
+// X51 never throws.
 const MAX = 50, pending = new Map();
 const shown = (p) => { const n = named(p); return n.length > 1000 ? `${n.slice(0, 1000)}... (cut, ${n.length} characters)` : n; };
 let excludes;
-try { excludes = excludesFile(process.cwd()); } catch (err) { warnings.push(`warning: the user's excludes file could not be read (${err.message}); changes not committed are not named`); }
+try { excludes = excludesFile(process.cwd()); } catch (err) { warnings.push(`warning: the user's git config could not be read (${err.message}); changes not committed are not named`); }
 const status = excludes === undefined ? null : spawnGit([...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none", "--no-renames"], { encoding: "latin1" });
 const said = status ? Buffer.from(status.stderr ?? "", "latin1").toString().split("\n").filter(Boolean) : [];
 if (status && status.status !== 0) warnings.push(`warning: git status failed (${said.find((l) => /^(fatal|error):/.test(l)) ?? said[0] ?? `exit ${status.status ?? status.signal}`}); changes not committed are not named`);
 else if (status) for (const e of status.stdout.split("\0").filter(Boolean)) {
   const b = e.slice(3), p = Buffer.from(b, "latin1").toString(), x2 = always(p), at = hit(list.entries, p.replace(/\/$/, "")) ?? x2;
   if (!at) continue;
-  const rank = x2 ? 0 : e[0] !== " " && e[0] !== "?" ? 1 : 2;
+  const staged = e[0] !== " " && e[0] !== "?", rank = (x2 ? 0 : 2) + (staged ? 0 : 1);
   if (!pending.has(b) || rank < pending.get(b).rank) pending.set(b, { rank, line: `warning: ${shown(p)} is not committed and matches ${at.entry}; it is judged once committed` });
 }
 const notCommitted = [...pending].sort(([a, x], [b, y]) => x.rank - y.rank || (a < b ? -1 : a > b ? 1 : 0)).map(([, v]) => v.line);
