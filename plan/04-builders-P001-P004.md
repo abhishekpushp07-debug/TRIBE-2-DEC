@@ -48,13 +48,14 @@ Scope: the 109 open rows of `plan/progress.csv`: P001 (19 of 35), P002 (30), P00
 | A.S4 | Move legacy folders | mechanical edit | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $14-30 | Lint and the gate read its paths (kinds 8, 11; ruled L1 by D-226). |
 | A.LINT | Lint is the law | tool script | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $45-110 | Lint config is crucial (kind 11); D-200 plans three versions. |
 | A.COST | Cost per unit | retire candidate | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $2-6 | `scripts/cost-report.py` (D-202) and `scripts/budget.py` (GP) meet it. |
+| A.RIV | Rival metrics | documented read | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $10-20 | Named by D-198 (register :793-798): OnlyFans and Classplus beside YouTube and Instagram. |
 | A.GP | God's Plan tools | tool script | L1 | Opus 5.5 (xhigh) | no | Opus 5.5, both lens pairs | $20-45 | Left: CRUCIAL's defect re-run, T006, T007, merge; G1 to G7. |
 | B.1 | Benchmark run | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $5-12 | Re-runs the spikes' numbers, 10 runs each, on the closed base. |
 | B.2 | Design gate | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $1-3 | No screen in P001; a short note, never skipped (Rule 8). |
 | B.3 | Independent review | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $6-14 | A fresh reader of the phase's evidence. |
 | B.4 | Device regression | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $1-3 | No app build is left after A.W; a short note (Rule 8). |
 
-P001: $188 to $430. Opus 13, Sonnet 5, retire candidates 1. P001-A.CRUCIAL has no row of its own; it is the rest of GP.
+P001: $198 to $450. Opus 14, Sonnet 5, retire candidates 1. P001-A.CRUCIAL has no row of its own; it is the rest of GP.
 
 ## P002: 30 open pockets (a crucial unit: shared contracts and errors)
 
@@ -84,14 +85,14 @@ P001: $188 to $430. Opus 13, Sonnet 5, retire candidates 1. P001-A.CRUCIAL has n
 | A.V | Speed baseline | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $6-14 | p95 of health and one route; no runtime openapi (D-184). |
 | A.W | Converge | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $3-7 | The head appends any missing task. |
 | A.X | Evidence pack | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $2-5 | `scripts/evidence-pack.mjs` output, from exact steps. |
-| A.Y | The tester | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $6-14 | The live check needs the first deploy after OA-08 (D-195). |
+| A.Y | The tester | doc or spike, then three deletions on production paths | L2 | Opus 5.5 (xhigh) | no | Opus 5.5, two reviewers (D-226 L2) | $9-22 | The live check needs the first deploy after OA-08 (D-195); then deletes the shim and two scripts (D-229): L3's $6-14 plus a second Opus reviewer and the deletion commit. |
 | A.Z | Close | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $2-5 | Commit and STATUS from exact text. |
 | B.1 | Benchmark run | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $4-10 | Reuses A.V's tool on the closed phase. |
 | B.2 | Design gate | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $1-3 | No screen; a short note (Rule 8). |
 | B.3 | Independent review | doc or spike | L3 | Opus 5.5 (xhigh) | no | Opus 5.5 | $8-18 | A crucial unit: both lens pairs over the whole phase. |
 | B.4 | Device regression | mechanical edit | L3 | Sonnet 5.5 (xhigh) | after K2 passes; else Opus | Opus 5.5 | $1-3 | No app yet; a short note (Rule 8). |
 
-P002: $287 to $635. Opus 22, Sonnet 5, retire candidates 3.
+P002: $290 to $643. Opus 22, Sonnet 5, retire candidates 3.
 
 ## P003: 30 open pockets (a crucial unit: migrations and row security)
 
@@ -173,13 +174,13 @@ Superseded on 13 Dec by D-226. The rulings on A.S4 and P004-A.R, Rule 69's two r
 
 | Phase | Open | Opus 5.5 | Sonnet 5.5 | Retire candidates | Low | High |
 |---|---|---|---|---|---|---|
-| P001 | 19 | 13 | 5 | 1 | $188 | $430 |
-| P002 | 30 | 22 | 5 | 3 | $287 | $635 |
+| P001 | 20 | 14 | 5 | 1 | $198 | $450 |
+| P002 | 30 | 22 | 5 | 3 | $290 | $643 |
 | P003 | 30 | 24 | 5 | 1 | $272 | $604 |
 | P004 | 30 | 15 | 5 | 10 | $178 | $404 |
-| All rows | 109 | 74 | 20 | 15 | $925 | $2,073 |
+| All rows | 110 | 75 | 20 | 15 | $938 | $2,101 |
 | Head's work outside the rows | | | | | $40 | $90 |
-| **Grand total** | | | | | **$965** | **$2,163** |
+| **Grand total** | | | | | **$978** | **$2,191** |
 
 - The head's work outside the rows: writing D-226, rulings, and the follow-ups E T014, FU-N1, PROG T077 to T079 and C-127.
 - If the head keeps every retire candidate and builds it now: add about $130 to $330.
