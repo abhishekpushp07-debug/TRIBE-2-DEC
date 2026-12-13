@@ -8,6 +8,7 @@ texts the head folds. No production code, no tests, no red log, no defect list.
 | `specs/P001-A.Q/spec.md`, `plan.md`, `tasks.md` | new (T001); the spec's Measured section filled by T004 |
 | `evidence/P001-A.Q/spike.mjs` | new in the tool commit (T002); deleted in the closing commit (T009); back with `git show` |
 | `evidence/P001-A.Q/spike.txt` | new: R1 to R4, the tool's output unchanged, its first line naming the tool's commit and path (T003) |
+| `evidence/P001-A.Q/review-rerun.txt` | new in the fix pass (T007): the T006 reviewer's re-run at the tool commit, unchanged |
 | `evidence/P001-A.Q/review.md` | new: the review's typed findings and their answers (T006 to T008) |
 | `<scratch>/proposals.md` (not committed) | an entry for `plan/02-decision-register.md` only if D-196's numbers do not hold; Q's section, report line and row Q for `reports/P001-A.md`; the line for `HANDOFF.md`; the reason line for P001-A.X (T005) |
 
@@ -55,13 +56,16 @@ that fails a guard is fixed in the tool (a new tool commit) and run again in ful
 ## Hygiene block (R6; before each evidence commit, on the staged files)
 
 ```bash
-O='specs/P001-A.Q evidence/P001-A.Q/spike.txt evidence/P001-A.Q/review.md'   # the outputs and the spec, not the tool's source
+O='specs/P001-A.Q evidence/P001-A.Q/spike.txt evidence/P001-A.Q/review-rerun.txt evidence/P001-A.Q/review.md'   # the outputs and the spec, not the tool's source
 git diff --cached --name-only -- $O | xargs node scripts/scan-logs.mjs
 git diff --cached -U0 -- $O | grep -niE '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|/[t]mp/|/[h]ome/|/[r]oot/|[Pp][Rr][Oo][Xx][Yy]=|[0-9a-f]{32,}|[A-Za-z0-9+/]{40,}={0,2}|([0-9]{1,3}\.){3}[0-9]{1,3}' || echo clean
 bash scripts/secret-scan.sh --staged
 ```
 
-The two long-string patterns catch a pepper, salt or hash printed as hex or base64 by mistake.
+The two long-string patterns catch hex of 32 characters or more (a value of 16 bytes or more) and standard base64 of 40
+characters or more (about 30 bytes or more); they miss a 16-byte salt or nonce in base64 (24 characters), any value in base64url
+and colon-separated hex (the review's Q-E2, built). The tool prints no salt, pepper or nonce: the child prints only times and
+counts, and the parent discards its stderr (lines 29 and 77 of the tool at 8197022).
 
 ## Review (D-226 L3: one Opus review; the precedent is P001-A.F's T006)
 
