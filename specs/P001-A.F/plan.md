@@ -7,7 +7,7 @@ folds. No production code, no tests, no red log, no defect list.
 |---|---|
 | `specs/P001-A.F/spec.md`, `plan.md`, `tasks.md` | new (T001); the spec's Measured section filled by T004 |
 | `evidence/P001-A.F/spike.mjs` | new in the tool commit a3c9a79 (T002), made again in the tool commit c2b16e1 (T007 fix pass); deleted in the closing commit (T009); back with `git show` |
-| `evidence/P001-A.F/spike.txt` | new: R1 to R5, the tool's output unchanged, its first line naming the tool's commit and path (T003) |
+| `evidence/P001-A.F/spike.txt` | new: R1 to R5, the tool's output unchanged, its first line naming the tool's commit and path (T003; replaced by the run at c2b16e1 in T007, 91569b1) |
 | `evidence/P001-A.F/review.md` | new: the review's typed findings and their answers (T006 to T008) |
 | `<scratch>/proposals.md` (not committed) | an entry for `plan/02-decision-register.md` only if ruled; F's section, report line and row F for `reports/P001-A.md`; the line for `HANDOFF.md` (T005) |
 
@@ -19,8 +19,8 @@ output in one file).
 ## The tool (T002 writes it; R1 to R5)
 
 `evidence/P001-A.F/spike.mjs`, Node 24, no dependencies, one file of 150 lines at a3c9a79 and 157 at c2b16e1. It runs as root (the bootstrap and
-`runuser` need it), takes one argument, a new clean worktree of the tool commit, refuses to run from any other worktree or with
-an uncommitted tool, and writes everything to stdout. `--dry` makes the short run of ruling F4 (1 start, N=50, 1 build) and
+`runuser` need it), takes one argument, a new clean worktree of the tool commit, refuses to run from any other worktree or unless
+the whole tree is clean (under `--dry` only the tool may differ), and writes everything to stdout. `--dry` makes the short run of ruling F4 (1 start, N=50, 1 build) and
 allows an uncommitted tool; its output is never committed. Every part prints `/proc/loadavg` at its start and end (F4). Its
 steps, in order, each printing `$ ` and the command before the output:
 
@@ -37,10 +37,11 @@ steps, in order, each printing `$ ` and the command before the output:
    from the shared env file's `PG_APP_USER_URL` line into the child's environment only. Nothing prints the URL or the file.
 5. R2, R4, R5: 10 runs. Each checks that :8002 refuses a connection, spawns `node apps/api/dist/src/main.js` with a minimal
    environment (`PATH`, `DATABASE_URL`, `PORT=8002`; no `NODE_OPTIONS`, `NODE_COMPILE_CACHE` or `API_ENABLE_TEST_PROBE`),
-   timestamps the `listening` line on its stdout, polls `GET /api/health` every 2 ms (at most 5 ms between tries) until a 200
+   timestamps the `listening` line on its stdout, polls `GET /api/health` with a 2 ms sleep after each refused try (fetch warmed once before the first
+   spawn; the largest gap between the starts of two tries is measured and printed per run) until a 200
    with `db: true`, checks the pid is alive, reads `VmRSS` and `VmHWM` by name from its `/proc/<pid>/status`, sends 1000
    requests 10 at a time, reads again, sends 1000 more, reads again, counts any answer that is not 200 with `db: true` (a count
-   above 0 stops the tool), then sends SIGTERM to that pid and waits up to 5 s for exit code 0. One tab-separated row per run;
+   above 0 stops the tool), then sends SIGTERM to that pid and waits up to 5 s for exit code 0. One tab-separated row per run, its largest gap included;
    then median, minimum and maximum of each column.
 6. R3: a private 18 cluster as E's restarts made it (`evidence/P001-A.E/restarts.txt:2-3`): `mktemp -d` under `/var/tmp`,
    mode 755, a free port from the kernel, the bootstrap with that folder's `data` as `PGDATA` and that port as `PGPORT`; the URL

@@ -3,7 +3,7 @@
 Phase P001-A (Build), pocket F, a doc pocket (D-167) and a throwaway prototype (D-195, register :722; set C,
 TRY_02_Engineering_V3, p. 23): its one tool is committed under `evidence/P001-A.F/`, then its output, then the tool is deleted in
 the closing commit (D-170, register :254). No production code, no tests. Guide source:
-`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026, amended the same day by the head's rulings F1 to F4 and G1 to G3.
+`memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:38`. Changes a screen: no. Version 1, 12 Dec 2026, amended the same day by the head's rulings F1 to F4 and G1 to G3, and on 13 Dec by the review's fix pass (R2, 7172d94; the Measured section refilled from the run at c2b16e1, 30bb862).
 
 ## Restatement
 
@@ -105,8 +105,9 @@ NestJS is one major behind, TypeScript two, Node 24 two minors. F records each g
   new tool commit and a full re-run, never an edit of the output. The closing commit deletes only the tool. Success: after it,
   `git ls-files evidence/P001-A.F` lists only `spike.txt` and `review.md`, and the `git show` on the output's first line prints
   the tool. No `record` step, as with P001-A.D (its T005) and P001-A.C (its T010): a doc pocket has no test run to record.
-- **R7. Labels and hygiene:** every claim labelled measured, documented or inferred (D-195); every command a `$ ` line followed by
-  its output; the evidence masks scratch paths as `<scratch>`, the private cluster's folder as `<pgtmp>`, the loopback address
+- **R7. Labels and hygiene:** every claim labelled measured, documented or inferred (D-195); each read, build, spawn and stopped request a `$ ` line
+  with its output (the health polls, the signals and the cleanup steps have none, and `npm ci` and the bootstrap print theirs
+  after they end); the evidence masks scratch paths as `<scratch>`, the private cluster's folder as `<pgtmp>`, the loopback address
   as `<loopback>` and each UUID as `<uuid>`; API log lines are reduced to their `msg` and `code` fields. The database URL is
   passed only in the child's environment and never printed. The plan's hygiene block prints clean on the staged files.
 - **R8. Records at the fold:** F's section in `reports/P001-A.md` of at most 5 lines, naming its evidence files and the simplify
@@ -164,14 +165,14 @@ v24.22.3, 4 CPUs (spike.txt:1-2), on the head's word with no other heavy job run
 a3c9a79. Each figure is measured here, on this machine, not on the instance, and cites its line in spike.txt; a claim that is
 not measured is labelled otherwise.
 
-- **R1 versions:** the run's own read gave the same published versions as the aim's read.
+- **R1 versions:** the run's own read gave the same published versions as the aim's read [measured, here; spike.txt:10-22].
   - NestJS 12.6.3 (26 Nov 2026) against 11.2.12: one major behind [measured, here, not the instance; spike.txt:11-15].
   - express 5.3.0 (9 Oct 2026) against 5.2.1: one minor behind [measured, here, not the instance; spike.txt:17].
   - TypeScript 7.0.2 (8 Jul 2026) against 5.9.3: two majors behind [measured, here, not the instance; spike.txt:19].
   - pg 8.23.1: current [measured, here, not the instance; spike.txt:21].
   - Node v24.24.0 (7 Dec 2026) against v24.22.3: two minors behind; the latest LTS, v26.15.0, is two majors ahead [measured,
     here, not the instance; spike.txt:23-24].
-- **R2 start, warm disk cache:** 10 cold starts; every guard passed (spike.txt:72-90).
+- **R2 start, warm disk cache:** 10 cold starts; every guard passed [measured, here, not the instance; spike.txt:72-90].
   - To `listening`: median 0.380 s (0.336 to 0.509) [measured, here, not the instance; spike.txt:91].
   - To the first healthy answer: median 0.409 s (0.358 to 0.542) [measured, here, not the instance; spike.txt:92].
   - Resolution of the time to healthy: the largest gap between the starts of two health tries, 4.05 to 21.84 ms per run, so
@@ -208,11 +209,12 @@ not measured is labelled otherwise.
   here, not the instance; spike.txt:3-4].
 - **The spread depends on the machine's load (review F-E5):** the ranges above come from a run at a load average of 0.37 at its
   start to 1.47 at its end, 1.56 to 1.51 over the 10 starts [measured, here, not the instance; spike.txt:6, 66, 101, 150]. A
-  reviewer's re-run, not committed (13 Dec 2026, the earlier tool a3c9a79, here, not the instance), at a load average of 3.1
+  reviewer's re-run, not committed [measured by the T006 reviewer, here, not the instance; its output is not in the repository,
+  and `evidence/P001-A.F/review.md` keeps some of them] (13 Dec 2026, the earlier tool a3c9a79), at a load average of 3.1
   to 3.2 over its starts (its builds ran from 0.43 to 3.14), gave: to healthy 0.394 to 0.538 s (median 0.425); `VmRSS` after
   the first healthy answer 97,364 to 98,856 KiB, after N 127,424 to 137,396 KiB (median 132,648), after 2N 130,060 to 139,848
   KiB (median 135,248), 2N minus N 2.0%; build 3.55 to 4.29 s (median 3.98), peak 454,536 to 485,684 KiB (median 467,402,
-  5.02%). Its median times are higher, and its memory ranges wider (after N about twice as wide). Load is the likely cause of
+  5.02%). Its median times are higher, and its RSS ranges wider (after N about twice as wide); its build peak's range is not. Load is the likely cause of
   the slower times [inferred]; that it also widens the memory range is a weaker inference from these two runs [inferred].
 
 Defects found in `apps/api`: none. Every guard passed, and every answer had the shape the spec asks for.
