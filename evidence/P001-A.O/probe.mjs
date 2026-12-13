@@ -4,6 +4,7 @@
 import { spawn } from 'node:child_process';
 import dgram from 'node:dgram';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import http from 'node:http';
 import net from 'node:net';
 import os from 'node:os';
@@ -310,6 +311,10 @@ async function list(room) {
 async function r4to6() {
   say('\n## R4 subscribe works');
   rtc = await load('@livekit/rtc-node');
+  try { // rtc-node logs at debug unless NODE_ENV is production (its dist/log.cjs): one JSON line per join on stdout
+    createRequire(import.meta.url)(w('node/node_modules/@livekit/rtc-node/dist/log.cjs')).log.level = 'info';
+    say("$ # rtc-node's logger set to info (it logs at debug unless NODE_ENV is production, dist/log.cjs)");
+  } catch (e) { say(`rtc-node's logger left at its level: ${e.code ?? e.message}`); }
   const pub = await join('pub-A', tokens['pub-A']), src1 = new rtc.AudioSource(48000, 1);
   if (!pub.ok) stop(`R4: pub-A could not join (${pub.error})`);
   const pubn = await pub.room.localParticipant.publishTrack(...audioTrack('o-tone', src1));
@@ -396,9 +401,12 @@ async function r8(maxL) {
   say('\n## R8 expiry during a session (sub-A-shaped, identity sub-A-r8, TTL 10 s)');
   const t = await mint('sub-A-r8', subGrant('o-room-a'), 10), evs = Object.values(rtc.RoomEvent).filter((v) => /token/i.test(String(v)));
   const st = await join('sub-A-r8', t, { count: true, setup: (room) => evs.forEach((ev) => room.on(ev, (arg) => {
-    let exp = '?';
-    try { exp = JSON.parse(Buffer.from(String(arg?.token ?? arg).split('.')[1], 'base64url')).exp; } catch {}
-    say(`event ${ev}: the new token's exp ${exp} (${exp - t.p.exp} s after the first exp) [measured]`);
+    const tok = arg?.token ?? arg ?? room.token; // rtc-node 1.2.4 emits tokenRefreshed with no argument and keeps the new token in Room.token
+    let exp = NaN;
+    try { exp = JSON.parse(Buffer.from(String(tok).split('.')[1], 'base64url')).exp; } catch {}
+    say(Number.isFinite(exp)
+      ? `event ${ev}: the new token's exp is ${exp - t.p.exp} s after the first exp (read from ${arg ? 'the event' : 'Room.token, an internal getter'}; the token is not printed) [measured]`
+      : `event ${ev}: the new token's exp could not be read, so no figure`);
   })) });
   say(evs.length ? `token events rtc-node exposes: ${evs.join(', ')}` : 'token refresh event: not exposed by rtc-node 1.2.4 (no RoomEvent names a token) [measured]');
   if (!st.ok) return verdict('R8', false, `join refused: ${st.error}`);
