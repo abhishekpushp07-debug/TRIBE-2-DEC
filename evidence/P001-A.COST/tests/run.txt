@@ -1,0 +1,3 @@
+$ node --test --test-reporter=junit --test-reporter-destination=evidence/P001-A.COST/tests/results.xml scripts/test/cost-report.test.mjs
+started 2026-12-13 16:37 IST
+exit code: 0

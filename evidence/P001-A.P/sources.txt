@@ -1,0 +1,400 @@
+made at 450ecb2
+$ # one bash shell runs every $ line in order: page puts a page in P as text (N's page, and also &nbsp; read as a space); q prints one fact of P, or "not found"; sect cuts one section of A
+$ date -u +%F
+2026-12-13
+$ curl --version | head -1 | cut -d' ' -f1-2
+curl 8.5.0
+$ page() { P=$(curl -sSL "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&nbsp;/ /g' | tr -s ' \n' ' '); }
+$ q() { grep -o -E "$2" <<<"$P" || echo "not found: $1"; }; sect() { awk -v s="$1" '{i=index($0,s); if(i){r=substr($0,i); j=index(r," This request "); if(j) print substr(r,1,j-1)}}' <<<"$A"; }
+$ # Razorpay sends a US address its US docs (/docs/us/); pagein is page with the cookie preferred_country=IN, so the text read is India's
+$ pagein() { P=$(curl -sSL -b preferred_country=IN "$1" | sed -E 's/<[^>]+>//g; s/&(rsquo|#x27|#39);/\x27/g; s/&amp;/\&/g; s/&lt;/</g; s/&gt;/>/g; s/&nbsp;/ /g' | tr -s ' \n' ' '); }
+$ # Google Play's Payments policy (play.google.com/about/monetization-ads/payments/ redirects to this page)
+$ page 'https://support.google.com/googleplay/android-developer/answer/9858738?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'in-app purchases need Play billing' 'must use Google Play.{1,3}s billing system for those transactions unless Section 3, 8, or 9 applies'
+must use Google Play’s billing system for those transactions unless Section 3, 8, or 9 applies
+$ q 'virtual currencies are in-app items' 'Items \(such as virtual currencies, extra lives, additional playtime, add-on items, characters, and avatars\)'
+Items (such as virtual currencies, extra lives, additional playtime, add-on items, characters, and avatars)
+$ q 'content subscriptions' 'subscription services \(such as fitness, game, dating, education, music, video, service upgrades, and other content subscription services\)'
+subscription services (such as fitness, game, dating, education, music, video, service upgrades, and other content subscription services)
+$ q 'app functionality or content' 'app functionality or content \(such as an ad-free version of an app or new features not available in the free version\)'
+app functionality or content (such as an ad-free version of an app or new features not available in the free version)
+$ q 'physical goods: Play billing must not be used' 'billing system must not be used in cases where: payment is primarily: for the purchase or rental of physical goods \(such as groceries, clothing, housewares, electronics\)'
+billing system must not be used in cases where: payment is primarily: for the purchase or rental of physical goods (such as groceries, clothing, housewares, electronics)
+$ q 'physical services' 'for the purchase of physical services \(such as transportation services, cleaning services, airfare, gym memberships, food delivery, tickets for live events\)'
+for the purchase of physical services (such as transportation services, cleaning services, airfare, gym memberships, food delivery, tickets for live events)
+$ q 'no leading to other payment methods' 'apps may not lead users to a payment method other than Google Play.{1,3}s billing system'
+apps may not lead users to a payment method other than Google Play's billing system
+$ q 'virtual currencies stay in the app they were bought for' 'In-app virtual currencies must only be used within the app or game title for which they were purchased'
+In-app virtual currencies must only be used within the app or game title for which they were purchased
+$ q 'alternative billing in eligible countries' 'Developers serving users in eligible countries/regions may offer users an alternative billing system within the app'
+Developers serving users in eligible countries/regions may offer users an alternative billing system within the app
+$ # Google Play's help article on the Payments policy (its questions and answers)
+$ page 'https://support.google.com/googleplay/android-developer/answer/10281818?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'tips to a creator' 'In cases where 100% of the tip or contribution from a user goes to the creator and the payment does not grant access to any digital content or services \(including stickers, badges, special emojis etc\.\), then we regard this as a peer-to-peer payment and use of Google Play.{1,3}s billing system is not required'
+In cases where 100% of the tip or contribution from a user goes to the creator and the payment does not grant access to any digital content or services (including stickers, badges, special emojis etc.), then we regard this as a peer-to-peer payment and use of Google Play’s billing system is not required
+$ q '1:1 online services' 'If your app provides a 1:1 online paid service, you are not required to use Google Play.{1,3}s billing system if: the paid service is between two individuals the paid service is not available for replay afterwards \(that is, the session is not recorded and cannot be accessed or used again\) in any Play-distributed app'
+If your app provides a 1:1 online paid service, you are not required to use Google Play’s billing system if: the paid service is between two individuals the paid service is not available for replay afterwards (that is, the session is not recorded and cannot be accessed or used again) in any Play-distributed app
+$ q 'digital and physical in one app' 'billing system must be used for the SKUs in your app that include more digital goods or services than physical goods or services'
+billing system must be used for the SKUs in your app that include more digital goods or services than physical goods or services
+$ q 'talking about other prices outside the app' 'Outside of your app, you are free to communicate with your users about alternative purchase options'
+Outside of your app, you are free to communicate with your users about alternative purchase options
+$ q 'no link to a web payment in the app' 'This includes directly linking to a webpage that could lead to an alternate payment method or using language that encourages a user to purchase the digital item outside of the app'
+This includes directly linking to a webpage that could lead to an alternate payment method or using language that encourages a user to purchase the digital item outside of the app
+$ q 'a group live class or webinar named in the answers' '[Ll]ive (class|classes|webinar|webinars|session|sessions)'
+not found: a group live class or webinar named in the answers
+$ # Google Play's billing requirements for users in India
+$ page 'https://support.google.com/googleplay/android-developer/answer/13306652?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'India fee with an alternative' 'If a user pays through an alternative billing system, the Google Play service fee will be reduced by 4%'
+If a user pays through an alternative billing system, the Google Play service fee will be reduced by 4%
+$ q 'India eligibility' 'Your app must be an app or game offering alternative billing to mobile and tablet users in India'
+Your app must be an app or game offering alternative billing to mobile and tablet users in India
+$ q 'India products allowed' 'Alternative billing systems can be used for in-app purchases and subscriptions sold to mobile and tablet users'
+Alternative billing systems can be used for in-app purchases and subscriptions sold to mobile and tablet users
+$ q 'India prices may differ' 'No, developers can have different prices on each billing system if they choose'
+No, developers can have different prices on each billing system if they choose
+$ q 'India web payment in a webview' 'this program allows developers to use web-based payments as an alternative payment method in an embedded webview within their app'
+this program allows developers to use web-based payments as an alternative payment method in an embedded webview within their app
+$ q 'India reporting' 'Report to Google Play all authorized transactions from users in India within 24 hours using alternative billing APIs'
+Report to Google Play all authorized transactions from users in India within 24 hours using alternative billing APIs
+$ # Google Play's service fees
+$ page 'https://support.google.com/googleplay/android-developer/answer/112622?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'fee outside the new-fee regions' 'Developers enrolled in the 15% service fee tier 15% for the first \$1M \(USD\) revenue earned by the developer each year 30% for earnings in excess of \$1M \(USD\) revenue earned by the developer each year'
+Developers enrolled in the 15% service fee tier 15% for the first $1M (USD) revenue earned by the developer each year 30% for earnings in excess of $1M (USD) revenue earned by the developer each year
+$ q 'subscription fee' 'Subscriptions 15% for automatically renewing subscription products purchased by subscribers, regardless of revenue earned by the developer each year'
+Subscriptions 15% for automatically renewing subscription products purchased by subscribers, regardless of revenue earned by the developer each year
+$ # Google Play's payments profile
+$ page 'https://support.google.com/googleplay/android-developer/answer/7161426?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'an existing profile is linked' 'If you have set up a payments profile or merchant center account previously, it is already linked to your Play Console'
+If you have set up a payments profile or merchant center account previously, it is already linked to your Play Console
+$ # Google Play: Play Console registration fee
+$ page 'https://support.google.com/googleplay/android-developer/answer/6112435?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'registration fee, once' 'Step 3: Pay the registration fee There is a US\$25 one-time registration fee'
+Step 3: Pay the registration fee There is a US$25 one-time registration fee
+$ # Google Play: orders, refunds and cancellations in Play Console
+$ page 'https://support.google.com/googleplay/android-developer/answer/2741495?hl=en'
+$ q 'page date' 'Last updated:? [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+not found: page date
+$ q 'orders, refunds, cancellations' 'Using the Play Console website or app, you can view your app.{1,3}s orders, issue refunds, and manage subscription cancellations for items your users have purchased'
+Using the Play Console website or app, you can view your app's orders, issue refunds, and manage subscription cancellations for items your users have purchased
+$ q 'full or partial refunds' 'You can issue full or partial refunds for items your users have purchased'
+You can issue full or partial refunds for items your users have purchased
+$ q 'refund and revoke a subscription' 'Refund and revoke: If you refund the most recent order in a subscription, the order is refunded, the user.{1,3}s subscription is removed immediately, and future recurrences are automatically canceled\. You can also perform this action with the Google Play Developer API'
+Refund and revoke: If you refund the most recent order in a subscription, the order is refunded, the user’s subscription is removed immediately, and future recurrences are automatically canceled. You can also perform this action with the Google Play Developer API
+Refund and revoke: If you refund the most recent order in a subscription, the order is refunded, the user’s subscription is removed immediately, and future recurrences are automatically canceled. You can also perform this action with the Google Play Developer API
+$ q 'cancel a subscription' 'If you cancel a subscription, the user won.{1,3}t be charged again and will retain the subscription until the end of the current billing period'
+If you cancel a subscription, the user won't be charged again and will retain the subscription until the end of the current billing period
+$ q 'cancelling is not refunding' 'Canceling a subscription doesn.{1,3}t issue a refund'
+Canceling a subscription doesn't issue a refund
+$ # Play Billing: license testing
+$ page 'https://developer.android.com/google/play/billing/test/setup'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'license testers pay nothing' 'License testers have access to test payment methods that avoid charging testers real money for purchases'
+License testers have access to test payment methods that avoid charging testers real money for purchases
+$ q 'test tracks charge others' 'Users incur actual charges for test track purchases unless the user is a license tester'
+Users incur actual charges for test track purchases unless the user is a license tester
+$ # Play Billing: acknowledgement, and the purchase flow
+$ page 'https://developer.android.com/google/play/billing/integrate'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'acknowledge within three days' 'must be done within three days so that the purchase isn.t automatically refunded and entitlement revoked'
+must be done within three days so that the purchase isn't automatically refunded and entitlement revoked
+$ q 'purchase starts in the app' 'To start a purchase request from your app, call the launchBillingFlow\(\) method from your app.{1,3}s main thread'
+To start a purchase request from your app, call the launchBillingFlow() method from your app's main thread
+$ q 'Play shows the purchase screen' 'On a successful call to launchBillingFlow\(\), the system displays the Google Play purchase screen'
+On a successful call to launchBillingFlow(), the system displays the Google Play purchase screen
+$ # Play Billing: purchase verification
+$ page 'https://developer.android.com/google/play/billing/security'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-08 UTC
+Last updated 2026-12-08 UTC
+$ q 'verify on the backend first' 'Verify purchases before granting entitlements'
+Verify purchases before granting entitlements
+$ # Play Billing: real-time developer notifications set-up
+$ page 'https://developer.android.com/google/play/billing/getting-ready'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'notifications need Pub/Sub in an own project' 'you must first set up Cloud Pub/Sub using your own Google Cloud project and then enable the notifications for your app'
+you must first set up Cloud Pub/Sub using your own Google Cloud project and then enable the notifications for your app
+$ # Play Billing: real-time developer notifications reference
+$ page 'https://developer.android.com/google/play/billing/rtdn-reference'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-08 UTC
+Last updated 2026-12-08 UTC
+$ q 'subscription purchased' '\(4\) SUBSCRIPTION_PURCHASED - A new subscription was purchased'
+(4) SUBSCRIPTION_PURCHASED - A new subscription was purchased
+$ q 'subscription renewed' '\(2\) SUBSCRIPTION_RENEWED - An active subscription was renewed'
+(2) SUBSCRIPTION_RENEWED - An active subscription was renewed
+$ q 'subscription canceled' '\(3\) SUBSCRIPTION_CANCELED - A subscription was either voluntarily or involuntarily cancelled'
+(3) SUBSCRIPTION_CANCELED - A subscription was either voluntarily or involuntarily cancelled
+$ q 'subscription expired' '\(13\) SUBSCRIPTION_EXPIRED - A subscription has expired'
+(13) SUBSCRIPTION_EXPIRED - A subscription has expired
+$ q 'one-time product purchased' '\(1\) ONE_TIME_PRODUCT_PURCHASED - A one-time product was successfully purchased by a user'
+(1) ONE_TIME_PRODUCT_PURCHASED - A one-time product was successfully purchased by a user
+$ q 'voided purchase' 'this notification is related to a voided purchase'
+this notification is related to a voided purchase
+$ # Play Billing: subscription lifecycle
+$ page 'https://developer.android.com/google/play/billing/lifecycle/subscriptions'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-12-11 UTC
+Last updated 2026-12-11 UTC
+$ q 'active' 'Make sure that the value of the subscriptionState field is SUBSCRIPTION_STATE_ACTIVE'
+Make sure that the value of the subscriptionState field is SUBSCRIPTION_STATE_ACTIVE
+$ q 'in grace period' 'The value of the subscriptionState field during this period is SUBSCRIPTION_STATE_IN_GRACE_PERIOD'
+The value of the subscriptionState field during this period is SUBSCRIPTION_STATE_IN_GRACE_PERIOD
+$ q 'on hold' 'During account hold the expiryTime field of the subscription resource is set to a past timestamp, and the subscriptionState field is set to SUBSCRIPTION_STATE_ON_HOLD'
+During account hold the expiryTime field of the subscription resource is set to a past timestamp, and the subscriptionState field is set to SUBSCRIPTION_STATE_ON_HOLD
+$ q 'paused' 'the user should lose access to their subscription, and the subscription resource contains autoRenewEnabled = true, and the subscriptionState field is set to SUBSCRIPTION_STATE_PAUSED'
+the user should lose access to their subscription, and the subscription resource contains autoRenewEnabled = true, and the subscriptionState field is set to SUBSCRIPTION_STATE_PAUSED
+$ q 'cancelled' 'has the subscriptionState field set to SUBSCRIPTION_STATE_CANCELED, and the expiryTime field contains the date when the user should lose access to the subscription'
+has the subscriptionState field set to SUBSCRIPTION_STATE_CANCELED, and the expiryTime field contains the date when the user should lose access to the subscription
+$ q 'cancelled keeps access to the cycle end' 'When a subscription is canceled, the user retains access to the content until the end of the current billing cycle'
+When a subscription is canceled, the user retains access to the content until the end of the current billing cycle
+$ q 'expired' 'After you confirm that the subscriptionState is SUBSCRIPTION_STATE_EXPIRED, remove the entitlement and register the purchase state as invalid in your backend'
+After you confirm that the subscriptionState is SUBSCRIPTION_STATE_EXPIRED, remove the entitlement and register the purchase state as invalid in your backend
+$ q 'developer cancels' 'Developers can also trigger a cancellation with purchases\.subscriptionsv2\.cancel'
+Developers can also trigger a cancellation with purchases.subscriptionsv2.cancel
+$ q 'revoked' 'A subscription can be revoked for a variety of reasons, including your backend revoking the subscription by using purchases\.subscriptionsv2\.revoke or the purchase being charged back\. In this situation, revoke the user.{1,3}s entitlement immediately'
+A subscription can be revoked for a variety of reasons, including your backend revoking the subscription by using purchases.subscriptionsv2.revoke or the purchase being charged back. In this situation, revoke the user's entitlement immediately
+$ # Play Developer API: orders.refund
+$ page 'https://developers.google.com/android-publisher/api-ref/rest/v3/orders/refund'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2025-06-02 UTC
+Last updated 2025-06-02 UTC
+$ q 'refund an order' 'Refunds a user.{1,3}s subscription or in-app purchase order\. Orders older than 3 years cannot be refunded'
+Refunds a user's subscription or in-app purchase order. Orders older than 3 years cannot be refunded
+$ q 'refund request' 'POST https://androidpublisher\.googleapis\.com/androidpublisher/v3/applications/\{packageName\}/orders/\{orderId\}:refund'
+POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/orders/{orderId}:refund
+$ q 'revoke with the refund' 'revoke boolean Whether to revoke the purchased item'
+revoke boolean Whether to revoke the purchased item
+$ # Play Developer API: purchases.subscriptionsv2.cancel
+$ page 'https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2/cancel'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-11-18 UTC
+Last updated 2026-11-18 UTC
+$ q 'cancel a subscription' 'subscriptionsv2\.cancel a subscription purchase for the user'
+subscriptionsv2.cancel a subscription purchase for the user
+$ q 'cancel request' 'POST https://androidpublisher\.googleapis\.com/androidpublisher/v3/applications/\{packageName\}/purchases/subscriptionsv2/tokens/\{token\}:cancel'
+POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/subscriptionsv2/tokens/{token}:cancel
+$ # Play Developer API: purchases.subscriptionsv2.revoke
+$ page 'https://developers.google.com/android-publisher/api-ref/rest/v3/purchases.subscriptionsv2/revoke'
+$ q 'page date' 'Last updated [0-9]{4}-[0-9]{2}-[0-9]{2} UTC'
+Last updated 2026-11-18 UTC
+Last updated 2026-11-18 UTC
+$ q 'revoke a subscription' 'subscriptionsv2\.revoke a subscription purchase for the user'
+subscriptionsv2.revoke a subscription purchase for the user
+$ q 'revoke request' 'POST https://androidpublisher\.googleapis\.com/androidpublisher/v3/applications/\{packageName\}/purchases/subscriptionsv2/tokens/\{token\}:revoke'
+POST https://androidpublisher.googleapis.com/androidpublisher/v3/applications/{packageName}/purchases/subscriptionsv2/tokens/{token}:revoke
+$ # Razorpay: test and live modes
+$ pagein 'https://razorpay.com/docs/payments/dashboard/test-live-modes/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'live mode after activation' 'The Live mode is available after you activate your account from the Dashboard'
+The Live mode is available after you activate your account from the Dashboard
+The Live mode is available after you activate your account from the Dashboard
+$ q 'no real money in test mode' 'No real money is used in the test mode'
+No real money is used in the test mode
+No real money is used in the test mode
+$ # Razorpay: API keys
+$ pagein 'https://razorpay.com/docs/payments/dashboard/account-settings/api-keys/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 4, 2026
+$ q 'test keys without a website' 'You can generate API keys in Test Mode without adding a website'
+You can generate API keys in Test Mode without adding a website
+$ # Razorpay: test cards
+$ pagein 'https://razorpay.com/docs/payments/payments/test-card-details/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 2, 2026
+$ q 'Indian test cards' 'Use the following test cards to test various payment scenarios for Indian payments'
+Use the following test cards to test various payment scenarios for Indian payments
+Use the following test cards to test various payment scenarios for Indian payments
+$ # Razorpay: test UPI IDs
+$ pagein 'https://razorpay.com/docs/payments/payments/test-upi-details/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 4, 2026
+$ q 'test UPI IDs' 'Enter success@razorpay to make the payment successful and failure@razorpay to fail the payment'
+Enter success@razorpay to make the payment successful and failure@razorpay to fail the payment
+$ # Razorpay: Orders
+$ pagein 'https://razorpay.com/docs/api/orders/create/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on November 4, 2026
+$ q 'amount in paise' 'Payment amount in the smallest currency sub-unit'
+Payment amount in the smallest currency sub-unit
+Payment amount in the smallest currency sub-unit
+Payment amount in the smallest currency sub-unit
+Payment amount in the smallest currency sub-unit
+$ # Razorpay: payment signature
+$ pagein 'https://razorpay.com/docs/payments/payment-gateway/web-integration/standard/integration-steps/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 11, 2026
+$ q 'verify before fulfilling' 'You must verify the signature on your server before fulfilling the order'
+You must verify the signature on your server before fulfilling the order
+You must verify the signature on your server before fulfilling the order
+$ q 'payment signature formula' 'hmac_sha256\(order_id \+ &quot;\|&quot; \+ razorpay_payment_id, secret\)'
+hmac_sha256(order_id + &quot;|&quot; + razorpay_payment_id, secret)
+$ # Razorpay: webhook signature
+$ pagein 'https://razorpay.com/docs/webhooks/validate-test/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 5, 2026
+$ q 'webhook signature header' 'This hash signature is passed with each request under the X-Razorpay-Signature header'
+This hash signature is passed with each request under the X-Razorpay-Signature header
+$ q 'webhook signature algorithm' 'The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message'
+The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message
+The hash signature is calculated using HMAC with SHA256 algorithm; with your webhook secret set as the key and the webhook request body as the message
+$ q 'duplicate webhooks' 'You can identify the duplicate webhooks using the x-razorpay-event-id header'
+You can identify the duplicate webhooks using the x-razorpay-event-id header
+$ q 'webhooks out of order' 'However, you may not always receive the webhooks in the order'
+However, you may not always receive the webhooks in the order
+However, you may not always receive the webhooks in the order
+$ # Razorpay: payment webhook events
+$ pagein 'https://razorpay.com/docs/webhooks/payments/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'payment.captured' 'payment\.capturedTriggered when a payment is successfully captured'
+payment.capturedTriggered when a payment is successfully captured
+$ q 'payment.failed' 'payment\.failedTriggered when a payment fails'
+payment.failedTriggered when a payment fails
+$ q 'payment.authorized' 'payment\.authorizedTriggered when a payment is authorised'
+payment.authorizedTriggered when a payment is authorised
+$ q 'payment.pending' 'payment\.pendingTriggered when an order is placed but the amount is not yet collected'
+payment.pendingTriggered when an order is placed but the amount is not yet collected
+$ # Razorpay: refund webhook events
+$ pagein 'https://razorpay.com/docs/webhooks/refunds/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 29, 2026
+$ q 'refund.created' 'refund\.createdTriggered when a refund is created'
+refund.createdTriggered when a refund is created
+$ q 'refund.processed' 'refund\.processedTriggered when the refund is successfully processed'
+refund.processedTriggered when the refund is successfully processed
+$ q 'refund.failed' 'refund\.failedTriggered when we are not able to process a refund'
+refund.failedTriggered when we are not able to process a refund
+$ # Razorpay: Refunds
+$ pagein 'https://razorpay.com/docs/payments/refunds/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 2, 2026
+$ q 'full or partial' 'Refunds can be made either in full or in part'
+Refunds can be made either in full or in part
+Refunds can be made either in full or in part
+$ q 'six-month limit' 'Normal refunds are not possible for a payment which is more than 6 months old'
+Normal refunds are not possible for a payment which is more than 6 months old
+Normal refunds are not possible for a payment which is more than 6 months old
+Normal refunds are not possible for a payment which is more than 6 months old
+Normal refunds are not possible for a payment which is more than 6 months old
+$ q 'refund states' 'A refund can be in the pending, processed or failed state'
+A refund can be in the pending, processed or failed state
+$ q 'refund pending' 'pendingThis is the initial state of the refund\. The refund has been created and is being processed'
+pendingThis is the initial state of the refund. The refund has been created and is being processed
+$ q 'refund processed' 'processedThis is the final state of the refund'
+processedThis is the final state of the refund
+$ q 'refund failed' 'failedA refund can attain the failed state in the following scenarios:Normal refunds are not possible for a payment which is more than 6 months old\.Instant refunds can sometimes fail because of customer.{1,3}s account or bank-related issues'
+failedA refund can attain the failed state in the following scenarios:Normal refunds are not possible for a payment which is more than 6 months old.Instant refunds can sometimes fail because of customer’s account or bank-related issues
+$ q 'no pending state on some accounts' 'If it is not enabled for your account, refunds move straight to processed or failed, with no pending state in between'
+If it is not enabled for your account, refunds move straight to processed or failed, with no pending state in between
+$ # Razorpay: Subscriptions payment methods (UPI AutoPay)
+$ pagein 'https://razorpay.com/docs/payments/subscriptions/supported-payment-methods/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'methods' 'Razorpay Subscriptions supports Cards, UPI Autopay and Emandate'
+Razorpay Subscriptions supports Cards, UPI Autopay and Emandate
+Razorpay Subscriptions supports Cards, UPI Autopay and Emandate
+$ q 'UPI Autopay limits' 'Up to ₹1,00,000 \(mandate creation\)Frictionless debits: ₹15,000 \(all\) / ₹1,00,000 \(BFSI only\)'
+Up to ₹1,00,000 (mandate creation)Frictionless debits: ₹15,000 (all) / ₹1,00,000 (BFSI only)
+$ # Razorpay: subscription webhook events
+$ pagein 'https://razorpay.com/docs/webhooks/subscriptions/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'subscription.authenticated' 'subscription\.authenticatedSent when the first payment is made on the subscription'
+subscription.authenticatedSent when the first payment is made on the subscription
+$ q 'subscription.activated' 'subscription\.activatedSent when the subscription moves to the active state either from the authenticated, pending or halted state'
+subscription.activatedSent when the subscription moves to the active state either from the authenticated, pending or halted state
+$ q 'subscription.charged' 'subscription\.chargedSent every time a successful charge is made on the subscription'
+subscription.chargedSent every time a successful charge is made on the subscription
+$ q 'subscription.pending' 'subscription\.pendingSent when the subscription moves to the pending state'
+subscription.pendingSent when the subscription moves to the pending state
+$ q 'subscription.halted' 'subscription\.haltedSent when all retries have been exhausted and the subscription moves from the pending state to the halted state'
+subscription.haltedSent when all retries have been exhausted and the subscription moves from the pending state to the halted state
+$ q 'subscription.cancelled' 'subscription\.cancelledSent when a subscription is cancelled and moved to the cancelled state'
+subscription.cancelledSent when a subscription is cancelled and moved to the cancelled state
+$ q 'subscription.completed' 'subscription\.completedSent when all the invoices are generated for a subscription and the subscription moves to the completed state'
+subscription.completedSent when all the invoices are generated for a subscription and the subscription moves to the completed state
+$ q 'subscription.paused' 'subscription\.pausedSent when a subscription is paused and moved to the paused state'
+subscription.pausedSent when a subscription is paused and moved to the paused state
+$ q 'subscription.resumed' 'subscription\.resumedSent when a subscription is resumed and moved to the resumed state'
+subscription.resumedSent when a subscription is resumed and moved to the resumed state
+$ # Razorpay: Subscriptions integration steps
+$ pagein 'https://razorpay.com/docs/payments/subscriptions/integration-guide/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 9, 2026
+$ q 'a plan first' 'Create a Plan before creating a Subscription using your checkout'
+Create a Plan before creating a Subscription using your checkout
+Create a Plan before creating a Subscription using your checkout
+$ q 'authentication at checkout' 'After you create a Subscription, you need the customer.{1,3}s permission to charge their card at periodic intervals\. For this, the customer has to complete an authentication/authorisation transaction'
+After you create a Subscription, you need the customer’s permission to charge their card at periodic intervals. For this, the customer has to complete an authentication/authorisation transaction
+After you create a Subscription, you need the customer’s permission to charge their card at periodic intervals. For this, the customer has to complete an authentication/authorisation transaction
+$ q 'checkout returns' 'Once the authorisation transaction is successful, Razorpay returns the razorpay_payment_id, razorpay_subscription_id and the razorpay_signature'
+Once the authorisation transaction is successful, Razorpay returns the razorpay_payment_id, razorpay_subscription_id and the razorpay_signature
+$ # Razorpay: create a subscription (API)
+$ pagein 'https://razorpay.com/docs/api/payments/subscriptions/create-subscription/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 10, 2026
+$ q 'create request' 'POST/v1/subscriptions'
+POST/v1/subscriptions
+$ q 'plan_id required' 'plan_idstringrequiredThe unique identifier of a plan that should be linked to the Subscription'
+plan_idstringrequiredThe unique identifier of a plan that should be linked to the Subscription
+$ q 'total_count required' 'total_countintegerrequiredThe number of billing cycles for which the customer should be charged'
+total_countintegerrequiredThe number of billing cycles for which the customer should be charged
+$ # Razorpay: cancel a subscription (API)
+$ pagein 'https://razorpay.com/docs/api/payments/subscriptions/cancel-subscription/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 10, 2026
+$ q 'cancel request' 'POST/v1/subscriptions/:id/cancel'
+POST/v1/subscriptions/:id/cancel
+$ q 'cancel now or at cycle end' 'cancel_at_cycle_endbooleanUse this parameter to cancel a Subscription at the end of a billing cycle\. Possible values: true: Cancel the subscription at the end of the current billing cycle\. false \(default\): Cancel the subscription immediately'
+cancel_at_cycle_endbooleanUse this parameter to cancel a Subscription at the end of a billing cycle. Possible values: true: Cancel the subscription at the end of the current billing cycle. false (default): Cancel the subscription immediately
+$ # Razorpay: subscription states
+$ pagein 'https://razorpay.com/docs/payments/subscriptions/states/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on October 8, 2026
+$ q 'created' 'CreatedA Subscription attains the created state once it is created'
+CreatedA Subscription attains the created state once it is created
+$ q 'authenticated' 'AuthenticatedA Subscription goes to the authenticated state when the customer completes the authentication transaction'
+AuthenticatedA Subscription goes to the authenticated state when the customer completes the authentication transaction
+$ q 'active' 'ActiveA Subscription goes to the active state when the billing cycle for the Subscription starts'
+ActiveA Subscription goes to the active state when the billing cycle for the Subscription starts
+$ q 'pending' 'Pending A Subscription goes to the pending state when an auto-charge on a payment is unsuccessful'
+Pending A Subscription goes to the pending state when an auto-charge on a payment is unsuccessful
+$ q 'halted' 'HaltedThe Subscription goes to the halted state when the last auto-charge is unsuccessful and all retries are exhausted'
+HaltedThe Subscription goes to the halted state when the last auto-charge is unsuccessful and all retries are exhausted
+$ q 'cancelled' 'Cancelled When you cancel a Subscription, it moves to the cancelled state\. Once cancelled, a Subscription cannot be restarted'
+Cancelled When you cancel a Subscription, it moves to the cancelled state. Once cancelled, a Subscription cannot be restarted
+$ q 'paused' 'Paused Only Subscriptions in the active state can be paused'
+Paused Only Subscriptions in the active state can be paused
+$ q 'paused when authenticated cancels' 'If you pause a Subscription in the authenticated state, the Subscription goes to the cancelled state'
+If you pause a Subscription in the authenticated state, the Subscription goes to the cancelled state
+$ q 'expired' 'ExpiredIf the start_at time for the Subscription has been set and the authentication transaction has not been done by the start_at time, the Subscription moves to the expired state and cannot be used again'
+ExpiredIf the start_at time for the Subscription has been set and the authentication transaction has not been done by the start_at time, the Subscription moves to the expired state and cannot be used again
+$ q 'completed' 'CompletedA Subscription moves to the completed state when it reaches the end of its life cycle as per the end_date set for the Subscription'
+CompletedA Subscription moves to the completed state when it reaches the end of its life cycle as per the end_date set for the Subscription
+$ # Razorpay: account set-up and activation
+$ pagein 'https://razorpay.com/docs/payments/set-up/'
+$ q 'page date' 'Last modified on [A-Z][a-z]+ [0-9]+, [0-9]{4}'
+Last modified on December 4, 2026
+$ q 'payments after KYC' 'you can start accepting payments from customers once your KYC is completed'
+not found: payments after KYC
+$ q 'a sentence naming test mode and KYC together' 'KYC[^.]{0,80}[Tt]est [Mm]ode|[Tt]est [Mm]ode[^.]{0,80}KYC'
+not found: a sentence naming test mode and KYC together

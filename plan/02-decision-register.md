@@ -1251,3 +1251,124 @@ Every technical and visual decision is recorded here (CLAUDE.md section 8), with
 - **Reason:** (a) adds no supplier and no sign-up: the buckets sit in OA-08's DigitalOcean account. Its origin is in Bangalore beside the API and the database, and every must-have is documented: presigned PUT and POST, multipart with ListParts, checksums, deletion, lifecycle, a purgeable CDN and a spend alert. Its limits (no edge cache for private reads, 800 operations a second per bucket) bind at about 4,000 users viewing private images at once [inferred], and the counter says when; the one storage file makes the move cheap. (b) is cheaper past about 1 TiB out a month (4.1 to 4.9 TiB with Pro) and is the only documented edge-served private read, but it adds a supplier, a Pro plan, a custom domain, and has no India location.
 - **Keeps:** D-190 (one API, one migration job, one database, one static site; no worker component). D-225 adds no component.
 - **Undo:** switch the storage file to R2, (b) or (c), with a new owner sheet; objects are copied with an S3 tool.
+
+## D-226 · Checking scaled to risk, a cap on every pocket, one unit per phase, and plans 04 and 05 as the builder and cost plan (owner, 12 Dec; the independent judge; amends Rules 21 and 22, D-213 and D-224)
+- **Status:** decided, 2026-12-13, by the head. It answers the owner's order of 12 Dec (every pocket's builder, Sonnet 5.5 or Opus 5.5 at extra effort, and its cost range) and the independent judge's report (`evidence/paused-2026-12-12/notes/judge-fable.md`, 1,047 of 2,000). It was reviewed once by Opus 5.5 (1 blocker, 8 majors and 4 minors, all taken; `evidence/D-226/review.md`).
+- **Evidence:**
+  - [measured] The session meter stood $1,003.38 above its 10 Dec start on 12 Dec at 16:41 IST, for 16 of 3,733 pockets (0.43%; `evidence/D-226/meter-12dec.txt`, `plan/progress.csv`).
+  - [measured, meter deltas] This week's pockets cost about $25 (P001-A.C), $70 (P001-A.E), $45 (P001-A.N) and $19 (M and T together). Each ran one full ceremony for one pocket, and most needed at least one fix round.
+  - [documented] The judge scored cost efficiency 15, speed 8 and budget fit 5: at that pace the budget ends at about 4% of the plan. It names all-Opus building as a risk. Its three changes: (1) checking scaled to risk; (2) units with a dollar cap and a forecast; (3) machine checks, then a Sonnet trial on test-pinned code.
+  - [documented] Prices per million tokens (claude-api skill, read 12 Dec 2026):
+
+    | Model | In | Out |
+    |---|---|---|
+    | Opus 5.5 | $4 | $20 |
+    | Sonnet 5.5 | $2 | $10 |
+
+    - [inferred, `plan/05-builders-all.csv`] In P001 to P004, failed trials raise the maximum by about 1.5% ($2,126 against $2,095).
+    - [inferred, same file] From P005 on, failed trials raise it by about 10.9% ($27,811 against $25,070).
+  - [inferred] Shares of the session's cost to 12 Dec (`evidence/D-226/meter-12dec.txt`):
+
+    | Part | Share |
+    |---|---|
+    | Cache reads | 40% |
+    | Output | 31% |
+    | Cache writes | 28% |
+
+    Context size, turns and the number of agents drive the cost.
+  - [inferred] Plan 05 with this entry's rulings (`plan/05-builders-all.md`), against $8,997 left:
+    - minimum $11,302;
+    - practical $19,662;
+    - maximum $30,795;
+    - Opus share of build pockets 31.7%.
+- **Options:**
+  - (a) Keep one full ceremony per pocket.
+  - (b) Checking scaled to risk, a cap on every pocket, one unit per phase, and plans 04 and 05 as the builder list.
+  - (c) Option (b), plus cutting pockets now to fit $8,997 at the practical cost.
+- **Choice:** (b), with these binding constraints:
+  - **Three levels.** Each pocket's row in plan 04 or plan 05 names its level.
+    - **L1 crucial** (the kinds of `plan/crucial-test.md`):
+      - Spec, then tests first with red logs, then a planted-defect list run to 0 survivors.
+      - Reviews as D-213 runs them:
+        - one reviewer per lens on the build;
+        - then one new reviewer per lens on the fixed code, which is also the fix check;
+        - a third per lens only on a new blocker or major, until dry.
+      - Opus 5.5 builds. This overrides plan 04's earlier L1 wording.
+    - **L2 ordinary code:**
+      - Spec and tasks in one aim step, then tests first.
+      - A planted-defect list run by `scripts/mutate.mjs` (Rule 63).
+      - Two independent Opus reviewers on each slice (Rule 69).
+      - A fix check only after a blocker or major. At most 2 versions.
+    - **L3, work that changes no production path of `gate.config.json`** (a doc, spike notes, a retired note, evidence, STATUS):
+      - One agent aims and builds. For a Sonnet pocket, the head writes the exact text or file list and Sonnet only applies it (Rules 29, 30).
+      - One Opus review. A fix check only after a blocker or major. At most 2 versions.
+    - A pocket that changes a production path is L2 at least.
+    - A third version of an L2 or L3 pocket needs the head's written ruling.
+    - A pocket fixes only blockers and majors, and minors go to follow-ups (D-213's convergence, register :1064).
+  - **Slices.** A slice is reviewed at the level of its highest pocket. It holds at most 400 changed production lines with their tests (Rule 68).
+  - **Caps.**
+    - Each pocket's cap is its `high` in `plan/05-builders-all.csv`. For P001 to P004 the file takes plan 04's rows and adds UP-L2 to the open L2 code rows.
+    - A pocket promoted to Opus, or built by Opus after a failed trial, takes its `max`.
+    - Every brief states the cap.
+    - At the cap the agent stops and commits what it has. The head then narrows the pocket, changes the method, or records the overrun and tells the owner (Rule 20).
+    - This replaces D-213's stop at twice the estimate.
+  - **Rule 22, amended.** A unit's target is:
+    - the sum of its rows' `practical` in plan 05;
+    - plus the head's work for its phase.
+
+    At 1.5 times that target the unit stops. Rule 22's switch is otherwise unchanged.
+  - **Rule 21, amended.**
+    - A wave's cap is its practical sum in plan 05 (sheet "Wave wise").
+    - After wave 0 and wave 1, the head corrects the bands from `plan/cost-ledger.csv` and runs `plan/tools/builders-plan.py` again.
+    - When a wave passes its cap, the head starts no new unit in it until three things are done: the reason is recorded, the method is changed where it can be (Rule 20), and the owner has the new minimum, practical and maximum.
+    - **Budget stop.**
+      - Spend since 10 Dec 00:00 IST is the meter less $3,085.86.
+      - Ordinary work stops at $8,922. The $1,078 above that is Rule 25's reserve, for defects only.
+      - Before a unit whose cap would cross $8,922, the head stops and reports, because spending more is the owner's decision.
+  - **Rule 100.** `GODS-PLAN.md` version 4, with Rules 21 and 22 as amended here, and its PDF are made before P002 starts (follow-up FU-D226-GP).
+  - **Units.**
+    - From P002 on, a phase is one unit. A phase with two features is one unit per feature.
+    - Each unit has one aim and one fold. Its pockets are task lines, built in slices.
+    - The pocket ids and `plan/progress.csv` stay as they are (`scripts/progress.py`).
+  - **Measure.**
+    - After every unit, the head writes its cost to `plan/cost-ledger.csv`, from the meter delta and the agents' reported token use.
+    - Every progress report gives the owner the minimum, practical and maximum.
+  - **Builders.**
+    - Plans 04 and 05 name each pocket's builder.
+    - At each unit's change plan (A.C), the head confirms the Opus list. It may promote a pocket to Opus.
+    - A crucial pocket never moves to Sonnet.
+  - **The head's rulings here:**
+    - P004-A.R (time rules) is the clock, crucial kind 5: Opus, L1, $10-24.
+    - P001-A.S4 is L1, because lint and the gate read its paths (kinds 8 and 11): $14-30.
+  - **P001 finishes fast.** Its open pockets go as plan 04 lists them. CRUCIAL and GP stay L1.
+  - **Sonnet trials (Rules 2, 33, 34).**
+    - K1, code under Opus tests: P002-A.M, P003-A.T and P006-A.1F.
+    - K2, edits from exact text: P001-A.W, A.Y and A.Z.
+    - Each job gets two Opus reviewers. A kind goes back to Opus at its first miss.
+    - Machine checks come first. For K1: the red log, the gate's crucial-path check and the defect list. For K2: the changed files must equal the list.
+- **Reason:**
+  - [inferred] Most of the money went on one full ceremony per pocket, repeated fix rounds and long contexts. The judge's first change, checking scaled to risk, removes repeated ceremony where no harm is possible and keeps every crucial check.
+  - Rules 63 and 69 stay for all code. The first draft of this entry cut them, and the review caught it. Keeping them costs about $1,450 to $3,200 over the build (plan 05), less than shipping a defect.
+  - With caps, an overrun stops at a number known in advance.
+  - Option (c) is too early: the bands are inferred, and wave 0 measures them. Adding budget or launching smaller is the owner's money decision, made on measured numbers after wave 1.
+- **Amends:**
+  - Rule 21: wave caps come from plan 05, corrected after waves 0 and 1, and there is a budget stop.
+  - Rule 22: a unit's target comes from plan 05.
+  - D-213: the stop is at the cap, not at twice the estimate; an L3 pocket has one agent for aim and build.
+  - D-224: documented reads go back to Sonnet only after FU-N1's sources-transcript checker exists (pause README :33) and a new trial passes.
+- **Keeps:** Rules 20, 32, 33, 34, 63, 68, 69 and 70; D-210; D-214; `plan/crucial-test.md`.
+- **Undo:** if an L2 or L3 pocket ships a blocker or major that a later review or test finds, that kind returns to the ceremony from before this entry: Rule 69's two reviewers on every slice, D-213's convergence, and planted defects for code. The head records which kind returned, and why.
+
+## D-227 · Payments: Play Billing in the app for digital purchases, Razorpay for physical goods and unrecorded live 1:1 calls; the test double's design
+- **Status:** decided, 2026-12-13, by the head, from P001-A.P's purchase table and design (`specs/P001-A.P/spec.md`), after its review, fix check and third reader (`evidence/P001-A.P/review.md`). Rulings Q1 A (digital goods in credits), Q2 A (Play alone in the app), Q3 A (one double per capability file).
+- **Evidence (documented, `evidence/P001-A.P/sources.txt`, read 2026-12-13; 149 facts, 139 found; Play Console Help pages show no date):**
+  - Play's Payments policy (support.google.com/googleplay/android-developer/answer/9858738): virtual currencies, subscription services and "app functionality or content" must use Play's billing "unless Section 3, 8, or 9 applies"; its billing "must not be used" for physical goods; apps "may not lead users to a payment method other than Google Play's billing system"; in-app virtual currencies are used only in the app they were bought for (:16-30).
+  - Play's answers (answer/10281818): a 1:1 online paid service needs no Play billing only if it is between two individuals and "not recorded and cannot be accessed or used again"; a tip is peer-to-peer only if 100% goes to the creator and it grants nothing digital (:38-40). India (answer/13306652): an alternative billing system may be offered, at a fee 4% lower, with every transaction reported within 24 hours (:54-64). Registration: "a US$25 one-time registration fee" (answer/6112435, :84).
+  - Play Billing (developer.android.com/google/play/billing, updated 8 to 11 Dec 2026): a purchase starts with `launchBillingFlow()`; verify before granting; acknowledge within three days or it is refunded; notifications through Pub/Sub; subscription states active, grace period, on hold, paused, canceled, expired, revoked (:115-173). Play Developer API: `orders.refund`, `subscriptionsv2.cancel` and `.revoke` (:180-202).
+  - Razorpay (razorpay.com/docs, read as India's): test mode moves no real money; Orders in the smallest sub-unit; the payment signature `hmac_sha256(order_id + "|" + razorpay_payment_id, secret)` checked before fulfilment; webhooks signed in `X-Razorpay-Signature`, duplicates known by `x-razorpay-event-id`, order not guaranteed; payment, refund and subscription events and states; refunds whole or part, not after 6 months (:208-392).
+- **Options:** (a) Play Billing alone in the app for every digital purchase, Razorpay for physical goods and unrecorded live 1:1 calls; (b) Play Billing plus Razorpay as India's alternative billing from the start; (c) no in-app sale of digital goods, the web only.
+- **Choice:** (a). Routes: credit packs, memberships and the Professional fee on Play Billing in the app; gifts, tips, unlocks, digital products and recorded courses through credits; a group live class is not documented and is treated as Play; Razorpay for an unrecorded live 1:1 audio or video call (a chat consult goes through credits) and for physical goods. The double: two implementations behind the payments and store-billing capability files (D-186), every call naming its provider step or labelled inferred, both providers' order, refund and subscription states, all 16 subscription states mapped to an entitlement, scripted tokens and an injectable clock; never real money, a live key or the network. Its builder: P021-A.B by default (a finding for P001-A.X), an L1 pocket (crucial kinds 1 and 9).
+- **Reason:** Play's own policy decides the in-app route, and (a) needs no India enrolment or 24-hour reporting now; the double lets every money test run with no account, key or real money.
+- **Risks:** a group live class (not documented); credits bought on the web and in the app need two balances or a rule that keeps Play-bought credits in the app; Pub/Sub, service-account and Razorpay live-mode costs and activation steps are not read.
+- **Keeps:** D-186 (one file per capability); OA-05 (the owner makes every account and key).
+- **Undo:** swap a capability file's implementation (D-186); a route changes by a new entry when Play's policy changes; (b) is the next step if India's alternative billing is wanted.

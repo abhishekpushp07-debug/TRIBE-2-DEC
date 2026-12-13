@@ -4,7 +4,7 @@ P001-A.B,Map the Emergent template,done,dc4fdb878ff9d7ea7933e4e63bacf2ce8a336e75
 P001-A.C,Resource budget,done,feb755e3c8929aed978a9698e6245d19599e6bdd
 P001-A.D,PostgreSQL install spike,done,666fba62322b659a6738a142ed145b05a27fd443
 P001-A.E,PostgreSQL survives a restart,done,c22e564c8a8cf7f35e3ffb4704b24d08408885bc
-P001-A.F,NestJS spike,todo,
+P001-A.F,NestJS spike,done,4b087cc9385033c439a544cd080d3797c4f7f3ad
 P001-A.G,Worker spike,done,32f95608be379544b840227267c639952f429a82
 P001-A.H,Preview routing,done,32f95608be379544b840227267c639952f429a82
 P001-A.I,Expo spike,done,c537434aa456979f9feffb6aa59e96d7752c7da1
@@ -14,9 +14,9 @@ P001-A.L,FFmpeg spike,done,32f95608be379544b840227267c639952f429a82
 P001-A.M,Signed playback spike,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
 P001-A.N,Emergent Object Storage as a private origin,done,8281900622054a67f01394624d040a3980013265
 P001-A.O,LiveKit feasibility,todo,
-P001-A.P,Payment sandbox feasibility,todo,
-P001-A.Q,Identity issuer feasibility,todo,
-P001-A.R,Supabase,todo,
+P001-A.P,Payment sandbox feasibility,done,b544b1cef94507191d166501af9fa45efefb9843
+P001-A.Q,Identity issuer feasibility,done,062924b745b1e8e738d0ee4e9b8a721dce435868
+P001-A.R,Supabase,done,1881d0ed4eafef17e826b42c3dbf8d6bf1f7188e
 P001-A.S,Android build path,todo,
 P001-A.T,Baseline numbers,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
 P001-A.U,Findings report,done,32f95608be379544b840227267c639952f429a82
@@ -28,7 +28,7 @@ P001-A.Z,Close,todo,
 P001-A.S4,"Move backend, frontend, mobile and test_reports to legacy/emergent-v1 (CLAUDE.md section 10 step 4)",todo,
 P001-A.PROG,"Progress ledger and scripts/progress.py with the anti-hallucination checks (owner's rule, 8 Dec)",done,4302493a452f3afacac8838dbb19e297c2383d6b
 P001-A.LINT,"Lint is the law: one number per concern, one meter, no inline exceptions (D-176, D-200)",todo,
-P001-A.COST,Cost per unit at API list prices: scripts/cost-report.py and plan/cost-ledger.csv (D-202),todo,
+P001-A.COST,Cost per unit at API list prices: scripts/cost-report.py and plan/cost-ledger.csv (D-202),done,32dbe3087a5a3323c06d6dbfd34cce90e688befc
 P001-A.GP,"God's Plan tools: budget and band, packs, summaries and card checks, the mutation runner, the gate (D-204)",todo,
 P001-B.1,Benchmark run,todo,
 P001-B.2,Design gate,todo,
