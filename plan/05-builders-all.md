@@ -6,9 +6,9 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 
 ## The three numbers
 - Budget left: $8,997 ($10,000 less $1,003.38 measured on the meter at 16:41 IST, 12 Dec).
-- Minimum, everything right the first time: $11,246. It reaches P075 (W7) within the budget.
-- Practical, the most likely cost: $19,574. It reaches P043 (W4) within the budget.
-- Maximum, every cap reached and the Sonnet trials failed: $30,674.
+- Minimum, everything right the first time: $11,248. It reaches P075 (W7) within the budget.
+- Practical, the most likely cost: $19,577. It reaches P043 (W4) within the budget.
+- Maximum, every cap reached and the Sonnet trials failed: $30,678.
 - Keeping Rule 25's $1,078 reserve for defects only (D-226's budget stop), ordinary work at the practical cost reaches P039 (W4).
 - Practical sits at 0.50 of the way from low to cap in every row [guessed; wave 0 measures it].
 
@@ -24,7 +24,7 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 
 | Wave | God's Plan cap | Low | Practical | Max | Practical ÷ cap |
 |---|---|---|---|---|---|
-| W0 Foundation and tools | $858 | $1,171 | $1,928 | $2,755 | 2.2x |
+| W0 Foundation and tools | $858 | $1,173 | $1,931 | $2,759 | 2.3x |
 | W1 Accounts and the first video | $970 | $1,200 | $2,104 | $3,336 | 2.2x |
 | W2 The paywall and the ledger | $866 | $1,018 | $1,788 | $2,840 | 2.1x |
 | W3 Classes: a recorded course | $726 | $971 | $1,695 | $2,672 | 2.3x |
@@ -35,7 +35,7 @@ The owner's workbook is the same plan with formulas: `python3 plan/tools/builder
 | W8 Safety, privacy and release | $838 | $1,012 | $1,777 | $2,818 | 2.1x |
 | W9 The finish list | $778 | $1,100 | $1,920 | $3,024 | 2.5x |
 | Launch | $150 | $80 | $148 | $224 | 1.0x |
-| Total | $8,922 + $1,078 reserve | $11,246 | $19,574 | $30,674 | |
+| Total | $8,922 + $1,078 reserve | $11,248 | $19,577 | $30,678 | |
 
 ## What this means
 - The low ends sit near God's Plan's own targets (Rule 22) plus Rules 63 and 69 on all code (D-226). Even the minimum is above the budget left, and it has never been reached yet.

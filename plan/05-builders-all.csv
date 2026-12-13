@@ -20,7 +20,7 @@ P001-A.R,P001,W0,P001,no,Supabase,done,done,-,done,done (Opus 5.5),-,-,done,0.0,
 P001-A.S,P001,W0,P001,no,Android build path,todo,doc or spike,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,15.0,35.0,35.0,Throwaway Gradle spike; peak build memory moved here (D-221).
 P001-A.T,P001,W0,P001,no,Baseline numbers,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.U,P001,W0,P001,no,Findings report,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
-P001-A.V,P001,W0,P001,no,Wiring ADR,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,8.0,16.0,16.0,Records how a phone reaches the API; no shim (D-190).
+P001-A.V,P001,W0,P001,no,Wiring ADR,done,done,-,done,done (Opus 5.5),-,-,done,0.0,0.0,0.0,Already built; its cost is in the meter.
 P001-A.W,P001,W0,P001,no,Delete the spike code,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 1; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Deletes I's spike tree from the head's exact file list.
 P001-A.X,P001,W0,P001,no,Decision register,todo,doc or spike,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,6.0,14.0,14.0,"The head writes decisions (Rule 29): D-225's owner, ruling G1."
 P001-A.Y,P001,W0,P001,no,Update try/STATUS.md and HANDOFF.md,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),K2 job 2; Opus fallback,two Opus 5.5,plan 04,4.0,9.0,11.25,Edits from exact text the head gives.
@@ -3732,3 +3732,4 @@ P100-B.1,P100,Launch,phase,yes,Benchmark run,todo,mechanical edit,L3,hands,Sonne
 P100-B.2,P100,Launch,phase,yes,Design gate,todo,review,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,B-2,1.5,4.0,4.0,Judged against GALAXY-GLASS.md.
 P100-B.3,P100,Launch,phase,yes,Independent review,todo,review,L3,overview,Opus 5.5 (xhigh),no,Opus 5.5,B-3C,6.0,14.0,14.0,Both lens pairs over the whole phase.
 P100-B.4,P100,Launch,phase,yes,Device regression,todo,mechanical edit,L3,hands,Sonnet 5.5 (xhigh),after K2 passes; else Opus 5.5,Opus 5.5,B-4,1.0,3.0,4.0,Runs the regression on the device from exact steps.
+P001-A.RIV,P001,W0,P001,no,"Rival metrics: OnlyFans and Classplus columns, creator-economy and class rows (D-198)",todo,documented read,L3,head-band,Opus 5.5 (xhigh),no,Opus 5.5,plan 04,10.0,20.0,20.0,Named by D-198 (register :793-798): OnlyFans and Classplus beside YouTube and Instagram.
