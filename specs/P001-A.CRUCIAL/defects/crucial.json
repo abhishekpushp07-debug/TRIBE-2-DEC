@@ -2087,13 +2087,6 @@
    "covers": "X51 the warning fails nothing"
   },
   {
-   "id": "x51-failure-line",
-   "file": "scripts/crucial.mjs",
-   "find": "pending.set(b, `warning: ${named(p)} is not committed",
-   "replace": "pending.set(b, `${named(p)} is not committed",
-   "covers": "X51 each change is a warning line"
-  },
-  {
    "id": "x51-cap-dropped",
    "file": "scripts/crucial.mjs",
    "find": "warnings.push(...notCommitted.slice(0, MAX));",
@@ -2113,34 +2106,6 @@
    "find": "${notCommitted.length - MAX} more",
    "replace": "${notCommitted.length} more",
    "covers": "X51 the count is of the changes not named"
-  },
-  {
-   "id": "x51-sort-dropped",
-   "file": "scripts/crucial.mjs",
-   "find": "[...pending.keys()].sort().map(",
-   "replace": "[...pending.keys()].map(",
-   "covers": "X51 the changes are in path order"
-  },
-  {
-   "id": "x51-always-dropped",
-   "file": "scripts/crucial.mjs",
-   "find": "p.replace(/\\/$/, \"\")) ?? always(p);",
-   "replace": "p.replace(/\\/$/, \"\"));",
-   "covers": "X51 the list and the anchor file are listed paths (X2)"
-  },
-  {
-   "id": "x51-list-dropped",
-   "file": "scripts/crucial.mjs",
-   "find": "at = hit(list.entries, p.replace(/\\/$/, \"\")) ?? always(p);",
-   "replace": "at = always(p);",
-   "covers": "X51 HEAD's list decides the paths"
-  },
-  {
-   "id": "x51-slash-kept",
-   "file": "scripts/crucial.mjs",
-   "find": "hit(list.entries, p.replace(/\\/$/, \"\"))",
-   "replace": "hit(list.entries, p)",
-   "covers": "X51 a folder git names with a final / is matched without it"
   },
   {
    "id": "x51-latin1-dropped",
@@ -2185,46 +2150,137 @@
    "covers": "X51 a staged rename is two changes, each a path"
   },
   {
+   "id": "x51-exit-forced",
+   "file": "scripts/crucial.mjs",
+   "find": "process.exitCode = failures.length ? 1 : 0;",
+   "replace": "process.exit(failures.length ? 1 : 0);",
+   "covers": "The check's every line reaches the reader (TC1)"
+  },
+  {
+   "id": "x51-failure-line",
+   "file": "scripts/crucial.mjs",
+   "find": "line: `warning: ${shown(p)} is not committed",
+   "replace": "line: `${shown(p)} is not committed",
+   "covers": "X51 each change is a warning line"
+  },
+  {
+   "id": "x51-named-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "const shown = (p) => { const n = named(p);",
+   "replace": "const shown = (p) => { const n = p;",
+   "covers": "X51 a name with a control character is quoted (X28)"
+  },
+  {
+   "id": "x51-sort-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "[...pending].sort(([a, x], [b, y]) => x.rank - y.rank || (a < b ? -1 : a > b ? 1 : 0))",
+   "replace": "[...pending]",
+   "covers": "X51 the changes are ordered"
+  },
+  {
+   "id": "x51-rank-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "x.rank - y.rank || (a < b",
+   "replace": "(a < b",
+   "covers": "X51 X2's paths, then staged ones, then the rest (V3E3)"
+  },
+  {
+   "id": "x51-x2-not-first",
+   "file": "scripts/crucial.mjs",
+   "find": "const rank = x2 ? 0 : e[0]",
+   "replace": "const rank = e[0]",
+   "covers": "X51 X2's paths come first (V3E3)"
+  },
+  {
+   "id": "x51-staged-not-first",
+   "file": "scripts/crucial.mjs",
+   "find": "e[0] !== \" \" && e[0] !== \"?\" ? 1 : 2;",
+   "replace": "2;",
+   "covers": "X51 staged or unmerged paths come before the rest (V3E3)"
+  },
+  {
+   "id": "x51-rank-min-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!pending.has(b) || rank < pending.get(b).rank) pending.set(",
+   "replace": "pending.set(",
+   "covers": "X51 a path git names twice keeps its first rank"
+  },
+  {
+   "id": "x51-always-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "at = hit(list.entries, p.replace(/\\/$/, \"\")) ?? x2;",
+   "replace": "at = hit(list.entries, p.replace(/\\/$/, \"\"));",
+   "covers": "X51 the list and the anchor file are listed paths (X2)"
+  },
+  {
+   "id": "x51-list-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "at = hit(list.entries, p.replace(/\\/$/, \"\")) ?? x2;",
+   "replace": "at = x2;",
+   "covers": "X51 HEAD's list decides the paths"
+  },
+  {
+   "id": "x51-slash-kept",
+   "file": "scripts/crucial.mjs",
+   "find": "hit(list.entries, p.replace(/\\/$/, \"\"))",
+   "replace": "hit(list.entries, p)",
+   "covers": "X51 a folder git names with a final / is matched without it"
+  },
+  {
+   "id": "x51-cut-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "return n.length > 1000 ? `${n.slice(0, 1000)}... (cut, ${n.length} characters)` : n;",
+   "replace": "return n;",
+   "covers": "X51 a name over 1,000 characters is cut (V3C2, V3E1)"
+  },
+  {
+   "id": "x51-excludes-throws",
+   "file": "scripts/crucial.mjs",
+   "find": "try { excludes = excludesFile(process.cwd()); } catch (err) {",
+   "replace": "excludes = excludesFile(process.cwd()); if (false) {",
+   "covers": "X51 a user config git cannot read is a warning, never a throw (V3C1)"
+  },
+  {
+   "id": "x51-excludes-fails",
+   "file": "scripts/crucial.mjs",
+   "find": "catch (err) { warnings.push(`warning: the user's excludes file",
+   "replace": "catch (err) { failures.push(`warning: the user's excludes file",
+   "covers": "X51 a user config git cannot read fails nothing"
+  },
+  {
    "id": "x51-status-throws",
    "file": "scripts/crucial.mjs",
-   "find": "if (status.status !== 0) warnings.push(`warning: git status failed",
-   "replace": "if (status.status !== 0) throw new Error(`warning: git status failed",
+   "find": "if (status && status.status !== 0) warnings.push(`warning: git status failed",
+   "replace": "if (status && status.status !== 0) throw new Error(`warning: git status failed",
    "covers": "X51 a git status that fails is a warning, never a throw"
   },
   {
    "id": "x51-status-fails",
    "file": "scripts/crucial.mjs",
-   "find": "if (status.status !== 0) warnings.push(`warning: git status failed",
-   "replace": "if (status.status !== 0) failures.push(`warning: git status failed",
+   "find": "if (status && status.status !== 0) warnings.push(`warning: git status failed",
+   "replace": "if (status && status.status !== 0) failures.push(`warning: git status failed",
    "covers": "X51 a git status that fails fails nothing"
   },
   {
    "id": "x51-status-silent",
    "file": "scripts/crucial.mjs",
-   "find": "if (status.status !== 0) warnings.push(`warning: git status failed",
+   "find": "if (status && status.status !== 0) warnings.push(`warning: git status failed",
    "replace": "if (false) warnings.push(`warning: git status failed",
    "covers": "X51 a git status that fails is named"
   },
   {
    "id": "x51-status-message",
    "file": "scripts/crucial.mjs",
-   "find": "(${String(status.stderr).split(\"\\n\").find(Boolean) ?? `ended by ${status.signal}`})",
+   "find": "(${said.find((l) => /^(fatal|error):/.test(l)) ?? said[0] ?? `exit ${status.status ?? status.signal}`})",
    "replace": "(exit ${status.status})",
    "covers": "X51 the warning names git's error"
   },
   {
-   "id": "x51-named-dropped",
+   "id": "x51-stderr-latin1",
    "file": "scripts/crucial.mjs",
-   "find": "pending.set(b, `warning: ${named(p)} is not committed",
-   "replace": "pending.set(b, `warning: ${p} is not committed",
-   "covers": "X51 a name with a control character is quoted (X28)"
-  },
-  {
-   "id": "x51-exit-forced",
-   "file": "scripts/crucial.mjs",
-   "find": "process.exitCode = failures.length ? 1 : 0;",
-   "replace": "process.exit(failures.length ? 1 : 0);",
-   "covers": "The check's every line reaches the reader (TC1)"
+   "find": "Buffer.from(status.stderr ?? \"\", \"latin1\").toString()",
+   "replace": "String(status.stderr ?? \"\")",
+   "covers": "X51 git's error is read as UTF-8 (V3C4)"
   },
   {
    "id": "r5-cwd-dropped",
