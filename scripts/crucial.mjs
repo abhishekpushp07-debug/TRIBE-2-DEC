@@ -12,7 +12,7 @@
 // Every git call goes through scripts/hardened-git.mjs; spec.md's "Git calls and their inputs" lists each with its guards.
 import { existsSync, readFileSync } from "node:fs";
 import { posix } from "node:path";
-import { entryOf, excludesFile, git, spawnGit } from "./hardened-git.mjs";
+import { excludesFile, git, spawnGit } from "./hardened-git.mjs";
 import { taskLine } from "./task-lines.mjs";
 
 const LIST = "plan/crucial-paths.txt", ANCHOR = "plan/crucial-anchor.txt", PIN = "before-D-208", ID = "([0-9a-f]{40}|[0-9a-f]{64})";
@@ -275,36 +275,24 @@ for (const f of tasks) {
   });
 }
 
-// X51 (T007 review E1, and its fix check): the check judges commits, so a change not yet committed passes it. Each change on a
-// path that HEAD's list or X2 matches, where the index (what a plain commit records) or the working tree (what git add -A would
-// add) is not HEAD, is a "warning: " line, and fails nothing; so is a listed path that cannot be read (a socket, a file too large
-// or not readable): X51 never throws. The paths are HEAD's, the index's and the untracked files no ignore file hides, as bytes.
-// A path is read as the gate reads it (R50, R61, R62, R69 of P001-A.GP; the runner's entryOf): its mode and blob, with a mode git
-// would not record (core.fileMode off) taken from the index, stage 2 for an unmerged path as git add takes it. A skip-worktree
-// entry (a sparse checkout) and an index gitlink are not read in the working tree: git add -A changes neither.
-const root = process.cwd(), bz = (...a) => git(a, { encoding: "latin1" }).split("\0").filter(Boolean), utf8 = (b) => Buffer.from(b, "latin1").toString();
-const fileMode = git(["config", "--bool", "--default=true", "--get", "core.fileMode"]).trim() !== "false", staged = new Map(), sparse = new Set();
-for (const e of bz("ls-files", "-s", "-t", "-z")) {
-  const t = e.indexOf("\t"), [mode, id, stage] = e.slice(2, t).split(" "), p = e.slice(t + 1);
-  if (!staged.has(p) || stage === "2") staged.set(p, `${mode} ${id}`);
-  if (e[0] === "S") sparse.add(p);
+// X51 (T007 review E1; re-made after its third review): the check judges commits, so a change not yet committed passes it. X51
+// asks git what a commit would take: each path git status names (staged, changed, untracked, unmerged; a nested repository or a
+// submodule included) that HEAD's list or X2 matches is a "warning: " line, and fails nothing. git's view is the right one here,
+// unlike the gate's tests-first check (R50 of P001-A.GP): what it leaves out (assume-unchanged and skip-worktree entries, a
+// filter's or an eol rule's no-op) a commit does not take either, and every commit is judged once made. Paths are bytes; at most
+// 50 are named, then one line counts the rest; a git status that fails is one warning. X51 never throws.
+const excludes = excludesFile(process.cwd()), MAX = 50, pending = new Map();
+const status = spawnGit([...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "--no-optional-locks", "status", "--porcelain=v1", "-z", "--untracked-files=all", "--ignore-submodules=none", "--no-renames"], { encoding: "latin1" });
+if (status.status !== 0) warnings.push(`warning: git status failed (${String(status.stderr).split("\n").find(Boolean) ?? `ended by ${status.signal}`}); changes not committed are not named`);
+else for (const e of status.stdout.split("\0").filter(Boolean)) {
+  const b = e.slice(3), p = Buffer.from(b, "latin1").toString(), at = hit(list.entries, p.replace(/\/$/, "")) ?? always(p);
+  if (at) pending.set(b, `warning: ${named(p)} is not committed and matches ${at.entry}; it is judged once committed`);
 }
-const excludes = excludesFile(root), untracked = bz(...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "ls-files", "-z", "--others", "--exclude-standard");
-const atHead = new Map(bz("ls-tree", "-r", "-z", "HEAD").map((e) => { const t = e.indexOf("\t"), [mode, , id] = e.slice(0, t).split(" "); return [e.slice(t + 1), `${mode} ${id}`]; }));
-for (const b of [...new Set([...atHead.keys(), ...staged.keys(), ...untracked])].sort()) {
-  const p = utf8(b), e = hit(list.entries, p) ?? always(p);
-  if (!e) continue;
-  const was = atHead.get(b) ?? null, ix = staged.get(b) ?? null;
-  let wt = ix;
-  if (!sparse.has(b) && !ix?.startsWith("160000 ")) {
-    let now;
-    try { now = entryOf(root, Buffer.from(b, "latin1")); } catch (err) { warnings.push(`warning: ${named(p)} matches ${e.entry} and could not be read (${err.code ?? err.message})`); continue; }
-    const kept = ix?.slice(0, 6), mode = !now || fileMode || now.mode === "120000" ? now?.mode : /^100(644|755)$/.test(kept) ? kept : "100644";
-    wt = now ? `${mode} ${now.id}` : null;
-  }
-  if (ix !== was || wt !== was) warnings.push(`warning: ${named(p)} is not committed and matches ${e.entry}; it is judged once committed`);
-}
+const notCommitted = [...pending.keys()].sort().map((b) => pending.get(b));
+warnings.push(...notCommitted.slice(0, MAX));
+if (notCommitted.length > MAX) warnings.push(`warning: ${notCommitted.length - MAX} more changes not committed on listed paths are not named`);
 
 for (const l of [...new Set(failures), ...warnings]) console.error(l);
 console.log(`crucial_ok ${!failures.length} (${commits.length} commits judged, ${lines} task lines judged)`);
-process.exit(failures.length ? 1 : 0);
+// The exit code is set, not forced: process.exit would drop stderr lines still queued for a pipe (third review TC1).
+process.exitCode = failures.length ? 1 : 0;

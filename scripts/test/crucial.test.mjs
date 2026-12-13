@@ -1661,6 +1661,7 @@ test("crucial: a change not committed on a listed path is a warning, and fails n
   writeFileSync(join(d, "scripts", "a2.mjs"), "n\n"); git(d, ["add", "scripts/a2.mjs"]);
   writeFileSync(join(d, "scripts", "untracked.mjs"), "u\n");
   writeFileSync(join(d, "scripts", "x\ny.mjs"), "q\n");
+  writeFileSync(join(d, "scripts", "\u00e9.mjs"), "e\n");
   writeFileSync(Buffer.concat([Buffer.from(`${join(d, "scripts")}/`), Buffer.from([0xff, 0x2e, 0x6d, 0x6a, 0x73])]), "latin\n");
   writeFileSync(join(d, "scripts", "a.mjs"), "a2\n");
   rmSync(join(d, "scripts", "b.mjs"));
@@ -1677,7 +1678,7 @@ test("crucial: a change not committed on a listed path is a warning, and fails n
   assert.match(c.out, /^crucial_ok true /);
   const all = [pending("CLAUDE.md", "CLAUDE.md"), pending(A, A), pending("scripts/a.mjs", "scripts/"), pending("scripts/a2.mjs", "scripts/"),
     pending("scripts/b.mjs", "scripts/"), pending("scripts/c.sh", "scripts/"), pending("scripts/d.mjs", "scripts/"), pending("scripts/untracked.mjs", "scripts/"),
-    pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/�.mjs", "scripts/")];
+    pending('"scripts/x\\ny.mjs"', "scripts/"), pending("scripts/\u00e9.mjs", "scripts/"), pending("scripts/\uFFFD.mjs", "scripts/")];
   assert.deepEqual(c.warnings, all);
   // Where core.fileMode is off, a mode git would not record is no change: a tracked file keeps its index mode (scripts/run.sh
   // stays 100755) and a link stays a link (scripts/l); the bytes still count.
@@ -1696,7 +1697,7 @@ test("crucial: a change not committed on a listed path is a warning, and fails n
 // entry are not, as a commit does not take them.
 test("crucial: X51 takes git's view of what a commit would record", () => {
   const r = repo([["base", [], { [L]: "scripts/\n", "scripts/a.mjs": "a\n", "scripts/b.mjs": "b\n", "scripts/c.mjs": "c\n", "scripts/m.sh": "m\n",
-    "scripts/q.mjs": "q\n", "scripts/p/x.sh": "x\n", "scripts/l": { mode: "120000", text: "a.mjs" }, "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }],
+    "scripts/q.mjs": "q\n", "scripts/r.mjs": "r\n", "scripts/p/x.sh": "x\n", "scripts/l": { mode: "120000", text: "a.mjs" }, "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }],
   ["theirs", ["base"], { "scripts/m.sh": "t\n" }], ["ours", ["base"], { "scripts/m.sh": { mode: "100755", text: "o\n" } }]], "ours", "base"), d = r.d;
   let c = check(d);
   expect(c, []); assert.deepEqual(c.warnings, []);
@@ -1709,6 +1710,7 @@ test("crucial: X51 takes git's view of what a commit would record", () => {
   git(d, ["merge", "--abort"]);
   writeFileSync(join(d, "scripts", "a.mjs"), "a2\n"); git(d, ["add", "scripts/a.mjs"]); git(d, ["restore", "--source=HEAD", "--worktree", "scripts/a.mjs"]);
   git(d, ["rm", "-q", "--cached", "scripts/c.mjs"]);
+  git(d, ["mv", "scripts/r.mjs", "scripts/r2.mjs"]);
   git(d, ["rm", "-q", "--cached", "scripts/sub"]); rmSync(join(d, "scripts", "sub"), { recursive: true, force: true }); writeFileSync(join(d, "scripts", "sub"), "s\n"); git(d, ["add", "scripts/sub"]);
   rmSync(join(d, "scripts", "b.mjs"));
   const sock = spawnSync("python3", ["-c", "import socket, sys; socket.socket(socket.AF_UNIX).bind(sys.argv[1])", join(d, "scripts", "b.mjs")], { encoding: "utf8" });
@@ -1720,7 +1722,8 @@ test("crucial: X51 takes git's view of what a commit would record", () => {
   c = check(d);
   expect(c, []); assert.match(c.out, /^crucial_ok true /);
   assert.deepEqual(c.warnings, [pending("scripts/a.mjs", "scripts/"), pending("scripts/b.mjs", "scripts/"), pending("scripts/c.mjs", "scripts/"), pending("scripts/emb/", "scripts/"),
-    pending("scripts/l", "scripts/"), pending("scripts/p", "scripts/"), pending("scripts/p/x.sh", "scripts/"), pending("scripts/sub", "scripts/")]);
+    pending("scripts/l", "scripts/"), pending("scripts/p", "scripts/"), pending("scripts/p/x.sh", "scripts/"), pending("scripts/r.mjs", "scripts/"),
+    pending("scripts/r2.mjs", "scripts/"), pending("scripts/sub", "scripts/")]);
   // Back at HEAD, then a sparse checkout without plan/: the list and the anchor file are skip-worktree entries, not deleted.
   rmSync(join(d, "scripts", "b.mjs")); rmSync(join(d, "scripts", "p")); git(d, ["update-index", "--no-assume-unchanged", "scripts/q.mjs"]);
   git(d, ["config", "core.fileMode", "true"]); git(d, ["reset", "-q", "--hard"]); git(d, ["clean", "-qffd", "--", "scripts", "lib"]);
@@ -1734,7 +1737,7 @@ test("crucial: X51 takes git's view of what a commit would record", () => {
 // X51 (third review TC1): at most 50 changes are named, then one line counts the rest; a git status that fails is one warning,
 // never a crash. The check ends by setting its exit code, so every line it wrote reaches the reader, however many.
 test("crucial: X51 names at most 50 changes and never throws, and every failure line reaches the reader", () => {
-  const r = repo([["base", [], { [L]: "scripts/\n", "scripts/a.mjs": "a\n", "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }]]), d = r.d;
+  const r = repo([["base", [], { [L]: "scripts/\nlib/*\n", "scripts/a.mjs": "a\n", "lib/x": "x\n", "scripts/sub": ["160000", "0123456789abcdef0123456789abcdef01234567"] }]]), d = r.d;
   mkdirSync(join(d, "scripts", "many"));
   for (let i = 0; i < 60; i++) writeFileSync(join(d, "scripts", "many", `f${String(i).padStart(2, "0")}.mjs`), `${i}\n`);
   let c = check(d);
@@ -1748,6 +1751,10 @@ test("crucial: X51 names at most 50 changes and never throws, and every failure 
   expect(c, []); assert.match(c.out, /^crucial_ok true /);
   assert.equal(c.warnings.length, 1); assert.match(c.warnings[0], /^warning: git status failed \(fatal: not a git repository: \/nonexistent\/x\); changes not committed are not named$/);
   rmSync(join(d, "scripts", "sub", ".git"));
+  // An untracked nested repository under a * entry: git names its folder with a final /, matched without it.
+  git(d, ["init", "-q", join(d, "lib", "emb")]);
+  assert.deepEqual(check(d).warnings, [pending("lib/emb/", "lib/*")]);
+  rmSync(join(d, "lib", "emb"), { recursive: true });
   // 3,000 untagged task lines written since the anchor: 3,000 failure lines, all of them read (about 150 KB).
   commit(d, { "specs/PX/tasks.md": Array.from({ length: 3000 }, (_, i) => `- [ ] T${i} Write it\n`).join("") });
   c = check(d);
