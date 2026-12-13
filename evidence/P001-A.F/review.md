@@ -15,7 +15,7 @@ of 0.21 to 3.21 [measured].
 | F-E3: "poll interval 2 ms" was the sleep after a refused try, printed as a constant; measured gaps reach 6 ms, and 45 ms for the first try (fetch's lazy load) | minor | wrong label | The largest gap per run is measured and printed as the resolution; fetch is warmed before the first spawn | c2b16e1 |
 | F-E4: the R3 guard did not check the body's `status` value or that `type`, `title` and `correlationId` are present (deliberate-only) | minor | missing guard | Checked | c2b16e1 |
 | F-C2: R7 says every command is a `$ ` line; the reads, builds, spawns and stopped requests had none | minor | output gap | Each has its `$ ` line; the spawn line names `$URL`, never the URL | c2b16e1 |
-| F-E5: the re-run's memory fell outside the stated spread (after N 127,424 to 137,396 KiB against 128,924 to 130,040) at a load of 3.1 to 3.2 against 1.4 to 1.5 | minor | wording | The Measured section, refilled from the new run, says the spread depends on load and gives both ranges | 91569b1, T007 refill |
+| F-E5: the re-run's memory fell outside the stated spread (after N 127,424 to 137,396 KiB against 128,924 to 130,040) at a load of 3.1 to 3.2 against 1.4 to 1.5 | minor | wording | The Measured section, refilled from the new run, says the spread depends on load and gives both ranges | 91569b1, 30bb862 |
 
 The head's ruling: the tool is throwaway and deleted in the closing commit, so its minors are fixed in the same new tool commit
 rather than handed to a follow-up pocket. F-E1 changes the tool, so the run is repeated in full at c2b16e1 on a quiet machine

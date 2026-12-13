@@ -6,7 +6,7 @@ folds. No production code, no tests, no red log, no defect list.
 | file | change |
 |---|---|
 | `specs/P001-A.F/spec.md`, `plan.md`, `tasks.md` | new (T001); the spec's Measured section filled by T004 |
-| `evidence/P001-A.F/spike.mjs` | new in the tool commit a3c9a79 (T002); deleted in the closing commit (T009); back with `git show` |
+| `evidence/P001-A.F/spike.mjs` | new in the tool commit a3c9a79 (T002), made again in the tool commit c2b16e1 (T007 fix pass); deleted in the closing commit (T009); back with `git show` |
 | `evidence/P001-A.F/spike.txt` | new: R1 to R5, the tool's output unchanged, its first line naming the tool's commit and path (T003) |
 | `evidence/P001-A.F/review.md` | new: the review's typed findings and their answers (T006 to T008) |
 | `<scratch>/proposals.md` (not committed) | an entry for `plan/02-decision-register.md` only if ruled; F's section, report line and row F for `reports/P001-A.md`; the line for `HANDOFF.md` (T005) |
@@ -18,7 +18,7 @@ output in one file).
 
 ## The tool (T002 writes it; R1 to R5)
 
-`evidence/P001-A.F/spike.mjs`, Node 24, no dependencies, one file of 150 lines (a3c9a79). It runs as root (the bootstrap and
+`evidence/P001-A.F/spike.mjs`, Node 24, no dependencies, one file of 150 lines at a3c9a79 and 157 at c2b16e1. It runs as root (the bootstrap and
 `runuser` need it), takes one argument, a new clean worktree of the tool commit, refuses to run from any other worktree or with
 an uncommitted tool, and writes everything to stdout. `--dry` makes the short run of ruling F4 (1 start, N=50, 1 build) and
 allows an uncommitted tool; its output is never committed. Every part prints `/proc/loadavg` at its start and end (F4). Its
