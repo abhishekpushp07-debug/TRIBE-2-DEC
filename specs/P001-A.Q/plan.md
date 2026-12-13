@@ -50,7 +50,7 @@ From the main checkout: make a new detached worktree of the tool commit in the s
 `env -u NODE_OPTIONS PATH=/opt/node24/bin:$PATH node <scratch>/q-run/evidence/P001-A.Q/spike.mjs <scratch>/q-run > <scratch>/spike.txt`
 (the session's shell sets `NODE_OPTIONS`, which the tool refuses), copy the
 file unchanged to `evidence/P001-A.Q/spike.txt`, and remove the worktree with `git worktree remove --force`. It runs only on the
-head's word, when no other heavy job runs here: a mutation run is going on as this is written, and T003 waits for its end. A run
+head's word, when no other heavy job runs here. A run
 that fails a guard is fixed in the tool (a new tool commit) and run again in full; the output is never edited (R5).
 
 ## Hygiene block (R6; before each evidence commit, on the staged files)
