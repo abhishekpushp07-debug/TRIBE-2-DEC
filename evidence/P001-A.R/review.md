@@ -1,11 +1,11 @@
 # P001-A.R · Review, typed and graded (Rule 72)
 
-## T006: one Opus reviewer, both pairs of lenses (13 Dec 2026, on c83ca4d): 1 blocker, 4 majors, 5 minors
+## T006: one Opus reviewer, both pairs of lenses (13 Dec 2026, on c83ca4d): 1 blocker, 4 majors, 4 minors
 
 The reviewer re-ran the transcript in one shell (curl 8.5.0): byte-identical to `sources.txt` (lines 2 to 331). Every other
 citation and count checked out (12 forced tables, 10 uuid keys, 23 pages, 139 facts, 9 not found, 8 matched, 6 not documented), as
 did the head's standby grep; R1, R3, R5, R6 and R7 were met, R2 apart from line 2, R4 for Standard Edition only, R8 not (an unnamed
-pocket). R-C4 holds two points, typed as two rows. `sN` is line N of `evidence/P001-A.R/sources.txt` after T002's second run.
+pocket). R-C4 holds two points, typed as two rows of one finding (nine findings in all). `sN` is line N of `evidence/P001-A.R/sources.txt` after T002's second run.
 
 T002 ran again (made at c83ca4d): the same script with 13 added lines (9 facts, 8 found); 23 pages, 148 facts, 138 found, 10 not
 found; two runs byte-identical; every old line unchanged but the first (the commit), and every `:n` of the spec re-mapped (difflib:
@@ -24,5 +24,5 @@ found; two runs byte-identical; every old line unchanged but the first (the comm
 | R-E4: a deploy overlaps the pools, 10 + 10 + 1 = 21 of 22; the 4 GiB cap (97 connections) bounds later sizing | minor | missing fact | Both in R3 and row 13 [inferred]; the cap's bound is P002-A.Q's, since no row of `plan/05-builders-all.csv` or the register gives the sizing to P084 | T007 |
 | R-E5: "backups have no published price" overstated one pattern on one page; a Hinglish restatement R does not owe; R5 missed the PMM step | minor | overstated fact | Backups "not found on the two pricing pages read" (s96, s117); the restatement dropped from the proposals (D-195 :724); R5 quotes "CREATE EXTENSION IF NOT EXISTS pg_stat_statements", run by doadmin in each database on Standard (s190, s192) | 9449805 (T002 again), T007 |
 
-The head's ruling: R is a doc pocket whose minors sit in the same reads and text as its majors, so all ten are fixed in this pass
+The head's ruling: R is a doc pocket whose minors sit in the same reads and text as its majors, so all nine are fixed in this pass
 rather than handed to a follow-up pocket; T002 ran again for the new facts (138 of 148 found).

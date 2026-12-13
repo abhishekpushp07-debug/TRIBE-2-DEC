@@ -2,7 +2,7 @@
 
 Phase P001-A (Build), pocket R, a doc pocket (D-167), re-aimed by D-195 (register :713, :721; `reports/P001-A.md:27`); level L3
 (D-226): one agent, one Opus review. Guide source: `memory/product/TRIBE-BUILD-GUIDE/phases/P001.md:72` (a Supabase sheet in
-Mumbai, which D-195 re-aims). Version 2, 13 Dec 2026 (T007: the review's ten findings fixed). Changes a screen: no
+Mumbai, which D-195 re-aims). Version 2, 13 Dec 2026 (T007: the review's nine findings fixed). Changes a screen: no
 
 ## Restatement
 
