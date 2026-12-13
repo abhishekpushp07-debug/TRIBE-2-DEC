@@ -1,0 +1,305 @@
+
+== Versions, the base, and what HEAD adds to it
+
+$ git --version; node --version; git rev-parse --short tribe; git merge-base HEAD tribe | cut -c1-7
+git version 2.43.0
+v24.22.3
+2e97ae7
+d5f0d26
+[exit 0]
+
+$ git diff --name-only "$BASE" HEAD | cut -d/ -f1-2 | sort | uniq -c
+      3 specs/P001-A.LINT
+[exit 0]
+
+$ node scripts/gate.mjs check
+{"gate_ok":true,"phase":"P001-A","red_logs":188,"production_files_changed":19,"problems":[]}
+[exit 0]
+
+== B1: the own-file set (lintable, tracked, outside dist/, under scripts apps packages db); own = added since the phase base a627e97 (gate.config.json:3), inherited = present at a627e97
+
+$ git ls-tree -r --name-only "$BASE" -- $DIRS | grep -E "$LINTABLE" | grep -v -E "(^|/)dist/" | tee "$T/all.txt" | sed -E "s/.*\.//" | sort | uniq -c
+     63 mjs
+      5 py
+     13 sh
+     47 ts
+[exit 0]
+
+$ git diff --name-only --diff-filter=A "$PB" "$BASE" -- $DIRS | grep -E "$LINTABLE" | grep -v -E "(^|/)dist/" | tee "$T/own.txt" | sed -E "s/.*\.//" | sort | uniq -c; echo "own: $(wc -l < "$T/own.txt"), inherited: $(grep -v -x -F -f "$T/own.txt" "$T/all.txt" | wc -l)"
+     18 mjs
+      2 py
+      2 sh
+own: 22, inherited: 106
+[exit 0]
+
+$ grep -v -x -F -f "$T/own.txt" "$T/all.txt" | cut -d/ -f1-2 | sort | uniq -c
+     19 apps/api
+      1 apps/issuer
+      1 apps/shim
+      8 apps/worker
+      1 db/lint.mjs
+      1 db/migrate.mjs
+      1 db/rehearse.mjs
+      1 db/sql-helpers.mjs
+      2 db/test
+      1 db/testdb.mjs
+      6 packages/contracts
+      6 packages/fixtures
+      5 packages/policy
+      6 packages/validators
+      1 scripts/briefing-check.mjs
+      1 scripts/context-overhead.mjs
+      1 scripts/contract-diff.mjs
+      1 scripts/cpu-quota.mjs
+      1 scripts/doubles.mjs
+      1 scripts/evidence-pack.mjs
+      1 scripts/founder-check.mjs
+      1 scripts/gate.mjs
+      1 scripts/legacy-counts.py
+      1 scripts/legacy-probe.sh
+      1 scripts/load-health.mjs
+      1 scripts/metro-consumer-check.sh
+      1 scripts/mobile-lint.mjs
+      1 scripts/mobile-switch.sh
+      1 scripts/numbers-lint.mjs
+      1 scripts/p001
+      1 scripts/p004-meters.mjs
+      1 scripts/pg-bootstrap.sh
+      1 scripts/planted.mjs
+      1 scripts/progress.py
+      1 scripts/redlog.mjs
+      1 scripts/rehearsal-report.mjs
+      1 scripts/restore-smoke.sh
+      1 scripts/rollback-legacy.sh
+      1 scripts/scan-logs.mjs
+      1 scripts/secret-scan.sh
+      1 scripts/slow-query-report.sh
+      1 scripts/strikes.mjs
+      1 scripts/suite-check.mjs
+      1 scripts/switch-to-engine.sh
+     15 scripts/test
+      1 scripts/test-db.sh
+      1 scripts/ui-runner.mjs
+[exit 0]
+
+== B2: TS and JS files failing prettier --check at width 100 (prettier on PATH, not the pin 3.10.2; no config read)
+
+$ prettier --version; grep -E "\.(ts|mjs|js|cjs)$" "$T/own.txt" > "$T/ownjs.txt"; wc -l < "$T/ownjs.txt"; prettier --no-config --no-editorconfig --print-width 100 --check $(cat "$T/ownjs.txt") 2>&1 | grep -c "^\[warn\] [a-z]"
+3.8.1
+18
+18
+[exit 0]
+
+$ grep -E "\.(ts|mjs|js|cjs)$" "$T/all.txt" > "$T/alljs.txt"; wc -l < "$T/alljs.txt"; prettier --no-config --no-editorconfig --print-width 100 --check $(cat "$T/alljs.txt") 2>&1 | grep "^\[warn\] [a-z]" | sed "s/^\[warn\] //" | tee "$T/pfail.txt" | wc -l
+110
+108
+[exit 0]
+
+== B3: skip lines. Folder lines: top-level folders with lintable tracked files outside the four folders. File lines need the pinned tools (skip.sh, T006); the lower bound here is the union of files failing a check this base can run
+
+$ git ls-tree -r --name-only "$BASE" | grep -E "$LINTABLE" | grep -v -E "^(scripts|apps|packages|db)/" | cut -d/ -f1 | sort | uniq -c
+      3 .emergent
+    443 backend
+     34 docs
+      1 eslint.config.mjs
+     17 evidence
+     59 frontend
+    143 legacy
+      4 memory
+     35 mobile
+      1 plan
+     13 test_reports
+     27 tests
+[exit 0]
+
+$ ruff --version; grep -E "\.py$" "$T/all.txt" | xargs ruff format --isolated --line-length 100 --check 2>&1 | grep "^Would reformat" | sed "s/^Would reformat: //" | tee "$T/rfail.txt"
+ruff 0.16.9
+[exit 0]
+
+$ grep -E "\.sh$" "$T/all.txt" | xargs awk "length > 100 { print FILENAME }" | sort -u | tee "$T/sfail.txt"
+scripts/legacy-probe.sh
+scripts/metro-consumer-check.sh
+scripts/mobile-switch.sh
+scripts/p001/android-sdk.sh
+scripts/p001/platform-facts.sh
+scripts/pg-bootstrap.sh
+scripts/pg-install.sh
+scripts/restore-smoke.sh
+scripts/rollback-legacy.sh
+scripts/secret-scan.sh
+scripts/slow-query-report.sh
+scripts/switch-to-engine.sh
+scripts/test-db.sh
+[exit 0]
+
+$ grep -E "\.(py|sh)$" "$T/all.txt" | xargs wc -l | awk "\$1 > 250 && \$2 != \"total\" { print \$2 }" | tee "$T/big.txt"
+scripts/progress.py
+[exit 0]
+
+$ cat "$T/pfail.txt" "$T/rfail.txt" "$T/sfail.txt" "$T/big.txt" | sort -u | wc -l
+122
+[exit 0]
+
+== B4: own ESLint problems under the version 1 config: the plugins (typescript-eslint, sonarjs, unicorn, import-x) are not installed here and installs wait (the head's word); measured at T006. Core rules only, own and all .mjs, ESLint on PATH, no config read:
+
+$ eslint --version; grep -E "\.mjs$" "$T/all.txt" > "$T/mjs.txt"; wc -l < "$T/mjs.txt"; eslint --no-config-lookup --no-inline-config -f json --rule "{\"complexity\":[\"error\",{\"max\":8,\"variant\":\"modified\"}],\"max-depth\":[\"error\",3],\"max-lines-per-function\":[\"error\",40],\"max-params\":[\"error\",3],\"max-lines\":[\"error\",250],\"max-nested-callbacks\":[\"error\",3]}" $(cat "$T/mjs.txt") > "$T/core.json"; node -e "const r=require(process.env.T+\"/core.json\"),c={};let f=0;for(const x of r){if(x.messages.length)f++;for(const m of x.messages)c[m.ruleId]=(c[m.ruleId]||0)+1}console.log(JSON.stringify(c),\"files with a problem:\",f)"
+v10.1.0
+63
+{"max-lines-per-function":9,"complexity":23,"max-depth":8,"max-params":19,"max-lines":8} files with a problem: 24
+[exit 0]
+
+== B5: node_modules in each checkout of the clone (paths masked)
+
+$ git worktree list --porcelain | grep -c "^worktree "; git worktree list --porcelain | awk "/^worktree /{p=\$2} /^branch /{print p, \$2} /^detached/{print p, \"(detached)\"}" | while read -r p b; do n="$p/node_modules"; if [ -L "$n" ]; then [ -e "$n" ] && s="link, resolves" || s="link, dangling"; elif [ -d "$n" ]; then s="folder"; else s="none"; fi; echo "${b#refs/heads/}: $s"; done
+11
+tribe: link, dangling
+lint-v1: none
+riv-v1: none
+s-v1: none
+s4: link, dangling
+v-v1: none
+w-v1: none
+gp-crucial2: link, dangling
+(detached): none
+maps-fold: none
+(detached): none
+[exit 0]
+
+== B6: tools on PATH (version only)
+
+$ for t in prettier ruff mypy jscpd lizard shellcheck shfmt tsc eslint; do printf "%s: " "$t"; command -v "$t" > /dev/null && "$t" --version 2>&1 | head -1 || echo absent; done
+prettier: 3.8.1
+ruff: ruff 0.16.9
+mypy: mypy 2.3.1 (compiled: yes)
+jscpd: absent
+lizard: absent
+shellcheck: absent
+shfmt: absent
+tsc: Version 6.0.2
+eslint: v10.1.0
+[exit 0]
+
+== B7: progress.py: raw lines, lines formatted at 100 (ruff format on PATH), non-blank non-comment lines of that, and the command whitelist
+
+$ wc -l < scripts/progress.py; ruff format --isolated --line-length 100 - < scripts/progress.py > "$T/p.py"; wc -l < "$T/p.py"; grep -c -v -E "^\s*(#|$)" "$T/p.py"; grep -n -E "test\\\\?\.(m?js|ts)" scripts/progress.py | cut -c1-140
+642
+895
+768
+213:    return [word for word in command.split() if word.endswith(".test.mjs")]
+329:                        r"| --test-concurrency=\d+| --test-timeout=\d+)*( [\w-][\w.-]*(/[\w-][\w.-]*)*\.test\.mjs)+", command) is not No
+[exit 0]
+
+== B8: inline markers in the four folders (outside dist/)
+
+$ git grep -n -I -E "eslint-disable|prettier-ignore|fmt: *(off|skip)|noqa|type: *ignore|@ts-(expect-error|ignore|nocheck)|jscpd:ignore|lizard forgive|shellcheck +disable|pylint: *disable" "$BASE" -- $DIRS ":!:*dist/*" | sed "s/^$BASE://" > "$T/m.txt"; wc -l < "$T/m.txt"; cut -d: -f1 "$T/m.txt" | sort -u | wc -l; grep -o -E "eslint-disable|prettier-ignore|noqa|type: *ignore|@ts-[a-z-]+|jscpd:ignore|lizard forgive|shellcheck +disable|pylint: *disable" "$T/m.txt" | sort | uniq -c; grep -v -E "\.test\.|/test/" "$T/m.txt" | cut -d: -f1,2
+18
+12
+     17 eslint-disable
+      1 shellcheck disable
+scripts/p001/platform-facts.sh:5
+scripts/ui-runner.mjs:31
+[exit 0]
+
+== B9: test files over 250 lines, raw and formatted at 100 (prettier on PATH); functions over 40 lines in .mjs are in B4
+
+$ grep -E "(\.test\.|/test/).*\.(ts|mjs)$" "$T/all.txt" | while read -r f; do r=$(wc -l < "$f"); p=$(prettier --no-config --no-editorconfig --print-width 100 "$f" | wc -l); [ "$r" -gt 250 ] || [ "$p" -gt 250 ] && echo "$r $p $f"; done | sort -rn | tee "$T/t.txt"; echo "over 250 raw: $(awk "\$1>250" "$T/t.txt" | wc -l), formatted: $(awk "\$2>250" "$T/t.txt" | wc -l)"
+1732 3213 scripts/test/p001-progress.test.mjs
+1029 2101 scripts/test/gate.test.mjs
+699 1467 scripts/test/mutate.test.mjs
+530 1037 scripts/test/pack.test.mjs
+481 871 scripts/test/summaries.test.mjs
+427 810 scripts/test/budget.test.mjs
+365 598 scripts/test/p001-android-sdk.test.mjs
+300 580 scripts/test/pg/p001-pg-restart.test.mjs
+234 550 scripts/test/suite.test.mjs
+204 447 scripts/test/mobile-lint.test.mjs
+199 549 apps/worker/test/outbox.test.ts
+196 474 apps/api/test/auth.test.ts
+179 285 apps/api/test/api.test.ts
+178 386 db/test/spine.test.mjs
+155 392 scripts/test/p001-platform-facts.test.mjs
+153 413 db/test/accounts.test.mjs
+139 391 apps/api/test/commands.test.ts
+133 278 apps/api/test/isolation.test.ts
+117 261 scripts/test/tools.test.mjs
+116 292 scripts/test/e2e/auth.e2e.mjs
+99 280 scripts/test/e2e/mobile.e2e.mjs
+over 250 raw: 8, formatted: 21
+[exit 0]
+
+== B10: jscpd is not on PATH and installs wait; measured at T006
+
+== B11: make lint cannot run here (no node_modules in this worktree, and installs wait); timed at T020
+
+== B12: the in-flight tips (ruling Q4): each local branch not merged into tribe, its pocket (the id its commits since tribe name most), and that pocket's ledger status. In flight: a pocket's tip whose row is not done (no row is not done), LINT's own excepted; a branch naming no pocket is no pocket's tip. P001-A.CRUCIAL has no row of its own, it is the rest of GP (plan/04-builders-P001-P004.md:57)
+
+$ git branch --no-merged tribe --format="%(refname:short) %(objectname:short)" | while read -r b c; do p=$(git log --format=%s "tribe..$b" | grep -o -E "P0[0-9]{2}-[A-Z]\.[A-Z0-9]+" | sort | uniq -c | sort -rn | awk "NR==1{print \$2}"); q=${p/P001-A.CRUCIAL/P001-A.GP}; s=$(python3 -c "import csv,sys; print(next((r[2] for r in csv.reader(open(\"plan/progress.csv\")) if r[0]==sys.argv[1]),\"no row\"))" "${q:-none}"); echo "$b $c ${p:-no pocket id} ${q:+row $q} $s"; done | tee "$T/b12.txt"; awk "\$3 != \"no\" && \$3 != \"P001-A.LINT\" && \$NF != \"done\" { print \"in flight:\", \$1, \$2, \$3 }" "$T/b12.txt"
+gp-crucial2 4532ec1 P001-A.CRUCIAL row P001-A.GP todo
+lint-v1 669d14a P001-A.LINT row P001-A.LINT todo
+main 2cd5df6 no pocket id  no row
+maps-fold 6c42041 no pocket id  no row
+rework-B2 7c8d623 P001-A.B row P001-A.B done
+rework-PROG3 8fcb038 P001-A.PROG row P001-A.PROG done
+riv-v1 92fe51d P001-A.RIV row P001-A.RIV no row
+s-v1 e0119e7 P001-A.S row P001-A.S todo
+s4 d4ed0ff P001-A.S4 row P001-A.S4 todo
+v-v1 a8eb0c4 P001-A.V row P001-A.V todo
+w-v1 22d6b5b P001-A.W row P001-A.W todo
+in flight: gp-crucial2 4532ec1 P001-A.CRUCIAL
+in flight: riv-v1 92fe51d P001-A.RIV
+in flight: s-v1 e0119e7 P001-A.S
+in flight: s4 d4ed0ff P001-A.S4
+in flight: v-v1 a8eb0c4 P001-A.V
+in flight: w-v1 22d6b5b P001-A.W
+[exit 0]
+
+== B13: tracked .js and .cjs files outside dist/ and node_modules, and which use CommonJS
+
+$ git ls-tree -r --name-only "$BASE" | grep -E "\.(js|cjs)$" | grep -v -E "(^|/)(dist|node_modules)/" | tee "$T/js.txt" | cut -d/ -f1-2 | sort | uniq -c; xargs grep -l -E "require\(|module\.exports" < "$T/js.txt" | cut -d/ -f1-2 | sort | uniq -c
+      3 evidence/paused-2026-12-08
+      1 evidence/simplicity-audit
+      1 frontend/craco.config.js
+      2 frontend/plugins
+      1 frontend/postcss.config.js
+     40 frontend/src
+      1 frontend/tailwind.config.js
+     10 legacy/mobile
+      1 mobile/metro.config.js
+      6 mobile/scripts
+      1 evidence/simplicity-audit
+      1 frontend/craco.config.js
+      2 frontend/plugins
+      1 frontend/postcss.config.js
+      1 frontend/tailwind.config.js
+      8 legacy/mobile
+      1 mobile/metro.config.js
+      6 mobile/scripts
+[exit 0]
+
+$ echo "nearest package.json is the root one:"; while read -r f; do d=$(dirname "$f"); while [ "$d" != . ] && [ ! -f "$d/package.json" ]; do d=$(dirname "$d"); done; [ "$d" = . ] && { grep -q -E "require\(|module\.exports" "$f" && echo "$f (CommonJS)" || echo "$f"; }; done < "$T/js.txt"; true
+nearest package.json is the root one:
+evidence/paused-2026-12-08/workflows/pocket-build.js
+evidence/paused-2026-12-08/workflows/pocket-review.js
+evidence/paused-2026-12-08/workflows/signin-decision.js
+evidence/simplicity-audit/cut-product/branches.cjs (CommonJS)
+[exit 0]
+
+== B14: the pins are not installed here and installs wait (the head's word); measured at T004
+
+== B15: part folders under apps/api/src
+
+$ find apps/api/src -mindepth 1 -maxdepth 1 -type d | sort
+apps/api/src/testing
+[exit 0]
+
+== B16: D-166's heading and its lines D-200 cites (420 code lines; the .test.ts whitelist)
+
+$ grep -n "^## D-166" plan/02-decision-register.md; sed -n "162p;182p" plan/02-decision-register.md | cut -c1-110; grep -n -E "420|test\.ts" plan/02-decision-register.md | cut -c1-90
+169:## D-166 · progress.py version 4: about 280 typed lines, and a 4-column ledger
+    - pytest: a `<failure>`, not an `<error>`.
+  - Node 24 has no XML parser: `node -p "[require('module').builtinModules.filter(m=>/xml|sax|dom/i.test(m)), 
+837:  - D-166 at register :162 (progress.py may have 420 formatted code lines) and :182 (t
+843:  - [measured] Format: prettier at 100 takes own JS at the measured commits from 1,651
+863:  - 6 · Own JS becomes `.ts` (not `.mts`) in steps, run by Node's type stripping: new
+878:  - M7, M11 · scripts/progress.py may have 420 formatted code lines (D-166's sketch a
+[exit 0]
