@@ -140,6 +140,10 @@ Filled by T004 from `evidence/P001-A.S/spike.txt`.
 3. Dependencies. (A) I's Compose and Media3 libraries, so R8 and the peak meet the real stack; (B) an app with no libraries;
    (C) both, as two projects. Default: A.
 
+The head's rulings (13 Dec 2026): each question takes its default (1 A, 2 A, 3 A). T002's tool is written now; its dry run and
+T003's run wait for the head's word, after the mutation run that is using this machine ends (a loaded machine can turn a
+mutant's timeout into a false catch there, and would spoil S's times here).
+
 ## Assumptions
 
 `~/android-sdk` and JDK 21 stay as on 13 Dec; services.gradle.org and Google's Maven with its Maven Central mirror (D-158)
