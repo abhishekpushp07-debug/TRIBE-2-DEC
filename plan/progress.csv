@@ -17,11 +17,11 @@ P001-A.O,LiveKit feasibility,done,63e8ddaa331f04e543edc51667e3ac1345ba1779
 P001-A.P,Payment sandbox feasibility,done,b544b1cef94507191d166501af9fa45efefb9843
 P001-A.Q,Identity issuer feasibility,done,062924b745b1e8e738d0ee4e9b8a721dce435868
 P001-A.R,Supabase,done,1881d0ed4eafef17e826b42c3dbf8d6bf1f7188e
-P001-A.S,Android build path,todo,
+P001-A.S,Android build path,done,01c06d86b8a87b6143849e8c6a46bf29eb8f5fb3
 P001-A.T,Baseline numbers,done,708e5f06d4395a4729f4523ff6b7dd8b9efc4aec
 P001-A.U,Findings report,done,32f95608be379544b840227267c639952f429a82
 P001-A.V,Wiring ADR,done,6a4c793c4d809a7410ca4f6946ab3f43af82ae00
-P001-A.W,Delete the spike code,todo,
+P001-A.W,Delete the spike code,done,d755e2e5ab85129922aff15e9ff86a8a65a6469a
 P001-A.X,Decision register,todo,
 P001-A.Y,Update try/STATUS.md and HANDOFF.md,todo,
 P001-A.Z,Close,todo,
@@ -3732,3 +3732,4 @@ P100-B.1,Benchmark run,todo,
 P100-B.2,Design gate,todo,
 P100-B.3,Independent review,todo,
 P100-B.4,Device regression,todo,
+P001-A.RIV,"Rival metrics: OnlyFans and Classplus columns, creator-economy and class rows (D-198)",done,403b2d550864d6421780cb15a2af28b8a9ef7631

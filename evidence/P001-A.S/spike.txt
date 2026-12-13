@@ -1,0 +1,264 @@
+# P001-A.S spike at d8fad35; the tool: git show d8fad35:evidence/P001-A.S/spike.mjs
+$ git rev-parse --show-toplevel
+<scratch>/s-run
+$ git status --porcelain -uall
+$ git cat-file -e HEAD:evidence/P001-A.S/spike.mjs
+# header: 2026-12-13T14:55:49.039Z, 1 cold and 3 warm builds
+# loadavg start: 6.01 7.07 6.95 7/278 32761
+$ mkdir <scratch>/s-run.run
+$ mkdir -p <scratch>/s-run.run/guh <scratch>/s-run.run/uhome <scratch>/s-run.run/jtmp <scratch>/s-run.run/android-user <scratch>/s-run.run/project/app/src/main/kotlin/dev/tribe/spike
+$ nproc
+4
+$ df -B1 --output=avail <scratch>/s-run.run
+      Avail
+39353810944
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 7219048 KiB, max_usage 14002240 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 15323432 kB
+$ java -version
+openjdk version "21.0.13.1" 2026-11-17
+OpenJDK Runtime Environment (build 21.0.13.1+2-1-24.04.1-Ubuntu)
+OpenJDK 64-Bit Server VM (build 21.0.13.1+2-1-24.04.1-Ubuntu, mixed mode, sharing)
+# loadavg end: 6.01 7.07 6.95 4/288 434
+# R4 · the SDK: a copy in the run folder
+# loadavg start: 6.01 7.07 6.95 6/288 434
+$ cp -a ~/android-sdk <sdk>
+$ grep -H '^Pkg.Revision=' <sdk>/platforms/android-37.2/source.properties <sdk>/build-tools/36.0.0/source.properties
+<sdk>/platforms/android-37.2/source.properties:Pkg.Revision=2
+<sdk>/build-tools/36.0.0/source.properties:Pkg.Revision=36.0.0
+$ find <sdk> -printf '%P\t%y\t%s\t%T@\n' | LC_ALL=C sort | sha256sum
+4c1899415d5ff4ba67ebc25f5f4c2381b325f9347ba22c711be7ea7a34326e80  -   (29258 entries)
+$ find ~/android-sdk -printf '%P\t%y\t%s\t%T@\n' | LC_ALL=C sort | sha256sum
+4dc28cae3533fff44a4fc7fda1af599a57597a9ae51fe765304958f9b90047fc  -   (29258 entries)
+$ touch <scratch>/s-run.run/marker
+# loadavg end: 6.01 7.07 6.95 6/283 1175
+# R1 · the project
+# loadavg start: 6.01 7.07 6.95 6/283 1175
+$ cp -a <scratch>/s-run/evidence/P001-A.I/spike-project/gradlew <scratch>/s-run/evidence/P001-A.I/spike-project/gradle <scratch>/s-run.run/project
+# written from the tool's text: settings.gradle.kts, build.gradle.kts, app/build.gradle.kts, app/src/main/AndroidManifest.xml, app/src/main/kotlin/dev/tribe/spike/MainActivity.kt, app/src/main/kotlin/dev/tribe/spike/UnusedProbe.kt, gradle.properties
+$ wc -l settings.gradle.kts build.gradle.kts app/build.gradle.kts app/src/main/AndroidManifest.xml app/src/main/kotlin/dev/tribe/spike/MainActivity.kt app/src/main/kotlin/dev/tribe/spike/UnusedProbe.kt gradle.properties gradlew gradle/wrapper/gradle-wrapper.properties gradle/libs.versions.toml gradle/verification-metadata.xml
+     8 settings.gradle.kts
+     5 build.gradle.kts
+    38 app/build.gradle.kts
+    11 app/src/main/AndroidManifest.xml
+    24 app/src/main/kotlin/dev/tribe/spike/MainActivity.kt
+     6 app/src/main/kotlin/dev/tribe/spike/UnusedProbe.kt
+     7 gradle.properties
+   251 gradlew
+     8 gradle/wrapper/gradle-wrapper.properties
+    35 gradle/libs.versions.toml
+  3155 gradle/verification-metadata.xml
+  3548 total
+# <scratch>/s-run.run/guh/gradle.properties: 7 systemProp lines, the -D options of JAVA_TOOL_OPTIONS (Gradle's way through the proxy; never printed; removed at the end)
+$ stat -c %a <scratch>/s-run.run/guh/gradle.properties
+600
+# loadavg end: 6.01 7.07 6.95 7/284 1184
+# R1 to R3 · cold build
+# loadavg start: 6.01 7.07 6.95 8/284 1184
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 8248728 KiB, max_usage 14002240 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 15288468 kB
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain --no-build-cache :app:bundleRelease > <scratch>/s-run.run/cold.log 2>&1
+> Task :app:minifyReleaseWithR8
+> Task :app:bundleRelease
+BUILD SUCCESSFUL in 3m 45s
+50 actionable tasks: 50 executed
+wall clock 226.4 s, exit 0, peak of summed VmRSS 3819352 KiB, summed last VmHWM 3845824 KiB
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 12832148 KiB, max_usage 14002240 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 11476832 kB
+$ unzip -l <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  1302916  1981-01-01 01:01   base/dex/classes.dex
+---------                     -------
+  1302916                     1 file
+$ unzip -o -d <scratch>/s-run.run/dex-cold <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  inflating: <scratch>/s-run.run/dex-cold/base/dex/classes.dex
+$ <sdk>/build-tools/36.0.0/dexdump <scratch>/s-run.run/dex-cold/base/dex/classes.dex   # its "Class descriptor" lines of UnusedProbe and of MainActivity, counted in the tool
+UnusedProbe 0, MainActivity 1
+$ wc -l -c <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+  128881 16075351 <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+$ grep -c 'dev\.tribe\.spike\.UnusedProbe\b' <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt   # counted in the tool: any line naming the class
+0
+$ grep -cx 'dev\.tribe\.spike\.UnusedProbe' <scratch>/s-run.run/project/app/build/outputs/mapping/release/usage.txt   # counted in the tool: R8's list of removed code names the whole class
+1
+$ find app/build -name UnusedProbe.class -not -path 'app/build/outputs/*'
+app/build/intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes/dev/tribe/spike/UnusedProbe.class
+$ keytool -printcert -jarfile <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab   # only the Owner line
+Owner: C=US, O=Android, CN=Android Debug
+$ du -sb <scratch>/s-run.run/guh
+1058113754	<scratch>/s-run.run/guh
+# loadavg end: 11.81 9.12 7.77 8/342 4371
+# R1 to R3 · warm1 build
+# loadavg start: 11.81 9.12 7.77 8/343 4372
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 12887892 KiB, max_usage 14002240 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 11492452 kB
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain clean > <scratch>/s-run.run/warm1-clean.log 2>&1
+exit 0
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain --no-build-cache :app:bundleRelease > <scratch>/s-run.run/warm1.log 2>&1
+> Task :app:minifyReleaseWithR8
+> Task :app:bundleRelease
+BUILD SUCCESSFUL in 1m 14s
+50 actionable tasks: 47 executed, 3 up-to-date
+wall clock 74.9 s, exit 0, peak of summed VmRSS 4991676 KiB, summed last VmHWM 5019132 KiB
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 13903668 KiB, max_usage 14002244 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 9397884 kB
+$ unzip -l <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  1302916  1981-01-01 01:01   base/dex/classes.dex
+---------                     -------
+  1302916                     1 file
+$ unzip -o -d <scratch>/s-run.run/dex-warm1 <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  inflating: <scratch>/s-run.run/dex-warm1/base/dex/classes.dex
+$ <sdk>/build-tools/36.0.0/dexdump <scratch>/s-run.run/dex-warm1/base/dex/classes.dex   # its "Class descriptor" lines of UnusedProbe and of MainActivity, counted in the tool
+UnusedProbe 0, MainActivity 1
+$ wc -l -c <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+  128881 16075351 <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+$ grep -c 'dev\.tribe\.spike\.UnusedProbe\b' <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt   # counted in the tool: any line naming the class
+0
+$ grep -cx 'dev\.tribe\.spike\.UnusedProbe' <scratch>/s-run.run/project/app/build/outputs/mapping/release/usage.txt   # counted in the tool: R8's list of removed code names the whole class
+1
+$ find app/build -name UnusedProbe.class -not -path 'app/build/outputs/*'
+app/build/intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes/dev/tribe/spike/UnusedProbe.class
+$ keytool -printcert -jarfile <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab   # only the Owner line
+Owner: C=US, O=Android, CN=Android Debug
+$ du -sb <scratch>/s-run.run/guh
+1058136341	<scratch>/s-run.run/guh
+# loadavg end: 11.79 9.79 8.12 6/376 24480
+# R1 to R3 · warm2 build
+# loadavg start: 11.79 9.79 8.12 6/376 24480
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 13949908 KiB, max_usage 14002244 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 9367556 kB
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain clean > <scratch>/s-run.run/warm2-clean.log 2>&1
+exit 0
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain --no-build-cache :app:bundleRelease > <scratch>/s-run.run/warm2.log 2>&1
+> Task :app:minifyReleaseWithR8
+> Task :app:bundleRelease
+BUILD SUCCESSFUL in 59s
+50 actionable tasks: 47 executed, 3 up-to-date
+wall clock 60.1 s, exit 0, peak of summed VmRSS 5764364 KiB, summed last VmHWM 5792740 KiB
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 13040716 KiB, max_usage 14002244 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 9129032 kB
+$ unzip -l <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  1302916  1981-01-01 01:01   base/dex/classes.dex
+---------                     -------
+  1302916                     1 file
+$ unzip -o -d <scratch>/s-run.run/dex-warm2 <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  inflating: <scratch>/s-run.run/dex-warm2/base/dex/classes.dex
+$ <sdk>/build-tools/36.0.0/dexdump <scratch>/s-run.run/dex-warm2/base/dex/classes.dex   # its "Class descriptor" lines of UnusedProbe and of MainActivity, counted in the tool
+UnusedProbe 0, MainActivity 1
+$ wc -l -c <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+  128881 16075351 <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+$ grep -c 'dev\.tribe\.spike\.UnusedProbe\b' <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt   # counted in the tool: any line naming the class
+0
+$ grep -cx 'dev\.tribe\.spike\.UnusedProbe' <scratch>/s-run.run/project/app/build/outputs/mapping/release/usage.txt   # counted in the tool: R8's list of removed code names the whole class
+1
+$ find app/build -name UnusedProbe.class -not -path 'app/build/outputs/*'
+app/build/intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes/dev/tribe/spike/UnusedProbe.class
+$ keytool -printcert -jarfile <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab   # only the Owner line
+Owner: C=US, O=Android, CN=Android Debug
+$ du -sb <scratch>/s-run.run/guh
+1058159991	<scratch>/s-run.run/guh
+# loadavg end: 11.08 10.08 8.33 5/357 10644
+# R1 to R3 · warm3 build
+# loadavg start: 11.08 10.08 8.33 4/357 10644
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 13179460 KiB, max_usage 14002244 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 9122460 kB
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain clean > <scratch>/s-run.run/warm3-clean.log 2>&1
+exit 0
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --console=plain --no-build-cache :app:bundleRelease > <scratch>/s-run.run/warm3.log 2>&1
+> Task :app:minifyReleaseWithR8
+> Task :app:bundleRelease
+BUILD SUCCESSFUL in 51s
+50 actionable tasks: 47 executed, 3 up-to-date
+wall clock 51.4 s, exit 0, peak of summed VmRSS 5823744 KiB, summed last VmHWM 5851472 KiB
+$ cat $MEM/memory.usage_in_bytes $MEM/memory.max_usage_in_bytes $MEM/memory.limit_in_bytes; grep hierarchical_memory_limit $MEM/memory.stat; cat /sys/fs/cgroup/memory/memory.limit_in_bytes; grep -E '^Mem(Total|Available):' /proc/meminfo   # $MEM: the builds' own memory cgroup from /proc/self/cgroup, path not printed; bytes divided by 1024 in the tool
+own cgroup: usage 11944632 KiB, max_usage 14002244 KiB, limit 14002240 KiB, hierarchical_memory_limit 14002240 KiB
+mount root: limit 9007199254740988 KiB
+MemTotal 16473224 kB, MemAvailable 10709492 kB
+$ unzip -l <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+  1302916  1981-01-01 01:01   base/dex/classes.dex
+---------                     -------
+  1302916                     1 file
+$ unzip -o -d <scratch>/s-run.run/dex-warm3 <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab 'base/dex/classes*.dex'
+Archive:  <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab
+  inflating: <scratch>/s-run.run/dex-warm3/base/dex/classes.dex
+$ <sdk>/build-tools/36.0.0/dexdump <scratch>/s-run.run/dex-warm3/base/dex/classes.dex   # its "Class descriptor" lines of UnusedProbe and of MainActivity, counted in the tool
+UnusedProbe 0, MainActivity 1
+$ wc -l -c <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+  128881 16075351 <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt
+$ grep -c 'dev\.tribe\.spike\.UnusedProbe\b' <scratch>/s-run.run/project/app/build/outputs/mapping/release/mapping.txt   # counted in the tool: any line naming the class
+0
+$ grep -cx 'dev\.tribe\.spike\.UnusedProbe' <scratch>/s-run.run/project/app/build/outputs/mapping/release/usage.txt   # counted in the tool: R8's list of removed code names the whole class
+1
+$ find app/build -name UnusedProbe.class -not -path 'app/build/outputs/*'
+app/build/intermediates/built_in_kotlinc/release/compileReleaseKotlin/classes/dev/tribe/spike/UnusedProbe.class
+$ keytool -printcert -jarfile <scratch>/s-run.run/project/app/build/outputs/bundle/release/app-release.aab   # only the Owner line
+Owner: C=US, O=Android, CN=Android Debug
+$ du -sb <scratch>/s-run.run/guh
+1058183176	<scratch>/s-run.run/guh
+# loadavg end: 11.31 10.33 8.53 7/367 25043
+# stop
+# loadavg start: 11.31 10.33 8.53 8/367 25043
+$ cd <scratch>/s-run.run/project && env -i PATH="$PATH" HOME="$HOME" JAVA_HOME="$JAVA_HOME" GRADLE_USER_HOME='<scratch>/s-run.run/guh' ANDROID_HOME='<sdk>' ANDROID_USER_HOME='<scratch>/s-run.run/android-user' GRADLE_OPTS='-Duser.home=<scratch>/s-run.run/uhome -Djava.io.tmpdir=<scratch>/s-run.run/jtmp' ./gradlew --stop
+Stopping Daemon(s)
+1 Daemon stopped
+$ kill -TERM 2237 2681   # every process whose command line holds the run folder
+none left after 10 s
+$ rm <scratch>/s-run.run/guh/gradle.properties
+# loadavg end: 11.31 10.33 8.53 11/299 25739
+# R4 · where the builds wrote
+# loadavg start: 11.31 10.33 8.53 11/299 25739
+$ find ~/android-sdk ~/.android ~/.gradle -newer <scratch>/s-run.run/marker
+none newer than the marker under ~/android-sdk, ~/.android, ~/.gradle
+absent: ~/.kotlin ~/.m2
+$ find ~/.java ~/.local/share/kotlin -newer <scratch>/s-run.run/marker
+~/.local/share/kotlin/daemon
+$ find /tmp -mindepth 1 -maxdepth 1 -newer <scratch>/s-run.run/marker '(' -iname '*kotlin*' -o -iname '*gradle*' -o -iname '*hsperf*' -o -iname '*android*' ')' -printf '%P\n'
+hsperfdata_root
+newer than the marker: 1 under the other folders, 1 names in /tmp
+$ find <sdk> -printf '%P\t%y\t%s\t%T@\n' | LC_ALL=C sort | sha256sum
+4c1899415d5ff4ba67ebc25f5f4c2381b325f9347ba22c711be7ea7a34326e80  -   (29258 entries)
+$ find ~/android-sdk -printf '%P\t%y\t%s\t%T@\n' | LC_ALL=C sort | sha256sum
+4dc28cae3533fff44a4fc7fda1af599a57597a9ae51fe765304958f9b90047fc  -   (29258 entries)
+# loadavg end: 11.31 10.33 8.53 8/290 26091
+# R3 · summary
+# loadavg start: 11.31 10.33 8.53 8/290 26091
+label	wall clock s	Gradle s	executed	up-to-date	peak of summed VmRSS KiB	summed last VmHWM KiB	peak of C's headroom	peak of the limit
+cold	226.4	225	50	0	3819352	3845824	41.1%	27.3%
+warm1	74.9	74	47	3	4991676	5019132	53.7%	35.6%
+warm2	60.1	59	47	3	5764364	5792740	62.0%	41.2%
+warm3	51.4	51	47	3	5823744	5851472	62.6%	41.6%
+largest peak 5823744 KiB: 62.6% of C's headroom of 9303008 KiB (D-221), 41.6% of the builds' own cgroup limit, 14002240 KiB (the mount root's limit: 9007199254740988 KiB)
+$ df -B1 --output=avail <scratch>/s-run.run
+      Avail
+37228584960
+Avail at the start 39353810944 bytes, at the end 37228584960 bytes
+# loadavg end: 11.31 10.33 8.53 5/292 26095
+# loadavg end of run: 11.31 10.33 8.53 5/292 26095
