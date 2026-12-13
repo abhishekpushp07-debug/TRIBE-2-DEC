@@ -2075,22 +2075,22 @@
   {
    "id": "x51-dropped",
    "file": "scripts/crucial.mjs",
-   "find": "!== was) warnings.push(`warning: ${named(p)} is not committed",
-   "replace": "!== was && false) warnings.push(`warning: ${named(p)} is not committed",
+   "find": "if (ix !== was || wt !== was) warnings.push(",
+   "replace": "if (false) warnings.push(",
    "covers": "X51 a change not committed on a listed path is a warning"
   },
   {
    "id": "x51-fails",
    "file": "scripts/crucial.mjs",
-   "find": "!== was) warnings.push(`warning: ${named(p)} is not committed",
-   "replace": "!== was) failures.push(`warning: ${named(p)} is not committed",
+   "find": "|| wt !== was) warnings.push(`warning: ${named(p)} is not committed",
+   "replace": "|| wt !== was) failures.push(`warning: ${named(p)} is not committed",
    "covers": "X51 the warning fails nothing"
   },
   {
    "id": "x51-failure-line",
    "file": "scripts/crucial.mjs",
-   "find": "!== was) warnings.push(`warning: ${named(p)} is not committed",
-   "replace": "!== was) failures.push(`${named(p)} is not committed",
+   "find": "|| wt !== was) warnings.push(`warning: ${named(p)} is not committed",
+   "replace": "|| wt !== was) failures.push(`${named(p)} is not committed",
    "covers": "X51 a pending change is no failure"
   },
   {
@@ -2117,22 +2117,22 @@
   {
    "id": "x51-always-dropped",
    "file": "scripts/crucial.mjs",
-   "find": "const p = utf8(b), e = hit(list.entries, p) ?? always(p)",
-   "replace": "const p = utf8(b), e = hit(list.entries, p)",
+   "find": "const p = utf8(b), e = hit(list.entries, p) ?? always(p);",
+   "replace": "const p = utf8(b), e = hit(list.entries, p);",
    "covers": "X51 the list and the anchor file are listed paths (X2)"
   },
   {
    "id": "x51-list-dropped",
    "file": "scripts/crucial.mjs",
-   "find": "const p = utf8(b), e = hit(list.entries, p) ?? always(p)",
-   "replace": "const p = utf8(b), e = always(p)",
+   "find": "const p = utf8(b), e = hit(list.entries, p) ?? always(p);",
+   "replace": "const p = utf8(b), e = always(p);",
    "covers": "X51 HEAD's list decides the paths"
   },
   {
    "id": "x51-mode-ignored",
    "file": "scripts/crucial.mjs",
-   "find": "(now ? `${mode} ${now.id}` : null) !== was",
-   "replace": "(now ? `${was?.split(\" \")[0]} ${now.id}` : null) !== was",
+   "find": "wt = now ? `${mode} ${now.id}` : null;",
+   "replace": "wt = now ? `${was?.split(\" \")[0]} ${now.id}` : null;",
    "covers": "X51 a mode change is a change"
   },
   {
@@ -2150,6 +2150,13 @@
    "covers": "X51 core.fileMode off: a tracked file keeps its index mode"
   },
   {
+   "id": "x51-link-mode",
+   "file": "scripts/crucial.mjs",
+   "find": "!now || fileMode || now.mode === \"120000\" ? now?.mode",
+   "replace": "!now || fileMode ? now?.mode",
+   "covers": "X51 core.fileMode off: a link stays a link (FC3)"
+  },
+  {
    "id": "x51-latin1-dropped",
    "file": "scripts/crucial.mjs",
    "find": "bz = (...a) => git(a, { encoding: \"latin1\" })",
@@ -2164,25 +2171,88 @@
    "covers": "X51 the user's excludes file hides a file (R62)"
   },
   {
-   "id": "x51-gitlink",
+   "id": "x51-index-gitlink-read",
    "file": "scripts/crucial.mjs",
-   "find": "if (!e || was === \"other\") continue;",
-   "replace": "if (!e) continue;",
-   "covers": "X51 a gitlink is skipped"
+   "find": "if (!sparse.has(b) && !ix?.startsWith(\"160000 \")) {",
+   "replace": "if (!sparse.has(b)) {",
+   "covers": "X51 an index gitlink's folder is not read"
+  },
+  {
+   "id": "x51-head-gitlink-skipped",
+   "file": "scripts/crucial.mjs",
+   "find": "?? always(p);\n  if (!e) continue;\n",
+   "replace": "?? always(p);\n  if (!e || /^160000 /.test(atHead.get(b) ?? \"\")) continue;\n",
+   "covers": "X51 a gitlink a staged file replaces is a change (FC6)"
   },
   {
    "id": "x51-new-not-seen",
    "file": "scripts/crucial.mjs",
-   "find": "if (!e || was === \"other\") continue;",
-   "replace": "if (!e || was === \"other\" || was === null) continue;",
+   "find": "?? always(p);\n  if (!e) continue;\n",
+   "replace": "?? always(p);\n  if (!e || !atHead.has(b)) continue;\n",
    "covers": "X51 a new file is a change"
   },
   {
    "id": "x51-deleted-not-seen",
    "file": "scripts/crucial.mjs",
-   "find": "(now ? `${mode} ${now.id}` : null) !== was",
-   "replace": "now && `${mode} ${now.id}` !== was",
+   "find": "if (ix !== was || wt !== was)",
+   "replace": "if (ix !== was || (wt !== null && wt !== was))",
    "covers": "X51 a deleted file is a change"
+  },
+  {
+   "id": "x51-index-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "if (ix !== was || wt !== was)",
+   "replace": "if (wt !== was)",
+   "covers": "X51 a change only the index holds is a change (FC2)"
+  },
+  {
+   "id": "x51-worktree-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "if (ix !== was || wt !== was)",
+   "replace": "if (ix !== was)",
+   "covers": "X51 a change only the working tree holds is a change"
+  },
+  {
+   "id": "x51-catch-dropped",
+   "file": "scripts/crucial.mjs",
+   "find": "try { now = entryOf(root, Buffer.from(b, \"latin1\")); } catch (err) {",
+   "replace": "now = entryOf(root, Buffer.from(b, \"latin1\")); if (false) {",
+   "covers": "X51 a path that cannot be read is a warning, never a throw (FC1)"
+  },
+  {
+   "id": "x51-unreadable-fails",
+   "file": "scripts/crucial.mjs",
+   "find": "catch (err) { warnings.push(`warning: ${named(p)} matches",
+   "replace": "catch (err) { failures.push(`warning: ${named(p)} matches",
+   "covers": "X51 a path that cannot be read fails nothing"
+  },
+  {
+   "id": "x51-unreadable-goes-on",
+   "file": "scripts/crucial.mjs",
+   "find": "could not be read (${err.code ?? err.message})`); continue; }",
+   "replace": "could not be read (${err.code ?? err.message})`); }",
+   "covers": "X51 a path that cannot be read gets one warning"
+  },
+  {
+   "id": "x51-unreadable-code",
+   "file": "scripts/crucial.mjs",
+   "find": "could not be read (${err.code ?? err.message})",
+   "replace": "could not be read (${err.message})",
+   "covers": "X51 the warning names the error's code"
+  },
+  {
+   "id": "x51-sparse-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "if (e[0] === \"S\") sparse.add(p);",
+   "replace": "if (false) sparse.add(p);",
+   "covers": "X51 a skip-worktree entry is not read (FC4)"
+  },
+  {
+   "id": "x51-stage2-ignored",
+   "file": "scripts/crucial.mjs",
+   "find": "if (!staged.has(p) || stage === \"2\")",
+   "replace": "if (!staged.has(p))",
+   "covers": "X51 an unmerged path takes stage 2's mode (FC5)"
   },
   {
    "id": "x51-sort-dropped",

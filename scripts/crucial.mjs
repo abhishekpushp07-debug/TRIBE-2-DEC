@@ -275,23 +275,34 @@ for (const f of tasks) {
   });
 }
 
-// X51 (T007 review E1): the check judges commits, so a change not yet committed passes it. Each change a commit of the working
-// tree would make on a path that HEAD's list or X2 matches is a "warning: " line, and fails nothing. The paths are HEAD's, the
-// index's and the untracked files no ignore file hides, as bytes, and each is read as the gate reads it (R50, R61, R62, R69 of
-// P001-A.GP; the runner's entryOf): its mode and blob, with a mode git would not record (core.fileMode off) taken from the
-// index (an unmerged path's first stage). A path is changed when that is not HEAD's regular file or link there, or one of the two
-// is missing; a gitlink is skipped.
+// X51 (T007 review E1, and its fix check): the check judges commits, so a change not yet committed passes it. Each change on a
+// path that HEAD's list or X2 matches, where the index (what a plain commit records) or the working tree (what git add -A would
+// add) is not HEAD, is a "warning: " line, and fails nothing; so is a listed path that cannot be read (a socket, a file too large
+// or not readable): X51 never throws. The paths are HEAD's, the index's and the untracked files no ignore file hides, as bytes.
+// A path is read as the gate reads it (R50, R61, R62, R69 of P001-A.GP; the runner's entryOf): its mode and blob, with a mode git
+// would not record (core.fileMode off) taken from the index, stage 2 for an unmerged path as git add takes it. A skip-worktree
+// entry (a sparse checkout) and an index gitlink are not read in the working tree: git add -A changes neither.
 const root = process.cwd(), bz = (...a) => git(a, { encoding: "latin1" }).split("\0").filter(Boolean), utf8 = (b) => Buffer.from(b, "latin1").toString();
-const fileMode = git(["config", "--bool", "--default=true", "--get", "core.fileMode"]).trim() !== "false", staged = new Map();
-for (const e of bz("ls-files", "-s", "-z")) { const p = e.slice(e.indexOf("\t") + 1); if (!staged.has(p)) staged.set(p, e.slice(0, 6)); }
+const fileMode = git(["config", "--bool", "--default=true", "--get", "core.fileMode"]).trim() !== "false", staged = new Map(), sparse = new Set();
+for (const e of bz("ls-files", "-s", "-t", "-z")) {
+  const t = e.indexOf("\t"), [mode, id, stage] = e.slice(2, t).split(" "), p = e.slice(t + 1);
+  if (!staged.has(p) || stage === "2") staged.set(p, `${mode} ${id}`);
+  if (e[0] === "S") sparse.add(p);
+}
 const excludes = excludesFile(root), untracked = bz(...(excludes ? ["-c", `core.excludesFile=${excludes}`] : []), "ls-files", "-z", "--others", "--exclude-standard");
-const atHead = new Map(bz("ls-tree", "-r", "-z", "HEAD").map((e) => { const t = e.indexOf("\t"), [mode, type, id] = e.slice(0, t).split(" "); return [e.slice(t + 1), type === "blob" ? `${mode} ${id}` : "other"]; }));
+const atHead = new Map(bz("ls-tree", "-r", "-z", "HEAD").map((e) => { const t = e.indexOf("\t"), [mode, , id] = e.slice(0, t).split(" "); return [e.slice(t + 1), `${mode} ${id}`]; }));
 for (const b of [...new Set([...atHead.keys(), ...staged.keys(), ...untracked])].sort()) {
-  const p = utf8(b), e = hit(list.entries, p) ?? always(p), was = atHead.get(b) ?? null;
-  if (!e || was === "other") continue;
-  const now = entryOf(root, Buffer.from(b, "latin1")), kept = staged.get(b);
-  const mode = !now || fileMode || now.mode === "120000" ? now?.mode : /^100(644|755)$/.test(kept) ? kept : "100644";
-  if ((now ? `${mode} ${now.id}` : null) !== was) warnings.push(`warning: ${named(p)} is not committed and matches ${e.entry}; it is judged once committed`);
+  const p = utf8(b), e = hit(list.entries, p) ?? always(p);
+  if (!e) continue;
+  const was = atHead.get(b) ?? null, ix = staged.get(b) ?? null;
+  let wt = ix;
+  if (!sparse.has(b) && !ix?.startsWith("160000 ")) {
+    let now;
+    try { now = entryOf(root, Buffer.from(b, "latin1")); } catch (err) { warnings.push(`warning: ${named(p)} matches ${e.entry} and could not be read (${err.code ?? err.message})`); continue; }
+    const kept = ix?.slice(0, 6), mode = !now || fileMode || now.mode === "120000" ? now?.mode : /^100(644|755)$/.test(kept) ? kept : "100644";
+    wt = now ? `${mode} ${now.id}` : null;
+  }
+  if (ix !== was || wt !== was) warnings.push(`warning: ${named(p)} is not committed and matches ${e.entry}; it is judged once committed`);
 }
 
 for (const l of [...new Set(failures), ...warnings]) console.error(l);
